@@ -1,0 +1,68 @@
+package com.qsp.architecture;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchRule;
+import org.junit.jupiter.api.Test;
+
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleNameEndingWith;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class LayerArchitectureTest {
+
+    private static final ArchRule DOMAIN_NO_WEB = noClasses().that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat(resideInAnyPackage(
+                    "..web..", "..controller..", "org.springframework.web..")
+                    .or(simpleNameEndingWith("Controller")));
+    private static final ArchRule DOMAIN_NO_SERVLET = noClasses().that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().resideInAnyPackage("jakarta.servlet..");
+    private static final ArchRule DOMAIN_NO_JOOQ = noClasses().that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.jooq..");
+    private static final ArchRule DOMAIN_NO_INFRASTRUCTURE = noClasses()
+            .that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().resideInAPackage("..infrastructure..");
+    private static final ArchRule COMMON_NO_BUSINESS = noClasses().that().resideInAPackage("..common..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "..market..", "..account..", "..portfolio..", "..strategy..", "..trading..",
+                    "..research..", "..backtest..", "..experiment..", "..shadow..", "..ai..", "..evolution..");
+    private static final ArchRule WEB_NO_INTERNAL = noClasses()
+            .that(resideInAnyPackage("..web..", "..controller..")
+                    .or(simpleNameEndingWith("Controller")))
+            .should().dependOnClassesThat().resideInAPackage("..internal..")
+            .allowEmptyShould(true);
+
+    @Test
+    void productionLayersObeyArchitectureRules() {
+        JavaClasses production = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp");
+        for (ArchRule rule : new ArchRule[] {
+                DOMAIN_NO_WEB, DOMAIN_NO_SERVLET, DOMAIN_NO_JOOQ, DOMAIN_NO_INFRASTRUCTURE,
+                COMMON_NO_BUSINESS, WEB_NO_INTERNAL }) {
+            rule.check(production);
+        }
+    }
+
+    @Test
+    void isolatedFixturesProveEachAdditionalRuleRejectsItsViolation() {
+        JavaClasses fixtures = new ClassFileImporter().importPackages("architecturefixture.rules");
+        assertRejected(DOMAIN_NO_WEB, fixtures, "WebApi");
+        assertRejected(DOMAIN_NO_SERVLET, fixtures, "ServletRequest");
+        assertRejected(DOMAIN_NO_JOOQ, fixtures, "DSLContext");
+        assertRejected(DOMAIN_NO_INFRASTRUCTURE, fixtures, "TechnicalAdapter");
+        assertRejected(COMMON_NO_BUSINESS, fixtures, "PublicContract");
+        assertRejected(WEB_NO_INTERNAL, fixtures, "RepositoryAdapter");
+    }
+
+    private static void assertRejected(ArchRule rule, JavaClasses classes, String offendingType) {
+        var result = rule.evaluate(classes);
+        assertTrue(result.hasViolation(), rule.getDescription());
+        assertFalse(result.getFailureReport().getDetails().isEmpty());
+        assertTrue(result.getFailureReport().toString().contains(offendingType),
+                result.getFailureReport().toString());
+    }
+}

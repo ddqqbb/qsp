@@ -366,3 +366,35 @@ Verification:
 最终仅调整 W01 包形态测试，使其不限制后续批次在模块内添加正式业务类；随后在获批上下文重跑同一 `verify` 命令，单元测试 6/6、PostgreSQL 集成测试 1/1，再次 PASS。
 
 以上 Maven 命令均使用仓库 Maven Wrapper、Java 25 和已有 `/tmp` Maven 缓存；未安装全局工具。首次 L3 环境失败保留，未视作产品失败或伪造通过。最终改动未提交，M1-W01-B01 待 Human 审核。M1-W02-B01 和后续批次未执行。
+
+### M1-W01-B01 — Human acceptance
+
+Date: 2026-10-01。Human 确认 M1-W01-B01 已通过审核、提交并推送，远端 CI 绿色；当前 HEAD 为 `ed5304354510c2f622f065cfeadf8f91d23782a5`，工作树在 M1-W02-B01 入口为 CLEAN。状态更新为 ACCEPTED。原实施与环境失败历史保留。
+
+## M1-W02-B01 — Spring Modulith Boundary Tests
+
+Date: 2026-10-01
+Source Revision (base): `ed5304354510c2f622f065cfeadf8f91d23782a5`
+Risk: R2 HIGH
+Status: COMPLETED_READY_FOR_REVIEW（待 Human 审核）
+
+Entry: M1-W01-B01 已由 Human 接受、提交推送且远端 CI 绿色；入口 `main` 工作树干净。既有 13 个模块包元数据和 `ModularityTest` 仅验证发现、包形态及当前有效树。Spring Modulith 2.1.1 本地 API 支持 `verify()`、`detectViolations()` 和显式 Test ImportOption；ArchUnit 1.4.2 已由 Modulith 间接提供，本批添加直接 TEST 依赖以固定架构规则编译契约。
+
+Scope: 保留真实树的 `ApplicationModules.of(QspApplication.class).verify()`；新增三个独立 test-scope Modulith 夹具，分别证明模块环、跨模块 internal、越过 allowed named interface 会被拒绝。ArchUnit 用同一组规则检查生产类与独立 test-scope 负向夹具：domain 到 Web/Controller、Servlet、jOOQ、全局 infrastructure；common 到 11 个业务模块；Controller/Web 到 internal。生产扫描排除 test classes；没有非法生产类。新增简明模块边界文档。无业务能力、QspClock、迁移、端点、仓储或前端改动。
+
+Verification (Java 25.0.4、仓库 Maven Wrapper、已有 `/tmp/qsp-m2` 缓存)：
+
+| Level | Command / check | Result |
+|---|---|---|
+| L1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 -Dtest=ModularityTest,LayerArchitectureTest test` | PASS：8/8；三个 Modulith 与六个 ArchUnit 负向类别均检出预期违规 |
+| L2 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 test` | PASS：11/11，包含 M0/M1-W01 回归 |
+| L3 attempt 1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 verify` | ENVIRONMENT_FAILURE：11 个单元测试全部 PASS；沙箱拒绝 `/var/run/docker.sock`，PostgreSQL Testcontainers IT 无法启动 |
+| L3 attempt 2 | 相同 `verify` 命令，在获批 Docker socket 执行上下文 | PASS：11 个单元测试及 PostgreSQL 18.6 Testcontainers/Flyway 集成测试 1/1 |
+
+初次 Maven Wrapper 尝试因默认 `~/.m2/wrapper` 只读而失败，改用既有 `/tmp/qsp-maven-home`；分类 ENVIRONMENT_FAILURE。首次 POM 构建因新 ArchUnit 直接依赖缺版本而失败，固定至既有传递版本 1.4.2；分类 REGRESSION_CAUSED_BY_BATCH。首次架构定向测试发现 test fixtures 未被 Modulith 默认导入、当前没有 Controller 导致 ArchUnit 空来源，以及 named interface 错误文本与断言不一致；均为新增测试自身缺陷，分类 TEST_DEFECT，修复后 L1 PASS。未禁用测试或放松违规判定；仅 Controller/Web 来源在当前无生产类时允许空集合，未来加入类后规则仍生效。
+
+Deviations: none。Blockers: none。Remaining risk: 当前业务模块仍只有包元数据；真实业务类进入后，门禁将首次评估实际依赖。风险见 RISK-REGISTER。
+
+Files Created: `unx/src/test/java/com/qsp/architecture/LayerArchitectureTest.java`、`unx/src/test/java/architecturefixture/` 下 21 个测试夹具文件、`docs/backend/MODULE-BOUNDARIES.md`。
+Files Modified: `unx/pom.xml`、`unx/src/test/java/com/qsp/architecture/ModularityTest.java`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`。
+正式 `docs/QSP-*.md` 未改；没有 commit。下一批为 M1-W03-B01，仅在本批 Human Review 后执行。M1 保持 IN_PROGRESS，M2 保持 NOT_STARTED。

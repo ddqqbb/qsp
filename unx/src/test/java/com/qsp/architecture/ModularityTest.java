@@ -1,15 +1,18 @@
 package com.qsp.architecture;
 
 import com.qsp.QspApplication;
+import com.tngtech.archunit.core.importer.ImportOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
+import org.springframework.modulith.core.Violations;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModularityTest {
@@ -23,6 +26,28 @@ class ModularityTest {
     @Test
     void verifiesCurrentModuleStructure() {
         ApplicationModules.of(QspApplication.class).verify();
+    }
+
+    @Test
+    void rejectsModuleCycle() {
+        assertViolation("architecturefixture.cycle", "cycle");
+    }
+
+    @Test
+    void rejectsCrossModuleInternalAccess() {
+        assertViolation("architecturefixture.internal", "right.internal");
+    }
+
+    @Test
+    void rejectsDependencyOutsideAllowedNamedInterface() {
+        assertViolation("architecturefixture.namedinterface", "Allowed targets: right :: api");
+    }
+
+    private static void assertViolation(String rootPackage, String expectedFragment) {
+        Violations violations = assertThrows(Violations.class, () -> ApplicationModules.of(
+                rootPackage, ImportOption.Predefined.ONLY_INCLUDE_TESTS).verify());
+        assertTrue(violations.hasViolations(), rootPackage);
+        assertTrue(violations.getMessage().contains(expectedFragment), violations.getMessage());
     }
 
     @Test
