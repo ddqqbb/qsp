@@ -1,7 +1,7 @@
 # QSP Milestone Plan
 
 本文件简洁投影 QSP-15A 第 23 节和 QSP-15C，不改变正式语义。
-当前 Milestone：M0，IN_PROGRESS；当前 Batch：M0-W04-B01，待 Human 审核。
+当前 Milestone：M0，IN_PROGRESS；当前 Batch：M0-W05-B01，待 Human 审核。
 默认按 M0 → M1 → … → M16 顺序实施；下表列出正式硬依赖。
 
 | Milestone | 目标 | 硬依赖 | 状态 |
@@ -25,4 +25,4 @@
 | M16 | Production Readiness & Go-Live Drill | M15 | NOT_STARTED |
 
 M12 不得成为确定性 Live 执行的可用性依赖。所有里程碑尚未获人工接受。
-M0 批次顺序及当前可执行范围见 WORK-QUEUE.md；本次只执行 W04。
+M0 批次顺序及当前可执行范围见 WORK-QUEUE.md；本次只执行 W05。

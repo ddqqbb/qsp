@@ -234,3 +234,35 @@ During implementation, an initial `internal: true` network let both containers b
 Files Created: `docker/compose.yml`、`docker/README.md`、`unx/src/test/java/com/qsp/infrastructure/PostgresInfrastructureIT.java`。Files Modified: `README.md`、`unx/pom.xml`、`unx/src/main/resources/application-local.yml`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`。Removed: `docker/.gitkeep`。
 
 Deviations: none。Blockers: none。Remaining risk: Redis client 尚未建立，因此没有 Redis Testcontainers smoke；真实业务 jOOQ Schema/SQL 集成属于后续批次。无真实 secret、业务表/迁移、Market/Strategy/Trading、M0-W05、正式规范改动或 commit。Human 审核控制 W04 接受；未宣告 M0 ACCEPTED。
+
+## M0-W05-B01
+
+Date: 2026-10-01
+Source Revision (base): 6065035ba2ab8749a836a9afcf0da711e8c42912
+Goal: 建立开发者与 CI 共用的后端、前端及完整验证入口。
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 确认 W04 已评审、接受、提交及推送，仅授权 W05。起始 `main...origin/main`，工作树干净；`scripts/` 只有 `.gitkeep`，没有 CI workflow。已检查 QSP-15C W05 第 112–139、345 节及本批次相关的 QSP-00/01/02、12K/12L/12N/14Q、15A/15B。无 SPEC_CONFLICT。
+
+Implementation: `verify-backend.sh` 检查 Java/JDK 25 后运行项目内 `./mvnw verify`，其 Maven lifecycle 包含 unit test、打包及 PostgreSQL 18.6 Testcontainers/Flyway 集成测试；`verify-frontend.sh` 检查 Node 24/npm 11 后运行 `npm ci`、lint、typecheck、unit test、build；`verify-all.sh` 顺序调用两者。所有脚本 `set -euo pipefail`、无测试重试或忽略失败。CI 采用两个独立 GitHub Actions job，固定 Java 25、Node 24.21.0、action commit SHA，后端在有 Docker Engine 的 Ubuntu 24.04 runner 检查 `docker info` 后执行同一脚本；只读 token 权限、无业务 secret 或部署。Compose 启停继续使用 W04 命令，W05 增加 Docker/Compose 可用性检查和 README 验证说明。W06 build identity 未实施。
+
+Verification (2026-10-01):
+
+| Level | 实际命令 / 检查 | 结果 |
+|---|---|---|
+| L1 | `bash -n scripts/*.sh`、YAML parse、`docker compose -f docker/compose.yml config --quiet` | PASS：脚本语法、两个 CI job、Compose 配置有效 |
+| L1 | Java 25.0.4、Node 24.21.0/npm 11.19.0 执行 `scripts/check-toolchain.sh java/node` | PASS |
+| L1 | `scripts/check-toolchain.sh docker`（当前用户可访问 Docker 的环境） | PASS：Docker Engine 29.6.1 可连接、Compose v5.2.0 |
+| L2 | `scripts/verify-backend.sh`（当前用户可访问 Docker 的环境） | PASS：3 unit tests、1 PostgreSQL 18.6 Testcontainers IT，0 failures/errors/skips；Maven BUILD SUCCESS |
+| L2 | `scripts/verify-frontend.sh` | PASS：`npm ci` 从 lockfile 安装 323 packages；lint、typecheck、2 unit tests、Vite production build |
+| L3 | `scripts/verify-all.sh`（当前用户可访问 Docker 的环境） | PASS：上述 backend 与 frontend 流程再次完整通过 |
+| L1 | `PATH=/usr/bin:/bin scripts/verify-frontend.sh` | 预期失败：检测到 Node 22.22.2 并返回 1，未启动 npm 安装或测试 |
+
+Environment failure preserved: 首次 `fnm env` 因沙箱中的 `/run/user/1000` 只读失败，按现有 README 指引设置 `XDG_RUNTIME_DIR=/tmp/qsp-fnm-runtime` 后 Node 24 检查通过。首次 Maven Wrapper 默认尝试写只读的用户 `~/.m2`，按 W02 既有环境设置 `MAVEN_USER_HOME=/tmp/qsp-maven-home`、`MAVEN_OPTS=-Dmaven.repo.local=/tmp/qsp-m2`。首次 `scripts/verify-backend.sh` 中 3 个 unit tests 通过，但 Testcontainers 因沙箱禁止连接 `/var/run/docker.sock` 而失败，脚本返回 1；`docker info` 及同一脚本在当前用户可访问 Docker 的执行环境中成功。上述均为 ENVIRONMENT_FAILURE，非产品测试失败；没有使用 sudo、启动 daemon、设置开机自启、跳过测试或修改断言。
+
+CI workflow 尚未提交/推送，因此 GitHub hosted runner 上实际 job 结果 NOT RUN；本地等价命令和 Docker/Testcontainers 已验证，不能把本地 PASS 写成远端 CI PASS。无生产凭据、Live 订单、业务功能、正式规范改动、自动重试或构建身份变更。Deviations: none。Blockers: none。Remaining risk: 远端 runner 的首次执行仍需确认，见 RISK-REGISTER CI-01。Human 审核控制批次接受；未宣告 M0 ACCEPTED。
+
+Files Created: `scripts/check-toolchain.sh`、`scripts/verify-backend.sh`、`scripts/verify-frontend.sh`、`scripts/verify-all.sh`、`.github/workflows/ci.yml`。
+Files Modified: `README.md`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`、`docs/implementation/KNOWN-DEVIATIONS.md`。
+Ready For Review: YES — 仅 W05；停止，不执行 W06，不提交。

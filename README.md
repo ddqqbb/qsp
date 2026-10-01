@@ -10,7 +10,7 @@ QSP 采用 Monorepo、Modular Monolith 和 Application / Domain Event 架构。
 | `unx/` | Java 25 / Spring Boot 4.1.1 后端构建基线 |
 | `unm/` | Vue 3 / TypeScript / Vite 8 前端构建基线 |
 | `docker/` | PostgreSQL 18.6 / Redis 8.10.2 本地 Compose 与使用说明 |
-| `scripts/` | 脚本目录占位；M0-W05 引入验证脚本 |
+| `scripts/` | M0-W05 开发者验证入口与工具链检查 |
 | `docs/` | Canonical v1.0 正式规范 |
 | `docs/implementation/` | 计划、队列、实施记录、风险与偏差 |
 | `AGENTS.md` | 仓库执行规则 |
@@ -28,6 +28,34 @@ QSP 采用 Monorepo、Modular Monolith 和 Application / Domain Event 架构。
 Java 根包固定为 `com.qsp`，主类为 `com.qsp.QspApplication`。
 
 ## 当前快速开始与验证
+
+在仓库根目录运行以下标准命令。脚本检查工具链版本，直接输出失败信息并返回非零状态；不会自动安装工具或重试测试。后端命令使用项目内 `./mvnw verify`（包含 unit 与 Failsafe 集成测试），前端命令先用 lockfile 执行 `npm ci`。
+
+快速本地检查（按需选择）：
+
+```sh
+export JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.4-tem"
+export PATH="$JAVA_HOME/bin:$PATH"
+scripts/verify-backend.sh
+
+export PATH="$HOME/.local/share/fnm:$PATH"
+eval "$(fnm env --shell zsh)"
+fnm use v24.21.0
+scripts/verify-frontend.sh
+```
+
+完整本地检查：在同一个 shell 中先配置上述 Java 25 和 Node 24，再运行 `scripts/verify-all.sh`。它按后端、前端的顺序执行，两者任一失败即失败。单独的浏览器 smoke 可在前端构建后用 `cd unm && npm run test:e2e` 运行，需先安装项目对应的 Playwright Chromium。CI 使用 GitHub Actions 的 `backend-quality` 与 `frontend-quality` 任务；后端使用有 Docker Engine 的 Linux runner 供 Testcontainers 独立启动 PostgreSQL，不依赖本地 Compose 或生产凭据。
+
+本地基础设施启动与停止：
+
+```sh
+scripts/check-toolchain.sh docker
+docker compose -f docker/compose.yml config
+docker compose -f docker/compose.yml up -d --wait
+docker compose -f docker/compose.yml down
+```
+
+`down` 保留 PostgreSQL 命名卷。详细版本、端口和数据清理规则见 [docker/README.md](docker/README.md)。
 
 取得仓库后进入 `qsp/`，先阅读 [AGENTS.md](AGENTS.md)、
 [文档索引](docs/QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md) 和
@@ -96,7 +124,7 @@ docker compose -f docker/compose.yml down
 ```
 
 版本、健康检查、端口、本地凭据覆盖与开发数据清理说明见 [docker/README.md](docker/README.md)。
-统一验证及 CI 由 W05 补充，构建身份与产物完整性由 W06 补充。
+统一验证及 CI 由 W05 建立，构建身份与产物完整性由 W06 补充。
 当前不得把未运行的集成验证记为 PASS。
 
 ## 安全默认值

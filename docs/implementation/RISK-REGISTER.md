@@ -2,6 +2,7 @@
 
 W04 首次尝试因 Docker daemon 不可访问而阻塞；人工在仓库外恢复后，本次 Compose 与 Testcontainers 验证通过。
 Java 25.0.4、项目内 Maven Wrapper、Node 24.21.0、npm 11.19.0 与前端构建此前已实测。
+W05 本地验证已通过；GitHub Actions 配置需在提交后由远端 runner 首次执行确认。
 
 | ID | 风险 / 未完成验证 | 影响批次 | 状态 | 处理 |
 |---|---|---|---|---|
@@ -10,5 +11,6 @@ Java 25.0.4、项目内 Maven Wrapper、Node 24.21.0、npm 11.19.0 与前端构�
 | ENV-03 | 首次尝试 Docker daemon 不可访问，`/var/run/docker.sock` 不存在 | M0-W04 | CLOSED：环境已由 Human 恢复，W04 已验证 | 保留首次 BLOCKED 历史；本次以当前用户完成 Compose / Testcontainers 验证 |
 | ENV-04 | W02 默认启动关闭持久化自动配置；真实 PostgreSQL/Testcontainers/Flyway/jOOQ 集成未验证 | M0-W04 / 后续业务持久化批次 | PARTIALLY CLOSED | W04 已验证 Compose、本地 profile、PostgreSQL Testcontainers 与 Flyway 空迁移；jOOQ 业务 Schema/SQL 集成待相关批次 |
 | ENV-05 | npm ci 报告 ESLint 9 和两个传递依赖的弃用提示 | 后续依赖治理 | OPEN / 非 W03 阻塞 | 保持已验证的 peer 兼容基线；待依赖生态支持时按正式批次评估升级 |
+| CI-01 | W05 workflow 已静态检查及本地执行等价命令，尚无远端 GitHub Actions 运行记录 | M0-W05 / M0 Exit | OPEN | 提交后检查两个 CI job 在 GitHub hosted runner 上通过；若 runner 环境失败，保留分类与日志 |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。
