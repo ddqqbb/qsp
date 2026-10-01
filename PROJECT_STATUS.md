@@ -1,17 +1,18 @@
 # QSP Project Status
 
-Current Milestone: M0
-State: ACCEPTED（Human）
-Current Work Unit: M0-EXIT — Milestone Exit Review
-Current Batch: M0-EXIT-B01
-Batch Status: ACCEPTED（Human）
-Accepted Revision: 61c58ba7b5e43cbe5a4340204e8be04477baf58c
-Working Tree: 最终提交后确认时 CLEAN；本次仅有未提交的追踪状态更新
+Current Milestone: M1 — Architecture & Persistence Foundation
+State: IN_PROGRESS（M0 已获 Human ACCEPTED）
+Current Work Unit: M1-W01 — Module Skeleton
+Current Batch: M1-W01-B01
+Batch Status: COMPLETED_READY_FOR_REVIEW（待 Human 审核）
+M0 Accepted Revision: 61c58ba7b5e43cbe5a4340204e8be04477baf58c
+M1 Batch Base Revision: a592cb322445b58efd1d1bbb141bd533bc72e4b2
+Working Tree: M1-W01-B01 改动未提交
 
 Accepted Milestones: M0（Human；revision 61c58ba7b5e43cbe5a4340204e8be04477baf58c）
-Blocked: none。M0-EXIT 尝试 1 的 Docker 沙箱环境故障与尝试 2 的 Playwright TEST_DEFECT 均保留历史记录；尝试 3 已完成返工。
-Latest Verification: 2026-10-01 — 已接受版本上，工作树 CLEAN、Playwright smoke、`scripts/verify-all.sh`（含 PostgreSQL Testcontainers）、BackendBuildIdentity、FrontendBuildIdentity、dist 完整性均 PASS；已推送的 GitHub Actions 由 Human 确认 PASS。详情见 M0-COMPLETION-REPORT 与 WORK-UNIT-LOG。
-Review: Human 已接受 M0 和 M0-EXIT-B01；先前 BLOCKED / REWORK_REQUIRED 尝试保留历史记录。
+Blocked: none。M1-W01-B01 首次 `verify` 因沙箱拒绝 Docker socket 而发生 ENVIRONMENT_FAILURE；获批执行上下文中重跑 PASS，历史见 WORK-UNIT-LOG。
+Latest Verification: 2026-10-01 — M1-W01-B01 targeted Modulith 3/3 PASS、后端 `test` 6/6 PASS、`verify` 6 个单元测试及 1 个 PostgreSQL 18.6 Testcontainers 集成测试 PASS。
+Review: Human 已接受 M0 和 M0-EXIT-B01；M1-W01-B01 待 Human 审核。M1 不能自报 ACCEPTED。
 
 Known Limitations:
 
@@ -19,9 +20,9 @@ Known Limitations:
 - 后端默认启动不连接数据库；`local` profile 已连接 Compose PostgreSQL。Testcontainers PostgreSQL / Flyway smoke 已通过；业务 jOOQ Schema 集成留待后续正式批次。
 - 前端目前仅有 bootstrap 构建页；W06 已加入构建身份、Vite manifest 与产物完整性自动验证。完整 Release 治理不属于 M0。
 - PostgreSQL 18.6 / Redis 8.10.2 Compose 已验证，当前容器按 W04 规范停止，PostgreSQL 本地命名卷保留。
-- 本次仅追踪状态改动尚未提交；已接受版本的构建身份在最终提交后确认中均绑定该 revision 且标记 CLEAN。
+- M1-W01-B01 仅建立模块包元数据与发现测试；没有业务类、公共契约、迁移或前端改动。
 
-Next: M1-W01-B01 — READY（建议后续工作）；M1 仍 NOT_STARTED，本次不启动。
+Next: 等待 M1-W01-B01 Human 审核；本次不执行 M1-W02-B01 或后续批次。
 
 执行队列以 [WORK-QUEUE](docs/implementation/WORK-QUEUE.md) 为准；
 验证明细见 [WORK-UNIT-LOG](docs/implementation/WORK-UNIT-LOG.md)。

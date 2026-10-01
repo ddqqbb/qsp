@@ -1,13 +1,63 @@
 package com.qsp.architecture;
 
 import com.qsp.QspApplication;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class ModularityTest {
+
+    private static final Set<String> BUSINESS_MODULES = Set.of(
+            "market", "account", "portfolio", "strategy", "trading", "research",
+            "backtest", "experiment", "shadow", "ai", "evolution");
+    private static final Set<String> TECHNICAL_MODULES = Set.of("common", "infrastructure");
+    private static final Path SOURCE_ROOT = Path.of("src/main/java/com/qsp");
 
     @Test
     void verifiesCurrentModuleStructure() {
         ApplicationModules.of(QspApplication.class).verify();
+    }
+
+    @Test
+    void discoversAllBusinessAndTechnicalModules() {
+        var modules = ApplicationModules.of(QspApplication.class);
+        var discovered = modules.stream()
+                .map(module -> module.getIdentifier().toString())
+                .collect(Collectors.toSet());
+
+        assertEquals(BUSINESS_MODULES.size() + TECHNICAL_MODULES.size(), discovered.size());
+        assertTrue(discovered.containsAll(BUSINESS_MODULES));
+        assertTrue(discovered.containsAll(TECHNICAL_MODULES));
+
+        for (String name : BUSINESS_MODULES) {
+            var module = modules.getModuleByName(name).orElseThrow();
+            assertTrue(module.getNamedInterfaces().getByName("api").isPresent(), name);
+            assertFalse(module.getNamedInterfaces().getByName("internal").isPresent(), name);
+        }
+    }
+
+    @Test
+    void businessPackageShapeIsPresent() {
+        for (String name : BUSINESS_MODULES) {
+            var moduleRoot = SOURCE_ROOT.resolve(name);
+            assertTrue(Files.isRegularFile(moduleRoot.resolve("package-info.java")), name);
+            for (String part : Set.of("api", "application", "domain", "internal")) {
+                assertTrue(Files.isRegularFile(
+                        moduleRoot.resolve(part).resolve("package-info.java")),
+                        name + "." + part);
+            }
+        }
+        for (String name : TECHNICAL_MODULES) {
+            var moduleRoot = SOURCE_ROOT.resolve(name);
+            assertTrue(Files.isRegularFile(moduleRoot.resolve("package-info.java")), name);
+        }
+        assertFalse(Files.exists(Path.of("src/main/java/com/ai/qsp")));
     }
 }

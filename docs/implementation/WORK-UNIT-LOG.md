@@ -339,3 +339,30 @@ Human decision: M0 ACCEPTED；M0-EXIT-B01 ACCEPTED。
 Final candidate was committed and pushed by Human. Post-commit verification on CLEAN working tree: corrected Playwright bootstrap smoke PASS（1/1）；`scripts/verify-all.sh` PASS（含 PostgreSQL 18.6 Testcontainers）；`npm run verify:dist` PASS。两端 BuildIdentity 的 sourceRevision 均等于接受的 HEAD，sourceTreeState 均为 CLEAN；确定性哈希、POM/dependency-tree/lockfile 哈希匹配。无公开 sourcemap、Service Worker、远程运行时 JS 或 blocker。针对该 revision 的 GitHub Actions PASS 由 Human 单独确认。
 
 保留先前 Attempt 1 BLOCKED / ENVIRONMENT_FAILURE、Attempt 2 REWORK_REQUIRED / TEST_DEFECT、Attempt 3 READY_FOR_REVIEW 原始记录。本次仅更新实现追踪状态；M1 NOT_STARTED，M1-W01-B01 READY 仅作为建议的下一批次，本次未执行。
+
+## M1-W01-B01 — Module Skeleton
+
+Date: 2026-10-01
+Source Revision (base): `a592cb322445b58efd1d1bbb141bd533bc72e4b2`
+Risk: R2 HIGH
+Status: COMPLETED_READY_FOR_REVIEW（待 Human 审核）
+
+Entry: M0 已由 Human 接受，接受 revision 为 `61c58ba7b5e43cbe5a4340204e8be04477baf58c`。工作树 CLEAN；`com.qsp.QspApplication` 存在；Spring Modulith BOM 为 2.1.1。QSP-01 与 QSP-15D 模块清单和声明要求一致，本地 2.1.1 JAR 提供 `@ApplicationModule`、`@NamedInterface` 以及用于检查模块发现结果的 API。
+
+Scope: 为 11 个业务模块和 2 个技术模块新增 57 个 `package-info.java`。每个业务模块有根包及 `api/application/domain/internal`；`api` 声明为 named interface，`internal` 不导出。技术模块只建立根包。扩展现有 `ModularityTest`，断言 13 个模块均被发现、业务/技术分组、`api` 导出、`internal` 未导出、包形态和不存在 `com.ai.qsp`。未新增业务类、公共契约、迁移、前端代码或新架构框架。
+
+Requirements: QSP-15D 第 7–28 节，尤其 M1-W01-B01；QSP-01 第 7–16 节；QSP-15A/15B 的批次和验证要求。
+
+Verification:
+
+| Level | Command / check | Result |
+|---|---|---|
+| Environment | Java / javac 25.0.4 | PASS |
+| L1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 -Dtest=ModularityTest test` | PASS：3/3，包含模块发现与既有 `verify()` |
+| L2 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 test` | PASS：6/6 |
+| L3 attempt 1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 verify` | ENVIRONMENT_FAILURE：沙箱拒绝访问 `/var/run/docker.sock`，PostgreSQL Testcontainers 未启动；单元测试 6/6 PASS |
+| L3 attempt 2 | 相同 `verify` 命令，在获批 Docker socket 访问的执行上下文运行 | PASS：单元测试 6/6、PostgreSQL 18.6 Testcontainers 集成测试 1/1、Flyway 空基线、构建成功 |
+
+最终仅调整 W01 包形态测试，使其不限制后续批次在模块内添加正式业务类；随后在获批上下文重跑同一 `verify` 命令，单元测试 6/6、PostgreSQL 集成测试 1/1，再次 PASS。
+
+以上 Maven 命令均使用仓库 Maven Wrapper、Java 25 和已有 `/tmp` Maven 缓存；未安装全局工具。首次 L3 环境失败保留，未视作产品失败或伪造通过。最终改动未提交，M1-W01-B01 待 Human 审核。M1-W02-B01 和后续批次未执行。

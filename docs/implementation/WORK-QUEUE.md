@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已接受 M0 与 M0-EXIT-B01，接受 revision 为 `61c58ba7b5e43cbe5a4340204e8be04477baf58c`。M1 尚未启动；建议下一批次 M1-W01-B01，状态 READY。
+Operational next-work authority。Human 已接受 M0 与 M0-EXIT-B01，接受 revision 为 `61c58ba7b5e43cbe5a4340204e8be04477baf58c`。M1-W01-B01 已实施并完成本地验证，等待 Human 审核；当前没有获准执行的后续批次。
 本表为 QSP-15C 第 6、338 节的执行投影，owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
@@ -12,7 +12,7 @@ Operational next-work authority。Human 已接受 M0 与 M0-EXIT-B01，接受 re
 | M0-W05-B01 | M0 | Verification / CI | P0 | R2 | M0-W02, M0-W03, M0-W04 | ACCEPTED（Human；远端 CI PASS） |
 | M0-W06-B01 | M0 | Build Identity / Dist Integrity | P0 | R2 | M0-W02, M0-W03, M0-W05 | DONE（Human 已通过） |
 | M0-EXIT-B01 | M0 | M0 Exit Review | P0 | R2 | M0-W01 至 M0-W06 | ACCEPTED（Human；`61c58ba7b5e43cbe5a4340204e8be04477baf58c`） |
-| M1-W01-B01 | M1 | Module Skeleton | P0 | R2 | M0 ACCEPTED | READY（M1 NOT_STARTED；本次不执行） |
+| M1-W01-B01 | M1 | Module Skeleton | P0 | R2 | M0 ACCEPTED | READY_FOR_REVIEW（待 Human 审核） |
 
 W01 来源：QSP-00、QSP-15A、QSP-15B、QSP-15C 第 10–28、341、352 节；
 QSP-01/02 仅确认后端/前端命名与架构边界。
