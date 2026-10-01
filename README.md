@@ -1,13 +1,13 @@
 # QSP — Quant Strategy Platform / 量化策略平台
 
 QSP 采用 Monorepo、Modular Monolith 和 Application / Domain Event 架构。
-当前仅建立 M0-W01-B01 仓库骨架，尚无可构建或可启动的应用。
+当前已建立 M0-W02-B01 后端构建基线，尚无业务能力。
 
 ## 仓库目录
 
 | 路径 | 用途 / 当前状态 |
 |---|---|
-| `unx/` | 后端目录占位；M0-W02 建立构建基线 |
+| `unx/` | Java 25 / Spring Boot 4.1.1 后端构建基线 |
 | `unm/` | 前端目录占位；M0-W03 建立构建基线 |
 | `docker/` | 本地基础设施目录占位；M0-W04 引入 Compose |
 | `scripts/` | 脚本目录占位；M0-W05 引入验证脚本 |
@@ -16,16 +16,16 @@ QSP 采用 Monorepo、Modular Monolith 和 Application / Domain Event 架构。
 | `AGENTS.md` | 仓库执行规则 |
 | `PROJECT_STATUS.md` | 当前实施状态 |
 
-空目录通过 `.gitkeep` 保留，不代表已实现能力。
+仍为空的目录通过 `.gitkeep` 保留，不代表已实现能力。
 
 ## 后续批次的环境前提
 
-- 后端：Java 25 LTS、Maven Wrapper、Spring Boot 4.1.1、Spring Modulith 2.1.1；Java 设置与 Wrapper 创建属于 M0-W02。
+- 后端：Java 25 LTS、Maven Wrapper、Spring Boot 4.1.1、Spring Modulith 2.1.1；W02 已验证当前机器上的 Java 25.0.4 和 Wrapper。
 - 前端：Node.js 24 LTS、Vue 3、TypeScript、Vite 8；Node 设置属于 M0-W03。
 - 基础设施：Docker 运行时及 Compose、PostgreSQL 18.x、Redis 8.x；配置与运行验证属于 M0-W04。
 
-这些是正式目标基线，不是本机环境已验证的声明。W01 不安装或升级这些工具。
-Java 根包固定为 `com.qsp`，未来主类为 `com.qsp.QspApplication`。
+W03/W04 工具与服务尚未在对应批次验证。系统默认 Java 保持不变；后端命令需在当前 shell 临时选择 Java 25。
+Java 根包固定为 `com.qsp`，主类为 `com.qsp.QspApplication`。
 
 ## 当前快速开始与验证
 
@@ -42,9 +42,28 @@ git diff --check
 git check-ignore -v unx/target/probe unm/node_modules/probe unm/dist/probe .env docker/.env.local
 ```
 
-目前没有应用启动命令。后端构建/启动说明由 W02 补充，前端由 W03 补充，
-Compose 由 W04 补充，统一验证及 CI 由 W05 补充，构建身份与产物完整性由 W06 补充。
-当前不得把未运行的构建或测试记为 PASS。
+后端构建与启动（在仓库根目录）：
+
+```sh
+cd unx
+export JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.4-tem"
+export PATH="$JAVA_HOME/bin:$PATH"
+java -version
+javac -version
+./mvnw -version
+./mvnw test
+./mvnw verify
+./mvnw spring-boot:run
+```
+
+默认启动仅提供进程健康基线：`/actuator/health` 与 `/actuator/info`。默认配置暂不连接数据库；
+`local` profile 使用 `QSP_DB_URL`、`QSP_DB_USERNAME`、`QSP_DB_PASSWORD` 启用持久化自动配置，
+待 W04 提供 PostgreSQL 后再做容器集成验证。Flyway migration 路径为 `classpath:db/migration`，
+目前没有业务迁移或数据表。Actuator health 不表示交易就绪。
+
+前端由 W03 补充，Compose 由 W04 补充，统一验证及 CI 由 W05 补充，
+构建身份与产物完整性由 W06 补充。
+当前不得把未运行的集成验证记为 PASS。
 
 ## 安全默认值
 

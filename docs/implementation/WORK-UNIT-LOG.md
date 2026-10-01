@@ -77,3 +77,60 @@ Deferred: W02 Java/Wrapper/后端；W03 Node/前端；W04 Compose/Docker；W05 �
 Blockers: none.
 Deviations: none.
 Known Risks: 后续工具链及运行时尚未验证，见 RISK-REGISTER.md。
+
+## M0-W02-B01
+
+Date: 2026-10-01
+Source Revision (base): 32c8eef029a795963280d887d6279b5526e3a9eb
+Goal: 在 `unx/` 建立 Java 25 / Spring Boot 4.1.1 / Spring Modulith 2.1.1 后端构建基线。
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 确认 W01 已通过并授权 W02；Git 初始干净，`unx/` 仅有 `.gitkeep`，无后端代码、测试或迁移。
+仅当前 shell 设置 `JAVA_HOME=$HOME/.sdkman/candidates/java/25.0.4-tem` 和相应 `PATH`；`java -version` 为 Temurin 25.0.4 LTS，`javac -version` 为 25.0.4。
+
+Requirements: QSP-15C 第 29–55、342 节；QSP-00/01、QSP-12K/12N 与 QSP-15A/15B 的相关基线。
+单 Maven 工程、项目内 Wrapper、正确根包与主类、Actuator health/info、JUnit/context/Modulith 测试，
+Testcontainers 依赖、Flyway/jOOQ/PostgreSQL 依赖及最小配置。默认启动暂不连接外部数据库；
+`local` profile 用环境变量接入 PostgreSQL，迁移位置固定但尚无业务迁移。
+
+Verification (2026-10-01):
+
+| Level | 命令 / 检查 | 结果 |
+|---|---|---|
+| L1 | 临时 Java 25 环境中执行 `java -version`、`javac -version` | PASS：25.0.4 LTS / 25.0.4 |
+| L1 | `cd unx && ./mvnw -version` | PASS：项目内 Wrapper，Maven 3.9.14、Java 25.0.4 |
+| L2 | `cd unx && ./mvnw test` | PASS：3 tests，0 failures/errors/skips |
+| L2 | `cd unx && ./mvnw verify` | PASS：测试、jar 打包与 Boot repackage |
+| L2 | `cd unx && ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=18080` | PASS：Boot 4.1.1 默认配置启动；验证后停止 |
+| L2 | `curl` 本机 `/actuator/health`、`/actuator/info`、`/actuator/env` | PASS：200 `UP`、200、404 |
+| L3 | `git status --short`、`git diff --check`、文件清单、禁用依赖/包名及 `docs/QSP-*.md` 改动检查 | PASS：仅 W02 文件；无空白错误、禁用项或正式规范改动 |
+
+所有 Maven 命令均在临时 Java 25 环境中执行；首次引导用机器已有 `/usr/bin/mvn`
+一次性运行固定版本 `maven-wrapper-plugin:3.3.4:wrapper`，生成 Maven 3.9.14 Wrapper，
+未安装全局 Maven。因沙箱禁止写用户 Maven 缓存，使用 `/tmp/qsp-m2` 与
+`MAVEN_USER_HOME=/tmp/qsp-maven-home`；首次下载经执行权限审批访问 Maven Central。
+Wrapper 分发包 SHA-256 已写入属性文件。
+
+Environment failures preserved: 初次引导的默认 `~/.m2` 写入失败；改用 `/tmp` 后沙箱 DNS 被拒；
+`./mvnw test` 与 `verify` 的首次沙箱运行因缺少尚未缓存的依赖失败；启动 smoke 首次在沙箱中因
+禁止绑定本机 socket 失败。分类均为 ENVIRONMENT_FAILURE；经审批在允许网络/socket 的环境中
+使用同一版本与命令完成验证，未禁用或削弱测试。
+
+Files Created: `unx/pom.xml`、`unx/mvnw`、`unx/mvnw.cmd`、
+`unx/.mvn/wrapper/maven-wrapper.jar`、`unx/.mvn/wrapper/maven-wrapper.properties`、
+`unx/src/main/java/com/qsp/QspApplication.java`、`unx/src/main/resources/application.yml`、
+`unx/src/main/resources/application-local.yml`、`unx/src/main/resources/application-test.yml`、
+`unx/src/main/resources/db/migration/.gitkeep`、`unx/src/test/java/com/qsp/QspApplicationTest.java`、
+`unx/src/test/java/com/qsp/BackendBaselineTest.java`、
+`unx/src/test/java/com/qsp/architecture/ModularityTest.java`。
+Files Modified: `README.md`、`PROJECT_STATUS.md`、`docs/implementation/WORK-QUEUE.md`、
+`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`、
+`docs/implementation/KNOWN-DEVIATIONS.md`。Removed: `unx/.gitkeep`。
+
+Deferred: W03 前端；W04 Compose、PostgreSQL Testcontainers 与真实 Flyway/jOOQ 集成；
+W05 CI/验证命令；W06 构建身份。当前 Modulith 验证只覆盖已存在的根包，业务模块边界待 M1 建立。
+No business module, domain schema, Binance, AI, Live execution, H2, frontend or Compose was added.
+No formal `docs/QSP-*.md` file was modified. No commit was made.
+Deviations: none. Blockers: none. Remaining risk: 真实数据库集成与模块边界尚未验证，见风险登记。
+Ready For Review: YES — 仅 W02；停止等待 Human 审核。

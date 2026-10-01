@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: qsp-unx
+  autoconfigure:
+    # External persistence starts with the local profile after W04 provisions PostgreSQL.
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+      - org.springframework.boot.jooq.autoconfigure.JooqAutoConfiguration
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+qsp:
+  live-trading-enabled: false
