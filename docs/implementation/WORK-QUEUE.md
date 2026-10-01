@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已确认 M0-W05-B01 接受，远端 CI 通过；M0-W06-B01 已实施并待 Human 审核，M0-EXIT-B01 未执行。
+Operational next-work authority。Human 已确认 M0-W01 至 M0-W06 及此前最新推送的远端 CI 通过；M0-EXIT-B01 尝试 3 已修正 Playwright smoke 测试缺陷并完成退出回归，待 Human 审核。
 本表为 QSP-15C 第 6、338 节的执行投影，owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
@@ -10,8 +10,8 @@ Operational next-work authority。Human 已确认 M0-W05-B01 接受，远端 CI 
 | M0-W03-B01 | M0 | Frontend Build Baseline | P0 | R2 | M0-W01 | DONE（Human 已通过、提交并推送） |
 | M0-W04-B01 | M0 | PostgreSQL / Redis Compose | P0 | R2 | M0-W02 | DONE（Human 已通过、提交并推送） |
 | M0-W05-B01 | M0 | Verification / CI | P0 | R2 | M0-W02, M0-W03, M0-W04 | ACCEPTED（Human；远端 CI PASS） |
-| M0-W06-B01 | M0 | Build Identity / Dist Integrity | P0 | R2 | M0-W02, M0-W03, M0-W05 | READY_FOR_REVIEW（待 Human 审核） |
-| M0-EXIT-B01 | M0 | M0 Exit Review | P0 | R2 | M0-W01 至 M0-W06 | BACKLOG |
+| M0-W06-B01 | M0 | Build Identity / Dist Integrity | P0 | R2 | M0-W02, M0-W03, M0-W05 | DONE（Human 已通过） |
+| M0-EXIT-B01 | M0 | M0 Exit Review | P0 | R2 | M0-W01 至 M0-W06 | READY_FOR_REVIEW（尝试 3 通过；待 Human 审核） |
 
 W01 来源：QSP-00、QSP-15A、QSP-15B、QSP-15C 第 10–28、341、352 节；
 QSP-01/02 仅确认后端/前端命名与架构边界。

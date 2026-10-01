@@ -290,3 +290,42 @@ Verification: `scripts/verify-backend.sh` PASS：4 个单元测试及 1 个 Post
 Files: `scripts/check-obvious-secrets.sh`、`scripts/generate-backend-build-info.sh`、`scripts/verify-backend.sh`、`scripts/verify-frontend.sh`、`unx/src/main/java/com/qsp/BuildIdentityInfoContributor.java`、`unx/src/test/java/com/qsp/BuildIdentityInfoContributorTest.java`、`unm/package.json`、`unm/vite.config.ts`、`unm/scripts/*`、`unm/src/views/BootstrapView.vue`、`unm/src/bootstrap.test.ts`、`README.md` 及实施跟踪。正式 `docs/QSP-*.md` 未改；无 commit、部署、M0-EXIT 或 M1 工作。
 
 Deviations: none。Blockers: none。Remaining risk: 当前工作树为 DIRTY，CLEAN 产物须待 Human 审核/提交后的 CI 构建验证；本地沙箱内无法运行 Docker Testcontainers，宿主当前用户执行已通过。W06 待 Human 审核，不宣告 M0 ACCEPTED。
+
+## M0-EXIT-B01 — Milestone Exit Review
+
+Date: 2026-10-01
+Source Revision (reviewed): `0da3666a5f2d9423e723841135f83b2b7e4eb6d7`
+Status: REWORK_REQUIRED
+Risk: R2
+
+Entry: Human 确认 W01–W06 和最新推送的 GitHub Actions workflow 均通过。入口 `git status --short` 与 `--porcelain` 为空；仓库 `qsp`、`unm/`、`unx/`、README、AGENTS、实现追踪及 Wrapper/lockfile 均存在。先前追踪文件未反映 W06 Human 通过，现按本次 Human 确认更新。
+
+Attempt 1 (previous turn): BLOCKED / ENVIRONMENT_FAILURE。Codex 沙箱中 `docker info` 因 `/var/run/docker.sock` permission denied 失败；按 Human 指示停止，未将其归为 QSP 产品故障。
+
+Attempt 2: Human 在常规主机 Shell 独立验证 Docker daemon 和当前用户权限。Codex 沙箱内重试 `docker info`、`docker ps` 仍 permission denied，`docker compose version` 成功；申请并获得当前用户 Docker 执行权限后，`docker info`、`docker ps` 成功。未使用 sudo/root，未改变 Docker 配置、用户组或 daemon 自启状态。
+
+Verification: Java/javac 25.0.4、Maven Wrapper 3.9.14、Node 24.21.0、npm 11.19.0。`./mvnw verify` PASS（4 unit、1 PostgreSQL 18.6 Testcontainers IT，0 failures/errors/skips）；`scripts/verify-backend.sh` 与 `scripts/verify-all.sh` 均 PASS。前端 `npm ci`、lint、typecheck、Vitest 2 tests、Node hash test、Vite 8.3.2 build、`verify:dist` 与完整脚本均 PASS。Playwright `npm run test:e2e` 在获批上下文及现有 `/tmp/qsp-playwright-browsers` 中实际运行并 FAIL：`unm/tests/e2e/bootstrap.spec.ts:8` 期待旧文案 `Build identity pending M0-W06`，生产页实际显示真实构建身份。分类 TEST_DEFECT；未跳过或弱化测试。
+
+Infrastructure: Compose config PASS；PostgreSQL `18.6`、Redis `8.10.2` 运行并 Healthy，实际 `SHOW server_version` 与 `redis-cli INFO server` 匹配，端口仅绑定 localhost。`docker compose down` 后命名卷 `qsp-local_postgres_data` 保留。Compose 停止后 Testcontainers 仍独立启动 PostgreSQL `18.6` 并通过 Flyway 空迁移 smoke（独立临时端口 `32783` / `32785`，非 Compose `5432`）。
+
+Runtime/identity/safety: 后端 JAR 启动成功，`/actuator/health` UP、`/actuator/info` 仅含真实安全构建字段，`/actuator/env` 404。两端 build info 均指向本次 HEAD 且 CLEAN；重新计算的 backend/frontend SHA-256 身份、POM/dependency tree/lockfile SHA-256 均一致。Vite manifest、哈希 JS/CSS、dist 完整性 PASS，无公开 map、Service Worker、Workbox 或远程运行时脚本。明显凭据检查 PASS；默认 Live false、无业务/Live 实现。远端 CI 绿色由 Human 确认，仓库 workflow 两个 job 使用 Java 25/Node 24、只读权限且无自动重试。
+
+Environment notes: Maven Wrapper 首次写 `~/.m2` 遇沙箱只读，沿用 W05/W06 的 `/tmp` Maven 缓存；Playwright 首次在沙箱内无法启动本地预览服务，获批上下文中又因默认浏览器缓存缺失失败，设置已有 `/tmp` 浏览器缓存后用例运行并揭示真实 TEST_DEFECT。这些环境事件均未记作产品测试通过。
+
+Output: `M0-COMPLETION-REPORT.md`。唯一当前退出驳回项为 Playwright smoke TEST_DEFECT；M0 Exit 需返工，M0 仍 IN_PROGRESS，未进入 M1、未提交、未宣告 ACCEPTED。
+
+### M0-EXIT-B01 — Attempt 3 rework and resumed exit verification
+
+Date: 2026-10-01
+Source Revision: `0da3666a5f2d9423e723841135f83b2b7e4eb6d7`
+Status: READY_FOR_REVIEW（待 Human 审核；不代表 M0 ACCEPTED）
+
+Scope: 保留 Attempt 1 BLOCKED / ENVIRONMENT_FAILURE 与 Attempt 2 REWORK_REQUIRED / TEST_DEFECT 历史。先阅读现行 bootstrap 页面、Playwright 测试及 QSP-15C W06、QSP-14Q runtime identity 条款。仅修改 `unm/tests/e2e/bootstrap.spec.ts` 的旧占位文案断言，改为验证页面标题、引导文案及三个公开的运行时构建身份字段，采用值格式匹配而非固定 SHA 或 builtAt。未修改产品代码、正式规格、依赖或 CI。
+
+Verification: L1 单个 Playwright smoke PASS（1 test）。首次新正则未容纳模板首尾空白而失败，修正测试正则后 PASS；首次 L2 lint/Prettier 发现新测试格式问题，格式化后遇错即停重跑 L2：lint、typecheck、Vitest 2 tests、Node identity test、build、verify:dist、Playwright 1 test 全部 PASS。前两次调试失败未被记作通过、未重试以掩盖缺陷或延长超时。
+
+Full Exit: `scripts/verify-all.sh` PASS：Java/javac 25.0.4，Maven Wrapper 3.9.14，4 unit + 1 PostgreSQL 18.6 Testcontainers/Flyway IT，Node 24.21.0/npm 11.19.0，npm ci 323 packages，前端 lint/typecheck/test/build/verify:dist PASS。运行此入口时 Compose 已停止，Testcontainers 使用独立临时端口 32787。Docker 29.6.1/Compose v5.2.0 可用，Compose config PASS；随后 PostgreSQL 18.6/Redis 8.10.2 均 Healthy，实际运行版本匹配，最后 `down` 保留 `qsp-local_postgres_data`。后端 JAR health UP、info 只公开安全构建字段、env 404，进程已停止。
+
+Identity/Safety: 两端构建身份源修订为真实 HEAD，工作树因本次未提交改动如实为 DIRTY；重新计算身份哈希、POM/dependency tree/lockfile 哈希与输出一致。Vite manifest、内容哈希资源、dist integrity PASS；明显凭据检查 PASS；无公开 sourcemap、Service Worker、Workbox、远程运行时脚本、业务模块或 Live 订单能力。默认 Live false。CI workflow 未变；此前最新远端绿色由 Human 确认，本次未声称新远端 CI 结果。
+
+Tracking: 已更新 PROJECT_STATUS、WORK-QUEUE、MILESTONE-PLAN、RISK-REGISTER、KNOWN-DEVIATIONS 和 M0-COMPLETION-REPORT。无环境 blocker 或未解决的 M0 Exit 驳回项；剩余限制为改动未提交、远端 CI 对这些改动尚无新运行记录。未提交、未进入 M1、未宣告 M0 ACCEPTED。
