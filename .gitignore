@@ -1,0 +1,37 @@
+# Java / Maven output; Maven Wrapper remains trackable
+target/
+*.class
+
+# Node / Vite / test output; lockfiles remain trackable
+node_modules/
+dist/
+coverage/
+.vite/
+playwright-report/
+test-results/
+
+# Local configuration and private key material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Local logs and repository-local infrastructure data
+*.log
+logs/
+/docker/data/
+/docker/volumes/
+
+# IDE / OS metadata
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo

@@ -38,6 +38,8 @@ INDEX
 → only the directly relevant formal source specs
 ```
 
+Development baseline: `docs/QSP-00-开发总基线-v1.0.md`.
+
 The current Canonical specification set is the `v1.0` set stored in `docs/`.
 
 If formal specifications conflict:
@@ -1038,6 +1040,8 @@ Unless a formal later milestone explicitly changes it:
 LiveTradingControl = DISABLED
 ProductionSideEffectGuard = BLOCKED
 ```
+
+When introduced, keep `LIVE_TRADING_ENABLED=false` by default.
 
 Development, CI, acceptance, and ordinary local execution must remain safe by default.
 
