@@ -21,6 +21,6 @@ describe('frontend baseline', () => {
     })
 
     expect(wrapper.get('h1').text()).toBe('QSP Frontend Build')
-    expect(wrapper.text()).toContain('Build identity pending M0-W06')
+    expect(wrapper.text()).toContain('Build identity: UNKNOWN')
   })
 })

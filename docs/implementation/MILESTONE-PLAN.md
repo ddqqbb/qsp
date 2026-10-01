@@ -1,7 +1,7 @@
 # QSP Milestone Plan
 
 本文件简洁投影 QSP-15A 第 23 节和 QSP-15C，不改变正式语义。
-当前 Milestone：M0，IN_PROGRESS；M0-W05-B01 已获 Human 接受，下一批次 M0-W06-B01 为 READY、尚未启动。
+当前 Milestone：M0，IN_PROGRESS；M0-W05-B01 已获 Human 接受，M0-W06-B01 已完成实施并待 Human 审核。M0-EXIT-B01 尚未启动。
 默认按 M0 → M1 → … → M16 顺序实施；下表列出正式硬依赖。
 
 | Milestone | 目标 | 硬依赖 | 状态 |

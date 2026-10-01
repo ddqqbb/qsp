@@ -137,3 +137,24 @@ Live trading is disabled by default.
 PostgreSQL 是未来持久化权威，Redis 可重建且不具业务权威，前端状态不具业务权威。
 
 正式规范位于 `docs/QSP-*.md`；实现跟踪不能覆盖正式规范。
+
+# M0-W06 build evidence
+
+The repository verification entrypoints create build evidence in ignored output directories.
+`scripts/verify-backend.sh` writes `unx/target/qsp-build-info.json`,
+`unx/target/qsp-dependency-tree.txt`, and `unx/target/qsp-dependency-evidence.json`.
+`scripts/verify-frontend.sh` uses `npm ci`, builds full evidence in
+`unm/target/qsp-build-info.json`, a three-field public projection in
+`unm/dist/qsp-build-info.json`, and Vite's `.vite/manifest.json`, then runs
+`npm run verify:dist`.
+
+Build identity hashes are SHA-256 of ordered NUL-delimited UTF-8 stable fields.
+The backend inputs are source revision, tree state, Java/Maven/application versions,
+and the POM hash. Frontend inputs are source revision, tree state, Node/npm/Vite/
+application versions, and the committed `package-lock.json` hash. `builtAt` is UTC
+observation metadata and is excluded from both hashes. A source archive without Git
+is marked `UNKNOWN`; a Git checkout with uncommitted changes is marked `DIRTY`.
+Frontend builds in a Git checkout reject an uncommitted lockfile change.
+
+Deployment should revalidate `index.html`; content-hashed assets may be cached as
+immutable. The M0 verification does not publish or deploy either build.

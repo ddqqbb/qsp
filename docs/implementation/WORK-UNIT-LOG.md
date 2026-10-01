@@ -271,3 +271,22 @@ Ready For Review: YES — 仅 W05；停止，不执行 W06，不提交。
 
 Date: 2026-10-01
 Human decision: M0-W05-B01 ACCEPTED。W05 已提交并推送；已推送的 GitHub Actions `backend-quality` PASS、`frontend-quality` PASS、整体 workflow Success（由 Human 报告）。上方实施时“远端 CI NOT RUN”是当时状态，现已由该后续验证解决；RISK-REGISTER CI-01 关闭。M0 仍为 IN_PROGRESS，下一批次 M0-W06-B01 为 READY、尚未启动。本次仅更新追踪记录，未改源代码、CI 配置或正式规范。
+
+## M0-W06-B01
+
+Date: 2026-10-01
+Source Revision (base): a4db273a01d8fc8c365995c0eeb460e02d733387
+Status: COMPLETED_READY_FOR_REVIEW
+Risk: R2
+
+Entry: Human 确认 W01–W05 接受及 W05 远端 CI PASS，仅授权 W06。起始 `main...origin/main` 且工作树干净，已核对 QSP-15C W06 与 QSP-12N/14N/14Q；无 SPEC_CONFLICT。Java 25.0.4、Node 24.21.0、npm 11.19.0 已验证。Git 基准 SHA 如上；旧 `target/`/`dist/` 为忽略的本地输出，原代码无构建标识或 dirty 检测；锁文件已提交、Vite manifest 未启用、sourcemap 已关闭、无 Service Worker。
+
+Implementation: 后端验证入口生成 `target/qsp-build-info.json` 和 jar 内仅三项安全字段的资源，Actuator info 只公开 applicationVersion/sourceRevision/buildIdentityHash；Maven dependency tree 与 POM/树 SHA-256 证据放在 `target/`。前端 `npm ci` 继续以已提交 `package-lock.json` 为权威，Git checkout 中锁文件与 HEAD 不一致即失败；生产构建生成 Vite manifest、`unm/target/` 完整 build info，以及 `unm/dist/` 仅三项字段的公开投影，bootstrap 页仅读取该投影。`verify:dist` 检查 HTML、manifest 引用、全部 JS/CSS 的哈希文件名、无 map/SW/明显 fixture/远程脚本。前端验证入口还执行辅助性的已跟踪源码/配置明显凭据模式检查；此轻量检查不是完整 secret scanner。构建标识输入为固定顺序、NUL 分隔的 UTF-8 字段并取 SHA-256；`builtAt` 为 UTC 观测元数据，不参与哈希。未提交含时间戳产物。
+
+Verification: `scripts/verify-backend.sh` PASS：4 个单元测试及 1 个 PostgreSQL 18.6 Testcontainers IT，Maven verify 与 dependency:tree 均成功；`scripts/verify-frontend.sh` PASS：npm ci、lint、typecheck、2 个 Vitest 测试、1 个 Node hash 测试、Vite 构建、verify:dist。两端元数据记录真实 SHA 与 DIRTY；POM、锁文件和依赖树哈希与原文件重新计算一致。两次生成时 builtAt 改变而哈希不变。受控插入 `dist/assets/app.js` 使 verify:dist 非零失败，移除后重新 PASS。`git diff --check` PASS。
+
+失败记录：首次 Maven Wrapper 默认访问只读 `~/.m2`，沿用 `/tmp` Maven 缓存环境解决；初次新增 antrun 插件在沙箱中无法解析，改为不增加插件依赖的现有验证入口；首次后端 verify 在沙箱中因 Docker socket 权限失败，在当前用户宿主权限下同一入口 PASS，分类 ENVIRONMENT_FAILURE。前端旧占位文案测试及 lint/Prettier 问题由本批次修正，分类 REGRESSION_CAUSED_BY_BATCH。一次从 `unm/` 使用错误相对路径调用根验证脚本返回 127，分类 TEST_DEFECT，根目录重跑通过。以上失败未当作 PASS。
+
+Files: `scripts/check-obvious-secrets.sh`、`scripts/generate-backend-build-info.sh`、`scripts/verify-backend.sh`、`scripts/verify-frontend.sh`、`unx/src/main/java/com/qsp/BuildIdentityInfoContributor.java`、`unx/src/test/java/com/qsp/BuildIdentityInfoContributorTest.java`、`unm/package.json`、`unm/vite.config.ts`、`unm/scripts/*`、`unm/src/views/BootstrapView.vue`、`unm/src/bootstrap.test.ts`、`README.md` 及实施跟踪。正式 `docs/QSP-*.md` 未改；无 commit、部署、M0-EXIT 或 M1 工作。
+
+Deviations: none。Blockers: none。Remaining risk: 当前工作树为 DIRTY，CLEAN 产物须待 Human 审核/提交后的 CI 构建验证；本地沙箱内无法运行 Docker Testcontainers，宿主当前用户执行已通过。W06 待 Human 审核，不宣告 M0 ACCEPTED。

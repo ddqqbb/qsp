@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [vue()],
   build: {
     outDir: 'dist',
+    manifest: true,
     sourcemap: false,
   },
   test: {

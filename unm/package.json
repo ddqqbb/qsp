@@ -10,11 +10,12 @@
   "packageManager": "npm@11.19.0",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build",
+    "build": "bash scripts/build.sh",
+    "verify:dist": "node scripts/verify-dist-integrity.mjs",
     "preview": "vite preview",
     "lint": "eslint . && prettier --check .",
     "typecheck": "vue-tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node --test scripts/*.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
