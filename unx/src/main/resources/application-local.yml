@@ -5,3 +5,7 @@ spring:
     url: ${QSP_DB_URL}
     username: ${QSP_DB_USERNAME}
     password: ${QSP_DB_PASSWORD}
+  data:
+    redis:
+      host: ${QSP_REDIS_HOST:localhost}
+      port: ${QSP_REDIS_PORT:6379}

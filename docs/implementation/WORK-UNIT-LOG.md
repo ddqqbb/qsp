@@ -172,3 +172,65 @@ Forbidden Shortcut Check: 未改全局 Node、shell profile、后端行为、Com
 Deferred: W04 Compose；W05 统一验证脚本/CI；W06 正式 Build Identity、manifest 与产物完整性自动检查。当前仅对 W03 产物做人工路径/配置检查，不宣称 W06 已完成。
 Deviations: none. Blockers: none. Remaining risk: `npm ci` 显示 ESLint 9 和两个传递依赖的弃用提示；所选 ESLint 9 是当前 `eslint-plugin-vue` peer 兼容版本，后续版本治理应跟踪，不在 W03 越界升级。Playwright 浏览器位于临时目录，新的开发环境需按 README 安装。
 Ready For Review: YES — 仅 W03；停止，不执行 W04。
+
+## M0-W04-B01 — blocked preflight
+
+Date: 2026-10-01
+Source Revision (base): 355b6e1eb2ab4895a9c3fd3487daf64c54027bfa
+Goal: 建立 PostgreSQL 18.x / Redis 8.x 本地 Compose 基础设施与独立 Testcontainers smoke。
+Risk: R2
+Status: BLOCKED
+
+Entry: Human 确认 W03 已评审、接受、提交及推送，并仅授权 W04。Git 起始工作区干净；`docker/` 只有 `.gitkeep`。已检查 QSP-15C W04 第 87–111、344 节以及相关规范。未发现 SPEC_CONFLICT。
+
+Preflight (2026-10-01):
+
+| 检查 | 结果 |
+|---|---|
+| `git status --short --branch`、`git diff --stat` | PASS：`main...origin/main`，工作区干净 |
+| `ls -la docker` | PASS：仅 `.gitkeep` |
+| `docker --version` | PASS：Docker 29.6.1 |
+| `docker compose version` | PASS：Compose v5.2.0 |
+| `docker info --format ...`（沙箱内与当前用户宿主环境） | ENVIRONMENT_FAILURE：默认 socket `/var/run/docker.sock` 不存在，无法连接 daemon；当前用户宿主环境属于 `docker` 组，不使用 sudo/root |
+| `docker manifest inspect postgres:18.1` | PASS：公共镜像 manifest 可查询；这不证明实际 pull 或 daemon 权限 |
+| `timeout 20 docker manifest inspect redis:8.2.2` / image pull | ENVIRONMENT_FAILURE：manifest 查询超时（退出码 124）；daemon 不可用，无法进行实际 pull |
+
+QSP-15C 第 110 节要求 Docker 不可用时停止。故未创建 `docker/compose.yml`、`docker/README.md` 或 smoke 测试，未运行 Compose config/up/health/version/stop/restart、PostgreSQL/Redis 连接测试或 Testcontainers。无容器或服务由本次启动；最终 Compose 状态不可查询。无镜像 tag/digest 可作为本批次实施产物报告。未执行 `down -v` 或其他数据删除操作。
+
+Files Modified: `PROJECT_STATUS.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`（仅阻塞与已接受 W03 的跟踪）。Files Created: none。
+
+Failure Classification: ENVIRONMENT_FAILURE。Product failure: 未发现；产品配置尚未实施和验证。Deviations: none。Blocker: 当前用户需有可访问的 Docker daemon 才能继续 W04。Remaining risk: PostgreSQL/Redis 镜像拉取与运行时兼容性尚未验证。未执行 M0-W05，未修改 `docs/QSP-*.md`，未提交代码。
+
+## M0-W04-B01 — resumed execution
+
+Date: 2026-10-01
+Source Revision (base): 355b6e1eb2ab4895a9c3fd3487daf64c54027bfa
+Goal: 建立 PostgreSQL 18.x / Redis 8.x 本地 Compose 基础设施与独立 Testcontainers smoke。
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 在仓库外恢复 Docker daemon，明确要求恢复同一 W04 批次。前述 blocked preflight 记录保留。起始工作区仅有该阻塞记录的四份跟踪文件改动；`docker/` 仅有 `.gitkeep`。`systemctl is-active docker` 为 `active`；`docker version` 客户端/服务端均 29.6.1，`docker info`、`docker ps`、Compose v5.2.0 正常；`/var/run/docker.sock` 存在且当前用户可访问。未使用 sudo/root，未修改 Docker 服务状态。
+
+Implementation: `docker/compose.yml` 固定 `postgres:18.6`、`redis:8.10.2`；Compose 专用 bridge network、仅 `127.0.0.1` 的可覆盖端口、PostgreSQL 开发凭据环境覆盖、PostgreSQL 命名卷、无 Redis 持久化、双方健康检查。无固定全局 container name、admin UI、MQ、业务 Schema 或迁移。`docker/README.md` 与根 README 记录启动、健康、停止及删除本地数据警告。后端 `local` profile 增加 Redis host/port 环境配置（尚无 Redis client）；Maven Failsafe 在 `verify` 中执行 PostgreSQL 18.6 Testcontainers / Flyway / SQL smoke，独立于手动 Compose。Redis Testcontainers smoke 按 QSP-15C 第 102 节在 client 尚未初始化时 deferred。
+
+Images: `postgres:18.6` = `postgres@sha256:5a5a84b19854a9ffaa54082c166ff4ec27473a361e496e5ea167f298f2da9722`；`redis:8.10.2` = `redis@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee`。两者均已实际 `docker pull` 成功；运行服务版本分别为 PostgreSQL 18.6 与 Redis 8.10.2。
+
+Verification (2026-10-01):
+
+| Level | 命令 / 检查 | 结果 |
+|---|---|---|
+| L1 | `docker compose -f docker/compose.yml config -q`、`config --images` | PASS：配置有效，仅固定的两张镜像，无 `latest` |
+| L1 | `docker pull postgres:18.6`、`docker pull redis:8.10.2`、`docker image inspect` | PASS：镜像拉取及上述 digest 确认 |
+| L2 | `docker compose -f docker/compose.yml up -d --wait`、`ps`、`docker inspect` | PASS：两服务 healthy；宿主机仅 `127.0.0.1:5432/6379` 发布 |
+| L2 | `pg_isready`、`psql SHOW server_version`、`redis-cli ping`、`redis-cli INFO server` | PASS：PostgreSQL 接受连接、18.6；Redis PONG、8.10.2 |
+| L2 | 后端 `local` profile 指向 `127.0.0.1:5432` 启动，`curl /actuator/health` | PASS：Hikari 建立 PostgreSQL 连接，健康端点 `UP`；验证后后端正常停止 |
+| L2 | Java 25、Maven Wrapper 执行 `./mvnw -Dmaven.repo.local=/tmp/qsp-m2 verify` | PASS：3 个 unit tests、1 个 PostgreSQL Testcontainers IT；Flyway 执行 0 个业务迁移，SQL 查询确认 18.x |
+| L2 | `docker compose restart`、`up -d --wait`、`ps`、PostgreSQL/Redis 再连接 | PASS：重启后双方恢复 healthy；PostgreSQL 18.6，Redis PONG；public 业务表数量 0 |
+| L2 | `docker compose down`、`docker compose ps -a`、`docker ps --filter label=com.docker.compose.project=qsp-local`、`docker volume inspect` | PASS：最终无 QSP 容器，PostgreSQL 本地命名卷保留；未运行 `down -v` |
+| L3 | `git diff --check`、`git status --short --branch`、`git diff`、正式规范路径与禁止项检查 | PASS：无空白错误；改动仅限 W04 实施/跟踪，`docs/QSP-*.md` 未改，无 `latest` 或禁用服务 |
+
+During implementation, an initial `internal: true` network let both containers become healthy but prevented host port publication. Classification: REGRESSION_CAUSED_BY_BATCH；使用 Compose 专用 bridge network 修正，保留命名卷并重建，最终宿主机端口与 backend 连接验证通过。一次只读 SQL 检查因 shell 引号错误失败，分类 TEST_DEFECT；修正命令后返回 PostgreSQL 18.6 和 0 个 public 表。两项失败均保留在本记录，未作为 PASS 计数。与前述 Docker daemon 缺失的 ENVIRONMENT_FAILURE 是不同尝试。
+
+Files Created: `docker/compose.yml`、`docker/README.md`、`unx/src/test/java/com/qsp/infrastructure/PostgresInfrastructureIT.java`。Files Modified: `README.md`、`unx/pom.xml`、`unx/src/main/resources/application-local.yml`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`。Removed: `docker/.gitkeep`。
+
+Deviations: none。Blockers: none。Remaining risk: Redis client 尚未建立，因此没有 Redis Testcontainers smoke；真实业务 jOOQ Schema/SQL 集成属于后续批次。无真实 secret、业务表/迁移、Market/Strategy/Trading、M0-W05、正式规范改动或 commit。Human 审核控制 W04 接受；未宣告 M0 ACCEPTED。
