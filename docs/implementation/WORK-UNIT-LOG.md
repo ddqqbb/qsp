@@ -134,3 +134,41 @@ No business module, domain schema, Binance, AI, Live execution, H2, frontend or 
 No formal `docs/QSP-*.md` file was modified. No commit was made.
 Deviations: none. Blockers: none. Remaining risk: 真实数据库集成与模块边界尚未验证，见风险登记。
 Ready For Review: YES — 仅 W02；停止等待 Human 审核。
+
+## M0-W03-B01
+
+Date: 2026-10-01
+Source Revision (base): c9eed70697026c586b45c52f286605948b766e0c
+Goal: 在 `unm/` 建立 Vue 3 / TypeScript strict / Vite 8 / Node 24 的可重复前端构建基线。
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 确认 W02 已评审、验收、提交、推送并授权 W03；Git 初始干净，`unm/` 仅有 `.gitkeep`。无既有前端包管理器或实现须保留。仅当前 shell 通过 fnm 选择 Node 24；系统 `/usr/bin/node` 未改动。
+
+Requirements: QSP-15C 第 56–86、343、354 节；QSP-00/02、QSP-14Q 中直接相关的前端工具链、按需加载和产物安全要求。Vue Router 仅注册 `/`，Pinia 注册于入口，Element Plus 仅按需引入 `ElButton` 与样式，ECharts 仅锁定依赖而不加载。页面只表明 frontend build 可用和 W06 build identity 尚未建立，不包含业务数据、后端健康判断或命令能力。`package.json` 声明 Node 24/npm 11，不增加第二种版本管理文件。
+
+Verification (2026-10-01；全部 Node/npm 命令先在当前 zsh shell 激活 fnm v24.21.0):
+
+| Level | 实际命令 / 检查 | 结果 |
+|---|---|---|
+| L1 | `node --version`、`npm --version`、`which node`、`which npm` | PASS：v24.21.0 / 11.19.0；路径均为 fnm 临时 multishell |
+| L1 | `npm ls --depth=0` | PASS：Vue 3.5.43、Vite 8.3.2、TypeScript 5.9.3、Pinia 4.0.3、Vue Router 4.6.4、Element Plus 2.14.7、ECharts 6.1.0、Vitest 5.0.3、Playwright 1.63.0、ESLint 9.39.5、Prettier 3.9.9 |
+| L2 | `npm ci --no-audit --no-fund`（最终重新安装） | PASS：从 `package-lock.json` 安装 323 packages；无 peer 依赖绕过 |
+| L2 | `npm run lint` | PASS：ESLint 及 Prettier，无告警 |
+| L2 | `npm run typecheck` | PASS：vue-tsc，strict=true |
+| L2 | `npm run test` | PASS：1 test file，2 tests（app mount / router） |
+| L2 | `npm run build` | PASS：Vite 8.3.2，`dist/index.html` 与 hashed JS/CSS |
+| L2 | `npm run test:e2e` | PASS：Chromium headless，1 bootstrap smoke；本地 preview，不依赖 backend |
+| L2 | `find unm/dist -type f`、源文件和 HTML/构建配置检查 | PASS：dist 仅 HTML、hashed JS/CSS；无公开 `.map`、Service Worker、远程运行时脚本或 ECharts eager import |
+| L3（W03 收尾） | `git status --short`、`git diff --check`、改动范围及正式规范路径检查 | PASS：无空白错误；无 `docs/QSP-*.md`、后端、Compose 或后续批次实现改动 |
+
+Initial environment/test failures retained: 初次 `fnm env` 因 `/run/user/1000` 只读失败，改为当前 shell 临时 `XDG_RUNTIME_DIR=/tmp/qsp-fnm-runtime` 后验证通过（ENVIRONMENT_FAILURE）。首次锁文件解析发现 ESLint 10 与 `eslint-plugin-vue` peer 约束不兼容，固定 ESLint 9.39.5 后正常解析（依赖兼容问题，不使用 `--force`）。首次 lint 因格式检查失败，按 Prettier 格式化；首次 Vitest 因 Element Plus CSS 外部依赖解析失败，在 Vitest 中内联该依赖。首次 Playwright 在沙箱中无法启动本地 preview；获执行权限后发现浏览器未安装，下载匹配的 Chromium headless shell 到 `/tmp/qsp-playwright-browsers` 后通过。所有失败均已修复并重跑，不计作 PASS。
+
+Files Created: `unm/.env.example`、`unm/.prettierignore`、`unm/.prettierrc.json`、`unm/eslint.config.js`、`unm/index.html`、`unm/package.json`、`unm/package-lock.json`、`unm/playwright.config.ts`、`unm/tsconfig.json`、`unm/vite.config.ts`、`unm/src/App.vue`、`unm/src/main.ts`、`unm/src/style.css`、`unm/src/router/index.ts`、`unm/src/views/BootstrapView.vue`、`unm/src/bootstrap.test.ts`、`unm/tests/e2e/bootstrap.spec.ts`。
+Files Modified: `README.md`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`、`docs/implementation/KNOWN-DEVIATIONS.md`。Removed: `unm/.gitkeep`。
+
+Forbidden Shortcut Check: 未改全局 Node、shell profile、后端行为、Compose 或正式规范；未新增 Service Worker、公开生产 Source Maps、远程运行时 JS、真实 Secret、业务 UI、假交易数据或通用 POST retry；未提交 `node_modules`、未执行破坏性 Git 命令或 commit。
+
+Deferred: W04 Compose；W05 统一验证脚本/CI；W06 正式 Build Identity、manifest 与产物完整性自动检查。当前仅对 W03 产物做人工路径/配置检查，不宣称 W06 已完成。
+Deviations: none. Blockers: none. Remaining risk: `npm ci` 显示 ESLint 9 和两个传递依赖的弃用提示；所选 ESLint 9 是当前 `eslint-plugin-vue` peer 兼容版本，后续版本治理应跟踪，不在 W03 越界升级。Playwright 浏览器位于临时目录，新的开发环境需按 README 安装。
+Ready For Review: YES — 仅 W03；停止，不执行 W04。

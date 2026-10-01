@@ -1,14 +1,14 @@
 # QSP — Quant Strategy Platform / 量化策略平台
 
 QSP 采用 Monorepo、Modular Monolith 和 Application / Domain Event 架构。
-当前已建立 M0-W02-B01 后端构建基线，尚无业务能力。
+当前已建立 M0-W02-B01 后端和 M0-W03-B01 前端构建基线；尚无业务能力。
 
 ## 仓库目录
 
 | 路径 | 用途 / 当前状态 |
 |---|---|
 | `unx/` | Java 25 / Spring Boot 4.1.1 后端构建基线 |
-| `unm/` | 前端目录占位；M0-W03 建立构建基线 |
+| `unm/` | Vue 3 / TypeScript / Vite 8 前端构建基线 |
 | `docker/` | 本地基础设施目录占位；M0-W04 引入 Compose |
 | `scripts/` | 脚本目录占位；M0-W05 引入验证脚本 |
 | `docs/` | Canonical v1.0 正式规范 |
@@ -21,10 +21,10 @@ QSP 采用 Monorepo、Modular Monolith 和 Application / Domain Event 架构。
 ## 后续批次的环境前提
 
 - 后端：Java 25 LTS、Maven Wrapper、Spring Boot 4.1.1、Spring Modulith 2.1.1；W02 已验证当前机器上的 Java 25.0.4 和 Wrapper。
-- 前端：Node.js 24 LTS、Vue 3、TypeScript、Vite 8；Node 设置属于 M0-W03。
+- 前端：Node.js 24 LTS、npm 11、Vue 3、TypeScript、Vite 8；W03 在当前 shell 使用 fnm 选择 Node 24。
 - 基础设施：Docker 运行时及 Compose、PostgreSQL 18.x、Redis 8.x；配置与运行验证属于 M0-W04。
 
-W03/W04 工具与服务尚未在对应批次验证。系统默认 Java 保持不变；后端命令需在当前 shell 临时选择 Java 25。
+系统默认 Java 和 Node 保持不变；后端命令需在当前 shell 临时选择 Java 25，前端命令需临时选择 Node 24。
 Java 根包固定为 `com.qsp`，主类为 `com.qsp.QspApplication`。
 
 ## 当前快速开始与验证
@@ -61,8 +61,31 @@ javac -version
 待 W04 提供 PostgreSQL 后再做容器集成验证。Flyway migration 路径为 `classpath:db/migration`，
 目前没有业务迁移或数据表。Actuator health 不表示交易就绪。
 
-前端由 W03 补充，Compose 由 W04 补充，统一验证及 CI 由 W05 补充，
-构建身份与产物完整性由 W06 补充。
+前端构建与验证（在仓库根目录）：
+
+```sh
+cd unm
+export PATH="$HOME/.local/share/fnm:$PATH"
+eval "$(fnm env --shell zsh)"
+fnm use v24.21.0
+node --version
+npm --version
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm exec playwright -- install chromium --only-shell
+npm run test:e2e
+```
+
+若当前执行环境的 `XDG_RUNTIME_DIR` 只读，可在执行 `fnm env` 前临时设置可写的
+`XDG_RUNTIME_DIR`；无需修改 shell 配置或系统默认 Node。Playwright smoke 需要本机
+Chromium 浏览器及本地端口权限；浏览器安装命令只安装项目 Playwright 对应版本，
+可使用 `PLAYWRIGHT_BROWSERS_PATH` 指定缓存位置。Smoke 使用构建产物的 Vite preview，不依赖后端。
+`.env.example` 仅声明公开的 `VITE_API_BASE_URL`，当前 bootstrap 页面不连接 API。
+
+Compose 由 W04 补充，统一验证及 CI 由 W05 补充，构建身份与产物完整性由 W06 补充。
 当前不得把未运行的集成验证记为 PASS。
 
 ## 安全默认值
