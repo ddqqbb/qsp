@@ -266,3 +266,8 @@ CI workflow 尚未提交/推送，因此 GitHub hosted runner 上实际 job 结�
 Files Created: `scripts/check-toolchain.sh`、`scripts/verify-backend.sh`、`scripts/verify-frontend.sh`、`scripts/verify-all.sh`、`.github/workflows/ci.yml`。
 Files Modified: `README.md`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`、`docs/implementation/KNOWN-DEVIATIONS.md`。
 Ready For Review: YES — 仅 W05；停止，不执行 W06，不提交。
+
+### M0-W05-B01 — Human acceptance and remote CI
+
+Date: 2026-10-01
+Human decision: M0-W05-B01 ACCEPTED。W05 已提交并推送；已推送的 GitHub Actions `backend-quality` PASS、`frontend-quality` PASS、整体 workflow Success（由 Human 报告）。上方实施时“远端 CI NOT RUN”是当时状态，现已由该后续验证解决；RISK-REGISTER CI-01 关闭。M0 仍为 IN_PROGRESS，下一批次 M0-W06-B01 为 READY、尚未启动。本次仅更新追踪记录，未改源代码、CI 配置或正式规范。
