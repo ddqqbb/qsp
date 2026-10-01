@@ -329,3 +329,13 @@ Full Exit: `scripts/verify-all.sh` PASS：Java/javac 25.0.4，Maven Wrapper 3.9.
 Identity/Safety: 两端构建身份源修订为真实 HEAD，工作树因本次未提交改动如实为 DIRTY；重新计算身份哈希、POM/dependency tree/lockfile 哈希与输出一致。Vite manifest、内容哈希资源、dist integrity PASS；明显凭据检查 PASS；无公开 sourcemap、Service Worker、Workbox、远程运行时脚本、业务模块或 Live 订单能力。默认 Live false。CI workflow 未变；此前最新远端绿色由 Human 确认，本次未声称新远端 CI 结果。
 
 Tracking: 已更新 PROJECT_STATUS、WORK-QUEUE、MILESTONE-PLAN、RISK-REGISTER、KNOWN-DEVIATIONS 和 M0-COMPLETION-REPORT。无环境 blocker 或未解决的 M0 Exit 驳回项；剩余限制为改动未提交、远端 CI 对这些改动尚无新运行记录。未提交、未进入 M1、未宣告 M0 ACCEPTED。
+
+### M0-EXIT-B01 — Final post-commit confirmation and Human acceptance
+
+Date: 2026-10-01
+Accepted Revision: `61c58ba7b5e43cbe5a4340204e8be04477baf58c`
+Human decision: M0 ACCEPTED；M0-EXIT-B01 ACCEPTED。
+
+Final candidate was committed and pushed by Human. Post-commit verification on CLEAN working tree: corrected Playwright bootstrap smoke PASS（1/1）；`scripts/verify-all.sh` PASS（含 PostgreSQL 18.6 Testcontainers）；`npm run verify:dist` PASS。两端 BuildIdentity 的 sourceRevision 均等于接受的 HEAD，sourceTreeState 均为 CLEAN；确定性哈希、POM/dependency-tree/lockfile 哈希匹配。无公开 sourcemap、Service Worker、远程运行时 JS 或 blocker。针对该 revision 的 GitHub Actions PASS 由 Human 单独确认。
+
+保留先前 Attempt 1 BLOCKED / ENVIRONMENT_FAILURE、Attempt 2 REWORK_REQUIRED / TEST_DEFECT、Attempt 3 READY_FOR_REVIEW 原始记录。本次仅更新实现追踪状态；M1 NOT_STARTED，M1-W01-B01 READY 仅作为建议的下一批次，本次未执行。

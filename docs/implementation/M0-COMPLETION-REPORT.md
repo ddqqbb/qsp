@@ -2,9 +2,9 @@
 
 Date: 2026-10-01  
 Milestone: M0  
-Exit review state: **READY_FOR_REVIEW**  
-Ready For Review: **YES — awaiting Human review**  
-Source revision reviewed: `0da3666a5f2d9423e723841135f83b2b7e4eb6d7`  
+Exit review state: **ACCEPTED — Human decision**
+Accepted revision: `61c58ba7b5e43cbe5a4340204e8be04477baf58c`
+Earlier review revision: `0da3666a5f2d9423e723841135f83b2b7e4eb6d7`
 Attempt 1/2 entry working tree: CLEAN; attempt 3 entry includes the uncommitted attempt 2 tracking report
 
 ## Work Units and attempts
@@ -55,4 +55,10 @@ QSP-15C M0 rejection conditions were reviewed again. The Playwright smoke defect
 
 M0 has only engineering baselines; there are no business tables or business capabilities. Redis client smoke is deferred because no Redis client exists. Formal Spring Modulith declarations, QspClock, domain precision and API policies, Flyway business schema, jOOQ business generation, and idempotency persistence belong to M1 or later formal batches.
 
-Current blockers: none. The prior Docker sandbox failure and Playwright TEST_DEFECT remain in the attempt history, both resolved for this review. Remaining review consideration: attempt 3 files are uncommitted, so their remote CI result is not yet available; the local full regression passed and build identity correctly reports DIRTY. Recommended next milestone is M1 Architecture & Persistence Foundation **only after Human accepts M0**. M1 remains NOT_STARTED. Codex has not declared M0 ACCEPTED or started M1.
+At attempt 3, blockers were none; the prior Docker sandbox failure and Playwright TEST_DEFECT remained in the attempt history. At that time the files were uncommitted, so the report recorded DIRTY build identity and no new remote CI result. The final committed candidate and Human acceptance are recorded below. M1 remains NOT_STARTED.
+
+## Final post-commit confirmation and Human acceptance
+
+Final candidate `61c58ba7b5e43cbe5a4340204e8be04477baf58c` was checked with a CLEAN working tree before and after verification. The corrected Playwright bootstrap smoke passed (1/1). `scripts/verify-all.sh` passed, including PostgreSQL 18.6 Testcontainers, backend tests, frontend lint/typecheck/tests/build and dist integrity. Separate `npm run verify:dist` passed. Regenerated BackendBuildIdentity and FrontendBuildIdentity both recorded `sourceRevision` equal to the final HEAD and `sourceTreeState=CLEAN`; deterministic identity hashes, POM/dependency-tree/lockfile hashes and public frontend projection were verified. No public sourcemap, Service Worker or remote runtime JavaScript was found. No blockers remained. Human separately confirmed GitHub Actions PASS for the accepted revision.
+
+Human decision: **M0 ACCEPTED** and **M0-EXIT-B01 ACCEPTED** for the exact revision above. Attempts 1 (BLOCKED / ENVIRONMENT_FAILURE), 2 (REWORK_REQUIRED / TEST_DEFECT), and 3 (READY_FOR_REVIEW) remain part of the historical record. Suggested next work: M1-W01-B01 READY. M1 is NOT_STARTED; this tracking update does not execute it.

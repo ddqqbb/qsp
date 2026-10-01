@@ -1,12 +1,12 @@
 # QSP Milestone Plan
 
 本文件简洁投影 QSP-15A 第 23 节和 QSP-15C，不改变正式语义。
-当前 Milestone：M0，READY_FOR_REVIEW；M0-W01 至 M0-W06 已获 Human 通过，M0-EXIT-B01 尝试 3 已修复 Playwright smoke 测试缺陷并通过退出回归，待 Human 审核。详见 M0-COMPLETION-REPORT.md。
+当前 Milestone：M0，ACCEPTED（Human；revision `61c58ba7b5e43cbe5a4340204e8be04477baf58c`）。M0-EXIT-B01 已获 Human 接受；M1 保持 NOT_STARTED，建议后续批次 M1-W01-B01 为 READY。详见 M0-COMPLETION-REPORT.md。
 默认按 M0 → M1 → … → M16 顺序实施；下表列出正式硬依赖。
 
 | Milestone | 目标 | 硬依赖 | 状态 |
 |---|---|---|---|
-| M0 | Repository & Build Baseline | none | READY_FOR_REVIEW |
+| M0 | Repository & Build Baseline | none | ACCEPTED（Human；`61c58ba7b5e43cbe5a4340204e8be04477baf58c`） |
 | M1 | Architecture & Persistence Foundation | M0 | NOT_STARTED |
 | M2 | Market Data Foundation | M1 | NOT_STARTED |
 | M3 | Deterministic Strategy Runtime | M1, M2 | NOT_STARTED |
@@ -24,5 +24,5 @@
 | M15 | System Acceptance / Release Evidence | M13, M14 | NOT_STARTED |
 | M16 | Production Readiness & Go-Live Drill | M15 | NOT_STARTED |
 
-M12 不得成为确定性 Live 执行的可用性依赖。所有里程碑尚未获人工接受。
-M0 批次顺序及下一步状态见 WORK-QUEUE.md；M0 尚未获人工接受，M1 保持 NOT_STARTED。
+M12 不得成为确定性 Live 执行的可用性依赖。M0 已获人工接受；M1–M16 尚未获人工接受。
+M0 批次及下一步状态见 WORK-QUEUE.md；本次仅记录接受决定，不启动 M1。
