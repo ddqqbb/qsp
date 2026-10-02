@@ -566,3 +566,15 @@ Verification: 定向 `ApiFoundationMvcTest` 6/6 PASS，含真实 Logback 事件�
 ### M1-EXIT-B01 — Human acceptance and M2 queue transition
 
 Date: 2026-10-02。Human 确认 M1 已完成正式审核并 PASS，接受 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`。入口 `main`、`origin/main` 与该 revision 一致，工作树 CLEAN。M1 状态转为 ACCEPTED；M1-EXIT-B01 Attempt 1 仍为 REWORK_REQUIRED，Attempt 2 的 PASS / READY_FOR_REVIEW 及所有失败、环境记录完整保留。当前 Milestone 转为 M2，状态 NOT_STARTED；M2-W01-B01 为 READY / 下一批，尚未执行。M3 及以后保持 NOT_STARTED。本次仅修改跟踪文件，未修改生产代码、测试、构建配置或正式 `docs/QSP-*.md`，未提交。
+
+## M2-W01-B01 — Domain Value Objects & Kline
+
+Date: 2026-10-02。Base HEAD: `637890e`（M1 接受状态跟踪提交，包含接受 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`）。Risk: R2。Status: **COMPLETED_READY_FOR_REVIEW**；M2 IN_PROGRESS，M1 保持 ACCEPTED，M3 NOT_STARTED。
+
+Entry: 工作树 CLEAN；`market` 的 root/api/application/domain/internal 仅有 package-info，未有 Market 业务类型。读取 INDEX、15A、15B、15E、03A、03D、12K、12M、01 与 M1 时间/Decimal/模块约定；未发现本批 SPEC_CONFLICT。尝试创建本批分支时 `.git` refs 为只读，故改动保留在当前工作树且不提交。
+
+Scope: 新增 `MarketSymbol`（ASCII 大写 canonical、长度 1–32）、七种 `MarketInterval`（固定 external value、Duration、nextOpenTime）、自然键 `KlineKey`、仅 OPEN/CLOSED 的 `KlineState` 及不可变 `MarketKline`。Kline 构造校验时间、OHLC、量、成交笔数及 taker-buy base volume；所有价格/量保留原始 BigDecimal 精度和 scale；`sourceEventTime` 可空。UUID 是存储 ID，`key()` 只含 symbol/interval/openTime。ArchUnit 增加 Market domain 仅依赖 JDK 和自身包的约束。没有 B02 公开契约、Binance DTO/适配、迁移、SQL、Repo、网络或处理用例。
+
+Verification: Java 25.0.3；定向 14/14 PASS；`./mvnw test` 44/44 PASS；首次受限 `verify` 的 44 个单元测试通过但 Docker socket 不可访问，3 个 Testcontainers 类未启动，归类 ENVIRONMENT_FAILURE；获准当前用户 Docker 上下文重跑同一 `verify` 后 44/44 单元及 12/12 PostgreSQL 18.6 集成测试 PASS，包括 Modulith、Flyway 和 jOOQ 生成一致性。首次 Maven Wrapper 访问默认只读 `~/.m2` 失败，改用既有 `/tmp/qsp-maven-home` 与 `/tmp/qsp-m2`，归类 ENVIRONMENT_FAILURE。未跳过或弱化测试。
+
+Files Created: `unx/src/main/java/com/qsp/market/domain/` 下五个领域类型；`unx/src/test/java/com/qsp/market/domain/` 下五个聚焦单元测试。Files Modified: `LayerArchitectureTest.java`、`PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`、`RISK-REGISTER.md`。无正式规格或数据库 schema 修改。Deviation: none。Blocker: none。Remaining risk: QSP-03A §62 的 openTime/interval UTC 边界对齐须在后续 REST/WS Adapter 完成，见 `M2-DOM-01`。下一批 M2-W01-B02 仅在 Human Review 后开始；本次停止。

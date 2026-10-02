@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。当前 M2 NOT_STARTED；M2-W01-B01 为下一 READY 批次，本次未执行。
+Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。当前 M2 IN_PROGRESS；M2-W01-B01 已完成并待 Human Review。
 M0/M1 队列分别投影 QSP-15C/QSP-15D；M2 下一批投影 QSP-15E。owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
@@ -20,6 +20,7 @@ M0/M1 队列分别投影 QSP-15C/QSP-15D；M2 下一批投影 QSP-15E。owner �
 | M1-W06-B01 | M1 | API Error / Request Context / Cursor Foundation | P0 | R2 HIGH | M1-W05 | ACCEPTED（Human；`334e29b0341120e25750016b84486e7ab3d24bec`；远端 CI PASS） |
 | M1-W07-B01 | M1 | PostgreSQL HTTP Idempotency Infrastructure | P0 | R3 CRITICAL | M1-W05/W06 | ACCEPTED（Human；`8106b7ca26e47500c26e323ca03c351bdc6f403b`；远端 CI PASS，Human 报告） |
 | M1-EXIT-B01 | M1 | Milestone Exit Review | P0 | R2 HIGH | M1-W01 至 M1-W07 | ACCEPTED（Human Review PASS；M1 `45cc5989d4419c85abe7265ceb860e3575948e2b`；Attempt 1 REWORK_REQUIRED、Attempt 2 PASS / READY_FOR_REVIEW 历史保留） |
-| M2-W01-B01 | M2 | Domain Value Objects & Kline | P0 | R2 | M1 ACCEPTED | READY（下一批；尚未执行） |
+| M2-W01-B01 | M2 | Domain Value Objects & Kline | P0 | R2 | M1 ACCEPTED | COMPLETED_READY_FOR_REVIEW（待 Human 审核） |
+| M2-W01-B02 | M2 | Public Contracts & Status Types | P0 | R2 | M2-W01-B01 Human Review | WAITING（下一批；尚未执行） |
 
-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M3 及以后仍 NOT_STARTED。下一步 M2-W01-B01 已排队但尚未执行；本次仅更新跟踪状态。ACCEPTED 仅由 Human 决定。
+W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M3 及以后仍 NOT_STARTED。下一步 M2-W01-B02 仅在本批 Human Review 后执行。ACCEPTED 仅由 Human 决定。
