@@ -3,6 +3,7 @@ package com.qsp.market.internal.persistence;
 import com.qsp.common.time.QspClock;
 import com.qsp.market.api.MarketQueryService;
 import com.qsp.market.application.MarketKlineRepository;
+import com.qsp.market.application.ProcessMarketKlineUseCase;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.jooq.DSLContext;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -22,5 +23,10 @@ public class MarketPersistenceConfiguration {
     @Bean
     MarketQueryService marketQueryService(MarketKlineRepository repository) {
         return new PostgresMarketQueryService(repository);
+    }
+
+    @Bean
+    ProcessMarketKlineUseCase processMarketKlineUseCase(MarketKlineRepository repository, MeterRegistry meters) {
+        return new ProcessMarketKlineUseCase(repository, meters);
     }
 }

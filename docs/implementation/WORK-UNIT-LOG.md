@@ -768,3 +768,29 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | Initial L1 | shell 默认 Java 8，设置项目要求的 Java 25 后编译通过；受限沙箱拒绝本地 ServerSocket 绑定，获准当前用户上下文重跑全部 mock PASS | ENVIRONMENT_FAILURE |
 
 Files: 修改 Binance WebSocket gateway、配置、B01 WebSocket/配置测试；新增局部退避、调度器及聚焦测试；更新 `BINANCE-MARKET-GATEWAY.md` 与实施跟踪。Deviation: none。Blocker: none。Remaining risk: 重连仅代表传输恢复，W07 须执行 gap 检查/REST 恢复/对账，见 `M2-BINANCE-WS-02`。下一批 M2-W05-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
+
+### M2-W04-B02 — Human acceptance
+
+Date: 2026-10-02。Human 确认 M2-W04-B02 已通过审核、提交推送为 `387aa9d`，远端 CI PASS；M2-W05-B01 入口 `main...origin/main` 工作树 CLEAN。原环境失败历史保留。
+
+## M2-W05-B01 — ProcessMarketKlineUseCase
+
+Date: 2026-10-02
+Source Revision (base): `387aa9d` (`main` = `origin/main`)
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: M1 ACCEPTED、M2 IN_PROGRESS、M2-W01-B01/B02、M2-W02-B01/B02、M2-W03-B01/B02、M2-W04-B01/B02 均由 Human 接受。入口工作树 CLEAN。读取 INDEX、15A/15B/15E、03A–03D、03E 恢复边界、12K/12M 相关条款及现有 Market Repository/网关/架构测试；无 SPEC_CONFLICT。
+
+Scope: 新增 Market Application 的 `ProcessMarketKlineUseCase`、结构化结果、稳定 action/reason enum 和带原因码的异常。显式 policy 与 envelope 经同一 Repository port 原子写入；九种 `KlineWriteResult.Outcome` 直接映射，不做二次查询或应用层状态机。`persisted` 表示权威数据库事实与结果一致，`changed` 另示本次行变更；首次关闭仅取 Repository 结果。应用层持有 `@Transactional`，保留 ingress 关联 ID 与上下文。B01 的 `closedEventCreated` 始终 false，无正式事件发布。新增低基数指标、冲突/失败分类日志、处理文档及架构规则；无 schema/jOOQ、Strategy/Trading、恢复编排或 Readiness 修改。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | 处理器映射/策略/无效入参/持久化失败/指标及 ArchUnit 定向 PASS；PostgreSQL 处理器 4 项集成 PASS，含回滚与同键 CLOSED 并发 | PASS |
+| L2 | W02 Repository/并发、Binance REST 与 WebSocket/reconnect 包含于全量回归，全部 PASS | PASS |
+| L3 | `./mvnw test` — 89/89 PASS；最终 `./mvnw verify` — 90/90 单元 + 34/34 PostgreSQL 集成 PASS；Flyway validate、jOOQ 一致性、Spring Modulith PASS | PASS |
+| Initial L1/L3 | 受限沙箱 Docker socket 和本地 mock 端口被拒；获准当前用户上下文重跑通过 | ENVIRONMENT_FAILURE |
+
+Files: 新增五个 Market Application 生产类型、两个处理器测试、`MARKET-KLINE-PROCESSING.md`；修改 Market 持久化配置、架构测试和实施跟踪。Deviation: none。Blocker: none。Remaining risk: 正式 Closed Event 与 Live 边界仍由 B02/W07 实现，见 `M2-PROCESS-01`。下一批 M2-W05-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
