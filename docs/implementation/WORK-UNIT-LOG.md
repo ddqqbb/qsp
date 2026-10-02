@@ -428,3 +428,32 @@ Files Created: `unx/src/main/java/com/qsp/common/time/QspClock.java`、`unx/src/
 Files Modified: `unx/src/test/java/com/qsp/architecture/LayerArchitectureTest.java`、`unx/src/test/java/com/qsp/architecture/ModularityTest.java`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`。
 
 No business behavior, schema, API endpoint, financial policy, NTP, exchange offset, ClockHealth, ClockSafety or later batch was added. No `docs/QSP-*.md` changed. No `Thread.sleep` in deterministic time tests. No commit. Deviations: none. Blockers: none. Remaining risks: 当前架构规则针对 domain/application 包，后续实际业务类进入时持续由门禁验证；PostgreSQL 实际时间列映射留待 W05。M1 保持 IN_PROGRESS，M2 保持 NOT_STARTED。下一批 M1-W04-B01 仅在 W03 Human Review 后执行。
+
+### M1-W03-B01 — Human acceptance
+
+Date: 2026-10-02。Human 确认 M1-W03-B01 已通过审核、提交推送，远端 CI 绿色；M1-W04-B01 入口 HEAD 为 `4ad1f097efb80bb5a95c56fbe007e92a51538c64`，工作树 CLEAN。状态更新为 ACCEPTED；原实施及失败历史保留。
+
+## M1-W04-B01 — Decimal / JSON Financial Representation Policy
+
+Date: 2026-10-02
+Source Revision (base): `4ad1f097efb80bb5a95c56fbe007e92a51538c64`
+Risk: R3 CRITICAL
+Status: COMPLETED_READY_FOR_REVIEW（待 Human 审核）
+
+Entry: W03 已获 Human 接受，提交推送且远端 CI 绿色；入口 `main` 工作树 CLEAN。生产源码无 BigDecimal、double/Double、float/Float、setScale、Jackson 自定义或 OpenAPI 工具。现有 Spring 管理的 `JsonMapper` 已覆盖 Instant JSON。使用 Java 25.0.4、仓库 Maven Wrapper。
+
+Scope: 新增 `DecimalStrings`，以 `^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$` 严格解析并用纯十进制格式输出；零与负零 canonical 为 `"0"`，非零保留 scale。新增 Spring 自动注册的 Jackson Decimal 模块，对 BigDecimal 输出 JSON 字符串、仅接受 JSON 字符串输入。正反测试覆盖高精度、JS 不安全范围、非法词法、JSON 数字、科学计数法和 Instant 回归。`DECIMAL-CONVENTIONS.md` 记录 Java/SQL/API 表示与未来 OpenAPI 方向。无业务对象、schema、全局 scale/舍入或 OpenAPI 依赖。
+
+Verification（Java 25.0.4、仓库 Maven Wrapper、已有 `/tmp/qsp-m2` 缓存）：
+
+| Level | Command / check | Result |
+|---|---|---|
+| L1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 -Dtest=DecimalRepresentationTest,TimeFoundationTest test` | PASS：9/9，包含 Decimal 正反路径和 Instant 回归 |
+| L2 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 test` | PASS：22/22，含 W01/W02 架构、W03 QspClock 回归 |
+| L3 attempt 1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 verify` | ENVIRONMENT_FAILURE：22 个单元测试 PASS；沙箱拒绝 Docker socket，PostgreSQL Testcontainers 无法启动 |
+| L3 attempt 2 | 相同 `verify` 命令，在获准 Docker socket 的执行上下文运行 | PASS：22 个单元测试及 PostgreSQL 18.6 Testcontainers/Flyway 集成测试 1/1 |
+
+Architecture guard: 未添加针对空金融包的虚假规则；没有具体金融类可界定可靠的字段范围。后续模块引入金融字段时添加窄规则，记为 M1-DEC-01。OpenAPI：仓库无生成工具，本批不适用。偏差：无。Blockers：无。残留风险：同一 Spring JSON mapper 若未来用于非 API BigDecimal 文档，应审查表示合同。未提交、未改 `docs/QSP-*.md`。M1 保持 IN_PROGRESS，M2 保持 NOT_STARTED；下一批 M1-W05-B01 仅在 Human Review 后执行。
+
+Files Created: `unx/src/main/java/com/qsp/common/decimal/DecimalStrings.java`、`unx/src/main/java/com/qsp/common/decimal/package-info.java`、`unx/src/main/java/com/qsp/infrastructure/decimal/DecimalJsonModule.java`、`unx/src/test/java/com/qsp/DecimalRepresentationTest.java`、`docs/backend/DECIMAL-CONVENTIONS.md`。
+Files Modified: `PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`。

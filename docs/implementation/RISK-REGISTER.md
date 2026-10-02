@@ -15,5 +15,6 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | EXIT-ENV-01 | M0 Exit 尝试 1 中 Codex 沙箱拒绝访问 Docker socket | M0-EXIT-B01 | CLOSED：尝试 2 获批当前用户执行权限后 `docker info`、`docker ps`、Compose、Testcontainers 均通过 | 保留首次 ENVIRONMENT_FAILURE / BLOCKED 记录；未用 sudo/root，未更改 Docker 配置 |
 | EXIT-TEST-01 | 尝试 2 Playwright smoke 仍断言 W06 前的 `Build identity pending M0-W06` 文案 | M0-EXIT-B01 | CLOSED：尝试 3 修正测试并通过 L1/L2 和退出回归 | 保留 REWORK_REQUIRED / TEST_DEFECT 历史；现断言运行时三个构建身份字段，无固定 SHA、时间戳或重试 |
 | M1-ARCH-01 | 当前业务模块仍是包元数据骨架，尚无真实业务依赖可验证 | M1-W02 及后续业务批次 | OPEN / 非 W02 阻塞 | `verify()` 与 ArchUnit 已接入 CI 测试生命周期；独立负向夹具证明违规被检出，后续每批持续运行架构门禁 |
+| M1-DEC-01 | 当前没有具体金融类，无法用包范围规则证明未来所有金融字段不使用二进制浮点 | M1-W04 及后续金融批次 | OPEN / 非 W04 阻塞 | 先以 DecimalString 基础、正反测试和文档固定表示；后续具体金融模块出现时增加窄范围架构门禁 |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。

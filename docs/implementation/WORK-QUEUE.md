@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已接受 M0 与 M0-EXIT-B01，接受 revision 为 `61c58ba7b5e43cbe5a4340204e8be04477baf58c`。Human 已确认 M1-W01-B01、M1-W02-B01 通过审核、提交推送且远端 CI 绿色。M1-W03-B01 已完成本地验证，等待 Human 审核；下一批次为 M1-W04-B01，仅在本批审核后执行。
+Operational next-work authority。Human 已接受 M0、M1-W01-B01、M1-W02-B01 与 M1-W03-B01，均已提交推送且远端 CI 绿色。M1-W04-B01 本地实施与验证完成，等待 Human 审核；M1-W05-B01 仅在本批审核后执行。
 本表为 QSP-15C 第 6、338 节的执行投影，owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
@@ -14,9 +14,9 @@ Operational next-work authority。Human 已接受 M0 与 M0-EXIT-B01，接受 re
 | M0-EXIT-B01 | M0 | M0 Exit Review | P0 | R2 | M0-W01 至 M0-W06 | ACCEPTED（Human；`61c58ba7b5e43cbe5a4340204e8be04477baf58c`） |
 | M1-W01-B01 | M1 | Module Skeleton | P0 | R2 | M0 ACCEPTED | ACCEPTED（Human；`ed5304354510c2f622f065cfeadf8f91d23782a5`；远端 CI PASS） |
 | M1-W02-B01 | M1 | Spring Modulith Boundary Tests | P0 | R2 | M1-W01 ACCEPTED | ACCEPTED（Human；`25c36f93a4ffe0f05ac5b3599414e01aab487992`；远端 CI PASS） |
-| M1-W03-B01 | M1 | QspClock | P0 | R2 | M1-W02 ACCEPTED | COMPLETED_READY_FOR_REVIEW（待 Human 审核） |
-| M1-W04-B01 | M1 | Decimal / JSON Financial Representation Policy | P0 | R2 | M1-W03 Human Review | NEXT（未执行） |
+| M1-W03-B01 | M1 | QspClock | P0 | R2 | M1-W02 ACCEPTED | ACCEPTED（Human；`4ad1f097efb80bb5a95c56fbe007e92a51538c64`；远端 CI PASS） |
+| M1-W04-B01 | M1 | Decimal / JSON Financial Representation Policy | P0 | R3 CRITICAL | M1-W03 ACCEPTED | COMPLETED_READY_FOR_REVIEW（待 Human 审核） |
+| M1-W05-B01 | M1 | Flyway / jOOQ / Persistence Foundation | P0 | R3 | M1-W02/W03/W04 | NEXT（仅在 W04 Human Review 后执行） |
 
-W03 来源：QSP-01、QSP-12M、QSP-12K、QSP-15A、QSP-15B、QSP-15D；当前批次仅实施时间基础。
-W04 按 QSP-15D 的独立批次执行，不在本批次展开。
+W04 仅实施 Decimal/JSON 表示基础。W05 的数据库映射不在本批次展开。
 队列 COMPLETED_READY_FOR_REVIEW 表示本地实施完成、尚待 Human 审核；ACCEPTED 仅由 Human 决定。
