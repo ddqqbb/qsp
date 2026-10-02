@@ -512,3 +512,33 @@ Files Created: `unx/src/main/java/com/qsp/infrastructure/web/`（11 个传输类
 Files Modified: `unx/src/test/java/com/qsp/architecture/LayerArchitectureTest.java`、`unx/src/test/java/architecturefixture/rules/market/web/MarketController.java`、`PROJECT_STATUS.md` 与 implementation 跟踪文件。
 
 No business endpoints, auth/RBAC, Actor authority, idempotency persistence, ETag workflow, offset framework, production order or formal `docs/QSP-*.md` changes. No commit. Deviations: none. Blockers: none. Remaining risks: 业务 Cursor 的筛选/排序绑定与端点合同尚未存在；异步上下文传播留待所属批次，见 RISK-REGISTER。M1 IN_PROGRESS，M2 NOT_STARTED；下一批 W07 仅在本批 Human Review 后执行。
+
+### M1-W06-B01 — Human acceptance
+
+Date: 2026-10-02。Human 确认 M1-W06-B01 已通过审核、提交推送，远端 CI 绿色；接受 revision `334e29b0341120e25750016b84486e7ab3d24bec`。原实施及验证历史保留；W07 入口工作树 CLEAN。
+
+## M1-W07-B01 — PostgreSQL HTTP Idempotency Infrastructure
+
+Date: 2026-10-02。Base revision: `334e29b0341120e25750016b84486e7ab3d24bec`。Risk: R3 CRITICAL。Status: COMPLETED_READY_FOR_REVIEW（待 Human 审核）。
+
+Entry: Human 确认 W06 已接受、提交推送且远端 CI 绿色；Git 初始干净。读取 AGENTS、INDEX、15A/15B/15D、12I、12H、05D、10C、12K 的当前批相关内容，核对 W05 的 Flyway/jOOQ 生成、W06 的请求上下文/错误合同、时间/Decimal 与既有测试。无 SPEC_CONFLICT。
+
+Scope: V002 仅新增技术表 `http_idempotency_record`，含 `(operation_id, idempotency_key)` 唯一约束、64 KiB 数据库快照界限及过期/状态索引；列中保存原 key 的 SHA-256 摘要。显式 `IdempotentCommandExecutor` 只执行 LOCAL_ATOMIC，单 PostgreSQL 事务内占位、调用纯本地 handler、写入最多 64 KiB 的安全 JSON 逻辑响应并提交。类型化请求指纹使用 SHA-256、稳定字段顺序、UTF-8、带类型标记和 BigDecimal 规范值。终态同键重放，异请求冲突；提交的 IN_PROGRESS 不自动接管，EXTERNAL_AMBIGUOUS 无通用重执。DOMAIN_RECOVERABLE / EXTERNAL_AMBIGUOUS 仅有执行类别与恢复契约。默认保留 7 天、可配置且上限 30 天，无清理 Job。W05 机制生成 jOOQ 源码，W06 错误 envelope 加入幂等错误映射。仅在测试中加入技术 HTTP 适配器；无业务 Endpoint、业务表或外部网络动作。
+
+Verification（Java 25.0.4、项目 Maven Wrapper、`/tmp/qsp-m2`、获准 Docker socket）：
+
+| Level | Command / check | Result |
+|---|---|---|
+| L1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 -Dtest=IdempotencyPrimitivesTest test` | PASS：3/3，key 格式/长度、类型化指纹、快照界限与 secret 字段拒绝 |
+| L1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 -Dit.test=HttpIdempotencyIT verify` | PASS：9/9 PostgreSQL 测试，含并发、事务回滚、终态重放、冲突、stale policy、唯一作用域、TIMESTAMPTZ/revision/过期查询、测试 HTTP 适配器和 local profile 真实接线 |
+| Generation | `scripts/generate-jooq.sh`（`MAVEN_OPTS=-Dmaven.repo.local=/tmp/qsp-m2`） | PASS：Flyway V001+V002 后从 PostgreSQL 18.6 生成；第二次生成无源码差异 |
+| L2 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 test` | PASS：32/32 单元测试，含 W01–W06 回归 |
+| L3 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 verify` | PASS：32/32 单元测试，11/11 PostgreSQL 集成测试（W07 9、jOOQ 一致性 1、W05 基线 1） |
+| Closeout | `git diff --check`、正式 QSP 规格改动检查、禁止快捷路径检查 | PASS：无空白错误、无正式规格改动、无 Redis authority/业务表/通用重试/外部副作用执行 |
+
+失败历史与分类：首次 Maven 调用写只读 `~/.m2` 失败，改用既有 `/tmp` 缓存，ENVIRONMENT_FAILURE。首次定向单元测试中私有 record 访问失败，修正类型化访问器，REGRESSION_CAUSED_BY_BATCH。首次 Testcontainers 沙箱运行无法访问 Docker socket，获准上下文运行后通过，ENVIRONMENT_FAILURE。首次 PostgreSQL 定向测试发现过期 IN_PROGRESS 错误优先级与跨测试计数断言错误，分别修正实现和测试，REGRESSION_CAUSED_BY_BATCH / TEST_DEFECT。首次全量 verify 发现 W05 旧测试假设 Flyway 历史只有一行，修正为指定 V001 并断言两次迁移，TEST_DEFECT triggered by this migration。新增真实 local profile 接线测试先因测试启动配置优先级导致错误 URL（TEST_DEFECT），修正测试参数后发现 `@ConditionalOnBean` 评估时序漏注册执行器（REGRESSION_CAUSED_BY_BATCH）；改用数据源 URL 条件后通过。所有失败均保留报告，未通过自动重试、跳过或弱化断言获得绿灯。
+
+Files Created: `unx/src/main/resources/db/migration/V002__http_idempotency.sql`、`unx/src/main/java/com/qsp/infrastructure/idempotency/`、两份 W07 测试、`docs/backend/HTTP-IDEMPOTENCY.md`、两份新 jOOQ 表/记录生成文件。
+Files Modified: jOOQ 顶层生成引用四份、`ApiExceptionHandler`、W05 两份迁移相关测试、`PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`、`RISK-REGISTER.md`。
+
+Deviations: none。Blockers: none。Remaining risks: 尚无真实业务 adapter 可验证其对安全响应、类型化 command 和事务内无网络调用的遵守；未实现保留清理/墓碑治理。见 RISK-REGISTER。未提交、未改 `docs/QSP-*.md`。M1 IN_PROGRESS，M2 NOT_STARTED。下一批 M1-EXIT-B01 仅在本批 Human Review 后执行，本次不执行。

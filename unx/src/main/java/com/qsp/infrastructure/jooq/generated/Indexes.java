@@ -5,6 +5,7 @@ package com.qsp.infrastructure.jooq.generated;
 
 
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
+import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 
 import org.jooq.Index;
 import org.jooq.OrderField;
@@ -20,4 +21,6 @@ public class Indexes {
     // -------------------------------------------------------------------------
 
     public static final Index FLYWAY_SCHEMA_HISTORY_S_IDX = Internal.createIndex(DSL.name("flyway_schema_history_s_idx"), FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, new OrderField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.SUCCESS }, false);
+    public static final Index HTTP_IDEMPOTENCY_EXPIRES_IDX = Internal.createIndex(DSL.name("http_idempotency_expires_idx"), HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, new OrderField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.EXPIRES_AT }, false);
+    public static final Index HTTP_IDEMPOTENCY_STATE_CREATED_IDX = Internal.createIndex(DSL.name("http_idempotency_state_created_idx"), HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, new OrderField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.STATE, HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.CREATED_AT }, false);
 }

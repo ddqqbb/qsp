@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已接受 M0 及 M1-W01-B01 至 M1-W05-B01，均已提交推送且远端 CI 绿色。M1-W06-B01 本地实施与验证完成，等待 Human 审核；M1-W07-B01 仅在本批审核后执行。
+Operational next-work authority。Human 已接受 M0 及 M1-W01-B01 至 M1-W06-B01，均已提交推送且远端 CI 绿色。M1-W07-B01 本地实施与验证完成，等待 Human 审核；M1-EXIT-B01 仅在本批审核后执行。
 M0 队列投影 QSP-15C；当前 M1 队列投影 QSP-15D。owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
@@ -17,8 +17,9 @@ M0 队列投影 QSP-15C；当前 M1 队列投影 QSP-15D。owner 为 Codex，rev
 | M1-W03-B01 | M1 | QspClock | P0 | R2 | M1-W02 ACCEPTED | ACCEPTED（Human；`4ad1f097efb80bb5a95c56fbe007e92a51538c64`；远端 CI PASS） |
 | M1-W04-B01 | M1 | Decimal / JSON Financial Representation Policy | P0 | R3 CRITICAL | M1-W03 ACCEPTED | ACCEPTED（Human；`2b83ce2d18ef18d542a6530e78008eb637622bfa`；远端 CI PASS） |
 | M1-W05-B01 | M1 | Flyway / jOOQ / Persistence Foundation | P0 | R3 CRITICAL | M1-W02/W03/W04 | ACCEPTED（Human；`fe0be8d0e2371286aa6adda378b1f57c8e83162c`；远端 CI PASS） |
-| M1-W06-B01 | M1 | API Error / Request Context / Cursor Foundation | P0 | R2 HIGH | M1-W05 | COMPLETED_READY_FOR_REVIEW（待 Human 审核） |
-| M1-W07-B01 | M1 | PostgreSQL HTTP Idempotency Infrastructure | P0 | R3 CRITICAL | M1-W05/W06 | NEXT（仅在 W06 Human Review 后执行） |
+| M1-W06-B01 | M1 | API Error / Request Context / Cursor Foundation | P0 | R2 HIGH | M1-W05 | ACCEPTED（Human；`334e29b0341120e25750016b84486e7ab3d24bec`；远端 CI PASS） |
+| M1-W07-B01 | M1 | PostgreSQL HTTP Idempotency Infrastructure | P0 | R3 CRITICAL | M1-W05/W06 | COMPLETED_READY_FOR_REVIEW（待 Human 审核） |
+| M1-EXIT-B01 | M1 | Milestone Exit Review | P0 | R3 | M1-W01 至 M1-W07 | NEXT（仅在 W07 Human Review 后执行） |
 
-W06 仅实施公共 API 传输基础，不包含业务 Endpoint 或 W07 HTTP 幂等持久化。
+W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint、外部副作用恢复或 M1 Exit。
 队列 COMPLETED_READY_FOR_REVIEW 表示本地实施完成、尚待 Human 审核；ACCEPTED 仅由 Human 决定。

@@ -1,6 +1,7 @@
 package com.qsp.infrastructure.web;
 
 import com.qsp.common.time.QspClock;
+import com.qsp.infrastructure.idempotency.IdempotencyException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Comparator;
@@ -32,6 +33,12 @@ public final class ApiExceptionHandler {
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiErrorResponse> known(ApiException exception, HttpServletRequest request) {
         return response(exception.status(), exception.errorCode(), exception.getMessage(), List.of(), request);
+    }
+
+    @ExceptionHandler(IdempotencyException.class)
+    ResponseEntity<ApiErrorResponse> idempotency(IdempotencyException exception, HttpServletRequest request) {
+        return response(HttpStatus.valueOf(exception.status()), exception.errorCode(),
+                "Idempotency request cannot be completed", List.of(), request);
     }
 
     @ExceptionHandler(InvalidCursorException.class)

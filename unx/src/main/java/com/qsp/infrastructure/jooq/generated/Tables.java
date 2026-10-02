@@ -5,10 +5,13 @@ package com.qsp.infrastructure.jooq.generated;
 
 
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
+import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
 
     public static final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
+
+    public static final HttpIdempotencyRecord HTTP_IDEMPOTENCY_RECORD = HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD;
 }

@@ -5,6 +5,7 @@ package com.qsp.infrastructure.jooq.generated;
 
 
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
+import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 
 import java.util.Arrays;
 import java.util.List;
@@ -24,6 +25,8 @@ public class Public extends SchemaImpl {
 
     public final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
 
+    public final HttpIdempotencyRecord HTTP_IDEMPOTENCY_RECORD = HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD;
+
     private Public() {
         super(DSL.name("public"), null, DSL.comment("standard public schema"));
     }
@@ -37,7 +40,8 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
-            FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY
+            FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
+            HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD
         );
     }
 }
