@@ -9,7 +9,7 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | ENV-01 | Java 25 设置及 Maven Wrapper 尚待建立 | M0-W02 | CLOSED：W02 已验证 | Java 25.0.4；Wrapper Maven 3.9.14 |
 | ENV-02 | Node.js 24 设置尚待完成 | M0-W03 | CLOSED：W03 已验证 | 本次 shell 使用 fnm v24.21.0；npm 11.19.0，最终 npm ci 通过 |
 | ENV-03 | 首次尝试 Docker daemon 不可访问，`/var/run/docker.sock` 不存在 | M0-W04 | CLOSED：环境已由 Human 恢复，W04 已验证 | 保留首次 BLOCKED 历史；本次以当前用户完成 Compose / Testcontainers 验证 |
-| ENV-04 | W02 默认启动关闭持久化自动配置；真实 PostgreSQL/Testcontainers/Flyway/jOOQ 集成曾未验证 | M0-W04 / 后续业务持久化批次 | PARTIALLY CLOSED | W05 已验证技术基线；M2-W02-B01 已验证 market_kline schema、约束、精度、时间与 jOOQ 生成；生产写入/查询 SQL 留待 B02 |
+| ENV-04 | W02 默认启动关闭持久化自动配置；真实 PostgreSQL/Testcontainers/Flyway/jOOQ 集成曾未验证 | M0-W04 / 后续业务持久化批次 | CLOSED：M2-W02-B02 已验证 | W05 技术基线、B01 schema、B02 生产 Repository/查询/并发及 PostgreSQL 18.6 回归均已通过；默认无数据库的安全启动保留 |
 | ENV-05 | npm ci 报告 ESLint 9 和两个传递依赖的弃用提示 | 后续依赖治理 | OPEN / 非 W03 阻塞 | 保持已验证的 peer 兼容基线；待依赖生态支持时按正式批次评估升级 |
 | CI-01 | W05 workflow 首次远端运行待验证 | M0-W05 / M0 Exit | CLOSED：backend-quality、frontend-quality 均 PASS，整体 Success（Human 报告） | 已接受 revision `61c58ba7b5e43cbe5a4340204e8be04477baf58c` 的 GitHub Actions 亦由 Human 确认 PASS；保留原先待验证风险的历史 |
 | EXIT-ENV-01 | M0 Exit 尝试 1 中 Codex 沙箱拒绝访问 Docker socket | M0-EXIT-B01 | CLOSED：尝试 2 获批当前用户执行权限后 `docker info`、`docker ps`、Compose、Testcontainers 均通过 | 保留首次 ENVIRONMENT_FAILURE / BLOCKED 记录；未用 sudo/root，未更改 Docker 配置 |
@@ -22,6 +22,6 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | M1-IDEMP-02 | W07 有有界终态保留期限与到期查询，但没有清理 Job/墓碑治理；长期运行会积累记录 | M1-W07 / M13 治理 | OPEN / 非 W07 阻塞 | M13/12F 设计保留与安全清理，绝不盲删 IN_PROGRESS 或允许已知 key 复用 |
 | M1-EXIT-OBS-01 | Attempt 1 发现 QSP-15D §391/§467 幂等计数器/指标和 §391/§442 requestId/correlationId、DB operation name、安全 5xx 日志基线未实现/验证 | M1-EXIT-B01 | CLOSED in Attempt 2 / 待 Human 审核 | Micrometer 无请求标签计数器、固定 DB operationName 计时、真实日志事件与伪 secret/SQL 负向测试均通过；完整 33+12 后端及 M0 回归通过。保留 Attempt 1 REWORK_REQUIRED 历史 |
 | M2-DOM-01 | MarketKline 的 openTime/interval 边界对齐尚未由 Domain 强制；QSP-03A §62 允许由 Adapter 校验 | M2-W03/W04 | OPEN / 非 B01 阻塞 | 后续 REST/WS 归一化适配器必须按 UTC 和 interval 校验来源 openTime；加入异常输入测试，不以本地时区推算 |
-| M2-PERSIST-01 | V003 只约束静态行合法性；OPEN/CLOSED 并发、首次关闭与冲突处理尚无生产写入路径 | M2-W02-B02 | OPEN / 非 B01 阻塞 | B02 实现原子 Repository 与查询，并用 PostgreSQL 并发集成测试验证 first-close winner、终态和冲突语义 |
+| M2-PERSIST-01 | V003 只约束静态行合法性；OPEN/CLOSED 并发、首次关闭与冲突处理尚无生产写入路径 | M2-W02-B02 | CLOSED：B02 已验证 | PostgreSQL 18.6 下 14 项 Repository 集成测试覆盖状态转换、四类竞争、查询/游标、回滚及固定 DB 指标名；生产路径使用唯一键、事务与行锁；待 Human Review |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。

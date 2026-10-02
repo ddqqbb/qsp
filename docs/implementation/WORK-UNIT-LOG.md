@@ -627,3 +627,28 @@ Verification（Java 25.0.3、PostgreSQL 18.6、Maven Wrapper 与已有离线依�
 | Initial verify | `HttpIdempotencyIT` 固定期待 2 个迁移，V003 后得到 3；更新该计数断言后完整通过 | REGRESSION_CAUSED_BY_BATCH |
 
 Files: 新迁移、`MarketKlineSchemaIT`、重生成的 jOOQ 表/Record/键/索引元数据、新增 `docs/backend/MARKET-PERSISTENCE.md`；更新 3 个旧迁移数量测试及 `PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、本日志。未修改已有迁移或正式 `docs/QSP-*.md`。Deviations: none。Blockers: none。Remaining risk: OPEN/CLOSED 竞争与首次关闭写入语义尚待 B02；`M2-DOM-01` 仍留待来源适配器。下一批 M2-W02-B02 只在 Human Review 后开始。本批未提交，未宣告 M2 ACCEPTED。
+
+## M2-W02-B02 — Atomic Repository / Query / Concurrency
+
+Date: 2026-10-02
+Source Revision (base): `6efcb8c` (`main` = `origin/main`)
+Goal: 在已接受的 V003 上实现 Market 的原子写入、状态判定、有界 CLOSED 查询和 PostgreSQL 并发证明。
+Risk: R3 CRITICAL
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 明确确认 B01 已审核、提交、推送且远端 CI PASS。入口工作树 CLEAN，HEAD 为 B01 提交，M1 ACCEPTED，M2 IN_PROGRESS，M2-W01-B01/B02 ACCEPTED。V003 已提交，本批未修改；无 SPEC_CONFLICT。
+
+Scope: 模块内部 Repository Port、`MarketKlineWrite`、类型化 `KlineWriteResult`、jOOQ Adapter/Record Mapper、PostgreSQL backed `MarketQueryService`。事务内 `INSERT ON CONFLICT DO NOTHING` 处理缺行竞争，`SELECT FOR UPDATE` 与 OPEN 条件 UPDATE 处理现有行竞争；CLOSED 不可降级或被不同数据覆盖。OPEN 使用来源事件时间与累计字段、高低价单调性保护。CLOSED 十项核心字段使用 BigDecimal 数值相等判定；处理元数据不参与冲突。公开历史查询仅 CLOSED、半开区间、ASC、limit+1 keyset 游标并绑定上下文。为 Modulith 明确导出基础设施游标工具与 jOOQ table/record 包；生成源码及正式规格未改。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `MarketKlineRepositoryIT` 定向 13/13 PASS；新增固定 DB 指标名断言后完整 verify 为 14/14 PASS。含 concurrent identical CLOSED 正好 1 个 first-close 与 1 个 duplicate、conflicting CLOSED 1 个 winner 与 1 个 conflict、OPEN/CLOSED race 终态 CLOSED、duplicate OPEN 仅 1 行、CLOSED 后 OPEN 不降级、时间/精度往返、游标上下文及外层回滚 | PASS |
+| B01 regression | `MarketKlineSchemaIT` 4/4 PASS；Flyway validate 3 migrations | PASS |
+| L3 | `./mvnw test` 56/56 PASS；最终 `./mvnw verify` 56/56 unit + 30/30 integration PASS，含 Spring Modulith、M1、M2-W01/B01、jOOQ 一致性 | PASS |
+| Generation | `scripts/generate-jooq.sh` PASS，生成文件 0 修改；V003 对 HEAD 0 差异，SHA-256 `91835771b5fc7228d8d5af980f25cf9a1669cdbfa96ee20397f57df1d2ceaff3` | PASS |
+| Initial L1 | 受限沙箱拒绝连接 Docker socket，Testcontainers 尚未启动；获准当前用户上下文后同一测试通过。未用 sudo/root，未修改 Docker 配置 | ENVIRONMENT_FAILURE |
+| Initial L3 | 首次完整 `test` 发现 Market 对基础设施 jOOQ 生成类型缺少 Spring Modulith named interface；按具体 table/record 包显式导出并重跑通过 | REGRESSION_CAUSED_BY_BATCH |
+
+Production files: 新增 `market.application` Repository/命令/结果/异常，`market.internal.persistence` Adapter/Mapper/Query/Config，以及基础设施 jOOQ table/record 和 web 包元数据。Tests: 新增 `MarketKlineRepositoryIT`，修改 `JooqGenerationIT`（仅忽略非生成的 package-info 元数据，逐个生成文件与计数仍全部校验）和 `LayerArchitectureTest`。Docs/Tracking: 更新 `MARKET-PERSISTENCE.md`、`PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`RISK-REGISTER.md` 与本日志。Deviations: none。Blockers: none。Remaining risk: B02 不发布 Closed Event；W05 需消费事务结果并验证提交后事件行为，来源边界校验仍由 W03/W04 完成。下一批 M2-W03-B01 仅在 Human Review 后开始。本批不提交，不宣告 M2 ACCEPTED。

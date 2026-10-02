@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。当前 M2 IN_PROGRESS；M2-W01-B01/B02 Human Review PASS、已提交推送且远端 CI PASS。
+Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。当前 M2 IN_PROGRESS；M2-W01-B01/B02、M2-W02-B01 Human Review PASS、已提交推送且远端 CI PASS。
 M0/M1 队列分别投影 QSP-15C/QSP-15D；M2 下一批投影 QSP-15E。owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
@@ -22,7 +22,8 @@ M0/M1 队列分别投影 QSP-15C/QSP-15D；M2 下一批投影 QSP-15E。owner �
 | M1-EXIT-B01 | M1 | Milestone Exit Review | P0 | R2 HIGH | M1-W01 至 M1-W07 | ACCEPTED（Human Review PASS；M1 `45cc5989d4419c85abe7265ceb860e3575948e2b`；Attempt 1 REWORK_REQUIRED、Attempt 2 PASS / READY_FOR_REVIEW 历史保留） |
 | M2-W01-B01 | M2 | Domain Value Objects & Kline | P0 | R2 | M1 ACCEPTED | ACCEPTED（Human；`56e06cdfd7b74ba27f16f3905116c4fa5895bc63`；远端 CI PASS） |
 | M2-W01-B02 | M2 | Public Contracts & Status Types | P0 | R2 | M2-W01-B01 Human Review | ACCEPTED（Human；`e7ffa42`；远端 CI PASS） |
-| M2-W02-B01 | M2 | market_kline Migration / jOOQ | P0 | R3 | M2-W01-B02 Human Review | COMPLETED_READY_FOR_REVIEW（待 Human 审核） |
-| M2-W02-B02 | M2 | Atomic Repository / Query / Concurrency | P0 | R3 | M2-W02-B01 Human Review | WAITING（下一批；尚未执行） |
+| M2-W02-B01 | M2 | market_kline Migration / jOOQ | P0 | R3 | M2-W01-B02 Human Review | ACCEPTED（Human；`6efcb8c`；远端 CI PASS） |
+| M2-W02-B02 | M2 | Atomic Repository / Query / Concurrency | P0 | R3 | M2-W02-B01 Human Review | COMPLETED_READY_FOR_REVIEW（待 Human 审核） |
+| M2-W03-B01 | M2 | Binance Config / DTO / Mapper | P0 | R2 | M2-W02-B02 Human Review | WAITING（下一批；尚未执行） |
 
-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M3 及以后仍 NOT_STARTED。M2-W02-B01 完成审核后下一批为 M2-W02-B02；ACCEPTED 仅由 Human 决定。
+W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M3 及以后仍 NOT_STARTED。M2-W02-B02 完成审核后下一批为 M2-W03-B01；ACCEPTED 仅由 Human 决定。

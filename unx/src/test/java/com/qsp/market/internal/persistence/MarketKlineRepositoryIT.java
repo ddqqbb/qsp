@@ -1,0 +1,334 @@
+package com.qsp.market.internal.persistence;
+
+import static com.qsp.infrastructure.jooq.generated.tables.MarketKline.MARKET_KLINE;
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.qsp.infrastructure.web.InvalidCursorException;
+import com.qsp.market.api.ClosedKlineQuery;
+import com.qsp.market.application.KlineWriteResult;
+import com.qsp.market.application.MarketKlineWrite;
+import com.qsp.market.domain.*;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+import org.flywaydb.core.Flyway;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+class MarketKlineRepositoryIT {
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6");
+    private static final MarketSymbol BTC = new MarketSymbol("BTCUSDT");
+    private static final MarketInterval INTERVAL = MarketInterval.ONE_MINUTE;
+    private static final Instant OPEN = Instant.parse("2026-10-02T00:00:00Z");
+    private static final Instant RECEIVED = Instant.parse("2026-10-02T00:00:20.123456Z");
+    private static final Instant CLOCK = Instant.parse("2026-10-02T00:01:09.654321Z");
+    private static final AtomicReference<Instant> NOW = new AtomicReference<>(CLOCK);
+    private static DriverManagerDataSource dataSource;
+    private static DataSourceTransactionManager manager;
+    private static org.jooq.DSLContext dsl;
+    private static JooqMarketKlineRepository repository;
+    private static PostgresMarketQueryService queryService;
+    private static SimpleMeterRegistry meters;
+
+    @BeforeAll
+    static void setup() {
+        POSTGRES.start();
+        dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+        assertEquals(3, Flyway.configure().dataSource(dataSource).locations("classpath:db/migration")
+                .load().migrate().migrationsExecuted);
+        manager = new DataSourceTransactionManager(dataSource);
+        dsl = DSL.using(new TransactionAwareDataSourceProxy(dataSource), SQLDialect.POSTGRES);
+        meters = new SimpleMeterRegistry();
+        repository = new JooqMarketKlineRepository(dsl, manager, NOW::get, meters);
+        queryService = new PostgresMarketQueryService(repository);
+    }
+
+    @AfterAll
+    static void stop() {
+        if (meters != null) meters.close();
+        POSTGRES.stop();
+    }
+
+    @BeforeEach
+    void clear() {
+        NOW.set(CLOCK);
+        dsl.deleteFrom(MARKET_KLINE).execute();
+    }
+
+    @Test
+    void insertOpenUpdateSameRowAndPreserveFirstReceipt() {
+        var first = open(OPEN, "1", RECEIVED);
+        var initial = repository.write(first);
+        assertEquals(KlineWriteResult.Outcome.INSERTED_OPEN, initial.outcome());
+        assertNull(initial.previousState());
+        assertTrue(initial.inserted());
+        assertFalse(initial.firstCloseTransition());
+        var originalId = repository.findByKey(first.kline().key()).orElseThrow().id();
+        var later = open(OPEN, "2", RECEIVED.plusSeconds(1));
+        assertEquals(KlineWriteResult.Outcome.UPDATED_OPEN, repository.write(later).outcome());
+        assertEquals(originalId, repository.findByKey(first.kline().key()).orElseThrow().id());
+        assertEquals(0, new BigDecimal("2").compareTo(repository.findByKey(first.kline().key()).orElseThrow().baseVolume()));
+        var row = row(OPEN);
+        assertEquals(RECEIVED, row.getFirstReceivedAt().toInstant());
+        assertEquals(later.receivedAt(), row.getLastReceivedAt().toInstant());
+        assertEquals(CLOCK, row.getCreatedAt().toInstant());
+        assertEquals(CLOCK, row.getUpdatedAt().toInstant());
+        assertEquals(1, count());
+    }
+
+    @Test
+    void duplicateOpenAndStaleVersionsDoNotChangeFactsOrTimestamps() {
+        var first = open(OPEN, "2", RECEIVED);
+        repository.write(first);
+        assertEquals(KlineWriteResult.Outcome.DUPLICATE_OPEN,
+                repository.write(new MarketKlineWrite(first.kline(), MarketDataSource.BINANCE,
+                        RECEIVED.plusSeconds(1))).outcome());
+        assertEquals(KlineWriteResult.Outcome.STALE_OPEN,
+                repository.write(open(OPEN, "1", RECEIVED.plusSeconds(2))).outcome());
+        assertEquals(RECEIVED, row(OPEN).getLastReceivedAt().toInstant());
+        assertEquals(0, new BigDecimal("2").compareTo(row(OPEN).getBaseVolume()));
+    }
+
+    @Test
+    void nullEqualAndOlderSourceEventTimePolicy() {
+        repository.write(open(OPEN, "2", RECEIVED, RECEIVED));
+        assertEquals(KlineWriteResult.Outcome.STALE_OPEN,
+                repository.write(open(OPEN, "3", RECEIVED.plusSeconds(1), RECEIVED.minusSeconds(1))).outcome());
+        assertEquals(KlineWriteResult.Outcome.UPDATED_OPEN,
+                repository.write(open(OPEN, "3", RECEIVED.plusSeconds(2), RECEIVED)).outcome());
+        assertEquals(KlineWriteResult.Outcome.UPDATED_OPEN,
+                repository.write(open(OPEN, "4", RECEIVED.plusSeconds(3), null)).outcome());
+        assertEquals(RECEIVED, repository.findByKey(new KlineKey(BTC, INTERVAL, OPEN))
+                .orElseThrow().sourceEventTime());
+        assertEquals(KlineWriteResult.Outcome.STALE_OPEN,
+                repository.write(open(OPEN, "2", RECEIVED.plusSeconds(4), null)).outcome());
+    }
+
+    @Test
+    void absentClosedAndOpenToClosedEachCloseOnce() {
+        var first = closed(OPEN, "1", RECEIVED);
+        var inserted = repository.write(first);
+        assertEquals(KlineWriteResult.Outcome.INSERTED_CLOSED, inserted.outcome());
+        assertTrue(inserted.firstCloseTransition());
+        assertEquals(CLOCK, row(OPEN).getClosedAt().toInstant());
+        Instant second = OPEN.plusSeconds(60);
+        repository.write(open(second, "1", RECEIVED));
+        UUID id = row(second).getId();
+        var transitioned = repository.write(closed(second, "2", RECEIVED.plusSeconds(3)));
+        assertEquals(KlineWriteResult.Outcome.CLOSED_OPEN, transitioned.outcome());
+        assertTrue(transitioned.firstCloseTransition());
+        assertEquals(KlineState.OPEN, transitioned.previousState());
+        assertEquals(KlineState.CLOSED, transitioned.currentState());
+        assertEquals(id, row(second).getId());
+        assertEquals(RECEIVED, row(second).getFirstReceivedAt().toInstant());
+        assertEquals(CLOCK, row(second).getClosedAt().toInstant());
+    }
+
+    @Test
+    void duplicateClosedIgnoresScaleAndMetadataButConflictAndOpenCannotOverwrite() {
+        repository.write(closed(OPEN, "1.0", RECEIVED));
+        var old = row(OPEN);
+        NOW.set(CLOCK.plusSeconds(10));
+        var sameFactsDifferentSourceTime = observation(OPEN, "1.00", RECEIVED.plusSeconds(10),
+                RECEIVED.plusSeconds(9), KlineState.CLOSED);
+        var duplicate = repository.write(sameFactsDifferentSourceTime);
+        assertTrue(duplicate.duplicate());
+        assertFalse(duplicate.firstCloseTransition());
+        assertEquals(KlineWriteResult.Outcome.OPEN_AFTER_CLOSED,
+                repository.write(open(OPEN, "4", RECEIVED.plusSeconds(11))).outcome());
+        assertEquals(KlineWriteResult.Outcome.CLOSED_CONFLICT,
+                repository.write(closed(OPEN, "4", RECEIVED.plusSeconds(12))).outcome());
+        assertEquals("CLOSED", row(OPEN).getState());
+        assertEquals(0, new BigDecimal("1").compareTo(row(OPEN).getBaseVolume()));
+        assertEquals(old.getClosedAt(), row(OPEN).getClosedAt());
+        assertEquals(old.getLastReceivedAt(), row(OPEN).getLastReceivedAt());
+        assertEquals(old.getUpdatedAt(), row(OPEN).getUpdatedAt());
+    }
+
+    @Test
+    void exactDecimalAndInstantRoundTrip() {
+        var exact = new BigDecimal("123456789012345678901234567890.123456789012345678901234567890");
+        var tiny = new BigDecimal("0.000000000000000000000000000000000001");
+        var k = new MarketKline(UUID.randomUUID(), BTC, INTERVAL, OPEN, OPEN.plusSeconds(60),
+                exact, exact, tiny, tiny, new BigDecimal("1.000000000000000000001"),
+                exact, 4, tiny, tiny, KlineState.CLOSED, RECEIVED);
+        repository.write(new MarketKlineWrite(k, MarketDataSource.BINANCE, RECEIVED));
+        var read = repository.findByKey(k.key()).orElseThrow();
+        assertEquals(exact, read.openPrice());
+        assertEquals(tiny, read.lowPrice());
+        assertEquals(k.baseVolume(), read.baseVolume());
+        assertEquals(RECEIVED, read.sourceEventTime());
+        assertEquals(OPEN, read.openTime());
+        assertEquals(OPEN.plusSeconds(60), read.closeTime());
+    }
+
+    @Test
+    void concurrentIdenticalClosedHasOneFirstCloseWinnerAndStableTimestamp() throws Exception {
+        var results = race(() -> repository.write(closed(OPEN, "1", RECEIVED)),
+                () -> repository.write(closed(OPEN, "1", RECEIVED.plusSeconds(1))));
+        assertEquals(1, results.stream().filter(KlineWriteResult::firstCloseTransition).count());
+        assertEquals(1, results.stream().filter(KlineWriteResult::duplicate).count());
+        assertEquals(1, count());
+        assertEquals("CLOSED", row(OPEN).getState());
+        assertEquals(CLOCK, row(OPEN).getClosedAt().toInstant());
+        NOW.set(CLOCK.plusSeconds(5));
+        assertFalse(repository.write(closed(OPEN, "1", RECEIVED.plusSeconds(2))).firstCloseTransition());
+        assertEquals(CLOCK, row(OPEN).getClosedAt().toInstant());
+    }
+
+    @Test
+    void concurrentConflictingClosedRetainsOneFactAndFlagsLoser() throws Exception {
+        var results = race(() -> repository.write(closed(OPEN, "1", RECEIVED)),
+                () -> repository.write(closed(OPEN, "2", RECEIVED)));
+        assertEquals(1, results.stream().filter(KlineWriteResult::firstCloseTransition).count());
+        assertEquals(1, results.stream().filter(KlineWriteResult::conflict).count());
+        assertEquals(1, count());
+        assertTrue(List.of(new BigDecimal("1"), new BigDecimal("2")).contains(row(OPEN).getBaseVolume()));
+    }
+
+    @Test
+    void openClosedRaceAlwaysEndsClosedAndOpenCannotDowngrade() throws Exception {
+        var results = race(() -> repository.write(open(OPEN, "1", RECEIVED)),
+                () -> repository.write(closed(OPEN, "2", RECEIVED)));
+        assertEquals(1, count());
+        assertEquals("CLOSED", row(OPEN).getState());
+        assertEquals(1, results.stream().filter(KlineWriteResult::firstCloseTransition).count());
+        assertEquals(KlineWriteResult.Outcome.OPEN_AFTER_CLOSED,
+                repository.write(open(OPEN, "3", RECEIVED.plusSeconds(2))).outcome());
+        assertEquals("CLOSED", row(OPEN).getState());
+    }
+
+    @Test
+    void concurrentDuplicateOpenCreatesOneRowWithoutUniqueViolation() throws Exception {
+        var results = race(() -> repository.write(open(OPEN, "1", RECEIVED)),
+                () -> repository.write(open(OPEN, "1", RECEIVED)));
+        assertEquals(1, results.stream().filter(KlineWriteResult::inserted).count());
+        assertEquals(1, results.stream().filter(KlineWriteResult::duplicate).count());
+        assertEquals(1, count());
+    }
+
+    @Test
+    void latestAndHistoryAreClosedOnlyAscendingHalfOpenAndPaged() {
+        repository.write(closed(OPEN, "1", RECEIVED));
+        repository.write(closed(OPEN.plusSeconds(60), "2", RECEIVED));
+        repository.write(open(OPEN.plusSeconds(120), "3", RECEIVED));
+        repository.write(closed(OPEN.plusSeconds(180), "4", RECEIVED));
+        assertEquals(OPEN.plusSeconds(180), queryService.latestClosedKline("BTCUSDT", "1m")
+                .orElseThrow().openTime());
+        var request = new ClosedKlineQuery("BTCUSDT", "1m", OPEN, OPEN.plusSeconds(180), 1, null);
+        var first = queryService.closedKlines(request);
+        assertEquals(List.of(OPEN), first.items().stream().map(v -> v.openTime()).toList());
+        assertNotNull(first.nextCursor());
+        var second = queryService.closedKlines(new ClosedKlineQuery("BTCUSDT", "1m", OPEN,
+                OPEN.plusSeconds(180), 1, first.nextCursor()));
+        assertEquals(List.of(OPEN.plusSeconds(60)), second.items().stream().map(v -> v.openTime()).toList());
+        assertNull(second.nextCursor());
+        assertEquals(2, repository.closedRange(BTC, INTERVAL, OPEN, OPEN.plusSeconds(180), null, 201).size());
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.closedRange(BTC, INTERVAL, OPEN, OPEN.plusSeconds(180), null, 202));
+    }
+
+    @Test
+    void cursorCannotCrossContextOrBeTampered() {
+        repository.write(closed(OPEN, "1", RECEIVED));
+        repository.write(closed(OPEN.plusSeconds(60), "2", RECEIVED));
+        String cursor = queryService.closedKlines(new ClosedKlineQuery("BTCUSDT", "1m", OPEN,
+                OPEN.plusSeconds(180), 1, null)).nextCursor();
+        assertNotNull(cursor);
+        assertThrows(InvalidCursorException.class, () -> queryService.closedKlines(
+                new ClosedKlineQuery("ETHUSDT", "1m", OPEN, OPEN.plusSeconds(180), 1, cursor)));
+        assertThrows(InvalidCursorException.class, () -> queryService.closedKlines(
+                new ClosedKlineQuery("BTCUSDT", "5m", OPEN, OPEN.plusSeconds(180), 1, cursor)));
+        assertThrows(InvalidCursorException.class, () -> queryService.closedKlines(
+                new ClosedKlineQuery("BTCUSDT", "1m", OPEN.plusSeconds(1), OPEN.plusSeconds(180), 1, cursor)));
+        assertThrows(InvalidCursorException.class, () -> queryService.closedKlines(
+                new ClosedKlineQuery("BTCUSDT", "1m", OPEN, OPEN.plusSeconds(120), 1, cursor)));
+        assertThrows(InvalidCursorException.class, () -> queryService.closedKlines(
+                new ClosedKlineQuery("BTCUSDT", "1m", OPEN, OPEN.plusSeconds(180), 2, cursor)));
+        assertThrows(InvalidCursorException.class, () -> queryService.closedKlines(
+                new ClosedKlineQuery("BTCUSDT", "1m", OPEN, OPEN.plusSeconds(180), 1,
+                        cursor.substring(0, cursor.length() - 1) + "x")));
+    }
+
+    @Test
+    void enclosingTransactionRollbackLeavesNoWrite() {
+        var transaction = new TransactionTemplate(manager);
+        transaction.executeWithoutResult(status -> {
+            repository.write(closed(OPEN, "1", RECEIVED));
+            status.setRollbackOnly();
+        });
+        assertEquals(0, count());
+    }
+
+    @Test
+    void dbMetricsUseOnlyFixedOperationNames() {
+        Set<String> names = meters.getMeters().stream()
+                .filter(meter -> meter.getId().getName().equals("qsp.db.operation"))
+                .map(meter -> meter.getId().getTag("operationName"))
+                .collect(Collectors.toSet());
+        assertEquals(Set.of("market.kline.write", "market.kline.findByKey",
+                "market.kline.latestClosed", "market.kline.closedRange"), names);
+        assertTrue(meters.getMeters().stream()
+                .filter(meter -> meter.getId().getName().equals("qsp.db.operation"))
+                .allMatch(meter -> meter.getId().getTags().size() == 1));
+    }
+
+    private static int count() { return dsl.fetchCount(MARKET_KLINE); }
+    private static com.qsp.infrastructure.jooq.generated.tables.records.MarketKlineRecord row(Instant time) {
+        return dsl.selectFrom(MARKET_KLINE).where(MARKET_KLINE.OPEN_TIME.eq(MarketKlineRecordMapper.at(time)))
+                .fetchOne();
+    }
+
+    private static MarketKlineWrite open(Instant time, String volume, Instant received) {
+        return open(time, volume, received, null);
+    }
+
+    private static MarketKlineWrite open(Instant time, String volume, Instant received, Instant sourceTime) {
+        return observation(time, volume, received, sourceTime, KlineState.OPEN);
+    }
+
+    private static MarketKlineWrite closed(Instant time, String volume, Instant received) {
+        return observation(time, volume, received, null, KlineState.CLOSED);
+    }
+
+    private static MarketKlineWrite observation(Instant time, String volume, Instant received,
+            Instant sourceTime, KlineState state) {
+        BigDecimal amount = new BigDecimal(volume);
+        var kline = new MarketKline(UUID.randomUUID(), BTC, INTERVAL, time, time.plusSeconds(60),
+                new BigDecimal("10"), new BigDecimal("11"), new BigDecimal("9"), new BigDecimal("10"),
+                amount, amount.multiply(new BigDecimal("10")), amount.longValue(),
+                amount, amount.multiply(new BigDecimal("10")), state, sourceTime);
+        return new MarketKlineWrite(kline, MarketDataSource.BINANCE, received);
+    }
+
+    private static List<KlineWriteResult> race(Callable<KlineWriteResult> a, Callable<KlineWriteResult> b)
+            throws Exception {
+        var ready = new CountDownLatch(2);
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            Future<KlineWriteResult> one = pool.submit(() -> { ready.countDown(); start.await(); return a.call(); });
+            Future<KlineWriteResult> two = pool.submit(() -> { ready.countDown(); start.await(); return b.call(); });
+            ready.await();
+            start.countDown();
+            return List.of(one.get(), two.get());
+        }
+    }
+}

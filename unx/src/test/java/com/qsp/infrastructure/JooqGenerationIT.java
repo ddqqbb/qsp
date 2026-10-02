@@ -54,7 +54,9 @@ class JooqGenerationIT {
             try (var paths = Files.walk(COMMITTED)) {
                 try (var generatedPaths = Files.walk(generated)) {
                     assertEquals(generatedPaths.filter(Files::isRegularFile).count(),
-                            paths.filter(Files::isRegularFile).count());
+                            paths.filter(Files::isRegularFile)
+                                    .filter(file -> !file.getFileName().toString().equals("package-info.java"))
+                                    .count());
                 }
             }
         }
