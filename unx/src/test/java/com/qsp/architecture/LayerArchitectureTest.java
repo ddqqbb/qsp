@@ -4,6 +4,9 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchRule;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
@@ -34,6 +37,16 @@ class LayerArchitectureTest {
                     .or(simpleNameEndingWith("Controller")))
             .should().dependOnClassesThat().resideInAPackage("..internal..")
             .allowEmptyShould(true);
+    private static final ArchRule[] BUSINESS_NO_DIRECT_WALL_CLOCK = {
+            noClasses().that().resideInAnyPackage("..domain..", "..application..")
+                    .should().callMethod(Instant.class, "now"),
+            noClasses().that().resideInAnyPackage("..domain..", "..application..")
+                    .should().callMethod(System.class, "currentTimeMillis"),
+            noClasses().that().resideInAnyPackage("..domain..", "..application..")
+                    .should().callMethod(LocalDateTime.class, "now"),
+            noClasses().that().resideInAnyPackage("..domain..", "..application..")
+                    .should().callMethod(ZonedDateTime.class, "now")
+    };
 
     @Test
     void productionLayersObeyArchitectureRules() {
@@ -44,6 +57,17 @@ class LayerArchitectureTest {
                 DOMAIN_NO_WEB, DOMAIN_NO_SERVLET, DOMAIN_NO_JOOQ, DOMAIN_NO_INFRASTRUCTURE,
                 COMMON_NO_BUSINESS, WEB_NO_INTERNAL }) {
             rule.check(production);
+        }
+        for (ArchRule rule : BUSINESS_NO_DIRECT_WALL_CLOCK) {
+            rule.check(production);
+        }
+    }
+
+    @Test
+    void directBusinessWallClockCallsAreRejected() {
+        JavaClasses fixtures = new ClassFileImporter().importPackages("architecturefixture.time");
+        for (ArchRule rule : BUSINESS_NO_DIRECT_WALL_CLOCK) {
+            assertRejected(rule, fixtures, "DirectWallClockUse");
         }
     }
 

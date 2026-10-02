@@ -66,6 +66,8 @@ class ModularityTest {
             assertTrue(module.getNamedInterfaces().getByName("api").isPresent(), name);
             assertFalse(module.getNamedInterfaces().getByName("internal").isPresent(), name);
         }
+        assertTrue(modules.getModuleByName("common").orElseThrow()
+                .getNamedInterfaces().getByName("time").isPresent());
     }
 
     @Test

@@ -398,3 +398,33 @@ Deviations: none。Blockers: none。Remaining risk: 当前业务模块仍只有�
 Files Created: `unx/src/test/java/com/qsp/architecture/LayerArchitectureTest.java`、`unx/src/test/java/architecturefixture/` 下 21 个测试夹具文件、`docs/backend/MODULE-BOUNDARIES.md`。
 Files Modified: `unx/pom.xml`、`unx/src/test/java/com/qsp/architecture/ModularityTest.java`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`。
 正式 `docs/QSP-*.md` 未改；没有 commit。下一批为 M1-W03-B01，仅在本批 Human Review 后执行。M1 保持 IN_PROGRESS，M2 保持 NOT_STARTED。
+
+### M1-W02-B01 — Human acceptance
+
+Date: 2026-10-01。Human 确认 M1-W02-B01 已通过审核、提交推送，远端 CI 绿色；M1-W03-B01 入口 HEAD 为 `25c36f93a4ffe0f05ac5b3599414e01aab487992`，工作树 CLEAN。状态更新为 ACCEPTED，原实施和环境失败历史保留。
+
+## M1-W03-B01 — QspClock & Time Foundation
+
+Date: 2026-10-01
+Source Revision (base): `25c36f93a4ffe0f05ac5b3599414e01aab487992`
+Risk: R2 HIGH
+Status: COMPLETED_READY_FOR_REVIEW（待 Human 审核）
+
+Entry: M1-W02-B01 已由 Human 接受、提交推送且远端 CI 绿色；入口 `main` 工作树干净。生产源码未发现 `Instant.now()`、`System.currentTimeMillis()`、`LocalDateTime.now()`、`ZonedDateTime.now()`、`OffsetDateTime.now()` 或 `Clock.system*` 调用；无既有 QspClock、Jackson 时间自定义配置或业务时间代码。Java/javac 为 25.0.4，仅使用仓库 Maven Wrapper。
+
+Scope: 在 `common.time` 新增 `QspClock.now(): Instant`，以 Modulith named interface 公开共享契约；在 `infrastructure.time` 新增唯一 `@Component` 生产实现，封装 `Clock.systemUTC()`。测试源码新增可固定及显式推进的 `MutableTestQspClock`，不会注册成生产 Bean。测试验证固定时间、推进、生产 UTC 时钟、Spring 单 Bean、ISO-8601 `Instant` 序列化与反序列化、默认 JVM 时区独立性；时区测试在 `finally` 恢复全局状态并以 JUnit resource lock 标记。ArchUnit 规则禁止 domain/application 直接调用四种墙钟 API，独立负向夹具证明规则有效。`docs/backend/TIME-CONVENTIONS.md` 记录 UTC、`Instant`、LocalDateTime 限制、`TIMESTAMPTZ` 方向及非单调时间限制。现有 Spring Jackson 默认配置经测试满足时间 JSON 要求，因此未增加配置。
+
+Verification（Java 25.0.4、仓库 Maven Wrapper、已有 `/tmp/qsp-m2` 缓存）：
+
+| Level | Command / check | Result |
+|---|---|---|
+| L1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 -Dtest=MutableTestQspClockTest,TimeFoundationTest,LayerArchitectureTest test` | PASS：8/8，涵盖固定、推进、UTC、Spring Bean、JSON、时区与架构规则 |
+| L2 attempt 1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 test` | REGRESSION_CAUSED_BY_BATCH：新增 `QspClock` 未经 Modulith named interface 导出，W02 模块门禁检出；17 tests 中 1 error。新增 `common.time` named interface 后修复 |
+| L2 attempt 2 | 相同 `test` 命令 | PASS：17/17，包括 M1-W01/W02 模块及架构回归 |
+| L3 attempt 1 | `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 verify` | ENVIRONMENT_FAILURE：17 单元测试 PASS；沙箱无 Docker socket 权限，PostgreSQL Testcontainers 未能启动 |
+| L3 attempt 2 | 相同 `verify` 命令，在获准 Docker socket 的执行上下文运行 | PASS：17 单元测试及 1 个 PostgreSQL 18.6 Testcontainers/Flyway 集成测试，构建成功 |
+
+Files Created: `unx/src/main/java/com/qsp/common/time/QspClock.java`、`unx/src/main/java/com/qsp/common/time/package-info.java`、`unx/src/main/java/com/qsp/infrastructure/time/SystemQspClock.java`、`unx/src/test/java/com/qsp/common/time/MutableTestQspClock.java`、`unx/src/test/java/com/qsp/common/time/MutableTestQspClockTest.java`、`unx/src/test/java/com/qsp/TimeFoundationTest.java`、`unx/src/test/java/architecturefixture/time/market/domain/DirectWallClockUse.java`、`docs/backend/TIME-CONVENTIONS.md`。
+Files Modified: `unx/src/test/java/com/qsp/architecture/LayerArchitectureTest.java`、`unx/src/test/java/com/qsp/architecture/ModularityTest.java`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`。
+
+No business behavior, schema, API endpoint, financial policy, NTP, exchange offset, ClockHealth, ClockSafety or later batch was added. No `docs/QSP-*.md` changed. No `Thread.sleep` in deterministic time tests. No commit. Deviations: none. Blockers: none. Remaining risks: 当前架构规则针对 domain/application 包，后续实际业务类进入时持续由门禁验证；PostgreSQL 实际时间列映射留待 W05。M1 保持 IN_PROGRESS，M2 保持 NOT_STARTED。下一批 M1-W04-B01 仅在 W03 Human Review 后执行。
