@@ -9,12 +9,13 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | ENV-01 | Java 25 设置及 Maven Wrapper 尚待建立 | M0-W02 | CLOSED：W02 已验证 | Java 25.0.4；Wrapper Maven 3.9.14 |
 | ENV-02 | Node.js 24 设置尚待完成 | M0-W03 | CLOSED：W03 已验证 | 本次 shell 使用 fnm v24.21.0；npm 11.19.0，最终 npm ci 通过 |
 | ENV-03 | 首次尝试 Docker daemon 不可访问，`/var/run/docker.sock` 不存在 | M0-W04 | CLOSED：环境已由 Human 恢复，W04 已验证 | 保留首次 BLOCKED 历史；本次以当前用户完成 Compose / Testcontainers 验证 |
-| ENV-04 | W02 默认启动关闭持久化自动配置；真实 PostgreSQL/Testcontainers/Flyway/jOOQ 集成未验证 | M0-W04 / 后续业务持久化批次 | PARTIALLY CLOSED | W04 已验证 Compose、本地 profile、PostgreSQL Testcontainers 与 Flyway 空迁移；jOOQ 业务 Schema/SQL 集成待相关批次 |
+| ENV-04 | W02 默认启动关闭持久化自动配置；真实 PostgreSQL/Testcontainers/Flyway/jOOQ 集成曾未验证 | M0-W04 / 后续业务持久化批次 | PARTIALLY CLOSED | W05 已验证一次性 PostgreSQL 18.6、Flyway 迁移/校验、jOOQ 生成与技术表查询；业务 schema/SQL 集成仍待所属批次 |
 | ENV-05 | npm ci 报告 ESLint 9 和两个传递依赖的弃用提示 | 后续依赖治理 | OPEN / 非 W03 阻塞 | 保持已验证的 peer 兼容基线；待依赖生态支持时按正式批次评估升级 |
 | CI-01 | W05 workflow 首次远端运行待验证 | M0-W05 / M0 Exit | CLOSED：backend-quality、frontend-quality 均 PASS，整体 Success（Human 报告） | 已接受 revision `61c58ba7b5e43cbe5a4340204e8be04477baf58c` 的 GitHub Actions 亦由 Human 确认 PASS；保留原先待验证风险的历史 |
 | EXIT-ENV-01 | M0 Exit 尝试 1 中 Codex 沙箱拒绝访问 Docker socket | M0-EXIT-B01 | CLOSED：尝试 2 获批当前用户执行权限后 `docker info`、`docker ps`、Compose、Testcontainers 均通过 | 保留首次 ENVIRONMENT_FAILURE / BLOCKED 记录；未用 sudo/root，未更改 Docker 配置 |
 | EXIT-TEST-01 | 尝试 2 Playwright smoke 仍断言 W06 前的 `Build identity pending M0-W06` 文案 | M0-EXIT-B01 | CLOSED：尝试 3 修正测试并通过 L1/L2 和退出回归 | 保留 REWORK_REQUIRED / TEST_DEFECT 历史；现断言运行时三个构建身份字段，无固定 SHA、时间戳或重试 |
 | M1-ARCH-01 | 当前业务模块仍是包元数据骨架，尚无真实业务依赖可验证 | M1-W02 及后续业务批次 | OPEN / 非 W02 阻塞 | `verify()` 与 ArchUnit 已接入 CI 测试生命周期；独立负向夹具证明违规被检出，后续每批持续运行架构门禁 |
 | M1-DEC-01 | 当前没有具体金融类，无法用包范围规则证明未来所有金融字段不使用二进制浮点 | M1-W04 及后续金融批次 | OPEN / 非 W04 阻塞 | 先以 DecimalString 基础、正反测试和文档固定表示；后续具体金融模块出现时增加窄范围架构门禁 |
+| M1-PERSIST-01 | 当前无真实外部网关，无法可靠静态证明未来所有数据库事务都不跨网络调用 | M1-W05 及后续外部副作用批次 | OPEN / 非 W05 阻塞 | 事务边界已文档化；引入真实网关时增加有针对性的架构门禁与集成测试 |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。

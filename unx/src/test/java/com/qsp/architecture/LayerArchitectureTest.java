@@ -25,6 +25,14 @@ class LayerArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage("jakarta.servlet..");
     private static final ArchRule DOMAIN_NO_JOOQ = noClasses().that().resideInAPackage("..domain..")
             .should().dependOnClassesThat().resideInAnyPackage("org.jooq..");
+    private static final ArchRule APPLICATION_API_WEB_NO_JOOQ = noClasses()
+            .that().resideInAnyPackage("..application..", "..api..", "..web..", "..controller..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.jooq..");
+    private static final ArchRule JOOQ_ONLY_PERSISTENCE = noClasses()
+            .that().resideOutsideOfPackages(
+                    "..internal..", "com.qsp.infrastructure.persistence..", "com.qsp.infrastructure.jooq.generated..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "org.jooq..", "com.qsp.infrastructure.jooq.generated..");
     private static final ArchRule DOMAIN_NO_INFRASTRUCTURE = noClasses()
             .that().resideInAPackage("..domain..")
             .should().dependOnClassesThat().resideInAPackage("..infrastructure..");
@@ -54,7 +62,8 @@ class LayerArchitectureTest {
                 .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
                 .importPackages("com.qsp");
         for (ArchRule rule : new ArchRule[] {
-                DOMAIN_NO_WEB, DOMAIN_NO_SERVLET, DOMAIN_NO_JOOQ, DOMAIN_NO_INFRASTRUCTURE,
+                DOMAIN_NO_WEB, DOMAIN_NO_SERVLET, DOMAIN_NO_JOOQ, APPLICATION_API_WEB_NO_JOOQ,
+                DOMAIN_NO_INFRASTRUCTURE, JOOQ_ONLY_PERSISTENCE,
                 COMMON_NO_BUSINESS, WEB_NO_INTERNAL }) {
             rule.check(production);
         }
@@ -77,6 +86,8 @@ class LayerArchitectureTest {
         assertRejected(DOMAIN_NO_WEB, fixtures, "WebApi");
         assertRejected(DOMAIN_NO_SERVLET, fixtures, "ServletRequest");
         assertRejected(DOMAIN_NO_JOOQ, fixtures, "DSLContext");
+        assertRejected(APPLICATION_API_WEB_NO_JOOQ, fixtures, "DSLContext");
+        assertRejected(JOOQ_ONLY_PERSISTENCE, fixtures, "DSLContext");
         assertRejected(DOMAIN_NO_INFRASTRUCTURE, fixtures, "TechnicalAdapter");
         assertRejected(COMMON_NO_BUSINESS, fixtures, "PublicContract");
         assertRejected(WEB_NO_INTERNAL, fixtures, "RepositoryAdapter");

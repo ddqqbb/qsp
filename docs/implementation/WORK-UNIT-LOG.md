@@ -457,3 +457,29 @@ Architecture guard: 未添加针对空金融包的虚假规则；没有具体金
 
 Files Created: `unx/src/main/java/com/qsp/common/decimal/DecimalStrings.java`、`unx/src/main/java/com/qsp/common/decimal/package-info.java`、`unx/src/main/java/com/qsp/infrastructure/decimal/DecimalJsonModule.java`、`unx/src/test/java/com/qsp/DecimalRepresentationTest.java`、`docs/backend/DECIMAL-CONVENTIONS.md`。
 Files Modified: `PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`。
+
+### M1-W04-B01 — Human acceptance
+
+Date: 2026-10-02。Human 确认 M1-W04-B01 已通过审核、提交推送，远端 CI 绿色；接受 revision `2b83ce2d18ef18d542a6530e78008eb637622bfa`。原实施及验证历史保留；W05 入口工作树 CLEAN。
+
+## M1-W05-B01 — Flyway / jOOQ / Persistence Foundation
+
+Date: 2026-10-02。Base revision: `2b83ce2d18ef18d542a6530e78008eb637622bfa`。Risk: R3 CRITICAL。Status: COMPLETED_READY_FOR_REVIEW（待 Human 审核）。
+
+Entry: 已读取 INDEX、15A/15B/15D 与本批相关 01、12I/J/K/M/N；核对源码、迁移目录、POM、数据源、模块边界、W03/W04 约定及追踪文件。既有迁移仅 `.gitkeep`，无已共享版本迁移。Flyway 12.4.0、jOOQ 3.21.7 由 Spring Boot 4.1.1 管理。初始沙箱 Maven `~/.m2` 只读、Docker socket 不可访问，沿用 `/tmp` Maven 缓存并在获准上下文以当前用户运行 Testcontainers；未用 sudo/root 或修改 Docker 配置。无 SPEC_CONFLICT。
+
+Scope: `V001__persistence_baseline.sql` 仅登记版本，无业务 schema。jOOQ 生成使用**提交源码 + 构建一致性校验**策略：`scripts/generate-jooq.sh` 在一次性 PostgreSQL 18.6 上执行 Flyway migrate/validate 后生成 `com.qsp.infrastructure.jooq.generated`；`verify` 的 `JooqGenerationIT` 在另一个一次性迁移库重生并逐文件比较。当前生成模型仅包含 Flyway 历史表。`PostgresInfrastructureIT` 验证清空数据库迁移、checksum、Flyway validate、jOOQ 类型化查询、默认 READ COMMITTED、事务提交/回滚，以及测试临时表上的 Instant/TIMESTAMPTZ 和 BigDecimal/NUMERIC 精确往返。ArchUnit 扩展禁止 domain/application/API/web/controller 使用 jOOQ，仅允许内部持久化与技术基础设施生成代码；负向夹具证明违规被拒。`PERSISTENCE-CONVENTIONS.md` 固定边界和事务规范。未增加生产 Repository，因为尚无业务持久化用例。
+
+Verification（Java 25.0.4、仓库 Maven Wrapper、PostgreSQL 18.6 Testcontainers）：
+
+| Level | Command / check | Result |
+|---|---|---|
+| L1 | `./mvnw -o -Dit.test=PostgresInfrastructureIT,JooqGenerationIT verify` | PASS：22 个现有单元测试及 2 个 PostgreSQL 集成测试；迁移、validate、生成一致性、事务与精度往返 |
+| Independent generation | `scripts/generate-jooq.sh` | PASS：独立一次性迁移库生成，7 个生成文件无差异 |
+| L2 | `./mvnw -o test` | PASS：22/22，包含 W01–W04 回归及架构负向夹具 |
+| L3 | `./mvnw -o verify` | PASS：22/22 单元测试、2/2 PostgreSQL 集成测试；构建成功 |
+
+Flyway `validate` 经集成测试在一次性 PostgreSQL 库实际执行，等价于针对该库的 `flyway:validate`，未使用开发者数据库。未执行独立 `flyway:validate` Maven goal。无 H2、业务表、业务行为、schema reset、开发者本地 DB 依赖、JPA 平行持久化或 W07 表。网络调用不得位于事务内已文档化为架构审查约束；没有真实外部网关可建立可靠静态测试，记录风险 M1-PERSIST-01。无正式规格改动、无 commit。M1 IN_PROGRESS，M2 NOT_STARTED；下一批 W06 仅在 W05 Human Review 后开始。
+
+Files Created: `unx/src/main/resources/db/migration/V001__persistence_baseline.sql`、`unx/src/main/java/com/qsp/infrastructure/jooq/generated/`（7 个生成文件）、`unx/src/test/java/com/qsp/infrastructure/JooqGenerationIT.java`、`scripts/generate-jooq.sh`、`docs/backend/PERSISTENCE-CONVENTIONS.md`。
+Files Modified: `unx/pom.xml`、`unx/src/test/java/com/qsp/infrastructure/PostgresInfrastructureIT.java`、`unx/src/test/java/com/qsp/architecture/LayerArchitectureTest.java`、`unx/src/test/java/architecturefixture/rules/market/web/MarketController.java`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`。
