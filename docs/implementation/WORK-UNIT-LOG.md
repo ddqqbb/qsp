@@ -603,3 +603,27 @@ Verification (Java 25.0.4, Maven Wrapper 3.9.14):
 Spring Modulith 与 ArchUnit PASS；Flyway/jOOQ 回归 PASS。无 schema、jOOQ generated source、Binance 网络、Strategy/Trading 依赖或正式 `docs/QSP-*.md` 改动。`git diff --check` 与完整差异复核见本批完成检查。
 
 Files: 新增 `market.domain` 4 类、`market.api` 11 类、3 个测试类及 `docs/backend/MARKET-DOMAIN.md`；修改 `LayerArchitectureTest.java`、`AGENTS.md`、`PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、本日志。Deviations: none。Blockers: none。Remaining risk: 查询/状态接口尚无实现，实际 cursor 绑定、持久化 CLOSED 过滤和就绪评估由后续正式批次验证；B01 风险 `M2-DOM-01` 保留。下一批 M2-W02-B01 只在 Human Review 后开始。本批未提交，未宣告 M2 ACCEPTED。
+
+## M2-W02-B01 — market_kline Migration / jOOQ
+
+Date: 2026-10-02
+Source Revision (base): `e7ffa42` (`main` = `origin/main`)
+Goal: 建立规范化 MarketKline 的 PostgreSQL schema，并重生成提交的 jOOQ SQL 模型。
+Risk: R3 CRITICAL
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 明确确认 M2-W01-B02 已审核、提交推送且远端 CI PASS；入口工作树 CLEAN、HEAD 为 B02 revision。旧迁移只有 V001/V002，均未修改。独立工作树工具返回 “Git is unavailable”，故在干净的当前 checkout 保留未提交差异供审核。正式规格未发现 SPEC_CONFLICT。
+
+Scope: 新增前向 `V003__create_market_kline.sql`，22 列、UUID 主键、自然唯一键、OPEN/CLOSED 与时间/OHLC/量/成交笔数 CHECK、自然键索引和 CLOSED 查询索引。八个价格/量字段采用无固定 scale 的 NUMERIC，以保留现有 BigDecimal 接受的超过 18 位小数；不引入舍入。全部 Market/Processing 时间为 TIMESTAMPTZ，不设数据库当前时间默认值。由一次性 PostgreSQL 18.6、Flyway 与 `scripts/generate-jooq.sh` 重生成 `com.qsp.infrastructure.jooq.generated`。无生产 Repository、原子状态转换、查询实现、Binance 适配或事件发布。
+
+Verification（Java 25.0.3、PostgreSQL 18.6、Maven Wrapper 与已有离线依赖缓存）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `MarketKlineSchemaIT` 4/4 PASS：fresh migrate、validate、22 列/类型、键/索引、非法值拒绝、BigDecimal 高精度和 Instant 往返 | PASS |
+| Generation | `scripts/generate-jooq.sh` PASS；`JooqGenerationIT` 在完整 verify 独立生成并逐文件比对 PASS | PASS |
+| L3 | `./mvnw test` 51/51 PASS；`./mvnw verify` 51/51 单元 + 16/16 PostgreSQL 集成 PASS，含 Modulith、M1、M2-W01 回归 | PASS |
+| Initial targeted | 系统默认 Java 8 编译已有 Java text block 失败；指定项目要求的 Java 25 后运行通过 | ENVIRONMENT_FAILURE |
+| Initial verify | `HttpIdempotencyIT` 固定期待 2 个迁移，V003 后得到 3；更新该计数断言后完整通过 | REGRESSION_CAUSED_BY_BATCH |
+
+Files: 新迁移、`MarketKlineSchemaIT`、重生成的 jOOQ 表/Record/键/索引元数据、新增 `docs/backend/MARKET-PERSISTENCE.md`；更新 3 个旧迁移数量测试及 `PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、本日志。未修改已有迁移或正式 `docs/QSP-*.md`。Deviations: none。Blockers: none。Remaining risk: OPEN/CLOSED 竞争与首次关闭写入语义尚待 B02；`M2-DOM-01` 仍留待来源适配器。下一批 M2-W02-B02 只在 Human Review 后开始。本批未提交，未宣告 M2 ACCEPTED。

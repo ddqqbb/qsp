@@ -6,8 +6,10 @@ package com.qsp.infrastructure.jooq.generated;
 
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
+import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
 import com.qsp.infrastructure.jooq.generated.tables.records.FlywaySchemaHistoryRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.HttpIdempotencyRecordRecord;
+import com.qsp.infrastructure.jooq.generated.tables.records.MarketKlineRecord;
 
 import org.jooq.TableField;
 import org.jooq.UniqueKey;
@@ -25,4 +27,6 @@ public class Keys {
     public static final UniqueKey<FlywaySchemaHistoryRecord> FLYWAY_SCHEMA_HISTORY_PK = Internal.createUniqueKey(FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, DSL.name("flyway_schema_history_pk"), new TableField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.INSTALLED_RANK }, true);
     public static final UniqueKey<HttpIdempotencyRecordRecord> HTTP_IDEMPOTENCY_OPERATION_KEY_UK = Internal.createUniqueKey(HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, DSL.name("http_idempotency_operation_key_uk"), new TableField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.OPERATION_ID, HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.IDEMPOTENCY_KEY }, true);
     public static final UniqueKey<HttpIdempotencyRecordRecord> HTTP_IDEMPOTENCY_RECORD_PKEY = Internal.createUniqueKey(HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, DSL.name("http_idempotency_record_pkey"), new TableField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.ID }, true);
+    public static final UniqueKey<MarketKlineRecord> MARKET_KLINE_NATURAL_UK = Internal.createUniqueKey(MarketKline.MARKET_KLINE, DSL.name("market_kline_natural_uk"), new TableField[] { MarketKline.MARKET_KLINE.SYMBOL, MarketKline.MARKET_KLINE.INTERVAL, MarketKline.MARKET_KLINE.OPEN_TIME }, true);
+    public static final UniqueKey<MarketKlineRecord> MARKET_KLINE_PKEY = Internal.createUniqueKey(MarketKline.MARKET_KLINE, DSL.name("market_kline_pkey"), new TableField[] { MarketKline.MARKET_KLINE.ID }, true);
 }
