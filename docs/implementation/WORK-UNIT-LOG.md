@@ -674,3 +674,45 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | Initial L3 | 受限沙箱无法访问 Docker socket，五个 Testcontainers 类未启动；获准当前用户上下文重跑通过，未改环境或跳过测试 | ENVIRONMENT_FAILURE |
 
 Files: 新增 `market.internal.binance` 配置/DTO/映射/异常九个生产类、两个测试类、五个 fixture、`BINANCE-MARKET-GATEWAY.md`；修改 `application.yml`、`LayerArchitectureTest.java` 及状态/队列/计划/风险/本日志。Deviation: none。Blocker: none。Remaining risk: REST Client 尚未实现，须在 B02 证明确认边界安全，见 `M2-BINANCE-REST-01`。下一批 M2-W03-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
+
+## M2-W03-B02 — REST History Client
+
+Date: 2026-10-02
+Source Revision (base): `4715c8a` (`main` = `origin/main`)
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 确认 M2-W03-B01 Human Review PASS、已提交推送且远端 CI PASS。入口工作树 CLEAN，HEAD 为 B01 提交；M1 ACCEPTED、M2 IN_PROGRESS，M2-W01-B01/B02、M2-W02-B01/B02、M2-W03-B01 均 ACCEPTED。读取 INDEX、15A、15B、15E、03A/03B/03C、12K、12M 相关条款及现有配置、DTO、Mapper、HTTP/指标/时间约定；无 SPEC_CONFLICT。
+
+Scope: `market.application.MarketHistoryGateway` 端口与提供稳定分类的 `MarketHistoryException`；`market.internal.binance.BinanceRestHistoryGateway` 使用 JDK `HttpClient` 发一次公开 Spot `/api/v3/klines` 请求，不带凭证。校验入参、配置页上限和提供者 1000 上限；请求端按 epoch 毫秒映射排他末端，返回端再次强制 `[from,to)` 与确认关闭边界。B01 DTO/Mapper 保留直接 BigDecimal、精确 Instant 和 taker-buy 字段。乱序、重复、超页、坏 JSON/结构显式失败；成功空数组仍是成功。分类 429/4xx/5xx/超时/传输/协议/映射；429 提供最多一天的 Retry-After 秒数或 HTTP 日期提示，不自动重试。Micrometer 固定标签指标和安全分类日志。无 WebSocket、恢复编排、持久化、事件、readiness、schema 或正式规格修改。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `./mvnw -q -Dtest=BinanceRestHistoryGatewayTest,BinanceMarketMapperTest,BinanceMarketPropertiesTest,LayerArchitectureTest test` — PASS；REST mock 覆盖参数、精度、区间、关闭边界、单页、超时、429/Retry-After、4xx/5xx、错误分类和无真实网络 | PASS |
+| L3 | `./mvnw -q test` — 74/74；`./mvnw -q verify` — 74/74 unit + 30/30 PostgreSQL integration；W02 Repository 14/14、Schema 4/4，Flyway validate、jOOQ 生成一致性、Spring Modulith PASS | PASS |
+| Initial L1 | 受限沙箱不允许 JDK mock server 绑定 127.0.0.1，8 个测试在 `@BeforeEach` 报 `SocketException: Operation not permitted`；获准当前用户上下文重跑通过。未用 sudo/root，未更改系统安全配置 | ENVIRONMENT_FAILURE |
+
+Files: 新增 Market application 端口/异常、Binance REST 适配器及本地 mock 测试；修改 Binance 配置接线、`BINANCE-MARKET-GATEWAY.md`、状态/队列/计划/风险/本日志。Deviation: none。Blocker: none。Remaining risk: W07 编排方必须提供真实确认的关闭历史边界，见 `M2-BINANCE-REST-01`。下一批 M2-W04-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
+
+### Human Review — REWORK_REQUIRED
+
+Human 指出 QSP-15E §8.6 要求单次历史查询的 lookback 有界，原实现只验证时间顺序和页大小，未设最大时间跨度。原批测试结果与沙箱失败历史保留；本次仅修复该缺口。
+
+## M2-W03-B02 Rework 1 — Per-request historical lookback guard
+
+Date: 2026-10-02
+Source Revision (base): `4715c8a`；原 B02 改动仍在工作树，未提交
+Status: COMPLETED_READY_FOR_REVIEW
+
+Scope: `qsp.market.binance.max-history-lookback` 默认 30 天，正数配置校验；`MarketHistoryGateway` 一次查询的 `[fromInclusive,toExclusive)` 跨度大于上限时在 HTTP 之前抛出参数错误，不更改边界或限制值。此约束独立于未来 W07 整轮恢复的 lookback/page 上限。原有一调用一页、无隐藏分页、零自动重试和显式确认 CLOSED 边界均保留。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `./mvnw -q -Dtest=BinanceMarketPropertiesTest,BinanceRestHistoryGatewayTest test` — 14/14 PASS；配置绑定、零/负/null 值拒绝、恰好 2 小时上限接受、超出 1ns 在网络前拒绝且 0 次 HTTP | PASS |
+| L3 | `./mvnw -q test` — 75/75；`./mvnw -q verify` — 75/75 unit + 30/30 PostgreSQL integration；原范围、限流、超时、4xx/5xx、W02、Flyway、jOOQ、Spring Modulith 回归 PASS | PASS |
+
+Files: 仅修改 `BinanceMarketProperties.java`、`BinanceRestHistoryGateway.java`、两个已有 Binance 测试类、`BINANCE-MARKET-GATEWAY.md` 与适用的状态/队列/计划/本日志。Deviation: none。Blocker: none。W07 尚未实现；本批不提交，不开始 W04，不宣告 M2 ACCEPTED。

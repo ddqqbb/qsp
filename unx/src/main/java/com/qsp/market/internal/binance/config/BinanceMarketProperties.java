@@ -19,6 +19,7 @@ public class BinanceMarketProperties {
     private String websocketBaseUrl;
     private Duration connectTimeout = Duration.ofSeconds(5);
     private Duration requestTimeout = Duration.ofSeconds(10);
+    private Duration maxHistoryLookback = Duration.ofDays(30);
     private Duration reconnectInitialDelay = Duration.ofSeconds(1);
     private Duration reconnectMaxDelay = Duration.ofSeconds(30);
     private int restPageLimit = 500;
@@ -33,6 +34,7 @@ public class BinanceMarketProperties {
         }
         positive(connectTimeout, "connectTimeout");
         positive(requestTimeout, "requestTimeout");
+        positive(maxHistoryLookback, "maxHistoryLookback");
         positive(reconnectInitialDelay, "reconnectInitialDelay");
         positive(reconnectMaxDelay, "reconnectMaxDelay");
         if (reconnectMaxDelay.compareTo(reconnectInitialDelay) < 0) {
@@ -99,6 +101,8 @@ public class BinanceMarketProperties {
     public void setConnectTimeout(Duration connectTimeout) { this.connectTimeout = connectTimeout; }
     public Duration getRequestTimeout() { return requestTimeout; }
     public void setRequestTimeout(Duration requestTimeout) { this.requestTimeout = requestTimeout; }
+    public Duration getMaxHistoryLookback() { return maxHistoryLookback; }
+    public void setMaxHistoryLookback(Duration maxHistoryLookback) { this.maxHistoryLookback = maxHistoryLookback; }
     public Duration getReconnectInitialDelay() { return reconnectInitialDelay; }
     public void setReconnectInitialDelay(Duration reconnectInitialDelay) { this.reconnectInitialDelay = reconnectInitialDelay; }
     public Duration getReconnectMaxDelay() { return reconnectMaxDelay; }

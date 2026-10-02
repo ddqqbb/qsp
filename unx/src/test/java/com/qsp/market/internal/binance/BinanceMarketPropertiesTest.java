@@ -25,13 +25,21 @@ class BinanceMarketPropertiesTest {
                 "qsp.market.binance.rest-base-url=http://localhost:8080",
                 "qsp.market.binance.websocket-base-url=ws://localhost:8081",
                 "qsp.market.binance.connect-timeout=2s",
+                "qsp.market.binance.max-history-lookback=2d",
                 "qsp.market.binance.symbols=BTCUSDT",
                 "qsp.market.binance.intervals=15m")
                 .run(ctx -> {
                     assertNull(ctx.getStartupFailure());
                     assertEquals(Duration.ofSeconds(2), ctx.getBean(BinanceMarketProperties.class).getConnectTimeout());
+                    assertEquals(Duration.ofDays(2), ctx.getBean(BinanceMarketProperties.class).getMaxHistoryLookback());
                 });
         context.withPropertyValues("qsp.market.binance.enabled=true")
+                .run(ctx -> assertNotNull(ctx.getStartupFailure()));
+        context.withPropertyValues(
+                "qsp.market.binance.enabled=true",
+                "qsp.market.binance.rest-base-url=http://localhost:8080",
+                "qsp.market.binance.websocket-base-url=ws://localhost:8081",
+                "qsp.market.binance.max-history-lookback=0s")
                 .run(ctx -> assertNotNull(ctx.getStartupFailure()));
         context.run(ctx -> {
             assertNull(ctx.getStartupFailure());
@@ -44,6 +52,7 @@ class BinanceMarketPropertiesTest {
         BinanceMarketProperties properties = new BinanceMarketProperties();
         assertFalse(properties.isEnabled());
         assertDoesNotThrow(properties::validate);
+        assertEquals(Duration.ofDays(30), properties.getMaxHistoryLookback());
     }
 
     @Test
@@ -71,6 +80,15 @@ class BinanceMarketPropertiesTest {
         assertInvalid(properties);
         properties = enabled();
         properties.setRequestTimeout(Duration.ofSeconds(-1));
+        assertInvalid(properties);
+        properties = enabled();
+        properties.setMaxHistoryLookback(Duration.ZERO);
+        assertInvalid(properties);
+        properties = enabled();
+        properties.setMaxHistoryLookback(Duration.ofSeconds(-1));
+        assertInvalid(properties);
+        properties = enabled();
+        properties.setMaxHistoryLookback(null);
         assertInvalid(properties);
         properties = enabled();
         properties.setReconnectInitialDelay(Duration.ZERO);
