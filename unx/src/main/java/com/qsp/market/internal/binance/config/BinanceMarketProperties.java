@@ -22,6 +22,8 @@ public class BinanceMarketProperties {
     private Duration maxHistoryLookback = Duration.ofDays(30);
     private Duration reconnectInitialDelay = Duration.ofSeconds(1);
     private Duration reconnectMaxDelay = Duration.ofSeconds(30);
+    private int reconnectMaxAttempts = 5;
+    private double reconnectJitterRatio = 0.1;
     private int restPageLimit = 500;
     private List<String> symbols = List.of("BTCUSDT");
     private List<String> intervals = List.of("15m");
@@ -39,6 +41,12 @@ public class BinanceMarketProperties {
         positive(reconnectMaxDelay, "reconnectMaxDelay");
         if (reconnectMaxDelay.compareTo(reconnectInitialDelay) < 0) {
             throw new IllegalArgumentException("reconnectMaxDelay must be >= reconnectInitialDelay");
+        }
+        if (reconnectMaxAttempts < 1) {
+            throw new IllegalArgumentException("reconnectMaxAttempts must be positive");
+        }
+        if (!Double.isFinite(reconnectJitterRatio) || reconnectJitterRatio < 0 || reconnectJitterRatio > 0.25) {
+            throw new IllegalArgumentException("reconnectJitterRatio must be within 0..0.25");
         }
         if (restPageLimit < 1 || restPageLimit > 1000) {
             throw new IllegalArgumentException("restPageLimit must be within 1..1000");
@@ -107,6 +115,10 @@ public class BinanceMarketProperties {
     public void setReconnectInitialDelay(Duration reconnectInitialDelay) { this.reconnectInitialDelay = reconnectInitialDelay; }
     public Duration getReconnectMaxDelay() { return reconnectMaxDelay; }
     public void setReconnectMaxDelay(Duration reconnectMaxDelay) { this.reconnectMaxDelay = reconnectMaxDelay; }
+    public int getReconnectMaxAttempts() { return reconnectMaxAttempts; }
+    public void setReconnectMaxAttempts(int reconnectMaxAttempts) { this.reconnectMaxAttempts = reconnectMaxAttempts; }
+    public double getReconnectJitterRatio() { return reconnectJitterRatio; }
+    public void setReconnectJitterRatio(double reconnectJitterRatio) { this.reconnectJitterRatio = reconnectJitterRatio; }
     public int getRestPageLimit() { return restPageLimit; }
     public void setRestPageLimit(int restPageLimit) { this.restPageLimit = restPageLimit; }
     public List<String> getSymbols() { return symbols; }

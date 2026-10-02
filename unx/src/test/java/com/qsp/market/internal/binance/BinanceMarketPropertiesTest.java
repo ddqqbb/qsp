@@ -97,6 +97,18 @@ class BinanceMarketPropertiesTest {
         properties.setReconnectMaxDelay(Duration.ofMillis(1));
         assertInvalid(properties);
         properties = enabled();
+        properties.setReconnectMaxAttempts(0);
+        assertInvalid(properties);
+        properties = enabled();
+        properties.setReconnectJitterRatio(-0.01);
+        assertInvalid(properties);
+        properties = enabled();
+        properties.setReconnectJitterRatio(0.26);
+        assertInvalid(properties);
+        properties = enabled();
+        properties.setReconnectJitterRatio(Double.NaN);
+        assertInvalid(properties);
+        properties = enabled();
         properties.setRestPageLimit(0);
         assertInvalid(properties);
         properties = enabled();

@@ -128,7 +128,7 @@ class BinanceWebSocketMarketStreamGatewayTest {
     }
 
     @Test
-    void remoteCloseIsDisconnectedAndDoesNotStartAnotherConnection() throws Exception {
+    void remoteCloseSchedulesReconnectWithoutImmediateConnection() throws Exception {
         try (MockWebSocketServer server = new MockWebSocketServer()) {
             SimpleMeterRegistry meters = new SimpleMeterRegistry();
             RecordingListener listener = new RecordingListener();
@@ -137,9 +137,9 @@ class BinanceWebSocketMarketStreamGatewayTest {
                 server.accept();
                 assertEquals(MarketConnectionState.CONNECTED, listener.awaitState());
                 server.sendClose();
-                assertEquals(MarketConnectionState.DISCONNECTED, listener.awaitState());
+                assertEquals(MarketConnectionState.RECONNECTING, listener.awaitState());
                 assertEquals(1, server.connections());
-                assertEquals(0, meters.find("qsp.market.binance.websocket.active_subscriptions").gauge().value());
+                assertEquals(1, meters.find("qsp.market.binance.websocket.active_subscriptions").gauge().value());
                 assertEquals(1, meters.find("qsp.market.binance.websocket.connection_attempts").counter().count());
             }
         }

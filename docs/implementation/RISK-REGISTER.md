@@ -24,6 +24,7 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | M2-DOM-01 | MarketKline 的 openTime/interval 边界对齐未由 Domain 强制；QSP-03A §62 允许由 Adapter 校验 | M2-W03/W04 | CLOSED：B01 Mapper 已校验 | REST/WS 共用归一化入口以 UTC epoch 与 interval duration 校验 openTime；异常对齐测试 PASS，不以本地时区推算 |
 | M2-PERSIST-01 | V003 只约束静态行合法性；OPEN/CLOSED 并发、首次关闭与冲突处理尚无生产写入路径 | M2-W02-B02 | CLOSED：B02 已获 Human ACCEPTED | PostgreSQL 18.6 下 14 项 Repository 集成测试覆盖状态转换、四类竞争、查询/游标、回滚及固定 DB 指标名；生产路径使用唯一键、事务与行锁 |
 | M2-BINANCE-REST-01 | REST 行本身没有 WS `x` 关闭标志；若未来编排方提供错误的确认历史边界，会把未完成 Candle 当作 CLOSED | M2-W07 及调用方 | OPEN / 非 B02 阻塞 | B02 将 `toExclusive` 定义为调用方确认的历史关闭边界，筛除 `closeTime >= toExclusive` 的行；本地 mock 覆盖边界/当前 Candle。W07 编排方须证明传入边界真实可信，不能以本机时间或请求成功代替确认 |
-| M2-BINANCE-WS-01 | B01 只建立初次连接并手动订阅，异常断线后尚无自动 reconnect/resubscribe；长时间失联时无法自行恢复 | M2-W04-B02 | OPEN / B01 范围外 | B01 保留逻辑订阅与连接状态语义；B02 加入受控退避、重订并证明一逻辑订阅最多一条活动物理流，继续保持 `CONNECTED != READY` |
+| M2-BINANCE-WS-01 | B01 只建立初次连接并手动订阅，异常断线后尚无自动 reconnect/resubscribe；长时间失联时无法自行恢复 | M2-W04-B02 | CLOSED：B02 已实现，待 Human Review | 有界重连预算、退避抖动、代次保护、退订/关闭取消和 mock 测试通过；保持 `CONNECTED != READY` |
+| M2-BINANCE-WS-02 | 传输重连后可能遗漏 CLOSED Kline，不能因 `CONNECTED` 直接恢复 MarketReadiness | M2-W07 | OPEN / 非 B02 阻塞 | B02 仅上报 `RECONNECTING → CONNECTED`；W07 须做 gap 检查、REST 恢复与对账后评估 Readiness |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。

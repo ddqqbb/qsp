@@ -742,3 +742,29 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | Initial L1/L3 | 测试最初对 null 输入异常类型、后续对新增初始 DISCONNECTED 状态的异步队列断言不正确；修正测试预期与队列后通过，未削弱业务断言 | TEST_DEFECT |
 
 Files: 新增四个 Market application 类型、两个 Binance 内部 WS 类型及一个本地 mock 测试；修改 Binance 配置接线、架构测试、`BINANCE-MARKET-GATEWAY.md` 与实施跟踪。Deviation: none。Blocker: none。Remaining risk: 自动 reconnect/resubscribe 尚未实现，见 `M2-BINANCE-WS-01`。下一批 M2-W04-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
+
+### M2-W04-B01 — Human acceptance
+
+Date: 2026-10-02。Human 确认 B01 Human Review PASS、已提交推送为 `bf0e913`，远端 CI PASS。原 B01 实施与环境/测试历史保留。
+
+## M2-W04-B02 — Reconnect / Resubscribe
+
+Date: 2026-10-02
+Source Revision (base): `bf0e913` (`main` = `origin/main`)
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: M1 ACCEPTED、M2 IN_PROGRESS、M2-W01-B01/B02、M2-W02-B01/B02、M2-W03-B01/B02 与 M2-W04-B01 均由 Human 接受。入口工作树 CLEAN。读取 INDEX、15A、15B、15E、03A/03B/03C、12K、12M 相关条款，检查 B01 WebSocket 生命周期、端口/Envelope、配置、Mapper、QspClock、指标、mock 测试及跟踪；无 SPEC_CONFLICT。
+
+Scope: Binance 内部保留每 `MarketSubscription` 一个逻辑会话，物理连接按代次替换。可恢复远端关闭和 I/O/超时进入 RECONNECTING；受控单线程调度器执行带 ±10% 默认抖动、1s 初始、30s 封顶的指数退避，最多 5 次重连，耗尽进入 FAILED。连接握手成功才发 CONNECTED；首条有效 Kline 后重置新断线 episode 预算，快速连上又断开仍受原预算约束。固定分类区分协议/配置/TLS 致命错误与临时传输错误。重复错误回调及旧代次关闭/错误/消息/迟到连接均受保护；退订与全局关闭取消排队、阻止在途连接复活并释放自有调度器/HttpClient。消息路径继续使用 B01 DTO、Mapper、Envelope、QspClock 和 listener。无持久化、Closed Event、恢复编排、REST 实时轮询、Readiness、schema、jOOQ 或正式规格修改。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `ReconnectBackoffTest`、`BinanceReconnectTest`、B01 WebSocket mock 定向 PASS；覆盖退避/抖动、预算耗尽、重订、重复/旧代次回调、退订/关闭竞争、OPEN/CLOSED 消息 | PASS |
+| L2 | Binance REST、Mapper、配置、ArchUnit 与重连定向回归 PASS | PASS |
+| L3 | `./mvnw test` — 86/86 PASS；`./mvnw verify` — 86/86 unit + 30/30 PostgreSQL integration PASS；Flyway validate、jOOQ 一致性、Spring Modulith PASS | PASS |
+| Initial L1 | shell 默认 Java 8，设置项目要求的 Java 25 后编译通过；受限沙箱拒绝本地 ServerSocket 绑定，获准当前用户上下文重跑全部 mock PASS | ENVIRONMENT_FAILURE |
+
+Files: 修改 Binance WebSocket gateway、配置、B01 WebSocket/配置测试；新增局部退避、调度器及聚焦测试；更新 `BINANCE-MARKET-GATEWAY.md` 与实施跟踪。Deviation: none。Blocker: none。Remaining risk: 重连仅代表传输恢复，W07 须执行 gap 检查/REST 恢复/对账，见 `M2-BINANCE-WS-02`。下一批 M2-W05-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
