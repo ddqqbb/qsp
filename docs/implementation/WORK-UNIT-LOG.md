@@ -652,3 +652,25 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | Initial L3 | 首次完整 `test` 发现 Market 对基础设施 jOOQ 生成类型缺少 Spring Modulith named interface；按具体 table/record 包显式导出并重跑通过 | REGRESSION_CAUSED_BY_BATCH |
 
 Production files: 新增 `market.application` Repository/命令/结果/异常，`market.internal.persistence` Adapter/Mapper/Query/Config，以及基础设施 jOOQ table/record 和 web 包元数据。Tests: 新增 `MarketKlineRepositoryIT`，修改 `JooqGenerationIT`（仅忽略非生成的 package-info 元数据，逐个生成文件与计数仍全部校验）和 `LayerArchitectureTest`。Docs/Tracking: 更新 `MARKET-PERSISTENCE.md`、`PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`RISK-REGISTER.md` 与本日志。Deviations: none。Blockers: none。Remaining risk: B02 不发布 Closed Event；W05 需消费事务结果并验证提交后事件行为，来源边界校验仍由 W03/W04 完成。下一批 M2-W03-B01 仅在 Human Review 后开始。本批不提交，不宣告 M2 ACCEPTED。
+
+## M2-W03-B01 — Binance Config / DTO / Mapper
+
+Date: 2026-10-02
+Source Revision (base): `0bd4fe2` (`main` = `origin/main`)
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 确认 M2-W02-B02 Human Review PASS、已提交推送且远端 CI PASS。入口工作树 CLEAN，HEAD 为 B02 提交；M1 ACCEPTED、M2 IN_PROGRESS、M2-W01-B01/B02 与 M2-W02-B01/B02 均 ACCEPTED。读取 INDEX、15A、15B、15E、03A–03D 相关条款、12K、12M、M1 时间/Decimal 约定，检查 Market 代码、配置、Jackson 与 ArchUnit；无 SPEC_CONFLICT。
+
+Scope: 新增 `qsp.market.binance` 类型化配置及启动校验（默认关闭、无凭证、无连接），独立 WS/REST DTO，BTCUSDT 与七种周期双向转换，纯 `BinanceMarketMapper` 和内部映射异常。WS `x` 决定 OPEN/CLOSED，REST 仅在显式确认历史边界下产生 CLOSED 候选；epoch 毫秒精确转换为 Instant，字符串直接构造 BigDecimal，UTC openTime 对齐与既有 MarketKline invariants 保留。未知 WS 字段局部忽略，已知字段不合法则拒绝。新增五个固定 fixture、纯测试/配置绑定测试、窄 ArchUnit 规则和 `BINANCE-MARKET-GATEWAY.md`。无网络客户端、存储、事件、Readiness、schema、jOOQ 或正式规格变更。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `./mvnw -q -Dtest=BinanceMarketMapperTest,BinanceMarketPropertiesTest,LayerArchitectureTest test` — PASS | PASS |
+| L3 | `./mvnw test` — 60/60 PASS；`./mvnw verify` — 60/60 unit + 30/30 PostgreSQL integration PASS；W02 Repository 14/14、Schema 4/4，Flyway validate、jOOQ 生成一致性、Spring Modulith PASS | PASS |
+| Initial L1 | Shell 默认 Java 8，既有 text block 无法编译；明确设置项目要求的 Java 25 后通过 | ENVIRONMENT_FAILURE |
+| Initial L3 | 受限沙箱无法访问 Docker socket，五个 Testcontainers 类未启动；获准当前用户上下文重跑通过，未改环境或跳过测试 | ENVIRONMENT_FAILURE |
+
+Files: 新增 `market.internal.binance` 配置/DTO/映射/异常九个生产类、两个测试类、五个 fixture、`BINANCE-MARKET-GATEWAY.md`；修改 `application.yml`、`LayerArchitectureTest.java` 及状态/队列/计划/风险/本日志。Deviation: none。Blocker: none。Remaining risk: REST Client 尚未实现，须在 B02 证明确认边界安全，见 `M2-BINANCE-REST-01`。下一批 M2-W03-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。

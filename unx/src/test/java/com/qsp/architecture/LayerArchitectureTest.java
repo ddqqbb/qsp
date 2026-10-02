@@ -47,6 +47,15 @@ class LayerArchitectureTest {
     private static final ArchRule MARKET_NO_STRATEGY_OR_TRADING = noClasses()
             .that().resideInAPackage("com.qsp.market..")
             .should().dependOnClassesThat().resideInAnyPackage("com.qsp.strategy..", "com.qsp.trading..");
+    private static final ArchRule BINANCE_NOT_IN_PUBLIC_OR_OTHER_MODULES = noClasses()
+            .that().resideOutsideOfPackage("com.qsp.market.internal.binance..")
+            .should().dependOnClassesThat().resideInAPackage("com.qsp.market.internal.binance..");
+    private static final ArchRule BINANCE_MAPPER_HAS_NO_SIDE_EFFECT_DEPENDENCY = noClasses()
+            .that().resideInAPackage("com.qsp.market.internal.binance.mapper..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "com.qsp.market.internal.persistence..", "com.qsp.market.application..",
+                    "com.qsp.market.api..", "com.qsp.strategy..", "com.qsp.trading..",
+                    "org.springframework.context..", "org.springframework.jdbc..");
     private static final ArchRule MARKET_TABLE_PRIVATE_TO_MARKET = noClasses()
             .that().resideOutsideOfPackages("com.qsp.market..", "com.qsp.infrastructure..")
             .should().dependOnClassesThat().resideInAnyPackage(
@@ -85,6 +94,7 @@ class LayerArchitectureTest {
                 DOMAIN_NO_WEB, DOMAIN_NO_SERVLET, DOMAIN_NO_JOOQ, APPLICATION_API_WEB_NO_JOOQ,
                 DOMAIN_NO_INFRASTRUCTURE, MARKET_DOMAIN_ONLY_USES_JDK_AND_OWN_DOMAIN,
                 MARKET_API_NO_PRIVATE_OR_OTHER_BUSINESS_MODULES, MARKET_NO_STRATEGY_OR_TRADING,
+                BINANCE_NOT_IN_PUBLIC_OR_OTHER_MODULES, BINANCE_MAPPER_HAS_NO_SIDE_EFFECT_DEPENDENCY,
                 MARKET_TABLE_PRIVATE_TO_MARKET, JOOQ_ONLY_PERSISTENCE,
                 COMMON_NO_BUSINESS, WEB_NO_INTERNAL, WEB_NO_DOMAIN }) {
             rule.check(production);

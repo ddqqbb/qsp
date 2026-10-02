@@ -19,3 +19,9 @@ management:
 
 qsp:
   live-trading-enabled: false
+  market:
+    binance:
+      enabled: false
+      # Public endpoints are supplied only when the adapter is enabled.
+      symbols: [BTCUSDT]
+      intervals: [15m]
