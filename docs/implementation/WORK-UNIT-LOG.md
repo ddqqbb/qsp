@@ -483,3 +483,32 @@ Flyway `validate` 经集成测试在一次性 PostgreSQL 库实际执行，等�
 
 Files Created: `unx/src/main/resources/db/migration/V001__persistence_baseline.sql`、`unx/src/main/java/com/qsp/infrastructure/jooq/generated/`（7 个生成文件）、`unx/src/test/java/com/qsp/infrastructure/JooqGenerationIT.java`、`scripts/generate-jooq.sh`、`docs/backend/PERSISTENCE-CONVENTIONS.md`。
 Files Modified: `unx/pom.xml`、`unx/src/test/java/com/qsp/infrastructure/PostgresInfrastructureIT.java`、`unx/src/test/java/com/qsp/architecture/LayerArchitectureTest.java`、`unx/src/test/java/architecturefixture/rules/market/web/MarketController.java`、`PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`docs/implementation/WORK-QUEUE.md`、`docs/implementation/WORK-UNIT-LOG.md`、`docs/implementation/RISK-REGISTER.md`。
+
+### M1-W05-B01 — Human acceptance
+
+Date: 2026-10-02。Human 确认 M1-W05-B01 已通过审核、提交推送，远端 CI 绿色；接受 revision `fe0be8d0e2371286aa6adda378b1f57c8e83162c`。原实施及验证历史保留；W06 入口工作树 CLEAN。
+
+## M1-W06-B01 — API Error / Request Context / Cursor Foundation
+
+Date: 2026-10-02。Base revision: `fe0be8d0e2371286aa6adda378b1f57c8e83162c`。Risk: R2 HIGH。Status: COMPLETED_READY_FOR_REVIEW（待 Human 审核）。
+
+Entry: Human 确认 W05 已接受、推送、远端 CI 绿色；Git 初始干净。读取 AGENTS、INDEX、15A/15B/15D W06、12I、12A Actor 分离及 12K 相关条款，检查既有时间、Decimal、架构、持久化与跟踪文件。无 SPEC_CONFLICT。范围限定为同步 Servlet API 传输基础，无业务 Endpoint。
+
+Scope: `RequestContextFilter` 对每次 HTTP 请求生成服务端权威 UUID requestId，合法小写 UUID correlationId 可沿用，缺失/畸形/超长则生成；两个响应头始终返回。MDC 在 `finally` 清理。统一 QSP-12I 错误 DTO、字段验证、not-found、conflict、非法 Cursor/Revision/page size 与内部异常安全映射。内部异常日志保留堆栈帧与关联 MDC，但不打印可能携带 SQL/secret 的异常消息。Cursor 为版本化 Base64URL token 加 SHA-256 校验和；Revision 为非负 long；页大小默认 50、上限 200。复用 QspClock、Instant 与 DecimalString JSON 映射。ArchUnit 增加 Web/controller 不依赖 domain 的门禁及负向夹具。`docs/backend/API-FOUNDATION.md` 记录合同和后续边界。
+
+Verification（Java 25.0.4、项目 Maven Wrapper、`/tmp/qsp-m2` 离线缓存）：
+
+| Level | Command / check | Result |
+|---|---|---|
+| L1 | `./mvnw -o -Dtest=ApiFoundationMvcTest,ApiPrimitivesTest,LayerArchitectureTest test` | PASS：10/10；请求/关联 ID、MDC 生命周期、错误安全、Cursor/Revision/page size、架构负向夹具 |
+| L2 | `./mvnw -o test` | PASS：29/29；W01–W05 架构、时间与 Decimal 回归 |
+| L3 attempt 1 | `./mvnw -o verify`（沙箱） | ENVIRONMENT_FAILURE：29 个单元测试通过；Docker socket 不可访问，2 个 PostgreSQL Testcontainers 测试无法启动 |
+| L3 attempt 2 | 同一 `verify` 命令（获准访问 Docker socket） | PASS：29/29 单元测试、2/2 PostgreSQL 18.6 Testcontainers 集成测试、jOOQ 生成一致性 |
+| Closeout | `git diff --check`、范围/禁用项检查 | PASS：无正式 QSP 规格变动；无业务 Endpoint、认证/RBAC 或 W07 幂等实现 |
+
+初次定向测试暴露 Spring Boot 4 自动配置的 `requestContextFilter` Bean 命名冲突，已将 QSP Bean 命名为 `qspRequestContextFilter`。随后字段验证测试中错误地要求空值字段完全不出现；合同允许可空 `rejectedValueSummary`，已改用非空 sentinel 并证明原值不回显。这些是本批实现/测试缺陷，修正后定向与全量测试通过；历史失败未视作 PASS。Docker 首次失败为 ENVIRONMENT_FAILURE，未削弱测试或改 Docker 配置。
+
+Files Created: `unx/src/main/java/com/qsp/infrastructure/web/`（11 个传输类）、`unx/src/test/java/com/qsp/ApiFoundationMvcTest.java`、`unx/src/test/java/com/qsp/ApiPrimitivesTest.java`、`docs/backend/API-FOUNDATION.md`。
+Files Modified: `unx/src/test/java/com/qsp/architecture/LayerArchitectureTest.java`、`unx/src/test/java/architecturefixture/rules/market/web/MarketController.java`、`PROJECT_STATUS.md` 与 implementation 跟踪文件。
+
+No business endpoints, auth/RBAC, Actor authority, idempotency persistence, ETag workflow, offset framework, production order or formal `docs/QSP-*.md` changes. No commit. Deviations: none. Blockers: none. Remaining risks: 业务 Cursor 的筛选/排序绑定与端点合同尚未存在；异步上下文传播留待所属批次，见 RISK-REGISTER。M1 IN_PROGRESS，M2 NOT_STARTED；下一批 W07 仅在本批 Human Review 后执行。

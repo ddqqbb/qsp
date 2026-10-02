@@ -45,6 +45,11 @@ class LayerArchitectureTest {
                     .or(simpleNameEndingWith("Controller")))
             .should().dependOnClassesThat().resideInAPackage("..internal..")
             .allowEmptyShould(true);
+    private static final ArchRule WEB_NO_DOMAIN = noClasses()
+            .that(resideInAnyPackage("..web..", "..controller..")
+                    .or(simpleNameEndingWith("Controller")))
+            .should().dependOnClassesThat().resideInAPackage("..domain..")
+            .allowEmptyShould(true);
     private static final ArchRule[] BUSINESS_NO_DIRECT_WALL_CLOCK = {
             noClasses().that().resideInAnyPackage("..domain..", "..application..")
                     .should().callMethod(Instant.class, "now"),
@@ -64,7 +69,7 @@ class LayerArchitectureTest {
         for (ArchRule rule : new ArchRule[] {
                 DOMAIN_NO_WEB, DOMAIN_NO_SERVLET, DOMAIN_NO_JOOQ, APPLICATION_API_WEB_NO_JOOQ,
                 DOMAIN_NO_INFRASTRUCTURE, JOOQ_ONLY_PERSISTENCE,
-                COMMON_NO_BUSINESS, WEB_NO_INTERNAL }) {
+                COMMON_NO_BUSINESS, WEB_NO_INTERNAL, WEB_NO_DOMAIN }) {
             rule.check(production);
         }
         for (ArchRule rule : BUSINESS_NO_DIRECT_WALL_CLOCK) {
@@ -91,6 +96,7 @@ class LayerArchitectureTest {
         assertRejected(DOMAIN_NO_INFRASTRUCTURE, fixtures, "TechnicalAdapter");
         assertRejected(COMMON_NO_BUSINESS, fixtures, "PublicContract");
         assertRejected(WEB_NO_INTERNAL, fixtures, "RepositoryAdapter");
+        assertRejected(WEB_NO_DOMAIN, fixtures, "DomainType");
     }
 
     private static void assertRejected(ArchRule rule, JavaClasses classes, String offendingType) {
