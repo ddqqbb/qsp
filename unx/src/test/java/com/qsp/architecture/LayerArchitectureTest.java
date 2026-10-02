@@ -39,6 +39,11 @@ class LayerArchitectureTest {
     private static final ArchRule MARKET_DOMAIN_ONLY_USES_JDK_AND_OWN_DOMAIN = noClasses()
             .that().resideInAPackage("com.qsp.market.domain..")
             .should().dependOnClassesThat().resideOutsideOfPackages("java..", "com.qsp.market.domain..");
+    private static final ArchRule MARKET_API_NO_PRIVATE_OR_OTHER_BUSINESS_MODULES = noClasses()
+            .that().resideInAPackage("com.qsp.market.api..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "com.qsp.market.domain..", "com.qsp.market.internal..",
+                    "com.qsp.infrastructure..", "com.qsp.strategy..", "com.qsp.trading..");
     private static final ArchRule COMMON_NO_BUSINESS = noClasses().that().resideInAPackage("..common..")
             .should().dependOnClassesThat().resideInAnyPackage(
                     "..market..", "..account..", "..portfolio..", "..strategy..", "..trading..",
@@ -71,7 +76,8 @@ class LayerArchitectureTest {
                 .importPackages("com.qsp");
         for (ArchRule rule : new ArchRule[] {
                 DOMAIN_NO_WEB, DOMAIN_NO_SERVLET, DOMAIN_NO_JOOQ, APPLICATION_API_WEB_NO_JOOQ,
-                DOMAIN_NO_INFRASTRUCTURE, MARKET_DOMAIN_ONLY_USES_JDK_AND_OWN_DOMAIN, JOOQ_ONLY_PERSISTENCE,
+                DOMAIN_NO_INFRASTRUCTURE, MARKET_DOMAIN_ONLY_USES_JDK_AND_OWN_DOMAIN,
+                MARKET_API_NO_PRIVATE_OR_OTHER_BUSINESS_MODULES, JOOQ_ONLY_PERSISTENCE,
                 COMMON_NO_BUSINESS, WEB_NO_INTERNAL, WEB_NO_DOMAIN }) {
             rule.check(production);
         }

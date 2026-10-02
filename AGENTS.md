@@ -239,6 +239,8 @@ GREEN → GREEN     = no retrigger
 
 ## 5. Market Data Rules
 
+Market Domain 不依赖 Binance DTO。后端规范 Kline 状态是 `OPEN` / `CLOSED`；只有 CLOSED 可以成为正式 Strategy 输入。Market 不直接调用 Strategy 或 Trading，其他模块不得跨模块访问 `market.internal`。
+
 Formal strategy evaluation uses:
 
 ```text

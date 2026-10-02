@@ -578,3 +578,28 @@ Scope: 新增 `MarketSymbol`（ASCII 大写 canonical、长度 1–32）、七�
 Verification: Java 25.0.3；定向 14/14 PASS；`./mvnw test` 44/44 PASS；首次受限 `verify` 的 44 个单元测试通过但 Docker socket 不可访问，3 个 Testcontainers 类未启动，归类 ENVIRONMENT_FAILURE；获准当前用户 Docker 上下文重跑同一 `verify` 后 44/44 单元及 12/12 PostgreSQL 18.6 集成测试 PASS，包括 Modulith、Flyway 和 jOOQ 生成一致性。首次 Maven Wrapper 访问默认只读 `~/.m2` 失败，改用既有 `/tmp/qsp-maven-home` 与 `/tmp/qsp-m2`，归类 ENVIRONMENT_FAILURE。未跳过或弱化测试。
 
 Files Created: `unx/src/main/java/com/qsp/market/domain/` 下五个领域类型；`unx/src/test/java/com/qsp/market/domain/` 下五个聚焦单元测试。Files Modified: `LayerArchitectureTest.java`、`PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`、`RISK-REGISTER.md`。无正式规格或数据库 schema 修改。Deviation: none。Blocker: none。Remaining risk: QSP-03A §62 的 openTime/interval UTC 边界对齐须在后续 REST/WS Adapter 完成，见 `M2-DOM-01`。下一批 M2-W01-B02 仅在 Human Review 后开始；本次停止。
+
+## M2-W01-B02 — Public Contracts & Status Types
+
+Date: 2026-10-02
+Source Revision (base): `56e06cdfd7b74ba27f16f3905116c4fa5895bc63` (`main` = `origin/main`)
+Goal: 完成 M2-W01 的不可变 MarketSnapshot、独立运行/处理状态、Market 公开只读契约和 KlineClosedEvent 合同。
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 确认 M1 ACCEPTED、M2 IN_PROGRESS、M2-W01-B01 Human Review PASS 且已提交推送、远端 CI PASS。入口工作树 CLEAN；HEAD 与 B01 revision 一致。已检查 B01 域类型、Modulith named interface、M1 cursor/request/correlation 基础及架构测试。正式规格未发现 SPEC_CONFLICT。
+
+Scope: 新增 `market.domain` 的 MarketSnapshot 和 source/channel/policy 枚举；`market.api` 的 connection/quality/readiness/Kline 状态、KlineView、StatusView、两个只读查询接口、半开区间有界分页合同和 Closed Event。API 自包含，不引用未导出的 Market Domain、内部包或 Infrastructure。新增纯单元/架构约束测试、MARKET-DOMAIN 文档及最小 AGENTS Market 规则。无服务实现、持久化、事件发布、网关、HTTP、Strategy/Trading 集成。
+
+Verification (Java 25.0.4, Maven Wrapper 3.9.14):
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `./mvnw -q -Dtest=MarketSnapshotTest,MarketProcessingTypesTest,MarketContractsTest,ModularityTest,LayerArchitectureTest test` — PASS，16/16 | PASS |
+| L3 | `./mvnw test` — PASS，51/51，含 B01 与 M1 regression | PASS |
+| L3 | `./mvnw verify` — PASS，51/51 unit + 12/12 PostgreSQL 18.6 Testcontainers integration；最终 MarketSnapshot 时间校验后再次 `./mvnw -q verify` — PASS | PASS |
+| Initial L1 | 受限沙箱中 Maven Wrapper 不能创建只读 `~/.m2/wrapper`，测试未启动；获准用户缓存上下文后运行通过 | ENVIRONMENT_FAILURE |
+
+Spring Modulith 与 ArchUnit PASS；Flyway/jOOQ 回归 PASS。无 schema、jOOQ generated source、Binance 网络、Strategy/Trading 依赖或正式 `docs/QSP-*.md` 改动。`git diff --check` 与完整差异复核见本批完成检查。
+
+Files: 新增 `market.domain` 4 类、`market.api` 11 类、3 个测试类及 `docs/backend/MARKET-DOMAIN.md`；修改 `LayerArchitectureTest.java`、`AGENTS.md`、`PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、本日志。Deviations: none。Blockers: none。Remaining risk: 查询/状态接口尚无实现，实际 cursor 绑定、持久化 CLOSED 过滤和就绪评估由后续正式批次验证；B01 风险 `M2-DOM-01` 保留。下一批 M2-W02-B01 只在 Human Review 后开始。本批未提交，未宣告 M2 ACCEPTED。
