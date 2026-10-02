@@ -716,3 +716,29 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | L3 | `./mvnw -q test` — 75/75；`./mvnw -q verify` — 75/75 unit + 30/30 PostgreSQL integration；原范围、限流、超时、4xx/5xx、W02、Flyway、jOOQ、Spring Modulith 回归 PASS | PASS |
 
 Files: 仅修改 `BinanceMarketProperties.java`、`BinanceRestHistoryGateway.java`、两个已有 Binance 测试类、`BINANCE-MARKET-GATEWAY.md` 与适用的状态/队列/计划/本日志。Deviation: none。Blocker: none。W07 尚未实现；本批不提交，不开始 W04，不宣告 M2 ACCEPTED。
+
+### Human Review — PASS
+
+Human 于 M2-W04-B01 入口确认 M2-W03-B02 Rework 1 已通过审核、提交推送为 `dac08d9`，远端 CI PASS。原 REWORK_REQUIRED 历史保留。
+
+## M2-W04-B01 — WebSocket Connection / Subscription
+
+Date: 2026-10-02
+Source Revision (base): `dac08d9` (`main` = `origin/main`)
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 确认 M2-W03-B02 Human Review PASS、已提交推送且远端 CI PASS。入口工作树 CLEAN；M1 ACCEPTED，M2 IN_PROGRESS，M2-W01-B01/B02、M2-W02-B01/B02、M2-W03-B01/B02 均 ACCEPTED。读取 INDEX、15A、15B、15E、03A/03B/03C、12K、12M 相关条款，检查现有 DTO、Mapper、translator、配置、QspClock、correlation、架构测试与跟踪；无 SPEC_CONFLICT。
+
+Scope: Market application 新增流端口、监听器、逻辑订阅身份和单一 `MarketKlineEnvelope`。Binance 内部 JDK WebSocket 适配器按一逻辑订阅一物理连接，从配置 URL 与集中 topic builder 连接公开 Kline stream；传输回调通过既有 DTO/Mapper 归一化 OPEN/CLOSED，并用 QspClock 捕获收到时间及入口 UUID correlation。连接状态通知 DISCONNECTED/CONNECTING/CONNECTED/FAILED；重复订阅拒绝，缺席退订幂等，显式退订及全局 close 停止物理连接。畸形帧拒绝、低基数指标和每连接限一条警告；无凭证、自动启动、自动 reconnect、DB、事件、Strategy/Trading、Readiness、schema 或正式规格变更。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1/L2 | WebSocket mock、REST、Mapper、配置、ArchUnit 定向测试 PASS；本地 mock 覆盖 topic、状态顺序、重复/无效订阅、OPEN/CLOSED、精度、时间、correlation、坏帧、退订、关闭、失败握手与远端关闭 | PASS |
+| L3 | 最终 `./mvnw test` — 76/76 PASS；`./mvnw verify` — 76/76 unit + 30/30 PostgreSQL integration PASS；Flyway validate、jOOQ 一致性及 Spring Modulith PASS | PASS |
+| Initial L1 | 默认 Java 8 无法编译既有 text block；设置 Java 25 后通过。受限沙箱拒绝本地 ServerSocket 绑定，获准当前用户上下文后通过 | ENVIRONMENT_FAILURE |
+| Initial L1/L3 | 测试最初对 null 输入异常类型、后续对新增初始 DISCONNECTED 状态的异步队列断言不正确；修正测试预期与队列后通过，未削弱业务断言 | TEST_DEFECT |
+
+Files: 新增四个 Market application 类型、两个 Binance 内部 WS 类型及一个本地 mock 测试；修改 Binance 配置接线、架构测试、`BINANCE-MARKET-GATEWAY.md` 与实施跟踪。Deviation: none。Blocker: none。Remaining risk: 自动 reconnect/resubscribe 尚未实现，见 `M2-BINANCE-WS-01`。下一批 M2-W04-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。

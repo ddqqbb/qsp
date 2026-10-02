@@ -1,4 +1,4 @@
-# Binance Market provider boundary（M2-W03-B02）
+# Binance Market provider boundary（M2-W04-B01）
 
 正式依据：QSP-03A、QSP-03B、QSP-03C、QSP-15E。本页记录 B01 传输归一化与 B02 REST 历史单页客户端。
 
@@ -16,4 +16,14 @@ WS `x=true` 产生 `CLOSED` 候选，`x=false` 产生 `OPEN`。REST 映射方法
 
 `MarketHistoryException` 保持错误分类：`TEMPORARY_TRANSPORT`、`TIMEOUT`、`RATE_LIMIT`、`CLIENT_REQUEST_ERROR`、`SERVER_ERROR`、`PROTOCOL_ERROR`、`MAPPING_ERROR`。成功的空数组返回空列表，不能与失败混淆。429 解析 `Retry-After` 秒数或 RFC 1123 日期，使用 `QspClock` 计算日期相对等待，最多暴露一天的等待提示；无效值为 `null`。B02 不自动重试，也不等待，因此 429 不会形成紧密重试循环；后续调用方须遵守限流。无通用重试框架。
 
-Micrometer 记录 `qsp.market.binance.rest.requests`、`qsp.market.binance.rest.failures`、`qsp.market.binance.rate_limited` 和单调计时的 `qsp.market.binance.rest.latency`。标签只使用固定 operation 或错误分类，日志只含安全分类与 HTTP 状态，不记录原始响应体、URL 查询、密钥或高基数标识。自动测试仅连接本机 JDK HTTP mock，不访问 Binance 公网。尚未实现 WebSocket、恢复分页/编排、对账、订阅、存储、Closed Event 发布或 Readiness 变更。
+Micrometer 记录 `qsp.market.binance.rest.requests`、`qsp.market.binance.rest.failures`、`qsp.market.binance.rate_limited` 和单调计时的 `qsp.market.binance.rest.latency`。标签只使用固定 operation 或错误分类，日志只含安全分类与 HTTP 状态，不记录原始响应体、URL 查询、密钥或高基数标识。REST 自动测试仅连接本机 JDK HTTP mock，不访问 Binance 公网。
+
+## WebSocket B01 连接与订阅
+
+WebSocket 是主要实时通道；REST 仍用于历史、初始化、恢复及对账，不作为实时轮询后备。Market Application 拥有 `MarketStreamGateway`、`MarketStreamListener`、`MarketSubscription(symbol, interval)` 和唯一的 `MarketKlineEnvelope`，端口不暴露 Binance 或 JDK 网络类型。Binance 内部 `BinanceWebSocketMarketStreamGateway` 使用 JDK `HttpClient` WebSocket；每个逻辑订阅建立一条公开 `/ws/<topic>` 连接。`BinanceKlineTopic` 集中使用已有 symbol/interval translator 生成 `btcusdt@kline_15m`；不支持的标识在连接前失败。base URL 来自 `qsp.market.binance.websocket-base-url`，支持 WSS，未关闭 TLS 校验；无需密钥或签名。默认 `enabled=false`，不会自动连接。
+
+订阅通知初始 `DISCONNECTED → CONNECTING`，握手完成后才通知 `CONNECTED`。初始连接错误通知 `FAILED`，意外远端关闭通知 `DISCONNECTED`；B01 不使用 `RECONNECTING`。重复订阅明确拒绝，缺席退订幂等；显式退订发送关闭帧并终止物理连接、移除注册和通知 `DISCONNECTED`。Gateway `close()` 停用全部订阅并禁止新订阅。连接状态不改变 MarketReadiness。
+
+接收边界用 `QspClock` 捕获处理时间 `receivedAt`，随后由已有 `BinanceKlineStreamEvent` 与 `BinanceMarketMapper` 归一化。`x=false` 与 `x=true` 分别交付 OPEN/CLOSED；不按墙钟推断。Envelope 带 `MarketKline`、`BINANCE` 来源、`WEBSOCKET` 通道、`receivedAt` 与入口新生成的 UUID correlationId；不覆盖 Kline Market Time。传输回调只作解析、映射、轻量同步监听交接，无额外无界队列；下游必须保持监听处理轻量。重复及乱序有效帧仍交付，后续 W05 负责权威幂等。畸形 JSON、字段、decimal、标识和领域 invariant 拒绝整个帧，不保存、不发布事件；每连接只记录首条安全分类警告，低基数指标逐帧计数，不记录原始帧。消息、连接尝试/状态、映射失败、监听失败和活动订阅均有低基数指标。自动测试使用本机 mock WebSocket，无真实 Binance 网络。
+
+自动 reconnect、退避、jitter 和 resubscribe **尚未实现**，留待 M2-W04-B02。恢复编排、持久化、Closed Event 与 Readiness 仍属后续批次。

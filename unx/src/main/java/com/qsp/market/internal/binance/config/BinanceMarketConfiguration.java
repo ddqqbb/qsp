@@ -2,7 +2,9 @@ package com.qsp.market.internal.binance.config;
 
 import com.qsp.common.time.QspClock;
 import com.qsp.market.application.MarketHistoryGateway;
+import com.qsp.market.application.MarketStreamGateway;
 import com.qsp.market.internal.binance.BinanceRestHistoryGateway;
+import com.qsp.market.internal.binance.websocket.BinanceWebSocketMarketStreamGateway;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -17,5 +19,12 @@ class BinanceMarketConfiguration {
     MarketHistoryGateway marketHistoryGateway(BinanceMarketProperties properties,
                                               QspClock clock, MeterRegistry meters) {
         return new BinanceRestHistoryGateway(properties, clock, meters);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "qsp.market.binance", name = "enabled", havingValue = "true")
+    MarketStreamGateway marketStreamGateway(BinanceMarketProperties properties,
+                                            QspClock clock, MeterRegistry meters) {
+        return new BinanceWebSocketMarketStreamGateway(properties, clock, meters);
     }
 }
