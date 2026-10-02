@@ -5,7 +5,7 @@
 - PostgreSQL 是持久化权威；Flyway 是唯一 schema 演进权威。迁移放在 `unx/src/main/resources/db/migration/`，命名为 `V###__description.sql`。已共享或已应用的迁移不可改写；修复使用新的前向迁移，不用 schema reset 代替升级。
 - SQL 名称使用 `snake_case`。适用时由应用生成 PostgreSQL `UUID` 主键；事实时间使用 `TIMESTAMPTZ`，Java 业务时间为 `Instant`/UTC；精度值使用 `NUMERIC` 和 Java `BigDecimal`，不预设全局 scale。
 - 仅在确有乐观并发语义时使用 `revision BIGINT`，不为每张表机械添加。数据库约束承担唯一、非空和基本引用完整性，领域规则仍由领域/应用层维护。优先使用类型化列，不把 `JSONB` 当作通用领域容器。M1 不伪造 Actor 身份。
-- W05 的 `V001` 是无业务表的技术基线。当前仅有 Flyway 自身的 `flyway_schema_history` 表。后续业务表须由所属批次的新迁移建立。
+- W05 的 `V001` 是无业务表的技术基线；W07 的 `V002` 建立技术表 `http_idempotency_record`。当前没有业务表；后续业务表须由所属批次的新迁移建立。
 
 ## jOOQ 生成与边界
 
@@ -18,3 +18,4 @@
 
 - 应用 use case 开始并结束数据库事务；领域方法不启动事务，Repository 不随意使用 `REQUIRES_NEW`。PostgreSQL 默认隔离级别保持 `READ COMMITTED`，由具体用例决定是否需要锁或更强隔离。数据库事务不得跨外部网络调用；目前以架构审查约束该边界，后续引入真实网关时增加针对性门禁。
 - `PostgresInfrastructureIT` 从空 PostgreSQL 18.6 Testcontainer 迁移、执行 Flyway `validate`、通过生成的 jOOQ 表模型查询迁移历史，并用测试连接的临时表证明提交、回滚、`Instant`/`TIMESTAMPTZ` 与高精度 `BigDecimal`/`NUMERIC` 往返。临时表不属于产品 schema。`JooqGenerationIT` 验证生成可重复且提交源码匹配。运行 `./mvnw verify` 即执行上述校验；不依赖 Compose 或 H2。
+- 当前生产 JDBC 操作仅限 HTTP 幂等占位、查找和完成，使用内部固定 operationName 计时；不把 SQL 文本、bind 值或请求特定值放进指标标签。具体名称与语义见 `HTTP-IDEMPOTENCY.md`；更完整的数据库观测治理留待后续正式批次。

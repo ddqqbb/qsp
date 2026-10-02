@@ -20,5 +20,6 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | M1-API-01 | 当前尚无业务列表，Cursor token 未绑定具体排序/筛选条件；同步 Servlet 之外的上下文传播未建立 | M1-W06 及后续业务/后台批次 | OPEN / 非 W06 阻塞 | 业务 Endpoint 引入时定义类型化排序、筛选绑定与 page size；后台任务引入时显式传播 correlation/Actor 上下文并测试 |
 | M1-IDEMP-01 | 当前无真实业务 mutation adapter，无法逐端点验证其只提交安全逻辑响应、稳定类型化 command 且 LOCAL_ATOMIC handler 不调用网络 | M1-W07 及后续 mutation 批次 | OPEN / 非 W07 阻塞 | 引入每个业务端点时按 HTTP-IDEMPOTENCY 合同审查并做端到端测试；外部副作用使用领域恢复路径 |
 | M1-IDEMP-02 | W07 有有界终态保留期限与到期查询，但没有清理 Job/墓碑治理；长期运行会积累记录 | M1-W07 / M13 治理 | OPEN / 非 W07 阻塞 | M13/12F 设计保留与安全清理，绝不盲删 IN_PROGRESS 或允许已知 key 复用 |
+| M1-EXIT-OBS-01 | Attempt 1 发现 QSP-15D §391/§467 幂等计数器/指标和 §391/§442 requestId/correlationId、DB operation name、安全 5xx 日志基线未实现/验证 | M1-EXIT-B01 | CLOSED in Attempt 2 / 待 Human 审核 | Micrometer 无请求标签计数器、固定 DB operationName 计时、真实日志事件与伪 secret/SQL 负向测试均通过；完整 33+12 后端及 M0 回归通过。保留 Attempt 1 REWORK_REQUIRED 历史 |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。

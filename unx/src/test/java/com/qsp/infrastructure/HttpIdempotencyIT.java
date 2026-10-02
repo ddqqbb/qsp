@@ -15,16 +15,20 @@ import com.qsp.infrastructure.idempotency.LogicalResponse;
 import com.qsp.infrastructure.idempotency.RequestFingerprint;
 import com.qsp.infrastructure.web.ApiExceptionHandler;
 import com.qsp.infrastructure.web.RequestContextFilter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.flywaydb.core.Flyway;
+import org.slf4j.MDC;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.junit.jupiter.api.AfterAll;
@@ -51,6 +55,7 @@ class HttpIdempotencyIT {
     private static PostgreSQLContainer<?> postgres;
     private static JdbcTemplate jdbc;
     private static IdempotentCommandExecutor executor;
+    private static SimpleMeterRegistry meters;
 
     @BeforeAll
     static void start() {
@@ -63,13 +68,15 @@ class HttpIdempotencyIT {
         var source = new DriverManagerDataSource(postgres.getJdbcUrl(),
                 postgres.getUsername(), postgres.getPassword());
         jdbc = new JdbcTemplate(source);
+        meters = new SimpleMeterRegistry();
         executor = new IdempotentCommandExecutor(jdbc, new DataSourceTransactionManager(source),
-                CLOCK, Duration.ofDays(7));
+                CLOCK, Duration.ofDays(7), meters);
         jdbc.execute("CREATE TABLE idempotency_test_mutation (id UUID PRIMARY KEY)");
     }
 
     @AfterAll
     static void stop() {
+        if (meters != null) meters.close();
         if (postgres != null) postgres.stop();
     }
 
@@ -115,6 +122,7 @@ class HttpIdempotencyIT {
     void rollbackLeavesNoClaimAndSafeRetryCommits() {
         String key = key();
         String mutation = key();
+        double claims = count("qsp.http.idempotency.claim");
         assertThrows(IllegalStateException.class, () -> executor.executeLocalAtomic(
                 "test.mutate", key, hash("rollback"), () -> {
                     jdbc.update("INSERT INTO idempotency_test_mutation (id) VALUES (?)", UUID.fromString(mutation));
@@ -122,12 +130,99 @@ class HttpIdempotencyIT {
                 }));
         assertEquals(0, countMutation(mutation));
         assertEquals(0, recordCount(key));
+        assertEquals(claims, count("qsp.http.idempotency.claim"));
         executor.executeLocalAtomic("test.mutate", key, hash("rollback"), () -> {
             jdbc.update("INSERT INTO idempotency_test_mutation (id) VALUES (?)", UUID.fromString(mutation));
             return new LogicalResponse(200, "application/json", "{}");
         });
         assertEquals(1, countMutation(mutation));
         assertEquals(1, recordCount(key));
+        assertEquals(claims + 1, count("qsp.http.idempotency.claim"));
+    }
+
+    @Test
+    void countersAndDbOperationNamesReflectRealPersistenceWithoutRequestLabels() {
+        String key = key();
+        String fingerprint = hash("metered");
+        AtomicInteger calls = new AtomicInteger();
+        double claims = count("qsp.http.idempotency.claim");
+        double replays = count("qsp.http.idempotency.replay");
+        double conflicts = count("qsp.http.idempotency.conflict");
+        double inProgress = count("qsp.http.idempotency.in.progress");
+        long dbClaim = dbCount("api.idempotency.claim");
+        long dbFind = dbCount("api.idempotency.find");
+        long dbComplete = dbCount("api.idempotency.complete");
+
+        String transportRequestId = UUID.randomUUID().toString();
+        String transportCorrelationId = UUID.randomUUID().toString();
+        try {
+            MDC.put("requestId", transportRequestId);
+            MDC.put("correlationId", transportCorrelationId);
+            executor.executeLocalAtomic("test.mutate", key, fingerprint, () -> {
+                calls.incrementAndGet();
+                return new LogicalResponse(200, "application/json", "{}");
+            });
+        } finally {
+            MDC.remove("requestId");
+            MDC.remove("correlationId");
+        }
+        assertEquals(claims + 1, count("qsp.http.idempotency.claim"));
+        assertEquals(dbClaim + 1, dbCount("api.idempotency.claim"));
+        assertEquals(dbComplete + 1, dbCount("api.idempotency.complete"));
+
+        assertTrue(executor.executeLocalAtomic("test.mutate", key, fingerprint, () -> {
+            throw new AssertionError("replay executed handler");
+        }).replayed());
+        assertEquals(replays + 1, count("qsp.http.idempotency.replay"));
+        assertEquals(1, calls.get());
+        assertEquals(dbFind + 1, dbCount("api.idempotency.find"));
+
+        assertEquals("IDEMPOTENCY_KEY_REUSED", assertThrows(IdempotencyException.class,
+                () -> executor.executeLocalAtomic("test.mutate", key, hash("changed"),
+                        () -> { throw new AssertionError("conflict executed handler"); })).errorCode());
+        assertEquals(conflicts + 1, count("qsp.http.idempotency.conflict"));
+
+        String activeKey = key();
+        jdbc.update("""
+                INSERT INTO http_idempotency_record
+                (id, operation_id, idempotency_key, request_hash, state, execution_class,
+                 created_at, expires_at, revision)
+                VALUES (?, 'test.mutate', ?, ?, 'IN_PROGRESS', 'EXTERNAL_AMBIGUOUS', ?, ?, 0)
+                """, UUID.randomUUID(), IdempotencyKey.parse(activeKey).hash(), fingerprint,
+                Timestamp.from(NOW), Timestamp.from(NOW.plus(Duration.ofDays(7))));
+        assertEquals("IDEMPOTENCY_RECOVERY_REQUIRED", assertThrows(IdempotencyException.class,
+                () -> executor.executeLocalAtomic("test.mutate", activeKey, fingerprint,
+                        () -> { throw new AssertionError("active duplicate executed handler"); })).errorCode());
+        assertEquals(inProgress + 1, count("qsp.http.idempotency.in.progress"));
+        assertEquals(1, calls.get());
+        assertEquals(claims + 1, count("qsp.http.idempotency.claim"));
+
+        Set<String> operationNames = meters.getMeters().stream()
+                .filter(meter -> meter.getId().getName().equals("qsp.db.operation"))
+                .map(meter -> meter.getId().getTag("operationName"))
+                .collect(Collectors.toSet());
+        assertEquals(Set.of("api.idempotency.claim", "api.idempotency.find",
+                "api.idempotency.complete"), operationNames);
+        assertTrue(meters.getMeters().stream().allMatch(meter -> meter.getId().getTags().stream()
+                .allMatch(tag -> tag.getKey().equals("operationName")
+                        && operationNames.contains(tag.getValue())
+                        && !tag.getValue().contains(key)
+                        && !tag.getValue().contains(activeKey)
+                        && !tag.getValue().contains(transportRequestId)
+                        && !tag.getValue().contains(transportCorrelationId)
+                        && !tag.getValue().contains("SELECT"))));
+        assertTrue(meters.getMeters().stream()
+                .filter(meter -> meter.getId().getName().startsWith("qsp.http.idempotency."))
+                .allMatch(meter -> meter.getId().getTags().isEmpty()
+                        && !meter.getId().getName().endsWith("_total")));
+    }
+
+    private static double count(String name) {
+        return meters.get(name).counter().count();
+    }
+
+    private static long dbCount(String operationName) {
+        return meters.get("qsp.db.operation").tag("operationName", operationName).timer().count();
     }
 
     @Test

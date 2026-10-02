@@ -1,13 +1,13 @@
 # QSP Milestone Plan
 
 本文件简洁投影 QSP-15A 的里程碑顺序；M0/M1 的执行范围分别见 QSP-15C/QSP-15D，不改变正式语义。
-当前 Milestone：M1，IN_PROGRESS。M0 及 M1-W01-B01 至 M1-W06-B01 已获 Human 接受；M1-W07-B01 已完成本地验证，等待审核。详见 WORK-UNIT-LOG.md。
+当前 Milestone：M1，READY_FOR_REVIEW。M0 及 M1-W01-B01 至 M1-W07-B01 已获 Human 接受；M1-EXIT-B01 Attempt 1 的正式 observability 缺口已在 Attempt 2 有界返工并完成验证。详见 M1-COMPLETION-REPORT.md 与 WORK-UNIT-LOG.md。
 默认按 M0 → M1 → … → M16 顺序实施；下表列出正式硬依赖。
 
 | Milestone | 目标 | 硬依赖 | 状态 |
 |---|---|---|---|
 | M0 | Repository & Build Baseline | none | ACCEPTED（Human；`61c58ba7b5e43cbe5a4340204e8be04477baf58c`） |
-| M1 | Architecture & Persistence Foundation | M0 | IN_PROGRESS（W01–W06 ACCEPTED；W07 COMPLETED_READY_FOR_REVIEW） |
+| M1 | Architecture & Persistence Foundation | M0 | READY_FOR_REVIEW（W01–W07 ACCEPTED；M1-EXIT Attempt 2 待 Human 审核） |
 | M2 | Market Data Foundation | M1 | NOT_STARTED |
 | M3 | Deterministic Strategy Runtime | M1, M2 | NOT_STARTED |
 | M4 | Portfolio / Trading Core | M1, M3 | NOT_STARTED |
@@ -25,4 +25,4 @@
 | M16 | Production Readiness & Go-Live Drill | M15 | NOT_STARTED |
 
 M12 不得成为确定性 Live 执行的可用性依赖。M0 已获人工接受；M1–M16 尚未获人工接受。
-当前批次与下一步状态见 WORK-QUEUE.md；本次仅执行 M1-W07-B01。M1-EXIT-B01 等待 W07 Human Review。
+当前批次与下一步状态见 WORK-QUEUE.md；本次仅执行 M1-EXIT-B01 的有界返工与完整复核。M2 未开始。

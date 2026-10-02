@@ -1,5 +1,8 @@
 package com.qsp;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.qsp.infrastructure.web.ApiException;
 import com.qsp.infrastructure.web.CursorToken;
 import com.qsp.infrastructure.web.RequestContextFilter;
@@ -10,9 +13,11 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -132,6 +137,64 @@ class ApiFoundationMvcTest {
         assertTrue(!json.contains("ApiFoundationMvcTest"));
         assertEquals(internal.getResponse().getHeader("X-Request-Id"),
                 mapper.readTree(json).get("requestId").asText());
+    }
+
+    @Test
+    void requestAndInternalErrorLogsContainSafeCorrelationMetadata() throws Exception {
+        Logger requestLogger = (Logger) LoggerFactory.getLogger(RequestContextFilter.class);
+        Logger errorLogger = (Logger) LoggerFactory.getLogger(com.qsp.infrastructure.web.ApiExceptionHandler.class);
+        ListAppender<ILoggingEvent> requestEvents = new ListAppender<>();
+        ListAppender<ILoggingEvent> errorEvents = new ListAppender<>();
+        requestEvents.start();
+        errorEvents.start();
+        requestLogger.addAppender(requestEvents);
+        errorLogger.addAppender(errorEvents);
+        try {
+            var response = mvc.perform(get("/api/v1/_test/internal")
+                            .header("X-Correlation-Id", CORRELATION)
+                            .header("Authorization", "Bearer fake-secret")
+                            .header("Cookie", "session=fake-secret")
+                            .header("Idempotency-Key", "fake-key"))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.errorCode").value("INTERNAL_ERROR"))
+                    .andReturn().getResponse();
+            String requestId = response.getHeader("X-Request-Id");
+            String responseBody = response.getContentAsString();
+            assertTrue(requestId.matches("[0-9a-f-]{36}"));
+            assertEquals(CORRELATION, response.getHeader("X-Correlation-Id"));
+            assertTrue(!responseBody.contains("fake-secret"));
+            assertTrue(!responseBody.contains("SELECT secret"));
+            assertTrue(!responseBody.contains("IllegalStateException"));
+
+            assertEquals(1, requestEvents.list.size());
+            assertEquals(1, errorEvents.list.size());
+            ILoggingEvent requestEvent = requestEvents.list.getFirst();
+            ILoggingEvent errorEvent = errorEvents.list.getFirst();
+            assertTrue(requestEvent.getFormattedMessage().contains("requestId=" + requestId));
+            assertTrue(requestEvent.getFormattedMessage().contains("correlationId=" + CORRELATION));
+            assertTrue(errorEvent.getFormattedMessage().contains("requestId=" + requestId));
+            assertTrue(errorEvent.getFormattedMessage().contains("correlationId=" + CORRELATION));
+            assertTrue(errorEvent.getFormattedMessage().contains("exceptionClass=java.lang.IllegalStateException"));
+            assertTrue(errorEvent.getFormattedMessage().contains("message=Internal server error"));
+            assertEquals(Set.of("requestId", "correlationId"), errorEvent.getMDCPropertyMap().keySet());
+            assertEquals(requestId, errorEvent.getMDCPropertyMap().get("requestId"));
+            assertEquals(CORRELATION, errorEvent.getMDCPropertyMap().get("correlationId"));
+            for (ILoggingEvent event : new ILoggingEvent[] {requestEvent, errorEvent}) {
+                String logged = event.getFormattedMessage();
+                assertTrue(!logged.contains("fake-secret"));
+                assertTrue(!logged.contains("fake-key"));
+                assertTrue(!logged.contains("SELECT secret"));
+                assertTrue(!logged.contains("credentials"));
+                assertNull(event.getThrowableProxy());
+            }
+            assertNull(MDC.get("requestId"));
+            assertNull(MDC.get("correlationId"));
+        } finally {
+            requestLogger.detachAppender(requestEvents);
+            errorLogger.detachAppender(errorEvents);
+            requestEvents.stop();
+            errorEvents.stop();
+        }
     }
 
     @Test

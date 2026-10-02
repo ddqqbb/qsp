@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Arrays;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -80,13 +79,12 @@ public final class ApiExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiErrorResponse> unexpected(Exception exception, HttpServletRequest request) {
-        // Throwable messages may contain SQL, signed URLs or secrets. Keep stack frames without messages.
-        StringBuilder stack = new StringBuilder();
-        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
-            stack.append(cause.getClass().getName()).append(':')
-                    .append(Arrays.toString(cause.getStackTrace())).append('\n');
-        }
-        LOGGER.error("Unexpected API failure stack={}", stack);
+        // Exception messages and stack traces may contain SQL, signed URLs or secrets.
+        RequestContext context = (RequestContext) request.getAttribute(RequestContext.ATTRIBUTE);
+        String requestId = context == null ? "" : context.requestId();
+        String correlationId = context == null ? "" : context.correlationId();
+        LOGGER.error("Unexpected API failure requestId={} correlationId={} exceptionClass={} message={}",
+                requestId, correlationId, exception.getClass().getName(), "Internal server error");
         return response(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Internal server error", List.of(), request);
     }
 

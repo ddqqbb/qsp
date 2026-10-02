@@ -542,3 +542,23 @@ Files Created: `unx/src/main/resources/db/migration/V002__http_idempotency.sql`�
 Files Modified: jOOQ 顶层生成引用四份、`ApiExceptionHandler`、W05 两份迁移相关测试、`PROJECT_STATUS.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`、`RISK-REGISTER.md`。
 
 Deviations: none。Blockers: none。Remaining risks: 尚无真实业务 adapter 可验证其对安全响应、类型化 command 和事务内无网络调用的遵守；未实现保留清理/墓碑治理。见 RISK-REGISTER。未提交、未改 `docs/QSP-*.md`。M1 IN_PROGRESS，M2 NOT_STARTED。下一批 M1-EXIT-B01 仅在本批 Human Review 后执行，本次不执行。
+
+### M1-W07-B01 — Human acceptance
+
+Date: 2026-10-02。Human 确认 M1-W07-B01 已通过审核、提交并推送，远端 CI 绿色；M1-EXIT-B01 入口 HEAD 为 `8106b7ca26e47500c26e323ca03c351bdc6f403b`，`main` 与 `origin/main` 一致，工作树 CLEAN。状态更新为 ACCEPTED；原 W07 实施及失败历史保留。
+
+## M1-EXIT-B01 — M1 Milestone Exit Review
+
+Date: 2026-10-02。Risk: R2 HIGH。Source revision: `8106b7ca26e47500c26e323ca03c351bdc6f403b`。Entry: M1-W01-B01 至 M1-W07-B01 已获 Human 接受；入口工作树干净。Scope: 只审核 M1、运行正式验证、逐项评价 QSP-15D §495、更新实施跟踪和完成报告；无业务实现、正式规格修改、提交或 M2 工作。
+
+Verification: 首次 Maven Wrapper 调用因只读 `~/.m2` 失败，ENVIRONMENT_FAILURE；使用既有 `/tmp/qsp-maven-home`、`/tmp/qsp-m2` 后受限沙箱 `./mvnw verify` 的 32/32 Surefire 测试通过，Testcontainers 因 Docker socket 权限导致 3 个集成类无法启动，ENVIRONMENT_FAILURE。获准当前用户 Docker 上下文完整 `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 verify` PASS：32/32 Surefire、11/11 PostgreSQL 18.6 Failsafe，含 9/9 幂等、1/1 jOOQ、1/1 持久化。`scripts/generate-jooq.sh` PASS，生成源码无差异。`scripts/verify-frontend.sh` PASS（lint、typecheck、Vitest 2/2、Node identity 1/1、build、dist）；受限沙箱 Playwright 预览端口 `EPERM`，ENVIRONMENT_FAILURE；获准上下文 Playwright 1/1 PASS。`git diff --check` 与源代码安全搜索通过。未用 sudo/root、修改 Docker 配置、跳过测试、弱化断言或重试掩盖失败。
+
+Review: QSP-15D §495 的 33 项逐项记录于 `M1-COMPLETION-REPORT.md`，均 PASS；但该清单未覆盖全部正式要求。生产代码没有 QSP-15D §391/§467 要求的幂等计数器/指标，requestId/correlationId、DB operation name 日志字段与 §442 的安全 5xx 日志字段也未得到实现/验证。正式要求缺口 `M1-EXIT-OBS-01` 阻止 READY_FOR_REVIEW；结论 **REWORK_REQUIRED**。无已发现正式规格冲突或业务能力越界。M2 NOT_STARTED；后续须单独有界返工并重做 Exit Review。本次不修补 W07 生产功能。
+
+### M1-EXIT-B01 — Attempt 2: bounded observability rework
+
+Date: 2026-10-02。Risk: R2 HIGH；保留 W07 R3 幂等语义。Source base: `8106b7ca26e47500c26e323ca03c351bdc6f403b`；Attempt 1 未提交跟踪/报告改动完整保留。状态：**COMPLETED_READY_FOR_REVIEW**，M1 READY_FOR_REVIEW、M2 NOT_STARTED。未创建 M1-W08、未修改正式 `docs/QSP-*.md`、未提交。
+
+Scope: `IdempotentCommandExecutor` 添加四个无标签 Micrometer 计数器，分别在新占位完成并提交、终态重放、不同指纹冲突、重复请求看到已提交 `IN_PROGRESS` 时计数；测试证明回滚不增加 claim、同键 handler 只运行一次、EXTERNAL_AMBIGUOUS 不通用重执。仅三个真实 JDBC 调用以内部固定 `api.idempotency.claim/find/complete` operationName 计时，不记录 SQL/bind/key/UUID。`RequestContextFilter` 在清理 MDC 前安全记录 requestId/correlationId/status；`ApiExceptionHandler` 的意外 5xx 安全记录两个 ID、异常类与固定文案，不记录原始异常 message/堆栈。更新 API、幂等、持久化约定和 M1 完成报告。无 migration、业务 Endpoint、通用 DB 平台或幂等状态语义修改。
+
+Verification: 定向 `ApiFoundationMvcTest` 6/6 PASS，含真实 Logback 事件、MDC 安全及伪 secret/SQL 不泄漏；定向 `HttpIdempotencyIT` 10/10 PASS，含真实 `SimpleMeterRegistry` 计数/标签/DB 操作名与原有并发/事务回滚/重放回归。最终获准当前用户 Docker 上下文 `./mvnw -o -Dmaven.repo.local=/tmp/qsp-m2 verify`：33/33 Surefire、12/12 PostgreSQL 18.6 Failsafe PASS；`scripts/generate-jooq.sh` PASS 且生成源码无差异。`scripts/verify-frontend.sh` PASS（lint、typecheck、Vitest 2/2、Node identity 1/1、build、dist integrity）；获准上下文 Playwright 1/1 PASS。`git diff --check` 与源代码/正式规格/迁移/生成代码安全检查 PASS。未用 sudo/root、修改 Docker 配置、跳过测试或弱化断言。QSP-15D §495 的 33 项在完成报告中再次逐项 PASS，且 §391/§442/§467–469 的额外要求有实际观测证据；无剩余 M1 Exit blocker。Attempt 1 的 REWORK_REQUIRED 与环境失败历史未改写，Human 尚未接受 M1。
