@@ -582,3 +582,273 @@ Java `/usr/lib/jvm/java-25` = Red Hat OpenJDK 25.0.3；Maven Wrapper 3.9.14；Te
 ## K2. 本次变更与 Git 检查
 
 Exit 仅更新 `PROJECT_STATUS.md`、`docs/implementation/M2-COMPLETION-REPORT.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`、`RISK-REGISTER.md` 的证据/跟踪文字。没有生产源码、测试、迁移、生成源码或 `docs/QSP-*.md` 修改；最终 `git status`、`git diff --check`、`git diff --name-only` 见收尾检查。本批不提交。最终状态 `M2-EXIT-B01=REWORK_REQUIRED`、`M2=REWORK_REQUIRED`、`M3=NOT_STARTED`；不自宣 M2 ACCEPTED。
+
+
+# Attempt 3 — 指标故障隔离 Rework 后当前候选退出审查（2026-10-03）
+
+Milestone: M2
+State: **READY_FOR_REVIEW**（尚未获 Human ACCEPTED）
+Batch: **M2-EXIT-B01 = COMPLETED_READY_FOR_REVIEW**
+Source Revision: `c3245a86d2a2be42bf926b652275601f50e273a3` (`c3245a8`, `main`)
+Ready For Review: **YES**
+M3: **NOT_STARTED**；仅建议下一里程碑为 M3 Deterministic Strategy Runtime。
+
+## A3. 当前源码修订与完整 Exit 历史
+
+入口 `git status --short --branch` 仅 `## main...origin/main`，无改动；本地 HEAD 与 `origin/main` 同为上述完整 SHA。M1 已由 Human ACCEPTED，M2-W01..W08 及 M2-REWORK-B01/B02 均由 Human 审核通过、提交推送，当前 HEAD 远端 CI green 由本次交接确认；本地未独立读取远端 CI run。Exit 只验证与更新证据文档，不改变冻结候选源码。
+
+| 历程 | 源码修订 | 结论与保留证据 |
+|---|---|---|
+| Attempt 1 | `0246fd949a550d58c779678b81ab1956bf00000f` | REWORK_REQUIRED：QSP-15E §14 观测指标缺口；上文 Attempt 1 完整保留 |
+| M2-REWORK-B01 | `3a1e4a54561e44ede2968d0e56cce368b6faea9e` | 五项指标补齐，Human ACCEPTED，远端 CI green |
+| Attempt 2 | `3a1e4a54561e44ede2968d0e56cce368b6faea9e` | REWORK_REQUIRED：旧 Market 指标异常未完全隔离；上文 Attempt 2 完整保留 |
+| M2-REWORK-B02 | `c3245a86d2a2be42bf926b652275601f50e273a3` | 49 处历史指标操作盘点并隔离，故障注入测试；Human ACCEPTED，远端 CI green |
+| Attempt 3 | `c3245a86d2a2be42bf926b652275601f50e273a3` | 当前新鲜验证与全量退出复核：COMPLETED_READY_FOR_REVIEW；M2 待 Human Review |
+
+环境：Red Hat OpenJDK 25.0.3（`/usr/lib/jvm/java-25`），Maven Wrapper 3.9.14，Testcontainers PostgreSQL 18.6；Redis 未用于 Market 权威验证。命令执行于 `unx/`，只在最终成功运行中显式设置 `JAVA_HOME`/`PATH` 指向 Java 25。
+
+## B3. 领域、接口、持久化与运行链路
+
+Domain：`MarketSymbol`/`MarketInterval`/`KlineKey`/`MarketKline` 与 Binance DTO 分离；自然键为 symbol+interval+openTime，UUID 非业务身份；状态仅 OPEN/CLOSED 且 CLOSED terminal。BigDecimal→NUMERIC→Decimal String 保持精度；Market Time、Processing Time 用 Instant/UTC 与 QspClock 分开。无合成 Candle。
+
+Public API：`market.api` 提供 KlineClosedEvent、查询与状态合同；三个 GET 路由是逐订阅当前状态、CLOSED 历史、最新 CLOSED。状态即时派生，NOT_READY 返回 200 与 reasonCodes；历史为 `[from,to)`、ASC、默认/最大有界分页和筛选绑定 opaque cursor，空历史 `[]`，最新无 CLOSED 返回 204。Decimal 为 JSON string，Instant 为 ISO-8601；校验与 cursor 错误走公共错误 envelope。`MarketReadControllerTest`、`CurrentMarketStatusQueryServiceTest`、`MarketReadApiIT` 与 `LayerArchitectureTest` 同时证明 Controller 只有查询/状态/catalog 依赖、状态服务仅读 Repository 且运行态不变、三条 HTTP GET 不写 Kline；GET 不连接 Binance、不启动 Recovery、不发布事件、不推进 Live boundary，不能仅凭 GET 动词推断。
+
+Persistence：PostgreSQL 18.6 上 V001–V003 从空 schema 迁移/校验；V003 natural unique、NUMERIC/TIMESTAMPTZ 与索引通过 `MarketKlineSchemaIT`。`MarketKlineRepositoryIT` 验证同键 OPEN 更新、ABSENT→CLOSED、OPEN→CLOSED、重复/冲突、并发单一首次关闭、CLOSED terminal、closed_at 稳定和有界查询；jOOQ 生成源逐文件比对通过。
+
+Binance REST/WS：公共 HTTPS/WSS 使用标准 TLS，无交易 secret、私有用户流或订单客户端。独立 REST/WS DTO 经中央 translator 映射；REST 有界历史、错误分类与 mock，WS 为实时主通道，`x` 标志决定 OPEN/CLOSED；重连预算、退避、代次与订阅恢复由 mock 覆盖，CONNECTED 不直接 READY。普通测试无真实 Binance。
+
+Processing/Event：统一 `ProcessMarketKlineUseCase` 区分 LIVE/RECOVERY/IMPORT/REPLAY；首次 durable CLOSED 且 Live Gate 放行才创建 `market.api.KlineClosedEvent`。事务提交后可投递，回滚无正式效果；消费者失败保留未完成发布登记，合同按至少一次交付；重复、冲突、恢复历史不产生第二个新鲜事件。正式消费者部署时需准备 Modulith publication registry schema/init；当前无生产消费者。
+
+Gap/Freshness/Recovery/Readiness：仅 CLOSED 连续性用于 gap，连续缺失合并 `[from,to)`；Freshness 独立按 QspClock、预期边界与 close delay 判断。恢复单飞、lookback/页数/超时/重试均有界，重启重读 PostgreSQL，历史行经 Processor(RECOVERY)；stream-first 覆盖 REST/WS 竞态，重叠对账以持久事实为权威，冲突转 INCONSISTENT。显式自然键 Live boundary 只允许后续连续首次 LIVE CLOSED；断线、缺口、旧候选、持久化失败与冲突不能推进。Readiness 由连接/恢复/质量/新鲜度/缺口/对账/边界合取派生，Market 不修改 Trading/Live 控制。
+
+Observability：§14 十二项逻辑指标的名称、标签与更新点见附录 E；结构化日志保留安全业务上下文，未发现默认 raw Binance frame dump。无 Prometheus registry，exporter 为 NOT CONFIGURED，不声称暴露名。指标值不是数据库、恢复或 Readiness 权威。
+
+## C3. 新鲜验证矩阵
+
+成功命令：`JAVA_HOME=/usr/lib/jvm/java-25 PATH=/usr/lib/jvm/java-25/bin:$PATH ./mvnw verify`，日志 `/tmp/qsp-m2-exit-verify-approved.log`。Surefire **164/164**、Failsafe **55/55**，总计 219，失败 0、错误 0、跳过 0，**BUILD SUCCESS**。含 PostgreSQL 18.6 Testcontainers 空库 V001–V003、Flyway validate、jOOQ 逐文件生成一致性、Spring Modulith `ApplicationModules.verify()`。本次验证没有使用 H2、schema reset、Flyway repair 或真实 Binance。
+
+| # | 必需检查 | 状态 | 当前证据 |
+|---:|---|---|---|
+| 1 | Spring Modulith architecture | PASS | `ModularityTest` 6 |
+| 2 | PostgreSQL 零起点迁移 | PASS | `MarketKlineSchemaIT` 4，PG 18.6 |
+| 3 | Flyway validate | PASS | 当前日志 V001–V003 validated |
+| 4 | jOOQ generation/verification | PASS | `JooqGenerationIT` 1，逐文件比对 |
+| 5 | Repository/concurrency | PASS | `MarketKlineRepositoryIT` 16 |
+| 6 | Kline transition | PASS | `KlineStateTest`、RepositoryIT |
+| 7 | atomic first close | PASS | RepositoryIT、ProcessorIT |
+| 8 | mock Binance REST | PASS | `BinanceRestHistoryGatewayTest` 11 |
+| 9 | mock Binance WS | PASS | `BinanceWebSocketMarketStreamGatewayTest` 6 |
+| 10 | reconnect/resubscribe | PASS | `BinanceReconnectTest` 9、`ReconnectBackoffTest` 2 |
+| 11 | Processor | PASS | `ProcessMarketKlineUseCaseTest` 9、IT 4 |
+| 12 | event commit/rollback | PASS | `KlineClosedEventPublicationIT` 6 |
+| 13 | consumer failure | PASS | EventPublicationIT 失败监听器与未完成登记 |
+| 14 | Gap detector | PASS | `MarketGapDetectorTest` 9 |
+| 15 | Freshness | PASS | `MarketFreshnessEvaluatorTest` 9 |
+| 16 | recovery pagination | PASS | `MarketRecoveryCoordinatorTest` 19、IT 11 |
+| 17 | recovery retry | PASS | CoordinatorTest 暂态/永久分类与上限 |
+| 18 | recovery restart/idempotency | PASS | CoordinatorIT 重启/重复页 |
+| 19 | REST/WS race window | PASS | CoordinatorIT stream-first/重叠 |
+| 20 | reconciliation/conflict | PASS | `MarketReconcilerTest` 5、CoordinatorIT |
+| 21 | Live boundary | PASS | CoordinatorIT 边界/连续推进 |
+| 22 | LiveClosedEventGate | PASS | ProcessorIT/CoordinatorIT，过期 exact-next 不放行 |
+| 23 | Readiness matrix | PASS | `MarketReadinessEvaluatorTest` 10 |
+| 24 | status/read API | PASS | `MarketReadControllerTest` 4、ReadApiIT 2 |
+| 25 | GET no side effect | PASS | Controller 依赖 ArchUnit、状态服务读写计数/运行态、HTTP IT 行数 |
+| 26 | Decimal String JSON | PASS | `DecimalRepresentationTest`、ReadApiIT |
+| 27 | Instant JSON | PASS | `TimeFoundationTest`、ReadApiIT |
+| 28 | cursor/bounded history | PASS | RepositoryIT、ReadApiIT |
+| 29 | Market observability semantics | PASS | 附录 E 十二项与测试 |
+| 30 | Metric failure isolation | PASS | Processor、Recovery、WS、REST、Readiness、Repository/Event 故障注入；附录 D |
+| 31 | architecture/module boundary | PASS | `LayerArchitectureTest` 3、ModularityTest 6 |
+| 32 | M0 regression | PASS | backend baseline/build identity/context 测试 |
+| 33 | M1 regression | PASS | Time/Decimal/API/IdempotencyIT 10、PG/jOOQ |
+
+## D3. 指标故障隔离硬复核
+
+B02 历史盘点为 49 个指标操作语法点（先前 4 已隔离、45 未隔离）。当前生产 Market 源码中有 **46 个** `MarketMetricRecorder.increment/register/timed/recordDuration` 调用点，因原 `Timer.Sample` start/stop 等操作合并，不能把 46 误报为历史 49。八个业务类逐组重新核对：Processor 13、Supervisor 6、LiveRuntimeState 1、RecoveryCoordinator 1、REST 5、WS 13、jOOQ Repository 5、ReadMetrics 2；46/46 经窄边界隔离，直接不经包装的业务路径指标操作 0，不确定 0。Recorder 内部 1 处 counter lookup+increment、1 处 timer lookup+record 在 `try/catch RuntimeException` 内；Gauge 与预注册 timer lambda 只包含仪表操作，交给 `register` 隔离。`timed` 的业务 Supplier 在 `try` 内独立执行，`finally` 只安全记录计时，原业务异常保留。
+
+| 路径 | 故障注入与结果 |
+|---|---|
+| Processor/Persistence | received 故障不丢有效 Kline；processed/duplicate/closed/conflict/timer 故障不改处理分类或首次关闭；Repository timer 注册/记录故障不回滚有效事实、不将成功变 `PERSISTENCE_FAILED`；持久化自身失败且指标失败时，原持久化 cause 仍是权威。`ProcessMarketKlineUseCaseTest`、`MarketKlineRepositoryIT`。 |
+| Event | 指标故障下提交 CLOSED 仍投递、回滚无正式事件、重复/冲突无第二事件，RECOVERY 无新鲜 Live 事件；指标异常不被误判成事件失败。`KlineClosedEventPublicationIT`、ProcessorIT。 |
+| Recovery/Gap | run/failure/gap 指标失败不改单飞接受、重试策略、终态、缺口与恢复动作，finally 清除单飞标记；不会反转成功/失败。`MarketRecoveryCoordinatorTest`。 |
+| WS | gauge/state/reconnect 指标失败不改连接、调度与代次，不能阻止或多造重连，也不能让旧代次回调获胜。`BinanceReconnectTest`、RuntimeConfigurationTest。 |
+| Readiness/Read/REST | readiness 与 age gauge 注册失败不改评估/HTTP，纯读不启动恢复；REST 请求、失败与 latency 指标错误不改网关结果或掩盖 provider 异常。`MarketReadinessEvaluatorTest`、`MarketReadMetricsTest`、REST mock、ReadApiIT。 |
+
+源码扫描无指标重试循环、指标用 Thread.sleep、持久指标 outbox、指标数据库权威或全局 static MeterRegistry。`MarketMetricRecorder` 的静态去重告警集合只记固定指标名+操作，不是 registry/业务权威；不记录异常消息。无新增/改变的指标名与标签，metric label 无 openTime、KlineKey、recoveryRunId、correlationId、eventId、exception message。
+
+## E3. §14 全部逻辑指标清单
+
+当前 Micrometer 实现与 `docs/backend/MARKET-OBSERVABILITY.md` 一致。每项经 `MarketMetricRecorder` 隔离；Prometheus exporter **NOT CONFIGURED**。自动证据中的行为测试与指标语义测试各按其实际范围解读。
+
+| §14 逻辑指标 | Micrometer 名 | 类型 | 标签 | 更新点／语义 | 自动证据 | 隔离机制 | 状态 |
+|---|---|---|---|---|---|---|---|
+| `market_ws_connection_state` | `qsp.market.ws.connection.state` | 五态 one-hot Gauge | `symbol,interval,state` | Supervisor 已接受的 `MarketConnectionState`；每订阅五个固定 state，仅当前态为 1，运行时停止后按 `stopped` 事实观测为 DISCONNECTED，不改写业务状态 | `BinanceMarketRuntimeConfigurationTest` | `MarketMetricRecorder` | PASS |
+| `market_ws_reconnect_total` | `qsp.market.binance.websocket.reconnect_attempts` | Counter | 无 | WebSocket 同一逻辑订阅开始一次重连尝试 | `BinanceReconnectTest`（行为） | `MarketMetricRecorder` | PASS |
+| `market_kline_received_total` | `qsp.market.kline.received` | Counter | `symbol,interval` | 有效 `MarketKlineEnvelope` 进入 `ProcessMarketKlineUseCase` 一次即加一；重复及持久化失败仍计入，映射失败的原始帧不计入 | `ProcessMarketKlineUseCaseTest`, `BinanceWebSocketMarketStreamGatewayTest` | `MarketMetricRecorder` | PASS |
+| `market_kline_processed_total` | `qsp.market.kline.processed` | Counter | `policy,action` | 持久化结果映射为处理结果后加一 | `ProcessMarketKlineUseCaseTest` | `MarketMetricRecorder` | PASS |
+| `market_kline_duplicate_total` | `qsp.market.kline.duplicates` | Counter | 无 | 写入结果为 `DUPLICATE_OPEN/CLOSED` | `ProcessMarketKlineUseCaseTest`（行为） | `MarketMetricRecorder` | PASS |
+| `market_kline_closed_transition_total` | `qsp.market.kline.closed` | Counter | 无 | `INSERTED_CLOSED/CLOSED_OPEN` 首次关闭结果 | `ProcessMarketKlineUseCaseTest`（行为） | `MarketMetricRecorder` | PASS |
+| `market_kline_conflict_total` | `qsp.market.kline.conflicts` | Counter | 无 | `CLOSED_CONFLICT` 写入结果 | `ProcessMarketKlineUseCaseTest` | `MarketMetricRecorder` | PASS |
+| `market_gap_detected_total` | `qsp.market.gap.detected` | Counter | `symbol,interval` | 每次权威运行态恢复检查产生非空 `missingRanges` 加一；Live 连续性越过预期下一根时另加一。按检测事件计，不按缺失 candle 数计。只读 Status 不调用这些更新点 | `MarketRecoveryCoordinatorTest`, `MarketRecoveryCoordinatorIT` | `MarketMetricRecorder` | PASS |
+| `market_recovery_run_total` | `qsp.market.recovery.run` | Counter | `symbol,interval` | 同订阅单飞标记成功取得后每次运行加一；`ALREADY_RUNNING`、页、重试均不加 | `MarketRecoveryCoordinatorTest`, `MarketRecoveryCoordinatorIT` | `MarketMetricRecorder` | PASS |
+| `market_recovery_failure_total` | `qsp.market.recovery.failure` | Counter | `symbol,interval` | 同一运行的最终结果不为 `READY/RECONCILING` 时加一；超时、重试耗尽、页数上限、未解决缺口、对账失败均只记一次；暂态失败后成功不计 | `MarketRecoveryCoordinatorTest`, `MarketRecoveryCoordinatorIT` | `MarketMetricRecorder` | PASS |
+| `market_readiness_state` | `market_readiness_state` | Gauge | `symbol,interval` | 查询当前状态，READY 为 1，其余为 0 | `MarketReadMetricsTest` | `MarketMetricRecorder` | PASS |
+| `market_data_age_seconds` | `market_data_age_seconds` | Gauge | `symbol,interval` | 当前检查时间距最新 CLOSED 关闭时间的非负秒数；无 CLOSED 为 NaN | `MarketReadMetricsTest` | `MarketMetricRecorder` | PASS |
+
+
+## F3. QSP-15E REQ-001..REQ-040 矩阵
+
+逐项按当前 HEAD、上述新鲜 `verify` 和源码复核；每行保留实现证据、测试证据、责任批次。40 COVERED，0 MISSING/INDETERMINATE/NOT RUN。
+
+| REQ | 实现证据 | 测试/验证证据 | 责任批次 | 状态 |
+| --- | --- | --- | --- | --- |
+| 001 | domain/api 与 Binance internal 分隔 | LayerArchitectureTest | W01/W03 | COVERED |
+| 002 | KlineKey、natural UK | KlineKeyTest、SchemaIT | W01/W02 | COVERED |
+| 003 | KlineState OPEN/CLOSED | KlineStateTest、RepositoryIT | W01/W02 | COVERED |
+| 004 | MarketSnapshot CLOSED、Gate | MarketSnapshotTest、CoordinatorIT | W01/W07 | COVERED |
+| 005 | BigDecimal、NUMERIC | SchemaIT、RepositoryIT、HTTP IT | W01/W02/W08 | COVERED |
+| 006 | Instant 与 QspClock | TimeFoundationTest、FreshnessTest | W01/W06 | COVERED |
+| 007 | Postgres Repository；无 Market Redis | SchemaIT、RepositoryIT、依赖扫描 | W02 | COVERED |
+| 008 | V003 natural UK | SchemaIT | W02-B01 | COVERED |
+| 009 | 同键 OPEN 更新 | RepositoryIT | W02-B02 | COVERED |
+| 010 | 行锁/首次关闭结果 | RepositoryIT 并发 | W02-B02 | COVERED |
+| 011 | CLOSED terminal | RepositoryIT 竞态 | W02-B02 | COVERED |
+| 012 | CLOSED conflict outcome | RepositoryIT、ReconcilerTest | W02/W07 | COVERED |
+| 013 | 事务事件/Registry | EventPublicationIT commit/rollback | W05-B02 | COVERED |
+| 014 | at-least-once 合同 | EventPublicationIT consumer failure | W05-B02 | COVERED |
+| 015 | RECOVERY/IMPORT 无 Live 事件 | ProcessorIT、CoordinatorIT | W05/W07 | COVERED |
+| 016 | connection/readiness 分离 | ReadinessTest、HTTP IT | W01/W08 | COVERED |
+| 017 | public gateway 无 secret | PropertiesTest、源码扫描 | W03 | COVERED |
+| 018 | WS primary，REST history port | Gateway mock 与 RuntimeIT | W03/W04/W07 | COVERED |
+| 019 | 共享 translator，显式拒绝 | MapperTest、PropertiesTest | W03-B01 | COVERED |
+| 020 | mock 本地 REST/WS | Gateway mock tests、CI workflow | W03/W04 | COVERED |
+| 021 | logical subscription/代次 | ReconnectTest | W04-B02 | COVERED |
+| 022 | reconnect 后恢复/对账 | CoordinatorIT | W07-B02 | COVERED |
+| 023 | CLOSED-only Gap | GapDetectorTest | W06-B01 | COVERED |
+| 024 | MissingRange 合并 | GapDetectorTest 大缺口 | W06-B01 | COVERED |
+| 025 | QspClock + grace | FreshnessEvaluatorTest | W06-B02 | COVERED |
+| 026 | WS/REST race 处理 | CoordinatorIT race cases | W07-B02 | COVERED |
+| 027 | 自然键重入/重启收敛 | CoordinatorTest/IT | W07-B01 | COVERED |
+| 028 | 页数/lookback/timeout | CoordinatorTest、PropertiesTest | W07-B01 | COVERED |
+| 029 | ProcessMarketKlineUseCase RECOVERY | CoordinatorTest/IT、源码 | W07-B01 | COVERED |
+| 030 | overlap Reconciler | ReconcilerTest、CoordinatorIT | W07-B02 | COVERED |
+| 031 | KlineKey Live boundary | CoordinatorIT boundary cases | W07-B02 | COVERED |
+| 032 | ReadinessEvaluator 合取 | ReadinessTest | W08-B01 | COVERED |
+| 033 | 初始 NOT_READY | ReadinessTest、ReadApiIT | W08-B01/B02 | COVERED |
+| 034 | Market 无 Trading 依赖 | LayerArchitectureTest、源码扫描 | W08-B01 | COVERED |
+| 035 | GET query/status 只读 | Controller/HTTP IT、LayerArchitectureTest | W08-B02 | COVERED |
+| 036 | `market.api` public contract | ModularityTest、LayerArchitectureTest | W01/W08 | COVERED |
+| 037 | 有界 executor/retry/queue | CoordinatorTest、ReconnectTest、源码 | W04/W07 | COVERED |
+| 038 | 仅 Market 实现 | 源码/build/config 禁用组件扫描 | M2 | COVERED |
+| 039 | PG/Mock/Recovery/Readiness/Event | 附录 C，164+55 PASS | M2-EXIT | COVERED |
+| 040 | Human acceptance gate | 本次报告/WORK-QUEUE 为 READY_FOR_REVIEW | M2-EXIT | COVERED |
+
+
+## G3. Final Acceptance 1..85 矩阵
+
+逐项按 QSP-15E §26 审计：85 PASS、0 FAIL/NOT RUN/INDETERMINATE；#79 绑定当前 HEAD 的新鲜运行，#80 如实标注先前环境失败并成功重跑，#82 指本次实施跟踪同步，#83 无静默 Q0 延期，#84 仅 READY_FOR_REVIEW。
+
+| # | 状态 | 简短证据 | # | 状态 | 简短证据 |
+| ---: | --- | --- | ---: | --- | --- |
+| 1 | PASS | LayerArchitectureTest | 2 | PASS | KlineKeyTest |
+| 3 | PASS | KlineStateTest | 4 | PASS | RepositoryIT |
+| 5 | PASS | MarketSnapshotTest/Gate | 6 | PASS | SchemaIT/RepositoryIT |
+| 7 | PASS | Domain/SchemaIT | 8 | PASS | RepositoryIT |
+| 9 | PASS | 无 Market Redis | 10 | PASS | V003/SchemaIT |
+| 11 | PASS | RepositoryIT | 12 | PASS | RepositoryIT |
+| 13 | PASS | RepositoryIT | 14 | PASS | RepositoryIT |
+| 15 | PASS | RepositoryIT | 16 | PASS | RepositoryIT |
+| 17 | PASS | RepositoryIT 并发 | 18 | PASS | LayerArchitectureTest |
+| 19 | PASS | RepositoryIT 分页 | 20 | PASS | 查询源码/IT |
+| 21 | PASS | PropertiesTest/源码 | 22 | PASS | MapperTest |
+| 23 | PASS | 独立 DTO 源码 | 24 | PASS | MapperTest |
+| 25 | PASS | MapperTest | 26 | PASS | Runtime/WS mock |
+| 27 | PASS | History port/源码 | 28 | PASS | 本地 mock 套件 |
+| 29 | PASS | ReconnectTest | 30 | PASS | ReconnectTest |
+| 31 | PASS | ReadinessTest | 32 | PASS | ProcessorIT |
+| 33 | PASS | CoordinatorTest/源码 | 34 | PASS | ProcessorTest |
+| 35 | PASS | ProcessorIT | 36 | PASS | EventPublicationIT |
+| 37 | PASS | EventPublicationIT | 38 | PASS | EventPublicationIT |
+| 39 | PASS | GapDetectorTest | 40 | PASS | GapDetectorTest |
+| 41 | PASS | GapDetectorTest | 42 | PASS | FreshnessTest |
+| 43 | PASS | FreshnessTest | 44 | PASS | Properties/FreshnessTest |
+| 45 | PASS | ReadinessTest/ReadApiIT | 46 | PASS | CoordinatorTest |
+| 47 | PASS | CoordinatorIT | 48 | PASS | CoordinatorIT |
+| 49 | PASS | Supervisor 有界队列 | 50 | PASS | ReconcilerTest |
+| 51 | PASS | ReconcilerTest | 52 | PASS | CoordinatorIT |
+| 53 | PASS | CoordinatorIT | 54 | PASS | ReadinessTest |
+| 55 | PASS | ReadinessTest | 56 | PASS | LayerArchitectureTest |
+| 57 | PASS | ReadApiIT | 58 | PASS | Controller/HTTP IT |
+| 59 | PASS | Controller 依赖/ArchUnit | 60 | PASS | Controller 依赖/HTTP IT |
+| 61 | PASS | `market.api`/Modulith | 62 | PASS | Coordinator/WS/源码 |
+| 63 | PASS | JDK HttpClient 标准 TLS/源码 | 64 | PASS | PropertiesTest |
+| 65 | PASS | 缺失范围显式/源码 | 66 | PASS | ReconcilerTest |
+| 67 | PASS | 禁用组件扫描 | 68 | PASS | 禁用组件扫描 |
+| 69 | PASS | 禁用组件扫描 | 70 | PASS | 禁用组件扫描 |
+| 71 | PASS | 禁用组件扫描 | 72 | PASS | ModularityTest |
+| 73 | PASS | RepositoryIT 并发 | 74 | PASS | REST/WS mock |
+| 75 | PASS | CoordinatorTest/IT | 76 | PASS | EventPublicationIT |
+| 77 | PASS | ReadinessTest | 78 | PASS | M0/M1 suites |
+| 79 | PASS | 本次 `./mvnw verify` | 80 | PASS | Java 8 与沙箱失败已分类并成功重跑 |
+| 81 | PASS | 附录 C 逐项登记 | 82 | PASS | 本次实施文档同步 |
+| 83 | PASS | B02 隔离与新鲜故障注入验证，无静默 Q0 延期 | 84 | PASS | 未宣告 ACCEPTED |
+| 85 | PASS | M3 仅推荐 |  |  |  |
+
+
+## H3. QSP-15E §24 拒绝条件矩阵
+
+25 项逐项复核：25 ABSENT、0 PRESENT/INDETERMINATE。之前两次 Exit 的额外 §14 阻断已由独立 Rework 解决；本表不抹去历史结论。
+
+| # | 拒绝条件（缩写） | 是否存在 | 证据 |
+| ---: | --- | --- | --- |
+| 1 | Binance DTO 泄漏 | ABSENT | ArchUnit/包扫描 |
+| 2 | UUID-only 身份 | ABSENT | KlineKey/V003 |
+| 3 | 第二 IN_PROGRESS enum | ABSENT | KlineState/扫描 |
+| 4 | OPEN 正式输入 | ABSENT | MarketSnapshot/Gate |
+| 5 | CLOSED→OPEN | ABSENT | RepositoryIT |
+| 6 | double/float 财务事实 | ABSENT | domain/API 扫描/SchemaIT |
+| 7 | 无 natural unique | ABSENT | V003/SchemaIT |
+| 8 | 重复行可能 | ABSENT | RepositoryIT 并发 |
+| 9 | CLOSED 冲突静默覆盖 | ABSENT | RepositoryIT/ReconcilerTest |
+| 10 | 多个首次关闭赢家 | ABSENT | RepositoryIT 并发 |
+| 11 | public Market 要交易密钥 | ABSENT | PropertiesTest/源码 |
+| 12 | 普通测试真实 Binance | ABSENT | 本地 mock/CI |
+| 13 | 不支持 interval 静默回退 | ABSENT | MapperTest |
+| 14 | 重连重复订阅 | ABSENT | ReconnectTest |
+| 15 | REST polling 代替实时 WS | ABSENT | Runtime/port/源码 |
+| 16 | Recovery 绕过 Processor | ABSENT | CoordinatorTest/源码 |
+| 17 | Market 调 Strategy/Trading | ABSENT | ArchUnit/源码扫描 |
+| 18 | rollback 有已提交事件 | ABSENT | EventPublicationIT |
+| 19 | Recovery 产生 Live 历史事件 | ABSENT | ProcessorIT/CoordinatorIT |
+| 20 | CONNECTED 直接 READY | ABSENT | ReadinessTest |
+| 21 | startup READY | ABSENT | ReadinessTest/ReadApiIT |
+| 22 | gap/stale/conflict 仍 READY | ABSENT | ReadinessTest |
+| 23 | REST/WS race 未解 | ABSENT | CoordinatorIT |
+| 24 | 无界分页/缓冲 | ABSENT | CoordinatorTest/Supervisor |
+| 25 | GET 触发恢复/Binance | ABSENT | Controller 依赖、ArchUnit/HTTP IT |
+
+
+## I3. 安全、范围与禁止组件扫描
+
+生产 Market domain/api 对 Binance DTO、jOOQ Record 与其他模块 internal 保持隔离，Spring Modulith 与 ArchUnit 通过。`unx/src/main/java`、配置、构建依赖扫描未见 trust-all、关闭 hostname verification、私有 user stream、Binance order/withdraw/transfer 客户端、交易密钥需求，也未引入 Indicator、Signal、Strategy Runtime、StrategyDecision、TradingIntent、TradeEligibility、Portfolio、Position、Order、Fill、PnL、Paper execution、Backtest engine、Live execution、AI provider、Kafka、TimescaleDB、ClickHouse 的 M2 实现。M1 空包骨架与文档引用不计为功能。测试只使用本地 REST/WS mock；未做独立恶意证书实验，标准 JDK TLS 由源码/配置核对。
+
+## J3. TODO、风险与延期分类
+
+`unx/src/main/java/com/qsp/market` 与 M2 实施说明无未登记 `TODO/FIXME/XXX` Q0。`KNOWN-DEVIATIONS` 为 none。`M2-EXIT-OBS-01/02` 已由 B01/B02 解决，前次阻断作为历史保留；`M2-BINANCE-REST-01` 的调用方确认关闭边界为 **ACCEPTED_BOUNDED_LIMITATION**，运行编排/未来调用方持续负责。`M2-EVENT-01` 的正式消费者 publication registry schema/init 为部署前置条件，消费者引入批次负责；本次无消费者。M1 遗留开放风险继续由各自后续批次治理，未作为 M2 Q0 静默延期。无当前 M2 Exit BLOCKER。
+
+## K3. 已知限制
+
+恢复 single-flight 为进程内、V1 单活：**ACCEPTED_BOUNDED_LIMITATION**，多实例部署设计时重审。Live boundary 仅运行态存储、重启经 PostgreSQL 恢复与对账重建：**ACCEPTED_BOUNDED_LIMITATION**。Cursor 跨请求不是全局 DB 快照：**ACCEPTED_BOUNDED_LIMITATION**，API 使用者按自然键向前分页。仅配置订阅激活：**ACCEPTED_BOUNDED_LIMITATION**，运行配置 owner。Governed CLOSED repair、retention/archive、多交易所：**FORMALLY_DEFERRED** 至后续正式里程碑。Prometheus registry 未配置：exporter 状态 **NOT CONFIGURED**，由未来运维/部署批次决定。M3 只建议 indicators、signals、strategy runtime、StrategyDecision，未在本批实现。
+
+## L3. 环境失败与重跑
+
+第一次 `./mvnw verify` 用 shell 默认 Java 8，在 Surefire fork 启动前 `UnsupportedClassVersionError`，0 测试执行，分类 ENVIRONMENT_FAILURE，日志 `/tmp/qsp-m2-exit-verify.log`。第二次显式 Java 25 在受限沙箱执行，Surefire 164 中 1 failure、18 errors、0 skips：本地 REST/WS mock socket `Operation not permitted` 与 Mockito 自附加受阻；Failsafe 未执行，分类 ENVIRONMENT_FAILURE，日志 `/tmp/qsp-m2-exit-verify-java25.log`。第三次以获准当前用户权限、Java 25 同一 HEAD 重跑 `./mvnw verify`，164+55 全通过；不使用 sudo/root，不改变 Docker/TLS/主机安全设置，成功日志 `/tmp/qsp-m2-exit-verify-approved.log`。仅第三次成功结果算 PASS，前两次失败记录保留。
+
+## M3. Exit 期间变更文件
+
+只更新 `PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`、`RISK-REGISTER.md`、`M2-COMPLETION-REPORT.md` 的实施跟踪与审查证据。无生产/测试源码、迁移、生成 jOOQ、配置行为、依赖、Endpoint、正式 `docs/QSP-*.md` 变更。本批不提交。
+
+## N3. Git status / diff-check
+
+入口干净且 `HEAD=origin/main=c3245a86d2a2be42bf926b652275601f50e273a3`。收尾执行 `git status`、`git diff --check`、`git diff --name-only`、`git diff`，结果以本批最终复查为准；文档未提交待 Human Review。M2-EXIT-B01 = COMPLETED_READY_FOR_REVIEW；M2 = READY_FOR_REVIEW；M2 = NOT ACCEPTED；M3 = NOT_STARTED。

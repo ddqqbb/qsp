@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。当前 M2 REWORK_REQUIRED；M2-W01-B01/B02 至 M2-W08-B02 与 M2-REWORK-B01 均获 Human Review PASS、提交推送且远端 CI green 由 Human 确认；M2-REWORK-B02 已完成待 Human Review。M2-EXIT-B01 Attempt 1 发现 QSP-15E §14 指标缺口，Attempt 2 发现旧指标故障隔离缺口；W03-B02 原审核及 Rework 1 历史保留。M0/M1 队列分别投影 QSP-15C/QSP-15D。owner 为 Codex，reviewer 为 Human。
+Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。当前 M2 READY_FOR_REVIEW，尚未获 Human ACCEPTED；M2-W01-B01/B02 至 M2-W08-B02、M2-REWORK-B01/B02 均获 Human Review PASS、提交推送且远端 CI green 由 Human 确认。M2-EXIT-B01 Attempt 1 发现 QSP-15E §14 指标缺口，Attempt 2 发现旧指标故障隔离缺口，Attempt 3 在当前 HEAD 新鲜验证通过；前两次失败与 W03-B02 原审核及 Rework 1 历史保留。M0/M1 队列分别投影 QSP-15C/QSP-15D。owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
 |---|---|---|---|---|---|---|
@@ -35,8 +35,8 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M2-W07-B02 | M2 | Reconciliation / Race Window / Live Boundary | P0 | R3 | M2-W07-B01 Human Review | ACCEPTED（Human；`3cd9d8f`；远端 CI PASS） |
 | M2-W08-B01 | M2 | MarketReadinessEvaluator | P0 | R2 | M2-W07-B02 Human Review | ACCEPTED（Human；`c2fc1bb`；远端 CI PASS，B02 入口确认） |
 | M2-W08-B02 | M2 | Status / Read API | P0 | R2 | M2-W08-B01 Human Review | ACCEPTED（Human；`0246fd9`；远端 CI PASS，Exit 入口确认） |
-| M2-EXIT-B01 | M2 | Milestone Exit Review | P0 | R2 | M2-W08-B02、M2-REWORK-B01 Human Review/提交/远端 CI | REWORK_REQUIRED（Attempt 1 `0246fd9`：§14 指标缺口；Attempt 2 `3a1e4a5`：旧指标故障隔离缺口；历史均保留） |
+| M2-EXIT-B01 | M2 | Milestone Exit Review | P0 | R2 | M2-W08-B02、M2-REWORK-B01/B02 Human Review/提交/远端 CI | COMPLETED_READY_FOR_REVIEW（Attempt 3 `c3245a8` 新鲜验证通过；Attempt 1 `0246fd9` 与 Attempt 2 `3a1e4a5` 的 REWORK_REQUIRED 历史保留；待 Human Review） |
 | M2-REWORK-B01 | M2 | Market Observability Completion（Human 批准增补 received 指标；共五项） | P0 | R2 | M2-EXIT-B01 Attempt 1 REWORK_REQUIRED | ACCEPTED（Human；`3a1e4a5`；已推送，远端 CI green 由 Human 确认） |
-| M2-REWORK-B02 | M2 | Market Metric Failure Isolation | P0 | R2 | M2-EXIT-B01 Attempt 2 REWORK_REQUIRED | COMPLETED_READY_FOR_REVIEW（待 Human Review；不重跑 Exit） |
+| M2-REWORK-B02 | M2 | Market Metric Failure Isolation | P0 | R2 | M2-EXIT-B01 Attempt 2 REWORK_REQUIRED | ACCEPTED（Human；`c3245a8`；已推送，远端 CI green 由 Human 确认） |
 
-M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M3 及以后仍 NOT_STARTED。M2-REWORK-B02 不改变前次 Exit 的 REWORK_REQUIRED 结论；待 Human Review、提交推送且远端 CI green 后，另批重审 M2 Exit。ACCEPTED 仅由 Human 决定。
+M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M3 及以后仍 NOT_STARTED。M2 Exit Attempt 3 已完成，M2 仅 READY_FOR_REVIEW，Human Review 决定正式 ACCEPTED；前两次失败结论保持历史原貌。
