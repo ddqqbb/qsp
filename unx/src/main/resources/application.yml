@@ -28,6 +28,9 @@ management:
 qsp:
   live-trading-enabled: false
   market:
+    freshness:
+      # Deployment default for V1; the formal QSP specification sets no numeric grace.
+      allowed-close-delay: ${QSP_MARKET_ALLOWED_CLOSE_DELAY:PT1M}
     binance:
       enabled: false
       # Public endpoints are supplied only when the adapter is enabled.

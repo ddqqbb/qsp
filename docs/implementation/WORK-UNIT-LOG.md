@@ -845,3 +845,25 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | Initial environment | 受限沙箱首次全量 `test` 102 项中 16 个既有 REST/WS 本地 mock 因 loopback socket `Operation not permitted` 报错；获准当前用户环境重跑全部通过，无断言或主机安全配置改动 | ENVIRONMENT_FAILURE |
 
 Files: Market Application 检测器与结果、Market Domain 范围值类型、两项新单元测试、架构测试、`MARKET-RECOVERY.md` 和实施跟踪。Deviation: none。Blocker: none。Remaining risk: B01 不评估 expected latest CLOSED 或 freshness；B02 负责，W07 负责恢复，见 `M2-GAP-01`。下一批 M2-W06-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
+
+## M2-W06-B02 — Freshness / Expected Boundary
+
+Date: 2026-10-03
+Source Revision (base): `3b087af` (`main` = `origin/main`)
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: Human 于本批入口确认 M2-W06-B01 已审核通过、提交推送且远端 CI PASS；M1 ACCEPTED、M2 IN_PROGRESS，M2-W01 至 M2-W05 均已接受。入口工作树 CLEAN。读取 INDEX、15A/15B/15E、03A/03C/03D/03E、12K/12M 对应条款、Market 后端说明、现有实现/测试及跟踪；无 SPEC_CONFLICT。
+
+Scope: Market Application 新增 `MarketFreshnessEvaluator`、`MarketFreshnessAssessment`、`FreshnessStatus` 与 `MarketGapReport`。单次 `QspClock` 快照，`assessedAt - allowedCloseDelay` 后以 UTC epoch 对 `MarketInterval.duration()` 向下对齐，再减一个 interval 得预期最新 CLOSED 的 openTime；在准确 grace deadline 生效。空 CLOSED 历史为 UNKNOWN，已知 latest >= expected 为 FRESH，否则 STALE。合并 B01 内部 ranges 与尾部 `[latest + interval, expected + interval)`；不逐根枚举、不虚构首部。`qsp.market.freshness.allowed-close-delay` 为 Market 自有非空非负 Duration，配置文件 `PT1M` 仅为部署默认值，非正式规格数值。评估器无直接指标；运行时指标留待 W07/W08。无 DB/REST/WS、恢复/调度、事件、质量/就绪、schema/jOOQ 改动。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `MarketFreshnessEvaluatorTest,MarketFreshnessPropertiesTest,MarketGapDetectorTest,LayerArchitectureTest` 定向 PASS；包含 1m/15m/1h/4h/1d、精确 grace 边界、零/正 grace、时区、UNKNOWN/FRESH/STALE、B01 组合、单次时钟采样、越界与配置校验 | PASS |
+| L1 initial | 新增测试首轮两个样例错误：1d 样例开盘取 12:00 而非 UTC 00:00；手工构造的内部缺口与 latestClosed 自相矛盾。修正样例后定向通过，未改生产断言或弱化期望 | TEST_DEFECT |
+| L2/L3 initial | 受限沙箱首次 `./mvnw test` 112 项中 16 个既有 REST/WS 本地 mock 因 loopback socket `Operation not permitted` 报错；其余无失败 | ENVIRONMENT_FAILURE |
+| L2/L3 | 获准当前用户上下文 `./mvnw test` 112/112 PASS；`./mvnw verify` 112/112 单元与 39/39 PostgreSQL 18.6 集成 PASS，含 W05、W02、Binance REST/WS、Spring Modulith、Flyway validate 和 jOOQ 一致性 | PASS |
+
+Files: Market Application 四个类型、Market internal freshness 配置两个类型、`application.yml`、两项新测试、架构测试、`MARKET-RECOVERY.md` 和实施跟踪。Deviation: none。Blocker: none。Remaining risk: W07 尚需以持久 CLOSED 查询和可信边界编排 Startup/Gap-fill/重连恢复；W08 尚需最终质量/就绪评估，见 `M2-GAP-01`。下一批 M2-W07-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2-W06 或 M2 ACCEPTED。
