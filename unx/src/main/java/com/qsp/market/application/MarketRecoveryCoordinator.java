@@ -8,6 +8,7 @@ import com.qsp.market.domain.MarketDataSource;
 import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketKline;
 import com.qsp.market.domain.MissingRange;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Instant;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ public final class MarketRecoveryCoordinator {
     private final QspClock clock;
     private final MarketRecoverySettings settings;
     private final RecoveryRetryWaiter retryWaiter;
+    private final MeterRegistry meters;
     private final ConcurrentHashMap<MarketSubscription, UUID> active = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<MarketSubscription, MarketRecoveryState> states = new ConcurrentHashMap<>();
 
@@ -36,6 +38,13 @@ public final class MarketRecoveryCoordinator {
             MarketGapDetector gaps, MarketFreshnessEvaluator freshness,
             ProcessMarketKlineUseCase processor, QspClock clock, MarketRecoverySettings settings,
             RecoveryRetryWaiter retryWaiter) {
+        this(repository, history, gaps, freshness, processor, clock, settings, retryWaiter, null);
+    }
+
+    public MarketRecoveryCoordinator(MarketKlineRepository repository, MarketHistoryGateway history,
+            MarketGapDetector gaps, MarketFreshnessEvaluator freshness,
+            ProcessMarketKlineUseCase processor, QspClock clock, MarketRecoverySettings settings,
+            RecoveryRetryWaiter retryWaiter, MeterRegistry meters) {
         this.repository = Objects.requireNonNull(repository);
         this.history = Objects.requireNonNull(history);
         this.gaps = Objects.requireNonNull(gaps);
@@ -44,6 +53,7 @@ public final class MarketRecoveryCoordinator {
         this.clock = Objects.requireNonNull(clock);
         this.settings = Objects.requireNonNull(settings);
         this.retryWaiter = Objects.requireNonNull(retryWaiter);
+        this.meters = meters;
     }
 
     public MarketRecoveryState state(MarketSubscription subscription) {
@@ -71,6 +81,7 @@ public final class MarketRecoveryCoordinator {
             return new MarketRecoveryResult(subscription, runId, started, clock.now(), null, null,
                     state(subscription), MarketRecoveryResult.Outcome.ALREADY_RUNNING, null, 0, 0, 0, 0);
         }
+        count("qsp.market.recovery.run", subscription);
         int pages = 0;
         int networkAttempts = 0;
         int retryCount = 0;
@@ -201,6 +212,10 @@ public final class MarketRecoveryCoordinator {
                     completed.state(), completed.outcome(), completed.historyFailureClassification(),
                     completed.pagesRequested(), completed.networkAttempts(), completed.retryCount(),
                     completed.observationsProcessed());
+            if (completed.state() != MarketRecoveryState.READY
+                    && completed.state() != MarketRecoveryState.RECONCILING) {
+                count("qsp.market.recovery.failure", subscription);
+            }
             return completed;
         } finally {
             active.remove(subscription, runId);
@@ -284,9 +299,9 @@ public final class MarketRecoveryCoordinator {
                 ? latest.plus(interval.duration()) : end;
         if (latest != null && latest.isBefore(from)) {
             MarketFreshnessAssessment assessment = freshness.assess(subscription.symbol(), interval, latest, snapshot);
-            return new MarketGapReport(subscription.symbol(), interval,
+            return observed(new MarketGapReport(subscription.symbol(), interval,
                     List.of(new MissingRange(latest.plus(interval.duration()), end)), latest,
-                    assessment.expectedLatestClosedOpenTime(), assessment.status(), assessment.assessedAt());
+                    assessment.expectedLatestClosedOpenTime(), assessment.status(), assessment.assessedAt()));
         }
         List<MarketKline> rows = new ArrayList<>();
         Instant after = null;
@@ -301,7 +316,24 @@ public final class MarketRecoveryCoordinator {
             after = page.getLast().openTime();
             if (page.size() < READ_PAGE_SIZE) break;
         }
-        return freshness.evaluate(gaps.detect(subscription.symbol(), interval, rows), snapshot);
+        return observed(freshness.evaluate(gaps.detect(subscription.symbol(), interval, rows), snapshot));
+    }
+
+    private MarketGapReport observed(MarketGapReport report) {
+        if (!report.missingRanges().isEmpty()) {
+            count("qsp.market.gap.detected", new MarketSubscription(report.symbol(), report.interval()));
+        }
+        return report;
+    }
+
+    private void count(String name, MarketSubscription subscription) {
+        if (meters == null) return;
+        try {
+            meters.counter(name, "symbol", subscription.symbol().value(),
+                    "interval", subscription.interval().externalValue()).increment();
+        } catch (RuntimeException ignored) {
+            // Recovery facts and outcomes do not depend on telemetry.
+        }
     }
 
     /** A bounded PostgreSQL re-read for the final runtime transition. */

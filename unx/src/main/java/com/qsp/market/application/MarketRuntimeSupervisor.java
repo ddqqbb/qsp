@@ -6,6 +6,7 @@ import com.qsp.market.domain.KlineProcessingPolicy;
 import com.qsp.market.domain.KlineState;
 import com.qsp.market.domain.MarketKline;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Gauge;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -44,6 +45,20 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
         this.meters = Objects.requireNonNull(meters);
         this.subscriptions = List.copyOf(subscriptions);
         if (this.subscriptions.isEmpty()) throw new IllegalArgumentException("Market subscriptions required");
+        for (MarketSubscription subscription : this.subscriptions) {
+            MarketLiveRuntimeState.Slot slot = state.slot(subscription);
+            for (MarketConnectionState connection : MarketConnectionState.values()) {
+                try {
+                    Gauge.builder("qsp.market.ws.connection.state", slot,
+                            current -> current.observedConnection() == connection ? 1.0 : 0.0)
+                            .tags("symbol", subscription.symbol().value(),
+                                    "interval", subscription.interval().externalValue(),
+                                    "state", connection.name()).register(meters);
+                } catch (RuntimeException ignored) {
+                    // A registry failure cannot prevent Market runtime startup.
+                }
+            }
+        }
         int workers = Math.min(4, this.subscriptions.size());
         executor = new ThreadPoolExecutor(workers, workers, 0, TimeUnit.MILLISECONDS,
                 new ArrayBlockingQueue<>(this.subscriptions.size()),
@@ -108,6 +123,12 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
                     && fact.openTime().isAfter(slot.boundary.openTime())) {
                 Instant next = subscription.interval().nextOpenTime(slot.boundary.openTime());
                 if (fact.state() == KlineState.CLOSED && fact.openTime().isAfter(next)) {
+                    try {
+                        meters.counter("qsp.market.gap.detected", "symbol", subscription.symbol().value(),
+                                "interval", subscription.interval().externalValue()).increment();
+                    } catch (RuntimeException ignored) {
+                        // Gap handling remains authoritative when telemetry fails.
+                    }
                     slot.state = MarketRecoveryState.INITIALIZING;
                     slot.boundary = null;
                     slot.reconciliation = null;

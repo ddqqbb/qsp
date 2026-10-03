@@ -11,6 +11,7 @@ import com.qsp.market.domain.KlineKey;
 import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketKline;
 import com.qsp.market.domain.MarketSymbol;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -75,6 +76,17 @@ class CurrentMarketStatusQueryServiceTest {
     @Test void unsupportedScopeNeverTouchesRepository() {
         assertTrue(service.status("ETHUSDT", "15m").isEmpty());
         assertEquals(0, repository.reads);
+    }
+
+    @Test void repeatedStatusReadsDoNotRecordGapDetection() {
+        var meters = new SimpleMeterRegistry();
+        var counter = meters.counter("qsp.market.gap.detected", "symbol", "BTCUSDT", "interval", "15m");
+        counter.increment();
+        assertTrue(service.status("BTCUSDT", "15m").isPresent());
+        assertTrue(service.status("BTCUSDT", "15m").isPresent());
+        assertEquals(1, counter.count());
+        assertEquals(0, repository.writes);
+        meters.close();
     }
 
     private static MarketKline closed() {

@@ -91,6 +91,7 @@ class BinanceWebSocketMarketStreamGatewayTest {
                 assertTrue(listener.klines.isEmpty());
                 assertEquals(6, meters.find("qsp.market.binance.websocket.mapping_failures")
                         .tag("reason", "INVALID_FRAME").counter().count());
+                assertNull(meters.find("qsp.market.kline.received").counter());
             }
         }
     }

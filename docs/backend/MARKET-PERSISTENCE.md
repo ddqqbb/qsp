@@ -34,4 +34,4 @@ OPEN 双方都有 `sourceEventTime` 时，较早输入被忽略；时间相等�
 
 `findByKey` 精确按自然键读取；`latestClosed` 以 CLOSED 过滤、`open_time DESC LIMIT 1`。历史查询始终绑定 symbol、interval、`[fromInclusive,toExclusive)`，仅返回 CLOSED，以 `open_time ASC` 排序，最大取 201 行供公开页的 `limit + 1` 判断。公开页上限 200，游标由 M1 `CursorToken` 编码与完整性校验，绑定规范化 symbol、interval、起止时间和 limit，按唯一 openTime keyset 前进；错误或上下文不符抛 `InvalidCursorException`。公开读取没有写入、网关、恢复或事件副作用。
 
-四种数据库操作使用固定指标名 `market.kline.write/findByKey/latestClosed/closedRange`，仅写入 `operationName` 标签，不记录 SQL、bind 或请求值。B02 尚无 ProcessMarketKlineUseCase、Closed Event 发布、Binance 网关、恢复、就绪评估或 HTTP Endpoint。
+四种数据库操作使用固定指标名 `market.kline.write/findByKey/latestClosed/closedRange`，仅写入 `operationName` 标签，不记录 SQL、bind 或请求值。后续 M2 批次已实现 ProcessMarketKlineUseCase、Closed Event、Binance 网关、恢复、就绪评估及 HTTP Read API。

@@ -956,3 +956,25 @@ Scope: 增加三条版本化只读 GET。历史复用 PostgreSQL CLOSED 查询�
 Verification: 定向服务、HTTP、指标、架构测试 PASS；PostgreSQL 18.6 历史三页、OPEN 排除、空状态/历史与 GET 行数不变 PASS。Java Temurin 25.0.4 下完整 `./mvnw test` PASS；`./mvnw verify` 169/169 单元、53/53 集成 PASS，含 Spring Modulith、Flyway validate、jOOQ 一致性。`git diff --check` PASS。首轮受限沙箱的本地 mock socket 禁止及 Red Hat JDK Mockito 自附加失败归类 ENVIRONMENT_FAILURE，使用既有 Temurin 工具链与允许本地测试 socket 的执行环境后通过；新 HTTP 集成测试首轮未在夹具中执行 Flyway 归类 TEST_DEFECT，修正后全量 verify 通过。失败历史保留。
 
 Files: Market 公开状态视图、应用查询/运行态快照、内部 HTTP/指标与 Bean 接线、公共分页 DTO/验证错误、单元/HTTP/PostgreSQL/架构测试、`MARKET-READ-API.md` 与实施追踪。Deviation: none。Blocker: none。Remaining risk: Cursor 跨请求不保证全局数据库快照，按自然键向前翻页；这是文档化的读取一致性语义。下一批 M2-EXIT-B01 仅在本批 Human Review、提交和远端 CI 后开始；不宣告 M2-W08 或 M2 ACCEPTED。
+
+### M2-W08-B02 — Human acceptance
+
+Date: 2026-10-03。Human 于 M2-EXIT-B01 入口确认 W08-B02 已通过 Human Review、提交推送，且远端 CI green；当前 HEAD/origin/main 为 `0246fd949a550d58c779678b81ab1956bf00000f`。M2-W08 Work Unit 接受；M2 未获接受。
+
+## M2-EXIT-B01 — Milestone Exit Review, Attempt 1
+
+Date: 2026-10-03。Verification-only；冻结源码 `0246fd949a550d58c779678b81ab1956bf00000f`，入口工作树 CLEAN。M1 ACCEPTED，M2 W01–W08 已获 Human ACCEPTED，M3 NOT_STARTED。读取 INDEX、15A/15B/15E、03A–03E、12I/12K/12M 相应条款，M2 后端说明、实现/测试/迁移/构建/CI 与跟踪；未发现 SPEC_CONFLICT。远端 CI green 由 Human 本批入口确认；本环境无 `gh`，未独立读取 run。
+
+Fresh `./mvnw verify`：首次受限沙箱本地 mock REST/WS socket `Operation not permitted`，Surefire 153 tests、1 关联配置失败与 16 socket errors，归类 ENVIRONMENT_FAILURE，日志 `/tmp/qsp-m2-exit-verify.log`。在获准当前用户环境重跑完全相同命令成功：Java 25.0.3、Maven Wrapper 3.9.14、PostgreSQL 18.6；Surefire 169/169、Failsafe 53/53 PASS，0 failure/error/skip。Spring Modulith、PostgreSQL 空库 V001–V003、Flyway validate、jOOQ fresh generation/committed-source 对比、Market 并发与各套件及 M0/M1 后端回归均通过。日志 `/tmp/qsp-m2-exit-verify-approved.log`；无 sudo/root、Flyway repair、H2 替代或生成源码改动。
+
+Static Exit audit: QSP-15E §14 明确要求低基数 `market_gap_detected_total`、`market_recovery_run_total`、`market_recovery_failure_total` 及当前 WS connection-state 指标。Market 生产源码中已有处理、WS 状态变化 counter、对账、Readiness/age 指标，但无缺口检测/恢复运行/失败指标；WS 仅有变化计数，没有当前状态 gauge。此前风险登记未给这些必需观测明确延期。分类 IMPLEMENTATION_GAP / REWORK_REQUIRED；不得在 Exit 批补生产功能。其余 23 项必需 Exit 验证分类 PASS；QSP-15E 40 项需求追溯、85 项最终标准（#83 FAIL）及 25 项拒绝条件详见 `M2-COMPLETION-REPORT.md`。M2 与本批均 REWORK_REQUIRED，M3 NOT_STARTED。仅修改实施追踪、完成报告及后端说明中的纯状态文字；不提交、不宣告 M2 ACCEPTED。
+
+## M2-REWORK-B01 — Market Observability Completion
+
+Date: 2026-10-03。Human 确认 Exit 决定为 REWORK_REQUIRED，并批准将盘点中新发现的 `market_kline_received_total` 与原四项一起纳入本批；五项范围为当前 WS 连接态、规范化 Kline 接收、运行态缺口检测、已接受恢复运行、终态恢复失败。入口 HEAD `0246fd949a550d58c779678b81ab1956bf00000f`，工作树原有未提交文档：`PROJECT_STATUS.md`、`docs/backend/MARKET-DOMAIN.md`、`MARKET-KLINE-PROCESSING.md`、`MARKET-PERSISTENCE.md`、`docs/implementation/MILESTONE-PLAN.md`、`RISK-REGISTER.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md` 及未跟踪 `M2-COMPLETION-REPORT.md`；均保留。入口 `git diff --check` PASS。
+
+实现：`ProcessMarketKlineUseCase` 在有效 envelope 进入后记录 received，故重复与持久化失败仍计入，原始无效帧不计入；Supervisor 对配置订阅注册五态 one-hot 连接 gauge，在 Live 跳过一根或多根 CLOSED 时记录缺口；RecoveryCoordinator 在单飞取得后记录一次 run，对每次非空运行态 gap 评估记录一次检测，对不为 READY/RECONCILING 的最终 episode 记录一次 failure。新增指标失败不改变 Market 事实；所有标签只用配置订阅的 symbol/interval 或固定连接枚举。完整十二项清单与 Micrometer 名、类型、标签及语义见 `docs/backend/MARKET-OBSERVABILITY.md`。无 Prometheus registry，未宣称暴露名。
+
+验证：Java Temurin 25.0.4、PostgreSQL 18.6。定向处理/恢复/WS/运行态配置及 PostgreSQL 恢复测试 PASS；最终 `./mvnw test` 156/156 PASS；最终 `./mvnw verify` 156/156 Surefire、53/53 Failsafe PASS，包含 Spring Modulith/架构、WebSocket、Gap/Freshness、Recovery/重试/重启、对账/Live 边界、Readiness、Read API、事件、持久化/并发、Flyway V001–V003 与 jOOQ 一致性。最终日志：`/tmp/qsp-m2-rework-test-final.log`、`/tmp/qsp-m2-rework-verify-final.log`。前次 Exit 文档写 169 Surefire，但其原始成功日志 `/tmp/qsp-m2-exit-verify-approved.log` 的实际汇总是 153；本批增加三项测试后为 156，保留原报告并记录此核对差异。受限 shell 首轮选中 Java 8 导致编译失败；切至 Java 25 后通过。受限 sandbox 的 Mockito 自附加失败归类 ENVIRONMENT_FAILURE，获准当前用户环境后同一定向测试通过；最终 verify 的首次批准审查超时且未执行命令，重试一次后通过。失败历史保留。
+
+状态：COMPLETED_READY_FOR_REVIEW。原 `M2-EXIT-B01=REWORK_REQUIRED`、`M2=REWORK_REQUIRED`、`M3=NOT_STARTED` 不变；失败 Exit 报告不改为 PASS。本批不重跑 Exit、不提交。Human Review、提交推送且远端 CI green 后，下一批才重做 M2-EXIT-B01。

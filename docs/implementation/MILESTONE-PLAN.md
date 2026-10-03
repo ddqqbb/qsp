@@ -1,14 +1,14 @@
 # QSP Milestone Plan
 
 本文件简洁投影 QSP-15A 的里程碑顺序；M0/M1 的执行范围分别见 QSP-15C/QSP-15D，不改变正式语义。
-当前 Milestone：M2，IN_PROGRESS；M2-W01 至 M2-W08-B01 各批已获 Human ACCEPTED，M2-W08-B02 已完成待 Human Review。M2-W03-B02 原审核 REWORK_REQUIRED 及 Rework 1 历史保留于 WORK-UNIT-LOG。M1 已由 Human 审核 PASS，并正式 ACCEPTED revision `45cc5989d4419c85abe7265ceb860e3575948e2b`。M1-EXIT-B01 Attempt 1/2 历史见 M1-COMPLETION-REPORT.md 与 WORK-UNIT-LOG.md。
+当前 Milestone：M2，REWORK_REQUIRED；M2-W01 至 M2-W08 各批已获 Human ACCEPTED，M2-EXIT-B01 在源码 `0246fd9` 上发现 QSP-15E §14 Market 指标缺口；M2-REWORK-B01 已完成待 Human Review。M2-W03-B02 原审核 REWORK_REQUIRED 及 Rework 1 历史保留于 WORK-UNIT-LOG。M1 已由 Human 审核 PASS，并正式 ACCEPTED revision `45cc5989d4419c85abe7265ceb860e3575948e2b`。M1-EXIT-B01 Attempt 1/2 历史见 M1-COMPLETION-REPORT.md 与 WORK-UNIT-LOG.md。
 默认按 M0 → M1 → … → M16 顺序实施；下表列出正式硬依赖。
 
 | Milestone | 目标 | 硬依赖 | 状态 |
 |---|---|---|---|
 | M0 | Repository & Build Baseline | none | ACCEPTED（Human；`61c58ba7b5e43cbe5a4340204e8be04477baf58c`） |
 | M1 | Architecture & Persistence Foundation | M0 | ACCEPTED（Human Review PASS；`45cc5989d4419c85abe7265ceb860e3575948e2b`） |
-| M2 | Market Data Foundation | M1 | IN_PROGRESS（M2-W08-B02 待 Human Review） |
+| M2 | Market Data Foundation | M1 | REWORK_REQUIRED（M2-EXIT-B01 指标缺口） |
 | M3 | Deterministic Strategy Runtime | M1, M2 | NOT_STARTED |
 | M4 | Portfolio / Trading Core | M1, M3 | NOT_STARTED |
 | M5 | Paper Trading End-to-End | M2, M3, M4 | NOT_STARTED |
@@ -25,4 +25,4 @@
 | M16 | Production Readiness & Go-Live Drill | M15 | NOT_STARTED |
 
 M12 不得成为确定性 Live 执行的可用性依赖。M0、M1 已获人工接受；M2–M16 尚未获人工接受。
-当前批次与下一步状态见 WORK-QUEUE.md；M2-EXIT-B01 须等待 M2-W08-B02 Human Review、提交和远端 CI。
+当前批次与下一步状态见 WORK-QUEUE.md；M2-EXIT-B01 已审查，须经独立有界 Rework 后重审。

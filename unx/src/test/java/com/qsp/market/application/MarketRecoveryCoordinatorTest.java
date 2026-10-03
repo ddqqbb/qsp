@@ -29,6 +29,7 @@ class MarketRecoveryCoordinatorTest {
     private final MemoryRepository db = new MemoryRepository();
     private final AtomicInteger calls = new AtomicInteger();
     private final AtomicInteger events = new AtomicInteger();
+    private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
     private MarketRecoverySettings bounds = settings(2, 20, Duration.ofHours(3),
             Duration.ofMinutes(2), Duration.ofHours(1));
 
@@ -40,6 +41,23 @@ class MarketRecoveryCoordinatorTest {
         assertEquals(MarketRecoveryResult.Outcome.NO_BACKFILL_NEEDED, result.outcome());
         assertEquals(MarketRecoveryState.RECONCILING, result.state());
         assertEquals(0, calls.get());
+        assertEquals(1, count("qsp.market.recovery.run", BTC));
+        assertEquals(0, count("qsp.market.recovery.failure", BTC));
+        assertEquals(0, count("qsp.market.gap.detected", BTC));
+    }
+
+    @Test
+    void unsuccessfulContinuationCountsOneTerminalFailureWithoutChangingOutcome() {
+        for (int i = 0; i < 6; i++) seed(i);
+        var result = coordinator(this::history).recover(BTC, backfill -> new MarketRecoveryResult(
+                backfill.subscription(), backfill.recoveryRunId(), backfill.startedAt(), backfill.completedAt(),
+                backfill.startingReport(), backfill.finalReport(), MarketRecoveryState.DEGRADED,
+                backfill.outcome(), backfill.historyFailureClassification(), backfill.pagesRequested(),
+                backfill.networkAttempts(), backfill.retryCount(), backfill.observationsProcessed()));
+        assertEquals(MarketRecoveryResult.Outcome.NO_BACKFILL_NEEDED, result.outcome());
+        assertEquals(MarketRecoveryState.DEGRADED, result.state());
+        assertEquals(1, count("qsp.market.recovery.run", BTC));
+        assertEquals(1, count("qsp.market.recovery.failure", BTC));
     }
 
     @Test
@@ -64,6 +82,9 @@ class MarketRecoveryCoordinatorTest {
         assertEquals(6, db.rows.size());
         assertTrue(result.pagesRequested() >= 2);
         assertEquals(0, events.get());
+        assertEquals(1, count("qsp.market.recovery.run", BTC));
+        assertEquals(1, count("qsp.market.gap.detected", BTC));
+        assertEquals(0, count("qsp.market.recovery.failure", BTC));
         assertEquals(MarketRecoveryResult.Outcome.NO_BACKFILL_NEEDED,
                 coordinator(this::history).recover(BTC).outcome());
     }
@@ -98,6 +119,7 @@ class MarketRecoveryCoordinatorTest {
         assertEquals(MarketRecoveryResult.Outcome.MAX_PAGES_EXCEEDED, limited.outcome());
         assertEquals(2, calls.get());
         assertEquals(MarketRecoveryState.FAILED, limited.state());
+        assertEquals(1, count("qsp.market.recovery.failure", BTC));
 
         calls.set(0);
         bounds = settings(2, 20, Duration.ofMinutes(30), Duration.ofMinutes(2),
@@ -129,6 +151,7 @@ class MarketRecoveryCoordinatorTest {
         assertEquals(15, result.pagesRequested());
         assertEquals(30, db.rows.size());
         assertEquals(0, events.get());
+        assertEquals(1, count("qsp.market.gap.detected", BTC));
     }
 
     @Test
@@ -140,6 +163,7 @@ class MarketRecoveryCoordinatorTest {
         }).recover(BTC);
         assertEquals(MarketRecoveryResult.Outcome.OVERALL_TIMEOUT, timed.outcome());
         assertEquals(MarketRecoveryState.FAILED, timed.state());
+        assertEquals(1, count("qsp.market.recovery.failure", BTC));
 
         clock.advance(Duration.ofMinutes(-3));
         var empty = coordinator((s, i, from, to, limit) -> List.of()).recover(BTC);
@@ -164,6 +188,7 @@ class MarketRecoveryCoordinatorTest {
     @Test
     void transientTimeoutRateLimitAndServerFailureExhaustExactAttempts() {
         seed(0);
+        int failedRuns = 0;
         for (MarketHistoryException.Classification classification : List.of(
                 MarketHistoryException.Classification.TIMEOUT,
                 MarketHistoryException.Classification.RATE_LIMIT,
@@ -182,6 +207,7 @@ class MarketRecoveryCoordinatorTest {
             assertEquals(1, failed.pagesRequested());
             assertEquals(3, failed.networkAttempts());
             assertEquals(2, failed.retryCount());
+            assertEquals(++failedRuns, count("qsp.market.recovery.failure", BTC));
         }
     }
 
@@ -207,6 +233,8 @@ class MarketRecoveryCoordinatorTest {
         assertEquals(1, result.retryCount());
         assertEquals(6, db.rows.size());
         assertEquals(0, events.get());
+        assertEquals(1, count("qsp.market.recovery.run", BTC));
+        assertEquals(0, count("qsp.market.recovery.failure", BTC));
     }
 
     @Test
@@ -302,6 +330,8 @@ class MarketRecoveryCoordinatorTest {
         failing.set(false);
         var second = coordinator.recover(BTC);
         assertEquals(MarketRecoveryResult.Outcome.BACKFILL_COMPLETED, second.outcome());
+        assertEquals(2, count("qsp.market.recovery.run", BTC));
+        assertEquals(1, count("qsp.market.recovery.failure", BTC));
         assertEquals(MarketRecoveryState.RECONCILING, coordinator.state(BTC));
         assertEquals(0, events.get());
     }
@@ -342,10 +372,12 @@ class MarketRecoveryCoordinatorTest {
             var first = executor.submit(() -> coordinator.recover(BTC));
             assertTrue(entered.await(5, TimeUnit.SECONDS));
             assertEquals(MarketRecoveryResult.Outcome.ALREADY_RUNNING, coordinator.recover(BTC).outcome());
+            assertEquals(1, count("qsp.market.recovery.run", BTC));
             var eth = new MarketSubscription(new MarketSymbol("ETHUSDT"), BTC.interval());
             assertEquals(MarketRecoveryResult.Outcome.BACKFILL_COMPLETED, coordinator.recover(eth).outcome());
             release.countDown();
             assertEquals(MarketRecoveryResult.Outcome.BACKFILL_COMPLETED, first.get().outcome());
+            assertEquals(1, count("qsp.market.recovery.run", BTC));
         }
     }
 
@@ -360,11 +392,17 @@ class MarketRecoveryCoordinatorTest {
     }
 
     private MarketRecoveryCoordinator coordinator(MarketHistoryGateway gateway, RecoveryRetryWaiter waiter) {
-        var processor = new ProcessMarketKlineUseCase(db, new SimpleMeterRegistry(), ignored -> false,
+        var processor = new ProcessMarketKlineUseCase(db, meters, ignored -> false,
                 event -> events.incrementAndGet(), clock);
         return new MarketRecoveryCoordinator(db, gateway, new MarketGapDetector(),
                 new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1)), processor, clock, bounds,
-                waiter);
+                waiter, meters);
+    }
+
+    private double count(String name, MarketSubscription subscription) {
+        var counter = meters.find(name).tags("symbol", subscription.symbol().value(),
+                "interval", subscription.interval().externalValue()).counter();
+        return counter == null ? 0 : counter.count();
     }
 
     private static MarketRecoverySettings settings(int pageSize, int maxPages, Duration lookback,

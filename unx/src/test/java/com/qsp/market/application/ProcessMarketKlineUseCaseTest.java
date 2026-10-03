@@ -65,6 +65,7 @@ class ProcessMarketKlineUseCaseTest {
                 assertEquals(1, repository.writes);
                 assertEquals(0, repository.reads);
                 assertSame(envelope.kline(), repository.command.kline());
+                assertEquals(1, meters.get("qsp.market.kline.received").counter().count());
                 assertEquals(envelope.source(), repository.command.source());
                 assertEquals(envelope.receivedAt(), repository.command.receivedAt());
             }
@@ -85,6 +86,7 @@ class ProcessMarketKlineUseCaseTest {
                 assertTrue(result.firstCloseTransition());
                 assertFalse(result.closedEventCreated());
                 assertEquals(1, repository.writes);
+                assertEquals(1, meters.get("qsp.market.kline.received").counter().count());
             }
         }
     }
@@ -102,12 +104,15 @@ class ProcessMarketKlineUseCaseTest {
                     assertThrows(KlineProcessingException.class,
                             () -> processor.process(envelope(KlineState.OPEN), null)).reasonCode());
             assertEquals(0, repository.writes);
+            assertNull(meters.find("qsp.market.kline.received").counter());
             repository.failure = new MarketPersistenceException(new IllegalStateException("database unavailable"));
             var failure = assertThrows(KlineProcessingException.class,
                     () -> processor.process(envelope(KlineState.CLOSED), KlineProcessingPolicy.RECOVERY));
             assertEquals(KlineProcessingReasonCode.PERSISTENCE_FAILED, failure.reasonCode());
             assertSame(repository.failure, failure.getCause());
             assertEquals(1, repository.writes);
+            assertEquals(1, meters.get("qsp.market.kline.received").counter().count());
+            assertNull(meters.find("qsp.market.kline.processed").counter());
         }
     }
 
@@ -120,6 +125,8 @@ class ProcessMarketKlineUseCaseTest {
         var meters = new SimpleMeterRegistry();
         processor(repository, meters, ignored -> false, new ArrayList<>()).process(envelope, KlineProcessingPolicy.REPLAY);
         assertEquals(1, meters.get("qsp.market.kline.conflicts").counter().count());
+        assertEquals(1, meters.get("qsp.market.kline.received").tag("symbol", "BTCUSDT")
+                .tag("interval", "1m").counter().count());
         assertEquals(1, meters.get("qsp.market.kline.rejected")
                 .tag("reason", "CLOSED_DATA_CONFLICT").counter().count());
         assertEquals(1, meters.get("qsp.market.kline.processed")
@@ -130,6 +137,35 @@ class ProcessMarketKlineUseCaseTest {
                 .noneMatch(tag -> tag.getValue().contains(CORRELATION)
                         || tag.getKey().equals("openTime") || tag.getKey().equals("correlationId")));
         meters.close();
+    }
+
+    @Test
+    void receivedCountsNormalizedObservationsBeforeProcessingAndIncludesDuplicates() {
+        var repository = new StubRepository();
+        var meters = new SimpleMeterRegistry();
+        var processor = processor(repository, meters, ignored -> false, new ArrayList<>());
+        var open = envelope(KlineState.OPEN);
+        repository.result = new KlineWriteResult(open.kline().key(), null, KlineState.OPEN,
+                KlineWriteResult.Outcome.INSERTED_OPEN);
+        var wsOpen = new MarketKlineEnvelope(open.kline(), open.source(), MarketDataChannel.WEBSOCKET,
+                open.receivedAt(), open.correlationId());
+        processor.process(wsOpen, KlineProcessingPolicy.LIVE);
+        var closed = envelope(KlineState.CLOSED);
+        repository.result = new KlineWriteResult(closed.kline().key(), KlineState.OPEN, KlineState.CLOSED,
+                KlineWriteResult.Outcome.CLOSED_OPEN);
+        var wsClosed = new MarketKlineEnvelope(closed.kline(), closed.source(), MarketDataChannel.WEBSOCKET,
+                closed.receivedAt(), closed.correlationId());
+        processor.process(wsClosed, KlineProcessingPolicy.LIVE);
+        repository.result = new KlineWriteResult(closed.kline().key(), KlineState.CLOSED, KlineState.CLOSED,
+                KlineWriteResult.Outcome.DUPLICATE_CLOSED);
+        processor.process(closed, KlineProcessingPolicy.RECOVERY);
+        processor.process(closed, KlineProcessingPolicy.RECOVERY);
+        assertEquals(4, meters.get("qsp.market.kline.received").counter().count());
+        assertEquals(4, repository.writes);
+        assertEquals(1, meters.get("qsp.market.kline.processed")
+                .tag("policy", "LIVE").tag("action", "INSERTED").counter().count());
+        assertEquals(2, meters.get("qsp.market.kline.processed")
+                .tag("policy", "RECOVERY").tag("action", "IGNORED").counter().count());
     }
 
     private static MarketKlineEnvelope envelope(KlineState state) {
@@ -166,6 +202,7 @@ class ProcessMarketKlineUseCaseTest {
         }
         assertEquals(1, published.size());
         assertEquals(1, meters.get("qsp.market.kline.closed_events.created").counter().count());
+        assertEquals(4, meters.get("qsp.market.kline.received").counter().count());
     }
 
     @Test

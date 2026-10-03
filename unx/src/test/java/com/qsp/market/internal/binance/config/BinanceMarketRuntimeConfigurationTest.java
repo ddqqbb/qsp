@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 import com.qsp.market.application.*;
+import com.qsp.market.api.MarketConnectionState;
 import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketSymbol;
 import com.qsp.market.internal.recovery.MarketRecoveryProperties;
@@ -45,7 +46,27 @@ class BinanceMarketRuntimeConfigurationTest {
                                     MarketInterval.FIFTEEN_MINUTES),
                             new MarketSubscription(new MarketSymbol("BTCUSDT"),
                                     MarketInterval.ONE_HOUR)), stream.subscriptions);
+                    var meters = ctx.getBean(io.micrometer.core.instrument.MeterRegistry.class);
+                    var btc = stream.subscriptions.getFirst();
+                    for (MarketConnectionState state : List.of(MarketConnectionState.DISCONNECTED,
+                            MarketConnectionState.CONNECTING, MarketConnectionState.RECONNECTING,
+                            MarketConnectionState.FAILED, MarketConnectionState.CONNECTED)) {
+                        if (state != MarketConnectionState.DISCONNECTED) stream.listener.onConnectionState(btc, state);
+                        for (MarketConnectionState candidate : MarketConnectionState.values()) {
+                            assertEquals(candidate == state ? 1.0 : 0.0,
+                                    meters.get("qsp.market.ws.connection.state")
+                                            .tag("symbol", "BTCUSDT").tag("interval", "15m")
+                                            .tag("state", candidate.name()).gauge().value());
+                        }
+                    }
                     ctx.getBean(MarketRuntimeSupervisor.class).close();
+                    stream.listener.onConnectionState(btc, MarketConnectionState.CONNECTED);
+                    assertEquals(1.0, meters.get("qsp.market.ws.connection.state")
+                            .tag("symbol", "BTCUSDT").tag("interval", "15m")
+                            .tag("state", "DISCONNECTED").gauge().value());
+                    assertEquals(0.0, meters.get("qsp.market.ws.connection.state")
+                            .tag("symbol", "BTCUSDT").tag("interval", "15m")
+                            .tag("state", "CONNECTED").gauge().value());
                     assertEquals(2, stream.unsubscribed);
                     assertTrue(stream.closed);
                 });
@@ -55,8 +76,10 @@ class BinanceMarketRuntimeConfigurationTest {
         final List<MarketSubscription> subscriptions = new ArrayList<>();
         int unsubscribed;
         boolean closed;
+        MarketStreamListener listener;
         @Override public void subscribe(MarketSymbol symbol, MarketInterval interval, MarketStreamListener listener) {
             subscriptions.add(new MarketSubscription(symbol, interval));
+            this.listener = listener;
         }
         @Override public void unsubscribe(MarketSymbol symbol, MarketInterval interval) { unsubscribed++; }
         @Override public void close() { closed = true; }

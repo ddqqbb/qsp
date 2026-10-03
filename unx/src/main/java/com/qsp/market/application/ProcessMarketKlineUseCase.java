@@ -37,6 +37,12 @@ public class ProcessMarketKlineUseCase {
             throw new KlineProcessingException(KlineProcessingReasonCode.INVALID_KLINE,
                     "Market Kline envelope and processing policy are required", null);
         }
+        try {
+            meters.counter("qsp.market.kline.received", "symbol", envelope.kline().symbol().value(),
+                    "interval", envelope.kline().interval().externalValue()).increment();
+        } catch (RuntimeException ignored) {
+            // Telemetry must not reject a valid Market observation.
+        }
         Timer.Sample sample = Timer.start(meters);
         KlineWriteResult write;
         try {

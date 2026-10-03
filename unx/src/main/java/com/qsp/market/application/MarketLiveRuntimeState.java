@@ -97,6 +97,9 @@ public final class MarketLiveRuntimeState implements LiveClosedEventGate {
         Instant lastMessageReceivedAt;
 
         public synchronized MarketConnectionState connection() { return connection; }
+        public synchronized MarketConnectionState observedConnection() {
+            return stopped ? MarketConnectionState.DISCONNECTED : connection;
+        }
         public synchronized MarketRecoveryState state() { return state; }
         public synchronized MarketReconciliationResult reconciliation() { return reconciliation; }
         public synchronized MarketGapReport report() { return report; }

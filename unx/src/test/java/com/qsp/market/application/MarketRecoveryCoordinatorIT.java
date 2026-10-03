@@ -43,6 +43,7 @@ class MarketRecoveryCoordinatorIT {
     private static ProcessMarketKlineUseCase processor;
     private static MutableTestQspClock clock;
     private static AtomicInteger events;
+    private static SimpleMeterRegistry meters;
 
     @BeforeAll
     static void setup() {
@@ -52,15 +53,15 @@ class MarketRecoveryCoordinatorIT {
         var manager = new DataSourceTransactionManager(source);
         dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
         clock = new MutableTestQspClock(BASE.plus(Duration.ofMinutes(91)));
-        var meters = new SimpleMeterRegistry();
+        meters = new SimpleMeterRegistry();
         repository = new JooqMarketKlineRepository(dsl, manager, clock, meters);
         events = new AtomicInteger();
         processor = new ProcessMarketKlineUseCase(repository, meters, ignored -> false,
                 event -> events.incrementAndGet(), clock);
     }
 
-    @AfterAll static void stop() { POSTGRES.stop(); }
-    @BeforeEach void clear() { dsl.deleteFrom(MARKET_KLINE).execute(); events.set(0); }
+    @AfterAll static void stop() { meters.close(); POSTGRES.stop(); }
+    @BeforeEach void clear() { dsl.deleteFrom(MARKET_KLINE).execute(); events.set(0); meters.clear(); }
 
     @Test
     void partialPagesSurviveCoordinatorRestartAndConvergeWithoutLiveEvents() {
@@ -74,6 +75,9 @@ class MarketRecoveryCoordinatorIT {
             return rows(symbol, interval, from, to, limit);
         };
         assertEquals(MarketRecoveryResult.Outcome.HISTORY_RETRY_EXHAUSTED, coordinator(partial).recover(BTC).outcome());
+        assertEquals(1, count("qsp.market.recovery.run"));
+        assertEquals(1, count("qsp.market.recovery.failure"));
+        assertTrue(count("qsp.market.gap.detected") >= 1);
         assertEquals(3, dsl.fetchCount(MARKET_KLINE));
         List<Instant> queriedFrom = new ArrayList<>();
         MarketHistoryGateway resumed = (symbol, interval, from, to, limit) -> {
@@ -86,6 +90,8 @@ class MarketRecoveryCoordinatorIT {
         assertEquals(BASE.plus(Duration.ofMinutes(45)), queriedFrom.getFirst());
         assertEquals(6, dsl.fetchCount(MARKET_KLINE));
         assertEquals(0, events.get());
+        assertEquals(2, count("qsp.market.recovery.run"));
+        assertEquals(1, count("qsp.market.recovery.failure"));
         assertEquals(MarketRecoveryResult.Outcome.NO_BACKFILL_NEEDED,
                 coordinator(resumed).recover(BTC).outcome());
     }
@@ -195,7 +201,7 @@ class MarketRecoveryCoordinatorIT {
                 new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
         AtomicInteger liveEvents = new AtomicInteger();
         ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(repository,
-                new SimpleMeterRegistry(), runtime, ignored -> liveEvents.incrementAndGet(), clock);
+                meters, runtime, ignored -> liveEvents.incrementAndGet(), clock);
         FakeStream stream = new FakeStream();
         try (var supervisor = supervisor(stream, history, runtime, liveProcessor)) {
             supervisor.start();
@@ -212,9 +218,11 @@ class MarketRecoveryCoordinatorIT {
             assertEquals(overlap.key(), episode.liveBoundary());
             assertNotNull(episode.recovery().recoveryRunId());
             assertEquals(0, liveEvents.get());
+            double receivedBeforeLive = count("qsp.market.kline.received");
             MarketKline next = kline(BTC.symbol(), BTC.interval(), BASE.plus(Duration.ofMinutes(90)), "1");
             stream.emit(next);
             stream.emit(next);
+            assertEquals(receivedBeforeLive + 2, count("qsp.market.kline.received"));
             assertEquals(1, liveEvents.get());
             assertEquals(next.key(), runtime.slot(BTC).boundary());
             stream.emit(overlap);
@@ -261,7 +269,9 @@ class MarketRecoveryCoordinatorIT {
             supervisor.start();
             awaitState(runtime, MarketRecoveryState.READY);
             MarketKline skipped = kline(BTC.symbol(), BTC.interval(), BASE.plus(Duration.ofMinutes(105)), "1");
+            double gapsBeforeSkip = count("qsp.market.gap.detected");
             stream.emit(skipped);
+            assertTrue(count("qsp.market.gap.detected") > gapsBeforeSkip);
             assertEquals(0, liveEvents.get());
             awaitState(runtime, MarketRecoveryState.READY);
             assertEquals(skipped.key(), runtime.slot(BTC).boundary());
@@ -430,10 +440,10 @@ class MarketRecoveryCoordinatorIT {
                 new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1)), liveProcessor, clock,
                 new MarketRecoverySettings(2, 20, Duration.ofHours(3), Duration.ofMinutes(2),
                         Duration.ofHours(1), 3, Duration.ofSeconds(1), Duration.ofSeconds(30)),
-                delay -> clock.advance(delay));
+                delay -> clock.advance(delay), meters);
         return new MarketRuntimeSupervisor(stream, recovery,
                 new MarketReconciler(history, store, liveProcessor, clock, 4), store,
-                liveProcessor, runtime, new SimpleMeterRegistry(), List.of(BTC));
+                liveProcessor, runtime, meters, List.of(BTC));
     }
 
     private static void awaitState(MarketLiveRuntimeState runtime, MarketRecoveryState expected) {
@@ -492,7 +502,13 @@ class MarketRecoveryCoordinatorIT {
                 new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1)), processor, clock,
                 new MarketRecoverySettings(2, 20, Duration.ofHours(3), Duration.ofMinutes(2),
                         Duration.ofHours(1), 3, Duration.ofSeconds(1), Duration.ofSeconds(30)),
-                delay -> clock.advance(delay));
+                delay -> clock.advance(delay), meters);
+    }
+
+    private static double count(String name) {
+        var counter = meters.find(name).tags("symbol", BTC.symbol().value(),
+                "interval", BTC.interval().externalValue()).counter();
+        return counter == null ? 0 : counter.count();
     }
 
     private static void seed(int index) {

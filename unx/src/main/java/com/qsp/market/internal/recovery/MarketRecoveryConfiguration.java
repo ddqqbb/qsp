@@ -9,6 +9,7 @@ import com.qsp.market.application.MarketRecoveryCoordinator;
 import com.qsp.market.application.MarketReconciler;
 import com.qsp.market.application.ProcessMarketKlineUseCase;
 import com.qsp.market.application.RecoveryRetryWaiter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -25,9 +26,9 @@ class MarketRecoveryConfiguration {
     MarketRecoveryCoordinator marketRecoveryCoordinator(MarketKlineRepository repository,
             MarketHistoryGateway history, MarketFreshnessEvaluator freshness,
             ProcessMarketKlineUseCase processor, QspClock clock, MarketRecoveryProperties properties,
-            RecoveryRetryWaiter waiter) {
+            RecoveryRetryWaiter waiter, MeterRegistry meters) {
         return new MarketRecoveryCoordinator(repository, history, new MarketGapDetector(),
-                freshness, processor, clock, properties.settings(), waiter);
+                freshness, processor, clock, properties.settings(), waiter, meters);
     }
 
     @Bean
