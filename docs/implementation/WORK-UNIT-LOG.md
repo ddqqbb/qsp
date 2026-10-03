@@ -820,3 +820,28 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | Initial test/config | 测试监听器 Spring 代理不能直接读取目标字段；Boot local 测试上下文未自动执行 Flyway，改为测试显式迁移；Modulith 2.1.1 吞并记录监听器异常，按真实语义断言未完成记录；新增 JDBC starter 最初影响无数据库启动，随后隔离默认自动配置。均修正并通过全量门禁 | TEST_DEFECT / REGRESSION_CAUSED_BY_BATCH（已修复） |
 
 Files: Market 处理器、Gate、持久化配置、Maven 依赖、默认/local 应用配置、两个既有处理器测试、新事务集成测试、Market 处理文档和实施跟踪。Deviation: none。Blocker: none。Remaining risk: W07 仍需接入真实 Live boundary；未来事务消费者须按自然键幂等并治理 Registry 未完成/已完成记录，见 `M2-EVENT-01`。下一批 M2-W06-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
+
+### M2-W05-B02 — Human acceptance
+
+Date: 2026-10-03。Human 确认 B02 Human Review PASS、已提交推送为 `0dbe6cd`，远端 CI PASS。原 B02 实施、环境和测试历史保留。
+
+## M2-W06-B01 — Gap Detector
+
+Date: 2026-10-03
+Source Revision (base): `0dbe6cd` (`main` = `origin/main`)
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: M1 ACCEPTED、M2 IN_PROGRESS，M2-W01 至 M2-W05 各批均由 Human 接受。入口工作树 CLEAN。读取 INDEX、15A/15B/15E、03A/03C/03D/03E、12K/12M 相关条款，Market Domain/Repository/Query/Processing 文档与实现、架构测试及跟踪文件；无 SPEC_CONFLICT。
+
+Scope: 新增 Market 自有 `MissingRange`、`GapDetectionResult` 与纯 `MarketGapDetector`。对同一 symbol/interval 的 CLOSED 事实复制排序，以自然键折叠等价重复、拒绝矛盾重复和混合 symbol/interval 输入，按 `openTime + MarketInterval.duration()` 直接生成内部半开缺口范围；同作用域 OPEN 不填补缺口，空/单根不推断外部范围。UTC Instant 对齐校验，无法表示步进时显式异常。结果携带可空最新 CLOSED openTime，无 freshness/stale/expectedLatestClosed/generatedAt。无 DB/REST/WS、时钟、事件、质量/就绪或 schema/jOOQ 改动；纯检测器不记录直接指标。新增实现说明、纯单元测试与架构边界规则；未新增 PostgreSQL 集成测试，因为现有 CLOSED ASC 范围查询未改变，既有集成测试与完整 verify 已覆盖查询边界。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `MarketGapDetectorTest,MissingRangeTest` 定向 PASS；连续、单/连续/分离缺口、重复冲突、OPEN、排序、空/单根、混合范围、全部七种 interval、时区、输入不可变、大缺口、固定种子生成序列与范围不变量 | PASS |
+| L2/L3 | 当前用户环境 `./mvnw test` — 102/102 PASS；`./mvnw verify` — 102/102 单元 + 39/39 PostgreSQL 集成 PASS，含架构、W05、W02、Binance REST/WS、Spring Modulith、Flyway 与 jOOQ 一致性 | PASS |
+| Initial environment | 受限沙箱首次全量 `test` 102 项中 16 个既有 REST/WS 本地 mock 因 loopback socket `Operation not permitted` 报错；获准当前用户环境重跑全部通过，无断言或主机安全配置改动 | ENVIRONMENT_FAILURE |
+
+Files: Market Application 检测器与结果、Market Domain 范围值类型、两项新单元测试、架构测试、`MARKET-RECOVERY.md` 和实施跟踪。Deviation: none。Blocker: none。Remaining risk: B01 不评估 expected latest CLOSED 或 freshness；B02 负责，W07 负责恢复，见 `M2-GAP-01`。下一批 M2-W06-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。

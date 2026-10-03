@@ -73,6 +73,10 @@ class LayerArchitectureTest {
             .that().resideInAPackage("com.qsp.market.application..")
             .should().dependOnClassesThat().resideInAnyPackage(
                     "com.qsp.market.internal.binance..", "java.net.http..", "java.net.URI");
+    private static final ArchRule MARKET_GAP_DETECTOR_IS_PURE = noClasses()
+            .that().haveSimpleName("MarketGapDetector")
+            .should().dependOnClassesThat().resideOutsideOfPackages("java..", "com.qsp.market.domain..",
+                    "com.qsp.market.application..");
     private static final ArchRule MARKET_TABLE_PRIVATE_TO_MARKET = noClasses()
             .that().resideOutsideOfPackages("com.qsp.market..", "com.qsp.infrastructure..")
             .should().dependOnClassesThat().resideInAnyPackage(
@@ -114,7 +118,7 @@ class LayerArchitectureTest {
                 MARKET_APPLICATION_NO_PROVIDER_OR_PERSISTENCE, MARKET_INTERNAL_NOT_CROSS_MODULE,
                 BINANCE_NOT_IN_PUBLIC_OR_OTHER_MODULES, BINANCE_MAPPER_HAS_NO_SIDE_EFFECT_DEPENDENCY,
                 BINANCE_WEBSOCKET_HAS_NO_PERSISTENCE_OR_DOWNSTREAM_DEPENDENCY,
-                MARKET_STREAM_PORT_HAS_NO_PROVIDER_OR_TRANSPORT,
+                MARKET_STREAM_PORT_HAS_NO_PROVIDER_OR_TRANSPORT, MARKET_GAP_DETECTOR_IS_PURE,
                 MARKET_TABLE_PRIVATE_TO_MARKET, JOOQ_ONLY_PERSISTENCE,
                 COMMON_NO_BUSINESS, WEB_NO_INTERNAL, WEB_NO_DOMAIN }) {
             rule.check(production);

@@ -28,5 +28,6 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | M2-BINANCE-WS-02 | 传输重连后可能遗漏 CLOSED Kline，不能因 `CONNECTED` 直接恢复 MarketReadiness | M2-W07 | OPEN / 非 B02 阻塞 | B02 仅上报 `RECONNECTING → CONNECTED`；W07 须做 gap 检查、REST 恢复与对账后评估 Readiness |
 | M2-PROCESS-01 | B01 已能将 RECOVERY/IMPORT/REPLAY 历史 CLOSED 持久化，但正式 KlineClosedEvent 创建、事务发布及 Live 边界尚未实现 | M2-W05-B02 / M2-W07 | PARTIALLY CLOSED：B02 事务发布已验证，Live 边界仍待 W07 | B02 使用 Repository 首次关闭、LIVE policy 与显式 Gate；当前生产 Gate 安全拒绝。W07 实现恢复后的 live boundary，不把历史首次关闭视为新鲜 Live 触发 |
 | M2-EVENT-01 | Spring Modulith 发布登记按事务监听器建记录；当前尚无生产消费者，W07/W08 之前 Gate 安全拒绝；未来数据库环境须启用 JDBC Registry 与框架表 | M2-W05-B02 / 后续消费者批次 | OPEN / 非 B02 阻塞 | PostgreSQL 测试监听器已验证提交、回滚、失败后未完成记录及至少一次合同；未来消费者须采用事务监听器并按 Kline 自然键幂等，W07 接入真实 Gate，未来数据库 profile 显式启用事件自动配置 |
+| M2-GAP-01 | B01 仅能检测已知 CLOSED 事实之间的内部缺口；无期望最新 CLOSED 边界时，空历史和尾部缺失不能据此判断新鲜或健康 | M2-W06-B02 / M2-W07 | OPEN / 非 B01 阻塞 | B02 用 QspClock、UTC expected boundary 和配置化 close grace 评估 freshness；W07 才据此编排恢复，不把 B01 无内部缺口当作 READY |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。
