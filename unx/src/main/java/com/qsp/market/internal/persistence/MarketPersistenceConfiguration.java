@@ -4,11 +4,11 @@ import com.qsp.common.time.QspClock;
 import com.qsp.market.api.MarketQueryService;
 import com.qsp.market.application.MarketKlineRepository;
 import com.qsp.market.application.LiveClosedEventGate;
+import com.qsp.market.application.MarketLiveRuntimeState;
 import com.qsp.market.application.ProcessMarketKlineUseCase;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.jooq.DSLContext;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.ApplicationEventPublisher;
@@ -28,11 +28,7 @@ public class MarketPersistenceConfiguration {
         return new PostgresMarketQueryService(repository);
     }
 
-    @Bean
-    @ConditionalOnMissingBean(LiveClosedEventGate.class)
-    LiveClosedEventGate liveClosedEventGate() {
-        return envelope -> false;
-    }
+    @Bean MarketLiveRuntimeState marketLiveRuntimeState() { return new MarketLiveRuntimeState(); }
 
     @Bean
     ProcessMarketKlineUseCase processMarketKlineUseCase(MarketKlineRepository repository, MeterRegistry meters,

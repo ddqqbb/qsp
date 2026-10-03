@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /** Bounded, explicit startup/gap-fill entry point. B02 owns activation and live reconciliation. */
 public final class MarketRecoveryCoordinator {
@@ -49,8 +50,21 @@ public final class MarketRecoveryCoordinator {
         return states.getOrDefault(Objects.requireNonNull(subscription), MarketRecoveryState.STARTING);
     }
 
+    public MarketRecoverySettings settings() { return settings; }
+
+    public boolean withinDeadline(Instant startedAt) {
+        return clock.now().isBefore(startedAt.plus(settings.overallRecoveryTimeout()));
+    }
+
     public MarketRecoveryResult recover(MarketSubscription subscription) {
+        return recover(subscription, Function.identity());
+    }
+
+    /** Keeps B01 single-flight ownership through a B02 continuation. */
+    public MarketRecoveryResult recover(MarketSubscription subscription,
+            Function<MarketRecoveryResult, MarketRecoveryResult> continuation) {
         Objects.requireNonNull(subscription);
+        Objects.requireNonNull(continuation);
         UUID runId = UUID.randomUUID();
         Instant started = clock.now();
         if (active.putIfAbsent(subscription, runId) != null) {
@@ -65,8 +79,8 @@ public final class MarketRecoveryCoordinator {
         MarketGapReport initial = null;
         MarketGapReport latest = null;
         MarketRecoveryResult.Outcome outcome;
-        MarketRecoveryState terminalState;
         try {
+            try {
             states.put(subscription, MarketRecoveryState.INITIALIZING);
             Instant deadline = started.plus(settings.overallRecoveryTimeout());
             initial = inspect(subscription);
@@ -167,12 +181,30 @@ public final class MarketRecoveryCoordinator {
         } catch (RuntimeException exception) {
             states.put(subscription, MarketRecoveryState.FAILED);
             outcome = MarketRecoveryResult.Outcome.PROCESSING_FAILED;
+        }
+            MarketRecoveryResult completed = new MarketRecoveryResult(subscription, runId, started,
+                    clock.now(), initial, latest,
+                    states.get(subscription), outcome, historyFailure, pages, networkAttempts, retryCount, processed);
+            if (success(outcome)) {
+                try {
+                    completed = Objects.requireNonNull(continuation.apply(completed));
+                    states.put(subscription, completed.state());
+                } catch (RuntimeException failure) {
+                    states.put(subscription, MarketRecoveryState.FAILED);
+                    completed = new MarketRecoveryResult(subscription, runId, started, clock.now(), initial, latest,
+                            MarketRecoveryState.FAILED, MarketRecoveryResult.Outcome.PROCESSING_FAILED,
+                            historyFailure, pages, networkAttempts, retryCount, processed);
+                }
+            }
+            completed = new MarketRecoveryResult(completed.subscription(), completed.recoveryRunId(),
+                    completed.startedAt(), clock.now(), completed.startingReport(), completed.finalReport(),
+                    completed.state(), completed.outcome(), completed.historyFailureClassification(),
+                    completed.pagesRequested(), completed.networkAttempts(), completed.retryCount(),
+                    completed.observationsProcessed());
+            return completed;
         } finally {
-            terminalState = states.get(subscription);
             active.remove(subscription, runId);
         }
-        return new MarketRecoveryResult(subscription, runId, started, clock.now(), initial, latest,
-                terminalState, outcome, historyFailure, pages, networkAttempts, retryCount, processed);
     }
 
     private PageFetch fetchPage(MarketSubscription subscription, Instant cursor,
@@ -239,8 +271,9 @@ public final class MarketRecoveryCoordinator {
             MarketHistoryException.Classification classification, int attempts) { }
 
     private MarketGapReport inspect(MarketSubscription subscription) {
+        Instant snapshot = clock.now();
         MarketInterval interval = subscription.interval();
-        MarketFreshnessAssessment boundary = freshness.assess(subscription.symbol(), interval, null);
+        MarketFreshnessAssessment boundary = freshness.assess(subscription.symbol(), interval, null, snapshot);
         Instant end = boundary.expectedLatestClosedOpenTime().plus(interval.duration());
         Instant from = alignedCeiling(end.minus(settings.maxLookbackDuration()), interval);
         // The persisted latest fact is checked separately so an old tail cannot silently vanish
@@ -250,7 +283,7 @@ public final class MarketRecoveryCoordinator {
         Instant readEnd = latest != null && !latest.isBefore(end)
                 ? latest.plus(interval.duration()) : end;
         if (latest != null && latest.isBefore(from)) {
-            MarketFreshnessAssessment assessment = freshness.assess(subscription.symbol(), interval, latest);
+            MarketFreshnessAssessment assessment = freshness.assess(subscription.symbol(), interval, latest, snapshot);
             return new MarketGapReport(subscription.symbol(), interval,
                     List.of(new MissingRange(latest.plus(interval.duration()), end)), latest,
                     assessment.expectedLatestClosedOpenTime(), assessment.status(), assessment.assessedAt());
@@ -268,7 +301,12 @@ public final class MarketRecoveryCoordinator {
             after = page.getLast().openTime();
             if (page.size() < READ_PAGE_SIZE) break;
         }
-        return freshness.evaluate(gaps.detect(subscription.symbol(), interval, rows));
+        return freshness.evaluate(gaps.detect(subscription.symbol(), interval, rows), snapshot);
+    }
+
+    /** A bounded PostgreSQL re-read for the final runtime transition. */
+    public MarketGapReport inspectCurrent(MarketSubscription subscription) {
+        return inspect(Objects.requireNonNull(subscription));
     }
 
     private static Instant alignedCeiling(Instant value, MarketInterval interval) {

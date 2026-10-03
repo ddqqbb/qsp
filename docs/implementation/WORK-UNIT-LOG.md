@@ -900,3 +900,31 @@ Date: 2026-10-03。Human Review 指出原 B01 对暂态 REST 历史失败只请�
 Rework 1 Status: COMPLETED_READY_FOR_REVIEW。只对 Market-owned `TIMEOUT/RATE_LIMIT/TEMPORARY_TRANSPORT/SERVER_ERROR` 重试；`CLIENT_REQUEST_ERROR/PROTOCOL_ERROR/MAPPING_ERROR` 不重试。每逻辑页最多 3 次总尝试（含首次），固定 1 秒退避；429 取固定退避与 provider-neutral Retry-After 较大值，封顶 30 秒。QspClock 整轮 2 分钟默认超时优先，等待前、等待后和网关调用后检查。Market 自有 `RecoveryRetryWaiter` 允许测试推进时钟；生产 `TimedRecoveryRetryWaiter` 使用有界可中断等待，不使用 `Thread.sleep`、线程池或任务队列。结果区分逻辑页、网络尝试和重试次数，并保留稳定错误分类；暂态耗尽为 `HISTORY_RETRY_EXHAUSTED`。无 B02、schema/jOOQ、Live Gate 或 Readiness 改动。
 
 Verification（Java 25.0.3、PostgreSQL 18.6）：定向单元与 PostgreSQL 集成 PASS，覆盖 TIMEOUT/5xx/transport/429 重试成功、Retry-After 封顶、永久失败不重试、精确尝试预算、超时阻断下一次请求、同页 cursor、先前成功页持久、耗尽后同 Coordinator 再运行及重建后续补数、RECOVERY 零 Live 事件。`./mvnw test` 130/130 PASS；最终 `./mvnw verify` 130/130 单元 + 42/42 集成 PASS，含 W02–W06、Spring Modulith、Flyway 与 jOOQ 一致性。配置测试首次使用的 100000 天仍在纳秒可表示范围，改成 200000 天后通过，归类 TEST_DEFECT；等待中断处理的首次编译因局部 catch 变量重名失败，改名后完整 verify 通过，归类 REGRESSION_CAUSED_BY_BATCH（已修复）。两者均未弱化生产断言。历史 Java/Docker 沙箱 ENVIRONMENT_FAILURE 记录不变。Deviation: none。Blocker: none。B01 待 Human Review；B02 不开始。
+
+### M2-W07-B01 — Human acceptance
+
+Date: 2026-10-03。Human 确认 B01 Human Review PASS，已提交并推送为 `0e13346cfb862ddca39173a5a2cc5021257820e0`，远端 CI PASS。原审核退回、rework、环境失败与测试修复历史均保留。
+
+## M2-W07-B02 — Reconciliation / Race Window / Live Boundary
+
+Date: 2026-10-03
+Source Revision (base): `0e13346cfb862ddca39173a5a2cc5021257820e0` (`main` = `origin/main`)
+Risk: R3
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: M1 ACCEPTED、M2 IN_PROGRESS，M2-W01 至 M2-W07-B01 已由 Human 接受，入口工作树 CLEAN。以 INDEX、15A/15B/15E、03A–03E、12K/12M、Market 实现说明和代码/测试界定本批；未发现 SPEC_CONFLICT。未修改正式 `docs/QSP-*.md`。
+
+Scope: Market-owned `ClosedKlineFacts` 统一 Repository、Gap 和对账的 CLOSED 业务相等性。`MarketReconciler` 对配置 4 根（可配置 2–20，受 REST 单页/回看限制）的有界 REST 与 PostgreSQL CLOSED 双向核对；本地缺失只经 RECOVERY 处理，REST 缺失为 INCOMPLETE，不同事实为 CONFLICT，保留自然键/固定原因且不覆盖。每轮 `MarketRuntimeRecoveryResult` 关联 runId、计数、最终报告、对账结果和边界供 W08 读取。补数与对账/边界 continuation 共用 B01 单飞。`MarketRuntimeSupervisor` 通过实际 CONNECTED 回调在固定最多 4 worker、订阅数大小的有界队列中执行恢复；恢复期间 WS 帧立即使用 RECOVERY 写 PostgreSQL，无专用 Kline 缓冲或回调线程 REST。对账后在每订阅锁内用一次 QspClock 快照重读缺口/新鲜度和最新 CLOSED，检查连接/代次后安装自然键边界与 `MarketRecoveryState.READY`。生产 Gate 要求 CONNECTED、恢复 READY、已安装边界和键严格晚于边界；仅连续下一根 CLOSED 可 LIVE，首次 durable close 后推进边界。跳根、冲突、断线、调度拒绝与关闭均撤销 Live；重新连接先恢复。W08 的 MarketReadinessEvaluator、最终质量映射与公开状态 API 未实现；无 schema/jOOQ、Strategy/Trading 改动。
+
+Verification（Java 25.0.4、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `MarketReconcilerTest,MarketRecoveryPropertiesTest,LayerArchitectureTest` PASS；同事实、scale/元数据排除、冲突不覆盖、本地/REST 缺失、配置和模块边界 | PASS |
+| L2 | `MarketRecoveryCoordinatorIT` PostgreSQL PASS；WS 在 REST 中途到达、RECOVERY 零事件、首根边界后事件一次、重复/迟到帧、WS/REST 不同 CLOSED 冲突、跳根补数、断线重连、边界短临界区与并发帧排序、断线先赢抑制事件、旧连接冲突结果不能污染新连接 | PASS |
+| Startup | `BinanceMarketRuntimeConfigurationTest` PASS；配置订阅只注册一次、关闭退订；默认 disabled 的全量测试无真实 Binance 网络 | PASS |
+| L3 | `./mvnw test` 141/141 PASS；`./mvnw verify` 141/141 单元 + 49/49 集成 PASS，含 W02–W07-B01、Spring Modulith、Flyway validate、jOOQ 一致性 | PASS |
+| Initial environment | 默认 Java 8 首轮 compile 不支持既有文本块；受限沙箱首次 Docker socket 和 loopback 被拒。切换 Java 25 并经自动审查后在普通用户上下文通过；审查曾因用量上限暂时不能执行重跑，重试窗口恢复后完成。无 sudo/root 或主机安全修改 | ENVIRONMENT_FAILURE（已解决；保留历史） |
+| Corrections | 首轮新增架构测试发现 recovery 配置跨入 `market.internal.binance`，已把订阅装配移至 Binance 内部配置；全量 verify 首轮发现重复 Gate Bean 装配，已删除；新增边界测试首轮缺 Optional import、启动测试误用尚不支持的 ETHUSDT，均修正后通过 | REGRESSION_CAUSED_BY_BATCH / TEST_DEFECT（已修复） |
+
+Files: Market application/domain 的对账、运行时、边界与共享比较；Binance runtime 配置、recovery/persistence 配置、`application.yml`、单元/PostgreSQL/启动测试、`MARKET-RECOVERY.md` 和实施追踪。Deviation: none。Blocker: none。Remaining risk: 最终公开质量/Readiness 权威和状态读取由 W08 实施；本批运行时内存冲突证据进程重启后靠重新对账重建，不设新表。下一批 M2-W08-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2-W07 或 M2 ACCEPTED。

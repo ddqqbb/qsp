@@ -29,7 +29,7 @@ qsp:
   live-trading-enabled: false
   market:
     recovery:
-      # Deployment bounds for explicit B01 recovery; no automatic startup activation.
+      # Project deployment bounds for stream-first recovery when Binance is enabled.
       page-size: 20
       max-pages-per-run: 100
       max-lookback-duration: P7D
@@ -38,6 +38,7 @@ qsp:
       max-attempts-per-page: 3
       retry-delay: PT1S
       max-retry-delay: PT30S
+      reconciliation-bars: 4
     freshness:
       # Deployment default for V1; the formal QSP specification sets no numeric grace.
       allowed-close-delay: ${QSP_MARKET_ALLOWED_CLOSE_DELAY:PT1M}

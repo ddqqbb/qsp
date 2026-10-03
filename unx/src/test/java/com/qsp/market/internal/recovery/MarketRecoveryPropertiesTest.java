@@ -10,6 +10,12 @@ class MarketRecoveryPropertiesTest {
     void validatesEveryRunBound() {
         var properties = new MarketRecoveryProperties();
         assertEquals(20, properties.settings().pageSize());
+        assertEquals(4, properties.getReconciliationBars());
+        properties.setReconciliationBars(1);
+        assertThrows(IllegalArgumentException.class, properties::validate);
+        properties.setReconciliationBars(21);
+        assertThrows(IllegalArgumentException.class, properties::validate);
+        properties.setReconciliationBars(4);
         properties.setMaxPagesPerRun(0);
         assertThrows(IllegalArgumentException.class, properties::validate);
         properties.setMaxPagesPerRun(1);

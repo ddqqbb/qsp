@@ -1,6 +1,6 @@
-# Market CLOSED 连续性与新鲜度评估（M2-W06）
+# Market CLOSED 连续性、恢复与运行时边界（M2-W06/W07）
 
-正式依据：QSP-03E、QSP-15E。本页记录 W06-B01 内部缺口检测与 W06-B02 确定性新鲜度评估；没有实现恢复流程。
+正式依据：QSP-03E、QSP-15E。本页记录 W06 连续性/新鲜度和 W07 恢复/对账运行时行为。
 
 `MarketGapDetector.detect(symbol, interval, klines)` 是 Market Application 内的纯计算。调用方提供有限的 `MarketKline` 集合；检测器不读取数据库、网关或时钟，也不发布事件。它只检查同一 symbol/interval 的已知 `CLOSED` Kline 之间的内部连续性。`OPEN` 不填补 CLOSED 缺口；空集合或单根 CLOSED 不推出健康、新鲜或就绪状态。没有外部范围边界时，不猜测首根之前或末根之后的缺口。
 
@@ -39,4 +39,22 @@ Freshness 只使用一次 `QspClock.now()` 快照，作为 `assessedAt` 和 `Mar
 
 结果分别计 `pagesRequested`（至少实际尝试一次的逻辑页）、`networkAttempts`（每次网关调用）和 `retryCount = networkAttempts - pagesRequested`；同页重试不消耗新的逻辑页预算，但每页最多 `maxAttemptsPerPage` 次，因此总网络尝试受 `maxPagesPerRun × maxAttemptsPerPage` 约束。暂态耗尽返回 `HISTORY_RETRY_EXHAUSTED`，永久网关错误返回 `HISTORY_GATEWAY_FAILED`，同时保留 Market-owned 失败分类；超时返回 `OVERALL_TIMEOUT`。部分成功页保留为已提交事实，失败后的显式运行从 PostgreSQL 重新计算缺口，不依赖内存 cursor。每个 `(symbol, interval)` 用进程内活动 run 标记单飞；并发同键返回 `ALREADY_RUNNING`，不同订阅独立，终态释放标记。
 
-B02 负责 REST/WS 竞态窗口、重叠对账、WebSocket 缓冲协调、Live boundary、Gate 放行与首个边界后新鲜 Live close。W08 负责最终 MarketReadinessEvaluator、MarketDataQuality/Readiness 权威与状态 API。B01 没有覆盖生产启动的 REST/WS 盲区，因此启动恢复尚不能宣称完整安全或 READY。
+B01 单独调用仍只到 RECONCILING；B02 通过同一单飞 episode 的 continuation 完成对账和边界。W08 负责最终 MarketReadinessEvaluator、MarketDataQuality/Readiness 权威与状态 API。
+
+## M2-W07-B02 — Stream-first 对账与 Live boundary
+
+仅在 `qsp.market.binance.enabled=true` 且持久化/Market Gateway 已装配时，ApplicationReady 启动订阅配置的 symbol × interval 逻辑集合。网关先建流；CONNECTED 回调只更新短状态并提交有界后台任务，不在 WebSocket 回调线程执行 REST。运行时每订阅一个锁、连接状态、恢复状态、对账结果、最终 GapReport、边界和代次。恢复线程池最多 4 个 worker，等待队列容量等于配置订阅数；提交失败保持 FAILED/非 Live。关闭先撤销所有边界与 Gate，停止并取消后台任务，再退订并关闭网关；迟到任务的代次校验先于结果写回，防止旧连接结果污染新连接或重启 Live。默认 `enabled=false`，普通测试不访问 Binance。
+
+启动、断线与重连均从非 Live 开始。实际 CONNECTED 才进入 B01 有界补数；补数到对账、最终检查和 READY 的 continuation 处于同一次 `MarketRecoveryCoordinator` 单飞占用期。重复 CONNECTED 不并发创建同订阅运行；不同订阅可并行。断线立即清除边界并进入 DISCONNECTED/RECONNECTING/FAILED 相应状态。连接恢复仅重新启动恢复流程，绝不直接 READY。
+
+REST 与 WebSocket 的竞态窗口采用**即时非 Live 持久化**：恢复中的 WebSocket CLOSED/OPEN 直接经 `ProcessMarketKlineUseCase(RECOVERY)` 到 PostgreSQL，不设置专用 Kline 缓冲。REST 补数同样经处理器；因此流帧在 REST 请求期间到达也不会丢失或产生正式事件。帧处理保留既有短 DB 事务；后台恢复执行器不承载每帧队列。处理异常立即关闭 Live 并请求恢复，后台任务队列拒绝显式 FAILED，均不得静默保持 READY。
+
+`qsp.market.recovery.reconciliation-bars=4` 是项目默认值，非正式规格常数；配置限制 2–20，窗口长度按订阅 interval 计算，且不得超过 REST 单页条数、网关或恢复回看时长。对账在最终预期 CLOSED 边界与当前 PostgreSQL 最新 CLOSED 中较晚者之后取 4 根重叠窗口，单独最多请求一个逻辑 REST 页，暂态分类沿用 B01 的每页最多 3 次尝试、退避和整轮截止时间。REST 响应须匹配订阅、CLOSED、范围、interval 对齐与合法 closeTime，且自然键无重复。Repository 的有界 CLOSED 范围与 REST 双向核对：相同事实 CONSISTENT；本地缺失经 RECOVERY 处理后重读；本地已有而 REST 缺失为 INCOMPLETE；不同事实为 CONFLICT，不覆盖、不开 Live。运行时保留有限冲突自然键与固定原因，日志只记录安全键/原因；W08 可读取该结果映射质量。每轮完成还保留 `MarketRuntimeRecoveryResult`，把 B01 的 runId、时间、页数、最终 GapReport 与 B02 对账状态、所建边界关联；当前边界另由订阅状态读取。
+
+共用 `ClosedKlineFacts` 规定相等性：自然键、closeTime、OHLC、base/quote volume、tradeCount、taker-buy base/quote volume；Decimal 用数值比较。UUID、sourceEventTime、来源/通道、receivedAt、入库/关闭处理时间、policy 与 correlationId 不决定事实冲突。对账期间若有新的 WebSocket CLOSED，代次/观察计数使该次最终安装失败并重新对账，最多连续重启 3 次；持续变化后保持非 Live，等待下一连接 episode。
+
+对账一致后，在订阅锁内用一个 QspClock 快照重读 PostgreSQL、复查内部/尾部缺口与 freshness、确认连接仍 CONNECTED、最新事实仍在已核对窗口，再把最新 durable CLOSED 的 `KlineKey(symbol, interval, openTime)` 原子安装为边界并设置 `MarketRecoveryState.READY`。锁内不做 REST。进程重启不从内存或 Redis 恢复边界，而是重新订阅、恢复、对账、建立新边界。这里的 `MarketRecoveryState.READY` **不是** `MarketReadiness.READY`；W08 才实现后者。
+
+边界及更早的迟到帧始终用 RECOVERY；边界之后的 OPEN 不产生事件；恰好下一根 CLOSED 才可用 LIVE。生产 `LiveClosedEventGate` 还要求当前 CONNECTED、恢复 READY、有边界、键严格晚于边界；W05 处理器仍要求 LIVE 和首次 durable close。处理器返回且事务提交后，边界才单调推进；重复 CLOSED 没有第二事件。若 CLOSED 跳过下一根，先关闭 Live，当前帧可按 RECOVERY 持久化并重入有界恢复；绝不合成缺失 OHLCV 或为跳根产生新鲜事件。断线与帧竞争由同一订阅锁排序：断线先赢则后续帧不能 LIVE，已先完成的 durable 事件保留。
+
+W08 仍负责 `MarketReadinessEvaluator`、最终 `MarketDataQuality` 映射、公开状态/读取 API。本批未设置 MarketReadiness READY，未新增 schema、Strategy 或 Trading 调用。

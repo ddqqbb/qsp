@@ -26,9 +26,14 @@ public final class MarketFreshnessEvaluator {
 
     public MarketFreshnessAssessment assess(MarketSymbol symbol, MarketInterval interval,
             Instant latestClosedOpenTime) {
+        return assess(symbol, interval, latestClosedOpenTime, clock.now());
+    }
+
+    public MarketFreshnessAssessment assess(MarketSymbol symbol, MarketInterval interval,
+            Instant latestClosedOpenTime, Instant assessedAt) {
         Objects.requireNonNull(symbol, "symbol");
         Objects.requireNonNull(interval, "interval");
-        Instant assessedAt = Objects.requireNonNull(clock.now(), "QspClock.now()");
+        Objects.requireNonNull(assessedAt, "assessedAt");
         Instant expected = expectedLatestClosedOpenTime(assessedAt, interval);
         FreshnessStatus status = latestClosedOpenTime == null ? FreshnessStatus.UNKNOWN
                 : latestClosedOpenTime.isBefore(expected) ? FreshnessStatus.STALE : FreshnessStatus.FRESH;
@@ -36,8 +41,12 @@ public final class MarketFreshnessEvaluator {
     }
 
     public MarketGapReport evaluate(GapDetectionResult gaps) {
+        return evaluate(gaps, clock.now());
+    }
+
+    public MarketGapReport evaluate(GapDetectionResult gaps, Instant assessedAt) {
         Objects.requireNonNull(gaps, "gaps");
-        MarketFreshnessAssessment assessment = assess(gaps.symbol(), gaps.interval(), gaps.latestClosedOpenTime());
+        MarketFreshnessAssessment assessment = assess(gaps.symbol(), gaps.interval(), gaps.latestClosedOpenTime(), assessedAt);
         List<MissingRange> ranges = new ArrayList<>(gaps.missingRanges());
         if (assessment.status() == FreshnessStatus.STALE) {
             try {

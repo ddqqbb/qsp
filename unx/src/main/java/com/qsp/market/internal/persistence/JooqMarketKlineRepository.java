@@ -10,13 +10,13 @@ import com.qsp.market.application.MarketKlineRepository;
 import com.qsp.market.application.MarketKlineWrite;
 import com.qsp.market.application.MarketPersistenceException;
 import com.qsp.market.domain.KlineKey;
+import com.qsp.market.domain.ClosedKlineFacts;
 import com.qsp.market.domain.KlineState;
 import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketKline;
 import com.qsp.market.domain.MarketSymbol;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -104,7 +104,7 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
             if (incoming.state() == KlineState.OPEN) {
                 return result(incoming, KlineState.CLOSED, KlineWriteResult.Outcome.OPEN_AFTER_CLOSED);
             }
-            return result(incoming, KlineState.CLOSED, sameCore(stored, incoming)
+            return result(incoming, KlineState.CLOSED, ClosedKlineFacts.same(stored, incoming)
                     ? KlineWriteResult.Outcome.DUPLICATE_CLOSED : KlineWriteResult.Outcome.CLOSED_CONFLICT);
         }
         if (incoming.state() == KlineState.CLOSED) {
@@ -114,7 +114,7 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
         if (olderOpen(stored, incoming)) {
             return result(incoming, KlineState.OPEN, KlineWriteResult.Outcome.STALE_OPEN);
         }
-        if (sameCore(stored, incoming) && Objects.equals(stored.sourceEventTime(), incoming.sourceEventTime())
+        if (ClosedKlineFacts.same(stored, incoming) && Objects.equals(stored.sourceEventTime(), incoming.sourceEventTime())
                 && MarketKlineRecordMapper.source(row) == command.source()) {
             return result(incoming, KlineState.OPEN, KlineWriteResult.Outcome.DUPLICATE_OPEN);
         }
@@ -177,18 +177,6 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
                 || incoming.highPrice().compareTo(stored.highPrice()) < 0
                 || incoming.lowPrice().compareTo(stored.lowPrice()) > 0;
     }
-
-    private static boolean sameCore(MarketKline a, MarketKline b) {
-        return a.closeTime().equals(b.closeTime())
-                && same(a.openPrice(), b.openPrice()) && same(a.highPrice(), b.highPrice())
-                && same(a.lowPrice(), b.lowPrice()) && same(a.closePrice(), b.closePrice())
-                && same(a.baseVolume(), b.baseVolume()) && same(a.quoteVolume(), b.quoteVolume())
-                && a.tradeCount() == b.tradeCount()
-                && same(a.takerBuyBaseVolume(), b.takerBuyBaseVolume())
-                && same(a.takerBuyQuoteVolume(), b.takerBuyQuoteVolume());
-    }
-
-    private static boolean same(BigDecimal a, BigDecimal b) { return a.compareTo(b) == 0; }
 
     @Override
     public Optional<MarketKline> latestClosed(MarketSymbol symbol, MarketInterval interval) {

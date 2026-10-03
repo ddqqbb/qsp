@@ -1,11 +1,11 @@
 package com.qsp.market.application;
 
 import com.qsp.market.domain.KlineState;
+import com.qsp.market.domain.ClosedKlineFacts;
 import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketKline;
 import com.qsp.market.domain.MarketSymbol;
 import com.qsp.market.domain.MissingRange;
-import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ public final class MarketGapDetector {
         for (MarketKline next : closed) {
             if (previous != null) {
                 if (previous.openTime().equals(next.openTime())) {
-                    if (!sameClosedFacts(previous, next)) {
+                    if (!ClosedKlineFacts.same(previous, next)) {
                         throw new IllegalArgumentException("Conflicting CLOSED Kline natural key: " + next.key());
                     }
                     continue;
@@ -69,18 +69,4 @@ public final class MarketGapDetector {
                 previous == null ? null : previous.openTime());
     }
 
-    // Match the repository's CLOSED fact comparison: UUID and source event time are not market facts.
-    private static boolean sameClosedFacts(MarketKline a, MarketKline b) {
-        return a.closeTime().equals(b.closeTime())
-                && same(a.openPrice(), b.openPrice()) && same(a.highPrice(), b.highPrice())
-                && same(a.lowPrice(), b.lowPrice()) && same(a.closePrice(), b.closePrice())
-                && same(a.baseVolume(), b.baseVolume()) && same(a.quoteVolume(), b.quoteVolume())
-                && a.tradeCount() == b.tradeCount()
-                && same(a.takerBuyBaseVolume(), b.takerBuyBaseVolume())
-                && same(a.takerBuyQuoteVolume(), b.takerBuyQuoteVolume());
-    }
-
-    private static boolean same(BigDecimal a, BigDecimal b) {
-        return a.compareTo(b) == 0;
-    }
 }

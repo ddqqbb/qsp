@@ -15,9 +15,15 @@ public class MarketRecoveryProperties {
     private int maxAttemptsPerPage = 3;
     private Duration retryDelay = Duration.ofSeconds(1);
     private Duration maxRetryDelay = Duration.ofSeconds(30);
+    private int reconciliationBars = 4;
 
     @PostConstruct
-    public void validate() { settings(); }
+    public void validate() {
+        settings();
+        if (reconciliationBars < 2 || reconciliationBars > 20) {
+            throw new IllegalArgumentException("reconciliationBars must be 2..20");
+        }
+    }
 
     public MarketRecoverySettings settings() {
         return new MarketRecoverySettings(pageSize, maxPagesPerRun, maxLookbackDuration,
@@ -41,4 +47,6 @@ public class MarketRecoveryProperties {
     public void setRetryDelay(Duration value) { this.retryDelay = value; }
     public Duration getMaxRetryDelay() { return maxRetryDelay; }
     public void setMaxRetryDelay(Duration value) { this.maxRetryDelay = value; }
+    public int getReconciliationBars() { return reconciliationBars; }
+    public void setReconciliationBars(int value) { this.reconciliationBars = value; }
 }
