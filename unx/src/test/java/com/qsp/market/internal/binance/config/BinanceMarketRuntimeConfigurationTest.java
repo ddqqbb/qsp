@@ -30,7 +30,9 @@ class BinanceMarketRuntimeConfigurationTest {
                 .withBean(MarketReconciler.class, () -> mock(MarketReconciler.class))
                 .withBean(MarketKlineRepository.class, () -> mock(MarketKlineRepository.class))
                 .withBean(ProcessMarketKlineUseCase.class, () -> mock(ProcessMarketKlineUseCase.class))
-                .withBean(MarketLiveRuntimeState.class, MarketLiveRuntimeState::new)
+                .withBean(MarketLiveRuntimeState.class, () -> new MarketLiveRuntimeState(new MarketReadinessEvaluator(
+                        () -> java.time.Instant.EPOCH, new MarketFreshnessEvaluator(
+                                () -> java.time.Instant.EPOCH, java.time.Duration.ofMinutes(1)))))
                 .withBean(io.micrometer.core.instrument.MeterRegistry.class, SimpleMeterRegistry::new)
                 .withBean(BinanceMarketProperties.class, () -> properties)
                 .withBean(MarketRecoveryProperties.class, MarketRecoveryProperties::new)

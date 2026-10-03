@@ -4,6 +4,8 @@ import static com.qsp.infrastructure.jooq.generated.tables.MarketKline.MARKET_KL
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.common.time.MutableTestQspClock;
+import com.qsp.market.api.MarketDataQuality;
+import com.qsp.market.api.MarketReadiness;
 import com.qsp.market.domain.*;
 import com.qsp.market.internal.persistence.JooqMarketKlineRepository;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -142,6 +144,41 @@ class MarketRecoveryCoordinatorIT {
     }
 
     @Test
+    void readinessFollowsRuntimeAndStaleCandidateCannotPublish() {
+        Instant originalTime = clock.now();
+        try {
+            for (int index = 0; index < 6; index++) seed(index);
+            MarketLiveRuntimeState runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(clock,
+                    new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
+            AtomicInteger liveEvents = new AtomicInteger();
+            ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(repository,
+                    new SimpleMeterRegistry(), runtime, ignored -> liveEvents.incrementAndGet(), clock);
+            FakeStream stream = new FakeStream();
+            try (var supervisor = supervisor(stream, MarketRecoveryCoordinatorIT::rows, runtime, liveProcessor)) {
+                supervisor.start();
+                awaitState(runtime, MarketRecoveryState.READY);
+                assertEquals(MarketReadiness.READY, runtime.assess(BTC).readiness());
+                stream.disconnect();
+                assertEquals(MarketReadiness.NOT_READY, runtime.assess(BTC).readiness());
+                stream.connect();
+                awaitState(runtime, MarketRecoveryState.READY);
+                assertEquals(MarketReadiness.READY, runtime.assess(BTC).readiness());
+                KlineKey boundary = runtime.slot(BTC).boundary();
+                clock.advance(Duration.ofMinutes(45));
+                assertEquals(MarketDataQuality.STALE, runtime.assess(BTC).dataQuality());
+                assertEquals(MarketReadiness.NOT_READY, runtime.assess(BTC).readiness());
+                stream.emit(kline(BTC.symbol(), BTC.interval(),
+                        BTC.interval().nextOpenTime(boundary.openTime()), "1"));
+                assertEquals(0, liveEvents.get());
+                assertNotEquals(boundary.openTime().plus(BTC.interval().duration()),
+                        runtime.slot(BTC).boundary() == null ? null : runtime.slot(BTC).boundary().openTime());
+            }
+        } finally {
+            clock.set(originalTime);
+        }
+    }
+
+    @Test
     void streamDuringRestIsRecoveryThenOnlyNextCloseEmitsOnce() throws Exception {
         for (int index = 0; index < 5; index++) seed(index);
         CountDownLatch enteredRest = new CountDownLatch(1);
@@ -154,7 +191,8 @@ class MarketRecoveryCoordinatorIT {
             }
             return rows(symbol, interval, from, to, limit);
         };
-        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState();
+        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(clock,
+                new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
         AtomicInteger liveEvents = new AtomicInteger();
         ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(repository,
                 new SimpleMeterRegistry(), runtime, ignored -> liveEvents.incrementAndGet(), clock);
@@ -193,7 +231,8 @@ class MarketRecoveryCoordinatorIT {
             return response.stream().map(row -> row.key().equals(original.key())
                     ? kline(symbol, interval, row.openTime(), "2") : row).toList();
         };
-        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState();
+        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(clock,
+                new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
         AtomicInteger liveEvents = new AtomicInteger();
         ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(repository,
                 new SimpleMeterRegistry(), runtime, ignored -> liveEvents.incrementAndGet(), clock);
@@ -212,7 +251,8 @@ class MarketRecoveryCoordinatorIT {
     void skippedClosedReentersRecoveryAndReconnectRebuildsBoundary() {
         for (int index = 0; index < 6; index++) seed(index);
         MarketHistoryGateway history = MarketRecoveryCoordinatorIT::rows;
-        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState();
+        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(clock,
+                new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
         AtomicInteger liveEvents = new AtomicInteger();
         ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(repository,
                 new SimpleMeterRegistry(), runtime, ignored -> liveEvents.incrementAndGet(), clock);
@@ -241,7 +281,8 @@ class MarketRecoveryCoordinatorIT {
     void frameAtBoundaryTransitionIsSerializedAfterBoundaryAndEmitsOnce() throws Exception {
         for (int index = 0; index < 6; index++) seed(index);
         BarrierRepository guarded = new BarrierRepository(repository);
-        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState();
+        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(clock,
+                new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
         AtomicInteger liveEvents = new AtomicInteger();
         ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(guarded,
                 new SimpleMeterRegistry(), runtime, ignored -> liveEvents.incrementAndGet(), clock);
@@ -273,7 +314,8 @@ class MarketRecoveryCoordinatorIT {
     @Test
     void disconnectWinningBeforeLateFrameSuppressesLiveEvent() throws Exception {
         for (int index = 0; index < 6; index++) seed(index);
-        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState();
+        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(clock,
+                new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
         AtomicInteger liveEvents = new AtomicInteger();
         ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(repository,
                 new SimpleMeterRegistry(), runtime, ignored -> liveEvents.incrementAndGet(), clock);
@@ -319,7 +361,8 @@ class MarketRecoveryCoordinatorIT {
             }
             return response;
         };
-        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState();
+        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(clock,
+                new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
         ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(repository,
                 new SimpleMeterRegistry(), runtime, ignored -> fail("recovery cannot publish a live event"), clock);
         FakeStream stream = new FakeStream();
@@ -353,7 +396,8 @@ class MarketRecoveryCoordinatorIT {
             return response.stream().map(row -> row.openTime().equals(BASE.plus(Duration.ofMinutes(75)))
                     ? kline(symbol, interval, row.openTime(), "2") : row).toList();
         };
-        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState();
+        MarketLiveRuntimeState runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(clock,
+                new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1))));
         AtomicInteger liveEvents = new AtomicInteger();
         ProcessMarketKlineUseCase liveProcessor = new ProcessMarketKlineUseCase(repository,
                 new SimpleMeterRegistry(), runtime, ignored -> liveEvents.incrementAndGet(), clock);

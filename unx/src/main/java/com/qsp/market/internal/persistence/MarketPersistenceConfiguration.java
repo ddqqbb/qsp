@@ -5,6 +5,8 @@ import com.qsp.market.api.MarketQueryService;
 import com.qsp.market.application.MarketKlineRepository;
 import com.qsp.market.application.LiveClosedEventGate;
 import com.qsp.market.application.MarketLiveRuntimeState;
+import com.qsp.market.application.MarketReadinessEvaluator;
+import com.qsp.market.application.MarketFreshnessEvaluator;
 import com.qsp.market.application.ProcessMarketKlineUseCase;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.jooq.DSLContext;
@@ -28,7 +30,13 @@ public class MarketPersistenceConfiguration {
         return new PostgresMarketQueryService(repository);
     }
 
-    @Bean MarketLiveRuntimeState marketLiveRuntimeState() { return new MarketLiveRuntimeState(); }
+    @Bean MarketReadinessEvaluator marketReadinessEvaluator(QspClock clock, MarketFreshnessEvaluator freshness) {
+        return new MarketReadinessEvaluator(clock, freshness);
+    }
+
+    @Bean MarketLiveRuntimeState marketLiveRuntimeState(MarketReadinessEvaluator readiness, MeterRegistry meters) {
+        return new MarketLiveRuntimeState(readiness, meters);
+    }
 
     @Bean
     ProcessMarketKlineUseCase processMarketKlineUseCase(MarketKlineRepository repository, MeterRegistry meters,

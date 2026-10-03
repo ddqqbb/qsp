@@ -25,11 +25,11 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | M2-PERSIST-01 | V003 只约束静态行合法性；OPEN/CLOSED 并发、首次关闭与冲突处理尚无生产写入路径 | M2-W02-B02 | CLOSED：B02 已获 Human ACCEPTED | PostgreSQL 18.6 下 14 项 Repository 集成测试覆盖状态转换、四类竞争、查询/游标、回滚及固定 DB 指标名；生产路径使用唯一键、事务与行锁 |
 | M2-BINANCE-REST-01 | REST 行本身没有 WS `x` 关闭标志；若未来编排方提供错误的确认历史边界，会把未完成 Candle 当作 CLOSED | M2-W07 及调用方 | OPEN / 非 B02 阻塞 | B02 将 `toExclusive` 定义为调用方确认的历史关闭边界，筛除 `closeTime >= toExclusive` 的行；本地 mock 覆盖边界/当前 Candle。W07 编排方须证明传入边界真实可信，不能以本机时间或请求成功代替确认 |
 | M2-BINANCE-WS-01 | B01 只建立初次连接并手动订阅，异常断线后尚无自动 reconnect/resubscribe；长时间失联时无法自行恢复 | M2-W04-B02 | CLOSED：B02 已获 Human ACCEPTED | 有界重连预算、退避抖动、代次保护、退订/关闭取消和 mock 测试通过；保持 `CONNECTED != READY` |
-| M2-BINANCE-WS-02 | 传输重连后可能遗漏 CLOSED Kline，不能因 `CONNECTED` 直接恢复 MarketReadiness | M2-W07 | PARTIALLY CLOSED：W07-B02 重连补数/对账/边界已验证，最终 Readiness 留待 W08 | CONNECTED 后保持非 Live，B01 补数和 B02 对账成功才建立恢复边界；W08 派生 MarketReadiness |
+| M2-BINANCE-WS-02 | 传输重连后可能遗漏 CLOSED Kline，不能因 `CONNECTED` 直接恢复 MarketReadiness | M2-W07 | CLOSED：W07-B02 重连补数/对账/边界及 W08-B01 派生 Readiness/Gate 已本地验证，待 Human Review | CONNECTED 后保持非 Live，B01 补数和 B02 对账成功才建立恢复边界；W08-B01 从当前事实派生 MarketReadiness，过期候选不能产生正式事件 |
 | M2-PROCESS-01 | B01 已能将 RECOVERY/IMPORT/REPLAY 历史 CLOSED 持久化，但正式 KlineClosedEvent 创建、事务发布及 Live 边界尚未实现 | M2-W05-B02 / M2-W07 | CLOSED：W05 事务发布与 W07-B02 运行时边界/生产 Gate 已验证 | 仅边界后的下一根首次 durable LIVE CLOSED 可发事件；恢复历史与重复帧无事件 |
 | M2-EVENT-01 | Spring Modulith 发布登记按事务监听器建记录；当前尚无生产消费者，W07/W08 之前 Gate 安全拒绝；未来数据库环境须启用 JDBC Registry 与框架表 | M2-W05-B02 / 后续消费者批次 | OPEN / 非 B02 阻塞 | PostgreSQL 测试监听器已验证提交、回滚、失败后未完成记录及至少一次合同；未来消费者须采用事务监听器并按 Kline 自然键幂等，W07 接入真实 Gate，未来数据库 profile 显式启用事件自动配置 |
 | M2-GAP-01 | B01 仅能检测已知 CLOSED 事实之间的内部缺口；无期望最新 CLOSED 边界时，空历史和尾部缺失不能据此判断新鲜或健康 | M2-W06-B02 / M2-W07 | CLOSED：W06 Freshness、W07 补数/对账/边界已验证 | 最终 PostgreSQL 重读与单次 QspClock 快照复查 gap/freshness 后才安装边界；W08 再派生公开 Readiness |
-| M2-RECOVERY-01 | B01 的显式补数完成后，REST/WS 间仍有盲区，尚无 overlap reconciliation、Live boundary 与生产 Gate 放行 | M2-W07-B02 | CLOSED：W07-B02 已实现并本地验证，待 Human Review | stream-first；恢复中 WS 用 RECOVERY 即时入库；重叠对账一致、最终复查后安装自然键边界，生产 Gate 仅允许后续连续首次关闭 |
+| M2-RECOVERY-01 | B01 的显式补数完成后，REST/WS 间仍有盲区，尚无 overlap reconciliation、Live boundary 与生产 Gate 放行 | M2-W07-B02 | CLOSED：W07-B02 已获 Human ACCEPTED | stream-first；恢复中 WS 用 RECOVERY 即时入库；重叠对账一致、最终复查后安装自然键边界，生产 Gate 仅允许后续连续首次关闭 |
 | M2-RECOVERY-02 | B01 初次提交对历史网关失败只做一次请求，Human Review 发现不满足受控暂态重试 | M2-W07-B01 rework | CLOSED / Human ACCEPTED | 仅 TIMEOUT/RATE_LIMIT/TEMPORARY_TRANSPORT/SERVER_ERROR 有界重试；总尝试含首次、固定退避、429 Retry-After 封顶、QspClock 总超时优先；单元与 PostgreSQL 重启/部分页回归 PASS。保留初次缺口历史 |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。

@@ -58,3 +58,15 @@ REST 与 WebSocket 的竞态窗口采用**即时非 Live 持久化**：恢复中
 边界及更早的迟到帧始终用 RECOVERY；边界之后的 OPEN 不产生事件；恰好下一根 CLOSED 才可用 LIVE。生产 `LiveClosedEventGate` 还要求当前 CONNECTED、恢复 READY、有边界、键严格晚于边界；W05 处理器仍要求 LIVE 和首次 durable close。处理器返回且事务提交后，边界才单调推进；重复 CLOSED 没有第二事件。若 CLOSED 跳过下一根，先关闭 Live，当前帧可按 RECOVERY 持久化并重入有界恢复；绝不合成缺失 OHLCV 或为跳根产生新鲜事件。断线与帧竞争由同一订阅锁排序：断线先赢则后续帧不能 LIVE，已先完成的 durable 事件保留。
 
 W08 仍负责 `MarketReadinessEvaluator`、最终 `MarketDataQuality` 映射、公开状态/读取 API。本批未设置 MarketReadiness READY，未新增 schema、Strategy 或 Trading 调用。
+
+## M2-W08-B01 — Market Readiness 判定
+
+`MarketReadinessEvaluator.assess(MarketReadinessInput)` 对单个 `(symbol, interval)` 的不可变运行事实作确定性评估。输入包含连接状态、恢复状态、最新 durable CLOSED 自然键、GapReport、W07 对账结果、Live boundary 和停止标记；构造时拒绝其他订阅的键或报告。评估器不访问 PostgreSQL、Binance、WebSocket，不发布事件，也不修改边界。每次调用只从 `QspClock` 读取一次 Processing Time，复用 W06 `MarketFreshnessEvaluator` 计算该时刻的 expected latest CLOSED，不复用过时报告的 freshness。相同事实可随时间从 READY 转为 STALE/NOT_READY；不保留全局 ready 布尔权威。
+
+`CONNECTED` 和 `MarketRecoveryState.READY` 各自都不能推出 `MarketReadiness.READY`。READY 要求连接 CONNECTED、恢复 READY、当前最新 CLOSED 存在且 FRESH、GapReport 存在且无未解决范围、对账 CONSISTENT、边界存在且不晚于最新 CLOSED、运行时未停止。质量还须 HEALTHY。缺任一条件为 NOT_READY。V1 保留 `DEGRADED` 枚举，但不派生该值；所有硬阻断均为 NOT_READY，正式 Live 不能继续。空 CLOSED 历史为 UNKNOWN（若同时明确处于恢复中，则 RECOVERING）；已连接但 CLOSED 过期为 STALE；无内部缺口也不能替代 freshness。连接断开本身不把既有数据改判为 GAP/INCONSISTENT。
+
+质量优先级固定为 `INCONSISTENT > GAP_DETECTED > STALE > RECOVERING > UNKNOWN > HEALTHY`。CONFLICT 为 INCONSISTENT；未解决 MissingRange 为 GAP_DETECTED；最新 CLOSED 过期为 STALE；恢复中、对账未完成或缺少 GapReport 为 RECOVERING；无 CLOSED 且无更强原因时为 UNKNOWN。数据事实健康但缺 Live boundary 时质量仍可为 HEALTHY，readiness 则是 NOT_READY。原因码为 Market-owned `MarketReadinessReasonCode`，按枚举声明顺序稳定排序、去重并保留多个同时成立的阻断：启动/连接各阶段、恢复与对账、无 CLOSED、过期、缺口、冲突、对账不完整、缺 GapReport、边界缺失或越过最新 CLOSED；只有完整 READY 才返回 HEALTHY 原因。
+
+`MarketLiveRuntimeState` 从每订阅 W07 Slot 构造输入；Gate 对当前已写入的 CLOSED 候选使用其自然键和当前时钟重新评估，仍要求连续下一根、LIVE policy 和首次 durable close（后两项由 W05 处理器保持）。Supervisor 在过期候选进入处理器前撤销 Live 并重入恢复；Gate 本身不执行数据库或网络调用。观测计数 `qsp.market.readiness.assessments` 仅使用配置的 symbol、interval 和固定枚举 readiness/quality 标签。Market 不依赖 Trading。
+
+M2-W08-B02 才实现公开 Market Status 服务、HTTP controller、只读 REST endpoint、JSON 表示和 endpoint 副作用测试；本批不宣称这些 API 已完成。

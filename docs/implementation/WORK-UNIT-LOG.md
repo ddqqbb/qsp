@@ -928,3 +928,19 @@ Verification（Java 25.0.4、PostgreSQL 18.6）：
 | Corrections | 首轮新增架构测试发现 recovery 配置跨入 `market.internal.binance`，已把订阅装配移至 Binance 内部配置；全量 verify 首轮发现重复 Gate Bean 装配，已删除；新增边界测试首轮缺 Optional import、启动测试误用尚不支持的 ETHUSDT，均修正后通过 | REGRESSION_CAUSED_BY_BATCH / TEST_DEFECT（已修复） |
 
 Files: Market application/domain 的对账、运行时、边界与共享比较；Binance runtime 配置、recovery/persistence 配置、`application.yml`、单元/PostgreSQL/启动测试、`MARKET-RECOVERY.md` 和实施追踪。Deviation: none。Blocker: none。Remaining risk: 最终公开质量/Readiness 权威和状态读取由 W08 实施；本批运行时内存冲突证据进程重启后靠重新对账重建，不设新表。下一批 M2-W08-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2-W07 或 M2 ACCEPTED。
+
+### M2-W07-B02 — Human acceptance
+
+Date: 2026-10-03。Human 确认 M2-W07-B02 Human Review PASS，已提交推送为 `3cd9d8f`，远端 CI PASS。M2-W07 Work Unit 接受；M2 继续 IN_PROGRESS。
+
+## M2-W08-B01 — MarketReadinessEvaluator
+
+Date: 2026-10-03。State: COMPLETED_READY_FOR_REVIEW；不提交，待 Human Review。
+
+Entry: M1 ACCEPTED、M2 IN_PROGRESS，M2-W01 至 M2-W07 均获 Human 接受；入口工作树 CLEAN，HEAD `3cd9d8f`。读取 INDEX、15A/15B/15E、03A–03E、12K/12M 与 Market 后端文档、运行时/处理器/架构测试及跟踪；无 SPEC_CONFLICT。
+
+Scope: 新增 Market application 的不可变 `MarketReadinessInput`、`MarketReadinessAssessment`、稳定有序原因码和 `MarketReadinessEvaluator`。只取一次 QspClock，通过既有 W06 FreshnessEvaluator 重新计算当前预期边界；按 CONFLICT > GAP > STALE > RECOVERING > UNKNOWN > HEALTHY 派生质量。READY 为 CONNECTED、恢复 READY、最新 CLOSED FRESH、GapReport 无缺口、对账 CONSISTENT、有效 Live boundary、未停止的合取；所有硬阻断为 NOT_READY，V1 保留 DEGRADED 不派生。W07 每订阅 Slot 供 Gate 和状态查询派生；Gate 要求当前候选评估 READY 和连续下一根，Supervisor 在过期下一根进入处理器前转 RECOVERY 并重入恢复。无 DB/网络 Gate 调用，无 HTTP、schema、jOOQ 或跨业务模块改动。指标仅固定低基数标签。
+
+Verification（Java 25.0.4、PostgreSQL 18.6）：`MarketReadinessEvaluatorTest` 矩阵、原因、时钟、质量与边界 PASS；`MarketRecoveryCoordinatorIT` 的真实事务、W07 竞态/边界与新增断线、重连、过期候选 Gate PASS。`./mvnw test` 161/161 PASS；`./mvnw verify` 161/161 单元 + 50/50 集成 PASS，含 Spring Modulith、Flyway validate、jOOQ。`git diff --check` PASS。首轮受限沙箱 Docker socket `Operation not permitted` 为 ENVIRONMENT_FAILURE；受控提权后通过，历史保留。首轮全量 test 的 `DISCONNECTED` 恢复状态未生成原因码为 REGRESSION_CAUSED_BY_BATCH，已修正并重跑全绿。
+
+Files: Market application 四个新类型及 W07 Slot/Supervisor、Market persistence Bean 接线、评估矩阵/PostgreSQL/配置测试、测试时钟、`MARKET-RECOVERY.md` 与实施跟踪。Deviation: none。Blocker: none。Remaining risk: W08-B02 尚须实现公开状态读取与 HTTP，并按实时源事实刷新；本批没有公开 Endpoint。下一批 M2-W08-B02 仅在 Human Review 后开始；不宣告 M2-W08 或 M2 ACCEPTED。

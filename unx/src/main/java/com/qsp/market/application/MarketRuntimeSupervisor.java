@@ -1,6 +1,7 @@
 package com.qsp.market.application;
 
 import com.qsp.market.api.MarketConnectionState;
+import com.qsp.market.api.MarketReadiness;
 import com.qsp.market.domain.KlineProcessingPolicy;
 import com.qsp.market.domain.KlineState;
 import com.qsp.market.domain.MarketKline;
@@ -107,6 +108,13 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
                     slot.state = MarketRecoveryState.INITIALIZING;
                     slot.boundary = null;
                     slot.reconciliation = null;
+                    slot.epoch++;
+                    recover = true;
+                } else if (fact.state() == KlineState.CLOSED
+                        && fact.openTime().equals(next)
+                        && state.assessCandidate(subscription, fact.key()).readiness() != MarketReadiness.READY) {
+                    slot.state = MarketRecoveryState.INITIALIZING;
+                    slot.boundary = null;
                     slot.epoch++;
                     recover = true;
                 } else {

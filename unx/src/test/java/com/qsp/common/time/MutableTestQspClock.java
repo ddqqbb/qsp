@@ -21,4 +21,8 @@ public final class MutableTestQspClock implements QspClock {
     public void advance(Duration duration) {
         current = current.plus(Objects.requireNonNull(duration));
     }
+
+    public void set(Instant instant) {
+        current = Objects.requireNonNull(instant);
+    }
 }
