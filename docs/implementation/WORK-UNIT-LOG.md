@@ -944,3 +944,15 @@ Scope: 新增 Market application 的不可变 `MarketReadinessInput`、`MarketRe
 Verification（Java 25.0.4、PostgreSQL 18.6）：`MarketReadinessEvaluatorTest` 矩阵、原因、时钟、质量与边界 PASS；`MarketRecoveryCoordinatorIT` 的真实事务、W07 竞态/边界与新增断线、重连、过期候选 Gate PASS。`./mvnw test` 161/161 PASS；`./mvnw verify` 161/161 单元 + 50/50 集成 PASS，含 Spring Modulith、Flyway validate、jOOQ。`git diff --check` PASS。首轮受限沙箱 Docker socket `Operation not permitted` 为 ENVIRONMENT_FAILURE；受控提权后通过，历史保留。首轮全量 test 的 `DISCONNECTED` 恢复状态未生成原因码为 REGRESSION_CAUSED_BY_BATCH，已修正并重跑全绿。
 
 Files: Market application 四个新类型及 W07 Slot/Supervisor、Market persistence Bean 接线、评估矩阵/PostgreSQL/配置测试、测试时钟、`MARKET-RECOVERY.md` 与实施跟踪。Deviation: none。Blocker: none。Remaining risk: W08-B02 尚须实现公开状态读取与 HTTP，并按实时源事实刷新；本批没有公开 Endpoint。下一批 M2-W08-B02 仅在 Human Review 后开始；不宣告 M2-W08 或 M2 ACCEPTED。
+
+## M2-W08-B02 — Status / Read API
+
+Date: 2026-10-03。State: COMPLETED_READY_FOR_REVIEW；不提交，待 Human Review。
+
+Entry: Human 确认 W08-B01 Review PASS、已提交推送且远端 CI PASS；入口工作树 CLEAN，HEAD `c2fc1bb`。M1 ACCEPTED、M2 IN_PROGRESS，W01–W08-B01 已接受。按 INDEX→15A/15B→15E 及 03A–03E、12I/12K/12M、现有 API/Market 实现与测试完成预检；无 SPEC_CONFLICT。
+
+Scope: 增加三条版本化只读 GET。历史复用 PostgreSQL CLOSED 查询和绑定版本/筛选/limit 的 opaque cursor，公开 `CursorPageResponse`（50 默认、200 上限、`limit+1`，无 COUNT）。最新 CLOSED 无数据为 204。Status 结合最新持久化 CLOSED、无变更的运行态快照和 `MarketReadinessEvaluator` 每次重算；记录流入口 `lastMessageReceivedAt`，GET 不创建 Slot。现有 DecimalString 和 Instant JSON 基线直接用于公开视图；公共错误封套处理验证/坏 cursor。低基数 readiness/age gauges 在采集时读取当前状态。无 schema、jOOQ、前端、命令或 SSE 改动。
+
+Verification: 定向服务、HTTP、指标、架构测试 PASS；PostgreSQL 18.6 历史三页、OPEN 排除、空状态/历史与 GET 行数不变 PASS。Java Temurin 25.0.4 下完整 `./mvnw test` PASS；`./mvnw verify` 169/169 单元、53/53 集成 PASS，含 Spring Modulith、Flyway validate、jOOQ 一致性。`git diff --check` PASS。首轮受限沙箱的本地 mock socket 禁止及 Red Hat JDK Mockito 自附加失败归类 ENVIRONMENT_FAILURE，使用既有 Temurin 工具链与允许本地测试 socket 的执行环境后通过；新 HTTP 集成测试首轮未在夹具中执行 Flyway 归类 TEST_DEFECT，修正后全量 verify 通过。失败历史保留。
+
+Files: Market 公开状态视图、应用查询/运行态快照、内部 HTTP/指标与 Bean 接线、公共分页 DTO/验证错误、单元/HTTP/PostgreSQL/架构测试、`MARKET-READ-API.md` 与实施追踪。Deviation: none。Blocker: none。Remaining risk: Cursor 跨请求不保证全局数据库快照，按自然键向前翻页；这是文档化的读取一致性语义。下一批 M2-EXIT-B01 仅在本批 Human Review、提交和远端 CI 后开始；不宣告 M2-W08 或 M2 ACCEPTED。

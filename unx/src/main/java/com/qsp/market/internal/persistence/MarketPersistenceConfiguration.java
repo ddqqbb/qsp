@@ -2,6 +2,9 @@ package com.qsp.market.internal.persistence;
 
 import com.qsp.common.time.QspClock;
 import com.qsp.market.api.MarketQueryService;
+import com.qsp.market.api.MarketStatusQueryService;
+import com.qsp.market.application.CurrentMarketStatusQueryService;
+import com.qsp.market.application.MarketSubscriptionCatalog;
 import com.qsp.market.application.MarketKlineRepository;
 import com.qsp.market.application.LiveClosedEventGate;
 import com.qsp.market.application.MarketLiveRuntimeState;
@@ -28,6 +31,17 @@ public class MarketPersistenceConfiguration {
     @Bean
     MarketQueryService marketQueryService(MarketKlineRepository repository) {
         return new PostgresMarketQueryService(repository);
+    }
+
+    @Bean MarketStatusQueryService marketStatusQueryService(MarketKlineRepository repository,
+            MarketLiveRuntimeState runtime, MarketReadinessEvaluator evaluator,
+            MarketSubscriptionCatalog catalog) {
+        return new CurrentMarketStatusQueryService(repository, runtime, evaluator, catalog);
+    }
+
+    @Bean MarketReadMetrics marketReadMetrics(MarketSubscriptionCatalog catalog,
+            MarketStatusQueryService statuses, MeterRegistry meters) {
+        return new MarketReadMetrics(catalog, statuses, meters);
     }
 
     @Bean MarketReadinessEvaluator marketReadinessEvaluator(QspClock clock, MarketFreshnessEvaluator freshness) {

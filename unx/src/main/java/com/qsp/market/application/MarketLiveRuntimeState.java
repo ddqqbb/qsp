@@ -4,6 +4,7 @@ import com.qsp.market.api.MarketConnectionState;
 import com.qsp.market.api.MarketReadiness;
 import com.qsp.market.domain.KlineKey;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,6 +27,21 @@ public final class MarketLiveRuntimeState implements LiveClosedEventGate {
     public Slot slot(MarketSubscription subscription) {
         return slots.computeIfAbsent(subscription, ignored -> new Slot());
     }
+
+    /** A GET can observe a missing slot without creating or changing runtime state. */
+    public Snapshot snapshot(MarketSubscription subscription) {
+        Slot slot = slots.get(subscription);
+        if (slot == null) return new Snapshot(MarketConnectionState.DISCONNECTED,
+                MarketRecoveryState.STARTING, null, null, null, false, null);
+        synchronized (slot) {
+            return new Snapshot(slot.connection, slot.state, slot.report, slot.reconciliation,
+                    slot.boundary, slot.stopped, slot.lastMessageReceivedAt);
+        }
+    }
+
+    public record Snapshot(MarketConnectionState connection, MarketRecoveryState recovery,
+            MarketGapReport report, MarketReconciliationResult reconciliation,
+            KlineKey boundary, boolean stopped, Instant lastMessageReceivedAt) { }
 
     @Override
     public boolean allows(MarketKlineEnvelope envelope) {
@@ -78,6 +94,7 @@ public final class MarketLiveRuntimeState implements LiveClosedEventGate {
         int reconciliationRestarts;
         boolean running;
         boolean stopped;
+        Instant lastMessageReceivedAt;
 
         public synchronized MarketConnectionState connection() { return connection; }
         public synchronized MarketRecoveryState state() { return state; }

@@ -22,6 +22,10 @@ public final class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.CONFLICT, "CONFLICT", "Request conflicts with current state");
     }
 
+    public static ApiException validationFailed() {
+        return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Request validation failed");
+    }
+
     public HttpStatus status() {
         return status;
     }

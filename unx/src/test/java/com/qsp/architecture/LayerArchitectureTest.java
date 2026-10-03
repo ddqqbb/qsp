@@ -43,7 +43,18 @@ class LayerArchitectureTest {
             .that().resideInAPackage("com.qsp.market.api..")
             .should().dependOnClassesThat().resideInAnyPackage(
                     "com.qsp.market.domain..", "com.qsp.market.internal..",
-                    "com.qsp.infrastructure..", "com.qsp.strategy..", "com.qsp.trading..");
+                    "com.qsp.infrastructure..", "com.qsp.strategy..", "com.qsp.trading..",
+                    "com.qsp.account..");
+    private static final ArchRule MARKET_READ_CONTROLLER_NO_SIDE_EFFECT_PORTS = noClasses()
+            .that().haveSimpleName("MarketReadController")
+            .should().dependOnClassesThat(resideInAnyPackage(
+                    "com.qsp.market.internal.persistence..", "com.qsp.market.internal.binance..",
+                    "com.qsp.infrastructure.jooq..", "org.jooq..")
+                    .or(simpleNameEndingWith("MarketKlineRepository"))
+                    .or(simpleNameEndingWith("MarketHistoryGateway"))
+                    .or(simpleNameEndingWith("MarketStreamGateway"))
+                    .or(simpleNameEndingWith("MarketRecoveryCoordinator"))
+                    .or(simpleNameEndingWith("ApplicationEventPublisher")));
     private static final ArchRule MARKET_NO_STRATEGY_OR_TRADING = noClasses()
             .that().resideInAPackage("com.qsp.market..")
             .should().dependOnClassesThat().resideInAnyPackage("com.qsp.strategy..", "com.qsp.trading..");
@@ -123,6 +134,7 @@ class LayerArchitectureTest {
                 DOMAIN_NO_WEB, DOMAIN_NO_SERVLET, DOMAIN_NO_JOOQ, APPLICATION_API_WEB_NO_JOOQ,
                 DOMAIN_NO_INFRASTRUCTURE, MARKET_DOMAIN_ONLY_USES_JDK_AND_OWN_DOMAIN,
                 MARKET_API_NO_PRIVATE_OR_OTHER_BUSINESS_MODULES, MARKET_NO_STRATEGY_OR_TRADING,
+                MARKET_READ_CONTROLLER_NO_SIDE_EFFECT_PORTS,
                 MARKET_APPLICATION_NO_PROVIDER_OR_PERSISTENCE, MARKET_INTERNAL_NOT_CROSS_MODULE,
                 BINANCE_NOT_IN_PUBLIC_OR_OTHER_MODULES, BINANCE_MAPPER_HAS_NO_SIDE_EFFECT_DEPENDENCY,
                 BINANCE_WEBSOCKET_HAS_NO_PERSISTENCE_OR_DOWNSTREAM_DEPENDENCY,

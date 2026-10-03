@@ -247,6 +247,29 @@ class MarketKlineRepositoryIT {
     }
 
     @Test
+    void threeCursorPagesPreserveEveryPersistedClosedFactWithoutWriting() {
+        for (int minute = 0; minute < 5; minute++) {
+            repository.write(closed(OPEN.plusSeconds(60L * minute), "1", RECEIVED));
+        }
+        repository.write(open(OPEN.plusSeconds(300), "1", RECEIVED));
+        int before = count();
+        List<Instant> observed = new java.util.ArrayList<>();
+        String cursor = null;
+        for (int pageNumber = 0; pageNumber < 3; pageNumber++) {
+            var page = queryService.closedKlines(new ClosedKlineQuery("BTCUSDT", "1m", OPEN,
+                    OPEN.plusSeconds(360), 2, cursor));
+            observed.addAll(page.items().stream().map(v -> v.openTime()).toList());
+            cursor = page.nextCursor();
+            assertEquals(pageNumber < 2, cursor != null);
+        }
+        assertEquals(List.of(OPEN, OPEN.plusSeconds(60), OPEN.plusSeconds(120),
+                OPEN.plusSeconds(180), OPEN.plusSeconds(240)), observed);
+        assertEquals(OPEN.plusSeconds(240), queryService.latestClosedKline("BTCUSDT", "1m")
+                .orElseThrow().openTime());
+        assertEquals(before, count());
+    }
+
+    @Test
     void cursorCannotCrossContextOrBeTampered() {
         repository.write(closed(OPEN, "1", RECEIVED));
         repository.write(closed(OPEN.plusSeconds(60), "2", RECEIVED));

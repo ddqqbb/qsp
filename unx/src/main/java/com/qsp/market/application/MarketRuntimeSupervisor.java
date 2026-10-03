@@ -98,6 +98,9 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
         boolean recover = false;
         synchronized (slot) {
             if (stopped || slot.stopped) return;
+            if (slot.lastMessageReceivedAt == null || envelope.receivedAt().isAfter(slot.lastMessageReceivedAt)) {
+                slot.lastMessageReceivedAt = envelope.receivedAt();
+            }
             if (fact.state() == KlineState.CLOSED) slot.closedObservations++;
             KlineProcessingPolicy policy = KlineProcessingPolicy.RECOVERY;
             if (slot.connection == MarketConnectionState.CONNECTED
