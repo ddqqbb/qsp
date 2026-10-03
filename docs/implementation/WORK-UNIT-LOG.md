@@ -867,3 +867,36 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | L2/L3 | 获准当前用户上下文 `./mvnw test` 112/112 PASS；`./mvnw verify` 112/112 单元与 39/39 PostgreSQL 18.6 集成 PASS，含 W05、W02、Binance REST/WS、Spring Modulith、Flyway validate 和 jOOQ 一致性 | PASS |
 
 Files: Market Application 四个类型、Market internal freshness 配置两个类型、`application.yml`、两项新测试、架构测试、`MARKET-RECOVERY.md` 和实施跟踪。Deviation: none。Blocker: none。Remaining risk: W07 尚需以持久 CLOSED 查询和可信边界编排 Startup/Gap-fill/重连恢复；W08 尚需最终质量/就绪评估，见 `M2-GAP-01`。下一批 M2-W07-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2-W06 或 M2 ACCEPTED。
+
+### M2-W06-B02 — Human acceptance
+
+Date: 2026-10-03。Human 确认 B02 Human Review PASS、已提交推送为 `96e02f1`，远端 CI PASS。原 B02 实施、环境和测试历史保留。
+
+## M2-W07-B01 — Startup / Gap-Fill Recovery
+
+Date: 2026-10-03
+Source Revision (base): `96e02f1` (`main` = `origin/main`)
+Risk: R3
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: M1 ACCEPTED、M2 IN_PROGRESS，M2-W01 至 M2-W06 各批由 Human 接受；入口工作树 CLEAN。读取 INDEX、15A/15B/15E、03A–03E、12K/12M 相关恢复、时间及测试条款，Market 后端说明、现有 Gateway/Repository/Processor/Gap/Freshness/架构测试与追踪；无 SPEC_CONFLICT。
+
+Scope: Market Application 新增显式 `MarketRecoveryCoordinator`、恢复状态、不可变结果及有界设置。以 `(symbol, interval)` 单飞，重复触发明确 `ALREADY_RUNNING`；从 PostgreSQL 有界 CLOSED 历史和 QspClock 预期边界生成 GapReport，空库只取配置初始窗口。按缺口时间游标分页，每页校验后仅用 `ProcessMarketKlineUseCase(RECOVERY)` 写入；最终重读并重算，完整时停在 `RECONCILING`，失败为 `FAILED`。历史网关失败一次后退出，分类由既有 Market-owned `MarketHistoryException` 提供，不做紧密重试。生产不自动启动恢复、不启用 Live Gate、不引入对账/竞态/Live boundary/Readiness、schema、jOOQ 或跨模块依赖。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | `MarketRecoveryCoordinatorTest` 11 项、`MarketRecoveryPropertiesTest` 1 项单元 PASS；`MarketRecoveryCoordinatorIT` 2 项 PostgreSQL 集成 PASS，覆盖空库、连续、内部/尾部缺口、大缺口多页、部分失败重启、重复、冲突、页数/回看/超时/空页、429/超时/5xx 分类与单飞 | PASS |
+| L2/L3 | 当前用户环境初次 `./mvnw test` 120/120 PASS；补齐窗口边界、配置、大缺口和错误分类测试后最终 `./mvnw verify` 124/124 单元 + 41/41 集成 PASS，含 W06、W05、W04、W03、W02、Spring Modulith、Flyway 和 jOOQ 一致性 | PASS |
+| Initial environment | 默认 shell 为 Java 8，首轮 compile 不能解析既有 Java 文本块；切换 Java 25。受限沙箱首次 Testcontainers 被拒绝访问 Docker socket；获准当前普通用户环境重跑通过，无 sudo/root | ENVIRONMENT_FAILURE |
+
+Files: 新增 Market Application 四个生产类型、内部 recovery 配置两个类型、Coordinator/配置单元与 PostgreSQL 集成测试；修改 `application.yml`、`MARKET-RECOVERY.md` 及实施跟踪。Deviation: none。Blocker: none。Remaining risk: B02 仍须关闭 REST/WS 竞态盲区、对账并建立 Live boundary；B01 仅显式补数、未自动启动或 READY，见 `M2-RECOVERY-01`。Gateway 暂态失败单次退出，见 `M2-RECOVERY-02`。下一批 M2-W07-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2-W07 或 M2 ACCEPTED。
+
+### M2-W07-B01 — Human Review / Rework 1
+
+Date: 2026-10-03。Human Review 指出原 B01 对暂态 REST 历史失败只请求一次，缺少 QSP-03E §49 所需受控有界重试；批次退回 IN_PROGRESS。原 B01 测试与环境失败历史保留，不将原结果追认为正式 ACCEPTED。
+
+Rework 1 Status: COMPLETED_READY_FOR_REVIEW。只对 Market-owned `TIMEOUT/RATE_LIMIT/TEMPORARY_TRANSPORT/SERVER_ERROR` 重试；`CLIENT_REQUEST_ERROR/PROTOCOL_ERROR/MAPPING_ERROR` 不重试。每逻辑页最多 3 次总尝试（含首次），固定 1 秒退避；429 取固定退避与 provider-neutral Retry-After 较大值，封顶 30 秒。QspClock 整轮 2 分钟默认超时优先，等待前、等待后和网关调用后检查。Market 自有 `RecoveryRetryWaiter` 允许测试推进时钟；生产 `TimedRecoveryRetryWaiter` 使用有界可中断等待，不使用 `Thread.sleep`、线程池或任务队列。结果区分逻辑页、网络尝试和重试次数，并保留稳定错误分类；暂态耗尽为 `HISTORY_RETRY_EXHAUSTED`。无 B02、schema/jOOQ、Live Gate 或 Readiness 改动。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：定向单元与 PostgreSQL 集成 PASS，覆盖 TIMEOUT/5xx/transport/429 重试成功、Retry-After 封顶、永久失败不重试、精确尝试预算、超时阻断下一次请求、同页 cursor、先前成功页持久、耗尽后同 Coordinator 再运行及重建后续补数、RECOVERY 零 Live 事件。`./mvnw test` 130/130 PASS；最终 `./mvnw verify` 130/130 单元 + 42/42 集成 PASS，含 W02–W06、Spring Modulith、Flyway 与 jOOQ 一致性。配置测试首次使用的 100000 天仍在纳秒可表示范围，改成 200000 天后通过，归类 TEST_DEFECT；等待中断处理的首次编译因局部 catch 变量重名失败，改名后完整 verify 通过，归类 REGRESSION_CAUSED_BY_BATCH（已修复）。两者均未弱化生产断言。历史 Java/Docker 沙箱 ENVIRONMENT_FAILURE 记录不变。Deviation: none。Blocker: none。B01 待 Human Review；B02 不开始。
