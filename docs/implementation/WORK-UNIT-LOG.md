@@ -1014,3 +1014,9 @@ Date: 2026-10-03。入口 `HEAD=origin/main=c3245a86d2a2be42bf926b652275601f50e2
 硬复核：B02 先前 49 个指标操作盘点已重新映射到当前 46 个 `MarketMetricRecorder` 业务调用点（Timer.Sample 操作合并），46/46 经隔离、0 直接不安全、0 不确定。Processor/Repository/Event/Recovery/Gap/WS/Readiness/REST 故障注入证明指标故障不改变业务事实、结果、事件、恢复/重连/就绪或 HTTP；12 项 §14 指标语义 PASS，Prometheus registry NOT CONFIGURED。QSP-15E 40/40 REQ COVERED，最终验收 85/85 PASS，25/25 拒绝条件 ABSENT；33 项验证矩阵全部 PASS。逐项证据、风险/延期/限制/环境历史与安全范围扫描见 `M2-COMPLETION-REPORT.md` Attempt 3。M2-EXIT-OBS-01/02 当前已解决，前次失败不改写；无当前 Q0 blocker。
 
 Files: 仅 `PROJECT_STATUS.md`、`docs/implementation/MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`、`RISK-REGISTER.md`、`M2-COMPLETION-REPORT.md` 跟踪/证据。无生产、测试、迁移、jOOQ 生成源或配置行为变更；不提交。Known Deviations: none。Remaining limitations: 进程内单飞、运行态 Live boundary、非快照 cursor、生产消费者 registry 部署前置、仅配置订阅、Prometheus 未配置与正式延期项均已明列。结果：`M2-EXIT-B01=COMPLETED_READY_FOR_REVIEW`、`M2=READY_FOR_REVIEW`、`M2=NOT ACCEPTED`、`M3=NOT_STARTED`；下一步仅待 Human Review，不启动 M3。
+
+### M2-EXIT-B01 — Human Milestone Review PASS / post-review tracking
+
+Human 正式决定：`M2-EXIT-B01=ACCEPTED`、`M2=ACCEPTED`；受审源码修订为 `c3245a86d2a2be42bf926b652275601f50e273a3`（`c3245a8`），`M3=NOT_STARTED`。当前入口 HEAD `1a6969b` 是该受审源码之后的纯跟踪/证据文档提交；未把文档提交误当受审源码。Attempt 1 `REWORK_REQUIRED` → M2-REWORK-B01 → Attempt 2 `REWORK_REQUIRED` → M2-REWORK-B02 → Attempt 3 `COMPLETED_READY_FOR_REVIEW` → Human Milestone Review PASS 的原始次序与结论保持不变。M2 的进程内单飞、运行态 Live boundary、非快照 cursor、生产消费者 registry 部署前置、仅配置订阅、未配置 Prometheus 及后续延期责任继续有效。
+
+本次仅作审后实施跟踪定稿，不重跑验证、不修改生产/测试/迁移/jOOQ/配置/正式规格、不启动 M3。M2 无未解决退出阻断；后续可建议 M3 — Deterministic Strategy Runtime，由独立批次启动。

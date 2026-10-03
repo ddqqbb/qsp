@@ -852,3 +852,18 @@ B02 历史盘点为 49 个指标操作语法点（先前 4 已隔离、45 未隔
 ## N3. Git status / diff-check
 
 入口干净且 `HEAD=origin/main=c3245a86d2a2be42bf926b652275601f50e273a3`。收尾执行 `git status`、`git diff --check`、`git diff --name-only`、`git diff`，结果以本批最终复查为准；文档未提交待 Human Review。M2-EXIT-B01 = COMPLETED_READY_FOR_REVIEW；M2 = READY_FOR_REVIEW；M2 = NOT ACCEPTED；M3 = NOT_STARTED。
+
+# Human Milestone Review — 正式接受记录
+
+Human Milestone Review **PASS**。正式决定：`M2-EXIT-B01 = ACCEPTED`，`M2 = ACCEPTED`，`M3 = NOT_STARTED`。接受对象是源码修订 `c3245a86d2a2be42bf926b652275601f50e273a3`（`c3245a8`）；审查后跟踪入口 HEAD `1a6969b` 是纯文档提交，不改变受审源码身份。本段为审后决定，不回写 Attempt 1/2/3 的当时结论。
+
+| 顺序 | 阶段 | 当时结论 |
+|---:|---|---|
+| 1 | Exit Attempt 1（`0246fd9`） | REWORK_REQUIRED；§14 指标缺口 |
+| 2 | M2-REWORK-B01（`3a1e4a5`） | Human ACCEPTED；指标补齐 |
+| 3 | Exit Attempt 2（`3a1e4a5`） | REWORK_REQUIRED；指标故障隔离缺口 |
+| 4 | M2-REWORK-B02（`c3245a8`） | Human ACCEPTED；故障隔离 |
+| 5 | Exit Attempt 3（`c3245a8`） | COMPLETED_READY_FOR_REVIEW；新鲜验证与完整矩阵通过 |
+| 6 | Human Milestone Review（受审源码 `c3245a8`） | PASS；M2-EXIT-B01 和 M2 正式 ACCEPTED |
+
+当前 M2 退出阻断：无。Attempt 3 的 164/164 Surefire、55/55 Failsafe、40 项需求、85 项验收、25 项拒绝条件证据及环境失败历史保持不变。进程内恢复单飞、运行态 Live boundary、非快照 cursor、正式消费者 publication registry 部署前置、仅配置订阅、未配置 Prometheus registry，以及 governed CLOSED repair、retention/archive、多交易所的后续责任均保持原记录。下一里程碑可建议 M3 — Deterministic Strategy Runtime；本次未启动，状态仍 `NOT_STARTED`。
