@@ -55,7 +55,8 @@ class ProcessMarketKlineUseCaseIT {
         context.registerBean(MarketKlineRepository.class,
                 () -> new JooqMarketKlineRepository(dsl, manager, () -> OPEN.plusSeconds(90), meters));
         context.registerBean(ProcessMarketKlineUseCase.class,
-                () -> new ProcessMarketKlineUseCase(context.getBean(MarketKlineRepository.class), meters));
+                () -> new ProcessMarketKlineUseCase(context.getBean(MarketKlineRepository.class), meters,
+                        ignored -> false, event -> { }, () -> OPEN.plusSeconds(90)));
         context.refresh();
         processor = context.getBean(ProcessMarketKlineUseCase.class);
         assertTrue(AopUtils.isAopProxy(processor));

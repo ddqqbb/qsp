@@ -1,11 +1,15 @@
 package com.qsp.market.application;
 
+import com.qsp.common.time.QspClock;
+import com.qsp.market.api.KlineClosedEvent;
 import com.qsp.market.domain.KlineProcessingPolicy;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.util.Objects;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Single Market application ingestion boundary; transition decisions belong to the repository. */
@@ -13,10 +17,17 @@ public class ProcessMarketKlineUseCase {
     private static final Logger LOG = LoggerFactory.getLogger(ProcessMarketKlineUseCase.class);
     private final MarketKlineRepository repository;
     private final MeterRegistry meters;
+    private final LiveClosedEventGate liveClosedEventGate;
+    private final ApplicationEventPublisher events;
+    private final QspClock clock;
 
-    public ProcessMarketKlineUseCase(MarketKlineRepository repository, MeterRegistry meters) {
+    public ProcessMarketKlineUseCase(MarketKlineRepository repository, MeterRegistry meters,
+            LiveClosedEventGate liveClosedEventGate, ApplicationEventPublisher events, QspClock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.meters = Objects.requireNonNull(meters);
+        this.liveClosedEventGate = Objects.requireNonNull(liveClosedEventGate);
+        this.events = Objects.requireNonNull(events);
+        this.clock = Objects.requireNonNull(clock);
     }
 
     @Transactional
@@ -54,8 +65,27 @@ public class ProcessMarketKlineUseCase {
             case CLOSED_CONFLICT -> { action = KlineProcessingAction.REJECTED; reason = KlineProcessingReasonCode.CLOSED_DATA_CONFLICT; }
             default -> throw new IllegalStateException("Unmapped repository Kline outcome");
         }
+        boolean eventCreated = false;
+        String suppression = null;
+        if (!write.firstCloseTransition()) {
+            suppression = "NOT_FIRST_CLOSE";
+        } else if (policy != KlineProcessingPolicy.LIVE) {
+            suppression = "POLICY_NOT_LIVE";
+        } else if (!liveClosedEventGate.allows(envelope)) {
+            suppression = "LIVE_GATE_DENIED";
+        } else {
+            var kline = envelope.kline();
+            events.publishEvent(new KlineClosedEvent(UUID.randomUUID(), kline.symbol().value(),
+                    kline.interval().externalValue(), kline.openTime(), kline.closeTime(), clock.now(),
+                    UUID.fromString(envelope.correlationId())));
+            meters.counter("qsp.market.kline.closed_events.created").increment();
+            eventCreated = true;
+        }
+        if (suppression != null) {
+            meters.counter("qsp.market.kline.closed_events.suppressed", "reason", suppression).increment();
+        }
         var result = new KlineProcessingResult(write.key(), action, write.previousState(), write.currentState(),
-                true, write.changed(), write.firstCloseTransition(), false, reason,
+                true, write.changed(), write.firstCloseTransition(), eventCreated, reason,
                 policy, envelope.source(), envelope.channel(), envelope.receivedAt(), envelope.correlationId());
         meters.counter("qsp.market.kline.processed", "policy", policy.name(), "action", action.name()).increment();
         switch (write.outcome()) {

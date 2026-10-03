@@ -1,4 +1,9 @@
 spring:
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
   autoconfigure:
     exclude: []
   datasource:

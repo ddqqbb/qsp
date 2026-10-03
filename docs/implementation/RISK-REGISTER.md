@@ -26,6 +26,7 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | M2-BINANCE-REST-01 | REST 行本身没有 WS `x` 关闭标志；若未来编排方提供错误的确认历史边界，会把未完成 Candle 当作 CLOSED | M2-W07 及调用方 | OPEN / 非 B02 阻塞 | B02 将 `toExclusive` 定义为调用方确认的历史关闭边界，筛除 `closeTime >= toExclusive` 的行；本地 mock 覆盖边界/当前 Candle。W07 编排方须证明传入边界真实可信，不能以本机时间或请求成功代替确认 |
 | M2-BINANCE-WS-01 | B01 只建立初次连接并手动订阅，异常断线后尚无自动 reconnect/resubscribe；长时间失联时无法自行恢复 | M2-W04-B02 | CLOSED：B02 已获 Human ACCEPTED | 有界重连预算、退避抖动、代次保护、退订/关闭取消和 mock 测试通过；保持 `CONNECTED != READY` |
 | M2-BINANCE-WS-02 | 传输重连后可能遗漏 CLOSED Kline，不能因 `CONNECTED` 直接恢复 MarketReadiness | M2-W07 | OPEN / 非 B02 阻塞 | B02 仅上报 `RECONNECTING → CONNECTED`；W07 须做 gap 检查、REST 恢复与对账后评估 Readiness |
-| M2-PROCESS-01 | B01 已能将 RECOVERY/IMPORT/REPLAY 历史 CLOSED 持久化，但正式 KlineClosedEvent 创建、事务发布及 Live 边界尚未实现 | M2-W05-B02 / M2-W07 | OPEN / 非 B01 阻塞 | B01 所有结果 `closedEventCreated=false`；B02 实现事务事件，W07 实现恢复后的 live boundary，不把历史首次关闭视为新鲜 Live 触发 |
+| M2-PROCESS-01 | B01 已能将 RECOVERY/IMPORT/REPLAY 历史 CLOSED 持久化，但正式 KlineClosedEvent 创建、事务发布及 Live 边界尚未实现 | M2-W05-B02 / M2-W07 | PARTIALLY CLOSED：B02 事务发布已验证，Live 边界仍待 W07 | B02 使用 Repository 首次关闭、LIVE policy 与显式 Gate；当前生产 Gate 安全拒绝。W07 实现恢复后的 live boundary，不把历史首次关闭视为新鲜 Live 触发 |
+| M2-EVENT-01 | Spring Modulith 发布登记按事务监听器建记录；当前尚无生产消费者，W07/W08 之前 Gate 安全拒绝；未来数据库环境须启用 JDBC Registry 与框架表 | M2-W05-B02 / 后续消费者批次 | OPEN / 非 B02 阻塞 | PostgreSQL 测试监听器已验证提交、回滚、失败后未完成记录及至少一次合同；未来消费者须采用事务监听器并按 Kline 自然键幂等，W07 接入真实 Gate，未来数据库 profile 显式启用事件自动配置 |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。

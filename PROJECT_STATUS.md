@@ -3,7 +3,7 @@
 Current Milestone: M2 — Market Data Foundation
 State: IN_PROGRESS（M1 已获 Human ACCEPTED）
 Current Work Unit: M2-W05 — Kline Processing & Closed Event
-Current Batch: M2-W05-B01 — ProcessMarketKlineUseCase
+Current Batch: M2-W05-B02 — Transactional KlineClosedEvent
 Batch Status: COMPLETED_READY_FOR_REVIEW（待 Human Review）
 M0 Accepted Revision: 61c58ba7b5e43cbe5a4340204e8be04477baf58c
 M1-W01 Accepted Revision: ed5304354510c2f622f065cfeadf8f91d23782a5
@@ -23,22 +23,23 @@ M2-W03-B01 Accepted Revision: 4715c8a（Human Review PASS；已推送；远端 C
 M2-W03-B02 Accepted Revision: dac08d9（Human Review PASS；已推送；远端 CI PASS，Human 于本批入口确认）
 M2-W04-B01 Accepted Revision: bf0e913（Human Review PASS；已推送；远端 CI PASS，Human 于本批入口确认）
 M2-W04-B02 Accepted Revision: 387aa9d（Human Review PASS；已推送；远端 CI PASS，Human 于本批入口确认）
-Working Tree: M2-W05-B01 入口 CLEAN、HEAD `387aa9d` 与 origin/main 一致；本批改动未提交，待 Human Review
+M2-W05-B01 Accepted Revision: 914ce23（Human Review PASS；已推送；远端 CI PASS，Human 于本批入口确认）
+Working Tree: M2-W05-B02 入口 CLEAN、HEAD `914ce23` 与 origin/main 一致；本批改动未提交，待 Human Review
 
 Accepted Milestones: M0（Human；revision 61c58ba7b5e43cbe5a4340204e8be04477baf58c）；M1（Human；revision 45cc5989d4419c85abe7265ceb860e3575948e2b）
-Blocked: none for M2-W05-B01。历史 M1-EXIT Attempt 1 缺口及环境失败记录保留于 WORK-UNIT-LOG 与完成报告。
-Latest Verification: 2026-10-02 — M2-W05-B01 Java 25.0.3；处理器映射/策略/失败、架构和 PostgreSQL 18.6 定向 PASS；`test` 89/89、最终 `verify` 90/90 单元与 34/34 集成 PASS，含 W02 Repository、Binance REST/WS、Spring Modulith、Flyway validate 和 jOOQ 一致性。沙箱 Docker socket 与本地 mock 端口失败历史保留，获准当前用户环境重跑通过。
+Blocked: none for M2-W05-B02。历史 M1-EXIT Attempt 1 缺口及环境失败记录保留于 WORK-UNIT-LOG 与完成报告。
+Latest Verification: 2026-10-03 — M2-W05-B02 Java 25.0.3；事务事件与 PostgreSQL 18.6 定向 PASS；`test` 92/92、`verify` 92/92 单元与 39/39 集成 PASS，含 W05-B01、W02 Repository、Binance REST/WS、Spring Modulith、Flyway validate 和 jOOQ 一致性。受限沙箱 Maven 缓存失败后获准当前用户环境通过；本批测试及自动配置修正历史见 WORK-UNIT-LOG。
 Review: M1 Human Review PASS，正式 ACCEPTED revision `45cc5989d4419c85abe7265ceb860e3575948e2b`。M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW；环境与失败历史不变。
 
 Known Limitations:
 
-- 后端已有 `market_kline` schema、生产 Repository、原子转换、只读查询、Binance REST 历史单页网关与 WebSocket 有界自动重连/重订网关；已有 ProcessMarketKlineUseCase；尚无 Closed Event 发布或业务 Endpoint。W07 的技术表 `http_idempotency_record` 仍只承担 HTTP 幂等基础。正式资源/操作 API 与 OpenAPI 合同留待对应批次。
+- 后端已有 `market_kline` schema、生产 Repository、原子转换、只读查询、Binance REST 历史单页网关与 WebSocket 有界自动重连/重订网关；已有 ProcessMarketKlineUseCase 和事务性 Closed Event 发布能力。生产 Live Gate 在 W07 接入恢复/Live boundary 前安全拒绝；尚无生产消费者或业务 Endpoint。W07 的技术表 `http_idempotency_record` 仍只承担 HTTP 幂等基础。正式资源/操作 API 与 OpenAPI 合同留待对应批次。
 - 后端默认启动不连接数据库；`local` profile 连接 Compose PostgreSQL。M2-W02-B01 已用一次性 PostgreSQL 18.6 验证 V003、NUMERIC/TIMESTAMPTZ、约束、索引及 jOOQ 模型。
 - 前端目前仅有 bootstrap 构建页；W06 已加入构建身份、Vite manifest 与产物完整性自动验证。完整 Release 治理不属于 M0。
 - PostgreSQL 18.6 / Redis 8.10.2 Compose 已验证，当前容器按 W04 规范停止，PostgreSQL 本地命名卷保留。
 - W01–W06 的模块、QspClock、DecimalString、Flyway/jOOQ、Servlet 请求上下文与错误基线继续通过回归。W07 完成 PostgreSQL `LOCAL_ATOMIC` HTTP 幂等；`DOMAIN_RECOVERABLE` 和 `EXTERNAL_AMBIGUOUS` 仅定义契约，不执行或恢复。Actor/RBAC、业务 Endpoint、OpenAPI 与后续持久清理尚未引入。
 
-Next: M2-W05-B02（Transactional KlineClosedEvent），仅在 M2-W05-B01 Human Review 后执行。M3 及以后保持 NOT_STARTED。
+Next: M2-W06-B01（Gap Detector），仅在 M2-W05-B02 Human Review 后执行。M3 及以后保持 NOT_STARTED。
 
 执行队列以 [WORK-QUEUE](docs/implementation/WORK-QUEUE.md) 为准；
 验证明细见 [WORK-UNIT-LOG](docs/implementation/WORK-UNIT-LOG.md)。

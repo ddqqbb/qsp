@@ -3,10 +3,12 @@ package com.qsp.market.application;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.market.domain.*;
+import com.qsp.market.api.KlineClosedEvent;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -43,7 +45,9 @@ class ProcessMarketKlineUseCaseTest {
             repository.result = new KlineWriteResult(envelope.kline().key(), test.previous, test.current, test.outcome);
             {
                 var meters = new SimpleMeterRegistry();
-                var actual = new ProcessMarketKlineUseCase(repository, meters).process(envelope, KlineProcessingPolicy.LIVE);
+                var published = new ArrayList<KlineClosedEvent>();
+                var actual = processor(repository, meters, ignored -> false, published)
+                        .process(envelope, KlineProcessingPolicy.LIVE);
                 assertEquals(test.action, actual.action());
                 assertEquals(test.reason, actual.reasonCode());
                 assertEquals(test.previous, actual.previousState());
@@ -53,6 +57,7 @@ class ProcessMarketKlineUseCaseTest {
                 assertEquals(test.changed, actual.changed());
                 assertEquals(test.firstClose, actual.firstCloseTransition());
                 assertFalse(actual.closedEventCreated());
+                assertTrue(published.isEmpty());
                 assertEquals(envelope.source(), actual.source());
                 assertEquals(envelope.channel(), actual.channel());
                 assertEquals(envelope.receivedAt(), actual.receivedAt());
@@ -75,7 +80,7 @@ class ProcessMarketKlineUseCaseTest {
                     KlineWriteResult.Outcome.INSERTED_CLOSED);
             {
                 var meters = new SimpleMeterRegistry();
-                var result = new ProcessMarketKlineUseCase(repository, meters).process(envelope, policy);
+                var result = processor(repository, meters, ignored -> false, new ArrayList<>()).process(envelope, policy);
                 assertEquals(policy, result.policy());
                 assertTrue(result.firstCloseTransition());
                 assertFalse(result.closedEventCreated());
@@ -89,7 +94,7 @@ class ProcessMarketKlineUseCaseTest {
         var repository = new StubRepository();
         {
                 var meters = new SimpleMeterRegistry();
-            var processor = new ProcessMarketKlineUseCase(repository, meters);
+            var processor = processor(repository, meters, ignored -> false, new ArrayList<>());
             assertEquals(KlineProcessingReasonCode.INVALID_KLINE,
                     assertThrows(KlineProcessingException.class,
                             () -> processor.process(null, KlineProcessingPolicy.LIVE)).reasonCode());
@@ -113,7 +118,7 @@ class ProcessMarketKlineUseCaseTest {
         repository.result = new KlineWriteResult(envelope.kline().key(), KlineState.CLOSED,
                 KlineState.CLOSED, KlineWriteResult.Outcome.CLOSED_CONFLICT);
         var meters = new SimpleMeterRegistry();
-        new ProcessMarketKlineUseCase(repository, meters).process(envelope, KlineProcessingPolicy.REPLAY);
+        processor(repository, meters, ignored -> false, new ArrayList<>()).process(envelope, KlineProcessingPolicy.REPLAY);
         assertEquals(1, meters.get("qsp.market.kline.conflicts").counter().count());
         assertEquals(1, meters.get("qsp.market.kline.rejected")
                 .tag("reason", "CLOSED_DATA_CONFLICT").counter().count());
@@ -133,6 +138,62 @@ class ProcessMarketKlineUseCaseTest {
                 OPEN, OPEN.plusSeconds(60), one, one, one, one, one, one, 1, one, one, state, null);
         return new MarketKlineEnvelope(kline, MarketDataSource.BINANCE, MarketDataChannel.REST,
                 RECEIVED, CORRELATION);
+    }
+
+    @Test
+    void allowedFirstLiveClosePublishesMappedEventAndOtherPoliciesCannot() {
+        var repository = new StubRepository();
+        var envelope = envelope(KlineState.CLOSED);
+        repository.result = new KlineWriteResult(envelope.kline().key(), null, KlineState.CLOSED,
+                KlineWriteResult.Outcome.INSERTED_CLOSED);
+        var published = new ArrayList<KlineClosedEvent>();
+        var meters = new SimpleMeterRegistry();
+        var processor = processor(repository, meters, ignored -> true, published);
+        var live = processor.process(envelope, KlineProcessingPolicy.LIVE);
+        assertTrue(live.closedEventCreated());
+        assertEquals(1, published.size());
+        var event = published.getFirst();
+        assertNotNull(event.eventId());
+        assertEquals("BTCUSDT", event.symbol());
+        assertEquals("1m", event.interval());
+        assertEquals(OPEN, event.openTime());
+        assertEquals(OPEN.plusSeconds(60), event.closeTime());
+        assertEquals(RECEIVED.plusSeconds(70), event.occurredAt());
+        assertEquals(UUID.fromString(CORRELATION), event.correlationId());
+        for (var policy : List.of(KlineProcessingPolicy.RECOVERY, KlineProcessingPolicy.IMPORT,
+                KlineProcessingPolicy.REPLAY)) {
+            assertFalse(processor.process(envelope, policy).closedEventCreated());
+        }
+        assertEquals(1, published.size());
+        assertEquals(1, meters.get("qsp.market.kline.closed_events.created").counter().count());
+    }
+
+    @Test
+    void gateCannotPromoteDuplicateOrConflictingClose() {
+        var repository = new StubRepository();
+        var envelope = envelope(KlineState.CLOSED);
+        var published = new ArrayList<KlineClosedEvent>();
+        var gateCalls = new java.util.concurrent.atomic.AtomicInteger();
+        var processor = processor(repository, new SimpleMeterRegistry(), ignored -> {
+            gateCalls.incrementAndGet();
+            return true;
+        }, published);
+        for (var outcome : List.of(KlineWriteResult.Outcome.DUPLICATE_CLOSED,
+                KlineWriteResult.Outcome.CLOSED_CONFLICT, KlineWriteResult.Outcome.OPEN_AFTER_CLOSED,
+                KlineWriteResult.Outcome.INSERTED_OPEN)) {
+            var current = outcome == KlineWriteResult.Outcome.INSERTED_OPEN ? KlineState.OPEN : KlineState.CLOSED;
+            repository.result = new KlineWriteResult(envelope.kline().key(),
+                    outcome == KlineWriteResult.Outcome.INSERTED_OPEN ? null : KlineState.CLOSED, current, outcome);
+            assertFalse(processor.process(envelope, KlineProcessingPolicy.LIVE).closedEventCreated());
+        }
+        assertEquals(0, gateCalls.get());
+        assertTrue(published.isEmpty());
+    }
+
+    private static ProcessMarketKlineUseCase processor(StubRepository repository, SimpleMeterRegistry meters,
+            LiveClosedEventGate gate, List<KlineClosedEvent> published) {
+        return new ProcessMarketKlineUseCase(repository, meters, gate, event -> published.add((KlineClosedEvent) event),
+                () -> RECEIVED.plusSeconds(70));
     }
 
     private record Case(KlineWriteResult.Outcome outcome, KlineState previous, KlineState current,

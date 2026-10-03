@@ -794,3 +794,29 @@ Verification（Java 25.0.3、PostgreSQL 18.6）：
 | Initial L1/L3 | 受限沙箱 Docker socket 和本地 mock 端口被拒；获准当前用户上下文重跑通过 | ENVIRONMENT_FAILURE |
 
 Files: 新增五个 Market Application 生产类型、两个处理器测试、`MARKET-KLINE-PROCESSING.md`；修改 Market 持久化配置、架构测试和实施跟踪。Deviation: none。Blocker: none。Remaining risk: 正式 Closed Event 与 Live 边界仍由 B02/W07 实现，见 `M2-PROCESS-01`。下一批 M2-W05-B02 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
+
+### M2-W05-B01 — Human acceptance
+
+Date: 2026-10-03。Human 确认 B01 Human Review PASS、已提交推送为 `914ce23`，远端 CI PASS。原 B01 实施、环境和测试历史保留。
+
+## M2-W05-B02 — Transactional KlineClosedEvent
+
+Date: 2026-10-03
+Source Revision (base): `914ce23` (`main` = `origin/main`)
+Risk: R2
+Status: COMPLETED_READY_FOR_REVIEW
+
+Entry: M1 ACCEPTED、M2 IN_PROGRESS，M2-W01-B01 至 M2-W05-B01 均由 Human 接受。入口工作树 CLEAN。读取 INDEX、15A/15B/15E、03A–03E 相关边界、12K/12M、Market 实现文档及事件/处理器/Repository/Clock/事务测试；检查 Spring Modulith 2.1.1 实际依赖和官方机制。无 SPEC_CONFLICT。
+
+Scope: 复用 `market.api.KlineClosedEvent`。处理器仅在 Repository 首次持久 CLOSED、显式 LIVE policy、Market 自有 Gate 放行时，在现有 `@Transactional` 边界内通过 `ApplicationEventPublisher` 发布。事件映射规范 symbol/interval、Market open/close time、QspClock occurredAt 和入口 correlation UUID。生产 Gate 在 W07 恢复/Live boundary 接线前安全拒绝。引入 Spring Modulith 2.1.1 JDBC Publication Registry，local 数据库 profile 初始化其框架表；无数据库默认启动隔离事件 JDBC 自动配置。`closedEventCreated` 表示本次已交给事务发布机制，不表示最终提交或消费完成。无 Market 自制 outbox、schema migration、Strategy/Trading、Gap、Recovery 或 Readiness 实现。
+
+Verification（Java 25.0.3、PostgreSQL 18.6）：
+
+| Level | Command / result | Classification |
+|---|---|---|
+| L1 | 单元映射/Gate/策略/重复冲突、PostgreSQL + Spring Modulith 5 项事务集成 PASS；覆盖 OPEN→CLOSED、直接 CLOSED、并发唯一创建、发布后强制回滚、RECOVERY/IMPORT/REPLAY 抑制、消费者失败保留 Market 行及未完成记录 | PASS |
+| L2/L3 | `./mvnw test` — 92/92 PASS；`./mvnw verify` — 92/92 单元 + 39/39 集成 PASS，含 W05-B01、W02 Repository、Binance REST/WS、Spring Modulith 模块检查、Flyway validate 和 jOOQ 一致性 | PASS |
+| Initial environment | 默认 shell 为 Java 8；设 Java 25 后通过。受限沙箱 Maven 缓存不可写，获准当前用户环境获取 Modulith 依赖及运行 Testcontainers，无 sudo/root | ENVIRONMENT_FAILURE |
+| Initial test/config | 测试监听器 Spring 代理不能直接读取目标字段；Boot local 测试上下文未自动执行 Flyway，改为测试显式迁移；Modulith 2.1.1 吞并记录监听器异常，按真实语义断言未完成记录；新增 JDBC starter 最初影响无数据库启动，随后隔离默认自动配置。均修正并通过全量门禁 | TEST_DEFECT / REGRESSION_CAUSED_BY_BATCH（已修复） |
+
+Files: Market 处理器、Gate、持久化配置、Maven 依赖、默认/local 应用配置、两个既有处理器测试、新事务集成测试、Market 处理文档和实施跟踪。Deviation: none。Blocker: none。Remaining risk: W07 仍需接入真实 Live boundary；未来事务消费者须按自然键幂等并治理 Registry 未完成/已完成记录，见 `M2-EVENT-01`。下一批 M2-W06-B01 仅在 Human Review 后开始；本批不提交，不宣告 M2 ACCEPTED。
