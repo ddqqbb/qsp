@@ -978,3 +978,29 @@ Date: 2026-10-03。Human 确认 Exit 决定为 REWORK_REQUIRED，并批准将盘
 验证：Java Temurin 25.0.4、PostgreSQL 18.6。定向处理/恢复/WS/运行态配置及 PostgreSQL 恢复测试 PASS；最终 `./mvnw test` 156/156 PASS；最终 `./mvnw verify` 156/156 Surefire、53/53 Failsafe PASS，包含 Spring Modulith/架构、WebSocket、Gap/Freshness、Recovery/重试/重启、对账/Live 边界、Readiness、Read API、事件、持久化/并发、Flyway V001–V003 与 jOOQ 一致性。最终日志：`/tmp/qsp-m2-rework-test-final.log`、`/tmp/qsp-m2-rework-verify-final.log`。前次 Exit 文档写 169 Surefire，但其原始成功日志 `/tmp/qsp-m2-exit-verify-approved.log` 的实际汇总是 153；本批增加三项测试后为 156，保留原报告并记录此核对差异。受限 shell 首轮选中 Java 8 导致编译失败；切至 Java 25 后通过。受限 sandbox 的 Mockito 自附加失败归类 ENVIRONMENT_FAILURE，获准当前用户环境后同一定向测试通过；最终 verify 的首次批准审查超时且未执行命令，重试一次后通过。失败历史保留。
 
 状态：COMPLETED_READY_FOR_REVIEW。原 `M2-EXIT-B01=REWORK_REQUIRED`、`M2=REWORK_REQUIRED`、`M3=NOT_STARTED` 不变；失败 Exit 报告不改为 PASS。本批不重跑 Exit、不提交。Human Review、提交推送且远端 CI green 后，下一批才重做 M2-EXIT-B01。
+
+## M2-EXIT-B01 — Attempt 2（Market Observability Rework 后重审）
+
+Date: 2026-10-03。候选源码 `3a1e4a54561e44ede2968d0e56cce368b6faea9e` (`main`，`HEAD=origin/main`，入口工作树干净)。M1 与 M2-W01..W08 已 Human ACCEPTED；M2-REWORK-B01 已 Human Review PASS、提交推送，远端 CI green 由 Human 交接确认；前次 M2-EXIT-B01 在 `0246fd9` 的 REWORK_REQUIRED 历史保留。Java Red Hat OpenJDK 25.0.3，Maven Wrapper 3.9.14；本次 Testcontainers PostgreSQL 18.6，Redis 未运行。默认 shell 指向 Java 8，命令显式选用 Java 25。
+
+Goal: 仅重跑 M2 Exit 验证、重审 QSP-15E §14/REQ-001..040/最终标准 1..85/拒绝条件 25 项，不新增功能、不启动 M3。状态：**REWORK_REQUIRED**；M2 仍 REWORK_REQUIRED，M3 NOT_STARTED。
+
+新鲜 `cd unx && ./mvnw verify` 首次在受限环境失败：Surefire 156 中 1 failure、16 errors、0 skip，原因是本机 REST/WS mock socket 权限拒绝；Failsafe 未执行，分类 ENVIRONMENT_FAILURE，日志 `/tmp/qsp-m2-exit-rerun-verify.log`。获准当前用户环境原命令重跑 `BUILD SUCCESS`：Surefire **156/156**、Failsafe **53/53**，0 failure/error/skip，含 PostgreSQL 18.6 空库 Flyway V001–V003/validate、jOOQ 生成比较、Market 并发、Mock REST/WS、恢复、事件、Readiness、Read API、Modulith/ArchUnit 与 M0/M1 后端回归；日志 `/tmp/qsp-m2-exit-rerun-verify-approved.log`。没有 sudo/root、H2 替代、Flyway repair、手工 SQL patch 或源码修改。前次 Exit 文档 169 与原始成功日志 153 的历史差异保留，绝不作为本次计数。
+
+静态审查：12 项 §14 逻辑指标语义均可对应当前 Micrometer 名、低基数标签及更新点；无 Prometheus registry，不声称 exporter 名。新增五项有局部指标异常隔离；但旧 `ProcessMarketKlineUseCase` 在事务性写入/事件处理后的旧计数与计时调用没有隔离 `MeterRegistry` 异常，`MarketRuntimeSupervisor` 亦有未隔离旧调用。指标故障可中断 Kline 处理/事务，此性质没有故障注入测试。按 Human 交接的 Exit 硬条件，分类 IMPLEMENTATION_GAP / `M2-EXIT-OBS-02` Q0 BLOCKER；测试绿不能证明故障隔离。Exit 不修生产代码或测试。完整 32 项验证矩阵、12 项指标清单、40 项 REQ、85 项最终标准（#83 FAIL）、25 项拒绝条件（全部 ABSENT）、限制及禁止组件扫描见 M2-COMPLETION-REPORT.md 的 Attempt 2。
+
+Files Modified: `PROJECT_STATUS.md`、`docs/implementation/M2-COMPLETION-REPORT.md`、`MILESTONE-PLAN.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`、`RISK-REGISTER.md`，仅实施证据/跟踪。Known Deviations: none。Remaining risk: 指标异常隔离 Q0 blocker；其他有界限制与部署前置条件见完成报告。下一步应由独立有界 M2 Rework 修复并故障注入验证，随后新鲜重审 Exit；不在本批提交、不自宣 M2 ACCEPTED。
+
+## M2-REWORK-B02 — Market Metric Failure Isolation
+
+Date: 2026-10-03。入口 source revision `3a1e4a54561e44ede2968d0e56cce368b6faea9e`；`git status/diff --check/diff --name-only/diff` 已核对，保留前次 Exit 的六份未提交实施文档：`PROJECT_STATUS.md`、`docs/implementation/M2-COMPLETION-REPORT.md`、`MILESTONE-PLAN.md`、`RISK-REGISTER.md`、`WORK-QUEUE.md`、`WORK-UNIT-LOG.md`。前次 M2-EXIT-B01 Attempt 2 的 REWORK_REQUIRED、156/53 验证及完整矩阵保持不变。本批只处理 Market 指标故障隔离，不重跑 Exit、不启动 M3。
+
+修改前盘点：`unx/src/main/java/com/qsp/market` 中 49 个指标操作语法调用点，4 个已隔离、45 个未隔离，分布于 Processor、RuntimeSupervisor、LiveRuntimeState、RecoveryCoordinator、REST、WebSocket、jOOQ Repository、ReadMetrics 八个文件；四个数据库 Timer 共用一处注册代码。每组指标名、类型、业务相对位置、失败影响与原行号见 `docs/backend/MARKET-OBSERVABILITY.md` 的 B02 盘点。没有已实现的 ingestion-delay、recovery retry/duration/completed 或 DistributionSummary 指标。
+
+实现：新增 Market 范围的 `MarketMetricRecorder`，窄边界隔离 counter 查找/递增、gauge 与稳定 timer 注册、timer 记录，`RuntimeException` 仅来自指标操作；业务调用在 `try/finally` 中独立执行，业务异常原样传播，不捕获 `Error`。警告按固定指标名和操作去重，只记异常类，不记录任意异常消息。无指标重试、持久化、队列、调度或外部服务。既有四个 jOOQ DB operation 与 REST latency 指标仍安全预注册，保留原有“未调用时已存在”的指标合同。§14 十二项指标名称、标签、更新点及计数语义未改。
+
+故障注入：`ThrowingMarketMeterRegistry` 可在 counter/gauge/timer 注册、counter 递增、timer 记录时确定性抛出。Processor 单元测试比较控制组与故障组的结果、写入次数及事件次数，覆盖 received/processed/closed/duplicate/conflict/timer/事件计数，持久化失败仍返回原 `PERSISTENCE_FAILED` cause。Recovery 单元测试覆盖接受运行、终态失败、缺口指标故障及单飞释放；WS reconnect 测试覆盖 gauge/连接态/重连计数故障；Readiness 与 Read Gauge 测试覆盖 assessment 不变、注册失败不触发状态读取；REST mock 测试覆盖请求/延迟/失败指标故障。PostgreSQL 18.6 `KlineClosedEventPublicationIT` 在 CLOSED 指标故障下仍验证 OPEN→CLOSED、ABSENT→CLOSED、回滚、消费者失败、重复，以及新加重复/冲突断言；`MarketKlineRepositoryIT` 验证 Timer 注册/记录故障下事务读写仍成立。
+
+验证：Java 25.0.3、Maven Wrapper 3.9.14、PostgreSQL 18.6。定向单元测试获准环境 PASS；完整 `./mvnw test` Surefire **164/164**、0 failure/error/skip，日志 `/tmp/qsp-m2-rework-b02-test.log`。首次完整 `./mvnw verify` Surefire 164 PASS、Failsafe 55 中 1 failure：数据库计时器改为懒注册违反既有预注册合同，分类 `REGRESSION_CAUSED_BY_BATCH`；保留日志 `/tmp/qsp-m2-rework-b02-verify.log`，恢复安全预注册后最终重跑 `./mvnw verify` **BUILD SUCCESS**，Surefire **164/164**、Failsafe **55/55**、0 failure/error/skip，日志 `/tmp/qsp-m2-rework-b02-verify-final.log`。含 Flyway V001–V003/validate、jOOQ 一致性、Spring Modulith/ArchUnit、Market 并发、Mock REST/WS、恢复/重启、Gap/Freshness、Readiness、Read API、事件和 M0/M1 后端回归。首次定向受限环境 Mockito 自附加失败分类 `ENVIRONMENT_FAILURE`，获准当前用户环境原命令通过；未使用 sudo/root 或削弱主机安全。
+
+状态：`COMPLETED_READY_FOR_REVIEW`。生产行为仅改指标异常隔离；无 HTTP/API、schema/Flyway、jOOQ 生成源、领域/恢复/事件/Readiness 语义变更，无 M3 工作。`M2-EXIT-B01=REWORK_REQUIRED`、`M2=REWORK_REQUIRED`、`M3=NOT_STARTED` 保持。需 Human Review、提交推送、远端 CI green 后另批重跑 Exit。Known Deviations: none。Remaining risk: Human/CI/Exit 尚未完成，不以本批测试自宣 M2 ACCEPTED。

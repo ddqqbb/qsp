@@ -8,6 +8,7 @@ import com.qsp.infrastructure.jooq.generated.tables.records.MarketKlineRecord;
 import com.qsp.market.application.KlineWriteResult;
 import com.qsp.market.application.MarketKlineRepository;
 import com.qsp.market.application.MarketKlineWrite;
+import com.qsp.market.application.MarketMetricRecorder;
 import com.qsp.market.application.MarketPersistenceException;
 import com.qsp.market.domain.KlineKey;
 import com.qsp.market.domain.ClosedKlineFacts;
@@ -16,7 +17,6 @@ import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketKline;
 import com.qsp.market.domain.MarketSymbol;
 import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -33,25 +33,19 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
     private final DSLContext dsl;
     private final TransactionTemplate transaction;
     private final QspClock clock;
-    private final Timer writeTimer;
-    private final Timer findTimer;
-    private final Timer latestTimer;
-    private final Timer rangeTimer;
+    private final MeterRegistry meters;
 
     public JooqMarketKlineRepository(DSLContext dsl, PlatformTransactionManager manager,
             QspClock clock, MeterRegistry meters) {
         this.dsl = Objects.requireNonNull(dsl);
         this.transaction = new TransactionTemplate(Objects.requireNonNull(manager));
         this.clock = Objects.requireNonNull(clock);
-        Objects.requireNonNull(meters);
-        writeTimer = timer(meters, "market.kline.write");
-        findTimer = timer(meters, "market.kline.findByKey");
-        latestTimer = timer(meters, "market.kline.latestClosed");
-        rangeTimer = timer(meters, "market.kline.closedRange");
-    }
-
-    private static Timer timer(MeterRegistry meters, String name) {
-        return Timer.builder("qsp.db.operation").tag("operationName", name).register(meters);
+        this.meters = Objects.requireNonNull(meters);
+        for (String operation : List.of("market.kline.write", "market.kline.findByKey",
+                "market.kline.latestClosed", "market.kline.closedRange")) {
+            MarketMetricRecorder.register("qsp.db.operation", () -> meters.timer("qsp.db.operation",
+                    "operationName", operation));
+        }
     }
 
     private static <T> T safe(Supplier<T> action) {
@@ -66,17 +60,19 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
     @Override
     public Optional<MarketKline> findByKey(KlineKey key) {
         Objects.requireNonNull(key);
-        return safe(() -> findTimer.record(() -> Optional.ofNullable(dsl.selectFrom(MARKET_KLINE)
+        return safe(() -> MarketMetricRecorder.timed(() -> Optional.ofNullable(dsl.selectFrom(MARKET_KLINE)
                 .where(MARKET_KLINE.SYMBOL.eq(key.symbol().value()))
                 .and(MARKET_KLINE.INTERVAL.eq(key.interval().externalValue()))
                 .and(MARKET_KLINE.OPEN_TIME.eq(at(key.openTime())))
-                .fetchOne()).map(MarketKlineRecordMapper::fromRecord)));
+                .fetchOne()).map(MarketKlineRecordMapper::fromRecord),
+                meters, "qsp.db.operation", "operationName", "market.kline.findByKey"));
     }
 
     @Override
     public KlineWriteResult write(MarketKlineWrite command) {
         Objects.requireNonNull(command);
-        return safe(() -> writeTimer.record(() -> transaction.execute(status -> writeLocked(command))));
+        return safe(() -> MarketMetricRecorder.timed(() -> transaction.execute(status -> writeLocked(command)),
+                meters, "qsp.db.operation", "operationName", "market.kline.write"));
     }
 
     private KlineWriteResult writeLocked(MarketKlineWrite command) {
@@ -182,12 +178,13 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
     public Optional<MarketKline> latestClosed(MarketSymbol symbol, MarketInterval interval) {
         Objects.requireNonNull(symbol);
         Objects.requireNonNull(interval);
-        return safe(() -> latestTimer.record(() -> Optional.ofNullable(dsl.selectFrom(MARKET_KLINE)
+        return safe(() -> MarketMetricRecorder.timed(() -> Optional.ofNullable(dsl.selectFrom(MARKET_KLINE)
                 .where(MARKET_KLINE.SYMBOL.eq(symbol.value()))
                 .and(MARKET_KLINE.INTERVAL.eq(interval.externalValue()))
                 .and(MARKET_KLINE.STATE.eq("CLOSED"))
                 .orderBy(MARKET_KLINE.OPEN_TIME.desc()).limit(1).fetchOne())
-                .map(MarketKlineRecordMapper::fromRecord)));
+                .map(MarketKlineRecordMapper::fromRecord),
+                meters, "qsp.db.operation", "operationName", "market.kline.latestClosed"));
     }
 
     @Override
@@ -200,7 +197,7 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
         if (!fromInclusive.isBefore(toExclusive) || limit < 1 || limit > 201) {
             throw new IllegalArgumentException("Invalid bounded Kline range");
         }
-        return safe(() -> rangeTimer.record(() -> dsl.selectFrom(MARKET_KLINE)
+        return safe(() -> MarketMetricRecorder.timed(() -> dsl.selectFrom(MARKET_KLINE)
                 .where(MARKET_KLINE.SYMBOL.eq(symbol.value()))
                 .and(MARKET_KLINE.INTERVAL.eq(interval.externalValue()))
                 .and(MARKET_KLINE.STATE.eq("CLOSED"))
@@ -209,6 +206,7 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
                 .and(afterOpenTime == null ? org.jooq.impl.DSL.trueCondition()
                         : MARKET_KLINE.OPEN_TIME.gt(at(afterOpenTime)))
                 .orderBy(MARKET_KLINE.OPEN_TIME.asc()).limit(limit)
-                .fetch(MarketKlineRecordMapper::fromRecord)));
+                .fetch(MarketKlineRecordMapper::fromRecord),
+                meters, "qsp.db.operation", "operationName", "market.kline.closedRange"));
     }
 }

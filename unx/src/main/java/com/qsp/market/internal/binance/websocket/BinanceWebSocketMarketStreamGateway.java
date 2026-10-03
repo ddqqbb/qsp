@@ -3,6 +3,7 @@ package com.qsp.market.internal.binance.websocket;
 import com.qsp.common.time.QspClock;
 import com.qsp.market.api.MarketConnectionState;
 import com.qsp.market.application.MarketKlineEnvelope;
+import com.qsp.market.application.MarketMetricRecorder;
 import com.qsp.market.application.MarketStreamGateway;
 import com.qsp.market.application.MarketStreamListener;
 import com.qsp.market.application.MarketSubscription;
@@ -94,8 +95,9 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
         }
         backoff = new ReconnectBackoff(properties.getReconnectInitialDelay(),
                 properties.getReconnectMaxDelay(), properties.getReconnectJitterRatio(), random);
-        Gauge.builder("qsp.market.binance.websocket.active_subscriptions", sessions, Map::size)
-                .register(meters);
+        MarketMetricRecorder.register("qsp.market.binance.websocket.active_subscriptions",
+                () -> Gauge.builder("qsp.market.binance.websocket.active_subscriptions", sessions, Map::size)
+                        .register(meters));
     }
 
     @Override
@@ -128,9 +130,9 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
             session.pending = null;
             if (retry) {
                 session.attempts++;
-                meters.counter("qsp.market.binance.websocket.reconnect_attempts").increment();
+                MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.reconnect_attempts");
             }
-            meters.counter("qsp.market.binance.websocket.connection_attempts").increment();
+            MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.connection_attempts");
             try {
                 CompletableFuture<WebSocket> future = connector.connect(session.endpoint,
                         properties.getConnectTimeout(), physical);
@@ -158,7 +160,7 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
             disconnectPhysical(session, physical);
             if (recoverable && (session.state == MarketConnectionState.CONNECTED
                     || session.state == MarketConnectionState.RECONNECTING)) {
-                meters.counter("qsp.market.binance.websocket.reconnect_failures", "reason", reason).increment();
+                MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.reconnect_failures", "reason", reason);
                 schedule(session, reason);
             } else {
                 terminal(session, reason);
@@ -178,7 +180,7 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
     private void schedule(Session session, String reason) {
         if (!session.active || closed || session.pending != null) return;
         if (session.attempts >= properties.getReconnectMaxAttempts()) {
-            meters.counter("qsp.market.binance.websocket.reconnect_exhausted").increment();
+            MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.reconnect_exhausted");
             terminal(session, "RECONNECT_EXHAUSTED");
             return;
         }
@@ -188,7 +190,7 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
         Duration delay = backoff.delay(nextAttempt);
         LOG.info("Binance WebSocket reconnect scheduled: subscription={}, attempt={}, delay={}, reason={}",
                 session.key, nextAttempt, delay, reason);
-        meters.counter("qsp.market.binance.websocket.reconnect_scheduled").increment();
+        MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.reconnect_scheduled");
         session.pending = scheduler.schedule(() -> connect(session, true), delay);
     }
 
@@ -198,7 +200,7 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
         if (session.pending != null) session.pending.cancel();
         session.pending = null;
         sessions.remove(session.key, session);
-        meters.counter("qsp.market.binance.websocket.failures", "reason", reason).increment();
+        MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.failures", "reason", reason);
         LOG.warn("Binance WebSocket stopped: subscription={}, classification={}", session.key, reason);
         state(session, MarketConnectionState.FAILED);
     }
@@ -217,7 +219,7 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
     private void state(Session session, MarketConnectionState next) {
         if (session.state == next) return;
         session.state = next;
-        meters.counter("qsp.market.binance.websocket.connection_states", "state", next.name()).increment();
+        MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.connection_states", "state", next.name());
         try {
             session.listener.onConnectionState(session.key, next);
         } catch (RuntimeException failure) {
@@ -315,7 +317,7 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
                 }
                 socket = webSocket;
                 if (session.state == MarketConnectionState.RECONNECTING) {
-                    meters.counter("qsp.market.binance.websocket.reconnect_successes").increment();
+                    MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.reconnect_successes");
                 }
                 state(session, MarketConnectionState.CONNECTED);
                 if (current(this)) webSocket.request(1);
@@ -330,14 +332,14 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
                 if (frame.isEmpty()) receivedAt = clock.now();
                 if (frame.length() + data.length() > MAX_FRAME_CHARS) {
                     frame.setLength(0);
-                    meters.counter("qsp.market.binance.websocket.mapping_failures", "reason", "OVERSIZE").increment();
+                    MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.mapping_failures", "reason", "OVERSIZE");
                     disconnectPhysical(session, this);
                     terminal(session, "OVERSIZE");
                     return CompletableFuture.completedFuture(null);
                 }
                 frame.append(data);
                 if (last) {
-                    meters.counter("qsp.market.binance.websocket.messages").increment();
+                    MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.messages");
                     try {
                         BinanceKlineStreamEvent event = json.readValue(frame.toString(), BinanceKlineStreamEvent.class);
                         MarketKline kline = mapper.fromWebSocket(event);
@@ -350,14 +352,14 @@ public final class BinanceWebSocketMarketStreamGateway implements MarketStreamGa
                         try {
                             session.listener.onKline(envelope);
                         } catch (RuntimeException failure) {
-                            meters.counter("qsp.market.binance.websocket.listener_failures").increment();
+                            MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.listener_failures");
                             if (!listenerFailureLogged) {
                                 listenerFailureLogged = true;
                                 LOG.warn("Market stream kline listener failed: classification=LISTENER_FAILURE; further warnings suppressed for this connection");
                             }
                         }
                     } catch (RuntimeException failure) {
-                        meters.counter("qsp.market.binance.websocket.mapping_failures", "reason", "INVALID_FRAME").increment();
+                        MarketMetricRecorder.increment(meters, "qsp.market.binance.websocket.mapping_failures", "reason", "INVALID_FRAME");
                         if (!invalidLogged) {
                             invalidLogged = true;
                             LOG.warn("Binance WebSocket frame rejected: classification=INVALID_FRAME; further frame warnings suppressed for this connection");

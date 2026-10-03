@@ -8,6 +8,8 @@ import com.qsp.market.api.ClosedKlineQuery;
 import com.qsp.market.application.KlineWriteResult;
 import com.qsp.market.application.MarketKlineWrite;
 import com.qsp.market.domain.*;
+import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -71,6 +73,20 @@ class MarketKlineRepositoryIT {
     void clear() {
         NOW.set(CLOCK);
         dsl.deleteFrom(MARKET_KLINE).execute();
+    }
+
+    @Test
+    void timerRegistrationAndRecordFailuresCannotChangePostgresWriteOrRead() {
+        for (var failure : List.of(Failure.REGISTER, Failure.RECORD)) {
+            dsl.deleteFrom(MARKET_KLINE).execute();
+            try (var broken = new ThrowingMarketMeterRegistry("qsp.db.operation", failure)) {
+                var observed = new JooqMarketKlineRepository(dsl, manager, NOW::get, broken);
+                var command = open(OPEN, "1", RECEIVED);
+                assertEquals(KlineWriteResult.Outcome.INSERTED_OPEN, observed.write(command).outcome());
+                assertTrue(observed.findByKey(command.kline().key()).isPresent());
+                assertEquals(1, count());
+            }
+        }
     }
 
     @Test

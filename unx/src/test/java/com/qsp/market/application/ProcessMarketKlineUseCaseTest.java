@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.market.domain.*;
 import com.qsp.market.api.KlineClosedEvent;
+import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -226,6 +228,68 @@ class ProcessMarketKlineUseCaseTest {
         assertEquals(0, gateCalls.get());
         assertTrue(published.isEmpty());
     }
+
+    @Test
+    void metricRegistrationIncrementAndTimerFailuresPreserveEveryProcessingOutcome() {
+        var cases = List.of(
+                new FaultCase(KlineWriteResult.Outcome.INSERTED_OPEN, KlineState.OPEN,
+                        "qsp.market.kline.received", Failure.REGISTER),
+                new FaultCase(KlineWriteResult.Outcome.INSERTED_OPEN, KlineState.OPEN,
+                        "qsp.market.kline.received", Failure.INCREMENT),
+                new FaultCase(KlineWriteResult.Outcome.INSERTED_OPEN, KlineState.OPEN,
+                        "qsp.market.kline.processed", Failure.INCREMENT),
+                new FaultCase(KlineWriteResult.Outcome.CLOSED_OPEN, KlineState.CLOSED,
+                        "qsp.market.kline.closed", Failure.INCREMENT),
+                new FaultCase(KlineWriteResult.Outcome.INSERTED_CLOSED, KlineState.CLOSED,
+                        "qsp.market.kline.closed_events.created", Failure.INCREMENT),
+                new FaultCase(KlineWriteResult.Outcome.DUPLICATE_CLOSED, KlineState.CLOSED,
+                        "qsp.market.kline.duplicates", Failure.INCREMENT),
+                new FaultCase(KlineWriteResult.Outcome.CLOSED_CONFLICT, KlineState.CLOSED,
+                        "qsp.market.kline.conflicts", Failure.INCREMENT),
+                new FaultCase(KlineWriteResult.Outcome.INSERTED_OPEN, KlineState.OPEN,
+                        "qsp.market.kline.processing_duration", Failure.REGISTER),
+                new FaultCase(KlineWriteResult.Outcome.INSERTED_OPEN, KlineState.OPEN,
+                        "qsp.market.kline.processing_duration", Failure.RECORD));
+        for (var fault : cases) {
+            var envelope = envelope(fault.state());
+            var baseline = new StubRepository();
+            var failing = new StubRepository();
+            KlineState previous = switch (fault.outcome()) {
+                case CLOSED_OPEN -> KlineState.OPEN;
+                case DUPLICATE_CLOSED, CLOSED_CONFLICT -> KlineState.CLOSED;
+                default -> null;
+            };
+            var result = new KlineWriteResult(envelope.kline().key(), previous, fault.state(), fault.outcome());
+            baseline.result = result;
+            failing.result = result;
+            var baselineEvents = new ArrayList<KlineClosedEvent>();
+            var failingEvents = new ArrayList<KlineClosedEvent>();
+            var expected = processor(baseline, new SimpleMeterRegistry(), ignored -> true, baselineEvents)
+                    .process(envelope, KlineProcessingPolicy.LIVE);
+            var actual = processor(failing, new ThrowingMarketMeterRegistry(fault.metric(), fault.failure()),
+                    ignored -> true, failingEvents).process(envelope, KlineProcessingPolicy.LIVE);
+            assertEquals(expected, actual, fault.toString());
+            assertEquals(1, baseline.writes);
+            assertEquals(1, failing.writes);
+            assertEquals(baselineEvents.size(), failingEvents.size(), fault.toString());
+        }
+    }
+
+    @Test
+    void metricFailureCannotMaskOriginalPersistenceFailure() {
+        var repository = new StubRepository();
+        repository.failure = new MarketPersistenceException(new IllegalStateException("database unavailable"));
+        var processor = processor(repository,
+                new ThrowingMarketMeterRegistry("qsp.market.kline.rejected", Failure.INCREMENT),
+                ignored -> false, new ArrayList<>());
+        var thrown = assertThrows(KlineProcessingException.class,
+                () -> processor.process(envelope(KlineState.CLOSED), KlineProcessingPolicy.LIVE));
+        assertEquals(KlineProcessingReasonCode.PERSISTENCE_FAILED, thrown.reasonCode());
+        assertSame(repository.failure, thrown.getCause());
+    }
+
+    private record FaultCase(KlineWriteResult.Outcome outcome, KlineState state,
+            String metric, Failure failure) { }
 
     private static ProcessMarketKlineUseCase processor(StubRepository repository, SimpleMeterRegistry meters,
             LiveClosedEventGate gate, List<KlineClosedEvent> published) {

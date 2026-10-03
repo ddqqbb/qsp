@@ -7,6 +7,9 @@ import com.qsp.QspApplication;
 import com.qsp.common.time.QspClock;
 import com.qsp.market.api.KlineClosedEvent;
 import com.qsp.market.domain.*;
+import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -24,6 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.ActiveProfiles;
@@ -64,6 +68,9 @@ class KlineClosedEventPublicationIT {
     @Autowired JdbcTemplate jdbc;
     @Autowired TransactionTemplate transaction;
     @Autowired Listener listener;
+    @Autowired MarketKlineRepository repository;
+    @Autowired ApplicationEventPublisher events;
+    @Autowired QspClock clock;
 
     @BeforeEach
     void clear() {
@@ -152,6 +159,28 @@ class KlineClosedEventPublicationIT {
         }
     }
 
+    @Test
+    void duplicateAndConflictMetricFailuresKeepCommittedFactAndSingleEvent() {
+        assertTrue(processor.process(envelope(OPEN, KlineState.CLOSED), KlineProcessingPolicy.LIVE)
+                .closedEventCreated());
+        for (var metric : List.of("qsp.market.kline.duplicates", "qsp.market.kline.conflicts")) {
+            var faulty = new ProcessMarketKlineUseCase(repository,
+                    new ThrowingMarketMeterRegistry(metric, Failure.INCREMENT),
+                    envelope -> true, events, clock);
+            var result = transaction.execute(status -> faulty.process(
+                    envelope(OPEN, KlineState.CLOSED, metric.endsWith("conflicts")
+                            ? new BigDecimal("2") : BigDecimal.ONE), KlineProcessingPolicy.LIVE));
+            if (metric.endsWith("duplicates")) {
+                assertEquals(KlineProcessingReasonCode.DUPLICATE_CLOSED, result.reasonCode());
+            } else {
+                assertEquals(KlineProcessingReasonCode.CLOSED_DATA_CONFLICT, result.reasonCode());
+            }
+        }
+        assertEquals("CLOSED", dsl.select(MARKET_KLINE.STATE).from(MARKET_KLINE).fetchOne(MARKET_KLINE.STATE));
+        assertEquals(1, publicationCount());
+        assertEquals(1, listener.count());
+    }
+
     private int publicationCount() {
         return jdbc.queryForObject("SELECT count(*) FROM EVENT_PUBLICATION", Integer.class);
     }
@@ -159,15 +188,22 @@ class KlineClosedEventPublicationIT {
     private static final String CORRELATION = "00000000-0000-0000-0000-000000000001";
 
     private static MarketKlineEnvelope envelope(Instant open, KlineState state) {
+        return envelope(open, state, BigDecimal.ONE);
+    }
+
+    private static MarketKlineEnvelope envelope(Instant open, KlineState state, BigDecimal volume) {
         var one = BigDecimal.ONE;
         var kline = new MarketKline(UUID.randomUUID(), new MarketSymbol("BTCUSDT"), MarketInterval.ONE_MINUTE,
-                open, open.plusSeconds(60), one, one, one, one, one, one, 1, one, one, state, null);
+                open, open.plusSeconds(60), one, one, one, one, volume, volume, 1, volume, volume, state, null);
         return new MarketKlineEnvelope(kline, MarketDataSource.BINANCE, MarketDataChannel.REST,
                 open.plusSeconds(20), CORRELATION);
     }
 
     @TestConfiguration(proxyBeanMethods = false)
     static class Fixture {
+        @Bean @Primary MeterRegistry failingClosedMetricRegistry() {
+            return new ThrowingMarketMeterRegistry("qsp.market.kline.closed", Failure.INCREMENT);
+        }
         @Bean @Primary LiveClosedEventGate allowLiveClosedEventGate() { return envelope -> true; }
         @Bean @Primary QspClock fixedEventClock() { return () -> OCCURRED; }
         @Bean Listener eventListener() { return new Listener(); }

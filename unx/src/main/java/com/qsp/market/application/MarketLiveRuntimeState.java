@@ -76,9 +76,9 @@ public final class MarketLiveRuntimeState implements LiveClosedEventGate {
     private MarketReadinessAssessment assess(Slot slot, MarketSubscription subscription, KlineKey latest) {
         MarketReadinessAssessment result = readiness.assess(new MarketReadinessInput(subscription, slot.connection, slot.state,
                 latest, slot.report, slot.reconciliation, slot.boundary, slot.stopped));
-        if (meters != null) meters.counter("qsp.market.readiness.assessments", "symbol",
+        if (meters != null) MarketMetricRecorder.increment(meters, "qsp.market.readiness.assessments", "symbol",
                 subscription.symbol().value(), "interval", subscription.interval().externalValue(),
-                "readiness", result.readiness().name(), "quality", result.dataQuality().name()).increment();
+                "readiness", result.readiness().name(), "quality", result.dataQuality().name());
         return result;
     }
 

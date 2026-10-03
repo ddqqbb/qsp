@@ -4,7 +4,6 @@ import com.qsp.common.time.QspClock;
 import com.qsp.market.api.KlineClosedEvent;
 import com.qsp.market.domain.KlineProcessingPolicy;
 import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
 import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -33,24 +32,20 @@ public class ProcessMarketKlineUseCase {
     @Transactional
     public KlineProcessingResult process(MarketKlineEnvelope envelope, KlineProcessingPolicy policy) {
         if (envelope == null || policy == null) {
-            meters.counter("qsp.market.kline.rejected", "reason", "INVALID_KLINE").increment();
+            MarketMetricRecorder.increment(meters, "qsp.market.kline.rejected", "reason", "INVALID_KLINE");
             throw new KlineProcessingException(KlineProcessingReasonCode.INVALID_KLINE,
                     "Market Kline envelope and processing policy are required", null);
         }
-        try {
-            meters.counter("qsp.market.kline.received", "symbol", envelope.kline().symbol().value(),
-                    "interval", envelope.kline().interval().externalValue()).increment();
-        } catch (RuntimeException ignored) {
-            // Telemetry must not reject a valid Market observation.
-        }
-        Timer.Sample sample = Timer.start(meters);
+        MarketMetricRecorder.increment(meters, "qsp.market.kline.received", "symbol",
+                envelope.kline().symbol().value(), "interval", envelope.kline().interval().externalValue());
+        long startedNanos = System.nanoTime();
         KlineWriteResult write;
         try {
             write = repository.write(new MarketKlineWrite(envelope.kline(), envelope.source(), envelope.receivedAt()));
         } catch (RuntimeException failure) {
-            meters.counter("qsp.market.kline.rejected", "reason", "PERSISTENCE_FAILED").increment();
-            sample.stop(Timer.builder("qsp.market.kline.processing_duration")
-                    .tag("policy", policy.name()).register(meters));
+            MarketMetricRecorder.increment(meters, "qsp.market.kline.rejected", "reason", "PERSISTENCE_FAILED");
+            MarketMetricRecorder.recordDuration(meters, "qsp.market.kline.processing_duration",
+                    startedNanos, "policy", policy.name());
             LOG.error("Market Kline persistence failed symbol={} interval={} openTime={} policy={} source={} channel={} correlationId={} reason=PERSISTENCE_FAILED",
                     envelope.kline().symbol(), envelope.kline().interval(), envelope.kline().openTime(),
                     policy, envelope.source(), envelope.channel(), envelope.correlationId());
@@ -84,23 +79,24 @@ public class ProcessMarketKlineUseCase {
             events.publishEvent(new KlineClosedEvent(UUID.randomUUID(), kline.symbol().value(),
                     kline.interval().externalValue(), kline.openTime(), kline.closeTime(), clock.now(),
                     UUID.fromString(envelope.correlationId())));
-            meters.counter("qsp.market.kline.closed_events.created").increment();
+            MarketMetricRecorder.increment(meters, "qsp.market.kline.closed_events.created");
             eventCreated = true;
         }
         if (suppression != null) {
-            meters.counter("qsp.market.kline.closed_events.suppressed", "reason", suppression).increment();
+            MarketMetricRecorder.increment(meters, "qsp.market.kline.closed_events.suppressed", "reason", suppression);
         }
         var result = new KlineProcessingResult(write.key(), action, write.previousState(), write.currentState(),
                 true, write.changed(), write.firstCloseTransition(), eventCreated, reason,
                 policy, envelope.source(), envelope.channel(), envelope.receivedAt(), envelope.correlationId());
-        meters.counter("qsp.market.kline.processed", "policy", policy.name(), "action", action.name()).increment();
+        MarketMetricRecorder.increment(meters, "qsp.market.kline.processed", "policy", policy.name(),
+                "action", action.name());
         switch (write.outcome()) {
-            case UPDATED_OPEN -> meters.counter("qsp.market.kline.open_updates").increment();
-            case INSERTED_CLOSED, CLOSED_OPEN -> meters.counter("qsp.market.kline.closed").increment();
-            case DUPLICATE_OPEN, DUPLICATE_CLOSED -> meters.counter("qsp.market.kline.duplicates").increment();
+            case UPDATED_OPEN -> MarketMetricRecorder.increment(meters, "qsp.market.kline.open_updates");
+            case INSERTED_CLOSED, CLOSED_OPEN -> MarketMetricRecorder.increment(meters, "qsp.market.kline.closed");
+            case DUPLICATE_OPEN, DUPLICATE_CLOSED -> MarketMetricRecorder.increment(meters, "qsp.market.kline.duplicates");
             case CLOSED_CONFLICT -> {
-                meters.counter("qsp.market.kline.conflicts").increment();
-                meters.counter("qsp.market.kline.rejected", "reason", reason.name()).increment();
+                MarketMetricRecorder.increment(meters, "qsp.market.kline.conflicts");
+                MarketMetricRecorder.increment(meters, "qsp.market.kline.rejected", "reason", reason.name());
             }
             default -> { }
         }
@@ -109,8 +105,8 @@ public class ProcessMarketKlineUseCase {
                     write.key().symbol(), write.key().interval(), write.key().openTime(), envelope.kline().state(),
                     envelope.source(), envelope.channel(), policy, action, reason, envelope.correlationId());
         }
-        sample.stop(Timer.builder("qsp.market.kline.processing_duration")
-                .tag("policy", policy.name()).register(meters));
+        MarketMetricRecorder.recordDuration(meters, "qsp.market.kline.processing_duration",
+                startedNanos, "policy", policy.name());
         return result;
     }
 }

@@ -7,6 +7,8 @@ import com.qsp.market.domain.MarketSymbol;
 import com.qsp.market.application.MarketHistoryException;
 import com.qsp.market.application.MarketHistoryException.Classification;
 import com.qsp.market.internal.binance.config.BinanceMarketProperties;
+import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -41,6 +43,26 @@ class BinanceRestHistoryGatewayTest {
     private String body = "[]";
     private String retryAfter;
     private CountDownLatch hold;
+
+    @Test
+    void metricFailureCannotPreventHistoryRequestOrMaskProviderFailure() {
+        for (String name : List.of("qsp.market.binance.rest.requests", "qsp.market.binance.rest.latency")) {
+            var failure = name.endsWith("latency") ? Failure.RECORD : Failure.INCREMENT;
+            try (var broken = new ThrowingMarketMeterRegistry(name, failure)) {
+                var gateway = new BinanceRestHistoryGateway(properties, () -> Instant.EPOCH, broken);
+                assertEquals(List.of(), gateway.queryKlines(BTC, INTERVAL,
+                        Instant.ofEpochMilli(START), Instant.ofEpochMilli(NEXT), 2));
+            }
+        }
+        status = 400;
+        try (var broken = new ThrowingMarketMeterRegistry("qsp.market.binance.rest.failures",
+                Failure.INCREMENT)) {
+            var gateway = new BinanceRestHistoryGateway(properties, () -> Instant.EPOCH, broken);
+            assertEquals(Classification.CLIENT_REQUEST_ERROR,
+                    assertThrows(MarketHistoryException.class, () -> gateway.queryKlines(BTC, INTERVAL,
+                            Instant.ofEpochMilli(START), Instant.ofEpochMilli(NEXT), 2)).classification());
+        }
+    }
 
     @BeforeEach
     void start() throws IOException {

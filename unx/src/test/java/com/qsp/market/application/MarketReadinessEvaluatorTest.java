@@ -10,6 +10,8 @@ import com.qsp.market.domain.KlineKey;
 import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketSymbol;
 import com.qsp.market.domain.MissingRange;
+import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -44,6 +46,19 @@ class MarketReadinessEvaluatorTest {
         assertEquals(List.of(MarketReadinessReasonCode.HEALTHY), result.reasonCodes());
         assertEquals(clock.now(), result.assessedAt());
         assertEquals(LATEST, result.expectedLatestClosedOpenTime());
+    }
+
+    @Test void assessmentMetricFailureCannotChangeReadiness() {
+        var runtime = new MarketLiveRuntimeState(evaluator,
+                new ThrowingMarketMeterRegistry("qsp.market.readiness.assessments", Failure.INCREMENT));
+        var input = ready();
+        var slot = runtime.slot(BTC);
+        slot.connection = input.connection();
+        slot.state = input.recovery();
+        slot.report = input.gapReport();
+        slot.reconciliation = input.reconciliation();
+        slot.boundary = input.liveBoundary();
+        assertEquals(evaluator.assess(input), runtime.assess(BTC));
     }
 
     @Test void eachMandatoryFactBlocksReady() {

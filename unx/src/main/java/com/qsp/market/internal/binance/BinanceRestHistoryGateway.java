@@ -4,6 +4,7 @@ import com.qsp.common.time.QspClock;
 import com.qsp.market.application.MarketHistoryGateway;
 import com.qsp.market.application.MarketHistoryException;
 import com.qsp.market.application.MarketHistoryException.Classification;
+import com.qsp.market.application.MarketMetricRecorder;
 import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketKline;
 import com.qsp.market.domain.MarketSymbol;
@@ -14,7 +15,6 @@ import com.qsp.market.internal.binance.mapper.BinanceIntervalTranslator;
 import com.qsp.market.internal.binance.mapper.BinanceMarketMapper;
 import com.qsp.market.internal.binance.mapper.BinanceSymbolTranslator;
 import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -43,7 +43,6 @@ public final class BinanceRestHistoryGateway implements MarketHistoryGateway {
     private final HttpClient client;
     private final QspClock clock;
     private final MeterRegistry meters;
-    private final Timer latency;
     private final JsonMapper json = new JsonMapper();
     private final BinanceMarketMapper mapper = new BinanceMarketMapper();
     private final BinanceSymbolTranslator symbols = new BinanceSymbolTranslator();
@@ -59,8 +58,8 @@ public final class BinanceRestHistoryGateway implements MarketHistoryGateway {
         }
         this.client = HttpClient.newBuilder().connectTimeout(properties.getConnectTimeout())
                 .followRedirects(HttpClient.Redirect.NEVER).build();
-        this.latency = Timer.builder("qsp.market.binance.rest.latency")
-                .tag("operation", "klines").register(meters);
+        MarketMetricRecorder.register("qsp.market.binance.rest.latency",
+                () -> meters.timer("qsp.market.binance.rest.latency", "operation", "klines"));
     }
 
     @Override
@@ -95,14 +94,16 @@ public final class BinanceRestHistoryGateway implements MarketHistoryGateway {
                 + "&startTime=" + startMillis + "&endTime=" + endMillis + "&limit=" + limit);
         HttpRequest request = HttpRequest.newBuilder(uri).timeout(properties.getRequestTimeout())
                 .header("Accept", "application/json").GET().build();
-        meters.counter("qsp.market.binance.rest.requests", "operation", "klines").increment();
+        MarketMetricRecorder.increment(meters, "qsp.market.binance.rest.requests", "operation", "klines");
         try {
-            return latency.recordCallable(() -> execute(request, symbol, interval, fromInclusive, toExclusive, limit));
+            return MarketMetricRecorder.timed(
+                    () -> execute(request, symbol, interval, fromInclusive, toExclusive, limit),
+                    meters, "qsp.market.binance.rest.latency", "operation", "klines");
         } catch (MarketHistoryException exception) {
-            meters.counter("qsp.market.binance.rest.failures", "classification",
-                    exception.classification().name()).increment();
+            MarketMetricRecorder.increment(meters, "qsp.market.binance.rest.failures", "classification",
+                    exception.classification().name());
             if (exception.classification() == Classification.RATE_LIMIT) {
-                meters.counter("qsp.market.binance.rate_limited").increment();
+                MarketMetricRecorder.increment(meters, "qsp.market.binance.rate_limited");
             }
             LOG.warn("Binance history request failed: operation=klines classification={} status={}",
                     exception.classification(), exception.httpStatus());

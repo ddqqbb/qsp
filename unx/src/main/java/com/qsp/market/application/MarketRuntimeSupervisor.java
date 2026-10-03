@@ -48,15 +48,13 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
         for (MarketSubscription subscription : this.subscriptions) {
             MarketLiveRuntimeState.Slot slot = state.slot(subscription);
             for (MarketConnectionState connection : MarketConnectionState.values()) {
-                try {
+                MarketMetricRecorder.register("qsp.market.ws.connection.state", () -> {
                     Gauge.builder("qsp.market.ws.connection.state", slot,
                             current -> current.observedConnection() == connection ? 1.0 : 0.0)
                             .tags("symbol", subscription.symbol().value(),
                                     "interval", subscription.interval().externalValue(),
                                     "state", connection.name()).register(meters);
-                } catch (RuntimeException ignored) {
-                    // A registry failure cannot prevent Market runtime startup.
-                }
+                });
             }
         }
         int workers = Math.min(4, this.subscriptions.size());
@@ -123,12 +121,8 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
                     && fact.openTime().isAfter(slot.boundary.openTime())) {
                 Instant next = subscription.interval().nextOpenTime(slot.boundary.openTime());
                 if (fact.state() == KlineState.CLOSED && fact.openTime().isAfter(next)) {
-                    try {
-                        meters.counter("qsp.market.gap.detected", "symbol", subscription.symbol().value(),
-                                "interval", subscription.interval().externalValue()).increment();
-                    } catch (RuntimeException ignored) {
-                        // Gap handling remains authoritative when telemetry fails.
-                    }
+                    MarketMetricRecorder.increment(meters, "qsp.market.gap.detected", "symbol",
+                            subscription.symbol().value(), "interval", subscription.interval().externalValue());
                     slot.state = MarketRecoveryState.INITIALIZING;
                     slot.boundary = null;
                     slot.reconciliation = null;
@@ -146,8 +140,8 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
                 }
             }
             if (policy == KlineProcessingPolicy.RECOVERY && fact.state() == KlineState.CLOSED) {
-                meters.counter("qsp.market.live_progression.suppressed", "reason",
-                        recover ? "CLOSED_GAP" : "RECOVERY_OR_HISTORY").increment();
+                MarketMetricRecorder.increment(meters, "qsp.market.live_progression.suppressed", "reason",
+                        recover ? "CLOSED_GAP" : "RECOVERY_OR_HISTORY");
             }
             try {
                 KlineProcessingResult result = processor.process(envelope, policy);
@@ -247,9 +241,9 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
         }
         MarketReconciliationResult comparison = reconciler.reconcile(subscription, end,
                 backfill.startedAt().plus(recovery.settings().overallRecoveryTimeout()));
-        meters.counter("qsp.market.reconciliation.runs", "status", comparison.status().name()).increment();
+        MarketMetricRecorder.increment(meters, "qsp.market.reconciliation.runs", "status", comparison.status().name());
         if (comparison.status() == MarketReconciliationResult.Status.CONFLICT) {
-            meters.counter("qsp.market.reconciliation.conflicts").increment();
+            MarketMetricRecorder.increment(meters, "qsp.market.reconciliation.conflicts");
             LOG.warn("Market CLOSED conflict subscription={} key={} reason={}", subscription,
                     comparison.evidenceKey(), comparison.reason());
         }
@@ -286,7 +280,7 @@ public final class MarketRuntimeSupervisor implements MarketStreamListener, Auto
             }
             slot.boundary = latest.key();
             slot.state = MarketRecoveryState.READY;
-            meters.counter("qsp.market.live_boundary.established").increment();
+            MarketMetricRecorder.increment(meters, "qsp.market.live_boundary.established");
             return finish(backfill, MarketRecoveryState.READY, finalReport);
         }
     }

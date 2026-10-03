@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.common.time.MutableTestQspClock;
 import com.qsp.market.domain.*;
+import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -32,6 +34,30 @@ class MarketRecoveryCoordinatorTest {
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
     private MarketRecoverySettings bounds = settings(2, 20, Duration.ofHours(3),
             Duration.ofMinutes(2), Duration.ofHours(1));
+
+    @Test
+    void metricFailuresKeepRecoveryOutcomeAndReleaseSingleFlight() {
+        for (int i = 0; i < 6; i++) seed(i);
+        var success = coordinator((s, i, from, to, limit) -> List.of(),
+                new ThrowingMarketMeterRegistry("qsp.market.recovery.run", Failure.INCREMENT));
+        assertEquals(MarketRecoveryResult.Outcome.NO_BACKFILL_NEEDED, success.recover(BTC).outcome());
+        assertEquals(MarketRecoveryResult.Outcome.NO_BACKFILL_NEEDED, success.recover(BTC).outcome());
+
+        db.rows.clear();
+        seed(0);
+        var failed = coordinator((s, i, from, to, limit) -> {
+            throw new MarketHistoryException(MarketHistoryException.Classification.CLIENT_REQUEST_ERROR,
+                    400, null, null);
+        }, new ThrowingMarketMeterRegistry("qsp.market.recovery.failure", Failure.INCREMENT));
+        assertEquals(MarketRecoveryResult.Outcome.HISTORY_GATEWAY_FAILED, failed.recover(BTC).outcome());
+        assertEquals(MarketRecoveryResult.Outcome.HISTORY_GATEWAY_FAILED, failed.recover(BTC).outcome());
+
+        var gap = coordinator((s, i, from, to, limit) -> {
+            throw new MarketHistoryException(MarketHistoryException.Classification.CLIENT_REQUEST_ERROR,
+                    400, null, null);
+        }, new ThrowingMarketMeterRegistry("qsp.market.gap.detected", Failure.INCREMENT));
+        assertEquals(MarketRecoveryResult.Outcome.HISTORY_GATEWAY_FAILED, gap.recover(BTC).outcome());
+    }
 
     @Test
     void recentDbNeedsNoRestAndNeverReady() {
@@ -392,11 +418,20 @@ class MarketRecoveryCoordinatorTest {
     }
 
     private MarketRecoveryCoordinator coordinator(MarketHistoryGateway gateway, RecoveryRetryWaiter waiter) {
-        var processor = new ProcessMarketKlineUseCase(db, meters, ignored -> false,
+        return coordinator(gateway, waiter, meters);
+    }
+
+    private MarketRecoveryCoordinator coordinator(MarketHistoryGateway gateway, SimpleMeterRegistry registry) {
+        return coordinator(gateway, delay -> clock.advance(delay), registry);
+    }
+
+    private MarketRecoveryCoordinator coordinator(MarketHistoryGateway gateway, RecoveryRetryWaiter waiter,
+            SimpleMeterRegistry registry) {
+        var processor = new ProcessMarketKlineUseCase(db, registry, ignored -> false,
                 event -> events.incrementAndGet(), clock);
         return new MarketRecoveryCoordinator(db, gateway, new MarketGapDetector(),
                 new MarketFreshnessEvaluator(clock, Duration.ofMinutes(1)), processor, clock, bounds,
-                waiter, meters);
+                waiter, registry);
     }
 
     private double count(String name, MarketSubscription subscription) {

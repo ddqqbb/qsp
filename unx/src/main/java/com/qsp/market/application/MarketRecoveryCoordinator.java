@@ -328,12 +328,8 @@ public final class MarketRecoveryCoordinator {
 
     private void count(String name, MarketSubscription subscription) {
         if (meters == null) return;
-        try {
-            meters.counter(name, "symbol", subscription.symbol().value(),
-                    "interval", subscription.interval().externalValue()).increment();
-        } catch (RuntimeException ignored) {
-            // Recovery facts and outcomes do not depend on telemetry.
-        }
+        MarketMetricRecorder.increment(meters, name, "symbol", subscription.symbol().value(),
+                "interval", subscription.interval().externalValue());
     }
 
     /** A bounded PostgreSQL re-read for the final runtime transition. */

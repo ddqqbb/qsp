@@ -10,6 +10,8 @@ import com.qsp.market.domain.KlineState;
 import com.qsp.market.domain.MarketDataChannel;
 import com.qsp.market.domain.MarketDataSource;
 import com.qsp.market.internal.binance.config.BinanceMarketProperties;
+import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.net.URI;
 import java.net.http.WebSocket;
@@ -28,6 +30,27 @@ import static org.junit.jupiter.api.Assertions.*;
 class BinanceReconnectTest {
     private static final MarketSymbol BTC = new MarketSymbol("BTCUSDT");
     private static final MarketInterval INTERVAL = MarketInterval.FIFTEEN_MINUTES;
+
+    @Test
+    void meterFailuresDoNotChangeConnectionStateOrReconnectLifecycle() {
+        for (var target : List.of("qsp.market.binance.websocket.active_subscriptions",
+                "qsp.market.binance.websocket.connection_states",
+                "qsp.market.binance.websocket.reconnect_attempts")) {
+            var failure = target.endsWith("active_subscriptions") ? Failure.REGISTER : Failure.INCREMENT;
+            Harness h = new Harness(new ThrowingMarketMeterRegistry(target, failure));
+            h.gateway.subscribe(BTC, INTERVAL, h.listener);
+            h.connector.open(0);
+            h.connector.fail(0);
+            assertEquals(MarketConnectionState.RECONNECTING, h.listener.states.getLast(), target);
+            assertEquals(1, h.scheduler.pending(), target);
+            h.scheduler.runNext();
+            h.connector.open(1);
+            assertEquals(MarketConnectionState.CONNECTED, h.listener.states.getLast(), target);
+            assertEquals(2, h.connector.calls.size(), target);
+            h.gateway.close();
+            assertEquals(MarketConnectionState.DISCONNECTED, h.listener.states.getLast(), target);
+        }
+    }
 
     @Test
     void reconnectIsScheduledOnceAndRestoresSameTopic() {
@@ -205,10 +228,13 @@ class BinanceReconnectTest {
         final FakeConnector connector = new FakeConnector();
         final FakeScheduler scheduler = new FakeScheduler();
         final RecordingListener listener = new RecordingListener();
-        final SimpleMeterRegistry meters = new SimpleMeterRegistry();
+        final SimpleMeterRegistry meters;
         final BinanceWebSocketMarketStreamGateway gateway;
 
-        Harness() {
+        Harness() { this(new SimpleMeterRegistry()); }
+
+        Harness(SimpleMeterRegistry meters) {
+            this.meters = meters;
             var props = new BinanceMarketProperties();
             props.setEnabled(true);
             props.setRestBaseUrl("http://localhost:1");

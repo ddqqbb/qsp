@@ -8,6 +8,8 @@ import com.qsp.market.api.MarketConnectionState;
 import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketSymbol;
 import com.qsp.market.internal.recovery.MarketRecoveryProperties;
+import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +17,24 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 class BinanceMarketRuntimeConfigurationTest {
+    @Test void connectionGaugeRegistrationFailureDoesNotChangeRuntimeConnectionTruth() {
+        var scope = new MarketSubscription(new MarketSymbol("BTCUSDT"), MarketInterval.FIFTEEN_MINUTES);
+        var runtime = new MarketLiveRuntimeState(new MarketReadinessEvaluator(
+                () -> java.time.Instant.EPOCH, new MarketFreshnessEvaluator(
+                        () -> java.time.Instant.EPOCH, java.time.Duration.ofMinutes(1))));
+        try (var supervisor = new MarketRuntimeSupervisor(mock(MarketStreamGateway.class),
+                mock(MarketRecoveryCoordinator.class), mock(MarketReconciler.class),
+                mock(MarketKlineRepository.class), mock(ProcessMarketKlineUseCase.class), runtime,
+                new ThrowingMarketMeterRegistry("qsp.market.ws.connection.state", Failure.REGISTER),
+                List.of(scope))) {
+            assertEquals(MarketConnectionState.DISCONNECTED, runtime.snapshot(scope).connection());
+            supervisor.onConnectionState(scope, MarketConnectionState.RECONNECTING);
+            assertEquals(MarketConnectionState.RECONNECTING, runtime.snapshot(scope).connection());
+            supervisor.onConnectionState(scope, MarketConnectionState.FAILED);
+            assertEquals(MarketConnectionState.FAILED, runtime.snapshot(scope).connection());
+        }
+    }
+
     @Test void enabledRuntimeSubscribesConfiguredLogicalSetOnceAndCloses() {
         RecordingStream stream = new RecordingStream();
         BinanceMarketProperties properties = new BinanceMarketProperties();
