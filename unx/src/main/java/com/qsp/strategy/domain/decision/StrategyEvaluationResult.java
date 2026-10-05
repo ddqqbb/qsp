@@ -2,7 +2,6 @@ package com.qsp.strategy.domain.decision;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -24,26 +23,7 @@ public record StrategyEvaluationResult(List<StrategyDecision> decisions) {
             sorted.add(Objects.requireNonNull(decision, "decision"));
         }
         sorted.sort(ORDER);
-        var targets = new HashSet<UUID>();
-        int buys = 0;
-        for (StrategyDecision decision : sorted) {
-            switch (decision.decisionType()) {
-                case BUY -> buys++;
-                case SELL, HOLD -> {
-                    if (!targets.add(decision.targetPositionId())) {
-                        throw new InvalidStrategyResultException("multiple decisions for one position");
-                    }
-                }
-                case SKIP, NO_ACTION -> {
-                    if (sorted.size() != 1) {
-                        throw new InvalidStrategyResultException("global decision must be exclusive");
-                    }
-                }
-            }
-        }
-        if (buys > 1) {
-            throw new InvalidStrategyResultException("at most one BUY per evaluation");
-        }
+        new StrategyEvaluationResultValidator().validate(sorted);
         decisions = List.copyOf(sorted);
     }
 }

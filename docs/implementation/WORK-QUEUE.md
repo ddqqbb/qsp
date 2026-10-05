@@ -41,7 +41,7 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 
 ## M3 — Deterministic Strategy Runtime（QSP-15F）
 
-`M3-W01` 至 `M3-W05` 已获 Human ACCEPTED；W05 已提交推送，远端 CI green 由 Human 本批交接确认。当前批 `M3-W06-B01` 已完成本地验证，待 Human Review；W06-B02 不得提前开始。
+`M3-W01` 至 `M3-W05` 及 `M3-W06-B01` 已获 Human ACCEPTED；B01 已提交推送，远端 CI green 由 Human 本批交接确认。当前批 `M3-W06-B02` 已完成本地验证，待 Human Review；W07-B01 不得提前开始。
 
 | Batch ID | Work Unit / Goal | Risk | Dependency | State |
 |---|---|---|---|---|
@@ -55,8 +55,8 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W04-B02 | Signal State Persistence / Edge / Recovery | R3 | W04-B01 | ACCEPTED（Human；`d9c1efd`；远端 CI green 由交接确认；W04 ACCEPTED） |
 | M3-W05-B01 | Strategy / StrategyVersion / ConfigSnapshot Model | R3 | W04 | ACCEPTED（Human；`1701446`；远端 CI green 由交接确认） |
 | M3-W05-B02 | Validation / Canonical Hash / Persistence / Freeze | R3 | W05-B01 | ACCEPTED（Human；`0caed0f`；远端 CI green 由交接确认；W05 ACCEPTED） |
-| M3-W06-B01 | DefaultStrategyRuntime Core | R3 | W05 | COMPLETED_READY_FOR_REVIEW（本地 test/verify PASS；待 Human Review） |
-| M3-W06-B02 | Multi-Position / Exit Extension / Result Invariants | R3 | W06-B01 | NOT_STARTED |
+| M3-W06-B01 | DefaultStrategyRuntime Core | R3 | W05 | ACCEPTED（Human；`2b00ead`；远端 CI green 由交接确认） |
+| M3-W06-B02 | Multi-Position / Exit Extension / Result Invariants | R3 | W06-B01 | COMPLETED_READY_FOR_REVIEW（本地 test/verify PASS；待 Human Review） |
 | M3-W07-B01 | Evaluation / Decision Schema & Persistence | R3 | W06 | NOT_STARTED |
 | M3-W07-B02 | Idempotent Evaluation / Evidence / Events | R3 | W07-B01 | NOT_STARTED |
 | M3-W08-B01 | KlineClosedEvent Evaluation Orchestrator | R3 | W07 | NOT_STARTED |

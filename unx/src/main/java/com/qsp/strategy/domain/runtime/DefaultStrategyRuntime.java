@@ -3,6 +3,7 @@ package com.qsp.strategy.domain.runtime;
 import com.qsp.market.api.MarketReadiness;
 import com.qsp.strategy.domain.context.ExecutionMode;
 import com.qsp.strategy.domain.context.InvalidStrategyContextException;
+import com.qsp.strategy.domain.context.PositionContext;
 import com.qsp.strategy.domain.context.StrategyContext;
 import com.qsp.strategy.domain.decision.DecisionEvidence;
 import com.qsp.strategy.domain.decision.DecisionType;
@@ -17,11 +18,15 @@ import com.qsp.strategy.domain.version.StrategyVersion;
 import com.qsp.strategy.domain.version.StrategyVersionStatus;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.HashSet;
 
 import static com.qsp.strategy.domain.context.InvalidStrategyContextException.Reason;
 
-/** Stateless B01 core. Position-specific exit policy belongs to B02. */
+/** Stateless pure runtime over frozen strategy and position facts. */
 public final class DefaultStrategyRuntime implements StrategyRuntime {
+    private static final ExitPolicyRegistry EXIT_POLICIES = ExitPolicyRegistry.v1();
+
     @Override
     public StrategyEvaluationResult evaluate(StrategyContext context, StrategyVersion strategyVersion) {
         validate(context, strategyVersion);
@@ -68,15 +73,21 @@ public final class DefaultStrategyRuntime implements StrategyRuntime {
         var edge = signal.signalEdge().orElseThrow(() -> invalid(Reason.SIGNAL_EDGE_MISSING));
         if (new SignalEdgeDetector().detect(signal.previousSignalState(), signal.signalState().orElseThrow()) != edge)
             throw invalid(Reason.SIGNAL_EDGE_MISMATCH);
-        return switch (edge) {
-            case BUY_TRIGGER -> result(DecisionType.BUY, ReasonCode.BUY_SIGNAL_EDGE,
-                    Map.of("signal.edge", edge.name(), "signal.state", signal.signalState().orElseThrow().name()));
-            case NONE -> result(DecisionType.NO_ACTION, ReasonCode.NO_SIGNAL_EDGE,
+        var decisions = new ArrayList<StrategyDecision>();
+        if (edge == SignalEdge.BUY_TRIGGER) {
+            decisions.add(new StrategyDecision(DecisionType.BUY, null, ReasonCode.BUY_SIGNAL_EDGE,
+                    List.of(), new DecisionEvidence(Map.of("signal.edge", edge.name(),
+                            "signal.state", signal.signalState().orElseThrow().name()), Map.of(), Map.of())));
+        }
+        for (var position : context.positionContexts()) {
+            decisions.add(exitDecision(position, edge, strategyVersion));
+        }
+        if (decisions.isEmpty()) {
+            return result(DecisionType.NO_ACTION,
+                    edge == SignalEdge.SELL_CANDIDATE ? ReasonCode.POSITION_NOT_FOUND : ReasonCode.NO_SIGNAL_EDGE,
                     Map.of("signal.edge", edge.name()));
-            case SELL_CANDIDATE -> result(DecisionType.NO_ACTION,
-                    context.positionContexts().isEmpty() ? ReasonCode.POSITION_NOT_FOUND : ReasonCode.SELL_SIGNAL_EDGE,
-                    Map.of("signal.edge", edge.name()));
-        };
+        }
+        return new StrategyEvaluationResult(decisions);
     }
 
     private static void validate(StrategyContext context, StrategyVersion version) {
@@ -97,12 +108,33 @@ public final class DefaultStrategyRuntime implements StrategyRuntime {
         if (!context.marketSnapshot().asOfKlineOpenTime().equals(context.indicatorSnapshot().asOfKlineOpenTime())
                 || !context.marketSnapshot().asOfKlineOpenTime().equals(context.signalSnapshot().asOfKlineOpenTime()))
             throw invalid(Reason.SNAPSHOT_AS_OF_MISMATCH);
+        var seen = new HashSet<java.util.UUID>();
+        for (var position : context.positionContexts()) {
+            if (!seen.add(position.positionId())) throw invalid(Reason.DUPLICATE_POSITION);
+            if (!version.strategyVersionId().equals(position.strategyVersionId()))
+                throw invalid(Reason.STRATEGY_VERSION_MISMATCH);
+            if (!version.exitDefinition().mode().name().equals(position.exitMode()))
+                throw invalid(Reason.POSITION_EXIT_MODE_MISMATCH);
+        }
         // W01's StrategyContext constructor already checks symbol, interval, market time,
         // version scope and future Indicator/Signal/Position facts.
     }
 
     private static InvalidStrategyContextException invalid(Reason reason) {
         return new InvalidStrategyContextException(reason);
+    }
+
+    private static StrategyDecision exitDecision(PositionContext position, SignalEdge edge, StrategyVersion version) {
+        if (!position.state().equals("OPEN") && !position.state().equals("DEEP_HOLD")) {
+            return ExitPolicyDecisions.decision(position, edge, DecisionType.HOLD,
+                    ReasonCode.POSITION_NOT_SELLABLE, Map.of());
+        }
+        if (position.state().equals("DEEP_HOLD") && position.currentNetProfitRate().signum() < 0) {
+            return ExitPolicyDecisions.decision(position, edge, DecisionType.HOLD,
+                    ReasonCode.DEEP_HOLD_ACTIVE, Map.of());
+        }
+        return EXIT_POLICIES.resolve(version.exitDefinition().mode())
+                .evaluate(position, edge, version.exitDefinition());
     }
 
     private static StrategyEvaluationResult result(DecisionType type, ReasonCode reason,

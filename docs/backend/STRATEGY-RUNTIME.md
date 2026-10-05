@@ -1,4 +1,4 @@
-# Strategy Runtime — M3-W01-B01/B02 and M3-W06-B01
+# Strategy Runtime — M3-W01-B01/B02 and M3-W06-B01/B02
 
 Live, Paper, Backtest, Shadow, and Experiment share one `StrategyRuntime` contract
 and one stateless `DefaultStrategyRuntime` implementation.
@@ -64,11 +64,13 @@ keys; later per-position evidence belongs to B02.
 `StrategyEvaluationResult` contains one or more immutable decisions. Empty
 results are rejected: emit explicit `NO_ACTION` or `SKIP` instead. It sorts
 decisions by type (`BUY`, `SELL`, `HOLD`, `SKIP`, `NO_ACTION`), then Position UUID.
-Construction rejects a second BUY, more than one SELL/HOLD for the same
+Construction invokes `StrategyEvaluationResultValidator` and rejects a second BUY, more than one SELL/HOLD for the same
 Position, all duplicate decisions, and any combination with global `SKIP`
 or `NO_ACTION` with `InvalidStrategyResultException`. These are structural
-invariants; W06 owns runtime choice and exit rules. Logical result equality
+invariants. Logical result equality
 is independent of input list/map order.
+Evidence is capped at 16 facts, 64 characters per key, 256 per text value,
+and 128 characters per exact decimal representation; no rounding occurs.
 
 The pure result has no generated evaluation/decision ID, timestamp, or
 `evaluationKey`. QSP-04A/04E describe the full evaluation record with a stable
@@ -100,14 +102,53 @@ A READY Signal must carry a previously determined edge consistent with its
 previous/current states. BUY_TRIGGER yields one untargeted BUY candidate with
 `BUY_SIGNAL_EDGE`; NONE yields NO_ACTION, including GREEN→GREEN. A
 SELL_CANDIDATE with no Position yields NO_ACTION with `POSITION_NOT_FOUND`.
-With Position facts present, B01 still yields NO_ACTION with `SELL_SIGNAL_EDGE`:
-per-position SELL/HOLD and ExitPolicy are B02 work. The Runtime never invents a
+With Position facts present, B02 emits one targeted SELL or HOLD per Position.
+The Runtime never invents a
 Position target, sells an account balance, or treats BUY as an Order. Evidence
 contains only bounded, deterministic signal/readiness facts, with no timestamp,
 random ID, full context graph, or secret.
 
-B02 owns multi-position evaluation, Fixed/Signal-and-Profit/Trailing policies,
-and expanded result invariants. W07 owns persistence, evaluation keys, IDs,
+## Multi-position exit candidates (M3-W06-B02)
+
+One evaluation may contain one untargeted BUY plus any number of independent,
+explicitly targeted SELL/HOLD decisions. Positions are evaluated independently;
+the result sorts by DecisionType and then UUID, regardless of input insertion
+order. When Positions were evaluated, even if all HOLD, no global NO_ACTION is
+added. A prerequisite failure yields only global SKIP. Duplicate Position IDs,
+wrong originating StrategyVersion, or an ExitMode different from the frozen
+version definition are invalid context. W08 application orchestration must
+resolve and group positions by their originating version and supply the matching
+frozen signal and definition. Promotion never reassigns an existing Position.
+
+`ExitPolicy` receives read-only PositionContext, SignalEdge, and the frozen
+ExitDefinition and returns a pure candidate Decision. `ExitPolicyRegistry`
+resolves the three V1 modes without a Runtime mode switch. FIXED_PROFIT sells
+when precomputed `currentNetProfitRate >= minProfitRate`, including equality,
+without requiring a sell edge. SIGNAL_AND_PROFIT sells only when the edge is
+SELL_CANDIDATE and the precomputed rate reaches the frozen threshold; otherwise
+it holds with `NO_SIGNAL_EDGE` or `PROFIT_NOT_ELIGIBLE`. A persistent RED state
+alone does not retrigger SELL. An explicitly DEEP_HOLD losing Position yields
+targeted HOLD/DEEP_HOLD_ACTIVE; there is no forced stop loss. Non-open/non-deep-
+hold states yield HOLD/POSITION_NOT_SELLABLE; final sellability is M4 authority.
+
+TRAILING_PROFIT observes supplied highest and current profit rates and reports
+HOLD with `TRAILING_NOT_ACTIVATED`, `TRAILING_DRAWDOWN_NOT_REACHED`, or
+`TRAILING_ACTIVE`. It does not issue SELL yet: the accepted frozen
+`ExitDefinition.TrailingProfit` lacks the minimum exit profit and optional signal
+rule required for the full QSP-05F/15G trailing trigger. These semantics must
+be supplied in the formal later definition/valuation work; Runtime does not
+invent a floor, update a peak, or persist activation. `TRAILING_STOP_TRIGGERED`
+is reserved until that trigger can be evaluated safely.
+
+`currentNetProfitRate` and `highestProfitRate` are immutable, precomputed input
+facts. M3 does not derive them from market price, entry price, cost, or fees.
+M4 must provide authoritative valuation, remaining cost basis, fee treatment,
+peak persistence, Position lifecycle, and final TradeEligibility. Evidence
+contains only Position ID, mode, the precomputed rate, and relevant thresholds
+and peak facts as exact BigDecimal values. The policy and Runtime use no I/O,
+clock, random value, repository, or mutation.
+
+W07 owns persistence, evaluation keys, IDs,
 events, and failure recording. W08 owns CLOSED-Kline orchestration and the
 fresh-edge/recovery boundary: a reconstructed edge must not be supplied as a
 fresh Live trigger. M4 owns Position and financial authority, capital

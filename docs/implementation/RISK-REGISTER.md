@@ -56,3 +56,4 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 | M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W07 / W09 | OPEN；W06-B01 仅实现纯决策且不分配 Evaluation 身份或 revision；W07 持久化绑定与 W09 重放验证仍待实现 |
 | M3-CONTEXT-01 | 上下文混入未来数据 | W01-B01 / W09 | MITIGATED；本批验证指标/信号 as-of、Position openedAt 和 Market 时间；未来新增事实须扩展校验 |
 | M3-EVIDENCE-01 | 决策证据膨胀或调用方写入不应持久化的内容 | W07-B02 | OPEN；W01-B02 已限定为不可变、按键排序的文本/BigDecimal/布尔事实，未引入完整 Context/历史数组。后续事实生产者须限制字段、大小及敏感信息，W07-B02 验证持久化边界 |
+| M3-EXIT-01 | W05 冻结的 TrailingProfit 定义只有 activationRate/drawdownRate，缺少 QSP-05F/15G 完整退出所需 minimumExitProfitRate/requireSellSignal；M3 无权凭空生成安全的 trailing SELL | M4-W08-B02 / 正式定义修订 | OPEN；W06-B02 仅用调用方预计算 currentNetProfitRate 与 highestProfitRate 产生目标明确的 HOLD/状态原因，不更新峰值、不创建 trailing SELL。后续正式冻结定义和 M4 估值/峰值权威建立后补完整语义；不得让 W07/W08 把 TRAILING_ACTIVE 当 SELL |

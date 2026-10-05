@@ -13,6 +13,15 @@ public record DecisionEvidence(Map<String, String> textFacts,
         textFacts = sortedCopy(textFacts);
         decimalFacts = sortedCopy(decimalFacts);
         booleanFacts = sortedCopy(booleanFacts);
+        if (textFacts.size() + decimalFacts.size() + booleanFacts.size() > 16)
+            throw new InvalidStrategyResultException("too many evidence facts");
+        textFacts.values().forEach(value -> {
+            if (value.length() > 256) throw new InvalidStrategyResultException("evidence text too long");
+        });
+        decimalFacts.values().forEach(value -> {
+            if (value.toPlainString().length() > 128)
+                throw new InvalidStrategyResultException("evidence decimal too long");
+        });
     }
 
     public static DecisionEvidence empty() {
@@ -23,7 +32,7 @@ public record DecisionEvidence(Map<String, String> textFacts,
         Objects.requireNonNull(facts, "facts");
         var copy = new TreeMap<String, T>();
         facts.forEach((key, value) -> {
-            if (key == null || key.isBlank()) {
+            if (key == null || key.isBlank() || key.length() > 64) {
                 throw new InvalidStrategyResultException("evidence key must not be blank");
             }
             copy.put(key, Objects.requireNonNull(value, "evidence value"));

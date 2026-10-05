@@ -192,7 +192,7 @@ class StrategyContextTest {
     private static PositionContext position(Instant openedAt) {
         return new PositionContext(OTHER, VERSION, "BTCUSDT", new BigDecimal("1.234567890123456789"),
                 BigDecimal.TEN, BigDecimal.ONE, BigDecimal.ZERO, openedAt,
-                BigDecimal.TEN, BigDecimal.ONE, "OPEN", "FIXED_PROFIT");
+                BigDecimal.TEN, BigDecimal.ONE, BigDecimal.ZERO, "OPEN", "FIXED_PROFIT");
     }
 
     private static PortfolioContext portfolio() {
