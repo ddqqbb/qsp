@@ -5,6 +5,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Random;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -35,5 +36,25 @@ class StrategyContextArchitectureTest {
                 .should().callMethod(QspClock.class, "now").check(classes);
         noClasses().that().resideInAPackage("com.qsp.strategy.domain..")
                 .should().callMethod(UUID.class, "randomUUID").check(classes);
+    }
+
+    @Test void pureResultContractsCannotReachTradingOrInfrastructure() {
+        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp.strategy.domain.decision");
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.decision..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.qsp.trading..", "com.qsp.account..", "com.qsp.market..",
+                        "com.qsp.infrastructure..", "org.springframework..", "org.jooq..",
+                        "org.postgresql..", "io.lettuce..", "redis.clients..", "com.binance..",
+                        "java.sql..", "java.net..", "java.net.http..")
+                .check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.decision..")
+                .should().dependOnClassesThat().resideInAPackage("com.qsp.common.time..").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.decision..")
+                .should().callMethod(UUID.class, "randomUUID").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.decision..")
+                .should().callMethod(Instant.class, "now").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.decision..")
+                .should().callMethod(Random.class, "nextInt").check(classes);
     }
 }
