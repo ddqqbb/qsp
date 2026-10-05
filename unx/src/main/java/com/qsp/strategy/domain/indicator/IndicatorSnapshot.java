@@ -1,28 +1,25 @@
 package com.qsp.strategy.domain.indicator;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
 import java.util.UUID;
 
-/** W01 input shape only; W02 owns calculation, requirements and readiness behavior. */
+/** Frozen indicator facts; B02 owns status aggregation and calculation. */
 public record IndicatorSnapshot(UUID strategyVersionId, String symbol, String interval,
-        Instant asOfKlineOpenTime, Status status, Map<String, BigDecimal> values) {
-    public enum Status { READY, NOT_READY, FAILED }
-
+        Instant asOfKlineOpenTime, IndicatorStatus status, Map<IndicatorKey, IndicatorResult> results) {
     public IndicatorSnapshot {
-        Objects.requireNonNull(strategyVersionId, "strategyVersionId");
-        Objects.requireNonNull(symbol, "symbol");
-        Objects.requireNonNull(interval, "interval");
-        Objects.requireNonNull(asOfKlineOpenTime, "asOfKlineOpenTime");
-        Objects.requireNonNull(status, "status");
-        var copy = new TreeMap<String, BigDecimal>();
-        Objects.requireNonNull(values, "values").forEach((key, value) ->
-                copy.put(Objects.requireNonNull(key, "indicator key"),
-                        Objects.requireNonNull(value, "indicator value")));
-        values = Collections.unmodifiableSortedMap(copy);
+        if (strategyVersionId == null || symbol == null || symbol.isBlank()
+                || interval == null || interval.isBlank() || asOfKlineOpenTime == null
+                || status == null || results == null)
+            throw new InvalidIndicatorException(InvalidIndicatorException.Reason.INVALID_RESULT);
+        var copy = new TreeMap<IndicatorKey, IndicatorResult>();
+        results.forEach((key, result) -> {
+            if (key == null || result == null)
+                throw new InvalidIndicatorException(InvalidIndicatorException.Reason.INVALID_RESULT);
+            copy.put(key, result);
+        });
+        results = Collections.unmodifiableSortedMap(copy);
     }
 }

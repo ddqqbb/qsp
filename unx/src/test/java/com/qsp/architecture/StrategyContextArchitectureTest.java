@@ -57,4 +57,24 @@ class StrategyContextArchitectureTest {
         noClasses().that().resideInAPackage("com.qsp.strategy.domain.decision..")
                 .should().callMethod(Random.class, "nextInt").check(classes);
     }
+
+    @Test void pureIndicatorContractsOnlyUsePublicMarketFacts() {
+        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp.strategy.domain.indicator");
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.indicator..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.qsp.market.internal..", "com.qsp.market.domain..",
+                        "com.qsp.trading..", "com.qsp.account..", "com.qsp.ai..",
+                        "com.qsp.strategy.domain.signal..", "com.qsp.strategy.domain.decision..",
+                        "com.qsp.infrastructure..", "org.jooq..", "org.springframework..",
+                        "org.postgresql..", "io.lettuce..", "redis.clients..",
+                        "com.binance..", "java.sql..", "java.net..", "java.net.http..")
+                .check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.indicator..")
+                .should().dependOnClassesThat().resideInAPackage("com.qsp.common.time..").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.indicator..")
+                .should().callMethod(Instant.class, "now").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.indicator..")
+                .should().callMethod(UUID.class, "randomUUID").check(classes);
+    }
 }

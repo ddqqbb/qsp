@@ -1,0 +1,6 @@
+package com.qsp.strategy.domain.indicator;
+
+public enum IndicatorFailure {
+    INSUFFICIENT_HISTORY, UNSUPPORTED_INDICATOR, INVALID_PARAMETERS,
+    INVALID_MARKET_INPUT, DIVISION_BY_ZERO, CALCULATION_FAILED
+}

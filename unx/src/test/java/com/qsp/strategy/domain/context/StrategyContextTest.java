@@ -5,6 +5,10 @@ import com.qsp.market.api.MarketKlineView;
 import com.qsp.market.api.MarketReadiness;
 import com.qsp.market.api.MarketSnapshot;
 import com.qsp.strategy.domain.indicator.IndicatorSnapshot;
+import com.qsp.strategy.domain.indicator.IndicatorKey;
+import com.qsp.strategy.domain.indicator.IndicatorResult;
+import com.qsp.strategy.domain.indicator.IndicatorStatus;
+import com.qsp.strategy.domain.indicator.IndicatorValue;
 import com.qsp.strategy.domain.signal.SignalSnapshot;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -50,20 +54,23 @@ class StrategyContextTest {
     }
 
     @Test void defensiveCopiesAndReturnedCollectionsAreImmutable() {
-        var values = new HashMap<String, BigDecimal>();
-        values.put("ema", new BigDecimal("1.234567890123456789"));
+        var values = new HashMap<IndicatorKey, IndicatorResult>();
+        values.put(new IndicatorKey("ema"), IndicatorResult.ready(
+                IndicatorValue.scalar(new BigDecimal("1.234567890123456789"))));
         var indicator = new IndicatorSnapshot(VERSION, "BTCUSDT", "15m", OPEN,
-                IndicatorSnapshot.Status.READY, values);
+                IndicatorStatus.READY, values);
         var positions = new ArrayList<PositionContext>();
         positions.add(position(OPEN));
         var context = context(market("BTCUSDT", "15m", MarketKlineState.CLOSED), indicator,
                 signal("BTCUSDT", "15m", VERSION, OPEN), positions, new TimeContext(CLOSE, CLOSE));
-        values.put("ema", BigDecimal.ZERO);
+        values.put(new IndicatorKey("ema"), IndicatorResult.ready(IndicatorValue.scalar(BigDecimal.ZERO)));
         positions.clear();
-        assertEquals(new BigDecimal("1.234567890123456789"), context.indicatorSnapshot().values().get("ema"));
+        assertEquals(new BigDecimal("1.234567890123456789"),
+                context.indicatorSnapshot().results().get(new IndicatorKey("ema")).value().components().get("value"));
         assertEquals(1, context.positionContexts().size());
         assertThrows(UnsupportedOperationException.class,
-                () -> context.indicatorSnapshot().values().put("new", BigDecimal.ONE));
+                () -> context.indicatorSnapshot().results().put(new IndicatorKey("new"),
+                        IndicatorResult.ready(IndicatorValue.scalar(BigDecimal.ONE))));
         assertThrows(UnsupportedOperationException.class, () -> context.positionContexts().clear());
     }
 
@@ -124,8 +131,8 @@ class StrategyContextTest {
     }
 
     private static IndicatorSnapshot indicator(String symbol, String interval, UUID version, Instant asOf) {
-        return new IndicatorSnapshot(version, symbol, interval, asOf, IndicatorSnapshot.Status.READY,
-                Map.of("ema", BigDecimal.ONE));
+        return new IndicatorSnapshot(version, symbol, interval, asOf, IndicatorStatus.READY,
+                Map.of(new IndicatorKey("ema"), IndicatorResult.ready(IndicatorValue.scalar(BigDecimal.ONE))));
     }
 
     private static SignalSnapshot signal(String symbol, String interval, UUID version, Instant asOf) {

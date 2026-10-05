@@ -17,8 +17,9 @@ Construction rejects missing parts, scope mismatches (symbol, interval,
 StrategyVersion), future Indicator/Signal as-of times, future Position `openedAt`,
 and incompatible market time with typed `INVALID_CONTEXT` reasons.
 
-The W01 Indicator snapshot only contains identity, scope, status, and decimal
-values. The W01 Signal snapshot only contains identity, scope, and status;
+The W01 Indicator snapshot has been refined in M3-W02-B01 to hold immutable
+results keyed by canonical IndicatorKey; see STRATEGY-INDICATORS.md. The W01
+Signal snapshot only contains identity, scope, and status;
 W04 owns states, scores, edges, and evidence. The StrategyConfigSnapshot here
 is a frozen identity/reference; W05 owns configuration validation, lifecycle,
 and hashing. `OptionalAISnapshot` is an opaque immutable input reference with

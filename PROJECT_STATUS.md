@@ -2,12 +2,13 @@
 
 Current Milestone: M3 — Deterministic Strategy Runtime
 State: IN_PROGRESS（M2 Human ACCEPTED；M3 尚未 Milestone Review）
-Current Work Unit: M3-W01 — Runtime Contracts & Immutable Context
-Current Batch: M3-W01-B02 — Runtime Result Contracts
-Batch Status: COMPLETED_READY_FOR_REVIEW（待 Human Review；W01-B01 已由 Human ACCEPTED，提交 `bc544c3` 并推送，远端 CI green 由本批交接确认）
+Current Work Unit: M3-W02 — Indicator Framework
+Current Batch: M3-W02-B01 — Indicator Model / Registry
+Batch Status: COMPLETED_READY_FOR_REVIEW（待 Human Review；W01 已由 Human ACCEPTED，W01-B02 提交 `edc1341` 并推送，远端 CI green 由本批交接确认）
 M3 Base Revision: `d9da1d3`（含 M2 受审源码 `c3245a8` 及验收后跟踪；入口 `main=origin/main`，工作树干净；远端 CI green 由 Human 交接确认）
-M3 Latest Verification: 2026-10-05，Java 25.0.3；定向 Strategy/Modulith PASS，完整 `./mvnw test` 171/171、`./mvnw verify` 171/171 Surefire + 55/55 Failsafe PASS，含 M2、Flyway、jOOQ、Modulith。受限沙箱首次 `test` 的 mock socket/Mockito 错误归类 ENVIRONMENT_FAILURE，当前用户环境重跑通过。
+M3 Latest Verification: 2026-10-05，M3-W02-B01 最终源码使用 Java 25.0.3；定向 Indicator/W01/架构 PASS，完整 `./mvnw verify` Surefire 184/184 + Failsafe 55/55 PASS，含 M2、Flyway、jOOQ、Modulith。受限沙箱首次 `test` 的 mock socket/Mockito 错误归类 ENVIRONMENT_FAILURE，当前用户环境重跑通过。
 M3-W01-B02 Verification: 2026-10-05，Java 25.0.3；纯结果定向测试与架构测试 PASS；最终源码 `./mvnw verify` Surefire 177/177、Failsafe 55/55 PASS，含 M2、PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith。首次 Java 8 编译器失败及受限沙箱本地 socket/Mockito 失败均归类 ENVIRONMENT_FAILURE；当前用户权限全量复核通过。日志 `/tmp/qsp-m3-w01-b02-verify-final.log`。
+M3-W02-B01 Verification: 2026-10-05，Java 25.0.3；模型/Registry、W01 上下文、架构定向 PASS；`./mvnw test` 当前用户环境 184/184 PASS；最终源码 `./mvnw verify` Surefire 184/184 + Failsafe 55/55 PASS，含 PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith。受限沙箱首次全量 test 的 socket/Mockito 失败保留为 ENVIRONMENT_FAILURE。无公式、Engine、schema、Flyway 或 jOOQ 变更。日志 `/tmp/qsp-m3-w02-b01-test.log`、`/tmp/qsp-m3-w02-b01-test-approved.log`、`/tmp/qsp-m3-w02-b01-verify-final.log`。
 M0 Accepted Revision: 61c58ba7b5e43cbe5a4340204e8be04477baf58c
 M1-W01 Accepted Revision: ed5304354510c2f622f065cfeadf8f91d23782a5
 M1-W02 Accepted Revision: 25c36f93a4ffe0f05ac5b3599414e01aab487992
@@ -57,7 +58,7 @@ Known Limitations:
 - PostgreSQL 18.6 / Redis 8.10.2 Compose 已验证，当前容器按 W04 规范停止，PostgreSQL 本地命名卷保留。
 - W01–W06 的模块、QspClock、DecimalString、Flyway/jOOQ、Servlet 请求上下文与错误基线继续通过回归。W07 完成 PostgreSQL `LOCAL_ATOMIC` HTTP 幂等；`DOMAIN_RECOVERABLE` 和 `EXTERNAL_AMBIGUOUS` 仅定义契约，不执行或恢复。Actor/RBAC、业务命令 Endpoint、OpenAPI 与后续持久清理尚未引入。
 
-M3-W01-B01: 冻结 Strategy 输入合同、范围/时间验证与架构门禁；Human 已 ACCEPTED，源码 `bc544c3`。M3-W01-B02: 冻结纯结果/决策/原因/证据合同与结构性不变量；无 Runtime 算法、持久化或 M4 金融权威。下一批 M3-W02-B01 仅在 Human Review 后开始。
+M3-W01-B01: 冻结 Strategy 输入合同、范围/时间验证与架构门禁；Human 已 ACCEPTED，源码 `bc544c3`。M3-W01-B02: 纯结果合同已由 Human ACCEPTED，源码 `edc1341`，远端 CI green 由本批交接确认。M3-W02-B01: 定义指标模型、CLOSED-only Context 与不可变 Registry；无公式或 Engine。下一批 M3-W02-B02 仅在 Human Review 后开始。
 
 执行队列以 [WORK-QUEUE](docs/implementation/WORK-QUEUE.md) 为准；
 验证明细见 [WORK-UNIT-LOG](docs/implementation/WORK-UNIT-LOG.md)。
