@@ -1,7 +1,7 @@
-# Strategy Indicators — M3-W03-B01
+# Strategy Indicators — M3-W03-B02
 
 An Indicator is a derived market fact, separate from Signal and StrategyDecision.
-The Engine and history preparation are accepted W02 contracts. W03-B01 adds five production price calculators.
+The Engine and history preparation are accepted W02 contracts. W03-B01/B02 provide all eleven initial V1 production calculators.
 
 The initial `IndicatorType` values are EMA, SMA, RSI, MACD, VOLUME_MA,
 VOLUME_RATIO, TAKER_BUY_RATIO, ATR, RECENT_HIGH, RECENT_LOW, and PRICE_CHANGE.
@@ -67,7 +67,7 @@ value becomes zero or null readiness.
 `MathContext(34, HALF_EVEN)`, and explicit `RoundingMode.HALF_EVEN`. QSP does not
 mandate that numeric precision constant. Presentation formatting stays separate;
 there is no blanket `setScale`. Formula-specific zero-denominator semantics
-remain W03 work.
+are specified below.
 
 The Engine reports outcome and monotonic elapsed duration through pure
 `IndicatorObservation`. Its Micrometer adapter records calculations, failures,
@@ -75,7 +75,7 @@ not-ready, and duration metrics under `qsp.strategy.indicator.*`, with only
 indicatorType and result tags. Calculator failures have bounded structured
 scope/key/reason logging; full history is never logged. Telemetry exceptions do
 not alter business results. No indicator cache or snapshot persistence is added.
-W03-B02 will add Volume MA, Volume Ratio, Taker Buy Ratio, ATR, Recent High and Recent Low. W05 owns StrategyVersion freeze and definition hash,
+W05 owns StrategyVersion freeze and definition hash,
 and later batches own Signal and Decision behavior.
 
 ## M3-W03-B01 price formulas
@@ -94,9 +94,8 @@ not enforce that guarantee, so calculators check selected prices too.
 An explicit unsupported token fails; no property lookup or fallback is used.
 Scalar results use component `value`. Parameter periods/lookback are positive
 integer values; unexpected keys and scalar types fail. MACD also requires
-`slowPeriod > fastPeriod` and all three periods positive. The five calculators
-are available through `IndicatorCalculatorRegistry.production()`; the other
-six declared types remain unsupported until W03-B02.
+`slowPeriod > fastPeriod` and all three periods positive. All eleven initial
+calculators are available through `IndicatorCalculatorRegistry.production()`.
 
 | Type | Parameters | Minimum CLOSED bars | Output |
 | --- | --- | ---: | --- |
@@ -156,3 +155,58 @@ the calculators also process additional contiguous bars when supplied by a
 caller. A later Strategy evaluation orchestration must freeze the historical
 loading depth or start point so Live and backtest use the same context policy.
 This is tracked as M3-HISTORY-01, without changing W02's accepted Builder here.
+
+## M3-W03-B02 volume, flow, volatility, and structure formulas
+
+**FORMAL QSP RULE:** These calculators consume ordered CLOSED Market Kline public
+facts only, return numerical `value` components, and declare their own history
+requirements. All calculation uses `BigDecimal` under the accepted V1 project
+`MathContext(34, HALF_EVEN)`; no binary floating point or presentation scale
+is calculation authority. Invalid parameters yield `FAILED/INVALID_PARAMETERS`,
+insufficient bars yield `NOT_READY/INSUFFICIENT_HISTORY`, and invalid selected
+Market facts yield `FAILED/INVALID_MARKET_INPUT`. The Market domain guarantees
+nonnegative volume and `takerBuyBaseVolume <= baseVolume`; the calculators
+validate selected facts because the public view itself is a projection.
+
+| Type | Parameters | Minimum CLOSED bars | Formula / output `value` |
+| --- | --- | ---: | --- |
+| VOLUME_MA | `period > 0`, `volumeField` | `period` | Mean volume over trailing N bars, current included |
+| VOLUME_RATIO | `period > 0`, `volumeField` | `period + 1` | Current volume / mean of preceding N bars |
+| TAKER_BUY_RATIO | none | 1 | Current `takerBuyBaseVolume / baseVolume` |
+| ATR | `period > 0` | `period + 1` | Wilder ATR over previous-close True Range |
+| RECENT_HIGH | `lookback > 0` | `lookback` | Maximum high over trailing N bars, current included |
+| RECENT_LOW | `lookback > 0` | `lookback` | Minimum low over trailing N bars, current included |
+
+**FORMAL QSP RULE:** `volumeField` supports `BASE_VOLUME` and `QUOTE_VOLUME`,
+using the corresponding authoritative raw Market facts; quote volume is not
+reconstructed from price. An explicit unsupported field fails. ATR True Range for bar i is
+`max(high_i - low_i, abs(high_i - close_(i-1)), abs(low_i - close_(i-1)))`.
+Recent High/Low include the current CLOSED bar. There are no Signal thresholds.
+
+**V1 PROJECT POLICY:** Both volume calculators require an explicit
+`volumeField` token. Volume MA averages the trailing N bars including current.
+Volume Ratio follows QSP's recommended current / preceding N mean definition;
+the current bar is excluded from its baseline. Taker Buy Ratio adopts QSP's
+recommended base-volume formula using current raw Market facts.
+Volume Ratio with zero preceding mean yields
+`FAILED/DIVISION_BY_ZERO`, including the zero-current case; no synthetic
+numeric ratio is assigned. Taker Buy Ratio for a zero-volume bar yields READY
+`value = 0`; the Market invariant then requires taker-buy volume to be zero.
+
+**V1 PROJECT POLICY:** ATR starts at the second supplied bar, using the first
+bar's close as previous close. The first `period` True Ranges are averaged for
+the seed at `period + 1` bars. Each later value is
+`(previousATR * (period - 1) + currentTR) / period`, rounded only by the shared
+MathContext. ATR consumes all supplied contiguous history and can change when
+the caller supplies additional earlier bars. Volume MA, Volume Ratio, Recent
+High, and Recent Low use only their declared trailing suffix; surplus earlier
+history does not affect their values.
+
+Fixed regression vectors include volume `[1,2,4]` with MA(2) `3`, volume
+`[1,3,8]` with Ratio(2) `4`, taker-buy/base `1/4 = 0.25`, and ATR(2)
+True Ranges `[3,9,13]` producing seed `6` then `9.5`. Tests also cover
+one-less warm-up, gap-up/down, zero denominators, full/zero taker buy,
+high-precision decimals, all three extreme positions, extra history,
+deterministic repetition, and no input mutation. Engine remains formula
+agnostic and calculator I/O free. M3-HISTORY-01 remains open for frozen
+Live/backtest history loading depth.

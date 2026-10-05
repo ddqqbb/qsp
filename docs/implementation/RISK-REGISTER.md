@@ -40,9 +40,9 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 
 | ID | 风险 | 责任批次 | 状态 / 控制 |
 |---|---|---|---|
-| M3-IND-01 | 指标公式漂移 | W03 / W09 | OPEN；W03-B01 已固定 EMA/SMA/RSI/MACD/PRICE_CHANGE 公式与回归；B02 六种指标及 W09 跨版本重放仍待完成 |
-| M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；W02-B02 已建立 MathContext(34, HALF_EVEN) 项目政策；W03-B01 已验证五种价格公式及其零边界，B02 与 W06 仍待验证 |
-| M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W06 / W09 | OPEN；W02 Builder 当前仅按 Calculator minimumBars 加载，W03-B01 EMA/RSI/MACD 对额外连续历史会递推。后续 Strategy 评估编排需冻结加载深度/起点并做 Live/回测同输入回归；本批纯 Calculator 的同输入结果已固定 |
+| M3-IND-01 | 指标公式漂移 | W03 / W09 | OPEN；W03-B01/B02 已固定全部 11 种初始指标公式与数值回归；W09 跨版本重放仍待完成 |
+| M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；W02-B02 已建立 MathContext(34, HALF_EVEN) 项目政策；W03-B01/B02 已验证 11 种公式及零边界，W06 仍待验证 |
+| M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W06 / W09 | OPEN；W02 Builder 当前仅按 Calculator minimumBars 加载，W03-B01 EMA/RSI/MACD 与 B02 ATR 对额外连续历史会递推。后续 Strategy 评估编排需冻结加载深度/起点并做 Live/回测同输入回归；纯 Calculator 的同输入结果已固定 |
 | M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | OPEN；状态持久化与隔离待实现 |
 | M3-EVAL-01 | 重复评估竞态 | W07-B02 | OPEN；自然键幂等待实现 |
 | M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |

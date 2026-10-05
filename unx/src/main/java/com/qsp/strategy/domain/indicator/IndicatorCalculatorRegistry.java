@@ -9,10 +9,12 @@ import java.util.List;
 public final class IndicatorCalculatorRegistry {
     private final Map<IndicatorType, IndicatorCalculator> calculators;
 
-    /** Production calculator set for M3-W03-B01; later formulas are deliberately absent. */
+    /** Production calculator set for the initial V1 indicator types. */
     public static IndicatorCalculatorRegistry production() {
         return new IndicatorCalculatorRegistry(List.of(new EmaCalculator(), new SmaCalculator(),
-                new RsiCalculator(), new MacdCalculator(), new PriceChangeCalculator()));
+                new RsiCalculator(), new MacdCalculator(), new PriceChangeCalculator(),
+                new VolumeMaCalculator(), new VolumeRatioCalculator(), new TakerBuyRatioCalculator(),
+                new AtrCalculator(), new RecentHighCalculator(), new RecentLowCalculator()));
     }
 
     public IndicatorCalculatorRegistry(Collection<? extends IndicatorCalculator> supplied) {

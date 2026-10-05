@@ -41,7 +41,7 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 
 ## M3 — Deterministic Strategy Runtime（QSP-15F）
 
-`M3-W01` 与 `M3-W02` 已获 Human ACCEPTED；W02-B02 已提交推送 `a49db0c`，远端 CI green 由 Human 交接确认。当前仅 `M3-W03-B01` 已实施，待 Human Review；下一批 `M3-W03-B02` 必须等 B01 审核通过。所有后续批次仍未开始。
+`M3-W01` 与 `M3-W02` 已获 Human ACCEPTED；W03-B01 已由 Human ACCEPTED，提交推送 `56ec021`，远端 CI green 由 Human 交接确认。当前仅 `M3-W03-B02` 已实施，待 Human Review；W04 不得提前开始。
 
 | Batch ID | Work Unit / Goal | Risk | Dependency | State |
 |---|---|---|---|---|
@@ -49,8 +49,8 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W01-B02 | Runtime Result Contracts | R2 | B01 Human Review | ACCEPTED（Human；`edc1341`；远端 CI green 由交接确认） |
 | M3-W02-B01 | Indicator Model / Registry | R2 | W01 | ACCEPTED（Human；`52d3d24`；远端 CI green 由交接确认） |
 | M3-W02-B02 | Indicator Engine / Readiness / History Requirement | R2 | W02-B01 | ACCEPTED（Human；`a49db0c`；远端 CI green 由交接确认） |
-| M3-W03-B01 | Trend & Momentum Calculators | R2 | W02 | COMPLETED_READY_FOR_REVIEW |
-| M3-W03-B02 | Volume / Flow / Volatility / Structure Calculators | R2 | W03-B01 | NOT_STARTED |
+| M3-W03-B01 | Trend & Momentum Calculators | R2 | W02 | ACCEPTED（Human；`56ec021`；远端 CI green 由交接确认） |
+| M3-W03-B02 | Volume / Flow / Volatility / Structure Calculators | R2 | W03-B01 | COMPLETED_READY_FOR_REVIEW |
 | M3-W04-B01 | Signal Model / Definition / Engine | R3 | W03 | NOT_STARTED |
 | M3-W04-B02 | Signal State Persistence / Edge / Recovery | R3 | W04-B01 | NOT_STARTED |
 | M3-W05-B01 | Strategy / StrategyVersion / ConfigSnapshot Model | R3 | W04 | NOT_STARTED |
@@ -65,4 +65,4 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W09-B02 | Architecture / No-I/O / Frozen Input Regression | R3 | W09-B01 | NOT_STARTED |
 | M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | NOT_STARTED |
 
-M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01 与 W02-B01 已获 Human ACCEPTED，W02-B02 待审；M4 未启动。
+M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01/W02 与 W03-B01 已获 Human ACCEPTED，W03-B02 待审；M4 未启动。

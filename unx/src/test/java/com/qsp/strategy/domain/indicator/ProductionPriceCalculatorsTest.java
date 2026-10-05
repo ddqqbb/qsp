@@ -109,7 +109,7 @@ class ProductionPriceCalculatorsTest {
         assertEquals(5, snapshot.results().size());
         assertEquals(snapshot, engine.calculate(context, requirements));
         assertEquals(before, context.closedKlines());
-        assertThrows(InvalidIndicatorException.class, () -> registry.resolve(IndicatorType.ATR));
+        for (var type : IndicatorType.values()) assertEquals(type, registry.resolve(type).type());
         for (var calculator : List.of(new EmaCalculator(), new SmaCalculator(), new RsiCalculator(),
                 new MacdCalculator(), new PriceChangeCalculator())) {
             var wrong = definitions.stream().filter(d -> d.type() != calculator.type()).findFirst().orElseThrow();
