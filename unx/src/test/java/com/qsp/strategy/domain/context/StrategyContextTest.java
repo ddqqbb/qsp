@@ -7,7 +7,16 @@ import com.qsp.market.api.MarketSnapshot;
 import com.qsp.strategy.domain.indicator.IndicatorSnapshot;
 import com.qsp.strategy.domain.indicator.IndicatorKey;
 import com.qsp.strategy.domain.indicator.IndicatorResult;
-import com.qsp.strategy.domain.indicator.IndicatorStatus;
+import com.qsp.strategy.domain.indicator.IndicatorSnapshotStatus;
+import com.qsp.strategy.domain.indicator.DefaultIndicatorEngine;
+import com.qsp.strategy.domain.indicator.IndicatorCalculator;
+import com.qsp.strategy.domain.indicator.IndicatorCalculatorRegistry;
+import com.qsp.strategy.domain.indicator.IndicatorContext;
+import com.qsp.strategy.domain.indicator.IndicatorDefinition;
+import com.qsp.strategy.domain.indicator.IndicatorParameterValue;
+import com.qsp.strategy.domain.indicator.IndicatorRequirement;
+import com.qsp.strategy.domain.indicator.IndicatorType;
+import com.qsp.strategy.domain.indicator.HistoryRequirement;
 import com.qsp.strategy.domain.indicator.IndicatorValue;
 import com.qsp.strategy.domain.signal.SignalSnapshot;
 import java.math.BigDecimal;
@@ -58,7 +67,7 @@ class StrategyContextTest {
         values.put(new IndicatorKey("ema"), IndicatorResult.ready(
                 IndicatorValue.scalar(new BigDecimal("1.234567890123456789"))));
         var indicator = new IndicatorSnapshot(VERSION, "BTCUSDT", "15m", OPEN,
-                IndicatorStatus.READY, values);
+                IndicatorSnapshotStatus.READY, values);
         var positions = new ArrayList<PositionContext>();
         positions.add(position(OPEN));
         var context = context(market("BTCUSDT", "15m", MarketKlineState.CLOSED), indicator,
@@ -118,6 +127,30 @@ class StrategyContextTest {
         assertTrue(OptionalAISnapshot.class.isRecord());
     }
 
+    @Test void acceptsEngineProducedSnapshotWithoutFixedIndicatorFields() {
+        IndicatorCalculator calculator = new IndicatorCalculator() {
+            public IndicatorType type() { return IndicatorType.EMA; }
+            public HistoryRequirement historyRequirement(IndicatorDefinition definition) {
+                return new HistoryRequirement(1, false);
+            }
+            public IndicatorResult calculate(IndicatorContext input, IndicatorDefinition definition) {
+                return IndicatorResult.ready(IndicatorValue.scalar(new BigDecimal("12.5")));
+            }
+        };
+        var definition = IndicatorDefinition.of(IndicatorType.EMA,
+                Map.of("period", new IndicatorParameterValue.IntegerValue(9)), "v1");
+        var engine = new DefaultIndicatorEngine(new IndicatorCalculatorRegistry(List.of(calculator)));
+        var snapshot = engine.calculate(new IndicatorContext(VERSION, "BTCUSDT", "15m", OPEN,
+                java.time.Duration.ofMinutes(15), List.of(market("BTCUSDT", "15m",
+                        MarketKlineState.CLOSED).latestClosedKline())),
+                List.of(new IndicatorRequirement("trend.fast", definition, true)));
+        var strategy = context(market("BTCUSDT", "15m", MarketKlineState.CLOSED), snapshot,
+                signal("BTCUSDT", "15m", VERSION, OPEN), List.of(), new TimeContext(CLOSE, CLOSE));
+        assertEquals(IndicatorSnapshotStatus.READY, strategy.indicatorSnapshot().status());
+        assertEquals(new BigDecimal("12.5"), strategy.indicatorSnapshot().results()
+                .get(definition.key()).value().components().get("value"));
+    }
+
     private static void assertReason(Reason expected, org.junit.jupiter.api.function.Executable action) {
         var failure = assertThrows(InvalidStrategyContextException.class, action);
         assertEquals("INVALID_CONTEXT", failure.code());
@@ -131,7 +164,7 @@ class StrategyContextTest {
     }
 
     private static IndicatorSnapshot indicator(String symbol, String interval, UUID version, Instant asOf) {
-        return new IndicatorSnapshot(version, symbol, interval, asOf, IndicatorStatus.READY,
+        return new IndicatorSnapshot(version, symbol, interval, asOf, IndicatorSnapshotStatus.READY,
                 Map.of(new IndicatorKey("ema"), IndicatorResult.ready(IndicatorValue.scalar(BigDecimal.ONE))));
     }
 

@@ -88,11 +88,11 @@ class IndicatorModelTest {
         var version = UUID.fromString("00000000-0000-0000-0000-000000000001");
         var asOf = Instant.parse("2026-01-01T00:00:00Z");
         var snapshot = new IndicatorSnapshot(version, "BTCUSDT", "15m", asOf,
-                IndicatorStatus.READY, results);
+                IndicatorSnapshotStatus.READY, results);
         results.clear();
         assertEquals(2, snapshot.results().size());
         assertEquals(snapshot, new IndicatorSnapshot(version, "BTCUSDT", "15m", asOf,
-                IndicatorStatus.READY, Map.of(fast.key(), scalar, slow.key(), multi)));
+                IndicatorSnapshotStatus.READY, Map.of(fast.key(), scalar, slow.key(), multi)));
         assertEquals(List.of(fast.key(), slow.key()).stream().sorted().toList(),
                 new ArrayList<>(snapshot.results().keySet()));
         assertThrows(UnsupportedOperationException.class, () -> snapshot.results().clear());
@@ -105,12 +105,17 @@ class IndicatorModelTest {
                 () -> new HistoryRequirement(0, false));
         var closed = kline(MarketKlineState.CLOSED);
         var input = new ArrayList<>(List.of(closed));
-        var context = new IndicatorContext(input);
+        var context = new IndicatorContext(UUID.fromString("00000000-0000-0000-0000-000000000001"), "BTCUSDT", "15m", closed.openTime(),
+                java.time.Duration.ofMinutes(15), input);
         input.clear();
         assertEquals(List.of(closed), context.closedKlines());
         assertThrows(UnsupportedOperationException.class, () -> context.closedKlines().clear());
         assertReason(InvalidIndicatorException.Reason.INVALID_CONTEXT,
-                () -> new IndicatorContext(List.of(kline(MarketKlineState.OPEN))));
+                () -> new IndicatorContext(UUID.fromString("00000000-0000-0000-0000-000000000001"), "BTCUSDT", "15m", closed.openTime(),
+                        java.time.Duration.ofMinutes(15), null));
+        assertReason(InvalidIndicatorException.Reason.INVALID_MARKET_INPUT,
+                () -> new IndicatorContext(UUID.fromString("00000000-0000-0000-0000-000000000001"), "BTCUSDT", "15m", closed.openTime(),
+                        java.time.Duration.ofMinutes(15), List.of(kline(MarketKlineState.OPEN))));
     }
 
     private static MarketKlineView kline(MarketKlineState state) {

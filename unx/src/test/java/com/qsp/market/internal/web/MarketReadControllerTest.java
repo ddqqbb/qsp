@@ -105,6 +105,9 @@ class MarketReadControllerTest {
         int reads;
         ClosedKlineQuery lastQuery;
         Optional<MarketKlineView> latest = Optional.of(kline());
+        @Override public java.time.Duration intervalDuration(String interval) {
+            return com.qsp.market.domain.MarketInterval.fromExternalValue(interval).duration();
+        }
         @Override public Optional<MarketKlineView> latestClosedKline(String symbol, String interval) {
             reads++;
             return latest;

@@ -77,4 +77,15 @@ class StrategyContextArchitectureTest {
         noClasses().that().resideInAPackage("com.qsp.strategy.domain.indicator..")
                 .should().callMethod(UUID.class, "randomUUID").check(classes);
     }
+
+    @Test void indicatorContextBuilderOnlyReadsPublicMarketContracts() {
+        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp.strategy.application");
+        noClasses().that().resideInAPackage("com.qsp.strategy.application..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.qsp.market.internal..", "com.qsp.market.application..",
+                        "org.jooq..", "com.binance..", "org.postgresql..",
+                        "org.springframework.data..", "io.lettuce..")
+                .check(classes);
+    }
 }

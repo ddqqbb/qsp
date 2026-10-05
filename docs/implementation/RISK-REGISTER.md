@@ -41,7 +41,7 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 | ID | 风险 | 责任批次 | 状态 / 控制 |
 |---|---|---|---|
 | M3-IND-01 | 指标公式漂移 | W03 / W09 | OPEN；固定公式与确定性样例待实现 |
-| M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；本批仅冻结 BigDecimal 输入，不执行运算 |
+| M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；W02-B02 已建立 MathContext(34, HALF_EVEN) 项目政策，公式及零分母语义仍待 W03 验证 |
 | M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | OPEN；状态持久化与隔离待实现 |
 | M3-EVAL-01 | 重复评估竞态 | W07-B02 | OPEN；自然键幂等待实现 |
 | M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |

@@ -12,6 +12,7 @@ import com.qsp.market.domain.MarketInterval;
 import com.qsp.market.domain.MarketKline;
 import com.qsp.market.domain.MarketSymbol;
 import java.time.Instant;
+import java.time.Duration;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
@@ -30,6 +31,11 @@ public final class PostgresMarketQueryService implements MarketQueryService {
     public Optional<MarketKlineView> latestClosedKline(String symbol, String interval) {
         return repository.latestClosed(new MarketSymbol(symbol), MarketInterval.fromExternalValue(interval))
                 .map(PostgresMarketQueryService::view);
+    }
+
+    @Override
+    public Duration intervalDuration(String interval) {
+        return MarketInterval.fromExternalValue(interval).duration();
     }
 
     @Override

@@ -41,14 +41,14 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 
 ## M3 — Deterministic Strategy Runtime（QSP-15F）
 
-`M3-W01-B01/B02` 已获 Human Review PASS；B02 提交 `edc1341` 并推送，远端 CI green 由本批交接确认。当前批次 `M3-W02-B01` 已实施，待 Human Review；下一个仅为 `M3-W02-B02`。所有后续批次仍未开始。
+`M3-W01-B01/B02` 已获 Human Review PASS；B02 提交 `edc1341` 并推送。`M3-W02-B01` 已获 Human Review PASS、提交推送 `52d3d24`，远端 CI green 由 Human 交接确认。当前 `M3-W02-B02` 已实施，待 Human Review；下一批仅为 `M3-W03-B01`。所有后续批次仍未开始。
 
 | Batch ID | Work Unit / Goal | Risk | Dependency | State |
 |---|---|---|---|---|
 | M3-W01-B01 | ExecutionMode / Time / Context | R2 | M2 ACCEPTED | ACCEPTED（Human；`bc544c3`；远端 CI green 由交接确认） |
 | M3-W01-B02 | Runtime Result Contracts | R2 | B01 Human Review | ACCEPTED（Human；`edc1341`；远端 CI green 由交接确认） |
-| M3-W02-B01 | Indicator Model / Registry | R2 | W01 | COMPLETED_READY_FOR_REVIEW |
-| M3-W02-B02 | Indicator Engine / Readiness / History Requirement | R2 | W02-B01 | NOT_STARTED |
+| M3-W02-B01 | Indicator Model / Registry | R2 | W01 | ACCEPTED（Human；`52d3d24`；远端 CI green 由交接确认） |
+| M3-W02-B02 | Indicator Engine / Readiness / History Requirement | R2 | W02-B01 | COMPLETED_READY_FOR_REVIEW |
 | M3-W03-B01 | Trend & Momentum Calculators | R2 | W02 | NOT_STARTED |
 | M3-W03-B02 | Volume / Flow / Volatility / Structure Calculators | R2 | W03-B01 | NOT_STARTED |
 | M3-W04-B01 | Signal Model / Definition / Engine | R3 | W03 | NOT_STARTED |
@@ -65,4 +65,4 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W09-B02 | Architecture / No-I/O / Frozen Input Regression | R3 | W09-B01 | NOT_STARTED |
 | M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | NOT_STARTED |
 
-M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01 已获 Human ACCEPTED，W02-B01 待审；M4 未启动。
+M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01 与 W02-B01 已获 Human ACCEPTED，W02-B02 待审；M4 未启动。

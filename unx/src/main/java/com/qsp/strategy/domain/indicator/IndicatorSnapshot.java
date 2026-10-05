@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /** Frozen indicator facts; B02 owns status aggregation and calculation. */
 public record IndicatorSnapshot(UUID strategyVersionId, String symbol, String interval,
-        Instant asOfKlineOpenTime, IndicatorStatus status, Map<IndicatorKey, IndicatorResult> results) {
+        Instant asOfKlineOpenTime, IndicatorSnapshotStatus status, Map<IndicatorKey, IndicatorResult> results) {
     public IndicatorSnapshot {
         if (strategyVersionId == null || symbol == null || symbol.isBlank()
                 || interval == null || interval.isBlank() || asOfKlineOpenTime == null

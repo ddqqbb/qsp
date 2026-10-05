@@ -19,9 +19,11 @@ class IndicatorCalculatorRegistryTest {
         assertSame(fake, registry.resolve(IndicatorType.EMA));
         assertEquals(new HistoryRequirement(9, false), fake.historyRequirement(definition));
         assertEquals(IndicatorResult.ready(IndicatorValue.scalar(BigDecimal.TEN)),
-                fake.calculate(new IndicatorContext(List.of()), definition));
+                fake.calculate(new IndicatorContext(java.util.UUID.fromString("00000000-0000-0000-0000-000000000001"), "BTCUSDT", "15m",
+                        java.time.Instant.EPOCH, java.time.Duration.ofMinutes(15), List.of()), definition));
         assertEquals(IndicatorResult.ready(IndicatorValue.scalar(BigDecimal.TEN)),
-                fake.calculate(new IndicatorContext(List.of()), definition));
+                fake.calculate(new IndicatorContext(java.util.UUID.fromString("00000000-0000-0000-0000-000000000001"), "BTCUSDT", "15m",
+                        java.time.Instant.EPOCH, java.time.Duration.ofMinutes(15), List.of()), definition));
     }
 
     @Test void registryRejectsInvalidRegistrationsAndMissingTypes() {
