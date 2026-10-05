@@ -48,10 +48,10 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 | M3-IND-01 | 指标公式漂移 | W03 / W09 | OPEN；W03-B01/B02 已固定全部 11 种初始指标公式与数值回归；W09 跨版本重放仍待完成 |
 | M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；W02-B02 已建立 MathContext(34, HALF_EVEN) 项目政策；W03-B01/B02 已验证 11 种公式及零边界，W06 仍待验证 |
 | M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W06 / W09 | OPEN；W02 Builder 当前仅按 Calculator minimumBars 加载，W03-B01 EMA/RSI/MACD 与 B02 ATR 对额外连续历史会递推。后续 Strategy 评估编排需冻结加载深度/起点并做 Live/回测同输入回归；纯 Calculator 的同输入结果已固定 |
-| M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | OPEN；状态持久化与隔离待实现 |
+| M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | CLOSED；W04-B02 已获 Human ACCEPTED，PostgreSQL 范围行锁、单调状态、重复/冲突及恢复隔离已验证；后续 W08 消费者仍须尊重 freshEdge |
 | M3-EVAL-01 | 重复评估竞态 | W07-B02 | OPEN；自然键幂等待实现 |
 | M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |
-| M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | OPEN；规范化哈希待实现 |
+| M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | OPEN；W05-B01 只建立不可变类型与未解析 Optional 哈希，规范化序列化、SHA-256、持久化及冻结仍待 B02 实现 |
 | M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W06 / W09 | OPEN；revision 绑定待实现 |
 | M3-CONTEXT-01 | 上下文混入未来数据 | W01-B01 / W09 | MITIGATED；本批验证指标/信号 as-of、Position openedAt 和 Market 时间；未来新增事实须扩展校验 |
 | M3-EVIDENCE-01 | 决策证据膨胀或调用方写入不应持久化的内容 | W07-B02 | OPEN；W01-B02 已限定为不可变、按键排序的文本/BigDecimal/布尔事实，未引入完整 Context/历史数组。后续事实生产者须限制字段、大小及敏感信息，W07-B02 验证持久化边界 |

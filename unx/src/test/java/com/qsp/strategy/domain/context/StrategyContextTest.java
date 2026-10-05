@@ -22,6 +22,8 @@ import com.qsp.strategy.domain.signal.SignalSnapshot;
 import com.qsp.strategy.domain.signal.SignalCalculationStatus;
 import com.qsp.strategy.domain.signal.SignalEvidence;
 import com.qsp.strategy.domain.signal.SignalFailure;
+import com.qsp.strategy.domain.version.CreatorIdentity;
+import com.qsp.strategy.domain.version.CreatorType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -163,7 +165,9 @@ class StrategyContextTest {
     private static StrategyContext context(MarketSnapshot market, IndicatorSnapshot indicator,
             SignalSnapshot signal, List<PositionContext> positions, TimeContext time) {
         return new StrategyContext(market, indicator, signal, positions, portfolio(),
-                new StrategyConfigSnapshot(OTHER, VERSION), Optional.empty(), time, ExecutionMode.BACKTEST);
+                new StrategyConfigSnapshot(OTHER, VERSION, "v1", new StrategyConfig(), Optional.empty(),
+                        OPEN, new CreatorIdentity(CreatorType.SYSTEM, "test")),
+                Optional.empty(), time, ExecutionMode.BACKTEST);
     }
 
     private static IndicatorSnapshot indicator(String symbol, String interval, UUID version, Instant asOf) {

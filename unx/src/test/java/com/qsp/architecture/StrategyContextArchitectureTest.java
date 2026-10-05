@@ -113,4 +113,20 @@ class StrategyContextArchitectureTest {
         noClasses().that().resideInAPackage("com.qsp.strategy.domain.signal..")
                 .should().callMethod(UUID.class, "randomUUID").check(classes);
     }
+
+    @Test void pureVersionModelHasNoPersistenceTradingOrRuntimeEffects() {
+        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp.strategy.domain.version");
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.version..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.qsp.market..", "com.qsp.trading..", "com.qsp.account..", "com.qsp.ai..",
+                        "com.qsp.strategy.internal..", "com.qsp.infrastructure..", "org.jooq..",
+                        "org.springframework..", "org.postgresql..", "io.lettuce..", "redis.clients..",
+                        "com.binance..", "java.sql..", "java.net..", "java.net.http..")
+                .check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.version..")
+                .should().callMethod(Instant.class, "now").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.version..")
+                .should().callMethod(UUID.class, "randomUUID").check(classes);
+    }
 }
