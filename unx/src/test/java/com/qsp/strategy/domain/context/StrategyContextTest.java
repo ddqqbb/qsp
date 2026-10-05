@@ -19,6 +19,9 @@ import com.qsp.strategy.domain.indicator.IndicatorType;
 import com.qsp.strategy.domain.indicator.HistoryRequirement;
 import com.qsp.strategy.domain.indicator.IndicatorValue;
 import com.qsp.strategy.domain.signal.SignalSnapshot;
+import com.qsp.strategy.domain.signal.SignalCalculationStatus;
+import com.qsp.strategy.domain.signal.SignalEvidence;
+import com.qsp.strategy.domain.signal.SignalFailure;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -169,7 +172,11 @@ class StrategyContextTest {
     }
 
     private static SignalSnapshot signal(String symbol, String interval, UUID version, Instant asOf) {
-        return new SignalSnapshot(version, symbol, interval, asOf, SignalSnapshot.Status.NOT_READY);
+        return new SignalSnapshot(version, symbol, interval, asOf, "v1", SignalCalculationStatus.NOT_READY,
+                Optional.empty(), Optional.empty(), List.of(),
+                new SignalEvidence(Optional.empty(), BigDecimal.ONE, BigDecimal.ONE.negate(),
+                        List.of(), List.of(), Optional.of(SignalFailure.MISSING_REQUIRED_INDICATOR)),
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     private static MarketSnapshot market(String symbol, String interval, MarketKlineState state) {

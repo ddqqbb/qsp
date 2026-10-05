@@ -1,5 +1,8 @@
 # QSP Risk Register
 
+M3-W04-B01 verification note (2026-10-05): restricted `./mvnw test` and `./mvnw verify` each had 1 failure/18 errors from local socket/Mockito restrictions while Signal and W01–W03 tests passed. Current-user rerun was rejected twice before execution by automatic approval review due to selected model capacity. Full `test`/`verify` remain unverified; keep this as an environment blocker for B01 review, without weakening host security.
+M3-W04-B01 verification continuation (2026-10-05): the historical sandbox and automatic approval failures above remain preserved. New sandbox attempts reproduced socket/Mockito ENVIRONMENT_FAILURE. Approved current-user `./mvnw test` and `./mvnw verify` now PASS (217 Surefire, 55 Failsafe, PostgreSQL 18.6/Flyway, jOOQ and Modulith); the B01 verification blocker is closed. No host security changes.
+
 W04 首次尝试因 Docker daemon 不可访问而阻塞；人工在仓库外恢复后，本次 Compose 与 Testcontainers 验证通过。
 Java 25.0.4、项目内 Maven Wrapper、Node 24.21.0、npm 11.19.0 与前端构建此前已实测。
 W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报告）；远端未验证风险已关闭。

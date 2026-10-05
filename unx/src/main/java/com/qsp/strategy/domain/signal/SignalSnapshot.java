@@ -1,19 +1,43 @@
 package com.qsp.strategy.domain.signal;
 
 import java.time.Instant;
-import java.util.Objects;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-/** W01 scope/status only; W04 owns signal state, score, edge and evidence. */
+/** Calculation result; B02 owns previous state and edge, W05 owns definition hash. */
 public record SignalSnapshot(UUID strategyVersionId, String symbol, String interval,
-        Instant asOfKlineOpenTime, Status status) {
-    public enum Status { READY, NOT_READY, FAILED }
-
+        Instant asOfKlineOpenTime, String definitionSchemaVersion, SignalCalculationStatus status,
+        Optional<SignalState> signalState, Optional<SignalScore> signalScore,
+        List<ComponentScore> componentScores, SignalEvidence evidence,
+        Optional<SignalState> previousSignalState, Optional<SignalEdge> signalEdge,
+        Optional<String> definitionHash, Optional<Instant> calculatedAt) {
     public SignalSnapshot {
-        Objects.requireNonNull(strategyVersionId, "strategyVersionId");
-        Objects.requireNonNull(symbol, "symbol");
-        Objects.requireNonNull(interval, "interval");
-        Objects.requireNonNull(asOfKlineOpenTime, "asOfKlineOpenTime");
-        Objects.requireNonNull(status, "status");
+        if (strategyVersionId == null || symbol == null || symbol.isBlank()
+                || interval == null || interval.isBlank() || asOfKlineOpenTime == null
+                || definitionSchemaVersion == null || definitionSchemaVersion.isBlank()
+                || status == null || signalState == null || signalScore == null
+                || componentScores == null || evidence == null || previousSignalState == null
+                || signalEdge == null || definitionHash == null || calculatedAt == null
+                || (status == SignalCalculationStatus.READY) != (signalState.isPresent() && signalScore.isPresent())
+                || !signalScore.equals(evidence.score())
+                || status == SignalCalculationStatus.READY && componentScores.isEmpty()
+                || status == SignalCalculationStatus.READY && evidence.failure().isPresent()
+                || status != SignalCalculationStatus.READY && evidence.failure().isEmpty()
+                || status != SignalCalculationStatus.READY
+                    && (!componentScores.isEmpty() || signalState.isPresent() || signalScore.isPresent()))
+            throw new InvalidSignalException(InvalidSignalException.Reason.INVALID_SNAPSHOT);
+        componentScores = componentScores.stream().sorted(Comparator.comparing(ComponentScore::key)).toList();
+        if (!componentScores.equals(evidence.components()))
+            throw new InvalidSignalException(InvalidSignalException.Reason.INVALID_SNAPSHOT);
+    }
+
+    public static SignalSnapshot calculated(SignalContext context, SignalDefinition definition,
+            SignalCalculationStatus status, Optional<SignalState> state, Optional<SignalScore> score,
+            List<ComponentScore> components, SignalEvidence evidence) {
+        return new SignalSnapshot(context.strategyVersionId(), context.symbol(), context.interval(),
+                context.asOfKlineOpenTime(), definition.schemaVersion(), status, state, score,
+                components, evidence, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     }
 }
