@@ -19,8 +19,9 @@ and incompatible market time with typed `INVALID_CONTEXT` reasons.
 
 The W01 Indicator snapshot has been refined in M3-W02-B01 to hold immutable
 results keyed by canonical IndicatorKey; see STRATEGY-INDICATORS.md. The W01
-Signal placeholder is refined in M3-W04-B01 into the pure calculation snapshot;
-see SIGNAL-ENGINE.md. Previous state, Edge, and recovery belong to W04-B02.
+Signal placeholder is refined in M3-W04-B01/B02 into pure calculation plus
+durable scope-specific previous state, Edge, and recovery safety; see
+SIGNAL-ENGINE.md. This does not add Strategy Runtime decision logic.
 The StrategyConfigSnapshot here
 is a frozen identity/reference; W05 owns configuration validation, lifecycle,
 and hashing. `OptionalAISnapshot` is an opaque immutable input reference with

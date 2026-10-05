@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。M2-EXIT-B01 与 M2 已获 Human Milestone Review PASS，正式 ACCEPTED 受审源码 `c3245a8`；M2-W01-B01/B02 至 M2-W08-B02、M2-REWORK-B01/B02 均获 Human Review PASS。M2-EXIT-B01 Attempt 1 的 §14 指标缺口、Attempt 2 的旧指标故障隔离缺口及 Attempt 3 的 COMPLETED_READY_FOR_REVIEW 原始结论保留，W03-B02 原审核及 Rework 1 历史亦保留。M3-W01 已获 Human ACCEPTED；M3-W02-B01 待 Human Review。M0/M1 队列分别投影 QSP-15C/QSP-15D。owner 为 Codex，reviewer 为 Human。
+Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。M2-EXIT-B01 与 M2 已获 Human Milestone Review PASS，正式 ACCEPTED 受审源码 `c3245a8`；M2-W01-B01/B02 至 M2-W08-B02、M2-REWORK-B01/B02 均获 Human Review PASS。M2-EXIT-B01 Attempt 1 的 §14 指标缺口、Attempt 2 的旧指标故障隔离缺口及 Attempt 3 的 COMPLETED_READY_FOR_REVIEW 原始结论保留，W03-B02 原审核及 Rework 1 历史亦保留。M3-W01/W02/W03、W04-B01 已获 Human ACCEPTED；W04-B02 待 Human Review。M0/M1 队列分别投影 QSP-15C/QSP-15D。owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
 |---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 
 ## M3 — Deterministic Strategy Runtime（QSP-15F）
 
-`M3-W01`、`M3-W02`、`M3-W03` 已获 Human ACCEPTED；W03-B02 提交推送 `7e79582`，远端 CI green 由 Human 交接确认。当前执行 `M3-W04-B01`；B02 不得提前开始。
+`M3-W01`、`M3-W02`、`M3-W03` 已获 Human ACCEPTED；W04-B01 已获 Human Review PASS、提交推送 `a913f816c4bace82ea2c9e228192f9e7ebd42ea3`，远端 CI green 由 Human 交接确认。当前批 `M3-W04-B02` 已完成本地验证，待 Human Review；W05 不得提前开始。
 
 | Batch ID | Work Unit / Goal | Risk | Dependency | State |
 |---|---|---|---|---|
@@ -51,9 +51,9 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W02-B02 | Indicator Engine / Readiness / History Requirement | R2 | W02-B01 | ACCEPTED（Human；`a49db0c`；远端 CI green 由交接确认） |
 | M3-W03-B01 | Trend & Momentum Calculators | R2 | W02 | ACCEPTED（Human；`56ec021`；远端 CI green 由交接确认） |
 | M3-W03-B02 | Volume / Flow / Volatility / Structure Calculators | R2 | W03-B01 | ACCEPTED（Human；`7e79582`；远端 CI green 由交接确认；W03 ACCEPTED） |
-| M3-W04-B01 | Signal Model / Definition / Engine | R3 | W03 | COMPLETED_READY_FOR_REVIEW（当前用户全量 test/verify PASS；待 Human Review） |
-| M3-W04-B02 | Signal State Persistence / Edge / Recovery | R3 | W04-B01 | NOT_STARTED |
-| M3-W05-B01 | Strategy / StrategyVersion / ConfigSnapshot Model | R3 | W04 | NOT_STARTED |
+| M3-W04-B01 | Signal Model / Definition / Engine | R3 | W03 | ACCEPTED（Human；`a913f816c4bace82ea2c9e228192f9e7ebd42ea3`；远端 CI green 由交接确认） |
+| M3-W04-B02 | Signal State Persistence / Edge / Recovery | R3 | W04-B01 | COMPLETED_READY_FOR_REVIEW（当前用户全量 test/verify PASS；待 Human Review） |
+| M3-W05-B01 | Strategy / StrategyVersion / ConfigSnapshot Model | R3 | W04 | NOT_STARTED（下一批；待 W04-B02 Human Review） |
 | M3-W05-B02 | Validation / Canonical Hash / Persistence / Freeze | R3 | W05-B01 | NOT_STARTED |
 | M3-W06-B01 | DefaultStrategyRuntime Core | R3 | W05 | NOT_STARTED |
 | M3-W06-B02 | Multi-Position / Exit Extension / Result Invariants | R3 | W06-B01 | NOT_STARTED |
@@ -65,4 +65,4 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W09-B02 | Architecture / No-I/O / Frozen Input Regression | R3 | W09-B01 | NOT_STARTED |
 | M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | NOT_STARTED |
 
-M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01/W02/W03 已获 Human ACCEPTED，W04-B01 验证完成、待 Human Review；M4 未启动。
+M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01/W02/W03、W04-B01 已获 Human ACCEPTED，W04-B02 待 Human Review；M4 未启动。

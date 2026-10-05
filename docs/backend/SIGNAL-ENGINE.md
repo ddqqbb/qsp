@@ -1,4 +1,4 @@
-# Signal Engine — M3-W04-B01
+# Signal Engine — M3-W04-B01/B02
 
 Signal is distinct from Indicator, Signal Edge, StrategyDecision, and Trading. This batch implements only pure calculation over an exact frozen `MarketSnapshot` and `IndicatorSnapshot`. There is no I/O, repository, clock, randomness, Position, Portfolio, Order, or Fill input.
 
@@ -12,4 +12,18 @@ Signal is distinct from Indicator, Signal Edge, StrategyDecision, and Trading. T
 
 `SignalContext` requires identical strategy version, symbol, interval, and as-of across its market and indicator facts. `SignalSnapshot` is immutable and carries scope, schema version, calculation status, optional current state and score, ordered component scores, and structured evidence. Evidence includes score, thresholds, component rule IDs, weights and contributions, exact alias/key/value references, or a typed failure. It excludes full Kline history and secrets. No Spring runtime is needed for these contracts.
 
-The snapshot's previous state and edge remain absent in B01; the `SignalEdge` enum exists only as a type. B02 owns state scope, durable state, transition evaluation, and recovery. Definition hash belongs to W05 and is absent now. `calculatedAt` is absent until an application caller supplies processing time; the Engine never reads a clock. No schema, Flyway, or jOOQ changes belong to B01.
+The pure Engine leaves previous state, edge, definition hash, and processing time absent. B02 application orchestration fills previous state, edge, and `calculatedAt` for accepted evaluations. Definition hash remains absent until W05 establishes its canonical authority.
+
+## Stateful Signal layer (M3-W04-B02)
+
+`SignalEdgeDetector` is a pure function. Absence of previous state yields `NONE` for GREEN, RED, and NEUTRAL; this prevents a first GREEN from becoming a startup BUY. RED→GREEN and NEUTRAL→GREEN yield `BUY_TRIGGER`; GREEN→RED yields `SELL_CANDIDATE`. The other six state pairs yield `NONE`, including GREEN→GREEN. These are Signal transitions, not StrategyDecision or Trading actions.
+
+`SignalStateScope` includes strategyVersionId, symbol, interval, executionMode, and a non-null runScope. LIVE and PAPER use fixed `live` and `paper` scopes and reject caller run IDs. BACKTEST, SHADOW, and EXPERIMENT require a caller run ID matching `[A-Za-z0-9][A-Za-z0-9._-]{0,127}`; the stored scope is `run:<id>`. `SignalEvaluationKey` adds asOfKlineOpenTime. No random identifier establishes idempotency.
+
+PostgreSQL `signal_state` is the mutable current baseline, keyed by complete scope. `signal_snapshot` is immutable audit history, keyed by complete scope and as-of. A forward V004 Flyway migration defines both tables and jOOQ types are regenerated from it. `SignalEvaluationUseCase` owns a Spring transaction around the PostgreSQL scope-row claim/lock, prior state read, pure Engine calculation and Edge detection, historical snapshot insert, and monotonic state update. `INSERT ... ON CONFLICT DO NOTHING` plus `SELECT FOR UPDATE` serializes same-scope workers across processes. Conditional `last_as_of < incoming_as_of` guards the update. Redis and process memory are not state authority.
+
+The first READY observation establishes a baseline with `NONE`. A newer READY observation advances it; a same-key equivalent evaluation returns the stored snapshot without a second edge, and a same-key changed calculation throws `SIGNAL_EVALUATION_CONFLICT` without rewriting history. An older as-of yields `STALE_SIGNAL_EVALUATION` and cannot move the baseline backward. Transaction rollback removes both snapshot and state change. Restart reloads the persisted baseline.
+
+NOT_READY and FAILED evaluations are stored as immutable audit snapshots with no current state, score, or edge. They do not advance `signal_state`; the previous READY baseline remains authoritative. Evidence is structured JSONB, bounded to 64 KiB, with NUMERIC score and component decimals round-tripped without binary floating point. Processing `calculatedAt` comes from application `QspClock` and is not part of calculation or duplicate comparison. Definition hash stays optional until W05.
+
+`reconstruct` validates one scope and strictly ascending Kline open times before applying a historical sequence transactionally. Each recovery snapshot stores the mathematical edge plus `recovery=true`; `SignalAdvanceResult.freshEdge=false` for every recovery outcome and every duplicate. A later fresh CLOSED evaluation can produce an edge only from the final durable baseline. The Signal layer emits no Trading event or order. Low-cardinality best-effort metrics count evaluation status/outcome, stale results, and transitions by mode; metric failures cannot change the transaction result.
