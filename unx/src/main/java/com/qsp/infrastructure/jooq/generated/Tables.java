@@ -9,6 +9,9 @@ import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
+import com.qsp.infrastructure.jooq.generated.tables.Strategy;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
 
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
@@ -23,4 +26,10 @@ public class Tables {
     public static final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
 
     public static final SignalState SIGNAL_STATE = SignalState.SIGNAL_STATE;
+
+    public static final Strategy STRATEGY = Strategy.STRATEGY;
+
+    public static final StrategyConfigSnapshot STRATEGY_CONFIG_SNAPSHOT = StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT;
+
+    public static final StrategyVersion STRATEGY_VERSION = StrategyVersion.STRATEGY_VERSION;
 }

@@ -9,6 +9,9 @@ import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
+import com.qsp.infrastructure.jooq.generated.tables.Strategy;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
 
 import java.util.Arrays;
 import java.util.List;
@@ -36,6 +39,12 @@ public class Public extends SchemaImpl {
 
     public final SignalState SIGNAL_STATE = SignalState.SIGNAL_STATE;
 
+    public final Strategy STRATEGY = Strategy.STRATEGY;
+
+    public final StrategyConfigSnapshot STRATEGY_CONFIG_SNAPSHOT = StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT;
+
+    public final StrategyVersion STRATEGY_VERSION = StrategyVersion.STRATEGY_VERSION;
+
     private Public() {
         super(DSL.name("public"), null, DSL.comment("standard public schema"));
     }
@@ -53,7 +62,10 @@ public class Public extends SchemaImpl {
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
             MarketKline.MARKET_KLINE,
             SignalSnapshot.SIGNAL_SNAPSHOT,
-            SignalState.SIGNAL_STATE
+            SignalState.SIGNAL_STATE,
+            Strategy.STRATEGY,
+            StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT,
+            StrategyVersion.STRATEGY_VERSION
         );
     }
 }

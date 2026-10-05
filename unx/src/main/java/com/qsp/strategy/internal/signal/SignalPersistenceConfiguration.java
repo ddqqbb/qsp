@@ -19,8 +19,12 @@ class SignalPersistenceConfiguration {
 
     @Bean SignalEdgeDetector signalEdgeDetector() { return new SignalEdgeDetector(); }
 
-    @Bean SignalEngine signalEngine() {
-        return new DefaultSignalEngine(new SignalComponentEvaluatorRegistry(List.of()));
+    @Bean SignalComponentEvaluatorRegistry signalComponentEvaluatorRegistry() {
+        return new SignalComponentEvaluatorRegistry(List.of());
+    }
+
+    @Bean SignalEngine signalEngine(SignalComponentEvaluatorRegistry evaluators) {
+        return new DefaultSignalEngine(evaluators);
     }
 
     @Bean SignalEvaluationUseCase signalEvaluationUseCase(SignalEngine engine,

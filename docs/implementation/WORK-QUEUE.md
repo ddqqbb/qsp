@@ -41,7 +41,7 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 
 ## M3 — Deterministic Strategy Runtime（QSP-15F）
 
-`M3-W01`、`M3-W02`、`M3-W03`、`M3-W04` 已获 Human ACCEPTED；W04-B02 源码提交 `d9c1efd`，远端 CI green 由 Human 交接确认。当前批 `M3-W05-B01` 已完成本地验证，待 Human Review；W05-B02 不得提前开始。
+`M3-W01`、`M3-W02`、`M3-W03`、`M3-W04` 已获 Human ACCEPTED；W05-B01 已获 Human ACCEPTED、提交推送，远端 CI green 由 Human 本批交接确认。当前批 `M3-W05-B02` 已完成本地验证，待 Human Review；W06-B01 不得提前开始。
 
 | Batch ID | Work Unit / Goal | Risk | Dependency | State |
 |---|---|---|---|---|
@@ -53,8 +53,8 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W03-B02 | Volume / Flow / Volatility / Structure Calculators | R2 | W03-B01 | ACCEPTED（Human；`7e79582`；远端 CI green 由交接确认；W03 ACCEPTED） |
 | M3-W04-B01 | Signal Model / Definition / Engine | R3 | W03 | ACCEPTED（Human；`a913f816c4bace82ea2c9e228192f9e7ebd42ea3`；远端 CI green 由交接确认） |
 | M3-W04-B02 | Signal State Persistence / Edge / Recovery | R3 | W04-B01 | ACCEPTED（Human；`d9c1efd`；远端 CI green 由交接确认；W04 ACCEPTED） |
-| M3-W05-B01 | Strategy / StrategyVersion / ConfigSnapshot Model | R3 | W04 | COMPLETED_READY_FOR_REVIEW（当前用户全量 test/verify PASS；待 Human Review） |
-| M3-W05-B02 | Validation / Canonical Hash / Persistence / Freeze | R3 | W05-B01 | NOT_STARTED |
+| M3-W05-B01 | Strategy / StrategyVersion / ConfigSnapshot Model | R3 | W04 | ACCEPTED（Human；`1701446`；远端 CI green 由交接确认） |
+| M3-W05-B02 | Validation / Canonical Hash / Persistence / Freeze | R3 | W05-B01 | COMPLETED_READY_FOR_REVIEW（本地 test/verify PASS；待 Human Review） |
 | M3-W06-B01 | DefaultStrategyRuntime Core | R3 | W05 | NOT_STARTED |
 | M3-W06-B02 | Multi-Position / Exit Extension / Result Invariants | R3 | W06-B01 | NOT_STARTED |
 | M3-W07-B01 | Evaluation / Decision Schema & Persistence | R3 | W06 | NOT_STARTED |

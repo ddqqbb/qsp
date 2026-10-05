@@ -63,7 +63,7 @@ class HttpIdempotencyIT {
         postgres.start();
         var flyway = Flyway.configure().dataSource(postgres.getJdbcUrl(),
                 postgres.getUsername(), postgres.getPassword()).locations("classpath:db/migration").load();
-        assertEquals(4, flyway.migrate().migrationsExecuted);
+        assertEquals(5, flyway.migrate().migrationsExecuted);
         assertTrue(flyway.validateWithResult().validationSuccessful);
         var source = new DriverManagerDataSource(postgres.getJdbcUrl(),
                 postgres.getUsername(), postgres.getPassword());

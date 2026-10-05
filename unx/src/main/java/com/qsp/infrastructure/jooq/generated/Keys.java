@@ -9,11 +9,17 @@ import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
+import com.qsp.infrastructure.jooq.generated.tables.Strategy;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
 import com.qsp.infrastructure.jooq.generated.tables.records.FlywaySchemaHistoryRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.HttpIdempotencyRecordRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.MarketKlineRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.SignalSnapshotRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.SignalStateRecord;
+import com.qsp.infrastructure.jooq.generated.tables.records.StrategyConfigSnapshotRecord;
+import com.qsp.infrastructure.jooq.generated.tables.records.StrategyRecord;
+import com.qsp.infrastructure.jooq.generated.tables.records.StrategyVersionRecord;
 
 import org.jooq.ForeignKey;
 import org.jooq.TableField;
@@ -37,10 +43,21 @@ public class Keys {
     public static final UniqueKey<MarketKlineRecord> MARKET_KLINE_PKEY = Internal.createUniqueKey(MarketKline.MARKET_KLINE, DSL.name("market_kline_pkey"), new TableField[] { MarketKline.MARKET_KLINE.ID }, true);
     public static final UniqueKey<SignalSnapshotRecord> SIGNAL_SNAPSHOT_PKEY = Internal.createUniqueKey(SignalSnapshot.SIGNAL_SNAPSHOT, DSL.name("signal_snapshot_pkey"), new TableField[] { SignalSnapshot.SIGNAL_SNAPSHOT.STRATEGY_VERSION_ID, SignalSnapshot.SIGNAL_SNAPSHOT.SYMBOL, SignalSnapshot.SIGNAL_SNAPSHOT.INTERVAL, SignalSnapshot.SIGNAL_SNAPSHOT.EXECUTION_MODE, SignalSnapshot.SIGNAL_SNAPSHOT.RUN_SCOPE, SignalSnapshot.SIGNAL_SNAPSHOT.AS_OF_KLINE_OPEN_TIME }, true);
     public static final UniqueKey<SignalStateRecord> SIGNAL_STATE_PKEY = Internal.createUniqueKey(SignalState.SIGNAL_STATE, DSL.name("signal_state_pkey"), new TableField[] { SignalState.SIGNAL_STATE.STRATEGY_VERSION_ID, SignalState.SIGNAL_STATE.SYMBOL, SignalState.SIGNAL_STATE.INTERVAL, SignalState.SIGNAL_STATE.EXECUTION_MODE, SignalState.SIGNAL_STATE.RUN_SCOPE }, true);
+    public static final UniqueKey<StrategyRecord> STRATEGY_PKEY = Internal.createUniqueKey(Strategy.STRATEGY, DSL.name("strategy_pkey"), new TableField[] { Strategy.STRATEGY.ID }, true);
+    public static final UniqueKey<StrategyConfigSnapshotRecord> STRATEGY_CONFIG_SNAPSHOT_ID_STRATEGY_VERSION_ID_KEY = Internal.createUniqueKey(StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT, DSL.name("strategy_config_snapshot_id_strategy_version_id_key"), new TableField[] { StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT.ID, StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT.STRATEGY_VERSION_ID }, true);
+    public static final UniqueKey<StrategyConfigSnapshotRecord> STRATEGY_CONFIG_SNAPSHOT_PKEY = Internal.createUniqueKey(StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT, DSL.name("strategy_config_snapshot_pkey"), new TableField[] { StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT.ID }, true);
+    public static final UniqueKey<StrategyConfigSnapshotRecord> STRATEGY_CONFIG_SNAPSHOT_STRATEGY_VERSION_ID_KEY = Internal.createUniqueKey(StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT, DSL.name("strategy_config_snapshot_strategy_version_id_key"), new TableField[] { StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT.STRATEGY_VERSION_ID }, true);
+    public static final UniqueKey<StrategyVersionRecord> STRATEGY_VERSION_ID_STRATEGY_ID_KEY = Internal.createUniqueKey(StrategyVersion.STRATEGY_VERSION, DSL.name("strategy_version_id_strategy_id_key"), new TableField[] { StrategyVersion.STRATEGY_VERSION.ID, StrategyVersion.STRATEGY_VERSION.STRATEGY_ID }, true);
+    public static final UniqueKey<StrategyVersionRecord> STRATEGY_VERSION_PKEY = Internal.createUniqueKey(StrategyVersion.STRATEGY_VERSION, DSL.name("strategy_version_pkey"), new TableField[] { StrategyVersion.STRATEGY_VERSION.ID }, true);
+    public static final UniqueKey<StrategyVersionRecord> STRATEGY_VERSION_STRATEGY_ID_VERSION_NUMBER_KEY = Internal.createUniqueKey(StrategyVersion.STRATEGY_VERSION, DSL.name("strategy_version_strategy_id_version_number_key"), new TableField[] { StrategyVersion.STRATEGY_VERSION.STRATEGY_ID, StrategyVersion.STRATEGY_VERSION.VERSION_NUMBER }, true);
 
     // -------------------------------------------------------------------------
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
     public static final ForeignKey<SignalSnapshotRecord, SignalStateRecord> SIGNAL_SNAPSHOT__SIGNAL_SNAPSHOT_SCOPE_FK = Internal.createForeignKey(SignalSnapshot.SIGNAL_SNAPSHOT, DSL.name("signal_snapshot_scope_fk"), new TableField[] { SignalSnapshot.SIGNAL_SNAPSHOT.STRATEGY_VERSION_ID, SignalSnapshot.SIGNAL_SNAPSHOT.SYMBOL, SignalSnapshot.SIGNAL_SNAPSHOT.INTERVAL, SignalSnapshot.SIGNAL_SNAPSHOT.EXECUTION_MODE, SignalSnapshot.SIGNAL_SNAPSHOT.RUN_SCOPE }, Keys.SIGNAL_STATE_PKEY, new TableField[] { SignalState.SIGNAL_STATE.STRATEGY_VERSION_ID, SignalState.SIGNAL_STATE.SYMBOL, SignalState.SIGNAL_STATE.INTERVAL, SignalState.SIGNAL_STATE.EXECUTION_MODE, SignalState.SIGNAL_STATE.RUN_SCOPE }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<StrategyRecord, StrategyVersionRecord> STRATEGY__STRATEGY_CHAMPION_FK = Internal.createForeignKey(Strategy.STRATEGY, DSL.name("strategy_champion_fk"), new TableField[] { Strategy.STRATEGY.CURRENT_CHAMPION_VERSION_ID, Strategy.STRATEGY.ID }, Keys.STRATEGY_VERSION_ID_STRATEGY_ID_KEY, new TableField[] { StrategyVersion.STRATEGY_VERSION.ID, StrategyVersion.STRATEGY_VERSION.STRATEGY_ID }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<StrategyConfigSnapshotRecord, StrategyVersionRecord> STRATEGY_CONFIG_SNAPSHOT__STRATEGY_CONFIG_SNAPSHOT_STRATEGY_VERSION_ID_FKEY = Internal.createForeignKey(StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT, DSL.name("strategy_config_snapshot_strategy_version_id_fkey"), new TableField[] { StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT.STRATEGY_VERSION_ID }, Keys.STRATEGY_VERSION_PKEY, new TableField[] { StrategyVersion.STRATEGY_VERSION.ID }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<StrategyVersionRecord, StrategyConfigSnapshotRecord> STRATEGY_VERSION__STRATEGY_VERSION_SNAPSHOT_FK = Internal.createForeignKey(StrategyVersion.STRATEGY_VERSION, DSL.name("strategy_version_snapshot_fk"), new TableField[] { StrategyVersion.STRATEGY_VERSION.CONFIG_SNAPSHOT_ID, StrategyVersion.STRATEGY_VERSION.ID }, Keys.STRATEGY_CONFIG_SNAPSHOT_ID_STRATEGY_VERSION_ID_KEY, new TableField[] { StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT.ID, StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT.STRATEGY_VERSION_ID }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<StrategyVersionRecord, StrategyRecord> STRATEGY_VERSION__STRATEGY_VERSION_STRATEGY_ID_FKEY = Internal.createForeignKey(StrategyVersion.STRATEGY_VERSION, DSL.name("strategy_version_strategy_id_fkey"), new TableField[] { StrategyVersion.STRATEGY_VERSION.STRATEGY_ID }, Keys.STRATEGY_PKEY, new TableField[] { Strategy.STRATEGY.ID }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
 }

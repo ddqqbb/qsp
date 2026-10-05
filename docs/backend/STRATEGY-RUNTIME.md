@@ -23,8 +23,10 @@ Signal placeholder is refined in M3-W04-B01/B02 into pure calculation plus
 durable scope-specific previous state, Edge, and recovery safety; see
 SIGNAL-ENGINE.md. This does not add Strategy Runtime decision logic.
 The StrategyConfigSnapshot is now an immutable typed strategy-only configuration
-fact introduced in M3-W05-B01; canonical hashing, persistence, and freeze
-workflow remain with W05-B02. See STRATEGY-VERSIONING.md. `OptionalAISnapshot` is an opaque immutable input reference with
+fact introduced in M3-W05-B01. W05-B02 adds canonical hashing, PostgreSQL persistence,
+and transactional Candidate freeze. The application resolves typed frozen values;
+the future pure Runtime must not query this repository. See STRATEGY-VERSIONING.md.
+`OptionalAISnapshot` is an opaque immutable input reference with
 no provider call or fact timestamp. Consequently the context cannot validate
 AI fact-time ordering; a later typed AI payload must include provenance/time
 before it can carry time-sensitive data.
