@@ -53,6 +53,6 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 | M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |
 | M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | MITIGATED；B02 固定 UTF-8/V1 JSON、BigDecimal 规范化及 SHA-256，PostgreSQL 冻结往返与回归已验证；当前 V1 StrategyConfig 无独立算法字段，ConfigHash 仅区分 schemaVersion，未来新增字段须显式 schema 修订和回归 |
 | M3-VERSION-01 | 当前生产 Signal evaluator 注册表为空，尚无可冻结的真实规则定义 | W06 / 后续规则批次 | OPEN；B02 明确拒绝未注册 evaluator，集成测试仅使用确定性测试规则；不得借 Candidate 冻结虚构生产 Signal 规则 |
-| M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W06 / W09 | OPEN；revision 绑定待实现 |
+| M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W07 / W09 | OPEN；W06-B01 仅实现纯决策且不分配 Evaluation 身份或 revision；W07 持久化绑定与 W09 重放验证仍待实现 |
 | M3-CONTEXT-01 | 上下文混入未来数据 | W01-B01 / W09 | MITIGATED；本批验证指标/信号 as-of、Position openedAt 和 Market 时间；未来新增事实须扩展校验 |
 | M3-EVIDENCE-01 | 决策证据膨胀或调用方写入不应持久化的内容 | W07-B02 | OPEN；W01-B02 已限定为不可变、按键排序的文本/BigDecimal/布尔事实，未引入完整 Context/历史数组。后续事实生产者须限制字段、大小及敏感信息，W07-B02 验证持久化边界 |

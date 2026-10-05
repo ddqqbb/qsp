@@ -12,6 +12,35 @@ import org.junit.jupiter.api.Test;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 class StrategyContextArchitectureTest {
+    @Test void pureRuntimeCannotReachAdaptersClockRandomOrFinancialAuthority() {
+        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp.strategy.domain.runtime");
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.runtime..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.qsp.strategy.application..", "com.qsp.strategy.internal..",
+                        "com.qsp.market.internal..", "com.qsp.market.application..",
+                        "com.qsp.trading..", "com.qsp.account..", "com.qsp.ai..",
+                        "com.qsp.infrastructure..", "com.qsp.common.time..",
+                        "org.jooq..", "org.springframework..", "org.postgresql..",
+                        "io.lettuce..", "redis.clients..", "com.binance..",
+                        "java.sql..", "java.net..", "java.net.http..")
+                .check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.runtime..")
+                .should().callMethod(Instant.class, "now").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.runtime..")
+                .should().callMethod(java.time.LocalDateTime.class, "now").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.runtime..")
+                .should().callMethod(System.class, "currentTimeMillis").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.runtime..")
+                .should().callMethod(Clock.class, "systemUTC").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.runtime..")
+                .should().callMethod(UUID.class, "randomUUID").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.runtime..")
+                .should().callMethod(Random.class, "nextInt").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain.runtime..")
+                .should().callMethod(Math.class, "random").check(classes);
+    }
+
     @Test void pureStrategyContractsCannotReachAdaptersOrOtherModulesInternals() {
         var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
                 .importPackages("com.qsp.strategy.domain");
