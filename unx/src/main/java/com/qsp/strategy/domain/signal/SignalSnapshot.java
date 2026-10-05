@@ -40,4 +40,12 @@ public record SignalSnapshot(UUID strategyVersionId, String symbol, String inter
                 context.asOfKlineOpenTime(), definition.schemaVersion(), status, state, score,
                 components, evidence, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     }
+
+    public SignalSnapshot accepted(Optional<SignalState> previous, SignalEdge edge, Instant at) {
+        if (status != SignalCalculationStatus.READY || at == null || edge == null)
+            throw new InvalidSignalException(InvalidSignalException.Reason.INVALID_SNAPSHOT);
+        return new SignalSnapshot(strategyVersionId, symbol, interval, asOfKlineOpenTime,
+                definitionSchemaVersion, status, signalState, signalScore, componentScores,
+                evidence, previous, Optional.of(edge), definitionHash, Optional.of(at));
+    }
 }

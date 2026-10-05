@@ -7,14 +7,20 @@ package com.qsp.infrastructure.jooq.generated;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.records.FlywaySchemaHistoryRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.HttpIdempotencyRecordRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.MarketKlineRecord;
+import com.qsp.infrastructure.jooq.generated.tables.records.SignalSnapshotRecord;
+import com.qsp.infrastructure.jooq.generated.tables.records.SignalStateRecord;
 
+import org.jooq.ForeignKey;
 import org.jooq.TableField;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.QOM.ForeignKeyRule;
 
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
@@ -29,4 +35,12 @@ public class Keys {
     public static final UniqueKey<HttpIdempotencyRecordRecord> HTTP_IDEMPOTENCY_RECORD_PKEY = Internal.createUniqueKey(HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, DSL.name("http_idempotency_record_pkey"), new TableField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.ID }, true);
     public static final UniqueKey<MarketKlineRecord> MARKET_KLINE_NATURAL_UK = Internal.createUniqueKey(MarketKline.MARKET_KLINE, DSL.name("market_kline_natural_uk"), new TableField[] { MarketKline.MARKET_KLINE.SYMBOL, MarketKline.MARKET_KLINE.INTERVAL, MarketKline.MARKET_KLINE.OPEN_TIME }, true);
     public static final UniqueKey<MarketKlineRecord> MARKET_KLINE_PKEY = Internal.createUniqueKey(MarketKline.MARKET_KLINE, DSL.name("market_kline_pkey"), new TableField[] { MarketKline.MARKET_KLINE.ID }, true);
+    public static final UniqueKey<SignalSnapshotRecord> SIGNAL_SNAPSHOT_PKEY = Internal.createUniqueKey(SignalSnapshot.SIGNAL_SNAPSHOT, DSL.name("signal_snapshot_pkey"), new TableField[] { SignalSnapshot.SIGNAL_SNAPSHOT.STRATEGY_VERSION_ID, SignalSnapshot.SIGNAL_SNAPSHOT.SYMBOL, SignalSnapshot.SIGNAL_SNAPSHOT.INTERVAL, SignalSnapshot.SIGNAL_SNAPSHOT.EXECUTION_MODE, SignalSnapshot.SIGNAL_SNAPSHOT.RUN_SCOPE, SignalSnapshot.SIGNAL_SNAPSHOT.AS_OF_KLINE_OPEN_TIME }, true);
+    public static final UniqueKey<SignalStateRecord> SIGNAL_STATE_PKEY = Internal.createUniqueKey(SignalState.SIGNAL_STATE, DSL.name("signal_state_pkey"), new TableField[] { SignalState.SIGNAL_STATE.STRATEGY_VERSION_ID, SignalState.SIGNAL_STATE.SYMBOL, SignalState.SIGNAL_STATE.INTERVAL, SignalState.SIGNAL_STATE.EXECUTION_MODE, SignalState.SIGNAL_STATE.RUN_SCOPE }, true);
+
+    // -------------------------------------------------------------------------
+    // FOREIGN KEY definitions
+    // -------------------------------------------------------------------------
+
+    public static final ForeignKey<SignalSnapshotRecord, SignalStateRecord> SIGNAL_SNAPSHOT__SIGNAL_SNAPSHOT_SCOPE_FK = Internal.createForeignKey(SignalSnapshot.SIGNAL_SNAPSHOT, DSL.name("signal_snapshot_scope_fk"), new TableField[] { SignalSnapshot.SIGNAL_SNAPSHOT.STRATEGY_VERSION_ID, SignalSnapshot.SIGNAL_SNAPSHOT.SYMBOL, SignalSnapshot.SIGNAL_SNAPSHOT.INTERVAL, SignalSnapshot.SIGNAL_SNAPSHOT.EXECUTION_MODE, SignalSnapshot.SIGNAL_SNAPSHOT.RUN_SCOPE }, Keys.SIGNAL_STATE_PKEY, new TableField[] { SignalState.SIGNAL_STATE.STRATEGY_VERSION_ID, SignalState.SIGNAL_STATE.SYMBOL, SignalState.SIGNAL_STATE.INTERVAL, SignalState.SIGNAL_STATE.EXECUTION_MODE, SignalState.SIGNAL_STATE.RUN_SCOPE }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
 }

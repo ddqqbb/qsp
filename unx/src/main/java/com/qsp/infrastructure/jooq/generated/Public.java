@@ -7,6 +7,8 @@ package com.qsp.infrastructure.jooq.generated;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 
 import java.util.Arrays;
 import java.util.List;
@@ -30,6 +32,10 @@ public class Public extends SchemaImpl {
 
     public final MarketKline MARKET_KLINE = MarketKline.MARKET_KLINE;
 
+    public final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
+
+    public final SignalState SIGNAL_STATE = SignalState.SIGNAL_STATE;
+
     private Public() {
         super(DSL.name("public"), null, DSL.comment("standard public schema"));
     }
@@ -45,7 +51,9 @@ public class Public extends SchemaImpl {
         return Arrays.asList(
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
-            MarketKline.MARKET_KLINE
+            MarketKline.MARKET_KLINE,
+            SignalSnapshot.SIGNAL_SNAPSHOT,
+            SignalState.SIGNAL_STATE
         );
     }
 }

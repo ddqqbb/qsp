@@ -7,6 +7,8 @@ package com.qsp.infrastructure.jooq.generated;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
@@ -17,4 +19,8 @@ public class Tables {
     public static final HttpIdempotencyRecord HTTP_IDEMPOTENCY_RECORD = HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD;
 
     public static final MarketKline MARKET_KLINE = MarketKline.MARKET_KLINE;
+
+    public static final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
+
+    public static final SignalState SIGNAL_STATE = SignalState.SIGNAL_STATE;
 }
