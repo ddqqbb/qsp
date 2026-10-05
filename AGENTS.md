@@ -235,6 +235,13 @@ GREEN → RED       = SELL_CANDIDATE
 GREEN → GREEN     = no retrigger
 ```
 
+M3 Strategy Runtime/domain contracts are I/O-free and do not read `QspClock`,
+wall-clock time, or random business identifiers. Application orchestration supplies
+frozen time and inputs. Formal indicators use CLOSED Klines only. Keep Indicator,
+Signal, Signal Edge, Decision, and Trading distinct; a Decision is not an Order or
+Fill. Recovery reconstruction cannot become a fresh Live trigger. Once frozen,
+StrategyVersion and ConfigSnapshot are immutable.
+
 ---
 
 ## 5. Market Data Rules

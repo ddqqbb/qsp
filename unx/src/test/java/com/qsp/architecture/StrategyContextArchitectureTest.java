@@ -1,0 +1,39 @@
+package com.qsp.architecture;
+
+import com.qsp.common.time.QspClock;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+class StrategyContextArchitectureTest {
+    @Test void pureStrategyContractsCannotReachAdaptersOrOtherModulesInternals() {
+        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp.strategy.domain");
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.qsp.market.internal..", "com.qsp.trading.internal..", "com.qsp.account.internal..",
+                        "com.qsp.market.domain..", "com.qsp.market.application..",
+                        "com.qsp.infrastructure..", "org.jooq..", "org.springframework..",
+                        "jakarta.servlet..", "com.binance..", "org.springframework.ai..",
+                        "java.sql..", "javax.sql..", "java.net..", "java.net.http..",
+                        "org.springframework.data..")
+                .check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain..")
+                .should().dependOnClassesThat().resideInAPackage("com.qsp.common.time..").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain..")
+                .should().callMethod(Instant.class, "now").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain..")
+                .should().callMethod(System.class, "currentTimeMillis").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain..")
+                .should().callMethod(Clock.class, "systemUTC").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain..")
+                .should().callMethod(QspClock.class, "now").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.strategy.domain..")
+                .should().callMethod(UUID.class, "randomUUID").check(classes);
+    }
+}

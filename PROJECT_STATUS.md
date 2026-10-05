@@ -1,10 +1,12 @@
 # QSP Project Status
 
-Current Milestone: M2 — Market Data Foundation
-State: ACCEPTED（Human Milestone Review PASS；受审源码 `c3245a8`）
-Current Work Unit: M2-EXIT — Milestone Exit Review
-Current Batch: M2-EXIT-B01 — Attempt 3, fresh verification after metric failure isolation
-Batch Status: ACCEPTED（Human Milestone Review PASS；Attempt 3 的 COMPLETED_READY_FOR_REVIEW 历史保留）
+Current Milestone: M3 — Deterministic Strategy Runtime
+State: IN_PROGRESS（M2 Human ACCEPTED；M3 尚未 Milestone Review）
+Current Work Unit: M3-W01 — Runtime Contracts & Immutable Context
+Current Batch: M3-W01-B01 — ExecutionMode / Time / Context
+Batch Status: COMPLETED_READY_FOR_REVIEW（待 Human Review）
+M3 Base Revision: `d9da1d3`（含 M2 受审源码 `c3245a8` 及验收后跟踪；入口 `main=origin/main`，工作树干净；远端 CI green 由 Human 交接确认）
+M3 Latest Verification: 2026-10-05，Java 25.0.3；定向 Strategy/Modulith PASS，完整 `./mvnw test` 171/171、`./mvnw verify` 171/171 Surefire + 55/55 Failsafe PASS，含 M2、Flyway、jOOQ、Modulith。受限沙箱首次 `test` 的 mock socket/Mockito 错误归类 ENVIRONMENT_FAILURE，当前用户环境重跑通过。
 M0 Accepted Revision: 61c58ba7b5e43cbe5a4340204e8be04477baf58c
 M1-W01 Accepted Revision: ed5304354510c2f622f065cfeadf8f91d23782a5
 M1-W02 Accepted Revision: 25c36f93a4ffe0f05ac5b3599414e01aab487992
@@ -38,11 +40,11 @@ M2-REWORK-B02 Accepted Revision: `c3245a86d2a2be42bf926b652275601f50e273a3`（Hu
 M2-EXIT Attempt 3 Source Revision: `c3245a86d2a2be42bf926b652275601f50e273a3`
 M2-EXIT-B01 Human Accepted Source Revision: `c3245a86d2a2be42bf926b652275601f50e273a3`
 M2 Accepted Source Revision: `c3245a86d2a2be42bf926b652275601f50e273a3`
-Working Tree: Attempt 3 入口 `HEAD=origin/main=c3245a8`，干净；退出批仅更新实施证据及跟踪文档。Human Review 后本次跟踪入口 HEAD `1a6969b` 为纯文档提交，受审源码仍为 `c3245a8`。
+M2 Historical Working Tree: Attempt 3 入口 `HEAD=origin/main=c3245a8`，干净；退出批仅更新实施证据及跟踪文档。Human Review 后本次跟踪入口 HEAD `1a6969b` 为纯文档提交，受审源码仍为 `c3245a8`。
 
 Accepted Milestones: M0（Human；revision 61c58ba7b5e43cbe5a4340204e8be04477baf58c）；M1（Human；revision 45cc5989d4419c85abe7265ceb860e3575948e2b）；M2（Human Milestone Review PASS；受审源码 `c3245a8`）
 Blocked: M2 无未解决退出阻断；Attempt 1/2 的 REWORK_REQUIRED 作为历史证据保留。有界限制及后续责任仍见完成报告和风险登记。
-Latest Verification: 2026-10-03 — Attempt 3 当前 HEAD `c3245a8`，Java 25.0.3、Maven Wrapper 3.9.14；获准当前用户环境新鲜 `./mvnw verify` Surefire 164/164、Failsafe 55/55，0 failure/error/skip，含 PostgreSQL 18.6 空库迁移与 Flyway validate、jOOQ、Spring Modulith。默认 Java 8 与受限沙箱失败均按 ENVIRONMENT_FAILURE 保留，见 M2-COMPLETION-REPORT。
+M2 Historical Verification: 2026-10-03 — Attempt 3 当前 HEAD `c3245a8`，Java 25.0.3、Maven Wrapper 3.9.14；获准当前用户环境新鲜 `./mvnw verify` Surefire 164/164、Failsafe 55/55，0 failure/error/skip，含 PostgreSQL 18.6 空库迁移与 Flyway validate、jOOQ、Spring Modulith。默认 Java 8 与受限沙箱失败均按 ENVIRONMENT_FAILURE 保留，见 M2-COMPLETION-REPORT。
 Review: M1 Human Review PASS，正式 ACCEPTED revision `45cc5989d4419c85abe7265ceb860e3575948e2b`。M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW；环境与失败历史不变。
 M2 Review: Human Milestone Review PASS；`M2-EXIT-B01=ACCEPTED`，`M2=ACCEPTED`，受审源码 `c3245a8`。M2 Attempt 1/2 为 REWORK_REQUIRED，Attempt 3 为 COMPLETED_READY_FOR_REVIEW 的原始结论不改写。
 
@@ -54,7 +56,7 @@ Known Limitations:
 - PostgreSQL 18.6 / Redis 8.10.2 Compose 已验证，当前容器按 W04 规范停止，PostgreSQL 本地命名卷保留。
 - W01–W06 的模块、QspClock、DecimalString、Flyway/jOOQ、Servlet 请求上下文与错误基线继续通过回归。W07 完成 PostgreSQL `LOCAL_ATOMIC` HTTP 幂等；`DOMAIN_RECOVERABLE` 和 `EXTERNAL_AMBIGUOUS` 仅定义契约，不执行或恢复。Actor/RBAC、业务命令 Endpoint、OpenAPI 与后续持久清理尚未引入。
 
-Next: 可建议 M3 — Deterministic Strategy Runtime；M3 及以后保持 NOT_STARTED，本次未启动 M3。
+M3-W01-B01: 冻结 Strategy 输入合同、范围/时间验证与架构门禁；无 Runtime 决策或 M4 金融权威。下一批 M3-W01-B02 仅在 Human Review 后开始。
 
 执行队列以 [WORK-QUEUE](docs/implementation/WORK-QUEUE.md) 为准；
 验证明细见 [WORK-UNIT-LOG](docs/implementation/WORK-UNIT-LOG.md)。

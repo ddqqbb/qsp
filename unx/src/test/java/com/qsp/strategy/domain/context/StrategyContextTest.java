@@ -1,0 +1,151 @@
+package com.qsp.strategy.domain.context;
+
+import com.qsp.market.api.MarketKlineState;
+import com.qsp.market.api.MarketKlineView;
+import com.qsp.market.api.MarketReadiness;
+import com.qsp.market.api.MarketSnapshot;
+import com.qsp.strategy.domain.indicator.IndicatorSnapshot;
+import com.qsp.strategy.domain.signal.SignalSnapshot;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+import static com.qsp.strategy.domain.context.InvalidStrategyContextException.Reason;
+import static org.junit.jupiter.api.Assertions.*;
+
+class StrategyContextTest {
+    private static final UUID VERSION = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final UUID OTHER = UUID.fromString("00000000-0000-0000-0000-000000000002");
+    private static final Instant OPEN = Instant.parse("2026-01-01T00:00:00Z");
+    private static final Instant CLOSE = OPEN.plusSeconds(900);
+
+    @Test void exactModesAndFrozenTimes() {
+        assertEquals(List.of("LIVE", "PAPER", "BACKTEST", "SHADOW", "EXPERIMENT"),
+                Arrays.stream(ExecutionMode.values()).map(Enum::name).toList());
+        var time = new TimeContext(CLOSE, CLOSE.plusSeconds(42));
+        assertEquals(CLOSE, time.marketTime());
+        assertEquals(CLOSE.plusSeconds(42), time.evaluationTime());
+        assertNotEquals(time.marketTime(), time.evaluationTime());
+        assertThrows(NullPointerException.class, () -> new TimeContext(null, CLOSE));
+        assertThrows(NullPointerException.class, () -> new TimeContext(CLOSE, null));
+    }
+
+    @Test void marketMustBeClosedAndContextIsCoherent() {
+        assertThrows(IllegalArgumentException.class, () -> market("BTCUSDT", "15m", MarketKlineState.OPEN));
+        var context = context(market("BTCUSDT", "15m", MarketKlineState.CLOSED),
+                indicator("BTCUSDT", "15m", VERSION, OPEN), signal("BTCUSDT", "15m", VERSION, OPEN),
+                new ArrayList<>(), new TimeContext(CLOSE, CLOSE.plusSeconds(1)));
+        assertEquals(OPEN, context.marketSnapshot().asOfKlineOpenTime());
+        assertEquals(MarketReadiness.READY, context.marketSnapshot().readiness());
+        assertEquals(ExecutionMode.BACKTEST, context.executionMode());
+        assertEquals(VERSION, context.strategyConfigSnapshot().strategyVersionId());
+        assertTrue(context.optionalAISnapshot().isEmpty());
+    }
+
+    @Test void defensiveCopiesAndReturnedCollectionsAreImmutable() {
+        var values = new HashMap<String, BigDecimal>();
+        values.put("ema", new BigDecimal("1.234567890123456789"));
+        var indicator = new IndicatorSnapshot(VERSION, "BTCUSDT", "15m", OPEN,
+                IndicatorSnapshot.Status.READY, values);
+        var positions = new ArrayList<PositionContext>();
+        positions.add(position(OPEN));
+        var context = context(market("BTCUSDT", "15m", MarketKlineState.CLOSED), indicator,
+                signal("BTCUSDT", "15m", VERSION, OPEN), positions, new TimeContext(CLOSE, CLOSE));
+        values.put("ema", BigDecimal.ZERO);
+        positions.clear();
+        assertEquals(new BigDecimal("1.234567890123456789"), context.indicatorSnapshot().values().get("ema"));
+        assertEquals(1, context.positionContexts().size());
+        assertThrows(UnsupportedOperationException.class,
+                () -> context.indicatorSnapshot().values().put("new", BigDecimal.ONE));
+        assertThrows(UnsupportedOperationException.class, () -> context.positionContexts().clear());
+    }
+
+    @Test void rejectsMissingAndInconsistentScope() {
+        var market = market("BTCUSDT", "15m", MarketKlineState.CLOSED);
+        var indicator = indicator("BTCUSDT", "15m", VERSION, OPEN);
+        var signal = signal("BTCUSDT", "15m", VERSION, OPEN);
+        assertReason(Reason.MISSING_PART, () -> context(market, null, signal, List.of(), new TimeContext(CLOSE, CLOSE)));
+        assertReason(Reason.SYMBOL_MISMATCH, () -> context(market,
+                indicator("ETHUSDT", "15m", VERSION, OPEN), signal, List.of(), new TimeContext(CLOSE, CLOSE)));
+        assertReason(Reason.INTERVAL_MISMATCH, () -> context(market, indicator,
+                signal("BTCUSDT", "1h", VERSION, OPEN), List.of(), new TimeContext(CLOSE, CLOSE)));
+        assertReason(Reason.STRATEGY_VERSION_MISMATCH, () -> context(market,
+                indicator("BTCUSDT", "15m", OTHER, OPEN), signal, List.of(), new TimeContext(CLOSE, CLOSE)));
+        assertReason(Reason.STRATEGY_VERSION_MISMATCH, () -> context(market, indicator,
+                signal("BTCUSDT", "15m", OTHER, OPEN), List.of(), new TimeContext(CLOSE, CLOSE)));
+    }
+
+    @Test void rejectsLookAheadAndWrongMarketTime() {
+        var market = market("BTCUSDT", "15m", MarketKlineState.CLOSED);
+        var indicator = indicator("BTCUSDT", "15m", VERSION, OPEN);
+        var signal = signal("BTCUSDT", "15m", VERSION, OPEN);
+        assertReason(Reason.FUTURE_INDICATOR, () -> context(market,
+                indicator("BTCUSDT", "15m", VERSION, OPEN.plusSeconds(1)), signal,
+                List.of(), new TimeContext(CLOSE, CLOSE)));
+        assertReason(Reason.FUTURE_SIGNAL, () -> context(market, indicator,
+                signal("BTCUSDT", "15m", VERSION, OPEN.plusSeconds(1)),
+                List.of(), new TimeContext(CLOSE, CLOSE)));
+        assertReason(Reason.MARKET_TIME_MISMATCH, () -> context(market, indicator, signal,
+                List.of(), new TimeContext(CLOSE.plusSeconds(1), CLOSE)));
+        assertReason(Reason.FUTURE_POSITION, () -> context(market, indicator, signal,
+                List.of(position(CLOSE.plusSeconds(1))), new TimeContext(CLOSE, CLOSE)));
+    }
+
+    @Test void financialAndAiInputsAreReadOnlyValues() {
+        var position = position(OPEN);
+        var portfolio = portfolio();
+        assertEquals(new BigDecimal("1.234567890123456789"), position.remainingQuantity());
+        assertEquals(new BigDecimal("1000.000000000000000001"), portfolio.availableCapital());
+        assertEquals(0, portfolio.activePositionCount());
+        assertEquals("ai-1", new OptionalAISnapshot("ai-1").snapshotId());
+        assertThrows(IllegalArgumentException.class, () -> new OptionalAISnapshot(" "));
+        assertTrue(PositionContext.class.isRecord());
+        assertTrue(PortfolioContext.class.isRecord());
+        assertTrue(OptionalAISnapshot.class.isRecord());
+    }
+
+    private static void assertReason(Reason expected, org.junit.jupiter.api.function.Executable action) {
+        var failure = assertThrows(InvalidStrategyContextException.class, action);
+        assertEquals("INVALID_CONTEXT", failure.code());
+        assertEquals(expected, failure.reason());
+    }
+
+    private static StrategyContext context(MarketSnapshot market, IndicatorSnapshot indicator,
+            SignalSnapshot signal, List<PositionContext> positions, TimeContext time) {
+        return new StrategyContext(market, indicator, signal, positions, portfolio(),
+                new StrategyConfigSnapshot(OTHER, VERSION), Optional.empty(), time, ExecutionMode.BACKTEST);
+    }
+
+    private static IndicatorSnapshot indicator(String symbol, String interval, UUID version, Instant asOf) {
+        return new IndicatorSnapshot(version, symbol, interval, asOf, IndicatorSnapshot.Status.READY,
+                Map.of("ema", BigDecimal.ONE));
+    }
+
+    private static SignalSnapshot signal(String symbol, String interval, UUID version, Instant asOf) {
+        return new SignalSnapshot(version, symbol, interval, asOf, SignalSnapshot.Status.NOT_READY);
+    }
+
+    private static MarketSnapshot market(String symbol, String interval, MarketKlineState state) {
+        var one = BigDecimal.ONE;
+        return new MarketSnapshot(new MarketKlineView(symbol, interval, OPEN, CLOSE,
+                one, one, one, one, one, one, 1, one, one, state, CLOSE), MarketReadiness.READY);
+    }
+
+    private static PositionContext position(Instant openedAt) {
+        return new PositionContext(OTHER, VERSION, "BTCUSDT", new BigDecimal("1.234567890123456789"),
+                BigDecimal.TEN, BigDecimal.ONE, BigDecimal.ZERO, openedAt,
+                BigDecimal.TEN, BigDecimal.ONE, "OPEN", "FIXED_PROFIT");
+    }
+
+    private static PortfolioContext portfolio() {
+        return new PortfolioContext(new BigDecimal("1000.000000000000000001"), BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ONE, BigDecimal.ZERO, 0);
+    }
+}

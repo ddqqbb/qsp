@@ -35,3 +35,17 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | M2-EXIT-OBS-02 | Attempt 2 静态审查发现旧 Market 指标调用未隔离 MeterRegistry 异常；例如 `ProcessMarketKlineUseCase` 持久化写入与事件创建后的计数及计时调用可能抛错并中断事务 | M2-EXIT-B01 Attempt 2 / M2-REWORK-B02 | CLOSED / B02 与 M2 Human ACCEPTED | B02 以窄边界 `MarketMetricRecorder` 隔离，新增注册/递增/计时故障注入与 PostgreSQL 18.6 事件测试；受审源码 `c3245a8` 新鲜 verify 164 Surefire、55 Failsafe PASS。Attempt 2 原 Q0 失败历史保留 |
 
 Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 Node，Playwright 浏览器仅临时下载到 `/tmp`。
+
+## M3 风险（M3-W01-B01 登记；未来批次负责关闭）
+
+| ID | 风险 | 责任批次 | 状态 / 控制 |
+|---|---|---|---|
+| M3-IND-01 | 指标公式漂移 | W03 / W09 | OPEN；固定公式与确定性样例待实现 |
+| M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；本批仅冻结 BigDecimal 输入，不执行运算 |
+| M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | OPEN；状态持久化与隔离待实现 |
+| M3-EVAL-01 | 重复评估竞态 | W07-B02 | OPEN；自然键幂等待实现 |
+| M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |
+| M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | OPEN；规范化哈希待实现 |
+| M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W06 / W09 | OPEN；revision 绑定待实现 |
+| M3-CONTEXT-01 | 上下文混入未来数据 | W01-B01 / W09 | MITIGATED；本批验证指标/信号 as-of、Position openedAt 和 Market 时间；未来新增事实须扩展校验 |
+| M3-EVIDENCE-01 | 决策证据膨胀 | W07-B02 | OPEN；有界证据合同待实现 |
