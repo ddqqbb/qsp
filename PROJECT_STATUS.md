@@ -2,11 +2,11 @@
 
 Current Milestone: M3 — Deterministic Strategy Runtime
 State: IN_PROGRESS（M2 Human ACCEPTED；M3 尚未 Milestone Review）
-Current Work Unit: M3-W02 — Indicator Framework
-Current Batch: M3-W02-B02 — Indicator Engine / Readiness / History Requirement
-Batch Status: COMPLETED_READY_FOR_REVIEW（W02-B01 Human Review PASS，已提交推送 `52d3d24`；远端 CI green 由 Human 交接确认；B02 待 Human Review）
+Current Work Unit: M3-W03 — Production Indicator Calculators
+Current Batch: M3-W03-B01 — Trend & Momentum Calculators
+Batch Status: COMPLETED_READY_FOR_REVIEW（W02-B02 与 W02 Work Unit 已由 Human ACCEPTED，已提交推送 `a49db0c`；远端 CI green 由 Human 交接确认；B01 待 Human Review）
 M3 Base Revision: `d9da1d3`（含 M2 受审源码 `c3245a8` 及验收后跟踪；入口 `main=origin/main`，工作树干净；远端 CI green 由 Human 交接确认）
-M3 Latest Verification: 2026-10-05，M3-W02-B02 最终源码使用 Java 25.0.3；定向 Engine/Builder/观测/StrategyContext/架构 PASS，完整 `./mvnw test` 197/197、`./mvnw verify` Surefire 197/197 + Failsafe 55/55 PASS，含 M2、Flyway、jOOQ、Modulith。受限沙箱全量 test 的 socket/Mockito 错误归类 ENVIRONMENT_FAILURE，当前用户环境重跑通过。
+M3 Latest Verification: 2026-10-05，M3-W03-B01 Java 25.0.3；定向公式/Engine/Registry/Builder/架构 PASS；最终源码在当前用户环境 `./mvnw test` 203/203、`./mvnw verify` Surefire 203/203 + Failsafe 55/55 PASS，含 M2、Flyway、jOOQ、Modulith，日志 `/tmp/qsp-m3-w03-b01-test-final.log`、`/tmp/qsp-m3-w03-b01-verify-final.log`。受限沙箱完整 test 的 socket/Mockito 1 failure/18 errors 归类 ENVIRONMENT_FAILURE，当前用户环境重跑通过。
 M3-W01-B02 Verification: 2026-10-05，Java 25.0.3；纯结果定向测试与架构测试 PASS；最终源码 `./mvnw verify` Surefire 177/177、Failsafe 55/55 PASS，含 M2、PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith。首次 Java 8 编译器失败及受限沙箱本地 socket/Mockito 失败均归类 ENVIRONMENT_FAILURE；当前用户权限全量复核通过。日志 `/tmp/qsp-m3-w01-b02-verify-final.log`。
 M3-W02-B01 Verification: 2026-10-05，Java 25.0.3；模型/Registry、W01 上下文、架构定向 PASS；`./mvnw test` 当前用户环境 184/184 PASS；最终源码 `./mvnw verify` Surefire 184/184 + Failsafe 55/55 PASS，含 PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith。受限沙箱首次全量 test 的 socket/Mockito 失败保留为 ENVIRONMENT_FAILURE。无公式、Engine、schema、Flyway 或 jOOQ 变更。日志 `/tmp/qsp-m3-w02-b01-test.log`、`/tmp/qsp-m3-w02-b01-test-approved.log`、`/tmp/qsp-m3-w02-b01-verify-final.log`。
 M3-W02-B02 Verification: 2026-10-05，Java 25.0.3；Engine/Builder/观测/StrategyContext/架构定向 PASS；当前用户权限 `./mvnw test` 197/197 PASS，日志 `/tmp/qsp-m3-w02-b02-test-final.log`；最终源码 `./mvnw verify` Surefire 197/197 + Failsafe 55/55 PASS，含 PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith，日志 `/tmp/qsp-m3-w02-b02-verify-final.log`。最终源码受限沙箱全量 test 的 1 failure/18 errors 均关联 socket/Mockito，归类 ENVIRONMENT_FAILURE，日志 `/tmp/qsp-m3-w02-b02-test-sandbox.log`；首次当前用户权限 test 的 Market 公共 interval 适配架构失败为 REGRESSION_CAUSED_BY_BATCH，已修复并复核通过。
@@ -44,6 +44,7 @@ M2-EXIT Attempt 3 Source Revision: `c3245a86d2a2be42bf926b652275601f50e273a3`
 M2-EXIT-B01 Human Accepted Source Revision: `c3245a86d2a2be42bf926b652275601f50e273a3`
 M2 Accepted Source Revision: `c3245a86d2a2be42bf926b652275601f50e273a3`
 M3-W02-B01 Accepted Revision: `52d3d24`（Human Review PASS；已提交推送；远端 CI green 由本批交接确认）
+M3-W02-B02 Accepted Revision: `a49db0c`（Human Review PASS；已提交推送；远端 CI green 由本批交接确认；W02 ACCEPTED）
 M2 Historical Working Tree: Attempt 3 入口 `HEAD=origin/main=c3245a8`，干净；退出批仅更新实施证据及跟踪文档。Human Review 后本次跟踪入口 HEAD `1a6969b` 为纯文档提交，受审源码仍为 `c3245a8`。
 
 Accepted Milestones: M0（Human；revision 61c58ba7b5e43cbe5a4340204e8be04477baf58c）；M1（Human；revision 45cc5989d4419c85abe7265ceb860e3575948e2b）；M2（Human Milestone Review PASS；受审源码 `c3245a8`）
@@ -60,7 +61,7 @@ Known Limitations:
 - PostgreSQL 18.6 / Redis 8.10.2 Compose 已验证，当前容器按 W04 规范停止，PostgreSQL 本地命名卷保留。
 - W01–W06 的模块、QspClock、DecimalString、Flyway/jOOQ、Servlet 请求上下文与错误基线继续通过回归。W07 完成 PostgreSQL `LOCAL_ATOMIC` HTTP 幂等；`DOMAIN_RECOVERABLE` 和 `EXTERNAL_AMBIGUOUS` 仅定义契约，不执行或恢复。Actor/RBAC、业务命令 Endpoint、OpenAPI 与后续持久清理尚未引入。
 
-M3-W01-B01: 冻结 Strategy 输入合同、范围/时间验证与架构门禁；Human 已 ACCEPTED，源码 `bc544c3`。M3-W01-B02: 纯结果合同已由 Human ACCEPTED，源码 `edc1341`。M3-W02-B01: 指标模型与 Registry 已由 Human ACCEPTED，源码 `52d3d24`。M3-W02-B02: Engine、按定义去重、CLOSED 历史有界读取/校验、聚合就绪、精度政策与观测已实施，待 Human Review。W03 公式未开始。
+M3-W01-B01: 冻结 Strategy 输入合同、范围/时间验证与架构门禁；Human 已 ACCEPTED，源码 `bc544c3`。M3-W01-B02: 纯结果合同已由 Human ACCEPTED，源码 `edc1341`。M3-W02-B01: 指标模型与 Registry 已由 Human ACCEPTED，源码 `52d3d24`。M3-W02-B02: Engine、按定义去重、CLOSED 历史有界读取/校验、聚合就绪、精度政策与观测已获 Human ACCEPTED，源码 `a49db0c`。M3-W03-B01: EMA/SMA/RSI/MACD/PRICE_CHANGE 公式与回归已实施，待 Human Review；B02 未开始。
 
 执行队列以 [WORK-QUEUE](docs/implementation/WORK-QUEUE.md) 为准；
 验证明细见 [WORK-UNIT-LOG](docs/implementation/WORK-UNIT-LOG.md)。

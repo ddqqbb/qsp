@@ -1,7 +1,7 @@
-# Strategy Indicators — M3-W02-B02
+# Strategy Indicators — M3-W03-B01
 
 An Indicator is a derived market fact, separate from Signal and StrategyDecision.
-This batch adds the Engine and history preparation, without production formulas.
+The Engine and history preparation are accepted W02 contracts. W03-B01 adds five production price calculators.
 
 The initial `IndicatorType` values are EMA, SMA, RSI, MACD, VOLUME_MA,
 VOLUME_RATIO, TAKER_BUY_RATIO, ATR, RECENT_HIGH, RECENT_LOW, and PRICE_CHANGE.
@@ -75,5 +75,84 @@ not-ready, and duration metrics under `qsp.strategy.indicator.*`, with only
 indicatorType and result tags. Calculator failures have bounded structured
 scope/key/reason logging; full history is never logged. Telemetry exceptions do
 not alter business results. No indicator cache or snapshot persistence is added.
-W03 implements formulas, W05 owns StrategyVersion freeze and definition hash,
+W03-B02 will add Volume MA, Volume Ratio, Taker Buy Ratio, ATR, Recent High and Recent Low. W05 owns StrategyVersion freeze and definition hash,
 and later batches own Signal and Decision behavior.
+
+## M3-W03-B01 price formulas
+
+**FORMAL QSP RULE:** Production calculators are pure functions of ordered CLOSED
+Klines and a validated definition. They emit derived numerical facts only. Each
+calculator declares its minimum `HistoryRequirement`, uses `BigDecimal` and the
+shared `MathContext(34, HALF_EVEN)` project precision policy, and returns typed
+READY, NOT_READY, or FAILED results. Invalid parameters are `INVALID_PARAMETERS`;
+too few bars are `INSUFFICIENT_HISTORY`; a nonpositive selected price is
+`INVALID_MARKET_INPUT`. They do not perform I/O or read a clock or random source.
+The Market domain guarantees positive OHLC prices; the public Kline view does
+not enforce that guarantee, so calculators check selected prices too.
+
+`priceField` accepts only the `CLOSE` token and defaults to `CLOSE` when omitted.
+An explicit unsupported token fails; no property lookup or fallback is used.
+Scalar results use component `value`. Parameter periods/lookback are positive
+integer values; unexpected keys and scalar types fail. MACD also requires
+`slowPeriod > fastPeriod` and all three periods positive. The five calculators
+are available through `IndicatorCalculatorRegistry.production()`; the other
+six declared types remain unsupported until W03-B02.
+
+| Type | Parameters | Minimum CLOSED bars | Output |
+| --- | --- | ---: | --- |
+| EMA | `period`, optional `priceField` | `period` | `value` |
+| SMA | `period`, optional `priceField` | `period` | `value` |
+| RSI | `period`, optional `priceField` | `period + 1` | `value` |
+| MACD | `fastPeriod`, `slowPeriod`, `signalPeriod`, optional `priceField` | `slowPeriod + signalPeriod - 1` | `macd`, `signal`, `histogram` |
+| PRICE_CHANGE | `lookback` | `lookback + 1` | `value` |
+
+**FORMAL QSP RULE:** SMA is the sum of the last `period` selected prices divided
+by `period`, including the current CLOSED bar. It ignores older surplus bars;
+only its used suffix must be continuous. PRICE_CHANGE follows the same suffix
+rule. EMA, RSI, and MACD consume all supplied history for recursive state, so
+that entire consumed history must be continuous or the result is
+`INVALID_MARKET_INPUT`.
+
+**V1 PROJECT POLICY:** EMA starts with the arithmetic mean of the first
+`period` supplied, contiguous prices. For each later bar, `alpha =
+2 / (period + 1)` and `EMA_t = EMA_(t-1) + alpha * (price_t - EMA_(t-1))`.
+Exactly `period` bars yield the seed. Additional older supplied bars change
+the seed window and are consumed in ascending order. The result is the final
+EMA at `asOf`; no input is sorted, skipped, or filled.
+
+**V1 PROJECT POLICY:** RSI uses Wilder initialization and smoothing. The first
+`period + 1` prices produce `period` adjacent deltas. Their positive and
+negative magnitudes form initial gain and loss sums, equivalent to simple
+average gain/loss after division by `period`. For later delta, each sum becomes
+`oldSum * (period - 1) / period + currentGainOrLoss`; this is algebraically the
+Wilder average recurrence. RSI is `100 * gainSum / (gainSum + lossSum)` under
+the shared precision policy. With no losses and some gains it is `100`; with
+no gains and some losses it is `0`; an entirely flat history is `50`.
+These valid zero edges do not cause division exceptions or FAILED results.
+
+**V1 PROJECT POLICY:** MACD uses the same SMA-seeded EMA algorithm for fast and
+slow lines. Fast EMA first exists at bar `fastPeriod`; slow EMA and first MACD
+line exist at bar `slowPeriod`. MACD line is fast EMA minus slow EMA. The
+signal EMA is seeded with the SMA of the first `signalPeriod` MACD values and
+then recursively updated with factor `2 / (signalPeriod + 1)`. Thus the first
+fully READY result is at bar `slowPeriod + signalPeriod - 1`. Histogram is
+`macd - signal`. All three components are required and named exactly as shown.
+
+**V1 PROJECT POLICY:** PRICE_CHANGE compares current CLOSE with CLOSE exactly
+`lookback` bars before it: `(close_now - close_N) / close_N`. The current bar
+has index `size - 1`; the baseline has index `size - 1 - lookback`. Thus
+`lookback + 1` CLOSED bars are necessary. A zero or negative baseline violates
+Market price invariants and yields `INVALID_MARKET_INPUT`, never a synthetic
+successful value.
+
+Formula regression tests use fixed CLOSED Kline vectors with explicit numeric
+expectations for seeding, updates, warm-up boundaries, zero edges, and the
+named MACD components. The arithmetic policy is calculation authority;
+presentation formatting and arbitrary per-calculator `setScale` are absent.
+
+The accepted W02 `IndicatorContextBuilder` currently requests only the declared
+minimum bars. For EMA/RSI/MACD that means it supplies their first-ready window;
+the calculators also process additional contiguous bars when supplied by a
+caller. A later Strategy evaluation orchestration must freeze the historical
+loading depth or start point so Live and backtest use the same context policy.
+This is tracked as M3-HISTORY-01, without changing W02's accepted Builder here.

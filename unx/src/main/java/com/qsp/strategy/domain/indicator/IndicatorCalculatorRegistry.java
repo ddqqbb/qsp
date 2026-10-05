@@ -4,9 +4,16 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.List;
 
 public final class IndicatorCalculatorRegistry {
     private final Map<IndicatorType, IndicatorCalculator> calculators;
+
+    /** Production calculator set for M3-W03-B01; later formulas are deliberately absent. */
+    public static IndicatorCalculatorRegistry production() {
+        return new IndicatorCalculatorRegistry(List.of(new EmaCalculator(), new SmaCalculator(),
+                new RsiCalculator(), new MacdCalculator(), new PriceChangeCalculator()));
+    }
 
     public IndicatorCalculatorRegistry(Collection<? extends IndicatorCalculator> supplied) {
         if (supplied == null)
