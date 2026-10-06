@@ -1205,3 +1205,13 @@ Scope: Strategy application `StrategySignalStateReconstructor` reconciles the ex
 Verification: Java 25.0.3, PostgreSQL 18.6. Restricted `check-toolchain` reported `DOCKER_SOCKET_UNAVAILABLE` (ENVIRONMENT_FAILURE); approved current-user preflight PASS. `./scripts/mvnw25.sh -DskipTests test-compile` PASS; targeted `StrategySignalStateReconstructorIT,StrategyOrchestrationIT,SignalStateRepositoryIT` PASS 17/17 after correcting one pre-B02 as-of assertion to account for the newly reconstructed historical prefix (TEST_DEFECT, failure evidence retained in Maven output). Diff review found that durable fresh Snapshot reconciliation must retain its original READY context; a new regression test covers this correction. Final-source current-user `./scripts/verify-backend.sh` PASS, Surefire 321/321 and Failsafe 78/78, zero failure/error/skip; Flyway V001–V007 and Spring Modulith regressions pass. Final log `/tmp/qsp-m3-w08-b02-verify-final.log`. `git diff --check` PASS; final diff, branch and forbidden-shortcut inspection complete.
 
 Status: `COMPLETED_READY_FOR_REVIEW`; M3 remains IN_PROGRESS, M4 and M6 not started. W09 remains NOT_STARTED pending Human Review. M3-RECOVERY-01 mitigated pending Human Review; M3-RECOVERY-02 records potential long scope-lock duration for an extreme gap. M3-HISTORY-01 remains assigned to W09. No known formal specification deviation.
+
+## DEVX-QSP-AUTO-B01 — GitHub Task / Review Bridge (Issue #1)
+
+Date: 2026-10-06. Entry `main=origin/main=31a6996ae2cf0296b131aded51f83fecdc6c842d`, clean working tree. Issue #1 explicitly authorizes a dedicated branch, commit, push, and one PR. This side-track changes repository process only; M3-W08-B02 remains pending Human Review and M3-W09 remains NOT_STARTED.
+
+Scope: Add conditional Issue/PR handoff rules to `AGENTS.md` and a review evidence template. The existing PR CI trigger remains in place. No product, runtime, schema, Flyway, jOOQ, formal QSP specification, or M3 state change.
+
+Verification: final diff and `git diff --check` PASS; PR template inspected as plain Markdown; `.github/workflows/ci.yml` retains `pull_request`. Backend/frontend suites NOT RUN because this Batch changes process documentation only. GitHub Actions on the PR provide remote integration evidence; status is reported in the PR.
+
+Status: `COMPLETED_READY_FOR_REVIEW`; same PR is used for any ordinary rework. Human Review and final merge approval remain Human-controlled. No known specification deviation.

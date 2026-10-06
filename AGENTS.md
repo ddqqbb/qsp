@@ -815,6 +815,28 @@ Do not commit unless the Human explicitly asks Codex to commit.
 
 ---
 
+## 19A. GitHub Issue / PR Handoff Mode
+
+This mode is active only when the Human explicitly asks Codex to implement a GitHub Issue. That Issue is authorization to use one dedicated branch for its bounded Batch, commit the completed changes, push the branch, and open one Pull Request against `main`. Fill the repository PR template with verification evidence and reference the source Issue.
+
+During Human Review, `REWORK_REQUIRED` means fix the findings on the same Issue, branch, and PR; push new commits so GitHub Actions reruns, then return the same PR for review. Do not open a second PR for ordinary rework.
+
+The handoff lifecycle is:
+
+```text
+PLANNED -> CODEX_RUNNING -> COMPLETED_READY_FOR_REVIEW -> HUMAN_REVIEW
+HUMAN_REVIEW -> REWORK_REQUIRED -> same PR updated -> HUMAN_REVIEW
+HUMAN_REVIEW -> PASS -> WAITING_HUMAN_APPROVAL
+WAITING_HUMAN_APPROVAL -> Human explicitly approves merge -> merge
+merge -> required main CI green -> next Batch may be created
+```
+
+Human Review PASS does not authorize automatic merge. A merged PR does not establish next-Batch acceptance until required `main` CI is green. The Human retains final approval and merge authority.
+
+Never push directly to `main`, merge a PR, enable auto-merge, bypass GitHub Actions, declare a Milestone `ACCEPTED`, modify unrelated scope, or discard unrelated user changes. Outside this mode, the Git Safety rule above still requires an explicit Human request before committing.
+
+---
+
 ## 20. Branch / Batch Discipline
 
 Prefer one reviewable Batch per branch or isolated worktree for non-trivial work.
