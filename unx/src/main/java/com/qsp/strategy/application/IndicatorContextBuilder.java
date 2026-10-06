@@ -37,21 +37,7 @@ public final class IndicatorContextBuilder {
         Duration duration = market.intervalDuration(interval);
         if (duration == null || duration.isZero() || duration.isNegative())
             throw new InvalidIndicatorException(InvalidIndicatorException.Reason.INVALID_CONTEXT);
-        var definitions = IndicatorRequirements.canonical(requirements);
-        int bars = 0;
-        for (var entry : definitions.values()) {
-            try {
-                HistoryRequirement requirement = registry.resolve(entry.definition().type())
-                        .historyRequirement(entry.definition());
-                if (requirement == null)
-                    throw new InvalidIndicatorException(InvalidIndicatorException.Reason.INVALID_DEFINITION);
-                bars = Math.max(bars, requirement.totalClosedBars());
-            } catch (InvalidIndicatorException exception) {
-                if (exception.reason() != InvalidIndicatorException.Reason.UNSUPPORTED_CALCULATOR)
-                    throw exception;
-                // Engine retains unsupported definitions as FAILED results.
-            }
-        }
+        int bars = requiredClosedBars(requirements);
         if (bars == 0)
             return new IndicatorContext(version, symbol, interval, asOf, duration, List.of());
         Instant from;
@@ -90,5 +76,25 @@ public final class IndicatorContextBuilder {
         if (loaded.size() < bars)
             throw new InvalidIndicatorException(InvalidIndicatorException.Reason.INVALID_MARKET_INPUT);
         return new IndicatorContext(version, symbol, interval, asOf, duration, loaded);
+    }
+
+    /** The same frozen indicator window used by fresh evaluation and reconstruction. */
+    public int requiredClosedBars(List<IndicatorRequirement> requirements) {
+        var definitions = IndicatorRequirements.canonical(requirements);
+        int bars = 0;
+        for (var entry : definitions.values()) {
+            try {
+                HistoryRequirement requirement = registry.resolve(entry.definition().type())
+                        .historyRequirement(entry.definition());
+                if (requirement == null)
+                    throw new InvalidIndicatorException(InvalidIndicatorException.Reason.INVALID_DEFINITION);
+                bars = Math.max(bars, requirement.totalClosedBars());
+            } catch (InvalidIndicatorException exception) {
+                if (exception.reason() != InvalidIndicatorException.Reason.UNSUPPORTED_CALCULATOR)
+                    throw exception;
+                // Engine retains unsupported definitions as FAILED results.
+            }
+        }
+        return bars;
     }
 }

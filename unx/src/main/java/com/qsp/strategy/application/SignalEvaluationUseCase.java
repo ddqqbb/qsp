@@ -127,7 +127,7 @@ public class SignalEvaluationUseCase {
         return chronological.stream().map(input -> evaluate(input, Mode.RECOVERY)).toList();
     }
 
-    private static boolean sameCalculation(SignalSnapshot a, SignalSnapshot b) {
+    static boolean sameCalculation(SignalSnapshot a, SignalSnapshot b) {
         return a.status() == b.status() && a.signalState().equals(b.signalState())
                 && a.signalScore().equals(b.signalScore())
                 && a.componentScores().equals(b.componentScores())

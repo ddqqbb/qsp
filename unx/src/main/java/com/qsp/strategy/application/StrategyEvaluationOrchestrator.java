@@ -19,7 +19,7 @@ import java.util.UUID;
 /** B01 fresh LIVE orchestration. Market reads precede the short Strategy write transaction. */
 public final class StrategyEvaluationOrchestrator {
     public enum Kind { INVALID_PROVENANCE, NO_ELIGIBLE_STRATEGY, ARCHIVED, NO_CHAMPION,
-        PORTFOLIO_UNAVAILABLE, CREATED, REUSED, IN_PROGRESS, FAILED }
+        PORTFOLIO_UNAVAILABLE, RECOVERY_BLOCKED, CREATED, REUSED, IN_PROGRESS, FAILED }
     public record Outcome(UUID strategyId, Kind kind, Optional<StrategyEvaluationProcessOutcome> evaluation) { }
 
     private final MarketQueryService market;
@@ -29,6 +29,7 @@ public final class StrategyEvaluationOrchestrator {
     private final IndicatorContextBuilder history;
     private final IndicatorEngine indicators;
     private final SignalEvaluationUseCase signals;
+    private final StrategySignalStateReconstructor reconstructor;
     private final StrategyRuntime runtime;
     private final StrategyPortfolioContextProvider portfolios;
     private final SaveStrategyEvaluationUseCase evaluations;
@@ -38,6 +39,7 @@ public final class StrategyEvaluationOrchestrator {
     public StrategyEvaluationOrchestrator(MarketQueryService market, MarketStatusQueryService marketStatus,
             StrategyVersionRepository versions, StrategyVersionUseCase versionUseCase,
             IndicatorContextBuilder history, IndicatorEngine indicators, SignalEvaluationUseCase signals,
+            StrategySignalStateReconstructor reconstructor,
             StrategyRuntime runtime, StrategyPortfolioContextProvider portfolios,
             SaveStrategyEvaluationUseCase evaluations, QspClock clock) {
         this.market = Objects.requireNonNull(market);
@@ -47,6 +49,7 @@ public final class StrategyEvaluationOrchestrator {
         this.history = Objects.requireNonNull(history);
         this.indicators = Objects.requireNonNull(indicators);
         this.signals = Objects.requireNonNull(signals);
+        this.reconstructor = Objects.requireNonNull(reconstructor);
         this.runtime = Objects.requireNonNull(runtime);
         this.portfolios = Objects.requireNonNull(portfolios);
         this.evaluations = Objects.requireNonNull(evaluations);
@@ -101,6 +104,13 @@ public final class StrategyEvaluationOrchestrator {
             return saved(strategy, key, config, event, Optional.empty(),
                     () -> skip(ReasonCode.MARKET_DATA_NOT_READY));
 
+        var scope = SignalStateScope.of(version.strategyVersionId(), event.symbol(), event.interval(),
+                ExecutionMode.LIVE, null);
+        var reconstruction = reconstructor.reconstructBefore(version, scope, event.openTime());
+        if (reconstruction == StrategySignalStateReconstructor.Outcome.HISTORY_GAP
+                || reconstruction == StrategySignalStateReconstructor.Outcome.DURABLE_CONFLICT)
+            return new Outcome(strategy.strategyId(), Kind.RECOVERY_BLOCKED, Optional.empty());
+
         // Immutable CLOSED history is bounded to the exact target candle by calculator requirements.
         var indicatorContext = history.build(version.strategyVersionId(), event.symbol(), event.interval(),
                 event.openTime(), version.indicatorRequirements());
@@ -119,8 +129,6 @@ public final class StrategyEvaluationOrchestrator {
         var marketSnapshot = new MarketSnapshot(fact, readiness);
         var signalContext = new SignalContext(version.strategyVersionId(), event.symbol(), event.interval(),
                 event.openTime(), marketSnapshot, indicator);
-        var scope = SignalStateScope.of(version.strategyVersionId(), event.symbol(), event.interval(),
-                ExecutionMode.LIVE, null);
         var signalKey = new SignalEvaluationKey(scope, event.openTime());
         var portfolio = portfolios.load(version.strategyVersionId(), event.symbol(), fact.closeTime());
         if (portfolio.isEmpty() && indicator.status() != IndicatorSnapshotStatus.NOT_READY)

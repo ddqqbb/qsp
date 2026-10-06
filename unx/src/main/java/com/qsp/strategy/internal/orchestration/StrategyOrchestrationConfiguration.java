@@ -7,10 +7,13 @@ import com.qsp.strategy.application.*;
 import com.qsp.strategy.domain.indicator.*;
 import com.qsp.strategy.domain.runtime.DefaultStrategyRuntime;
 import com.qsp.strategy.domain.runtime.StrategyRuntime;
+import com.qsp.strategy.domain.signal.SignalEngine;
+import com.qsp.strategy.internal.signal.JooqSignalRepository;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "spring.datasource.url")
@@ -30,6 +33,14 @@ class StrategyOrchestrationConfiguration {
 
     @Bean StrategyRuntime strategyRuntime() { return new DefaultStrategyRuntime(); }
 
+    @Bean StrategySignalStateReconstructor strategySignalStateReconstructor(MarketQueryService market,
+            IndicatorContextBuilder history, IndicatorEngine indicators, SignalEngine signalEngine,
+            SignalEvaluationUseCase signals, JooqSignalRepository repository, QspClock clock,
+            PlatformTransactionManager transactionManager) {
+        return new StrategySignalStateReconstructor(market, history, indicators, signalEngine,
+                signals, repository, repository, clock, transactionManager);
+    }
+
     /** M3 has no financial authority; M4 must supply the real adapter. */
     @ConditionalOnMissingBean(StrategyPortfolioContextProvider.class)
     @Bean StrategyPortfolioContextProvider strategyPortfolioContextProvider() {
@@ -39,11 +50,12 @@ class StrategyOrchestrationConfiguration {
     @Bean StrategyEvaluationOrchestrator strategyEvaluationOrchestrator(MarketQueryService market,
             MarketStatusQueryService marketStatus, StrategyVersionRepository versions,
             StrategyVersionUseCase versionUseCase, IndicatorContextBuilder history,
-            IndicatorEngine indicators, SignalEvaluationUseCase signals, StrategyRuntime runtime,
+            IndicatorEngine indicators, SignalEvaluationUseCase signals,
+            StrategySignalStateReconstructor reconstructor, StrategyRuntime runtime,
             StrategyPortfolioContextProvider portfolios, SaveStrategyEvaluationUseCase evaluations,
             QspClock clock) {
         return new StrategyEvaluationOrchestrator(market, marketStatus, versions, versionUseCase,
-                history, indicators, signals, runtime, portfolios, evaluations, clock);
+                history, indicators, signals, reconstructor, runtime, portfolios, evaluations, clock);
     }
 
     @Bean KlineClosedStrategyListener klineClosedStrategyListener(StrategyEvaluationOrchestrator orchestrator) {

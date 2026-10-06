@@ -114,9 +114,12 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
                     new StrategyPortfolioContextProvider.Context(List.of(), new PortfolioContext(
                             BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
                             BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0)));
+            var reconstructor = new StrategySignalStateReconstructor(market,
+                    new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
+                    new DefaultSignalEngine(evaluators), signalUseCase, signalRepo, signalRepo, clock, manager);
             var orchestrator = new StrategyEvaluationOrchestrator(market, ready, versionRepo, versionUseCase,
                     new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
-                    signalUseCase, new DefaultStrategyRuntime(), portfolio, save, clock);
+                    signalUseCase, reconstructor, new DefaultStrategyRuntime(), portfolio, save, clock);
             var scope = SignalStateScope.of(draft.strategyVersionId(), SYMBOL, INTERVAL, ExecutionMode.LIVE, null);
 
             var invalid = new KlineClosedEvent(UUID.randomUUID(), SYMBOL, INTERVAL, T,
@@ -166,7 +169,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
             StrategyRuntime broken = (context, version) -> { throw new IllegalStateException("fixture failure"); };
             var failing = new StrategyEvaluationOrchestrator(market, ready, versionRepo, versionUseCase,
                     new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
-                    signalUseCase, broken, portfolio, save, clock);
+                    signalUseCase, reconstructor, broken, portfolio, save, clock);
             assertEquals(StrategyEvaluationOrchestrator.Kind.FAILED, process(failing, 5).kind());
             assertEquals(T.plus(STEP.multipliedBy(4)), signalRepo.load(scope).orElseThrow().lastAsOf());
             assertEquals(0, dsl.selectCount().from(STRATEGY_DECISION).join(STRATEGY_EVALUATION)
@@ -182,7 +185,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
                             "test calculator failure")));
             var indicatorFailure = new StrategyEvaluationOrchestrator(market, ready, versionRepo, versionUseCase,
                     new IndicatorContextBuilder(market, calculators), failedIndicator,
-                    signalUseCase, new DefaultStrategyRuntime(), portfolio, save, clock);
+                    signalUseCase, reconstructor, new DefaultStrategyRuntime(), portfolio, save, clock);
             assertEquals(StrategyEvaluationOrchestrator.Kind.FAILED, process(indicatorFailure, 6).kind());
             SignalEngine failedSignal = (context, definition) -> SignalSnapshot.calculated(context, definition,
                     SignalCalculationStatus.FAILED, Optional.empty(), Optional.empty(), List.of(),
@@ -191,13 +194,14 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
             var signalFailure = new StrategyEvaluationOrchestrator(market, ready, versionRepo, versionUseCase,
                     new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
                     new SignalEvaluationUseCase(failedSignal, new SignalEdgeDetector(), signalRepo, signalRepo, clock),
-                    new DefaultStrategyRuntime(), portfolio, save, clock);
+                    reconstructor, new DefaultStrategyRuntime(), portfolio, save, clock);
             assertEquals(StrategyEvaluationOrchestrator.Kind.FAILED, process(signalFailure, 7).kind());
-            assertEquals(T.plus(STEP.multipliedBy(4)), signalRepo.load(scope).orElseThrow().lastAsOf());
+            // Earlier missed CLOSED candles are reconstructed; the failed fresh candle is not accepted.
+            assertEquals(T.plus(STEP.multipliedBy(6)), signalRepo.load(scope).orElseThrow().lastAsOf());
 
             var unavailable = new StrategyEvaluationOrchestrator(market, ready, versionRepo, versionUseCase,
                     new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
-                    signalUseCase, new DefaultStrategyRuntime(),
+                    signalUseCase, reconstructor, new DefaultStrategyRuntime(),
                     (version, symbol, asOf) -> Optional.empty(), save, clock);
             assertEquals(StrategyEvaluationOrchestrator.Kind.PORTFOLIO_UNAVAILABLE,
                     process(unavailable, 8).kind());
@@ -208,7 +212,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
                     null, null, null, T));
             var racing = new StrategyEvaluationOrchestrator(market, changing, versionRepo, versionUseCase,
                     new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
-                    signalUseCase, new DefaultStrategyRuntime(), portfolio, save, clock);
+                    signalUseCase, reconstructor, new DefaultStrategyRuntime(), portfolio, save, clock);
             assertEquals(StrategyEvaluationStatus.SKIPPED,
                     process(racing, 9).evaluation().orElseThrow().evaluation().status());
             assertEquals(ReasonCode.MARKET_DATA_NOT_READY,
@@ -218,7 +222,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
                     .where(com.qsp.infrastructure.jooq.generated.tables.Strategy.STRATEGY.ID.eq(strategyId)).execute();
             assertEquals(ReasonCode.STRATEGY_DISABLED,
                     process(orchestrator, 10).evaluation().orElseThrow().decisions().getFirst().primaryReasonCode());
-            assertEquals(T.plus(STEP.multipliedBy(4)), signalRepo.load(scope).orElseThrow().lastAsOf());
+            assertEquals(T.plus(STEP.multipliedBy(8)), signalRepo.load(scope).orElseThrow().lastAsOf());
 
             dsl.update(com.qsp.infrastructure.jooq.generated.tables.Strategy.STRATEGY)
                     .set(com.qsp.infrastructure.jooq.generated.tables.Strategy.STRATEGY.STATUS, "ACTIVE")
@@ -234,9 +238,9 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
                     () -> "test-revision", manager, event -> { });
             var failingWrite = new StrategyEvaluationOrchestrator(market, ready, versionRepo, versionUseCase,
                     new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
-                    signalUseCase, new DefaultStrategyRuntime(), portfolio, brokenSave, clock);
+                    signalUseCase, reconstructor, new DefaultStrategyRuntime(), portfolio, brokenSave, clock);
             assertThrows(IllegalStateException.class, () -> process(failingWrite, 11));
-            assertEquals(T.plus(STEP.multipliedBy(4)), signalRepo.load(scope).orElseThrow().lastAsOf());
+            assertEquals(T.plus(STEP.multipliedBy(10)), signalRepo.load(scope).orElseThrow().lastAsOf());
             assertTrue(signalRepo.find(new SignalEvaluationKey(scope, T.plus(STEP.multipliedBy(11)))).isEmpty());
             assertTrue(evalRepo.findByKey(StrategyEvaluationKey.of(draft.strategyVersionId(), SYMBOL,
                     INTERVAL, T.plus(STEP.multipliedBy(11)), ExecutionMode.LIVE, null)).isEmpty());

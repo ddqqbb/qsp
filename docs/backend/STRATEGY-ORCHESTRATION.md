@@ -1,4 +1,4 @@
-# Strategy Orchestration — M3-W08-B01
+# Strategy Orchestration — M3-W08-B01/B02
 
 `KlineClosedStrategyListener` is a Spring Modulith listener for committed M2 `KlineClosedEvent`. It delegates to the application `StrategyEvaluationOrchestrator`. The event contains `eventId`, symbol, interval, open/close times, occurrence time, and correlation ID. The orchestrator checks the exact public Market CLOSED fact by `(symbol, interval, openTime)`, including the persisted close time. Invalid or missing provenance produces `INVALID_PROVENANCE` without Strategy evaluation. The event UUID and correlation UUID never enter an idempotency key.
 
@@ -14,4 +14,12 @@ Indicator FAILED and Signal FAILED produce FAILED Evaluation without Decision or
 
 `StrategyPortfolioContextProvider` is the narrow read-only M4 adapter port. Its M3 production implementation returns unavailable: `PortfolioContext` requires non-null financial numbers, so M3 does not fill invented zeros or claim capital authority. A READY chain without an adapter returns explicit `PORTFOLIO_UNAVAILABLE` before normal Runtime; the complete BUY path is verified with a **test-only** financial context fixture. The production SignalComponentEvaluator registry is empty; B01 does not introduce a production trading rule. No Portfolio/Position repository, capital ledger, Trading authority, Flyway migration, or jOOQ generation is added.
 
-B01 consumes only the M2 fresh LIVE event path. Historical recovery reconstruction, recovery edge suppression policy and restart reconstruction are assigned to M3-W08-B02. M4 remains unstarted.
+B01 consumes only the M2 fresh LIVE event path. M4 remains unstarted.
+
+## Recovery reconstruction (M3-W08-B02)
+
+`StrategySignalStateReconstructor` uses the existing public `MarketQueryService.closedKlines` contract and the same frozen indicator history requirements as B01. Its explicit application entry `reconstructBefore(version, LIVE scope, targetOpenTime)` can run while Market is not READY. The target candle remains reserved for fresh evaluation. The B01 listener invokes this entry after its READY check and before the fresh path, so a missed CLOSED prefix is reconciled before a later LIVE event can act. M2 still owns recovery state, the Live boundary, and which CLOSED facts produce fresh events; Strategy neither invents a Market recovery event nor calls `market.internal`.
+
+Reconstruction locks the durable SignalState scope in PostgreSQL, checks that its as-of CLOSED fact and SignalSnapshot match the current frozen calculation, and then processes missing CLOSED facts oldest to newest. Market pages and each Indicator input are bounded; an extended gap is traversed page by page. Missing, duplicate, out-of-order, or conflicting facts fail closed with typed `HISTORY_GAP` or `DURABLE_CONFLICT`; older targets cannot regress state. A failed transaction rolls back its entire reconstructed prefix. A repeated run checks the persisted baseline and adds no duplicate history.
+
+Historical SignalSnapshot edges remain mathematical evidence with `recovery=true`. `ExecutionMode=LIVE` and `runScope=live` remain unchanged; the existing recovery flag distinguishes state reconstruction from fresh processing. No StrategyEvaluation, Runtime action, Decision event, TradingIntent, or Order is created by reconstruction. A fresh GREEN after a reconstructed GREEN baseline has no edge; a fresh RED can produce the usual SELL_CANDIDATE. A conflict returns `RECOVERY_BLOCKED` before the B01 fresh action path. The existing production Signal evaluator and M4 portfolio adapter limitations still apply.

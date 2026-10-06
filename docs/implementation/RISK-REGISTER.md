@@ -53,7 +53,8 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 | M3-EVAL-02 | B01 只写入已完成事实集，尚无同键认领/复用、FAILED 受控重试或提交后事件；直接重复调用会被唯一键拒绝 | W07-B02 | CLOSED / 待 Human Review；B02 补应用 claim/reuse、终态 FAILED 不自动重试、安全 failureCode 与事务事件；保留 B01 原始缺口历史。显式受控重试尝试模型未引入，未来如需实现须另立批次 |
 | M3-EVAL-03 | W08 若在 B02 的延迟结果回调内先写 SignalState 后执行可能失败的 Runtime，可能把部分 Signal 转换随 FAILED Evaluation 提交；外部 I/O 还可能拉长事务 | W08-B01 | CLOSED / 待 Human Review；W08-B01 将 Market 准备放在写事务外，EvaluationKey 与 Signal scope 锁后先纯计算和 Runtime 校验、后写 SignalSnapshot/state 与 Evaluation/Decision；PostgreSQL 并发 RED→GREEN、Runtime 失败基线不推进及完整 verify 已验证 |
 | M3-PORTFOLIO-01 | M3 的 PortfolioContext 需要非空财务数值，尚无 M4 权威适配器 | M4 | OPEN；W08-B01 生产 provider 返回 unavailable，READY 全链在正常 Runtime 前返回明确 PORTFOLIO_UNAVAILABLE；BUY 端到端仅测试 fixture。M4 接入真实只读上下文后才能打开生产完整链，不得填虚构零值或资本额 |
-| M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |
+| M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | MITIGATED / 待 Human Review；重建复用 W04 `recovery` 审计位和 `freshEdge=false`，B01 新鲜路径前核对持久 LIVE 基线；历史 BUY_TRIGGER 不调用 Runtime/Decision 发布，PostgreSQL 重复/冲突/并发及完整 verify 通过 |
+| M3-RECOVERY-02 | 极长历史缺口逐页重建可能长时间占用同一 SignalStateScope 行锁 | 后续运行容量评估 | OPEN；每次 Market 分页和 Indicator 输入有界，整个重建事务为保证冲突时全量回滚仍跨越全部待恢复 candle；正式规格未给恢复步数上限，未自行发明固定截断值 |
 | M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | MITIGATED；B02 固定 UTF-8/V1 JSON、BigDecimal 规范化及 SHA-256，PostgreSQL 冻结往返与回归已验证；当前 V1 StrategyConfig 无独立算法字段，ConfigHash 仅区分 schemaVersion，未来新增字段须显式 schema 修订和回归 |
 | M3-VERSION-01 | 当前生产 Signal evaluator 注册表为空，尚无可冻结的真实规则定义 | W06 / 后续规则批次 | OPEN；B02 明确拒绝未注册 evaluator，集成测试仅使用确定性测试规则；不得借 Candidate 冻结虚构生产 Signal 规则 |
 | M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W07 / W09 | PARTIALLY MITIGATED；W07-B01 每个持久 Evaluation 绑定既有 build-info sourceRevision，无法获取时明确 UNKNOWN；W09 仍须验证相同冻结输入与 RuntimeRevision 的重放等价性 |
