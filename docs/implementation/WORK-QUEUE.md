@@ -61,7 +61,7 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W07-B02 | Idempotent Evaluation / Evidence / Events | R3 | W07-B01 | ACCEPTED（Human；`38720df`；已推送，远端 CI green 由交接确认；W07 ACCEPTED） |
 | M3-W08-B01 | KlineClosedEvent Evaluation Orchestrator | R3 | W07 | ACCEPTED（基线源码 `632ec20`；已提交推送） |
 | M3-W08-B02 | Recovery Reconstruction / Live Edge Safety | R3 | W08-B01 | ACCEPTED（Human；`31a6996ae2cf0296b131aded51f83fecdc6c842d`；远端 main CI green / closed；W08 ACCEPTED） |
-| M3-W09-B01 | Determinism Harness | R3 | W08 | COMPLETED_READY_FOR_REVIEW（Issue #3；待 Human Review） |
+| M3-W09-B01 | Determinism Harness | R3 | W08 | COMPLETED_READY_FOR_REVIEW（Issue #3／PR #4；初次 Human Review `REWORK_REQUIRED` 保留，Rework 1 待复审） |
 | M3-W09-B02 | Architecture / No-I/O / Frozen Input Regression | R3 | W09-B01 | NOT_STARTED |
 | M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | NOT_STARTED |
 
