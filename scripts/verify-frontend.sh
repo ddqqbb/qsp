@@ -2,12 +2,13 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-"$repo_root/scripts/check-toolchain.sh" node
+source "$repo_root/scripts/lib/qsp-toolchain.sh"
+qsp_resolve_node
 bash "$repo_root/scripts/check-obvious-secrets.sh"
 cd "$repo_root/unm"
-npm ci
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-npm run verify:dist
+"$repo_root/scripts/npm24.sh" ci
+"$repo_root/scripts/npm24.sh" run lint
+"$repo_root/scripts/npm24.sh" run typecheck
+"$repo_root/scripts/npm24.sh" run test
+"$repo_root/scripts/npm24.sh" run build
+"$repo_root/scripts/npm24.sh" run verify:dist

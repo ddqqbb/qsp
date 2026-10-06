@@ -4,6 +4,8 @@ set -euo pipefail
 application_version="${1:?application version required}"
 output_dir="${2:?output directory required}"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$repo_root/scripts/lib/qsp-toolchain.sh"
+qsp_resolve_java
 cd "$repo_root"
 
 source_revision="$(git rev-parse --verify HEAD 2>/dev/null || true)"
@@ -20,7 +22,7 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 java_version="$(java -version 2>&1 | head -n 1 | sed -n 's/.*version "\([^"]*\)".*/\1/p')"
-maven_version="$(./unx/mvnw --version | sed -n 's/^Apache Maven \([^ ]*\).*/\1/p' | head -n 1)"
+maven_version="$("$repo_root/scripts/mvnw25.sh" --version | sed -n 's/^Apache Maven \([^ ]*\).*/\1/p' | head -n 1)"
 [[ -n "$java_version" && -n "$maven_version" ]] || { echo 'Cannot determine Java/Maven version' >&2; exit 1; }
 pom_hash="$(sha256sum unx/pom.xml | cut -d ' ' -f 1)"
 

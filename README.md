@@ -24,27 +24,27 @@ QSP 采用 Monorepo、Modular Monolith 和 Application / Domain Event 架构。
 - 前端：Node.js 24 LTS、npm 11、Vue 3、TypeScript、Vite 8；W03 在当前 shell 使用 fnm 选择 Node 24。
 - 基础设施：Docker 运行时及 Compose；M0-W04 提供 PostgreSQL 18.6、Redis 8.10.2 的本地容器配置。
 
-系统默认 Java 和 Node 保持不变；后端命令需在当前 shell 临时选择 Java 25，前端命令需临时选择 Node 24。
+系统默认 Java 和 Node 保持不变；仓库脚本会从已安装的工具链解析 Java 25 与 Node 24，不依赖交互 shell 初始化，也不会自动安装工具。
 Java 根包固定为 `com.qsp`，主类为 `com.qsp.QspApplication`。
 
 ## 当前快速开始与验证
 
-在仓库根目录运行以下标准命令。脚本检查工具链版本，直接输出失败信息并返回非零状态；不会自动安装工具或重试测试。后端命令使用项目内 `./mvnw verify`（包含 unit 与 Failsafe 集成测试），前端命令先用 lockfile 执行 `npm ci`。
+在仓库根目录运行以下命令。脚本失败即返回非零状态，不自动安装工具或重试测试。后端 `verify` 包含 unit 与 Failsafe 集成测试；前端先用 lockfile 执行 `npm ci`。
 
 快速本地检查（按需选择）：
 
 ```sh
-export JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.4-tem"
-export PATH="$JAVA_HOME/bin:$PATH"
-scripts/verify-backend.sh
-
-export PATH="$HOME/.local/share/fnm:$PATH"
-eval "$(fnm env --shell zsh)"
-fnm use v24.21.0
-scripts/verify-frontend.sh
+./scripts/check-toolchain.sh
+./scripts/mvnw25.sh -Dtest=FooTest test
+./scripts/mvnw25.sh -version
+./scripts/npm24.sh --version
+./scripts/npm24.sh run lint
+./scripts/verify-backend.sh
+./scripts/verify-frontend.sh
+./scripts/verify-all.sh
 ```
 
-完整本地检查：在同一个 shell 中先配置上述 Java 25 和 Node 24，再运行 `scripts/verify-all.sh`。它按后端、前端的顺序执行，两者任一失败即失败。单独的浏览器 smoke 可在前端构建后用 `cd unm && npm run test:e2e` 运行，需先安装项目对应的 Playwright Chromium。CI 使用 GitHub Actions 的 `backend-quality` 与 `frontend-quality` 任务；后端使用有 Docker Engine 的 Linux runner 供 Testcontainers 独立启动 PostgreSQL，不依赖本地 Compose 或生产凭据。
+`check-toolchain.sh` 会报告 Git、Java、Node、npm、Maven Wrapper、前端清单及当前执行环境的 Docker/Compose 状态。Docker socket 在受限沙箱中不可访问时，后端脚本会在 Maven 启动前以 `QSP_ENVIRONMENT_FAILURE=DOCKER_SOCKET_UNAVAILABLE` 退出；此时应申请当前用户执行权限后最多重跑一次，不要在同一受限环境反复运行。单独的浏览器 smoke 可在前端构建后用 `./scripts/npm24.sh run test:e2e` 运行，需先安装项目对应的 Playwright Chromium。CI 使用 GitHub Actions 的 `backend-quality` 与 `frontend-quality` 任务；后端使用有 Docker Engine 的 Linux runner 供 Testcontainers 独立启动 PostgreSQL，不依赖本地 Compose 或生产凭据。
 
 本地基础设施启动与停止：
 
@@ -73,15 +73,10 @@ git check-ignore -v unx/target/probe unm/node_modules/probe unm/dist/probe .env 
 后端构建与启动（在仓库根目录）：
 
 ```sh
-cd unx
-export JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.4-tem"
-export PATH="$JAVA_HOME/bin:$PATH"
-java -version
-javac -version
-./mvnw -version
-./mvnw test
-./mvnw verify
-./mvnw spring-boot:run
+./scripts/mvnw25.sh -version
+./scripts/mvnw25.sh -Dtest=FooTest test
+./scripts/verify-backend.sh
+./scripts/mvnw25.sh spring-boot:run
 ```
 
 默认启动仅提供进程健康基线：`/actuator/health` 与 `/actuator/info`。默认配置暂不连接数据库；
@@ -92,23 +87,17 @@ W04 使用 PostgreSQL 18 Testcontainers 做独立集成验证。Flyway migration
 前端构建与验证（在仓库根目录）：
 
 ```sh
-cd unm
-export PATH="$HOME/.local/share/fnm:$PATH"
-eval "$(fnm env --shell zsh)"
-fnm use v24.21.0
-node --version
-npm --version
-npm ci
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-npm exec playwright -- install chromium --only-shell
-npm run test:e2e
+./scripts/npm24.sh --version
+./scripts/npm24.sh ci
+./scripts/npm24.sh run lint
+./scripts/npm24.sh run typecheck
+./scripts/npm24.sh run test
+./scripts/npm24.sh run build
+./scripts/npm24.sh exec playwright -- install chromium --only-shell
+./scripts/npm24.sh run test:e2e
 ```
 
-若当前执行环境的 `XDG_RUNTIME_DIR` 只读，可在执行 `fnm env` 前临时设置可写的
-`XDG_RUNTIME_DIR`；无需修改 shell 配置或系统默认 Node。Playwright smoke 需要本机
+无需修改 shell 配置或系统默认 Node。Playwright smoke 需要本机
 Chromium 浏览器及本地端口权限；浏览器安装命令只安装项目 Playwright 对应版本，
 可使用 `PLAYWRIGHT_BROWSERS_PATH` 指定缓存位置。Smoke 使用构建产物的 Vite preview，不依赖后端。
 `.env.example` 仅声明公开的 `VITE_API_BASE_URL`，当前 bootstrap 页面不连接 API。

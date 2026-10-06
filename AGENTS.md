@@ -1041,6 +1041,16 @@ Do not upgrade toolchains beyond the specification without explicit approval.
 
 ---
 
+### Codex / Non-Interactive Toolchain Execution
+
+- 后端命令使用仓库的 `scripts/mvnw25.sh`，前端命令使用 `scripts/npm24.sh`；不信任系统默认 Java/Node，也不依赖交互 shell 初始化。
+- 昂贵验证前运行 `scripts/check-toolchain.sh`；后端全量验证在 Maven 启动前检查 Docker/Testcontainers。Docker socket 在受限环境不可访问时归类为 `ENVIRONMENT_FAILURE`，立即请求当前用户权限重跑，同一受限环境不重复尝试。
+- 权限审批或工具服务在 Maven 启动前失败时，记录 `TOOLING_ENVIRONMENT_FAILURE`，Maven 状态为 `NOT RUN`。确认环境故障后最多执行一次获批的当前用户重跑。
+- 明确由受限沙箱导致的 Mockito/JVM attach 权限失败也归类为环境故障；真实代码或测试失败仍按真实失败处理。
+- 不使用 sudo/root，不自动安装工具；开发时先用 `scripts/mvnw25.sh -Dtest=<TestClass> test` 定向验证，最终后端门禁用 `scripts/verify-backend.sh`，避免每次微小修改都运行全量验证。
+
+---
+
 ## 26. Production Defaults
 
 Unless a formal later milestone explicitly changes it:
