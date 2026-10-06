@@ -87,6 +87,45 @@ class StrategySignalStateReconstructorIT extends PostgreSqlIntegrationTestSuppor
         assertTrue(nextRed.freshEdge());
     }
 
+    @Test void reconstructedHistoryReloadsIntoSameLogicalBaselineWithoutFreshDecision() {
+        var fixture = deterministicFixture();
+        fixture.states.put(T, SignalState.RED);
+        fixture.states.put(T.plus(STEP), SignalState.GREEN);
+        fixture.candles.add(candle(T));
+        fixture.candles.add(candle(T.plus(STEP)));
+        Instant target = T.plus(STEP.multipliedBy(2));
+        assertEquals(StrategySignalStateReconstructor.Outcome.ACCEPTED,
+                fixture.reconstructor.reconstructBefore(fixture.version, fixture.live, target));
+        var baseline = fixture.repo.load(fixture.live).orElseThrow();
+        var first = fixture.repo.find(new SignalEvaluationKey(fixture.live, T)).orElseThrow();
+        var second = fixture.repo.find(new SignalEvaluationKey(fixture.live, T.plus(STEP))).orElseThrow();
+        assertEquals(SignalState.GREEN, baseline.state());
+        assertEquals(SignalEdge.NONE, first.snapshot().signalEdge().orElseThrow());
+        assertEquals(SignalEdge.BUY_TRIGGER, second.snapshot().signalEdge().orElseThrow());
+        assertTrue(first.recovery());
+        assertTrue(second.recovery());
+
+        var restarted = fixture.restart();
+        assertEquals(baseline, restarted.repo.load(restarted.live).orElseThrow());
+        assertEquals(first, restarted.repo.find(new SignalEvaluationKey(restarted.live, T)).orElseThrow());
+        assertEquals(second, restarted.repo.find(new SignalEvaluationKey(restarted.live, T.plus(STEP))).orElseThrow());
+        assertEquals(StrategySignalStateReconstructor.Outcome.ACCEPTED,
+                restarted.reconstructor.reconstructBefore(restarted.version, restarted.live, target));
+        assertEquals(baseline, restarted.repo.load(restarted.live).orElseThrow());
+        assertEquals(second, restarted.repo.find(new SignalEvaluationKey(restarted.live, T.plus(STEP))).orElseThrow());
+        assertEquals(2, restarted.snapshotCount());
+        var duplicate = restarted.fresh(T.plus(STEP));
+        assertEquals(SignalAdvanceResult.Outcome.DUPLICATE_SAME_AS_OF, duplicate.outcome());
+        assertFalse(duplicate.freshEdge());
+        assertEquals(SignalEdge.BUY_TRIGGER, duplicate.snapshot().signalEdge().orElseThrow());
+        assertEquals(0, DSL.using(postgresDataSource(), SQLDialect.POSTGRES).fetchCount(
+                com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation.STRATEGY_EVALUATION,
+                com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation.STRATEGY_EVALUATION
+                        .STRATEGY_VERSION_ID.eq(fixture.version.strategyVersionId())));
+        assertEquals(0, DSL.using(postgresDataSource(), SQLDialect.POSTGRES).fetchCount(
+                com.qsp.infrastructure.jooq.generated.tables.StrategyDecision.STRATEGY_DECISION));
+    }
+
     @Test void missingOrConflictingDurableFactFailsClosedWithoutStateRegression() {
         var fixture = fixture();
         fixture.states.put(T, SignalState.GREEN);
@@ -159,13 +198,19 @@ class StrategySignalStateReconstructorIT extends PostgreSqlIntegrationTestSuppor
 
     private static Fixture fixture() { return fixture(null, false); }
 
+    private static Fixture deterministicFixture() { return fixture(null, false, true); }
+
     private static Fixture fixture(Instant failingInsert) { return fixture(failingInsert, false); }
 
     private static Fixture fixture(Instant failingInsert, boolean readinessSensitive) {
+        return fixture(failingInsert, readinessSensitive, false);
+    }
+
+    private static Fixture fixture(Instant failingInsert, boolean readinessSensitive, boolean fixedIds) {
         var source = postgresDataSource();
         var repo = new JooqSignalRepository(DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES));
         var manager = new DataSourceTransactionManager(source);
-        UUID id = UUID.randomUUID();
+        UUID id = fixedIds ? new UUID(0, 201) : UUID.randomUUID();
         var states = new ConcurrentHashMap<Instant, SignalState>();
         var candles = new CopyOnWriteArrayList<MarketKlineView>();
         MarketQueryService market = new MarketQueryService() {
@@ -192,9 +237,10 @@ class StrategySignalStateReconstructorIT extends PostgreSqlIntegrationTestSuppor
         var definition = new SignalDefinition("v1", List.of(), List.of(new ComponentDefinition(
                 new ComponentKey("trend"), evaluator.evaluatorId(), BigDecimal.ONE, List.of())),
                 new BigDecimal("0.5"), new BigDecimal("-0.5"));
-        var version = new StrategyVersion(id, UUID.randomUUID(), new VersionNumber(1),
+        var version = new StrategyVersion(id, fixedIds ? new UUID(0, 202) : UUID.randomUUID(), new VersionNumber(1),
                 StrategyVersionStatus.CHAMPION, List.of(), definition,
-                new ExitDefinition.FixedProfit(new BigDecimal("0.01")), UUID.randomUUID(),
+                new ExitDefinition.FixedProfit(new BigDecimal("0.01")),
+                fixedIds ? new UUID(0, 203) : UUID.randomUUID(),
                 Optional.empty(), Optional.empty(), new CreatorIdentity(CreatorType.HUMAN, "test"), T);
         var calculators = IndicatorCalculatorRegistry.production();
         var history = new IndicatorContextBuilder(market, calculators);
@@ -213,7 +259,8 @@ class StrategySignalStateReconstructorIT extends PostgreSqlIntegrationTestSuppor
         var reconstructor = new StrategySignalStateReconstructor(market, history, indicators,
                 engine, signals, repo, repo, clock, manager);
         return new Fixture(version, SignalStateScope.of(id, SYMBOL, INTERVAL, ExecutionMode.LIVE, null),
-                states, candles, repo, signals, reconstructor, new TransactionTemplate(manager));
+                states, candles, market, history, indicators, engine, clock, repo, signals,
+                reconstructor, new TransactionTemplate(manager));
     }
 
     private static MarketKlineView candle(Instant open) {
@@ -224,8 +271,23 @@ class StrategySignalStateReconstructorIT extends PostgreSqlIntegrationTestSuppor
 
     private record Fixture(StrategyVersion version, SignalStateScope live,
             Map<Instant, SignalState> states, List<MarketKlineView> candles,
+            MarketQueryService market, IndicatorContextBuilder history, IndicatorEngine indicators,
+            SignalEngine engine, QspClock clock,
             JooqSignalRepository repo, SignalEvaluationUseCase signals,
             StrategySignalStateReconstructor reconstructor, TransactionTemplate transaction) {
+        Fixture restart() {
+            var source = postgresDataSource();
+            var freshRepo = new JooqSignalRepository(
+                    DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES));
+            var manager = new DataSourceTransactionManager(source);
+            var freshSignals = new SignalEvaluationUseCase(engine, new SignalEdgeDetector(),
+                    freshRepo, freshRepo, clock);
+            var freshReconstructor = new StrategySignalStateReconstructor(market, history, indicators,
+                    engine, freshSignals, freshRepo, freshRepo, clock, manager);
+            return new Fixture(version, live, states, candles, market, history, indicators,
+                    engine, clock, freshRepo, freshSignals, freshReconstructor,
+                    new TransactionTemplate(manager));
+        }
         SignalAdvanceResult fresh(Instant at) {
             var candle = candles.stream().filter(k -> k.openTime().equals(at)).findFirst().orElseThrow();
             var indicator = new IndicatorSnapshot(version.strategyVersionId(), SYMBOL, INTERVAL, at,

@@ -2,10 +2,10 @@
 
 Current Milestone: M3 — Deterministic Strategy Runtime
 State: IN_PROGRESS（M2 Human ACCEPTED；M3 尚未 Milestone Review）
-Current Work Unit: M3-W08 — KlineClosedEvent Evaluation Orchestration
-Current Batch: M3-W08-B02 — Recovery Reconstruction / Live Edge Safety
-DEVX Side-track: DEVX-QSP-AUTO-B01 (Issue #1) — COMPLETED_READY_FOR_REVIEW; M3 mainline state unchanged, PR pending Human Review.
-Batch Status: COMPLETED_READY_FOR_REVIEW（入口 `main=origin/main=5187807`，工作树干净；W08-B01 源码 `632ec20` 已在基线，B02 待 Human Review）
+Current Work Unit: M3-W09 — Determinism / Replay-Equivalence Verification
+Current Batch: M3-W09-B01 — Determinism Harness (Issue #3)
+DEVX Side-track: DEVX-QSP-AUTO-B01 (Issue #1) — merged; main CI green.
+Batch Status: COMPLETED_READY_FOR_REVIEW（入口 `main=origin/main=8ffb5a33cfd2511f59ea752d21593791f953ddd2`，工作树干净；W08-B02 Human ACCEPTED、远端 main CI green / closed；B01 待 Human Review）
 M3 Base Revision: `d9da1d3`（含 M2 受审源码 `c3245a8` 及验收后跟踪；入口 `main=origin/main`，工作树干净；远端 CI green 由 Human 交接确认）
 M3 Latest Verification: 2026-10-05，M3-W03-B01 Java 25.0.3；定向公式/Engine/Registry/Builder/架构 PASS；最终源码在当前用户环境 `./mvnw test` 203/203、`./mvnw verify` Surefire 203/203 + Failsafe 55/55 PASS，含 M2、Flyway、jOOQ、Modulith，日志 `/tmp/qsp-m3-w03-b01-test-final.log`、`/tmp/qsp-m3-w03-b01-verify-final.log`。受限沙箱完整 test 的 socket/Mockito 1 failure/18 errors 归类 ENVIRONMENT_FAILURE，当前用户环境重跑通过。
 M3-W03-B02 Verification: 2026-10-05，Java 25；六种新公式、11 指标生产 Registry/Engine、B01/W02/W01/M2 与架构定向 PASS；最终源码当前用户权限 `./mvnw test` 211/211、`./mvnw verify` Surefire 211/211 + Failsafe 55/55 PASS，含 PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith；日志 `/tmp/qsp-m3-w03-b02-test-final.log`、`/tmp/qsp-m3-w03-b02-verify-final.log`。受限沙箱首次全量 test 的 socket/Mockito 1 failure/18 errors 归类 ENVIRONMENT_FAILURE，日志 `/tmp/qsp-m3-w03-b02-test.log`。
@@ -19,6 +19,9 @@ M3-W07-B01 Verification: 2026-10-05，Java 25.0.3；V006 PostgreSQL 18.6 Flyway�
 M3-W07-B02 Verification: 2026-10-06，Java 25；PostgreSQL 18.6 下同键顺序/并发认领、终态复用、STARTED/FAILED、BUY/SELL/HOLD/SKIP/NO_ACTION、回滚、审计过滤与 Spring Modulith JDBC 发布登记定向 PASS。V007 由 Flyway 管理 failure_code 与 Event Publication Registry，jOOQ 从迁移库重新生成。当前用户 `./mvnw test` PASS 253/253；最终源码 `./mvnw verify` PASS Surefire 253/253 + Failsafe 68/68，含 V001–V007、Modulith、W07-B01/W06–W01/M2 回归。日志 `/tmp/qsp-m3-w07-b02-test.log`、`/tmp/qsp-m3-w07-b02-verify-final.log`。首次沙箱 Testcontainers socket 权限失败归类 ENVIRONMENT_FAILURE；首次扩展事件矩阵的代理字段访问失败归类 TEST_DEFECT，修复后全部复核通过。
 M3-W08-B01 Verification: 2026-10-06，Java 25；PostgreSQL 18.6 定向编排与既有 M2 事件发布测试 PASS，当前用户最终 `./mvnw test` PASS 288/288；`./mvnw verify` PASS Surefire 288/288 + Failsafe 69/69，含 Flyway V001–V007、Spring Modulith、W07–W01 与 M2 回归。日志 `/tmp/qsp-m3-w08-b01-targeted.log`、`/tmp/qsp-m3-w08-b01-test-final.log`、`/tmp/qsp-m3-w08-b01-verify-final.log`。首轮测试 fixture 缺持久 Market 行/时间参数 cast 为 TEST_DEFECT；首轮全量 Spring 监听代理与 M2 发布数量断言为 REGRESSION_CAUSED_BY_BATCH，已修复并新鲜全量复核。无 schema/Flyway/jOOQ 变更。
 M3-W08-B02 Verification: 2026-10-06，Java 25、PostgreSQL 18.6；受限预检 Docker socket 不可访问（ENVIRONMENT_FAILURE），获准当前用户 `./scripts/check-toolchain.sh` PASS。定向 W04/重建/B01 PostgreSQL 测试 17/17 PASS；首次定向 B01 旧 asOf 断言因新增历史前缀重建失败（TEST_DEFECT），改为验证失败的当前 candle 未接受后复测通过。最终源码 `./scripts/verify-backend.sh` PASS：Surefire 321/321、Failsafe 78/78，0 failure/error/skip，完整日志 `/tmp/qsp-m3-w08-b02-verify-final.log`。无 schema/Flyway/jOOQ 变更；M3-W09 未启动。
+M3-W09-B01 Verification: 2026-10-06，Java 25、PostgreSQL 18.6；受限 `check-toolchain` 报 Docker socket 不可访问（ENVIRONMENT_FAILURE），当前用户权限定向 Harness/Runtime/Signal/Indicator 30/30 PASS。首次 Harness 运行的预期决策顺序和 decimal fixture 拼接错误为 TEST_DEFECT，已修正复测。最终源码 `./scripts/verify-backend.sh` PASS：Surefire 258/258、Failsafe 78/78，0 failure/error/skip，Flyway V001–V007、Spring Modulith 与依赖树门禁通过；日志 `/tmp/qsp-m3-w09-b01-verify.log`。仅测试与实施跟踪变化；无 schema/Flyway/jOOQ 变更。
+M3-W09-B01 Rework 1: 2026-10-06，PR #4 Human Review `REWORK_REQUIRED`：QSP-15F §249 缺 PostgreSQL 持久化重载及相同 Signal 状态重建证明。已补冻结 Version/ConfigSnapshot 与 Signal state/snapshot 的新仓储实例重载、重算完整逻辑结果，以及恢复历史跨新实例幂等、无新鲜 Live edge/Decision 的集成测试。原审查结论保留于 WORK-UNIT-LOG；当前批待 Human 复审。无生产代码或 schema/Flyway/jOOQ 变更。
+M3-W09-B01 Rework 1 Verification: 2026-10-06，当前用户权限新鲜定向 Harness/Version/SignalState/Reconstructor/Runtime/Signal/Indicator 49/49 PASS；最终源码 `./scripts/verify-backend.sh` PASS：Surefire 258/258、Failsafe 80/80，0 failure/error/skip，PostgreSQL 18.6、Flyway V001–V007、Spring Modulith、依赖树门禁通过。日志 `/tmp/qsp-m3-w09-b01-rework-targeted-final.log` 与 `/tmp/qsp-m3-w09-b01-rework-verify-final.log`。`git diff --check` PASS；本次无剩余失败。
 M3-W05-B01 Verification: 2026-10-05，Java 25.0.3；Strategy/Version/ConfigSnapshot/Exit/lifecycle 与架构定向 PASS，W04 Signal Engine/Edge/State 回归 PASS。受限沙箱全量 `test` 225 项中 1 failure/18 errors，均为 Market socket/Mockito 权限，归类 ENVIRONMENT_FAILURE；当前用户权限 `./mvnw test` PASS 225/225，`./mvnw verify` PASS Surefire 225/225 + Failsafe 64/64，0 failure/error/skip，含 PostgreSQL 18.6、Flyway V001–V004、jOOQ、Spring Modulith。无 schema/Flyway/jOOQ 变更。
 M3-W01-B02 Verification: 2026-10-05，Java 25.0.3；纯结果定向测试与架构测试 PASS；最终源码 `./mvnw verify` Surefire 177/177、Failsafe 55/55 PASS，含 M2、PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith。首次 Java 8 编译器失败及受限沙箱本地 socket/Mockito 失败均归类 ENVIRONMENT_FAILURE；当前用户权限全量复核通过。日志 `/tmp/qsp-m3-w01-b02-verify-final.log`。
 M3-W02-B01 Verification: 2026-10-05，Java 25.0.3；模型/Registry、W01 上下文、架构定向 PASS；`./mvnw test` 当前用户环境 184/184 PASS；最终源码 `./mvnw verify` Surefire 184/184 + Failsafe 55/55 PASS，含 PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith。受限沙箱首次全量 test 的 socket/Mockito 失败保留为 ENVIRONMENT_FAILURE。无公式、Engine、schema、Flyway 或 jOOQ 变更。日志 `/tmp/qsp-m3-w02-b01-test.log`、`/tmp/qsp-m3-w02-b01-test-approved.log`、`/tmp/qsp-m3-w02-b01-verify-final.log`。
@@ -74,7 +77,7 @@ Known Limitations:
 - PostgreSQL 18.6 / Redis 8.10.2 Compose 已验证，当前容器按 W04 规范停止，PostgreSQL 本地命名卷保留。
 - W01–W06 的模块、QspClock、DecimalString、Flyway/jOOQ、Servlet 请求上下文与错误基线继续通过回归。W07 完成 PostgreSQL `LOCAL_ATOMIC` HTTP 幂等；`DOMAIN_RECOVERABLE` 和 `EXTERNAL_AMBIGUOUS` 仅定义契约，不执行或恢复。Actor/RBAC、业务命令 Endpoint、OpenAPI 与后续持久清理尚未引入。
 
-M3-W01–W07 已获 Human ACCEPTED，验收源码与历史见 WORK-QUEUE；W08-B01 基线源码 `632ec20`。M3-W08-B02 已完成待 Human Review；M3 仍 IN_PROGRESS，M4 未启动。
+M3-W01–W08 已获 Human ACCEPTED，验收源码与历史见 WORK-QUEUE；W08-B02 受审源码 `31a6996ae2cf0296b131aded51f83fecdc6c842d`。M3-W09-B01 已完成待 Human Review；M3 仍 IN_PROGRESS，M4 未启动。
 
 执行队列以 [WORK-QUEUE](docs/implementation/WORK-QUEUE.md) 为准；
 验证明细见 [WORK-UNIT-LOG](docs/implementation/WORK-UNIT-LOG.md)。
