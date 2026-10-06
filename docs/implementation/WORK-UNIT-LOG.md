@@ -1215,3 +1215,17 @@ Scope: Add conditional Issue/PR handoff rules to `AGENTS.md` and a review eviden
 Verification: final diff and `git diff --check` PASS; PR template inspected as plain Markdown; `.github/workflows/ci.yml` retains `pull_request`. Backend/frontend suites NOT RUN because this Batch changes process documentation only. GitHub Actions on the PR provide remote integration evidence; status is reported in the PR.
 
 Status: `COMPLETED_READY_FOR_REVIEW`; same PR is used for any ordinary rework. Human Review and final merge approval remain Human-controlled. No known specification deviation.
+
+## M3-W08-B02 — Human acceptance
+
+Date: 2026-10-06. Issue #3 entry confirms Human Review PASS / ACCEPTED for W08-B02 source revision `31a6996ae2cf0296b131aded51f83fecdc6c842d`, with remote main CI green / closed. W08 is ACCEPTED; its original review-ready report and failed test attempt remain historical records. DEVX-QSP-AUTO-B01 is merged with green main CI. M3 remains IN_PROGRESS.
+
+## M3-W09-B01 — Determinism Harness (Issue #3)
+
+Date: 2026-10-06. Entry `main=origin/main=8ffb5a33cfd2511f59ea752d21593791f953ddd2`, clean working tree. Issue #3 authorizes one dedicated branch, commit, push, and PR. Read INDEX → 15A/15B → 15F W09-B01 and relevant 04A/04B/04C/04E determinism clauses, then inspected existing M3 engines, runtime, tests and tracking. Scope is test-only executable determinism verification; no production strategy evaluator, M3-W09-B02, schema, Flyway, jOOQ or formal specification change.
+
+Harness: fixed version/config IDs, frozen UTC Instants and explicit RuntimeRevision provenance feed production EMA/SMA calculators, DefaultIndicatorEngine, DefaultSignalEngine, SignalEdgeDetector and DefaultStrategyRuntime. A typed logical projection compares indicator status/values, signal calculation status/state/score/component scores, edge, ordered decision type/target/reason codes and all DecisionEvidence fact maps. Decimal values are normalized for comparison; generated application/persistence IDs and timestamps are absent. Tests cover 100 repeats, reversed indicator requirement/component/parameter-map/position insertion, locale and timezone changes with teardown restoration and a JUnit resource lock, equivalent decimal scales, and canonical observable ordering.
+
+Verification: restricted preflight Docker socket unavailable (ENVIRONMENT_FAILURE); current-user targeted Harness/Runtime/Signal/Indicator 30/30 PASS. First Harness run had wrong expected decision order and a test decimal construction mistake (TEST_DEFECT); both corrected and freshly retested. Final current-user `./scripts/verify-backend.sh` PASS: Surefire 258/258, Failsafe 78/78, no failures/errors/skips, including PostgreSQL 18.6, Flyway V001–V007, Spring Modulith and dependency tree. Log `/tmp/qsp-m3-w09-b01-verify.log`; `git diff --check` PASS. No known formal specification deviation.
+
+Status: `COMPLETED_READY_FOR_REVIEW`; W09-B02 remains NOT_STARTED. M3 remains IN_PROGRESS and is not ACCEPTED. Pure deterministic replay proof does not establish persistence reload or a production Signal evaluator; W09-B02 and later milestones retain their stated scope.
