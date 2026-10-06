@@ -4,6 +4,7 @@ Current Milestone: M3 — Deterministic Strategy Runtime
 State: IN_PROGRESS（M2 Human ACCEPTED；M3 尚未 Milestone Review）
 Current Work Unit: M3-W08 — KlineClosedEvent Evaluation Orchestration
 Current Batch: M3-W08-B02 — Recovery Reconstruction / Live Edge Safety
+DEVX Side-track: DEVX-QSP-AUTO-B01 (Issue #1) — COMPLETED_READY_FOR_REVIEW; M3 mainline state unchanged, PR pending Human Review.
 Batch Status: COMPLETED_READY_FOR_REVIEW（入口 `main=origin/main=5187807`，工作树干净；W08-B01 源码 `632ec20` 已在基线，B02 待 Human Review）
 M3 Base Revision: `d9da1d3`（含 M2 受审源码 `c3245a8` 及验收后跟踪；入口 `main=origin/main`，工作树干净；远端 CI green 由 Human 交接确认）
 M3 Latest Verification: 2026-10-05，M3-W03-B01 Java 25.0.3；定向公式/Engine/Registry/Builder/架构 PASS；最终源码在当前用户环境 `./mvnw test` 203/203、`./mvnw verify` Surefire 203/203 + Failsafe 55/55 PASS，含 M2、Flyway、jOOQ、Modulith，日志 `/tmp/qsp-m3-w03-b01-test-final.log`、`/tmp/qsp-m3-w03-b01-verify-final.log`。受限沙箱完整 test 的 socket/Mockito 1 failure/18 errors 归类 ENVIRONMENT_FAILURE，当前用户环境重跑通过。

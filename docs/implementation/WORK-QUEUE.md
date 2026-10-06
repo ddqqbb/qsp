@@ -66,3 +66,9 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | NOT_STARTED |
 
 M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01–W07 已获 Human ACCEPTED；W08-B02 待 Human Review，M4 未启动。
+
+## DEVX side-track — GitHub Issue / PR handoff
+
+| Batch ID | Issue | Goal | State |
+|---|---|---|---|
+| DEVX-QSP-AUTO-B01 | #1 | Issue-driven branch/PR rules and review template | COMPLETED_READY_FOR_REVIEW（PR 待 Human Review；不改变 M3 主线状态） |
