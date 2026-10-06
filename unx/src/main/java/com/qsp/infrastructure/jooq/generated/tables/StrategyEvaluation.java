@@ -80,6 +80,8 @@ public class StrategyEvaluation extends TableImpl<StrategyEvaluationRecord> {
 
     public final TableField<StrategyEvaluationRecord, OffsetDateTime> CREATED_AT = createField(DSL.name("created_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false), this, "");
 
+    public final TableField<StrategyEvaluationRecord, String> FAILURE_CODE = createField(DSL.name("failure_code"), SQLDataType.VARCHAR(64), this, "");
+
     private StrategyEvaluation(Name alias, Table<StrategyEvaluationRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -189,6 +191,7 @@ public class StrategyEvaluation extends TableImpl<StrategyEvaluationRecord> {
     @Override
     public List<Check<StrategyEvaluationRecord>> getChecks() {
         return Arrays.asList(
+            Internal.createCheck(this, DSL.name("strategy_evaluation_failure_code_ck"), "(((((status)::text = 'FAILED'::text) AND (failure_code IS NOT NULL)) OR (((status)::text <> 'FAILED'::text) AND (failure_code IS NULL))))", true),
             Internal.createCheck(this, DSL.name("strategy_evaluation_runtime_code_revision_check"), "((length((runtime_code_revision)::text) > 0))", true),
             Internal.createCheck(this, DSL.name("strategy_evaluation_scope_ck"), "(((((execution_mode)::text = 'LIVE'::text) AND ((run_scope)::text = 'live'::text)) OR (((execution_mode)::text = 'PAPER'::text) AND ((run_scope)::text = 'paper'::text)) OR (((execution_mode)::text = ANY ((ARRAY['BACKTEST'::character varying, 'SHADOW'::character varying, 'EXPERIMENT'::character varying])::text[])) AND ((run_scope)::text ~ '^run:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'::text))))", true),
             Internal.createCheck(this, DSL.name("strategy_evaluation_status_check"), "(((status)::text = ANY ((ARRAY['STARTED'::character varying, 'COMPLETED'::character varying, 'SKIPPED'::character varying, 'FAILED'::character varying])::text[])))", true),

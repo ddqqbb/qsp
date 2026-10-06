@@ -4,6 +4,7 @@
 package com.qsp.infrastructure.jooq.generated;
 
 
+import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
@@ -23,6 +24,8 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
+    public static final Index EVENT_PUBLICATION_BY_COMPLETION_DATE_IDX = Internal.createIndex(DSL.name("event_publication_by_completion_date_idx"), EventPublication.EVENT_PUBLICATION, new OrderField[] { EventPublication.EVENT_PUBLICATION.COMPLETION_DATE }, false);
+    public static final Index EVENT_PUBLICATION_SERIALIZED_EVENT_HASH_IDX = Internal.createIndex(DSL.name("event_publication_serialized_event_hash_idx"), EventPublication.EVENT_PUBLICATION, new OrderField[] { EventPublication.EVENT_PUBLICATION.SERIALIZED_EVENT }, false);
     public static final Index FLYWAY_SCHEMA_HISTORY_S_IDX = Internal.createIndex(DSL.name("flyway_schema_history_s_idx"), FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, new OrderField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.SUCCESS }, false);
     public static final Index HTTP_IDEMPOTENCY_EXPIRES_IDX = Internal.createIndex(DSL.name("http_idempotency_expires_idx"), HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, new OrderField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.EXPIRES_AT }, false);
     public static final Index HTTP_IDEMPOTENCY_STATE_CREATED_IDX = Internal.createIndex(DSL.name("http_idempotency_state_created_idx"), HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, new OrderField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.STATE, HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.CREATED_AT }, false);

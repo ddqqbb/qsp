@@ -4,6 +4,7 @@
 package com.qsp.infrastructure.jooq.generated;
 
 
+import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
@@ -14,6 +15,7 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
+import com.qsp.infrastructure.jooq.generated.tables.records.EventPublicationRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.FlywaySchemaHistoryRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.HttpIdempotencyRecordRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.MarketKlineRecord;
@@ -40,6 +42,7 @@ public class Keys {
     // UNIQUE and PRIMARY KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final UniqueKey<EventPublicationRecord> EVENT_PUBLICATION_PKEY = Internal.createUniqueKey(EventPublication.EVENT_PUBLICATION, DSL.name("event_publication_pkey"), new TableField[] { EventPublication.EVENT_PUBLICATION.ID }, true);
     public static final UniqueKey<FlywaySchemaHistoryRecord> FLYWAY_SCHEMA_HISTORY_PK = Internal.createUniqueKey(FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, DSL.name("flyway_schema_history_pk"), new TableField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.INSTALLED_RANK }, true);
     public static final UniqueKey<HttpIdempotencyRecordRecord> HTTP_IDEMPOTENCY_OPERATION_KEY_UK = Internal.createUniqueKey(HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, DSL.name("http_idempotency_operation_key_uk"), new TableField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.OPERATION_ID, HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.IDEMPOTENCY_KEY }, true);
     public static final UniqueKey<HttpIdempotencyRecordRecord> HTTP_IDEMPOTENCY_RECORD_PKEY = Internal.createUniqueKey(HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, DSL.name("http_idempotency_record_pkey"), new TableField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.ID }, true);

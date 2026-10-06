@@ -57,7 +57,7 @@ class StrategyVersionRepositoryIT {
             postgres.start();
             var source = new DriverManagerDataSource(postgres.getJdbcUrl(), postgres.getUsername(),
                     postgres.getPassword());
-            assertEquals(6, Flyway.configure().dataSource(source).locations("classpath:db/migration")
+            assertEquals(7, Flyway.configure().dataSource(source).locations("classpath:db/migration")
                     .load().migrate().migrationsExecuted);
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             var repository = new JooqStrategyVersionRepository(dsl);

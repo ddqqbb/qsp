@@ -36,6 +36,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
+import com.qsp.strategy.api.StrategyDecisionCreatedEvent;
+import com.qsp.strategy.domain.context.ExecutionMode;
+import com.qsp.strategy.domain.decision.DecisionType;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 @SpringBootTest(classes = {QspApplication.class, KlineClosedEventPublicationIT.Fixture.class},
@@ -60,7 +63,7 @@ class KlineClosedEventPublicationIT {
         properties.add("QSP_DB_URL", POSTGRES::getJdbcUrl);
         properties.add("QSP_DB_USERNAME", POSTGRES::getUsername);
         properties.add("QSP_DB_PASSWORD", POSTGRES::getPassword);
-        properties.add("spring.modulith.events.jdbc.schema-initialization.enabled", () -> "true");
+        properties.add("spring.modulith.events.jdbc.schema-initialization.enabled", () -> "false");
     }
 
     @Autowired ProcessMarketKlineUseCase processor;
@@ -181,6 +184,29 @@ class KlineClosedEventPublicationIT {
         assertEquals(1, listener.count());
     }
 
+    @Test
+    void strategyDecisionEventUsesFlywayManagedRegistryAfterCommit() {
+        var decisionId = UUID.randomUUID();
+        var event = new StrategyDecisionCreatedEvent(UUID.randomUUID(), decisionId, UUID.randomUUID(),
+                UUID.randomUUID(), DecisionType.BUY, null, "BTCUSDT", "15m", OPEN,
+                ExecutionMode.PAPER, OCCURRED, null);
+        transaction.executeWithoutResult(status -> {
+            events.publishEvent(event);
+            assertEquals(0, listener.strategyDecisionCount());
+            assertEquals(1, publicationCount());
+        });
+        assertEquals(1, publicationCount());
+        assertEquals(decisionId, listener.firstStrategyDecision().decisionId());
+        jdbc.update("DELETE FROM EVENT_PUBLICATION");
+        listener.clearStrategyDecisions();
+        transaction.executeWithoutResult(status -> {
+            events.publishEvent(event);
+            status.setRollbackOnly();
+        });
+        assertEquals(0, publicationCount());
+        assertEquals(0, listener.strategyDecisionCount());
+    }
+
     private int publicationCount() {
         return jdbc.queryForObject("SELECT count(*) FROM EVENT_PUBLICATION", Integer.class);
     }
@@ -211,17 +237,26 @@ class KlineClosedEventPublicationIT {
 
     static class Listener {
         private final List<KlineClosedEvent> received = new CopyOnWriteArrayList<>();
+        private final List<StrategyDecisionCreatedEvent> strategyDecisions = new CopyOnWriteArrayList<>();
         private volatile boolean fail;
 
-        public void reset() { fail = false; received.clear(); }
+        public void reset() { fail = false; received.clear(); strategyDecisions.clear(); }
         public void setFail(boolean value) { fail = value; }
         public int count() { return received.size(); }
+        public int strategyDecisionCount() { return strategyDecisions.size(); }
+        public StrategyDecisionCreatedEvent firstStrategyDecision() { return strategyDecisions.getFirst(); }
+        public void clearStrategyDecisions() { strategyDecisions.clear(); }
         public KlineClosedEvent first() { return received.getFirst(); }
 
         @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
         public void on(KlineClosedEvent event) {
             received.add(event);
             if (fail) throw new IllegalStateException("test consumer failure");
+        }
+
+        @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+        public void onStrategyDecision(StrategyDecisionCreatedEvent event) {
+            strategyDecisions.add(event);
         }
     }
 }

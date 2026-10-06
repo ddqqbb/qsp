@@ -4,6 +4,7 @@
 package com.qsp.infrastructure.jooq.generated;
 
 
+import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
@@ -18,6 +19,8 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
+
+    public static final EventPublication EVENT_PUBLICATION = EventPublication.EVENT_PUBLICATION;
 
     public static final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
 

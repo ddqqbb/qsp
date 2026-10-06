@@ -54,7 +54,7 @@ class MarketKlineRepositoryIT {
     static void setup() {
         POSTGRES.start();
         dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
-        assertEquals(6, Flyway.configure().dataSource(dataSource).locations("classpath:db/migration")
+        assertEquals(7, Flyway.configure().dataSource(dataSource).locations("classpath:db/migration")
                 .load().migrate().migrationsExecuted);
         manager = new DataSourceTransactionManager(dataSource);
         dsl = DSL.using(new TransactionAwareDataSourceProxy(dataSource), SQLDialect.POSTGRES);

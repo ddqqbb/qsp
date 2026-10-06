@@ -122,6 +122,14 @@ public class StrategyEvaluationRecord extends UpdatableRecordImpl<StrategyEvalua
         return (OffsetDateTime) get(12);
     }
 
+    public void setFailureCode(String value) {
+        set(13, value);
+    }
+
+    public String getFailureCode() {
+        return (String) get(13);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -139,7 +147,7 @@ public class StrategyEvaluationRecord extends UpdatableRecordImpl<StrategyEvalua
         super(StrategyEvaluation.STRATEGY_EVALUATION);
     }
 
-    public StrategyEvaluationRecord(UUID id, UUID strategyVersionId, UUID configSnapshotId, String symbol, String interval, OffsetDateTime asOfKlineOpenTime, String executionMode, String runScope, String runtimeCodeRevision, String status, OffsetDateTime startedAt, OffsetDateTime completedAt, OffsetDateTime createdAt) {
+    public StrategyEvaluationRecord(UUID id, UUID strategyVersionId, UUID configSnapshotId, String symbol, String interval, OffsetDateTime asOfKlineOpenTime, String executionMode, String runScope, String runtimeCodeRevision, String status, OffsetDateTime startedAt, OffsetDateTime completedAt, OffsetDateTime createdAt, String failureCode) {
         super(StrategyEvaluation.STRATEGY_EVALUATION);
 
         setId(id);
@@ -155,6 +163,7 @@ public class StrategyEvaluationRecord extends UpdatableRecordImpl<StrategyEvalua
         setStartedAt(startedAt);
         setCompletedAt(completedAt);
         setCreatedAt(createdAt);
+        setFailureCode(failureCode);
         resetTouchedOnNotNull();
     }
 }

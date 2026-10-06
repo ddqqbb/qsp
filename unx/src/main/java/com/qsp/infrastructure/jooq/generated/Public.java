@@ -4,6 +4,7 @@
 package com.qsp.infrastructure.jooq.generated;
 
 
+import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
@@ -30,6 +31,8 @@ public class Public extends SchemaImpl {
     private static final long serialVersionUID = 1L;
 
     public static final Public PUBLIC = new Public();
+
+    public final EventPublication EVENT_PUBLICATION = EventPublication.EVENT_PUBLICATION;
 
     public final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
 
@@ -64,6 +67,7 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
+            EventPublication.EVENT_PUBLICATION,
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
             MarketKline.MARKET_KLINE,

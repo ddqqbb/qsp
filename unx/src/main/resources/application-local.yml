@@ -3,7 +3,7 @@ spring:
     events:
       jdbc:
         schema-initialization:
-          enabled: true
+          enabled: false
   autoconfigure:
     exclude: []
   datasource:

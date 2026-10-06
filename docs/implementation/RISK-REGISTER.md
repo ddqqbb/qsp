@@ -32,7 +32,7 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 | M2-BINANCE-WS-01 | B01 只建立初次连接并手动订阅，异常断线后尚无自动 reconnect/resubscribe；长时间失联时无法自行恢复 | M2-W04-B02 | CLOSED：B02 已获 Human ACCEPTED | 有界重连预算、退避抖动、代次保护、退订/关闭取消和 mock 测试通过；保持 `CONNECTED != READY` |
 | M2-BINANCE-WS-02 | 传输重连后可能遗漏 CLOSED Kline，不能因 `CONNECTED` 直接恢复 MarketReadiness | M2-W07 | CLOSED：W07-B02 及 W08-B01 已获 Human ACCEPTED；W08-B02 即时状态读取本地验证通过 | CONNECTED 后保持非 Live，B01 补数和 B02 对账成功才建立恢复边界；W08-B01 从当前事实派生 MarketReadiness，过期候选不能产生正式事件 |
 | M2-PROCESS-01 | B01 已能将 RECOVERY/IMPORT/REPLAY 历史 CLOSED 持久化，但正式 KlineClosedEvent 创建、事务发布及 Live 边界尚未实现 | M2-W05-B02 / M2-W07 | CLOSED：W05 事务发布与 W07-B02 运行时边界/生产 Gate 已验证 | 仅边界后的下一根首次 durable LIVE CLOSED 可发事件；恢复历史与重复帧无事件 |
-| M2-EVENT-01 | Spring Modulith 发布登记按事务监听器建记录；当前尚无生产消费者，W07/W08 之前 Gate 安全拒绝；未来数据库环境须启用 JDBC Registry 与框架表 | M2-W05-B02 / 后续消费者批次 | OPEN / 非 B02 阻塞 | PostgreSQL 测试监听器已验证提交、回滚、失败后未完成记录及至少一次合同；未来消费者须采用事务监听器并按 Kline 自然键幂等，W07 接入真实 Gate，未来数据库 profile 显式启用事件自动配置 |
+| M2-EVENT-01 | Spring Modulith 发布登记按事务监听器建记录；当前尚无生产 Market 消费者，W08 前 Gate 安全拒绝 | M2-W05-B02 / W08 | OPEN / 非 W07-B02 阻塞 | PostgreSQL 测试监听器已验证提交、回滚、失败后未完成记录及至少一次合同；V007 已以 Flyway 接管 JDBC Registry 表，local profile 关闭自动建表。W08 消费者须采用事务监听器并按 Kline 自然键幂等 |
 | M2-GAP-01 | B01 仅能检测已知 CLOSED 事实之间的内部缺口；无期望最新 CLOSED 边界时，空历史和尾部缺失不能据此判断新鲜或健康 | M2-W06-B02 / M2-W07 | CLOSED：W06 Freshness、W07 补数/对账/边界已验证 | 最终 PostgreSQL 重读与单次 QspClock 快照复查 gap/freshness 后才安装边界；W08 再派生公开 Readiness |
 | M2-RECOVERY-01 | B01 的显式补数完成后，REST/WS 间仍有盲区，尚无 overlap reconciliation、Live boundary 与生产 Gate 放行 | M2-W07-B02 | CLOSED：W07-B02 已获 Human ACCEPTED | stream-first；恢复中 WS 用 RECOVERY 即时入库；重叠对账一致、最终复查后安装自然键边界，生产 Gate 仅允许后续连续首次关闭 |
 | M2-RECOVERY-02 | B01 初次提交对历史网关失败只做一次请求，Human Review 发现不满足受控暂态重试 | M2-W07-B01 rework | CLOSED / Human ACCEPTED | 仅 TIMEOUT/RATE_LIMIT/TEMPORARY_TRANSPORT/SERVER_ERROR 有界重试；总尝试含首次、固定退避、429 Retry-After 封顶、QspClock 总超时优先；单元与 PostgreSQL 重启/部分页回归 PASS。保留初次缺口历史 |
@@ -49,8 +49,9 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 | M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；W02-B02 已建立 MathContext(34, HALF_EVEN) 项目政策；W03-B01/B02 已验证 11 种公式及零边界，W06 仍待验证 |
 | M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W06 / W09 | OPEN；W02 Builder 当前仅按 Calculator minimumBars 加载，W03-B01 EMA/RSI/MACD 与 B02 ATR 对额外连续历史会递推。后续 Strategy 评估编排需冻结加载深度/起点并做 Live/回测同输入回归；纯 Calculator 的同输入结果已固定 |
 | M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | CLOSED；W04-B02 已获 Human ACCEPTED，PostgreSQL 范围行锁、单调状态、重复/冲突及恢复隔离已验证；后续 W08 消费者仍须尊重 freshEdge |
-| M3-EVAL-01 | 重复评估竞态 | W07-B02 | OPEN；自然键幂等待实现 |
-| M3-EVAL-02 | B01 只写入已完成事实集，尚无同键认领/复用、FAILED 受控重试或提交后事件；直接重复调用会被唯一键拒绝 | W07-B02 | OPEN；V006 已提供非空六维唯一约束与原子事实集事务，B02 须补应用并发/事件语义，不可把唯一约束误报为完整幂等流程 |
+| M3-EVAL-01 | 重复评估竞态 | W07-B02 | CLOSED / 待 Human Review；PostgreSQL 事务级完整键锁、锁后重查和 V006 唯一键已在双线程同键 BUY 测试验证，单 Evaluation/Decision 集合 |
+| M3-EVAL-02 | B01 只写入已完成事实集，尚无同键认领/复用、FAILED 受控重试或提交后事件；直接重复调用会被唯一键拒绝 | W07-B02 | CLOSED / 待 Human Review；B02 补应用 claim/reuse、终态 FAILED 不自动重试、安全 failureCode 与事务事件；保留 B01 原始缺口历史。显式受控重试尝试模型未引入，未来如需实现须另立批次 |
+| M3-EVAL-03 | W08 若在 B02 的延迟结果回调内先写 SignalState 后执行可能失败的 Runtime，可能把部分 Signal 转换随 FAILED Evaluation 提交；外部 I/O 还可能拉长事务 | W08-B01 | OPEN；W08 须在持有 EvaluationKey 锁的同一事务中协调 scope 锁、纯 Runtime 计算与 SignalSnapshot/state 写入，可能失败的纯计算先于状态写入；外部 Market 读取在事务外完成，并以重复事件集成测试验证一个 fresh BUY |
 | M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |
 | M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | MITIGATED；B02 固定 UTF-8/V1 JSON、BigDecimal 规范化及 SHA-256，PostgreSQL 冻结往返与回归已验证；当前 V1 StrategyConfig 无独立算法字段，ConfigHash 仅区分 schemaVersion，未来新增字段须显式 schema 修订和回归 |
 | M3-VERSION-01 | 当前生产 Signal evaluator 注册表为空，尚无可冻结的真实规则定义 | W06 / 后续规则批次 | OPEN；B02 明确拒绝未注册 evaluator，集成测试仅使用确定性测试规则；不得借 Candidate 冻结虚构生产 Signal 规则 |

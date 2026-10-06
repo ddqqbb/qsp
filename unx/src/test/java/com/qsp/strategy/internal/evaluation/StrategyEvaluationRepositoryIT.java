@@ -6,6 +6,10 @@ import com.qsp.common.time.QspClock;
 import com.qsp.strategy.application.DurableStrategyDecision;
 import com.qsp.strategy.application.DurableStrategyEvaluation;
 import com.qsp.strategy.application.SaveStrategyEvaluationUseCase;
+import com.qsp.strategy.application.StrategyEvaluationProcessOutcome;
+import com.qsp.strategy.api.StrategyDecisionCreatedEvent;
+import com.qsp.strategy.api.StrategyEvaluatedEvent;
+import com.qsp.strategy.api.StrategyDecisionFilter;
 import com.qsp.strategy.domain.context.ExecutionMode;
 import com.qsp.strategy.domain.context.SignalEvaluationKey;
 import com.qsp.strategy.domain.context.SignalStateScope;
@@ -23,6 +27,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.flywaydb.core.Flyway;
 import org.jooq.SQLDialect;
 import org.jooq.exception.DataAccessException;
@@ -32,6 +41,10 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 class StrategyEvaluationRepositoryIT {
@@ -39,18 +52,198 @@ class StrategyEvaluationRepositoryIT {
     private static final UUID VERSION = UUID.fromString("00000000-0000-0000-0000-000000000011");
     private static final UUID SNAPSHOT = UUID.fromString("00000000-0000-0000-0000-000000000012");
 
+    @Configuration
+    @EnableTransactionManagement
+    static class Transactions { }
+
+    public static final class CommittedEvents {
+        final List<StrategyEvaluatedEvent> evaluations = new CopyOnWriteArrayList<>();
+        final List<StrategyDecisionCreatedEvent> decisions = new CopyOnWriteArrayList<>();
+        final JooqStrategyEvaluationRepository repository;
+        CommittedEvents(JooqStrategyEvaluationRepository repository) { this.repository = repository; }
+        @TransactionalEventListener public void evaluated(StrategyEvaluatedEvent event) {
+            assertTrue(repository.findById(event.evaluationId()).isPresent());
+            evaluations.add(event);
+        }
+        @TransactionalEventListener public void decided(StrategyDecisionCreatedEvent event) {
+            assertTrue(repository.findDecision(event.decisionId()).isPresent());
+            decisions.add(event);
+        }
+    }
+
+    @Test void claimReuseFailureConcurrentCommitAndQueryUsePostgres() throws Exception {
+        try (var postgres = new PostgreSQLContainer<>("postgres:18.6")) {
+            postgres.start();
+            var source = new DriverManagerDataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+            Flyway.configure().dataSource(source).locations("classpath:db/migration").load().migrate();
+            var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
+            fixture(dsl);
+            var repository = new JooqStrategyEvaluationRepository(dsl);
+            var manager = new DataSourceTransactionManager(source);
+            var listener = new CommittedEvents(repository);
+            try (var context = new AnnotationConfigApplicationContext()) {
+                context.register(Transactions.class);
+                context.registerBean("transactionManager", DataSourceTransactionManager.class, () -> manager);
+                context.registerBean(CommittedEvents.class, () -> listener);
+                context.refresh();
+                QspClock clock = () -> TIME.plusSeconds(1);
+                var useCase = new SaveStrategyEvaluationUseCase(repository, clock, () -> "revision-1", manager,
+                        context);
+                var live = key(ExecutionMode.LIVE, null);
+                insertSignal(dsl, live);
+                var invocations = new AtomicInteger();
+                var buy = new StrategyEvaluationResult(List.of(new StrategyDecision(DecisionType.BUY, null,
+                        ReasonCode.BUY_SIGNAL_EDGE, List.of(ReasonCode.BUY_SIGNAL_EDGE), DecisionEvidence.empty())));
+                var correlation = UUID.randomUUID();
+                var first = useCase.process(live, SNAPSHOT, signal(live), () -> {
+                    invocations.incrementAndGet(); return buy;
+                }, correlation);
+                var reused = useCase.process(live, SNAPSHOT, signal(live), () -> {
+                    invocations.incrementAndGet(); throw new AssertionError("duplicate producer ran");
+                }, UUID.randomUUID());
+                assertEquals(StrategyEvaluationProcessOutcome.Kind.CREATED, first.kind());
+                assertEquals(StrategyEvaluationProcessOutcome.Kind.REUSED, reused.kind());
+                assertEquals(first.evaluation(), reused.evaluation());
+                assertEquals(first.decisions(), reused.decisions());
+                assertEquals(1, invocations.get());
+                assertEquals(1, listener.decisions.size());
+                assertEquals(1, listener.evaluations.size());
+                assertEquals(correlation, listener.decisions.getFirst().correlationId());
+                assertEquals(TIME.plusSeconds(1), listener.decisions.getFirst().occurredAt());
+                assertEquals(first.decisions().getFirst().decisionId(), listener.decisions.getFirst().decisionId());
+                var delivered = listener.decisions.getFirst();
+                new TransactionTemplate(manager).executeWithoutResult(status -> context.publishEvent(delivered));
+                assertEquals(2, listener.decisions.size());
+                assertEquals(delivered, listener.decisions.getLast());
+                assertEquals(1, repository.decisions(first.evaluation().evaluationId()).size());
+                listener.decisions.removeLast();
+
+                var queries = new StrategyEvaluationQueryAdapter(repository);
+                assertEquals(first.evaluation().evaluationId(),
+                        queries.evaluation(first.evaluation().evaluationId()).orElseThrow().evaluationId());
+                var audit = queries.decision(first.decisions().getFirst().decisionId()).orElseThrow();
+                assertEquals("a".repeat(64), audit.evaluation().configHash());
+                assertEquals("b".repeat(64), audit.evaluation().definitionHash());
+                assertEquals("revision-1", audit.evaluation().runtimeCodeRevision());
+                assertEquals(1, queries.decisions(new StrategyDecisionFilter(TIME, TIME.plusSeconds(2), 10, 0,
+                        VERSION, "BTCUSDT", "15m", null, ExecutionMode.LIVE, DecisionType.BUY,
+                        ReasonCode.BUY_SIGNAL_EDGE)).size());
+                assertTrue(queries.decisions(new StrategyDecisionFilter(TIME, TIME.plusSeconds(2), 10, 0,
+                        null, "ETHUSDT", null, null, null, null, null)).isEmpty());
+
+                var paper = key(ExecutionMode.PAPER, null);
+                insertSignal(dsl, paper);
+                var soldPosition = UUID.randomUUID();
+                var heldPosition = UUID.randomUUID();
+                var sellAndHold = useCase.process(paper, SNAPSHOT, signal(paper), () ->
+                        new StrategyEvaluationResult(List.of(
+                                new StrategyDecision(DecisionType.SELL, soldPosition,
+                                        ReasonCode.PROFIT_TARGET_REACHED, List.of(), DecisionEvidence.empty()),
+                                new StrategyDecision(DecisionType.HOLD, heldPosition,
+                                        ReasonCode.PROFIT_NOT_ELIGIBLE, List.of(), DecisionEvidence.empty()))), null);
+                assertEquals(2, sellAndHold.decisions().size());
+                assertEquals(2, listener.decisions.size());
+                assertEquals(DecisionType.SELL, listener.decisions.getLast().decisionType());
+                assertEquals(soldPosition, listener.decisions.getLast().targetPositionId());
+                assertEquals(1, queries.decisions(new StrategyDecisionFilter(TIME, TIME.plusSeconds(2), 10, 0,
+                        null, null, null, soldPosition, null, null, null)).size());
+
+                var noActionKey = key(ExecutionMode.BACKTEST, "no-action");
+                insertSignal(dsl, noActionKey);
+                var noActionResult = useCase.process(noActionKey, SNAPSHOT, signal(noActionKey),
+                        StrategyEvaluationRepositoryIT::noAction, null);
+                assertEquals(DecisionType.NO_ACTION, noActionResult.decisions().getFirst().decisionType());
+                assertEquals(2, listener.decisions.size());
+
+                var skipKey = key(ExecutionMode.BACKTEST, "skip");
+                var skip = useCase.process(skipKey, SNAPSHOT, Optional.empty(),
+                        () -> new StrategyEvaluationResult(List.of(new StrategyDecision(DecisionType.SKIP, null,
+                                ReasonCode.MARKET_DATA_NOT_READY, List.of(), DecisionEvidence.empty()))), null);
+                assertEquals(StrategyEvaluationStatus.SKIPPED, skip.evaluation().status());
+                assertEquals(StrategyEvaluationProcessOutcome.Kind.REUSED,
+                        useCase.process(skipKey, SNAPSHOT, Optional.empty(),
+                                () -> { throw new AssertionError("SKIP reran"); }, null).kind());
+                assertEquals(2, listener.decisions.size());
+
+                var failedKey = key(ExecutionMode.BACKTEST, "failed");
+                var failed = useCase.process(failedKey, SNAPSHOT, Optional.empty(),
+                        () -> { throw new IllegalStateException("secret detail"); }, null);
+                assertEquals(StrategyEvaluationStatus.FAILED, failed.evaluation().status());
+                assertEquals(com.qsp.strategy.domain.decision.StrategyEvaluationFailureCode.UNEXPECTED_RUNTIME_FAILURE,
+                        failed.evaluation().failureCode());
+                assertTrue(failed.decisions().isEmpty());
+                assertEquals(failed.evaluation(), useCase.process(failedKey, SNAPSHOT, Optional.empty(),
+                        () -> { throw new AssertionError("FAILED reran"); }, null).evaluation());
+                assertEquals(2, listener.decisions.size());
+
+                var startedKey = key(ExecutionMode.BACKTEST, "started");
+                new TransactionTemplate(manager).executeWithoutResult(status -> repository.insertStarted(
+                        new DurableStrategyEvaluation(UUID.randomUUID(), startedKey, SNAPSHOT, "revision-1",
+                                StrategyEvaluationStatus.STARTED, TIME, null, TIME, null, null)));
+                assertEquals(StrategyEvaluationProcessOutcome.Kind.IN_PROGRESS,
+                        useCase.process(startedKey, SNAPSHOT, Optional.empty(),
+                                () -> { throw new AssertionError("STARTED reran"); }, null).kind());
+
+                var rollbackKey = key(ExecutionMode.BACKTEST, "event-rollback");
+                int publishedBefore = listener.evaluations.size();
+                new TransactionTemplate(manager).executeWithoutResult(status -> {
+                    useCase.process(rollbackKey, SNAPSHOT, Optional.empty(),
+                            () -> new StrategyEvaluationResult(List.of(new StrategyDecision(DecisionType.SKIP,
+                                    null, ReasonCode.MARKET_DATA_NOT_READY, List.of(), DecisionEvidence.empty()))), null);
+                    status.setRollbackOnly();
+                });
+                assertTrue(repository.findByKey(rollbackKey).isEmpty());
+                assertEquals(publishedBefore, listener.evaluations.size());
+
+                var invalidEvidenceKey = key(ExecutionMode.BACKTEST, "invalid-evidence");
+                insertSignal(dsl, invalidEvidenceKey);
+                var tooLarge = new java.util.TreeMap<String, String>();
+                for (int i = 0; i < 16; i++) tooLarge.put("k" + i, "界".repeat(250));
+                int decisionEventsBefore = listener.decisions.size();
+                assertThrows(DecisionEvidenceJson.EvidenceTooLargeException.class,
+                        () -> useCase.process(invalidEvidenceKey, SNAPSHOT, signal(invalidEvidenceKey),
+                                () -> new StrategyEvaluationResult(List.of(new StrategyDecision(DecisionType.BUY,
+                                        null, ReasonCode.BUY_SIGNAL_EDGE, List.of(),
+                                        new DecisionEvidence(tooLarge, Map.of(), Map.of())))), null));
+                assertTrue(repository.findByKey(invalidEvidenceKey).isEmpty());
+                assertEquals(publishedBefore, listener.evaluations.size());
+                assertEquals(decisionEventsBefore, listener.decisions.size());
+
+                var concurrentKey = key(ExecutionMode.BACKTEST, "concurrent");
+                insertSignal(dsl, concurrentKey);
+                var gate = new CountDownLatch(1);
+                var produced = new AtomicInteger();
+                try (var executor = Executors.newFixedThreadPool(2)) {
+                    var a = executor.submit(() -> { gate.await(); return useCase.process(concurrentKey, SNAPSHOT,
+                            signal(concurrentKey), () -> { produced.incrementAndGet(); return buy; }, null); });
+                    var b = executor.submit(() -> { gate.await(); return useCase.process(concurrentKey, SNAPSHOT,
+                            signal(concurrentKey), () -> { produced.incrementAndGet(); return buy; }, null); });
+                    gate.countDown();
+                    var ra = a.get(20, TimeUnit.SECONDS);
+                    var rb = b.get(20, TimeUnit.SECONDS);
+                    assertEquals(ra.evaluation(), rb.evaluation());
+                    assertEquals(ra.decisions(), rb.decisions());
+                    assertEquals(1, produced.get());
+                    assertEquals(1, ra.decisions().size());
+                    assertEquals(3, listener.decisions.size());
+                }
+            }
+        }
+    }
+
     @Test void migratedPostgresPersistsImmutableAuditableFactSets() {
         try (var postgres = new PostgreSQLContainer<>("postgres:18.6")) {
             postgres.start();
             var source = new DriverManagerDataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
-            assertEquals(6, Flyway.configure().dataSource(source).locations("classpath:db/migration")
+            assertEquals(7, Flyway.configure().dataSource(source).locations("classpath:db/migration")
                     .load().migrate().migrationsExecuted);
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             fixture(dsl);
             var repository = new JooqStrategyEvaluationRepository(dsl);
             var manager = new DataSourceTransactionManager(source);
             QspClock clock = () -> TIME.plusSeconds(1);
-            var save = new SaveStrategyEvaluationUseCase(repository, clock, () -> "abc123", manager);
+            var save = new SaveStrategyEvaluationUseCase(repository, clock, () -> "abc123", manager,
+                    event -> { });
             var live = key(ExecutionMode.LIVE, null);
             insertSignal(dsl, live);
             var positionA = UUID.randomUUID();
@@ -84,7 +277,7 @@ class StrategyEvaluationRepositoryIT {
                 assertEquals("0.010000000000000000", decision.evidence().decimalFacts()
                         .get("profit.rate").toPlainString());
             }
-            assertThrows(DataAccessException.class, () -> save.save(live, SNAPSHOT, signal(live), decisions, TIME));
+            assertEquals(saved, save.save(live, SNAPSHOT, signal(live), decisions, TIME));
             assertEquals(1, dsl.fetchCount(DSL.table("strategy_evaluation")));
             assertThrows(DataAccessException.class, () -> dsl.update(DSL.table("strategy_decision"))
                     .set(DSL.field("decision_type"), "BUY").execute());

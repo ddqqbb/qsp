@@ -3,6 +3,7 @@ package com.qsp.strategy.internal.evaluation;
 import com.qsp.strategy.application.DurableStrategyDecision;
 import com.qsp.strategy.application.DurableStrategyEvaluation;
 import com.qsp.strategy.application.StrategyEvaluationRepository;
+import com.qsp.strategy.api.StrategyDecisionFilter;
 import com.qsp.strategy.domain.context.ExecutionMode;
 import com.qsp.strategy.domain.context.SignalEvaluationKey;
 import com.qsp.strategy.domain.context.SignalStateScope;
@@ -12,10 +13,12 @@ import com.qsp.strategy.domain.decision.StrategyDecision;
 import com.qsp.strategy.domain.decision.StrategyEvaluationKey;
 import com.qsp.strategy.domain.decision.StrategyEvaluationResult;
 import com.qsp.strategy.domain.decision.StrategyEvaluationStatus;
+import com.qsp.strategy.domain.decision.StrategyEvaluationFailureCode;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -39,8 +42,67 @@ public final class JooqStrategyEvaluationRepository implements StrategyEvaluatio
         this.dsl = Objects.requireNonNull(dsl);
     }
 
+    @Override public void lockKey(StrategyEvaluationKey key) {
+        // A hash collision only serializes unrelated keys; the six-column unique constraint stays authoritative.
+        String identity = key.strategyVersionId() + "|" + key.symbol() + "|" + key.interval() + "|"
+                + key.asOfKlineOpenTime() + "|" + key.executionMode() + "|" + key.runScope();
+        dsl.fetch("SELECT pg_advisory_xact_lock(hashtextextended(?::text, 0))", identity);
+    }
+
+    @Override public void insertStarted(DurableStrategyEvaluation evaluation) {
+        if (evaluation.status() != StrategyEvaluationStatus.STARTED)
+            throw new IllegalArgumentException("STARTED required");
+        var key = evaluation.key();
+        dsl.execute("""
+                INSERT INTO strategy_evaluation
+                (id, strategy_version_id, config_snapshot_id, symbol, interval, as_of_kline_open_time,
+                 execution_mode, run_scope, runtime_code_revision, status, started_at, created_at)
+                VALUES (?, ?, ?, ?, ?, ?::timestamptz, ?, ?, ?, 'STARTED', ?::timestamptz, ?::timestamptz)
+                """, evaluation.evaluationId(), key.strategyVersionId(), evaluation.configSnapshotId(),
+                key.symbol(), key.interval(), at(key.asOfKlineOpenTime()), key.executionMode().name(),
+                key.runScope(), evaluation.runtimeCodeRevision(), at(evaluation.startedAt()), at(evaluation.createdAt()));
+    }
+
+    @Override public void complete(UUID id, StrategyEvaluationStatus status, Instant completedAt,
+            List<DurableStrategyDecision> decisions) {
+        var started = findById(id).orElseThrow();
+        if (started.status() != StrategyEvaluationStatus.STARTED)
+            throw new IllegalStateException("evaluation already final");
+        var completed = new DurableStrategyEvaluation(id, started.key(), started.configSnapshotId(),
+                started.runtimeCodeRevision(), status, started.startedAt(), completedAt, started.createdAt(),
+                started.configHash(), started.definitionHash());
+        var evidence = validate(completed, decisions);
+        insertDecisionRows(decisions, evidence);
+        if (dsl.execute("UPDATE strategy_evaluation SET status = ?, completed_at = ?::timestamptz "
+                + "WHERE id = ? AND status = 'STARTED'", status.name(), at(completedAt), id) != 1)
+            throw new IllegalStateException("evaluation finalization lost");
+    }
+
+    @Override public void fail(UUID id, StrategyEvaluationFailureCode code, Instant completedAt) {
+        if (dsl.execute("UPDATE strategy_evaluation SET status = 'FAILED', failure_code = ?, "
+                + "completed_at = ?::timestamptz WHERE id = ? AND status = 'STARTED'",
+                code.name(), at(completedAt), id) != 1)
+            throw new IllegalStateException("evaluation failure finalization lost");
+    }
+
     @Override public void insert(DurableStrategyEvaluation evaluation, List<DurableStrategyDecision> decisions) {
         Objects.requireNonNull(evaluation);
+        var evidence = validate(evaluation, decisions);
+        var key = evaluation.key();
+        dsl.execute("""
+                INSERT INTO strategy_evaluation
+                (id, strategy_version_id, config_snapshot_id, symbol, interval, as_of_kline_open_time,
+                 execution_mode, run_scope, runtime_code_revision, status, started_at, completed_at, created_at)
+                VALUES (?, ?, ?, ?, ?, ?::timestamptz, ?, ?, ?, ?, ?::timestamptz,
+                        ?::timestamptz, ?::timestamptz)
+                """, evaluation.evaluationId(), key.strategyVersionId(), evaluation.configSnapshotId(),
+                key.symbol(), key.interval(), at(key.asOfKlineOpenTime()), key.executionMode().name(),
+                key.runScope(), evaluation.runtimeCodeRevision(), evaluation.status().name(),
+                at(evaluation.startedAt()), at(evaluation.completedAt()), at(evaluation.createdAt()));
+        insertDecisionRows(decisions, evidence);
+    }
+
+    private static List<String> validate(DurableStrategyEvaluation evaluation, List<DurableStrategyDecision> decisions) {
         decisions = List.copyOf(decisions);
         if (evaluation.status() != StrategyEvaluationStatus.COMPLETED
                 && evaluation.status() != StrategyEvaluationStatus.SKIPPED)
@@ -61,18 +123,10 @@ public final class JooqStrategyEvaluationRepository implements StrategyEvaluatio
                 throw new IllegalArgumentException("Decision/Evaluation provenance mismatch");
         }
         // Encode everything before the first insert. No oversize payload can leave a partial set.
-        var evidence = decisions.stream().map(d -> DecisionEvidenceJson.encode(d.evidence())).toList();
-        var key = evaluation.key();
-        dsl.execute("""
-                INSERT INTO strategy_evaluation
-                (id, strategy_version_id, config_snapshot_id, symbol, interval, as_of_kline_open_time,
-                 execution_mode, run_scope, runtime_code_revision, status, started_at, completed_at, created_at)
-                VALUES (?, ?, ?, ?, ?, ?::timestamptz, ?, ?, ?, ?, ?::timestamptz,
-                        ?::timestamptz, ?::timestamptz)
-                """, evaluation.evaluationId(), key.strategyVersionId(), evaluation.configSnapshotId(),
-                key.symbol(), key.interval(), at(key.asOfKlineOpenTime()), key.executionMode().name(),
-                key.runScope(), evaluation.runtimeCodeRevision(), evaluation.status().name(),
-                at(evaluation.startedAt()), at(evaluation.completedAt()), at(evaluation.createdAt()));
+        return decisions.stream().map(d -> DecisionEvidenceJson.encode(d.evidence())).toList();
+    }
+
+    private void insertDecisionRows(List<DurableStrategyDecision> decisions, List<String> evidence) {
         for (int i = 0; i < decisions.size(); i++) {
             var decision = decisions.get(i);
             var signal = decision.signalSnapshotKey().orElse(null);
@@ -120,6 +174,34 @@ public final class JooqStrategyEvaluationRepository implements StrategyEvaluatio
                 evaluationId).map(JooqStrategyEvaluationRepository::decision);
     }
 
+    @Override public List<DurableStrategyDecision> search(StrategyDecisionFilter filter) {
+        Objects.requireNonNull(filter);
+        var sql = new StringBuilder("SELECT d.* FROM strategy_decision d JOIN strategy_evaluation e "
+                + "ON e.id = d.evaluation_id WHERE d.created_at >= ?::timestamptz "
+                + "AND d.created_at < ?::timestamptz");
+        var args = new ArrayList<Object>();
+        args.add(at(filter.fromInclusive()));
+        args.add(at(filter.toExclusive()));
+        append(sql, args, "d.strategy_version_id", filter.strategyVersionId());
+        append(sql, args, "e.symbol", filter.symbol());
+        append(sql, args, "e.interval", filter.interval());
+        append(sql, args, "d.target_position_id", filter.targetPositionId());
+        append(sql, args, "d.execution_mode", filter.executionMode() == null ? null : filter.executionMode().name());
+        append(sql, args, "d.decision_type", filter.decisionType() == null ? null : filter.decisionType().name());
+        append(sql, args, "d.primary_reason_code", filter.reasonCode() == null ? null : filter.reasonCode().name());
+        sql.append(" ORDER BY d.created_at, d.id LIMIT ? OFFSET ?");
+        args.add(filter.limit());
+        args.add(filter.offset());
+        return dsl.fetch(sql.toString(), args.toArray()).map(JooqStrategyEvaluationRepository::decision);
+    }
+
+    private static void append(StringBuilder sql, List<Object> args, String column, Object value) {
+        if (value != null) {
+            sql.append(" AND ").append(column).append(" = ?");
+            args.add(value);
+        }
+    }
+
     private static DurableStrategyEvaluation evaluation(Record row) {
         var key = new StrategyEvaluationKey(row.get("strategy_version_id", UUID.class),
                 row.get("symbol", String.class), row.get("interval", String.class),
@@ -130,7 +212,9 @@ public final class JooqStrategyEvaluationRepository implements StrategyEvaluatio
                 row.get("config_snapshot_id", UUID.class), row.get("runtime_code_revision", String.class),
                 StrategyEvaluationStatus.valueOf(row.get("status", String.class)), instant(row, "started_at"),
                 completed == null ? null : completed.toInstant(), instant(row, "created_at"),
-                row.get("config_hash", String.class), row.get("definition_hash", String.class));
+                row.get("config_hash", String.class), row.get("definition_hash", String.class),
+                row.get("failure_code", String.class) == null ? null
+                        : StrategyEvaluationFailureCode.valueOf(row.get("failure_code", String.class)));
     }
 
     private static DurableStrategyDecision decision(Record row) {
