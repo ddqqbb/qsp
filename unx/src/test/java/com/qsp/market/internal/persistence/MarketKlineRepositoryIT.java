@@ -10,6 +10,7 @@ import com.qsp.market.application.MarketKlineWrite;
 import com.qsp.market.domain.*;
 import com.qsp.market.support.ThrowingMarketMeterRegistry;
 import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -22,28 +23,22 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
-import org.flywaydb.core.Flyway;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
 
-class MarketKlineRepositoryIT {
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6");
+class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static final MarketSymbol BTC = new MarketSymbol("BTCUSDT");
     private static final MarketInterval INTERVAL = MarketInterval.ONE_MINUTE;
     private static final Instant OPEN = Instant.parse("2026-10-02T00:00:00Z");
     private static final Instant RECEIVED = Instant.parse("2026-10-02T00:00:20.123456Z");
     private static final Instant CLOCK = Instant.parse("2026-10-02T00:01:09.654321Z");
     private static final AtomicReference<Instant> NOW = new AtomicReference<>(CLOCK);
-    private static DriverManagerDataSource dataSource;
     private static DataSourceTransactionManager manager;
     private static org.jooq.DSLContext dsl;
     private static JooqMarketKlineRepository repository;
@@ -52,10 +47,8 @@ class MarketKlineRepositoryIT {
 
     @BeforeAll
     static void setup() {
-        POSTGRES.start();
-        dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
-        assertEquals(7, Flyway.configure().dataSource(dataSource).locations("classpath:db/migration")
-                .load().migrate().migrationsExecuted);
+        var dataSource = postgresDataSource();
+        assertEquals(7, postgresMigrationsExecuted());
         manager = new DataSourceTransactionManager(dataSource);
         dsl = DSL.using(new TransactionAwareDataSourceProxy(dataSource), SQLDialect.POSTGRES);
         meters = new SimpleMeterRegistry();
@@ -63,16 +56,11 @@ class MarketKlineRepositoryIT {
         queryService = new PostgresMarketQueryService(repository);
     }
 
-    @AfterAll
-    static void stop() {
-        if (meters != null) meters.close();
-        POSTGRES.stop();
-    }
+    @org.junit.jupiter.api.AfterAll static void stop() { if (meters != null) meters.close(); }
 
     @BeforeEach
     void clear() {
         NOW.set(CLOCK);
-        dsl.deleteFrom(MARKET_KLINE).execute();
     }
 
     @Test

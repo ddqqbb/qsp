@@ -10,45 +10,25 @@ import com.qsp.QspApplication;
 import com.qsp.market.application.MarketKlineRepository;
 import com.qsp.market.application.MarketKlineWrite;
 import com.qsp.market.domain.*;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
-import org.flywaydb.core.Flyway;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import org.testcontainers.containers.PostgreSQLContainer;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest(classes = QspApplication.class)
 @ActiveProfiles("local")
-class MarketReadApiIT {
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6");
+class MarketReadApiIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant OPEN = Instant.parse("2026-10-03T12:00:00Z");
-    static { POSTGRES.start(); }
-
-    @BeforeAll static void migrate() {
-        Flyway.configure().dataSource(new DriverManagerDataSource(POSTGRES.getJdbcUrl(),
-                POSTGRES.getUsername(), POSTGRES.getPassword()))
-                .locations("classpath:db/migration").load().migrate();
-    }
-
-    @DynamicPropertySource static void database(DynamicPropertyRegistry properties) {
-        properties.add("QSP_DB_URL", POSTGRES::getJdbcUrl);
-        properties.add("QSP_DB_USERNAME", POSTGRES::getUsername);
-        properties.add("QSP_DB_PASSWORD", POSTGRES::getPassword);
-    }
-
     @Autowired WebApplicationContext context;
     @Autowired MarketKlineRepository repository;
     @Autowired DSLContext dsl;
@@ -57,7 +37,6 @@ class MarketReadApiIT {
 
     @BeforeEach void setup() {
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
-        dsl.deleteFrom(MARKET_KLINE).execute();
     }
 
     @Test void emptyDatabaseReportsNotReadyAndDoesNotBackfill() throws Exception {

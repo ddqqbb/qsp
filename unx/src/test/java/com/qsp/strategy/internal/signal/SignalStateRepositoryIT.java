@@ -7,6 +7,7 @@ import com.qsp.strategy.domain.context.SignalStateScope;
 import com.qsp.strategy.domain.signal.*;
 import com.qsp.strategy.application.*;
 import com.qsp.market.api.*;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import com.qsp.strategy.domain.indicator.*;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -19,21 +20,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.flywaydb.core.Flyway;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
 
-class SignalStateRepositoryIT {
-    private static final PostgreSQLContainer<?> DB = new PostgreSQLContainer<>("postgres:18.6");
+class SignalStateRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant T = Instant.parse("2026-10-05T00:00:00Z");
     private static JooqSignalRepository repo;
     private static TransactionTemplate tx;
@@ -41,21 +36,12 @@ class SignalStateRepositoryIT {
             UUID.fromString("00000000-0000-0000-0000-000000000001"), "BTCUSDT", "15m", ExecutionMode.LIVE, null);
 
     @BeforeAll static void start() {
-        DB.start();
-        var source = new DriverManagerDataSource(DB.getJdbcUrl(), DB.getUsername(), DB.getPassword());
-        assertEquals(7, Flyway.configure().dataSource(source).locations("classpath:db/migration")
-                .load().migrate().migrationsExecuted);
+        var source = postgresDataSource();
+        assertEquals(7, postgresMigrationsExecuted());
         repo = new JooqSignalRepository(DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES));
         tx = new TransactionTemplate(new DataSourceTransactionManager(source));
     }
 
-    @AfterAll static void stop() { DB.stop(); }
-
-    @BeforeEach void clear() {
-        var dsl = repoDsl();
-        dsl.deleteFrom(com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot.SIGNAL_SNAPSHOT).execute();
-        dsl.deleteFrom(com.qsp.infrastructure.jooq.generated.tables.SignalState.SIGNAL_STATE).execute();
-    }
 
     @Test void durableStateAndSnapshotRoundTrip() {
         var key = new SignalEvaluationKey(SCOPE, T);
@@ -278,7 +264,6 @@ class SignalStateRepositoryIT {
     }
 
     private static org.jooq.DSLContext repoDsl() {
-        var source = new DriverManagerDataSource(DB.getJdbcUrl(), DB.getUsername(), DB.getPassword());
-        return DSL.using(source, SQLDialect.POSTGRES);
+        return DSL.using(postgresDataSource(), SQLDialect.POSTGRES);
     }
 }

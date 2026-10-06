@@ -16,21 +16,20 @@ import com.qsp.strategy.domain.signal.*;
 import com.qsp.strategy.domain.version.*;
 import com.qsp.strategy.internal.signal.JooqSignalRepository;
 import com.qsp.strategy.internal.version.JooqStrategyVersionRepository;
+import com.qsp.strategy.support.StrategyFixture;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
-import org.flywaydb.core.Flyway;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-import org.testcontainers.containers.PostgreSQLContainer;
 
-class StrategyOrchestrationIT {
+class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant T = Instant.parse("2026-10-06T00:00:00Z");
     private static final Duration STEP = Duration.ofMinutes(15);
     private static final String SYMBOL = "BTCUSDT";
@@ -39,11 +38,9 @@ class StrategyOrchestrationIT {
     private static final CreatorIdentity CREATOR = new CreatorIdentity(CreatorType.HUMAN, "test");
 
     @Test void freshChainClaimAndRuntimeFailureKeepStateCoherent() throws Exception {
-        try (var db = new PostgreSQLContainer<>("postgres:18.6")) {
-            db.start();
-            var source = new DriverManagerDataSource(db.getJdbcUrl(), db.getUsername(), db.getPassword());
-            assertEquals(7, Flyway.configure().dataSource(source).locations("classpath:db/migration")
-                    .load().migrate().migrationsExecuted);
+        {
+            var source = postgresDataSource();
+            assertEquals(7, postgresMigrationsExecuted());
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             var manager = new DataSourceTransactionManager(source);
             QspClock clock = () -> T.plusSeconds(10000);
@@ -60,9 +57,8 @@ class StrategyOrchestrationIT {
             var versionRepo = new JooqStrategyVersionRepository(dsl);
             var versionUseCase = new StrategyVersionUseCase(versionRepo,
                     new StrategyVersionFactory(new StrategyValidator(calculators, evaluators)), clock, manager);
-            UUID strategyId = UUID.randomUUID();
-            versionUseCase.createStrategy(new Strategy(strategyId, "Test", "fixture", StrategyStatus.ACTIVE,
-                    Optional.empty(), T, T));
+            UUID strategyId = UUID.fromString("00000000-0000-0000-0000-0000000000b2");
+            versionUseCase.createStrategy(StrategyFixture.active(strategyId, "Test", T));
             var indicator = new IndicatorRequirement("trend", IndicatorDefinition.of(IndicatorType.EMA,
                     Map.of("period", new IndicatorParameterValue.IntegerValue(2),
                             "priceField", new IndicatorParameterValue.TokenValue("CLOSE")), "v1"), true);

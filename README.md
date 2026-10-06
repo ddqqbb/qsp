@@ -46,6 +46,8 @@ Java 根包固定为 `com.qsp`，主类为 `com.qsp.QspApplication`。
 
 `check-toolchain.sh` 会报告 Git、Java、Node、npm、Maven Wrapper、前端清单及当前执行环境的 Docker/Compose 状态。Docker socket 在受限沙箱中不可访问时，后端脚本会在 Maven 启动前以 `QSP_ENVIRONMENT_FAILURE=DOCKER_SOCKET_UNAVAILABLE` 退出；此时应申请当前用户执行权限后最多重跑一次，不要在同一受限环境反复运行。单独的浏览器 smoke 可在前端构建后用 `./scripts/npm24.sh run test:e2e` 运行，需先安装项目对应的 Playwright Chromium。CI 使用 GitHub Actions 的 `backend-quality` 与 `frontend-quality` 任务；后端使用有 Docker Engine 的 Linux runner 供 Testcontainers 独立启动 PostgreSQL，不依赖本地 Compose 或生产凭据。
 
+PostgreSQL 集成测试的共享容器仅在单个测试 JVM 内复用；每个共享库测试开始前以 FK 安全的 `TRUNCATE ... RESTART IDENTITY CASCADE` 清理业务表和事件发布表，保留 Flyway 历史。真实 Flyway 迁移仍在容器启动时执行一次，独立的新库迁移、Schema 与 jOOQ 验证测试继续使用全新容器。新增的测试 fixture 使用最小有效默认值，业务事实使用显式确定的 UUID、`Instant` 和字符串构造的 `BigDecimal`；CI 不要求跨 Maven 进程的 Testcontainers 全局复用。详见 `unx/src/test/java/com/qsp/testsupport/PostgreSqlIntegrationTestSupport.java`。
+
 本地基础设施启动与停止：
 
 ```sh

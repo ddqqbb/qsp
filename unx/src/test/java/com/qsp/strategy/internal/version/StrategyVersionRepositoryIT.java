@@ -29,6 +29,8 @@ import com.qsp.strategy.domain.version.StrategyStatus;
 import com.qsp.strategy.domain.version.StrategyValidator;
 import com.qsp.strategy.domain.version.StrategyVersionFactory;
 import com.qsp.strategy.domain.version.StrategyVersionStatus;
+import com.qsp.strategy.support.StrategyFixture;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -37,36 +39,29 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
-import org.flywaydb.core.Flyway;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-import org.testcontainers.containers.PostgreSQLContainer;
 
-class StrategyVersionRepositoryIT {
+class StrategyVersionRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant NOW = Instant.parse("2026-10-05T00:00:00Z");
     private static final CreatorIdentity CREATOR = new CreatorIdentity(CreatorType.HUMAN, "operator");
 
     @Test void postgresFreezeCloneLifecycleAndConcurrentChampion() throws Exception {
-        try (var postgres = new PostgreSQLContainer<>("postgres:18.6")) {
-            postgres.start();
-            var source = new DriverManagerDataSource(postgres.getJdbcUrl(), postgres.getUsername(),
-                    postgres.getPassword());
-            assertEquals(7, Flyway.configure().dataSource(source).locations("classpath:db/migration")
-                    .load().migrate().migrationsExecuted);
+        {
+            var source = postgresDataSource();
+            assertEquals(7, postgresMigrationsExecuted());
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             var repository = new JooqStrategyVersionRepository(dsl);
             QspClock clock = () -> NOW;
             var useCase = new StrategyVersionUseCase(repository, factory(), clock,
                     new DataSourceTransactionManager(source));
-            var strategyId = UUID.randomUUID();
-            useCase.createStrategy(new Strategy(strategyId, "Trend", "fixture", StrategyStatus.ACTIVE,
-                    Optional.empty(), NOW, NOW));
+            var strategyId = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
+            useCase.createStrategy(StrategyFixture.active(strategyId, "Trend", NOW));
             var first = create(useCase, strategyId, 9);
             assertEquals(first, repository.loadVersion(first.strategyVersionId()));
             assertEquals(1, first.version().value());

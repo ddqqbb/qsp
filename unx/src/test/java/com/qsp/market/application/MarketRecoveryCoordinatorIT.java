@@ -8,6 +8,7 @@ import com.qsp.market.api.MarketDataQuality;
 import com.qsp.market.api.MarketReadiness;
 import com.qsp.market.domain.*;
 import com.qsp.market.internal.persistence.JooqMarketKlineRepository;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -20,7 +21,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.flywaydb.core.Flyway;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -29,12 +29,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-import org.testcontainers.containers.PostgreSQLContainer;
 
-class MarketRecoveryCoordinatorIT {
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6");
+class MarketRecoveryCoordinatorIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant BASE = Instant.parse("2026-10-02T11:00:00Z");
     private static final MarketSubscription BTC = new MarketSubscription(new MarketSymbol("BTCUSDT"),
             MarketInterval.FIFTEEN_MINUTES);
@@ -47,9 +44,7 @@ class MarketRecoveryCoordinatorIT {
 
     @BeforeAll
     static void setup() {
-        POSTGRES.start();
-        var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
-        Flyway.configure().dataSource(source).locations("classpath:db/migration").load().migrate();
+        var source = postgresDataSource();
         var manager = new DataSourceTransactionManager(source);
         dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
         clock = new MutableTestQspClock(BASE.plus(Duration.ofMinutes(91)));
@@ -60,8 +55,8 @@ class MarketRecoveryCoordinatorIT {
                 event -> events.incrementAndGet(), clock);
     }
 
-    @AfterAll static void stop() { meters.close(); POSTGRES.stop(); }
-    @BeforeEach void clear() { dsl.deleteFrom(MARKET_KLINE).execute(); events.set(0); meters.clear(); }
+    @AfterAll static void stop() { meters.close(); }
+    @BeforeEach void clear() { events.set(0); meters.clear(); }
 
     @Test
     void partialPagesSurviveCoordinatorRestartAndConvergeWithoutLiveEvents() {

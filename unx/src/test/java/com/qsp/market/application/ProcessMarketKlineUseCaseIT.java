@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.market.domain.*;
 import com.qsp.market.internal.persistence.JooqMarketKlineRepository;
+import com.qsp.market.support.MarketKlineFixture;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -12,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
-import org.flywaydb.core.Flyway;
+import java.util.concurrent.atomic.AtomicLong;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -23,15 +25,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
 
-class ProcessMarketKlineUseCaseIT {
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6");
+class ProcessMarketKlineUseCaseIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant OPEN = Instant.parse("2026-10-02T00:00:00Z");
+    private static final AtomicLong NEXT_KLINE_ID = new AtomicLong();
     private static AnnotationConfigApplicationContext context;
     private static ProcessMarketKlineUseCase processor;
     private static DataSourceTransactionManager manager;
@@ -42,9 +42,7 @@ class ProcessMarketKlineUseCaseIT {
 
     @BeforeAll
     static void setup() {
-        POSTGRES.start();
-        var dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
-        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
+        var dataSource = postgresDataSource();
         manager = new DataSourceTransactionManager(dataSource);
         dsl = DSL.using(new TransactionAwareDataSourceProxy(dataSource), SQLDialect.POSTGRES);
         var meters = new SimpleMeterRegistry();
@@ -65,11 +63,9 @@ class ProcessMarketKlineUseCaseIT {
     @AfterAll
     static void stop() {
         if (context != null) context.close();
-        POSTGRES.stop();
     }
 
-    @BeforeEach
-    void clear() { dsl.deleteFrom(MARKET_KLINE).execute(); }
+    @BeforeEach void resetIds() { NEXT_KLINE_ID.set(0); }
 
     @Test
     void mapsOpenUpdateCloseDuplicateStaleAndConflictOverRealDatabase() {
@@ -139,11 +135,9 @@ class ProcessMarketKlineUseCaseIT {
     }
 
     private static MarketKlineEnvelope envelope(Instant open, String volume, KlineState state) {
-        var value = new BigDecimal(volume);
-        var one = BigDecimal.ONE;
-        var kline = new MarketKline(UUID.randomUUID(), new MarketSymbol("BTCUSDT"), MarketInterval.ONE_MINUTE,
-                open, open.plusSeconds(60), one, one, one, one, value, value, 1, value, value, state, null);
+        var kline = MarketKlineFixture.btcOneMinute(new UUID(0, NEXT_KLINE_ID.incrementAndGet()),
+                open, new BigDecimal(volume), state);
         return new MarketKlineEnvelope(kline, MarketDataSource.BINANCE, MarketDataChannel.REST,
-                open.plusSeconds(20), UUID.randomUUID().toString());
+                open.plusSeconds(20), "00000000-0000-0000-0000-0000000000c1");
     }
 }

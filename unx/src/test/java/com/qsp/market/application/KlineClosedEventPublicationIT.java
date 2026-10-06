@@ -7,7 +7,9 @@ import com.qsp.QspApplication;
 import com.qsp.common.time.QspClock;
 import com.qsp.market.api.KlineClosedEvent;
 import com.qsp.market.domain.*;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import com.qsp.market.support.ThrowingMarketMeterRegistry;
+import com.qsp.market.support.MarketKlineFixture;
 import com.qsp.market.support.ThrowingMarketMeterRegistry.Failure;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.math.BigDecimal;
@@ -17,9 +19,8 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
-import org.flywaydb.core.Flyway;
+import java.util.concurrent.atomic.AtomicLong;
 import org.jooq.DSLContext;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +30,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -39,30 +39,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.qsp.strategy.api.StrategyDecisionCreatedEvent;
 import com.qsp.strategy.domain.context.ExecutionMode;
 import com.qsp.strategy.domain.decision.DecisionType;
-import org.testcontainers.containers.PostgreSQLContainer;
 
 @SpringBootTest(classes = {QspApplication.class, KlineClosedEventPublicationIT.Fixture.class},
         webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("local")
-class KlineClosedEventPublicationIT {
+class KlineClosedEventPublicationIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant OPEN = Instant.parse("2026-10-02T00:00:00Z");
     private static final Instant OCCURRED = Instant.parse("2026-10-02T00:02:00Z");
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6");
-
-    static { POSTGRES.start(); }
-
-    @BeforeAll
-    static void migrate() {
-        Flyway.configure().dataSource(new DriverManagerDataSource(POSTGRES.getJdbcUrl(),
-                POSTGRES.getUsername(), POSTGRES.getPassword()))
-                .locations("classpath:db/migration").load().migrate();
-    }
+    private static final AtomicLong NEXT_KLINE_ID = new AtomicLong();
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry properties) {
-        properties.add("QSP_DB_URL", POSTGRES::getJdbcUrl);
-        properties.add("QSP_DB_USERNAME", POSTGRES::getUsername);
-        properties.add("QSP_DB_PASSWORD", POSTGRES::getPassword);
         properties.add("spring.modulith.events.jdbc.schema-initialization.enabled", () -> "false");
     }
 
@@ -77,9 +64,8 @@ class KlineClosedEventPublicationIT {
 
     @BeforeEach
     void clear() {
+        NEXT_KLINE_ID.set(0);
         listener.reset();
-        jdbc.update("DELETE FROM EVENT_PUBLICATION");
-        dsl.deleteFrom(MARKET_KLINE).execute();
     }
 
     @Test
@@ -222,9 +208,8 @@ class KlineClosedEventPublicationIT {
     }
 
     private static MarketKlineEnvelope envelope(Instant open, KlineState state, BigDecimal volume) {
-        var one = BigDecimal.ONE;
-        var kline = new MarketKline(UUID.randomUUID(), new MarketSymbol("BTCUSDT"), MarketInterval.ONE_MINUTE,
-                open, open.plusSeconds(60), one, one, one, one, volume, volume, 1, volume, volume, state, null);
+        var kline = MarketKlineFixture.btcOneMinute(new UUID(0, NEXT_KLINE_ID.incrementAndGet()),
+                open, volume, state);
         return new MarketKlineEnvelope(kline, MarketDataSource.BINANCE, MarketDataChannel.REST,
                 open.plusSeconds(20), CORRELATION);
     }

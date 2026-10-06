@@ -20,6 +20,7 @@ import com.qsp.strategy.domain.decision.StrategyDecision;
 import com.qsp.strategy.domain.decision.StrategyEvaluationKey;
 import com.qsp.strategy.domain.decision.StrategyEvaluationResult;
 import com.qsp.strategy.domain.decision.StrategyEvaluationStatus;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -47,7 +48,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.testcontainers.containers.PostgreSQLContainer;
 
-class StrategyEvaluationRepositoryIT {
+class StrategyEvaluationRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant TIME = Instant.parse("2026-10-05T00:00:00Z");
     private static final UUID VERSION = UUID.fromString("00000000-0000-0000-0000-000000000011");
     private static final UUID SNAPSHOT = UUID.fromString("00000000-0000-0000-0000-000000000012");
@@ -72,10 +73,8 @@ class StrategyEvaluationRepositoryIT {
     }
 
     @Test void claimReuseFailureConcurrentCommitAndQueryUsePostgres() throws Exception {
-        try (var postgres = new PostgreSQLContainer<>("postgres:18.6")) {
-            postgres.start();
-            var source = new DriverManagerDataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
-            Flyway.configure().dataSource(source).locations("classpath:db/migration").load().migrate();
+        {
+            var source = postgresDataSource();
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             fixture(dsl);
             var repository = new JooqStrategyEvaluationRepository(dsl);
