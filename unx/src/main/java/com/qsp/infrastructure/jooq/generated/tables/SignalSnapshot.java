@@ -7,6 +7,7 @@ package com.qsp.infrastructure.jooq.generated.tables;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState.SignalStatePath;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision.StrategyDecisionPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.SignalSnapshotRecord;
 
 import java.math.BigDecimal;
@@ -157,6 +158,15 @@ public class SignalSnapshot extends TableImpl<SignalSnapshotRecord> {
             _signalState = new SignalStatePath(this, Keys.SIGNAL_SNAPSHOT__SIGNAL_SNAPSHOT_SCOPE_FK, null);
 
         return _signalState;
+    }
+
+    private transient StrategyDecisionPath _strategyDecision;
+
+    public StrategyDecisionPath strategyDecision() {
+        if (_strategyDecision == null)
+            _strategyDecision = new StrategyDecisionPath(this, null, Keys.STRATEGY_DECISION__STRATEGY_DECISION_SIGNAL_FK.getInverseKey());
+
+        return _strategyDecision;
     }
 
     @Override

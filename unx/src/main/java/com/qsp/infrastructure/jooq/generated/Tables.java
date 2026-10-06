@@ -11,6 +11,8 @@ import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
 
 
@@ -30,6 +32,10 @@ public class Tables {
     public static final Strategy STRATEGY = Strategy.STRATEGY;
 
     public static final StrategyConfigSnapshot STRATEGY_CONFIG_SNAPSHOT = StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT;
+
+    public static final StrategyDecision STRATEGY_DECISION = StrategyDecision.STRATEGY_DECISION;
+
+    public static final StrategyEvaluation STRATEGY_EVALUATION = StrategyEvaluation.STRATEGY_EVALUATION;
 
     public static final StrategyVersion STRATEGY_VERSION = StrategyVersion.STRATEGY_VERSION;
 }

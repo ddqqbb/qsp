@@ -31,7 +31,7 @@ class PostgresInfrastructureIT {
                     .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
                     .locations("classpath:db/migration")
                     .load();
-            assertEquals(5, flyway.migrate().migrationsExecuted);
+            assertEquals(6, flyway.migrate().migrationsExecuted);
             assertTrue(flyway.validateWithResult().validationSuccessful);
 
             try (var connection = DriverManager.getConnection(
@@ -45,7 +45,7 @@ class PostgresInfrastructureIT {
                 assertEquals("001", history.getVersion());
                 assertNotNull(history.getChecksum());
                 assertTrue(history.getSuccess());
-                assertEquals(5, dsl.selectCount().from(FLYWAY_SCHEMA_HISTORY).fetchOne(0, int.class));
+                assertEquals(6, dsl.selectCount().from(FLYWAY_SCHEMA_HISTORY).fetchOne(0, int.class));
 
                 dsl.execute("CREATE TEMP TABLE persistence_probe (id UUID PRIMARY KEY, observed_at TIMESTAMPTZ NOT NULL, precise_value NUMERIC NOT NULL) ON COMMIT PRESERVE ROWS");
                 var transactions = new TransactionTemplate(

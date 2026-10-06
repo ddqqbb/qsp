@@ -11,6 +11,8 @@ import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
 
 import java.util.Arrays;
@@ -43,6 +45,10 @@ public class Public extends SchemaImpl {
 
     public final StrategyConfigSnapshot STRATEGY_CONFIG_SNAPSHOT = StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT;
 
+    public final StrategyDecision STRATEGY_DECISION = StrategyDecision.STRATEGY_DECISION;
+
+    public final StrategyEvaluation STRATEGY_EVALUATION = StrategyEvaluation.STRATEGY_EVALUATION;
+
     public final StrategyVersion STRATEGY_VERSION = StrategyVersion.STRATEGY_VERSION;
 
     private Public() {
@@ -65,6 +71,8 @@ public class Public extends SchemaImpl {
             SignalState.SIGNAL_STATE,
             Strategy.STRATEGY,
             StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT,
+            StrategyDecision.STRATEGY_DECISION,
+            StrategyEvaluation.STRATEGY_EVALUATION,
             StrategyVersion.STRATEGY_VERSION
         );
     }

@@ -9,6 +9,7 @@ import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy.StrategyPath;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot.StrategyConfigSnapshotPath;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation.StrategyEvaluationPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.StrategyVersionRecord;
 
 import java.time.OffsetDateTime;
@@ -174,6 +175,15 @@ public class StrategyVersion extends TableImpl<StrategyVersionRecord> {
             _strategy = new StrategyPath(this, Keys.STRATEGY_VERSION__STRATEGY_VERSION_STRATEGY_ID_FKEY, null);
 
         return _strategy;
+    }
+
+    private transient StrategyEvaluationPath _strategyEvaluation;
+
+    public StrategyEvaluationPath strategyEvaluation() {
+        if (_strategyEvaluation == null)
+            _strategyEvaluation = new StrategyEvaluationPath(this, null, Keys.STRATEGY_EVALUATION__STRATEGY_EVALUATION_STRATEGY_VERSION_ID_FKEY.getInverseKey());
+
+        return _strategyEvaluation;
     }
 
     @Override

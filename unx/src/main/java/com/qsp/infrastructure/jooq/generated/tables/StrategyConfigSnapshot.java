@@ -6,6 +6,7 @@ package com.qsp.infrastructure.jooq.generated.tables;
 
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
+import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation.StrategyEvaluationPath;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion.StrategyVersionPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.StrategyConfigSnapshotRecord;
 
@@ -145,6 +146,15 @@ public class StrategyConfigSnapshot extends TableImpl<StrategyConfigSnapshotReco
             _strategyVersion = new StrategyVersionPath(this, Keys.STRATEGY_CONFIG_SNAPSHOT__STRATEGY_CONFIG_SNAPSHOT_STRATEGY_VERSION_ID_FKEY, null);
 
         return _strategyVersion;
+    }
+
+    private transient StrategyEvaluationPath _strategyEvaluation;
+
+    public StrategyEvaluationPath strategyEvaluation() {
+        if (_strategyEvaluation == null)
+            _strategyEvaluation = new StrategyEvaluationPath(this, null, Keys.STRATEGY_EVALUATION__STRATEGY_EVALUATION_SNAPSHOT_FK.getInverseKey());
+
+        return _strategyEvaluation;
     }
 
     @Override

@@ -50,10 +50,11 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 | M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W06 / W09 | OPEN；W02 Builder 当前仅按 Calculator minimumBars 加载，W03-B01 EMA/RSI/MACD 与 B02 ATR 对额外连续历史会递推。后续 Strategy 评估编排需冻结加载深度/起点并做 Live/回测同输入回归；纯 Calculator 的同输入结果已固定 |
 | M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | CLOSED；W04-B02 已获 Human ACCEPTED，PostgreSQL 范围行锁、单调状态、重复/冲突及恢复隔离已验证；后续 W08 消费者仍须尊重 freshEdge |
 | M3-EVAL-01 | 重复评估竞态 | W07-B02 | OPEN；自然键幂等待实现 |
+| M3-EVAL-02 | B01 只写入已完成事实集，尚无同键认领/复用、FAILED 受控重试或提交后事件；直接重复调用会被唯一键拒绝 | W07-B02 | OPEN；V006 已提供非空六维唯一约束与原子事实集事务，B02 须补应用并发/事件语义，不可把唯一约束误报为完整幂等流程 |
 | M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |
 | M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | MITIGATED；B02 固定 UTF-8/V1 JSON、BigDecimal 规范化及 SHA-256，PostgreSQL 冻结往返与回归已验证；当前 V1 StrategyConfig 无独立算法字段，ConfigHash 仅区分 schemaVersion，未来新增字段须显式 schema 修订和回归 |
 | M3-VERSION-01 | 当前生产 Signal evaluator 注册表为空，尚无可冻结的真实规则定义 | W06 / 后续规则批次 | OPEN；B02 明确拒绝未注册 evaluator，集成测试仅使用确定性测试规则；不得借 Candidate 冻结虚构生产 Signal 规则 |
-| M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W07 / W09 | OPEN；W06-B01 仅实现纯决策且不分配 Evaluation 身份或 revision；W07 持久化绑定与 W09 重放验证仍待实现 |
+| M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W07 / W09 | PARTIALLY MITIGATED；W07-B01 每个持久 Evaluation 绑定既有 build-info sourceRevision，无法获取时明确 UNKNOWN；W09 仍须验证相同冻结输入与 RuntimeRevision 的重放等价性 |
 | M3-CONTEXT-01 | 上下文混入未来数据 | W01-B01 / W09 | MITIGATED；本批验证指标/信号 as-of、Position openedAt 和 Market 时间；未来新增事实须扩展校验 |
-| M3-EVIDENCE-01 | 决策证据膨胀或调用方写入不应持久化的内容 | W07-B02 | OPEN；W01-B02 已限定为不可变、按键排序的文本/BigDecimal/布尔事实，未引入完整 Context/历史数组。后续事实生产者须限制字段、大小及敏感信息，W07-B02 验证持久化边界 |
+| M3-EVIDENCE-01 | 决策证据膨胀或调用方写入不应持久化的内容 | W07-B02 | PARTIALLY MITIGATED；W07-B01 固定类型化事实、v1 schema、4096 UTF-8 字节写前拒绝、BigDecimal 十进制字符串；仍须由未来事实生产者防止将敏感文本填入允许的文本字段，B02 须复用边界校验 |
 | M3-EXIT-01 | W05 冻结的 TrailingProfit 定义只有 activationRate/drawdownRate，缺少 QSP-05F/15G 完整退出所需 minimumExitProfitRate/requireSellSignal；M3 无权凭空生成安全的 trailing SELL | M4-W08-B02 / 正式定义修订 | OPEN；W06-B02 仅用调用方预计算 currentNetProfitRate 与 highestProfitRate 产生目标明确的 HOLD/状态原因，不更新峰值、不创建 trailing SELL。后续正式冻结定义和 M4 估值/峰值权威建立后补完整语义；不得让 W07/W08 把 TRAILING_ACTIVE 当 SELL |

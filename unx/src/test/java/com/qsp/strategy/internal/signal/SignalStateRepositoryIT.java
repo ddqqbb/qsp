@@ -43,7 +43,7 @@ class SignalStateRepositoryIT {
     @BeforeAll static void start() {
         DB.start();
         var source = new DriverManagerDataSource(DB.getJdbcUrl(), DB.getUsername(), DB.getPassword());
-        assertEquals(5, Flyway.configure().dataSource(source).locations("classpath:db/migration")
+        assertEquals(6, Flyway.configure().dataSource(source).locations("classpath:db/migration")
                 .load().migrate().migrationsExecuted);
         repo = new JooqSignalRepository(DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES));
         tx = new TransactionTemplate(new DataSourceTransactionManager(source));
