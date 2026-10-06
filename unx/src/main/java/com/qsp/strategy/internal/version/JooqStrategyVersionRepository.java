@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Objects;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -48,6 +49,11 @@ public final class JooqStrategyVersionRepository implements StrategyVersionRepos
     @Override public Optional<Strategy> findStrategy(UUID id) {
         var row = dsl.selectFrom(STRATEGY).where(STRATEGY.ID.eq(id)).fetchOne();
         return Optional.ofNullable(row).map(JooqStrategyVersionRepository::strategy);
+    }
+
+    @Override public List<Strategy> listStrategies() {
+        return dsl.selectFrom(STRATEGY).orderBy(STRATEGY.ID).fetch().stream()
+                .map(JooqStrategyVersionRepository::strategy).toList();
     }
 
     private static Strategy strategy(com.qsp.infrastructure.jooq.generated.tables.records.StrategyRecord row) {

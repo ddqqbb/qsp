@@ -112,9 +112,10 @@ public final class SaveStrategyEvaluationUseCase {
             } catch (RuntimeException failure) {
                 var code = failureCode(failure);
                 repository.fail(started.evaluationId(), code, clock.now());
-                LOG.error("Strategy evaluation failed evaluationId={} strategyVersionId={} failureCode={} "
-                                + "exceptionClass={} stack={}", started.evaluationId(), key.strategyVersionId(),
-                        code, failure.getClass().getName(), java.util.Arrays.toString(failure.getStackTrace()));
+                LOG.error("Strategy evaluation failed evaluationId={} strategyVersionId={} correlationId={} "
+                                + "failureCode={} exceptionClass={} stack={}", started.evaluationId(),
+                        key.strategyVersionId(), correlationId, code, failure.getClass().getName(),
+                        java.util.Arrays.toString(failure.getStackTrace()));
                 var fact = repository.findById(started.evaluationId()).orElseThrow();
                 publishEvaluation(fact, correlationId);
                 afterCommit(() -> observation.evaluation(key.executionMode(), StrategyEvaluationStatus.FAILED));
@@ -174,6 +175,7 @@ public final class SaveStrategyEvaluationUseCase {
     }
 
     private static StrategyEvaluationFailureCode failureCode(RuntimeException failure) {
+        if (failure instanceof StaleSignalEvaluationException) return StrategyEvaluationFailureCode.INPUT_NOT_READY;
         if (failure instanceof InvalidStrategyContextException) return StrategyEvaluationFailureCode.INVALID_CONTEXT;
         if (failure instanceof StrategyCalculationFailureException) return StrategyEvaluationFailureCode.CALCULATION_FAILED;
         if (failure instanceof InvalidStrategyResultException) return StrategyEvaluationFailureCode.DEFINITION_INVALID;

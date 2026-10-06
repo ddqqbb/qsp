@@ -93,6 +93,7 @@ class KlineClosedEventPublicationIT {
         assertEquals(1, dsl.fetchCount(MARKET_KLINE));
         assertEquals("CLOSED", dsl.select(MARKET_KLINE.STATE).from(MARKET_KLINE).fetchOne(MARKET_KLINE.STATE));
         assertEquals(1, publicationCount());
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM EVENT_PUBLICATION", Integer.class));
         assertEquals(1, listener.count());
         var event = listener.first();
         assertNotNull(event.eventId());
@@ -105,6 +106,7 @@ class KlineClosedEventPublicationIT {
         assertFalse(processor.process(envelope(OPEN, KlineState.CLOSED), KlineProcessingPolicy.LIVE)
                 .closedEventCreated());
         assertEquals(1, publicationCount());
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM EVENT_PUBLICATION", Integer.class));
     }
 
     @Test
@@ -144,7 +146,8 @@ class KlineClosedEventPublicationIT {
                 .closedEventCreated());
         assertEquals(1, dsl.fetchCount(MARKET_KLINE));
         assertEquals(1, publicationCount());
-        assertNotEquals("COMPLETED", jdbc.queryForObject("SELECT status FROM EVENT_PUBLICATION", String.class));
+        assertNotEquals("COMPLETED", jdbc.queryForObject("SELECT status FROM EVENT_PUBLICATION "
+                + "WHERE listener_id LIKE '%KlineClosedEventPublicationIT%'", String.class));
     }
 
     @Test
@@ -208,7 +211,8 @@ class KlineClosedEventPublicationIT {
     }
 
     private int publicationCount() {
-        return jdbc.queryForObject("SELECT count(*) FROM EVENT_PUBLICATION", Integer.class);
+        return jdbc.queryForObject("SELECT count(*) FROM EVENT_PUBLICATION "
+                + "WHERE listener_id LIKE '%KlineClosedEventPublicationIT%'", Integer.class);
     }
 
     private static final String CORRELATION = "00000000-0000-0000-0000-000000000001";

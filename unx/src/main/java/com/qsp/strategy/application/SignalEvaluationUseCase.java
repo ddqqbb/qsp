@@ -8,7 +8,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Application transaction owns the durable state transition; domain calculation stays pure. */
 public class SignalEvaluationUseCase {
@@ -49,8 +51,16 @@ public class SignalEvaluationUseCase {
 
     @Transactional
     public SignalAdvanceResult evaluate(Input input, Mode mode) {
+        return evaluateThenCommit(input, mode, Function.identity());
+    }
+
+    /** Caller validates the pure Runtime result while the scope is locked, before any state write. */
+    public <T> T evaluateThenCommit(Input input, Mode mode, Function<SignalAdvanceResult, T> beforeWrite) {
         Objects.requireNonNull(input);
         Objects.requireNonNull(mode);
+        Objects.requireNonNull(beforeWrite);
+        if (!TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("Signal evaluation requires caller transaction");
         SignalSnapshot calculated = engine.evaluate(input.context(), input.definition());
         SignalEvaluationKey key = new SignalEvaluationKey(input.scope(), calculated.asOfKlineOpenTime());
         Instant at = clock.now();
@@ -59,12 +69,14 @@ public class SignalEvaluationUseCase {
         if (stored.isPresent()) {
             if (!sameCalculation(calculated, stored.get().snapshot()))
                 throw new SignalEvaluationConflictException();
-            return observed(new SignalAdvanceResult(SignalAdvanceResult.Outcome.DUPLICATE_SAME_AS_OF,
+            var duplicate = observed(new SignalAdvanceResult(SignalAdvanceResult.Outcome.DUPLICATE_SAME_AS_OF,
                     stored.get().snapshot(), false), mode, calculated.status());
+            return beforeWrite.apply(duplicate);
         }
         if (previous.isPresent() && !key.asOfKlineOpenTime().isAfter(previous.get().lastAsOf()))
-            return observed(new SignalAdvanceResult(SignalAdvanceResult.Outcome.STALE_SIGNAL_EVALUATION,
-                    null, false), mode, calculated.status());
+            return beforeWrite.apply(observed(new SignalAdvanceResult(
+                    SignalAdvanceResult.Outcome.STALE_SIGNAL_EVALUATION,
+                    null, false), mode, calculated.status()));
         SignalSnapshot accepted;
         if (calculated.status() == SignalCalculationStatus.READY) {
             Optional<SignalState> priorState = previous.map(SignalStateStore.Current::state);
@@ -77,14 +89,16 @@ public class SignalEvaluationUseCase {
                     calculated.componentScores(), calculated.evidence(), Optional.empty(), Optional.empty(),
                     calculated.definitionHash(), Optional.of(at));
         }
+        var result = new SignalAdvanceResult(calculated.status() != SignalCalculationStatus.READY
+                ? SignalAdvanceResult.Outcome.AUDIT_ONLY : previous.isEmpty()
+                ? SignalAdvanceResult.Outcome.FIRST_ACCEPTED : SignalAdvanceResult.Outcome.ADVANCED,
+                accepted, mode == Mode.FRESH && accepted.signalEdge().orElse(SignalEdge.NONE) != SignalEdge.NONE);
+        T value = beforeWrite.apply(result);
         snapshots.insert(key, accepted, mode == Mode.RECOVERY);
         if (calculated.status() == SignalCalculationStatus.READY)
             states.advance(input.scope(), key.asOfKlineOpenTime(), calculated.signalState().orElseThrow(), at);
-        return observed(new SignalAdvanceResult(calculated.status() != SignalCalculationStatus.READY
-                ? SignalAdvanceResult.Outcome.AUDIT_ONLY : previous.isEmpty()
-                ? SignalAdvanceResult.Outcome.FIRST_ACCEPTED : SignalAdvanceResult.Outcome.ADVANCED,
-                accepted, mode == Mode.FRESH && accepted.signalEdge().orElse(SignalEdge.NONE) != SignalEdge.NONE),
-                mode, calculated.status());
+        observed(result, mode, calculated.status());
+        return value;
     }
 
     private SignalAdvanceResult observed(SignalAdvanceResult result, Mode mode, SignalCalculationStatus status) {

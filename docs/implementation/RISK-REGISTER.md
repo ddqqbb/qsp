@@ -47,11 +47,12 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 |---|---|---|---|
 | M3-IND-01 | 指标公式漂移 | W03 / W09 | OPEN；W03-B01/B02 已固定全部 11 种初始指标公式与数值回归；W09 跨版本重放仍待完成 |
 | M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；W02-B02 已建立 MathContext(34, HALF_EVEN) 项目政策；W03-B01/B02 已验证 11 种公式及零边界，W06 仍待验证 |
-| M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W06 / W09 | OPEN；W02 Builder 当前仅按 Calculator minimumBars 加载，W03-B01 EMA/RSI/MACD 与 B02 ATR 对额外连续历史会递推。后续 Strategy 评估编排需冻结加载深度/起点并做 Live/回测同输入回归；纯 Calculator 的同输入结果已固定 |
+| M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W09 | OPEN；W08-B01 正式 LIVE 编排固定为各 Calculator 所需最大最小历史深度及对应起点，无额外早期 Kline。EMA/RSI/MACD/ATR 对额外历史仍会递推；W09 必须证明回放采用同一窗口与输入，否则 asOf 值可能漂移 |
 | M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | CLOSED；W04-B02 已获 Human ACCEPTED，PostgreSQL 范围行锁、单调状态、重复/冲突及恢复隔离已验证；后续 W08 消费者仍须尊重 freshEdge |
 | M3-EVAL-01 | 重复评估竞态 | W07-B02 | CLOSED / 待 Human Review；PostgreSQL 事务级完整键锁、锁后重查和 V006 唯一键已在双线程同键 BUY 测试验证，单 Evaluation/Decision 集合 |
 | M3-EVAL-02 | B01 只写入已完成事实集，尚无同键认领/复用、FAILED 受控重试或提交后事件；直接重复调用会被唯一键拒绝 | W07-B02 | CLOSED / 待 Human Review；B02 补应用 claim/reuse、终态 FAILED 不自动重试、安全 failureCode 与事务事件；保留 B01 原始缺口历史。显式受控重试尝试模型未引入，未来如需实现须另立批次 |
-| M3-EVAL-03 | W08 若在 B02 的延迟结果回调内先写 SignalState 后执行可能失败的 Runtime，可能把部分 Signal 转换随 FAILED Evaluation 提交；外部 I/O 还可能拉长事务 | W08-B01 | OPEN；W08 须在持有 EvaluationKey 锁的同一事务中协调 scope 锁、纯 Runtime 计算与 SignalSnapshot/state 写入，可能失败的纯计算先于状态写入；外部 Market 读取在事务外完成，并以重复事件集成测试验证一个 fresh BUY |
+| M3-EVAL-03 | W08 若在 B02 的延迟结果回调内先写 SignalState 后执行可能失败的 Runtime，可能把部分 Signal 转换随 FAILED Evaluation 提交；外部 I/O 还可能拉长事务 | W08-B01 | CLOSED / 待 Human Review；W08-B01 将 Market 准备放在写事务外，EvaluationKey 与 Signal scope 锁后先纯计算和 Runtime 校验、后写 SignalSnapshot/state 与 Evaluation/Decision；PostgreSQL 并发 RED→GREEN、Runtime 失败基线不推进及完整 verify 已验证 |
+| M3-PORTFOLIO-01 | M3 的 PortfolioContext 需要非空财务数值，尚无 M4 权威适配器 | M4 | OPEN；W08-B01 生产 provider 返回 unavailable，READY 全链在正常 Runtime 前返回明确 PORTFOLIO_UNAVAILABLE；BUY 端到端仅测试 fixture。M4 接入真实只读上下文后才能打开生产完整链，不得填虚构零值或资本额 |
 | M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | OPEN；恢复重建安全待实现 |
 | M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | MITIGATED；B02 固定 UTF-8/V1 JSON、BigDecimal 规范化及 SHA-256，PostgreSQL 冻结往返与回归已验证；当前 V1 StrategyConfig 无独立算法字段，ConfigHash 仅区分 schemaVersion，未来新增字段须显式 schema 修订和回归 |
 | M3-VERSION-01 | 当前生产 Signal evaluator 注册表为空，尚无可冻结的真实规则定义 | W06 / 后续规则批次 | OPEN；B02 明确拒绝未注册 evaluator，集成测试仅使用确定性测试规则；不得借 Candidate 冻结虚构生产 Signal 规则 |
