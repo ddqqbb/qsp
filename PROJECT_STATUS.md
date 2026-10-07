@@ -65,7 +65,7 @@ M3-W02-B01 Accepted Revision: `52d3d24`（Human Review PASS；已提交推送；
 M3-W02-B02 Accepted Revision: `a49db0c`（Human Review PASS；已提交推送；远端 CI green 由本批交接确认；W02 ACCEPTED）
 M2 Historical Working Tree: Attempt 3 入口 `HEAD=origin/main=c3245a8`，干净；退出批仅更新实施证据及跟踪文档。Human Review 后本次跟踪入口 HEAD `1a6969b` 为纯文档提交，受审源码仍为 `c3245a8`。
 
-Accepted Milestones: M0（Human；revision 61c58ba7b5e43cbe5a4340204e8be04477baf58c）；M1（Human；revision 45cc5989d4419c85abe7265ceb860e3575948e2b）；M2（Human Milestone Review PASS；受审源码 `c3245a8`）
+Accepted Milestones: M0（Human；revision 61c58ba7b5e43cbe5a4340204e8be04477baf58c）；M1（Human；revision 45cc5989d4419c85abe7265ceb860e3575948e2b）；M2（Human Milestone Review PASS；受审源码 `c3245a8`）；M3（Human post-merge ACCEPTED；main `85a6b1223ace6d5b07cd21e6574f28b8a214788b`；CI #73 SUCCESS）
 Blocked: M2 无未解决退出阻断；Attempt 1/2 的 REWORK_REQUIRED 作为历史证据保留。有界限制及后续责任仍见完成报告和风险登记。
 M2 Historical Verification: 2026-10-03 — Attempt 3 当前 HEAD `c3245a8`，Java 25.0.3、Maven Wrapper 3.9.14；获准当前用户环境新鲜 `./mvnw verify` Surefire 164/164、Failsafe 55/55，0 failure/error/skip，含 PostgreSQL 18.6 空库迁移与 Flyway validate、jOOQ、Spring Modulith。默认 Java 8 与受限沙箱失败均按 ENVIRONMENT_FAILURE 保留，见 M2-COMPLETION-REPORT。
 Review: M1 Human Review PASS，正式 ACCEPTED revision `45cc5989d4419c85abe7265ceb860e3575948e2b`。M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW；环境与失败历史不变。
