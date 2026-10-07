@@ -1,11 +1,11 @@
 # QSP Project Status
 
 Current Milestone: M3 — Deterministic Strategy Runtime
-State: IN_PROGRESS（M2 Human ACCEPTED；M3 尚未 Milestone Review）
-Current Work Unit: M3-EXIT — Milestone Exit Review
-Current Batch: M3-EXIT-B01 — Milestone Exit Review (Issue #7)
-DEVX Side-track: DEVX-QSP-AUTO-B01 (Issue #1) — merged; main CI green.
-Batch Status: COMPLETED_READY_FOR_REVIEW（Issue #7；入口 `main=origin/main=fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`；W09-B02 Human ACCEPTED，main CI #66 green / closed；初次 Human Milestone Review 对证据/跟踪返回 REWORK_REQUIRED，已在同一 PR 修正并保留历史；干净后端与定向验证 PASS，详见 WORK-UNIT-LOG；新 head CI 结果以 PR #8 GitHub Actions 为准，M3 尚未获 Human Milestone Review）
+State: ACCEPTED（Human post-merge record；M3-EXIT-B01 ACCEPTED；main `85a6b1223ace6d5b07cd21e6574f28b8a214788b`，CI #73 SUCCESS）
+Current Work Unit: DEVX-QSP-HARDEN — Final Verification / Tracking Consistency Guard
+Current Batch: DEVX-QSP-HARDEN-B01 — Issue #9
+DEVX Side-track: DEVX-QSP-HARDEN-B01 (Issue #9) — COMPLETED_READY_FOR_REVIEW；M4 NOT_STARTED.
+Batch Status: COMPLETED_READY_FOR_REVIEW（Issue #9；M3 post-merge acceptance normalized；Human Review pending）
 M3 Base Revision: `d9da1d3`（含 M2 受审源码 `c3245a8` 及验收后跟踪；入口 `main=origin/main`，工作树干净；远端 CI green 由 Human 交接确认）
 M3 Latest Verification: 2026-10-05，M3-W03-B01 Java 25.0.3；定向公式/Engine/Registry/Builder/架构 PASS；最终源码在当前用户环境 `./mvnw test` 203/203、`./mvnw verify` Surefire 203/203 + Failsafe 55/55 PASS，含 M2、Flyway、jOOQ、Modulith，日志 `/tmp/qsp-m3-w03-b01-test-final.log`、`/tmp/qsp-m3-w03-b01-verify-final.log`。受限沙箱完整 test 的 socket/Mockito 1 failure/18 errors 归类 ENVIRONMENT_FAILURE，当前用户环境重跑通过。
 M3-W03-B02 Verification: 2026-10-05，Java 25；六种新公式、11 指标生产 Registry/Engine、B01/W02/W01/M2 与架构定向 PASS；最终源码当前用户权限 `./mvnw test` 211/211、`./mvnw verify` Surefire 211/211 + Failsafe 55/55 PASS，含 PostgreSQL 18.6/Flyway V001–V003、jOOQ、Modulith；日志 `/tmp/qsp-m3-w03-b02-test-final.log`、`/tmp/qsp-m3-w03-b02-verify-final.log`。受限沙箱首次全量 test 的 socket/Mockito 1 failure/18 errors 归类 ENVIRONMENT_FAILURE，日志 `/tmp/qsp-m3-w03-b02-test.log`。
@@ -79,9 +79,13 @@ Known Limitations:
 - PostgreSQL 18.6 / Redis 8.10.2 Compose 已验证，当前容器按 W04 规范停止，PostgreSQL 本地命名卷保留。
 - W01–W06 的模块、QspClock、DecimalString、Flyway/jOOQ、Servlet 请求上下文与错误基线继续通过回归。W07 完成 PostgreSQL `LOCAL_ATOMIC` HTTP 幂等；`DOMAIN_RECOVERABLE` 和 `EXTERNAL_AMBIGUOUS` 仅定义契约，不执行或恢复。Actor/RBAC、业务命令 Endpoint、OpenAPI 与后续持久清理尚未引入。
 
-M3-W01–W09 已获 Human ACCEPTED，验收源码与历史见 WORK-QUEUE；W09-B01 受审 head `fad6655cd4c2123f72f354018c59504fe42f4d93`，合入 main `47b2de1d6fd924fc39641cb92d0fee5291a24f28`，main CI #61 green / closed；W09-B02 受审 head `3c90746e66688ae4c51b1f5ce5b66090971dad32`，合入 main `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed。M3-EXIT-B01 为 Issue #7 当前批，M3 仍 IN_PROGRESS，M4 未启动。
+M3-W01–W09 已获 Human ACCEPTED，验收源码与历史见 WORK-QUEUE；W09-B01 受审 head `fad6655cd4c2123f72f354018c59504fe42f4d93`，合入 main `47b2de1d6fd924fc39641cb92d0fee5291a24f28`，main CI #61 green / closed；W09-B02 受审 head `3c90746e66688ae4c51b1f5ce5b66090971dad32`，合入 main `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed。M3-EXIT-B01 已由 Issue #7／PR #8 post-merge Human record 确认 ACCEPTED；M3 ACCEPTED，M4 NOT_STARTED。当前批为 DEVX Issue #9。
 
 执行队列以 [WORK-QUEUE](docs/implementation/WORK-QUEUE.md) 为准；
 验证明细见 [WORK-UNIT-LOG](docs/implementation/WORK-UNIT-LOG.md)。
 退出报告见 [M1-COMPLETION-REPORT](docs/implementation/M1-COMPLETION-REPORT.md)。
 M2 退出审查见 [M2-COMPLETION-REPORT](docs/implementation/M2-COMPLETION-REPORT.md)。
+
+Post-merge M3 acceptance: Issue #7 / PR #8 已合入 main `85a6b1223ace6d5b07cd21e6574f28b8a214788b`，CI #73 SUCCESS；Human record 确认 M3-EXIT-B01=ACCEPTED、M3=ACCEPTED。历史 M3 Completion Report 的审查前结论原样保留；当前 DEVX Issue #9 待 Human Review，M4=NOT_STARTED。
+DEVX-QSP-HARDEN-B01 Initial Verification（历史证据）: 2026-10-07，初版 17/17 脚本夹具 PASS；tracking T01–T12 PASS；获准当前用户 `scripts/verify-all.sh` PASS（clean backend Surefire 261/261、Failsafe 80/80；frontend lint/typecheck/Vitest 2/2/build/dist integrity）。受限 Docker socket 与 Node 子进程 EPERM 为 ENVIRONMENT_FAILURE；当时 PR CI 待 Human Review 检查。
+DEVX-QSP-HARDEN-B01 Evidence Rework Verification（当前候选）: 2026-10-07，在 `70d2f80ccc8c77caecdb89bcbd96d7d5803cf8d4` 的 checker/fixture 源码上，当前用户环境重跑 `scripts/test-project-tracking.sh`：20/20 PASS、0 fail/skip；新增 M4 普通工作批次与 PR #8 错标回归均 PASS。该源码的 PR #10 CI #76（push）与 #77（pull_request）均 SUCCESS，backend-quality/frontend-quality 全部通过。证据修订仅涉及本文件和 WORK-UNIT-LOG；最终证据提交的 CI 以 PR #10 新运行结果为准。M3 ACCEPTED，M4 NOT_STARTED。

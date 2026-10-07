@@ -1,7 +1,7 @@
 # QSP Milestone Plan
 
 本文件简洁投影 QSP-15A 的里程碑顺序；M0/M1 的执行范围分别见 QSP-15C/QSP-15D，不改变正式语义。
-当前 Milestone：M3，IN_PROGRESS；M2 Human Milestone Review PASS，正式 ACCEPTED 的受审源码为 `c3245a8`；M2-EXIT-B01=ACCEPTED。M2-W01 至 M2-W08 与 M2-REWORK-B01/B02 均获 Human ACCEPTED。M2-EXIT-B01 Attempt 1 在源码 `0246fd9` 上发现 QSP-15E §14 指标缺口；Attempt 2 在 `3a1e4a5` 上发现旧指标故障隔离缺口；Attempt 3 在 `c3245a8` 上新鲜验证通过并形成 COMPLETED_READY_FOR_REVIEW，随后 Human Review PASS。两次失败历史见 M2-COMPLETION-REPORT.md。M2-W03-B02 原审核 REWORK_REQUIRED 及 Rework 1 历史保留于 WORK-UNIT-LOG。M1 已由 Human 审核 PASS，并正式 ACCEPTED revision `45cc5989d4419c85abe7265ceb860e3575948e2b`。M1-EXIT-B01 Attempt 1/2 历史见 M1-COMPLETION-REPORT.md 与 WORK-UNIT-LOG.md。
+当前 Milestone：M3，ACCEPTED（Issue #7 / PR #8 合入 main `85a6b12`；main CI #73 SUCCESS；Human post-merge record）；M2 Human Milestone Review PASS，正式 ACCEPTED 的受审源码为 `c3245a8`；M2-EXIT-B01=ACCEPTED。M2-W01 至 M2-W08 与 M2-REWORK-B01/B02 均获 Human ACCEPTED。M2-EXIT-B01 Attempt 1 在源码 `0246fd9` 上发现 QSP-15E §14 指标缺口；Attempt 2 在 `3a1e4a5` 上发现旧指标故障隔离缺口；Attempt 3 在 `c3245a8` 上新鲜验证通过并形成 COMPLETED_READY_FOR_REVIEW，随后 Human Review PASS。两次失败历史见 M2-COMPLETION-REPORT.md。M2-W03-B02 原审核 REWORK_REQUIRED 及 Rework 1 历史保留于 WORK-UNIT-LOG。M1 已由 Human 审核 PASS，并正式 ACCEPTED revision `45cc5989d4419c85abe7265ceb860e3575948e2b`。M1-EXIT-B01 Attempt 1/2 历史见 M1-COMPLETION-REPORT.md 与 WORK-UNIT-LOG.md。
 默认按 M0 → M1 → … → M16 顺序实施；下表列出正式硬依赖。
 
 | Milestone | 目标 | 硬依赖 | 状态 |
@@ -9,7 +9,7 @@
 | M0 | Repository & Build Baseline | none | ACCEPTED（Human；`61c58ba7b5e43cbe5a4340204e8be04477baf58c`） |
 | M1 | Architecture & Persistence Foundation | M0 | ACCEPTED（Human Review PASS；`45cc5989d4419c85abe7265ceb860e3575948e2b`） |
 | M2 | Market Data Foundation | M1 | ACCEPTED（Human Milestone Review PASS；受审源码 `c3245a8`） |
-| M3 | Deterministic Strategy Runtime | M1, M2 | IN_PROGRESS（M3-W01–W09 Human ACCEPTED；M3-EXIT-B01 已提交审查，待 Human Milestone Review） |
+| M3 | Deterministic Strategy Runtime | M1, M2 | ACCEPTED（M3-EXIT-B01 Human post-merge record；main `85a6b12`，CI #73 SUCCESS） |
 | M4 | Portfolio / Trading Core | M1, M3 | NOT_STARTED |
 | M5 | Paper Trading End-to-End | M2, M3, M4 | NOT_STARTED |
 | M6 | Historical Replay / Backtest | M5 | NOT_STARTED |
@@ -24,5 +24,7 @@
 | M15 | System Acceptance / Release Evidence | M13, M14 | NOT_STARTED |
 | M16 | Production Readiness & Go-Live Drill | M15 | NOT_STARTED |
 
-M12 不得成为确定性 Live 执行的可用性依赖。M0、M1、M2 已获人工接受；M3 已启动但尚未获人工接受，M4–M16 未启动。
-当前批次与下一步状态见 WORK-QUEUE.md；M2-EXIT-B01 前两次失败审查及 Attempt 3 的原始 READY_FOR_REVIEW 结论均保留，Human Review PASS 已单独记录。M3-W01–W09 已获 Human ACCEPTED；W09-B02 的首次 REWORK_REQUIRED 与干净重验历史保留于 WORK-UNIT-LOG；M3-EXIT-B01 已完成待 Human Review，M3 尚未获 Human Milestone Review。
+M12 不得成为确定性 Live 执行的可用性依赖。M0、M1、M2 已获人工接受；M3 已获人工接受，M4–M16 未启动。
+当前批次与下一步状态见 WORK-QUEUE.md；M2-EXIT-B01 前两次失败审查及 Attempt 3 的原始 READY_FOR_REVIEW 结论均保留，Human Review PASS 已单独记录。M3-W01–W09 已获 Human ACCEPTED；W09-B02 的首次 REWORK_REQUIRED 与干净重验历史保留于 WORK-UNIT-LOG；M3-EXIT-B01 已获 Human post-merge ACCEPTED；M3 ACCEPTED，M4 NOT_STARTED。
+
+Post-merge current state: M3-EXIT-B01=ACCEPTED，M3=ACCEPTED，M4=NOT_STARTED。历史 Exit review/rework 证据见 WORK-UNIT-LOG，不回写原报告当时结论。
