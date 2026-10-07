@@ -1,0 +1,48 @@
+package com.qsp.strategy.internal.orchestration;
+
+import com.qsp.portfolio.api.PortfolioQueries;
+import com.qsp.portfolio.api.PortfolioScope;
+import com.qsp.strategy.application.StrategyPortfolioContextProvider;
+import com.qsp.strategy.domain.context.ExecutionMode;
+import com.qsp.strategy.domain.context.PortfolioContext;
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Read-only Strategy projection of persisted M4 financial facts. */
+public final class PersistedStrategyPortfolioContextProvider implements StrategyPortfolioContextProvider {
+    private final PortfolioQueries portfolios;
+
+    public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios) {
+        this.portfolios = Objects.requireNonNull(portfolios);
+    }
+
+    @Override public Optional<Context> load(UUID strategyVersionId, String symbol, Instant asOfMarketTime,
+            ExecutionMode mode, String runScope) {
+        Objects.requireNonNull(strategyVersionId);
+        Objects.requireNonNull(symbol);
+        Objects.requireNonNull(asOfMarketTime);
+        Objects.requireNonNull(mode);
+        var scope = new PortfolioScope(mode.name(), runScope);
+        var portfolio = portfolios.byScope(scope);
+        if (portfolio.isEmpty()) return Optional.empty();
+        var p = portfolio.orElseThrow();
+        var snapshot = portfolios.snapshotAt(p.portfolioId(), asOfMarketTime);
+        if (snapshot.isEmpty()) return Optional.empty();
+        var s = snapshot.orElseThrow();
+        // W03 PositionContext authority is absent; count or allocated cost forbids an empty list.
+        if (s.activePositionCount() != 0 || s.positionCapital().signum() != 0
+                || p.positionCapital().signum() != 0 || s.capitalUtilization().isEmpty()
+                || s.revision() != p.revision()
+                || !s.accountingCurrency().equals(p.accountingCurrency())
+                || s.availableCapital().compareTo(p.availableCapital()) != 0
+                || s.frozenCapital().compareTo(p.frozenCapital()) != 0
+                || s.positionCapital().compareTo(p.positionCapital()) != 0
+                || s.realizedPnL().compareTo(p.realizedPnL()) != 0) return Optional.empty();
+        return Optional.of(new Context(List.of(), new PortfolioContext(s.availableCapital(),
+                s.frozenCapital(), s.positionCapital(), s.realizedPnL(), s.unrealizedPnL(),
+                s.equity(), s.capitalUtilization().orElseThrow(), s.activePositionCount())));
+    }
+}

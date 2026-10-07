@@ -8,6 +8,7 @@ import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
 
@@ -30,6 +31,7 @@ public class Indexes {
     public static final Index HTTP_IDEMPOTENCY_EXPIRES_IDX = Internal.createIndex(DSL.name("http_idempotency_expires_idx"), HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, new OrderField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.EXPIRES_AT }, false);
     public static final Index HTTP_IDEMPOTENCY_STATE_CREATED_IDX = Internal.createIndex(DSL.name("http_idempotency_state_created_idx"), HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, new OrderField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.STATE, HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.CREATED_AT }, false);
     public static final Index MARKET_KLINE_CLOSED_OPEN_TIME_IDX = Internal.createIndex(DSL.name("market_kline_closed_open_time_idx"), MarketKline.MARKET_KLINE, new OrderField[] { MarketKline.MARKET_KLINE.SYMBOL, MarketKline.MARKET_KLINE.INTERVAL, MarketKline.MARKET_KLINE.STATE, MarketKline.MARKET_KLINE.OPEN_TIME.desc() }, false);
+    public static final Index PORTFOLIO_SNAPSHOT_HISTORY_IDX = Internal.createIndex(DSL.name("portfolio_snapshot_history_idx"), PortfolioSnapshot.PORTFOLIO_SNAPSHOT, new OrderField[] { PortfolioSnapshot.PORTFOLIO_SNAPSHOT.PORTFOLIO_ID, PortfolioSnapshot.PORTFOLIO_SNAPSHOT.AS_OF.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.REVISION.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.CREATED_AT.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.ID.desc() }, false);
     public static final Index STRATEGY_DECISION_FACT_UK = Internal.createIndex(DSL.name("strategy_decision_fact_uk"), StrategyDecision.STRATEGY_DECISION, new OrderField[] { StrategyDecision.STRATEGY_DECISION.EVALUATION_ID, StrategyDecision.STRATEGY_DECISION.DECISION_TYPE, StrategyDecision.STRATEGY_DECISION.TARGET_POSITION_ID }, true);
     public static final Index STRATEGY_ONE_CHAMPION_IDX = Internal.createIndex(DSL.name("strategy_one_champion_idx"), StrategyVersion.STRATEGY_VERSION, new OrderField[] { StrategyVersion.STRATEGY_VERSION.STRATEGY_ID }, true);
 }

@@ -8,6 +8,8 @@ import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
@@ -40,6 +42,10 @@ public class Public extends SchemaImpl {
 
     public final MarketKline MARKET_KLINE = MarketKline.MARKET_KLINE;
 
+    public final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
+
+    public final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
+
     public final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
 
     public final SignalState SIGNAL_STATE = SignalState.SIGNAL_STATE;
@@ -71,6 +77,8 @@ public class Public extends SchemaImpl {
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
             MarketKline.MARKET_KLINE,
+            Portfolio.PORTFOLIO,
+            PortfolioSnapshot.PORTFOLIO_SNAPSHOT,
             SignalSnapshot.SIGNAL_SNAPSHOT,
             SignalState.SIGNAL_STATE,
             Strategy.STRATEGY,

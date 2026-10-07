@@ -130,7 +130,8 @@ public final class StrategyEvaluationOrchestrator {
         var signalContext = new SignalContext(version.strategyVersionId(), event.symbol(), event.interval(),
                 event.openTime(), marketSnapshot, indicator);
         var signalKey = new SignalEvaluationKey(scope, event.openTime());
-        var portfolio = portfolios.load(version.strategyVersionId(), event.symbol(), fact.closeTime());
+        var portfolio = portfolios.load(version.strategyVersionId(), event.symbol(), fact.closeTime(),
+                key.executionMode(), key.runScope());
         if (portfolio.isEmpty() && indicator.status() != IndicatorSnapshotStatus.NOT_READY)
             return new Outcome(strategy.strategyId(), Kind.PORTFOLIO_UNAVAILABLE, Optional.empty());
         // A future M4 provider may perform I/O; recheck immediately before the LIVE write phase.

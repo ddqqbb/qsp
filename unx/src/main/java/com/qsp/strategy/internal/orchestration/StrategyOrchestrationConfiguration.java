@@ -3,6 +3,7 @@ package com.qsp.strategy.internal.orchestration;
 import com.qsp.common.time.QspClock;
 import com.qsp.market.api.MarketQueryService;
 import com.qsp.market.api.MarketStatusQueryService;
+import com.qsp.portfolio.api.PortfolioQueries;
 import com.qsp.strategy.application.*;
 import com.qsp.strategy.domain.indicator.*;
 import com.qsp.strategy.domain.runtime.DefaultStrategyRuntime;
@@ -11,6 +12,7 @@ import com.qsp.strategy.domain.signal.SignalEngine;
 import com.qsp.strategy.internal.signal.JooqSignalRepository;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -41,10 +43,14 @@ class StrategyOrchestrationConfiguration {
                 signals, repository, repository, clock, transactionManager);
     }
 
-    /** M3 has no financial authority; M4 must supply the real adapter. */
+    /** Fail closed when no authoritative Portfolio adapter is available. */
     @ConditionalOnMissingBean(StrategyPortfolioContextProvider.class)
-    @Bean StrategyPortfolioContextProvider strategyPortfolioContextProvider() {
-        return (version, symbol, marketTime) -> java.util.Optional.empty();
+    @Bean StrategyPortfolioContextProvider strategyPortfolioContextProvider(
+            ObjectProvider<PortfolioQueries> queries) {
+        var portfolioQueries = queries.getIfAvailable();
+        return portfolioQueries == null
+                ? (version, symbol, marketTime, mode, runScope) -> java.util.Optional.empty()
+                : new PersistedStrategyPortfolioContextProvider(portfolioQueries);
     }
 
     @Bean StrategyEvaluationOrchestrator strategyEvaluationOrchestrator(MarketQueryService market,
