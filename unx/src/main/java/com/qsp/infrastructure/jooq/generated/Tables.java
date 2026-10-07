@@ -9,7 +9,9 @@ import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
@@ -32,7 +34,11 @@ public class Tables {
 
     public static final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
 
+    public static final PortfolioPosition PORTFOLIO_POSITION = PortfolioPosition.PORTFOLIO_POSITION;
+
     public static final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
+
+    public static final PositionFillApplication POSITION_FILL_APPLICATION = PositionFillApplication.POSITION_FILL_APPLICATION;
 
     public static final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
 

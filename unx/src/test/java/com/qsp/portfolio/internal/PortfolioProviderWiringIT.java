@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.qsp.QspApplication;
 import com.qsp.portfolio.api.PortfolioQueries;
 import com.qsp.portfolio.api.PortfolioScope;
+import com.qsp.portfolio.api.PositionCommands;
+import com.qsp.portfolio.api.PositionSeed;
 import com.qsp.portfolio.application.PortfolioStore;
 import com.qsp.portfolio.domain.AccountingCurrency;
 import com.qsp.portfolio.domain.Portfolio;
@@ -26,6 +28,7 @@ class PortfolioProviderWiringIT extends PostgreSqlIntegrationTestSupport {
     @Autowired PortfolioStore store;
     @Autowired PortfolioQueries queries;
     @Autowired StrategyPortfolioContextProvider provider;
+    @Autowired PositionCommands positions;
 
     @Test void productionAdapterReadsPersistedScopeAndFailsClosedWithoutEligibleSnapshot() {
         assertInstanceOf(PersistedStrategyPortfolioContextProvider.class, provider);
@@ -45,5 +48,8 @@ class PortfolioProviderWiringIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(0, context.portfolio().equity().compareTo(new BigDecimal("102.5")));
         assertTrue(context.positions().isEmpty());
         assertTrue(provider.load(version, "BTCUSDT", time.plusSeconds(1), ExecutionMode.LIVE, "live").isEmpty());
+        positions.createPending(new PositionSeed(UUID.randomUUID(), id, "BTCUSDT", version,
+                UUID.randomUUID(), "origin-exit-v1", time.minusSeconds(1)));
+        assertTrue(provider.load(version, "BTCUSDT", time, ExecutionMode.LIVE, "live").isEmpty());
     }
 }

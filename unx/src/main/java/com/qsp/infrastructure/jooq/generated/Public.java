@@ -9,7 +9,9 @@ import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
@@ -44,7 +46,11 @@ public class Public extends SchemaImpl {
 
     public final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
 
+    public final PortfolioPosition PORTFOLIO_POSITION = PortfolioPosition.PORTFOLIO_POSITION;
+
     public final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
+
+    public final PositionFillApplication POSITION_FILL_APPLICATION = PositionFillApplication.POSITION_FILL_APPLICATION;
 
     public final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
 
@@ -78,7 +84,9 @@ public class Public extends SchemaImpl {
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
             MarketKline.MARKET_KLINE,
             Portfolio.PORTFOLIO,
+            PortfolioPosition.PORTFOLIO_POSITION,
             PortfolioSnapshot.PORTFOLIO_SNAPSHOT,
+            PositionFillApplication.POSITION_FILL_APPLICATION,
             SignalSnapshot.SIGNAL_SNAPSHOT,
             SignalState.SIGNAL_STATE,
             Strategy.STRATEGY,

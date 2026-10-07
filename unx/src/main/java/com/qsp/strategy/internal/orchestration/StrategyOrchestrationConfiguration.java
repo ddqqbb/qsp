@@ -4,6 +4,7 @@ import com.qsp.common.time.QspClock;
 import com.qsp.market.api.MarketQueryService;
 import com.qsp.market.api.MarketStatusQueryService;
 import com.qsp.portfolio.api.PortfolioQueries;
+import com.qsp.portfolio.api.PositionQueries;
 import com.qsp.strategy.application.*;
 import com.qsp.strategy.domain.indicator.*;
 import com.qsp.strategy.domain.runtime.DefaultStrategyRuntime;
@@ -46,11 +47,12 @@ class StrategyOrchestrationConfiguration {
     /** Fail closed when no authoritative Portfolio adapter is available. */
     @ConditionalOnMissingBean(StrategyPortfolioContextProvider.class)
     @Bean StrategyPortfolioContextProvider strategyPortfolioContextProvider(
-            ObjectProvider<PortfolioQueries> queries) {
+            ObjectProvider<PortfolioQueries> queries, ObjectProvider<PositionQueries> positionQueries) {
         var portfolioQueries = queries.getIfAvailable();
-        return portfolioQueries == null
+        var positions = positionQueries.getIfAvailable();
+        return portfolioQueries == null || positions == null
                 ? (version, symbol, marketTime, mode, runScope) -> java.util.Optional.empty()
-                : new PersistedStrategyPortfolioContextProvider(portfolioQueries);
+                : new PersistedStrategyPortfolioContextProvider(portfolioQueries, positions);
     }
 
     @Bean StrategyEvaluationOrchestrator strategyEvaluationOrchestrator(MarketQueryService market,

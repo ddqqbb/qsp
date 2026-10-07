@@ -2,6 +2,7 @@ package com.qsp.strategy.internal.orchestration;
 
 import com.qsp.portfolio.api.PortfolioQueries;
 import com.qsp.portfolio.api.PortfolioScope;
+import com.qsp.portfolio.api.PositionQueries;
 import com.qsp.strategy.application.StrategyPortfolioContextProvider;
 import com.qsp.strategy.domain.context.ExecutionMode;
 import com.qsp.strategy.domain.context.PortfolioContext;
@@ -14,9 +15,11 @@ import java.util.UUID;
 /** Read-only Strategy projection of persisted M4 financial facts. */
 public final class PersistedStrategyPortfolioContextProvider implements StrategyPortfolioContextProvider {
     private final PortfolioQueries portfolios;
+    private final PositionQueries positions;
 
-    public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios) {
+    public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios, PositionQueries positions) {
         this.portfolios = Objects.requireNonNull(portfolios);
+        this.positions = Objects.requireNonNull(positions);
     }
 
     @Override public Optional<Context> load(UUID strategyVersionId, String symbol, Instant asOfMarketTime,
@@ -32,8 +35,9 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
         var snapshot = portfolios.snapshotAt(p.portfolioId(), asOfMarketTime);
         if (snapshot.isEmpty()) return Optional.empty();
         var s = snapshot.orElseThrow();
-        // W03 PositionContext authority is absent; count or allocated cost forbids an empty list.
-        if (s.activePositionCount() != 0 || s.positionCapital().signum() != 0
+        // Raw Position persistence cannot yet supply authoritative currentNetProfitRate (W07).
+        if (positions.activeCount(p.portfolioId()) != 0 || s.activePositionCount() != 0
+                || s.positionCapital().signum() != 0
                 || p.positionCapital().signum() != 0 || s.capitalUtilization().isEmpty()
                 || s.revision() != p.revision()
                 || !s.accountingCurrency().equals(p.accountingCurrency())
