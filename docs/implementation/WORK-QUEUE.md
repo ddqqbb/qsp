@@ -63,7 +63,7 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W08-B02 | Recovery Reconstruction / Live Edge Safety | R3 | W08-B01 | ACCEPTED（Human；`31a6996ae2cf0296b131aded51f83fecdc6c842d`；远端 main CI green / closed；W08 ACCEPTED） |
 | M3-W09-B01 | Determinism Harness | R3 | W08 | ACCEPTED（Issue #3／PR #4；初次 Human Review `REWORK_REQUIRED` 保留；受审 `fad6655cd4c2123f72f354018c59504fe42f4d93`，合入 `47b2de1d6fd924fc39641cb92d0fee5291a24f28`，main CI #61 green / closed） |
 | M3-W09-B02 | Architecture / No-I/O / Frozen Input Regression | R3 | W09-B01 | ACCEPTED（Issue #5／PR #6；初次 Human Review `REWORK_REQUIRED` 保留；受审 `3c90746e66688ae4c51b1f5ce5b66090971dad32`，合入 `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed） |
-| M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | COMPLETED_READY_FOR_REVIEW（Issue #7；本批干净后端 261/261 + 80/80、定向 102/102 + 22/22 PASS；待 Human Review；M3 尚未 Human Milestone Review） |
+| M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | COMPLETED_READY_FOR_REVIEW（Issue #7；本批干净后端 261/261 + 80/80、定向 102/102 + 22/22 PASS；初审 REWORK_REQUIRED 的两项证据/跟踪不一致已在同一 PR 修正，原结论保留于 WORK-UNIT-LOG；新 head CI 待验证，待 Human Review；M3 尚未 Human Milestone Review） |
 
 M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01–W09 已获 Human ACCEPTED；M3-EXIT-B01 已完成待 Human Review，M3 仍 IN_PROGRESS，M4 未启动。
 
