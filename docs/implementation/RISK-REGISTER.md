@@ -52,7 +52,7 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 | M3-EVAL-01 | 重复评估竞态 | W07-B02 | CLOSED；PostgreSQL 完整键锁、锁后重查和 V006 唯一键在双线程同键 BUY 测试及 M3-EXIT 干净验证通过，单 Evaluation/Decision 集合 |
 | M3-EVAL-02 | B01 只写入已完成事实集，尚无同键认领/复用、FAILED 受控重试或提交后事件；直接重复调用会被唯一键拒绝 | W07-B02 | CLOSED；B02 已补 claim/reuse、终态 FAILED 不自动重试、安全 failureCode 与事务事件，M3-EXIT 定向 PostgreSQL 测试通过；B01 原始缺口历史保留。显式受控重试尝试模型未引入，未来如需实现须另立批次 |
 | M3-EVAL-03 | W08 若在 B02 的延迟结果回调内先写 SignalState 后执行可能失败的 Runtime，可能把部分 Signal 转换随 FAILED Evaluation 提交；外部 I/O 还可能拉长事务 | W08-B01 | CLOSED；Market 准备在写事务外，锁后先纯计算/Runtime 校验，再写 Signal/Evaluation/Decision；并发 RED→GREEN、Runtime 失败基线不推进及 M3-EXIT 干净验证通过 |
-| M3-PORTFOLIO-01 | M3 的 PortfolioContext 需要非空财务数值，尚无 M4 权威适配器 | M4 | OPEN；M4-W01-B02 已接入 PostgreSQL Portfolio/Snapshot 只读适配器，按唯一 LIVE/live scope 与精确 asOf 查询；有权威零活动 Position 快照且利用率可用时可形成 Strategy 上下文。W03 PositionContext 权威尚未建立，活动 Position 或缺失/不合格快照仍 fail closed；生产完整链风险继续开放，不得填虚构零值或资本额 |
+| M3-PORTFOLIO-01 | M3 的 PortfolioContext 需要非空财务数值，尚无 M4 权威适配器 | M4 | OPEN；M4-W01-B02 已接入 PostgreSQL Portfolio/Snapshot 只读适配器，按唯一 LIVE/live scope 与精确 asOf 查询；有权威零活动 Position 且 positionCapital=0 的快照、利用率可用时可形成 Strategy 上下文。W03 PositionContext 权威尚未建立，活动 Position 或缺失/不合格快照仍 fail closed；生产完整链风险继续开放，不得填虚构零值或资本额 |
 | M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | MITIGATED；重建复用 W04 `recovery` 审计位和 `freshEdge=false`，新鲜路径前核对持久 LIVE 基线；历史 BUY_TRIGGER 不发布 Runtime/Decision，M3-EXIT 重载/并发/冲突定向与完整验证通过 |
 | M3-RECOVERY-02 | 极长历史缺口逐页重建可能长时间占用同一 SignalStateScope 行锁 | 后续运行容量评估 | OPEN；每次 Market 分页和 Indicator 输入有界，整个重建事务为保证冲突时全量回滚仍跨越全部待恢复 candle；正式规格未给恢复步数上限，未自行发明固定截断值 |
 | M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | MITIGATED；B02 固定 UTF-8/V1 JSON、BigDecimal 规范化及 SHA-256，PostgreSQL 冻结往返与回归已验证；当前 V1 StrategyConfig 无独立算法字段，ConfigHash 仅区分 schemaVersion，未来新增字段须显式 schema 修订和回归 |

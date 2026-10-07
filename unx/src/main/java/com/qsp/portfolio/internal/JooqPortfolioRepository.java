@@ -9,17 +9,22 @@ import com.qsp.portfolio.domain.AccountingCurrency;
 import com.qsp.portfolio.domain.CapitalUtilization;
 import com.qsp.portfolio.domain.Portfolio;
 import com.qsp.portfolio.domain.PortfolioSnapshot;
+import com.qsp.infrastructure.web.CursorToken;
+import com.qsp.infrastructure.web.InvalidCursorException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.Condition;
 
 /** PostgreSQL capital authority and side-effect-free public query adapter. */
 public final class JooqPortfolioRepository implements PortfolioStore, PortfolioQueries {
+    private static final String SNAPSHOT_CURSOR_KIND = "portfolio-snapshots-v1";
     private final DSLContext dsl;
 
     public JooqPortfolioRepository(DSLContext dsl) { this.dsl = Objects.requireNonNull(dsl); }
@@ -121,12 +126,61 @@ public final class JooqPortfolioRepository implements PortfolioStore, PortfolioQ
                 .map(JooqPortfolioRepository::view);
     }
 
-    @Override public List<PortfolioSnapshotView> snapshots(UUID id, int limit, int offset) {
-        if (limit < 1 || limit > 200 || offset < 0) throw new IllegalArgumentException("invalid page");
-        return dsl.selectFrom(PORTFOLIO_SNAPSHOT).where(PORTFOLIO_SNAPSHOT.PORTFOLIO_ID.eq(id))
+    @Override public PortfolioSnapshotPage snapshots(PortfolioSnapshotQuery query) {
+        Objects.requireNonNull(query);
+        SnapshotKey after = query.cursor() == null ? null : decodeSnapshotCursor(query);
+        Condition where = PORTFOLIO_SNAPSHOT.PORTFOLIO_ID.eq(query.portfolioId());
+        if (after != null) where = where.and(before(after));
+        var fetched = dsl.selectFrom(PORTFOLIO_SNAPSHOT).where(where)
                 .orderBy(PORTFOLIO_SNAPSHOT.AS_OF.desc(), PORTFOLIO_SNAPSHOT.REVISION.desc(),
                         PORTFOLIO_SNAPSHOT.CREATED_AT.desc(), PORTFOLIO_SNAPSHOT.ID.desc())
-                .limit(limit).offset(offset).fetch().stream().map(JooqPortfolioRepository::view).toList();
+                .limit(query.limit() + 1).fetch().stream().map(JooqPortfolioRepository::view).toList();
+        boolean more = fetched.size() > query.limit();
+        List<PortfolioSnapshotView> items = more ? fetched.subList(0, query.limit()) : fetched;
+        String next = more ? CursorToken.encode(snapshotCursorContext(query) + "|"
+                + snapshotKey(items.getLast())).value() : null;
+        return new PortfolioSnapshotPage(items, next);
+    }
+
+    private record SnapshotKey(Instant asOf, long revision, Instant createdAt, UUID id) { }
+
+    private static String snapshotCursorContext(PortfolioSnapshotQuery query) {
+        return SNAPSHOT_CURSOR_KIND + "|" + query.portfolioId() + "|" + query.limit();
+    }
+
+    private static String snapshotKey(PortfolioSnapshotView snapshot) {
+        return snapshot.asOf() + "|" + snapshot.revision() + "|" + snapshot.createdAt()
+                + "|" + snapshot.snapshotId();
+    }
+
+    private static SnapshotKey decodeSnapshotCursor(PortfolioSnapshotQuery query) {
+        String payload = CursorToken.decode(query.cursor());
+        String prefix = snapshotCursorContext(query) + "|";
+        if (!payload.startsWith(prefix)) throw new InvalidCursorException();
+        String[] fields = payload.substring(prefix.length()).split("\\|", -1);
+        if (fields.length != 4) throw new InvalidCursorException();
+        try {
+            SnapshotKey key = new SnapshotKey(Instant.parse(fields[0]), Long.parseLong(fields[1]),
+                    Instant.parse(fields[2]), UUID.fromString(fields[3]));
+            if (key.revision() < 0) throw new InvalidCursorException();
+            return key;
+        } catch (DateTimeParseException | IllegalArgumentException exception) {
+            throw new InvalidCursorException();
+        }
+    }
+
+    private static Condition before(SnapshotKey key) {
+        var asOf = PORTFOLIO_SNAPSHOT.AS_OF;
+        var revision = PORTFOLIO_SNAPSHOT.REVISION;
+        var created = PORTFOLIO_SNAPSHOT.CREATED_AT;
+        var id = PORTFOLIO_SNAPSHOT.ID;
+        var time = at(key.asOf());
+        var processing = at(key.createdAt());
+        return asOf.lt(time)
+                .or(asOf.eq(time).and(revision.lt(key.revision())))
+                .or(asOf.eq(time).and(revision.eq(key.revision())).and(created.lt(processing)))
+                .or(asOf.eq(time).and(revision.eq(key.revision()))
+                        .and(created.eq(processing)).and(id.lt(key.id())));
     }
 
     private static PortfolioView view(com.qsp.infrastructure.jooq.generated.tables.records.PortfolioRecord row) {

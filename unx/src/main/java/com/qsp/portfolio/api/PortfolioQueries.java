@@ -1,7 +1,6 @@
 package com.qsp.portfolio.api;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,5 +10,5 @@ public interface PortfolioQueries {
     Optional<PortfolioView> byScope(PortfolioScope scope);
     Optional<PortfolioSnapshotView> latestSnapshot(UUID portfolioId);
     Optional<PortfolioSnapshotView> snapshotAt(UUID portfolioId, Instant asOf);
-    List<PortfolioSnapshotView> snapshots(UUID portfolioId, int limit, int offset);
+    PortfolioSnapshotPage snapshots(PortfolioSnapshotQuery query);
 }

@@ -5,12 +5,14 @@ import static com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot.POR
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.portfolio.api.PortfolioScope;
+import com.qsp.portfolio.api.PortfolioSnapshotQuery;
 import com.qsp.portfolio.application.PortfolioSnapshotUseCase;
 import com.qsp.portfolio.domain.AccountingCurrency;
 import com.qsp.portfolio.domain.Portfolio;
 import com.qsp.strategy.domain.context.ExecutionMode;
 import com.qsp.strategy.internal.orchestration.PersistedStrategyPortfolioContextProvider;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
+import com.qsp.infrastructure.web.InvalidCursorException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -85,9 +87,10 @@ class PortfolioRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(latest, repository.snapshotAt(id, AS_OF).orElseThrow());
         assertTrue(repository.snapshotAt(id, AS_OF.minusSeconds(1)).isEmpty());
         assertTrue(repository.snapshotAt(id, AS_OF.plusSeconds(1)).isEmpty());
-        assertEquals(1, repository.snapshots(id, 1, 0).size());
-        assertTrue(repository.snapshots(id, 1, 1).isEmpty());
-        assertThrows(IllegalArgumentException.class, () -> repository.snapshots(id, 201, 0));
+        assertEquals(1, repository.snapshots(new PortfolioSnapshotQuery(id, 1, null)).items().size());
+        assertNull(repository.snapshots(new PortfolioSnapshotQuery(id, 1, null)).nextCursor());
+        assertThrows(IllegalArgumentException.class,
+                () -> new PortfolioSnapshotQuery(id, 201, null));
 
         var provider = new PersistedStrategyPortfolioContextProvider(repository);
         var version = UUID.randomUUID();
@@ -135,8 +138,11 @@ class PortfolioRepositoryIT extends PostgreSqlIntegrationTestSupport {
         useCase.persist(UUID.randomUUID(), portfolio, BigDecimal.ONE, 1, AS_OF);
         useCase.persist(UUID.randomUUID(), portfolio, new BigDecimal("2"), 1, AS_OF.plusSeconds(60));
         assertEquals(AS_OF.plusSeconds(60), repository.latestSnapshot(id).orElseThrow().asOf());
-        assertEquals(AS_OF.plusSeconds(60), repository.snapshots(id, 1, 0).getFirst().asOf());
-        assertEquals(AS_OF, repository.snapshots(id, 1, 1).getFirst().asOf());
+        var first = repository.snapshots(new PortfolioSnapshotQuery(id, 1, null));
+        assertEquals(AS_OF.plusSeconds(60), first.items().getFirst().asOf());
+        assertNotNull(first.nextCursor());
+        assertEquals(AS_OF, repository.snapshots(new PortfolioSnapshotQuery(id, 1,
+                first.nextCursor())).items().getFirst().asOf());
         assertTrue(new PersistedStrategyPortfolioContextProvider(repository)
                 .load(UUID.randomUUID(), "BTCUSDT", AS_OF, ExecutionMode.LIVE, "live").isEmpty());
     }
@@ -152,5 +158,70 @@ class PortfolioRepositoryIT extends PostgreSqlIntegrationTestSupport {
                 BigDecimal.ZERO, 1, initial.createdAt(), initial.updatedAt().plusSeconds(1));
         assertTrue(repository.saveRevision(revision, 0));
         assertEquals(1, repository.load(initial.portfolioId()).orElseThrow().revision());
+    }
+
+    @Test void historyCursorRemainsStableWhenNewerSnapshotArrivesBetweenPages() {
+        var repository = repository();
+        var id = UUID.randomUUID();
+        var portfolio = initial(id, "100");
+        repository.insert(LIVE, portfolio);
+        var useCase = new PortfolioSnapshotUseCase(repository, () -> PROCESSED);
+        var oldest = UUID.randomUUID();
+        var middle = UUID.randomUUID();
+        var newest = UUID.randomUUID();
+        useCase.persist(oldest, portfolio, BigDecimal.ZERO, 0, AS_OF);
+        useCase.persist(middle, portfolio, BigDecimal.ONE, 0, AS_OF.plusSeconds(60));
+        useCase.persist(newest, portfolio, new BigDecimal("2"), 0, AS_OF.plusSeconds(120));
+        var first = repository.snapshots(new PortfolioSnapshotQuery(id, 2, null));
+        assertEquals(java.util.List.of(newest, middle), first.items().stream()
+                .map(snapshot -> snapshot.snapshotId()).toList());
+        assertNotNull(first.nextCursor());
+
+        var inserted = UUID.randomUUID();
+        useCase.persist(inserted, portfolio, new BigDecimal("3"), 0, AS_OF.plusSeconds(180));
+        var second = repository.snapshots(new PortfolioSnapshotQuery(id, 2, first.nextCursor()));
+        assertEquals(java.util.List.of(oldest), second.items().stream()
+                .map(snapshot -> snapshot.snapshotId()).toList());
+        assertNull(second.nextCursor());
+        assertEquals(inserted, repository.latestSnapshot(id).orElseThrow().snapshotId());
+        assertThrows(InvalidCursorException.class,
+                () -> repository.snapshots(new PortfolioSnapshotQuery(UUID.randomUUID(), 2,
+                        first.nextCursor())));
+        assertThrows(InvalidCursorException.class,
+                () -> repository.snapshots(new PortfolioSnapshotQuery(id, 1, first.nextCursor())));
+    }
+
+    @Test void nonzeroPositionCapitalWithZeroCountStillFailsClosedWithoutW03Facts() {
+        var repository = repository();
+        var original = initial(UUID.randomUUID(), "100");
+        repository.insert(LIVE, original);
+        var allocated = new Portfolio(original.portfolioId(), original.accountingCurrency(),
+                original.initialCapital(), new BigDecimal("70"), BigDecimal.ZERO,
+                new BigDecimal("30"), BigDecimal.ZERO, 1, original.createdAt(),
+                original.updatedAt().plusSeconds(1));
+        assertTrue(repository.saveRevision(allocated, 0));
+        new PortfolioSnapshotUseCase(repository, () -> PROCESSED)
+                .persist(UUID.randomUUID(), allocated, BigDecimal.ZERO, 0, AS_OF);
+        assertEquals(0, repository.snapshotAt(original.portfolioId(), AS_OF)
+                .orElseThrow().activePositionCount());
+        assertEquals(0, repository.snapshotAt(original.portfolioId(), AS_OF)
+                .orElseThrow().positionCapital().compareTo(new BigDecimal("30")));
+        assertTrue(new PersistedStrategyPortfolioContextProvider(repository)
+                .load(UUID.randomUUID(), "BTCUSDT", AS_OF, ExecutionMode.LIVE, "live").isEmpty());
+    }
+
+    @Test void cursorUsesSnapshotIdToBreakEqualTimeAndRevisionTies() {
+        var repository = repository();
+        var portfolio = initial(UUID.randomUUID(), "100");
+        repository.insert(LIVE, portfolio);
+        var useCase = new PortfolioSnapshotUseCase(repository, () -> PROCESSED);
+        var lower = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        var higher = UUID.fromString("00000000-0000-0000-0000-000000000002");
+        useCase.persist(lower, portfolio, BigDecimal.ZERO, 0, AS_OF);
+        useCase.persist(higher, portfolio, BigDecimal.ZERO, 0, AS_OF);
+        var first = repository.snapshots(new PortfolioSnapshotQuery(portfolio.portfolioId(), 1, null));
+        assertEquals(higher, first.items().getFirst().snapshotId());
+        assertEquals(lower, repository.snapshots(new PortfolioSnapshotQuery(portfolio.portfolioId(), 1,
+                first.nextCursor())).items().getFirst().snapshotId());
     }
 }

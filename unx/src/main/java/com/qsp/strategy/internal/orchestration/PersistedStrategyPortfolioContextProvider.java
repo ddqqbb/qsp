@@ -32,8 +32,9 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
         var snapshot = portfolios.snapshotAt(p.portfolioId(), asOfMarketTime);
         if (snapshot.isEmpty()) return Optional.empty();
         var s = snapshot.orElseThrow();
-        // W03 PositionContext authority is absent. An explicit zero count is the only safe empty list.
-        if (s.activePositionCount() != 0 || s.capitalUtilization().isEmpty()
+        // W03 PositionContext authority is absent; count or allocated cost forbids an empty list.
+        if (s.activePositionCount() != 0 || s.positionCapital().signum() != 0
+                || p.positionCapital().signum() != 0 || s.capitalUtilization().isEmpty()
                 || s.revision() != p.revision()
                 || !s.accountingCurrency().equals(p.accountingCurrency())
                 || s.availableCapital().compareTo(p.availableCapital()) != 0
