@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。M2-EXIT-B01 与 M2 已获 Human Milestone Review PASS，正式 ACCEPTED 受审源码 `c3245a8`；M2-W01-B01/B02 至 M2-W08-B02、M2-REWORK-B01/B02 均获 Human Review PASS。M2-EXIT-B01 Attempt 1 的 §14 指标缺口、Attempt 2 的旧指标故障隔离缺口及 Attempt 3 的 COMPLETED_READY_FOR_REVIEW 原始结论保留，W03-B02 原审核及 Rework 1 历史亦保留。M3-W01–W09 已获 Human ACCEPTED；W09-B02 受审 head `3c90746e66688ae4c51b1f5ce5b66090971dad32`，合入 main `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed。M3-EXIT-B01 在 Issue #7／PR #8 后获 Human post-merge ACCEPTED，main `85a6b12`、CI #73 SUCCESS；当前批为 Issue #9 DEVX-QSP-HARDEN-B01，M3 ACCEPTED，M4 NOT_STARTED。M0/M1 队列分别投影 QSP-15C/QSP-15D。owner 为 Codex，reviewer 为 Human。
+Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。M2-EXIT-B01 与 M2 已获 Human Milestone Review PASS，正式 ACCEPTED 受审源码 `c3245a8`；M2-W01-B01/B02 至 M2-W08-B02、M2-REWORK-B01/B02 均获 Human Review PASS。M2-EXIT-B01 Attempt 1 的 §14 指标缺口、Attempt 2 的旧指标故障隔离缺口及 Attempt 3 的 COMPLETED_READY_FOR_REVIEW 原始结论保留，W03-B02 原审核及 Rework 1 历史亦保留。M3-W01–W09 已获 Human ACCEPTED；W09-B02 受审 head `3c90746e66688ae4c51b1f5ce5b66090971dad32`，合入 main `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed。M3-EXIT-B01 在 Issue #7／PR #8 后获 Human post-merge ACCEPTED，main `85a6b12`、CI #73 SUCCESS；Issue #9 / PR #10 已合入 main `ccd3c09a744090ad7a8ec4dd9769a7a01294ac6d`，main CI #80 SUCCESS，DEVX-QSP-HARDEN-B01 ACCEPTED；当前批为 Issue #11 M4-W01-B01，M3 ACCEPTED，M4 IN_PROGRESS。M0/M1 队列分别投影 QSP-15C/QSP-15D。owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
 |---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 
 ## M3 — Deterministic Strategy Runtime（QSP-15F）
 
-`M3-W01` 至 `M3-W09` 已获 Human ACCEPTED；W08-B02 受审源码 `31a6996ae2cf0296b131aded51f83fecdc6c842d`，远端 main CI green / closed。W09-B01 受审 head `fad6655cd4c2123f72f354018c59504fe42f4d93`，PR #4 合入 main `47b2de1d6fd924fc39641cb92d0fee5291a24f28`，main CI #61 green / closed；W09-B02 受审 head `3c90746e66688ae4c51b1f5ce5b66090971dad32`，PR #6 合入 main `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed；Issue #7／PR #8 已完成 post-merge Human ACCEPTED；当前批为 Issue #9 `DEVX-QSP-HARDEN-B01`。
+`M3-W01` 至 `M3-W09` 已获 Human ACCEPTED；W08-B02 受审源码 `31a6996ae2cf0296b131aded51f83fecdc6c842d`，远端 main CI green / closed。W09-B01 受审 head `fad6655cd4c2123f72f354018c59504fe42f4d93`，PR #4 合入 main `47b2de1d6fd924fc39641cb92d0fee5291a24f28`，main CI #61 green / closed；W09-B02 受审 head `3c90746e66688ae4c51b1f5ce5b66090971dad32`，PR #6 合入 main `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed；Issue #7／PR #8 已完成 post-merge Human ACCEPTED；当前批为 Issue #11 `M4-W01-B01`。
 
 | Batch ID | Work Unit / Goal | Risk | Dependency | State |
 |---|---|---|---|---|
@@ -65,11 +65,17 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W09-B02 | Architecture / No-I/O / Frozen Input Regression | R3 | W09-B01 | ACCEPTED（Issue #5／PR #6；初次 Human Review `REWORK_REQUIRED` 保留；受审 `3c90746e66688ae4c51b1f5ce5b66090971dad32`，合入 `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed） |
 | M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | ACCEPTED（Issue #7／PR #8；Human post-merge record；main `85a6b12`，CI #73 SUCCESS；初审 REWORK_REQUIRED 保留于 WORK-UNIT-LOG） |
 
-M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01–W09 已获 Human ACCEPTED；M3-EXIT-B01 已获 Human ACCEPTED，M3 正式 ACCEPTED，M4 未启动。
+M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01–W09 已获 Human ACCEPTED；M3-EXIT-B01 已获 Human ACCEPTED，M3 正式 ACCEPTED，M4 IN_PROGRESS。
 
 ## DEVX side-track — GitHub Issue / PR handoff
 
 | Batch ID | Issue | Goal | State |
 |---|---|---|---|
 | DEVX-QSP-AUTO-B01 | #1 | Issue-driven branch/PR rules and review template | ACCEPTED（已合并；远端 main CI green） |
-| DEVX-QSP-HARDEN-B01 | #9 | Final Verification / Tracking Consistency Guard | COMPLETED_READY_FOR_REVIEW（专用分支；待 Human Review） |
+| DEVX-QSP-HARDEN-B01 | #9 | Final Verification / Tracking Consistency Guard | ACCEPTED（PR #10 合入 main `ccd3c09a744090ad7a8ec4dd9769a7a01294ac6d`；main CI #80 SUCCESS） |
+
+## M4 — Portfolio / Trading Core（QSP-15G）
+
+| Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
+|---|---|---|---|---|---|---|
+| M4-W01-B01 | M4 | Portfolio / Capital Domain | P0 | R3 | M1 + M3 ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #11；待 Human Review） |
