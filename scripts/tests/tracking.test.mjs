@@ -13,16 +13,22 @@ function currentFixture() {
   return root;
 }
 function change(root,file,from,to) { const p=path.join(root,file); const s=fs.readFileSync(p,'utf8'); assert.ok(s.includes(from),`missing fixture token ${from}`); fs.writeFileSync(p,s.replace(from,to)); }
+function moveCurrentM4BatchToHistoricalDevx(root) {
+  const p=path.join(root,'PROJECT_STATUS.md');
+  const s=fs.readFileSync(p,'utf8');
+  assert.match(s,/^Current Batch: M4-W\d+-B\d+.*$/m);
+  fs.writeFileSync(p,s.replace(/^Current Batch: M4-W\d+-B\d+.*$/m,'Current Batch: DEVX-QSP-HARDEN-B01'));
+}
 // Preserve the accepted-M3/active-DEVX state used by the original checker regressions.
 function fixture() {
   const root = currentFixture();
   change(root,'PROJECT_STATUS.md','Current Milestone: M4','Current Milestone: M3');
   change(root,'PROJECT_STATUS.md','State: IN_PROGRESS','State: ACCEPTED（Human post-merge');
-  change(root,'PROJECT_STATUS.md','Current Batch: M4-W01-B01','Current Batch: DEVX-QSP-HARDEN-B01');
+  moveCurrentM4BatchToHistoricalDevx(root);
   change(root,'docs/implementation/MILESTONE-PLAN.md','| M4 | Portfolio / Trading Core | M1, M3 | IN_PROGRESS','| M4 | Portfolio / Trading Core | M1, M3 | NOT_STARTED');
   change(root,'docs/implementation/WORK-QUEUE.md','| DEVX-QSP-HARDEN-B01 | #9 | Final Verification / Tracking Consistency Guard | ACCEPTED','| DEVX-QSP-HARDEN-B01 | #9 | Final Verification / Tracking Consistency Guard | COMPLETED_READY_FOR_REVIEW');
   const queuePath=path.join(root,'docs/implementation/WORK-QUEUE.md');
-  fs.writeFileSync(queuePath,fs.readFileSync(queuePath,'utf8').split('\n').filter(line=>!line.startsWith('| M4-W01-B01 |')).join('\n'));
+  fs.writeFileSync(queuePath,fs.readFileSync(queuePath,'utf8').split('\n').filter(line=>!/^\| M4-W\d+-B\d+ \|/.test(line)).join('\n'));
   return root;
 }
 function check(root) { return spawnSync(process.execPath,[path.join(repo,'scripts/check-project-tracking.mjs'),'--root',root],{encoding:'utf8'}); }

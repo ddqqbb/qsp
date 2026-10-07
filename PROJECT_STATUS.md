@@ -6,6 +6,7 @@ Current Work Unit: M4-W01 — Portfolio Capital Model
 Current Batch: M4-W01-B02 — Issue #13
 DEVX Side-track: DEVX-QSP-HARDEN-B01 (Issue #9 / PR #10) — ACCEPTED; merged main `ccd3c09a744090ad7a8ec4dd9769a7a01294ac6d`, main CI #80 SUCCESS.
 Batch Status: COMPLETED_READY_FOR_REVIEW
+M4-W01-B02 PR Rework 1: PR #14 initial CI #87 frontend-quality failed because tracking fixture hard-coded B01; same branch/PR fixture corrected, current-user tracking tests PASS 21/21. Updated PR CI pending; initial failure history retained in WORK-UNIT-LOG.
 M4-W01-B02 Verification: 2026-10-07, PostgreSQL 18.6 / Flyway V008 / jOOQ generation and final `scripts/verify-backend-clean.sh` PASS (Surefire 269/269, Failsafe 86/86), including PostgreSQL 18.6, Flyway V008, jOOQ generation consistency, Modulith and dependency gate; log `/tmp/qsp-m4-w01-b02-verify-final.log`. B02 = COMPLETED_READY_FOR_REVIEW; M4-W01 and M4 remain IN_PROGRESS pending Human Review. `M3-PORTFOLIO-01` remains OPEN because W03 PositionContext authority is absent.
 M4-W01-B02 Entry: PR #12 merged; M4-W01-B01 ACCEPTED on main `c8145b9539a062be394e15d68f775daa41a4c4f4`, main CI #85 SUCCESS. Dedicated Issue #13 branch `m4-w01-b02-issue-13`; M4 IN_PROGRESS, B02 IN_PROGRESS. Human direction establishes unique persisted `LIVE/live` execution scope; no StrategyVersion-to-Portfolio mapping.
 M3 Base Revision: `d9da1d3`（含 M2 受审源码 `c3245a8` 及验收后跟踪；入口 `main=origin/main`，工作树干净；远端 CI green 由 Human 交接确认）
