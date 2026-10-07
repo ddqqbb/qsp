@@ -28,3 +28,5 @@ M12 不得成为确定性 Live 执行的可用性依赖。M0、M1、M2 已获人
 当前批次与下一步状态见 WORK-QUEUE.md；M2-EXIT-B01 前两次失败审查及 Attempt 3 的原始 READY_FOR_REVIEW 结论均保留，Human Review PASS 已单独记录。M3-W01–W09 已获 Human ACCEPTED；W09-B02 的首次 REWORK_REQUIRED 与干净重验历史保留于 WORK-UNIT-LOG；M3-EXIT-B01 已获 Human post-merge ACCEPTED；M3 ACCEPTED，M4 IN_PROGRESS。
 
 Post-merge M3 acceptance record: M3-EXIT-B01=ACCEPTED，M3=ACCEPTED。当前 M4=IN_PROGRESS；历史 Exit review/rework 证据见 WORK-UNIT-LOG，不回写原报告当时结论。
+
+M4-W01 post-merge acceptance: Issue #13 / PR #14 merged into main `7eaa18e99e59660028f380feb9fecce941b23c47`; main CI #94 SUCCESS (backend-quality/frontend-quality). Human accepted M4-W01-B02 and M4-W01. Current Issue #15 M4-W02-B01 = COMPLETED_READY_FOR_REVIEW; M4-W02 and M4 remain IN_PROGRESS / not ACCEPTED. `M3-PORTFOLIO-01` remains OPEN; M4-W02-B02 has not started.

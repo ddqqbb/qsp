@@ -55,6 +55,52 @@ public record Portfolio(
         return PortfolioSnapshot.from(this, unrealizedPnL, activePositionCount, asOf);
     }
 
+    Portfolio reserveCapital(BigDecimal amount, Instant at) {
+        requirePositive(amount);
+        requireOperationTime(at);
+        if (availableCapital.compareTo(amount) < 0) {
+            throw new IllegalArgumentException("insufficient available capital");
+        }
+        return withBuckets(availableCapital.subtract(amount), frozenCapital.add(amount), positionCapital, at);
+    }
+
+    Portfolio consumeReservation(BigDecimal amount, Instant at) {
+        requirePositive(amount);
+        requireOperationTime(at);
+        if (frozenCapital.compareTo(amount) < 0) {
+            throw new IllegalArgumentException("insufficient frozen capital");
+        }
+        return withBuckets(availableCapital, frozenCapital.subtract(amount), positionCapital.add(amount), at);
+    }
+
+    Portfolio releaseReservation(BigDecimal amount, Instant at) {
+        requirePositive(amount);
+        requireOperationTime(at);
+        if (frozenCapital.compareTo(amount) < 0) {
+            throw new IllegalArgumentException("insufficient frozen capital");
+        }
+        return withBuckets(availableCapital.add(amount), frozenCapital.subtract(amount), positionCapital, at);
+    }
+
+    private Portfolio withBuckets(BigDecimal available, BigDecimal frozen, BigDecimal position, Instant at) {
+        return new Portfolio(portfolioId, accountingCurrency, initialCapital, available, frozen, position,
+                realizedPnL, Math.addExact(revision, 1), createdAt, at);
+    }
+
+    private void requireOperationTime(Instant at) {
+        Objects.requireNonNull(at, "at");
+        if (at.isBefore(updatedAt)) {
+            throw new IllegalArgumentException("operation time precedes portfolio update");
+        }
+    }
+
+    static void requirePositive(BigDecimal amount) {
+        Objects.requireNonNull(amount, "amount");
+        if (amount.signum() <= 0) {
+            throw new IllegalArgumentException("amount must be positive");
+        }
+    }
+
     static void requireNonnegative(BigDecimal value, String name) {
         Objects.requireNonNull(value, name);
         if (value.signum() < 0) {
