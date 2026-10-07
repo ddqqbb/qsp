@@ -9,7 +9,7 @@
 | M0 | Repository & Build Baseline | none | ACCEPTED（Human；`61c58ba7b5e43cbe5a4340204e8be04477baf58c`） |
 | M1 | Architecture & Persistence Foundation | M0 | ACCEPTED（Human Review PASS；`45cc5989d4419c85abe7265ceb860e3575948e2b`） |
 | M2 | Market Data Foundation | M1 | ACCEPTED（Human Milestone Review PASS；受审源码 `c3245a8`） |
-| M3 | Deterministic Strategy Runtime | M1, M2 | IN_PROGRESS（M3-W01–W08 Human ACCEPTED；W09-B01 待 Human Review） |
+| M3 | Deterministic Strategy Runtime | M1, M2 | IN_PROGRESS（M3-W01–W09 Human ACCEPTED；M3-EXIT-B01 已提交审查，待 Human Milestone Review） |
 | M4 | Portfolio / Trading Core | M1, M3 | NOT_STARTED |
 | M5 | Paper Trading End-to-End | M2, M3, M4 | NOT_STARTED |
 | M6 | Historical Replay / Backtest | M5 | NOT_STARTED |
@@ -25,4 +25,4 @@
 | M16 | Production Readiness & Go-Live Drill | M15 | NOT_STARTED |
 
 M12 不得成为确定性 Live 执行的可用性依赖。M0、M1、M2 已获人工接受；M3 已启动但尚未获人工接受，M4–M16 未启动。
-当前批次与下一步状态见 WORK-QUEUE.md；M2-EXIT-B01 前两次失败审查及 Attempt 3 的原始 READY_FOR_REVIEW 结论均保留，Human Review PASS 已单独记录。M3-W01–W08 已获 Human ACCEPTED；W09-B01 本地完成待 Human Review，W09-B02 未启动。
+当前批次与下一步状态见 WORK-QUEUE.md；M2-EXIT-B01 前两次失败审查及 Attempt 3 的原始 READY_FOR_REVIEW 结论均保留，Human Review PASS 已单独记录。M3-W01–W09 已获 Human ACCEPTED；W09-B02 的首次 REWORK_REQUIRED 与干净重验历史保留于 WORK-UNIT-LOG；M3-EXIT-B01 已完成待 Human Review，M3 尚未获 Human Milestone Review。
