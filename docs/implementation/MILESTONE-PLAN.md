@@ -29,4 +29,6 @@ M12 不得成为确定性 Live 执行的可用性依赖。M0、M1、M2 已获人
 
 Post-merge M3 acceptance record: M3-EXIT-B01=ACCEPTED，M3=ACCEPTED。当前 M4=IN_PROGRESS；历史 Exit review/rework 证据见 WORK-UNIT-LOG，不回写原报告当时结论。
 
-M4-W01 post-merge acceptance: Issue #13 / PR #14 merged into main `7eaa18e99e59660028f380feb9fecce941b23c47`; main CI #94 SUCCESS (backend-quality/frontend-quality). Human accepted M4-W01-B02 and M4-W01. Current Issue #15 M4-W02-B01 = COMPLETED_READY_FOR_REVIEW; M4-W02 and M4 remain IN_PROGRESS / not ACCEPTED. `M3-PORTFOLIO-01` remains OPEN; M4-W02-B02 has not started.
+M4-W01 post-merge acceptance (historical Issue #15 entry): Issue #13 / PR #14 merged into main `7eaa18e99e59660028f380feb9fecce941b23c47`; main CI #94 SUCCESS (backend-quality/frontend-quality). Human accepted M4-W01-B02 and M4-W01. Current Issue #15 M4-W02-B01 = COMPLETED_READY_FOR_REVIEW; M4-W02 and M4 remain IN_PROGRESS / not ACCEPTED. `M3-PORTFOLIO-01` remains OPEN; M4-W02-B02 has not started.
+
+M4-W02-B01 post-merge acceptance: Issue #15 / PR #16 merged into main `43aede23873e4b4b6e185cdd582235cc50b3b50e`; main CI #97 SUCCESS (backend-quality/frontend-quality). Human accepted M4-W02-B01. Human sequencing executes M4-W03-B01/B02 before returning to M4-W02-B02; W02-B02 = NOT_STARTED, W02 = IN_PROGRESS. Current Issue #17 M4-W03-B01 = COMPLETED_READY_FOR_REVIEW; M4-W03 not ACCEPTED, M4 IN_PROGRESS, `M3-PORTFOLIO-01` OPEN.
