@@ -62,7 +62,7 @@ if (reportStart >= 0) {
   report = next < 0 ? tail : tail.slice(0, next + 4);
   // A later Human Review subsection is historical, even when the report is at the end.
   report = report.split(/\n### [^\n]*Human (?:Milestone )?Review/)[0];
-} else if (Number(milestone.slice(1)) >= 3) fail('T09', `current ${milestone} Completion Report missing`);
+} else if (new RegExp(`^${milestone}-EXIT-B\\d+$`).test(batch)) fail('T09', `current ${milestone} Completion Report missing`);
 const governed = [status.split('\n').slice(0, 9).join('\n'), currentMilestone?.join(' | ') || '', currentBatch?.join(' | ') || '', ...riskRows.map(r => r.join(' | ')), report].join('\n');
 const formalDir = path.join(root, 'docs');
 const formalFiles = fs.existsSync(formalDir) ? fs.readdirSync(formalDir).filter(f => /^QSP-.*\.md$/.test(f)) : [];
@@ -89,6 +89,11 @@ for (const m of governed.matchAll(/(?:QSP-\d+[A-Z]?[-])?REQ-(\d{3})(?:\s*[–-]\
   if (!doc || end < Number(m[1]) || end - Number(m[1]) > 1000 || Array.from({length:end-Number(m[1])+1},(_,i)=>String(Number(m[1])+i).padStart(3,'0')).some(n=>!new RegExp(`^${code}-REQ-${n}\\b`, 'm').test(doc))) fail('T10', `invalid or ambiguous requirement ${m[0]}`);
 }
 // T11: every claimed acceptance range must exist under the named section, not in a requirement register.
+for (const line of report.split('\n')) {
+  if (/QSP-\d+[A-Z]?\s+§\d+[^\n]*REQ-\d{3}[^\n]*(?:Final Acceptance Criteria|acceptance matrix)/i.test(line)) {
+    fail('T11', `requirement register used as acceptance authority: ${line.trim()}`);
+  }
+}
 for (const m of report.matchAll(/(QSP-\d+[A-Z]?)\s+§(\d+)\s+(?:Final )?Acceptance Criteria\s+(\d+)\s*[–-]\s*(\d+)/gi)) {
   const doc = formal.get(m[1]); const heading = doc?.match(new RegExp(`^#{1,6} ${m[2]}\\. [^\\n]*Acceptance Criteria[^\\n]*$`, 'im'));
   const block = heading ? doc.slice(heading.index).split(/\n#{1,6} \d+\./)[0] : '';
