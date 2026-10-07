@@ -40,7 +40,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
     @Test void freshChainClaimAndRuntimeFailureKeepStateCoherent() throws Exception {
         {
             var source = postgresDataSource();
-            assertEquals(7, postgresMigrationsExecuted());
+            assertEquals(8, postgresMigrationsExecuted());
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             var manager = new DataSourceTransactionManager(source);
             QspClock clock = () -> T.plusSeconds(10000);
@@ -110,7 +110,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
             MarketStatusQueryService ready = (symbol, interval) -> Optional.of(new MarketStatusView(
                     symbol, interval, MarketConnectionState.CONNECTED, MarketDataQuality.HEALTHY,
                     MarketReadiness.READY, null, null, null, T));
-            StrategyPortfolioContextProvider portfolio = (version, symbol, asOf) -> Optional.of(
+            StrategyPortfolioContextProvider portfolio = (version, symbol, asOf, mode, runScope) -> Optional.of(
                     new StrategyPortfolioContextProvider.Context(List.of(), new PortfolioContext(
                             BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
                             BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0)));
@@ -202,7 +202,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
             var unavailable = new StrategyEvaluationOrchestrator(market, ready, versionRepo, versionUseCase,
                     new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
                     signalUseCase, reconstructor, new DefaultStrategyRuntime(),
-                    (version, symbol, asOf) -> Optional.empty(), save, clock);
+                    (version, symbol, asOf, mode, runScope) -> Optional.empty(), save, clock);
             assertEquals(StrategyEvaluationOrchestrator.Kind.PORTFOLIO_UNAVAILABLE,
                     process(unavailable, 8).kind());
             var checks = new java.util.concurrent.atomic.AtomicInteger();
