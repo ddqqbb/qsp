@@ -1,6 +1,6 @@
 # QSP Risk Register
 
-M3-SIGNAL-01 (OPEN / W08 integration): B02 persists historical mathematical edges with `recovery=true` and returns `freshEdge=false`; the future W08 event consumer must only treat a fresh accepted result as a Live trigger. No Decision or Trading consumer exists in B02. Verify the boundary again when W08 is implemented.
+Historical M3-W04-B02 note (2026-10-05; superseded by the M3 risk table below): M3-SIGNAL-01 was OPEN pending W08 integration. B02 persisted historical mathematical edges with `recovery=true` and returned `freshEdge=false`; at that time no Decision or Trading consumer existed, and the future W08 consumer had to use only fresh accepted edges as Live triggers. W08 is now Human ACCEPTED, and the current M3-SIGNAL-01 state is CLOSED as recorded in the table.
 
 M3-W04-B01 verification note (2026-10-05): restricted `./mvnw test` and `./mvnw verify` each had 1 failure/18 errors from local socket/Mockito restrictions while Signal and W01–W03 tests passed. Current-user rerun was rejected twice before execution by automatic approval review due to selected model capacity. Full `test`/`verify` remain unverified; keep this as an environment blocker for B01 review, without weakening host security.
 M3-W04-B01 verification continuation (2026-10-05): the historical sandbox and automatic approval failures above remain preserved. New sandbox attempts reproduced socket/Mockito ENVIRONMENT_FAILURE. Approved current-user `./mvnw test` and `./mvnw verify` now PASS (217 Surefire, 55 Failsafe, PostgreSQL 18.6/Flyway, jOOQ and Modulith); the B01 verification blocker is closed. No host security changes.
@@ -45,19 +45,19 @@ Owner: 后续对应批次实施者；Human 审核。W03 未更改系统默认 No
 
 | ID | 风险 | 责任批次 | 状态 / 控制 |
 |---|---|---|---|
-| M3-IND-01 | 指标公式漂移 | W03 / W09 | OPEN；W03-B01/B02 已固定全部 11 种初始指标公式与数值回归；W09 跨版本重放仍待完成 |
-| M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | OPEN；W02-B02 已建立 MathContext(34, HALF_EVEN) 项目政策；W03-B01/B02 已验证 11 种公式及零边界，W06 仍待验证 |
-| M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W09 | OPEN；W08-B01 正式 LIVE 编排固定为各 Calculator 所需最大最小历史深度及对应起点，无额外早期 Kline。EMA/RSI/MACD/ATR 对额外历史仍会递推；W09 必须证明回放采用同一窗口与输入，否则 asOf 值可能漂移 |
-| M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | CLOSED；W04-B02 已获 Human ACCEPTED，PostgreSQL 范围行锁、单调状态、重复/冲突及恢复隔离已验证；后续 W08 消费者仍须尊重 freshEdge |
-| M3-EVAL-01 | 重复评估竞态 | W07-B02 | CLOSED / 待 Human Review；PostgreSQL 事务级完整键锁、锁后重查和 V006 唯一键已在双线程同键 BUY 测试验证，单 Evaluation/Decision 集合 |
-| M3-EVAL-02 | B01 只写入已完成事实集，尚无同键认领/复用、FAILED 受控重试或提交后事件；直接重复调用会被唯一键拒绝 | W07-B02 | CLOSED / 待 Human Review；B02 补应用 claim/reuse、终态 FAILED 不自动重试、安全 failureCode 与事务事件；保留 B01 原始缺口历史。显式受控重试尝试模型未引入，未来如需实现须另立批次 |
-| M3-EVAL-03 | W08 若在 B02 的延迟结果回调内先写 SignalState 后执行可能失败的 Runtime，可能把部分 Signal 转换随 FAILED Evaluation 提交；外部 I/O 还可能拉长事务 | W08-B01 | CLOSED / 待 Human Review；W08-B01 将 Market 准备放在写事务外，EvaluationKey 与 Signal scope 锁后先纯计算和 Runtime 校验、后写 SignalSnapshot/state 与 Evaluation/Decision；PostgreSQL 并发 RED→GREEN、Runtime 失败基线不推进及完整 verify 已验证 |
+| M3-IND-01 | 指标公式漂移 | W03 / W09 | MITIGATED；11 种 V1 公式及边界回归与 M3-EXIT 干净验证通过；W09 冻结输入/持久化重载证明同输入逻辑结果一致，未来公式修订仍须新回归 |
+| M3-DECIMAL-01 | BigDecimal 边界舍入漂移 | W03 / W06 | MITIGATED；MathContext(34, HALF_EVEN)、11 种公式/零边界与 Runtime 等价 decimal scale 测试在 M3-EXIT 干净验证通过；未来新金融权威属 M4 范围 |
+| M3-HISTORY-01 | 递推指标的历史加载深度影响 asOf 数值 | W09 | MITIGATED；W08-B01 以 calculator 最小需求固定有界窗口，W09 冻结输入重复/重载回放与 M3-EXIT 干净验证通过；改变历史窗口属于新语义，应显式验证，不能混作相同输入 |
+| M3-SIGNAL-01 | 信号状态竞态 | W04-B02 | CLOSED；W04-B02 已获 Human ACCEPTED，PostgreSQL 范围行锁、单调状态、重复/冲突及恢复隔离经 M3-EXIT 干净验证；W08 消费者遵守 freshEdge |
+| M3-EVAL-01 | 重复评估竞态 | W07-B02 | CLOSED；PostgreSQL 完整键锁、锁后重查和 V006 唯一键在双线程同键 BUY 测试及 M3-EXIT 干净验证通过，单 Evaluation/Decision 集合 |
+| M3-EVAL-02 | B01 只写入已完成事实集，尚无同键认领/复用、FAILED 受控重试或提交后事件；直接重复调用会被唯一键拒绝 | W07-B02 | CLOSED；B02 已补 claim/reuse、终态 FAILED 不自动重试、安全 failureCode 与事务事件，M3-EXIT 定向 PostgreSQL 测试通过；B01 原始缺口历史保留。显式受控重试尝试模型未引入，未来如需实现须另立批次 |
+| M3-EVAL-03 | W08 若在 B02 的延迟结果回调内先写 SignalState 后执行可能失败的 Runtime，可能把部分 Signal 转换随 FAILED Evaluation 提交；外部 I/O 还可能拉长事务 | W08-B01 | CLOSED；Market 准备在写事务外，锁后先纯计算/Runtime 校验，再写 Signal/Evaluation/Decision；并发 RED→GREEN、Runtime 失败基线不推进及 M3-EXIT 干净验证通过 |
 | M3-PORTFOLIO-01 | M3 的 PortfolioContext 需要非空财务数值，尚无 M4 权威适配器 | M4 | OPEN；W08-B01 生产 provider 返回 unavailable，READY 全链在正常 Runtime 前返回明确 PORTFOLIO_UNAVAILABLE；BUY 端到端仅测试 fixture。M4 接入真实只读上下文后才能打开生产完整链，不得填虚构零值或资本额 |
-| M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | MITIGATED / 待 Human Review；重建复用 W04 `recovery` 审计位和 `freshEdge=false`，B01 新鲜路径前核对持久 LIVE 基线；历史 BUY_TRIGGER 不调用 Runtime/Decision 发布，PostgreSQL 重复/冲突/并发及完整 verify 通过 |
+| M3-RECOVERY-01 | 恢复边缘被重播成新 Live 触发 | W08-B02 | MITIGATED；重建复用 W04 `recovery` 审计位和 `freshEdge=false`，新鲜路径前核对持久 LIVE 基线；历史 BUY_TRIGGER 不发布 Runtime/Decision，M3-EXIT 重载/并发/冲突定向与完整验证通过 |
 | M3-RECOVERY-02 | 极长历史缺口逐页重建可能长时间占用同一 SignalStateScope 行锁 | 后续运行容量评估 | OPEN；每次 Market 分页和 Indicator 输入有界，整个重建事务为保证冲突时全量回滚仍跨越全部待恢复 candle；正式规格未给恢复步数上限，未自行发明固定截断值 |
 | M3-CONFIG-01 | 配置哈希不稳定 | W05-B02 | MITIGATED；B02 固定 UTF-8/V1 JSON、BigDecimal 规范化及 SHA-256，PostgreSQL 冻结往返与回归已验证；当前 V1 StrategyConfig 无独立算法字段，ConfigHash 仅区分 schemaVersion，未来新增字段须显式 schema 修订和回归 |
 | M3-VERSION-01 | 当前生产 Signal evaluator 注册表为空，尚无可冻结的真实规则定义 | W06 / 后续规则批次 | OPEN；B02 明确拒绝未注册 evaluator，集成测试仅使用确定性测试规则；不得借 Candidate 冻结虚构生产 Signal 规则 |
-| M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W07 / W09 | PARTIALLY MITIGATED；W07-B01 每个持久 Evaluation 绑定既有 build-info sourceRevision，无法获取时明确 UNKNOWN；W09 仍须验证相同冻结输入与 RuntimeRevision 的重放等价性 |
+| M3-RUNTIME-01 | Runtime 代码 revision 与冻结版本不匹配 | W07 / W09 | MITIGATED；每个持久 Evaluation 绑定 build-info sourceRevision，未知值明确 UNKNOWN；W09 相同冻结输入/显式 RuntimeRevision 重复及持久化重载等价性经 M3-EXIT 干净验证通过；不同 revision 不宣称等价 |
 | M3-CONTEXT-01 | 上下文混入未来数据 | W01-B01 / W09 | MITIGATED；本批验证指标/信号 as-of、Position openedAt 和 Market 时间；未来新增事实须扩展校验 |
-| M3-EVIDENCE-01 | 决策证据膨胀或调用方写入不应持久化的内容 | W07-B02 | PARTIALLY MITIGATED；W07-B01 固定类型化事实、v1 schema、4096 UTF-8 字节写前拒绝、BigDecimal 十进制字符串；仍须由未来事实生产者防止将敏感文本填入允许的文本字段，B02 须复用边界校验 |
+| M3-EVIDENCE-01 | 决策证据膨胀或调用方写入不应持久化的内容 | W07-B02 | PARTIALLY MITIGATED；W07-B01/B02 固定类型化事实、v1 schema、4096 UTF-8 字节写前拒绝、BigDecimal 十进制字符串，M3-EXIT 干净验证通过；未来事实生产者仍须防止将敏感文本填入允许的文本字段 |
 | M3-EXIT-01 | W05 冻结的 TrailingProfit 定义只有 activationRate/drawdownRate，缺少 QSP-05F/15G 完整退出所需 minimumExitProfitRate/requireSellSignal；M3 无权凭空生成安全的 trailing SELL | M4-W08-B02 / 正式定义修订 | OPEN；W06-B02 仅用调用方预计算 currentNetProfitRate 与 highestProfitRate 产生目标明确的 HOLD/状态原因，不更新峰值、不创建 trailing SELL。后续正式冻结定义和 M4 估值/峰值权威建立后补完整语义；不得让 W07/W08 把 TRAILING_ACTIVE 当 SELL |

@@ -1,6 +1,6 @@
 # QSP Work Queue
 
-Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。M2-EXIT-B01 与 M2 已获 Human Milestone Review PASS，正式 ACCEPTED 受审源码 `c3245a8`；M2-W01-B01/B02 至 M2-W08-B02、M2-REWORK-B01/B02 均获 Human Review PASS。M2-EXIT-B01 Attempt 1 的 §14 指标缺口、Attempt 2 的旧指标故障隔离缺口及 Attempt 3 的 COMPLETED_READY_FOR_REVIEW 原始结论保留，W03-B02 原审核及 Rework 1 历史亦保留。M3-W01–W08 已获 Human ACCEPTED；M3-W09-B01 已获 Human ACCEPTED，当前批为 Issue #5 M3-W09-B02。M0/M1 队列分别投影 QSP-15C/QSP-15D。owner 为 Codex，reviewer 为 Human。
+Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d4419c85abe7265ceb860e3575948e2b`；M1-EXIT-B01 Attempt 1 保留 REWORK_REQUIRED，Attempt 2 保留 PASS / READY_FOR_REVIEW，M1 Human Review PASS。M2-EXIT-B01 与 M2 已获 Human Milestone Review PASS，正式 ACCEPTED 受审源码 `c3245a8`；M2-W01-B01/B02 至 M2-W08-B02、M2-REWORK-B01/B02 均获 Human Review PASS。M2-EXIT-B01 Attempt 1 的 §14 指标缺口、Attempt 2 的旧指标故障隔离缺口及 Attempt 3 的 COMPLETED_READY_FOR_REVIEW 原始结论保留，W03-B02 原审核及 Rework 1 历史亦保留。M3-W01–W09 已获 Human ACCEPTED；W09-B02 受审 head `3c90746e66688ae4c51b1f5ce5b66090971dad32`，合入 main `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed。当前批为 Issue #7 M3-EXIT-B01；M3 仍 IN_PROGRESS。M0/M1 队列分别投影 QSP-15C/QSP-15D。owner 为 Codex，reviewer 为 Human。
 
 | Batch ID | Milestone | Work Unit / Goal | Priority | Risk | Dependencies | State |
 |---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 
 ## M3 — Deterministic Strategy Runtime（QSP-15F）
 
-`M3-W01` 至 `M3-W08` 已获 Human ACCEPTED；W08-B02 受审源码 `31a6996ae2cf0296b131aded51f83fecdc6c842d`，远端 main CI green / closed。W09-B01 Human Review PASS，受审 head `fad6655cd4c2123f72f354018c59504fe42f4d93`，PR #4 合入 main `47b2de1d6fd924fc39641cb92d0fee5291a24f28`，main CI #61 green / closed；当前批为 Issue #5 `M3-W09-B02`。
+`M3-W01` 至 `M3-W09` 已获 Human ACCEPTED；W08-B02 受审源码 `31a6996ae2cf0296b131aded51f83fecdc6c842d`，远端 main CI green / closed。W09-B01 受审 head `fad6655cd4c2123f72f354018c59504fe42f4d93`，PR #4 合入 main `47b2de1d6fd924fc39641cb92d0fee5291a24f28`，main CI #61 green / closed；W09-B02 受审 head `3c90746e66688ae4c51b1f5ce5b66090971dad32`，PR #6 合入 main `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed；当前批为 Issue #7 `M3-EXIT-B01`。
 
 | Batch ID | Work Unit / Goal | Risk | Dependency | State |
 |---|---|---|---|---|
@@ -62,10 +62,10 @@ Operational next-work authority。Human 已正式接受 M1 revision `45cc5989d44
 | M3-W08-B01 | KlineClosedEvent Evaluation Orchestrator | R3 | W07 | ACCEPTED（基线源码 `632ec20`；已提交推送） |
 | M3-W08-B02 | Recovery Reconstruction / Live Edge Safety | R3 | W08-B01 | ACCEPTED（Human；`31a6996ae2cf0296b131aded51f83fecdc6c842d`；远端 main CI green / closed；W08 ACCEPTED） |
 | M3-W09-B01 | Determinism Harness | R3 | W08 | ACCEPTED（Issue #3／PR #4；初次 Human Review `REWORK_REQUIRED` 保留；受审 `fad6655cd4c2123f72f354018c59504fe42f4d93`，合入 `47b2de1d6fd924fc39641cb92d0fee5291a24f28`，main CI #61 green / closed） |
-| M3-W09-B02 | Architecture / No-I/O / Frozen Input Regression | R3 | W09-B01 | COMPLETED_READY_FOR_REVIEW（Issue #5；待 Human Review） |
-| M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | NOT_STARTED |
+| M3-W09-B02 | Architecture / No-I/O / Frozen Input Regression | R3 | W09-B01 | ACCEPTED（Issue #5／PR #6；初次 Human Review `REWORK_REQUIRED` 保留；受审 `3c90746e66688ae4c51b1f5ce5b66090971dad32`，合入 `fd77b94e98a18e2c88fdd8eb9d6dc4baee9a0d2a`，main CI #66 green / closed） |
+| M3-EXIT-B01 | Milestone Exit Review | R2 | W01–W09 | COMPLETED_READY_FOR_REVIEW（Issue #7；本批干净后端 261/261 + 80/80、定向 102/102 + 22/22 PASS；初审 REWORK_REQUIRED 的两项证据/跟踪不一致已在同一 PR 修正，原结论保留于 WORK-UNIT-LOG；新 head CI 结果以 PR #8 GitHub Actions 为准，待 Human Review；M3 尚未 Human Milestone Review） |
 
-M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01–W08 与 W09-B01 已获 Human ACCEPTED；W09-B02 待 Human Review，M3-EXIT-B01 未启动，M3 仍 IN_PROGRESS，M4 未启动。
+M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或外部副作用恢复。M2 已获 Human ACCEPTED，受审源码 `c3245a8`；前两次失败及 Attempt 3 的审查前结论保持历史原貌。M3-W01–W09 已获 Human ACCEPTED；M3-EXIT-B01 已完成待 Human Review，M3 仍 IN_PROGRESS，M4 未启动。
 
 ## DEVX side-track — GitHub Issue / PR handoff
 
