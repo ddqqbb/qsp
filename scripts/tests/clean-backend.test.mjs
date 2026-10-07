@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+test('stale unx/target is absent before authoritative backend verification', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'qsp-clean-gate-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'scripts'));
+  fs.mkdirSync(path.join(root,'unx/target'),{recursive:true});
+  fs.writeFileSync(path.join(root,'unx/target/stale-sentinel'),'stale');
+  fs.copyFileSync(path.join(repo,'scripts/verify-backend-clean.sh'),path.join(root,'scripts/verify-backend-clean.sh'));
+  const stub = path.join(root,'scripts/verify-backend.sh');
+  fs.writeFileSync(stub,`#!/usr/bin/env bash\nset -euo pipefail\n[[ ! -e "$(dirname "$0")/../unx/target/stale-sentinel" ]]\nprintf 'authoritative verify invoked\\n' > "$(dirname "$0")/../invoked"\n`);
+  fs.chmodSync(stub,0o755);
+  const run=spawnSync('bash',[path.join(root,'scripts/verify-backend-clean.sh')],{encoding:'utf8'});
+  assert.equal(run.status,0,run.stderr || String(run.error));
+  assert.equal(fs.existsSync(path.join(root,'unx/target/stale-sentinel')),false);
+  assert.equal(fs.readFileSync(path.join(root,'invoked'),'utf8'),'authoritative verify invoked\n');
+});

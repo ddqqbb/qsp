@@ -1069,7 +1069,7 @@ Do not upgrade toolchains beyond the specification without explicit approval.
 - 昂贵验证前运行 `scripts/check-toolchain.sh`；后端全量验证在 Maven 启动前检查 Docker/Testcontainers。Docker socket 在受限环境不可访问时归类为 `ENVIRONMENT_FAILURE`，立即请求当前用户权限重跑，同一受限环境不重复尝试。
 - 权限审批或工具服务在 Maven 启动前失败时，记录 `TOOLING_ENVIRONMENT_FAILURE`，Maven 状态为 `NOT RUN`。确认环境故障后最多执行一次获批的当前用户重跑。
 - 明确由受限沙箱导致的 Mockito/JVM attach 权限失败也归类为环境故障；真实代码或测试失败仍按真实失败处理。
-- 不使用 sudo/root，不自动安装工具；开发时先用 `scripts/mvnw25.sh -Dtest=<TestClass> test` 定向验证，最终后端门禁用 `scripts/verify-backend.sh`，避免每次微小修改都运行全量验证。
+- 不使用 sudo/root，不自动安装工具；开发时先用 `scripts/mvnw25.sh -Dtest=<TestClass> test` 定向验证。普通/迭代后端验证用 `scripts/verify-backend.sh`；最终后端及 `scripts/verify-all.sh` 聚合验证用 `scripts/verify-backend-clean.sh` 清除旧 `unx/target` 后转调权威验证，避免每次微小修改都运行干净全量验证。
 
 ---
 

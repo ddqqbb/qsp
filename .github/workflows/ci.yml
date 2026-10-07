@@ -44,5 +44,9 @@ jobs:
           node-version: '24.21.0'
           cache: npm
           cache-dependency-path: unm/package-lock.json
+      - name: Test tracking checker and clean gate
+        run: scripts/test-project-tracking.sh
+      - name: Check project tracking
+        run: scripts/check-project-tracking.sh --root .
       - name: Verify frontend
         run: scripts/verify-frontend.sh
