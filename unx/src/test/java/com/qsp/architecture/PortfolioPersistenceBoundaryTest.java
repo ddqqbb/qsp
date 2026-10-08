@@ -17,4 +17,18 @@ class PortfolioPersistenceBoundaryTest {
         noClasses().that().resideInAPackage("com.qsp.portfolio..")
                 .should().dependOnClassesThat().resideInAPackage("com.qsp.strategy..").check(classes);
     }
+
+    @Test void positionPersistenceIsPrivateToPortfolioAndPublicPortHasNoAggregateDependency() {
+        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp");
+        noClasses().that().resideOutsideOfPackages(
+                        "com.qsp.portfolio.internal..", "com.qsp.infrastructure.jooq.generated..")
+                .should().dependOnClassesThat().haveNameMatching(
+                        "com\\.qsp\\.infrastructure\\.jooq\\.generated\\.tables\\.(PortfolioPosition|PositionFillApplication)")
+                .check(classes);
+        noClasses().that().resideInAPackage("com.qsp.portfolio.api..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.qsp.portfolio.domain..", "com.qsp.portfolio.internal..")
+                .check(classes);
+    }
 }

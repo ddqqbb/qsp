@@ -33,6 +33,10 @@ class PortfolioRepositoryIT extends PostgreSqlIntegrationTestSupport {
         return new JooqPortfolioRepository(DSL.using(postgresDataSource(), SQLDialect.POSTGRES));
     }
 
+    private JooqPositionRepository positionRepository() {
+        return new JooqPositionRepository(DSL.using(postgresDataSource(), SQLDialect.POSTGRES));
+    }
+
     private static Portfolio initial(UUID id, String amount) {
         return Portfolio.initial(id, new AccountingCurrency("USDT"), new BigDecimal(amount), CREATED);
     }
@@ -92,7 +96,7 @@ class PortfolioRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertThrows(IllegalArgumentException.class,
                 () -> new PortfolioSnapshotQuery(id, 201, null));
 
-        var provider = new PersistedStrategyPortfolioContextProvider(repository);
+        var provider = new PersistedStrategyPortfolioContextProvider(repository, positionRepository());
         var version = UUID.randomUUID();
         var context = provider.load(version, "BTCUSDT", AS_OF, ExecutionMode.LIVE, "live").orElseThrow();
         assertEquals(0, context.portfolio().availableCapital().compareTo(new BigDecimal("100")));
@@ -112,7 +116,7 @@ class PortfolioRepositoryIT extends PostgreSqlIntegrationTestSupport {
 
     @Test void missingFactsPositionAndUnavailableUtilizationFailClosed() {
         var repository = repository();
-        var provider = new PersistedStrategyPortfolioContextProvider(repository);
+        var provider = new PersistedStrategyPortfolioContextProvider(repository, positionRepository());
         var version = UUID.randomUUID();
         assertTrue(provider.load(version, "BTCUSDT", AS_OF, ExecutionMode.LIVE, "live").isEmpty());
         var id = UUID.randomUUID();
@@ -143,7 +147,7 @@ class PortfolioRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertNotNull(first.nextCursor());
         assertEquals(AS_OF, repository.snapshots(new PortfolioSnapshotQuery(id, 1,
                 first.nextCursor())).items().getFirst().asOf());
-        assertTrue(new PersistedStrategyPortfolioContextProvider(repository)
+        assertTrue(new PersistedStrategyPortfolioContextProvider(repository, positionRepository())
                 .load(UUID.randomUUID(), "BTCUSDT", AS_OF, ExecutionMode.LIVE, "live").isEmpty());
     }
 
@@ -206,7 +210,7 @@ class PortfolioRepositoryIT extends PostgreSqlIntegrationTestSupport {
                 .orElseThrow().activePositionCount());
         assertEquals(0, repository.snapshotAt(original.portfolioId(), AS_OF)
                 .orElseThrow().positionCapital().compareTo(new BigDecimal("30")));
-        assertTrue(new PersistedStrategyPortfolioContextProvider(repository)
+        assertTrue(new PersistedStrategyPortfolioContextProvider(repository, positionRepository())
                 .load(UUID.randomUUID(), "BTCUSDT", AS_OF, ExecutionMode.LIVE, "live").isEmpty());
     }
 
