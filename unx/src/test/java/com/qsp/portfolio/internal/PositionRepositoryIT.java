@@ -9,7 +9,6 @@ import com.qsp.portfolio.api.*;
 import com.qsp.portfolio.domain.AccountingCurrency;
 import com.qsp.portfolio.domain.Portfolio;
 import com.qsp.portfolio.domain.Position;
-import com.qsp.portfolio.domain.PositionState;
 import com.qsp.portfolio.application.PositionApplicationUseCase;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import java.math.BigDecimal;
@@ -57,16 +56,6 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
 
     private static BigDecimal bd(String value) { return new BigDecimal(value); }
 
-    private static Position domain(PositionView p) {
-        return new Position(p.positionId(), p.portfolioId(), p.symbol(), p.strategyVersionId(),
-                p.entryTradingIntentId(), p.exitDefinitionReference(), PositionState.valueOf(p.state()),
-                p.acquiredQuantity(), p.remainingQuantity(), p.grossBuyQuoteAmount(), p.entryFeeQuoteValue(),
-                p.acquisitionCost(), p.remainingCostBasis(), p.realizedPnL(), p.averageEntryPrice(),
-                p.highestPrice(), p.highestProfitRate(), p.highestProfitRateAt(), p.createdAt(),
-                p.openedAt(), p.closedAt(), p.updatedAt(), p.revision(),
-                p.preExitState() == null ? null : PositionState.valueOf(p.preExitState()));
-    }
-
     @Test void migrationAndAllAuthoritativeFieldsRoundTripWithoutAssetScale() {
         assertEquals(9, postgresMigrationsExecuted());
         portfolio();
@@ -84,9 +73,9 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertNull(entered.highestPrice());
         assertNull(entered.highestProfitRate());
         assertEquals(1, entered.revision());
-        var peaked = domain(entered).updatePeak(bd("12.123456789012345678901"),
-                bd("0.123456789012345678901"), T.plusSeconds(1), T.plusSeconds(1));
-        assertTrue(repo.saveRevision(peaked, entered.revision()));
+        var peaked = new PositionApplicationUseCase(repo).updatePeak(entered.positionId(),
+                new PositionPeakFact(bd("12.123456789012345678901"), bd("0.123456789012345678901"),
+                        T.plusSeconds(1), T.plusSeconds(1)));
         var reloadedPeak = repository().byPositionId(entered.positionId()).orElseThrow();
         assertEquals(peaked.highestPrice(), reloadedPeak.highestPrice());
         assertEquals(peaked.highestProfitRate(), reloadedPeak.highestProfitRate());
@@ -107,6 +96,52 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertEquals("DEEP_HOLD", restored.state());
         assertEquals(restored, repository().byPositionId(restored.positionId()).orElseThrow());
         assertEquals("OPEN", new PositionApplicationUseCase(repo).leaveDeepHold(restored.positionId(), T.plusSeconds(7)).state());
+    }
+
+    @Test void publicPeakCommandPersistsMonotonicPeaksTimeAndRevision() {
+        portfolio();
+        var repo = repository();
+        var position = pending(repo, UUID.randomUUID(), T);
+        var entered = commands().applyEntry(position.positionId(), UUID.randomUUID(),
+                entry("1", T.plusSeconds(1))).position();
+
+        var first = commands().updatePeak(position.positionId(), new PositionPeakFact(
+                bd("12.125"), bd("0.10"), T.plusSeconds(2), T.plusSeconds(3)));
+        assertEquals(entered.revision() + 1, first.revision());
+        assertEquals(T.plusSeconds(2), first.highestProfitRateAt());
+        assertEquals(T.plusSeconds(3), first.updatedAt());
+        assertEquals(first, repository().byPositionId(position.positionId()).orElseThrow());
+
+        var higherPrice = commands().updatePeak(position.positionId(), new PositionPeakFact(
+                bd("13.500"), bd("0.05"), T.plusSeconds(4), T.plusSeconds(5)));
+        assertEquals(bd("13.500"), higherPrice.highestPrice());
+        assertEquals(bd("0.10"), higherPrice.highestProfitRate());
+        assertEquals(T.plusSeconds(2), higherPrice.highestProfitRateAt());
+        assertEquals(first.revision() + 1, higherPrice.revision());
+        assertEquals(higherPrice, repository().byPositionId(position.positionId()).orElseThrow());
+
+        var higherProfit = commands().updatePeak(position.positionId(), new PositionPeakFact(
+                bd("11.000"), bd("0.20"), T.plusSeconds(6), T.plusSeconds(7)));
+        assertEquals(bd("13.500"), higherProfit.highestPrice());
+        assertEquals(bd("0.20"), higherProfit.highestProfitRate());
+        assertEquals(T.plusSeconds(6), higherProfit.highestProfitRateAt());
+        assertEquals(higherPrice.revision() + 1, higherProfit.revision());
+        assertEquals(higherProfit, repository().byPositionId(position.positionId()).orElseThrow());
+
+        var lower = commands().updatePeak(position.positionId(), new PositionPeakFact(
+                bd("10.000"), bd("0.01"), T.plusSeconds(8), T.plusSeconds(9)));
+        assertEquals(higherProfit.highestPrice(), lower.highestPrice());
+        assertEquals(higherProfit.highestProfitRate(), lower.highestProfitRate());
+        assertEquals(higherProfit.highestProfitRateAt(), lower.highestProfitRateAt());
+        assertEquals(T.plusSeconds(9), lower.updatedAt());
+        assertEquals(higherProfit.revision() + 1, lower.revision());
+        assertEquals(lower, repository().byPositionId(position.positionId()).orElseThrow());
+
+        assertThrows(IllegalArgumentException.class, () -> commands().updatePeak(position.positionId(),
+                new PositionPeakFact(BigDecimal.ZERO, bd("0.30"), T.plusSeconds(10), T.plusSeconds(11))));
+        assertEquals(lower, repository().byPositionId(position.positionId()).orElseThrow());
+        assertEquals(1, DSL.using(postgresDataSource(), SQLDialect.POSTGRES)
+                .fetchCount(POSITION_FILL_APPLICATION));
     }
 
     @Test void allSevenStatesAndConstraintsAreDatabaseEnforced() {
@@ -283,11 +318,60 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertNull(second.nextCursor());
         assertThrows(InvalidCursorException.class, () -> repo.list(new PositionQuery(
                 portfolioId, versionId, "ETHUSDT", "OPEN", 2, first.nextCursor())));
-        assertEquals(5, repo.manageable(versionId, "BTCUSDT", 10, null).items().size());
-        assertEquals(0, repo.manageable(UUID.randomUUID(), "BTCUSDT", 10, null).items().size());
+        assertEquals(5, repo.manageable(portfolioId, versionId, "BTCUSDT", 10, null).items().size());
+        assertEquals(0, repo.manageable(portfolioId, UUID.randomUUID(), "BTCUSDT", 10, null).items().size());
         assertEquals(0, repo.list(new PositionQuery(portfolioId, versionId, "ETHUSDT", null, 10, null)).items().size());
         assertEquals(5, DSL.using(postgresDataSource(), SQLDialect.POSTGRES).fetchCount(PORTFOLIO_POSITION));
         assertEquals(5, repo.activeCount(portfolioId));
         assertEquals(versionId, repo.byPositionId(inserted.positionId()).orElseThrow().strategyVersionId());
+    }
+
+    @Test void manageableIsScopedToPortfolioAndCursorCannotCrossScope() {
+        portfolio();
+        UUID otherPortfolioId = UUID.randomUUID();
+        var otherPortfolio = Portfolio.initial(otherPortfolioId, new AccountingCurrency("USDT"), bd("1000"), T);
+        new JooqPortfolioRepository(DSL.using(postgresDataSource(), SQLDialect.POSTGRES))
+                .insert(new PortfolioScope("BACKTEST", "run:other"), otherPortfolio);
+        var repo = repository();
+        var ownOpen = pending(repo, UUID.randomUUID(), T);
+        commands().applyEntry(ownOpen.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
+        var ownHold = pending(repo, UUID.randomUUID(), T);
+        commands().applyEntry(ownHold.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
+        commands().enterDeepHold(ownHold.positionId(), T.plusSeconds(2));
+        var ownPending = pending(repo, UUID.randomUUID(), T);
+        var otherOpen = commands().createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
+                "BTCUSDT", versionId, UUID.randomUUID(), "other-origin-v1", T));
+        commands().applyEntry(otherOpen.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
+        var otherHold = commands().createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
+                "BTCUSDT", versionId, UUID.randomUUID(), "other-origin-v1", T));
+        commands().applyEntry(otherHold.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
+        commands().enterDeepHold(otherHold.positionId(), T.plusSeconds(2));
+        var otherExiting = commands().createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
+                "BTCUSDT", versionId, UUID.randomUUID(), "other-origin-v1", T));
+        commands().applyEntry(otherExiting.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
+        commands().beginExit(otherExiting.positionId(), T.plusSeconds(2));
+
+        var own = repo.manageable(portfolioId, versionId, "BTCUSDT", 1, null);
+        assertEquals(1, own.items().size());
+        assertNotNull(own.nextCursor());
+        var ownNext = repo.manageable(portfolioId, versionId, "BTCUSDT", 1, own.nextCursor());
+        assertNull(ownNext.nextCursor());
+        var ownIds = new HashSet<>(own.items().stream().map(PositionView::positionId).toList());
+        ownNext.items().forEach(view -> ownIds.add(view.positionId()));
+        assertEquals(java.util.Set.of(ownOpen.positionId(), ownHold.positionId()), ownIds);
+        assertEquals(java.util.Set.of("OPEN", "DEEP_HOLD"),
+                java.util.Set.of(repo.byPositionId(ownOpen.positionId()).orElseThrow().state(),
+                        repo.byPositionId(ownHold.positionId()).orElseThrow().state()));
+        assertThrows(InvalidCursorException.class,
+                () -> repo.manageable(otherPortfolioId, versionId, "BTCUSDT", 1, own.nextCursor()));
+
+        var other = repo.manageable(otherPortfolioId, versionId, "BTCUSDT", 10, null).items();
+        assertEquals(java.util.Set.of(otherOpen.positionId(), otherHold.positionId()),
+                new HashSet<>(other.stream().map(PositionView::positionId).toList()));
+        assertTrue(other.stream().allMatch(view -> view.portfolioId().equals(otherPortfolioId)
+                && view.strategyVersionId().equals(versionId)
+                && (view.state().equals("OPEN") || view.state().equals("DEEP_HOLD"))));
+        assertEquals("PENDING_ENTRY", repo.byPositionId(ownPending.positionId()).orElseThrow().state());
+        assertEquals("PENDING_EXIT", repo.byPositionId(otherExiting.positionId()).orElseThrow().state());
     }
 }

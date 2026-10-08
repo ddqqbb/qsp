@@ -14,4 +14,5 @@ public interface PositionCommands {
     PositionView failEntry(UUID positionId, Instant processedAt);
     PositionView enterDeepHold(UUID positionId, Instant processedAt);
     PositionView leaveDeepHold(UUID positionId, Instant processedAt);
+    PositionView updatePeak(UUID positionId, PositionPeakFact fact);
 }

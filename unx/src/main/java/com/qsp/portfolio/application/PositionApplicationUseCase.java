@@ -38,4 +38,7 @@ public final class PositionApplicationUseCase implements PositionCommands {
     @Override public PositionView leaveDeepHold(UUID id, Instant at) {
         return store.inTransaction(tx -> tx.leaveDeepHold(id, at));
     }
+    @Override public PositionView updatePeak(UUID id, PositionPeakFact fact) {
+        return store.inTransaction(tx -> tx.updatePeak(id, fact));
+    }
 }

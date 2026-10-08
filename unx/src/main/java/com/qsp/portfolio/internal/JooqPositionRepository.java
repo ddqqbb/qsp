@@ -107,6 +107,11 @@ public final class JooqPositionRepository implements PositionStore, PositionQuer
     @Override public PositionView failEntry(UUID id, Instant at) { return mutate(id, p -> p.failEntry(at)); }
     @Override public PositionView enterDeepHold(UUID id, Instant at) { return mutate(id, p -> p.enterDeepHold(at)); }
     @Override public PositionView leaveDeepHold(UUID id, Instant at) { return mutate(id, p -> p.leaveDeepHold(at)); }
+    @Override public PositionView updatePeak(UUID id, PositionPeakFact fact) {
+        Objects.requireNonNull(fact);
+        return mutate(id, p -> p.updatePeak(fact.price(), fact.profitRate(),
+                fact.observedAt(), fact.processedAt()));
+    }
 
     private PositionView mutate(UUID id, Function<Position, Position> transition) {
         Objects.requireNonNull(id);
@@ -182,10 +187,12 @@ public final class JooqPositionRepository implements PositionStore, PositionQuer
                 .and(PORTFOLIO_POSITION.STATE.in("PENDING_ENTRY", "OPEN", "DEEP_HOLD", "PENDING_EXIT")));
     }
 
-    @Override public PositionPage manageable(UUID version, String symbol, int limit, String cursor) {
+    @Override public PositionPage manageable(UUID portfolioId, UUID version, String symbol,
+            int limit, String cursor) {
+        Objects.requireNonNull(portfolioId);
         Objects.requireNonNull(version);
         Objects.requireNonNull(symbol);
-        return page(new PositionQuery(null, version, symbol, null, limit, cursor), true);
+        return page(new PositionQuery(portfolioId, version, symbol, null, limit, cursor), true);
     }
 
     @Override public PositionPage list(PositionQuery query) { return page(query, false); }
