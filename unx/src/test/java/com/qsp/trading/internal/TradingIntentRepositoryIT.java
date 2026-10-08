@@ -1,11 +1,14 @@
 package com.qsp.trading.internal;
 
 import static com.qsp.infrastructure.jooq.generated.tables.TradingIntent.TRADING_INTENT;
+import static com.qsp.infrastructure.jooq.generated.Tables.CAPITAL_RESERVATION;
+import static com.qsp.infrastructure.jooq.generated.Tables.PORTFOLIO_POSITION;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.infrastructure.web.InvalidCursorException;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import com.qsp.trading.api.*;
+import com.qsp.trading.application.*;
 import com.qsp.trading.application.TradingIntentUseCase;
 import com.qsp.trading.domain.*;
 import java.math.BigDecimal;
@@ -19,6 +22,8 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.*;
+import java.time.Duration;
 
 class TradingIntentRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant T = Instant.parse("2026-10-08T12:00:00.123456Z");
@@ -32,6 +37,39 @@ class TradingIntentRepositoryIT extends PostgreSqlIntegrationTestSupport {
                 null, amount == null ? null : new BigDecimal(amount), null, ExecutionMode.PAPER, T);
     }
     private long count() { return dsl().fetchCount(TRADING_INTENT); }
+
+    @Test void eligibilityReadOnlyThenExplicitRejectedCasSurvivesReload() {
+        var created = useCase().create(buy(UUID.randomUUID(), UUID.randomUUID(), PORTFOLIO, VERSION, "100"))
+                .orElseThrow();
+        var repository = repo();
+        var eligibility = new TradeEligibilityService(repository,
+                mock(com.qsp.market.api.MarketStatusQueryService.class),
+                mock(com.qsp.portfolio.api.PortfolioQueries.class),
+                mock(com.qsp.portfolio.api.PositionQueries.class),
+                mock(com.qsp.portfolio.api.PositionCapacityAuthority.class),
+                mock(ExecutionPermissionProvider.class), mock(AccountReadinessProvider.class),
+                mock(SymbolTradingRulesProvider.class), mock(CloseSafetyPolicy.class));
+        var context = new EligibilityContext(T.plusSeconds(1), "1m", Duration.ofMinutes(2), Duration.ofMinutes(5));
+        var outcome = eligibility.evaluate(created.tradingIntentId(), context);
+        assertEquals(EligibilityReason.STRATEGY_NOT_EXECUTABLE, outcome.primaryReasonCode());
+        assertEquals(1, count());
+        assertEquals(0, dsl().fetchCount(CAPITAL_RESERVATION));
+        assertEquals(0, dsl().fetchCount(PORTFOLIO_POSITION));
+        assertNull(dsl().fetchValue("select to_regclass('public.execution_request')"));
+        assertEquals(TradingIntentState.CREATED, repo().byId(created.tradingIntentId()).orElseThrow().state());
+        var forged = new TradeEligibilityResult(outcome.tradingIntentId(), outcome.intentRevision(), false,
+                EligibilityReason.SYMBOL_DISABLED, List.of(EligibilityReason.SYMBOL_DISABLED), outcome.checkedAt(),
+                outcome.evidence(), null);
+        assertThrows(IllegalStateException.class, () -> eligibility.recordOutcome(forged, context));
+        var rejected = eligibility.recordOutcome(outcome, context);
+        assertEquals(TradingIntentState.REJECTED, rejected.state());
+        assertEquals(rejected, repo().byId(created.tradingIntentId()).orElseThrow());
+        assertEquals("STRATEGY_NOT_EXECUTABLE", rejected.primaryReasonCode().value());
+        assertEquals(1, count());
+        assertEquals(EligibilityReason.INVALID_TRADING_INTENT,
+                eligibility.evaluate(created.tradingIntentId(), context).primaryReasonCode());
+        assertThrows(IllegalStateException.class, () -> eligibility.recordOutcome(outcome, context));
+    }
 
     @Test void nonTradingDecisionsCreateNoIntent() {
         for (var kind : List.of(DecisionKind.HOLD, DecisionKind.SKIP, DecisionKind.NO_ACTION))

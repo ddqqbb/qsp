@@ -23,4 +23,18 @@ class TradingDomainArchitectureTest {
         noClasses().that().resideInAPackage("com.qsp.trading.domain..")
                 .should().callMethod(UUID.class, "randomUUID").check(classes);
     }
+
+    @Test void eligibilityUsesOnlyPublicForeignFactsAndExplicitTime() {
+        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("com.qsp.trading.application");
+        noClasses().that().resideInAPackage("com.qsp.trading.application..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.qsp.portfolio.internal..", "com.qsp.market.internal..",
+                        "com.qsp.strategy.internal..", "org.jooq..")
+                .check(classes);
+        noClasses().that().resideInAPackage("com.qsp.trading.application..")
+                .should().callMethod(Instant.class, "now").check(classes);
+        noClasses().that().resideInAPackage("com.qsp.trading.application..")
+                .should().callMethod(UUID.class, "randomUUID").check(classes);
+    }
 }
