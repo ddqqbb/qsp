@@ -7,6 +7,7 @@ package com.qsp.infrastructure.jooq.generated.tables;
 import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
+import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest.ExecutionRequestPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.TradingIntentRecord;
 
 import java.math.BigDecimal;
@@ -19,10 +20,14 @@ import java.util.UUID;
 import org.jooq.Check;
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.ForeignKey;
 import org.jooq.Index;
+import org.jooq.InverseForeignKey;
 import org.jooq.Name;
+import org.jooq.Path;
 import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
+import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
 import org.jooq.Stringly;
@@ -101,6 +106,36 @@ public class TradingIntent extends TableImpl<TradingIntentRecord> {
         this(DSL.name("trading_intent"), null);
     }
 
+    public <O extends Record> TradingIntent(Table<O> path, ForeignKey<O, TradingIntentRecord> childPath, InverseForeignKey<O, TradingIntentRecord> parentPath) {
+        super(path, childPath, parentPath, TRADING_INTENT);
+    }
+
+    public static class TradingIntentPath extends TradingIntent implements Path<TradingIntentRecord> {
+
+        private static final long serialVersionUID = 1L;
+        public <O extends Record> TradingIntentPath(Table<O> path, ForeignKey<O, TradingIntentRecord> childPath, InverseForeignKey<O, TradingIntentRecord> parentPath) {
+            super(path, childPath, parentPath);
+        }
+        private TradingIntentPath(Name alias, Table<TradingIntentRecord> aliased) {
+            super(alias, aliased);
+        }
+
+        @Override
+        public TradingIntentPath as(String alias) {
+            return new TradingIntentPath(DSL.name(alias), this);
+        }
+
+        @Override
+        public TradingIntentPath as(Name alias) {
+            return new TradingIntentPath(alias, this);
+        }
+
+        @Override
+        public TradingIntentPath as(Table<?> alias) {
+            return new TradingIntentPath(alias.getQualifiedName(), this);
+        }
+    }
+
     @Override
     public Schema getSchema() {
         return aliased() ? null : Public.PUBLIC;
@@ -119,6 +154,15 @@ public class TradingIntent extends TableImpl<TradingIntentRecord> {
     @Override
     public List<UniqueKey<TradingIntentRecord>> getUniqueKeys() {
         return Arrays.asList(Keys.TRADING_INTENT_STRATEGY_DECISION_ID_KEY);
+    }
+
+    private transient ExecutionRequestPath _executionRequest;
+
+    public ExecutionRequestPath executionRequest() {
+        if (_executionRequest == null)
+            _executionRequest = new ExecutionRequestPath(this, null, Keys.EXECUTION_REQUEST__EXECUTION_REQUEST_TRADING_INTENT_ID_FKEY.getInverseKey());
+
+        return _executionRequest;
     }
 
     @Override

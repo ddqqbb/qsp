@@ -122,7 +122,7 @@ class TradingIntentRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(1, count());
         assertEquals(0, dsl().fetchCount(CAPITAL_RESERVATION));
         assertEquals(0, dsl().fetchCount(PORTFOLIO_POSITION));
-        assertNull(dsl().fetchValue("select to_regclass('public.execution_request')"));
+        assertNotNull(dsl().fetchValue("select to_regclass('public.execution_request')"));
         assertEquals(TradingIntentState.CREATED, repo().byId(created.tradingIntentId()).orElseThrow().state());
         var forged = new TradeEligibilityResult(outcome.tradingIntentId(), outcome.intentRevision(), false,
                 EligibilityReason.SYMBOL_DISABLED, List.of(EligibilityReason.SYMBOL_DISABLED), outcome.checkedAt(),
@@ -146,7 +146,7 @@ class TradingIntentRepositoryIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void migrationRoundTripRejectedFactsAndRevisionCas() {
-        assertEquals(11, postgresMigrationsExecuted());
+        assertEquals(12, postgresMigrationsExecuted());
         UUID decision = UUID.randomUUID();
         var request = buy(UUID.randomUUID(), decision, PORTFOLIO, VERSION, "1.000000000000000000001");
         var created = useCase().create(request).orElseThrow();
