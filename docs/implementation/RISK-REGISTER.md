@@ -11,7 +11,7 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 
 | ID | 风险 / 未完成验证 | 影响批次 | 状态 | 处理 |
 |---|---|---|---|---|
-| M4-CAPACITY-01 | 尚无正式受控 maxActivePositions 配置 authority，生产 Portfolio-stage BUY 不可自动启用 | M4-W02-B02 / W04-B03 | OPEN；B02 默认 capacity provider 返回 unavailable，显式受控测试 provider 才可执行 claim；缺失/非法上限 fail closed | W04-B03 接入正式受控配置 authority 后再组成完整 Final Admission；不得硬编码容量或借测试 provider 生产放行 |
+| M4-CAPACITY-01 | 尚无正式受控 maxActivePositions 配置 authority，生产 Portfolio-stage BUY 不可自动启用 | M4-W02-B02 / W04-B02 / W04-B03 | OPEN；W02-B02 默认 capacity provider 返回 unavailable；W04-B02 read-only Eligibility 同样 fail closed，显式受控测试 provider 才可验证边界 | W04-B03 接入正式受控配置 authority 后再组成完整 Final Admission；不得硬编码容量或借测试 provider 生产放行 |
 | ENV-01 | Java 25 设置及 Maven Wrapper 尚待建立 | M0-W02 | CLOSED：W02 已验证 | Java 25.0.4；Wrapper Maven 3.9.14 |
 | ENV-02 | Node.js 24 设置尚待完成 | M0-W03 | CLOSED：W03 已验证 | 本次 shell 使用 fnm v24.21.0；npm 11.19.0，最终 npm ci 通过 |
 | ENV-03 | 首次尝试 Docker daemon 不可访问，`/var/run/docker.sock` 不存在 | M0-W04 | CLOSED：环境已由 Human 恢复，W04 已验证 | 保留首次 BLOCKED 历史；本次以当前用户完成 Compose / Testcontainers 验证 |
