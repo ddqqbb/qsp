@@ -3236,7 +3236,7 @@ SoldQuantity
 RemainingQuantityBeforeExit
 ```
 
-比例计算严格依 QSP-05F v1.1 §16.1 的 `portfolio.domain FinancialMathPolicy`：先精确乘，有限商保留精确结果，仅无限小数商按 scale 24 / `HALF_EVEN` 除法。每笔剩余成本精确相减；超卖、非正/不一致数据或正成本释放舍入到零均 fail closed。该 scale 不传播至其他货币、数量、价格、手续费或收益率。
+比例计算严格依 QSP-05F v1.1 §16.1 的 `portfolio.domain FinancialMathPolicy`：先精确乘；依 QSP-00 §12 确定性识别有限十进制商及其精确 scale，以不舍入除法保留精确结果，不对有限商强制 `setScale(24)`；仅无限小数商按 scale 24 / `HALF_EVEN` 除法。正成本严格部分退出的舍入结果必须满足 `0 < releasedCostBasis < remainingCostBasisBefore`、`remainingCostBasisAfter > 0`、`remainingQuantityAfter > 0`；舍入到零或全部成本均 `REJECT / FINANCIAL_APPLICATION_BLOCKED`，不得提交 Order、Position、Portfolio、资本结算、已实现 PnL 经济变更或 Fill `APPLIED`。每笔剩余成本精确相减；超卖、非正/不一致数据均 fail closed。该 scale 不传播至其他货币、数量、价格、手续费或收益率。
 
 ---
 
@@ -3250,7 +3250,7 @@ ReleasedCostBasis
 all RemainingCostBasis
 ```
 
-避免 rounding residual。
+避免 rounding residual。仅真实交易数量等于退出前实际剩余数量时才直接全额释放实际剩余成本，不执行比例舍入。
 
 ---
 
@@ -3266,7 +3266,7 @@ RemainingCostBasis
 Original AcquisitionCost
 ```
 
-部分比例除法的明确舍入残差保留在实际 `RemainingCostBasis`，通过每笔精确减法保证恒等式精确成立；真实全额退出直接释放全部剩余成本。PostgreSQL `NUMERIC` 不作第二次隐式舍入，非零剩余资产/dust 不得强制关仓。
+部分比例除法的明确舍入残差保留在实际 `RemainingCostBasis`，通过每笔精确减法保证恒等式精确成立；真实全额退出直接释放全部剩余成本。对正成本严格部分退出，成本守恒**不足以**证明有效性：还必须满足 §181 的释放成本严格介于零和退出前成本之间、退出后成本与数量均为正。舍入使成本先于数量耗尽时整笔金融应用 fail closed。PostgreSQL `NUMERIC` 不作第二次隐式舍入，非零剩余资产/dust 不得强制关仓。
 
 ---
 
@@ -5961,7 +5961,7 @@ QSP-15G-REQ-049 all read APIs must remain side-effect free and must not reserve 
 
 QSP-15G-REQ-050 Codex may mark M4 READY_FOR_REVIEW but must not self-declare M4 ACCEPTED
 
-QSP-15G-REQ-051 partial SELL cost allocation must retain exact terminating quotients, use scale 24/HALF_EVEN only for nonterminating quotients, persist without a second rounding, and conserve released plus remaining cost exactly
+QSP-15G-REQ-051 partial SELL cost allocation must retain exact terminating quotients under QSP-00 §12, use scale 24/HALF_EVEN only for nonterminating quotients, persist without a second rounding, conserve released plus remaining cost exactly, and fail closed when a positive-cost strict partial exit rounds released cost to zero or all remaining cost while unsold quantity remains
 
 QSP-15G-REQ-052 SELL Fill with fee charged in its traded base asset must remain financially unapplied pending separate authoritative disposition rules, without phantom traded quantity or any Position/Portfolio/PnL effect
 
@@ -6262,7 +6262,7 @@ final：
 remaining = 0
 ```
 
-按 QSP-05F v1.1 §16.1 验证 `C=1,Q=3,q=1` 释放 `0.333333333333333333333333`、剩余 `0.666666666666666666666667`，最后卖出真实剩余 `Q=2` 时全额释放；`C=2,Q=4,q=1` 精确释放 `0.5`；验证 HALF_EVEN 原语两个相反方向的中点、正成本舍入成零/超卖/零数量阻断、非零 dust 不强制关仓。HALF_EVEN 中点向量是舍入原语检验，不得误用于本应保持精确的有限商。
+按 QSP-05F v1.1 §16.1 验证 `C=1,Q=3,q=1` 释放 `0.333333333333333333333333`、剩余 `0.666666666666666666666667`，最后卖出真实剩余 `Q=2` 时全额释放；`C=2,Q=4,q=1` 依 QSP-00 §12 精确释放 `0.5`，不得强制 `setScale(24)`；验证 HALF_EVEN 原语两个相反方向的中点。正成本严格部分退出必须覆盖 `C=1e-24,Q=3,q=1` 舍入到零与 `C=1e-24,Q=3,q=2` 舍入到全部成本、仍余数量 `1`，两者均 `REJECT / FINANCIAL_APPLICATION_BLOCKED` 且无任何经济变更或 `APPLIED`；成本守恒本身不能代替双侧界限。另覆盖超卖/零数量阻断及非零 dust 不强制关仓。HALF_EVEN 中点向量是舍入原语检验，不得误用于本应保持精确的有限商。
 
 ---
 

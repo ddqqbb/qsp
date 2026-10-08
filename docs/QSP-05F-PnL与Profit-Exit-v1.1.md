@@ -375,7 +375,9 @@ ReleasedCostBasis = all remaining cost basis
 
 本规则由 `portfolio.domain` 的统一 `FinancialMathPolicy` 定义，Paper、Backtest、Shadow、Live 和后续 W07 使用相同语义。本 v1.1 是规格，不要求在本规格 PR 实现代码。
 
-对完整、权威且相互一致的退出前数量和成本，部分 SELL 必须满足 `remainingQuantityBefore > 0`、`remainingCostBasisBefore ≥ 0`、`0 < soldBaseQuantity < remainingQuantityBefore`。先用未舍入的 `BigDecimal.multiply` 求 `remainingCostBasisBefore × soldBaseQuantity`。比例除法若产生可精确表示的有限十进制商，保留该精确结果及其实际 scale，不强制 24 位；仅当商是无限小数时，使用 `BigDecimal.divide(remainingQuantityBefore, 24, RoundingMode.HALF_EVEN)`，其中 24 是小数位 scale。结果必须在 `[0, remainingCostBasisBefore]` 内；正成本的非零部分处置若因精度不足变为零，应 fail closed，不能虚构零成本释放。
+对完整、权威且相互一致的退出前数量和成本，部分 SELL 必须满足 `remainingQuantityBefore > 0`、`remainingCostBasisBefore ≥ 0`、`0 < soldBaseQuantity < remainingQuantityBefore`。先用未舍入的 `BigDecimal.multiply` 求 `remainingCostBasisBefore × soldBaseQuantity`。按 QSP-00 §12 的“Scale、RoundingMode 或能够确定性推导”规则，先将这个乘积与 `remainingQuantityBefore` 的十进制比值约为最简分数：分母仅含因子 2、5 时，商为有限十进制，其最小精确小数位数由这两个因子的指数确定，执行不舍入的精确 `BigDecimal.divide` 并保留精确结果，不强制 24 位；否则商为无限小数，使用 `BigDecimal.divide(remainingQuantityBefore, 24, RoundingMode.HALF_EVEN)`，其中 24 是小数位 scale。不得对有限商调用 `setScale(24)`。
+
+当 `remainingCostBasisBefore > 0` 且 `0 < soldBaseQuantity < remainingQuantityBefore` 时，**舍入后的**结果必须同时满足 `0 < releasedCostBasis < remainingCostBasisBefore`、`remainingCostBasisAfter > 0` 和 `remainingQuantityAfter > 0`。若 scale 24 / `HALF_EVEN` 使释放成本变为零或全部剩余成本，即使 `releasedCostBasis + remainingCostBasisAfter = remainingCostBasisBefore` 仍成立，也必须 `REJECT / FINANCIAL_APPLICATION_BLOCKED`：不得提交 Order、Position、Portfolio、资本结算或已实现 PnL 的经济变更，不得提交 Fill 的 `APPLIED` 标记。`remainingCostBasisBefore = 0` 属于 §100 的独立零成本判定，不得当作正常正成本部分退出。
 
 每笔部分退出后，`remainingCostBasisAfter = remainingCostBasisBefore − releasedCostBasis`，使用精确减法，不再舍入。PostgreSQL 无精度/scale 上限的 `NUMERIC` 必须保存该后策略结果，不做第二次隐式舍入。最终仅当真实 `soldBaseQuantity == remainingQuantityBefore` 时，直接释放全部实际 `remainingCostBasisBefore`，令剩余数量与成本都精确为零，不再做除法；有任何真实剩余/dust 不得强制 CLOSED。负数、超卖、缺失来源或不一致的成本/数量必须拒绝。该 24 位规则仅适用于**无限小数的部分退出成本比例除法**，不适用于 Fill、价格、持仓数量、手续费换算、利润率或其他财务字段。
 
@@ -387,6 +389,7 @@ ReleasedCostBasis = all remaining cost basis
 | `0.666666666666666666666667` | `2` | `2` | 最终退出释放全部 `0.666666666666666666666667`；余 `0` |
 | `2` | `4` | `1` | 有限商精确释放 `0.5`；余 `1.5`，不强制 scale 24 |
 | `0.000000000000000000000001` | `3` | `1` | 无限商按 24 位变为 `0`，必须拒绝，不得声称零成本已处置 |
+| `0.000000000000000000000001` | `3` | `2` | 精确商 `0.000000000000000000000000666666…` 按 24 位 `HALF_EVEN` 变为全部 `0.000000000000000000000001`；成本余 `0`、数量余 `1`，必须 `REJECT / FINANCIAL_APPLICATION_BLOCKED`，不得提交任何经济变更或 `APPLIED` |
 | `1` | `3` | `0` / `4` | 非正数量 / 超卖，必须拒绝 |
 | `1` | `3` | `1` 后尚余 `2` | 不得因为执行订单终态而把剩余数量当 dust 清零 |
 
@@ -2415,6 +2418,8 @@ cost = 2000
 ```
 
 后续最终关闭释放全部剩余成本。
+
+正成本严格部分退出还须验证 §16.1 的双侧界限：`C=1e-24,Q=3,q=1` 舍入到零和 `C=1e-24,Q=3,q=2` 舍入到全部成本均 fail closed；后者即使成本守恒恒等式成立且仍有数量 `1`，也不得提交经济变更或 `APPLIED`。真正全量退出直接释放全部实际剩余成本，不执行比例舍入。
 
 ---
 
