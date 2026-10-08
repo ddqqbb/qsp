@@ -76,7 +76,7 @@ class ExecutionRequestRepositoryIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void guardedPreparationRoundTripsAndOuterRollbackLeavesNoRequest() {
-        assertEquals(12, postgresMigrationsExecuted());
+        assertEquals(13, postgresMigrationsExecuted());
         var f = reserved();
         var proposed = request(f, UUID.randomUUID());
         assertThrows(org.springframework.transaction.IllegalTransactionStateException.class,
@@ -127,7 +127,7 @@ class ExecutionRequestRepositoryIT extends PostgreSqlIntegrationTestSupport {
         var changed = new ExecutionRequest(proposed.executionRequestId(), proposed.tradingIntentId(),
                 proposed.portfolioId(), proposed.positionId(), proposed.symbol(), proposed.side(),
                 ExecutionOrderType.LIMIT, proposed.requestedQuantity(), proposed.requestedQuoteAmount(),
-                proposed.normalizedQuantity(), BigDecimal.ONE, proposed.executionMode(), proposed.state(),
+                proposed.resolvedQuantity(), proposed.normalizedQuantity(), BigDecimal.ONE, proposed.executionMode(), proposed.state(),
                 proposed.clientOrderId(), proposed.createdAt(), proposed.revision());
         assertThrows(IllegalStateException.class, () -> tx(() -> preparation.persistReserved(changed)));
         assertEquals(proposed, requests.byIntent(f.intentId()).orElseThrow());
@@ -191,7 +191,8 @@ class ExecutionRequestRepositoryIT extends PostgreSqlIntegrationTestSupport {
             ExecutionSide side, BigDecimal quote, ExecutionMode mode) {
         var variant = new ExecutionRequest(base.executionRequestId(), base.tradingIntentId(),
                 portfolioId, positionId, base.symbol(), side, base.orderType(),
-                base.requestedQuantity(), quote, base.normalizedQuantity(), base.normalizedPrice(),
+                base.requestedQuantity(), quote, side == ExecutionSide.SELL ? base.normalizedQuantity() : null,
+                base.normalizedQuantity(), base.normalizedPrice(),
                 mode, base.state(), base.clientOrderId(), base.createdAt(), base.revision());
         assertThrows(IllegalStateException.class, () -> tx(() -> preparation.persistReserved(variant)));
     }

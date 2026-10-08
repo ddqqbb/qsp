@@ -176,7 +176,7 @@ public final class TradeEligibilityService {
                     ? EligibilityReason.POSITION_NOT_SELLABLE : EligibilityReason.INSUFFICIENT_ORDER_AMOUNT);
         if (normalized.compareTo(rule.maxQuantity()) > 0)
             return reject(intent, context, facts, EligibilityReason.EXCHANGE_FILTER_REJECTED);
-        var candidate = new NormalizedExecutionCandidate(intent.tradingIntentId(), normalized,
+        var candidate = new NormalizedExecutionCandidate(intent.tradingIntentId(), quantity, normalized,
                 notional, rule.referencePrice(), rule.source(), rule.revision());
         return new TradeEligibilityResult(intent.tradingIntentId(), intent.revision(), true,
                 EligibilityReason.ELIGIBLE, List.of(EligibilityReason.ELIGIBLE), context.checkedAt(), facts, candidate);

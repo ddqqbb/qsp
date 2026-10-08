@@ -53,6 +53,11 @@ public final class JooqTradingIntentRepository implements TradingIntentStore {
         return Optional.ofNullable(dsl.selectFrom(TRADING_INTENT)
                 .where(TRADING_INTENT.ID.eq(id)).fetchOne()).map(this::domain);
     }
+    @Override public Optional<TradingIntent> lockById(UUID id) {
+        Objects.requireNonNull(id);
+        return Optional.ofNullable(dsl.selectFrom(TRADING_INTENT)
+                .where(TRADING_INTENT.ID.eq(id)).forUpdate().fetchOne()).map(this::domain);
+    }
     @Override public Optional<TradingIntent> byDecision(UUID id) {
         Objects.requireNonNull(id);
         return Optional.ofNullable(dsl.selectFrom(TRADING_INTENT)

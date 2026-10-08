@@ -55,6 +55,11 @@ public class ExecutionRequestPreparation {
                         || !intent.tradingIntentId().equals(position.entryTradingIntentId())
                     : !"PENDING_EXIT".equals(position.state())))
             throw new IllegalStateException("Position lineage or admission state mismatch");
+        if (intent.action() == TradingAction.CLOSE_POSITION
+                && (!sameDecimal(request.resolvedQuantity(), intent.requestedQuantity() == null
+                        ? position.remainingQuantity() : intent.requestedQuantity())
+                    || request.resolvedQuantity().compareTo(position.remainingQuantity()) > 0))
+            throw new IllegalStateException("resolved exit quantity does not match Position authority");
         var canonical = requests.insertOrExisting(request);
         if (!sameOrigin(canonical, request))
             throw new IllegalStateException("conflicting ExecutionRequest for TradingIntent");
@@ -67,6 +72,7 @@ public class ExecutionRequestPreparation {
                 && a.symbol().equals(b.symbol()) && a.side() == b.side() && a.orderType() == b.orderType()
                 && sameDecimal(a.requestedQuantity(), b.requestedQuantity())
                 && sameDecimal(a.requestedQuoteAmount(), b.requestedQuoteAmount())
+                && sameDecimal(a.resolvedQuantity(), b.resolvedQuantity())
                 && sameDecimal(a.normalizedQuantity(), b.normalizedQuantity())
                 && sameDecimal(a.normalizedPrice(), b.normalizedPrice())
                 && a.executionMode() == b.executionMode()

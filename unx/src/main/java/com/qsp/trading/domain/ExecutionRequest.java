@@ -5,10 +5,16 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Immutable execution preparation. All identifiers and time are supplied by final Admission. */
+/**
+ * Immutable execution preparation. Requested amounts retain the original Intent values.
+ * For SELL, resolvedQuantity is the pre-normalization input: requestedQuantity when present,
+ * otherwise the locked Position.remainingQuantity. For BUY it is null (quote-based sizing).
+ * All identifiers and time are supplied by final Admission.
+ */
 public record ExecutionRequest(UUID executionRequestId, UUID tradingIntentId, UUID portfolioId,
         UUID positionId, String symbol, ExecutionSide side, ExecutionOrderType orderType,
-        BigDecimal requestedQuantity, BigDecimal requestedQuoteAmount, BigDecimal normalizedQuantity,
+        BigDecimal requestedQuantity, BigDecimal requestedQuoteAmount, BigDecimal resolvedQuantity,
+        BigDecimal normalizedQuantity,
         BigDecimal normalizedPrice, ExecutionMode executionMode, ExecutionRequestState state,
         String clientOrderId, Instant createdAt, long revision) {
 
@@ -20,8 +26,13 @@ public record ExecutionRequest(UUID executionRequestId, UUID tradingIntentId, UU
         Objects.requireNonNull(state); Objects.requireNonNull(clientOrderId); Objects.requireNonNull(createdAt);
         if (symbol.isBlank() || !symbol.equals(symbol.strip()) || symbol.length() > 64)
             throw new IllegalArgumentException("invalid execution symbol");
-        if (requestedQuantity == null && requestedQuoteAmount == null)
+        if (side == ExecutionSide.BUY && requestedQuantity == null && requestedQuoteAmount == null)
             throw new IllegalArgumentException("missing requested economic fact");
+        if (side == ExecutionSide.SELL && (resolvedQuantity == null || resolvedQuantity.signum() <= 0
+                || normalizedQuantity.compareTo(resolvedQuantity) > 0
+                || requestedQuantity != null && requestedQuantity.compareTo(resolvedQuantity) != 0)
+                || side == ExecutionSide.BUY && resolvedQuantity != null)
+            throw new IllegalArgumentException("invalid resolved execution quantity");
         if (requestedQuantity != null && requestedQuantity.signum() <= 0
                 || requestedQuoteAmount != null && requestedQuoteAmount.signum() <= 0
                 || normalizedQuantity.signum() <= 0
@@ -47,10 +58,20 @@ public record ExecutionRequest(UUID executionRequestId, UUID tradingIntentId, UU
             UUID positionId, String symbol, TradingAction action, ExecutionOrderType type,
             BigDecimal requestedQuantity, BigDecimal requestedQuoteAmount, BigDecimal normalizedQuantity,
             BigDecimal normalizedPrice, ExecutionMode mode, Instant at) {
+        return prepare(requestId, intentId, portfolioId, positionId, symbol, action, type,
+                requestedQuantity, requestedQuoteAmount,
+                action == TradingAction.CLOSE_POSITION ? requestedQuantity : null,
+                normalizedQuantity, normalizedPrice, mode, at);
+    }
+
+    public static ExecutionRequest prepare(UUID requestId, UUID intentId, UUID portfolioId,
+            UUID positionId, String symbol, TradingAction action, ExecutionOrderType type,
+            BigDecimal requestedQuantity, BigDecimal requestedQuoteAmount, BigDecimal resolvedQuantity,
+            BigDecimal normalizedQuantity, BigDecimal normalizedPrice, ExecutionMode mode, Instant at) {
         Objects.requireNonNull(action);
         return new ExecutionRequest(requestId, intentId, portfolioId, positionId, symbol,
                 action == TradingAction.OPEN_POSITION ? ExecutionSide.BUY : ExecutionSide.SELL,
-                type, requestedQuantity, requestedQuoteAmount, normalizedQuantity, normalizedPrice,
+                type, requestedQuantity, requestedQuoteAmount, resolvedQuantity, normalizedQuantity, normalizedPrice,
                 mode, ExecutionRequestState.PREPARED, clientOrderIdFor(requestId), at, 0);
     }
 }

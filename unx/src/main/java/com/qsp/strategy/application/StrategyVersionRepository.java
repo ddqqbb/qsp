@@ -20,6 +20,7 @@ public interface StrategyVersionRepository {
     int nextVersionNumber(UUID strategyId);
     void insertDraft(StrategyVersion version, StrategyConfig config);
     StrategyVersion loadVersion(UUID id);
+    Optional<StrategyVersion> findVersion(UUID id);
     StrategyConfig loadConfig(UUID versionId);
     void replaceDraft(StrategyVersion version, StrategyConfig config);
     void freeze(StrategyVersion frozen, StrategyConfigSnapshot snapshot, Instant frozenAt);
