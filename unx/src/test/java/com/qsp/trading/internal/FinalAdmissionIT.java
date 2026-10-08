@@ -6,6 +6,7 @@ import static com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.POR
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.QspApplication;
+import com.qsp.common.time.QspClock;
 import com.qsp.market.api.*;
 import com.qsp.portfolio.api.*;
 import com.qsp.portfolio.application.*;
@@ -24,6 +25,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,6 +80,11 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
     }
     private FinalAdmissionUseCase admission(int capacity, AdmissionStageObserver observer,
             AtomicBoolean executable, AtomicBoolean rulesReady, boolean exitDefinitionReady) {
+        return admission(capacity, observer, executable, rulesReady, exitDefinitionReady, () -> NOW);
+    }
+    private FinalAdmissionUseCase admission(int capacity, AdmissionStageObserver observer,
+            AtomicBoolean executable, AtomicBoolean rulesReady, boolean exitDefinitionReady,
+            QspClock admissionClock) {
         var eligibility = eligibility(capacity, executable, rulesReady);
         PositionCapacityAuthority controlledCapacity = ignored -> OptionalInt.of(capacity);
         // Explicit test authorities. Production defaults remain unavailable.
@@ -85,10 +92,11 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
                 new CapitalClaimUseCase(claimStore, controlledCapacity), reservationQueries,
                 positionCommands, id -> exitDefinitionReady
                         ? Optional.of("frozen-test-version:" + id) : Optional.empty(), preparation,
-                () -> NOW, manager, observer,
+                admissionClock, manager, observer,
                 (intent, interval, marketAge, rulesAge) -> "1m".equals(interval)
                         && marketAge.compareTo(Duration.ofMinutes(2)) <= 0
-                        && rulesAge.compareTo(Duration.ofMinutes(2)) <= 0);
+                        && rulesAge.compareTo(Duration.ofMinutes(2)) <= 0,
+                new PostgresAdmissionFailureClassifier());
     }
     private TradeEligibilityService eligibility(int capacity, AtomicBoolean executable) {
         return eligibility(capacity, executable, new AtomicBoolean(true));
@@ -177,6 +185,114 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
         assertTrue(reservationQueries.byTradingIntentId(open.tradingIntentId()).isEmpty());
         assertTrue(positionQueries.byPositionId(command.entryPositionId()).isEmpty());
         assertEquals(0, portfolioQueries.byId(p).orElseThrow().frozenCapital().signum());
+    }
+
+    @Test void nonMicrosecondClockOpenUsesOneExactPersistedAdmissionTimeAndRollsBack() {
+        Instant raw = Instant.parse("2026-10-08T12:00:05.123456789Z");
+        UUID p = portfolio("300");
+        var open = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
+        var command = command(open);
+        AtomicInteger reads = new AtomicInteger();
+        QspClock clock = () -> { reads.incrementAndGet(); return raw; };
+        var subject = admission(3, stage -> { }, new AtomicBoolean(true),
+                new AtomicBoolean(true), true, clock);
+        var result = subject.admit(command);
+        assertEquals(AdmissionResult.Status.ADMITTED, result.status());
+        assertEquals(1, reads.get());
+        assertEquals(NOW, result.request().createdAt());
+        assertEquals(NOW, requests.byIntent(open.tradingIntentId()).orElseThrow().createdAt());
+        assertEquals(NOW, intents.byId(open.tradingIntentId()).orElseThrow().updatedAt());
+        assertEquals(T, intents.byId(open.tradingIntentId()).orElseThrow().createdAt());
+        assertEquals(NOW, reservationQueries.byTradingIntentId(open.tradingIntentId()).orElseThrow().createdAt());
+        assertEquals(NOW, positionQueries.byPositionId(command.entryPositionId()).orElseThrow().createdAt());
+        assertTrue(intents.byId(open.tradingIntentId()).orElseThrow().updatedAt().isAfter(T));
+
+        var failed = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
+        var failureCommand = command(failed);
+        var failing = admission(3, stage -> {
+            if (stage == AdmissionStageObserver.Stage.REQUEST_PREPARED) throw new IllegalStateException("injected");
+        }, new AtomicBoolean(true), new AtomicBoolean(true), true, () -> raw);
+        assertThrows(IllegalStateException.class, () -> failing.admit(failureCommand));
+        assertEquals(TradingIntentState.CREATED, intents.byId(failed.tradingIntentId()).orElseThrow().state());
+        assertTrue(requests.byIntent(failed.tradingIntentId()).isEmpty());
+        assertTrue(reservationQueries.byTradingIntentId(failed.tradingIntentId()).isEmpty());
+        assertTrue(positionQueries.byPositionId(failureCommand.entryPositionId()).isEmpty());
+        assertEquals(1, dsl.fetchCount(CAPITAL_RESERVATION));
+        assertEquals(1, dsl.fetchCount(EXECUTION_REQUEST));
+
+        var regressed = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
+        var regression = admission(3, stage -> { }, new AtomicBoolean(true),
+                new AtomicBoolean(true), true, () -> T.minusNanos(1));
+        assertEquals(EligibilityReason.INVALID_TRADING_INTENT,
+                regression.admit(command(regressed)).reason());
+        assertTrue(requests.byIntent(regressed.tradingIntentId()).isEmpty());
+    }
+
+    @Test void nonMicrosecondClockClosePersistsSameTimeAndRollsBack() {
+        Instant raw = Instant.parse("2026-10-08T12:00:05.123456789Z");
+        UUID p = portfolio("300");
+        UUID target = openFixture(p);
+        var close = intent(p, TradingAction.CLOSE_POSITION, target, null, "1.5");
+        var command = command(close);
+        var subject = admission(3, stage -> { }, new AtomicBoolean(true),
+                new AtomicBoolean(true), true, () -> raw);
+        assertEquals(AdmissionResult.Status.ADMITTED, subject.admit(command).status());
+        assertEquals(NOW, requests.byIntent(close.tradingIntentId()).orElseThrow().createdAt());
+        assertEquals(NOW, intents.byId(close.tradingIntentId()).orElseThrow().updatedAt());
+        assertEquals(NOW, positionQueries.byPositionId(target).orElseThrow().updatedAt());
+        assertEquals("PENDING_EXIT", positionQueries.byPositionId(target).orElseThrow().state());
+        assertEquals(1, dsl.fetchCount(CAPITAL_RESERVATION)); // CLOSE did not reserve capital.
+
+        UUID secondTarget = openFixture(p);
+        var failingClose = intent(p, TradingAction.CLOSE_POSITION, secondTarget, null, "1.5");
+        var failing = admission(3, stage -> {
+            if (stage == AdmissionStageObserver.Stage.REQUEST_PREPARED) throw new IllegalStateException("injected");
+        }, new AtomicBoolean(true), new AtomicBoolean(true), true, () -> raw);
+        assertThrows(IllegalStateException.class, () -> failing.admit(command(failingClose)));
+        assertEquals("OPEN", positionQueries.byPositionId(secondTarget).orElseThrow().state());
+        assertEquals(TradingIntentState.CREATED,
+                intents.byId(failingClose.tradingIntentId()).orElseThrow().state());
+        assertTrue(requests.byIntent(failingClose.tradingIntentId()).isEmpty());
+    }
+
+    @Test void crossIntentUuidCollisionsAreConflictsWithNoResidualWrites() {
+        UUID p = portfolio("500");
+        var first = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
+        var original = command(first);
+        var subject = admission(10);
+        var accepted = subject.admit(original);
+        assertEquals(AdmissionResult.Status.ADMITTED, accepted.status());
+        var firstReservation = reservationQueries.byTradingIntentId(first.tradingIntentId()).orElseThrow();
+        var firstPosition = positionQueries.byPositionId(original.entryPositionId()).orElseThrow();
+        var firstRequest = requests.byIntent(first.tradingIntentId()).orElseThrow();
+
+        for (int collision = 0; collision < 3; collision++) {
+            var second = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
+            var proposed = command(second);
+            var duplicate = new AdmissionCommand(second.tradingIntentId(), 0,
+                    collision == 0 ? original.executionRequestId() : proposed.executionRequestId(),
+                    collision == 1 ? original.reservationId() : proposed.reservationId(),
+                    collision == 2 ? original.entryPositionId() : proposed.entryPositionId(),
+                    proposed.interval(), proposed.maxMarketAge(), proposed.maxRulesAge());
+            assertEquals(AdmissionResult.Status.CONFLICT, subject.admit(duplicate).status(),
+                    "collision kind " + collision);
+            assertEquals(TradingIntentState.CREATED, intents.byId(second.tradingIntentId()).orElseThrow().state());
+            assertEquals(0, intents.byId(second.tradingIntentId()).orElseThrow().revision());
+            assertTrue(requests.byIntent(second.tradingIntentId()).isEmpty());
+            assertTrue(reservationQueries.byTradingIntentId(second.tradingIntentId()).isEmpty());
+            if (collision != 2) assertTrue(positionQueries.byPositionId(duplicate.entryPositionId()).isEmpty());
+            assertEquals(firstRequest, requests.byIntent(first.tradingIntentId()).orElseThrow());
+            assertEquals(firstRequest.clientOrderId(),
+                    ExecutionRequest.clientOrderIdFor(original.executionRequestId()));
+            assertEquals(firstReservation,
+                    reservationQueries.byTradingIntentId(first.tradingIntentId()).orElseThrow());
+            assertEquals(firstPosition, positionQueries.byPositionId(original.entryPositionId()).orElseThrow());
+            assertEquals(1, dsl.fetchCount(EXECUTION_REQUEST));
+            assertEquals(1, dsl.fetchCount(CAPITAL_RESERVATION));
+            assertEquals(1, dsl.fetchCount(PORTFOLIO_POSITION));
+            assertEquals(0, portfolioQueries.byId(p).orElseThrow().frozenCapital()
+                    .compareTo(new BigDecimal("100")));
+        }
     }
 
     @Test void hundredSameIntentCallsAndDistinctOpenCompetition() throws Exception {

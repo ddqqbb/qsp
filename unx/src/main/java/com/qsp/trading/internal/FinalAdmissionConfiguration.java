@@ -24,8 +24,12 @@ class FinalAdmissionConfiguration {
             CapitalClaims claims, CapitalReservationQueries reservations, PositionCommands positions,
             StrategyExitDefinitions definitions, ExecutionRequestPreparation preparation,
             QspClock clock, PlatformTransactionManager manager,
-            AdmissionObservationAuthority observations) {
+            AdmissionObservationAuthority observations, PostgresAdmissionFailureClassifier failures) {
         return new FinalAdmissionUseCase(intents, requests, eligibility, claims, reservations,
-                positions, definitions, preparation, clock, manager, stage -> { }, observations);
+                positions, definitions, preparation, clock, manager, stage -> { }, observations, failures);
+    }
+
+    @Bean PostgresAdmissionFailureClassifier postgresAdmissionFailureClassifier() {
+        return new PostgresAdmissionFailureClassifier();
     }
 }

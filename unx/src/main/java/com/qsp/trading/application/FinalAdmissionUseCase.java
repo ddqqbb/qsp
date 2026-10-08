@@ -5,6 +5,7 @@ import com.qsp.portfolio.api.*;
 import com.qsp.strategy.api.StrategyExitDefinitions;
 import com.qsp.trading.domain.*;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionException;
@@ -28,13 +29,14 @@ public final class FinalAdmissionUseCase {
     private final TransactionTemplate transaction;
     private final AdmissionStageObserver observer;
     private final AdmissionObservationAuthority observations;
+    private final AdmissionFailureClassifier failures;
 
     public FinalAdmissionUseCase(TradingIntentStore intents, ExecutionRequestStore requests,
             TradeEligibilityService eligibility, CapitalClaims claims,
             CapitalReservationQueries reservations, PositionCommands positions,
             StrategyExitDefinitions exitDefinitions, ExecutionRequestPreparation preparation,
             QspClock clock, PlatformTransactionManager manager, AdmissionStageObserver observer,
-            AdmissionObservationAuthority observations) {
+            AdmissionObservationAuthority observations, AdmissionFailureClassifier failures) {
         this.intents = Objects.requireNonNull(intents);
         this.requests = Objects.requireNonNull(requests);
         this.eligibility = Objects.requireNonNull(eligibility);
@@ -47,6 +49,7 @@ public final class FinalAdmissionUseCase {
         this.transaction = new TransactionTemplate(Objects.requireNonNull(manager));
         this.observer = Objects.requireNonNull(observer);
         this.observations = Objects.requireNonNull(observations);
+        this.failures = Objects.requireNonNull(failures);
     }
 
     public AdmissionResult admit(AdmissionCommand command) {
@@ -54,9 +57,11 @@ public final class FinalAdmissionUseCase {
         try {
             return transaction.execute(ignored -> admitLocked(command));
         } catch (org.springframework.dao.DataAccessException | org.jooq.exception.DataAccessException
-                | TransactionException infrastructureFailure) {
-            // TransactionTemplate has already rolled back before returning this typed failure.
-            return AdmissionResult.infrastructureFailure(command.tradingIntentId());
+                | TransactionException persistenceFailure) {
+            // TransactionTemplate has already rolled back all joined writes.
+            return failures.isIdentityConflict(persistenceFailure)
+                    ? AdmissionResult.conflict(command.tradingIntentId())
+                    : AdmissionResult.infrastructureFailure(command.tradingIntentId());
         }
     }
 
@@ -75,7 +80,9 @@ public final class FinalAdmissionUseCase {
         if (!observations.permits(intent, command.interval(), command.maxMarketAge(), command.maxRulesAge()))
             return AdmissionResult.rejected(intent.tradingIntentId(), EligibilityReason.INVALID_TRADING_INTENT);
 
-        Instant at = clock.now();
+        // One QspClock observation supplies every fact in this transaction. PostgreSQL
+        // stores microseconds; normalize before any domain transition or request build.
+        Instant at = clock.now().truncatedTo(ChronoUnit.MICROS);
         var context = new EligibilityContext(at, command.interval(), command.maxMarketAge(),
                 command.maxRulesAge());
         // Evaluating inside this transaction is the final check, independent of any earlier result.
