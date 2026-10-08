@@ -65,6 +65,11 @@ class OrderMigrationIT {
                             TIMESTAMPTZ '2026-10-08T12:00:00Z', TIMESTAMPTZ '2026-10-08T12:00:00Z', 0)
                         """, UUID.randomUUID(), request, intent, portfolio, position, version, client));
                 assertEquals(1, sql.fetchCount(DSL.table("order_record")));
+                assertEquals(1, flyway(postgres, "15").migrate().migrationsExecuted);
+                flyway(postgres, "15").validate();
+                assertEquals(before, sql.fetchOne("SELECT * FROM execution_request WHERE id = ?", request).intoMap());
+                assertEquals(1, sql.fetchCount(DSL.table("order_record")));
+                assertEquals(0, sql.fetchCount(DSL.table("fill_record")));
             }
         }
     }

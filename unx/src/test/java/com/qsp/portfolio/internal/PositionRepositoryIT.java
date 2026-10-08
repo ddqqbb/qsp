@@ -57,7 +57,7 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static BigDecimal bd(String value) { return new BigDecimal(value); }
 
     @Test void migrationAndAllAuthoritativeFieldsRoundTripWithoutAssetScale() {
-        assertEquals(14, postgresMigrationsExecuted());
+        assertEquals(15, postgresMigrationsExecuted());
         portfolio();
         var repo = repository();
         var pending = pending(repo, UUID.randomUUID(), T);

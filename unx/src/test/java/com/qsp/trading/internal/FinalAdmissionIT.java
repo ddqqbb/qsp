@@ -125,7 +125,7 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
     private FinalAdmissionUseCase admission(int capacity) { return admission(capacity, stage -> { }); }
 
     @Test void openCommitsCorrelatedFactsAndReplayKeepsStableIdentity() {
-        assertEquals(14, postgresMigrationsExecuted());
+        assertEquals(15, postgresMigrationsExecuted());
         UUID p = portfolio("100");
         var intent = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
         var command = command(intent);
