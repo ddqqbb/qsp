@@ -20,11 +20,12 @@ import com.qsp.trading.domain.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -83,6 +84,13 @@ class FillRepositoryIT extends PostgreSqlIntegrationTestSupport {
                 new BigDecimal(amount).multiply(new BigDecimal("50")), fee,
                 T.plusSeconds(1), T.plusSeconds(2));
     }
+    private static Fill redelivery(Fill source, UUID proposedId, Instant receivedAt) {
+        return new Fill(proposedId, source.identity(), source.executionRequestId(),
+                source.tradingIntentId(), source.portfolioId(), source.positionId(),
+                source.strategyVersionId(), source.clientOrderId(), source.exchangeTradeId(),
+                source.symbol(), source.side(), source.executionMode(), source.quantity(),
+                source.price(), source.quoteAmount(), source.fee(), source.executedAt(), receivedAt);
+    }
 
     @Test void durableMultipleFeesAndNoEconomicEffectsBeforeAck() {
         assertEquals(15, postgresMigrationsExecuted());
@@ -121,24 +129,130 @@ class FillRepositoryIT extends PostgreSqlIntegrationTestSupport {
     @Test void concurrentReplayAndConflictingPayloadsKeepOneCanonicalFact() throws Exception {
         var order = order();
         var original = fill(order, "one-key", "0.25", direct());
+        assertEquals(original, fills.insertOrExisting(original));
         var gate = new CountDownLatch(1);
         try (var pool = Executors.newFixedThreadPool(16)) {
             var tasks = new ArrayList<java.util.concurrent.Future<Fill>>();
-            for (int i = 0; i < 120; i++) tasks.add(pool.submit(() -> {
+            for (int i = 0; i < 120; i++) {
+                var retry = redelivery(original, UUID.randomUUID(), T.plusSeconds(3 + i));
+                tasks.add(pool.submit(() -> {
                 gate.await();
-                return fills.insertOrExisting(original);
-            }));
+                return fills.insertOrExisting(retry);
+                }));
+            }
             gate.countDown();
-            var ids = new HashSet<UUID>();
-            for (var task : tasks) ids.add(task.get().fillId());
-            assertEquals(java.util.Set.of(original.fillId()), ids);
+            for (var task : tasks) assertEquals(original, task.get());
         }
-        var replayWithOtherLocalId = fill(order, "one-key", "0.25", direct());
-        assertEquals(original.fillId(), fills.insertOrExisting(replayWithOtherLocalId).fillId());
+        try (var connection = postgresDataSource().getConnection()) {
+            var restarted = new JooqFillRepository(DSL.using(connection, SQLDialect.POSTGRES));
+            assertEquals(original, restarted.byIdentity(original.identity()).orElseThrow());
+            assertEquals(original, restarted.insertOrExisting(redelivery(original,
+                    UUID.randomUUID(), T.plusSeconds(500))));
+        }
         var conflict = fill(order, "one-key", "0.30", direct());
         assertThrows(FillConflictException.class, () -> fills.insertOrExisting(conflict));
+        var changedExecutionTime = new Fill(UUID.randomUUID(), original.identity(),
+                original.executionRequestId(), original.tradingIntentId(), original.portfolioId(),
+                original.positionId(), original.strategyVersionId(), original.clientOrderId(),
+                original.exchangeTradeId(), original.symbol(), original.side(), original.executionMode(),
+                original.quantity(), original.price(), original.quoteAmount(), original.fee(),
+                original.executedAt().plusSeconds(1), original.receivedAt().plusSeconds(2));
+        assertThrows(FillConflictException.class, () -> fills.insertOrExisting(changedExecutionTime));
+        var changedFee = redelivery(original, UUID.randomUUID(), T.plusSeconds(4));
+        changedFee = new Fill(changedFee.fillId(), changedFee.identity(), changedFee.executionRequestId(),
+                changedFee.tradingIntentId(), changedFee.portfolioId(), changedFee.positionId(),
+                changedFee.strategyVersionId(), changedFee.clientOrderId(), changedFee.exchangeTradeId(),
+                changedFee.symbol(), changedFee.side(), changedFee.executionMode(), changedFee.quantity(),
+                changedFee.price(), changedFee.quoteAmount(), new FeeFact(new BigDecimal("0.06"),
+                        "USDT", "USDT", new BigDecimal("0.06"), FeeConversionStatus.DIRECT,
+                        null, null, null), changedFee.executedAt(), changedFee.receivedAt());
+        var changedFeeProposal = changedFee;
+        assertThrows(FillConflictException.class, () -> fills.insertOrExisting(changedFeeProposal));
         assertEquals(1, dsl.fetchCount(FILL_RECORD));
         assertEquals(original, new JooqFillRepository(dsl).byIdentity(original.identity()).orElseThrow());
+    }
+
+    @Test void conversionProvenanceChangeIsConflictDespiteLaterReceipt() {
+        var order = order();
+        var converted = new FeeFact(new BigDecimal("0.01"), "BNB", "USDT",
+                new BigDecimal("6"), FeeConversionStatus.CONVERTED,
+                new BigDecimal("600"), "historical-feed-a", T.plusSeconds(1));
+        var original = fills.insertOrExisting(fill(order, "converted", "0.25", converted));
+        var changed = redelivery(original, UUID.randomUUID(), T.plusSeconds(10));
+        changed = new Fill(changed.fillId(), changed.identity(), changed.executionRequestId(),
+                changed.tradingIntentId(), changed.portfolioId(), changed.positionId(),
+                changed.strategyVersionId(), changed.clientOrderId(), changed.exchangeTradeId(),
+                changed.symbol(), changed.side(), changed.executionMode(), changed.quantity(),
+                changed.price(), changed.quoteAmount(), new FeeFact(new BigDecimal("0.01"),
+                        "BNB", "USDT", new BigDecimal("6"), FeeConversionStatus.CONVERTED,
+                        new BigDecimal("600"), "historical-feed-b", T.plusSeconds(1)),
+                changed.executedAt(), changed.receivedAt());
+        var changedProposal = changed;
+        assertThrows(FillConflictException.class, () -> fills.insertOrExisting(changedProposal));
+        assertEquals(original, fills.byId(original.fillId()).orElseThrow());
+    }
+
+    @Test void racingDifferentSourceKeysWithSameFillIdReturnTypedConflictAndKeepWinner() throws Exception {
+        var order = order();
+        var first = fill(order, "collision-a", "0.25", direct());
+        var other = fill(order, "collision-b", "0.30", direct());
+        var second = new Fill(first.fillId(), other.identity(), other.executionRequestId(),
+                other.tradingIntentId(), other.portfolioId(), other.positionId(),
+                other.strategyVersionId(), other.clientOrderId(), other.exchangeTradeId(),
+                other.symbol(), other.side(), other.executionMode(), other.quantity(),
+                other.price(), other.quoteAmount(), other.fee(), other.executedAt(), other.receivedAt());
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(() -> { gate.await(); return fills.insertOrExisting(first); });
+            var b = pool.submit(() -> { gate.await(); return fills.insertOrExisting(second); });
+            gate.countDown();
+            var outcomes = new ArrayList<Object>();
+            for (var future : java.util.List.of(a, b)) {
+                try { outcomes.add(future.get()); }
+                catch (java.util.concurrent.ExecutionException failure) { outcomes.add(failure.getCause()); }
+            }
+            assertEquals(1, outcomes.stream().filter(Fill.class::isInstance).count());
+            assertEquals(1, outcomes.stream().filter(FillConflictException.class::isInstance).count(),
+                    () -> outcomes.toString());
+            var winner = (Fill) outcomes.stream().filter(Fill.class::isInstance).findFirst().orElseThrow();
+            assertEquals(winner, fills.byId(first.fillId()).orElseThrow());
+            var losingProposal = winner.identity().equals(first.identity()) ? second : first;
+            assertThrows(FillConflictException.class, () -> tx(() -> {
+                fills.insertOrExisting(fill(order, "must-rollback", "0.10", direct()));
+                fills.insertOrExisting(losingProposal);
+                return null;
+            }));
+            assertTrue(fills.byIdentity(new FillIdentity(order.orderId(),
+                    FillSource.BACKTEST_SIMULATOR, "fixture-v1", "must-rollback")).isEmpty());
+        }
+        assertEquals(1, dsl.fetchCount(FILL_RECORD));
+    }
+
+    @Test void genuineInfrastructureFailureIsNotAnIdentityConflict() throws Exception {
+        var proposal = fill(order(), "infra", "0.25", direct());
+        try (var closed = postgresDataSource().getConnection()) {
+            closed.close();
+            var failing = new JooqFillRepository(DSL.using(closed, SQLDialect.POSTGRES));
+            var error = assertThrows(org.jooq.exception.DataAccessException.class,
+                    () -> failing.insertOrExisting(proposal));
+            assertNotEquals(FillConflictException.class, error.getClass());
+        }
+        // A SELECT can read through SHARE, while the INSERT blocks and times out.
+        // This exercises the insert catch path with a real non-23505 PostgreSQL failure.
+        try (var locker = postgresDataSource().getConnection();
+                var worker = postgresDataSource().getConnection()) {
+            locker.setAutoCommit(false);
+            DSL.using(locker, SQLDialect.POSTGRES).execute("LOCK TABLE fill_record IN SHARE MODE");
+            DSL.using(worker, SQLDialect.POSTGRES).execute("SET statement_timeout = '200ms'");
+            try {
+                assertThrows(org.jooq.exception.DataAccessException.class,
+                        () -> new JooqFillRepository(DSL.using(worker, SQLDialect.POSTGRES))
+                                .insertOrExisting(proposal));
+            } finally {
+                locker.rollback();
+            }
+        }
+        assertEquals(0, dsl.fetchCount(FILL_RECORD));
     }
 
     @Test void concurrentConflictingProposalsHaveOneWinner() throws Exception {

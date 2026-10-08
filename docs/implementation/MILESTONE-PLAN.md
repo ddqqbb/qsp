@@ -1,5 +1,7 @@
 # QSP Milestone Plan
 
+M4-W06-B01 Human Review Rework 1: PR #34 initial head `246866f189f77200b1558930026eb01abdfcdad5` received REWORK_REQUIRED for later receivedAt duplicate delivery (R1) and concurrent fillId collision classification (R2), despite CI #133 dual green. Rework remains on Issue #33, same branch and PR. B01 = COMPLETED_READY_FOR_REVIEW pending new-head CI/Human Re-Review; W06-B02 = NOT_STARTED; W06/M4 = IN_PROGRESS; W01–W05 = ACCEPTED; M3-PORTFOLIO-01 and M4-CAPACITY-01 OPEN. Original delivery and review history remains below.
+
 M4-W06-B01 current projection (2026-10-08): PR #32 MERGED and Issue #31 CLOSED/COMPLETED after Human REWORK_REQUIRED R1/R2/R3, Rework 1 Human PASS and manual merge. Main `034db273706cc6040c4653b4d8d0bdab6a66b439`, CI #131 run 37813813869 backend-quality/frontend-quality SUCCESS. M4-W01/W02/W03/W04/W05 and W05-B01/B02 = ACCEPTED. Issue #33 W06-B01 = COMPLETED_READY_FOR_REVIEW; W06-B02 = NOT_STARTED; W06/M4 = IN_PROGRESS. M3-PORTFOLIO-01 and M4-CAPACITY-01 remain OPEN. V015 records immutable Fill/Fee facts only; W06-B02 owns economic application. Prior W05 review/rework projections remain historical below.
 
 本文件简洁投影 QSP-15A 的里程碑顺序；M0/M1 的执行范围分别见 QSP-15C/QSP-15D，不改变正式语义。

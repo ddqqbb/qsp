@@ -7,6 +7,7 @@ import com.qsp.trading.application.FillConflictException;
 import com.qsp.trading.application.FillStore;
 import com.qsp.trading.domain.*;
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -27,7 +28,8 @@ public final class JooqFillRepository implements FillStore {
             throw new IllegalStateException("LIVE Fill capture authority is unavailable in B01");
         var existingId = byId(f.fillId());
         if (existingId.isPresent()) return canonical(existingId.orElseThrow(), f);
-        dsl.insertInto(FILL_RECORD)
+        try {
+            dsl.insertInto(FILL_RECORD)
                 .set(FILL_RECORD.ID, f.fillId())
                 .set(FILL_RECORD.ORDER_ID, f.orderId())
                 .set(FILL_RECORD.EXECUTION_REQUEST_ID, f.executionRequestId())
@@ -56,9 +58,28 @@ public final class JooqFillRepository implements FillStore {
                 .set(FILL_RECORD.FEE_CONVERSION_TIME, at(f.fee().conversionTime()))
                 .set(FILL_RECORD.EXECUTED_AT, at(f.executedAt()))
                 .set(FILL_RECORD.RECEIVED_AT, at(f.receivedAt()))
-                .onConflict(FILL_RECORD.ORDER_ID, FILL_RECORD.SOURCE,
-                        FILL_RECORD.PROVIDER, FILL_RECORD.SOURCE_TRADE_KEY).doNothing().execute();
+                    .onConflict(FILL_RECORD.ORDER_ID, FILL_RECORD.SOURCE,
+                            FILL_RECORD.PROVIDER, FILL_RECORD.SOURCE_TRADE_KEY).doNothing().execute();
+        } catch (org.springframework.dao.DataAccessException
+                | org.jooq.exception.DataAccessException failure) {
+            // A failed PostgreSQL transaction cannot be queried for the winning row here.
+            // Only these two known Fill identity constraints are business conflicts.
+            if (fillIdentityViolation(failure))
+                throw new FillConflictException("conflicting immutable Fill identity");
+            throw failure;
+        }
         return canonical(byIdentity(f.identity()).orElseThrow(), f);
+    }
+
+    private static boolean fillIdentityViolation(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sql && "23505".equals(sql.getSQLState())) {
+                String detail = sql.getMessage();
+                return detail != null && (detail.contains("\"fill_record_pkey\"")
+                        || detail.contains("\"fill_source_identity_uq\""));
+            }
+        }
+        return false;
     }
 
     private static Fill canonical(Fill saved, Fill incoming) {
@@ -82,9 +103,10 @@ public final class JooqFillRepository implements FillStore {
                 || !same(saved.fee().conversionRate(), incoming.fee().conversionRate())
                 || !Objects.equals(saved.fee().conversionSource(), incoming.fee().conversionSource())
                 || !Objects.equals(saved.fee().conversionTime(), incoming.fee().conversionTime())
-                || !saved.executedAt().equals(incoming.executedAt())
-                || !saved.receivedAt().equals(incoming.receivedAt()))
+                || !saved.executedAt().equals(incoming.executedAt()))
             throw new FillConflictException("conflicting immutable Fill identity or facts");
+        // receivedAt and fillId are local first-seen facts. A proven source replay
+        // returns the original values rather than rewriting either one.
         return saved;
     }
     private static boolean same(BigDecimal a, BigDecimal b) {

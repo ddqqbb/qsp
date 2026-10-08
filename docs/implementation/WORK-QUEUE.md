@@ -89,5 +89,5 @@ M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或�
 | M4-W04-B03 | M4 | Final Admission | P0 | R3 CRITICAL | M4-W05-B01 post-merge ACCEPTED | ACCEPTED（Issue #29 / PR #30 merged；main `b6e960f`；CI #126 双门 SUCCESS；W04 ACCEPTED） |
 | M4-W05-B01 | M4 | ExecutionRequest Domain / Durable Identity / Stable ClientOrderId | P0 | R3 CRITICAL | M4-W04-B02 ACCEPTED | ACCEPTED（Issue #27 / PR #28 merged；main `fb1a34b`；CI #119 双门 SUCCESS；W05 post-merge ACCEPTED） |
 | M4-W05-B02 | M4 | Order Aggregate / Persistence / UNKNOWN & Reconciliation | P0 | R3 CRITICAL | M4-W04-B03 ACCEPTED; M4-W05-B01 ACCEPTED | ACCEPTED（Issue #31 / PR #32 Human Re-Review PASS；main `034db273`；CI #131 双门 SUCCESS；W05 ACCEPTED） |
-| M4-W06-B01 | M4 | Immutable Fill / Fee Facts, Identity & Durable Persistence | P0 | R3 CRITICAL | M4-W05 ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #33；等待 Human Review；W06/M4 IN_PROGRESS） |
+| M4-W06-B01 | M4 | Immutable Fill / Fee Facts, Identity & Durable Persistence | P0 | R3 CRITICAL | M4-W05 ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #33 / PR #34 Rework 1；初次 Human REWORK_REQUIRED R1/R2；待 Human Re-Review；W06/M4 IN_PROGRESS） |
 | M4-W06-B02 | M4 | Idempotent Fill Application | P0 | R3 CRITICAL | M4-W06-B01 Human ACCEPTED | NOT_STARTED |
