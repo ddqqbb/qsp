@@ -125,7 +125,7 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
     private FinalAdmissionUseCase admission(int capacity) { return admission(capacity, stage -> { }); }
 
     @Test void openCommitsCorrelatedFactsAndReplayKeepsStableIdentity() {
-        assertEquals(13, postgresMigrationsExecuted());
+        assertEquals(14, postgresMigrationsExecuted());
         UUID p = portfolio("100");
         var intent = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
         var command = command(intent);
@@ -365,6 +365,17 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
             assertEquals(2, reloaded.revision());
             assertNull(reloaded.requestedQuantity());
             assertNull(reloaded.requestedQuoteAmount());
+            var order = new ExecutionObservationApplicationService(new JooqOrderRepository(dsl),
+                    requests, intents, manager).createFromAdmittedRequest(request.executionRequestId(),
+                    UUID.randomUUID(), request.createdAt());
+            var orderReloaded = new JooqOrderRepository(dsl).byRequest(request.executionRequestId()).orElseThrow();
+            assertEquals(order, orderReloaded);
+            assertNull(orderReloaded.requestedQuantity());
+            assertNull(orderReloaded.requestedQuoteAmount());
+            assertEquals(request.resolvedQuantity(), orderReloaded.resolvedQuantity());
+            assertEquals(request.normalizedQuantity(), orderReloaded.normalizedQuantity());
+            assertEquals(request.clientOrderId(), orderReloaded.clientOrderId());
+            assertEquals(OrderStatus.CREATED, orderReloaded.status());
             var position = positionQueries.byPositionId(target).orElseThrow();
             assertEquals("PENDING_EXIT", position.state());
             assertEquals(before.state(), position.preExitState());

@@ -234,7 +234,7 @@ class StrategyEvaluationRepositoryIT extends PostgreSqlIntegrationTestSupport {
         try (var postgres = new PostgreSQLContainer<>("postgres:18.6")) {
             postgres.start();
             var source = new DriverManagerDataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
-            assertEquals(13, Flyway.configure().dataSource(source).locations("classpath:db/migration")
+            assertEquals(14, Flyway.configure().dataSource(source).locations("classpath:db/migration")
                     .load().migrate().migrationsExecuted);
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             fixture(dsl);
