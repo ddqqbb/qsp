@@ -48,10 +48,10 @@ public final class ExecutionObservationApplicationService {
         Objects.requireNonNull(orderId); Objects.requireNonNull(observation);
         return transactions.execute(status -> {
             var current = orders.byId(orderId).orElseThrow(() -> new OrderConflictException("missing Order"));
-            if (current.revision() != expectedRevision)
-                throw new OrderConflictException("stale Order revision");
             var next = current.observe(observation);
             if (next == current) return current;
+            if (current.revision() != expectedRevision)
+                throw new OrderConflictException("stale Order revision");
             if (!orders.saveRevision(next, expectedRevision))
                 throw new OrderConflictException("Order revision changed");
             return next;

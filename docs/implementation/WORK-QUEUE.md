@@ -88,4 +88,4 @@ M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或�
 | M4-W04-B02 | M4 | TradeEligibility Model / Providers | P0 | R3 CRITICAL | M4-W04-B01 ACCEPTED | ACCEPTED（Issue #25 / PR #26 Rework 1 Human PASS，合入 main `0fb945d`；CI #116 双门 SUCCESS） |
 | M4-W04-B03 | M4 | Final Admission | P0 | R3 CRITICAL | M4-W05-B01 post-merge ACCEPTED | ACCEPTED（Issue #29 / PR #30 merged；main `b6e960f`；CI #126 双门 SUCCESS；W04 ACCEPTED） |
 | M4-W05-B01 | M4 | ExecutionRequest Domain / Durable Identity / Stable ClientOrderId | P0 | R3 CRITICAL | M4-W04-B02 ACCEPTED | ACCEPTED（Issue #27 / PR #28 merged；main `fb1a34b`；CI #119 双门 SUCCESS；W05 IN_PROGRESS） |
-| M4-W05-B02 | M4 | Order Aggregate / Persistence / UNKNOWN & Reconciliation | P0 | R3 CRITICAL | M4-W04-B03 ACCEPTED; M4-W05-B01 ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #31；W05/M4 IN_PROGRESS；待 Human Review） |
+| M4-W05-B02 | M4 | Order Aggregate / Persistence / UNKNOWN & Reconciliation | P0 | R3 CRITICAL | M4-W04-B03 ACCEPTED; M4-W05-B01 ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #31 / PR #32 Rework 1；R1/R2/R3；待 Human Re-Review；W05/M4 IN_PROGRESS） |

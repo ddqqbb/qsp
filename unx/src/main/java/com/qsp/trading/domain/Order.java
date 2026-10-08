@@ -29,6 +29,10 @@ public record Order(UUID orderId, UUID executionRequestId, UUID tradingIntentId,
                 || executedQuantity.signum() < 0 || executedQuantity.compareTo(normalizedQuantity) > 0
                 || cumulativeQuoteAmount.signum() < 0 || !clientOrderId.equals(ExecutionRequest.clientOrderIdFor(executionRequestId)))
             throw new IllegalArgumentException("invalid Order identity, quantity or time");
+        if (status == OrderStatus.PARTIALLY_FILLED && (executedQuantity.signum() <= 0
+                || executedQuantity.compareTo(normalizedQuantity) >= 0)
+                || status == OrderStatus.FILLED && executedQuantity.compareTo(normalizedQuantity) != 0)
+            throw new IllegalArgumentException("Order status conflicts with executed quantity");
         for (Instant instant : new Instant[] {createdAt, submittingAt, submittedAt, completedAt,
                 lastExchangeUpdateAt, updatedAt})
             if (instant != null && instant.getNano() % 1_000 != 0)
@@ -72,6 +76,12 @@ public record Order(UUID orderId, UUID executionRequestId, UUID tradingIntentId,
 
     public Order observe(OrderObservation fact) {
         Objects.requireNonNull(fact);
+        requireProvenance(fact);
+        OrderStatus next = fact.status();
+        // A later delivery time alone is not a new business fact. Keep all original timestamps/revision.
+        if (next == status && Objects.equals(exchangeOrderId, fact.exchangeOrderId())
+                && fact.executedQuantity().compareTo(executedQuantity) == 0
+                && fact.cumulativeQuoteAmount().compareTo(cumulativeQuoteAmount) == 0) return this;
         if (fact.executedQuantity().compareTo(normalizedQuantity) > 0
                 || fact.executedQuantity().compareTo(executedQuantity) < 0
                 || fact.cumulativeQuoteAmount().compareTo(cumulativeQuoteAmount) < 0
@@ -79,23 +89,11 @@ public record Order(UUID orderId, UUID executionRequestId, UUID tradingIntentId,
                 || fact.exchangeOrderId() != null && exchangeOrderId != null
                     && !exchangeOrderId.equals(fact.exchangeOrderId()))
             throw new IllegalStateException("stale or conflicting Order observation");
-        OrderStatus next = fact.status();
-        if (next == status && Objects.equals(exchangeOrderId, fact.exchangeOrderId())
-                && fact.executedQuantity().compareTo(executedQuantity) == 0
-                && fact.cumulativeQuoteAmount().compareTo(cumulativeQuoteAmount) == 0
-                && !fact.observedAt().isAfter(updatedAt)) return this;
         if (!legal(status, next, fact.provenance()))
             throw new IllegalStateException("illegal Order transition");
-        if (next == OrderStatus.UNKNOWN && fact.reason() != ReconciliationReason.SUBMISSION_OUTCOME_UNKNOWN
-                || next == OrderStatus.FAILED && fact.provenance() != OrderObservation.Provenance.AFFIRMATIVE_NO_ACTIVE_ORDER
-                || fact.provenance() == OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE
-                    && (fact.exchangeOrderId() != null
-                        || fact.executedQuantity().compareTo(executedQuantity) != 0
-                        || fact.cumulativeQuoteAmount().compareTo(cumulativeQuoteAmount) != 0)
-                || (next == OrderStatus.SUBMITTING && fact.provenance() != OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE)
-                || next != OrderStatus.SUBMITTING && next != OrderStatus.UNKNOWN && next != OrderStatus.FAILED
-                    && fact.provenance() == OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE)
-            throw new IllegalStateException("observation lacks required provenance");
+        if (next == OrderStatus.PARTIALLY_FILLED && (fact.executedQuantity().signum() <= 0
+                || fact.executedQuantity().compareTo(normalizedQuantity) >= 0))
+            throw new IllegalStateException("PARTIALLY_FILLED quantity must be strictly partial");
         if (next == OrderStatus.FILLED && fact.executedQuantity().compareTo(normalizedQuantity) != 0)
             throw new IllegalStateException("FILLED quantity must equal normalized quantity");
         ReconciliationStatus reconcile = next == OrderStatus.UNKNOWN ? ReconciliationStatus.PENDING
@@ -118,6 +116,35 @@ public record Order(UUID orderId, UUID executionRequestId, UUID tradingIntentId,
                 fact.provenance() == OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE
                         ? lastExchangeUpdateAt : fact.observedAt(),
                 fact.observedAt(), Math.addExact(revision, 1));
+    }
+
+    /** Canonical evidence truth table. A no-active proof is never execution or rejection evidence. */
+    private void requireProvenance(OrderObservation fact) {
+        boolean valid = switch (fact.provenance()) {
+            case LOCAL_SUBMISSION_STAGE -> fact.status() == OrderStatus.SUBMITTING
+                    && fact.exchangeOrderId() == null
+                    && fact.executedQuantity().compareTo(executedQuantity) == 0
+                    && fact.cumulativeQuoteAmount().compareTo(cumulativeQuoteAmount) == 0;
+            case EXTERNAL_ACK -> fact.status() == OrderStatus.SUBMITTED
+                    || fact.status() == OrderStatus.REJECTED;
+            case EXTERNAL_STATUS -> switch (fact.status()) {
+                case SUBMITTED, PARTIALLY_FILLED, FILLED, CANCEL_PENDING, CANCELLED,
+                        REJECTED, EXPIRED, UNKNOWN -> true;
+                default -> false;
+            };
+            case RECONCILIATION_QUERY -> switch (fact.status()) {
+                case SUBMITTED, PARTIALLY_FILLED, FILLED, CANCELLED, REJECTED, EXPIRED -> true;
+                default -> false;
+            };
+            case AFFIRMATIVE_NO_ACTIVE_ORDER -> fact.status() == OrderStatus.FAILED
+                    && fact.exchangeOrderId() == null && fact.executedQuantity().signum() == 0
+                    && fact.cumulativeQuoteAmount().signum() == 0
+                    && executedQuantity.signum() == 0 && cumulativeQuoteAmount.signum() == 0;
+        };
+        if (!valid || fact.status() == OrderStatus.UNKNOWN
+                && fact.reason() != ReconciliationReason.SUBMISSION_OUTCOME_UNKNOWN
+                || fact.status() != OrderStatus.UNKNOWN && fact.reason() != ReconciliationReason.NONE)
+            throw new IllegalStateException("observation lacks status-specific provenance");
     }
 
     /** Controlled fixture only: incomplete local coverage is an incident, never MATCHED. */

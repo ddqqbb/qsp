@@ -174,6 +174,8 @@ class OrderRepositoryIT extends PostgreSqlIntegrationTestSupport {
     @Test void concurrentStatusCasHasOneWinnerAndMismatchNeverMeansMatched() throws Exception {
         var f = admitted();
         var created = service().createFromAdmittedRequest(f.request().executionRequestId(), UUID.randomUUID(), T);
+        service().observe(created.orderId(), 0, obs(OrderStatus.SUBMITTING, "0", "0", 1,
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE));
         var gate = new CountDownLatch(1);
         try (var pool = Executors.newFixedThreadPool(12)) {
             var futures = new ArrayList<java.util.concurrent.Future<Boolean>>();
@@ -182,12 +184,12 @@ class OrderRepositoryIT extends PostgreSqlIntegrationTestSupport {
                 futures.add(pool.submit(() -> {
                     gate.await();
                     try {
-                        service().observe(created.orderId(), 0, obs(OrderStatus.SUBMITTING,
-                                "0", "0", 1 + attempt,
-                                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
-                                ReconciliationReason.NONE));
+                        service().observe(created.orderId(), 1, new OrderObservation(
+                                OrderStatus.SUBMITTED, "exchange-" + attempt, BigDecimal.ZERO,
+                                BigDecimal.ZERO, T.plusSeconds(2),
+                                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE));
                         return true;
-                    } catch (OrderConflictException conflict) { return false; }
+                    } catch (OrderConflictException | IllegalStateException conflict) { return false; }
                 }));
             }
             gate.countDown();
@@ -196,24 +198,120 @@ class OrderRepositoryIT extends PostgreSqlIntegrationTestSupport {
             assertEquals(1, wins);
         }
         var stored = orders.byId(created.orderId()).orElseThrow();
-        assertEquals(1, stored.revision());
-        assertEquals(OrderStatus.SUBMITTING, stored.status());
+        assertEquals(2, stored.revision());
+        assertEquals(OrderStatus.SUBMITTED, stored.status());
         int nextSecond = (int) java.time.Duration.between(T, stored.updatedAt()).getSeconds() + 1;
-        var submitted = service().observe(created.orderId(), 1, obs(OrderStatus.SUBMITTED,
-                "0", "0", nextSecond, OrderObservation.Provenance.EXTERNAL_ACK,
-                ReconciliationReason.NONE));
         var filled = service().observe(created.orderId(), 2, obs(OrderStatus.FILLED,
-                "2", "100", nextSecond + 1, OrderObservation.Provenance.EXTERNAL_STATUS,
+                "2", "100", nextSecond, OrderObservation.Provenance.EXTERNAL_STATUS,
                 ReconciliationReason.NONE));
         assertEquals(ReconciliationStatus.PENDING, filled.reconciliationStatus());
         var mismatch = service().observeIncompleteLocalCoverage(created.orderId(), 3,
-                BigDecimal.ONE, new BigDecimal("50"), T.plusSeconds(nextSecond + 2));
+                BigDecimal.ONE, new BigDecimal("50"), T.plusSeconds(nextSecond + 1));
         assertEquals(ReconciliationStatus.MISMATCH, mismatch.reconciliationStatus());
         assertEquals(ReconciliationReason.LOCAL_FILL_INCOMPLETE, mismatch.reconciliationReason());
         assertEquals(mismatch, orders.byId(created.orderId()).orElseThrow());
         assertThrows(IllegalStateException.class, () -> service().observeIncompleteLocalCoverage(
                 created.orderId(), 4, new BigDecimal("2"), new BigDecimal("100"),
-                T.plusSeconds(nextSecond + 3)));
-        assertEquals(submitted.clientOrderId(), mismatch.clientOrderId());
+                T.plusSeconds(nextSecond + 2)));
+        assertEquals(stored.clientOrderId(), mismatch.clientOrderId());
+    }
+
+    @Test void laterTerminalAndAckDuplicatesSurviveReloadAndConcurrentReplay() throws Exception {
+        for (var terminalStatus : java.util.List.of(OrderStatus.FILLED, OrderStatus.CANCELLED,
+                OrderStatus.REJECTED)) {
+            var f = admitted();
+            var created = service().createFromAdmittedRequest(f.request().executionRequestId(),
+                    UUID.randomUUID(), T);
+            service().observe(created.orderId(), 0, obs(OrderStatus.SUBMITTING, "0", "0", 1,
+                    OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE));
+            if (terminalStatus != OrderStatus.REJECTED) {
+                var ack = service().observe(created.orderId(), 1, obs(OrderStatus.SUBMITTED,
+                        "0", "0", 2, OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE));
+                var ackReplay = service().observe(created.orderId(), 1, obs(OrderStatus.SUBMITTED,
+                        "0", "0", 8, OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE));
+                assertEquals(ack, ackReplay);
+                assertEquals(2, orders.byId(created.orderId()).orElseThrow().revision());
+            }
+            long predecessor = terminalStatus == OrderStatus.REJECTED ? 1 : 2;
+            String qty = terminalStatus == OrderStatus.FILLED ? "2" : "0";
+            String quote = terminalStatus == OrderStatus.FILLED ? "100" : "0";
+            var origin = terminalStatus == OrderStatus.REJECTED
+                    ? OrderObservation.Provenance.EXTERNAL_ACK
+                    : OrderObservation.Provenance.EXTERNAL_STATUS;
+            var terminal = service().observe(created.orderId(), predecessor,
+                    obs(terminalStatus, qty, quote, 3, origin, ReconciliationReason.NONE));
+            assertEquals(terminal, new JooqOrderRepository(dsl).byId(created.orderId()).orElseThrow());
+            var replay = obs(terminalStatus, qty, quote, 9, origin, ReconciliationReason.NONE);
+            var gate = new CountDownLatch(1);
+            try (var pool = Executors.newFixedThreadPool(8)) {
+                var futures = new ArrayList<java.util.concurrent.Future<Order>>();
+                for (int i = 0; i < 32; i++) futures.add(pool.submit(() -> {
+                    gate.await();
+                    return service().observe(created.orderId(), predecessor, replay);
+                }));
+                gate.countDown();
+                for (var future : futures) assertEquals(terminal, future.get());
+            }
+            assertEquals(terminal, new JooqOrderRepository(dsl).byId(created.orderId()).orElseThrow());
+            assertThrows(IllegalStateException.class, () -> service().observe(created.orderId(),
+                    terminal.revision(), obs(terminalStatus, qty, "101", 10, origin,
+                            ReconciliationReason.NONE)));
+        }
+    }
+
+    @Test void partialBoundsHoldAtDomainAndPostgresWithoutPartialUpdates() {
+        var f = admitted();
+        var created = service().createFromAdmittedRequest(f.request().executionRequestId(),
+                UUID.randomUUID(), T);
+        service().observe(created.orderId(), 0, obs(OrderStatus.SUBMITTING, "0", "0", 1,
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE));
+        var submitted = service().observe(created.orderId(), 1, obs(OrderStatus.SUBMITTED,
+                "0", "0", 2, OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE));
+        for (String quantity : java.util.List.of("0", "2")) {
+            assertThrows(IllegalStateException.class, () -> service().observe(created.orderId(), 2,
+                    obs(OrderStatus.PARTIALLY_FILLED, quantity, "50", 3,
+                            OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE)));
+            assertThrows(RuntimeException.class, () -> tx(() -> {
+                dsl.update(ORDER_RECORD).set(ORDER_RECORD.STATUS, "PARTIALLY_FILLED")
+                        .set(ORDER_RECORD.EXECUTED_QUANTITY, new BigDecimal(quantity))
+                        .set(ORDER_RECORD.CUMULATIVE_QUOTE_AMOUNT, new BigDecimal("50"))
+                        .set(ORDER_RECORD.RECONCILIATION_STATUS,
+                                "0".equals(quantity) ? "NOT_REQUIRED" : "PENDING")
+                        .set(ORDER_RECORD.RECONCILIATION_REASON,
+                                "0".equals(quantity) ? "NONE" : "EXTERNAL_EXECUTION_UNVERIFIED")
+                        .set(ORDER_RECORD.UPDATED_AT, T.plusSeconds(3).atOffset(java.time.ZoneOffset.UTC))
+                        .set(ORDER_RECORD.REVISION, 3L)
+                        .where(ORDER_RECORD.ID.eq(created.orderId())).execute();
+                return null;
+            }));
+            assertEquals(submitted, new JooqOrderRepository(dsl).byId(created.orderId()).orElseThrow());
+        }
+        var partial = service().observe(created.orderId(), 2, obs(OrderStatus.PARTIALLY_FILLED,
+                "1", "50", 3, OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE));
+        assertEquals(ReconciliationStatus.PENDING, partial.reconciliationStatus());
+        assertEquals(1, partial.executedQuantity().compareTo(BigDecimal.ZERO));
+    }
+
+    @Test void noActiveProofCannotFabricateAckRejectionOrFill() {
+        var f = admitted();
+        var created = service().createFromAdmittedRequest(f.request().executionRequestId(),
+                UUID.randomUUID(), T);
+        var submitting = service().observe(created.orderId(), 0, obs(OrderStatus.SUBMITTING,
+                "0", "0", 1, OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
+                ReconciliationReason.NONE));
+        for (var status : java.util.List.of(OrderStatus.SUBMITTED, OrderStatus.REJECTED,
+                OrderStatus.FILLED)) {
+            String quantity = status == OrderStatus.FILLED ? "2" : "0";
+            String quote = status == OrderStatus.FILLED ? "100" : "0";
+            assertThrows(IllegalStateException.class, () -> service().observe(created.orderId(), 1,
+                    obs(status, quantity, quote, 2,
+                            OrderObservation.Provenance.AFFIRMATIVE_NO_ACTIVE_ORDER,
+                            ReconciliationReason.NONE)));
+            assertEquals(submitting, new JooqOrderRepository(dsl).byId(created.orderId()).orElseThrow());
+        }
+        assertEquals(OrderStatus.FAILED, service().observe(created.orderId(), 1,
+                obs(OrderStatus.FAILED, "0", "0", 2,
+                        OrderObservation.Provenance.AFFIRMATIVE_NO_ACTIVE_ORDER,
+                        ReconciliationReason.NONE)).status());
     }
 }

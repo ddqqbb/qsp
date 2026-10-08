@@ -153,4 +153,73 @@ class OrderTest {
                 "2", "100", 5, OrderObservation.Provenance.RECONCILIATION_QUERY,
                 ReconciliationReason.NONE)).status());
     }
+
+    @Test void equivalentLaterTerminalAndAckReportsAreNoOpsButChangedFactsFailClosed() {
+        var submitting = created().observe(observation(OrderStatus.SUBMITTING, "0", "0", 1,
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE));
+        var submitted = submitting.observe(observation(OrderStatus.SUBMITTED, "0", "0", 2,
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE));
+        assertSame(submitted, submitted.observe(observation(OrderStatus.SUBMITTED, "0", "0", 8,
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE)));
+        var filled = submitted.observe(observation(OrderStatus.FILLED, "2", "100", 3,
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE));
+        var cancelled = submitted.observe(observation(OrderStatus.CANCELLED, "0", "0", 3,
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE));
+        var rejected = submitting.observe(observation(OrderStatus.REJECTED, "0", "0", 3,
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE));
+        var expired = submitted.observe(observation(OrderStatus.EXPIRED, "0", "0", 3,
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE));
+        var failed = submitting.observe(observation(OrderStatus.FAILED, "0", "0", 3,
+                OrderObservation.Provenance.AFFIRMATIVE_NO_ACTIVE_ORDER, ReconciliationReason.NONE));
+        for (var terminal : java.util.List.of(filled, cancelled, rejected, expired, failed)) {
+            var source = terminal.status() == OrderStatus.REJECTED
+                    ? OrderObservation.Provenance.EXTERNAL_ACK
+                    : terminal.status() == OrderStatus.FAILED
+                        ? OrderObservation.Provenance.AFFIRMATIVE_NO_ACTIVE_ORDER
+                        : OrderObservation.Provenance.EXTERNAL_STATUS;
+            var duplicate = new OrderObservation(terminal.status(), terminal.exchangeOrderId(),
+                    terminal.executedQuantity(), terminal.cumulativeQuoteAmount(), T.plusSeconds(9),
+                    source, ReconciliationReason.NONE);
+            var replayed = terminal.observe(duplicate);
+            assertSame(terminal, replayed);
+            assertEquals(terminal.revision(), replayed.revision());
+            assertEquals(terminal.completedAt(), replayed.completedAt());
+            assertEquals(terminal.updatedAt(), replayed.updatedAt());
+            assertThrows(IllegalStateException.class, () -> terminal.observe(new OrderObservation(
+                    terminal.status(), "conflicting-exchange-id", terminal.executedQuantity(),
+                    terminal.cumulativeQuoteAmount(), T.plusSeconds(9), source, ReconciliationReason.NONE)));
+        }
+        assertThrows(IllegalStateException.class, () -> filled.observe(observation(OrderStatus.FILLED,
+                "2", "101", 9, OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE)));
+    }
+
+    @Test void partialRequiresStrictlyBetweenZeroAndNormalizedAndProvenanceMustProveStatus() {
+        var submitting = created().observe(observation(OrderStatus.SUBMITTING, "0", "0", 1,
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE));
+        var submitted = submitting.observe(observation(OrderStatus.SUBMITTED, "0", "0", 2,
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE));
+        for (String quantity : java.util.List.of("0", "2")) {
+            assertThrows(IllegalStateException.class, () -> submitted.observe(observation(
+                    OrderStatus.PARTIALLY_FILLED, quantity, "50", 3,
+                    OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE)));
+        }
+        for (var status : java.util.List.of(OrderStatus.FILLED, OrderStatus.REJECTED, OrderStatus.SUBMITTED)) {
+            var quantity = status == OrderStatus.FILLED ? "2" : "0";
+            var quote = status == OrderStatus.FILLED ? "100" : "0";
+            assertThrows(IllegalStateException.class, () -> submitting.observe(observation(status,
+                    quantity, quote, 3, OrderObservation.Provenance.AFFIRMATIVE_NO_ACTIVE_ORDER,
+                    ReconciliationReason.NONE)));
+        }
+        assertThrows(IllegalStateException.class, () -> submitting.observe(observation(
+                OrderStatus.FILLED, "2", "100", 3,
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE)));
+        assertThrows(IllegalStateException.class, () -> submitting.observe(observation(
+                OrderStatus.UNKNOWN, "0", "0", 3,
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
+                ReconciliationReason.SUBMISSION_OUTCOME_UNKNOWN)));
+        assertThrows(IllegalStateException.class, () -> submitting.observe(observation(
+                OrderStatus.FAILED, "1", "50", 3,
+                OrderObservation.Provenance.AFFIRMATIVE_NO_ACTIVE_ORDER, ReconciliationReason.NONE)));
+    }
 }

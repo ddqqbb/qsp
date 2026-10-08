@@ -45,6 +45,8 @@ CREATE TABLE order_record (
     CONSTRAINT order_amount_ck CHECK (normalized_quantity > 0 AND
         executed_quantity >= 0 AND executed_quantity <= normalized_quantity AND
         cumulative_quote_amount >= 0 AND
+        (status <> 'PARTIALLY_FILLED' OR
+            (executed_quantity > 0 AND executed_quantity < normalized_quantity)) AND
         (status <> 'FILLED' OR executed_quantity = normalized_quantity) AND
         (requested_quantity IS NULL OR requested_quantity > 0) AND
         (requested_quote_amount IS NULL OR requested_quote_amount > 0) AND
