@@ -4,6 +4,14 @@
 状态、要求覆盖、改动文件、验证命令/结果、失败分类、限制、偏差、风险及阻塞。
 保留失败历史；不得预填未来 PASS。开发验证不等于系统验收或发布证据。
 
+## SPEC-M4-FIN-01 — v1.1 Financial Authority Specification Revision (Issue #36)
+
+Date: 2026-10-08. Base main: `397fb2e75f01dd6c243ff7235d0c51a7fbfafc4b`. Status: COMPLETED_READY_FOR_REVIEW, subject to exact PR-head CI and Human Review. Scope: new 05D/05F/15G/INDEX v1.1 plus minimal AGENTS navigation and tracking; no business code or V016.
+
+Entry evidence: PR #34 initial Human REWORK_REQUIRED R1 (later receivedAt replay) / R2 (racing fillId conflict classification), same PR Rework 1 head `9e5d50beccd3680b00215767332b5caed9d343c7` Human Re-Review PASS, Human manual merge; Issue #33 CLOSED/COMPLETED. Main CI #136 run 37820666631 at exact merge SHA: backend-quality and frontend-quality SUCCESS. Prior B01 review, red tests, rework and CI evidence retained in historical B01 section below. Issue #35 Human SPEC_GAP assessment at comment 6066262339 remains the implementation blocker. Issue #36 explicitly approves G1 scale 24/HALF_EVEN for nonterminating partial cost division, G2 interim SELL base-fee block, G3 append-only trusted FeeValuationEvidence. M4-W01–W05 and W06-B01 ACCEPTED; B02 BLOCKED/SPEC_GAP; W06/M4 IN_PROGRESS; M3-PORTFOLIO-01 and M4-CAPACITY-01 OPEN.
+
+Environment: initial sandboxed `git fetch origin main` failed because `.git/FETCH_HEAD` was read-only (`ENVIRONMENT_FAILURE`); one approved current-user rerun passed. Clean local main was fast-forwarded, then a dedicated Issue #36 branch created. Verification: `scripts/check-project-tracking.sh --root .` T01–T12 PASS; `scripts/test-project-tracking.sh` initially failed in the restricted child-process fixture environment (ENVIRONMENT_FAILURE), then one approved current-user rerun PASS 21/21. Document references/section and requirement preservation checks PASS; 1/3 and HALF_EVEN vectors checked with Python Decimal. All four v1.0 files retain their original hashes; no business code, schema or generated files changed. PR-head CI to be appended after push.
+
 ## M0-W01-B01
 
 Date: 2026-10-01
