@@ -41,7 +41,7 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
     }
 
     private PositionView pending(JooqPositionRepository repo, UUID intentId, Instant created) {
-        return new PositionApplicationUseCase(repo).createPending(new PositionSeed(UUID.randomUUID(), portfolioId, "BTCUSDT", versionId,
+        return repo.createPending(new PositionSeed(UUID.randomUUID(), portfolioId, "BTCUSDT", versionId,
                 intentId, "origin-exit-v1", created));
     }
 
@@ -57,7 +57,7 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static BigDecimal bd(String value) { return new BigDecimal(value); }
 
     @Test void migrationAndAllAuthoritativeFieldsRoundTripWithoutAssetScale() {
-        assertEquals(9, postgresMigrationsExecuted());
+        assertEquals(10, postgresMigrationsExecuted());
         portfolio();
         var repo = repository();
         var pending = pending(repo, UUID.randomUUID(), T);
@@ -149,7 +149,7 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
         var repo = repository();
         var p = pending(repo, UUID.randomUUID(), T);
         assertThrows(org.jooq.exception.DataAccessException.class,
-                () -> new PositionApplicationUseCase(repo).createPending(new PositionSeed(p.positionId(), portfolioId, "BTCUSDT",
+                () -> repo.createPending(new PositionSeed(p.positionId(), portfolioId, "BTCUSDT",
                         versionId, UUID.randomUUID(), "origin-exit-v1", T)));
         assertThrows(org.jooq.exception.DataAccessException.class,
                 () -> pending(repo, p.entryTradingIntentId(), T));
@@ -339,14 +339,14 @@ class PositionRepositoryIT extends PostgreSqlIntegrationTestSupport {
         commands().applyEntry(ownHold.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
         commands().enterDeepHold(ownHold.positionId(), T.plusSeconds(2));
         var ownPending = pending(repo, UUID.randomUUID(), T);
-        var otherOpen = commands().createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
+        var otherOpen = repo.createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
                 "BTCUSDT", versionId, UUID.randomUUID(), "other-origin-v1", T));
         commands().applyEntry(otherOpen.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
-        var otherHold = commands().createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
+        var otherHold = repo.createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
                 "BTCUSDT", versionId, UUID.randomUUID(), "other-origin-v1", T));
         commands().applyEntry(otherHold.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
         commands().enterDeepHold(otherHold.positionId(), T.plusSeconds(2));
-        var otherExiting = commands().createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
+        var otherExiting = repo.createPending(new PositionSeed(UUID.randomUUID(), otherPortfolioId,
                 "BTCUSDT", versionId, UUID.randomUUID(), "other-origin-v1", T));
         commands().applyEntry(otherExiting.positionId(), UUID.randomUUID(), entry("1", T.plusSeconds(1)));
         commands().beginExit(otherExiting.positionId(), T.plusSeconds(2));

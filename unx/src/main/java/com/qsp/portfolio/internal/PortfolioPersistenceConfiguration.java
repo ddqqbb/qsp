@@ -5,11 +5,16 @@ import com.qsp.portfolio.application.PortfolioSnapshotUseCase;
 import com.qsp.portfolio.application.PortfolioStore;
 import com.qsp.portfolio.application.PositionApplicationUseCase;
 import com.qsp.portfolio.application.PositionStore;
+import com.qsp.portfolio.application.CapitalClaimStore;
+import com.qsp.portfolio.application.CapitalClaimUseCase;
+import com.qsp.portfolio.api.PositionCapacityAuthority;
+import java.util.OptionalInt;
 import org.jooq.DSLContext;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "spring.datasource.url")
@@ -20,6 +25,20 @@ class PortfolioPersistenceConfiguration {
 
     @Bean JooqPositionRepository positionRepository(DSLContext dsl) {
         return new JooqPositionRepository(dsl);
+    }
+
+    @Bean JooqCapitalClaimRepository capitalClaimRepository(DSLContext dsl) {
+        return new JooqCapitalClaimRepository(dsl);
+    }
+
+    @Bean @ConditionalOnMissingBean(PositionCapacityAuthority.class)
+    PositionCapacityAuthority unavailablePositionCapacity() {
+        return portfolioId -> OptionalInt.empty();
+    }
+
+    @Bean CapitalClaimUseCase capitalClaimUseCase(CapitalClaimStore store,
+            PositionCapacityAuthority capacity) {
+        return new CapitalClaimUseCase(store, capacity);
     }
 
     @Primary @Bean PositionApplicationUseCase positionApplicationUseCase(PositionStore store) {

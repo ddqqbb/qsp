@@ -6,7 +6,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const needed = ['docs/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md','docs/QSP-03A-市场领域模型与模块边界-v1.0.md','docs/QSP-15E-M2-Market-Data-Foundation-Execution-Spec-v1.0.md','PROJECT_STATUS.md','docs/implementation/MILESTONE-PLAN.md','docs/implementation/WORK-QUEUE.md','docs/implementation/RISK-REGISTER.md','docs/implementation/WORK-UNIT-LOG.md','docs/QSP-15F-M3-Deterministic-Strategy-Runtime-Execution-Spec-v1.0.md'];
+const needed = ['docs/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md','docs/QSP-03A-市场领域模型与模块边界-v1.0.md','docs/QSP-15E-M2-Market-Data-Foundation-Execution-Spec-v1.0.md','PROJECT_STATUS.md','docs/implementation/MILESTONE-PLAN.md','docs/implementation/WORK-QUEUE.md','docs/implementation/RISK-REGISTER.md','docs/implementation/WORK-UNIT-LOG.md','docs/QSP-15F-M3-Deterministic-Strategy-Runtime-Execution-Spec-v1.0.md','docs/QSP-15G-M4-Portfolio-Trading-Core-Execution-Spec-v1.0.md'];
 function currentFixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'qsp-tracking-'));
   for (const file of needed) { const dst=path.join(root,file); fs.mkdirSync(path.dirname(dst),{recursive:true}); fs.copyFileSync(path.join(repo,file),dst); }
@@ -17,7 +17,8 @@ function moveCurrentM4BatchToHistoricalDevx(root) {
   const p=path.join(root,'PROJECT_STATUS.md');
   const s=fs.readFileSync(p,'utf8');
   assert.match(s,/^Current Batch: M4-W\d+-B\d+.*$/m);
-  fs.writeFileSync(p,s.replace(/^Current Batch: M4-W\d+-B\d+.*$/m,'Current Batch: DEVX-QSP-HARDEN-B01'));
+  fs.writeFileSync(p,s.replace(/^Current Batch: M4-W\d+-B\d+.*$/m,'Current Batch: DEVX-QSP-HARDEN-B01')
+    .replace(/^Batch Status: .*$/m,'Batch Status: COMPLETED_READY_FOR_REVIEW'));
 }
 // Preserve the accepted-M3/active-DEVX state used by the original checker regressions.
 function fixture() {

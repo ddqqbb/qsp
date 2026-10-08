@@ -36,7 +36,8 @@ public final class JooqPositionRepository implements PositionStore, PositionQuer
                 work.apply(new JooqPositionRepository(DSL.using(configuration))));
     }
 
-    @Override public PositionView createPending(PositionSeed seed) {
+    /** Internal fixture/claim insertion only; production callers use CapitalClaims. */
+    PositionView createPending(PositionSeed seed) {
         Objects.requireNonNull(seed);
         Position position = Position.pendingEntry(seed.positionId(), seed.portfolioId(), seed.symbol(),
                 seed.strategyVersionId(), seed.entryTradingIntentId(), seed.exitDefinitionReference(),
