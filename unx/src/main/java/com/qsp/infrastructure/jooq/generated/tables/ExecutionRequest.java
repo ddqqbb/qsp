@@ -86,6 +86,8 @@ public class ExecutionRequest extends TableImpl<ExecutionRequestRecord> {
 
     public final TableField<ExecutionRequestRecord, Long> REVISION = createField(DSL.name("revision"), SQLDataType.BIGINT.nullable(false), this, "");
 
+    public final TableField<ExecutionRequestRecord, BigDecimal> RESOLVED_QUANTITY = createField(DSL.name("resolved_quantity"), SQLDataType.NUMERIC, this, "SELL input before normalization: original requested_quantity, else locked Position remaining_quantity; NULL for BUY");
+
     private ExecutionRequest(Name alias, Table<ExecutionRequestRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -173,10 +175,11 @@ public class ExecutionRequest extends TableImpl<ExecutionRequestRecord> {
     @Override
     public List<Check<ExecutionRequestRecord>> getChecks() {
         return Arrays.asList(
-            Internal.createCheck(this, DSL.name("execution_request_amount_ck"), "((((requested_quantity IS NOT NULL) OR (requested_quote_amount IS NOT NULL)) AND ((requested_quantity IS NULL) OR (requested_quantity > (0)::numeric)) AND ((requested_quote_amount IS NULL) OR (requested_quote_amount > (0)::numeric)) AND (normalized_quantity > (0)::numeric) AND ((normalized_price IS NULL) OR (normalized_price > (0)::numeric)) AND (((order_type)::text <> 'LIMIT'::text) OR (normalized_price IS NOT NULL))))", true),
+            Internal.createCheck(this, DSL.name("execution_request_amount_ck"), "(((((side)::text = 'SELL'::text) OR (requested_quantity IS NOT NULL) OR (requested_quote_amount IS NOT NULL)) AND ((requested_quantity IS NULL) OR (requested_quantity > (0)::numeric)) AND ((requested_quote_amount IS NULL) OR (requested_quote_amount > (0)::numeric)) AND (normalized_quantity > (0)::numeric) AND ((normalized_price IS NULL) OR (normalized_price > (0)::numeric)) AND (((order_type)::text <> 'LIMIT'::text) OR (normalized_price IS NOT NULL))))", true),
             Internal.createCheck(this, DSL.name("execution_request_client_id_ck"), "(((client_order_id)::text = ('qsp-'::text || replace((id)::text, '-'::text, ''::text))))", true),
             Internal.createCheck(this, DSL.name("execution_request_initial_ck"), "((((state)::text = 'PREPARED'::text) AND (revision = 0)))", true),
             Internal.createCheck(this, DSL.name("execution_request_mode_ck"), "(((execution_mode)::text = ANY ((ARRAY['LIVE'::character varying, 'PAPER'::character varying, 'BACKTEST'::character varying, 'SHADOW'::character varying, 'EXPERIMENT'::character varying])::text[])))", true),
+            Internal.createCheck(this, DSL.name("execution_request_resolved_quantity_ck"), "(((((side)::text = 'BUY'::text) AND (resolved_quantity IS NULL)) OR (((side)::text = 'SELL'::text) AND (resolved_quantity IS NOT NULL) AND (resolved_quantity > (0)::numeric) AND (normalized_quantity <= resolved_quantity) AND ((requested_quantity IS NULL) OR (requested_quantity = resolved_quantity)))))", true),
             Internal.createCheck(this, DSL.name("execution_request_side_ck"), "(((side)::text = ANY ((ARRAY['BUY'::character varying, 'SELL'::character varying])::text[])))", true),
             Internal.createCheck(this, DSL.name("execution_request_symbol_ck"), "((((symbol)::text <> ''::text) AND ((symbol)::text = btrim((symbol)::text))))", true),
             Internal.createCheck(this, DSL.name("execution_request_type_ck"), "(((order_type)::text = ANY ((ARRAY['MARKET'::character varying, 'LIMIT'::character varying])::text[])))", true)

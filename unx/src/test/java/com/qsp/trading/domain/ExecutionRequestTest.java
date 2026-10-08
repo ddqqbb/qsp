@@ -56,7 +56,27 @@ class ExecutionRequestTest {
         assertThrows(IllegalArgumentException.class, () -> new ExecutionRequest(valid.executionRequestId(),
                 valid.tradingIntentId(), valid.portfolioId(), valid.positionId(), valid.symbol(),
                 valid.side(), valid.orderType(), valid.requestedQuantity(), valid.requestedQuoteAmount(),
-                valid.normalizedQuantity(), valid.normalizedPrice(), valid.executionMode(), valid.state(),
+                valid.resolvedQuantity(), valid.normalizedQuantity(), valid.normalizedPrice(), valid.executionMode(), valid.state(),
                 "retry-new-id", valid.createdAt(), valid.revision()));
+    }
+
+    @Test void defaultClosePreservesOriginalAndResolvedInputsWithoutOverselling() {
+        var resolved = new BigDecimal("2.005");
+        var normalized = new BigDecimal("2.00");
+        var request = ExecutionRequest.prepare(ID, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
+                "BTCUSDT", TradingAction.CLOSE_POSITION, ExecutionOrderType.MARKET,
+                null, null, resolved, normalized, null, ExecutionMode.PAPER, AT);
+        assertNull(request.requestedQuantity());
+        assertNull(request.requestedQuoteAmount());
+        assertEquals(resolved, request.resolvedQuantity());
+        assertEquals(normalized, request.normalizedQuantity());
+        assertThrows(IllegalArgumentException.class, () -> ExecutionRequest.prepare(ID,
+                request.tradingIntentId(), request.portfolioId(), request.positionId(), "BTCUSDT",
+                TradingAction.CLOSE_POSITION, ExecutionOrderType.MARKET,
+                null, null, resolved, new BigDecimal("2.01"), null, ExecutionMode.PAPER, AT));
+        assertThrows(IllegalArgumentException.class, () -> ExecutionRequest.prepare(ID,
+                request.tradingIntentId(), request.portfolioId(), request.positionId(), "BTCUSDT",
+                TradingAction.CLOSE_POSITION, ExecutionOrderType.MARKET,
+                BigDecimal.ONE, null, resolved, normalized, null, ExecutionMode.PAPER, AT));
     }
 }

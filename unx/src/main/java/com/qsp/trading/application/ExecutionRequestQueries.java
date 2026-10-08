@@ -22,7 +22,7 @@ public final class ExecutionRequestQueries implements ExecutionRequests {
     private static ExecutionRequestView view(ExecutionRequest r) {
         return new ExecutionRequestView(r.executionRequestId(), r.tradingIntentId(), r.portfolioId(),
                 r.positionId(), r.symbol(), r.side(), r.orderType(), r.requestedQuantity(),
-                r.requestedQuoteAmount(), r.normalizedQuantity(), r.normalizedPrice(),
+                r.requestedQuoteAmount(), r.resolvedQuantity(), r.normalizedQuantity(), r.normalizedPrice(),
                 r.executionMode(), r.state(), r.clientOrderId(), r.createdAt(), r.revision());
     }
 }

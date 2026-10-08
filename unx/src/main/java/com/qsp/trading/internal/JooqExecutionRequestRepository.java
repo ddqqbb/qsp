@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
-/** Insert-only Trading persistence; V012 rejects non-reserved or mismatching Intents. */
+/** Insert-only Trading persistence; V013 also binds resolved CLOSE input to Position authority. */
 public final class JooqExecutionRequestRepository implements ExecutionRequestStore {
     private final DSLContext dsl;
     public JooqExecutionRequestRepository(DSLContext dsl) { this.dsl = Objects.requireNonNull(dsl); }
@@ -30,6 +30,7 @@ public final class JooqExecutionRequestRepository implements ExecutionRequestSto
                 .set(EXECUTION_REQUEST.ORDER_TYPE, r.orderType().name())
                 .set(EXECUTION_REQUEST.REQUESTED_QUANTITY, r.requestedQuantity())
                 .set(EXECUTION_REQUEST.REQUESTED_QUOTE_AMOUNT, r.requestedQuoteAmount())
+                .set(EXECUTION_REQUEST.RESOLVED_QUANTITY, r.resolvedQuantity())
                 .set(EXECUTION_REQUEST.NORMALIZED_QUANTITY, r.normalizedQuantity())
                 .set(EXECUTION_REQUEST.NORMALIZED_PRICE, r.normalizedPrice())
                 .set(EXECUTION_REQUEST.EXECUTION_MODE, r.executionMode().name())
@@ -54,7 +55,7 @@ public final class JooqExecutionRequestRepository implements ExecutionRequestSto
         return new ExecutionRequest(r.getId(), r.getTradingIntentId(), r.getPortfolioId(),
                 r.getPositionId(), r.getSymbol(), ExecutionSide.valueOf(r.getSide()),
                 ExecutionOrderType.valueOf(r.getOrderType()), r.getRequestedQuantity(),
-                r.getRequestedQuoteAmount(), r.getNormalizedQuantity(), r.getNormalizedPrice(),
+                r.getRequestedQuoteAmount(), r.getResolvedQuantity(), r.getNormalizedQuantity(), r.getNormalizedPrice(),
                 ExecutionMode.valueOf(r.getExecutionMode()), ExecutionRequestState.valueOf(r.getState()),
                 r.getClientOrderId(), r.getCreatedAt().toInstant(), r.getRevision());
     }

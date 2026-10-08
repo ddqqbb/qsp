@@ -33,7 +33,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 
-/** Real V012 PostgreSQL transactions, row locks and correlated reloads. */
+/** Real PostgreSQL transactions, row locks and correlated reloads through V013. */
 @SpringBootTest(classes = QspApplication.class)
 @ActiveProfiles("local")
 class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
@@ -125,7 +125,7 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
     private FinalAdmissionUseCase admission(int capacity) { return admission(capacity, stage -> { }); }
 
     @Test void openCommitsCorrelatedFactsAndReplayKeepsStableIdentity() {
-        assertEquals(12, postgresMigrationsExecuted());
+        assertEquals(13, postgresMigrationsExecuted());
         UUID p = portfolio("100");
         var intent = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
         var command = command(intent);
@@ -318,15 +318,157 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
     }
 
     private UUID openFixture(UUID p) {
+        return openFixture(p, "2");
+    }
+    private UUID openFixture(UUID p, String quantity) {
         var entry = intent(p, TradingAction.OPEN_POSITION, null, "100", null);
         var claim = new CapitalClaim(UUID.randomUUID(), p, entry.tradingIntentId(), UUID.randomUUID(),
                 VERSION, "BTCUSDT", "frozen-test-version:" + VERSION, "USDT", new BigDecimal("100"), T);
         assertEquals(CapitalClaimResult.Status.RESERVED,
                 new CapitalClaimUseCase(claimStore, ignored -> OptionalInt.of(3)).claim(claim).status());
         positionCommands.applyEntry(claim.positionId(), UUID.randomUUID(), new PositionEntryFact(
-                new BigDecimal("2"), new BigDecimal("60"), BigDecimal.ZERO,
+                new BigDecimal(quantity), new BigDecimal("60"), BigDecimal.ZERO,
                 new BigDecimal("60"), new BigDecimal("30"), T.plusSeconds(1), T.plusSeconds(1)));
         return claim.positionId();
+    }
+
+    @Test void defaultFullCloseAcceptsMissingOriginalRequestedAmounts() {
+        for (boolean deepHold : java.util.List.of(false, true)) {
+            UUID p = portfolio("200");
+            UUID target = openFixture(p, "2.0005");
+            if (deepHold) positionCommands.enterDeepHold(target, T.plusSeconds(2));
+            var before = positionQueries.byPositionId(target).orElseThrow();
+            var capitalBefore = portfolioQueries.byId(p).orElseThrow();
+            var close = intent(p, TradingAction.CLOSE_POSITION, target, null, null);
+            var command = command(close);
+            var admitted = admission(3).admit(command);
+            assertEquals(AdmissionResult.Status.ADMITTED, admitted.status());
+            var request = new JooqExecutionRequestRepository(dsl).byIntent(close.tradingIntentId()).orElseThrow();
+            assertEquals(admitted.request(), request);
+            assertNull(request.requestedQuantity());
+            assertNull(request.requestedQuoteAmount());
+            assertEquals(0, before.remainingQuantity().compareTo(request.resolvedQuantity()));
+            assertEquals(0, new BigDecimal("2").compareTo(request.normalizedQuantity()));
+            assertTrue(request.normalizedQuantity().compareTo(request.resolvedQuantity()) < 0);
+            assertEquals(ExecutionRequestState.PREPARED, request.state());
+            assertEquals(target, request.positionId());
+            assertEquals(p, request.portfolioId());
+            assertEquals(close.tradingIntentId(), request.tradingIntentId());
+            assertEquals(ExecutionRequest.clientOrderIdFor(command.executionRequestId()), request.clientOrderId());
+            var view = new ExecutionRequestQueries(new JooqExecutionRequestRepository(dsl))
+                    .byIntent(p, close.tradingIntentId()).orElseThrow();
+            assertEquals(request.resolvedQuantity(), view.resolvedQuantity());
+            assertNull(view.requestedQuantity());
+            assertNull(view.requestedQuoteAmount());
+            var reloaded = intents.byId(close.tradingIntentId()).orElseThrow();
+            assertEquals(TradingIntentState.RESERVED, reloaded.state());
+            assertEquals(2, reloaded.revision());
+            assertNull(reloaded.requestedQuantity());
+            assertNull(reloaded.requestedQuoteAmount());
+            var position = positionQueries.byPositionId(target).orElseThrow();
+            assertEquals("PENDING_EXIT", position.state());
+            assertEquals(before.state(), position.preExitState());
+            assertEquals(before.remainingQuantity(), position.remainingQuantity());
+            assertEquals(before.strategyVersionId(), position.strategyVersionId());
+            assertNull(position.closedAt()); // Normalization does not settle dust or create a Fill.
+            assertEquals(capitalBefore, portfolioQueries.byId(p).orElseThrow());
+            assertEquals(request, admission(3).admit(command).request());
+            assertEquals(1, dsl.fetchCount(EXECUTION_REQUEST, EXECUTION_REQUEST.TRADING_INTENT_ID.eq(close.tradingIntentId())));
+        }
+    }
+
+    @Test void defaultCloseDustIsRejectedWithoutClosingOrMutatingPosition() {
+        UUID p = portfolio("200");
+        UUID target = openFixture(p, "0.0005");
+        var before = positionQueries.byPositionId(target).orElseThrow();
+        var close = intent(p, TradingAction.CLOSE_POSITION, target, null, null);
+        assertEquals(EligibilityReason.POSITION_NOT_SELLABLE, admission(3).admit(command(close)).reason());
+        assertEquals(before, positionQueries.byPositionId(target).orElseThrow());
+        assertEquals(close, intents.byId(close.tradingIntentId()).orElseThrow());
+        assertTrue(requests.byIntent(close.tradingIntentId()).isEmpty());
+    }
+
+    @Test void defaultClosePreparationAndDatabaseRejectInventedResolvedQuantity() {
+        UUID p = portfolio("200");
+        UUID target = openFixture(p);
+        var before = positionQueries.byPositionId(target).orElseThrow();
+        var close = intent(p, TradingAction.CLOSE_POSITION, target, null, null);
+        for (boolean directRepository : java.util.List.of(false, true)) {
+            Class<? extends RuntimeException> error = directRepository
+                    ? org.jooq.exception.DataAccessException.class : IllegalStateException.class;
+            assertThrows(error, () -> new org.springframework.transaction.support.TransactionTemplate(manager)
+                    .execute(status -> {
+                        positionCommands.beginExitVerified(target, new PositionExitExpectation(p,
+                                close.symbol(), VERSION, before.revision(), BigDecimal.ONE), NOW);
+                        var eligible = close.eligible(NOW);
+                        assertTrue(intents.saveRevision(eligible, 0));
+                        assertTrue(intents.saveRevision(eligible.reserve(NOW), 1));
+                        var invented = ExecutionRequest.prepare(UUID.randomUUID(), close.tradingIntentId(),
+                                p, target, close.symbol(), close.action(), ExecutionOrderType.MARKET,
+                                null, null, new BigDecimal("1.5"), BigDecimal.ONE, null, close.executionMode(), NOW);
+                        return directRepository ? requests.insertOrExisting(invented)
+                                : preparation.persistReserved(invented);
+                    }));
+            assertEquals(before, positionQueries.byPositionId(target).orElseThrow());
+            assertEquals(close, intents.byId(close.tradingIntentId()).orElseThrow());
+            assertTrue(requests.byIntent(close.tradingIntentId()).isEmpty());
+        }
+    }
+
+    @Test void defaultCloseRequestCollisionRollsBackEntireExit() {
+        UUID p = portfolio("300");
+        UUID firstTarget = openFixture(p);
+        UUID target = openFixture(p);
+        var first = command(intent(p, TradingAction.CLOSE_POSITION, firstTarget, null, null));
+        var canonical = admission(3).admit(first).request();
+        var before = positionQueries.byPositionId(target).orElseThrow();
+        var capitalBefore = portfolioQueries.byId(p).orElseThrow();
+        var close = intent(p, TradingAction.CLOSE_POSITION, target, null, null);
+        var duplicate = new AdmissionCommand(close.tradingIntentId(), 0, first.executionRequestId(),
+                null, null, first.interval(), first.maxMarketAge(), first.maxRulesAge());
+        assertEquals(AdmissionResult.Status.CONFLICT, admission(3).admit(duplicate).status());
+        assertEquals(before, positionQueries.byPositionId(target).orElseThrow());
+        assertEquals(close, intents.byId(close.tradingIntentId()).orElseThrow());
+        assertTrue(requests.byIntent(close.tradingIntentId()).isEmpty());
+        assertEquals(canonical, requests.byIntent(first.tradingIntentId()).orElseThrow());
+        assertEquals(capitalBefore, portfolioQueries.byId(p).orElseThrow());
+        assertEquals(1, dsl.fetchCount(EXECUTION_REQUEST));
+    }
+
+    @Test void defaultCloseRollsBackAtEveryStageAndSerializesOneHundredRetries() throws Exception {
+        UUID p = portfolio("200");
+        UUID target = openFixture(p);
+        positionCommands.enterDeepHold(target, T.plusSeconds(2));
+        var before = positionQueries.byPositionId(target).orElseThrow();
+        var close = intent(p, TradingAction.CLOSE_POSITION, target, null, null);
+        var command = command(close);
+        for (var stage : java.util.List.of(AdmissionStageObserver.Stage.EXIT_STARTED,
+                AdmissionStageObserver.Stage.INTENT_RESERVED, AdmissionStageObserver.Stage.REQUEST_PREPARED)) {
+            assertThrows(IllegalStateException.class, () -> admission(3, reached -> {
+                if (reached == stage) throw new IllegalStateException("injected");
+            }).admit(command));
+            assertEquals(before, positionQueries.byPositionId(target).orElseThrow());
+            assertEquals(close, intents.byId(close.tradingIntentId()).orElseThrow());
+            assertTrue(requests.byIntent(close.tradingIntentId()).isEmpty());
+        }
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            var futures = new ArrayList<Future<AdmissionResult>>();
+            for (int i = 0; i < 100; i++)
+                futures.add(pool.submit(() -> { gate.await(); return admission(3).admit(command); }));
+            gate.countDown();
+            int successes = 0;
+            for (var future : futures) {
+                var result = future.get();
+                if (result.status() == AdmissionResult.Status.ADMITTED) successes++;
+                else assertEquals(AdmissionResult.Status.ALREADY_ADMITTED, result.status());
+                assertEquals(command.executionRequestId(), result.request().executionRequestId());
+                assertEquals(before.remainingQuantity(), result.request().resolvedQuantity());
+            }
+            assertEquals(1, successes);
+        }
+        assertEquals(1, dsl.fetchCount(EXECUTION_REQUEST));
+        assertEquals("PENDING_EXIT", positionQueries.byPositionId(target).orElseThrow().state());
     }
 
     @Test void closeCommitsSingleExitWithoutBuyCapitalAndRollsBackAtEveryStage() {
@@ -347,6 +489,9 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(AdmissionResult.Status.ADMITTED, admitted.status());
         assertEquals(AdmissionResult.Status.ALREADY_ADMITTED, admission(3).admit(command).status());
         var position = positionQueries.byPositionId(target).orElseThrow();
+        assertEquals(0, new BigDecimal("1.5").compareTo(admitted.request().requestedQuantity()));
+        assertEquals(0, new BigDecimal("1.5").compareTo(admitted.request().resolvedQuantity()));
+        assertEquals(0, new BigDecimal("1.5").compareTo(admitted.request().normalizedQuantity()));
         assertEquals("PENDING_EXIT", position.state());
         assertEquals("OPEN", position.preExitState());
         assertEquals(target, admitted.request().positionId());
@@ -382,10 +527,18 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void distinctCloseIntentsCompeteForExactlyOneExit() throws Exception {
+        competeForExit("1");
+    }
+
+    @Test void distinctDefaultCloseIntentsCompeteForExactlyOneExit() throws Exception {
+        competeForExit(null);
+    }
+
+    private void competeForExit(String quantity) throws Exception {
         UUID p = portfolio("200");
         UUID target = openFixture(p);
-        var first = command(intent(p, TradingAction.CLOSE_POSITION, target, null, "1"));
-        var second = command(intent(p, TradingAction.CLOSE_POSITION, target, null, "1"));
+        var first = command(intent(p, TradingAction.CLOSE_POSITION, target, null, quantity));
+        var second = command(intent(p, TradingAction.CLOSE_POSITION, target, null, quantity));
         var subject = admission(3);
         var gate = new CountDownLatch(1);
         try (var pool = Executors.newFixedThreadPool(2)) {
@@ -457,6 +610,8 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
                         actual.revision(), BigDecimal.ONE),
                 new PositionExitExpectation(p, actual.symbol(), UUID.randomUUID(),
                         actual.revision(), BigDecimal.ONE),
+                new PositionExitExpectation(p, actual.symbol(), VERSION,
+                        actual.revision() - 1, BigDecimal.ONE),
                 new PositionExitExpectation(p, actual.symbol(), VERSION,
                         actual.revision(), new BigDecimal("3")))) {
             assertThrows(PositionExitMismatchException.class,

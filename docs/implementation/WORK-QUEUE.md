@@ -86,6 +86,6 @@ M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或�
 | M4-W03-B02 | M4 | Position Persistence / Fill Idempotency Hooks | P0 | R3 CRITICAL | M4-W03-B01 ACCEPTED | ACCEPTED（Issue #19 / PR #20 merged；main `5ebe4b5`；CI #105 SUCCESS；M4-W03 ACCEPTED） |
 | M4-W04-B01 | M4 | TradingIntent Domain / Durable Identity | P0 | R3 CRITICAL | M4-W02 and M4-W03 ACCEPTED | ACCEPTED（Issue #23 / PR #24 merged；main `1b15f9c`；CI #111 双门 SUCCESS） |
 | M4-W04-B02 | M4 | TradeEligibility Model / Providers | P0 | R3 CRITICAL | M4-W04-B01 ACCEPTED | ACCEPTED（Issue #25 / PR #26 Rework 1 Human PASS，合入 main `0fb945d`；CI #116 双门 SUCCESS） |
-| M4-W04-B03 | M4 | Final Admission | P0 | R3 CRITICAL | M4-W05-B01 post-merge ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #29 / PR #30 Rework 1；待 Human Re-Review；W04 IN_PROGRESS） |
+| M4-W04-B03 | M4 | Final Admission | P0 | R3 CRITICAL | M4-W05-B01 post-merge ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #29 / PR #30 Rework 2；待 Human Re-Review；W04 IN_PROGRESS） |
 | M4-W05-B01 | M4 | ExecutionRequest Domain / Durable Identity / Stable ClientOrderId | P0 | R3 CRITICAL | M4-W04-B02 ACCEPTED | ACCEPTED（Issue #27 / PR #28 merged；main `fb1a34b`；CI #119 双门 SUCCESS；W05 IN_PROGRESS） |
 | M4-W05-B02 | M4 | Order Aggregate | P0 | R3 CRITICAL | M4-W04-B03 ACCEPTED; M4-W05-B01 ACCEPTED | NOT_STARTED（Human 顺序：W04-B03 后） |

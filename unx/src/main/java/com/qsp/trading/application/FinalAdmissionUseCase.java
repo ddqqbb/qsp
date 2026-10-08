@@ -95,6 +95,7 @@ public final class FinalAdmissionUseCase {
 
         java.util.UUID positionId;
         java.util.UUID reservationId = null;
+        java.math.BigDecimal resolvedQuantity = null;
         if (intent.action() == TradingAction.OPEN_POSITION) {
             var exitReference = exitDefinitions.referenceForFrozenVersion(intent.strategyVersionId()).orElse(null);
             if (exitReference == null) return AdmissionResult.rejected(intent.tradingIntentId(),
@@ -117,7 +118,14 @@ public final class FinalAdmissionUseCase {
                     intent.strategyVersionId(), Long.parseLong(current.evidence().get("positionRevision")),
                     candidate.quantity());
             try {
-                positions.beginExitVerified(positionId, expected, at);
+                var locked = positions.beginExitVerified(positionId, expected, at);
+                // The revision-verified row remains locked until the outer commit. Resolve
+                // the default from that authority, preserving the original Intent fields.
+                resolvedQuantity = intent.requestedQuantity() == null
+                        ? locked.remainingQuantity() : intent.requestedQuantity();
+                if (candidate.resolvedQuantity() == null
+                        || resolvedQuantity.compareTo(candidate.resolvedQuantity()) != 0)
+                    throw new IllegalStateException("locked exit quantity differs from normalized input");
             } catch (PositionExitMismatchException changed) {
                 return AdmissionResult.conflict(intent.tradingIntentId());
             }
@@ -134,7 +142,7 @@ public final class FinalAdmissionUseCase {
         observer.after(AdmissionStageObserver.Stage.INTENT_RESERVED);
         var request = ExecutionRequest.prepare(command.executionRequestId(), intent.tradingIntentId(),
                 intent.portfolioId(), positionId, intent.symbol(), intent.action(), ExecutionOrderType.MARKET,
-                intent.requestedQuantity(), intent.requestedQuoteAmount(), candidate.quantity(),
+                intent.requestedQuantity(), intent.requestedQuoteAmount(), resolvedQuantity, candidate.quantity(),
                 null, intent.executionMode(), at);
         var prepared = preparation.persistReserved(request);
         observer.after(AdmissionStageObserver.Stage.REQUEST_PREPARED);

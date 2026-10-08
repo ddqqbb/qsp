@@ -147,6 +147,14 @@ public class ExecutionRequestRecord extends UpdatableRecordImpl<ExecutionRequest
         return (Long) get(15);
     }
 
+    public void setResolvedQuantity(BigDecimal value) {
+        set(16, value);
+    }
+
+    public BigDecimal getResolvedQuantity() {
+        return (BigDecimal) get(16);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -164,7 +172,7 @@ public class ExecutionRequestRecord extends UpdatableRecordImpl<ExecutionRequest
         super(ExecutionRequest.EXECUTION_REQUEST);
     }
 
-    public ExecutionRequestRecord(UUID id, UUID tradingIntentId, UUID portfolioId, UUID positionId, String symbol, String side, String orderType, BigDecimal requestedQuantity, BigDecimal requestedQuoteAmount, BigDecimal normalizedQuantity, BigDecimal normalizedPrice, String executionMode, String state, String clientOrderId, OffsetDateTime createdAt, Long revision) {
+    public ExecutionRequestRecord(UUID id, UUID tradingIntentId, UUID portfolioId, UUID positionId, String symbol, String side, String orderType, BigDecimal requestedQuantity, BigDecimal requestedQuoteAmount, BigDecimal normalizedQuantity, BigDecimal normalizedPrice, String executionMode, String state, String clientOrderId, OffsetDateTime createdAt, Long revision, BigDecimal resolvedQuantity) {
         super(ExecutionRequest.EXECUTION_REQUEST);
 
         setId(id);
@@ -183,6 +191,7 @@ public class ExecutionRequestRecord extends UpdatableRecordImpl<ExecutionRequest
         setClientOrderId(clientOrderId);
         setCreatedAt(createdAt);
         setRevision(revision);
+        setResolvedQuantity(resolvedQuantity);
         resetTouchedOnNotNull();
     }
 }
