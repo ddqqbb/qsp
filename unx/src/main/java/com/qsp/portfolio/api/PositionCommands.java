@@ -5,7 +5,6 @@ import java.util.UUID;
 
 /** Position authority only. The opaque fill ID belongs to the future Trading authority. */
 public interface PositionCommands {
-    PositionView createPending(PositionSeed seed);
     PositionApplication applyEntry(UUID positionId, UUID fillId, PositionEntryFact fact);
     PositionApplication applyExit(UUID positionId, UUID fillId, PositionExitFact fact);
     PositionView beginExit(UUID positionId, Instant processedAt);

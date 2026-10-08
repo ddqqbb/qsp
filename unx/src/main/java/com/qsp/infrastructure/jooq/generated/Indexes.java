@@ -4,6 +4,7 @@
 package com.qsp.infrastructure.jooq.generated;
 
 
+import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation;
 import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
@@ -26,6 +27,7 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
+    public static final Index CAPITAL_RESERVATION_HISTORY_IDX = Internal.createIndex(DSL.name("capital_reservation_history_idx"), CapitalReservation.CAPITAL_RESERVATION, new OrderField[] { CapitalReservation.CAPITAL_RESERVATION.PORTFOLIO_ID, CapitalReservation.CAPITAL_RESERVATION.CREATED_AT.desc(), CapitalReservation.CAPITAL_RESERVATION.RESERVATION_ID.desc() }, false);
     public static final Index EVENT_PUBLICATION_BY_COMPLETION_DATE_IDX = Internal.createIndex(DSL.name("event_publication_by_completion_date_idx"), EventPublication.EVENT_PUBLICATION, new OrderField[] { EventPublication.EVENT_PUBLICATION.COMPLETION_DATE }, false);
     public static final Index EVENT_PUBLICATION_SERIALIZED_EVENT_HASH_IDX = Internal.createIndex(DSL.name("event_publication_serialized_event_hash_idx"), EventPublication.EVENT_PUBLICATION, new OrderField[] { EventPublication.EVENT_PUBLICATION.SERIALIZED_EVENT }, false);
     public static final Index FLYWAY_SCHEMA_HISTORY_S_IDX = Internal.createIndex(DSL.name("flyway_schema_history_s_idx"), FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, new OrderField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.SUCCESS }, false);

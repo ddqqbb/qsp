@@ -4,6 +4,7 @@
 package com.qsp.infrastructure.jooq.generated;
 
 
+import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation;
 import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
@@ -23,6 +24,8 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
+
+    public static final CapitalReservation CAPITAL_RESERVATION = CapitalReservation.CAPITAL_RESERVATION;
 
     public static final EventPublication EVENT_PUBLICATION = EventPublication.EVENT_PUBLICATION;
 

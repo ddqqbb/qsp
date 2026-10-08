@@ -4,6 +4,7 @@
 package com.qsp.infrastructure.jooq.generated;
 
 
+import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation;
 import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
@@ -19,6 +20,7 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
+import com.qsp.infrastructure.jooq.generated.tables.records.CapitalReservationRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.EventPublicationRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.FlywaySchemaHistoryRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.HttpIdempotencyRecordRecord;
@@ -50,6 +52,9 @@ public class Keys {
     // UNIQUE and PRIMARY KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final UniqueKey<CapitalReservationRecord> CAPITAL_RESERVATION_PKEY = Internal.createUniqueKey(CapitalReservation.CAPITAL_RESERVATION, DSL.name("capital_reservation_pkey"), new TableField[] { CapitalReservation.CAPITAL_RESERVATION.RESERVATION_ID }, true);
+    public static final UniqueKey<CapitalReservationRecord> CAPITAL_RESERVATION_POSITION_ID_KEY = Internal.createUniqueKey(CapitalReservation.CAPITAL_RESERVATION, DSL.name("capital_reservation_position_id_key"), new TableField[] { CapitalReservation.CAPITAL_RESERVATION.POSITION_ID }, true);
+    public static final UniqueKey<CapitalReservationRecord> CAPITAL_RESERVATION_TRADING_INTENT_ID_KEY = Internal.createUniqueKey(CapitalReservation.CAPITAL_RESERVATION, DSL.name("capital_reservation_trading_intent_id_key"), new TableField[] { CapitalReservation.CAPITAL_RESERVATION.TRADING_INTENT_ID }, true);
     public static final UniqueKey<EventPublicationRecord> EVENT_PUBLICATION_PKEY = Internal.createUniqueKey(EventPublication.EVENT_PUBLICATION, DSL.name("event_publication_pkey"), new TableField[] { EventPublication.EVENT_PUBLICATION.ID }, true);
     public static final UniqueKey<FlywaySchemaHistoryRecord> FLYWAY_SCHEMA_HISTORY_PK = Internal.createUniqueKey(FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, DSL.name("flyway_schema_history_pk"), new TableField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.INSTALLED_RANK }, true);
     public static final UniqueKey<HttpIdempotencyRecordRecord> HTTP_IDEMPOTENCY_OPERATION_KEY_UK = Internal.createUniqueKey(HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD, DSL.name("http_idempotency_operation_key_uk"), new TableField[] { HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.OPERATION_ID, HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD.IDEMPOTENCY_KEY }, true);
@@ -79,6 +84,8 @@ public class Keys {
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final ForeignKey<CapitalReservationRecord, PortfolioRecord> CAPITAL_RESERVATION__CAPITAL_RESERVATION_PORTFOLIO_ID_FKEY = Internal.createForeignKey(CapitalReservation.CAPITAL_RESERVATION, DSL.name("capital_reservation_portfolio_id_fkey"), new TableField[] { CapitalReservation.CAPITAL_RESERVATION.PORTFOLIO_ID }, Keys.PORTFOLIO_PKEY, new TableField[] { Portfolio.PORTFOLIO.ID }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<CapitalReservationRecord, PortfolioPositionRecord> CAPITAL_RESERVATION__CAPITAL_RESERVATION_POSITION_ID_FKEY = Internal.createForeignKey(CapitalReservation.CAPITAL_RESERVATION, DSL.name("capital_reservation_position_id_fkey"), new TableField[] { CapitalReservation.CAPITAL_RESERVATION.POSITION_ID }, Keys.PORTFOLIO_POSITION_PKEY, new TableField[] { PortfolioPosition.PORTFOLIO_POSITION.ID }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<PortfolioPositionRecord, PortfolioRecord> PORTFOLIO_POSITION__PORTFOLIO_POSITION_PORTFOLIO_ID_FKEY = Internal.createForeignKey(PortfolioPosition.PORTFOLIO_POSITION, DSL.name("portfolio_position_portfolio_id_fkey"), new TableField[] { PortfolioPosition.PORTFOLIO_POSITION.PORTFOLIO_ID }, Keys.PORTFOLIO_PKEY, new TableField[] { Portfolio.PORTFOLIO.ID }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<PortfolioSnapshotRecord, PortfolioRecord> PORTFOLIO_SNAPSHOT__PORTFOLIO_SNAPSHOT_PORTFOLIO_ID_FKEY = Internal.createForeignKey(PortfolioSnapshot.PORTFOLIO_SNAPSHOT, DSL.name("portfolio_snapshot_portfolio_id_fkey"), new TableField[] { PortfolioSnapshot.PORTFOLIO_SNAPSHOT.PORTFOLIO_ID }, Keys.PORTFOLIO_PKEY, new TableField[] { Portfolio.PORTFOLIO.ID }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<PositionFillApplicationRecord, PortfolioPositionRecord> POSITION_FILL_APPLICATION__POSITION_FILL_APPLICATION_POSITION_ID_FKEY = Internal.createForeignKey(PositionFillApplication.POSITION_FILL_APPLICATION, DSL.name("position_fill_application_position_id_fkey"), new TableField[] { PositionFillApplication.POSITION_FILL_APPLICATION.POSITION_ID }, Keys.PORTFOLIO_POSITION_PKEY, new TableField[] { PortfolioPosition.PORTFOLIO_POSITION.ID }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);

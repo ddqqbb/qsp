@@ -11,9 +11,6 @@ public final class PositionApplicationUseCase implements PositionCommands {
 
     public PositionApplicationUseCase(PositionStore store) { this.store = Objects.requireNonNull(store); }
 
-    @Override public PositionView createPending(PositionSeed seed) {
-        return store.inTransaction(tx -> tx.createPending(seed));
-    }
     @Override public PositionApplication applyEntry(UUID id, UUID fill, PositionEntryFact fact) {
         return store.inTransaction(tx -> tx.applyEntry(id, fill, fact));
     }
