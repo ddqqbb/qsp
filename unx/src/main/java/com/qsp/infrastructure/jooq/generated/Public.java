@@ -20,6 +20,7 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
+import com.qsp.infrastructure.jooq.generated.tables.TradingIntent;
 
 import java.util.Arrays;
 import java.util.List;
@@ -69,6 +70,8 @@ public class Public extends SchemaImpl {
 
     public final StrategyVersion STRATEGY_VERSION = StrategyVersion.STRATEGY_VERSION;
 
+    public final TradingIntent TRADING_INTENT = TradingIntent.TRADING_INTENT;
+
     private Public() {
         super(DSL.name("public"), null, DSL.comment("standard public schema"));
     }
@@ -97,7 +100,8 @@ public class Public extends SchemaImpl {
             StrategyConfigSnapshot.STRATEGY_CONFIG_SNAPSHOT,
             StrategyDecision.STRATEGY_DECISION,
             StrategyEvaluation.STRATEGY_EVALUATION,
-            StrategyVersion.STRATEGY_VERSION
+            StrategyVersion.STRATEGY_VERSION,
+            TradingIntent.TRADING_INTENT
         );
     }
 }

@@ -20,6 +20,7 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
+import com.qsp.infrastructure.jooq.generated.tables.TradingIntent;
 import com.qsp.infrastructure.jooq.generated.tables.records.CapitalReservationRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.EventPublicationRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.FlywaySchemaHistoryRecord;
@@ -36,6 +37,7 @@ import com.qsp.infrastructure.jooq.generated.tables.records.StrategyDecisionReco
 import com.qsp.infrastructure.jooq.generated.tables.records.StrategyEvaluationRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.StrategyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.records.StrategyVersionRecord;
+import com.qsp.infrastructure.jooq.generated.tables.records.TradingIntentRecord;
 
 import org.jooq.ForeignKey;
 import org.jooq.TableField;
@@ -79,6 +81,8 @@ public class Keys {
     public static final UniqueKey<StrategyVersionRecord> STRATEGY_VERSION_ID_STRATEGY_ID_KEY = Internal.createUniqueKey(StrategyVersion.STRATEGY_VERSION, DSL.name("strategy_version_id_strategy_id_key"), new TableField[] { StrategyVersion.STRATEGY_VERSION.ID, StrategyVersion.STRATEGY_VERSION.STRATEGY_ID }, true);
     public static final UniqueKey<StrategyVersionRecord> STRATEGY_VERSION_PKEY = Internal.createUniqueKey(StrategyVersion.STRATEGY_VERSION, DSL.name("strategy_version_pkey"), new TableField[] { StrategyVersion.STRATEGY_VERSION.ID }, true);
     public static final UniqueKey<StrategyVersionRecord> STRATEGY_VERSION_STRATEGY_ID_VERSION_NUMBER_KEY = Internal.createUniqueKey(StrategyVersion.STRATEGY_VERSION, DSL.name("strategy_version_strategy_id_version_number_key"), new TableField[] { StrategyVersion.STRATEGY_VERSION.STRATEGY_ID, StrategyVersion.STRATEGY_VERSION.VERSION_NUMBER }, true);
+    public static final UniqueKey<TradingIntentRecord> TRADING_INTENT_PKEY = Internal.createUniqueKey(TradingIntent.TRADING_INTENT, DSL.name("trading_intent_pkey"), new TableField[] { TradingIntent.TRADING_INTENT.ID }, true);
+    public static final UniqueKey<TradingIntentRecord> TRADING_INTENT_STRATEGY_DECISION_ID_KEY = Internal.createUniqueKey(TradingIntent.TRADING_INTENT, DSL.name("trading_intent_strategy_decision_id_key"), new TableField[] { TradingIntent.TRADING_INTENT.STRATEGY_DECISION_ID }, true);
 
     // -------------------------------------------------------------------------
     // FOREIGN KEY definitions
