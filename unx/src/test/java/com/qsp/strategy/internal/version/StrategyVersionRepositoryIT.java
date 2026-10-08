@@ -54,7 +54,7 @@ class StrategyVersionRepositoryIT extends PostgreSqlIntegrationTestSupport {
     @Test void postgresFreezeCloneLifecycleAndConcurrentChampion() throws Exception {
         {
             var source = postgresDataSource();
-            assertEquals(10, postgresMigrationsExecuted());
+            assertEquals(11, postgresMigrationsExecuted());
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             var repository = new JooqStrategyVersionRepository(dsl);
             QspClock clock = () -> NOW;

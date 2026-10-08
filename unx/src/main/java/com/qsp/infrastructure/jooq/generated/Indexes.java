@@ -13,6 +13,7 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
+import com.qsp.infrastructure.jooq.generated.tables.TradingIntent;
 
 import org.jooq.Index;
 import org.jooq.OrderField;
@@ -41,4 +42,6 @@ public class Indexes {
     public static final Index PORTFOLIO_SNAPSHOT_HISTORY_IDX = Internal.createIndex(DSL.name("portfolio_snapshot_history_idx"), PortfolioSnapshot.PORTFOLIO_SNAPSHOT, new OrderField[] { PortfolioSnapshot.PORTFOLIO_SNAPSHOT.PORTFOLIO_ID, PortfolioSnapshot.PORTFOLIO_SNAPSHOT.AS_OF.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.REVISION.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.CREATED_AT.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.ID.desc() }, false);
     public static final Index STRATEGY_DECISION_FACT_UK = Internal.createIndex(DSL.name("strategy_decision_fact_uk"), StrategyDecision.STRATEGY_DECISION, new OrderField[] { StrategyDecision.STRATEGY_DECISION.EVALUATION_ID, StrategyDecision.STRATEGY_DECISION.DECISION_TYPE, StrategyDecision.STRATEGY_DECISION.TARGET_POSITION_ID }, true);
     public static final Index STRATEGY_ONE_CHAMPION_IDX = Internal.createIndex(DSL.name("strategy_one_champion_idx"), StrategyVersion.STRATEGY_VERSION, new OrderField[] { StrategyVersion.STRATEGY_VERSION.STRATEGY_ID }, true);
+    public static final Index TRADING_INTENT_HISTORY_IDX = Internal.createIndex(DSL.name("trading_intent_history_idx"), TradingIntent.TRADING_INTENT, new OrderField[] { TradingIntent.TRADING_INTENT.PORTFOLIO_ID, TradingIntent.TRADING_INTENT.CREATED_AT.desc(), TradingIntent.TRADING_INTENT.ID.desc() }, false);
+    public static final Index TRADING_INTENT_TARGET_IDX = Internal.createIndex(DSL.name("trading_intent_target_idx"), TradingIntent.TRADING_INTENT, new OrderField[] { TradingIntent.TRADING_INTENT.PORTFOLIO_ID, TradingIntent.TRADING_INTENT.TARGET_POSITION_ID, TradingIntent.TRADING_INTENT.CREATED_AT.desc(), TradingIntent.TRADING_INTENT.ID.desc() }, false);
 }

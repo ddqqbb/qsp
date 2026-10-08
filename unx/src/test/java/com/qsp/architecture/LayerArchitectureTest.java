@@ -99,7 +99,7 @@ class LayerArchitectureTest {
     private static final ArchRule GENERATED_TABLES_PRIVATE_TO_PERSISTENCE = noClasses()
             .that().resideOutsideOfPackages("com.qsp.market..", "com.qsp.infrastructure..",
                     "com.qsp.strategy.internal.signal..", "com.qsp.strategy.internal.version..",
-                    "com.qsp.portfolio.internal..")
+                    "com.qsp.portfolio.internal..", "com.qsp.trading.internal..")
             .should().dependOnClassesThat().resideInAnyPackage(
                     "com.qsp.infrastructure.jooq.generated.tables..");
     private static final ArchRule MARKET_TABLE_PRIVATE_TO_MARKET = noClasses()

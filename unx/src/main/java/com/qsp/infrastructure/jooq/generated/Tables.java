@@ -20,6 +20,7 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
+import com.qsp.infrastructure.jooq.generated.tables.TradingIntent;
 
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
@@ -56,4 +57,6 @@ public class Tables {
     public static final StrategyEvaluation STRATEGY_EVALUATION = StrategyEvaluation.STRATEGY_EVALUATION;
 
     public static final StrategyVersion STRATEGY_VERSION = StrategyVersion.STRATEGY_VERSION;
+
+    public static final TradingIntent TRADING_INTENT = TradingIntent.TRADING_INTENT;
 }
