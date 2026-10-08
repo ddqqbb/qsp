@@ -8,6 +8,7 @@ import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest.ExecutionRequestPath;
+import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord.OrderRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.TradingIntentRecord;
 
@@ -164,6 +165,15 @@ public class TradingIntent extends TableImpl<TradingIntentRecord> {
             _executionRequest = new ExecutionRequestPath(this, null, Keys.EXECUTION_REQUEST__EXECUTION_REQUEST_TRADING_INTENT_ID_FKEY.getInverseKey());
 
         return _executionRequest;
+    }
+
+    private transient FillRecordPath _fillRecord;
+
+    public FillRecordPath fillRecord() {
+        if (_fillRecord == null)
+            _fillRecord = new FillRecordPath(this, null, Keys.FILL_RECORD__FILL_RECORD_TRADING_INTENT_ID_FKEY.getInverseKey());
+
+        return _fillRecord;
     }
 
     private transient OrderRecordPath _orderRecord;

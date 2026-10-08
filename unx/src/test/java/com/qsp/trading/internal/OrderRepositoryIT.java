@@ -78,7 +78,7 @@ class OrderRepositoryIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void oneRequestOneOrderAcrossConcurrencyAndRestart() throws Exception {
-        assertEquals(14, postgresMigrationsExecuted());
+        assertEquals(15, postgresMigrationsExecuted());
         var f = admitted();
         UUID id = UUID.randomUUID();
         var gate = new CountDownLatch(1);

@@ -7,6 +7,7 @@ package com.qsp.infrastructure.jooq.generated.tables;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation.CapitalReservationPath;
+import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PortfolioPositionPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot.PortfolioSnapshotPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PortfolioRecord;
@@ -150,6 +151,15 @@ public class Portfolio extends TableImpl<PortfolioRecord> {
             _capitalReservation = new CapitalReservationPath(this, null, Keys.CAPITAL_RESERVATION__CAPITAL_RESERVATION_PORTFOLIO_ID_FKEY.getInverseKey());
 
         return _capitalReservation;
+    }
+
+    private transient FillRecordPath _fillRecord;
+
+    public FillRecordPath fillRecord() {
+        if (_fillRecord == null)
+            _fillRecord = new FillRecordPath(this, null, Keys.FILL_RECORD__FILL_RECORD_PORTFOLIO_ID_FKEY.getInverseKey());
+
+        return _fillRecord;
     }
 
     private transient PortfolioPositionPath _portfolioPosition;

@@ -7,6 +7,7 @@ package com.qsp.infrastructure.jooq.generated;
 import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation;
 import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest;
+import com.qsp.infrastructure.jooq.generated.tables.FillRecord;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
@@ -45,6 +46,8 @@ public class Public extends SchemaImpl {
     public final EventPublication EVENT_PUBLICATION = EventPublication.EVENT_PUBLICATION;
 
     public final ExecutionRequest EXECUTION_REQUEST = ExecutionRequest.EXECUTION_REQUEST;
+
+    public final FillRecord FILL_RECORD = FillRecord.FILL_RECORD;
 
     public final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
 
@@ -94,6 +97,7 @@ public class Public extends SchemaImpl {
             CapitalReservation.CAPITAL_RESERVATION,
             EventPublication.EVENT_PUBLICATION,
             ExecutionRequest.EXECUTION_REQUEST,
+            FillRecord.FILL_RECORD,
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
             MarketKline.MARKET_KLINE,
