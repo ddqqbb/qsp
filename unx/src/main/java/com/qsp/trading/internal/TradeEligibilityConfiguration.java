@@ -26,7 +26,7 @@ class TradeEligibilityConfiguration {
     @Bean @ConditionalOnMissingBean(CloseSafetyPolicy.class)
     CloseSafetyPolicy conservativeCloseSafety() { return new CloseSafetyPolicy() {
         @Override public boolean permitsDegradedMarket(com.qsp.trading.domain.TradingIntent intent,
-                java.time.Instant at) { return false; }
+                com.qsp.market.api.MarketStatusView observedMarket, java.time.Instant at) { return false; }
         @Override public boolean permitsReconciliationExit(com.qsp.trading.domain.TradingIntent intent,
                 java.time.Instant at) { return false; }
     }; }

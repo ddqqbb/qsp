@@ -1,6 +1,7 @@
 package com.qsp.trading.application;
 
 import com.qsp.market.api.MarketDataQuality;
+import com.qsp.market.api.MarketConnectionState;
 import com.qsp.market.api.MarketReadiness;
 import com.qsp.market.api.MarketStatusQueryService;
 import com.qsp.market.api.MarketStatusView;
@@ -73,15 +74,20 @@ public final class TradeEligibilityService {
                 && observed(market.lastCheckedAt(), context.checkedAt(), context.maxMarketAge())
                 && market.latestClosedKlineCloseTime() != null
                 && !market.latestClosedKlineCloseTime().isAfter(context.checkedAt())
-                && !market.hasGap() && !market.conflict();
-        boolean marketUsable = marketCredible && market.readiness() == MarketReadiness.READY
+                && !market.hasGap() && !market.conflict()
+                && market.connectionState() == MarketConnectionState.CONNECTED
                 && market.dataQuality() == MarketDataQuality.HEALTHY;
+        boolean marketUsable = marketCredible && market.readiness() == MarketReadiness.READY;
         if (market != null) {
             facts.put("marketReadiness", market.readiness().name());
+            facts.put("marketConnection", market.connectionState().name());
+            facts.put("marketDataQuality", market.dataQuality().name());
             if (market.lastCheckedAt() != null) facts.put("marketAsOf", market.lastCheckedAt().toString());
         }
-        if (!marketUsable && (!marketCredible || intent.action() == TradingAction.OPEN_POSITION
-                || !closePolicy.permitsDegradedMarket(intent, context.checkedAt())))
+        boolean controlledDegradedClose = marketCredible && market.readiness() == MarketReadiness.DEGRADED
+                && intent.action() == TradingAction.CLOSE_POSITION
+                && closePolicy.permitsDegradedMarket(intent, market, context.checkedAt());
+        if (!marketUsable && !controlledDegradedClose)
             return reject(intent, context, facts, EligibilityReason.MARKET_DATA_NOT_READY);
 
         if (intent.executionMode() == ExecutionMode.LIVE) {
@@ -185,6 +191,7 @@ public final class TradeEligibilityService {
             throw new IllegalStateException("stale or untrusted eligibility outcome");
         TradingIntent current = intents.byId(outcome.tradingIntentId()).orElseThrow();
         if (current.revision() != outcome.intentRevision()) throw new IllegalStateException("Intent revision changed");
+        if (outcome.eligible() && current.state() == TradingIntentState.ELIGIBLE) return current;
         TradingIntent updated = outcome.eligible() ? current.eligible(context.checkedAt())
                 : current.reject(outcome.primaryReasonCode().intentCode(),
                         outcome.reasonCodes().stream().map(EligibilityReason::intentCode).toList(), context.checkedAt());

@@ -13,7 +13,7 @@ public record TradeEligibilityResult(UUID tradingIntentId, long intentRevision, 
     public TradeEligibilityResult {
         reasonCodes = List.copyOf(reasonCodes);
         evidence = Map.copyOf(evidence);
-        if (evidence.size() > 16 || evidence.entrySet().stream().anyMatch(e ->
+        if (evidence.size() > 24 || evidence.entrySet().stream().anyMatch(e ->
                 e.getKey().length() > 64 || e.getValue().length() > 256))
             throw new IllegalArgumentException("eligibility evidence too large");
         if (eligible != (primaryReasonCode == EligibilityReason.ELIGIBLE)

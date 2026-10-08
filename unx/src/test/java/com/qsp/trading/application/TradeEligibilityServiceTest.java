@@ -197,10 +197,60 @@ class TradeEligibilityServiceTest {
         close("OPEN", PORTFOLIO, "BTCUSDT", VERSION, "1.1");
         when(markets.status("BTCUSDT", "1m")).thenReturn(Optional.of(market(MarketReadiness.DEGRADED, T)));
         reason(EligibilityReason.MARKET_DATA_NOT_READY);
-        when(closePolicy.permitsDegradedMarket(any(), eq(T))).thenReturn(true);
+        when(closePolicy.permitsDegradedMarket(any(), any(), eq(T))).thenReturn(true);
         assertTrue(service().evaluate(ID, context).eligible());
         when(rules.rules("BTCUSDT", ExecutionMode.PAPER, T)).thenReturn(Optional.empty());
         reason(EligibilityReason.EXCHANGE_RULE_NOT_READY);
+    }
+
+    @Test void degradedCloseRequiresTypedCredibleMarketEvenWhenPolicyAllows() {
+        close("OPEN", PORTFOLIO, "BTCUSDT", VERSION, "1.1");
+        when(closePolicy.permitsDegradedMarket(any(), any(), eq(T))).thenReturn(true);
+        var trusted = market(MarketReadiness.DEGRADED, T);
+        when(markets.status("BTCUSDT", "1m")).thenReturn(Optional.of(trusted));
+        assertTrue(service().evaluate(ID, context).eligible());
+        verify(closePolicy).permitsDegradedMarket(any(), eq(trusted), eq(T));
+
+        for (var readiness : java.util.List.of(MarketReadiness.NOT_READY)) {
+            var untrusted = marketFact(readiness, MarketDataQuality.HEALTHY,
+                    MarketConnectionState.CONNECTED, T, false, false);
+            when(markets.status("BTCUSDT", "1m")).thenReturn(Optional.of(untrusted));
+            reason(EligibilityReason.MARKET_DATA_NOT_READY);
+        }
+        for (var quality : java.util.List.of(MarketDataQuality.INCONSISTENT, MarketDataQuality.UNKNOWN,
+                MarketDataQuality.RECOVERING, MarketDataQuality.STALE)) {
+            for (var readiness : java.util.List.of(MarketReadiness.DEGRADED, MarketReadiness.READY)) {
+                when(markets.status("BTCUSDT", "1m")).thenReturn(Optional.of(marketFact(readiness,
+                        quality, MarketConnectionState.CONNECTED, T, false, false)));
+                reason(EligibilityReason.MARKET_DATA_NOT_READY);
+            }
+        }
+        for (var connection : java.util.List.of(MarketConnectionState.DISCONNECTED,
+                MarketConnectionState.RECONNECTING, MarketConnectionState.FAILED)) {
+            for (var readiness : java.util.List.of(MarketReadiness.DEGRADED, MarketReadiness.READY)) {
+                when(markets.status("BTCUSDT", "1m")).thenReturn(Optional.of(marketFact(readiness,
+                        MarketDataQuality.HEALTHY, connection, T, false, false)));
+                reason(EligibilityReason.MARKET_DATA_NOT_READY);
+            }
+        }
+        for (boolean gap : new boolean[] {true, false}) {
+            when(markets.status("BTCUSDT", "1m")).thenReturn(Optional.of(marketFact(
+                    MarketReadiness.DEGRADED, MarketDataQuality.HEALTHY,
+                    MarketConnectionState.CONNECTED, T, gap, !gap)));
+            reason(EligibilityReason.MARKET_DATA_NOT_READY);
+        }
+        when(markets.status("BTCUSDT", "1m")).thenReturn(Optional.of(marketFact(
+                MarketReadiness.DEGRADED, MarketDataQuality.HEALTHY,
+                MarketConnectionState.CONNECTED, T.minusSeconds(200), false, false)));
+        reason(EligibilityReason.MARKET_DATA_NOT_READY);
+        verify(closePolicy, times(1)).permitsDegradedMarket(any(), any(), eq(T));
+    }
+
+    private MarketStatusView marketFact(MarketReadiness readiness, MarketDataQuality quality,
+            MarketConnectionState connection, Instant asOf, boolean gap, boolean conflict) {
+        return new MarketStatusView("BTCUSDT", "1m", connection, quality, readiness,
+                T.minusSeconds(60), T.minusSeconds(1), asOf, asOf, "NONE",
+                T.minusSeconds(60), gap, conflict, java.util.List.of());
     }
 
     @Test void eligibleIntentCanBeRecheckedAndRejectedButTerminalCannotRestart() {
@@ -209,6 +259,11 @@ class TradeEligibilityServiceTest {
         var eligible = service().recordOutcome(first, context);
         assertEquals(TradingIntentState.ELIGIBLE, eligible.state());
         intent = eligible;
+        var repeated = service().evaluate(ID, context);
+        assertEquals(eligible, service().recordOutcome(repeated, context));
+        assertEquals(1, intent.revision());
+        verify(intents, times(1)).saveRevision(any(), anyLong());
+        assertThrows(IllegalStateException.class, () -> service().recordOutcome(first, context));
         when(portfolios.byId(PORTFOLIO)).thenReturn(Optional.of(portfolio(ExecutionMode.PAPER, "USDT", "0")));
         var rejected = service().evaluate(ID, context);
         assertEquals(EligibilityReason.NO_AVAILABLE_CAPITAL, rejected.primaryReasonCode());

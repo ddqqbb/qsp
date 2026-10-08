@@ -11,10 +11,14 @@ import com.qsp.trading.api.*;
 import com.qsp.trading.application.*;
 import com.qsp.trading.application.TradingIntentUseCase;
 import com.qsp.trading.domain.*;
+import com.qsp.market.api.*;
+import com.qsp.portfolio.api.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -37,6 +41,69 @@ class TradingIntentRepositoryIT extends PostgreSqlIntegrationTestSupport {
                 null, amount == null ? null : new BigDecimal(amount), null, ExecutionMode.PAPER, T);
     }
     private long count() { return dsl().fetchCount(TRADING_INTENT); }
+
+    @Test void positiveOutcomeRepeatsWithoutRevisionWriteThenChangedFactsReject() {
+        var created = useCase().create(buy(UUID.randomUUID(), UUID.randomUUID(), PORTFOLIO, VERSION, "100"))
+                .orElseThrow();
+        var context = new EligibilityContext(T.plusSeconds(1), "1m", Duration.ofMinutes(2), Duration.ofMinutes(5));
+        var markets = mock(MarketStatusQueryService.class);
+        when(markets.status("BTCUSDT", "1m")).thenReturn(Optional.of(new MarketStatusView(
+                "BTCUSDT", "1m", MarketConnectionState.CONNECTED, MarketDataQuality.HEALTHY,
+                MarketReadiness.READY, T.minusSeconds(60), T.minusSeconds(1), T, T)));
+        var portfolio = mock(PortfolioView.class);
+        when(portfolio.scope()).thenReturn(new PortfolioScope("PAPER", "paper"));
+        when(portfolio.accountingCurrency()).thenReturn("USDT");
+        when(portfolio.availableCapital()).thenReturn(new BigDecimal("100"));
+        when(portfolio.revision()).thenReturn(2L);
+        var portfolios = mock(PortfolioQueries.class);
+        when(portfolios.byId(PORTFOLIO)).thenReturn(Optional.of(portfolio));
+        var positions = mock(PositionQueries.class);
+        when(positions.activeCount(PORTFOLIO)).thenReturn(0L);
+        var capacity = mock(PositionCapacityAuthority.class);
+        when(capacity.maxActivePositions(PORTFOLIO)).thenReturn(OptionalInt.of(1));
+        var permissions = mock(ExecutionPermissionProvider.class);
+        when(permissions.snapshot(any(), eq(context.checkedAt()))).thenReturn(
+                new ExecutionPermissionProvider.PermissionSnapshot(true, true, true, false,
+                        context.checkedAt(), "controlled-test"));
+        var rules = mock(SymbolTradingRulesProvider.class);
+        when(rules.rules("BTCUSDT", ExecutionMode.PAPER, context.checkedAt())).thenReturn(Optional.of(
+                new SymbolTradingRulesProvider.SymbolTradingRules("BTCUSDT", "USDT",
+                        new BigDecimal("0.001"), new BigDecimal("100"), new BigDecimal("0.001"),
+                        new BigDecimal("10"), new BigDecimal("0.01"), new BigDecimal("30"),
+                        T, T, "controlled-test", "r1")));
+        var eligibility = new TradeEligibilityService(repo(), markets, portfolios, positions, capacity,
+                permissions, mock(AccountReadinessProvider.class), rules, mock(CloseSafetyPolicy.class));
+
+        var initial = eligibility.evaluate(created.tradingIntentId(), context);
+        assertTrue(initial.eligible());
+        assertEquals(TradingIntentState.CREATED, repo().byId(created.tradingIntentId()).orElseThrow().state());
+        var first = eligibility.recordOutcome(initial, context);
+        assertEquals(TradingIntentState.ELIGIBLE, first.state());
+        assertEquals(1, first.revision());
+        assertEquals(first, repo().byId(created.tradingIntentId()).orElseThrow());
+        assertThrows(IllegalStateException.class, () -> eligibility.recordOutcome(initial, context));
+
+        var repeated = eligibility.evaluate(created.tradingIntentId(), context);
+        assertTrue(repeated.eligible());
+        assertEquals(first, eligibility.recordOutcome(repeated, context));
+        assertEquals(first, new JooqTradingIntentRepository(dsl()).byId(created.tradingIntentId()).orElseThrow());
+        assertEquals(1, dsl().select(TRADING_INTENT.REVISION).from(TRADING_INTENT)
+                .where(TRADING_INTENT.ID.eq(created.tradingIntentId())).fetchOne(TRADING_INTENT.REVISION));
+
+        when(portfolio.availableCapital()).thenReturn(BigDecimal.ZERO);
+        var denied = eligibility.evaluate(created.tradingIntentId(), context);
+        assertEquals(EligibilityReason.NO_AVAILABLE_CAPITAL, denied.primaryReasonCode());
+        var rejected = eligibility.recordOutcome(denied, context);
+        assertEquals(TradingIntentState.REJECTED, rejected.state());
+        assertEquals(2, rejected.revision());
+        assertEquals(rejected, new JooqTradingIntentRepository(dsl()).byId(created.tradingIntentId()).orElseThrow());
+        assertThrows(IllegalStateException.class, () -> eligibility.recordOutcome(repeated, context));
+        assertThrows(IllegalStateException.class, () -> eligibility.recordOutcome(denied, context));
+        assertEquals(EligibilityReason.INVALID_TRADING_INTENT,
+                eligibility.evaluate(created.tradingIntentId(), context).primaryReasonCode());
+        assertEquals(0, dsl().fetchCount(CAPITAL_RESERVATION));
+        assertEquals(0, dsl().fetchCount(PORTFOLIO_POSITION));
+    }
 
     @Test void eligibilityReadOnlyThenExplicitRejectedCasSurvivesReload() {
         var created = useCase().create(buy(UUID.randomUUID(), UUID.randomUUID(), PORTFOLIO, VERSION, "100"))

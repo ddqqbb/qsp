@@ -85,4 +85,4 @@ M1-W07 仅完成 LOCAL_ATOMIC HTTP 幂等基础，不包含业务 Endpoint 或�
 | M4-W03-B01 | M4 | Independent Position Aggregate / Lifecycle | P0 | R3 CRITICAL | M4-W02-B01 ACCEPTED | ACCEPTED（Issue #17 / PR #18 merged；main `b784994`；CI #100 SUCCESS） |
 | M4-W03-B02 | M4 | Position Persistence / Fill Idempotency Hooks | P0 | R3 CRITICAL | M4-W03-B01 ACCEPTED | ACCEPTED（Issue #19 / PR #20 merged；main `5ebe4b5`；CI #105 SUCCESS；M4-W03 ACCEPTED） |
 | M4-W04-B01 | M4 | TradingIntent Domain / Durable Identity | P0 | R3 CRITICAL | M4-W02 and M4-W03 ACCEPTED | ACCEPTED（Issue #23 / PR #24 merged；main `1b15f9c`；CI #111 双门 SUCCESS） |
-| M4-W04-B02 | M4 | TradeEligibility Model / Providers | P0 | R3 CRITICAL | M4-W04-B01 ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #25；待 Human Review；M4-W04 IN_PROGRESS） |
+| M4-W04-B02 | M4 | TradeEligibility Model / Providers | P0 | R3 CRITICAL | M4-W04-B01 ACCEPTED | COMPLETED_READY_FOR_REVIEW（Issue #25 / PR #26 Rework 1；待 Human rereview；M4-W04 IN_PROGRESS） |
