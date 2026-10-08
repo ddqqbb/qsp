@@ -8,6 +8,7 @@ import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest.ExecutionRequestPath;
+import com.qsp.infrastructure.jooq.generated.tables.OrderRecord.OrderRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.TradingIntentRecord;
 
 import java.math.BigDecimal;
@@ -163,6 +164,15 @@ public class TradingIntent extends TableImpl<TradingIntentRecord> {
             _executionRequest = new ExecutionRequestPath(this, null, Keys.EXECUTION_REQUEST__EXECUTION_REQUEST_TRADING_INTENT_ID_FKEY.getInverseKey());
 
         return _executionRequest;
+    }
+
+    private transient OrderRecordPath _orderRecord;
+
+    public OrderRecordPath orderRecord() {
+        if (_orderRecord == null)
+            _orderRecord = new OrderRecordPath(this, null, Keys.ORDER_RECORD__ORDER_RECORD_TRADING_INTENT_ID_FKEY.getInverseKey());
+
+        return _orderRecord;
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
@@ -50,6 +51,8 @@ public class Public extends SchemaImpl {
     public final HttpIdempotencyRecord HTTP_IDEMPOTENCY_RECORD = HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD;
 
     public final MarketKline MARKET_KLINE = MarketKline.MARKET_KLINE;
+
+    public final OrderRecord ORDER_RECORD = OrderRecord.ORDER_RECORD;
 
     public final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
 
@@ -94,6 +97,7 @@ public class Public extends SchemaImpl {
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
             MarketKline.MARKET_KLINE,
+            OrderRecord.ORDER_RECORD,
             Portfolio.PORTFOLIO,
             PortfolioPosition.PORTFOLIO_POSITION,
             PortfolioSnapshot.PORTFOLIO_SNAPSHOT,
