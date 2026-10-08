@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.common.time.QspClock;
 import com.qsp.strategy.application.StrategyVersionUseCase;
+import com.qsp.strategy.application.StrategyExitDefinitionQuery;
 import com.qsp.strategy.domain.context.StrategyConfig;
 import com.qsp.strategy.domain.indicator.IndicatorCalculatorRegistry;
 import com.qsp.strategy.domain.indicator.IndicatorDefinition;
@@ -63,6 +64,9 @@ class StrategyVersionRepositoryIT extends PostgreSqlIntegrationTestSupport {
             var strategyId = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
             useCase.createStrategy(StrategyFixture.active(strategyId, "Trend", NOW));
             var first = create(useCase, strategyId, 9);
+            var exitDefinitions = new StrategyExitDefinitionQuery(repository);
+            assertTrue(exitDefinitions.referenceForFrozenVersion(UUID.randomUUID()).isEmpty());
+            assertTrue(exitDefinitions.referenceForFrozenVersion(first.strategyVersionId()).isEmpty());
             assertEquals(first, repository.loadVersion(first.strategyVersionId()));
             assertEquals(1, first.version().value());
             assertThrows(IllegalStateException.class, () -> useCase.resolveFrozen(first.strategyVersionId()));
@@ -90,6 +94,9 @@ class StrategyVersionRepositoryIT extends PostgreSqlIntegrationTestSupport {
                     .fetchOne(STRATEGY_VERSION.DEFINITION_HASH));
             var frozen = useCase.freezeCandidate(first.strategyVersionId());
             assertTrue(frozen.validation().valid(), () -> frozen.validation().errors().toString());
+            assertEquals(Optional.of("strategy-version:" + first.strategyVersionId() + ":"
+                    + frozen.version().orElseThrow().definitionHash().orElseThrow().hex()),
+                    exitDefinitions.referenceForFrozenVersion(first.strategyVersionId()));
             assertEquals(StrategyVersionStatus.CANDIDATE, repository.loadVersion(first.strategyVersionId()).status());
             assertEquals(frozen.snapshot().orElseThrow(), repository.findSnapshot(first.strategyVersionId()).orElseThrow());
             assertEquals(frozen.snapshot().orElseThrow(), useCase.resolveFrozen(first.strategyVersionId()).snapshot());

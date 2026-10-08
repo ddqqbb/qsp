@@ -2,6 +2,7 @@ package com.qsp.strategy.internal.version;
 
 import com.qsp.common.time.QspClock;
 import com.qsp.strategy.application.StrategyVersionUseCase;
+import com.qsp.strategy.application.StrategyExitDefinitionQuery;
 import com.qsp.strategy.domain.indicator.IndicatorCalculatorRegistry;
 import com.qsp.strategy.domain.signal.SignalComponentEvaluatorRegistry;
 import com.qsp.strategy.domain.version.StrategyValidator;
@@ -17,6 +18,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 class StrategyVersionConfiguration {
     @Bean JooqStrategyVersionRepository strategyVersionRepository(DSLContext dsl) {
         return new JooqStrategyVersionRepository(dsl);
+    }
+    @Bean StrategyExitDefinitionQuery strategyExitDefinitionQuery(JooqStrategyVersionRepository repository) {
+        return new StrategyExitDefinitionQuery(repository);
     }
 
     @Bean StrategyVersionUseCase strategyVersionUseCase(JooqStrategyVersionRepository repository,

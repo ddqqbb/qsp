@@ -84,15 +84,19 @@ public final class JooqStrategyVersionRepository implements StrategyVersionRepos
     }
 
     @Override public StrategyVersion loadVersion(UUID id) {
+        return findVersion(id).orElseThrow(() -> new IllegalStateException("StrategyVersion not found"));
+    }
+
+    @Override public Optional<StrategyVersion> findVersion(UUID id) {
         var row = dsl.selectFrom(STRATEGY_VERSION).where(STRATEGY_VERSION.ID.eq(id)).fetchOne();
-        if (row == null) throw new IllegalStateException("StrategyVersion not found");
+        if (row == null) return Optional.empty();
         var parsed = StrategyDefinitionJson.parse(row.getDefinitionJson().data());
-        return new StrategyVersion(row.getId(), row.getStrategyId(), new VersionNumber(row.getVersionNumber()),
+        return Optional.of(new StrategyVersion(row.getId(), row.getStrategyId(), new VersionNumber(row.getVersionNumber()),
                 StrategyVersionStatus.valueOf(row.getStatus()), parsed.indicators(), parsed.signal(), parsed.exit(),
                 row.getDraftSnapshotId(), Optional.ofNullable(row.getDefinitionHash()).map(Sha256Hash::new),
                 Optional.ofNullable(row.getCodeRevision()),
                 new CreatorIdentity(CreatorType.valueOf(row.getCreatorType()), row.getCreatorId()),
-                row.getCreatedAt().toInstant());
+                row.getCreatedAt().toInstant()));
     }
 
     @Override public StrategyConfig loadConfig(UUID versionId) {

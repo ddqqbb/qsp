@@ -103,6 +103,21 @@ public final class JooqPositionRepository implements PositionStore, PositionQuer
     }
 
     @Override public PositionView beginExit(UUID id, Instant at) { return mutate(id, p -> p.beginExit(at)); }
+    @Override public PositionView beginExitVerified(UUID id, PositionExitExpectation expected, Instant at) {
+        Objects.requireNonNull(expected);
+        return mutate(id, p -> {
+            if (p.state() != PositionState.OPEN && p.state() != PositionState.DEEP_HOLD
+                    || !p.portfolioId().equals(expected.portfolioId())
+                    || !p.symbol().equals(expected.symbol())
+                    || !p.strategyVersionId().equals(expected.strategyVersionId())
+                    || p.revision() != expected.revision()
+                    || expected.normalizedQuantity() == null
+                    || expected.normalizedQuantity().signum() <= 0
+                    || expected.normalizedQuantity().compareTo(p.remainingQuantity()) > 0)
+                throw new PositionExitMismatchException();
+            return p.beginExit(at);
+        });
+    }
     @Override public PositionView cancelExit(UUID id, Instant at) { return mutate(id, p -> p.cancelExit(at)); }
     @Override public PositionView cancelEntry(UUID id, Instant at) { return mutate(id, p -> p.cancelEntry(at)); }
     @Override public PositionView failEntry(UUID id, Instant at) { return mutate(id, p -> p.failEntry(at)); }

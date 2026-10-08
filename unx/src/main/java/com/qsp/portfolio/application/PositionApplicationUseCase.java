@@ -20,6 +20,9 @@ public final class PositionApplicationUseCase implements PositionCommands {
     @Override public PositionView beginExit(UUID id, Instant at) {
         return store.inTransaction(tx -> tx.beginExit(id, at));
     }
+    @Override public PositionView beginExitVerified(UUID id, PositionExitExpectation expected, Instant at) {
+        return store.inTransaction(tx -> tx.beginExitVerified(id, expected, at));
+    }
     @Override public PositionView cancelExit(UUID id, Instant at) {
         return store.inTransaction(tx -> tx.cancelExit(id, at));
     }

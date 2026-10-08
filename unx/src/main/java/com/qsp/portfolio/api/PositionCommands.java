@@ -8,6 +8,7 @@ public interface PositionCommands {
     PositionApplication applyEntry(UUID positionId, UUID fillId, PositionEntryFact fact);
     PositionApplication applyExit(UUID positionId, UUID fillId, PositionExitFact fact);
     PositionView beginExit(UUID positionId, Instant processedAt);
+    PositionView beginExitVerified(UUID positionId, PositionExitExpectation expected, Instant processedAt);
     PositionView cancelExit(UUID positionId, Instant processedAt);
     PositionView cancelEntry(UUID positionId, Instant processedAt);
     PositionView failEntry(UUID positionId, Instant processedAt);
