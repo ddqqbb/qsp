@@ -105,7 +105,8 @@ public final class FillFinancialApplicationUseCase {
                 fill.tradingIntentId(), fill.portfolioId(), fill.positionId(),
                 fill.strategyVersionId(), fill.symbol(), fill.side().name(),
                 fill.quantity(), fill.quoteAmount(), fee.amount(), fee.asset(),
-                baseAsset, fee.accountingCurrency(), feeQuote, fill.executedAt(), at));
+                baseAsset, fee.accountingCurrency(), feeQuote,
+                evidence == null ? null : evidence.evidenceId(), fill.executedAt(), at));
         observer.after(FillApplicationStageObserver.Stage.PORTFOLIO_SETTLED);
         applications.markApplied(fill, evidence == null ? null : evidence.evidenceId(), at);
         observer.after(FillApplicationStageObserver.Stage.APPLIED);

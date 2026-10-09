@@ -4,6 +4,8 @@ import static com.qsp.infrastructure.jooq.generated.tables.CapitalReservation.CA
 import static com.qsp.infrastructure.jooq.generated.tables.Portfolio.PORTFOLIO;
 import static com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PORTFOLIO_POSITION;
 import static com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
+import static com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE;
+import static com.qsp.infrastructure.jooq.generated.tables.TradeRecord.TRADE_RECORD;
 
 import com.qsp.portfolio.api.*;
 import com.qsp.portfolio.application.FinancialSettlementStore;
@@ -11,9 +13,13 @@ import com.qsp.portfolio.domain.AccountingCurrency;
 import com.qsp.portfolio.domain.CapitalReservation;
 import com.qsp.portfolio.domain.CapitalReservationState;
 import com.qsp.portfolio.domain.Portfolio;
+import com.qsp.portfolio.domain.ReturnMathPolicy;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.math.BigDecimal;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.time.Instant;
 import org.jooq.DSLContext;
 
@@ -76,6 +82,70 @@ public final class JooqFinancialSettlementStore implements FinancialSettlementSt
 
     @Override public PositionApplication applyExit(UUID id, UUID fill, PositionExitFact f) {
         return new JooqPositionRepository(dsl).applyExit(id, fill, f);
+    }
+
+    @Override public void recordSellAllocation(FillSettlementFact fill, Portfolio beforePortfolio,
+            Portfolio afterPortfolio, PositionView beforePosition, PositionView afterPosition,
+            BigDecimal releasedCostBasis, BigDecimal netSellIncome, BigDecimal realizedPnL,
+            BigDecimal realizedProfitRate) {
+        String mode = dsl.select(PORTFOLIO.EXECUTION_MODE).from(PORTFOLIO)
+                .where(PORTFOLIO.ID.eq(fill.portfolioId())).fetchSingle(PORTFOLIO.EXECUTION_MODE);
+        String runScope = dsl.select(PORTFOLIO.RUN_SCOPE).from(PORTFOLIO)
+                .where(PORTFOLIO.ID.eq(fill.portfolioId())).fetchSingle(PORTFOLIO.RUN_SCOPE);
+        if (beforePosition.openedAt() == null || fill.executedAt().isBefore(beforePosition.openedAt()))
+            throw new IllegalStateException("SELL lacks genuine opening time");
+        var allocation = dsl.newRecord(SELL_ALLOCATION_EVIDENCE);
+        allocation.setFillId(fill.fillId());
+        allocation.setOrderId(fill.orderId());
+        allocation.setTradingIntentId(fill.tradingIntentId());
+        allocation.setPortfolioId(fill.portfolioId());
+        allocation.setPositionId(fill.positionId());
+        allocation.setStrategyVersionId(fill.strategyVersionId());
+        allocation.setExecutionMode(mode);
+        allocation.setRunScope(runScope);
+        allocation.setGrossQuantity(fill.grossQuantity());
+        allocation.setGrossSellQuote(fill.grossQuoteAmount());
+        allocation.setFeeAsset(fill.feeAsset());
+        allocation.setFeeAmount(fill.feeAmount());
+        allocation.setFeeQuoteValue(fill.feeQuoteValue());
+        allocation.setFeeEvidenceId(fill.feeEvidenceId());
+        allocation.setNetSellIncome(netSellIncome);
+        allocation.setReleasedCostBasis(releasedCostBasis);
+        allocation.setRealizedPnl(realizedPnL);
+        allocation.setEntryCostBasis(beforePosition.acquisitionCost());
+        allocation.setOpenedAt(beforePosition.openedAt().atOffset(ZoneOffset.UTC));
+        allocation.setExitExecutedAt(fill.executedAt().atOffset(ZoneOffset.UTC));
+        allocation.setHoldingDurationMicros(ChronoUnit.MICROS.between(
+                beforePosition.openedAt(), fill.executedAt()));
+        allocation.setPositionBeforeRevision(beforePosition.revision());
+        allocation.setPositionAfterRevision(afterPosition.revision());
+        allocation.setPositionBeforeQuantity(beforePosition.remainingQuantity());
+        allocation.setPositionAfterQuantity(afterPosition.remainingQuantity());
+        allocation.setPositionBeforeCost(beforePosition.remainingCostBasis());
+        allocation.setPositionAfterCost(afterPosition.remainingCostBasis());
+        allocation.setPositionBeforeRealized(beforePosition.realizedPnL());
+        allocation.setPositionAfterRealized(afterPosition.realizedPnL());
+        allocation.setPortfolioBeforeRevision(beforePortfolio.revision());
+        allocation.setPortfolioAfterRevision(afterPortfolio.revision());
+        allocation.setPortfolioBeforeAvailable(beforePortfolio.availableCapital());
+        allocation.setPortfolioAfterAvailable(afterPortfolio.availableCapital());
+        allocation.setPortfolioBeforePositionCapital(beforePortfolio.positionCapital());
+        allocation.setPortfolioAfterPositionCapital(afterPortfolio.positionCapital());
+        allocation.setPortfolioBeforeRealized(beforePortfolio.realizedPnL());
+        allocation.setPortfolioAfterRealized(afterPortfolio.realizedPnL());
+        allocation.setAppliedAt(fill.processedAt().atOffset(ZoneOffset.UTC));
+        allocation.setRecordedAt(fill.processedAt().atOffset(ZoneOffset.UTC));
+        if (allocation.store() != 1) throw new IllegalStateException("SELL allocation insert failed");
+        var trade = dsl.newRecord(TRADE_RECORD);
+        trade.setFillId(fill.fillId());
+        trade.setPortfolioId(fill.portfolioId());
+        trade.setPositionId(fill.positionId());
+        trade.setRealizedPnl(realizedPnL);
+        trade.setReleasedCostBasis(releasedCostBasis);
+        trade.setRealizedProfitRate(realizedProfitRate);
+        trade.setReturnPolicyId(ReturnMathPolicy.ID);
+        trade.setRecordedAt(fill.processedAt().atOffset(ZoneOffset.UTC));
+        if (trade.store() != 1) throw new IllegalStateException("TradeRecord insert failed");
     }
 
     @Override public PositionView cancelEntry(UUID id, Instant at) {

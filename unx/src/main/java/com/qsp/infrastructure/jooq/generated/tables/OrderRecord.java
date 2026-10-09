@@ -13,6 +13,7 @@ import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.Fil
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals.OrderAppliedFillTotalsPath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
+import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SellAllocationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.TradingIntent.TradingIntentPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.OrderRecordRecord;
 
@@ -254,6 +255,15 @@ public class OrderRecord extends TableImpl<OrderRecordRecord> {
             _positionExitFlow = new PositionExitFlowPath(this, null, Keys.POSITION_EXIT_FLOW__POSITION_EXIT_FLOW_ORDER_ID_FKEY.getInverseKey());
 
         return _positionExitFlow;
+    }
+
+    private transient SellAllocationEvidencePath _sellAllocationEvidence;
+
+    public SellAllocationEvidencePath sellAllocationEvidence() {
+        if (_sellAllocationEvidence == null)
+            _sellAllocationEvidence = new SellAllocationEvidencePath(this, null, Keys.SELL_ALLOCATION_EVIDENCE__SELL_ALLOCATION_EVIDENCE_ORDER_ID_FKEY.getInverseKey());
+
+        return _sellAllocationEvidence;
     }
 
     @Override

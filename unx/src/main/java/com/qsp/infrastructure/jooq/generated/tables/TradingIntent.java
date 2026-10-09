@@ -11,6 +11,7 @@ import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest.ExecutionRe
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord.OrderRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
+import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SellAllocationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.records.TradingIntentRecord;
 
 import java.math.BigDecimal;
@@ -193,6 +194,15 @@ public class TradingIntent extends TableImpl<TradingIntentRecord> {
             _positionExitFlow = new PositionExitFlowPath(this, null, Keys.POSITION_EXIT_FLOW__POSITION_EXIT_FLOW_TRADING_INTENT_ID_FKEY.getInverseKey());
 
         return _positionExitFlow;
+    }
+
+    private transient SellAllocationEvidencePath _sellAllocationEvidence;
+
+    public SellAllocationEvidencePath sellAllocationEvidence() {
+        if (_sellAllocationEvidence == null)
+            _sellAllocationEvidence = new SellAllocationEvidencePath(this, null, Keys.SELL_ALLOCATION_EVIDENCE__SELL_ALLOCATION_EVIDENCE_TRADING_INTENT_ID_FKEY.getInverseKey());
+
+        return _sellAllocationEvidence;
     }
 
     @Override

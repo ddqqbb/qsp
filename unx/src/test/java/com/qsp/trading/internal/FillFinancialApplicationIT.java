@@ -4,6 +4,8 @@ import static com.qsp.infrastructure.jooq.generated.tables.FeeValuationEvidence.
 import static com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FILL_FINANCIAL_APPLICATION;
 import static com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS;
 import static com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
+import static com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE;
+import static com.qsp.infrastructure.jooq.generated.tables.TradeRecord.TRADE_RECORD;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.QspApplication;
@@ -53,6 +55,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     @Autowired DSLContext dsl;
     @Autowired PlatformTransactionManager manager;
     @Autowired PositionFinancialQueries financialQueries;
+    @Autowired SellTradeAuditQueries sellAudit;
 
     private static BigDecimal d(String value) { return new BigDecimal(value); }
     private <R> R tx(java.util.function.Supplier<R> work) {
@@ -300,8 +303,9 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(otherEvidence, service(authorized(otherEvidence), FillApplicationStageObserver.none())
                 .recordFeeEvidence(otherEvidence));
         var at = java.time.OffsetDateTime.ofInstant(T.plusSeconds(230), java.time.ZoneOffset.UTC);
-        // V016 checks the evidence FK, but does not require its fill_id to match this application.
-        assertEquals(1, dsl.insertInto(FILL_FINANCIAL_APPLICATION)
+        // V017 also requires the same-transaction immutable allocation/TradeRecord pair.
+        assertThrows(org.jooq.exception.DataAccessException.class, () ->
+                dsl.insertInto(FILL_FINANCIAL_APPLICATION)
                 .set(FILL_FINANCIAL_APPLICATION.FILL_ID, sell.fillId())
                 .set(FILL_FINANCIAL_APPLICATION.ORDER_ID, sell.orderId())
                 .set(FILL_FINANCIAL_APPLICATION.PORTFOLIO_ID, sell.portfolioId())
@@ -310,8 +314,9 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 .set(FILL_FINANCIAL_APPLICATION.FEE_EVIDENCE_ID, otherEvidence.evidenceId())
                 .set(FILL_FINANCIAL_APPLICATION.APPLIED_AT, at)
                 .set(FILL_FINANCIAL_APPLICATION.UPDATED_AT, at).execute());
-        assertThrows(IllegalStateException.class,
-                () -> financialQueries.byPosition(entry.portfolioId(), entry.positionId()));
+        assertEquals(0, dsl.fetchCount(FILL_FINANCIAL_APPLICATION,
+                FILL_FINANCIAL_APPLICATION.FILL_ID.eq(sell.fillId())));
+        assertDoesNotThrow(() -> financialQueries.byPosition(entry.portfolioId(), entry.positionId()));
     }
 
     @Test void concurrentReadNeverCombinesUncommittedPositionAndFillApplication() throws Exception {
@@ -356,7 +361,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void concurrentReplayRestartAndDistinctBuysKeepOneEconomicEffectPerFill() throws Exception {
-        assertEquals(16, postgresMigrationsExecuted());
+        assertEquals(17, postgresMigrationsExecuted());
         Order order = entryOrder();
         Fill first = fill(order, "buy-1", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
         var service = service();
@@ -416,6 +421,194 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         var capital = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
         equal("995.98", capital.availableCapital().add(capital.frozenCapital()).add(capital.positionCapital()));
         equal("-4.02", capital.realizedPnL());
+        var aEvidence = dsl.selectFrom(SELL_ALLOCATION_EVIDENCE)
+                .where(SELL_ALLOCATION_EVIDENCE.FILL_ID.eq(a.fillId())).fetchSingle();
+        var bEvidence = dsl.selectFrom(SELL_ALLOCATION_EVIDENCE)
+                .where(SELL_ALLOCATION_EVIDENCE.FILL_ID.eq(b.fillId())).fetchSingle();
+        equal("20", aEvidence.getReleasedCostBasis());
+        equal("15.98", aEvidence.getNetSellIncome());
+        equal("-4.02", aEvidence.getRealizedPnl());
+        equal("30", bEvidence.getReleasedCostBasis());
+        equal("0", bEvidence.getRealizedPnl());
+        assertEquals(aEvidence.getPositionAfterRevision(), bEvidence.getPositionBeforeRevision());
+        assertEquals(aEvidence.getPortfolioAfterRevision(), bEvidence.getPortfolioBeforeRevision());
+        assertEquals(T.plusSeconds(1), aEvidence.getOpenedAt().toInstant());
+        assertEquals(T.plusSeconds(211), aEvidence.getExitExecutedAt().toInstant());
+        assertEquals(210_000_000L, aEvidence.getHoldingDurationMicros());
+        var aTrade = dsl.selectFrom(TRADE_RECORD).where(TRADE_RECORD.FILL_ID.eq(a.fillId()))
+                .fetchSingle();
+        equal("-4.02", aTrade.getRealizedPnl());
+        equal("-0.201", aTrade.getRealizedProfitRate());
+        assertEquals("QSP-05F-v1.2-RETURN-1", aTrade.getReturnPolicyId());
+        var auditView = sellAudit.byFill(entry.portfolioId(), "BACKTEST",
+                "run:" + entry.portfolioId(), a.fillId()).orElseThrow();
+        assertEquals(a.fillId(), auditView.fillId());
+        assertEquals(entry.strategyVersionId(), auditView.strategyVersionId());
+        equal("50", auditView.entryCostBasis());
+        equal("20", auditView.releasedCostBasis());
+        equal("-4.02", auditView.realizedPnL());
+        equal("-0.201", auditView.realizedProfitRate());
+        assertEquals(aEvidence.getPositionBeforeRevision(), auditView.position().beforeRevision());
+        assertEquals(aEvidence.getPortfolioAfterRevision(), auditView.portfolio().afterRevision());
+        assertTrue(sellAudit.byFill(entry.portfolioId(), "PAPER", "paper", a.fillId()).isEmpty());
+        var coverage = sellAudit.coverage(entry.portfolioId(), "BACKTEST",
+                "run:" + entry.portfolioId(), null, 1);
+        assertEquals(2, coverage.totalAppliedSell());
+        assertEquals(2, coverage.proven());
+        assertEquals(0, coverage.unprovenLegacy());
+        assertTrue(coverage.completeHistoryReady());
+        assertEquals(1, coverage.entries().size());
+        assertNotNull(coverage.nextAfterFillId());
+        var nextPage = sellAudit.coverage(entry.portfolioId(), "BACKTEST",
+                "run:" + entry.portfolioId(), coverage.nextAfterFillId(), 1);
+        assertEquals(1, nextPage.entries().size());
+        assertNotEquals(coverage.entries().getFirst().fillId(), nextPage.entries().getFirst().fillId());
+        assertEquals(0, sellAudit.coverage(entry.portfolioId(), "PAPER", "paper", null, 10)
+                .totalAppliedSell());
+        assertThrows(RuntimeException.class, () -> dsl.update(TRADE_RECORD)
+                .set(TRADE_RECORD.REALIZED_PNL, d("0"))
+                .where(TRADE_RECORD.FILL_ID.eq(a.fillId())).execute());
+        assertThrows(RuntimeException.class, () -> dsl.deleteFrom(SELL_ALLOCATION_EVIDENCE)
+                .where(SELL_ALLOCATION_EVIDENCE.FILL_ID.eq(a.fillId())).execute());
+    }
+
+    @Test void oneSellReplayHundredTimesAndDistinctSellsSerializeOneCostReleaseEach() throws Exception {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "sell-race-entry", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill first = fill(exit, "sell-race-first", "0.25", "60", quoteFee("0.1"),
+                T.plusSeconds(211));
+        Fill second = fill(exit, "sell-race-second", "0.25", "40", quoteFee("0"),
+                T.plusSeconds(212));
+        Fill third = fill(exit, "sell-race-third", "0.25", "50", quoteFee("0"),
+                T.plusSeconds(213));
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(16)) {
+            var tasks = new ArrayList<java.util.concurrent.Future<FillFinancialApplicationResult>>();
+            for (int n = 0; n < 100; n++) tasks.add(pool.submit(() -> {
+                gate.await(); return later.apply(first.fillId());
+            }));
+            gate.countDown();
+            long newlyApplied = 0;
+            for (var task : tasks)
+                if (task.get().status() == FillFinancialApplicationResult.Status.APPLIED) newlyApplied++;
+            assertEquals(1, newlyApplied);
+        }
+        assertEquals(1, dsl.fetchCount(SELL_ALLOCATION_EVIDENCE));
+        assertEquals(1, dsl.fetchCount(TRADE_RECORD));
+        var replayed = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(230), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.ALREADY_APPLIED,
+                replayed.apply(first.fillId()).status());
+        var distinctGate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(() -> { distinctGate.await(); return replayed.apply(second.fillId()); });
+            var b = pool.submit(() -> { distinctGate.await(); return replayed.apply(third.fillId()); });
+            distinctGate.countDown();
+            assertEquals(FillFinancialApplicationResult.Status.APPLIED, a.get().status());
+            assertEquals(FillFinancialApplicationResult.Status.APPLIED, b.get().status());
+        }
+        var position = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        equal("0.25", position.remainingQuantity());
+        equal("12.5", position.remainingCostBasis());
+        equal("-0.1", position.realizedPnL());
+        assertEquals(3, dsl.fetchCount(SELL_ALLOCATION_EVIDENCE));
+        assertEquals(3, dsl.fetchCount(TRADE_RECORD));
+        var coverage = sellAudit.coverage(entry.portfolioId(), "BACKTEST",
+                "run:" + entry.portfolioId(), null, 10);
+        assertEquals(3, coverage.totalAppliedSell());
+        assertEquals(3, coverage.proven());
+    }
+
+    @Test void sellAuditInsertAndPostAuditFailureRollBackWholeW06Transaction() {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "audit-rollback-buy", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "audit-rollback-sell", "0.4", "60", quoteFee("0"),
+                T.plusSeconds(211));
+        var failingAfterAudit = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, stage -> {
+            if (stage == FillApplicationStageObserver.Stage.PORTFOLIO_SETTLED)
+                throw new IllegalStateException("injected after audit");
+        });
+        assertThrows(IllegalStateException.class, () -> failingAfterAudit.apply(sell.fillId()));
+        assertEquals(0, dsl.fetchCount(SELL_ALLOCATION_EVIDENCE));
+        assertEquals(0, dsl.fetchCount(TRADE_RECORD));
+        assertEquals(0, dsl.fetchCount(FILL_FINANCIAL_APPLICATION,
+                FILL_FINANCIAL_APPLICATION.FILL_ID.eq(sell.fillId())));
+        equal("50", positionQueries.byPositionId(entry.positionId()).orElseThrow()
+                .remainingCostBasis());
+        dsl.execute("""
+                create function reject_trade_record_test() returns trigger language plpgsql as $$
+                begin raise exception 'injected before TradeRecord'; end $$
+                """);
+        dsl.execute("create trigger reject_trade_record_test before insert on trade_record "
+                + "for each row execute function reject_trade_record_test()");
+        try {
+            var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                    applications, settlement, entryFinalizations, authority,
+                    () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+            assertThrows(org.jooq.exception.DataAccessException.class,
+                    () -> later.apply(sell.fillId()));
+            assertEquals(0, dsl.fetchCount(SELL_ALLOCATION_EVIDENCE));
+            assertEquals(0, dsl.fetchCount(TRADE_RECORD));
+            assertEquals(0, dsl.fetchCount(FILL_FINANCIAL_APPLICATION,
+                    FILL_FINANCIAL_APPLICATION.FILL_ID.eq(sell.fillId())));
+            equal("50", positionQueries.byPositionId(entry.positionId()).orElseThrow()
+                    .remainingCostBasis());
+        } finally {
+            dsl.execute("drop trigger if exists reject_trade_record_test on trade_record");
+            dsl.execute("drop function if exists reject_trade_record_test()");
+        }
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED,
+                later.apply(sell.fillId()).status());
+        assertEquals(1, dsl.fetchCount(SELL_ALLOCATION_EVIDENCE));
+        assertEquals(1, dsl.fetchCount(TRADE_RECORD));
+    }
+
+    @Test void nonterminatingSellRatePersistsWithoutSecondNumericRounding() {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "third-buy", "1", "3", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "third-sell", "1", "4", quoteFee("0"), T.plusSeconds(211));
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(sell.fillId()).status());
+        var trade = dsl.selectFrom(TRADE_RECORD).where(TRADE_RECORD.FILL_ID.eq(sell.fillId()))
+                .fetchSingle();
+        equal("1", trade.getRealizedPnl());
+        equal("3", trade.getReleasedCostBasis());
+        equal("0.333333333333333333", trade.getRealizedProfitRate());
+        assertEquals(FillFinancialApplicationResult.Status.ALREADY_APPLIED,
+                later.apply(sell.fillId()).status());
+        equal("0.333333333333333333", dsl.selectFrom(TRADE_RECORD)
+                .where(TRADE_RECORD.FILL_ID.eq(sell.fillId())).fetchSingle()
+                .getRealizedProfitRate());
+        String[][] vectors = {
+                {"1", "4", "0.25"}, {"1234567890123456789", "1", "1234567890123456789"},
+                {"1", "3", "0.333333333333333333"},
+                {"-1", "3", "-0.333333333333333333"},
+                {"1E-40", "3", "3.33333333333333333E-41"},
+                {"1E+40", "3", "3.33333333333333333E+39"},
+                {"29.999999999999999985000000000004", "3", "10"}
+        };
+        for (String[] v : vectors)
+            assertTrue(dsl.fetchOne("select sell_return_rate_matches(?::numeric,?::numeric,?::numeric)",
+                    d(v[0]), d(v[1]), d(v[2])).get(0, Boolean.class), v[0] + "/" + v[1]);
+        assertFalse(dsl.fetchOne("select sell_return_rate_matches(1,3,0.34)")
+                .get(0, Boolean.class));
     }
 
     @Test void differentFillsRaceOnOneOrderAndPositionWithoutLostUpdates() throws Exception {

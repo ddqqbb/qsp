@@ -22,6 +22,7 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
+import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
@@ -29,6 +30,7 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
+import com.qsp.infrastructure.jooq.generated.tables.TradeRecord;
 import com.qsp.infrastructure.jooq.generated.tables.TradingIntent;
 
 
@@ -71,6 +73,8 @@ public class Tables {
 
     public static final PositionGrossBuyTotals POSITION_GROSS_BUY_TOTALS = PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
 
+    public static final SellAllocationEvidence SELL_ALLOCATION_EVIDENCE = SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE;
+
     public static final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
 
     public static final SignalState SIGNAL_STATE = SignalState.SIGNAL_STATE;
@@ -84,6 +88,8 @@ public class Tables {
     public static final StrategyEvaluation STRATEGY_EVALUATION = StrategyEvaluation.STRATEGY_EVALUATION;
 
     public static final StrategyVersion STRATEGY_VERSION = StrategyVersion.STRATEGY_VERSION;
+
+    public static final TradeRecord TRADE_RECORD = TradeRecord.TRADE_RECORD;
 
     public static final TradingIntent TRADING_INTENT = TradingIntent.TRADING_INTENT;
 }

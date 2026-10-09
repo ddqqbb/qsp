@@ -3,6 +3,7 @@ package com.qsp.portfolio.application;
 import com.qsp.portfolio.api.*;
 import com.qsp.portfolio.domain.CapitalReservation;
 import com.qsp.portfolio.domain.FinancialMathPolicy;
+import com.qsp.portfolio.domain.ReturnMathPolicy;
 import com.qsp.portfolio.domain.Portfolio;
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -116,6 +117,8 @@ public final class PortfolioFillSettlementUseCase implements PortfolioFillSettle
             throw new IllegalStateException("stale SELL settlement revision");
         if ("CLOSED".equals(applied.position().state()))
             store.completeExit(f.tradingIntentId(), f.orderId(), f.processedAt());
+        store.recordSellAllocation(f, portfolio, next, position, applied.position(),
+                released, netIncome, realized, ReturnMathPolicy.rate(realized, released));
         return applied.position();
     }
 }
