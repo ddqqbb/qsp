@@ -7,8 +7,12 @@ package com.qsp.infrastructure.jooq.generated.tables;
 import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
+import com.qsp.infrastructure.jooq.generated.tables.EntryOrderFinalization.EntryOrderFinalizationPath;
 import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest.ExecutionRequestPath;
+import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FillFinancialApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
+import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals.OrderAppliedFillTotalsPath;
+import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
 import com.qsp.infrastructure.jooq.generated.tables.TradingIntent.TradingIntentPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.OrderRecordRecord;
 
@@ -207,6 +211,24 @@ public class OrderRecord extends TableImpl<OrderRecordRecord> {
         return _tradingIntent;
     }
 
+    private transient EntryOrderFinalizationPath _entryOrderFinalization;
+
+    public EntryOrderFinalizationPath entryOrderFinalization() {
+        if (_entryOrderFinalization == null)
+            _entryOrderFinalization = new EntryOrderFinalizationPath(this, null, Keys.ENTRY_ORDER_FINALIZATION__ENTRY_ORDER_FINALIZATION_ORDER_ID_FKEY.getInverseKey());
+
+        return _entryOrderFinalization;
+    }
+
+    private transient FillFinancialApplicationPath _fillFinancialApplication;
+
+    public FillFinancialApplicationPath fillFinancialApplication() {
+        if (_fillFinancialApplication == null)
+            _fillFinancialApplication = new FillFinancialApplicationPath(this, null, Keys.FILL_FINANCIAL_APPLICATION__FILL_FINANCIAL_APPLICATION_ORDER_ID_FKEY.getInverseKey());
+
+        return _fillFinancialApplication;
+    }
+
     private transient FillRecordPath _fillRecord;
 
     public FillRecordPath fillRecord() {
@@ -214,6 +236,24 @@ public class OrderRecord extends TableImpl<OrderRecordRecord> {
             _fillRecord = new FillRecordPath(this, null, Keys.FILL_RECORD__FILL_RECORD_ORDER_ID_FKEY.getInverseKey());
 
         return _fillRecord;
+    }
+
+    private transient OrderAppliedFillTotalsPath _orderAppliedFillTotals;
+
+    public OrderAppliedFillTotalsPath orderAppliedFillTotals() {
+        if (_orderAppliedFillTotals == null)
+            _orderAppliedFillTotals = new OrderAppliedFillTotalsPath(this, null, Keys.ORDER_APPLIED_FILL_TOTALS__ORDER_APPLIED_FILL_TOTALS_ORDER_ID_FKEY.getInverseKey());
+
+        return _orderAppliedFillTotals;
+    }
+
+    private transient PositionExitFlowPath _positionExitFlow;
+
+    public PositionExitFlowPath positionExitFlow() {
+        if (_positionExitFlow == null)
+            _positionExitFlow = new PositionExitFlowPath(this, null, Keys.POSITION_EXIT_FLOW__POSITION_EXIT_FLOW_ORDER_ID_FKEY.getInverseKey());
+
+        return _positionExitFlow;
     }
 
     @Override

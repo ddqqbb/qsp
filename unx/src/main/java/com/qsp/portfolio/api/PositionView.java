@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Raw persisted facts. Profit valuation is deliberately absent. */
+/** Raw persisted facts. averageEntryPrice is a derived gross BUY price projection,
+ * never a cost, capital or PnL authority. Profit valuation is deliberately absent. */
 public record PositionView(UUID positionId, UUID portfolioId, String symbol, UUID strategyVersionId,
         UUID entryTradingIntentId, String exitDefinitionReference, String state,
         BigDecimal acquiredQuantity, BigDecimal remainingQuantity, BigDecimal grossBuyQuoteAmount,

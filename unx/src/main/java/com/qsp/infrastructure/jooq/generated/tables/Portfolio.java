@@ -7,9 +7,12 @@ package com.qsp.infrastructure.jooq.generated.tables;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation.CapitalReservationPath;
+import com.qsp.infrastructure.jooq.generated.tables.EntryOrderFinalization.EntryOrderFinalizationPath;
+import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FillFinancialApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PortfolioPositionPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot.PortfolioSnapshotPath;
+import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PortfolioRecord;
 
 import java.math.BigDecimal;
@@ -153,6 +156,24 @@ public class Portfolio extends TableImpl<PortfolioRecord> {
         return _capitalReservation;
     }
 
+    private transient EntryOrderFinalizationPath _entryOrderFinalization;
+
+    public EntryOrderFinalizationPath entryOrderFinalization() {
+        if (_entryOrderFinalization == null)
+            _entryOrderFinalization = new EntryOrderFinalizationPath(this, null, Keys.ENTRY_ORDER_FINALIZATION__ENTRY_ORDER_FINALIZATION_PORTFOLIO_ID_FKEY.getInverseKey());
+
+        return _entryOrderFinalization;
+    }
+
+    private transient FillFinancialApplicationPath _fillFinancialApplication;
+
+    public FillFinancialApplicationPath fillFinancialApplication() {
+        if (_fillFinancialApplication == null)
+            _fillFinancialApplication = new FillFinancialApplicationPath(this, null, Keys.FILL_FINANCIAL_APPLICATION__FILL_FINANCIAL_APPLICATION_PORTFOLIO_ID_FKEY.getInverseKey());
+
+        return _fillFinancialApplication;
+    }
+
     private transient FillRecordPath _fillRecord;
 
     public FillRecordPath fillRecord() {
@@ -178,6 +199,15 @@ public class Portfolio extends TableImpl<PortfolioRecord> {
             _portfolioSnapshot = new PortfolioSnapshotPath(this, null, Keys.PORTFOLIO_SNAPSHOT__PORTFOLIO_SNAPSHOT_PORTFOLIO_ID_FKEY.getInverseKey());
 
         return _portfolioSnapshot;
+    }
+
+    private transient PositionExitFlowPath _positionExitFlow;
+
+    public PositionExitFlowPath positionExitFlow() {
+        if (_positionExitFlow == null)
+            _positionExitFlow = new PositionExitFlowPath(this, null, Keys.POSITION_EXIT_FLOW__POSITION_EXIT_FLOW_PORTFOLIO_ID_FKEY.getInverseKey());
+
+        return _positionExitFlow;
     }
 
     @Override

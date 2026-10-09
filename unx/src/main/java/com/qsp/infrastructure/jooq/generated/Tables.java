@@ -5,17 +5,23 @@ package com.qsp.infrastructure.jooq.generated;
 
 
 import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation;
+import com.qsp.infrastructure.jooq.generated.tables.EntryOrderFinalization;
 import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest;
+import com.qsp.infrastructure.jooq.generated.tables.FeeValuationEvidence;
+import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication;
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
+import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
@@ -31,9 +37,15 @@ public class Tables {
 
     public static final CapitalReservation CAPITAL_RESERVATION = CapitalReservation.CAPITAL_RESERVATION;
 
+    public static final EntryOrderFinalization ENTRY_ORDER_FINALIZATION = EntryOrderFinalization.ENTRY_ORDER_FINALIZATION;
+
     public static final EventPublication EVENT_PUBLICATION = EventPublication.EVENT_PUBLICATION;
 
     public static final ExecutionRequest EXECUTION_REQUEST = ExecutionRequest.EXECUTION_REQUEST;
+
+    public static final FeeValuationEvidence FEE_VALUATION_EVIDENCE = FeeValuationEvidence.FEE_VALUATION_EVIDENCE;
+
+    public static final FillFinancialApplication FILL_FINANCIAL_APPLICATION = FillFinancialApplication.FILL_FINANCIAL_APPLICATION;
 
     public static final FillRecord FILL_RECORD = FillRecord.FILL_RECORD;
 
@@ -43,6 +55,8 @@ public class Tables {
 
     public static final MarketKline MARKET_KLINE = MarketKline.MARKET_KLINE;
 
+    public static final OrderAppliedFillTotals ORDER_APPLIED_FILL_TOTALS = OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS;
+
     public static final OrderRecord ORDER_RECORD = OrderRecord.ORDER_RECORD;
 
     public static final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
@@ -51,7 +65,11 @@ public class Tables {
 
     public static final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
 
+    public static final PositionExitFlow POSITION_EXIT_FLOW = PositionExitFlow.POSITION_EXIT_FLOW;
+
     public static final PositionFillApplication POSITION_FILL_APPLICATION = PositionFillApplication.POSITION_FILL_APPLICATION;
+
+    public static final PositionGrossBuyTotals POSITION_GROSS_BUY_TOTALS = PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
 
     public static final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
 

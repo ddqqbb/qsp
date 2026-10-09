@@ -5,17 +5,23 @@ package com.qsp.infrastructure.jooq.generated;
 
 
 import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation;
+import com.qsp.infrastructure.jooq.generated.tables.EntryOrderFinalization;
 import com.qsp.infrastructure.jooq.generated.tables.EventPublication;
 import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest;
+import com.qsp.infrastructure.jooq.generated.tables.FeeValuationEvidence;
+import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication;
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
+import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
@@ -43,9 +49,15 @@ public class Public extends SchemaImpl {
 
     public final CapitalReservation CAPITAL_RESERVATION = CapitalReservation.CAPITAL_RESERVATION;
 
+    public final EntryOrderFinalization ENTRY_ORDER_FINALIZATION = EntryOrderFinalization.ENTRY_ORDER_FINALIZATION;
+
     public final EventPublication EVENT_PUBLICATION = EventPublication.EVENT_PUBLICATION;
 
     public final ExecutionRequest EXECUTION_REQUEST = ExecutionRequest.EXECUTION_REQUEST;
+
+    public final FeeValuationEvidence FEE_VALUATION_EVIDENCE = FeeValuationEvidence.FEE_VALUATION_EVIDENCE;
+
+    public final FillFinancialApplication FILL_FINANCIAL_APPLICATION = FillFinancialApplication.FILL_FINANCIAL_APPLICATION;
 
     public final FillRecord FILL_RECORD = FillRecord.FILL_RECORD;
 
@@ -55,6 +67,8 @@ public class Public extends SchemaImpl {
 
     public final MarketKline MARKET_KLINE = MarketKline.MARKET_KLINE;
 
+    public final OrderAppliedFillTotals ORDER_APPLIED_FILL_TOTALS = OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS;
+
     public final OrderRecord ORDER_RECORD = OrderRecord.ORDER_RECORD;
 
     public final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
@@ -63,7 +77,11 @@ public class Public extends SchemaImpl {
 
     public final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
 
+    public final PositionExitFlow POSITION_EXIT_FLOW = PositionExitFlow.POSITION_EXIT_FLOW;
+
     public final PositionFillApplication POSITION_FILL_APPLICATION = PositionFillApplication.POSITION_FILL_APPLICATION;
+
+    public final PositionGrossBuyTotals POSITION_GROSS_BUY_TOTALS = PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
 
     public final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
 
@@ -95,17 +113,23 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             CapitalReservation.CAPITAL_RESERVATION,
+            EntryOrderFinalization.ENTRY_ORDER_FINALIZATION,
             EventPublication.EVENT_PUBLICATION,
             ExecutionRequest.EXECUTION_REQUEST,
+            FeeValuationEvidence.FEE_VALUATION_EVIDENCE,
+            FillFinancialApplication.FILL_FINANCIAL_APPLICATION,
             FillRecord.FILL_RECORD,
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
             MarketKline.MARKET_KLINE,
+            OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS,
             OrderRecord.ORDER_RECORD,
             Portfolio.PORTFOLIO,
             PortfolioPosition.PORTFOLIO_POSITION,
             PortfolioSnapshot.PORTFOLIO_SNAPSHOT,
+            PositionExitFlow.POSITION_EXIT_FLOW,
             PositionFillApplication.POSITION_FILL_APPLICATION,
+            PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS,
             SignalSnapshot.SIGNAL_SNAPSHOT,
             SignalState.SIGNAL_STATE,
             Strategy.STRATEGY,

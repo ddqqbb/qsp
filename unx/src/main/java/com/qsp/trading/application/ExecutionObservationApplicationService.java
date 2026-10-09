@@ -1,5 +1,7 @@
 package com.qsp.trading.application;
 
+import com.qsp.portfolio.api.PortfolioFillSettlements;
+import com.qsp.portfolio.api.PositionCommands;
 import com.qsp.trading.domain.*;
 import java.time.Instant;
 import java.math.BigDecimal;
@@ -13,13 +15,23 @@ public final class ExecutionObservationApplicationService {
     private final OrderStore orders;
     private final ExecutionRequestStore requests;
     private final TradingIntentStore intents;
+    private final PortfolioFillSettlements portfolio;
+    private final PositionCommands positions;
     private final TransactionTemplate transactions;
 
     public ExecutionObservationApplicationService(OrderStore orders, ExecutionRequestStore requests,
             TradingIntentStore intents, PlatformTransactionManager manager) {
+        this(orders, requests, intents, null, null, manager);
+    }
+
+    public ExecutionObservationApplicationService(OrderStore orders, ExecutionRequestStore requests,
+            TradingIntentStore intents, PortfolioFillSettlements portfolio,
+            PositionCommands positions, PlatformTransactionManager manager) {
         this.orders = Objects.requireNonNull(orders);
         this.requests = Objects.requireNonNull(requests);
         this.intents = Objects.requireNonNull(intents);
+        this.portfolio = portfolio;
+        this.positions = positions;
         this.transactions = new TransactionTemplate(Objects.requireNonNull(manager));
     }
 
@@ -28,6 +40,11 @@ public final class ExecutionObservationApplicationService {
         Objects.requireNonNull(createdAt);
         return transactions.execute(status -> {
             var request = requests.byId(requestId).orElseThrow(() -> new OrderConflictException("missing Request"));
+            if (request.side() == ExecutionSide.SELL) {
+                if (portfolio == null || positions == null)
+                    throw new OrderConflictException("CLOSE Order requires Portfolio exit authority");
+                portfolio.lockCapitalScope(request.portfolioId());
+            }
             var existing = orders.byRequest(requestId);
             if (existing.isPresent()) {
                 var canonical = existing.orElseThrow();
@@ -35,12 +52,17 @@ public final class ExecutionObservationApplicationService {
                         || !canonical.clientOrderId().equals(request.clientOrderId())
                         || !canonical.tradingIntentId().equals(request.tradingIntentId()))
                     throw new OrderConflictException("conflicting logical Order identity");
+                if (canonical.side() == ExecutionSide.SELL)
+                    positions.bindExitOrder(canonical.positionId(), canonical.tradingIntentId(), canonical.orderId());
                 return canonical;
             }
             var intent = intents.byId(request.tradingIntentId()).orElseThrow(
                     () -> new OrderConflictException("missing Intent"));
             var proposal = Order.fromRequest(proposedOrderId, request, intent, createdAt);
-            return orders.insertOrExisting(proposal);
+            if (proposal.side() == ExecutionSide.SELL)
+                positions.bindExitOrder(proposal.positionId(), proposal.tradingIntentId(), proposal.orderId());
+            Order inserted = orders.insertOrExisting(proposal);
+            return inserted;
         });
     }
 

@@ -82,6 +82,20 @@ public record Portfolio(
         return withBuckets(availableCapital.add(amount), frozenCapital.subtract(amount), positionCapital, at);
     }
 
+    /** Exact cost-basis settlement for an authoritative SELL Fill. Negative profit is valid. */
+    public Portfolio settleExit(BigDecimal releasedCost, BigDecimal netIncome, Instant at) {
+        requireNonnegative(releasedCost, "releasedCost");
+        Objects.requireNonNull(netIncome, "netIncome");
+        requireOperationTime(at);
+        if (positionCapital.compareTo(releasedCost) < 0)
+            throw new IllegalStateException("position capital is below released cost basis");
+        return new Portfolio(portfolioId, accountingCurrency, initialCapital,
+                availableCapital.add(netIncome), frozenCapital,
+                positionCapital.subtract(releasedCost),
+                realizedPnL.add(netIncome.subtract(releasedCost)),
+                Math.addExact(revision, 1), createdAt, at);
+    }
+
     private Portfolio withBuckets(BigDecimal available, BigDecimal frozen, BigDecimal position, Instant at) {
         return new Portfolio(portfolioId, accountingCurrency, initialCapital, available, frozen, position,
                 realizedPnL, Math.addExact(revision, 1), createdAt, at);

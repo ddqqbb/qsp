@@ -116,7 +116,7 @@ public final class FinalAdmissionUseCase {
             positionId = intent.targetPositionId();
             var expected = new PositionExitExpectation(intent.portfolioId(), intent.symbol(),
                     intent.strategyVersionId(), Long.parseLong(current.evidence().get("positionRevision")),
-                    candidate.quantity());
+                    candidate.quantity(), intent.tradingIntentId());
             try {
                 var locked = positions.beginExitVerified(positionId, expected, at);
                 // The revision-verified row remains locked until the outer commit. Resolve

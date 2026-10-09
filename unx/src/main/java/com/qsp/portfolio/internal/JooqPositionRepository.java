@@ -105,7 +105,10 @@ public final class JooqPositionRepository implements PositionStore, PositionQuer
     @Override public PositionView beginExit(UUID id, Instant at) { return mutate(id, p -> p.beginExit(at)); }
     @Override public PositionView beginExitVerified(UUID id, PositionExitExpectation expected, Instant at) {
         Objects.requireNonNull(expected);
-        return mutate(id, p -> {
+        if (expected.tradingIntentId() == null) throw new PositionExitMismatchException();
+        if (dsl.fetchOne("select id from portfolio where id = ? for update", expected.portfolioId()) == null)
+            throw new PositionExitMismatchException();
+        PositionView result = mutate(id, p -> {
             if (p.state() != PositionState.OPEN && p.state() != PositionState.DEEP_HOLD
                     || !p.portfolioId().equals(expected.portfolioId())
                     || !p.symbol().equals(expected.symbol())
@@ -117,8 +120,64 @@ public final class JooqPositionRepository implements PositionStore, PositionQuer
                 throw new PositionExitMismatchException();
             return p.beginExit(at);
         });
+        dsl.execute("insert into position_exit_flow (trading_intent_id, position_id, portfolio_id, state, started_at) "
+                + "values (?, ?, ?, 'ACTIVE', ?::timestamptz)", expected.tradingIntentId(), id,
+                expected.portfolioId(), at(at));
+        return result;
     }
-    @Override public PositionView cancelExit(UUID id, Instant at) { return mutate(id, p -> p.cancelExit(at)); }
+    @Override public void bindExitOrder(UUID id, UUID intent, UUID order) {
+        Objects.requireNonNull(id); Objects.requireNonNull(intent); Objects.requireNonNull(order);
+        Position before = locked(dsl, id);
+        if (before.state() != PositionState.PENDING_EXIT)
+            throw new PositionExitMismatchException();
+        var row = dsl.fetchOne("select order_id from position_exit_flow "
+                + "where position_id = ? and trading_intent_id = ? and state = 'ACTIVE' for update", id, intent);
+        if (row == null) throw new PositionExitMismatchException();
+        UUID existing = row.get(0, UUID.class);
+        if (existing != null && !existing.equals(order)) throw new PositionExitMismatchException();
+        if (existing == null) dsl.execute("update position_exit_flow set order_id = ? "
+                + "where trading_intent_id = ? and state = 'ACTIVE' and order_id is null", order, intent);
+    }
+    @Override public PositionView cancelExitVerified(UUID id, PositionExitClosure closure, Instant at) {
+        Objects.requireNonNull(closure); Objects.requireNonNull(at);
+        Position before = locked(dsl, id);
+        var row = dsl.fetchOne("select order_id from position_exit_flow where position_id = ? "
+                + "and trading_intent_id = ? and state = 'ACTIVE' for update", id, closure.tradingIntentId());
+        if (before.state() != PositionState.PENDING_EXIT || row == null
+                || !closure.orderId().equals(row.get(0, UUID.class))
+                || !java.util.Set.of("CANCELLED", "REJECTED", "EXPIRED", "FAILED").contains(closure.terminalStatus())
+                || closure.observedQuantity().compareTo(closure.persistedQuantity()) != 0
+                || closure.observedQuote().compareTo(closure.persistedQuote()) != 0)
+            throw new PositionExitMismatchException();
+        var order = dsl.fetchOne("select status, executed_quantity, cumulative_quote_amount "
+                + "from order_record where id = ? for update", closure.orderId());
+        if (order == null || !closure.terminalStatus().equals(order.get(0, String.class))
+                || closure.observedQuantity().compareTo(order.get(1, java.math.BigDecimal.class)) != 0
+                || closure.observedQuote().compareTo(order.get(2, java.math.BigDecimal.class)) != 0)
+            throw new PositionExitMismatchException();
+        var facts = dsl.fetchOne("select coalesce(sum(quantity),0), coalesce(sum(quote_amount),0) "
+                + "from fill_record where order_id = ?", closure.orderId());
+        if (facts == null || closure.persistedQuantity().compareTo(facts.get(0, java.math.BigDecimal.class)) != 0
+                || closure.persistedQuote().compareTo(facts.get(1, java.math.BigDecimal.class)) != 0)
+            throw new PositionExitMismatchException();
+        PositionView restored = mutate(id, p -> p.cancelExit(at));
+        if (dsl.execute("update position_exit_flow set state = 'CANCELLED', ended_at = ?::timestamptz, "
+                + "terminal_order_status = ?, observed_quantity = ?, observed_quote = ?, "
+                + "persisted_quantity = ?, persisted_quote = ? where trading_intent_id = ? and state = 'ACTIVE'",
+                at(at), closure.terminalStatus(), closure.observedQuantity(), closure.observedQuote(),
+                closure.persistedQuantity(), closure.persistedQuote(), closure.tradingIntentId()) != 1)
+            throw new PositionExitMismatchException();
+        return restored;
+    }
+    @Override public PositionView cancelExit(UUID id, Instant at) {
+        return mutate(id, p -> {
+            if (dsl.fetchExists(org.jooq.impl.DSL.selectOne().from("position_exit_flow")
+                    .where(org.jooq.impl.DSL.field("position_id", UUID.class).eq(id))
+                    .and(org.jooq.impl.DSL.field("state", String.class).eq("ACTIVE"))))
+                throw new PositionExitMismatchException();
+            return p.cancelExit(at);
+        });
+    }
     @Override public PositionView cancelEntry(UUID id, Instant at) { return mutate(id, p -> p.cancelEntry(at)); }
     @Override public PositionView failEntry(UUID id, Instant at) { return mutate(id, p -> p.failEntry(at)); }
     @Override public PositionView enterDeepHold(UUID id, Instant at) { return mutate(id, p -> p.enterDeepHold(at)); }
