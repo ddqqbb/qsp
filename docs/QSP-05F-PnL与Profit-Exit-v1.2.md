@@ -1,0 +1,3153 @@
+# QSP-05F PnL 与 Profit Exit v1.2
+
+> **Project**: Quant Strategy Platform（QSP）
+> **Module**: `portfolio` / `strategy` / `trading` integration
+> **Capability**: PnL / Profit Eligibility / Exit Policy
+> **Backend**: `unx`
+> **Java Root Package**: `com.qsp`
+> **Document Version**: v1.2（候选；待 Issue #44 Human Review、人工合并及准确 main 双门 CI）
+> **Revision scope**: SPEC-M4-W07-B02-FIN-01 / Issue #44；仅在已验收 v1.1 上补充 W07-B02 收益率/阈值、逐笔 TradeRecord、估算退出费及 point-in-time 估值/READY 合同。§16.1 G1、SELL 基础资产手续费 G2、§13/05D §33.1 G3 原样保留；v1.0/v1.1 均留作历史。本候选版本不授权业务实施，§149 的收益率表示选项须 Human 明确选定后才能解锁 B02。
+> **Document Type**: Codex Development Specification
+> **Prerequisites**:
+> - `QSP-00-开发总基线-v1.0.md`
+> - `QSP-04A-Strategy-Runtime核心模型-v1.0.md`
+> - `QSP-04D-Strategy-Version与Config-Snapshot-v1.0.md`
+> - `QSP-04E-Strategy-Decision与Reason-Code-v1.0.md`
+> - `QSP-05A-Portfolio与资金模型-v1.0.md`
+> - `QSP-05B-独立Position生命周期-v1.1.md`
+> - `QSP-05C-Trade-Eligibility与Trading-Intent-v1.0.md`
+> - `QSP-05D-Order-Fill与手续费模型-v1.1.md`
+> - `QSP-05E-Paper-Execution-v1.0.md`
+
+---
+
+# 1. Objective
+
+本文件定义 QSP 的权威 PnL 语义与 Profit Exit 模型。
+
+必须回答：
+
+```text
+一个 Position 实际花了多少钱？
+现在如果卖出预计赚/亏多少？
+已经卖出的部分实际赚/亏多少？
+什么时候满足利润条件？
+Signal 与 Profit 条件如何组合？
+Trailing Profit 如何工作？
+```
+
+核心原则：
+
+> **PnL 必须基于实际 Fill 和 Fee，而不是请求价格、Kline 信号价格或配置 feeRate。**
+
+---
+
+# 2. Fundamental Formula
+
+完整买入成本：
+
+```text
+AcquisitionCost
+=
+BuyQuoteAmount
++
+BuyFeeQuoteValue
+```
+
+净卖出收入：
+
+```text
+NetSellIncome
+=
+SellQuoteAmount
+-
+SellFeeQuoteValue
+```
+
+实际净利润：
+
+```text
+NetProfit
+=
+NetSellIncome
+-
+ReleasedAcquisitionCost
+```
+
+完整 Position 全部关闭时：
+
+```text
+NetProfit
+=
+Actual Sell Proceeds
+- Buy Cost
+- Buy Fee
+- Sell Fee
+```
+
+---
+
+# 3. Profit Rate
+
+统一定义：
+
+```text
+NetProfitRate
+=
+NetProfit / AcquisitionCost
+```
+
+对于部分退出：
+
+```text
+RealizedProfitRate
+=
+RealizedNetProfit / ReleasedAcquisitionCost
+```
+
+禁止使用：
+
+```text
+(sellPrice - buyPrice) / buyPrice
+```
+
+冒充净收益率。
+
+---
+
+# 4. Scope
+
+本规格包含：
+
+```text
+cost basis
+realized PnL
+unrealized PnL
+portfolio PnL aggregation
+fee-aware valuation
+partial exit cost release
+profit eligibility
+fixed profit exit
+signal + profit exit
+trailing profit exit
+deep hold
+peak profit tracking
+reason/evidence
+determinism
+tests
+```
+
+---
+
+# 5. Non-Goals
+
+本规格不定义：
+
+```text
+tax accounting
+FIFO across independent positions
+margin/leverage/futures PnL
+multi-currency accounting engine
+portfolio optimization
+stop-loss strategy research
+```
+
+V1 为 Spot 独立 Position。
+
+---
+
+# 6. PnL Ownership
+
+建议把纯计算模型放在：
+
+```text
+portfolio.domain
+```
+
+例如：
+
+```text
+PositionPnLCalculator
+PositionValuation
+PortfolioPnLAggregator
+```
+
+Strategy 的 ExitPolicy 消费计算结果。
+
+Trading 不自己重新计算另一套利润。
+
+---
+
+# 7. Single Source of PnL Semantics
+
+必须避免：
+
+```text
+Backend PnL formula A
+Frontend PnL formula B
+Backtest PnL formula C
+AI prompt PnL formula D
+```
+
+正式 PnL 由后端统一计算。
+
+Frontend 只展示。
+
+Backtest/Paper/Live 复用同一计算语义。
+
+---
+
+# 8. Entry Fill Facts
+
+Position Entry 可能有多个 Fill：
+
+```text
+Fill 1
+Fill 2
+Fill 3
+```
+
+定义：
+
+```text
+GrossBuyQuoteAmount
+=
+Σ entryFill.quoteAmount
+```
+
+---
+
+# 9. Entry Fee
+
+定义：
+
+```text
+EntryFeeQuoteValue
+=
+Σ entryFill.feeQuoteValue
+```
+
+前提是 Fee conversion 已完成。
+
+---
+
+# 10. Acquisition Cost
+
+定义：
+
+```text
+AcquisitionCost
+=
+GrossBuyQuoteAmount
++
+EntryFeeQuoteValue
+```
+
+这是 Position 成本基础。
+
+---
+
+# 11. Base-Asset Entry Fee
+
+若：
+
+```text
+BUY gross quantity = 0.020 BTC
+fee = 0.00002 BTC
+```
+
+则 Position 实际 acquired quantity：
+
+```text
+0.01998 BTC
+```
+
+同时 fee 的 quote value 仍计入经济成本。
+
+实现必须避免：
+
+```text
+既减少 quantity
+又错误地把同一 fee 重复扣两次经济价值
+```
+
+---
+
+# 12. Fee Accounting Policy
+
+必须区分：
+
+```text
+asset quantity effect
+economic fee value
+```
+
+Fee 对资产数量的实际影响按 Exchange Fill fact 处理；
+
+PnL 的经济成本统一使用：
+
+```text
+feeQuoteValue
+```
+
+并通过测试证明没有 double-count。
+
+---
+
+# 13. Fee Conversion Readiness
+
+如果任何必要 Fill：
+
+```text
+feeQuoteValue = unresolved
+```
+
+则权威：
+
+```text
+FINAL_REALIZED_PNL
+```
+
+不能标记完整。
+
+原始 Fill 的 `PENDING` / `UNAVAILABLE` 不得修改或用零替代。只有 QSP-05D v1.1 §33.1 的可信、只追加 `FeeValuationEvidence` 被验证并作为唯一有效估值选中后，后续应用才可使用其 `feeQuoteValue`；应用需绑定证据身份。没有证据时不执行 Position/Portfolio 经济变更，不完成最终结算或 `READY`。后续不同证据不能静默改写已应用的 realized PnL。
+
+可返回：
+
+```text
+PnLStatus = PENDING_FEE_VALUATION
+```
+
+---
+
+# 14. PnL Status
+
+建议：
+
+```text
+READY
+PENDING_FEE_VALUATION
+PENDING_MARKET_VALUATION
+INCOMPLETE_EXECUTION_FACTS
+```
+
+不要用 `0` 表示“暂时算不了”。
+
+---
+
+# 15. Remaining Cost Basis
+
+Position 部分卖出后必须维护：
+
+```text
+remainingCostBasis
+```
+
+或能够确定性推导。
+
+---
+
+# 16. Partial Exit Cost Allocation
+
+V1 一个 Position 来自一个 Entry Intent，可包含多个 Entry Fill，但不支持 scale-in。
+
+因此按数量比例释放成本：
+
+```text
+ReleasedCostBasis
+=
+CostBasisBeforeExit
+×
+SoldQuantity
+/
+RemainingQuantityBeforeExit
+```
+
+最终一次关闭：
+
+```text
+ReleasedCostBasis = all remaining cost basis
+```
+
+避免 rounding residual。
+
+## 16.1 唯一部分退出 FinancialMathPolicy（SPEC-M4-FIN-01 G1）
+
+本规则由 `portfolio.domain` 的统一 `FinancialMathPolicy` 定义，Paper、Backtest、Shadow、Live 和后续 W07 使用相同语义。本 v1.1 是规格，不要求在本规格 PR 实现代码。
+
+对完整、权威且相互一致的退出前数量和成本，部分 SELL 必须满足 `remainingQuantityBefore > 0`、`remainingCostBasisBefore ≥ 0`、`0 < soldBaseQuantity < remainingQuantityBefore`。先用未舍入的 `BigDecimal.multiply` 求 `remainingCostBasisBefore × soldBaseQuantity`。按 QSP-00 §12 的“Scale、RoundingMode 或能够确定性推导”规则，先将这个乘积与 `remainingQuantityBefore` 的十进制比值约为最简分数：分母仅含因子 2、5 时，商为有限十进制，其最小精确小数位数由这两个因子的指数确定，执行不舍入的精确 `BigDecimal.divide` 并保留精确结果，不强制 24 位；否则商为无限小数，使用 `BigDecimal.divide(remainingQuantityBefore, 24, RoundingMode.HALF_EVEN)`，其中 24 是小数位 scale。不得对有限商调用 `setScale(24)`。
+
+当 `remainingCostBasisBefore > 0` 且 `0 < soldBaseQuantity < remainingQuantityBefore` 时，**舍入后的**结果必须同时满足 `0 < releasedCostBasis < remainingCostBasisBefore`、`remainingCostBasisAfter > 0` 和 `remainingQuantityAfter > 0`。若 scale 24 / `HALF_EVEN` 使释放成本变为零或全部剩余成本，即使 `releasedCostBasis + remainingCostBasisAfter = remainingCostBasisBefore` 仍成立，也必须 `REJECT / FINANCIAL_APPLICATION_BLOCKED`：不得提交 Order、Position、Portfolio、资本结算或已实现 PnL 的经济变更，不得提交 Fill 的 `APPLIED` 标记。`remainingCostBasisBefore = 0` 属于 §100 的独立零成本判定，不得当作正常正成本部分退出。
+
+每笔部分退出后，`remainingCostBasisAfter = remainingCostBasisBefore − releasedCostBasis`，使用精确减法，不再舍入。PostgreSQL 无精度/scale 上限的 `NUMERIC` 必须保存该后策略结果，不做第二次隐式舍入。最终仅当真实 `soldBaseQuantity == remainingQuantityBefore` 时，直接释放全部实际 `remainingCostBasisBefore`，令剩余数量与成本都精确为零，不再做除法；有任何真实剩余/dust 不得强制 CLOSED。负数、超卖、缺失来源或不一致的成本/数量必须拒绝。该 24 位规则仅适用于**无限小数的部分退出成本比例除法**，不适用于 Fill、价格、持仓数量、手续费换算、利润率或其他财务字段。
+
+规范向量（十进制值精确比较）：
+
+| 退出前成本 C | 退出前数量 Q | 本次交易数量 q | 结果 |
+|---|---:|---:|---|
+| `1` | `3` | `1` | 释放 `0.333333333333333333333333`；余 `0.666666666666666666666667` |
+| `0.666666666666666666666667` | `2` | `2` | 最终退出释放全部 `0.666666666666666666666667`；余 `0` |
+| `2` | `4` | `1` | 有限商精确释放 `0.5`；余 `1.5`，不强制 scale 24 |
+| `0.000000000000000000000001` | `3` | `1` | 无限商按 24 位变为 `0`，必须拒绝，不得声称零成本已处置 |
+| `0.000000000000000000000001` | `3` | `2` | 精确商 `0.000000000000000000000000666666…` 按 24 位 `HALF_EVEN` 变为全部 `0.000000000000000000000001`；成本余 `0`、数量余 `1`，必须 `REJECT / FINANCIAL_APPLICATION_BLOCKED`，不得提交任何经济变更或 `APPLIED` |
+| `1` | `3` | `0` / `4` | 非正数量 / 超卖，必须拒绝 |
+| `1` | `3` | `1` 后尚余 `2` | 不得因为执行订单终态而把剩余数量当 dust 清零 |
+
+`HALF_EVEN` 的舍入原语应验证两个精确中点：`1.0000000000000000000000005` 在 scale 24 时向偶数尾位舍为 `1.000000000000000000000000`；`1.0000000000000000000000015` 向偶数尾位进为 `1.000000000000000000000002`。这两个有限十进制**不是**成本释放向量：依本规则，有限商必须保持精确，因此不会被舍入。无限十进制商不可能恰好是有限 scale 24 的中点；上述向量只证明所指定 `RoundingMode` 的临界行为，不授权对有限商调用 `setScale(24)`。
+
+---
+
+# 17. Why Proportional Cost
+
+Position 内部的 Entry Fills 共同构成一个独立 Position。
+
+V1 不需要：
+
+```text
+FIFO lots
+LIFO lots
+specific lot selection
+```
+
+比例成本足够且确定。
+
+---
+
+# 18. Cost Conservation
+
+必须保持：
+
+```text
+Σ ReleasedCostBasis
++
+RemainingCostBasis
+=
+Original AcquisitionCost
+```
+
+每笔已应用退出的 `releasedCostBasis` 与 `remainingCostBasis` 以精确减法保持上述恒等式；舍入残差留在实际剩余成本中。最终真实全额退出释放全部残余成本，不能容许隐式差额，也不能把非零持仓视作已关闭。
+
+---
+
+# 19. Sell Proceeds
+
+每个 Exit Fill：
+
+```text
+GrossSellQuoteAmount
+=
+fill.quoteAmount
+```
+
+---
+
+# 20. Exit Fee
+
+```text
+ExitFeeQuoteValue
+=
+fill.feeQuoteValue
+```
+
+---
+
+# 21. Net Sell Income
+
+```text
+NetSellIncome
+=
+GrossSellQuoteAmount
+-
+ExitFeeQuoteValue
+```
+
+---
+
+# 22. Realized PnL Per Exit Allocation
+
+```text
+RealizedNetProfit
+=
+NetSellIncome
+-
+ReleasedCostBasis
+```
+
+---
+
+# 23. Position Cumulative Realized PnL
+
+```text
+PositionRealizedPnL
+=
+Σ realized PnL from accepted exit fills/settlements
+```
+
+必须幂等。
+
+---
+
+# 24. Closed Position
+
+完整关闭后：
+
+```text
+RemainingQuantity = 0
+RemainingCostBasis = 0
+```
+
+并且：
+
+```text
+PositionRealizedPnL
+=
+Total Net Sell Income
+-
+Original AcquisitionCost
+```
+
+---
+
+# 25. Unrealized PnL
+
+对于仍持有部分：
+
+```text
+EstimatedNetExitIncome
+=
+EstimatedGrossSellValue
+-
+EstimatedExitFee
+```
+
+```text
+UnrealizedPnL
+=
+EstimatedNetExitIncome
+-
+RemainingCostBasis
+```
+
+---
+
+# 26. Estimated Gross Sell Value
+
+```text
+EstimatedGrossSellValue
+=
+SellableRemainingQuantity
+×
+ValuationPrice
+```
+
+ValuationPrice 必须有：
+
+```text
+source
+asOf
+```
+
+---
+
+# 27. Estimated Exit Fee
+
+V1 必须使用明确：
+
+```text
+ExitFeeEstimationPolicy
+```
+
+不能把当前 Unrealized PnL 有时算费、有时不算费。
+
+---
+
+# 28. V1 Exit Fee Estimation
+
+推荐：
+
+```text
+Paper/Backtest/Shadow:
+configured execution fee model
+
+Live:
+current applicable configured fee estimate for valuation only
+```
+
+但实际结算后：
+
+```text
+Exchange actual Fill fee
+```
+
+永远覆盖估算。
+
+---
+
+# 29. Estimated vs Actual
+
+必须命名清楚：
+
+```text
+estimatedUnrealizedPnL
+actualRealizedPnL
+```
+
+UI 不应把未实现估算显示成已实现实际利润。
+
+---
+
+# 30. Unrealized Profit Rate
+
+```text
+UnrealizedProfitRate
+=
+UnrealizedPnL / RemainingCostBasis
+```
+
+若：
+
+```text
+RemainingCostBasis = 0
+```
+
+则不得除零。
+
+---
+
+# 31. Valuation Price
+
+正式 V1 Portfolio/Strategy valuation 推荐：
+
+```text
+latest accepted CLOSED Kline close
+```
+
+避免使用未来数据。
+
+---
+
+# 32. Live UI Price
+
+UI 可额外显示实时：
+
+```text
+mark price
+```
+
+但若它与正式 Strategy Exit valuation 不同，必须标记：
+
+```text
+Realtime Display
+vs
+Strategy Valuation
+```
+
+---
+
+# 33. Position Valuation
+
+建议：
+
+```text
+PositionValuation
+├── positionId
+├── valuationPrice
+├── valuationTime
+├── remainingQuantity
+├── remainingCostBasis
+├── estimatedGrossSellValue
+├── estimatedExitFee
+├── estimatedNetExitIncome
+├── unrealizedPnL
+├── unrealizedProfitRate
+├── realizedPnL
+└── status
+```
+
+---
+
+# 34. Portfolio Aggregation
+
+```text
+PortfolioRealizedPnL
+=
+Σ PositionRealizedPnL
+```
+
+```text
+PortfolioUnrealizedPnL
+=
+Σ Open Position UnrealizedPnL
+```
+
+```text
+TotalPnL
+=
+RealizedPnL + UnrealizedPnL
+```
+
+---
+
+# 35. Portfolio Equity
+
+与 05A 对齐：
+
+```text
+Equity
+=
+availableCapital
++ frozenCapital
++ estimated net market value of open positions
+```
+
+在无外部 cash flow 时，应与：
+
+```text
+initialCapital
++ realizedPnL
++ unrealizedPnL
+```
+
+可 reconciliation。
+
+---
+
+# 36. No Double Count
+
+如果卖出后：
+
+```text
+net proceeds
+```
+
+已经进入 availableCapital，
+
+计算 Equity 时不能再额外加一次：
+
+```text
+realizedPnL
+```
+
+Realized PnL 是解释收益来源，不是额外现金 Bucket。
+
+---
+
+# 37. Profit Eligibility
+
+定义：
+
+> Position 当前是否满足某个 ExitPolicy 的利润条件。
+
+它与：
+
+```text
+Signal SELL_CANDIDATE
+```
+
+是不同维度。
+
+---
+
+# 38. Temporary Default
+
+早期实验参数：
+
+```text
+minProfitRate ≈ 1%
+```
+
+但只是：
+
+```text
+StrategyConfigSnapshot
+```
+
+中的可配置研究参数。
+
+不得硬编码：
+
+```java
+0.01
+```
+
+---
+
+# 39. Profit Eligibility Result
+
+建议：
+
+```text
+ProfitEligibility
+├── eligible
+├── currentNetProfit
+├── currentNetProfitRate
+├── requiredProfitRate
+├── valuation
+├── reasonCode
+└── evidence
+```
+
+---
+
+# 40. Profit Threshold Comparison
+
+推荐：
+
+```text
+currentNetProfitRate >= minProfitRate
+```
+
+则：
+
+```text
+PROFIT_TARGET_REACHED
+```
+
+否则：
+
+```text
+PROFIT_NOT_ELIGIBLE
+```
+
+---
+
+# 41. BigDecimal Comparison
+
+使用：
+
+```java
+current.compareTo(required) >= 0
+```
+
+不要使用：
+
+```text
+double
+==
+```
+
+---
+
+# 42. Exit Modes
+
+V1 正式支持三个策略：
+
+```text
+FIXED_PROFIT
+SIGNAL_AND_PROFIT
+TRAILING_PROFIT
+```
+
+对应早期：
+
+```text
+Mode A
+Mode B
+Mode C
+```
+
+---
+
+# 43. ExitPolicy Interface
+
+建议：
+
+```java
+public interface ExitPolicy {
+    ExitPolicyType type();
+
+    ExitEvaluation evaluate(
+        PositionContext position,
+        PositionValuation valuation,
+        SignalSnapshot signal,
+        ExitDefinition definition,
+        TimeContext timeContext
+    );
+}
+```
+
+必须保持：
+
+```text
+pure
+deterministic
+I/O-free
+```
+
+---
+
+# 44. ExitEvaluation
+
+建议：
+
+```text
+ExitEvaluation
+├── action
+├── primaryReasonCode
+├── reasonCodes
+├── evidence
+└── stateUpdate
+```
+
+Action：
+
+```text
+SELL
+HOLD
+DEEP_HOLD
+```
+
+---
+
+# 45. Mode A — FIXED_PROFIT
+
+规则：
+
+```text
+if currentNetProfitRate >= minProfitRate
+    SELL
+else
+    HOLD
+```
+
+不要求 SELL Signal。
+
+---
+
+# 46. Mode A Evidence
+
+至少：
+
+```text
+positionId
+currentNetProfitRate
+minProfitRate
+valuationPrice
+estimatedExitFee
+```
+
+---
+
+# 47. Mode B — SIGNAL_AND_PROFIT
+
+这是早期默认实验模式。
+
+规则：
+
+```text
+SELL_CANDIDATE
+AND
+currentNetProfitRate >= minProfitRate
+→ SELL
+```
+
+否则：
+
+```text
+HOLD
+```
+
+---
+
+# 48. Mode B Signal Requirement
+
+必须使用：
+
+```text
+Signal Edge = SELL_CANDIDATE
+```
+
+而不是简单：
+
+```text
+SignalState == RED
+```
+
+避免每根 RED Kline 重复触发同一语义。
+
+---
+
+# 49. Mode B No Profit
+
+如果：
+
+```text
+SELL_CANDIDATE = true
+profit = 0.4%
+minProfitRate = 1%
+```
+
+则：
+
+```text
+HOLD
+Reason = PROFIT_NOT_ELIGIBLE
+```
+
+---
+
+# 50. Mode B No Signal
+
+如果：
+
+```text
+profit = 3%
+SELL_CANDIDATE = false
+```
+
+则：
+
+```text
+HOLD
+Reason = NO_SIGNAL_EDGE
+```
+
+不能仅因盈利自动卖出。
+
+---
+
+# 51. Independent Position Mode B
+
+同一 SELL_CANDIDATE：
+
+```text
+Position A profit 2.0% → SELL
+Position B profit 0.3% → HOLD
+Position C profit -1.0% → HOLD / DEEP_HOLD
+```
+
+不能 Sell All。
+
+---
+
+# 52. Mode C — TRAILING_PROFIT
+
+目的：
+
+> Position 达到一定盈利后，不立即固定卖出，而是跟踪峰值；当利润从峰值回撤达到阈值时锁定利润。
+
+---
+
+# 53. Trailing Definition
+
+建议：
+
+```text
+TrailingProfitDefinition
+├── activationProfitRate
+├── trailingDrawdownRate
+├── minimumExitProfitRate
+└── requireSellSignal
+```
+
+---
+
+# 54. Trailing Activation
+
+例如：
+
+```text
+activationProfitRate = 1%
+```
+
+当：
+
+```text
+currentProfitRate >= activationProfitRate
+```
+
+进入：
+
+```text
+trailing active
+```
+
+---
+
+# 55. Peak Tracking
+
+激活前后都可以持续记录：
+
+```text
+highestProfitRate
+```
+
+但 Trailing trigger 只在激活后生效。
+
+---
+
+# 56. Trailing Drawdown
+
+推荐定义：
+
+```text
+profitDrawdown
+=
+highestProfitRate
+-
+currentProfitRate
+```
+
+当：
+
+```text
+profitDrawdown >= trailingDrawdownRate
+```
+
+形成 Trailing exit candidate。
+
+---
+
+# 57. Minimum Exit Profit
+
+为避免：
+
+```text
+peak 1.1%
+current 0.1%
+```
+
+仍按 trailing 卖出，可以设置：
+
+```text
+minimumExitProfitRate
+```
+
+规则：
+
+```text
+trailing triggered
+AND currentProfitRate >= minimumExitProfitRate
+```
+
+才 SELL。
+
+---
+
+# 58. Trailing Example
+
+配置：
+
+```text
+activation = 1.0%
+drawdown = 0.5%
+minimumExit = 0.3%
+```
+
+路径：
+
+```text
+0.8% → not active
+1.2% → active, peak 1.2%
+1.8% → peak 1.8%
+1.5% → drawdown 0.3%, HOLD
+1.2% → drawdown 0.6%, SELL
+```
+
+---
+
+# 59. Trailing Signal Requirement
+
+如果：
+
+```text
+requireSellSignal = true
+```
+
+则：
+
+```text
+trailing trigger
+AND SELL_CANDIDATE
+→ SELL
+```
+
+如果 false：
+
+```text
+trailing trigger
+→ SELL
+```
+
+必须在 StrategyVersion ExitDefinition 中固定。
+
+---
+
+# 60. Trailing State
+
+Position 至少需要：
+
+```text
+highestProfitRate
+highestProfitRateAt
+```
+
+如需：
+
+```text
+trailingActivatedAt
+```
+
+可增加。
+
+不要把瞬时 Runtime 内存作为唯一状态。
+
+---
+
+# 61. Trailing Determinism
+
+同一：
+
+```text
+market sequence
+fills
+fees
+strategy config
+```
+
+必须得到相同：
+
+```text
+peak sequence
+trigger point
+exit decision
+```
+
+---
+
+# 62. DEEP_HOLD
+
+当 Position 亏损或暂不满足退出条件时，策略可以：
+
+```text
+HOLD
+```
+
+或显式：
+
+```text
+DEEP_HOLD
+```
+
+---
+
+# 63. Deep Hold Is Not Loss Realization
+
+DEEP_HOLD 不修改：
+
+```text
+acquisitionCost
+remainingQuantity
+realizedPnL
+```
+
+它只是 Position 管理状态。
+
+---
+
+# 64. Deep Hold Re-Evaluation
+
+每个新的有效策略周期仍重新评估：
+
+```text
+valuation
+profit eligibility
+signal
+exit policy
+```
+
+未来可能从：
+
+```text
+DEEP_HOLD → PENDING_EXIT → CLOSED
+```
+
+---
+
+# 65. No Forced Stop Loss
+
+V1 不默认：
+
+```text
+loss <= X → SELL
+```
+
+但架构必须允许未来增加：
+
+```text
+STOP_LOSS
+TIME_STOP
+VOLATILITY_EXIT
+```
+
+作为新的 ExitPolicy。
+
+---
+
+# 66. ExitDefinition
+
+建议：
+
+```text
+ExitDefinition
+├── policyType
+├── minProfitRate nullable
+├── activationProfitRate nullable
+├── trailingDrawdownRate nullable
+├── minimumExitProfitRate nullable
+├── requireSellSignal
+├── schemaVersion
+└── parameters
+```
+
+---
+
+# 67. Definition Validation
+
+例如：
+
+```text
+FIXED_PROFIT requires minProfitRate
+SIGNAL_AND_PROFIT requires minProfitRate
+TRAILING_PROFIT requires activation + drawdown + minimum
+```
+
+无效配置在 StrategyVersion freeze 前拒绝。
+
+---
+
+# 68. Parameter Range
+
+V1 至少验证：
+
+```text
+minProfitRate >= 0
+activationProfitRate >= 0
+trailingDrawdownRate > 0
+minimumExitProfitRate >= 0
+```
+
+允许未来研究负值退出时，再显式扩展。
+
+---
+
+# 69. Strategy Runtime Integration
+
+Runtime 对每个可管理 Position：
+
+```text
+resolve Position's originating StrategyVersion
+→ resolve ExitDefinition
+→ calculate PositionValuation
+→ evaluate ExitPolicy
+→ produce SELL/HOLD
+```
+
+---
+
+# 70. No DB in ExitPolicy
+
+ExitPolicy 不允许：
+
+```text
+query PositionRepository
+query Market DB
+query Binance
+call AI
+```
+
+所有输入由：
+
+```text
+StrategyContext
+PositionContext
+Valuation
+Signal
+Definition
+```
+
+提供。
+
+---
+
+# 71. No Wall Clock
+
+ExitPolicy 不直接：
+
+```java
+Instant.now()
+```
+
+使用：
+
+```text
+TimeContext
+```
+
+---
+
+# 72. Signal Separation
+
+PnL Calculator 不知道：
+
+```text
+GREEN
+RED
+SELL_CANDIDATE
+```
+
+ExitPolicy 才组合：
+
+```text
+PnL facts + Signal facts
+```
+
+---
+
+# 73. Profit Reason Codes
+
+至少：
+
+```text
+PROFIT_NOT_ELIGIBLE
+PROFIT_TARGET_REACHED
+TRAILING_NOT_ACTIVATED
+TRAILING_ACTIVE
+TRAILING_DRAWDOWN_NOT_REACHED
+TRAILING_STOP_TRIGGERED
+DEEP_HOLD_ACTIVE
+PNL_NOT_READY
+FEE_VALUATION_PENDING
+MARKET_VALUATION_NOT_READY
+```
+
+---
+
+# 74. Evidence
+
+SELL/HOLD Evidence 至少应能包含：
+
+```text
+positionId
+exitPolicyType
+valuationPrice
+remainingCostBasis
+estimatedNetExitIncome
+currentNetProfit
+currentNetProfitRate
+requiredProfitRate
+highestProfitRate
+trailingDrawdown
+sellSignalEdge
+feeEstimate
+valuationTime
+```
+
+只保存适用字段。
+
+---
+
+# 75. PnL Snapshot
+
+建议：
+
+```text
+PositionPnLSnapshot
+```
+
+用于：
+
+```text
+Research
+UI
+Exit evidence
+Backtest metrics
+```
+
+---
+
+# 76. Snapshot Fields
+
+建议：
+
+```text
+snapshotId
+positionId
+asOf
+valuationPrice
+remainingQuantity
+remainingCostBasis
+realizedPnL
+unrealizedPnL
+unrealizedProfitRate
+highestProfitRate
+status
+createdAt
+```
+
+V1 是否单独持久化每根 Kline 可按性能决定。
+
+---
+
+# 77. Decision Evidence First
+
+即使不保存所有 PnL Snapshot，StrategyDecision Evidence 必须保存当时关键 PnL 数字。
+
+这样未来能解释：
+
+```text
+为什么卖？
+为什么没卖？
+```
+
+---
+
+# 78. Realized Trade Record
+
+Position 完全或部分退出后可形成：
+
+```text
+TradeRecord
+```
+
+建议：
+
+```text
+tradeId
+positionId
+entryCostBasis
+sellQuantity
+grossSellAmount
+sellFeeQuoteValue
+netSellIncome
+releasedCostBasis
+realizedPnL
+realizedProfitRate
+openedAt
+exitExecutedAt
+holdingDuration
+```
+
+---
+
+# 79. TradeRecord Granularity
+
+V1 推荐：
+
+```text
+one realized trade record per exit settlement allocation
+```
+
+完整 Position 可通过聚合得到总结果。
+
+如果只允许一次完整退出，则自然只有一个。
+
+---
+
+# 80. Trade Record Immutability
+
+基于最终 Fill/Fee 结算后：
+
+```text
+TradeRecord
+```
+
+应不可变。
+
+如果 fee conversion 尚未完成：
+
+先保持：
+
+```text
+settlement pending
+```
+
+不要生成错误最终 PnL。
+
+---
+
+# 81. Portfolio Realized Update
+
+每次完成 Exit settlement：
+
+```text
+Portfolio.realizedPnL += realizedNetProfit
+```
+
+并把：
+
+```text
+net sell income
+```
+
+进入 availableCapital。
+
+必须幂等。
+
+---
+
+# 82. Partial Exit Portfolio Update
+
+Partial Sell：
+
+```text
+released cost basis
+```
+
+从：
+
+```text
+positionCapital
+```
+
+移除。
+
+```text
+net sell income
+```
+
+进入：
+
+```text
+availableCapital
+```
+
+差额成为：
+
+```text
+realizedPnL
+```
+
+---
+
+# 83. Accounting Identity
+
+部分退出后应满足：
+
+```text
+New CostBasisCapital
+=
+Old CostBasisCapital
++
+RealizedPnL from settlement
+```
+
+在无外部 cash flow 且考虑一致费用定义时可 reconciliation。
+
+---
+
+# 84. Portfolio Capital Utilization
+
+05A 的 `capitalUtilization` 应使用成本占用视角。
+
+推荐正式定义为：
+
+```text
+capitalUtilization
+=
+(frozenCapital + positionCapital)
+/
+(availableCapital + frozenCapital + positionCapital)
+```
+
+当分母：
+
+```text
+<= 0
+```
+
+返回：
+
+```text
+0 or NOT_AVAILABLE
+```
+
+V1 推荐 `NOT_AVAILABLE` 内部语义，UI 可显示 `--`。
+
+---
+
+# 85. Why Not Equity Denominator
+
+如果用 Equity：
+
+```text
+price rises
+→ utilization falls
+```
+
+即使实际没有释放任何资本。
+
+对于“资金占用率”，成本账本分母更稳定。
+
+因此正式 V1 采用：
+
+```text
+cost-based utilization
+```
+
+覆盖 05A 中尚待固定的候选定义。
+
+---
+
+# 86. Capital Utilization Is Not Risk
+
+它只是：
+
+```text
+allocation occupancy metric
+```
+
+不是：
+
+```text
+VaR
+leverage
+risk score
+```
+
+---
+
+# 87. Portfolio Accounting Identity
+
+定义：
+
+```text
+CostBasisCapital
+=
+availableCapital
++ frozenCapital
++ positionCapital
+```
+
+无外部资金流时：
+
+```text
+CostBasisCapital
+=
+initialCapital
++ realizedPnL
+```
+
+---
+
+# 88. Equity Identity
+
+定义：
+
+```text
+Equity
+=
+CostBasisCapital
++ unrealizedPnL
+```
+
+等价：
+
+```text
+Equity
+=
+initialCapital
++ realizedPnL
++ unrealizedPnL
+```
+
+前提：
+
+```text
+no external cash flow
+```
+
+---
+
+# 89. External Cash Flow
+
+V1 Virtual Run：
+
+```text
+no in-run deposit/withdrawal
+```
+
+Live Account 外部变动不应被当成策略 PnL。
+
+未来若支持：
+
+```text
+PortfolioAdjustment
+```
+
+需单独建模。
+
+---
+
+# 90. PnL Reconciliation
+
+必须能够验证：
+
+```text
+Fill facts
+→ Position cost basis
+→ Trade realized PnL
+→ Portfolio realized PnL
+→ Equity
+```
+
+链条一致。
+
+---
+
+# 91. No Frontend Recalculation
+
+Frontend 不应重新：
+
+```text
+buyPrice/sellPrice
+```
+
+计算“利润”。
+
+API 返回：
+
+```text
+authoritative PnL fields
+```
+
+---
+
+# 92. No AI Override
+
+AI 可以分析：
+
+```text
+PnL outcome
+exit timing
+candidate thresholds
+```
+
+但不能：
+
+```text
+override actual Fill fee
+rewrite realized PnL
+bypass ExitPolicy in production
+```
+
+---
+
+# 93. Paper Integration
+
+Paper：
+
+```text
+simulated Fill
+simulated fee
+```
+
+进入完全相同：
+
+```text
+PnL Calculator
+ExitPolicy
+Portfolio accounting
+```
+
+---
+
+# 94. Live Integration
+
+Live：
+
+```text
+actual Exchange Fill
+actual fee
+```
+
+进入同一 PnL Calculator。
+
+只有数据来源不同。
+
+---
+
+# 95. Backtest Integration
+
+Backtest：
+
+```text
+simulated Fill
+fee/slippage model
+```
+
+同样复用正式 PnL。
+
+禁止 Backtest 自己写一套简化利润公式。
+
+---
+
+# 96. Shadow Integration
+
+Shadow 使用：
+
+```text
+virtual Fill
+virtual Portfolio
+same PnL semantics
+```
+
+从而可以公平比较 Champion/Challenger。
+
+---
+
+# 97. Precision
+
+所有：
+
+```text
+cost
+income
+fee
+PnL
+profitRate
+drawdownRate
+```
+
+使用：
+
+```text
+BigDecimal
+NUMERIC
+```
+
+---
+
+# 98. Rounding
+
+金额与比率必须使用统一：
+
+```text
+FinancialMathPolicy
+```
+
+明确：
+
+```text
+calculation scale
+storage scale
+rounding mode
+```
+
+不能各模块随意 `setScale()`。
+
+本 v1.1 对 §16.1 的**无限小数部分退出成本除法**指定 calculation fractional scale `24` 和 `RoundingMode.HALF_EVEN`。有限商保持精确；存储 scale 是结果自身的实际 scale，PostgreSQL `NUMERIC` 不得再舍入。其他计算（含费率换算和收益率）仍须各自明确策略，不能继承本规则的 24 位。
+
+---
+
+# 99. Rate Storage
+
+数据库推荐：
+
+```text
+0.01 = 1%
+```
+
+而不是：
+
+```text
+1 = 1%
+```
+
+UI 负责百分比格式化。
+
+---
+
+# 100. Zero Cost Guard
+
+如果：
+
+```text
+costBasis <= 0
+```
+
+属于异常或不可计算状态。
+
+不得除零。
+
+返回：
+
+```text
+PNL_NOT_READY / invariant violation
+```
+
+视上下文决定。
+
+---
+
+# 101. Negative PnL
+
+PnL 允许：
+
+```text
+< 0
+```
+
+这是正常业务事实，不是异常。
+
+---
+
+# 102. Negative Profit Threshold
+
+V1 ExitDefinition 默认不允许负：
+
+```text
+minProfitRate
+```
+
+因为当前策略原则不是 Stop Loss。
+
+未来扩展 Stop Loss 时用独立 Policy，不滥用 profit target。
+
+---
+
+# 103. Peak Update Ordering
+
+每个正式 valuation 时点：
+
+```text
+calculate current profit rate
+→ update peak if higher
+→ evaluate trailing against effective peak
+```
+
+必须固定顺序。
+
+---
+
+# 104. Same-Bar Trailing
+
+如果当前 Kline 同时创造新 peak：
+
+```text
+current == new peak
+```
+
+则 drawdown：
+
+```text
+0
+```
+
+不能同一 valuation 因旧 peak 逻辑错误触发。
+
+---
+
+# 105. Closed-Kline High vs Close
+
+V1 `highestProfitRate` 推荐基于：
+
+```text
+formal valuation price = closed Kline close
+```
+
+而不是 Kline high。
+
+原因是 Strategy 正式决策点在 close。
+
+未来可研究：
+
+```text
+intrabar high watermark
+```
+
+但必须成为新版本的 valuation/trailing semantics。
+
+---
+
+# 106. Signal Edge Consumption
+
+Mode B/C 如果要求 SELL Signal：
+
+同一个：
+
+```text
+SELL_CANDIDATE
+```
+
+只属于该 Signal transition。
+
+如果当时利润不足：
+
+```text
+HOLD
+```
+
+后续持续 RED 不自动重复产生 SELL_CANDIDATE。
+
+这是 04C 的既定语义。
+
+---
+
+# 107. Consequence of Edge Semantics
+
+因此 Mode B 可能出现：
+
+```text
+RED edge at profit 0.5% → HOLD
+later profit rises to 1.5%
+signal remains RED
+→ no new edge
+→ still no SELL from that old edge
+```
+
+这是正式 V1 语义，而不是 bug。
+
+---
+
+# 108. Research Implication
+
+未来如果研究认为需要：
+
+```text
+while RED and profit becomes eligible → SELL
+```
+
+应创建新的 ExitPolicy/Signal semantics，例如：
+
+```text
+RED_STATE_AND_PROFIT
+```
+
+而不是偷偷改变 `SIGNAL_AND_PROFIT`。
+
+---
+
+# 109. Exit Policy Versioning
+
+任何改变：
+
+```text
+profit formula
+signal requirement
+trailing semantics
+valuation price
+threshold
+```
+
+都必须进入：
+
+```text
+StrategyVersion / ConfigSnapshot / Runtime revision
+```
+
+保证 Replay 可解释。
+
+---
+
+# 110. PnL Calculator Versioning
+
+若核心计算语义改变，应通过：
+
+```text
+runtimeCodeRevision
+```
+
+进入运行审计。
+
+不要回写历史 TradeRecord。
+
+---
+
+# 111. Persistence
+
+建议新增/完善：
+
+```text
+trade_record
+```
+
+可选：
+
+```text
+position_pnl_snapshot
+```
+
+Position 主表需要：
+
+```text
+remaining_cost_basis
+realized_pnl
+highest_profit_rate
+highest_profit_rate_at
+```
+
+若尚未存在。
+
+---
+
+# 112. trade_record Table
+
+建议：
+
+```text
+id UUID PK
+position_id UUID NOT NULL
+order_id UUID NOT NULL
+settlement_key VARCHAR NOT NULL
+sold_quantity NUMERIC NOT NULL
+gross_sell_amount NUMERIC NOT NULL
+sell_fee_quote_value NUMERIC NOT NULL
+net_sell_income NUMERIC NOT NULL
+released_cost_basis NUMERIC NOT NULL
+realized_pnl NUMERIC NOT NULL
+realized_profit_rate NUMERIC NOT NULL
+opened_at TIMESTAMPTZ NOT NULL
+exit_executed_at TIMESTAMPTZ NOT NULL
+holding_duration_ms BIGINT NOT NULL
+created_at TIMESTAMPTZ NOT NULL
+```
+
+---
+
+# 113. Settlement Idempotency
+
+建立：
+
+```text
+UNIQUE(settlement_key)
+```
+
+同一 Exit Fill/settlement 不得：
+
+```text
+realize PnL twice
+credit available twice
+release cost twice
+```
+
+---
+
+# 114. Position Persistence Additions
+
+建议：
+
+```text
+remaining_cost_basis NUMERIC NOT NULL
+realized_pnl NUMERIC NOT NULL
+highest_profit_rate NUMERIC NULL
+highest_profit_rate_at TIMESTAMPTZ NULL
+```
+
+---
+
+# 115. PnL Snapshot Persistence
+
+若启用：
+
+```text
+position_pnl_snapshot
+```
+
+至少：
+
+```text
+id
+position_id
+as_of
+valuation_price
+remaining_cost_basis
+realized_pnl
+unrealized_pnl
+unrealized_profit_rate
+status
+created_at
+```
+
+---
+
+# 116. Events
+
+建议：
+
+```text
+PositionValuedEvent
+ProfitEligibilityChangedEvent
+TradeSettledEvent
+PositionPnLUpdatedEvent
+```
+
+V1 不必为每个小数变化发布大量事件。
+
+关键事件优先。
+
+---
+
+# 117. TradeSettledEvent
+
+建议最小 payload：
+
+```text
+tradeId
+positionId
+portfolioId
+realizedPnL
+exitExecutedAt
+correlationId
+```
+
+Research 可通过 API 查询详情。
+
+---
+
+# 118. Query API
+
+至少：
+
+```text
+get Position PnL
+get Position valuation
+get TradeRecord
+list TradeRecords
+get Portfolio PnL
+```
+
+列表分页。
+
+---
+
+# 119. Frontend Position View
+
+至少显示：
+
+```text
+Acquisition Cost
+Remaining Cost Basis
+Realized PnL
+Unrealized PnL
+Net Profit Rate
+Entry Fee
+Estimated Exit Fee
+Highest Profit Rate
+Exit Mode
+Profit Target
+Trailing State
+```
+
+---
+
+# 120. Frontend Portfolio View
+
+至少显示：
+
+```text
+Realized PnL
+Unrealized PnL
+Total PnL
+Equity
+Capital Utilization
+```
+
+并区分：
+
+```text
+actual
+estimated
+```
+
+---
+
+# 121. Unit Tests — Full Trade
+
+示例：
+
+```text
+Buy quote = 2000
+Buy fee = 2
+AcquisitionCost = 2002
+
+Sell quote = 2040
+Sell fee = 2.04
+NetSellIncome = 2037.96
+
+NetProfit = 35.96
+NetProfitRate = 35.96 / 2002
+```
+
+断言 BigDecimal 结果。
+
+---
+
+# 122. Unit Tests — Loss
+
+```text
+AcquisitionCost = 2002
+NetSellIncome = 1900
+```
+
+必须得到：
+
+```text
+negative realized PnL
+```
+
+不是异常。
+
+---
+
+# 123. Unit Tests — Partial Exit
+
+Position：
+
+```text
+quantity = 2
+cost = 2000
+```
+
+先卖：
+
+```text
+0.5
+```
+
+释放：
+
+```text
+500 cost basis
+```
+
+剩余：
+
+```text
+1500
+```
+
+后续最终关闭释放全部剩余成本。
+
+正成本严格部分退出还须验证 §16.1 的双侧界限：`C=1e-24,Q=3,q=1` 舍入到零和 `C=1e-24,Q=3,q=2` 舍入到全部成本均 fail closed；后者即使成本守恒恒等式成立且仍有数量 `1`，也不得提交经济变更或 `APPLIED`。真正全量退出直接释放全部实际剩余成本，不执行比例舍入。
+
+---
+
+# 124. Cost Conservation Test
+
+多个 Partial Exit 后：
+
+```text
+Σ released cost + remaining cost
+=
+original acquisition cost
+```
+
+最终 CLOSED：
+
+```text
+remaining cost = 0
+```
+
+---
+
+# 125. Fee Asset Test
+
+覆盖：
+
+```text
+entry fee in quote
+entry fee in base
+entry fee in BNB
+exit fee in quote
+exit fee in BNB
+```
+
+确保经济 Fee 不 double-count。
+
+---
+
+# 126. Pending Fee Test
+
+如果：
+
+```text
+feeQuoteValue unresolved
+```
+
+断言：
+
+```text
+PnLStatus != READY
+final settlement not completed
+```
+
+覆盖 `PENDING` / `UNAVAILABLE` 原始 Fill 不可变、无权威证据时零经济变更、相同可信证据幂等、矛盾或无权威证据 fail closed、证据身份绑定结算与已应用后不同估值拒绝。另覆盖 SELL 手续费币种为交易基础资产时 Fill 持久但金融应用阻断，不能因为存在 quote 估值而修改 Position/Portfolio/PnL；BUY 基础资产手续费保持净获得数量与经济 fee 值分离。
+
+---
+
+# 127. Unrealized PnL Test
+
+固定：
+
+```text
+remaining cost
+quantity
+valuation price
+estimated exit fee
+```
+
+验证：
+
+```text
+estimatedNetExitIncome
+unrealizedPnL
+unrealizedProfitRate
+```
+
+---
+
+# 128. Portfolio Identity Test
+
+无外部 flow：
+
+```text
+CostBasisCapital
+=
+initialCapital + realizedPnL
+```
+
+以及：
+
+```text
+Equity
+=
+CostBasisCapital + unrealizedPnL
+```
+
+---
+
+# 129. No Double Count Test
+
+Sell 后：
+
+```text
+available already includes proceeds
+```
+
+断言 Equity 不再次加：
+
+```text
+realizedPnL
+```
+
+---
+
+# 130. Mode A Test
+
+```text
+profit 0.9%, target 1% → HOLD
+profit 1.0%, target 1% → SELL
+profit 1.1%, target 1% → SELL
+```
+
+---
+
+# 131. Mode B Test
+
+覆盖：
+
+```text
+SELL edge + profit eligible → SELL
+SELL edge + profit not eligible → HOLD
+no SELL edge + profit eligible → HOLD
+```
+
+---
+
+# 132. Independent Position Test
+
+同一 SELL Edge：
+
+```text
+A 2% → SELL
+B 0.5% → HOLD
+C -3% → HOLD/DEEP_HOLD
+```
+
+---
+
+# 133. Trailing Activation Test
+
+验证：
+
+```text
+below activation
+at activation
+above activation
+```
+
+状态正确。
+
+---
+
+# 134. Trailing Drawdown Test
+
+固定 peak/current：
+
+```text
+peak 2.0%
+current 1.7%
+drawdown threshold 0.5%
+→ HOLD
+```
+
+```text
+peak 2.0%
+current 1.4%
+→ trigger
+```
+
+---
+
+# 135. Minimum Exit Profit Test
+
+即使 trailing drawdown 达到：
+
+```text
+currentProfit < minimumExitProfit
+```
+
+不得按该 Policy SELL。
+
+---
+
+# 136. Peak Monotonic Test
+
+输入利润序列：
+
+```text
+1%
+2%
+1.5%
+3%
+2%
+```
+
+peak：
+
+```text
+1%
+2%
+2%
+3%
+3%
+```
+
+---
+
+# 137. Same-Bar Peak Test
+
+当前利润创新高时：
+
+```text
+drawdown = 0
+```
+
+不错误触发 trailing。
+
+---
+
+# 138. Signal Edge Semantics Test
+
+```text
+GREEN → RED
+profit below target
+→ HOLD
+
+RED → RED
+profit above target
+→ no new SELL edge
+```
+
+确保 V1 不偷偷变成 state-based exit。
+
+---
+
+# 139. Deep Hold Test
+
+DEEP_HOLD：
+
+```text
+quantity unchanged
+cost unchanged
+realized PnL unchanged
+```
+
+下一 Kline 可重新评估。
+
+---
+
+# 140. Paper/Live Parity Test
+
+构造相同 Fill/Fee facts：
+
+```text
+Paper
+Live
+```
+
+输入 PnL Calculator。
+
+结果必须相同。
+
+---
+
+# 141. Backtest Parity Contract Test
+
+Backtest 使用同一 Calculator。
+
+禁止存在：
+
+```text
+BacktestProfitCalculator
+```
+
+使用不同公式。
+
+---
+
+# 142. Persistence Integration Tests
+
+PostgreSQL Testcontainers：
+
+```text
+NUMERIC precision
+remaining cost
+trade settlement uniqueness
+partial settlement
+restart
+queries
+```
+
+---
+
+# 143. Concurrency Test
+
+同一 Exit Fill 两次并发 settlement：
+
+```text
+one TradeRecord
+one realized PnL update
+one available credit
+```
+
+---
+
+# 144. Architecture Test
+
+必须保证：
+
+```text
+ExitPolicy
+PnL Calculator
+```
+
+不依赖：
+
+```text
+Binance DTO
+DB repository
+Redis
+AI Provider
+wall clock
+```
+
+---
+
+# 145. Implementation Tasks
+
+## Task 1 — Implement PnL Value Model
+
+实现：
+
+```text
+PositionValuation
+ProfitEligibility
+PnLStatus
+```
+
+## Task 2 — Implement PositionPnLCalculator
+
+统一：
+
+```text
+acquisition cost
+realized PnL
+unrealized PnL
+profit rate
+```
+
+## Task 3 — Implement Partial Cost Release
+
+按比例释放，并保证最终 rounding residual 清零。
+
+## Task 4 — Implement PortfolioPnLAggregator
+
+统一：
+
+```text
+realized
+unrealized
+total PnL
+equity
+cost-based utilization
+```
+
+## Task 5 — Implement ExitPolicy SPI
+
+实现：
+
+```text
+FixedProfitExitPolicy
+SignalAndProfitExitPolicy
+TrailingProfitExitPolicy
+```
+
+## Task 6 — Implement Peak State
+
+确定性更新：
+
+```text
+highestProfitRate
+highestProfitRateAt
+```
+
+## Task 7 — Implement Trade Settlement
+
+Fill/Fee ready 后：
+
+```text
+release cost basis
+credit net income
+record realized PnL
+create TradeRecord
+```
+
+## Task 8 — Implement Persistence / Events / Queries
+
+Flyway + jOOQ + Spring Modulith contracts。
+
+## Task 9 — Integrate Strategy Runtime
+
+每个 Position 独立执行 ExitPolicy。
+
+## Task 10 — Add Tests
+
+覆盖：
+
+```text
+fees
+partial exits
+accounting identities
+all exit modes
+signal edge semantics
+trailing
+deep hold
+idempotency
+parity
+```
+
+---
+
+# 146. Acceptance Criteria
+
+完成本规格后必须满足：
+
+1. PnL 基于 Fill。
+2. PnL 基于实际/模拟 Fee fact。
+3. AcquisitionCost = BuyQuote + EntryFeeQuoteValue。
+4. NetSellIncome = SellQuote - ExitFeeQuoteValue。
+5. RealizedPnL = NetSellIncome - ReleasedCostBasis。
+6. ProfitRate 分母使用成本基础。
+7. 不使用简单价格涨幅冒充净利润率。
+8. Entry 多 Fill 可聚合。
+9. FeeQuoteValue unresolved 时最终 PnL 不伪装 READY。
+10. 支持 READY/PENDING 类 PnL 状态。
+11. Partial Exit 使用确定性成本释放。
+12. 成本释放满足 conservation。
+13. 最终关闭 RemainingCostBasis=0。
+14. Realized PnL 允许负数。
+15. Unrealized PnL 使用明确 ValuationPrice。
+16. Unrealized PnL 考虑 Estimated Exit Fee。
+17. Estimated 与 Actual 明确区分。
+18. Portfolio Realized PnL 可聚合。
+19. Portfolio Unrealized PnL 可聚合。
+20. TotalPnL = Realized + Unrealized。
+21. Equity 不重复计算 Realized PnL。
+22. CostBasisCapital 定义明确。
+23. CapitalUtilization 正式采用 cost-based 语义。
+24. CapitalUtilization 不冒充 Risk Metric。
+25. minProfitRate 配置化。
+26. 1% 不硬编码。
+27. 支持 FIXED_PROFIT。
+28. 支持 SIGNAL_AND_PROFIT。
+29. 支持 TRAILING_PROFIT。
+30. Mode A 不要求 SELL Signal。
+31. Mode B 同时要求 SELL_CANDIDATE 和 Profit Eligible。
+32. Mode B Profit Eligible 但无 SELL Edge 时 HOLD。
+33. Mode B SELL Edge 但利润不足时 HOLD。
+34. 每个 Position 独立 Exit Evaluation。
+35. 禁止 Sell All。
+36. Trailing 有 activation threshold。
+37. Trailing 有 drawdown threshold。
+38. Trailing 有 minimum exit profit。
+39. Trailing 可配置是否要求 SELL Signal。
+40. Peak Profit 单调。
+41. Same-bar 新 Peak 不错误触发回撤。
+42. Trailing 状态可恢复。
+43. DEEP_HOLD 不改变数量/成本/PnL。
+44. DEEP_HOLD 后续仍重新评估。
+45. V1 不默认强制 Stop Loss。
+46. ExitDefinition 在 StrategyVersion 中版本化。
+47. ExitDefinition 在 freeze 前验证。
+48. ExitPolicy 是 pure/deterministic/I/O-free。
+49. ExitPolicy 不访问 DB。
+50. ExitPolicy 不访问 Binance。
+51. ExitPolicy 不调用 AI。
+52. ExitPolicy 不直接读取 wall clock。
+53. PnL Calculator 不知道 Signal。
+54. Signal/PnL 只在 ExitPolicy 层组合。
+55. ReasonCode 结构化。
+56. Decision Evidence 保存关键利润事实。
+57. TradeRecord 基于 settlement。
+58. TradeRecord settlement 幂等。
+59. 同一 Exit Fill 不重复实现利润。
+60. 同一 Exit Fill 不重复 credit capital。
+61. Paper 与 Live 使用同一 PnL Calculator。
+62. Backtest 使用同一 PnL Calculator。
+63. Shadow 使用同一 PnL Calculator。
+64. Frontend 不自行实现另一套 PnL。
+65. 所有金融计算使用 BigDecimal/NUMERIC。
+66. Rate 使用小数语义：0.01=1%。
+67. Zero-cost 有明确保护。
+68. Fee asset 多样性不造成 double-count。
+69. Signal Edge 持续 RED 不重复触发。
+70. V1 Mode B 保持 edge-based 语义。
+71. 若未来改为 RED_STATE_AND_PROFIT，必须新 Policy/版本。
+72. Full Trade Formula Test 通过。
+73. Partial Exit Cost Conservation Test 通过。
+74. Fee Asset Tests 通过。
+75. Pending Fee Test 通过。
+76. Portfolio Accounting Identity Test 通过。
+77. No Double Count Test 通过。
+78. Mode A/B/C Tests 通过。
+79. Independent Position Exit Test 通过。
+80. Signal Edge Semantics Test 通过。
+81. Deep Hold Test 通过。
+82. Paper/Live Parity Test 通过。
+83. Backtest Parity Contract Test 通过。
+84. Concurrent Settlement Test 通过。
+85. PostgreSQL Testcontainers 测试通过。
+86. Spring Modulith Architecture Test 继续通过。
+87. `mvn test` / `mvn verify` 通过。
+
+---
+
+# 147. Codex Completion Report
+
+完成后输出：
+
+```text
+Implemented:
+- ...
+
+PnL model:
+- ...
+
+Acquisition cost:
+- ...
+
+Realized PnL:
+- ...
+
+Unrealized PnL:
+- ...
+
+Partial cost basis:
+- ...
+
+Portfolio PnL / equity:
+- ...
+
+Capital utilization:
+- ...
+
+Exit policies:
+- FixedProfit
+- SignalAndProfit
+- TrailingProfit
+
+Deep hold:
+- ...
+
+Trade settlement:
+- ...
+
+Persistence / events / queries:
+- ...
+
+Tests:
+- ...
+
+Verification:
+- mvn test / mvn verify
+
+Changed files:
+- ...
+
+Deferred to QSP-06A:
+- Historical Dataset
+- Replay Clock
+
+Deferred to QSP-06B:
+- Backtest execution simulation
+- advanced slippage/fill assumptions
+
+Deferred to later research:
+- stop loss
+- time stop
+- volatility exit
+- state-based RED + profit policy
+- intrabar trailing watermark
+
+TODO:
+- ...
+
+Blockers:
+- ...
+```
+
+---
+
+# 148. Final Constraint
+
+QSP 的正式利润定义必须始终基于真实经济结果：
+
+```text
+Actual Net Profit
+=
+Actual Net Sell Income
+-
+Actual Acquisition Cost
+```
+
+而不是：
+
+```text
+Sell Price > Buy Price
+```
+
+早期默认 Mode B 必须保持：
+
+```text
+SELL_CANDIDATE
+AND
+NetProfitRate >= configured minProfitRate
+→ SELL
+```
+
+且每个 Position 独立计算：
+
+```text
+Position A → SELL
+Position B → HOLD
+Position C → DEEP_HOLD
+```
+
+同时必须牢记 Signal Edge 的正式语义：
+
+```text
+GREEN → RED = one SELL_CANDIDATE
+RED → RED = no new edge
+```
+
+如果 SELL Edge 出现时利润不足，后续持续 RED 即使利润升高，也不会自动复用旧 Edge。若研究证明需要这种行为，应创建新的 ExitPolicy/StrategyVersion，而不是偷偷改变历史策略语义。
+
+最终会计链必须可验证：
+
+```text
+Fill + Fee
+→ Position Cost Basis
+→ Realized / Unrealized PnL
+→ Portfolio Capital
+→ Equity
+→ Research Outcome
+```
+
+只有这套 PnL 语义在 Live、Paper、Backtest、Shadow 中保持一致，后续策略研究和 AI Evolution 的比较结果才具有可信度。
+
+---
+
+# 149. W07-B02 Return Authority and Threshold Boundary（Issue #44 候选）
+
+本节只扩展 §3、§30、§40–41、§98–100，不变更 §16.1 的部分 SELL 成本除法或 QSP-05B §24 的平均价。金额、分母及阈值均为精确 `BigDecimal`/`NUMERIC` 十进制值；有限商精确保存数值，不作二次舍入。非终止商不得直接执行无策略的 `BigDecimal.divide`，亦不得自动继承成本的 scale 24 或平均价的 34 有效位。
+
+三类比率的分子/分母分别为：已实现逐笔 `realizedPnL / releasedCostBasis`；未实现 `unrealizedPnL / remainingCostBasis`；TradeRecord `realizedPnL / releasedCostBasis`，与同一 allocation 的已实现率相同。完整 Position 的 `NetProfitRate` 依 §3 以原始 `AcquisitionCost` 为分母；任何 Position 聚合不得把不同分母的逐笔 rate 相加或平均。负利润产生负 rate，是正常结果。正成本是执行比例计算与阈值判定的前置条件；零/负/缺失/不一致分母均为不可计算、非 READY，不得以零、无穷大或默认正收益率代替。W06 对零成本 SELL 的既有阻断继续成立。
+
+**已确定的阈值合同：**当正成本分母 `C`、精确利润 `P` 和有限十进制阈值 `T` 均可信时，`P / C >= T` **等价于** `P.compareTo(C.multiply(T)) >= 0`。ExitPolicy 只用该精确金额比较结果决定资格，等号属于达到阈值；展示或持久化 rate 的舍入结果不得反向影响资格。负 `P` 仍依同一比较，不当作异常。未知 `P/C/T` 返回 `PNL_NOT_READY` 或更具体的非 READY 原因，不作交易资格判断。运行证据同时保存原始 `P,C,T`、比较结果及所用估值/费用版本；展示 rate 只是派生表示。
+
+**尚待 Human Review 的收益率数值选择：**本候选不指定非终止商的正式计算位数、存储位数或 `RoundingMode`；B02 不得在选定前实施或标 READY。以下两个互斥候选供 Human 选一并明确展示格式：
+
+| 选择 | 非终止商计算与 NUMERIC 存储 | 主要取舍 |
+|---|---|---|
+| R-FRACTION-18 | 小数位 scale 18、`HALF_EVEN`；存储策略结果，不再次舍入 | 固定小数位便于固定精度查询；极小正/负 rate 可显示/存成零 |
+| R-SIGNIFICANT-18 | 18 位有效数字 `MathContext(18, HALF_EVEN)`；存储策略结果，不再次舍入 | 相对精度跨数量级较稳定；不同数量级的 scale 不固定 |
+
+数字 18 是**候选比较参数，不是现行金融权威**，与 G1 的 24 或平均价的 34 无继承关系。Human 也可明确批准其他正整数及舍入方式；但须给出高低数量级、进位及 PostgreSQL 重读向量。无论选哪一项，rate 的 `NUMERIC` 列不得再施加隐式 scale/precision；重读比对数值及策略元数据，不依赖尾零文本。API 十进制字符串和 UI 百分比格式化必须标明派生展示，UI 格式不得进入 Eligibility。若需保留精确可审计的比例，持久证据须同时保存分子与分母；不能仅存舍入 rate。
+
+规范向量（阈值判定只用精确金额，R-* 的 rate 文本留待选定后固定）：
+
+| P | C | T | 精确比较 | 必须断言 |
+|---:|---:|---:|---|---|
+| `1` | `100` | `0.01` | `=` | 达到阈值 |
+| `0.9999999999999999995` | `100` | `0.01` | `<` | 不达标；R-FRACTION-18 的展示率可进位到 `0.010000000000000000`，仍不可达标 |
+| `1.0000000000000000005` | `100` | `0.01` | `>` | 达标 |
+| `-1` | `100` | `0` | `<` | 合法亏损，不达标 |
+| `1` | `0` / `-1` / missing | `0.01` | 无比较 | 非 READY；不除零、不造值 |
+| `1E-40` | `3` | `0` | `>` | 高 scale 下不得因展示下溢而改变资格 |
+| `1E+40` | `3` | `0` | `>` | 大数量级不得溢出或用浮点 |
+
+PostgreSQL/重启验收须验证：同一 `P,C,T` 和选定 policy version 重读后资格不变；有限商（例如 `1/4`）精确；无限商（`1/3`）只按所选策略表示；临界两侧即使表示 rate 相同也保持不同资格。策略改变须形成新版本，不能回写既有 TradeRecord/Decision。该未决选择在 Human 审核前保持 `SPEC_GAP / B02 NOT_STARTED`。
+
+---
+
+# 150. W07-B02 Per-SELL Allocation Evidence and Legacy Coverage（Issue #44 候选）
+
+本节收紧 §78–81、§111–113；既有 W06 已应用经济结果不重算。业务自然身份为**规范 `fillId` 的一个已应用 SELL settlement allocation**；一个该身份最多一份不可变逐笔分摊证据和一个最终 TradeRecord。`tradeId` 可为独立稳定 ID，但必须有唯一 `fillId`/`settlementKey` 约束，且同身份重放内容完全相同才幂等；同键异内容拒绝。未 `APPLIED`、手续费未定或 SELL 基础资产手续费受 G2 阻断时不得生成 final TradeRecord。
+
+逐笔记录须绑定：`fillId`、`orderId`、`tradingIntentId`、`positionId`、`portfolioId`、`strategyVersionId`、执行模式/运行范围、规范 Fill 真实成交数量和 quote、实际费额/币种/权威 quote 值、若适用则已绑定的 `FeeValuationEvidence.evidenceId`、`executedAt`、`appliedAt`、Position/Portfolio 的结算前后 revision、数量/成本及已实现累计。`entryCostBasis` 指该 Position 原始精确 `AcquisitionCost`，不指这次释放成本；`releasedCostBasis` 指**这次 SELL**按已验收 §16.1 真正释放的金额；`netSellIncome = grossSellAmount - actualSellFeeQuoteValue`；`realizedPnL = netSellIncome - releasedCostBasis`；`realizedProfitRate` 用本次正 `releasedCostBasis` 为分母且受 §149 的待决表示策略约束。`openedAt` 是 Position 首笔有效 Entry Fill 的业务开仓时点，`exitExecutedAt` 是该 SELL Fill 的执行时点；`holdingDuration` 从二者计算，不用接收/处理时点伪造。§112 推荐列应补齐上述身份/版本/证据，不能使推荐旧表结构覆盖这些合同。
+
+未来新成交在 W06 的**同一短 PostgreSQL 事务**内，按原有账本结算计算一次精确逐笔分摊，同时形成不可变分摊证据/TradeRecord，然后提交原有 `APPLIED`、Position、Portfolio 和本地累计。任一阶段失败全部回滚；重复/并发同一 Fill 只有一个经济效果和一个记录；同一 Position 不同 SELL 按既有资本/Position 锁及 revision 顺序串行化。TradeRecord 只是 W06 经济结果的逐笔审计投影，绝不再次释放成本、增加 realizedPnL 或 credit available。不能通过修改 V016 或旧 Flyway Migration 实现；后续实施须新增前向 Migration 和 PostgreSQL 约束/不可变性测试。
+
+V016 已有的历史 `APPLIED` SELL **先只读审计**：规范 Fill、V009 Position-side EXIT、V016 Trading-side APPLIED、Order/Position/Portfolio lineage、原始或与同 Fill 绑定的手续费估值、真实经济应用顺序、结算前后数量/成本、以及**原始逐笔 released cost/net income/realized 值**均须有可独立核对的权威证据。当前累计 Position、Fill `executedAt` 或时间戳排序单独不足以证明逐笔分摊；顺序同时间戳或丢失旧版本时不能猜。只有全套证据充分且与累计守恒一致，才允许受控、只增加审计记录的幂等补记。补记绝不重新运行 W06 结算、改变 Position/Portfolio/Order/Fill、credit 资本或增加 realizedPnL。重复同键同内容返回原记录；冲突、审计失败或事务中断不留下半条记录。
+
+证据不足的旧 Fill 标明 `UNPROVEN_LEGACY` 类**TradeRecord 审计覆盖缺口**，查询须公开已覆盖/缺失数量与身份，不显示伪 final TradeRecord。已独立证明的 W06 实际成本与 realized PnL 可维持其 B01 金融结算 readiness；依赖逐笔记录的分析、TradeRecord 列表完整性和 B02 历史覆盖门槛不得 READY。审计覆盖和财务账本完整性是两个独立状态；若原始账本本身不一致，财务 readiness 仍按 B01 fail closed。B02 验收须明确历史遗留缺口的数量、范围与测试证据，不得用覆盖百分比掩盖缺失要求。
+
+规范场景：新 SELL 同事务成功/任一点故障回滚/重复并发 100 次；历史证据完整的只增记录；缺原始分摊、手续费冲突或顺序不明的不可证明记录；重复补记及同键异内容；补记前后 Position/Portfolio revision、成本、capital、realizedPnL 完全不变；重启后身份和覆盖状态不漂移。
+
+---
+
+# 151. W07-B02 ExitFeeEstimationPolicy Authority（Issue #44 候选）
+
+本节限定 §27–29。`portfolio` 拥有唯一纯计算 `ExitFeeEstimationPolicy` 合同及估算结果，**执行模式/运行配置的受控 owner** 提供不可变费用参数快照；Portfolio 只经公开、类型化契约读取可信快照，不从 Trading 内部表、当前 Fill fee、浏览器或可变全局默认值推导估费。`StrategyConfigSnapshot` 仍冻结策略定义和阈值；除非未来明确新增受审字段/版本，它本身不是估费配置权威，也不得被假定已有费率字段。Paper/Backtest/Shadow 的可信估费源为该执行运行的冻结执行费模型；相同 runScope、policy 身份和输入重放必须一致。Experiment 若复用此合同须单独确定运行来源，不因存在枚举自动获授权。
+
+每个可用快照至少携带 `policyId`、不可变 `version/hash`、签发/配置 owner、执行模式及 runScope、计价币种、费用资产/费率与适用条件、生效区间 `[effectiveFrom,effectiveTo)`、冻结时点和来源证据身份。选择规则固定为**估值 `asOf` 落在生效区间内且与 Position 的模式/运行范围、币种、交易方向及版本绑定一致**；同一范围/时点多版本冲突、缺失、撤销或未批准时返回 `PENDING_EXIT_FEE_ESTIMATE`，不以零估费标 READY。历史 `asOf` 的重放必须读取同一冻结版本，不能用当前较新配置回算旧估值。估算记录绑定 policy ID/version/hash、输入、市价、估值时点及结果；费率换算精度若未获独立权威不得套用 §16.1 或 §149 的候选精度，相关估值保持非 READY。
+
+Live 仅保留未来受控、审计、按时点适用的配置要求；本修订不建立 Live issuer、权限或估算服务，缺权威时 fail closed。估算费只用于 `estimatedUnrealizedPnL` 和研究/展示；**实际已应用 Fill fee 或其 QSP-05D §33.1 可信证据永远是 realized PnL 唯一手续费来源**，不得被估算覆盖。Portfolio/Strategy 不能因估算成功推断生产交易许可。
+
+验收场景：相同 runScope/asOf 在配置 v1→v2 后重放仍选 v1；边界 `asOf=effectiveFrom` 纳入、`asOf=effectiveTo` 排除；跨模式、币种不符、版本哈希冲突、缺源或撤销均非 READY；并发冻结产生冲突时只接受一个规范版本；事务回滚不留下半冻结配置；重启后同一配置和输入得到相同估算；实际 Fill fee 与估算不同仍以实际值结算。**Human Review 决策点：**批准执行运行配置的具体 owner/冻结凭据及费率换算的独立精度合同后，B02 才可实施估费。
+
+---
+
+# 152. W07-B02 Market Time, Consistent Snapshot and Readiness（Issue #44 候选）
+
+本节扩展 §25–34、§75–77，落实 QSP-15G v1.3 W07-B02。估值请求必须声明 `valuationAsOf`、执行模式/运行范围、目标 Portfolio、估值 interval 和**估值种类**：`CURRENT_LEDGER_AT_MARKET_BOUNDARY` 使用本次一致读取的**当前** Position/Portfolio 账本按指定 Market 边界计价；`HISTORICAL_POINT_IN_TIME` 要求该时点可证明的 Position/Portfolio 经济版本和当时可获知行情。前者不得标记为历史账本重放。当前 V008/V009/V016 仅有当前经济状态和应用身份，不能证明任意历史账本版本；在独立历史权威建立前，后一种请求返回 `HISTORICAL_LEDGER_UNAVAILABLE`，绝不以当前账本冒充。
+
+正式 Market 价格选择须经 `market.api` 返回至少 symbol、interval、CLOSED 状态、closePrice、openTime、closeTime、来源、首次规范接受/关闭时点和可审计自然键。候选 Kline 同时满足 `closeTime <= valuationAsOf` 与规范接受/关闭时点 `<= valuationAsOf`；按 `(openTime, natural key)` 取该界限内最新的**已接受 CLOSED**。晚到 CLOSED、事后补数即使其 candle closeTime 较早，只要接受时点晚于原 `asOf`，不得进入原历史估值；未来 candle 或 OPEN 永远不合格。Market gap、冲突、不可证明来源或未通过适用 Readiness 边界时 `PENDING_MARKET_VALUATION`，不得使用零价/最新 UI mark price。若需要另一种“使用今日已知历史 candle 计价”研究视图，必须显式另命名，不能宣称当时可知。`valuationAsOf`（统一冻结 UTC 业务时点）、Kline 的 open/close 市场时间、source event time、接受时间及快照创建时间必须各自保存，不相互替代。
+
+一次 Portfolio 估值读取 Portfolio 与所有适用 Position、B01 Trading 财务证据、Market 价格和冻结估费策略时，须基于一个可证明一致的数据库/版本边界；公开 API 可提供有版本的输入，不得依赖 `market.internal`。记录 Portfolio revision、每个 Position revision、Market 自然键/接受时点、估费 policy 版本以及本次 snapshot identity。并发改变导致混合版本时重新获得完整一致视图或 fail closed，不得把部分旧、部分新 Position 求和。OPEN、DEEP_HOLD、仍有真实剩余数量的 PENDING_EXIT 参与估算；CLOSED 不再取市价，只保留实际 realized；PENDING_ENTRY 无可估值资产，但未完成的进入执行事实仍是独立非 READY 原因。不能因为单个 Position APPLIED 就推断全部 Position 或 Portfolio READY。
+
+`FinancialReadiness` 是 B01 的**已应用成本/realized 与执行证据**合同；`MarketValuationReadiness` 检查合格 CLOSED、估费及适用 Position；`PortfolioAggregationReadiness` 仅在所有应纳入 Position 的输入可信且同版、汇总公式可验证时 READY。三个范围独立，结果携带原因集合而不是一个覆盖其他原因的优先枚举：`INCOMPLETE_EXECUTION_FACTS`、`PENDING_FEE_VALUATION`、`PENDING_AUTHORITY`、`STALE_EXIT_FLOW`、`PENDING_MARKET_VALUATION`、`PENDING_EXIT_FEE_ESTIMATE`、`INCONSISTENT_SNAPSHOT`、`HISTORICAL_LEDGER_UNAVAILABLE` 及 TradeRecord `UNPROVEN_LEGACY` 覆盖缺口按适用范围并列呈现。已确定的 realized 金额可单独展示；任一适用 Position 的 unrealized 未知时 Portfolio `unrealizedPnL/totalPnL/equity` 不给权威数值，也不以其余 Position 求和并标 READY。TradeRecord 审计覆盖缺口单独显示，不自动抹去已证明的 B01 财务事实；需要逐笔历史完整性的输出则非 READY。
+
+规范场景：close 后晚到/补数在旧 `asOf` 不可见、边界前后 CLOSED 选择、OPEN 与未来 candle 拒绝；两 Position 估值中间任一 revision 改变，不能提交混合 Portfolio；费用配置重启后稳定；一 Position fee 缺失且另一缺 Market 时返回两类原因；PENDING_EXIT 有余量继续估值、CLOSED 不被虚估；历史账本不可证明时明确失败；任何不可用输入不存零 unrealized；快照/TradeRecord 事务失败不留下半成品。

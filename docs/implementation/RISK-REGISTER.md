@@ -1,5 +1,7 @@
 # QSP Risk Register
 
+Current financial-spec gate (2026-10-09): B01 is Human [post-merge ACCEPTED](https://github.com/ddqqbb/qsp/pull/43#issuecomment-6084101446) after R1, Human Re-Review PASS, manual main merge `30b539d233e19941ca084766710b0efb0d2bf58c` and exact-main CI #159/run 37952316107 backend/frontend SUCCESS. The older pending-CI/Re-Review text below is historical. Issue #44 SPEC-only candidate addresses W07-B02 return policy, historical TradeRecord coverage, fee-estimation configuration and point-in-time valuation/READY; unresolved numeric/configuration choices remain OPEN until Human explicitly approves. W07-B02 remains NOT_STARTED/PLANNED; M3-PORTFOLIO-01 and M4-CAPACITY-01 remain OPEN.
+
 M4-W07-B01 R1 risk update (2026-10-09): Original PR #43 head `acd54db246211d2958f4da00419e47b8968c4492` had a false-READY path after a durable Order MISMATCH and later complete Fill totals. Same-PR rework checks that persistent incident in read-only readiness; no automatic MATCHED transition. V016 permits a fee evidence FK referring to another Fill, so the read projection validates the bound evidence ID and Fill identity for applied SELL. PostgreSQL regressions cover both fail-closed boundaries. Original Human REWORK_REQUIRED and CI #156 dual green remain historical; exact new-head CI/Human Re-Review are pending. W07-B02 financial-authority questions and both existing OPEN risks remain unchanged.
 
 M4-W07-B01 boundary (2026-10-09): W06 is Human post-merge ACCEPTED. Issue #42 reads existing settled costs and realized PnL only; incomplete Fill, fee, authority, stale exit and Order evidence remain explicit non-READY. W07-B02 is NOT_STARTED / PLANNED and retains unresolved return precision/threshold, historical TradeRecord evidence and migration, fee estimation configuration authority/version, time-consistent valuation and READY contract. M3-PORTFOLIO-01 and M4-CAPACITY-01 stay OPEN; B01 does not close them.
@@ -15,6 +17,7 @@ W05 本地验证及已推送的 GitHub Actions 工作流均已通过（Human 报
 
 | ID | 风险 / 未完成验证 | 影响批次 | 状态 | 处理 |
 |---|---|---|---|---|
+| M4-W07-FIN-01 | 收益率非终止商的表示/存储精度、估费受控配置来源及旧 APPLIED SELL 逐笔历史证据尚未获得完整 Human 金融权威 | SPEC-M4-W07-B02-FIN-01 / M4-W07-B02 | OPEN；Issue #44 仅给出候选规格和审查向量，B02 NOT_STARTED/PLANNED | Human Review 选择 rate policy 与估费 owner/版本，完成历史只读审计并明确缺口，再核验 B02 入口；不得用当前累计 Position 造逐笔记录或默认零估值 |
 | M4-CAPACITY-01 | 尚无正式受控 maxActivePositions 配置 authority，生产 Portfolio-stage BUY 不可自动启用 | M4-W02-B02 / W04-B02 / W04-B03 | OPEN；W04-B03 已组成原子 Final Admission，但生产默认 capacity 与执行权限缺失时仍 fail closed；仅显式受控测试 provider 验证容量边界 | 后续须有正式受控配置来源及审查证据方可启用生产 BUY；不得硬编码容量或借测试 provider 生产放行 |
 | ENV-01 | Java 25 设置及 Maven Wrapper 尚待建立 | M0-W02 | CLOSED：W02 已验证 | Java 25.0.4；Wrapper Maven 3.9.14 |
 | ENV-02 | Node.js 24 设置尚待完成 | M0-W03 | CLOSED：W03 已验证 | 本次 shell 使用 fnm v24.21.0；npm 11.19.0，最终 npm ci 通过 |
