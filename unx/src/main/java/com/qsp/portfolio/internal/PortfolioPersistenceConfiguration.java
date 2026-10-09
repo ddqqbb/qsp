@@ -2,6 +2,7 @@ package com.qsp.portfolio.internal;
 
 import com.qsp.common.time.QspClock;
 import com.qsp.portfolio.application.PortfolioSnapshotUseCase;
+import com.qsp.portfolio.application.PositionPnLInterpretationUseCase;
 import com.qsp.portfolio.application.PortfolioStore;
 import com.qsp.portfolio.application.PositionApplicationUseCase;
 import com.qsp.portfolio.application.PortfolioFillSettlementUseCase;
@@ -13,6 +14,7 @@ import com.qsp.portfolio.application.CapitalClaimUseCase;
 import com.qsp.portfolio.api.PositionCapacityAuthority;
 import com.qsp.portfolio.api.PortfolioFillSettlements;
 import com.qsp.portfolio.api.PortfolioEntryFinalizations;
+import com.qsp.portfolio.api.PositionPnLInterpretations;
 import java.util.OptionalInt;
 import org.jooq.DSLContext;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -24,6 +26,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "spring.datasource.url")
 class PortfolioPersistenceConfiguration {
+    @Bean PositionPnLInterpretations positionPnLInterpretations() {
+        return new PositionPnLInterpretationUseCase();
+    }
     @Bean JooqPortfolioRepository portfolioRepository(DSLContext dsl) {
         return new JooqPortfolioRepository(dsl);
     }

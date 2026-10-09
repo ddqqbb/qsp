@@ -1,5 +1,7 @@
 # QSP Risk Register
 
+M4-W07-B01 boundary (2026-10-09): W06 is Human post-merge ACCEPTED. Issue #42 reads existing settled costs and realized PnL only; incomplete Fill, fee, authority, stale exit and Order evidence remain explicit non-READY. W07-B02 is NOT_STARTED / PLANNED and retains unresolved return precision/threshold, historical TradeRecord evidence and migration, fee estimation configuration authority/version, time-consistent valuation and READY contract. M3-PORTFOLIO-01 and M4-CAPACITY-01 stay OPEN; B01 does not close them.
+
 Historical M3-W04-B02 note (2026-10-05; superseded by the M3 risk table below): M3-SIGNAL-01 was OPEN pending W08 integration. B02 persisted historical mathematical edges with `recovery=true` and returned `freshEdge=false`; at that time no Decision or Trading consumer existed, and the future W08 consumer had to use only fresh accepted edges as Live triggers. W08 is now Human ACCEPTED, and the current M3-SIGNAL-01 state is CLOSED as recorded in the table.
 
 M3-W04-B01 verification note (2026-10-05): restricted `./mvnw test` and `./mvnw verify` each had 1 failure/18 errors from local socket/Mockito restrictions while Signal and W01–W03 tests passed. Current-user rerun was rejected twice before execution by automatic approval review due to selected model capacity. Full `test`/`verify` remain unverified; keep this as an environment blocker for B01 review, without weakening host security.

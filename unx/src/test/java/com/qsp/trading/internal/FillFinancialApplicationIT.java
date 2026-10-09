@@ -16,6 +16,8 @@ import com.qsp.portfolio.internal.JooqCapitalClaimRepository;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import com.qsp.trading.application.*;
 import com.qsp.trading.domain.*;
+import com.qsp.trading.api.PositionFinancialQueries;
+import com.qsp.trading.api.PositionFinancialReadiness.Reason;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -50,6 +52,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     @Autowired PortfolioQueries portfolioQueries;
     @Autowired DSLContext dsl;
     @Autowired PlatformTransactionManager manager;
+    @Autowired PositionFinancialQueries financialQueries;
 
     private static BigDecimal d(String value) { return new BigDecimal(value); }
     private <R> R tx(java.util.function.Supplier<R> work) {
@@ -167,6 +170,131 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
         return observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(4),
                 OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
+    }
+
+    @Test void readOnlyPnLUsesAppliedW06FactsAndSeparatesExecutionCompleteness() {
+        Order entry = entryOrder("1");
+        Fill buyA = fill(entry, "read-buy-a", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
+        Fill buyB = fill(entry, "read-buy-b", "0.5", "50", quoteFee("0.05"), T.plusSeconds(2));
+        var apply = service();
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, apply.apply(buyA.fillId()).status());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, apply.apply(buyB.fillId()).status());
+        var first = financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow();
+        equal("50.1", first.appliedPnL().orElseThrow().acquisitionCost());
+        equal("50.1", first.appliedPnL().orElseThrow().remainingCostBasis());
+        equal("0", first.appliedPnL().orElseThrow().appliedRealizedPnL());
+        assertFalse(first.ready());
+        assertEquals(java.util.Set.of(Reason.INCOMPLETE_EXECUTION_FACTS), first.reasons());
+        Order ack = acknowledged(entry);
+        Order filled = observed(ack, OrderStatus.FILLED, "1", "50", T.plusSeconds(5),
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
+        assertEquals(EntryOrderFinalizationResult.Status.FINALIZED,
+                apply.finalizeEntryOrder(filled.orderId()).status());
+        assertTrue(financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow().ready());
+
+        Order exit = exitOrder(entry);
+        Fill sellA = fill(exit, "read-sell-a", "0.4", "60", quoteFee("0.02"), T.plusSeconds(211));
+        Fill sellB = fill(exit, "read-sell-b", "0.6", "40", quoteFee("0"), T.plusSeconds(212));
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(sellA.fillId()).status());
+        var partial = financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow();
+        equal("30.06", partial.appliedPnL().orElseThrow().remainingCostBasis());
+        equal("20.04", partial.appliedPnL().orElseThrow().releasedCostBasisToDate());
+        equal("3.94", partial.appliedPnL().orElseThrow().appliedRealizedPnL());
+        assertEquals(java.util.Set.of(Reason.INCOMPLETE_EXECUTION_FACTS), partial.reasons());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(sellB.fillId()).status());
+        var closed = financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow();
+        equal("0", closed.appliedPnL().orElseThrow().remainingCostBasis());
+        equal("-2.12", closed.appliedPnL().orElseThrow().appliedRealizedPnL());
+        assertFalse(closed.ready());
+        Order exitSubmitting = observed(exit, OrderStatus.SUBMITTING, "0", "0",
+                T.plusSeconds(213), OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
+                ReconciliationReason.NONE);
+        Order exitAck = observed(exitSubmitting, OrderStatus.SUBMITTED, "0", "0",
+                T.plusSeconds(214), OrderObservation.Provenance.EXTERNAL_ACK,
+                ReconciliationReason.NONE);
+        observed(exitAck, OrderStatus.FILLED, "1", "48", T.plusSeconds(230),
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
+        var complete = financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow();
+        assertTrue(complete.ready());
+        assertEquals(complete, financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow());
+        assertEquals(complete, new PositionFinancialQueryUseCase(portfolioQueries, positionQueries,
+                new com.qsp.portfolio.application.PositionPnLInterpretationUseCase(),
+                new JooqPositionFinancialEvidenceStore(dsl), manager)
+                .byPosition(entry.portfolioId(), entry.positionId()).orElseThrow());
+        assertTrue(financialQueries.byPosition(UUID.randomUUID(), entry.positionId()).isEmpty());
+    }
+
+    @Test void readOnlyReadinessRetainsConcurrentFeeAndAuthorityReasons() {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "read-entry", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill pending = fill(exit, "read-pending", "0.2", "60",
+                pendingFee("BNB", "0.01"), T.plusSeconds(211));
+        Fill unavailable = fill(exit, "read-unavailable", "0.2", "60",
+                new FeeFact(d("0.01"), "BNB", "USDT", null,
+                        FeeConversionStatus.UNAVAILABLE, null, null, null), T.plusSeconds(212));
+        Fill baseFee = fill(exit, "read-base-fee", "0.2", "60",
+                convertedFee("BTC", "0.001", "60", T.plusSeconds(212)), T.plusSeconds(213));
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_FEE_VALUATION,
+                later.apply(pending.fillId()).status());
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_FEE_VALUATION,
+                later.apply(unavailable.fillId()).status());
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_AUTHORITY,
+                later.apply(baseFee.fillId()).status());
+        var read = financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow();
+        equal("0", read.appliedPnL().orElseThrow().appliedRealizedPnL());
+        assertFalse(read.ready());
+        assertEquals(java.util.Set.of(Reason.PENDING_FEE_VALUATION, Reason.PENDING_AUTHORITY,
+                Reason.INCOMPLETE_EXECUTION_FACTS), read.reasons());
+        assertEquals(read, financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow());
+    }
+
+    @Test void concurrentReadNeverCombinesUncommittedPositionAndFillApplication() throws Exception {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "consistent-buy", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "consistent-sell", "0.4", "60", quoteFee("0"), T.plusSeconds(211));
+        var reached = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var paused = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, stage -> {
+            if (stage == FillApplicationStageObserver.Stage.PORTFOLIO_SETTLED) {
+                reached.countDown();
+                try { release.await(); }
+                catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(interrupted);
+                }
+            }
+        });
+        try (var pool = Executors.newSingleThreadExecutor()) {
+            var pending = pool.submit(() -> paused.apply(sell.fillId()));
+            assertTrue(reached.await(10, java.util.concurrent.TimeUnit.SECONDS));
+            try {
+                var beforeCommit = financialQueries.byPosition(entry.portfolioId(),
+                        entry.positionId()).orElseThrow();
+                equal("50", beforeCommit.appliedPnL().orElseThrow().remainingCostBasis());
+                equal("0", beforeCommit.appliedPnL().orElseThrow().appliedRealizedPnL());
+                assertTrue(beforeCommit.reasons().contains(Reason.INCOMPLETE_EXECUTION_FACTS));
+            } finally {
+                release.countDown();
+            }
+            assertEquals(FillFinancialApplicationResult.Status.APPLIED,
+                    pending.get(10, java.util.concurrent.TimeUnit.SECONDS).status());
+        }
+        var afterCommit = financialQueries.byPosition(entry.portfolioId(), entry.positionId())
+                .orElseThrow();
+        equal("30", afterCommit.appliedPnL().orElseThrow().remainingCostBasis());
+        equal("4", afterCommit.appliedPnL().orElseThrow().appliedRealizedPnL());
     }
 
     @Test void concurrentReplayRestartAndDistinctBuysKeepOneEconomicEffectPerFill() throws Exception {
@@ -426,6 +554,11 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(a.orderId(), oldFlow.get(1, UUID.class));
         equal("0.6", oldFlow.get(2, BigDecimal.class));
         equal("0.6", oldFlow.get(3, BigDecimal.class));
+        var readiness = financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow();
+        assertTrue(readiness.reasons().contains(Reason.STALE_EXIT_FLOW));
+        assertTrue(readiness.reasons().contains(Reason.INCOMPLETE_EXECUTION_FACTS));
+        equal("12", readiness.appliedPnL().orElseThrow().appliedRealizedPnL());
+        assertFalse(readiness.ready());
     }
 
     @Test void convertedThirdAssetFeeUsesPersistedQuoteValuation() {
