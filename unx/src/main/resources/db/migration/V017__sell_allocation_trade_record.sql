@@ -77,6 +77,25 @@ CREATE TRIGGER sell_allocation_immutable BEFORE UPDATE OR DELETE ON sell_allocat
 CREATE TRIGGER trade_record_immutable BEFORE UPDATE OR DELETE ON trade_record
     FOR EACH ROW EXECUTE FUNCTION sell_audit_immutable();
 
+-- An audit pair is original settlement evidence only when it is inserted before
+-- the same Fill first becomes APPLIED. V016 already makes an APPLIED application
+-- immutable, so a grandfathered legacy Fill cannot be returned to a pending state.
+-- Row locking also serializes a direct insert racing the APPLIED transition.
+CREATE FUNCTION sell_audit_original_application() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE application_state VARCHAR(32);
+BEGIN
+    SELECT state INTO application_state FROM fill_financial_application
+        WHERE fill_id = NEW.fill_id FOR UPDATE;
+    IF application_state IS NULL OR application_state = 'APPLIED' THEN
+        RAISE EXCEPTION 'SELL audit must precede the original APPLIED transition';
+    END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER sell_allocation_original_application BEFORE INSERT ON sell_allocation_evidence
+    FOR EACH ROW EXECUTE FUNCTION sell_audit_original_application();
+CREATE TRIGGER trade_record_original_application BEFORE INSERT ON trade_record
+    FOR EACH ROW EXECUTE FUNCTION sell_audit_original_application();
+
 -- Exact rational comparison verifies the Java return policy without SQL division rounding.
 CREATE FUNCTION sell_return_rate_matches(profit NUMERIC, cost NUMERIC, rate NUMERIC)
 RETURNS BOOLEAN LANGUAGE plpgsql IMMUTABLE AS $$
