@@ -2,8 +2,8 @@
 
 > **Project**: Quant Strategy Platform（QSP / 量化策略平台）
 > **Document Type**: Codex Executable Milestone Specification
-> **Version**: v1.3（候选；待 Issue #44 Human Review、人工合并及准确 main 双门 CI）
-> **Revision scope**: SPEC-M4-W07-B02-FIN-01 / Issue #44；在已验收 v1.2 上仅为 W07-B02 增加 QSP-05F v1.2 §149–152 的实施依赖、Requirement IDs 与验收向量。v1.1 G1–G3、v1.2 平均价 MathContext、原 REQ-001–054 及 W06 已验收实现不变；旧版本保留。本候选不授权 B02 实施，收益率数值选项及估费配置来源须 Human 明确选定。
+> **Version**: v1.3（候选；待 PR #45 新 HEAD Human Re-Review、人工合并及准确 main 双门 CI）
+> **Revision scope**: SPEC-M4-W07-B02-FIN-01 / Issue #44；在已验收 v1.2 上仅为 W07-B02 增加 QSP-05F v1.2 §149–152 的实施依赖、Requirement IDs 与验收向量。v1.1 G1–G3、v1.2 平均价 MathContext、原 REQ-001–054 及 W06 已验收实现不变；旧版本保留。Issue #44 [Human Direction](https://github.com/ddqqbb/qsp/issues/44#issuecomment-6084902564) 已批准 A/B/C/D 财务方向；本候选仍须 PR #45 Human Re-Review、人工合并及准确 main CI 才可生效，不授权 B02 实施。
 > **Milestone**: `M4 — Portfolio / Trading Core`
 > **Repository**: `qsp/`
 > **Backend**: `unx/`
@@ -3353,7 +3353,7 @@ Original AcquisitionCost
 
 建立未实现收益与Equity。
 
-W07-B02 的新增约束与实施前置门槛见本候选 §431–434 及 QSP-05F v1.2 §149–152；在 Human 明确选择未决数值/配置条款、正式规格经 Review/merge/main CI 生效之前，B02 保持 `NOT_STARTED / PLANNED`。§189–204 的原有公式与身份合同继续适用。
+W07-B02 的新增约束与实施前置门槛见本候选 §431–434 及 QSP-05F v1.2 §149–152；Issue #44 Human Direction 已批准四项金融裁决，但正式规格仍须同一 PR 新 HEAD Re-Review、人工合并、准确 main CI，以及独立 B02 实施授权。在这些门禁前 B02 保持 `NOT_STARTED / PLANNED`；缺估费 issuer 按 §151 非 READY。§189–204 的原有公式与身份合同继续适用。
 
 ---
 
@@ -5988,17 +5988,17 @@ QSP-15G-REQ-054 gross averageEntryPrice for an OPEN Position must be recomputed 
 
 QSP-15G-REQ-055 positive-cost profit threshold eligibility must use exact PnL versus cost-times-decimal-threshold with inclusive equality, independently of any rounded displayed/stored rate; missing or invalid operands must fail closed
 
-QSP-15G-REQ-056 realized, unrealized, full-Position and TradeRecord rates must share the QSP-05F v1.2 §149 numerator/denominator and selected versioned representation policy, including finite/infinite division, zero-cost, negative-profit, NUMERIC/restart semantics; the policy's open numerical choice blocks B02 implementation until Human approval
+QSP-15G-REQ-056 realized, unrealized, full-Position and TradeRecord rates must use their distinct QSP-05F v1.2 §149 numerators/denominators under one versioned policy: exact terminating decimal quotient; otherwise MathContext(18, HALF_EVEN) significant-digit result; positive denominator, valid negative profit, unconstrained NUMERIC with no second rounding, exact source amounts and restart-stable policy provenance
 
-QSP-15G-REQ-057 one canonical APPLIED SELL Fill allocation must have one immutable, identity-bound per-Fill allocation evidence and at most one TradeRecord formed in the W06 economic transaction, with no second cost release, realized-PnL increment or capital credit
+QSP-15G-REQ-057 each future canonical APPLIED SELL Fill allocation must have exactly one immutable, identity-bound per-Fill allocation evidence and final TradeRecord in the W06 economic transaction, with atomic rollback, uniqueness and no second cost release, realized-PnL increment or capital credit
 
-QSP-15G-REQ-058 V016 historical APPLIED SELL must undergo read-only evidence audit before any idempotent audit-only TradeRecord backfill; unverifiable allocation/order/fee history remains an explicit coverage gap without fabricated final records or extra economics
+QSP-15G-REQ-058 V016 historical APPLIED SELL must undergo read-only evidence audit before any idempotent audit-only TradeRecord backfill; unverifiable allocation/order/fee history remains UNPROVEN_LEGACY with exact identity/count coverage and fail-closed history-dependent outputs, without fabricated records or extra economics; proven B01 cumulative facts retain their own readiness
 
-QSP-15G-REQ-059 ExitFeeEstimationPolicy must consume a trusted immutable, versioned, mode/run/time-applicable fee configuration and record that version with estimates; missing/conflicting authority is non-READY, and actual Fill fees remain the sole realized-PnL authority
+QSP-15G-REQ-059 Portfolio-owned ExitFeeEstimationPolicy may consume only allowlisted, auditable Paper/Backtest/Shadow run-frozen issuer-verified quote-fee snapshots with immutable ID/version/hash, scope and effective time; exact quote-gross-times-rate multiplication needs no rounding, while absent issuer, conflict or unapproved asset conversion is PENDING_EXIT_FEE_ESTIMATE; actual Fill fee alone governs realized PnL
 
-QSP-15G-REQ-060 formal valuation must require explicit valuationAsOf and a market.api-provided accepted CLOSED Kline whose close and acceptance times are no later than asOf; late backfill and future data must not enter the old asOf view
+QSP-15G-REQ-060 formal valuation must require explicit UTC valuationAsOf and market.api-provided sourced CLOSED Kline whose closeTime and immutable firstAcceptedClosedAt are each no later than asOf; late backfill, OPEN, gaps, uncertain provenance and future data must not enter the old asOf view
 
-QSP-15G-REQ-061 current-ledger-at-market-boundary and historical point-in-time valuation must be distinct; without a provable historical economic ledger, historical valuation is unavailable, and all applicable current Portfolio/Position/Market/fee inputs must form one version-consistent snapshot
+QSP-15G-REQ-061 CURRENT_LEDGER_AT_MARKET_BOUNDARY and HISTORICAL_POINT_IN_TIME valuation must be distinct; without a provable historical economic ledger, historical valuation returns HISTORICAL_LEDGER_UNAVAILABLE, while all applicable current Portfolio/Position/Market/fee inputs must form one version-consistent snapshot with distinct ledger capture time and Market asOf
 
 QSP-15G-REQ-062 B01 financial settlement readiness, B02 market valuation readiness, Portfolio aggregation readiness and TradeRecord historical audit coverage must have separate scopes with coexisting reasons; unknown unrealized PnL/Equity cannot be replaced with zero or partial READY aggregation
 
@@ -7337,9 +7337,9 @@ M4 才真正达到让 M5 Paper Trading End-to-End 安全接入 ExecutionGateway 
 
 ---
 
-# 431. SPEC-M4-W07-B02-FIN-01 — Versioned Entry Gate（Issue #44 候选）
+# 431. SPEC-M4-W07-B02-FIN-01 — Versioned Entry Gate（Issue #44 Human 裁决候选）
 
-本 §431–434 只把 QSP-05F v1.2 §149–152 转换为 M4-W07-B02 的有界交付与验收要求，不在 Execution Spec 建立第二份金融政策。QSP-INDEX v1.2 仍是本 SPEC PR 审核期间的现行导航；本候选 QSP-15G v1.3/05F v1.2/INDEX v1.3 仅在 Human Review PASS、人工合并及准确 main backend/frontend 双门 CI 后可能成为现行版本。即使该门通过，§149 的收益率表示策略与 §151 的具体受控配置源仍须 Human 明确批准，未决时 B02 不得开始业务实施。
+本 §431–434 只把 QSP-05F v1.2 §149–152 转换为 M4-W07-B02 的有界交付与验收要求，不在 Execution Spec 建立第二份金融政策。[Human Direction 6084902564](https://github.com/ddqqbb/qsp/issues/44#issuecomment-6084902564) 已批准收益率策略、历史覆盖限制、运行级费用来源边界和两种估值语义；原 [Review 5472626750](https://github.com/ddqqbb/qsp/pull/45#pullrequestreview-5472626750) 的 `HUMAN_DIRECTION_REQUIRED` 保留为旧 HEAD 审查历史。QSP-INDEX v1.2 仍是本 SPEC PR 审核期间的现行导航；本候选 QSP-15G v1.3/05F v1.2/INDEX v1.3 仅在新 HEAD Human Re-Review PASS、人工合并及准确 main backend/frontend 双门 CI 后可能成为现行版本。受控退出估费 issuer 当前未实现，缺源结果 `PENDING_EXIT_FEE_ESTIMATE`；此受限合同可验收，不能被解释为已有可用 provider 或 B02 授权。
 
 前置状态：M4-W06 和 M4-W07-B01 已获 Human ACCEPTED；M4-W07/M4 IN_PROGRESS；B02 NOT_STARTED/PLANNED；M3-PORTFOLIO-01、M4-CAPACITY-01 OPEN。本 SPEC Batch 只交付三份候选规格、必要导航/tracking 与验证证据。不得修改 Java、SQL、Flyway、jOOQ、V016、真实历史数据，或启动 W08/W09/M5/Live。
 
@@ -7349,12 +7349,12 @@ M4 才真正达到让 M5 Paper Trading End-to-End 安全接入 ExecutionGateway 
 
 | REQ | 直接规范权威 | 进入 B02 的可审核合同 | 不得假设 |
 |---|---|---|---|
-| 055–056 | QSP-05F v1.2 §149；既有 §3、§30、§40–41、§98 | 正成本精确阈值比较；Human 选定无限商/存储/显示策略后统一所有 rate | W06 的 24 位或平均价 34 位可复用 |
+| 055–056 | QSP-05F v1.2 §149；既有 §3、§30、§40–41、§98 | 正成本精确阈值比较；有限商精确，无限商 18 位有效数字 HALF_EVEN；NUMERIC 不二次舍入，UI 百分数仅展示 | W06 的 24 位或平均价 34 位可复用 |
 | 057–058 | QSP-05F v1.2 §150；既有 §78–81、§111–113；QSP-05D v1.1 §33.1 | 新 SELL 同事务唯一证据/TradeRecord；旧 V016 先只读审计，充分证据才可审计补记 | 当前累计 Position 可倒推逐笔历史，或补记可再入账 |
-| 059 | QSP-05F v1.2 §151；既有 §27–29 | `portfolio` policy 接受受控冻结的运行费用版本，随估值保存来源/适用时点 | StrategyConfigSnapshot 已有费率，或估算可覆盖真实 Fill fee |
+| 059 | QSP-05F v1.2 §151；既有 §27–29 | `portfolio` policy 只接受受控签发的 Paper/Backtest/Shadow 运行冻结费用版本；报价币种比例精确乘法；当前无 issuer 时非 READY | StrategyConfigSnapshot 已有费率，Trading 的已发生 Fill fixture 就是估费 issuer，或跨币种转换获准 |
 | 060–062 | QSP-05F v1.2 §152；既有 §25–34、§75–77；本文件 §§189–200、284、287、289–290 | Market public CLOSED point-in-time 证据；同版 Position/Portfolio/fee 快照；分层 READY | 当前账本等于旧时点账本，或一个已结算 Position 代表整个 Portfolio READY |
 
-后续 B02 Task Packet 必须按上述顺序做入口核验：正式版本生效与 Human 数值/配置裁决 → 旧 APPLIED 只读审计及覆盖基线 → 当前 Market/Position/Portfolio/fee 证据合同 → 前向新 SELL 逐笔持久证据及估值/聚合 → PostgreSQL/重启/并发与 L3。若实际实施跨越一个可审核 Batch，须在 Human 授权下拆分 B02 实施 Batches，不得借本 SPEC PR 提前实施。只有后续实现验收才可能推进 M3-PORTFOLIO-01；本 SPEC 不关闭任何 OPEN 风险。
+后续 B02 Task Packet 必须按上述顺序做入口核验：候选正式版本通过 Re-Review/合并/准确 main CI，并取得独立 B02 实施授权 → 旧 APPLIED 只读审计及覆盖基线 → 当前 Market/Position/Portfolio/fee 证据合同（缺可信估费源须以非 READY 验证）→ 前向新 SELL 逐笔持久证据及受限估值/聚合 → PostgreSQL/重启/并发与 L3。若实际实施跨越一个可审核 Batch，须在 Human 授权下拆分 B02 实施 Batches，不得借本 SPEC PR 提前实施。只有后续实现验收才可能推进 M3-PORTFOLIO-01；本 SPEC 不关闭任何 OPEN 风险。
 
 ---
 
@@ -7362,20 +7362,20 @@ M4 才真正达到让 M5 Paper Trading End-to-End 安全接入 ExecutionGateway 
 
 | 向量 | 对应 REQ | PostgreSQL/重启/并发必须证明 |
 |---|---|---|
-| `P=1,C=100,T=.01` 等于；`P=.9999999999999999995` 略低；`P=1.0000000000000000005` 略高 | 055–056 | 同一精确比较在率展示进位、数据库重读及重启后不翻转；负 P 合法，零/负/缺失 C 非 READY；有限 `1/4` 精确，无限 `1/3` 待 Human 所选策略；高低数量级不溢出/下溢为资格 |
+| `P=1,C=100,T=.01` 等于；`P=.9999999999999999995` 略低；`P=1.0000000000000000005` 略高；`C=3,T=.01,P=.03±1E-40` 无限商同表示、不同资格 | 055–056 | 精确比较在展示、NUMERIC 重读及重启后不翻转；负 P 合法，零/负/缺失 C 非 READY；`1/4` 精确，`1/3=0.333333333333333333`，无限商 HALF_EVEN 中点两侧/跨指数进位及高低数量级依 05F §149 向量 |
 | 一个规范 SELL Fill 两次及 100 并发重复；新 Fill 在记录写入前/后抛错 | 057 | 唯一 TradeRecord、一次 W06 经济结算；失败全回滚；Position/Portfolio/Fill/APPLIED/TradeRecord 同事务，不存在半个 settlement |
-| 历史 APPLIED 逐笔原始金额/顺序/fee 全证；缺任一证据；同时间戳无法证明顺序；重复补记及冲突 | 058 | 只读审计先行；仅全证且守恒者可补；其他为 UNPROVEN_LEGACY，查询显式缺口；补记前后资本、成本、realizedPnL、Position/Portfolio revision 不变 |
-| 同 runScope 在估费 v1→v2 后重放；生效区间端点；来源缺失/冲突 | 059 | 同 asOf 仍用原冻结版本；冲突/缺失非 READY；无半冻结配置；实际 Fill fee 与估计不同时 realized 只用实际值 |
-| candle close 早于 asOf、晚接受；事后补数；OPEN、未来 CLOSED；gap/conflict | 060 | 旧 asOf 只取当时已接受 CLOSED，晚到/补数不可反向改变；缺权威非 READY、不补零 |
-| 两 Position 在读取中间被另一事务修改；CLOSED、PENDING_EXIT 残量；历史账本不可得 | 061–062 | 一次聚合只有同版 revision 与费用/Market 身份；混合版本失败或重取；CLOSED 不估、残量仍估；历史请求明确 UNAVAILABLE，不用当前账本冒充 |
+| 历史 APPLIED 逐笔原始金额/顺序/fee 全证；缺任一证据；同时间戳无法证明顺序；重复补记及冲突；三笔中仅两笔可证明 | 058 | 只读审计先行；仅全证且守恒者可补；其他为 UNPROVEN_LEGACY，身份计数 `3=2+1` 且依赖完整历史的输出非 READY；补记前后资本、成本、realizedPnL、Position/Portfolio revision 不变 |
+| 同 runScope 在估费 v1→v2 后重放；`80.125×0.00125=0.10015625`；生效区间端点；伪 issuer、来源缺失/冲突、base/第三币种换汇 | 059 | 同 asOf 仍用原冻结版本及精确报价币种乘法；其他非 READY；无半冻结配置；当前无可用估费 issuer 不得假称 READY；实际 Fill fee 与估计不同时 realized 只用实际值 |
+| `asOf=10:00Z`，`close=09:59:59Z` 且首次接受 `10:00:01Z`；事后补数；OPEN、未来 CLOSED；gap/conflict | 060 | 旧 asOf 只取 close 与首次接受均不晚于边界的 CLOSED，晚到/补数不可反向改变；缺权威非 READY、不补零 |
+| 两 Position 在读取中间被另一事务修改或集合变化；CLOSED、PENDING_EXIT 残量；历史账本不可得 | 061–062 | 一次聚合只有完整同版 revision 集合与费用/Market 身份，记录独立账本捕获时点；混合版本失败或全量重取；CLOSED 不估、残量仍估；历史请求明确 UNAVAILABLE，不用当前账本冒充 |
 | 一 Position fee 未定、另一无 Market、旧 TradeRecord 缺口 | 062 | 多原因同时保留；已证明 realized 可单列；Portfolio unrealized/total/equity 不以零或部分和标 READY；TradeRecord 覆盖状态独立 |
 
-向量是**规范待实现验收合同**，不是本规格 PR 已执行的业务测试。独立数学检查只证明精确阈值等价与候选表示差异；真实 PostgreSQL 事务/迁移/并发验证属于将来 B02 实施。
+向量是**规范待实现验收合同**，不是本规格 PR 已执行的业务测试。独立数学检查只证明精确阈值与已批准的 rate/quote-fee 数值策略；真实 PostgreSQL 事务/迁移/并发验证属于将来 B02 实施。
 
 ---
 
-# 434. Human Review Decisions and Stop Conditions
+# 434. Human Decisions Recorded and Remaining Stop Conditions
 
-Human 必须在 B02 入口前确认：① QSP-05F v1.2 §149 的 rate 非终止商计算/存储位数和舍入模式，以及 UI 展示精度；② §151 中受控执行运行费配置的实际 owner、冻结凭据和独立费率换算精度；③ §150 历史证据审计后的覆盖缺口处置是否满足 B02 验收；④ §152 的 Market public 接受时点证据与当前/历史估值范围。这些未决项不得由 Codex 依惯例填默认值。
+Issue #44 [Human Direction](https://github.com/ddqqbb/qsp/issues/44#issuecomment-6084902564) 已确认：① §149 有限商精确、无限商 `MathContext(18, HALF_EVEN)`，无二次 NUMERIC 舍入，阈值精确金额比较；② §150 接受披露的 `UNPROVEN_LEGACY` 历史覆盖限制及审计先行；③ §151 只认可受控 Paper/Backtest/Shadow 冻结运行快照、报价币种精确比例乘法，其他转换非 READY；④ §152 两种估值语义、CLOSED 的关闭与首次接受双时间门和版本一致快照。以上不再作为未决财务政策。尚缺的实际估费 issuer/provider 是**实现输入的可用性缺口**，有明文 fail-closed 行为；未来若要提供来源或跨币种换算，须另行受控审查。B02 业务 Issue/实施尚未获授权。
 
 发现 05B/05D/05F/15G 等现行正式规格存在真正互斥要求时，按 `SPEC_CONFLICT` 停止受影响工作并给出准确引用；不能在本候选里暗改已验收 G1/G2/G3、平均价或 QSP-00。只有 Human 批准候选版本、人工合并及准确 main CI 后，INDEX 才能选择新版本；SPEC PR 自身最多 `COMPLETED_READY_FOR_REVIEW`，M4-W07-B02 仍 `NOT_STARTED / PLANNED`。

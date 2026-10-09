@@ -2,14 +2,14 @@
 
 > **Project**: Quant Strategy Platform（QSP / 量化策略平台）
 > **Document Type**: Canonical Documentation Index / Codex Navigation Guide
-> **Version**: v1.3（候选；待 Issue #44 Human Review、人工合并及准确 main 双门 CI）
+> **Version**: v1.3（候选；待 PR #45 新 HEAD Human Re-Review、人工合并及准确 main 双门 CI）
 > **Repository**: `qsp/`
 > **Frontend**: `unm/`
 > **Backend**: `unx/`
 > **Java Root Package**: `com.qsp`
 > **Purpose**: 将 QSP 当前全部正式设计规范、治理规范、前端规范和 M0–M16 实施规格收口为一份可供 Human 与 Codex 使用的总导航；明确版本优先级、文档职责、Milestone 阅读范围、Codex 最小上下文加载策略、冲突处理方式和实施顺序。
 > **Important**: 本文件是导航文档，不新增业务语义，不覆盖任何正式规格。
-> **Revision scope**: SPEC-M4-W07-B02-FIN-01 / Issue #44；仅候选选择 05F v1.2、15G v1.3 和本 INDEX v1.3，保留 05B/05D v1.1、其余正式规格 v1.0。旧版本保留；未过 Human Review、人工合并和准确 main 双门 CI 前，INDEX v1.2 仍现行。本 INDEX 不批准 W07-B02 实施或未决收益率/估费数值政策。
+> **Revision scope**: SPEC-M4-W07-B02-FIN-01 / Issue #44；仅候选选择 05F v1.2、15G v1.3 和本 INDEX v1.3，保留 05B/05D v1.1、其余正式规格 v1.0。旧版本保留；[Human Direction 6084902564](https://github.com/ddqqbb/qsp/issues/44#issuecomment-6084902564) 已批准 A/B/C/D 金融方向，但同一 PR #45 的新 HEAD 尚待 Human Re-Review、人工合并和准确 main 双门 CI，故 INDEX v1.2 仍现行。本 INDEX 不批准 W07-B02 业务实施；无受控估费来源及不支持的跨币种转换按 05F §151 保持非 READY。
 > **Canonical count**: 98 个正式 Document ID + 1 个 INDEX ID = 99 个逻辑文档；物理 QSP 文件数为 109（此前 106 + 本 Issue 的 3 个候选新版本），历史版本不新增逻辑 Document ID。早期对话草稿仍非 Canonical。
 
 ---
@@ -177,7 +177,7 @@ QSP-00～QSP-15S 其余 94 个 Document ID = v1.0
 QSP-INDEX = v1.3
 ```
 
-同一 Document ID 的旧版本留作历史，不与选定新版本同时承担本修订范围的现行权威。QSP-00 v1.0、QSP-05B/05D v1.1 及 05F v1.1 §16.1 G1、G2/G3、15G v1.2 平均价政策均不变；新 §149 的收益率表示选项不得继承 24 位成本或 34 位平均价规则。M4-W06 与 M4-W07-B01 已 Human ACCEPTED；M4-W07-B02 仍 `NOT_STARTED / PLANNED`。本 INDEX 候选版本即使通过门禁，也不自动裁定 QSP-05F v1.2 §149 的非终止收益率表示和 §151 的具体受控估费配置来源，二者须 Human 再次明确确认后方可作为 B02 实施入口。
+同一 Document ID 的旧版本留作历史，不与选定新版本同时承担本修订范围的现行权威。QSP-00 v1.0、QSP-05B/05D v1.1 及 05F v1.1 §16.1 G1、G2/G3、15G v1.2 平均价政策均不变；新 §149 的 18 位有效数字只用于无限收益率商，不继承 24 位成本或 34 位平均价规则。M4-W06 与 M4-W07-B01 已 Human ACCEPTED；M4-W07-B02 仍 `NOT_STARTED / PLANNED`。本 INDEX 候选版本即使通过门禁，也不提供现成的 §151 受控估费 issuer/provider；缺源时非 READY，B02 仍须独立实施授权。
 
 当前 Canonical 序列从以下文件开始：
 
@@ -1844,7 +1844,7 @@ mark the new version canonical within its revision scope after the review/merge/
 update this INDEX
 ```
 
-本次受控候选修订仅限 Issue #44 明列的 05F、15G 及本 INDEX；不使任何早期对话草稿获得权威，也不改写 Issue #36/#38 已验收的金融/平均价政策。B02 的未决数值与估费来源仍等待 Human 裁决。
+本次受控候选修订仅限 Issue #44 明列的 05F、15G 及本 INDEX；不使任何早期对话草稿获得权威，也不改写 Issue #36/#38 已验收的金融/平均价政策。A/B/C/D 已获 Issue #44 Human Direction 批准；PR #45 尚须 Human Re-Review、人工合并和准确 main CI。B02 另需独立实施授权，缺可验证估费 issuer 时按正式候选规则非 READY，不能把缺源说成仍待决定的数值政策。
 
 ---
 

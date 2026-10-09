@@ -5,8 +5,8 @@
 > **Capability**: PnL / Profit Eligibility / Exit Policy
 > **Backend**: `unx`
 > **Java Root Package**: `com.qsp`
-> **Document Version**: v1.2（候选；待 Issue #44 Human Review、人工合并及准确 main 双门 CI）
-> **Revision scope**: SPEC-M4-W07-B02-FIN-01 / Issue #44；仅在已验收 v1.1 上补充 W07-B02 收益率/阈值、逐笔 TradeRecord、估算退出费及 point-in-time 估值/READY 合同。§16.1 G1、SELL 基础资产手续费 G2、§13/05D §33.1 G3 原样保留；v1.0/v1.1 均留作历史。本候选版本不授权业务实施，§149 的收益率表示选项须 Human 明确选定后才能解锁 B02。
+> **Document Version**: v1.2（候选；待 PR #45 新 HEAD Human Re-Review、人工合并及准确 main 双门 CI）
+> **Revision scope**: SPEC-M4-W07-B02-FIN-01 / Issue #44；仅在已验收 v1.1 上补充 W07-B02 收益率/阈值、逐笔 TradeRecord、估算退出费及 point-in-time 估值/READY 合同。§16.1 G1、SELL 基础资产手续费 G2、§13/05D §33.1 G3 原样保留；v1.0/v1.1 均留作历史。本候选按 [Human Direction 6084902564](https://github.com/ddqqbb/qsp/issues/44#issuecomment-6084902564) 定稿四项金融裁决，仍须同一 PR #45 的 Human Re-Review、人工合并和准确 main CI 方可成为 Canonical；不授权 B02 业务实施。
 > **Document Type**: Codex Development Specification
 > **Prerequisites**:
 > - `QSP-00-开发总基线-v1.0.md`
@@ -3079,75 +3079,90 @@ Fill + Fee
 
 ---
 
-# 149. W07-B02 Return Authority and Threshold Boundary（Issue #44 候选）
+# 149. W07-B02 Return Authority and Threshold Boundary（Issue #44 Human 裁决候选）
 
 本节只扩展 §3、§30、§40–41、§98–100，不变更 §16.1 的部分 SELL 成本除法或 QSP-05B §24 的平均价。金额、分母及阈值均为精确 `BigDecimal`/`NUMERIC` 十进制值；有限商精确保存数值，不作二次舍入。非终止商不得直接执行无策略的 `BigDecimal.divide`，亦不得自动继承成本的 scale 24 或平均价的 34 有效位。
 
-三类比率的分子/分母分别为：已实现逐笔 `realizedPnL / releasedCostBasis`；未实现 `unrealizedPnL / remainingCostBasis`；TradeRecord `realizedPnL / releasedCostBasis`，与同一 allocation 的已实现率相同。完整 Position 的 `NetProfitRate` 依 §3 以原始 `AcquisitionCost` 为分母；任何 Position 聚合不得把不同分母的逐笔 rate 相加或平均。负利润产生负 rate，是正常结果。正成本是执行比例计算与阈值判定的前置条件；零/负/缺失/不一致分母均为不可计算、非 READY，不得以零、无穷大或默认正收益率代替。W06 对零成本 SELL 的既有阻断继续成立。
+四类比率的分子/分母分别为：已实现逐笔 `realizedPnL / releasedCostBasis`；未实现 `unrealizedPnL / remainingCostBasis`；TradeRecord `realizedPnL / releasedCostBasis`，与同一 allocation 的已实现率相同；完整 Position 的 `NetProfitRate` 依 §3 为该 Position 的完整 `NetProfit / AcquisitionCost`。Position 尚未完整结算时，不以部分已实现利润冒充完整净利润率。任何 Position/Portfolio 聚合不得把不同分母的逐笔 rate 相加或平均。负利润产生负 rate，是正常结果。正且与经济证据一致的成本是执行比例计算与阈值判定的前置条件；零、负、缺失或不一致分母均为不可计算、非 READY，不得以零、无穷大或默认正收益率代替。W06 对零成本 SELL 的既有阻断继续成立。
 
 **已确定的阈值合同：**当正成本分母 `C`、精确利润 `P` 和有限十进制阈值 `T` 均可信时，`P / C >= T` **等价于** `P.compareTo(C.multiply(T)) >= 0`。ExitPolicy 只用该精确金额比较结果决定资格，等号属于达到阈值；展示或持久化 rate 的舍入结果不得反向影响资格。负 `P` 仍依同一比较，不当作异常。未知 `P/C/T` 返回 `PNL_NOT_READY` 或更具体的非 READY 原因，不作交易资格判断。运行证据同时保存原始 `P,C,T`、比较结果及所用估值/费用版本；展示 rate 只是派生表示。
 
-**尚待 Human Review 的收益率数值选择：**本候选不指定非终止商的正式计算位数、存储位数或 `RoundingMode`；B02 不得在选定前实施或标 READY。以下两个互斥候选供 Human 选一并明确展示格式：
+**Human 已批准的收益率表示策略（本候选经合并门后生效）：**为可审计的 `QSP-05F-v1.2-RETURN-1` 计算策略绑定精确分子/分母及来源。先判定数学商是否为有限十进制；有限商保留精确值，即使超过 18 位有效数字也不舍入。仅无限商使用 `BigDecimal.divide(C, MathContext(18, RoundingMode.HALF_EVEN))` 的最终结果，18 是**有效数字**而非小数位；最终进位可改变指数/scale。此规则一致适用于上述四类 rate，不继承 G1 的成本 scale 24 或平均价的 34 位策略。正、负商对称；零分子、正分母得到精确零。必须保留精确分子/分母、计算策略 ID/版本和输入来源；策略未来变更须另立版本，不回写旧 TradeRecord/Decision。
 
-| 选择 | 非终止商计算与 NUMERIC 存储 | 主要取舍 |
+持久化 rate 使用无附加精度/scale 限制的 PostgreSQL `NUMERIC`，存入上述最终策略值，不在 JDBC、SQL、数据库列或 API 重读处二次舍入。重读按数值及计算策略元数据比对，尾零文本不是经济权威。API 返回十进制**比率**字符串（`0.01` 表示 1%）；UI 百分数只是比率精确乘 `100` 的展示，任何更短格式必须显式标为展示专用，不能改动持久化比率或资格。不得发明第二套财务展示舍入权威。
+
+规范数学向量；表中 rate 按数值比较，尾零文本不要求持久化保持：
+
+| 精确 P / 正 C | 权威 rate 数值 | 验收意义 |
 |---|---|---|
-| R-FRACTION-18 | 小数位 scale 18、`HALF_EVEN`；存储策略结果，不再次舍入 | 固定小数位便于固定精度查询；极小正/负 rate 可显示/存成零 |
-| R-SIGNIFICANT-18 | 18 位有效数字 `MathContext(18, HALF_EVEN)`；存储策略结果，不再次舍入 | 相对精度跨数量级较稳定；不同数量级的 scale 不固定 |
+| `1 / 4` | `0.25` | 有限商精确 |
+| `1 / 8E+20` | `1.25E-21` | 有限商超过常见 scale 仍精确 |
+| `1234567890123456789 / 1` | `1234567890123456789` | 有限商超过 18 位不截断 |
+| `1 / 3` | `0.333333333333333333` | 无限商 18 位有效数字 |
+| `-1 / 3` | `-0.333333333333333333` | 负率有效且对称 |
+| `1E-40 / 3` | `3.33333333333333333E-41` | 小数量级保留 18 位有效数字，不用固定小数位归零 |
+| `1E+40 / 3` | `3.33333333333333333E+39` | 大数量级不溢出、不经浮点 |
+| `3.703703670370370355000000000001 / 3` | `1.23456789012345679` | 无限商略高于第 18 位的 HALF_EVEN 中点，进位 |
+| `3.703703670370370354999999999999 / 3` | `1.23456789012345678` | 无限商略低于该中点，不进位；精确有限中点本身须保留原值 |
+| `29.999999999999999985000000000004 / 3` | `10` | 无限商跨十进制指数进位，最终以 `MathContext` 的数值结果为准 |
 
-数字 18 是**候选比较参数，不是现行金融权威**，与 G1 的 24 或平均价的 34 无继承关系。Human 也可明确批准其他正整数及舍入方式；但须给出高低数量级、进位及 PostgreSQL 重读向量。无论选哪一项，rate 的 `NUMERIC` 列不得再施加隐式 scale/precision；重读比对数值及策略元数据，不依赖尾零文本。API 十进制字符串和 UI 百分比格式化必须标明派生展示，UI 格式不得进入 Eligibility。若需保留精确可审计的比例，持久证据须同时保存分子与分母；不能仅存舍入 rate。
+阈值向量单独验证精确资格；`T` 是可信、有限十进制比率，`C>0`：
 
-规范向量（阈值判定只用精确金额，R-* 的 rate 文本留待选定后固定）：
-
-| P | C | T | 精确比较 | 必须断言 |
+| P | C | T | `P` 对 `C×T` | 必须断言 |
 |---:|---:|---:|---|---|
-| `1` | `100` | `0.01` | `=` | 达到阈值 |
-| `0.9999999999999999995` | `100` | `0.01` | `<` | 不达标；R-FRACTION-18 的展示率可进位到 `0.010000000000000000`，仍不可达标 |
-| `1.0000000000000000005` | `100` | `0.01` | `>` | 达标 |
+| `1` | `100` | `0.01` | `=` | 达标；精确等号保留 |
+| `0.9999999999999999995` | `100` | `0.01` | `<` | 不达标，虽然 UI 可显示相同百分数 |
+| `1.0000000000000000005` | `100` | `0.01` | `>` | 达标，展示格式不得改变资格 |
+| `0.0299999999999999999999999999999999999999` | `3` | `0.01` | `<` | 无限商经 18 位表示可与右侧相同，仍不达标 |
+| `0.0300000000000000000000000000000000000001` | `3` | `0.01` | `>` | 无限商同显示率，仍达标 |
 | `-1` | `100` | `0` | `<` | 合法亏损，不达标 |
-| `1` | `0` / `-1` / missing | `0.01` | 无比较 | 非 READY；不除零、不造值 |
-| `1E-40` | `3` | `0` | `>` | 高 scale 下不得因展示下溢而改变资格 |
-| `1E+40` | `3` | `0` | `>` | 大数量级不得溢出或用浮点 |
+| `1` | `0` / `-1` / 缺失或证据不一致 | `0.01` | 无比较 | 非 READY；不除零、不造值 |
+| `1E-40` / `1E+40` | `3` | `0` | `>` | 高低数量级资格均不因表示改变 |
 
-PostgreSQL/重启验收须验证：同一 `P,C,T` 和选定 policy version 重读后资格不变；有限商（例如 `1/4`）精确；无限商（`1/3`）只按所选策略表示；临界两侧即使表示 rate 相同也保持不同资格。策略改变须形成新版本，不能回写既有 TradeRecord/Decision。该未决选择在 Human 审核前保持 `SPEC_GAP / B02 NOT_STARTED`。
+PostgreSQL/重启验收：将上述精确分子/分母、策略身份、来源、rate 与阈值证据持久化并重读；对无额外舍入的 `NUMERIC` 验证有限与无限商数值、负率、阈值等号/两侧，重建后资格与原执行一致。失败/回滚不得留下仅有 rate 而无原始金额或版本的半记录；重复计算同身份同内容幂等，冲突拒绝。此处定义的是 B02 将来必须满足的验收合同，不表示本 SPEC PR 已运行该业务测试。
 
 ---
 
-# 150. W07-B02 Per-SELL Allocation Evidence and Legacy Coverage（Issue #44 候选）
+# 150. W07-B02 Per-SELL Allocation Evidence and Legacy Coverage（Issue #44 Human 裁决候选）
 
-本节收紧 §78–81、§111–113；既有 W06 已应用经济结果不重算。业务自然身份为**规范 `fillId` 的一个已应用 SELL settlement allocation**；一个该身份最多一份不可变逐笔分摊证据和一个最终 TradeRecord。`tradeId` 可为独立稳定 ID，但必须有唯一 `fillId`/`settlementKey` 约束，且同身份重放内容完全相同才幂等；同键异内容拒绝。未 `APPLIED`、手续费未定或 SELL 基础资产手续费受 G2 阻断时不得生成 final TradeRecord。
+本节收紧 §78–81、§111–113；既有 W06 已应用经济结果不重算。业务自然身份为**规范 `fillId` 的一个已应用 SELL settlement allocation**；未来每个新 APPLIED SELL 必须恰有一份不可变逐笔分摊证据和一个最终 TradeRecord，其他状态不得有 final TradeRecord。`tradeId` 可为独立稳定 ID，但须有唯一 `fillId`/`settlementKey` 约束，且同身份重放内容完全相同才幂等；同键异内容拒绝。未 `APPLIED`、手续费未定或 SELL 基础资产手续费受 G2 阻断时不得生成 final TradeRecord。
 
-逐笔记录须绑定：`fillId`、`orderId`、`tradingIntentId`、`positionId`、`portfolioId`、`strategyVersionId`、执行模式/运行范围、规范 Fill 真实成交数量和 quote、实际费额/币种/权威 quote 值、若适用则已绑定的 `FeeValuationEvidence.evidenceId`、`executedAt`、`appliedAt`、Position/Portfolio 的结算前后 revision、数量/成本及已实现累计。`entryCostBasis` 指该 Position 原始精确 `AcquisitionCost`，不指这次释放成本；`releasedCostBasis` 指**这次 SELL**按已验收 §16.1 真正释放的金额；`netSellIncome = grossSellAmount - actualSellFeeQuoteValue`；`realizedPnL = netSellIncome - releasedCostBasis`；`realizedProfitRate` 用本次正 `releasedCostBasis` 为分母且受 §149 的待决表示策略约束。`openedAt` 是 Position 首笔有效 Entry Fill 的业务开仓时点，`exitExecutedAt` 是该 SELL Fill 的执行时点；`holdingDuration` 从二者计算，不用接收/处理时点伪造。§112 推荐列应补齐上述身份/版本/证据，不能使推荐旧表结构覆盖这些合同。
+逐笔记录须绑定：`fillId`、`orderId`、`tradingIntentId`、`positionId`、`portfolioId`、`strategyVersionId`、执行模式/运行范围、规范 Fill 真实成交数量和 quote、实际费额/币种/权威 quote 值、若适用则已绑定的 `FeeValuationEvidence.evidenceId`、`executedAt`、`appliedAt`、Position/Portfolio 的结算前后 revision、数量/成本及已实现累计。`entryCostBasis` 指该 Position 原始精确 `AcquisitionCost`，不指这次释放成本；`releasedCostBasis` 指**这次 SELL**按已验收 §16.1 真正释放的金额；`netSellIncome = grossSellAmount - actualSellFeeQuoteValue`；`realizedPnL = netSellIncome - releasedCostBasis`；`realizedProfitRate` 用本次正 `releasedCostBasis` 为分母，按 §149 已批准的表示策略计算。`openedAt` 是 Position 首笔有效 Entry Fill 的业务开仓时点，`exitExecutedAt` 是该 SELL Fill 的执行时点；`holdingDuration` 从二者计算，不用接收/处理时点伪造。§112 推荐列应补齐上述身份/版本/证据，不能使推荐旧表结构覆盖这些合同。
 
 未来新成交在 W06 的**同一短 PostgreSQL 事务**内，按原有账本结算计算一次精确逐笔分摊，同时形成不可变分摊证据/TradeRecord，然后提交原有 `APPLIED`、Position、Portfolio 和本地累计。任一阶段失败全部回滚；重复/并发同一 Fill 只有一个经济效果和一个记录；同一 Position 不同 SELL 按既有资本/Position 锁及 revision 顺序串行化。TradeRecord 只是 W06 经济结果的逐笔审计投影，绝不再次释放成本、增加 realizedPnL 或 credit available。不能通过修改 V016 或旧 Flyway Migration 实现；后续实施须新增前向 Migration 和 PostgreSQL 约束/不可变性测试。
 
 V016 已有的历史 `APPLIED` SELL **先只读审计**：规范 Fill、V009 Position-side EXIT、V016 Trading-side APPLIED、Order/Position/Portfolio lineage、原始或与同 Fill 绑定的手续费估值、真实经济应用顺序、结算前后数量/成本、以及**原始逐笔 released cost/net income/realized 值**均须有可独立核对的权威证据。当前累计 Position、Fill `executedAt` 或时间戳排序单独不足以证明逐笔分摊；顺序同时间戳或丢失旧版本时不能猜。只有全套证据充分且与累计守恒一致，才允许受控、只增加审计记录的幂等补记。补记绝不重新运行 W06 结算、改变 Position/Portfolio/Order/Fill、credit 资本或增加 realizedPnL。重复同键同内容返回原记录；冲突、审计失败或事务中断不留下半条记录。
 
-证据不足的旧 Fill 标明 `UNPROVEN_LEGACY` 类**TradeRecord 审计覆盖缺口**，查询须公开已覆盖/缺失数量与身份，不显示伪 final TradeRecord。已独立证明的 W06 实际成本与 realized PnL 可维持其 B01 金融结算 readiness；依赖逐笔记录的分析、TradeRecord 列表完整性和 B02 历史覆盖门槛不得 READY。审计覆盖和财务账本完整性是两个独立状态；若原始账本本身不一致，财务 readiness 仍按 B01 fail closed。B02 验收须明确历史遗留缺口的数量、范围与测试证据，不得用覆盖百分比掩盖缺失要求。
+证据不足的旧 Fill 标明 `UNPROVEN_LEGACY` 类**TradeRecord 审计覆盖缺口**，查询须按规范 `fillId` 返回 APPLIED SELL 总数、已证明记录数、未证明数及身份集合，守恒为 `总数 = 已证明 + 未证明`，重复读/重启不得漂移；不显示伪 final TradeRecord。Human 已在 Issue #44 认可此**披露后的历史覆盖限制可与 B02 验收并存**：已独立证明的 W06/B01 实际成本与 realized PnL 仍可维持其金融结算 readiness；依赖完整逐笔历史的分析/查询保持非 READY，并披露缺口，不能以覆盖率掩盖缺失身份。审计覆盖和财务账本完整性是两个独立状态；若原始经济账本本身不一致，财务 readiness 仍按 B01 fail closed。B02 验收须证明实际缺口数量、身份、范围、查询行为与守恒，不以无法证明的旧记录阻断无关的当前账本估值。
 
-规范场景：新 SELL 同事务成功/任一点故障回滚/重复并发 100 次；历史证据完整的只增记录；缺原始分摊、手续费冲突或顺序不明的不可证明记录；重复补记及同键异内容；补记前后 Position/Portfolio revision、成本、capital、realizedPnL 完全不变；重启后身份和覆盖状态不漂移。
+规范场景：新 SELL 同事务成功/任一点故障回滚/重复并发 100 次；历史证据完整的只增记录；缺原始分摊、手续费冲突或顺序不明的不可证明记录；重复补记及同键异内容；补记前后 Position/Portfolio revision、成本、capital、realizedPnL 完全不变；重启后身份和覆盖状态不漂移。例如只读审计发现三个历史 APPLIED `fillId`，仅两笔有原始完整分摊证据，则 `total=3/proven=2/unproven=1`，第三笔不得有 final TradeRecord，已证明累计 realized 不被扣减或再增加；若第三笔的经济账本也矛盾，B01 readiness 另行非 READY。未来前向 Migration 必须保持唯一键、不可变性、证据 FK/版本与原 W06 事务原子性；本 SPEC PR 不运行 Migration 或补记。
 
 ---
 
-# 151. W07-B02 ExitFeeEstimationPolicy Authority（Issue #44 候选）
+# 151. W07-B02 ExitFeeEstimationPolicy Authority（Issue #44 Human 裁决候选）
 
-本节限定 §27–29。`portfolio` 拥有唯一纯计算 `ExitFeeEstimationPolicy` 合同及估算结果，**执行模式/运行配置的受控 owner** 提供不可变费用参数快照；Portfolio 只经公开、类型化契约读取可信快照，不从 Trading 内部表、当前 Fill fee、浏览器或可变全局默认值推导估费。`StrategyConfigSnapshot` 仍冻结策略定义和阈值；除非未来明确新增受审字段/版本，它本身不是估费配置权威，也不得被假定已有费率字段。Paper/Backtest/Shadow 的可信估费源为该执行运行的冻结执行费模型；相同 runScope、policy 身份和输入重放必须一致。Experiment 若复用此合同须单独确定运行来源，不因存在枚举自动获授权。
+本节限定 §27–29。`portfolio` 拥有唯一纯计算 `ExitFeeEstimationPolicy` 合同及估算结果；M4 可信的执行费配置签发者仅能是**显式 allowlist 中、可审计的 Paper/Backtest/Shadow 运行级冻结执行费 fixture/snapshot issuer**。执行运行配置 owner 负责签发和冻结，Portfolio 仅通过公开、只读、类型化输入取得快照及签发证明并核验，不越界读取 Trading 内部表或接受调用方自述。`StrategyConfigSnapshot` 只冻结策略定义和阈值，不自动充当执行费配置。全局可变默认值、现时未验证费率、浏览器输入、历史 Fill fee 或单有 issuer 名称均非估费权威。Experiment/Live 不因模式枚举存在而自动获准。
 
-每个可用快照至少携带 `policyId`、不可变 `version/hash`、签发/配置 owner、执行模式及 runScope、计价币种、费用资产/费率与适用条件、生效区间 `[effectiveFrom,effectiveTo)`、冻结时点和来源证据身份。选择规则固定为**估值 `asOf` 落在生效区间内且与 Position 的模式/运行范围、币种、交易方向及版本绑定一致**；同一范围/时点多版本冲突、缺失、撤销或未批准时返回 `PENDING_EXIT_FEE_ESTIMATE`，不以零估费标 READY。历史 `asOf` 的重放必须读取同一冻结版本，不能用当前较新配置回算旧估值。估算记录绑定 policy ID/version/hash、输入、市价、估值时点及结果；费率换算精度若未获独立权威不得套用 §16.1 或 §149 的候选精度，相关估值保持非 READY。
+**现有源码边界（2026-10-09）：**`trading.application.ConfiguredFixtureFinancialSourceAuthority` 的 allowlist 与预核验事实，仅供 W06 的**已发生 Fill**资产对及 `FeeValuationEvidence` 签发核验；`FillFinancialApplicationIT` 中的 `fixture-ledger` 是该真实费用事实的测试签发者，不是退出估费运行配置。`backtest`/`shadow` 当前只有模块占位，`portfolio` 没有可读取的运行级冻结执行费快照 issuer/provider。因此本候选**不声称已有生产配置权威或可用估费源**；没有另行受控批准并形成该来源时，估值保持 `PENDING_EXIT_FEE_ESTIMATE`。后续 B02 可实现只读验证边界，不得借本规范制造 Paper/Live 集成或 M5 来源。
+
+每个可用快照至少绑定被授权 issuer/配置 owner、`policyId`、不可变 `version/hash`、精确 fee 参数及适用条件、执行模式、`runScope`、symbol/SELL、报价与计价币种、生效区间 `[effectiveFrom,effectiveTo)`、签发/冻结时间和来源证据身份；冻结后不可原位修改、撤销不得悄悄变成另一历史版本。只读注入/核验合同须检查 allowlist、签发证据与 hash、Position 模式/运行范围及交易对、费用资产/币种、`valuationAsOf` 区间、snapshot 捕获身份，返回唯一适用版本或明确非 READY；不能仅凭类型或调用方传入的版本号放行。`asOf=effectiveFrom` 纳入，`asOf=effectiveTo` 排除。相同范围/时点出现两个不一致版本、缺失/失效/未批准、版本哈希冲突或签发证据不可核验均为 `PENDING_EXIT_FEE_ESTIMATE`。相同 runScope/asOf 与冻结版本重放必须稳定，不能用当前较新配置回算旧估值；估算结果记录精确金额输入、市价来源、政策身份/版本/hash、scope/asOf 和结果。
+
+**本次获准的唯一数值估费路径：**当冻结快照明确给出报价币种比例费用且计价币种与 gross estimated exit quote 相同，`estimatedExitFeeQuote = exactGrossEstimatedExitQuote × exactAuthoritativeDecimalFeeRate`，使用精确 `BigDecimal.multiply`，不额外除法/舍入，不以缺失费率推断零。费用资产为 base/第三资产、需要汇率或分层费率转换、币种不符，或需要其他未经单独批准的数值换算时，一律 `PENDING_EXIT_FEE_ESTIMATE`，不沿用 G1/§149 精度。比例费率为负、缺失或未获授权时也不估费；被明确授权的零费率与默认零不同。并发发行同一 scope/版本内容冲突必须拒绝；冻结或估值事务失败不得留下半个可用版本/结果。
 
 Live 仅保留未来受控、审计、按时点适用的配置要求；本修订不建立 Live issuer、权限或估算服务，缺权威时 fail closed。估算费只用于 `estimatedUnrealizedPnL` 和研究/展示；**实际已应用 Fill fee 或其 QSP-05D §33.1 可信证据永远是 realized PnL 唯一手续费来源**，不得被估算覆盖。Portfolio/Strategy 不能因估算成功推断生产交易许可。
 
-验收场景：相同 runScope/asOf 在配置 v1→v2 后重放仍选 v1；边界 `asOf=effectiveFrom` 纳入、`asOf=effectiveTo` 排除；跨模式、币种不符、版本哈希冲突、缺源或撤销均非 READY；并发冻结产生冲突时只接受一个规范版本；事务回滚不留下半冻结配置；重启后同一配置和输入得到相同估算；实际 Fill fee 与估算不同仍以实际值结算。**Human Review 决策点：**批准执行运行配置的具体 owner/冻结凭据及费率换算的独立精度合同后，B02 才可实施估费。
+验收场景：已签发报价币种比例 `rate=0.00125`、精确 gross quote `80.125` 得精确 fee `0.10015625`，PostgreSQL 重读无二次舍入；显式已授权 `rate=0` 得零，但缺失 rate 非 READY。同一 runScope/asOf 在配置 v1→v2 后重放仍选 v1；区间端点、跨模式/symbol/币种、版本哈希冲突、缺失/撤销/伪 issuer、base/第三币种与需换汇者均非 READY；并发冻结冲突只接受一个规范版本，回滚不留下半冻结配置；重启后同一配置和输入得到相同估算；实际 Fill fee 与估算不同仍仅以实际值结算。具体可信 issuer/provider 若未来单独获批，须经相同审核合同；本次 Human 已批准**缺源和跨币种转换均 fail closed**，不再把估费换算精度列作当前未决财务选择。
 
 ---
 
-# 152. W07-B02 Market Time, Consistent Snapshot and Readiness（Issue #44 候选）
+# 152. W07-B02 Market Time, Consistent Snapshot and Readiness（Issue #44 Human 裁决候选）
 
-本节扩展 §25–34、§75–77，落实 QSP-15G v1.3 W07-B02。估值请求必须声明 `valuationAsOf`、执行模式/运行范围、目标 Portfolio、估值 interval 和**估值种类**：`CURRENT_LEDGER_AT_MARKET_BOUNDARY` 使用本次一致读取的**当前** Position/Portfolio 账本按指定 Market 边界计价；`HISTORICAL_POINT_IN_TIME` 要求该时点可证明的 Position/Portfolio 经济版本和当时可获知行情。前者不得标记为历史账本重放。当前 V008/V009/V016 仅有当前经济状态和应用身份，不能证明任意历史账本版本；在独立历史权威建立前，后一种请求返回 `HISTORICAL_LEDGER_UNAVAILABLE`，绝不以当前账本冒充。
+本节扩展 §25–34、§75–77，落实 QSP-15G v1.3 W07-B02。估值请求必须声明 UTC `valuationAsOf`、执行模式/运行范围、目标 Portfolio、估值 interval 和**估值种类**：`CURRENT_LEDGER_AT_MARKET_BOUNDARY` 使用本次一致读取的**当前** Position/Portfolio 账本按指定 Market 边界计价；`HISTORICAL_POINT_IN_TIME` 要求该时点可证明的 Position/Portfolio 经济版本和当时可获知行情。前者另存账本快照捕获时点，不得标记为历史账本重放或把捕获时点写成 Market `asOf`。当前 V008/V009/V016 仅有当前经济状态和应用身份，不能证明任意历史账本版本；Human 已接受此范围限制，在独立历史权威建立前，后一种请求返回 `HISTORICAL_LEDGER_UNAVAILABLE`，绝不以当前账本冒充。
 
-正式 Market 价格选择须经 `market.api` 返回至少 symbol、interval、CLOSED 状态、closePrice、openTime、closeTime、来源、首次规范接受/关闭时点和可审计自然键。候选 Kline 同时满足 `closeTime <= valuationAsOf` 与规范接受/关闭时点 `<= valuationAsOf`；按 `(openTime, natural key)` 取该界限内最新的**已接受 CLOSED**。晚到 CLOSED、事后补数即使其 candle closeTime 较早，只要接受时点晚于原 `asOf`，不得进入原历史估值；未来 candle 或 OPEN 永远不合格。Market gap、冲突、不可证明来源或未通过适用 Readiness 边界时 `PENDING_MARKET_VALUATION`，不得使用零价/最新 UI mark price。若需要另一种“使用今日已知历史 candle 计价”研究视图，必须显式另命名，不能宣称当时可知。`valuationAsOf`（统一冻结 UTC 业务时点）、Kline 的 open/close 市场时间、source event time、接受时间及快照创建时间必须各自保存，不相互替代。
+正式 Market 价格选择须经 `market.api` 返回至少 symbol、interval、CLOSED 状态、closePrice、openTime、closeTime、来源、**首次规范接受为 CLOSED 的不可回写时间**和可审计自然键；单有 `latestClosedKline()`、接收请求时间或后来回填时间不能证明历史可见性。候选 Kline 同时满足 `openTime < closeTime <= valuationAsOf` 与首次规范接受/关闭时点 `<= valuationAsOf`，并有可靠来源/无 gap；按 `(openTime, natural key)` 的确定性顺序取界限内最新的**已接受 CLOSED**，冲突身份或不唯一结果 fail closed。晚到 CLOSED、事后补数即使其 candle closeTime 较早，只要首次接受时点晚于原 `asOf`，不得进入原视图；未来 candle 或 OPEN 永远不合格。Market gap、冲突、不可证明来源/首次接受时点或未通过适用 Readiness 边界时 `PENDING_MARKET_VALUATION`，不得使用零价/最新 UI mark price。若需要另一种“使用今日已知历史 candle 计价”研究视图，必须显式另命名，不能宣称当时可知。`valuationAsOf`、Kline 的 open/close 市场时间、source event time、首次接受时间及账本快照捕获时间须分别保存，不相互替代。
 
-一次 Portfolio 估值读取 Portfolio 与所有适用 Position、B01 Trading 财务证据、Market 价格和冻结估费策略时，须基于一个可证明一致的数据库/版本边界；公开 API 可提供有版本的输入，不得依赖 `market.internal`。记录 Portfolio revision、每个 Position revision、Market 自然键/接受时点、估费 policy 版本以及本次 snapshot identity。并发改变导致混合版本时重新获得完整一致视图或 fail closed，不得把部分旧、部分新 Position 求和。OPEN、DEEP_HOLD、仍有真实剩余数量的 PENDING_EXIT 参与估算；CLOSED 不再取市价，只保留实际 realized；PENDING_ENTRY 无可估值资产，但未完成的进入执行事实仍是独立非 READY 原因。不能因为单个 Position APPLIED 就推断全部 Position 或 Portfolio READY。
+一次 Portfolio 估值读取 Portfolio 与**全部适用 Position 集合**、B01 Trading 财务证据、Market 价格和冻结估费策略时，须基于一个可证明一致的数据库/版本边界；公开 API 可提供有版本的输入，不得依赖 `market.internal`。记录 Portfolio revision、完整 Position 身份/版本集合、Market 自然键/首次接受时点、估费 policy 身份/版本/hash、账本捕获时点以及本次 snapshot identity。数据库一致读取或读取前后全量 revision/集合校验可建立边界；并发改变导致混合版本时重新获得**完整**一致视图或 fail closed，不得把部分旧、部分新 Position 求和。估费版本和 Market 身份须与本次完整快照绑定，不能跨快照拼接。OPEN、DEEP_HOLD、仍有真实剩余数量的 PENDING_EXIT 参与估算；CLOSED 不再取市价或估算剩余退出费，只保留实际 realized；PENDING_ENTRY 无可估值资产，但未完成的进入执行事实仍是独立非 READY 原因。不能因为单个 Position APPLIED 就推断全部 Position 或 Portfolio READY。
 
 `FinancialReadiness` 是 B01 的**已应用成本/realized 与执行证据**合同；`MarketValuationReadiness` 检查合格 CLOSED、估费及适用 Position；`PortfolioAggregationReadiness` 仅在所有应纳入 Position 的输入可信且同版、汇总公式可验证时 READY。三个范围独立，结果携带原因集合而不是一个覆盖其他原因的优先枚举：`INCOMPLETE_EXECUTION_FACTS`、`PENDING_FEE_VALUATION`、`PENDING_AUTHORITY`、`STALE_EXIT_FLOW`、`PENDING_MARKET_VALUATION`、`PENDING_EXIT_FEE_ESTIMATE`、`INCONSISTENT_SNAPSHOT`、`HISTORICAL_LEDGER_UNAVAILABLE` 及 TradeRecord `UNPROVEN_LEGACY` 覆盖缺口按适用范围并列呈现。已确定的 realized 金额可单独展示；任一适用 Position 的 unrealized 未知时 Portfolio `unrealizedPnL/totalPnL/equity` 不给权威数值，也不以其余 Position 求和并标 READY。TradeRecord 审计覆盖缺口单独显示，不自动抹去已证明的 B01 财务事实；需要逐笔历史完整性的输出则非 READY。
 
-规范场景：close 后晚到/补数在旧 `asOf` 不可见、边界前后 CLOSED 选择、OPEN 与未来 candle 拒绝；两 Position 估值中间任一 revision 改变，不能提交混合 Portfolio；费用配置重启后稳定；一 Position fee 缺失且另一缺 Market 时返回两类原因；PENDING_EXIT 有余量继续估值、CLOSED 不被虚估；历史账本不可证明时明确失败；任何不可用输入不存零 unrealized；快照/TradeRecord 事务失败不留下半成品。
+规范场景：`asOf=10:00:00Z`、Kline `closeTime=09:59:59Z/firstAcceptedClosedAt=10:00:01Z` 不可用；同一 Kline 若首次接受在 `09:59:59Z` 可用；`closeTime=10:00:01Z` 即使提早接收也不可用；随后补数不改旧 asOf 结果；OPEN、来源冲突和未知接受时点拒绝。两 Position 在读取中间任一 revision、成员集合或 Portfolio revision 改变，不能提交混合 Portfolio；费用配置重启后稳定；一 Position fee 缺失且另一缺 Market 时两类原因并存；PENDING_EXIT 有余量继续估值、CLOSED 不被虚估；历史账本不可证明时明确失败；任何不可用输入不存零 unrealized；快照/TradeRecord 事务失败不留下半成品。PostgreSQL/重启验收要证明完整集合、版本、时点和多原因重读稳定，而非只依赖进程内缓存。
