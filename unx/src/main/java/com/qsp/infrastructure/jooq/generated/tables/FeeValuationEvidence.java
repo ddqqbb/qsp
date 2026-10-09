@@ -8,6 +8,7 @@ import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FillFinancialApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
+import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SellAllocationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.records.FeeValuationEvidenceRecord;
 
 import java.math.BigDecimal;
@@ -171,6 +172,15 @@ public class FeeValuationEvidence extends TableImpl<FeeValuationEvidenceRecord> 
             _fillFinancialApplication = new FillFinancialApplicationPath(this, null, Keys.FILL_FINANCIAL_APPLICATION__FILL_APPLICATION_EVIDENCE_FK.getInverseKey());
 
         return _fillFinancialApplication;
+    }
+
+    private transient SellAllocationEvidencePath _sellAllocationEvidence;
+
+    public SellAllocationEvidencePath sellAllocationEvidence() {
+        if (_sellAllocationEvidence == null)
+            _sellAllocationEvidence = new SellAllocationEvidencePath(this, null, Keys.SELL_ALLOCATION_EVIDENCE__SELL_ALLOCATION_EVIDENCE_FEE_EVIDENCE_ID_FKEY.getInverseKey());
+
+        return _sellAllocationEvidence;
     }
 
     @Override

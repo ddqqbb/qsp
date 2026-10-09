@@ -20,6 +20,10 @@ public interface FinancialSettlementStore {
     boolean saveReservation(CapitalReservation value, long expectedRevision);
     PositionApplication applyEntry(UUID positionId, UUID fillId, PositionEntryFact fact);
     PositionApplication applyExit(UUID positionId, UUID fillId, PositionExitFact fact);
+    void recordSellAllocation(FillSettlementFact fill, Portfolio beforePortfolio,
+            Portfolio afterPortfolio, PositionView beforePosition, PositionView afterPosition,
+            BigDecimal releasedCostBasis, BigDecimal netSellIncome, BigDecimal realizedPnL,
+            BigDecimal realizedProfitRate);
     PositionView cancelEntry(UUID positionId, Instant at);
     PositionView failEntry(UUID positionId, Instant at);
     Optional<GrossBuyTotals> grossBuyTotals(UUID positionId);

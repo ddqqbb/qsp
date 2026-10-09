@@ -93,7 +93,7 @@ class FillRepositoryIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void durableMultipleFeesAndNoEconomicEffectsBeforeAck() {
-        assertEquals(16, postgresMigrationsExecuted());
+        assertEquals(17, postgresMigrationsExecuted());
         var order = order();
         assertEquals(OrderStatus.CREATED, order.status());
         var beforeOrder = dsl.selectFrom(ORDER_RECORD).where(ORDER_RECORD.ID.eq(order.orderId())).fetchOne().intoMap();

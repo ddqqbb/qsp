@@ -9,4 +9,4 @@ public record FillSettlementFact(UUID fillId, UUID orderId, UUID tradingIntentId
         UUID portfolioId, UUID positionId, UUID strategyVersionId, String symbol,
         String side, BigDecimal grossQuantity, BigDecimal grossQuoteAmount,
         BigDecimal feeAmount, String feeAsset, String baseAsset, String accountingCurrency,
-        BigDecimal feeQuoteValue, Instant executedAt, Instant processedAt) { }
+        BigDecimal feeQuoteValue, UUID feeEvidenceId, Instant executedAt, Instant processedAt) { }

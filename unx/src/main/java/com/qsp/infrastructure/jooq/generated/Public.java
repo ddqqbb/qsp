@@ -22,6 +22,7 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
+import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
 import com.qsp.infrastructure.jooq.generated.tables.Strategy;
@@ -29,6 +30,7 @@ import com.qsp.infrastructure.jooq.generated.tables.StrategyConfigSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyVersion;
+import com.qsp.infrastructure.jooq.generated.tables.TradeRecord;
 import com.qsp.infrastructure.jooq.generated.tables.TradingIntent;
 
 import java.util.Arrays;
@@ -83,6 +85,8 @@ public class Public extends SchemaImpl {
 
     public final PositionGrossBuyTotals POSITION_GROSS_BUY_TOTALS = PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
 
+    public final SellAllocationEvidence SELL_ALLOCATION_EVIDENCE = SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE;
+
     public final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
 
     public final SignalState SIGNAL_STATE = SignalState.SIGNAL_STATE;
@@ -96,6 +100,8 @@ public class Public extends SchemaImpl {
     public final StrategyEvaluation STRATEGY_EVALUATION = StrategyEvaluation.STRATEGY_EVALUATION;
 
     public final StrategyVersion STRATEGY_VERSION = StrategyVersion.STRATEGY_VERSION;
+
+    public final TradeRecord TRADE_RECORD = TradeRecord.TRADE_RECORD;
 
     public final TradingIntent TRADING_INTENT = TradingIntent.TRADING_INTENT;
 
@@ -130,6 +136,7 @@ public class Public extends SchemaImpl {
             PositionExitFlow.POSITION_EXIT_FLOW,
             PositionFillApplication.POSITION_FILL_APPLICATION,
             PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS,
+            SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE,
             SignalSnapshot.SIGNAL_SNAPSHOT,
             SignalState.SIGNAL_STATE,
             Strategy.STRATEGY,
@@ -137,6 +144,7 @@ public class Public extends SchemaImpl {
             StrategyDecision.STRATEGY_DECISION,
             StrategyEvaluation.STRATEGY_EVALUATION,
             StrategyVersion.STRATEGY_VERSION,
+            TradeRecord.TRADE_RECORD,
             TradingIntent.TRADING_INTENT
         );
     }

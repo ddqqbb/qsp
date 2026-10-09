@@ -15,6 +15,8 @@ import com.qsp.infrastructure.jooq.generated.tables.Portfolio.PortfolioPath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication.PositionFillApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals.PositionGrossBuyTotalsPath;
+import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SellAllocationEvidencePath;
+import com.qsp.infrastructure.jooq.generated.tables.TradeRecord.TradeRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PortfolioPositionRecord;
 
 import java.math.BigDecimal;
@@ -254,6 +256,24 @@ public class PortfolioPosition extends TableImpl<PortfolioPositionRecord> {
             _positionGrossBuyTotals = new PositionGrossBuyTotalsPath(this, null, Keys.POSITION_GROSS_BUY_TOTALS__POSITION_GROSS_BUY_TOTALS_POSITION_ID_FKEY.getInverseKey());
 
         return _positionGrossBuyTotals;
+    }
+
+    private transient SellAllocationEvidencePath _sellAllocationEvidence;
+
+    public SellAllocationEvidencePath sellAllocationEvidence() {
+        if (_sellAllocationEvidence == null)
+            _sellAllocationEvidence = new SellAllocationEvidencePath(this, null, Keys.SELL_ALLOCATION_EVIDENCE__SELL_ALLOCATION_EVIDENCE_POSITION_ID_FKEY.getInverseKey());
+
+        return _sellAllocationEvidence;
+    }
+
+    private transient TradeRecordPath _tradeRecord;
+
+    public TradeRecordPath tradeRecord() {
+        if (_tradeRecord == null)
+            _tradeRecord = new TradeRecordPath(this, null, Keys.TRADE_RECORD__TRADE_RECORD_POSITION_ID_FKEY.getInverseKey());
+
+        return _tradeRecord;
     }
 
     @Override

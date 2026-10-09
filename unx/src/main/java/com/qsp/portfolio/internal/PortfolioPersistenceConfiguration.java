@@ -15,8 +15,10 @@ import com.qsp.portfolio.api.PositionCapacityAuthority;
 import com.qsp.portfolio.api.PortfolioFillSettlements;
 import com.qsp.portfolio.api.PortfolioEntryFinalizations;
 import com.qsp.portfolio.api.PositionPnLInterpretations;
+import com.qsp.portfolio.api.SellTradeAuditQueries;
 import java.util.OptionalInt;
 import org.jooq.DSLContext;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -47,6 +49,10 @@ class PortfolioPersistenceConfiguration {
 
     @Bean PortfolioFillSettlements portfolioFillSettlements(FinancialSettlementStore store) {
         return new PortfolioFillSettlementUseCase(store);
+    }
+    @Bean SellTradeAuditQueries sellTradeAuditQueries(DSLContext dsl,
+            PlatformTransactionManager manager) {
+        return new JooqSellTradeAuditQueries(dsl, manager);
     }
     @Bean PortfolioEntryFinalizations portfolioEntryFinalizations(FinancialSettlementStore store) {
         return new PortfolioEntryFinalizationUseCase(store);

@@ -13,6 +13,7 @@ import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.Fil
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord.OrderRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio.PortfolioPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PortfolioPositionPath;
+import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SellAllocationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.TradingIntent.TradingIntentPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.FillRecordRecord;
 
@@ -252,6 +253,15 @@ public class FillRecord extends TableImpl<FillRecordRecord> {
             _fillFinancialApplication = new FillFinancialApplicationPath(this, null, Keys.FILL_FINANCIAL_APPLICATION__FILL_FINANCIAL_APPLICATION_FILL_ID_FKEY.getInverseKey());
 
         return _fillFinancialApplication;
+    }
+
+    private transient SellAllocationEvidencePath _sellAllocationEvidence;
+
+    public SellAllocationEvidencePath sellAllocationEvidence() {
+        if (_sellAllocationEvidence == null)
+            _sellAllocationEvidence = new SellAllocationEvidencePath(this, null, Keys.SELL_ALLOCATION_EVIDENCE__SELL_ALLOCATION_EVIDENCE_FILL_ID_FKEY.getInverseKey());
+
+        return _sellAllocationEvidence;
     }
 
     @Override
