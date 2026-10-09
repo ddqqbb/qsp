@@ -3019,9 +3019,9 @@ BUY 手续费使用 QSP-05D v1.1 §34 / QSP-05F v1.1 §11：基础资产手续�
 
 ## 167.1 Average Entry Price Calculation Boundary
 
-只有此派生价格除法：有限十进制商精确保留；无限商采用 34 **有效数字**、`RoundingMode.HALF_EVEN`，等价 `MathContext(34, HALF_EVEN)`。正商的精确十进制量级 `e=floor(log10(商))` 必须由精确比较确定，scale=`33-e`，不得用浮点近似。PostgreSQL `NUMERIC` 不得二次舍入。不得将 34 有效位用于 Fill 报价/数量、手续费、成本、资本或 PnL，也不得改写 QSP-05F v1.1 §16.1 独立的部分 SELL 成本 24 小数位政策。`averageEntryPrice` 仅供价格呈现/查询；`rounded average × quantity` 不能成为任何经济账本输入。
+只有此派生价格除法：有限十进制商精确保留；无限商以 `MathContext(34, RoundingMode.HALF_EVEN)` 的最终结果为权威，即 34 **有效数字**。正商的精确十进制量级 `e=floor(log10(商))` 必须由精确比较确定，`33-e` 只是舍入前候选小数 scale，不得用浮点近似；舍入进位跨越十进制数量级时，最终 34 位有效数字表示的 scale 必须相应调整，不能无条件保留 `33-e`。QSP-05B v1.1 §24.2 的两笔 BUY Fill 进位向量须得到数值 `10`，内存 `BigDecimal.precision()=34`、`scale()=32`，而非候选 scale `33`。PostgreSQL `NUMERIC` 不得二次改变数值，但无需保留无经济意义的尾零文本形式；精确累计量须支持确定性重算。不得将 34 有效位用于 Fill 报价/数量、手续费、成本、资本或 PnL，也不得改写 QSP-05F v1.1 §16.1 独立的部分 SELL 成本 24 小数位政策。`averageEntryPrice` 仅供价格呈现/查询；`rounded average × quantity` 不能成为任何经济账本输入。
 
-必须覆盖 QSP-05B v1.1 §24.2 的全部规范向量，包括 `5/3`、精确 `2/4`、高/低数量级、BUY Base Asset Fee gross 与 net 差异、第三笔后从精确累计重新计算及重复/重启幂等。不可识别的规范 Fill、非正输入或不一致累计均 fail closed，不允许一个已开仓 Position 拥有空值或非正的平均价。
+必须覆盖 QSP-05B v1.1 §24.2 的全部规范向量，包括 `5/3`、精确 `2/4`、高/低数量级、跨数量级进位两笔 BUY Fill 的数值/34 位有效数字/最终 scale、BUY Base Asset Fee gross 与 net 差异、第三笔后从精确累计重新计算及重复/重启幂等。不可识别的规范 Fill、非正输入或不一致累计均 fail closed，不允许一个已开仓 Position 拥有空值或非正的平均价。
 
 ---
 
@@ -5982,7 +5982,7 @@ QSP-15G-REQ-052 SELL Fill with fee charged in its traded base asset must remain 
 
 QSP-15G-REQ-053 unresolved Fill fee valuation may be completed only by trusted immutable append-only evidence bound to the canonical Fill and applied valuation identity; absent, conflicting or late-corrected evidence must not fabricate or silently rewrite settlement
 
-QSP-15G-REQ-054 gross averageEntryPrice for an OPEN Position must be recomputed from separately auditable, exact cumulative canonical applied BUY Fill quote and gross traded base quantity; terminating quotients stay exact, nonterminating quotients use 34 significant digits HALF_EVEN with exact magnitude and no PostgreSQL re-rounding, and this derived price must never feed economic totals or a later average calculation
+QSP-15G-REQ-054 gross averageEntryPrice for an OPEN Position must be recomputed from separately auditable, exact cumulative canonical applied BUY Fill quote and gross traded base quantity; terminating quotients stay exact, nonterminating quotients follow final MathContext(34, HALF_EVEN) semantics with exact magnitude, including a rounding carry across a decimal exponent that adjusts final scale, and PostgreSQL must not re-round the numeric value or be required to preserve superficial trailing-zero text; this derived price must never feed economic totals or a later average calculation
 
 ```
 
@@ -6008,7 +6008,7 @@ PositionSlotConcurrencyIT
 PositionTest
 PositionLifecycleTest
 PositionPartialFillTest
-AverageEntryPricePolicyTest（QSP-05B v1.1 §24.2 全部规范向量）
+AverageEntryPricePolicyTest（QSP-05B v1.1 §24.2 全部规范向量：5/3、精确 2/4、高/低数量级、两笔 BUY Fill 跨数量级进位后数值 10 / precision 34 / scale 32、BUY Base Asset Fee gross/net、重复/重启及禁止链式平均价；精确累计与资本守恒独立断言）
 PositionVersionOwnershipTest
 PositionRepositoryIT
 

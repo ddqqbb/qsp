@@ -550,8 +550,8 @@ grossAverageEntryPrice = GrossBuyQuoteAmount / GrossTradedBuyBaseQuantity
 上述两个累计量必须先精确加总，然后仅对所得**派生价格**执行除法。分母必须大于零，分子和每笔已应用 BUY `price`、`quantity` 必须大于零；非法输入阻断金融应用，不产生 OPEN Position 上空值或非正的平均价。
 
 - 商为有限十进制时，保留**精确商**，不得强制补齐 scale。
-- 商为无限十进制时，使用 `MathContext(34, RoundingMode.HALF_EVEN)` 等价结果，即 **34 位有效十进制数字**，而不是 34 位小数。对正的精确商，令 `e = floor(log10(商))`，结果 scale = `33 - e`。求 `e` 必须用精确十进制/整数比较，不能用 `float` / `double` 或近似对数。`e` 可为负，scale 也可为负。
-- PostgreSQL `NUMERIC` 存储该策略结果，不得再做第二次隐式舍入。不要把 QSP-05F v1.1 §16.1 的部分 SELL 成本分摊 scale 24 传播到本价格、Fill 数量、报价、手续费或资本账本。
+- 商为无限十进制时，以 `MathContext(34, RoundingMode.HALF_EVEN)` 的**最终结果**为权威，即 **34 位有效十进制数字**，而不是 34 位小数。对正的精确商，令 `e = floor(log10(商))`；`33 - e` 仅为舍入前的候选小数 scale。求 `e` 必须用精确十进制/整数比较，不能用 `float` / `double` 或近似对数。若 `HALF_EVEN` 舍入进位跨越十进制数量级，最终表示须按 `MathContext(34, HALF_EVEN)` 调整 scale（例如由候选 33 调整为 32），不得无条件使用 `33 - e` 作为最终 scale。`e` 可为负，scale 也可为负。
+- PostgreSQL `NUMERIC` 存储该策略的**数值**时不得再做第二次隐式舍入；数据库重读后不要求保留无经济意义的尾零文本形式，须可由精确累计事实确定性重算策略结果。不要把 QSP-05F v1.1 §16.1 的部分 SELL 成本分摊 scale 24 传播到本价格、Fill 数量、报价、手续费或资本账本。
 - 每次多笔 Entry Fill 后，都从**精确累计分子及 gross 分母**重新计算，不得用旧的已舍入 `averageEntryPrice` 乘数量后再更新。重启或重复投递必须得到同一结果。
 
 `averageEntryPrice` 是 Position 的**派生价格投影**，不是 Fill 原值、报价累计、手续费、Reservation、acquisitionCost、remainingCostBasis、realizedPnL 或任何 Portfolio 资本桶的计算权威。严禁从 `rounded averageEntryPrice × quantity` 反推上述经济量。开仓后 Position 的非空且正数平均价不变量继续成立。对外 `portfolio.api` / Position 查询或上下文须标明其派生性质；需要经济核算时使用独立的精确事实，不得以该投影代替。
@@ -567,6 +567,20 @@ grossAverageEntryPrice = GrossBuyQuoteAmount / GrossTradedBuyBaseQuantity
 | `5E+40` | `3` | `1.666666666666666666666666666666667E+40` | 大数量级，有效位不是固定小数位；scale = -7 |
 | `5E-40` | `3` | `1.666666666666666666666666666666667E-40` | 小数量级，不因固定小数位下溢；scale = 73 |
 | `2000 USDT` | `0.020 BTC` gross，净获得 `0.01998 BTC` | `100000 USDT/BTC` | BUY Base Asset Fee 不把净获得量用作分母；经济成本另依权威费值 |
+
+跨数量级进位的两笔零手续费 BUY Fill 规范向量：
+
+```text
+Fill A: price = 9.9999999999999999999999999999999999, quantity = 1
+Fill B: price = 10, quantity = 2
+GrossBuyQuoteAmount = 29.9999999999999999999999999999999999
+GrossTradedBuyBaseQuantity = 3
+exact ratio = 10 - 1 / (3 × 10^34)   // 无限十进制，舍入前 e = 0
+averageEntryPrice = 10.00000000000000000000000000000000
+BigDecimal.precision() = 34; BigDecimal.scale() = 32
+```
+
+该内存表示的数值为 `10`，候选 scale `33 - e = 33` 不能作为最终 scale；`MathContext(34, HALF_EVEN)` 进位后的 34 位有效数字表示使用 scale `32`。PostgreSQL 重读时可不保留这些尾零，但不得二次改变数值；从精确累计量重算必须得到相同的策略结果。
 
 多笔及恢复向量：先应用 `(price=1, quantity=1)`、再应用 `(price=2, quantity=2)`，精确累计为 `5/3`；同一 Fill 再投递 100 次、重启后再投递，分子、分母、价格及经济效果均不变。再应用 `(price=1, quantity=1)` 时，精确累计为 `6/4 = 1.5`，不能把已舍入的 `5/3` 投影作为第三笔的计算输入。所有向量同时检查分子精确守恒，平均价舍入不得改变 `GrossBuyQuoteAmount`。
 
