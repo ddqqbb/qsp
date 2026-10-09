@@ -5,6 +5,7 @@ import com.qsp.portfolio.api.FillSettlementFact;
 import com.qsp.portfolio.api.PortfolioFillSettlements;
 import com.qsp.portfolio.api.PortfolioEntryFinalizations;
 import com.qsp.portfolio.api.EntryFinalizationFact;
+import com.qsp.portfolio.api.PositionExitClosure;
 import java.math.BigDecimal;
 import com.qsp.trading.domain.*;
 import java.time.Instant;
@@ -65,6 +66,11 @@ public final class FillFinancialApplicationUseCase {
         if ("APPLIED".equals(claim.state()))
             return result(fill, FillFinancialApplicationResult.Status.ALREADY_APPLIED);
         observer.after(FillApplicationStageObserver.Stage.CLAIMED);
+        if (fill.side() == ExecutionSide.SELL
+                && !portfolio.currentExitMatches(fill.positionId(), fill.tradingIntentId(), fill.orderId())) {
+            applications.markPending(fill, "STALE_EXIT_FLOW", at);
+            return result(fill, FillFinancialApplicationResult.Status.STALE_EXIT_FLOW);
+        }
         String baseAsset = authority.baseAsset(fill).orElse(null);
         if (baseAsset == null || !baseAsset.matches("[A-Z0-9]{2,16}")
                 || baseAsset.equals(fill.fee().accountingCurrency())) {
@@ -127,10 +133,42 @@ public final class FillFinancialApplicationUseCase {
             if ("APPLIED".equals(claimed.state())) {
                 if (!saved.evidenceId().equals(claimed.evidenceId()))
                     throw new IllegalStateException("later evidence cannot revise applied settlement");
-            } else {
+            } else if (!"STALE_EXIT_FLOW".equals(claimed.state())) {
                 applications.markPending(fill, "READY_TO_APPLY", at);
             }
             return saved;
+        });
+    }
+
+    /** A terminal exit Order may restore the Position only after persisted Fill coverage reconciles. */
+    public ExitOrderFinalizationResult finalizeExitOrder(UUID orderId) {
+        Objects.requireNonNull(orderId);
+        return transaction.execute(ignored -> {
+            Order initial = orders.byId(orderId).orElseThrow();
+            if (initial.side() != ExecutionSide.SELL)
+                throw new IllegalArgumentException("only a SELL Order can end an exit flow");
+            portfolio.lockCapitalScope(initial.portfolioId());
+            if (!portfolio.currentExitMatches(initial.positionId(), initial.tradingIntentId(), orderId))
+                return new ExitOrderFinalizationResult(orderId,
+                        ExitOrderFinalizationResult.Status.NOT_CURRENT_EXIT);
+            applications.lockOrderForFinalization(orderId);
+            Order order = orders.byId(orderId).orElseThrow();
+            if (order.status() != OrderStatus.CANCELLED && order.status() != OrderStatus.REJECTED
+                    && order.status() != OrderStatus.EXPIRED && order.status() != OrderStatus.FAILED)
+                return new ExitOrderFinalizationResult(orderId,
+                        ExitOrderFinalizationResult.Status.NOT_TERMINAL);
+            var facts = applications.persistedOrderTotals(orderId);
+            if (facts.quantity().compareTo(order.executedQuantity()) != 0
+                    || facts.quote().compareTo(order.cumulativeQuoteAmount()) != 0)
+                return new ExitOrderFinalizationResult(orderId,
+                        ExitOrderFinalizationResult.Status.LOCAL_FILL_INCOMPLETE);
+            Instant at = clock.now().truncatedTo(ChronoUnit.MICROS);
+            portfolio.cancelExitVerified(order.positionId(), new PositionExitClosure(
+                    order.tradingIntentId(), orderId, order.status().name(),
+                    order.executedQuantity(), order.cumulativeQuoteAmount(),
+                    facts.quantity(), facts.quote()), at);
+            applications.markUnappliedExitStale(orderId, at);
+            return new ExitOrderFinalizationResult(orderId, ExitOrderFinalizationResult.Status.CANCELLED);
         });
     }
 

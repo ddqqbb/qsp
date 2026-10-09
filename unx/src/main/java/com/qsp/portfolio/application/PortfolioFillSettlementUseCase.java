@@ -22,6 +22,20 @@ public final class PortfolioFillSettlementUseCase implements PortfolioFillSettle
         store.lockPortfolio(Objects.requireNonNull(portfolioId)).orElseThrow();
     }
 
+    @Override public boolean currentExitMatches(UUID positionId, UUID intentId, UUID orderId) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("exit authority requires shared transaction");
+        store.lockPosition(positionId).orElseThrow();
+        return store.currentExitMatches(positionId, intentId, orderId);
+    }
+    @Override public PositionView cancelExitVerified(UUID positionId, PositionExitClosure closure,
+            java.time.Instant at) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("exit cancellation requires shared transaction");
+        store.lockPosition(positionId).orElseThrow();
+        return store.cancelExitVerified(positionId, closure, at);
+    }
+
     @Override public PositionView apply(FillSettlementFact f) {
         Objects.requireNonNull(f);
         if (!TransactionSynchronizationManager.isActualTransactionActive())
@@ -89,6 +103,8 @@ public final class PortfolioFillSettlementUseCase implements PortfolioFillSettle
             throw new IllegalStateException("SELL base asset fee requires separate authority");
         if (!"PENDING_EXIT".equals(position.state()))
             throw new IllegalStateException("SELL Position is not pending exit");
+        if (!store.currentExitMatches(f.positionId(), f.tradingIntentId(), f.orderId()))
+            throw new IllegalStateException("SELL Fill does not belong to current exit flow");
         BigDecimal released = FinancialMathPolicy.releasedCostBasis(position.remainingCostBasis(),
                 position.remainingQuantity(), f.grossQuantity());
         BigDecimal netIncome = f.grossQuoteAmount().subtract(f.feeQuoteValue());
@@ -98,6 +114,8 @@ public final class PortfolioFillSettlementUseCase implements PortfolioFillSettle
                 f.grossQuantity(), released, realized, f.executedAt(), f.processedAt()));
         if (!applied.applied() || !store.savePortfolio(next, portfolio.revision()))
             throw new IllegalStateException("stale SELL settlement revision");
+        if ("CLOSED".equals(applied.position().state()))
+            store.completeExit(f.tradingIntentId(), f.orderId(), f.processedAt());
         return applied.position();
     }
 }

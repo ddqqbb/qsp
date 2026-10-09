@@ -47,7 +47,7 @@ public final class JooqFillFinancialApplicationStore implements FillFinancialApp
 
     @Override public void markPending(Fill f, String state, Instant time) {
         if (!"PENDING_FEE_VALUATION".equals(state) && !"PENDING_AUTHORITY".equals(state)
-                && !"READY_TO_APPLY".equals(state))
+                && !"READY_TO_APPLY".equals(state) && !"STALE_EXIT_FLOW".equals(state))
             throw new IllegalArgumentException("invalid pending application state");
         int changed = dsl.update(FILL_FINANCIAL_APPLICATION)
                 .set(FILL_FINANCIAL_APPLICATION.STATE, state)
@@ -73,6 +73,23 @@ public final class JooqFillFinancialApplicationStore implements FillFinancialApp
                 .where(ORDER_APPLIED_FILL_TOTALS.ORDER_ID.eq(id)).forUpdate().fetchOne();
         return Optional.ofNullable(row).map(r -> new LocalOrderTotals(r.getAppliedQuantity(),
                 r.getAppliedQuoteAmount(), r.getAppliedFillCount()));
+    }
+
+    @Override public LocalOrderTotals persistedOrderTotals(UUID id) {
+        var facts = dsl.select(org.jooq.impl.DSL.coalesce(org.jooq.impl.DSL.sum(FILL_RECORD.QUANTITY), BigDecimal.ZERO),
+                        org.jooq.impl.DSL.coalesce(org.jooq.impl.DSL.sum(FILL_RECORD.QUOTE_AMOUNT), BigDecimal.ZERO),
+                        org.jooq.impl.DSL.count(FILL_RECORD.ID))
+                .from(FILL_RECORD).where(FILL_RECORD.ORDER_ID.eq(id)).fetchOne();
+        return new LocalOrderTotals(facts.value1(), facts.value2(), facts.value3().longValue());
+    }
+
+    @Override public void markUnappliedExitStale(UUID orderId, Instant time) {
+        dsl.update(FILL_FINANCIAL_APPLICATION)
+                .set(FILL_FINANCIAL_APPLICATION.STATE, "STALE_EXIT_FLOW")
+                .set(FILL_FINANCIAL_APPLICATION.UPDATED_AT, at(time))
+                .where(FILL_FINANCIAL_APPLICATION.ORDER_ID.eq(orderId))
+                .and(FILL_FINANCIAL_APPLICATION.STATE.ne("APPLIED"))
+                .execute();
     }
 
     @Override public void lockOrderForFinalization(UUID id) {

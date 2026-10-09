@@ -107,22 +107,27 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 .createFromAdmittedRequest(request.executionRequestId(), UUID.randomUUID(), T);
     }
 
-    private Order exitOrder(Order entry) {
-        Instant at = T.plusSeconds(210);
-        positions.beginExit(entry.positionId(), at);
+    private Order exitOrder(Order entry) { return exitOrder(entry, T.plusSeconds(210)); }
+    private Order exitOrder(Order entry, Instant at) {
+        var before = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        BigDecimal quantity = before.remainingQuantity();
         var intent = intents.insertOrExisting(TradingIntent.create(UUID.randomUUID(), UUID.randomUUID(),
                 entry.portfolioId(), entry.strategyVersionId(), "BTCUSDT",
-                TradingAction.CLOSE_POSITION, entry.positionId(), null, d("1"),
+                TradingAction.CLOSE_POSITION, entry.positionId(), null, quantity,
                 ExecutionMode.BACKTEST, at));
         var eligible = intent.eligible(at);
         assertTrue(intents.saveRevision(eligible, 0));
         assertTrue(intents.saveRevision(eligible.reserve(at), 1));
+        positions.beginExitVerified(entry.positionId(), new PositionExitExpectation(entry.portfolioId(),
+                entry.symbol(), entry.strategyVersionId(), before.revision(), quantity,
+                intent.tradingIntentId()), at);
         var request = ExecutionRequest.prepare(UUID.randomUUID(), intent.tradingIntentId(),
                 entry.portfolioId(), entry.positionId(), "BTCUSDT", TradingAction.CLOSE_POSITION,
-                ExecutionOrderType.MARKET, d("1"), null, d("1"), null,
+                ExecutionOrderType.MARKET, quantity, null, quantity, null,
                 ExecutionMode.BACKTEST, at);
         tx(() -> preparation.persistReserved(request));
-        return new ExecutionObservationApplicationService(orders, requests, intents, manager)
+        return new ExecutionObservationApplicationService(orders, requests, intents,
+                settlement, positions, manager)
                 .createFromAdmittedRequest(request.executionRequestId(), UUID.randomUUID(), at);
     }
 
@@ -297,11 +302,130 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         equal("30", partial.remainingCostBasis());
         equal("3", partial.realizedPnL());
         assertEquals("DEEP_HOLD", partial.preExitState());
-        assertEquals("DEEP_HOLD", positions.cancelExit(entry.positionId(), T.plusSeconds(230)).state());
+        Order submitting = observed(exit, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(221),
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
+        Order submitted = observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(222),
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
+        Order partialOrder = observed(submitted, OrderStatus.PARTIALLY_FILLED, "0.4", "24", T.plusSeconds(223),
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
+        Order terminal = observed(partialOrder, OrderStatus.CANCELLED, "0.4", "24", T.plusSeconds(225),
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
+        var finalizer = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority, () -> T.plusSeconds(230),
+                manager, FillApplicationStageObserver.none());
+        assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
+                finalizer.finalizeExitOrder(terminal.orderId()).status());
+        assertEquals("DEEP_HOLD", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
         var capital = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
         equal("1003", capital.availableCapital().add(capital.frozenCapital())
                 .add(capital.positionCapital()));
         equal("3", capital.realizedPnL());
+    }
+
+    @Test void cancelledExitPendingFeeCannotPostIntoNewExitGeneration() throws Exception {
+        Order entry = entryOrder();
+        Fill buy = fill(entry, "entry", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order a = exitOrder(entry);
+        Fill a1 = fill(a, "exit-a1", "0.4", "60", quoteFee("0"), T.plusSeconds(211));
+        Fill a2 = fill(a, "exit-a2", "0.2", "60", pendingFee("BNB", "0.01"), T.plusSeconds(212));
+        var application = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority, () -> T.plusSeconds(220),
+                manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, application.apply(a1.fillId()).status());
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_FEE_VALUATION,
+                application.apply(a2.fillId()).status());
+        assertThrows(PositionExitMismatchException.class,
+                () -> positions.cancelExit(entry.positionId(), T.plusSeconds(221)));
+        Order submitting = observed(a, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(221),
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
+        Order submitted = observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(222),
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
+        Order partial = observed(submitted, OrderStatus.PARTIALLY_FILLED, "0.6", "36", T.plusSeconds(223),
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
+        assertEquals(ExitOrderFinalizationResult.Status.NOT_TERMINAL,
+                application.finalizeExitOrder(a.orderId()).status());
+        Order cancelled = observed(partial, OrderStatus.CANCELLED, "0.6", "36", T.plusSeconds(225),
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
+        var finalizer = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority, () -> T.plusSeconds(240),
+                manager, FillApplicationStageObserver.none());
+        assertThrows(IllegalStateException.class, () -> tx(() -> {
+            assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
+                    finalizer.finalizeExitOrder(cancelled.orderId()).status());
+            throw new IllegalStateException("inject rollback after exit-flow cancellation");
+        }));
+        assertEquals("PENDING_EXIT", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
+        assertEquals("PENDING_FEE_VALUATION", dsl.selectFrom(FILL_FINANCIAL_APPLICATION)
+                .where(FILL_FINANCIAL_APPLICATION.FILL_ID.eq(a2.fillId())).fetchOne().getState());
+        assertEquals("ACTIVE", dsl.fetchOne("select state from position_exit_flow "
+                + "where trading_intent_id = ?", a.tradingIntentId()).get(0, String.class));
+        assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
+                finalizer.finalizeExitOrder(cancelled.orderId()).status());
+        assertEquals("OPEN", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
+        assertEquals(ExitOrderFinalizationResult.Status.NOT_CURRENT_EXIT,
+                finalizer.finalizeExitOrder(cancelled.orderId()).status());
+        Order b = exitOrder(entry, T.plusSeconds(250));
+        Fill b1 = fill(b, "exit-b1", "0.4", "70", quoteFee("0"), T.plusSeconds(251));
+        var evidence = new FeeValuationEvidence(UUID.randomUUID(), a2.fillId(), "fixture-ledger",
+                "BACKTEST_FIXTURE", "exit-a2-valuation", d("0.01"), "BNB", "USDT",
+                FeeConversionStatus.CONVERTED, d("100"), d("1"), "historical-fixture",
+                T.plusSeconds(212), T.plusSeconds(212), T.plusSeconds(260), null);
+        var restarted = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authorized(evidence), () -> T.plusSeconds(270),
+                manager, FillApplicationStageObserver.none());
+        assertEquals(evidence, restarted.recordFeeEvidence(evidence));
+        var beforeStale = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        var capitalBeforeStale = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        assertEquals(FillFinancialApplicationResult.Status.STALE_EXIT_FLOW,
+                restarted.apply(a2.fillId()).status());
+        assertEquals(beforeStale, positionQueries.byPositionId(entry.positionId()).orElseThrow());
+        assertEquals(capitalBeforeStale, portfolioQueries.byId(entry.portfolioId()).orElseThrow());
+        assertEquals("STALE_EXIT_FLOW", dsl.selectFrom(FILL_FINANCIAL_APPLICATION)
+                .where(FILL_FINANCIAL_APPLICATION.FILL_ID.eq(a2.fillId())).fetchOne().getState());
+        equal("0.4", applications.localOrderTotals(a.orderId()).orElseThrow().quantity());
+        assertTrue(applications.localOrderTotals(b.orderId()).isEmpty());
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(12)) {
+            var tasks = new ArrayList<java.util.concurrent.Future<FillFinancialApplicationResult>>();
+            for (int i = 0; i < 24; i++) tasks.add(pool.submit(() -> {
+                gate.await(); return restarted.apply(a2.fillId());
+            }));
+            tasks.add(pool.submit(() -> { gate.await(); return restarted.apply(b1.fillId()); }));
+            gate.countDown();
+            int applied = 0;
+            for (var task : tasks) {
+                var result = task.get();
+                if (result.status() == FillFinancialApplicationResult.Status.APPLIED) applied++;
+                else assertEquals(FillFinancialApplicationResult.Status.STALE_EXIT_FLOW, result.status());
+            }
+            assertEquals(1, applied);
+        }
+        var position = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        equal("0.2", position.remainingQuantity());
+        equal("10", position.remainingCostBasis());
+        equal("12", position.realizedPnL());
+        var capital = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        equal("1012", capital.availableCapital().add(capital.frozenCapital())
+                .add(capital.positionCapital()));
+        equal("12", capital.realizedPnL());
+        equal("0.4", applications.localOrderTotals(b.orderId()).orElseThrow().quantity());
+        assertEquals(FillFinancialApplicationResult.Status.STALE_EXIT_FLOW,
+                restarted.apply(a2.fillId()).status());
+        Fill lateA = fills.insertOrExisting(Fill.fromOrder(UUID.randomUUID(), a,
+                new FillIdentity(a.orderId(), FillSource.BACKTEST_SIMULATOR, "fixture-v1", "exit-a-late"),
+                null, d("0.1"), d("60"), d("6"), quoteFee("0"),
+                T.plusSeconds(213), T.plusSeconds(261)));
+        assertEquals(FillFinancialApplicationResult.Status.STALE_EXIT_FLOW,
+                restarted.apply(lateA.fillId()).status());
+        assertEquals(position, positionQueries.byPositionId(entry.positionId()).orElseThrow());
+        assertEquals(capital, portfolioQueries.byId(entry.portfolioId()).orElseThrow());
+        var oldFlow = dsl.fetchOne("select state, order_id, observed_quantity, persisted_quantity "
+                + "from position_exit_flow where trading_intent_id = ?", a.tradingIntentId());
+        assertEquals("CANCELLED", oldFlow.get(0, String.class));
+        assertEquals(a.orderId(), oldFlow.get(1, UUID.class));
+        equal("0.6", oldFlow.get(2, BigDecimal.class));
+        equal("0.6", oldFlow.get(3, BigDecimal.class));
     }
 
     @Test void convertedThirdAssetFeeUsesPersistedQuoteValuation() {

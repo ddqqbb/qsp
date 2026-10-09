@@ -12,6 +12,7 @@ import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.Fil
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PortfolioPositionPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot.PortfolioSnapshotPath;
+import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PortfolioRecord;
 
 import java.math.BigDecimal;
@@ -198,6 +199,15 @@ public class Portfolio extends TableImpl<PortfolioRecord> {
             _portfolioSnapshot = new PortfolioSnapshotPath(this, null, Keys.PORTFOLIO_SNAPSHOT__PORTFOLIO_SNAPSHOT_PORTFOLIO_ID_FKEY.getInverseKey());
 
         return _portfolioSnapshot;
+    }
+
+    private transient PositionExitFlowPath _positionExitFlow;
+
+    public PositionExitFlowPath positionExitFlow() {
+        if (_positionExitFlow == null)
+            _positionExitFlow = new PositionExitFlowPath(this, null, Keys.POSITION_EXIT_FLOW__POSITION_EXIT_FLOW_PORTFOLIO_ID_FKEY.getInverseKey());
+
+        return _positionExitFlow;
     }
 
     @Override

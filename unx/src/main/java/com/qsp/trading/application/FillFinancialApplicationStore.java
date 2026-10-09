@@ -18,6 +18,8 @@ public interface FillFinancialApplicationStore {
     record ApplicationState(String state, UUID evidenceId) { }
     record LocalOrderTotals(BigDecimal quantity, BigDecimal quote, long fillCount) { }
     Optional<LocalOrderTotals> localOrderTotals(UUID orderId);
+    LocalOrderTotals persistedOrderTotals(UUID orderId);
+    void markUnappliedExitStale(UUID orderId, Instant at);
     void lockOrderForFinalization(UUID orderId);
     boolean hasUnappliedFill(UUID orderId);
     boolean entryFinalized(UUID orderId);

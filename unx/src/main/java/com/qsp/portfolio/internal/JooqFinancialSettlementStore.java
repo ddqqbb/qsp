@@ -35,6 +35,22 @@ public final class JooqFinancialSettlementStore implements FinancialSettlementSt
         return row == null ? Optional.empty() : new JooqPositionRepository(dsl).byPositionId(id);
     }
 
+    @Override public boolean currentExitMatches(UUID positionId, UUID intentId, UUID orderId) {
+        var row = dsl.fetchOne("select order_id from position_exit_flow where position_id = ? "
+                + "and trading_intent_id = ? and state = 'ACTIVE' for update", positionId, intentId);
+        return row != null && orderId.equals(row.get(0, UUID.class));
+    }
+
+    @Override public void completeExit(UUID intentId, UUID orderId, Instant at) {
+        if (dsl.execute("update position_exit_flow set state = 'COMPLETED', ended_at = ?::timestamptz "
+                + "where trading_intent_id = ? and order_id = ? and state = 'ACTIVE'",
+                at.atOffset(java.time.ZoneOffset.UTC), intentId, orderId) != 1)
+            throw new IllegalStateException("exit flow completion identity changed");
+    }
+    @Override public PositionView cancelExitVerified(UUID positionId, PositionExitClosure closure, Instant at) {
+        return new JooqPositionRepository(dsl).cancelExitVerified(positionId, closure, at);
+    }
+
     @Override public Optional<CapitalReservation> reservationByIntent(UUID id) {
         var r = dsl.selectFrom(CAPITAL_RESERVATION)
                 .where(CAPITAL_RESERVATION.TRADING_INTENT_ID.eq(id)).forUpdate().fetchOne();

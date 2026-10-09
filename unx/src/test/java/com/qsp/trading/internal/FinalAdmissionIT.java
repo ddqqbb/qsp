@@ -46,6 +46,7 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
     @Autowired PortfolioQueries portfolioQueries;
     @Autowired PositionQueries positionQueries;
     @Autowired PositionCommands positionCommands;
+    @Autowired PortfolioFillSettlements fillSettlements;
     @Autowired CapitalClaimStore claimStore;
     @Autowired CapitalReservationQueries reservationQueries;
     @Autowired ExecutionRequestPreparation preparation;
@@ -366,7 +367,8 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
             assertNull(reloaded.requestedQuantity());
             assertNull(reloaded.requestedQuoteAmount());
             var order = new ExecutionObservationApplicationService(new JooqOrderRepository(dsl),
-                    requests, intents, manager).createFromAdmittedRequest(request.executionRequestId(),
+                    requests, intents, fillSettlements, positionCommands, manager)
+                    .createFromAdmittedRequest(request.executionRequestId(),
                     UUID.randomUUID(), request.createdAt());
             var orderReloaded = new JooqOrderRepository(dsl).byRequest(request.executionRequestId()).orElseThrow();
             assertEquals(order, orderReloaded);
@@ -410,7 +412,8 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
             assertThrows(error, () -> new org.springframework.transaction.support.TransactionTemplate(manager)
                     .execute(status -> {
                         positionCommands.beginExitVerified(target, new PositionExitExpectation(p,
-                                close.symbol(), VERSION, before.revision(), BigDecimal.ONE), NOW);
+                                close.symbol(), VERSION, before.revision(), BigDecimal.ONE,
+                                close.tradingIntentId()), NOW);
                         var eligible = close.eligible(NOW);
                         assertTrue(intents.saveRevision(eligible, 0));
                         assertTrue(intents.saveRevision(eligible.reserve(NOW), 1));
@@ -616,15 +619,15 @@ class FinalAdmissionIT extends PostgreSqlIntegrationTestSupport {
         var actual = positionQueries.byPositionId(target).orElseThrow();
         for (var expected : java.util.List.of(
                 new PositionExitExpectation(UUID.randomUUID(), actual.symbol(), VERSION,
-                        actual.revision(), BigDecimal.ONE),
+                        actual.revision(), BigDecimal.ONE, UUID.randomUUID()),
                 new PositionExitExpectation(p, "ETHUSDT", VERSION,
-                        actual.revision(), BigDecimal.ONE),
+                        actual.revision(), BigDecimal.ONE, UUID.randomUUID()),
                 new PositionExitExpectation(p, actual.symbol(), UUID.randomUUID(),
-                        actual.revision(), BigDecimal.ONE),
+                        actual.revision(), BigDecimal.ONE, UUID.randomUUID()),
                 new PositionExitExpectation(p, actual.symbol(), VERSION,
-                        actual.revision() - 1, BigDecimal.ONE),
+                        actual.revision() - 1, BigDecimal.ONE, UUID.randomUUID()),
                 new PositionExitExpectation(p, actual.symbol(), VERSION,
-                        actual.revision(), new BigDecimal("3")))) {
+                        actual.revision(), new BigDecimal("3"), UUID.randomUUID()))) {
             assertThrows(PositionExitMismatchException.class,
                     () -> positionCommands.beginExitVerified(target, expected, NOW));
             assertEquals("OPEN", positionQueries.byPositionId(target).orElseThrow().state());

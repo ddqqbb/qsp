@@ -12,6 +12,7 @@ import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest.ExecutionRe
 import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FillFinancialApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals.OrderAppliedFillTotalsPath;
+import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
 import com.qsp.infrastructure.jooq.generated.tables.TradingIntent.TradingIntentPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.OrderRecordRecord;
 
@@ -244,6 +245,15 @@ public class OrderRecord extends TableImpl<OrderRecordRecord> {
             _orderAppliedFillTotals = new OrderAppliedFillTotalsPath(this, null, Keys.ORDER_APPLIED_FILL_TOTALS__ORDER_APPLIED_FILL_TOTALS_ORDER_ID_FKEY.getInverseKey());
 
         return _orderAppliedFillTotals;
+    }
+
+    private transient PositionExitFlowPath _positionExitFlow;
+
+    public PositionExitFlowPath positionExitFlow() {
+        if (_positionExitFlow == null)
+            _positionExitFlow = new PositionExitFlowPath(this, null, Keys.POSITION_EXIT_FLOW__POSITION_EXIT_FLOW_ORDER_ID_FKEY.getInverseKey());
+
+        return _positionExitFlow;
     }
 
     @Override

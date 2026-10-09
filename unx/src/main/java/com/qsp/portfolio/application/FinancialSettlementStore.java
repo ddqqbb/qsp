@@ -12,6 +12,9 @@ import java.time.Instant;
 public interface FinancialSettlementStore {
     Optional<Portfolio> lockPortfolio(UUID portfolioId);
     Optional<PositionView> lockPosition(UUID positionId);
+    boolean currentExitMatches(UUID positionId, UUID tradingIntentId, UUID orderId);
+    void completeExit(UUID tradingIntentId, UUID orderId, Instant at);
+    PositionView cancelExitVerified(UUID positionId, PositionExitClosure closure, Instant at);
     Optional<CapitalReservation> reservationByIntent(UUID intentId);
     boolean savePortfolio(Portfolio value, long expectedRevision);
     boolean saveReservation(CapitalReservation value, long expectedRevision);

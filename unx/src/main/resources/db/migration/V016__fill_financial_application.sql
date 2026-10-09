@@ -5,7 +5,7 @@ CREATE TABLE fill_financial_application (
     portfolio_id UUID NOT NULL REFERENCES portfolio(id),
     position_id UUID NOT NULL REFERENCES portfolio_position(id),
     state VARCHAR(32) NOT NULL CHECK (state IN
-        ('PENDING_FEE_VALUATION', 'PENDING_AUTHORITY', 'READY_TO_APPLY', 'APPLIED')),
+        ('PENDING_FEE_VALUATION', 'PENDING_AUTHORITY', 'READY_TO_APPLY', 'STALE_EXIT_FLOW', 'APPLIED')),
     fee_evidence_id UUID,
     applied_at TIMESTAMPTZ,
     updated_at TIMESTAMPTZ NOT NULL,
@@ -20,6 +20,101 @@ CREATE TABLE order_applied_fill_totals (
     applied_quote_amount NUMERIC NOT NULL DEFAULT 0 CHECK (applied_quote_amount >= 0),
     applied_fill_count BIGINT NOT NULL DEFAULT 0 CHECK (applied_fill_count >= 0)
 );
+
+-- Every admitted CLOSE generation retains its identity and terminal audit fact.
+-- The active row is locked with its Position in every SELL application.
+CREATE TABLE position_exit_flow (
+    trading_intent_id UUID PRIMARY KEY REFERENCES trading_intent(id),
+    position_id UUID NOT NULL REFERENCES portfolio_position(id),
+    portfolio_id UUID NOT NULL REFERENCES portfolio(id),
+    order_id UUID UNIQUE REFERENCES order_record(id) DEFERRABLE INITIALLY DEFERRED,
+    state VARCHAR(16) NOT NULL CHECK (state IN ('ACTIVE', 'CANCELLED', 'COMPLETED')),
+    started_at TIMESTAMPTZ NOT NULL,
+    ended_at TIMESTAMPTZ,
+    terminal_order_status VARCHAR(16),
+    observed_quantity NUMERIC,
+    observed_quote NUMERIC,
+    persisted_quantity NUMERIC,
+    persisted_quote NUMERIC,
+    CONSTRAINT position_exit_flow_terminal_ck CHECK (
+        (state = 'ACTIVE' AND ended_at IS NULL AND terminal_order_status IS NULL)
+        OR (state = 'COMPLETED' AND order_id IS NOT NULL AND ended_at IS NOT NULL)
+        OR (state = 'CANCELLED' AND order_id IS NOT NULL AND ended_at IS NOT NULL
+            AND terminal_order_status IN ('CANCELLED', 'REJECTED', 'EXPIRED', 'FAILED')
+            AND observed_quantity IS NOT NULL AND observed_quote IS NOT NULL
+            AND persisted_quantity IS NOT NULL AND persisted_quote IS NOT NULL
+            AND observed_quantity >= 0 AND observed_quote >= 0
+            AND observed_quantity = persisted_quantity AND observed_quote = persisted_quote))
+);
+CREATE UNIQUE INDEX position_exit_flow_one_active ON position_exit_flow(position_id)
+    WHERE state = 'ACTIVE';
+
+CREATE FUNCTION position_exit_flow_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE o order_record%ROWTYPE;
+        local_quantity NUMERIC;
+        local_quote NUMERIC;
+BEGIN
+    IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'exit flow audit cannot be deleted'; END IF;
+    IF TG_OP = 'UPDATE' AND (OLD.state <> 'ACTIVE' OR
+        OLD.trading_intent_id <> NEW.trading_intent_id OR
+        OLD.position_id <> NEW.position_id OR OLD.portfolio_id <> NEW.portfolio_id OR
+        OLD.started_at <> NEW.started_at OR
+        (OLD.order_id IS NOT NULL AND OLD.order_id IS DISTINCT FROM NEW.order_id)) THEN
+        RAISE EXCEPTION 'exit flow identity or terminal audit is immutable';
+    END IF;
+    IF TG_OP = 'UPDATE' AND NEW.state = 'CANCELLED' THEN
+        SELECT * INTO o FROM order_record WHERE id = NEW.order_id FOR UPDATE;
+        SELECT coalesce(sum(quantity), 0), coalesce(sum(quote_amount), 0)
+            INTO local_quantity, local_quote FROM fill_record WHERE order_id = NEW.order_id;
+        IF o.id IS NULL OR o.status <> NEW.terminal_order_status
+           OR o.status NOT IN ('CANCELLED', 'REJECTED', 'EXPIRED', 'FAILED')
+           OR o.trading_intent_id <> NEW.trading_intent_id
+           OR o.position_id <> NEW.position_id OR o.portfolio_id <> NEW.portfolio_id
+           OR o.executed_quantity <> NEW.observed_quantity
+           OR o.cumulative_quote_amount <> NEW.observed_quote
+           OR local_quantity <> NEW.persisted_quantity
+           OR local_quote <> NEW.persisted_quote THEN
+            RAISE EXCEPTION 'exit cancellation lacks complete terminal Fill evidence';
+        END IF;
+    END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER position_exit_flow_write_guard BEFORE UPDATE OR DELETE ON position_exit_flow
+    FOR EACH ROW EXECUTE FUNCTION position_exit_flow_guard();
+
+-- Deferral permits Order creation after the Position lock while checking the committed identity.
+CREATE FUNCTION position_exit_flow_lineage_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE f position_exit_flow%ROWTYPE;
+        p portfolio_position%ROWTYPE;
+        i trading_intent%ROWTYPE;
+        o order_record%ROWTYPE;
+BEGIN
+    SELECT * INTO f FROM position_exit_flow WHERE trading_intent_id = NEW.trading_intent_id;
+    SELECT * INTO p FROM portfolio_position WHERE id = f.position_id;
+    SELECT * INTO i FROM trading_intent WHERE id = f.trading_intent_id;
+    IF p.id IS NULL OR i.id IS NULL OR i.action <> 'CLOSE_POSITION'
+       OR i.state NOT IN ('RESERVED', 'SUBMITTED', 'COMPLETED', 'CANCELLED', 'FAILED')
+       OR i.target_position_id <> f.position_id OR i.portfolio_id <> f.portfolio_id
+       OR p.portfolio_id <> f.portfolio_id OR i.symbol <> p.symbol
+       OR i.strategy_version_id <> p.strategy_version_id
+       OR (f.state = 'ACTIVE' AND p.state <> 'PENDING_EXIT')
+       OR (f.state = 'CANCELLED' AND p.state NOT IN ('OPEN', 'DEEP_HOLD'))
+       OR (f.state = 'COMPLETED' AND p.state <> 'CLOSED') THEN
+        RAISE EXCEPTION 'exit flow does not match admitted Intent and Position';
+    END IF;
+    IF f.order_id IS NOT NULL THEN
+        SELECT * INTO o FROM order_record WHERE id = f.order_id;
+        IF o.id IS NULL OR o.side <> 'SELL' OR o.trading_intent_id <> f.trading_intent_id
+           OR o.position_id <> f.position_id OR o.portfolio_id <> f.portfolio_id
+           OR o.symbol <> p.symbol OR o.strategy_version_id <> p.strategy_version_id THEN
+            RAISE EXCEPTION 'exit flow Order identity mismatch';
+        END IF;
+    END IF;
+    RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER position_exit_flow_lineage_check
+    AFTER INSERT OR UPDATE ON position_exit_flow DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION position_exit_flow_lineage_guard();
 
 -- A terminal observed Order is only financially final after complete local Fill coverage.
 CREATE TABLE entry_order_finalization (

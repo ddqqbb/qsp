@@ -184,7 +184,7 @@ public class FillFinancialApplication extends TableImpl<FillFinancialApplication
     @Override
     public List<Check<FillFinancialApplicationRecord>> getChecks() {
         return Arrays.asList(
-            Internal.createCheck(this, DSL.name("fill_financial_application_state_check"), "(((state)::text = ANY ((ARRAY['PENDING_FEE_VALUATION'::character varying, 'PENDING_AUTHORITY'::character varying, 'READY_TO_APPLY'::character varying, 'APPLIED'::character varying])::text[])))", true),
+            Internal.createCheck(this, DSL.name("fill_financial_application_state_check"), "(((state)::text = ANY ((ARRAY['PENDING_FEE_VALUATION'::character varying, 'PENDING_AUTHORITY'::character varying, 'READY_TO_APPLY'::character varying, 'STALE_EXIT_FLOW'::character varying, 'APPLIED'::character varying])::text[])))", true),
             Internal.createCheck(this, DSL.name("fill_financial_application_state_ck"), "(((((state)::text = 'APPLIED'::text) AND (applied_at IS NOT NULL)) OR (((state)::text <> 'APPLIED'::text) AND (applied_at IS NULL))))", true)
         );
     }

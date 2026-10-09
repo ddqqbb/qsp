@@ -19,6 +19,7 @@ import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
@@ -76,6 +77,8 @@ public class Public extends SchemaImpl {
 
     public final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
 
+    public final PositionExitFlow POSITION_EXIT_FLOW = PositionExitFlow.POSITION_EXIT_FLOW;
+
     public final PositionFillApplication POSITION_FILL_APPLICATION = PositionFillApplication.POSITION_FILL_APPLICATION;
 
     public final PositionGrossBuyTotals POSITION_GROSS_BUY_TOTALS = PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
@@ -124,6 +127,7 @@ public class Public extends SchemaImpl {
             Portfolio.PORTFOLIO,
             PortfolioPosition.PORTFOLIO_POSITION,
             PortfolioSnapshot.PORTFOLIO_SNAPSHOT,
+            PositionExitFlow.POSITION_EXIT_FLOW,
             PositionFillApplication.POSITION_FILL_APPLICATION,
             PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS,
             SignalSnapshot.SIGNAL_SNAPSHOT,

@@ -12,6 +12,7 @@ import com.qsp.infrastructure.jooq.generated.tables.EntryOrderFinalization.Entry
 import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FillFinancialApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio.PortfolioPath;
+import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication.PositionFillApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals.PositionGrossBuyTotalsPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PortfolioPositionRecord;
@@ -226,6 +227,15 @@ public class PortfolioPosition extends TableImpl<PortfolioPositionRecord> {
             _fillRecord = new FillRecordPath(this, null, Keys.FILL_RECORD__FILL_RECORD_POSITION_ID_FKEY.getInverseKey());
 
         return _fillRecord;
+    }
+
+    private transient PositionExitFlowPath _positionExitFlow;
+
+    public PositionExitFlowPath positionExitFlow() {
+        if (_positionExitFlow == null)
+            _positionExitFlow = new PositionExitFlowPath(this, null, Keys.POSITION_EXIT_FLOW__POSITION_EXIT_FLOW_POSITION_ID_FKEY.getInverseKey());
+
+        return _positionExitFlow;
     }
 
     private transient PositionFillApplicationPath _positionFillApplication;
