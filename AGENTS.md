@@ -20,7 +20,7 @@ docs/
 Always use these navigation documents first:
 
 ```text
-docs/QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md
+docs/QSP-INDEX-开发文档索引与Codex实施导航-v1.1.md
 docs/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md
 docs/QSP-15B-Codex-Task-Batching与Implementation-Execution-Protocol-v1.0.md
 ```
@@ -40,7 +40,7 @@ INDEX
 
 Development baseline: `docs/QSP-00-开发总基线-v1.0.md`.
 
-The current Canonical specification set is the `v1.0` set stored in `docs/`.
+The current Canonical specification set is selected by QSP-INDEX v1.1: QSP-05D, QSP-05F and QSP-15G use v1.1 within their stated revision scope; all other formal QSP specifications remain v1.0. Historical v1.0 files remain stored in `docs/`.
 
 If formal specifications conflict:
 
