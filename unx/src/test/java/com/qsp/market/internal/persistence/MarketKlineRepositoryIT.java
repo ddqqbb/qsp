@@ -48,7 +48,7 @@ class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
     @BeforeAll
     static void setup() {
         var dataSource = postgresDataSource();
-        assertEquals(15, postgresMigrationsExecuted());
+        assertEquals(16, postgresMigrationsExecuted());
         manager = new DataSourceTransactionManager(dataSource);
         dsl = DSL.using(new TransactionAwareDataSourceProxy(dataSource), SQLDialect.POSTGRES);
         meters = new SimpleMeterRegistry();

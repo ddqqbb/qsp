@@ -8,6 +8,8 @@ import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.ExecutionRequest.ExecutionRequestPath;
+import com.qsp.infrastructure.jooq.generated.tables.FeeValuationEvidence.FeeValuationEvidencePath;
+import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FillFinancialApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord.OrderRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio.PortfolioPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PortfolioPositionPath;
@@ -232,6 +234,24 @@ public class FillRecord extends TableImpl<FillRecordRecord> {
             _tradingIntent = new TradingIntentPath(this, Keys.FILL_RECORD__FILL_RECORD_TRADING_INTENT_ID_FKEY, null);
 
         return _tradingIntent;
+    }
+
+    private transient FeeValuationEvidencePath _feeValuationEvidence;
+
+    public FeeValuationEvidencePath feeValuationEvidence() {
+        if (_feeValuationEvidence == null)
+            _feeValuationEvidence = new FeeValuationEvidencePath(this, null, Keys.FEE_VALUATION_EVIDENCE__FEE_VALUATION_EVIDENCE_FILL_ID_FKEY.getInverseKey());
+
+        return _feeValuationEvidence;
+    }
+
+    private transient FillFinancialApplicationPath _fillFinancialApplication;
+
+    public FillFinancialApplicationPath fillFinancialApplication() {
+        if (_fillFinancialApplication == null)
+            _fillFinancialApplication = new FillFinancialApplicationPath(this, null, Keys.FILL_FINANCIAL_APPLICATION__FILL_FINANCIAL_APPLICATION_FILL_ID_FKEY.getInverseKey());
+
+        return _fillFinancialApplication;
     }
 
     @Override

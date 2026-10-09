@@ -1,0 +1,483 @@
+package com.qsp.trading.internal;
+
+import static com.qsp.infrastructure.jooq.generated.tables.FeeValuationEvidence.FEE_VALUATION_EVIDENCE;
+import static com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FILL_FINANCIAL_APPLICATION;
+import static com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS;
+import static com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.qsp.QspApplication;
+import com.qsp.portfolio.api.*;
+import com.qsp.portfolio.application.CapitalClaimUseCase;
+import com.qsp.portfolio.application.PortfolioStore;
+import com.qsp.portfolio.domain.AccountingCurrency;
+import com.qsp.portfolio.domain.Portfolio;
+import com.qsp.portfolio.internal.JooqCapitalClaimRepository;
+import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
+import com.qsp.trading.application.*;
+import com.qsp.trading.domain.*;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.OptionalInt;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import org.jooq.DSLContext;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+@SpringBootTest(classes = QspApplication.class)
+@ActiveProfiles("local")
+class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
+    private static final Instant T = Instant.parse("2026-10-09T10:00:00.123456Z");
+    @Autowired TradingIntentStore intents;
+    @Autowired PortfolioStore portfolios;
+    @Autowired JooqCapitalClaimRepository claims;
+    @Autowired ExecutionRequestPreparation preparation;
+    @Autowired ExecutionRequestStore requests;
+    @Autowired JooqOrderRepository orders;
+    @Autowired JooqFillRepository fills;
+    @Autowired FillFinancialApplicationStore applications;
+    @Autowired PortfolioFillSettlements settlement;
+    @Autowired PortfolioEntryFinalizations entryFinalizations;
+    @Autowired PositionCommands positions;
+    @Autowired PositionQueries positionQueries;
+    @Autowired PortfolioQueries portfolioQueries;
+    @Autowired DSLContext dsl;
+    @Autowired PlatformTransactionManager manager;
+
+    private static BigDecimal d(String value) { return new BigDecimal(value); }
+    private <R> R tx(java.util.function.Supplier<R> work) {
+        return new TransactionTemplate(manager).execute(ignored -> work.get());
+    }
+    private final FinancialSourceAuthority authority = new ConfiguredFixtureFinancialSourceAuthority(
+            java.util.List.of(new ConfiguredFixtureFinancialSourceAuthority.AssetPairProof(
+                    FillSource.BACKTEST_SIMULATOR, "fixture-v1", "BTCUSDT", "BTC", "USDT",
+                    "fixture-catalog-v1")),
+            java.util.List.of(new ConfiguredFixtureFinancialSourceAuthority.FeeIssuerProof(
+                    FillSource.BACKTEST_SIMULATOR, "fixture-v1", "fixture-ledger",
+                    "BACKTEST_FIXTURE", "fixture-ledger-v1")));
+    private FinancialSourceAuthority authorized(FeeValuationEvidence... evidence) {
+        return new ConfiguredFixtureFinancialSourceAuthority(
+                java.util.List.of(new ConfiguredFixtureFinancialSourceAuthority.AssetPairProof(
+                        FillSource.BACKTEST_SIMULATOR, "fixture-v1", "BTCUSDT", "BTC", "USDT",
+                        "fixture-catalog-v1")),
+                java.util.List.of(new ConfiguredFixtureFinancialSourceAuthority.FeeIssuerProof(
+                        FillSource.BACKTEST_SIMULATOR, "fixture-v1", "fixture-ledger",
+                        "BACKTEST_FIXTURE", "fixture-ledger-v1")),
+                java.util.List.of(evidence));
+    }
+    private FillFinancialApplicationUseCase service(FillApplicationStageObserver observer) {
+        return service(authority, observer);
+    }
+    private FillFinancialApplicationUseCase service(FinancialSourceAuthority source,
+            FillApplicationStageObserver observer) {
+        return new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, source,
+                () -> T.plusSeconds(200), manager, observer);
+    }
+    private FillFinancialApplicationUseCase service() { return service(FillApplicationStageObserver.none()); }
+
+    private Order entryOrder() { return entryOrder("2"); }
+    private Order entryOrder(String normalizedQuantity) {
+        UUID portfolio = UUID.randomUUID(), position = UUID.randomUUID(), version = UUID.randomUUID();
+        portfolios.insert(new PortfolioScope("BACKTEST", "run:" + portfolio),
+                Portfolio.initial(portfolio, new AccountingCurrency("USDT"), d("1000"), T));
+        var intent = intents.insertOrExisting(TradingIntent.create(UUID.randomUUID(), UUID.randomUUID(),
+                portfolio, version, "BTCUSDT", TradingAction.OPEN_POSITION, null,
+                d("100"), null, ExecutionMode.BACKTEST, T));
+        var claim = new CapitalClaim(UUID.randomUUID(), portfolio, intent.tradingIntentId(),
+                position, version, "BTCUSDT", "version", "USDT", d("100"), T);
+        assertEquals(CapitalClaimResult.Status.RESERVED,
+                new CapitalClaimUseCase(claims, ignored -> OptionalInt.of(2)).claim(claim).status());
+        var eligible = intent.eligible(T);
+        assertTrue(intents.saveRevision(eligible, 0));
+        assertTrue(intents.saveRevision(eligible.reserve(T), 1));
+        var request = ExecutionRequest.prepare(UUID.randomUUID(), intent.tradingIntentId(),
+                portfolio, position, "BTCUSDT", TradingAction.OPEN_POSITION,
+                ExecutionOrderType.MARKET, null, d("100"), d(normalizedQuantity), null,
+                ExecutionMode.BACKTEST, T);
+        tx(() -> preparation.persistReserved(request));
+        return new ExecutionObservationApplicationService(orders, requests, intents, manager)
+                .createFromAdmittedRequest(request.executionRequestId(), UUID.randomUUID(), T);
+    }
+
+    private Order exitOrder(Order entry) {
+        Instant at = T.plusSeconds(210);
+        positions.beginExit(entry.positionId(), at);
+        var intent = intents.insertOrExisting(TradingIntent.create(UUID.randomUUID(), UUID.randomUUID(),
+                entry.portfolioId(), entry.strategyVersionId(), "BTCUSDT",
+                TradingAction.CLOSE_POSITION, entry.positionId(), null, d("1"),
+                ExecutionMode.BACKTEST, at));
+        var eligible = intent.eligible(at);
+        assertTrue(intents.saveRevision(eligible, 0));
+        assertTrue(intents.saveRevision(eligible.reserve(at), 1));
+        var request = ExecutionRequest.prepare(UUID.randomUUID(), intent.tradingIntentId(),
+                entry.portfolioId(), entry.positionId(), "BTCUSDT", TradingAction.CLOSE_POSITION,
+                ExecutionOrderType.MARKET, d("1"), null, d("1"), null,
+                ExecutionMode.BACKTEST, at);
+        tx(() -> preparation.persistReserved(request));
+        return new ExecutionObservationApplicationService(orders, requests, intents, manager)
+                .createFromAdmittedRequest(request.executionRequestId(), UUID.randomUUID(), at);
+    }
+
+    private Fill fill(Order order, String key, String qty, String price, FeeFact fee, Instant time) {
+        var f = Fill.fromOrder(UUID.randomUUID(), order,
+                new FillIdentity(order.orderId(), FillSource.BACKTEST_SIMULATOR, "fixture-v1", key),
+                null, d(qty), d(price), d(qty).multiply(d(price)), fee,
+                time, time.plusSeconds(1));
+        return fills.insertOrExisting(f);
+    }
+    private static FeeFact quoteFee(String amount) {
+        return new FeeFact(d(amount), "USDT", "USDT", d(amount),
+                FeeConversionStatus.DIRECT, null, null, null);
+    }
+    private static FeeFact convertedFee(String asset, String amount, String rate, Instant time) {
+        return new FeeFact(d(amount), asset, "USDT", d(amount).multiply(d(rate)),
+                FeeConversionStatus.CONVERTED, d(rate), "historical-fixture", time);
+    }
+    private static FeeFact pendingFee(String asset, String amount) {
+        return new FeeFact(d(amount), asset, "USDT", null,
+                FeeConversionStatus.PENDING, null, null, null);
+    }
+    private void equal(String expected, BigDecimal actual) {
+        assertEquals(0, d(expected).compareTo(actual), () -> "expected " + expected + ", actual " + actual);
+    }
+
+    private Order observed(Order order, OrderStatus status, String quantity, String quote,
+            Instant at, OrderObservation.Provenance provenance, ReconciliationReason reason) {
+        return new ExecutionObservationApplicationService(orders, requests, intents, manager)
+                .observe(order.orderId(), order.revision(), new OrderObservation(status,
+                        status == OrderStatus.SUBMITTING ? null : "fixture-order",
+                        d(quantity), d(quote), at, provenance, reason));
+    }
+
+    private Order acknowledged(Order order) {
+        Order submitting = observed(order, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(3),
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
+        return observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(4),
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
+    }
+
+    @Test void concurrentReplayRestartAndDistinctBuysKeepOneEconomicEffectPerFill() throws Exception {
+        assertEquals(16, postgresMigrationsExecuted());
+        Order order = entryOrder();
+        Fill first = fill(order, "buy-1", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
+        var service = service();
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(16)) {
+            var tasks = new ArrayList<java.util.concurrent.Future<FillFinancialApplicationResult>>();
+            for (int n = 0; n < 120; n++) tasks.add(pool.submit(() -> {
+                gate.await(); return service.apply(first.fillId());
+            }));
+            gate.countDown();
+            long applied = 0;
+            for (var task : tasks) if (task.get().status() == FillFinancialApplicationResult.Status.APPLIED) applied++;
+            assertEquals(1, applied);
+        }
+        assertEquals(FillFinancialApplicationResult.Status.ALREADY_APPLIED,
+                service().apply(first.fillId()).status());
+        var p1 = positionQueries.byPositionId(order.positionId()).orElseThrow();
+        equal("0.5", p1.acquiredQuantity()); equal("25.05", p1.acquisitionCost());
+        equal("50", p1.averageEntryPrice());
+        Fill second = fill(order, "buy-2", "0.5", "60", quoteFee("0"), T.plusSeconds(2));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service.apply(second.fillId()).status());
+        var p2 = positionQueries.byPositionId(order.positionId()).orElseThrow();
+        equal("1", p2.remainingQuantity()); equal("55.05", p2.remainingCostBasis());
+        equal("55", p2.averageEntryPrice());
+        var capital = portfolioQueries.byId(order.portfolioId()).orElseThrow();
+        equal("900", capital.availableCapital()); equal("44.95", capital.frozenCapital());
+        equal("55.05", capital.positionCapital());
+        equal("1000", capital.availableCapital().add(capital.frozenCapital()).add(capital.positionCapital()));
+        equal("1", applications.localOrderTotals(order.orderId()).orElseThrow().quantity());
+        assertEquals(2, applications.localOrderTotals(order.orderId()).orElseThrow().fillCount());
+        equal("1", dsl.selectFrom(POSITION_GROSS_BUY_TOTALS)
+                .where(POSITION_GROSS_BUY_TOTALS.POSITION_ID.eq(order.positionId()))
+                .fetchOne().getGrossTradedBuyBaseQuantity());
+        assertEquals(OrderStatus.CREATED, orders.byId(order.orderId()).orElseThrow().status());
+    }
+
+    @Test void partialAndFinalSellUseRealResidualCostAndPermitLoss() {
+        Order entry = entryOrder();
+        Fill buy = fill(entry, "entry", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill a = fill(exit, "exit-a", "0.4", "40", quoteFee("0.02"), T.plusSeconds(211));
+        Fill b = fill(exit, "exit-b", "0.6", "50", quoteFee("0"), T.plusSeconds(212));
+        // Advance the controlled business clock past both later Fill receipts.
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents, applications,
+                settlement, entryFinalizations, authority, () -> T.plusSeconds(220),
+                manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(a.fillId()).status());
+        var partial = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        assertEquals("PENDING_EXIT", partial.state());
+        equal("0.6", partial.remainingQuantity()); equal("30", partial.remainingCostBasis());
+        equal("-4.02", partial.realizedPnL());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(b.fillId()).status());
+        var closed = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        assertEquals("CLOSED", closed.state()); equal("0", closed.remainingQuantity());
+        equal("0", closed.remainingCostBasis()); equal("-4.02", closed.realizedPnL());
+        var capital = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        equal("995.98", capital.availableCapital().add(capital.frozenCapital()).add(capital.positionCapital()));
+        equal("-4.02", capital.realizedPnL());
+    }
+
+    @Test void differentFillsRaceOnOneOrderAndPositionWithoutLostUpdates() throws Exception {
+        Order order = entryOrder();
+        var facts = new ArrayList<Fill>();
+        for (int n = 0; n < 120; n++) facts.add(fill(order, "race-" + n,
+                "0.001", "50", quoteFee("0"), T.plusSeconds(1)));
+        var service = service();
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(16)) {
+            var tasks = new ArrayList<java.util.concurrent.Future<FillFinancialApplicationResult>>();
+            for (var fact : facts) tasks.add(pool.submit(() -> {
+                gate.await(); return service.apply(fact.fillId());
+            }));
+            gate.countDown();
+            for (var task : tasks) assertEquals(FillFinancialApplicationResult.Status.APPLIED,
+                    task.get().status());
+        }
+        var position = positionQueries.byPositionId(order.positionId()).orElseThrow();
+        equal("0.12", position.acquiredQuantity());
+        equal("6", position.grossBuyQuoteAmount());
+        equal("6", position.acquisitionCost());
+        equal("50", position.averageEntryPrice());
+        var capital = portfolioQueries.byId(order.portfolioId()).orElseThrow();
+        equal("94", capital.frozenCapital());
+        equal("6", capital.positionCapital());
+        equal("1000", capital.availableCapital().add(capital.frozenCapital())
+                .add(capital.positionCapital()));
+        assertEquals(120, applications.localOrderTotals(order.orderId()).orElseThrow().fillCount());
+        assertEquals(120, dsl.fetchCount(FILL_FINANCIAL_APPLICATION));
+    }
+
+    @Test void sellBaseFeeStaysUnappliedEvenWithQuoteValuation() {
+        Order entry = entryOrder();
+        Fill buy = fill(entry, "entry", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "sell-base", "0.4", "40",
+                convertedFee("BTC", "0.001", "40", T.plusSeconds(211)), T.plusSeconds(211));
+        var beforePosition = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        var beforeCapital = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents, applications,
+                settlement, entryFinalizations, authority, () -> T.plusSeconds(220),
+                manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_AUTHORITY,
+                later.apply(sell.fillId()).status());
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_AUTHORITY,
+                later.apply(sell.fillId()).status());
+        assertEquals(beforePosition, positionQueries.byPositionId(entry.positionId()).orElseThrow());
+        assertEquals(beforeCapital, portfolioQueries.byId(entry.portfolioId()).orElseThrow());
+        assertTrue(applications.localOrderTotals(exit.orderId()).isEmpty());
+        assertEquals("PENDING_AUTHORITY", dsl.selectFrom(FILL_FINANCIAL_APPLICATION)
+                .where(FILL_FINANCIAL_APPLICATION.FILL_ID.eq(sell.fillId())).fetchOne().getState());
+    }
+
+    @Test void sellThirdAssetFeeUsesNetIncomeAndPreservesDeepHoldOnPartialCancel() {
+        Order entry = entryOrder();
+        Fill buy = fill(entry, "entry", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        positions.enterDeepHold(entry.positionId(), T.plusSeconds(205));
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "sell-third", "0.4", "60",
+                convertedFee("BNB", "0.01", "100", T.plusSeconds(211)), T.plusSeconds(211));
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents, applications,
+                settlement, entryFinalizations, authority, () -> T.plusSeconds(220),
+                manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(sell.fillId()).status());
+        var partial = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        equal("0.6", partial.remainingQuantity());
+        equal("30", partial.remainingCostBasis());
+        equal("3", partial.realizedPnL());
+        assertEquals("DEEP_HOLD", partial.preExitState());
+        assertEquals("DEEP_HOLD", positions.cancelExit(entry.positionId(), T.plusSeconds(230)).state());
+        var capital = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        equal("1003", capital.availableCapital().add(capital.frozenCapital())
+                .add(capital.positionCapital()));
+        equal("3", capital.realizedPnL());
+    }
+
+    @Test void convertedThirdAssetFeeUsesPersistedQuoteValuation() {
+        Order entry = entryOrder();
+        Fill buy = fill(entry, "third-fee", "0.5", "50",
+                convertedFee("BNB", "0.01", "6", T.plusSeconds(1)), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        var position = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        equal("0.5", position.acquiredQuantity());
+        equal("25.06", position.acquisitionCost());
+        equal("50", position.averageEntryPrice());
+    }
+
+    @Test void pendingFeeRequiresAppendOnlyTrustedEvidenceAndBuyBaseFeeUsesNetQuantity() {
+        Order order = entryOrder();
+        Fill fill = fill(order, "pending-base", "0.5", "50", pendingFee("BTC", "0.001"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_FEE_VALUATION,
+                service().apply(fill.fillId()).status());
+        assertTrue(applications.localOrderTotals(order.orderId()).isEmpty());
+        equal("100", portfolioQueries.byId(order.portfolioId()).orElseThrow().frozenCapital());
+        var evidence = new FeeValuationEvidence(UUID.randomUUID(), fill.fillId(), "fixture-ledger",
+                "BACKTEST_FIXTURE", "base-fee-one", d("0.001"), "BTC", "USDT",
+                FeeConversionStatus.CONVERTED, d("50"), d("0.05"), "historical-fixture",
+                T.plusSeconds(1), T.plusSeconds(1), T.plusSeconds(3), null);
+        var conflict = new FeeValuationEvidence(UUID.randomUUID(), fill.fillId(), "fixture-ledger",
+                "BACKTEST_FIXTURE", "base-fee-conflict", d("0.001"), "BTC", "USDT",
+                FeeConversionStatus.CONVERTED, d("60"), d("0.06"), "historical-fixture",
+                T.plusSeconds(1), T.plusSeconds(1), T.plusSeconds(3), null);
+        var trusted = service(authorized(evidence, conflict), FillApplicationStageObserver.none());
+        assertEquals(evidence, trusted.recordFeeEvidence(evidence));
+        assertEquals(evidence, trusted.recordFeeEvidence(evidence));
+        assertThrows(IllegalStateException.class, () -> trusted.recordFeeEvidence(conflict));
+        var untrusted = new FeeValuationEvidence(UUID.randomUUID(), fill.fillId(), "self-asserted",
+                "BACKTEST_FIXTURE", "untrusted", d("0.001"), "BTC", "USDT",
+                FeeConversionStatus.CONVERTED, d("50"), d("0.05"), "historical-fixture",
+                T.plusSeconds(1), T.plusSeconds(1), T.plusSeconds(3), null);
+        assertThrows(IllegalStateException.class, () -> trusted.recordFeeEvidence(untrusted));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, trusted.apply(fill.fillId()).status());
+        var position = positionQueries.byPositionId(order.positionId()).orElseThrow();
+        equal("0.499", position.acquiredQuantity());
+        equal("25.05", position.acquisitionCost());
+        equal("50", position.averageEntryPrice());
+        assertEquals(evidence.evidenceId(), dsl.selectFrom(FILL_FINANCIAL_APPLICATION)
+                .where(FILL_FINANCIAL_APPLICATION.FILL_ID.eq(fill.fillId()))
+                .fetchOne().getFeeEvidenceId());
+        assertEquals(1, dsl.fetchCount(FEE_VALUATION_EVIDENCE));
+        assertThrows(RuntimeException.class, () -> dsl.update(FEE_VALUATION_EVIDENCE)
+                .set(FEE_VALUATION_EVIDENCE.FEE_QUOTE_VALUE, d("0.06"))
+                .where(FEE_VALUATION_EVIDENCE.EVIDENCE_ID.eq(evidence.evidenceId())).execute());
+        assertThrows(RuntimeException.class, () -> dsl.deleteFrom(FEE_VALUATION_EVIDENCE)
+                .where(FEE_VALUATION_EVIDENCE.EVIDENCE_ID.eq(evidence.evidenceId())).execute());
+    }
+
+    @Test void unavailableFeeAndMissingAssetProofBothFailClosed() {
+        Order order = entryOrder();
+        Fill unresolved = fill(order, "unavailable", "0.5", "50",
+                new FeeFact(d("0.01"), "BNB", "USDT", null,
+                        FeeConversionStatus.UNAVAILABLE, null, null, null), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_FEE_VALUATION,
+                service().apply(unresolved.fillId()).status());
+        Fill ready = fill(order, "unknown-base", "0.5", "50", quoteFee("0"), T.plusSeconds(2));
+        var noProof = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations,
+                new ConfiguredFixtureFinancialSourceAuthority(java.util.List.of(), java.util.List.of()),
+                () -> T.plusSeconds(200), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.PENDING_AUTHORITY,
+                noProof.apply(ready.fillId()).status());
+        assertTrue(applications.localOrderTotals(order.orderId()).isEmpty());
+        equal("100", portfolioQueries.byId(order.portfolioId()).orElseThrow().frozenCapital());
+    }
+
+    @Test void grossAverageRoundingCarryUsesExactAppliedBuyTotals() {
+        Order order = entryOrder("3");
+        Fill first = fill(order, "average-a", "1", "9.9999999999999999999999999999999999",
+                quoteFee("0"), T.plusSeconds(1));
+        Fill second = fill(order, "average-b", "2", "10", quoteFee("0"), T.plusSeconds(2));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(first.fillId()).status());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(second.fillId()).status());
+        var position = positionQueries.byPositionId(order.positionId()).orElseThrow();
+        equal("29.9999999999999999999999999999999999", position.grossBuyQuoteAmount());
+        equal("29.9999999999999999999999999999999999", position.acquisitionCost());
+        equal("10", position.averageEntryPrice());
+        equal("3", dsl.selectFrom(POSITION_GROSS_BUY_TOTALS)
+                .where(POSITION_GROSS_BUY_TOTALS.POSITION_ID.eq(order.positionId()))
+                .fetchOne().getGrossTradedBuyBaseQuantity());
+        assertEquals(FillFinancialApplicationResult.Status.ALREADY_APPLIED,
+                service().apply(second.fillId()).status());
+        equal("29.9999999999999999999999999999999999",
+                positionQueries.byPositionId(order.positionId()).orElseThrow().acquisitionCost());
+    }
+
+    @Test void everyInjectedStageRollsBackAllEconomicRows() {
+        for (var stage : FillApplicationStageObserver.Stage.values()) {
+            cleanPostgres();
+            Order order = entryOrder();
+            Fill fill = fill(order, "failure-" + stage, "0.5", "50",
+                    quoteFee("0.05"), T.plusSeconds(1));
+            var failing = service(reached -> {
+                if (reached == stage) throw new IllegalStateException("injected " + stage);
+            });
+            assertThrows(IllegalStateException.class, () -> failing.apply(fill.fillId()));
+            assertEquals(0, dsl.fetchCount(FILL_FINANCIAL_APPLICATION));
+            assertEquals(0, dsl.fetchCount(ORDER_APPLIED_FILL_TOTALS));
+            equal("0", positionQueries.byPositionId(order.positionId()).orElseThrow().acquiredQuantity());
+            var capital = portfolioQueries.byId(order.portfolioId()).orElseThrow();
+            equal("900", capital.availableCapital()); equal("100", capital.frozenCapital());
+            equal("0", capital.positionCapital());
+            assertEquals(FillFinancialApplicationResult.Status.APPLIED,
+                    service().apply(fill.fillId()).status());
+        }
+    }
+
+    @Test void terminalOrderRequiresExactLocalCoverageBeforeFrozenCapitalRelease() {
+        Order order = entryOrder();
+        Fill fill = fill(order, "partial", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(fill.fillId()).status());
+        assertEquals(EntryOrderFinalizationResult.Status.NOT_TERMINAL,
+                service().finalizeEntryOrder(order.orderId()).status());
+        Order submitted = acknowledged(order);
+        Order externallyFilled = observed(submitted, OrderStatus.FILLED, "2", "100",
+                T.plusSeconds(5), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        assertEquals(EntryOrderFinalizationResult.Status.LOCAL_FILL_INCOMPLETE,
+                service().finalizeEntryOrder(externallyFilled.orderId()).status());
+        equal("74.95", portfolioQueries.byId(order.portfolioId()).orElseThrow().frozenCapital());
+    }
+
+    @Test void verifiedPartialCancellationReleasesOnlyUnusedReservation() {
+        Order order = entryOrder();
+        Fill fill = fill(order, "partial", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(fill.fillId()).status());
+        Order submitted = acknowledged(order);
+        Order partial = observed(submitted, OrderStatus.PARTIALLY_FILLED, "0.5", "25",
+                T.plusSeconds(5), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        Order cancelled = observed(partial, OrderStatus.CANCELLED, "0.5", "25",
+                T.plusSeconds(6), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        var result = service().finalizeEntryOrder(cancelled.orderId());
+        assertEquals(EntryOrderFinalizationResult.Status.FINALIZED, result.status());
+        equal("74.95", result.releasedReservation());
+        assertEquals(EntryOrderFinalizationResult.Status.ALREADY_FINALIZED,
+                service().finalizeEntryOrder(cancelled.orderId()).status());
+        var capital = portfolioQueries.byId(order.portfolioId()).orElseThrow();
+        equal("974.95", capital.availableCapital());
+        equal("0", capital.frozenCapital());
+        equal("25.05", capital.positionCapital());
+        assertEquals("OPEN", positionQueries.byPositionId(order.positionId()).orElseThrow().state());
+        assertThrows(RuntimeException.class, () -> fill(order, "late", "0.1", "50",
+                quoteFee("0"), T.plusSeconds(7)));
+    }
+
+    @Test void unknownOrderNeverReleasesFrozenCapital() {
+        Order order = entryOrder();
+        Order submitted = acknowledged(order);
+        Order unknown = observed(submitted, OrderStatus.UNKNOWN, "0", "0",
+                T.plusSeconds(5), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.SUBMISSION_OUTCOME_UNKNOWN);
+        assertEquals(EntryOrderFinalizationResult.Status.NOT_TERMINAL,
+                service().finalizeEntryOrder(unknown.orderId()).status());
+        equal("100", portfolioQueries.byId(order.portfolioId()).orElseThrow().frozenCapital());
+        assertEquals("PENDING_ENTRY", positionQueries.byPositionId(order.positionId()).orElseThrow().state());
+    }
+
+    @Test void provedZeroFillCancellationReleasesFullReservationAndCancelsPendingEntry() {
+        Order order = entryOrder();
+        Order submitted = acknowledged(order);
+        Order cancelled = observed(submitted, OrderStatus.CANCELLED, "0", "0",
+                T.plusSeconds(5), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        var result = service().finalizeEntryOrder(cancelled.orderId());
+        assertEquals(EntryOrderFinalizationResult.Status.FINALIZED, result.status());
+        equal("100", result.releasedReservation());
+        assertEquals("CANCELLED", positionQueries.byPositionId(order.positionId()).orElseThrow().state());
+        var capital = portfolioQueries.byId(order.portfolioId()).orElseThrow();
+        equal("1000", capital.availableCapital());
+        equal("0", capital.frozenCapital());
+    }
+}

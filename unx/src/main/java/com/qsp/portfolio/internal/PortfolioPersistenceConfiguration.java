@@ -4,10 +4,15 @@ import com.qsp.common.time.QspClock;
 import com.qsp.portfolio.application.PortfolioSnapshotUseCase;
 import com.qsp.portfolio.application.PortfolioStore;
 import com.qsp.portfolio.application.PositionApplicationUseCase;
+import com.qsp.portfolio.application.PortfolioFillSettlementUseCase;
+import com.qsp.portfolio.application.PortfolioEntryFinalizationUseCase;
 import com.qsp.portfolio.application.PositionStore;
 import com.qsp.portfolio.application.CapitalClaimStore;
+import com.qsp.portfolio.application.FinancialSettlementStore;
 import com.qsp.portfolio.application.CapitalClaimUseCase;
 import com.qsp.portfolio.api.PositionCapacityAuthority;
+import com.qsp.portfolio.api.PortfolioFillSettlements;
+import com.qsp.portfolio.api.PortfolioEntryFinalizations;
 import java.util.OptionalInt;
 import org.jooq.DSLContext;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -29,6 +34,17 @@ class PortfolioPersistenceConfiguration {
 
     @Bean JooqCapitalClaimRepository capitalClaimRepository(DSLContext dsl) {
         return new JooqCapitalClaimRepository(dsl);
+    }
+
+    @Bean FinancialSettlementStore financialSettlementStore(DSLContext dsl) {
+        return new JooqFinancialSettlementStore(dsl);
+    }
+
+    @Bean PortfolioFillSettlements portfolioFillSettlements(FinancialSettlementStore store) {
+        return new PortfolioFillSettlementUseCase(store);
+    }
+    @Bean PortfolioEntryFinalizations portfolioEntryFinalizations(FinancialSettlementStore store) {
+        return new PortfolioEntryFinalizationUseCase(store);
     }
 
     @Bean @ConditionalOnMissingBean(PositionCapacityAuthority.class)

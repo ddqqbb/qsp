@@ -8,9 +8,12 @@ import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.CapitalReservation.CapitalReservationPath;
+import com.qsp.infrastructure.jooq.generated.tables.EntryOrderFinalization.EntryOrderFinalizationPath;
+import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.FillFinancialApplicationPath;
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio.PortfolioPath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication.PositionFillApplicationPath;
+import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals.PositionGrossBuyTotalsPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PortfolioPositionRecord;
 
 import java.math.BigDecimal;
@@ -198,6 +201,24 @@ public class PortfolioPosition extends TableImpl<PortfolioPositionRecord> {
         return _capitalReservation;
     }
 
+    private transient EntryOrderFinalizationPath _entryOrderFinalization;
+
+    public EntryOrderFinalizationPath entryOrderFinalization() {
+        if (_entryOrderFinalization == null)
+            _entryOrderFinalization = new EntryOrderFinalizationPath(this, null, Keys.ENTRY_ORDER_FINALIZATION__ENTRY_ORDER_FINALIZATION_POSITION_ID_FKEY.getInverseKey());
+
+        return _entryOrderFinalization;
+    }
+
+    private transient FillFinancialApplicationPath _fillFinancialApplication;
+
+    public FillFinancialApplicationPath fillFinancialApplication() {
+        if (_fillFinancialApplication == null)
+            _fillFinancialApplication = new FillFinancialApplicationPath(this, null, Keys.FILL_FINANCIAL_APPLICATION__FILL_FINANCIAL_APPLICATION_POSITION_ID_FKEY.getInverseKey());
+
+        return _fillFinancialApplication;
+    }
+
     private transient FillRecordPath _fillRecord;
 
     public FillRecordPath fillRecord() {
@@ -214,6 +235,15 @@ public class PortfolioPosition extends TableImpl<PortfolioPositionRecord> {
             _positionFillApplication = new PositionFillApplicationPath(this, null, Keys.POSITION_FILL_APPLICATION__POSITION_FILL_APPLICATION_POSITION_ID_FKEY.getInverseKey());
 
         return _positionFillApplication;
+    }
+
+    private transient PositionGrossBuyTotalsPath _positionGrossBuyTotals;
+
+    public PositionGrossBuyTotalsPath positionGrossBuyTotals() {
+        if (_positionGrossBuyTotals == null)
+            _positionGrossBuyTotals = new PositionGrossBuyTotalsPath(this, null, Keys.POSITION_GROSS_BUY_TOTALS__POSITION_GROSS_BUY_TOTALS_POSITION_ID_FKEY.getInverseKey());
+
+        return _positionGrossBuyTotals;
     }
 
     @Override
