@@ -256,6 +256,64 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(read, financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow());
     }
 
+    @Test void lateAppliedFillDoesNotClearPersistedOrderMismatch() {
+        Order entry = entryOrder("1");
+        Fill first = fill(entry, "mismatch-first", "0.5", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(first.fillId()).status());
+        Order acknowledged = acknowledged(entry);
+        Order observedFilled = observed(acknowledged, OrderStatus.FILLED, "1", "50",
+                T.plusSeconds(5), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        var observations = new ExecutionObservationApplicationService(orders, requests, intents, manager);
+        Order mismatch = observations.observeIncompleteLocalCoverage(observedFilled.orderId(),
+                observedFilled.revision(), d("0.5"), d("25"), T.plusSeconds(6));
+        assertEquals(ReconciliationStatus.MISMATCH, mismatch.reconciliationStatus());
+        assertEquals(ReconciliationReason.LOCAL_FILL_INCOMPLETE, mismatch.reconciliationReason());
+
+        Fill late = fill(entry, "mismatch-late", "0.5", "50", quoteFee("0"), T.plusSeconds(7));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(late.fillId()).status());
+        equal("1", applications.localOrderTotals(entry.orderId()).orElseThrow().quantity());
+        equal("50", applications.localOrderTotals(entry.orderId()).orElseThrow().quote());
+        var read = financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow();
+        assertFalse(read.ready());
+        assertFalse(read.executionFactsComplete());
+        assertEquals(java.util.Set.of(Reason.INCOMPLETE_EXECUTION_FACTS), read.reasons());
+        equal("50", read.appliedPnL().orElseThrow().acquisitionCost());
+        assertEquals(mismatch, orders.byId(entry.orderId()).orElseThrow());
+        assertEquals(read, financialQueries.byPosition(entry.portfolioId(), entry.positionId()).orElseThrow());
+    }
+
+    @Test void appliedSellRejectsFeeEvidenceBoundToAnotherFill() {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "binding-buy", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "binding-sell", "0.2", "60",
+                pendingFee("BNB", "0.01"), T.plusSeconds(211));
+        Fill other = fill(exit, "binding-other", "0.2", "60",
+                pendingFee("BNB", "0.02"), T.plusSeconds(212));
+        var otherEvidence = new FeeValuationEvidence(UUID.randomUUID(), other.fillId(),
+                "fixture-ledger", "BACKTEST_FIXTURE", "binding-other-evidence",
+                d("0.02"), "BNB", "USDT", FeeConversionStatus.CONVERTED,
+                d("100"), d("2"), "historical-fixture", T.plusSeconds(212),
+                T.plusSeconds(212), T.plusSeconds(220), null);
+        assertEquals(otherEvidence, service(authorized(otherEvidence), FillApplicationStageObserver.none())
+                .recordFeeEvidence(otherEvidence));
+        var at = java.time.OffsetDateTime.ofInstant(T.plusSeconds(230), java.time.ZoneOffset.UTC);
+        // V016 checks the evidence FK, but does not require its fill_id to match this application.
+        assertEquals(1, dsl.insertInto(FILL_FINANCIAL_APPLICATION)
+                .set(FILL_FINANCIAL_APPLICATION.FILL_ID, sell.fillId())
+                .set(FILL_FINANCIAL_APPLICATION.ORDER_ID, sell.orderId())
+                .set(FILL_FINANCIAL_APPLICATION.PORTFOLIO_ID, sell.portfolioId())
+                .set(FILL_FINANCIAL_APPLICATION.POSITION_ID, sell.positionId())
+                .set(FILL_FINANCIAL_APPLICATION.STATE, "APPLIED")
+                .set(FILL_FINANCIAL_APPLICATION.FEE_EVIDENCE_ID, otherEvidence.evidenceId())
+                .set(FILL_FINANCIAL_APPLICATION.APPLIED_AT, at)
+                .set(FILL_FINANCIAL_APPLICATION.UPDATED_AT, at).execute());
+        assertThrows(IllegalStateException.class,
+                () -> financialQueries.byPosition(entry.portfolioId(), entry.positionId()));
+    }
+
     @Test void concurrentReadNeverCombinesUncommittedPositionAndFillApplication() throws Exception {
         Order entry = entryOrder("1");
         Fill buy = fill(entry, "consistent-buy", "1", "50", quoteFee("0"), T.plusSeconds(1));

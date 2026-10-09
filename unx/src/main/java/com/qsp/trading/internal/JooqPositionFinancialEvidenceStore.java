@@ -47,6 +47,7 @@ public final class JooqPositionFinancialEvidenceStore implements PositionFinanci
                         FILL_RECORD.QUANTITY, FILL_RECORD.QUOTE_AMOUNT,
                         FILL_RECORD.FEE_CONVERSION_STATUS, FILL_RECORD.FEE_QUOTE_VALUE,
                         FILL_FINANCIAL_APPLICATION.STATE,
+                        FILL_FINANCIAL_APPLICATION.FEE_EVIDENCE_ID,
                         FEE_VALUATION_EVIDENCE.EVIDENCE_ID,
                         FEE_VALUATION_EVIDENCE.FEE_QUOTE_VALUE)
                 .from(FILL_RECORD)
@@ -62,8 +63,17 @@ public final class JooqPositionFinancialEvidenceStore implements PositionFinanci
                         .add(row.get(FILL_RECORD.QUANTITY), row.get(FILL_RECORD.QUOTE_AMOUNT));
                 if ("BUY".equals(row.get(FILL_RECORD.SIDE))) appliedEntry = true;
                 if ("SELL".equals(row.get(FILL_RECORD.SIDE))) {
-                    BigDecimal fee = row.get(FEE_VALUATION_EVIDENCE.FEE_QUOTE_VALUE);
-                    if (fee == null) fee = row.get(FILL_RECORD.FEE_QUOTE_VALUE);
+                    UUID boundEvidenceId = row.get(FILL_FINANCIAL_APPLICATION.FEE_EVIDENCE_ID);
+                    UUID availableEvidenceId = row.get(FEE_VALUATION_EVIDENCE.EVIDENCE_ID);
+                    boolean laterValuation = "PENDING".equals(row.get(FILL_RECORD.FEE_CONVERSION_STATUS))
+                            || "UNAVAILABLE".equals(row.get(FILL_RECORD.FEE_CONVERSION_STATUS));
+                    if (laterValuation ? boundEvidenceId == null
+                            || !boundEvidenceId.equals(availableEvidenceId)
+                            : boundEvidenceId != null || availableEvidenceId != null)
+                        throw new IllegalStateException("APPLIED SELL fee evidence binding is inconsistent");
+                    BigDecimal fee = laterValuation
+                            ? row.get(FEE_VALUATION_EVIDENCE.FEE_QUOTE_VALUE)
+                            : row.get(FILL_RECORD.FEE_QUOTE_VALUE);
                     if (fee == null)
                         throw new IllegalStateException("APPLIED SELL has no trusted fee valuation");
                     appliedNetSellIncome = appliedNetSellIncome.add(
@@ -81,6 +91,7 @@ public final class JooqPositionFinancialEvidenceStore implements PositionFinanci
         }
         int orderCount = 0;
         for (var row : dsl.select(ORDER_RECORD.ID, ORDER_RECORD.STATUS,
+                        ORDER_RECORD.RECONCILIATION_STATUS, ORDER_RECORD.RECONCILIATION_REASON,
                         ORDER_RECORD.EXECUTED_QUANTITY, ORDER_RECORD.CUMULATIVE_QUOTE_AMOUNT,
                         ORDER_APPLIED_FILL_TOTALS.APPLIED_QUANTITY,
                         ORDER_APPLIED_FILL_TOTALS.APPLIED_QUOTE_AMOUNT,
@@ -94,7 +105,17 @@ public final class JooqPositionFinancialEvidenceStore implements PositionFinanci
             BigDecimal localQuantity = row.get(ORDER_APPLIED_FILL_TOTALS.APPLIED_QUANTITY);
             BigDecimal localQuote = row.get(ORDER_APPLIED_FILL_TOTALS.APPLIED_QUOTE_AMOUNT);
             Long localCount = row.get(ORDER_APPLIED_FILL_TOTALS.APPLIED_FILL_COUNT);
-            if (!Set.of("FILLED", "CANCELLED", "REJECTED", "EXPIRED", "FAILED")
+            String reconciliation = row.get(ORDER_RECORD.RECONCILIATION_STATUS);
+            String reconciliationReason = row.get(ORDER_RECORD.RECONCILIATION_REASON);
+            // PENDING is scoped to this read only when the independent Fill checks below prove coverage.
+            boolean reconciliationPermitsReadiness = "NOT_REQUIRED".equals(reconciliation)
+                    && "NONE".equals(reconciliationReason)
+                    || "PENDING".equals(reconciliation)
+                    && "EXTERNAL_EXECUTION_UNVERIFIED".equals(reconciliationReason)
+                    || "MATCHED".equals(reconciliation)
+                    && "NONE".equals(reconciliationReason);
+            if (!reconciliationPermitsReadiness
+                    || !Set.of("FILLED", "CANCELLED", "REJECTED", "EXPIRED", "FAILED")
                             .contains(row.get(ORDER_RECORD.STATUS))
                     || actual.quantity.compareTo(row.get(ORDER_RECORD.EXECUTED_QUANTITY)) != 0
                     || actual.quote.compareTo(row.get(ORDER_RECORD.CUMULATIVE_QUOTE_AMOUNT)) != 0
