@@ -18,6 +18,9 @@ import com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict;
 import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeConflict;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeRevocation;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
@@ -65,6 +68,12 @@ public class Tables {
     public static final OrderRecord ORDER_RECORD = OrderRecord.ORDER_RECORD;
 
     public static final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
+
+    public static final PortfolioExitFeeConflict PORTFOLIO_EXIT_FEE_CONFLICT = PortfolioExitFeeConflict.PORTFOLIO_EXIT_FEE_CONFLICT;
+
+    public static final PortfolioExitFeeRevocation PORTFOLIO_EXIT_FEE_REVOCATION = PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION;
+
+    public static final PortfolioExitFeeSnapshot PORTFOLIO_EXIT_FEE_SNAPSHOT = PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT;
 
     public static final PortfolioPosition PORTFOLIO_POSITION = PortfolioPosition.PORTFOLIO_POSITION;
 

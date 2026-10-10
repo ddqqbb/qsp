@@ -361,7 +361,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void concurrentReplayRestartAndDistinctBuysKeepOneEconomicEffectPerFill() throws Exception {
-        assertEquals(18, postgresMigrationsExecuted());
+        assertEquals(19, postgresMigrationsExecuted());
         Order order = entryOrder();
         Fill first = fill(order, "buy-1", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
         var service = service();

@@ -19,7 +19,7 @@ class MarketClosedEvidenceMigrationIT {
     void disabledPostgresCommitTrackingCannotQualifyHistoricalVisibility() throws Exception {
         try (var pg = new PostgreSQLContainer<>("postgres:18.6")) {
             pg.start();
-            assertEquals(18, Flyway.configure().dataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())
+            assertEquals(19, Flyway.configure().dataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())
                     .locations("classpath:db/migration").load().migrate().migrationsExecuted);
             try (var connection = DriverManager.getConnection(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())) {
                 insert(connection, UUID.randomUUID(), "BTCUSDT");
@@ -44,7 +44,7 @@ class MarketClosedEvidenceMigrationIT {
             try (var connection = DriverManager.getConnection(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())) {
                 insert(connection, legacy, "BTCUSDT");
                 var upgrade = Flyway.configure().dataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())
-                        .locations("classpath:db/migration").load();
+                        .locations("classpath:db/migration").target("18").load();
                 assertEquals(1, upgrade.migrate().migrationsExecuted);
                 assertTrue(upgrade.validateWithResult().validationSuccessful);
                 assertEquals(0, upgrade.migrate().migrationsExecuted);

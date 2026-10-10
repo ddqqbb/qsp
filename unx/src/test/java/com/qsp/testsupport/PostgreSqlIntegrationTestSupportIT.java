@@ -20,8 +20,8 @@ class PostgreSqlIntegrationTestSupportIT extends PostgreSqlIntegrationTestSuppor
     @RepeatedTest(2)
     void eachTestStartsCleanButMigrationHistorySurvivesAndFkGraphCanBeTruncated() {
         var jdbc = new JdbcTemplate(postgresDataSource());
-        assertEquals(18, postgresMigrationsExecuted());
-        assertEquals(18, jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history", Integer.class));
+        assertEquals(19, postgresMigrationsExecuted());
+        assertEquals(19, jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history", Integer.class));
         for (var table : new String[] {"strategy", "strategy_version", "event_publication"}) {
             assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class));
         }

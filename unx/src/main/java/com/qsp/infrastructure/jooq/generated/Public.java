@@ -18,6 +18,9 @@ import com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict;
 import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeConflict;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeRevocation;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
@@ -78,6 +81,12 @@ public class Public extends SchemaImpl {
 
     public final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
 
+    public final PortfolioExitFeeConflict PORTFOLIO_EXIT_FEE_CONFLICT = PortfolioExitFeeConflict.PORTFOLIO_EXIT_FEE_CONFLICT;
+
+    public final PortfolioExitFeeRevocation PORTFOLIO_EXIT_FEE_REVOCATION = PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION;
+
+    public final PortfolioExitFeeSnapshot PORTFOLIO_EXIT_FEE_SNAPSHOT = PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT;
+
     public final PortfolioPosition PORTFOLIO_POSITION = PortfolioPosition.PORTFOLIO_POSITION;
 
     public final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
@@ -135,6 +144,9 @@ public class Public extends SchemaImpl {
             OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS,
             OrderRecord.ORDER_RECORD,
             Portfolio.PORTFOLIO,
+            PortfolioExitFeeConflict.PORTFOLIO_EXIT_FEE_CONFLICT,
+            PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION,
+            PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT,
             PortfolioPosition.PORTFOLIO_POSITION,
             PortfolioSnapshot.PORTFOLIO_SNAPSHOT,
             PositionExitFlow.POSITION_EXIT_FLOW,

@@ -1,5 +1,7 @@
 # M4-W07-B03 Completion Report — Issue #48
 
+Post-merge acceptance addendum (2026-10-10, recorded on the B04 branch): [Human post-merge record](https://github.com/ddqqbb/qsp/pull/49#issuecomment-6097179909) marks B03 ACCEPTED after original R1, R2, N=4096 Human Direction, same-PR repairs and final Human Re-Review PASS. PR #49 MERGED, Issue #48 CLOSED / COMPLETED; exact main `0f59c0f80fe99d413133585c23aad8268f443cf2` had backend-quality and frontend-quality SUCCESS in CI #180/run 38049493916. This addendum supersedes the pre-merge status in the historical report below. The 4096 cap and fail-closed overflow remain binding for B04/B05.
+
 Status: **COMPLETED_READY_FOR_REVIEW / same-PR bounded-history rework** under [Human Direction 6096928454](https://github.com/ddqqbb/qsp/pull/49#issuecomment-6096928454), pending exact-head dual-green CI and Human Re-Review. M4-W07/M4 remain IN_PROGRESS; B04/B05 remain NOT_STARTED / PLANNED.
 
 ## Authority and scope
