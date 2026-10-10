@@ -22,7 +22,7 @@ public record CapitalUtilization(Status status, Optional<BigDecimal> ratio) {
         });
     }
 
-    static CapitalUtilization of(BigDecimal occupied, BigDecimal costBasisCapital) {
+    public static CapitalUtilization of(BigDecimal occupied, BigDecimal costBasisCapital) {
         if (costBasisCapital.signum() <= 0) {
             return new CapitalUtilization(Status.NOT_AVAILABLE, Optional.empty());
         }

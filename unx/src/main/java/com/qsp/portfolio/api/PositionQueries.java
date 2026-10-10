@@ -10,4 +10,6 @@ public interface PositionQueries {
     PositionPage list(PositionQuery query);
     PositionPage manageable(UUID portfolioId, UUID strategyVersionId, String symbol, int limit, String cursor);
     long activeCount(UUID portfolioId);
+    /** Includes CLOSED and terminal rows; use within one ledger transaction with all pages. */
+    long totalCount(UUID portfolioId);
 }

@@ -43,7 +43,7 @@ class ExitFeeSnapshotRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private ExitFeeSnapshotUseCase useCase;
 
     @BeforeAll static void setup() {
-        assertEquals(20, postgresMigrationsExecuted());
+        assertEquals(21, postgresMigrationsExecuted());
         manager = new DataSourceTransactionManager(postgresDataSource());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(postgresDataSource()), SQLDialect.POSTGRES);
         store = new JooqExitFeeSnapshotStore(dsl);

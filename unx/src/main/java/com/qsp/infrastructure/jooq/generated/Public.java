@@ -23,6 +23,7 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeRevocation;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
@@ -91,6 +92,8 @@ public class Public extends SchemaImpl {
 
     public final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
 
+    public final PortfolioValuationEvidence PORTFOLIO_VALUATION_EVIDENCE = PortfolioValuationEvidence.PORTFOLIO_VALUATION_EVIDENCE;
+
     public final PositionExitFlow POSITION_EXIT_FLOW = PositionExitFlow.POSITION_EXIT_FLOW;
 
     public final PositionFillApplication POSITION_FILL_APPLICATION = PositionFillApplication.POSITION_FILL_APPLICATION;
@@ -149,6 +152,7 @@ public class Public extends SchemaImpl {
             PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT,
             PortfolioPosition.PORTFOLIO_POSITION,
             PortfolioSnapshot.PORTFOLIO_SNAPSHOT,
+            PortfolioValuationEvidence.PORTFOLIO_VALUATION_EVIDENCE,
             PositionExitFlow.POSITION_EXIT_FLOW,
             PositionFillApplication.POSITION_FILL_APPLICATION,
             PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS,
