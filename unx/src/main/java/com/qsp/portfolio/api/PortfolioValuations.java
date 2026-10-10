@@ -7,4 +7,6 @@ import java.util.UUID;
 public interface PortfolioValuations {
     PortfolioValuationResult assess(PortfolioValuationRequest request);
     Optional<PortfolioValuationResult> bySnapshotId(UUID snapshotId);
+    /** Empty for V021-only snapshots; they are never silently recertified. */
+    Optional<PositionNetProfitRateEvidence> ratesBySnapshotId(UUID snapshotId);
 }

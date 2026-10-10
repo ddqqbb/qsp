@@ -37,7 +37,7 @@ class SignalStateRepositoryIT extends PostgreSqlIntegrationTestSupport {
 
     @BeforeAll static void start() {
         var source = postgresDataSource();
-        assertEquals(21, postgresMigrationsExecuted());
+        assertEquals(22, postgresMigrationsExecuted());
         repo = new JooqSignalRepository(DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES));
         tx = new TransactionTemplate(new DataSourceTransactionManager(source));
     }

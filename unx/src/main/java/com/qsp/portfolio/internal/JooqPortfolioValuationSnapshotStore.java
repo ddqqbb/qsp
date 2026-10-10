@@ -1,7 +1,9 @@
 package com.qsp.portfolio.internal;
 
 import com.qsp.portfolio.api.PortfolioValuationResult;
+import com.qsp.portfolio.api.PositionNetProfitRateEvidence;
 import com.qsp.portfolio.application.PortfolioValuationSnapshotStore;
+import com.qsp.portfolio.domain.ReturnMathPolicy;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -72,6 +74,140 @@ public final class JooqPortfolioValuationSnapshotStore implements PortfolioValua
         return Optional.ofNullable(dsl.fetchOne("SELECT * FROM "
                 + "portfolio_valuation_evidence WHERE snapshot_id = ?", snapshotId))
                 .map(JooqPortfolioValuationSnapshotStore::decode);
+    }
+
+    @Override public PositionNetProfitRateEvidence saveRates(PositionNetProfitRateEvidence value) {
+        var valuation = byId(value.snapshotId()).orElseThrow();
+        validateRateLineage(value, valuation);
+        String json = JSON.writeValueAsString(value);
+        String contentHash = hash(json);
+        int inserted = dsl.execute("""
+                INSERT INTO position_net_profit_rate_evidence
+                (snapshot_id, portfolio_id, portfolio_revision, valuation_as_of,
+                 content_hash, evidence_json)
+                VALUES (?, ?, ?, ?::timestamptz, ?, ?::jsonb)
+                ON CONFLICT (snapshot_id) DO NOTHING
+                """, value.snapshotId(), value.portfolioId(), value.portfolioRevision(),
+                at(value.valuationAsOf()), contentHash, json);
+        if (inserted == 1) {
+            for (var rate : value.positions())
+                dsl.execute("""
+                        INSERT INTO position_net_profit_rate_amount
+                        (snapshot_id, position_id, position_revision, kind,
+                         original_acquisition_cost, net_profit, net_profit_rate, return_policy_id)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        """, value.snapshotId(), rate.positionId(), rate.positionRevision(),
+                        rate.kind().name(), rate.originalAcquisitionCost(), rate.netProfit(),
+                        rate.netProfitRate(), rate.returnPolicyId());
+            return value;
+        }
+        Record prior = dsl.fetchOne("SELECT * FROM position_net_profit_rate_evidence "
+                + "WHERE snapshot_id = ?", value.snapshotId());
+        if (prior == null || !contentHash.equals(prior.get("content_hash", String.class)))
+            throw new IllegalStateException("Position rate evidence identity conflict");
+        return decodeRates(prior, valuation);
+    }
+
+    @Override public Optional<PositionNetProfitRateEvidence> ratesById(UUID snapshotId) {
+        Objects.requireNonNull(snapshotId);
+        Record row = dsl.fetchOne("SELECT * FROM position_net_profit_rate_evidence "
+                + "WHERE snapshot_id = ?", snapshotId);
+        return row == null ? Optional.empty() : Optional.of(decodeRates(row,
+                byId(snapshotId).orElseThrow()));
+    }
+
+    private PositionNetProfitRateEvidence decodeRates(Record row,
+            PortfolioValuationResult valuation) {
+        String json = row.get("evidence_json", org.jooq.JSONB.class).data();
+        PositionNetProfitRateEvidence value = JSON.readValue(json, PositionNetProfitRateEvidence.class);
+        if (!hash(JSON.writeValueAsString(value)).equals(row.get("content_hash", String.class))
+                || !value.snapshotId().equals(row.get("snapshot_id", UUID.class))
+                || !value.portfolioId().equals(row.get("portfolio_id", UUID.class))
+                || value.portfolioRevision() != row.get("portfolio_revision", Long.class)
+                || !value.valuationAsOf().equals(row.get("valuation_as_of", OffsetDateTime.class)
+                        .toInstant()))
+            throw new IllegalStateException("persisted Position rate evidence hash or metadata mismatch");
+        validateRateLineage(value, valuation);
+        var amounts = dsl.fetch("SELECT * FROM position_net_profit_rate_amount "
+                + "WHERE snapshot_id = ?", value.snapshotId());
+        if (amounts.size() != value.positions().size())
+            throw new IllegalStateException("persisted Position rate NUMERIC coverage mismatch");
+        var byPosition = new java.util.HashMap<UUID, Record>();
+        for (var amountRow : amounts)
+            byPosition.put(amountRow.get("position_id", UUID.class), amountRow);
+        for (var rate : value.positions()) {
+            Record amountRow = byPosition.get(rate.positionId());
+            if (amountRow == null
+                    || rate.positionRevision() != amountRow.get("position_revision", Long.class)
+                    || !rate.kind().name().equals(amountRow.get("kind", String.class))
+                    || !amount(rate.originalAcquisitionCost(), amountRow.get(
+                            "original_acquisition_cost", java.math.BigDecimal.class))
+                    || !amount(rate.netProfit(), amountRow.get("net_profit", java.math.BigDecimal.class))
+                    || !amount(rate.netProfitRate(), amountRow.get(
+                            "net_profit_rate", java.math.BigDecimal.class))
+                    || !Objects.equals(rate.returnPolicyId(),
+                            amountRow.get("return_policy_id", String.class)))
+                throw new IllegalStateException("persisted Position rate NUMERIC and JSON disagree");
+        }
+        return value;
+    }
+
+    private static void validateRateLineage(PositionNetProfitRateEvidence value,
+            PortfolioValuationResult valuation) {
+        if (!value.snapshotId().equals(valuation.request().snapshotId())
+                || !value.portfolioId().equals(valuation.request().portfolioId())
+                || !value.valuationAsOf().equals(valuation.request().valuationAsOf())
+                || value.portfolioRevision() != valuation.portfolioRevision()
+                || value.positions().size() != valuation.positions().size())
+            throw new IllegalStateException("Position rate projection does not bind V021 valuation");
+        for (int i = 0; i < value.positions().size(); i++) {
+            var rate = value.positions().get(i);
+            var position = valuation.positions().get(i);
+            if (!rate.positionId().equals(position.positionId())
+                    || rate.positionRevision() != position.revision()
+                    || !Objects.equals(rate.strategyVersionId(),
+                            position.ledgerPosition().strategyVersionId())
+                    || !amount(rate.originalAcquisitionCost(),
+                            position.ledgerPosition().acquisitionCost())
+                    || !Objects.equals(rate.appliedFinancialPnL(),
+                            position.appliedFinancialPnL()))
+                throw new IllegalStateException("Position rate member does not bind V021 valuation");
+            if (rate.kind() != PositionNetProfitRateEvidence.Kind.UNAVAILABLE
+                    && (!ReturnMathPolicy.ID.equals(rate.returnPolicyId())
+                        || ReturnMathPolicy.rate(rate.netProfit(), rate.originalAcquisitionCost())
+                                .compareTo(rate.netProfitRate()) != 0
+                        || valuation.financialReadiness().reasons().contains(
+                                PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT)
+                        || valuation.request().kind() != com.qsp.portfolio.api.PortfolioValuationRequest.Kind
+                                .CURRENT_LEDGER_AT_MARKET_BOUNDARY))
+                throw new IllegalStateException("Position rate policy or quotient mismatch");
+            // Full rates bind proven cumulative economics, not Portfolio-wide per-SELL audit coverage.
+            if (rate.kind() == PositionNetProfitRateEvidence.Kind.FULL_ACTUAL_CLOSED
+                    && (!"CLOSED".equals(position.state())
+                        || position.remainingQuantity().signum() != 0
+                        || position.remainingCostBasis().signum() != 0
+                        || !position.executionFactsComplete()
+                        || !position.financialReasons().isEmpty()
+                        || rate.appliedFinancialPnL() == null
+                        || !amount(rate.netProfit(), position.provenRealizedPnL())))
+                throw new IllegalStateException("actual rate does not bind terminal V021 economics");
+            if (rate.kind() == PositionNetProfitRateEvidence.Kind.CURRENT_ESTIMATED_FULL_POSITION
+                    && (!java.util.Set.of("OPEN", "DEEP_HOLD", "PENDING_EXIT")
+                            .contains(position.state())
+                        || position.remainingQuantity().signum() <= 0
+                        || !position.executionFactsComplete()
+                        || !position.financialReasons().isEmpty()
+                        || !position.marketReasons().isEmpty()
+                        || position.unrealizedPnL() == null
+                        || rate.appliedFinancialPnL() == null
+                        || !Objects.equals(rate.marketFact(), position.marketFact())
+                        || !Objects.equals(rate.feeFact(), position.feeFact())
+                        || !Objects.equals(rate.quoteProof(), position.quoteProof())
+                        || !Objects.equals(rate.runProof(), valuation.runProof())
+                        || !amount(rate.netProfit(), rate.appliedFinancialPnL()
+                                .appliedRealizedPnL().add(position.unrealizedPnL()))))
+                throw new IllegalStateException("estimated rate does not bind V021 source facts");
+        }
     }
 
     private static PortfolioValuationResult decode(Record row) {
