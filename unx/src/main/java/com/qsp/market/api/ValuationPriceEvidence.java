@@ -12,7 +12,7 @@ public record ValuationPriceEvidence(ValuationPriceRequest request, Status statu
     public enum Status { QUALIFIED, UNAVAILABLE }
     public enum Reason {
         NONE, COMMIT_PROVENANCE_UNAVAILABLE, NO_ELIGIBLE_CLOSED, UNPROVEN_HISTORY,
-        UNCERTAIN_SOURCE, GAP_OR_STALE_BOUNDARY, CLOSED_CONFLICT
+        UNCERTAIN_SOURCE, GAP_OR_STALE_BOUNDARY, CLOSED_CONFLICT, HISTORY_WINDOW_LIMIT_EXCEEDED
     }
 
     public ValuationPriceEvidence {
