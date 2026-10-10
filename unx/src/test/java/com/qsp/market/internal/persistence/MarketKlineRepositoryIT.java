@@ -244,6 +244,58 @@ class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test
+    void valuationRejectsCommittedInternalClosedGapBeforeFreshCandidate() {
+        var valuation = new JooqMarketValuationPriceRepository(dsl);
+        Instant first = Instant.now().plusSeconds(180).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+        repository.write(closed(first, "1", RECEIVED));
+        repository.write(closed(first.plusSeconds(120), "1", RECEIVED));
+        var request = new ValuationPriceRequest("BTCUSDT", "1m", first.plusSeconds(180));
+        assertEquals(ValuationPriceEvidence.Reason.GAP_OR_STALE_BOUNDARY, valuation.priceAt(request).reason());
+    }
+
+    @Test
+    void valuationQualifiesContiguousHistoryButRejectsEarlierCommittedConflict() {
+        var valuation = new JooqMarketValuationPriceRepository(dsl);
+        Instant first = Instant.now().plusSeconds(180).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+        for (int offset = 0; offset <= 120; offset += 60) {
+            repository.write(closed(first.plusSeconds(offset), "1", RECEIVED));
+        }
+        var request = new ValuationPriceRequest("BTCUSDT", "1m", first.plusSeconds(180));
+        var qualified = valuation.priceAt(request);
+        assertEquals(ValuationPriceEvidence.Status.QUALIFIED, qualified.status());
+        assertEquals(first.plusSeconds(120), qualified.fact().orElseThrow().openTime());
+        assertEquals(qualified, new JooqMarketValuationPriceRepository(dsl).priceAt(request));
+
+        assertEquals(KlineWriteResult.Outcome.CLOSED_CONFLICT,
+                repository.write(closed(first, "2", RECEIVED)).outcome());
+        assertEquals(ValuationPriceEvidence.Reason.CLOSED_CONFLICT, valuation.priceAt(request).reason());
+        assertEquals(ValuationPriceEvidence.Reason.CLOSED_CONFLICT,
+                new JooqMarketValuationPriceRepository(dsl).priceAt(request).reason());
+    }
+
+    @Test
+    void laterConflictAndBackfillCannotRewriteEarlierAsOfView() {
+        var valuation = new JooqMarketValuationPriceRepository(dsl);
+        Instant latest = Instant.now().minusSeconds(20).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+        Instant first = latest.minusSeconds(120);
+        repository.write(closed(first, "1", RECEIVED));
+        repository.write(closed(latest, latest.plusSeconds(1), "1", RECEIVED));
+        var request = new ValuationPriceRequest("BTCUSDT", "1m", Instant.now());
+        var missing = valuation.priceAt(request);
+        assertEquals(ValuationPriceEvidence.Reason.GAP_OR_STALE_BOUNDARY, missing.reason());
+        repository.write(closed(first.plusSeconds(60), "1", RECEIVED));
+        assertEquals(missing, new JooqMarketValuationPriceRepository(dsl).priceAt(request));
+
+        var laterView = new ValuationPriceRequest("BTCUSDT", "1m", Instant.now());
+        assertEquals(ValuationPriceEvidence.Status.QUALIFIED, valuation.priceAt(laterView).status());
+        assertEquals(KlineWriteResult.Outcome.CLOSED_CONFLICT,
+                repository.write(closed(first, "2", RECEIVED)).outcome());
+        assertEquals(ValuationPriceEvidence.Status.QUALIFIED, valuation.priceAt(laterView).status());
+        assertEquals(ValuationPriceEvidence.Reason.CLOSED_CONFLICT,
+                valuation.priceAt(new ValuationPriceRequest("BTCUSDT", "1m", Instant.now())).reason());
+    }
+
+    @Test
     void valuationConflictAndDirectClosedMutationFailClosed() {
         var valuation = new JooqMarketValuationPriceRepository(dsl);
         Instant futureOpen = Instant.now().plusSeconds(180).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
@@ -409,6 +461,16 @@ class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
 
     private static MarketKlineWrite closed(Instant time, String volume, Instant received) {
         return observation(time, volume, received, null, KlineState.CLOSED);
+    }
+
+    private static MarketKlineWrite closed(Instant time, Instant close, String volume, Instant received) {
+        var original = closed(time, volume, received);
+        var kline = original.kline();
+        return new MarketKlineWrite(new MarketKline(kline.id(), kline.symbol(), kline.interval(),
+                kline.openTime(), close, kline.openPrice(), kline.highPrice(), kline.lowPrice(),
+                kline.closePrice(), kline.baseVolume(), kline.quoteVolume(), kline.tradeCount(),
+                kline.takerBuyBaseVolume(), kline.takerBuyQuoteVolume(), kline.state(), kline.sourceEventTime()),
+                original.source(), original.receivedAt());
     }
 
     private static MarketKlineWrite observation(Instant time, String volume, Instant received,

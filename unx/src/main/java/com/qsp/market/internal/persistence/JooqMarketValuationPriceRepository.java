@@ -36,44 +36,50 @@ public final class JooqMarketValuationPriceRepository implements MarketValuation
         }
         OffsetDateTime asOf = MarketKlineRecordMapper.at(canonical.valuationAsOf());
         Record row = dsl.fetchOne("""
-                SELECT k.id, k.symbol, k.interval, k.source, k.open_time, k.close_time,
-                       k.close_price, k.first_accepted_closed_at,
-                       pg_xact_commit_timestamp(k.xmin) AS committed_at,
-                       EXISTS (
-                           SELECT 1 FROM market_kline q
-                           WHERE q.symbol = k.symbol AND q.interval = k.interval
-                             AND q.open_time >= k.open_time AND q.close_time <= ?::timestamptz
-                             AND q.state = 'CLOSED' AND q.first_accepted_closed_at IS NULL
-                       ) AS unproven_history,
-                       EXISTS (
-                           SELECT 1 FROM market_kline q
-                           WHERE q.symbol = k.symbol AND q.interval = k.interval
-                             AND q.open_time >= k.open_time AND q.close_time <= ?::timestamptz
-                             AND q.state = 'CLOSED' AND q.first_accepted_closed_at <= ?::timestamptz
-                             AND pg_xact_commit_timestamp(q.xmin) IS NULL
-                       ) AS uncertain_commit,
-                       EXISTS (
-                           SELECT 1 FROM market_kline q
-                           WHERE q.symbol = k.symbol AND q.interval = k.interval
-                             AND q.open_time >= k.open_time AND q.close_time <= ?::timestamptz
-                             AND q.state = 'CLOSED' AND q.source <> 'BINANCE'
-                             AND (q.first_accepted_closed_at IS NULL
-                                  OR q.first_accepted_closed_at <= ?::timestamptz)
-                       ) AS uncertain_source,
-                       EXISTS (
-                           SELECT 1 FROM market_kline_closed_conflict c
-                           WHERE c.kline_id = k.id
-                             AND (pg_xact_commit_timestamp(c.xmin) IS NULL
-                                  OR pg_xact_commit_timestamp(c.xmin) <= ?::timestamptz)
+                WITH candidate AS (
+                    SELECT k.id, k.symbol, k.interval, k.source, k.open_time, k.close_time,
+                           k.close_price, k.first_accepted_closed_at,
+                           pg_xact_commit_timestamp(k.xmin) AS committed_at
+                    FROM market_kline k
+                    WHERE k.symbol = ? AND k.interval = ? AND k.state = 'CLOSED'
+                      AND k.source = 'BINANCE' AND k.open_time < k.close_time
+                      AND k.close_time <= ?::timestamptz AND k.first_accepted_closed_at <= ?::timestamptz
+                      AND pg_xact_commit_timestamp(k.xmin) <= ?::timestamptz
+                    ORDER BY k.open_time DESC, k.id DESC LIMIT 1
+                ), history AS (
+                    SELECT q.id, q.source, q.open_time, q.close_time, q.first_accepted_closed_at,
+                           pg_xact_commit_timestamp(q.xmin) AS committed_at,
+                           LAG(q.open_time) OVER (ORDER BY q.open_time, q.id) AS prior_open_time
+                    FROM market_kline q JOIN candidate k
+                      ON q.symbol = k.symbol AND q.interval = k.interval
+                    WHERE q.state = 'CLOSED' AND q.close_time <= ?::timestamptz
+                      AND (q.first_accepted_closed_at IS NULL
+                           OR q.first_accepted_closed_at <= ?::timestamptz)
+                      AND (pg_xact_commit_timestamp(q.xmin) IS NULL
+                           OR pg_xact_commit_timestamp(q.xmin) <= ?::timestamptz)
+                )
+                SELECT k.*,
+                       EXISTS (SELECT 1 FROM history h
+                               WHERE h.first_accepted_closed_at IS NULL) AS unproven_history,
+                       EXISTS (SELECT 1 FROM history h
+                               WHERE h.committed_at IS NULL) AS uncertain_commit,
+                       EXISTS (SELECT 1 FROM history h
+                               WHERE h.source <> 'BINANCE') AS uncertain_source,
+                       EXISTS (SELECT 1 FROM history h
+                               WHERE h.open_time >= h.close_time
+                                  OR MOD(EXTRACT(EPOCH FROM h.open_time), ?) <> 0
+                                  OR (h.prior_open_time IS NOT NULL
+                                      AND h.open_time <> h.prior_open_time + (? * INTERVAL '1 second'))
+                       ) AS historical_gap,
+                       EXISTS (SELECT 1 FROM history h
+                               JOIN market_kline_closed_conflict c ON c.kline_id = h.id
+                               WHERE c.observed_at <= ?::timestamptz
+                                 AND (pg_xact_commit_timestamp(c.xmin) IS NULL
+                                      OR pg_xact_commit_timestamp(c.xmin) <= ?::timestamptz)
                        ) AS closed_conflict
-                FROM market_kline k
-                WHERE k.symbol = ? AND k.interval = ? AND k.state = 'CLOSED'
-                  AND k.source = 'BINANCE' AND k.open_time < k.close_time
-                  AND k.close_time <= ?::timestamptz AND k.first_accepted_closed_at <= ?::timestamptz
-                  AND pg_xact_commit_timestamp(k.xmin) <= ?::timestamptz
-                ORDER BY k.open_time DESC, k.id DESC LIMIT 1
-                """, asOf, asOf, asOf, asOf, asOf, asOf,
-                symbol.value(), interval.externalValue(), asOf, asOf, asOf);
+                FROM candidate k
+                """, symbol.value(), interval.externalValue(), asOf, asOf, asOf,
+                asOf, asOf, asOf, interval.duration().getSeconds(), interval.duration().getSeconds(), asOf, asOf);
         if (row == null) {
             Boolean unproven = dsl.fetchOne("SELECT EXISTS (SELECT 1 FROM market_kline "
                     + "WHERE symbol = ? AND interval = ? AND state = 'CLOSED' "
@@ -118,6 +124,10 @@ public final class JooqMarketValuationPriceRepository implements MarketValuation
         if (Boolean.TRUE.equals(row.get("closed_conflict", Boolean.class))) {
             return ValuationPriceEvidence.unavailable(canonical,
                     ValuationPriceEvidence.Reason.CLOSED_CONFLICT);
+        }
+        if (Boolean.TRUE.equals(row.get("historical_gap", Boolean.class))) {
+            return ValuationPriceEvidence.unavailable(canonical,
+                    ValuationPriceEvidence.Reason.GAP_OR_STALE_BOUNDARY);
         }
         Instant open = row.get("open_time", OffsetDateTime.class).toInstant();
         // The price covers only its own candle and the interval until the next close is expected.
