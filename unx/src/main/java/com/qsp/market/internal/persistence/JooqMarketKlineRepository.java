@@ -1,6 +1,7 @@
 package com.qsp.market.internal.persistence;
 
 import static com.qsp.infrastructure.jooq.generated.tables.MarketKline.MARKET_KLINE;
+import static com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict.MARKET_KLINE_CLOSED_CONFLICT;
 import static com.qsp.market.internal.persistence.MarketKlineRecordMapper.at;
 
 import com.qsp.common.time.QspClock;
@@ -100,8 +101,13 @@ public final class JooqMarketKlineRepository implements MarketKlineRepository {
             if (incoming.state() == KlineState.OPEN) {
                 return result(incoming, KlineState.CLOSED, KlineWriteResult.Outcome.OPEN_AFTER_CLOSED);
             }
-            return result(incoming, KlineState.CLOSED, ClosedKlineFacts.same(stored, incoming)
-                    ? KlineWriteResult.Outcome.DUPLICATE_CLOSED : KlineWriteResult.Outcome.CLOSED_CONFLICT);
+            if (ClosedKlineFacts.same(stored, incoming) && MarketKlineRecordMapper.source(row) == command.source()) {
+                return result(incoming, KlineState.CLOSED, KlineWriteResult.Outcome.DUPLICATE_CLOSED);
+            }
+            dsl.insertInto(MARKET_KLINE_CLOSED_CONFLICT)
+                    .set(MARKET_KLINE_CLOSED_CONFLICT.KLINE_ID, row.getId())
+                    .onConflict(MARKET_KLINE_CLOSED_CONFLICT.KLINE_ID).doNothing().execute();
+            return result(incoming, KlineState.CLOSED, KlineWriteResult.Outcome.CLOSED_CONFLICT);
         }
         if (incoming.state() == KlineState.CLOSED) {
             update(row, command, true);

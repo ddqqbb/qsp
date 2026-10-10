@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.infrastructure.web.InvalidCursorException;
 import com.qsp.market.api.ClosedKlineQuery;
+import com.qsp.market.api.ValuationPriceEvidence;
+import com.qsp.market.api.ValuationPriceRequest;
 import com.qsp.market.application.KlineWriteResult;
 import com.qsp.market.application.MarketKlineWrite;
 import com.qsp.market.domain.*;
@@ -48,7 +50,7 @@ class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
     @BeforeAll
     static void setup() {
         var dataSource = postgresDataSource();
-        assertEquals(17, postgresMigrationsExecuted());
+        assertEquals(18, postgresMigrationsExecuted());
         manager = new DataSourceTransactionManager(dataSource);
         dsl = DSL.using(new TransactionAwareDataSourceProxy(dataSource), SQLDialect.POSTGRES);
         meters = new SimpleMeterRegistry();
@@ -66,7 +68,7 @@ class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
     @Test
     void timerRegistrationAndRecordFailuresCannotChangePostgresWriteOrRead() {
         for (var failure : List.of(Failure.REGISTER, Failure.RECORD)) {
-            dsl.deleteFrom(MARKET_KLINE).execute();
+            cleanPostgres();
             try (var broken = new ThrowingMarketMeterRegistry("qsp.db.operation", failure)) {
                 var observed = new JooqMarketKlineRepository(dsl, manager, NOW::get, broken);
                 var command = open(OPEN, "1", RECEIVED);
@@ -133,6 +135,7 @@ class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(KlineWriteResult.Outcome.INSERTED_CLOSED, inserted.outcome());
         assertTrue(inserted.firstCloseTransition());
         assertEquals(CLOCK, row(OPEN).getClosedAt().toInstant());
+        assertNotNull(row(OPEN).getFirstAcceptedClosedAt());
         Instant second = OPEN.plusSeconds(60);
         repository.write(open(second, "1", RECEIVED));
         UUID id = row(second).getId();
@@ -144,6 +147,7 @@ class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(id, row(second).getId());
         assertEquals(RECEIVED, row(second).getFirstReceivedAt().toInstant());
         assertEquals(CLOCK, row(second).getClosedAt().toInstant());
+        assertNotNull(row(second).getFirstAcceptedClosedAt());
     }
 
     @Test
@@ -206,6 +210,77 @@ class MarketKlineRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(1, results.stream().filter(KlineWriteResult::conflict).count());
         assertEquals(1, count());
         assertTrue(List.of(new BigDecimal("1"), new BigDecimal("2")).contains(row(OPEN).getBaseVolume()));
+        assertEquals(1, dsl.fetchCount(com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict
+                .MARKET_KLINE_CLOSED_CONFLICT));
+    }
+
+    @Test
+    void valuationPriceRequiresBothBoundariesAndCommitProvenance() {
+        var valuation = new JooqMarketValuationPriceRepository(dsl);
+        Instant futureOpen = Instant.now().plusSeconds(180).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+        Instant close = futureOpen.plusSeconds(59).plusNanos(123_456_000);
+        var kline = new MarketKline(UUID.randomUUID(), BTC, INTERVAL, futureOpen, close,
+                new BigDecimal("10"), new BigDecimal("11"), new BigDecimal("9"),
+                new BigDecimal("10.12345678901234567890"), BigDecimal.ONE,
+                BigDecimal.TEN, 1, BigDecimal.ONE, BigDecimal.TEN, KlineState.CLOSED, RECEIVED);
+        repository.write(new MarketKlineWrite(kline, MarketDataSource.BINANCE, RECEIVED));
+        Instant asOf = close.plusNanos(1_000);
+        var qualified = valuation.priceAt(new ValuationPriceRequest("btcusdt", "1m", asOf));
+        assertEquals(ValuationPriceEvidence.Status.QUALIFIED, qualified.status());
+        var fact = qualified.fact().orElseThrow();
+        assertEquals(kline.id(), fact.id());
+        assertEquals(kline.closePrice(), fact.closePrice());
+        assertEquals(close, fact.closeTime());
+        assertTrue(!fact.firstAcceptedClosedAt().isAfter(asOf));
+        assertTrue(!fact.committedAt().isAfter(asOf));
+        assertEquals(qualified, new JooqMarketValuationPriceRepository(dsl)
+                .priceAt(new ValuationPriceRequest("BTCUSDT", "1m", asOf)));
+        assertEquals(ValuationPriceEvidence.Reason.GAP_OR_STALE_BOUNDARY,
+                valuation.priceAt(new ValuationPriceRequest("BTCUSDT", "1m", futureOpen.plusSeconds(120))).reason());
+        repository.write(closed(futureOpen.plusSeconds(60), "1", RECEIVED));
+        assertEquals(qualified, valuation.priceAt(new ValuationPriceRequest("BTCUSDT", "1m", asOf)));
+        assertEquals(ValuationPriceEvidence.Status.UNAVAILABLE,
+                valuation.priceAt(new ValuationPriceRequest("BTCUSDT", "1m", close.minusNanos(1_000))).status());
+    }
+
+    @Test
+    void valuationConflictAndDirectClosedMutationFailClosed() {
+        var valuation = new JooqMarketValuationPriceRepository(dsl);
+        Instant futureOpen = Instant.now().plusSeconds(180).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+        repository.write(closed(futureOpen, "1", RECEIVED));
+        var stored = row(futureOpen);
+        assertNotNull(stored.getFirstAcceptedClosedAt());
+        assertThrows(org.jooq.exception.DataAccessException.class,
+                () -> dsl.update(MARKET_KLINE).set(MARKET_KLINE.CLOSE_PRICE, BigDecimal.ONE)
+                        .where(MARKET_KLINE.ID.eq(stored.getId())).execute());
+        assertThrows(org.jooq.exception.DataAccessException.class,
+                () -> dsl.update(MARKET_KLINE).set(MARKET_KLINE.CLOSED_AT, MarketKlineRecordMapper.at(RECEIVED))
+                        .where(MARKET_KLINE.ID.eq(stored.getId())).execute());
+        assertThrows(org.jooq.exception.DataAccessException.class,
+                () -> dsl.update(MARKET_KLINE).set(MARKET_KLINE.STATE, "OPEN")
+                        .where(MARKET_KLINE.ID.eq(stored.getId())).execute());
+        assertThrows(org.jooq.exception.DataAccessException.class,
+                () -> dsl.deleteFrom(MARKET_KLINE).where(MARKET_KLINE.ID.eq(stored.getId())).execute());
+        repository.write(closed(futureOpen, "2", RECEIVED));
+        var asOf = futureOpen.plusSeconds(60);
+        assertEquals(ValuationPriceEvidence.Reason.CLOSED_CONFLICT,
+                valuation.priceAt(new ValuationPriceRequest("BTCUSDT", "1m", asOf)).reason());
+        assertThrows(org.jooq.exception.DataAccessException.class, () -> dsl.execute(
+                "DELETE FROM market_kline_closed_conflict WHERE kline_id = ?", stored.getId()));
+        assertEquals(stored.getId(), row(futureOpen).getId());
+    }
+
+    @Test
+    void lateAcceptedAndOpenRowsCannotSupplyHistoricalPrice() {
+        var valuation = new JooqMarketValuationPriceRepository(dsl);
+        Instant earlier = Instant.now().minusSeconds(180).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+        var asOf = earlier.plusSeconds(60);
+        var request = new ValuationPriceRequest("BTCUSDT", "1m", asOf);
+        var before = valuation.priceAt(request);
+        repository.write(closed(earlier, "1", RECEIVED));
+        repository.write(open(earlier.plusSeconds(60), "1", RECEIVED));
+        assertEquals(before, valuation.priceAt(request));
+        assertTrue(row(earlier).getFirstAcceptedClosedAt().toInstant().isAfter(asOf));
     }
 
     @Test

@@ -2,10 +2,13 @@ package com.qsp.market.internal.persistence;
 
 import com.qsp.common.time.QspClock;
 import com.qsp.market.api.MarketQueryService;
+import com.qsp.market.api.MarketValuationPriceQueryService;
 import com.qsp.market.api.MarketStatusQueryService;
 import com.qsp.market.application.CurrentMarketStatusQueryService;
 import com.qsp.market.application.MarketSubscriptionCatalog;
 import com.qsp.market.application.MarketKlineRepository;
+import com.qsp.market.application.MarketValuationPriceRepository;
+import com.qsp.market.application.MarketValuationPriceUseCase;
 import com.qsp.market.application.LiveClosedEventGate;
 import com.qsp.market.application.MarketLiveRuntimeState;
 import com.qsp.market.application.MarketReadinessEvaluator;
@@ -31,6 +34,16 @@ public class MarketPersistenceConfiguration {
     @Bean
     MarketQueryService marketQueryService(MarketKlineRepository repository) {
         return new PostgresMarketQueryService(repository);
+    }
+
+    @Bean
+    MarketValuationPriceRepository marketValuationPriceRepository(DSLContext dsl) {
+        return new JooqMarketValuationPriceRepository(dsl);
+    }
+
+    @Bean
+    MarketValuationPriceQueryService marketValuationPriceQueryService(MarketValuationPriceRepository repository) {
+        return new MarketValuationPriceUseCase(repository);
     }
 
     @Bean MarketStatusQueryService marketStatusQueryService(MarketKlineRepository repository,

@@ -7,6 +7,7 @@ package com.qsp.infrastructure.jooq.generated.tables;
 import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
+import com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict.MarketKlineClosedConflictPath;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation.StrategyEvaluationPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.MarketKlineRecord;
 
@@ -98,6 +99,8 @@ public class MarketKline extends TableImpl<MarketKlineRecord> {
 
     public final TableField<MarketKlineRecord, OffsetDateTime> UPDATED_AT = createField(DSL.name("updated_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false), this, "");
 
+    public final TableField<MarketKlineRecord, OffsetDateTime> FIRST_ACCEPTED_CLOSED_AT = createField(DSL.name("first_accepted_closed_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "");
+
     private MarketKline(Name alias, Table<MarketKlineRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -155,7 +158,7 @@ public class MarketKline extends TableImpl<MarketKlineRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.MARKET_KLINE_CLOSED_OPEN_TIME_IDX);
+        return Arrays.asList(Indexes.MARKET_KLINE_CLOSED_OPEN_TIME_IDX, Indexes.MARKET_KLINE_VALUATION_IDX);
     }
 
     @Override
@@ -166,6 +169,15 @@ public class MarketKline extends TableImpl<MarketKlineRecord> {
     @Override
     public List<UniqueKey<MarketKlineRecord>> getUniqueKeys() {
         return Arrays.asList(Keys.MARKET_KLINE_NATURAL_UK);
+    }
+
+    private transient MarketKlineClosedConflictPath _marketKlineClosedConflict;
+
+    public MarketKlineClosedConflictPath marketKlineClosedConflict() {
+        if (_marketKlineClosedConflict == null)
+            _marketKlineClosedConflict = new MarketKlineClosedConflictPath(this, null, Keys.MARKET_KLINE_CLOSED_CONFLICT__MARKET_KLINE_CLOSED_CONFLICT_KLINE_ID_FKEY.getInverseKey());
+
+        return _marketKlineClosedConflict;
     }
 
     private transient StrategyEvaluationPath _strategyEvaluation;

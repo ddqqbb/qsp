@@ -14,6 +14,7 @@ import com.qsp.infrastructure.jooq.generated.tables.FillRecord;
 import com.qsp.infrastructure.jooq.generated.tables.FlywaySchemaHistory;
 import com.qsp.infrastructure.jooq.generated.tables.HttpIdempotencyRecord;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
+import com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict;
 import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
@@ -68,6 +69,8 @@ public class Public extends SchemaImpl {
     public final HttpIdempotencyRecord HTTP_IDEMPOTENCY_RECORD = HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD;
 
     public final MarketKline MARKET_KLINE = MarketKline.MARKET_KLINE;
+
+    public final MarketKlineClosedConflict MARKET_KLINE_CLOSED_CONFLICT = MarketKlineClosedConflict.MARKET_KLINE_CLOSED_CONFLICT;
 
     public final OrderAppliedFillTotals ORDER_APPLIED_FILL_TOTALS = OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS;
 
@@ -128,6 +131,7 @@ public class Public extends SchemaImpl {
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             HttpIdempotencyRecord.HTTP_IDEMPOTENCY_RECORD,
             MarketKline.MARKET_KLINE,
+            MarketKlineClosedConflict.MARKET_KLINE_CLOSED_CONFLICT,
             OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS,
             OrderRecord.ORDER_RECORD,
             Portfolio.PORTFOLIO,

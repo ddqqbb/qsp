@@ -45,7 +45,7 @@ class MarketKlineSchemaIT {
                 .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
                 .locations("classpath:db/migration")
                 .load();
-        assertEquals(17, flyway.migrate().migrationsExecuted);
+        assertEquals(18, flyway.migrate().migrationsExecuted);
         assertTrue(flyway.validateWithResult().validationSuccessful);
     }
 
@@ -63,8 +63,10 @@ class MarketKlineSchemaIT {
             var columns = dsl.fetch("SELECT column_name, data_type, is_nullable, numeric_precision, numeric_scale "
                     + "FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'market_kline'")
                     .intoMaps();
-            assertEquals(22, columns.size());
-            assertEquals(Set.of(INSERT_COLUMNS.split(",")), columns.stream()
+            assertEquals(23, columns.size());
+            var expectedColumns = new java.util.HashSet<>(Set.of(INSERT_COLUMNS.split(",")));
+            expectedColumns.add("first_accepted_closed_at");
+            assertEquals(expectedColumns, columns.stream()
                     .map(column -> (String) column.get("column_name")).collect(Collectors.toSet()));
             for (var column : columns) {
                 String name = (String) column.get("column_name");
@@ -76,7 +78,8 @@ class MarketKlineSchemaIT {
                 if (name.endsWith("_time") || name.endsWith("_at")) {
                     assertEquals("timestamp with time zone", type, name);
                 }
-                if (name.equals("source_event_time") || name.equals("closed_at")) {
+                if (name.equals("source_event_time") || name.equals("closed_at")
+                        || name.equals("first_accepted_closed_at")) {
                     assertEquals("YES", column.get("is_nullable"), name);
                 } else {
                     assertEquals("NO", column.get("is_nullable"), name);
@@ -104,7 +107,7 @@ class MarketKlineSchemaIT {
             assertTrue(indexes.stream().anyMatch(row -> row.get("indexname").equals("market_kline_closed_open_time_idx")
                     && row.get("indexdef").toString().replace("\"", "")
                             .contains("(symbol, interval, state, open_time DESC)")));
-            assertEquals(22, MARKET_KLINE.fields().length);
+            assertEquals(23, MARKET_KLINE.fields().length);
             assertEquals(BigDecimal.class, MARKET_KLINE.OPEN_PRICE.getType());
             assertEquals(OffsetDateTime.class, MARKET_KLINE.OPEN_TIME.getType());
         }

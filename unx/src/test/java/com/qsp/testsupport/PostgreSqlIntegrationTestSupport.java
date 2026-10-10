@@ -13,7 +13,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 /** One migrated PostgreSQL 18 database per test JVM; committed state is cleared before each test. */
 public abstract class PostgreSqlIntegrationTestSupport {
     private static final class SuiteDatabase {
-        static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6");
+        static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6")
+                .withCommand("postgres", "-c", "track_commit_timestamp=on");
         static final DriverManagerDataSource SOURCE;
         static final int MIGRATIONS_EXECUTED;
 
