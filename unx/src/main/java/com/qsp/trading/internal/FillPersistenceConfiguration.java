@@ -31,7 +31,7 @@ class FillPersistenceConfiguration {
     @Bean PositionFinancialEvidenceStore positionFinancialEvidenceStore(DSLContext dsl) {
         return new JooqPositionFinancialEvidenceStore(dsl);
     }
-    @Bean PositionFinancialQueries positionFinancialQueries(PortfolioQueries portfolios,
+    @Bean PositionFinancialQueryUseCase positionFinancialQueries(PortfolioQueries portfolios,
             PositionQueries positions, PositionPnLInterpretations interpretations,
             PositionFinancialEvidenceStore evidence, PlatformTransactionManager manager) {
         return new PositionFinancialQueryUseCase(portfolios, positions, interpretations,

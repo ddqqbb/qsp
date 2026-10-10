@@ -16,6 +16,7 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeRevocation;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyDecision;
@@ -54,6 +55,7 @@ public class Indexes {
     public static final Index PORTFOLIO_POSITION_STRATEGY_IDX = Internal.createIndex(DSL.name("portfolio_position_strategy_idx"), PortfolioPosition.PORTFOLIO_POSITION, new OrderField[] { PortfolioPosition.PORTFOLIO_POSITION.STRATEGY_VERSION_ID }, false);
     public static final Index PORTFOLIO_POSITION_SYMBOL_IDX = Internal.createIndex(DSL.name("portfolio_position_symbol_idx"), PortfolioPosition.PORTFOLIO_POSITION, new OrderField[] { PortfolioPosition.PORTFOLIO_POSITION.SYMBOL }, false);
     public static final Index PORTFOLIO_SNAPSHOT_HISTORY_IDX = Internal.createIndex(DSL.name("portfolio_snapshot_history_idx"), PortfolioSnapshot.PORTFOLIO_SNAPSHOT, new OrderField[] { PortfolioSnapshot.PORTFOLIO_SNAPSHOT.PORTFOLIO_ID, PortfolioSnapshot.PORTFOLIO_SNAPSHOT.AS_OF.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.REVISION.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.CREATED_AT.desc(), PortfolioSnapshot.PORTFOLIO_SNAPSHOT.ID.desc() }, false);
+    public static final Index PORTFOLIO_VALUATION_EVIDENCE_LOOKUP_IDX = Internal.createIndex(DSL.name("portfolio_valuation_evidence_lookup_idx"), PortfolioValuationEvidence.PORTFOLIO_VALUATION_EVIDENCE, new OrderField[] { PortfolioValuationEvidence.PORTFOLIO_VALUATION_EVIDENCE.PORTFOLIO_ID, PortfolioValuationEvidence.PORTFOLIO_VALUATION_EVIDENCE.VALUATION_AS_OF, PortfolioValuationEvidence.PORTFOLIO_VALUATION_EVIDENCE.SNAPSHOT_ID }, false);
     public static final Index POSITION_EXIT_FLOW_ONE_ACTIVE = Internal.createIndex(DSL.name("position_exit_flow_one_active"), PositionExitFlow.POSITION_EXIT_FLOW, new OrderField[] { PositionExitFlow.POSITION_EXIT_FLOW.POSITION_ID }, true);
     public static final Index SELL_ALLOCATION_PORTFOLIO_FILL_IDX = Internal.createIndex(DSL.name("sell_allocation_portfolio_fill_idx"), SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE, new OrderField[] { SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE.PORTFOLIO_ID, SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE.FILL_ID }, false);
     public static final Index STRATEGY_DECISION_FACT_UK = Internal.createIndex(DSL.name("strategy_decision_fact_uk"), StrategyDecision.STRATEGY_DECISION, new OrderField[] { StrategyDecision.STRATEGY_DECISION.EVALUATION_ID, StrategyDecision.STRATEGY_DECISION.DECISION_TYPE, StrategyDecision.STRATEGY_DECISION.TARGET_POSITION_ID }, true);

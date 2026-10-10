@@ -23,6 +23,7 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeRevocation;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
@@ -78,6 +79,8 @@ public class Tables {
     public static final PortfolioPosition PORTFOLIO_POSITION = PortfolioPosition.PORTFOLIO_POSITION;
 
     public static final PortfolioSnapshot PORTFOLIO_SNAPSHOT = PortfolioSnapshot.PORTFOLIO_SNAPSHOT;
+
+    public static final PortfolioValuationEvidence PORTFOLIO_VALUATION_EVIDENCE = PortfolioValuationEvidence.PORTFOLIO_VALUATION_EVIDENCE;
 
     public static final PositionExitFlow POSITION_EXIT_FLOW = PositionExitFlow.POSITION_EXIT_FLOW;
 

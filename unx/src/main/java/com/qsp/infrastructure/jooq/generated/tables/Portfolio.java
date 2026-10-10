@@ -12,6 +12,7 @@ import com.qsp.infrastructure.jooq.generated.tables.FillFinancialApplication.Fil
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PortfolioPositionPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot.PortfolioSnapshotPath;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence.PortfolioValuationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
 import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SellAllocationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.TradeRecord.TradeRecordPath;
@@ -201,6 +202,15 @@ public class Portfolio extends TableImpl<PortfolioRecord> {
             _portfolioSnapshot = new PortfolioSnapshotPath(this, null, Keys.PORTFOLIO_SNAPSHOT__PORTFOLIO_SNAPSHOT_PORTFOLIO_ID_FKEY.getInverseKey());
 
         return _portfolioSnapshot;
+    }
+
+    private transient PortfolioValuationEvidencePath _portfolioValuationEvidence;
+
+    public PortfolioValuationEvidencePath portfolioValuationEvidence() {
+        if (_portfolioValuationEvidence == null)
+            _portfolioValuationEvidence = new PortfolioValuationEvidencePath(this, null, Keys.PORTFOLIO_VALUATION_EVIDENCE__PORTFOLIO_VALUATION_EVIDENCE_PORTFOLIO_ID_FKEY.getInverseKey());
+
+        return _portfolioValuationEvidence;
     }
 
     private transient PositionExitFlowPath _positionExitFlow;

@@ -262,6 +262,11 @@ public final class JooqPositionRepository implements PositionStore, PositionQuer
                 .and(PORTFOLIO_POSITION.STATE.in("PENDING_ENTRY", "OPEN", "DEEP_HOLD", "PENDING_EXIT")));
     }
 
+    @Override public long totalCount(UUID portfolioId) {
+        Objects.requireNonNull(portfolioId);
+        return dsl.fetchCount(PORTFOLIO_POSITION, PORTFOLIO_POSITION.PORTFOLIO_ID.eq(portfolioId));
+    }
+
     @Override public PositionPage manageable(UUID portfolioId, UUID version, String symbol,
             int limit, String cursor) {
         Objects.requireNonNull(portfolioId);

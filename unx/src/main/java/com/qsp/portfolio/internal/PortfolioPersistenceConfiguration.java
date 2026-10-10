@@ -21,6 +21,13 @@ import com.qsp.portfolio.api.ExitFeeRevocationProof;
 import com.qsp.portfolio.api.ExitFeeSnapshotTerms;
 import com.qsp.portfolio.application.ExitFeeSnapshotStore;
 import com.qsp.portfolio.application.ExitFeeSnapshotUseCase;
+import com.qsp.portfolio.application.PortfolioValuationSnapshotStore;
+import com.qsp.portfolio.application.PortfolioValuationUseCase;
+import com.qsp.portfolio.api.PortfolioValuations;
+import com.qsp.portfolio.api.SymbolQuoteEvidence;
+import com.qsp.portfolio.api.PortfolioRunIdentityEvidence;
+import com.qsp.portfolio.api.ExitFeeEstimates;
+import com.qsp.portfolio.api.PortfolioFinancialEvidence;
 import com.qsp.market.api.MarketValuationPriceQueryService;
 import java.util.OptionalInt;
 import java.util.Optional;
@@ -37,6 +44,31 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "spring.datasource.url")
 class PortfolioPersistenceConfiguration {
+    @Bean PortfolioValuationSnapshotStore portfolioValuationSnapshotStore(DSLContext dsl) {
+        return new JooqPortfolioValuationSnapshotStore(dsl);
+    }
+
+    @Bean @ConditionalOnMissingBean(SymbolQuoteEvidence.class)
+    SymbolQuoteEvidence unavailableSymbolQuoteEvidence() {
+        return symbol -> Optional.empty();
+    }
+
+    @Bean @ConditionalOnMissingBean(PortfolioRunIdentityEvidence.class)
+    PortfolioRunIdentityEvidence unavailablePortfolioRunIdentityEvidence() {
+        return (scope, runIdentity) -> Optional.empty();
+    }
+
+    @Bean PortfolioValuations portfolioValuations(com.qsp.portfolio.api.PortfolioQueries portfolios,
+            com.qsp.portfolio.api.PositionQueries positions,
+            PortfolioFinancialEvidence trading, MarketValuationPriceQueryService market,
+            ExitFeeEstimates fees, SymbolQuoteEvidence symbols,
+            PortfolioRunIdentityEvidence runs,
+            SellTradeAuditQueries audit, PortfolioValuationSnapshotStore snapshots,
+            QspClock clock, PlatformTransactionManager manager) {
+        // No production instrument quote issuer or frozen prospective fee issuer is approved.
+        return new PortfolioValuationUseCase(portfolios, positions, trading, market, fees, Set.of(),
+                symbols, Set.of(), runs, Set.of(), audit, snapshots, clock, manager);
+    }
     @Bean ExitFeeSnapshotStore exitFeeSnapshotStore(DSLContext dsl) {
         return new JooqExitFeeSnapshotStore(dsl);
     }

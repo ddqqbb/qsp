@@ -11,11 +11,26 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.qsp.QspApplication;
 import com.qsp.portfolio.api.*;
 import com.qsp.portfolio.application.CapitalClaimUseCase;
+import com.qsp.portfolio.application.ExitFeeSnapshotUseCase;
+import com.qsp.portfolio.application.PortfolioValuationUseCase;
+import com.qsp.portfolio.application.PositionPnLInterpretationUseCase;
 import com.qsp.portfolio.application.PortfolioStore;
 import com.qsp.portfolio.domain.AccountingCurrency;
 import com.qsp.portfolio.domain.Portfolio;
 import com.qsp.portfolio.domain.ExitFeeEstimationPolicy;
 import com.qsp.portfolio.internal.JooqCapitalClaimRepository;
+import com.qsp.portfolio.internal.JooqExitFeeSnapshotStore;
+import com.qsp.portfolio.internal.JooqPortfolioValuationSnapshotStore;
+import com.qsp.market.api.MarketValuationPriceQueryService;
+import com.qsp.market.api.ValuationPriceEvidence;
+import com.qsp.market.api.ValuationPriceRequest;
+import com.qsp.market.application.MarketKlineRepository;
+import com.qsp.market.application.MarketKlineWrite;
+import com.qsp.market.domain.KlineState;
+import com.qsp.market.domain.MarketDataSource;
+import com.qsp.market.domain.MarketInterval;
+import com.qsp.market.domain.MarketKline;
+import com.qsp.market.domain.MarketSymbol;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import com.qsp.trading.application.*;
 import com.qsp.trading.domain.*;
@@ -23,8 +38,11 @@ import com.qsp.trading.api.PositionFinancialQueries;
 import com.qsp.trading.api.PositionFinancialReadiness.Reason;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.OptionalInt;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -57,6 +75,8 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     @Autowired PlatformTransactionManager manager;
     @Autowired PositionFinancialQueries financialQueries;
     @Autowired SellTradeAuditQueries sellAudit;
+    @Autowired MarketKlineRepository marketKlines;
+    @Autowired MarketValuationPriceQueryService marketPrices;
 
     private static BigDecimal d(String value) { return new BigDecimal(value); }
     private <R> R tx(java.util.function.Supplier<R> work) {
@@ -174,6 +194,205 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
         return observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(4),
                 OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
+    }
+
+    @Test void appliedFillAndTerminalExitProduceRealTradingEvidenceAndB05Ready() {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "b05-real-buy", "1", "50", quoteFee("0.10"), T.plusSeconds(1));
+        var apply = service();
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, apply.apply(buy.fillId()).status());
+        Order entryAck = acknowledged(entry);
+        Order entryFilled = observed(entryAck, OrderStatus.FILLED, "1", "50", T.plusSeconds(5),
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
+        assertEquals(EntryOrderFinalizationResult.Status.FINALIZED,
+                apply.finalizeEntryOrder(entryFilled.orderId()).status());
+
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "b05-real-sell", "0.4", "60", quoteFee("0.02"),
+                T.plusSeconds(211));
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(sell.fillId()).status());
+        var position = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        var ledger = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        equal("50.10", position.acquisitionCost());
+        equal("0.6", position.remainingQuantity());
+        equal("30.06", position.remainingCostBasis());
+        equal("3.94", position.realizedPnL());
+        equal("3.94", ledger.realizedPnL());
+        equal("30.06", ledger.positionCapital());
+        assertEquals("APPLIED", dsl.selectFrom(FILL_FINANCIAL_APPLICATION)
+                .where(FILL_FINANCIAL_APPLICATION.FILL_ID.eq(buy.fillId())).fetchSingle().getState());
+        assertEquals("APPLIED", dsl.selectFrom(FILL_FINANCIAL_APPLICATION)
+                .where(FILL_FINANCIAL_APPLICATION.FILL_ID.eq(sell.fillId())).fetchSingle().getState());
+        var audit = sellAudit.byFill(entry.portfolioId(), "BACKTEST", "run:" + entry.portfolioId(),
+                sell.fillId()).orElseThrow();
+        equal("3.94", audit.realizedPnL());
+        equal("20.04", audit.releasedCostBasis());
+        equal("23.98", audit.netSellIncome());
+        assertEquals(position.revision(), audit.position().afterRevision());
+        assertEquals(ledger.revision(), audit.portfolio().afterRevision());
+
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        Instant open = now.truncatedTo(ChronoUnit.DAYS).minus(1, ChronoUnit.DAYS);
+        Instant close = open.plus(1, ChronoUnit.DAYS);
+        var kline = new MarketKline(UUID.randomUUID(), new MarketSymbol("BTCUSDT"),
+                MarketInterval.ONE_DAY, open, close, d("80"), d("81"), d("79"), d("80"),
+                d("1"), d("80"), 1, d("1"), d("80"), KlineState.CLOSED, now);
+        marketKlines.write(new MarketKlineWrite(kline, MarketDataSource.BINANCE, now));
+
+        String runScope = "run:" + entry.portfolioId();
+        String runIdentity = "b05-test-run";
+        var terms = new ExitFeeSnapshotTerms(UUID.randomUUID(), "b05-fixture-fee", 1,
+                "TEST_B05_INDEPENDENT_FEE_ISSUER", "test-fixture", UUID.randomUUID(),
+                UUID.randomUUID(), UUID.randomUUID(), "BACKTEST", runScope, runIdentity,
+                position.strategyVersionId(), "BTCUSDT", "SELL", "USDT", "USDT", "USDT",
+                "QUOTE_PROPORTIONAL", d("0.00125"), now.minusSeconds(3600),
+                now.plus(2, ChronoUnit.DAYS), now.minusSeconds(120), now.minusSeconds(60));
+        ExitFeeSourceAuthority attestation = new ExitFeeSourceAuthority() {
+            @Override public Optional<ExitFeeSnapshotTerms> preAttestedSnapshot(UUID id) {
+                return terms.sourceFactId().equals(id) ? Optional.of(terms) : Optional.empty();
+            }
+            @Override public Optional<ExitFeeRevocationProof> preAttestedRevocation(UUID id) {
+                return Optional.empty();
+            }
+        };
+        var feeService = new ExitFeeSnapshotUseCase(attestation,
+                Set.of("TEST_B05_INDEPENDENT_FEE_ISSUER"), new JooqExitFeeSnapshotStore(dsl),
+                marketPrices, () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.FROZEN,
+                feeService.freeze(terms.sourceFactId()).status());
+        Instant asOf = Instant.now().plusSeconds(1).truncatedTo(ChronoUnit.MICROS);
+        assertFalse(close.isAfter(asOf));
+        assertTrue(asOf.isBefore(close.plus(1, ChronoUnit.DAYS)));
+        var price = marketPrices.priceAt(new ValuationPriceRequest("BTCUSDT", "1d", asOf));
+        assertEquals(ValuationPriceEvidence.Status.QUALIFIED, price.status(), price.toString());
+        assertEquals(kline.id(), price.fact().orElseThrow().id());
+        assertFalse(price.fact().orElseThrow().firstAcceptedClosedAt().isAfter(asOf));
+        assertFalse(price.fact().orElseThrow().committedAt().isAfter(asOf));
+
+        PortfolioFinancialEvidence trading = new PositionFinancialQueryUseCase(
+                portfolioQueries, positionQueries, new PositionPnLInterpretationUseCase(),
+                new JooqPositionFinancialEvidenceStore(dsl), manager);
+        var boundary = new TransactionTemplate(manager);
+        boundary.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        var incomplete = boundary.execute(ignored -> trading.forValuation(ledger, position));
+        assertNotNull(incomplete);
+        assertFalse(incomplete.executionFactsComplete());
+        assertTrue(incomplete.reasons().contains(
+                PortfolioFinancialEvidence.Readiness.Reason.INCOMPLETE_EXECUTION_FACTS));
+        var applied = incomplete.appliedPnL().orElseThrow();
+        assertEquals(position.revision(), applied.positionRevision());
+        assertEquals(ledger.revision(), applied.portfolioRevision());
+        equal("50.10", applied.acquisitionCost());
+        equal("30.06", applied.remainingCostBasis());
+        equal("20.04", applied.releasedCostBasisToDate());
+        equal("3.94", applied.appliedRealizedPnL());
+
+        var quoteProof = new SymbolQuoteEvidence.Proof(
+                UUID.nameUUIDFromBytes("b05-symbol-proof".getBytes()),
+                "TEST_B05_INSTRUMENT_ISSUER", "BTCUSDT", "USDT");
+        SymbolQuoteEvidence symbols = symbol -> quoteProof.symbol().equals(symbol)
+                ? Optional.of(quoteProof) : Optional.empty();
+        var runProof = new PortfolioRunIdentityEvidence.Proof(
+                        UUID.nameUUIDFromBytes("b05-run-proof".getBytes()),
+                        "TEST_B05_RUN_ISSUER", new PortfolioScope("BACKTEST", runScope),
+                        runIdentity);
+        PortfolioRunIdentityEvidence runs = (scope, identity) -> runProof.scope().equals(scope)
+                && runProof.runIdentity().equals(identity) ? Optional.of(runProof) : Optional.empty();
+        assertTrue(symbols.preAttestedQuote("ETHUSDT").isEmpty());
+        assertTrue(runs.preAttestedRun(new PortfolioScope("BACKTEST", runScope),
+                "another-run").isEmpty());
+        var valuations = new PortfolioValuationUseCase(portfolioQueries, positionQueries,
+                trading, marketPrices, feeService, Set.of("TEST_B05_INDEPENDENT_FEE_ISSUER"),
+                symbols, Set.of("TEST_B05_INSTRUMENT_ISSUER"), runs,
+                Set.of("TEST_B05_RUN_ISSUER"), sellAudit,
+                new JooqPortfolioValuationSnapshotStore(dsl),
+                () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
+        var pendingRequest = new PortfolioValuationRequest(UUID.randomUUID(),
+                entry.portfolioId(), "BACKTEST", runScope, runIdentity, "1d", asOf,
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
+        var pending = valuations.assess(pendingRequest);
+        assertEquals(PortfolioValuationResult.Status.UNAVAILABLE,
+                pending.financialReadiness().status());
+        assertEquals(PortfolioValuationResult.Status.READY,
+                pending.marketValuationReadiness().status(), pending.toString());
+        assertTrue(pending.financialReadiness().reasons().contains(
+                PortfolioValuationResult.Reason.INCOMPLETE_EXECUTION_FACTS));
+        equal("3.94", pending.realizedPnL());
+        assertNull(pending.unrealizedPnL());
+        assertNull(pending.totalPnL());
+        assertNull(pending.equity());
+
+        Order submitting = observed(exit, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(221),
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
+        Order submitted = observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(222),
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
+        Order partial = observed(submitted, OrderStatus.PARTIALLY_FILLED, "0.4", "24",
+                T.plusSeconds(223), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        Order cancelled = observed(partial, OrderStatus.CANCELLED, "0.4", "24",
+                T.plusSeconds(225), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        var finalizer = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(230), manager, FillApplicationStageObserver.none());
+        assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
+                finalizer.finalizeExitOrder(cancelled.orderId()).status());
+        var finalPosition = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        var finalLedger = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        assertEquals("OPEN", finalPosition.state());
+        var finalActual = boundary.execute(ignored -> trading.forValuation(finalLedger, finalPosition));
+        assertNotNull(finalActual);
+        assertTrue(finalActual.executionFactsComplete(), finalActual.toString());
+        assertTrue(finalActual.reasons().isEmpty());
+        assertEquals(finalPosition.revision(), finalActual.appliedPnL().orElseThrow().positionRevision());
+        assertEquals(finalLedger.revision(), finalActual.appliedPnL().orElseThrow().portfolioRevision());
+        equal("3.94", finalActual.appliedPnL().orElseThrow().appliedRealizedPnL());
+
+        var readyRequest = new PortfolioValuationRequest(UUID.randomUUID(),
+                entry.portfolioId(), "BACKTEST", runScope, runIdentity, "1d", asOf,
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
+        var ready = valuations.assess(readyRequest);
+        assertEquals(PortfolioValuationResult.Status.READY,
+                ready.financialReadiness().status(), ready.toString());
+        assertEquals(PortfolioValuationResult.Status.READY,
+                ready.marketValuationReadiness().status(), ready.toString());
+        assertEquals(PortfolioValuationResult.Status.READY,
+                ready.portfolioAggregationReadiness().status(), ready.toString());
+        assertTrue(ready.tradeAuditReasons().isEmpty(), ready.toString());
+        assertEquals(1, ready.completeMemberCount());
+        assertEquals(finalPosition, ready.positions().getFirst().ledgerPosition());
+        assertEquals(finalActual.appliedPnL().orElseThrow(),
+                ready.positions().getFirst().appliedFinancialPnL());
+        assertEquals(price.fact().orElseThrow(), ready.positions().getFirst().marketFact());
+        assertEquals(terms.snapshotId(), ready.positions().getFirst().feeFact().snapshotId());
+        assertEquals(price.fact().orElseThrow(),
+                ready.positions().getFirst().feeFact().marketPriceFact());
+        equal("48", ready.positions().getFirst().estimatedGrossSellValue());
+        equal("0.06000", ready.positions().getFirst().estimatedExitFeeQuote());
+        equal("47.94000", ready.positions().getFirst().estimatedNetExitIncome());
+        equal("17.88000", ready.unrealizedPnL());
+        equal("3.94", ready.realizedPnL());
+        equal("21.82000", ready.totalPnL());
+        equal("1003.94", ready.costBasisCapital());
+        equal("1021.82000", ready.equity());
+        assertEquals(com.qsp.portfolio.domain.CapitalUtilization.of(d("30.06"), d("1003.94"))
+                .ratio().orElseThrow(), ready.capitalUtilization());
+        equal("0", finalLedger.frozenCapital());
+        equal("30.06", finalLedger.positionCapital());
+        equal("1003.94", finalLedger.availableCapital().add(finalLedger.frozenCapital())
+                .add(finalLedger.positionCapital()));
+        assertEquals(ready, new JooqPortfolioValuationSnapshotStore(dsl)
+                .byId(readyRequest.snapshotId()).orElseThrow());
+        assertEquals(1, dsl.fetchCount(com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence
+                .PORTFOLIO_VALUATION_EVIDENCE,
+                com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence
+                        .PORTFOLIO_VALUATION_EVIDENCE.SNAPSHOT_ID.eq(readyRequest.snapshotId())));
+        assertEquals(finalPosition, positionQueries.byPositionId(entry.positionId()).orElseThrow());
+        assertEquals(finalLedger, portfolioQueries.byId(entry.portfolioId()).orElseThrow());
+        assertEquals(2, dsl.fetchCount(FILL_FINANCIAL_APPLICATION));
     }
 
     @Test void prospectiveFeeDifferentFromAppliedFillFeeCannotChangeRealizedPnL() {
@@ -390,7 +609,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void concurrentReplayRestartAndDistinctBuysKeepOneEconomicEffectPerFill() throws Exception {
-        assertEquals(20, postgresMigrationsExecuted());
+        assertEquals(21, postgresMigrationsExecuted());
         Order order = entryOrder();
         Fill first = fill(order, "buy-1", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
         var service = service();
