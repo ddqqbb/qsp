@@ -33,3 +33,5 @@ PostgreSQL disables commit tracking by default. Local Compose enables it; an exi
 - Exact PR HEAD backend-quality and frontend-quality: see this Batch's Issue-linked PR checks; those results are verified separately from local commands before delivery.
 
 Earlier failures and classifications are preserved in `WORK-UNIT-LOG.md`. No accepted financial settlement, TradeRecord, B04/B05, formal specification or old Flyway migration changed.
+
+Initial pushed HEAD `c3bd1d8ce4d1fe47489252df75526bdcc50ac3f5` had push CI #170 dual green and PR CI #171 frontend green/backend red due the Market REST test's 250ms local HTTP timeout. The same PR repair separates ordinary fixture timing (2s) from the explicit 100ms timeout test; targeted REST 11/11 PASS and repaired clean backend 320/320 + 189/189 PASS. Both CI runs remain historical evidence; final acceptance requires dual green at the repaired PR HEAD.
