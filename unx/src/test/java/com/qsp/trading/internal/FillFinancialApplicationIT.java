@@ -456,7 +456,16 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertRealClosedRate("50.12", "0");
     }
 
+    @Test void realAppliedTerminalRateSurvivesIndependentLegacyAuditCoverageResponse() {
+        assertRealClosedRate("60", "9.88", true);
+    }
+
     private void assertRealClosedRate(String exitPrice, String expectedProfit) {
+        assertRealClosedRate(exitPrice, expectedProfit, false);
+    }
+
+    private void assertRealClosedRate(String exitPrice, String expectedProfit,
+            boolean legacyAuditCoverage) {
         Order entry = entryOrder("1");
         Fill buy = fill(entry, "q0-buy-" + exitPrice, "1", "50", quoteFee("0.10"),
                 T.plusSeconds(1));
@@ -491,12 +500,26 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         var trading = new PositionFinancialQueryUseCase(portfolioQueries, positionQueries,
                 new PositionPnLInterpretationUseCase(),
                 new JooqPositionFinancialEvidenceStore(dsl), manager);
+        SellTradeAuditQueries audit = legacyAuditCoverage ? new SellTradeAuditQueries() {
+            @Override public Coverage coverage(UUID portfolioId, String mode, String scope,
+                    UUID after, int limit) {
+                var actual = sellAudit.coverage(portfolioId, mode, scope, after, limit);
+                assertEquals(1, actual.proven());
+                return new Coverage(2, 1, 1, java.util.List.of(
+                        new Entry(UUID.randomUUID(), "UNPROVEN_LEGACY",
+                                "independent historical audit coverage unavailable")), null, false);
+            }
+            @Override public Optional<TradeRecordView> byFill(UUID portfolioId, String mode,
+                    String scope, UUID fillId) {
+                return sellAudit.byFill(portfolioId, mode, scope, fillId);
+            }
+        } : sellAudit;
         var valuation = new PortfolioValuationUseCase(portfolioQueries, positionQueries,
                 trading, marketPrices,
                 q -> ExitFeeEstimateResult.pending(
                         ExitFeeEstimateResult.Reason.SOURCE_AUTHORITY_UNAVAILABLE),
                 Set.of(), symbol -> Optional.empty(), Set.of(),
-                (scope, identity) -> Optional.empty(), Set.of(), sellAudit,
+                (scope, identity) -> Optional.empty(), Set.of(), audit,
                 new JooqPortfolioValuationSnapshotStore(dsl),
                 () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
         var request = new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(),
@@ -504,6 +527,12 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 Instant.now().truncatedTo(ChronoUnit.MICROS),
                 PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
         var snapshot = valuation.assess(request);
+        if (legacyAuditCoverage) {
+            assertEquals(java.util.List.of(PortfolioValuationResult.Reason.UNPROVEN_LEGACY),
+                    snapshot.tradeAuditReasons());
+            assertEquals(snapshot.tradeAuditReasons(), valuation.bySnapshotId(
+                    request.snapshotId()).orElseThrow().tradeAuditReasons());
+        }
         var rate = valuation.ratesBySnapshotId(request.snapshotId()).orElseThrow()
                 .positions().getFirst();
         assertEquals(com.qsp.portfolio.api.PositionNetProfitRateEvidence.Kind.FULL_ACTUAL_CLOSED,

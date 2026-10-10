@@ -308,7 +308,29 @@ class PortfolioValuationIT extends PostgreSqlIntegrationTestSupport {
                         p.revision(), pos.revision(), pos.acquisitionCost(),
                         pos.remainingCostBasis(), pos.acquisitionCost().subtract(pos.remainingCostBasis()),
                         pos.realizedPnL())), true, Set.of());
-        SellTradeAuditQueries legacy = new SellTradeAuditQueries() {
+        SellTradeAuditQueries legacy = unprovenLegacyAudit();
+        var valuations = service(cumulative, q -> ValuationPriceEvidence.unavailable(q,
+                ValuationPriceEvidence.Reason.NO_ELIGIBLE_CLOSED),
+                q -> ExitFeeEstimateResult.pending(ExitFeeEstimateResult.Reason.SOURCE_AUTHORITY_UNAVAILABLE),
+                symbol -> Optional.empty(), Set.of(), true, legacy);
+        var request = request(UUID.randomUUID(),
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
+        var value = valuations.assess(request);
+        assertEquals(List.of(Reason.UNPROVEN_LEGACY), value.tradeAuditReasons());
+        assertEquals(Status.READY, value.portfolioAggregationReadiness().status(), value.toString());
+        assertEquals(new BigDecimal("10"), value.realizedPnL());
+        assertEquals(new BigDecimal("1010"), value.equity());
+        var rate = valuations.ratesBySnapshotId(request.snapshotId()).orElseThrow()
+                .positions().getFirst();
+        assertEquals(PositionNetProfitRateEvidence.Kind.FULL_ACTUAL_CLOSED, rate.kind());
+        assertEquals(0, new BigDecimal("0.125").compareTo(rate.netProfitRate()));
+        assertEquals(com.qsp.portfolio.domain.ReturnMathPolicy.ID, rate.returnPolicyId());
+        assertEquals(rate, new JooqPortfolioValuationSnapshotStore(dsl())
+                .ratesById(request.snapshotId()).orElseThrow().positions().getFirst());
+    }
+
+    private static SellTradeAuditQueries unprovenLegacyAudit() {
+        return new SellTradeAuditQueries() {
             @Override public Coverage coverage(UUID id, String mode, String run, UUID after, int limit) {
                 return new Coverage(1, 0, 1, List.of(new Entry(UUID.randomUUID(),
                         "UNPROVEN_LEGACY", "original allocation unavailable")), null, false);
@@ -317,15 +339,80 @@ class PortfolioValuationIT extends PostgreSqlIntegrationTestSupport {
                 return Optional.empty();
             }
         };
-        var value = service(cumulative, q -> ValuationPriceEvidence.unavailable(q,
-                ValuationPriceEvidence.Reason.NO_ELIGIBLE_CLOSED),
-                q -> ExitFeeEstimateResult.pending(ExitFeeEstimateResult.Reason.SOURCE_AUTHORITY_UNAVAILABLE),
-                symbol -> Optional.empty(), Set.of(), true, legacy).assess(request(UUID.randomUUID(),
-                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY));
+    }
+
+    @Test void unrelatedLegacySellAuditDoesNotVetoQualifiedOpenPositionRate() {
+        portfolio();
+        var closed = open("ETHUSDT", "80");
+        var commands = new PositionApplicationUseCase(new JooqPositionRepository(dsl()));
+        commands.beginExit(closed.positionId(), T.plusSeconds(1));
+        commands.applyExit(closed.positionId(), UUID.randomUUID(), new PositionExitFact(
+                BigDecimal.ONE, new BigDecimal("80"), new BigDecimal("10"),
+                T.plusSeconds(2), T.plusSeconds(2)));
+        var active = open("BTCUSDT", "80.125");
+        dsl().execute("UPDATE portfolio SET available_capital = 929.875, "
+                + "position_capital = 80.125, realized_pnl = 10, revision = 1 WHERE id = ?",
+                portfolioId);
+
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        Instant asOf = now.plusSeconds(10);
+        var marketId = UUID.randomUUID();
+        MarketValuationPriceQueryService market = q -> ValuationPriceEvidence.qualified(q,
+                new ValuationPriceEvidence.PriceFact(marketId, q.symbol(), q.interval(), "BINANCE",
+                        asOf.minusSeconds(60), asOf.minusSeconds(1), new BigDecimal("80.125"),
+                        asOf.minusSeconds(2), asOf.minusSeconds(2), q.valuationAsOf()));
+        var terms = testFeeTerms(active, now);
+        ExitFeeSourceAuthority source = new ExitFeeSourceAuthority() {
+            @Override public Optional<ExitFeeSnapshotTerms> preAttestedSnapshot(UUID id) {
+                return terms.sourceFactId().equals(id) ? Optional.of(terms) : Optional.empty();
+            }
+            @Override public Optional<ExitFeeRevocationProof> preAttestedRevocation(UUID id) {
+                return Optional.empty();
+            }
+        };
+        var feeService = new ExitFeeSnapshotUseCase(source,
+                Set.of("TEST_INDEPENDENT_FEE_ISSUER"), new JooqExitFeeSnapshotStore(dsl()),
+                market, () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager());
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.FROZEN,
+                feeService.freeze(terms.sourceFactId()).status());
+        PortfolioFinancialEvidence cumulative = (p, pos) -> new PortfolioFinancialEvidence.Readiness(
+                Optional.of(new PositionPnLView(p.portfolioId(), pos.positionId(),
+                        p.revision(), pos.revision(), pos.acquisitionCost(),
+                        pos.remainingCostBasis(), pos.acquisitionCost().subtract(
+                                pos.remainingCostBasis()), pos.realizedPnL())), true, Set.of());
+        SymbolQuoteEvidence symbols = symbol -> Optional.of(new SymbolQuoteEvidence.Proof(
+                UUID.nameUUIDFromBytes(symbol.getBytes()),
+                "TEST_INDEPENDENT_INSTRUMENT_ISSUER", symbol, "USDT"));
+        var valuations = service(cumulative, market, feeService, symbols,
+                Set.of("TEST_INDEPENDENT_INSTRUMENT_ISSUER"), true, unprovenLegacyAudit());
+        var request = new PortfolioValuationRequest(UUID.randomUUID(), portfolioId, "PAPER",
+                "paper", "paper-test", "1m", asOf,
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
+        var value = valuations.assess(request);
         assertEquals(List.of(Reason.UNPROVEN_LEGACY), value.tradeAuditReasons());
         assertEquals(Status.READY, value.portfolioAggregationReadiness().status(), value.toString());
         assertEquals(new BigDecimal("10"), value.realizedPnL());
-        assertEquals(new BigDecimal("1010"), value.equity());
+        assertEquals(new BigDecimal("1009.89984375"), value.equity());
+        var evidence = valuations.ratesBySnapshotId(request.snapshotId()).orElseThrow();
+        var estimated = evidence.positions().stream().filter(p -> p.positionId().equals(
+                active.positionId())).findFirst().orElseThrow();
+        assertEquals(PositionNetProfitRateEvidence.Kind.CURRENT_ESTIMATED_FULL_POSITION,
+                estimated.kind(), estimated.toString());
+        assertEquals(0, new BigDecimal("-0.10015625").compareTo(estimated.netProfit()));
+        assertEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy.rate(
+                estimated.netProfit(), new BigDecimal("80.125")).compareTo(
+                        estimated.netProfitRate()));
+        assertEquals(com.qsp.portfolio.domain.ReturnMathPolicy.ID, estimated.returnPolicyId());
+        assertNotNull(estimated.marketFact());
+        assertNotNull(estimated.feeFact());
+        var actual = evidence.positions().stream().filter(p -> p.positionId().equals(
+                closed.positionId())).findFirst().orElseThrow();
+        assertEquals(PositionNetProfitRateEvidence.Kind.FULL_ACTUAL_CLOSED, actual.kind());
+        assertEquals(0, new BigDecimal("0.125").compareTo(actual.netProfitRate()));
+        assertEquals(evidence, new JooqPortfolioValuationSnapshotStore(dsl())
+                .ratesById(request.snapshotId()).orElseThrow());
+        assertEquals(List.of(Reason.UNPROVEN_LEGACY), new JooqPortfolioValuationSnapshotStore(dsl())
+                .byId(request.snapshotId()).orElseThrow().tradeAuditReasons());
     }
 
     @Test void positionAndPortfolioCapitalDivergenceCannotAssertEquity() {

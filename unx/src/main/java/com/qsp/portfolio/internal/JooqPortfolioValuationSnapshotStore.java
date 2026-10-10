@@ -181,13 +181,13 @@ public final class JooqPortfolioValuationSnapshotStore implements PortfolioValua
                         || valuation.request().kind() != com.qsp.portfolio.api.PortfolioValuationRequest.Kind
                                 .CURRENT_LEDGER_AT_MARKET_BOUNDARY))
                 throw new IllegalStateException("Position rate policy or quotient mismatch");
+            // Full rates bind proven cumulative economics, not Portfolio-wide per-SELL audit coverage.
             if (rate.kind() == PositionNetProfitRateEvidence.Kind.FULL_ACTUAL_CLOSED
                     && (!"CLOSED".equals(position.state())
                         || position.remainingQuantity().signum() != 0
                         || position.remainingCostBasis().signum() != 0
                         || !position.executionFactsComplete()
                         || !position.financialReasons().isEmpty()
-                        || !valuation.tradeAuditReasons().isEmpty()
                         || rate.appliedFinancialPnL() == null
                         || !amount(rate.netProfit(), position.provenRealizedPnL())))
                 throw new IllegalStateException("actual rate does not bind terminal V021 economics");
@@ -198,7 +198,6 @@ public final class JooqPortfolioValuationSnapshotStore implements PortfolioValua
                         || !position.executionFactsComplete()
                         || !position.financialReasons().isEmpty()
                         || !position.marketReasons().isEmpty()
-                        || !valuation.tradeAuditReasons().isEmpty()
                         || position.unrealizedPnL() == null
                         || rate.appliedFinancialPnL() == null
                         || !Objects.equals(rate.marketFact(), position.marketFact())

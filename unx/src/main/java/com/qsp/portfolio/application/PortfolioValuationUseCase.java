@@ -196,7 +196,7 @@ public final class PortfolioValuationUseCase implements PortfolioValuations {
         EnumSet<Reason> reasons = EnumSet.noneOf(Reason.class);
         reasons.addAll(p.financialReasons());
         reasons.addAll(p.marketReasons());
-        reasons.addAll(valuation.tradeAuditReasons());
+        // Portfolio-wide per-SELL legacy audit coverage is disclosed separately in V021.
         if (valuation.financialReadiness().reasons().contains(Reason.INCONSISTENT_SNAPSHOT))
             reasons.add(Reason.INCONSISTENT_SNAPSHOT);
         if (member.acquisitionCost() == null || member.acquisitionCost().signum() <= 0)
