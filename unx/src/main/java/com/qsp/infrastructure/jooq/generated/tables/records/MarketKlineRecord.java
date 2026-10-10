@@ -195,6 +195,14 @@ public class MarketKlineRecord extends UpdatableRecordImpl<MarketKlineRecord> {
         return (OffsetDateTime) get(21);
     }
 
+    public void setFirstAcceptedClosedAt(OffsetDateTime value) {
+        set(22, value);
+    }
+
+    public OffsetDateTime getFirstAcceptedClosedAt() {
+        return (OffsetDateTime) get(22);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -212,7 +220,7 @@ public class MarketKlineRecord extends UpdatableRecordImpl<MarketKlineRecord> {
         super(MarketKline.MARKET_KLINE);
     }
 
-    public MarketKlineRecord(UUID id, String symbol, String interval, OffsetDateTime openTime, OffsetDateTime closeTime, BigDecimal openPrice, BigDecimal highPrice, BigDecimal lowPrice, BigDecimal closePrice, BigDecimal baseVolume, BigDecimal quoteVolume, Long tradeCount, BigDecimal takerBuyBaseVolume, BigDecimal takerBuyQuoteVolume, String state, String source, OffsetDateTime sourceEventTime, OffsetDateTime firstReceivedAt, OffsetDateTime lastReceivedAt, OffsetDateTime closedAt, OffsetDateTime createdAt, OffsetDateTime updatedAt) {
+    public MarketKlineRecord(UUID id, String symbol, String interval, OffsetDateTime openTime, OffsetDateTime closeTime, BigDecimal openPrice, BigDecimal highPrice, BigDecimal lowPrice, BigDecimal closePrice, BigDecimal baseVolume, BigDecimal quoteVolume, Long tradeCount, BigDecimal takerBuyBaseVolume, BigDecimal takerBuyQuoteVolume, String state, String source, OffsetDateTime sourceEventTime, OffsetDateTime firstReceivedAt, OffsetDateTime lastReceivedAt, OffsetDateTime closedAt, OffsetDateTime createdAt, OffsetDateTime updatedAt, OffsetDateTime firstAcceptedClosedAt) {
         super(MarketKline.MARKET_KLINE);
 
         setId(id);
@@ -237,6 +245,7 @@ public class MarketKlineRecord extends UpdatableRecordImpl<MarketKlineRecord> {
         setClosedAt(closedAt);
         setCreatedAt(createdAt);
         setUpdatedAt(updatedAt);
+        setFirstAcceptedClosedAt(firstAcceptedClosedAt);
         resetTouchedOnNotNull();
     }
 }

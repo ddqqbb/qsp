@@ -3,6 +3,7 @@ name: ${QSP_COMPOSE_PROJECT:-qsp-local}
 services:
   postgres:
     image: postgres:18.6
+    command: ["postgres", "-c", "track_commit_timestamp=on"]
     environment:
       POSTGRES_DB: ${QSP_DB_NAME:-qsp}
       POSTGRES_USER: ${QSP_DB_USERNAME:-qsp_local}

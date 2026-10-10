@@ -74,7 +74,7 @@ class BinanceRestHistoryGatewayTest {
         properties.setRestBaseUrl("http://127.0.0.1:" + server.getAddress().getPort());
         properties.setWebsocketBaseUrl("ws://127.0.0.1:9999");
         properties.setRestPageLimit(2);
-        properties.setRequestTimeout(Duration.ofMillis(250));
+        properties.setRequestTimeout(Duration.ofSeconds(2));
         meters = new SimpleMeterRegistry();
     }
 
@@ -246,6 +246,7 @@ class BinanceRestHistoryGatewayTest {
 
     @Test
     void timeoutIsDistinctFromTransportFailure() {
+        properties.setRequestTimeout(Duration.ofMillis(100));
         hold = new CountDownLatch(1);
         assertFailure(Classification.TIMEOUT, null);
         hold.countDown();

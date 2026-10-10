@@ -101,7 +101,7 @@ class KlineClosedEventPublicationIT extends PostgreSqlIntegrationTestSupport {
         assertTrue(direct.closedEventCreated());
         assertEquals(1, publicationCount());
         jdbc.update("DELETE FROM EVENT_PUBLICATION");
-        dsl.deleteFrom(MARKET_KLINE).execute();
+        cleanPostgres();
         transaction.executeWithoutResult(status -> {
             var result = processor.process(envelope(OPEN, KlineState.CLOSED), KlineProcessingPolicy.LIVE);
             assertTrue(result.closedEventCreated());

@@ -104,7 +104,7 @@ class MarketRecoveryCoordinatorIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(6, dsl.fetchCount(MARKET_KLINE));
         assertEquals(0, events.get());
 
-        dsl.deleteFrom(MARKET_KLINE).execute();
+        cleanPostgres();
         seed(0);
         MarketHistoryGateway conflict = (symbol, interval, from, to, limit) -> {
             MarketKline existing = kline(symbol, interval, from, "1");
