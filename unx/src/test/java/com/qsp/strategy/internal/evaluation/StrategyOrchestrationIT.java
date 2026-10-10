@@ -40,7 +40,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
     @Test void freshChainClaimAndRuntimeFailureKeepStateCoherent() throws Exception {
         {
             var source = postgresDataSource();
-            assertEquals(19, postgresMigrationsExecuted());
+            assertEquals(20, postgresMigrationsExecuted());
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             var manager = new DataSourceTransactionManager(source);
             QspClock clock = () -> T.plusSeconds(10000);

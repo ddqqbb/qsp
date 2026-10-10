@@ -5,6 +5,7 @@ import com.qsp.portfolio.api.ExitFeeRevocationProof;
 import com.qsp.portfolio.api.ExitFeeSnapshotFreezes.FreezeResult;
 import com.qsp.portfolio.api.ExitFeeSnapshotTerms;
 import com.qsp.portfolio.application.ExitFeeSnapshotStore;
+import com.qsp.portfolio.application.ExitFeeSnapshotHash;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -63,26 +64,57 @@ public final class JooqExitFeeSnapshotStore implements ExitFeeSnapshotStore {
         return new FreezeResult(FreezeResult.Status.CONFLICT, existingId);
     }
 
-    @Override public FreezeResult revoke(ExitFeeRevocationProof proof) {
-        Record snapshot = dsl.fetchOne("SELECT snapshot_id FROM portfolio_exit_fee_snapshot WHERE snapshot_id = ?",
+    @Override public FreezeResult revoke(ExitFeeRevocationProof proof, ExitFeeSnapshotTerms original) {
+        // This row lock makes competing withdrawals of one immutable target serialize.
+        Record snapshot = dsl.fetchOne("SELECT * FROM portfolio_exit_fee_snapshot WHERE snapshot_id = ? FOR UPDATE",
                 proof.snapshotId());
-        UUID existingId = snapshot == null ? null : snapshot.get("snapshot_id", UUID.class);
-        if (existingId == null) return new FreezeResult(FreezeResult.Status.PENDING_AUTHORITY, null);
+        if (snapshot == null) return new FreezeResult(FreezeResult.Status.PENDING_AUTHORITY, null);
+        ExitFeeSnapshotTerms persisted = terms(snapshot);
+        String persistedHash = snapshot.get("content_hash", String.class);
+        if (!persisted.snapshotId().equals(original.snapshotId())
+                || !persistedHash.equals(ExitFeeSnapshotHash.of(original))
+                || !persistedHash.equals(ExitFeeSnapshotHash.of(persisted))
+                || !persistedHash.equals(proof.originalContentHash())
+                || !persisted.snapshotId().equals(proof.snapshotId())
+                || !persisted.sourceFactId().equals(proof.originalSourceFactId())
+                || !persisted.issuerId().equals(proof.issuerId())
+                || !persisted.issuanceProofId().equals(proof.originalIssuanceProofId()))
+            return new FreezeResult(FreezeResult.Status.PENDING_AUTHORITY, null);
+        FreezeResult existing = priorRevocation(proof);
+        if (existing != null) return existing;
         int inserted = dsl.execute("""
                 INSERT INTO portfolio_exit_fee_revocation
-                    (revocation_id, snapshot_id, source_fact_id, issuance_proof_id, issued_at)
-                VALUES (?, ?, ?, ?, ?::timestamptz) ON CONFLICT DO NOTHING
+                    (revocation_id, snapshot_id, source_fact_id, issuance_proof_id,
+                     issuer_id, original_source_fact_id, original_issuance_proof_id,
+                     original_content_hash, issued_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz) ON CONFLICT DO NOTHING
                 """, proof.revocationId(), proof.snapshotId(), proof.sourceFactId(),
-                proof.issuanceProofId(), at(proof.issuedAt()));
+                proof.issuanceProofId(), proof.issuerId(), proof.originalSourceFactId(),
+                proof.originalIssuanceProofId(), proof.originalContentHash(), at(proof.issuedAt()));
         if (inserted == 1) return new FreezeResult(FreezeResult.Status.REVOKED, proof.snapshotId());
+        FreezeResult raced = priorRevocation(proof);
+        if (raced != null) return raced;
+        throw new IllegalStateException("exit fee revocation collision has no durable prior fact");
+    }
+
+    private FreezeResult priorRevocation(ExitFeeRevocationProof proof) {
         Record prior = dsl.fetchOne("""
-                SELECT snapshot_id, source_fact_id, issuance_proof_id, issued_at
+                SELECT revocation_id, snapshot_id, source_fact_id, issuance_proof_id,
+                       issuer_id, original_source_fact_id, original_issuance_proof_id,
+                       original_content_hash, issued_at
                 FROM portfolio_exit_fee_revocation
-                WHERE revocation_id = ? OR source_fact_id = ?
-                """, proof.revocationId(), proof.sourceFactId());
-        if (prior != null && proof.snapshotId().equals(prior.get("snapshot_id", UUID.class))
+                WHERE snapshot_id = ? OR revocation_id = ? OR source_fact_id = ?
+                ORDER BY revocation_id LIMIT 1
+                """, proof.snapshotId(), proof.revocationId(), proof.sourceFactId());
+        if (prior == null) return null;
+        if (proof.revocationId().equals(prior.get("revocation_id", UUID.class))
+                && proof.snapshotId().equals(prior.get("snapshot_id", UUID.class))
                 && proof.sourceFactId().equals(prior.get("source_fact_id", UUID.class))
                 && proof.issuanceProofId().equals(prior.get("issuance_proof_id", UUID.class))
+                && proof.issuerId().equals(prior.get("issuer_id", String.class))
+                && proof.originalSourceFactId().equals(prior.get("original_source_fact_id", UUID.class))
+                && proof.originalIssuanceProofId().equals(prior.get("original_issuance_proof_id", UUID.class))
+                && proof.originalContentHash().equals(prior.get("original_content_hash", String.class))
                 && proof.issuedAt().equals(prior.get("issued_at", OffsetDateTime.class).toInstant()))
             return new FreezeResult(FreezeResult.Status.IDEMPOTENT, proof.snapshotId());
         return new FreezeResult(FreezeResult.Status.CONFLICT, proof.snapshotId());
@@ -127,7 +159,16 @@ public final class JooqExitFeeSnapshotStore implements ExitFeeSnapshotStore {
     }
 
     private StoredSnapshot map(Record row) {
-        var terms = new ExitFeeSnapshotTerms(row.get("snapshot_id", UUID.class),
+        var terms = terms(row);
+        OffsetDateTime committed = row.get("committed_at", OffsetDateTime.class);
+        return new StoredSnapshot(terms, row.get("content_hash", String.class),
+                instant(row, "frozen_at"), committed == null ? null : committed.toInstant(),
+                Boolean.TRUE.equals(row.get("has_conflict", Boolean.class)),
+                Boolean.TRUE.equals(row.get("is_revoked", Boolean.class)));
+    }
+
+    private static ExitFeeSnapshotTerms terms(Record row) {
+        return new ExitFeeSnapshotTerms(row.get("snapshot_id", UUID.class),
                 row.get("policy_id", String.class), row.get("version", Long.class),
                 row.get("issuer_id", String.class), row.get("source_owner", String.class),
                 row.get("source_fact_id", UUID.class), row.get("issuance_proof_id", UUID.class),
@@ -139,11 +180,6 @@ public final class JooqExitFeeSnapshotStore implements ExitFeeSnapshotStore {
                 row.get("fee_model", String.class), row.get("quote_fee_rate", BigDecimal.class),
                 instant(row, "effective_from"), instant(row, "effective_to"),
                 instant(row, "issued_at"), instant(row, "source_captured_at"));
-        OffsetDateTime committed = row.get("committed_at", OffsetDateTime.class);
-        return new StoredSnapshot(terms, row.get("content_hash", String.class),
-                instant(row, "frozen_at"), committed == null ? null : committed.toInstant(),
-                Boolean.TRUE.equals(row.get("has_conflict", Boolean.class)),
-                Boolean.TRUE.equals(row.get("is_revoked", Boolean.class)));
     }
 
     private static Instant instant(Record row, String field) {

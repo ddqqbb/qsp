@@ -10,7 +10,7 @@ import java.util.List;
 /** Durable freeze and historical query port. All read blockers come from one PostgreSQL snapshot. */
 public interface ExitFeeSnapshotStore {
     FreezeResult freeze(ExitFeeSnapshotTerms terms, String contentHash);
-    FreezeResult revoke(ExitFeeRevocationProof proof);
+    FreezeResult revoke(ExitFeeRevocationProof proof, ExitFeeSnapshotTerms independentlyAttestedOriginal);
     boolean commitTrackingEnabled();
     List<StoredSnapshot> eligible(ExitFeeEstimateRequest request);
 

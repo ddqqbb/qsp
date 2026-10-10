@@ -66,6 +66,38 @@ public class PortfolioExitFeeRevocationRecord extends UpdatableRecordImpl<Portfo
         return (OffsetDateTime) get(5);
     }
 
+    public void setIssuerId(String value) {
+        set(6, value);
+    }
+
+    public String getIssuerId() {
+        return (String) get(6);
+    }
+
+    public void setOriginalSourceFactId(UUID value) {
+        set(7, value);
+    }
+
+    public UUID getOriginalSourceFactId() {
+        return (UUID) get(7);
+    }
+
+    public void setOriginalIssuanceProofId(UUID value) {
+        set(8, value);
+    }
+
+    public UUID getOriginalIssuanceProofId() {
+        return (UUID) get(8);
+    }
+
+    public void setOriginalContentHash(String value) {
+        set(9, value);
+    }
+
+    public String getOriginalContentHash() {
+        return (String) get(9);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -83,7 +115,7 @@ public class PortfolioExitFeeRevocationRecord extends UpdatableRecordImpl<Portfo
         super(PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION);
     }
 
-    public PortfolioExitFeeRevocationRecord(UUID revocationId, UUID snapshotId, UUID sourceFactId, UUID issuanceProofId, OffsetDateTime issuedAt, OffsetDateTime observedAt) {
+    public PortfolioExitFeeRevocationRecord(UUID revocationId, UUID snapshotId, UUID sourceFactId, UUID issuanceProofId, OffsetDateTime issuedAt, OffsetDateTime observedAt, String issuerId, UUID originalSourceFactId, UUID originalIssuanceProofId, String originalContentHash) {
         super(PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION);
 
         setRevocationId(revocationId);
@@ -92,6 +124,10 @@ public class PortfolioExitFeeRevocationRecord extends UpdatableRecordImpl<Portfo
         setIssuanceProofId(issuanceProofId);
         setIssuedAt(issuedAt);
         setObservedAt(observedAt);
+        setIssuerId(issuerId);
+        setOriginalSourceFactId(originalSourceFactId);
+        setOriginalIssuanceProofId(originalIssuanceProofId);
+        setOriginalContentHash(originalContentHash);
         resetTouchedOnNotNull();
     }
 }

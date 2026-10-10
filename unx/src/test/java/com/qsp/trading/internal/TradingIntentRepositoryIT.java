@@ -146,7 +146,7 @@ class TradingIntentRepositoryIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void migrationRoundTripRejectedFactsAndRevisionCas() {
-        assertEquals(19, postgresMigrationsExecuted());
+        assertEquals(20, postgresMigrationsExecuted());
         UUID decision = UUID.randomUUID();
         var request = buy(UUID.randomUUID(), decision, PORTFOLIO, VERSION, "1.000000000000000000001");
         var created = useCase().create(request).orElseThrow();

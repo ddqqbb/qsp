@@ -4,6 +4,7 @@
 package com.qsp.infrastructure.jooq.generated.tables;
 
 
+import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot.PortfolioExitFeeSnapshotPath;
@@ -15,9 +16,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
+import org.jooq.Check;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.ForeignKey;
+import org.jooq.Index;
 import org.jooq.InverseForeignKey;
 import org.jooq.Name;
 import org.jooq.Path;
@@ -61,6 +64,14 @@ public class PortfolioExitFeeRevocation extends TableImpl<PortfolioExitFeeRevoca
     public final TableField<PortfolioExitFeeRevocationRecord, OffsetDateTime> ISSUED_AT = createField(DSL.name("issued_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false), this, "");
 
     public final TableField<PortfolioExitFeeRevocationRecord, OffsetDateTime> OBSERVED_AT = createField(DSL.name("observed_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false).defaultValue(DSL.field(DSL.raw("clock_timestamp()"), SQLDataType.TIMESTAMPWITHTIMEZONE)), this, "");
+
+    public final TableField<PortfolioExitFeeRevocationRecord, String> ISSUER_ID = createField(DSL.name("issuer_id"), SQLDataType.VARCHAR(128), this, "");
+
+    public final TableField<PortfolioExitFeeRevocationRecord, UUID> ORIGINAL_SOURCE_FACT_ID = createField(DSL.name("original_source_fact_id"), SQLDataType.UUID, this, "");
+
+    public final TableField<PortfolioExitFeeRevocationRecord, UUID> ORIGINAL_ISSUANCE_PROOF_ID = createField(DSL.name("original_issuance_proof_id"), SQLDataType.UUID, this, "");
+
+    public final TableField<PortfolioExitFeeRevocationRecord, String> ORIGINAL_CONTENT_HASH = createField(DSL.name("original_content_hash"), SQLDataType.VARCHAR(64), this, "");
 
     private PortfolioExitFeeRevocation(Name alias, Table<PortfolioExitFeeRevocationRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -118,6 +129,11 @@ public class PortfolioExitFeeRevocation extends TableImpl<PortfolioExitFeeRevoca
     }
 
     @Override
+    public List<Index> getIndexes() {
+        return Arrays.asList(Indexes.PORTFOLIO_EXIT_FEE_REVOCATION_TARGET_UK);
+    }
+
+    @Override
     public UniqueKey<PortfolioExitFeeRevocationRecord> getPrimaryKey() {
         return Keys.PORTFOLIO_EXIT_FEE_REVOCATION_PKEY;
     }
@@ -139,6 +155,13 @@ public class PortfolioExitFeeRevocation extends TableImpl<PortfolioExitFeeRevoca
             _portfolioExitFeeSnapshot = new PortfolioExitFeeSnapshotPath(this, Keys.PORTFOLIO_EXIT_FEE_REVOCATION__PORTFOLIO_EXIT_FEE_REVOCATION_SNAPSHOT_ID_FKEY, null);
 
         return _portfolioExitFeeSnapshot;
+    }
+
+    @Override
+    public List<Check<PortfolioExitFeeRevocationRecord>> getChecks() {
+        return Arrays.asList(
+            Internal.createCheck(this, DSL.name("portfolio_exit_fee_revocation_binding_ck"), "(((issuer_id IS NOT NULL) AND (original_source_fact_id IS NOT NULL) AND (original_issuance_proof_id IS NOT NULL) AND (original_content_hash IS NOT NULL) AND ((original_content_hash)::text ~ '^[0-9a-f]{64}$'::text))) NOT VALID", true)
+        );
     }
 
     @Override

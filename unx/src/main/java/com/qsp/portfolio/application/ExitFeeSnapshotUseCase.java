@@ -62,10 +62,22 @@ public final class ExitFeeSnapshotUseCase implements ExitFeeEstimates, ExitFeeSn
             return new FreezeResult(FreezeResult.Status.PENDING_AUTHORITY, null);
         ExitFeeRevocationProof proof = attested.get();
         var original = authority.preAttestedSnapshotForRevocation(proof.snapshotId());
-        if (original.isEmpty() || !approvedIssuers.contains(original.get().issuerId())
+        if (original.isEmpty() || !proof.snapshotId().equals(original.get().snapshotId())
+                || !approvedIssuers.contains(original.get().issuerId()) || !validSource(original.get())
+                || !proof.issuerId().equals(original.get().issuerId())
+                || !proof.originalSourceFactId().equals(original.get().sourceFactId())
+                || !proof.originalIssuanceProofId().equals(original.get().issuanceProofId())
+                || !proof.originalContentHash().equals(ExitFeeSnapshotHash.of(original.get()))
+                || !proof.issuedAt().equals(proof.issuedAt().truncatedTo(ChronoUnit.MICROS))
                 || proof.issuedAt().isAfter(clock.now()))
             return new FreezeResult(FreezeResult.Status.PENDING_AUTHORITY, null);
-        return transactions.execute(status -> store.revoke(proof));
+        var bySource = authority.preAttestedSnapshot(original.get().sourceFactId());
+        if (bySource.isEmpty()
+                || !original.get().snapshotId().equals(bySource.get().snapshotId())
+                || !original.get().sourceFactId().equals(bySource.get().sourceFactId())
+                || !ExitFeeSnapshotHash.of(original.get()).equals(ExitFeeSnapshotHash.of(bySource.get())))
+            return new FreezeResult(FreezeResult.Status.PENDING_AUTHORITY, null);
+        return transactions.execute(status -> store.revoke(proof, original.get()));
     }
 
     @Override public ExitFeeEstimateResult estimate(ExitFeeEstimateRequest request) {

@@ -9,6 +9,7 @@ import com.qsp.market.application.MarketValuationPriceUseCase;
 import com.qsp.market.internal.persistence.JooqMarketValuationPriceRepository;
 import com.qsp.portfolio.api.*;
 import com.qsp.portfolio.application.ExitFeeSnapshotUseCase;
+import com.qsp.portfolio.application.ExitFeeSnapshotHash;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -42,7 +43,7 @@ class ExitFeeSnapshotRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private ExitFeeSnapshotUseCase useCase;
 
     @BeforeAll static void setup() {
-        assertEquals(19, postgresMigrationsExecuted());
+        assertEquals(20, postgresMigrationsExecuted());
         manager = new DataSourceTransactionManager(postgresDataSource());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(postgresDataSource()), SQLDialect.POSTGRES);
         store = new JooqExitFeeSnapshotStore(dsl);
@@ -122,6 +123,25 @@ class ExitFeeSnapshotRepositoryIT extends PostgreSqlIntegrationTestSupport {
         useCase.freeze(missing.sourceFactId());
         assertEquals(ExitFeeEstimateResult.Reason.UNSUPPORTED_FEE_MODEL,
                 useCase.estimate(request(missing, BigDecimal.ONE, asOf)).reason());
+    }
+
+    @Test void explicitlyAuthorizedZeroRateDiffersFromMissingRate() {
+        var free = terms(1, "run:free", "free", "QUOTE_PROPORTIONAL", BigDecimal.ZERO);
+        var missing = terms(1, "run:missing", "missing", "QUOTE_PROPORTIONAL", null);
+        authority.add(free, missing);
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.FROZEN,
+                useCase.freeze(free.sourceFactId()).status());
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.FROZEN,
+                useCase.freeze(missing.sourceFactId()).status());
+        Instant asOf = Instant.now().plusSeconds(10);
+        var zero = useCase.estimate(request(free, new BigDecimal("80.125"), asOf));
+        assertEquals(ExitFeeEstimateResult.Status.ESTIMATED, zero.status());
+        assertEquals(0, zero.fact().orElseThrow().estimatedExitFeeQuote().signum());
+        assertEquals(BigDecimal.ZERO, zero.fact().orElseThrow().quoteFeeRate());
+        var unavailable = useCase.estimate(request(missing, new BigDecimal("80.125"), asOf));
+        assertEquals(ExitFeeEstimateResult.Status.PENDING_EXIT_FEE_ESTIMATE, unavailable.status());
+        assertEquals(ExitFeeEstimateResult.Reason.UNSUPPORTED_FEE_MODEL, unavailable.reason());
+        assertTrue(unavailable.fact().isEmpty());
     }
 
     @Test void differentSameVersionFactRecordsConflictWithoutChangingOriginal() {
@@ -231,16 +251,135 @@ class ExitFeeSnapshotRepositoryIT extends PostgreSqlIntegrationTestSupport {
         Instant before = Instant.now();
         assertEquals(ExitFeeEstimateResult.Status.ESTIMATED,
                 useCase.estimate(request(terms, BigDecimal.ONE, before)).status());
-        var proof = new ExitFeeRevocationProof(UUID.randomUUID(), terms.snapshotId(), UUID.randomUUID(),
-                UUID.randomUUID(), Instant.now());
+        var proof = proof(terms);
         authority.add(proof);
         assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.REVOKED,
                 useCase.revoke(proof.sourceFactId()).status());
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.IDEMPOTENT,
+                useCase.revoke(proof.sourceFactId()).status());
+        var distinct = proof(terms);
+        authority.add(distinct);
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.CONFLICT,
+                useCase.revoke(distinct.sourceFactId()).status());
         assertEquals(ExitFeeEstimateResult.Status.ESTIMATED,
                 useCase.estimate(request(terms, BigDecimal.ONE, before)).status());
         assertEquals(ExitFeeEstimateResult.Reason.REVOKED,
                 useCase.estimate(request(terms, BigDecimal.ONE, Instant.now().plusSeconds(10))).reason());
         assertEquals(1, count("portfolio_exit_fee_revocation"));
+        var restarted = new ExitFeeSnapshotUseCase(authority, Set.of(ISSUER),
+                new JooqExitFeeSnapshotStore(dsl), qualifiedMarket(), Instant::now, manager);
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.IDEMPOTENT,
+                restarted.revoke(proof.sourceFactId()).status());
+        assertEquals(ExitFeeEstimateResult.Status.ESTIMATED,
+                restarted.estimate(request(terms, BigDecimal.ONE, before)).status());
+        assertEquals(ExitFeeEstimateResult.Reason.REVOKED,
+                restarted.estimate(request(terms, BigDecimal.ONE, Instant.now().plusSeconds(10))).reason());
+    }
+
+    @Test void revocationIssuerAndProofBindingMismatchCannotWrite() {
+        var b = terms(1, "run:b", "b", "QUOTE_PROPORTIONAL", new BigDecimal("0.002"));
+        authority.add(b);
+        useCase.freeze(b.sourceFactId());
+        var valid = proof(b);
+        var wrongIssuer = new ExitFeeRevocationProof(UUID.randomUUID(), b.snapshotId(), UUID.randomUUID(),
+                UUID.randomUUID(), "OTHER_ISSUER", b.sourceFactId(), b.issuanceProofId(),
+                ExitFeeSnapshotHash.of(b), valid.issuedAt());
+        var wrongOriginalProof = new ExitFeeRevocationProof(UUID.randomUUID(), b.snapshotId(),
+                UUID.randomUUID(), UUID.randomUUID(), b.issuerId(), b.sourceFactId(),
+                UUID.randomUUID(), ExitFeeSnapshotHash.of(b), valid.issuedAt());
+        var wrongHash = new ExitFeeRevocationProof(UUID.randomUUID(), b.snapshotId(), UUID.randomUUID(),
+                UUID.randomUUID(), b.issuerId(), b.sourceFactId(), b.issuanceProofId(),
+                "f".repeat(64), valid.issuedAt());
+        for (var bad : new ExitFeeRevocationProof[] {wrongIssuer, wrongOriginalProof, wrongHash}) {
+            authority.add(bad);
+            assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.PENDING_AUTHORITY,
+                    useCase.revoke(bad.sourceFactId()).status());
+            assertEquals(0, count("portfolio_exit_fee_revocation"));
+        }
+    }
+
+    @Test void revokedSourceMustStillBeIndependentlyRetrievableByOriginalFactId() {
+        var b = terms(1, "run:b", "b", "QUOTE_PROPORTIONAL", new BigDecimal("0.002"));
+        authority.add(b);
+        useCase.freeze(b.sourceFactId());
+        var proof = proof(b);
+        authority.add(proof);
+        authority.removeSnapshot(b.sourceFactId());
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.PENDING_AUTHORITY,
+                useCase.revoke(proof.sourceFactId()).status());
+        assertEquals(0, count("portfolio_exit_fee_revocation"));
+    }
+
+    @Test void revocationRollbackAndConcurrentDifferentProofsKeepOneAuthoritativeWithdrawal() throws Exception {
+        var b = terms(1, "run:b", "b", "QUOTE_PROPORTIONAL", new BigDecimal("0.002"));
+        authority.add(b);
+        useCase.freeze(b.sourceFactId());
+        var first = proof(b);
+        var second = proof(b);
+        authority.add(first);
+        authority.add(second);
+        new TransactionTemplate(manager).execute(status -> {
+            assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.REVOKED,
+                    useCase.revoke(first.sourceFactId()).status());
+            status.setRollbackOnly();
+            return null;
+        });
+        assertEquals(0, count("portfolio_exit_fee_revocation"));
+        assertEquals(ExitFeeEstimateResult.Status.ESTIMATED,
+                useCase.estimate(request(b, BigDecimal.TEN, Instant.now().plusSeconds(10))).status());
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(() -> { gate.await(); return useCase.revoke(first.sourceFactId()).status(); });
+            var c = pool.submit(() -> { gate.await(); return useCase.revoke(second.sourceFactId()).status(); });
+            gate.countDown();
+            assertEquals(Set.of(ExitFeeSnapshotFreezes.FreezeResult.Status.REVOKED,
+                            ExitFeeSnapshotFreezes.FreezeResult.Status.CONFLICT),
+                    Set.of(a.get(), c.get()));
+        }
+        assertEquals(1, count("portfolio_exit_fee_revocation"));
+    }
+
+    @Test void crossLinkedRevocationCannotWithdrawAnotherPersistedSnapshot() {
+        var a = terms(1, "run:a", "a", "QUOTE_PROPORTIONAL", new BigDecimal("0.00125"));
+        var b = terms(1, "run:b", "b", "QUOTE_PROPORTIONAL", new BigDecimal("0.002"));
+        authority.add(a, b);
+        useCase.freeze(a.sourceFactId());
+        useCase.freeze(b.sourceFactId());
+        Instant asOf = Instant.now().plusSeconds(10);
+        var before = useCase.estimate(request(b, BigDecimal.TEN, asOf));
+        assertEquals(ExitFeeEstimateResult.Status.ESTIMATED, before.status());
+        var proof = proof(b);
+        authority.add(proof);
+        authority.revocationOriginal(b.snapshotId(), a);
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.PENDING_AUTHORITY,
+                useCase.revoke(proof.sourceFactId()).status());
+        var after = useCase.estimate(request(b, BigDecimal.TEN, asOf));
+        assertEquals(ExitFeeEstimateResult.Status.ESTIMATED, after.status());
+        assertEquals(before.fact().orElseThrow().snapshotId(), after.fact().orElseThrow().snapshotId());
+        assertEquals(before.fact().orElseThrow().estimatedExitFeeQuote(),
+                after.fact().orElseThrow().estimatedExitFeeQuote());
+        assertEquals(0, count("portfolio_exit_fee_revocation"));
+    }
+
+    @Test void sameIdButStaleSourceOrProofCannotRevokePersistedSnapshot() {
+        var b = terms(1, "run:b", "b", "QUOTE_PROPORTIONAL", new BigDecimal("0.002"));
+        authority.add(b);
+        useCase.freeze(b.sourceFactId());
+        var stale = new ExitFeeSnapshotTerms(b.snapshotId(), b.policyId(), b.version(), b.issuerId(),
+                b.sourceOwner(), UUID.randomUUID(), UUID.randomUUID(), b.captureId(), b.executionMode(),
+                b.runScope(), b.runIdentity(), b.strategyVersionId(), b.symbol(), b.side(),
+                b.quoteCurrency(), b.accountingCurrency(), b.feeAsset(), b.feeModel(),
+                new BigDecimal("0.003"), b.effectiveFrom(), b.effectiveTo(), b.issuedAt(),
+                b.sourceCapturedAt());
+        authority.add(stale);
+        var proof = proof(stale);
+        authority.add(proof);
+        authority.revocationOriginal(b.snapshotId(), stale);
+        assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.PENDING_AUTHORITY,
+                useCase.revoke(proof.sourceFactId()).status());
+        assertEquals(0, count("portfolio_exit_fee_revocation"));
+        assertEquals(ExitFeeEstimateResult.Status.ESTIMATED,
+                useCase.estimate(request(b, BigDecimal.TEN, Instant.now().plusSeconds(10))).status());
     }
 
     @Test void realPostgresMarketGapOrWindowLimitCannotQualifyFee() {
@@ -293,6 +432,12 @@ class ExitFeeSnapshotRepositoryIT extends PostgreSqlIntegrationTestSupport {
                 t.feeAsset(), gross, asOf);
     }
 
+    private static ExitFeeRevocationProof proof(ExitFeeSnapshotTerms t) {
+        return new ExitFeeRevocationProof(UUID.randomUUID(), t.snapshotId(), UUID.randomUUID(),
+                UUID.randomUUID(), t.issuerId(), t.sourceFactId(), t.issuanceProofId(),
+                ExitFeeSnapshotHash.of(t), Instant.now().truncatedTo(ChronoUnit.MICROS));
+    }
+
     private static int count(String table) { return dsl.fetchCount(DSL.table(DSL.name(table))); }
 
     private static void insertClosed(Instant open) {
@@ -312,10 +457,15 @@ class ExitFeeSnapshotRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static final class FixtureAuthority implements ExitFeeSourceAuthority {
         private final Map<UUID, ExitFeeSnapshotTerms> facts = new ConcurrentHashMap<>();
         private final Map<UUID, ExitFeeRevocationProof> revocations = new ConcurrentHashMap<>();
+        private final Map<UUID, ExitFeeSnapshotTerms> revocationOriginals = new ConcurrentHashMap<>();
         void add(ExitFeeSnapshotTerms... terms) {
             for (var term : terms) facts.put(term.sourceFactId(), term);
         }
         void add(ExitFeeRevocationProof proof) { revocations.put(proof.sourceFactId(), proof); }
+        void removeSnapshot(UUID sourceFactId) { facts.remove(sourceFactId); }
+        void revocationOriginal(UUID targetId, ExitFeeSnapshotTerms terms) {
+            revocationOriginals.put(targetId, terms);
+        }
         @Override public Optional<ExitFeeSnapshotTerms> preAttestedSnapshot(UUID id) {
             return Optional.ofNullable(facts.get(id));
         }
@@ -323,6 +473,7 @@ class ExitFeeSnapshotRepositoryIT extends PostgreSqlIntegrationTestSupport {
             return Optional.ofNullable(revocations.get(id));
         }
         @Override public Optional<ExitFeeSnapshotTerms> preAttestedSnapshotForRevocation(UUID id) {
+            if (revocationOriginals.containsKey(id)) return Optional.of(revocationOriginals.get(id));
             return facts.values().stream().filter(f -> f.snapshotId().equals(id)).findFirst();
         }
     }
