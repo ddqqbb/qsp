@@ -27,6 +27,8 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
+import com.qsp.infrastructure.jooq.generated.tables.PositionNetProfitRateAmount;
+import com.qsp.infrastructure.jooq.generated.tables.PositionNetProfitRateEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
@@ -87,6 +89,10 @@ public class Tables {
     public static final PositionFillApplication POSITION_FILL_APPLICATION = PositionFillApplication.POSITION_FILL_APPLICATION;
 
     public static final PositionGrossBuyTotals POSITION_GROSS_BUY_TOTALS = PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
+
+    public static final PositionNetProfitRateAmount POSITION_NET_PROFIT_RATE_AMOUNT = PositionNetProfitRateAmount.POSITION_NET_PROFIT_RATE_AMOUNT;
+
+    public static final PositionNetProfitRateEvidence POSITION_NET_PROFIT_RATE_EVIDENCE = PositionNetProfitRateEvidence.POSITION_NET_PROFIT_RATE_EVIDENCE;
 
     public static final SellAllocationEvidence SELL_ALLOCATION_EVIDENCE = SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE;
 

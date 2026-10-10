@@ -14,6 +14,7 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PortfolioP
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot.PortfolioSnapshotPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence.PortfolioValuationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow.PositionExitFlowPath;
+import com.qsp.infrastructure.jooq.generated.tables.PositionNetProfitRateEvidence.PositionNetProfitRateEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence.SellAllocationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.TradeRecord.TradeRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PortfolioRecord;
@@ -220,6 +221,15 @@ public class Portfolio extends TableImpl<PortfolioRecord> {
             _positionExitFlow = new PositionExitFlowPath(this, null, Keys.POSITION_EXIT_FLOW__POSITION_EXIT_FLOW_PORTFOLIO_ID_FKEY.getInverseKey());
 
         return _positionExitFlow;
+    }
+
+    private transient PositionNetProfitRateEvidencePath _positionNetProfitRateEvidence;
+
+    public PositionNetProfitRateEvidencePath positionNetProfitRateEvidence() {
+        if (_positionNetProfitRateEvidence == null)
+            _positionNetProfitRateEvidence = new PositionNetProfitRateEvidencePath(this, null, Keys.POSITION_NET_PROFIT_RATE_EVIDENCE__POSITION_NET_PROFIT_RATE_EVIDENCE_PORTFOLIO_ID_FKEY.getInverseKey());
+
+        return _positionNetProfitRateEvidence;
     }
 
     private transient SellAllocationEvidencePath _sellAllocationEvidence;

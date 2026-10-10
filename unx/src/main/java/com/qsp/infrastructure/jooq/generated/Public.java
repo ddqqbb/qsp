@@ -27,6 +27,8 @@ import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.PositionExitFlow;
 import com.qsp.infrastructure.jooq.generated.tables.PositionFillApplication;
 import com.qsp.infrastructure.jooq.generated.tables.PositionGrossBuyTotals;
+import com.qsp.infrastructure.jooq.generated.tables.PositionNetProfitRateAmount;
+import com.qsp.infrastructure.jooq.generated.tables.PositionNetProfitRateEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.SellAllocationEvidence;
 import com.qsp.infrastructure.jooq.generated.tables.SignalSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.SignalState;
@@ -100,6 +102,10 @@ public class Public extends SchemaImpl {
 
     public final PositionGrossBuyTotals POSITION_GROSS_BUY_TOTALS = PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS;
 
+    public final PositionNetProfitRateAmount POSITION_NET_PROFIT_RATE_AMOUNT = PositionNetProfitRateAmount.POSITION_NET_PROFIT_RATE_AMOUNT;
+
+    public final PositionNetProfitRateEvidence POSITION_NET_PROFIT_RATE_EVIDENCE = PositionNetProfitRateEvidence.POSITION_NET_PROFIT_RATE_EVIDENCE;
+
     public final SellAllocationEvidence SELL_ALLOCATION_EVIDENCE = SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE;
 
     public final SignalSnapshot SIGNAL_SNAPSHOT = SignalSnapshot.SIGNAL_SNAPSHOT;
@@ -156,6 +162,8 @@ public class Public extends SchemaImpl {
             PositionExitFlow.POSITION_EXIT_FLOW,
             PositionFillApplication.POSITION_FILL_APPLICATION,
             PositionGrossBuyTotals.POSITION_GROSS_BUY_TOTALS,
+            PositionNetProfitRateAmount.POSITION_NET_PROFIT_RATE_AMOUNT,
+            PositionNetProfitRateEvidence.POSITION_NET_PROFIT_RATE_EVIDENCE,
             SellAllocationEvidence.SELL_ALLOCATION_EVIDENCE,
             SignalSnapshot.SIGNAL_SNAPSHOT,
             SignalState.SIGNAL_STATE,

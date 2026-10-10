@@ -8,6 +8,7 @@ import com.qsp.portfolio.api.*;
 import com.qsp.portfolio.api.PortfolioValuationResult.*;
 import com.qsp.portfolio.domain.CapitalUtilization;
 import com.qsp.portfolio.domain.PositionValuationCalculator;
+import com.qsp.portfolio.domain.ReturnMathPolicy;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -90,23 +91,27 @@ public final class PortfolioValuationUseCase implements PortfolioValuations {
         return snapshots.byId(snapshotId);
     }
 
+    @Override public Optional<PositionNetProfitRateEvidence> ratesBySnapshotId(UUID snapshotId) {
+        return snapshots.ratesById(snapshotId);
+    }
+
     private PortfolioValuationResult assessInOneBoundary(PortfolioValuationRequest request) {
         var portfolio = portfolios.byId(request.portfolioId());
         if (portfolio.isEmpty() || !portfolio.get().scope().equals(
                 new PortfolioScope(request.executionMode(), request.runScope())))
             return unavailable(request, null, -1, Reason.INCONSISTENT_SNAPSHOT);
         if (request.kind() == PortfolioValuationRequest.Kind.HISTORICAL_POINT_IN_TIME)
-            return snapshots.save(unavailable(request, null, -1, Reason.HISTORICAL_LEDGER_UNAVAILABLE));
+            return persist(unavailable(request, null, -1, Reason.HISTORICAL_LEDGER_UNAVAILABLE));
 
         Instant capturedAt = clock.now().truncatedTo(ChronoUnit.MICROS);
         var ledger = portfolio.orElseThrow();
         long total = positions.totalCount(request.portfolioId());
         if (total > MAX_MEMBERS)
-            return snapshots.save(unavailable(request, capturedAt, ledger.revision(),
+            return persist(unavailable(request, capturedAt, ledger.revision(),
                     Reason.INCONSISTENT_SNAPSHOT));
         var members = allMembers(request.portfolioId(), total);
         if (members == null)
-            return snapshots.save(unavailable(request, capturedAt, ledger.revision(),
+            return persist(unavailable(request, capturedAt, ledger.revision(),
                     Reason.INCONSISTENT_SNAPSHOT));
 
         EnumSet<Reason> financial = EnumSet.noneOf(Reason.class);
@@ -171,7 +176,66 @@ public final class PortfolioValuationUseCase implements PortfolioValuations {
                 capitalProven ? costCapital : null,
                 ready ? costCapital.add(unrealizedSum) : null,
                 capitalProven ? utilization.ratio().orElse(null) : null);
-        return snapshots.save(result);
+        return persist(result);
+    }
+
+    private PortfolioValuationResult persist(PortfolioValuationResult result) {
+        var saved = snapshots.save(result);
+        var rateEvidence = new PositionNetProfitRateEvidence(saved.request().snapshotId(),
+                saved.request().portfolioId(), saved.request().valuationAsOf(),
+                saved.portfolioRevision(), saved.positions().stream()
+                        .map(p -> fullRate(saved, p)).toList());
+        snapshots.saveRates(rateEvidence);
+        return saved;
+    }
+
+    private static PositionNetProfitRateEvidence.PositionRate fullRate(
+            PortfolioValuationResult valuation, PositionValuation p) {
+        var member = p.ledgerPosition();
+        var applied = p.appliedFinancialPnL();
+        EnumSet<Reason> reasons = EnumSet.noneOf(Reason.class);
+        reasons.addAll(p.financialReasons());
+        reasons.addAll(p.marketReasons());
+        reasons.addAll(valuation.tradeAuditReasons());
+        if (valuation.financialReadiness().reasons().contains(Reason.INCONSISTENT_SNAPSHOT))
+            reasons.add(Reason.INCONSISTENT_SNAPSHOT);
+        if (member.acquisitionCost() == null || member.acquisitionCost().signum() <= 0)
+            reasons.add(Reason.INVALID_COST_BASIS);
+        if (applied == null || !p.executionFactsComplete())
+            reasons.add(Reason.INCOMPLETE_EXECUTION_FACTS);
+        boolean closed = "CLOSED".equals(member.state())
+                && member.remainingQuantity().signum() == 0
+                && member.remainingCostBasis().signum() == 0
+                && member.acquiredQuantity().signum() > 0;
+        boolean estimated = Set.of("OPEN", "DEEP_HOLD", "PENDING_EXIT")
+                .contains(member.state()) && member.remainingQuantity().signum() > 0
+                && member.remainingCostBasis().signum() > 0;
+        if (!closed && !estimated) reasons.add(Reason.POSITION_STATE_UNAVAILABLE);
+        if (estimated) {
+            if (p.unrealizedPnL() == null || p.marketFact() == null)
+                reasons.add(Reason.PENDING_MARKET_VALUATION);
+            if (p.feeFact() == null) reasons.add(Reason.PENDING_EXIT_FEE_ESTIMATE);
+            if (p.quoteProof() == null) reasons.add(Reason.CURRENCY_PROOF_UNAVAILABLE);
+            if (valuation.runProof() == null) reasons.add(Reason.PENDING_AUTHORITY);
+        } else if (closed) {
+            // Actual terminal economics do not require a current Market or fee estimate.
+            reasons.removeAll(p.marketReasons());
+        }
+        if (!reasons.isEmpty())
+            return new PositionNetProfitRateEvidence.PositionRate(p.positionId(), p.revision(),
+                    member.strategyVersionId(), PositionNetProfitRateEvidence.Kind.UNAVAILABLE,
+                    ordered(reasons), member.acquisitionCost(), null, null, null,
+                    applied, null, null, null, null);
+        BigDecimal profit = closed ? applied.appliedRealizedPnL()
+                : applied.appliedRealizedPnL().add(p.unrealizedPnL());
+        return new PositionNetProfitRateEvidence.PositionRate(p.positionId(), p.revision(),
+                member.strategyVersionId(), closed
+                        ? PositionNetProfitRateEvidence.Kind.FULL_ACTUAL_CLOSED
+                        : PositionNetProfitRateEvidence.Kind.CURRENT_ESTIMATED_FULL_POSITION,
+                List.of(), member.acquisitionCost(), profit,
+                ReturnMathPolicy.rate(profit, member.acquisitionCost()), ReturnMathPolicy.ID,
+                applied, closed ? null : p.marketFact(), closed ? null : p.feeFact(),
+                closed ? null : p.quoteProof(), closed ? null : valuation.runProof());
     }
 
     private PositionValuation assessPosition(PortfolioValuationRequest request,

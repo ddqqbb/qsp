@@ -324,6 +324,13 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertNull(pending.unrealizedPnL());
         assertNull(pending.totalPnL());
         assertNull(pending.equity());
+        var pendingRate = valuations.ratesBySnapshotId(pendingRequest.snapshotId()).orElseThrow()
+                .positions().getFirst();
+        assertEquals(com.qsp.portfolio.api.PositionNetProfitRateEvidence.Kind.UNAVAILABLE,
+                pendingRate.kind());
+        assertNull(pendingRate.netProfitRate());
+        assertTrue(pendingRate.reasons().contains(
+                PortfolioValuationResult.Reason.INCOMPLETE_EXECUTION_FACTS));
 
         Order submitting = observed(exit, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(221),
                 OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
@@ -376,6 +383,26 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         equal("17.88000", ready.unrealizedPnL());
         equal("3.94", ready.realizedPnL());
         equal("21.82000", ready.totalPnL());
+        var rate = valuations.ratesBySnapshotId(readyRequest.snapshotId()).orElseThrow()
+                .positions().getFirst();
+        assertEquals(com.qsp.portfolio.api.PositionNetProfitRateEvidence.Kind
+                .CURRENT_ESTIMATED_FULL_POSITION, rate.kind());
+        equal("50.10", rate.originalAcquisitionCost());
+        equal("21.82", rate.netProfit());
+        assertEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
+                .rate(d("21.82"), d("50.10")).compareTo(rate.netProfitRate()));
+        assertNotEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
+                .rate(d("17.88"), d("30.06")).compareTo(rate.netProfitRate()));
+        assertNotEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
+                .rate(d("3.94"), d("20.04")).compareTo(rate.netProfitRate()));
+        var storedRate = dsl.fetchOne("SELECT original_acquisition_cost, net_profit, "
+                        + "net_profit_rate FROM position_net_profit_rate_amount "
+                        + "WHERE snapshot_id = ? AND position_id = ?",
+                readyRequest.snapshotId(), finalPosition.positionId());
+        equal("50.10", storedRate.get("original_acquisition_cost", BigDecimal.class));
+        equal("21.82", storedRate.get("net_profit", BigDecimal.class));
+        assertEquals(0, rate.netProfitRate().compareTo(
+                storedRate.get("net_profit_rate", BigDecimal.class)));
         equal("1003.94", ready.costBasisCapital());
         equal("1021.82000", ready.equity());
         assertEquals(com.qsp.portfolio.domain.CapitalUtilization.of(d("30.06"), d("1003.94"))
@@ -421,6 +448,87 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(FillFinancialApplicationResult.Status.ALREADY_APPLIED,
                 later.apply(sell.fillId()).status());
         equal("3.98", positionQueries.byPositionId(entry.positionId()).orElseThrow().realizedPnL());
+    }
+
+    @Test void realAppliedTerminalPositionsHaveActualFullRateWithoutMarketOrEstimatedFee() {
+        assertRealClosedRate("60", "9.88");
+        assertRealClosedRate("40", "-10.12");
+        assertRealClosedRate("50.12", "0");
+    }
+
+    private void assertRealClosedRate(String exitPrice, String expectedProfit) {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "q0-buy-" + exitPrice, "1", "50", quoteFee("0.10"),
+                T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order ack = acknowledged(entry);
+        Order filled = observed(ack, OrderStatus.FILLED, "1", "50", T.plusSeconds(5),
+                OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
+        assertEquals(EntryOrderFinalizationResult.Status.FINALIZED,
+                service().finalizeEntryOrder(filled.orderId()).status());
+
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "q0-sell-" + exitPrice, "1", exitPrice,
+                quoteFee("0.02"), T.plusSeconds(211));
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(sell.fillId()).status());
+        Order submitting = observed(exit, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(221),
+                OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
+        Order submitted = observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(222),
+                OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
+        observed(submitted, OrderStatus.FILLED, "1", exitPrice,
+                T.plusSeconds(223), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        var position = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        var ledger = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        assertEquals("CLOSED", position.state());
+        equal("0", position.remainingQuantity());
+        equal("0", position.remainingCostBasis());
+        equal(expectedProfit, position.realizedPnL());
+        equal(expectedProfit, ledger.realizedPnL());
+        var trading = new PositionFinancialQueryUseCase(portfolioQueries, positionQueries,
+                new PositionPnLInterpretationUseCase(),
+                new JooqPositionFinancialEvidenceStore(dsl), manager);
+        var valuation = new PortfolioValuationUseCase(portfolioQueries, positionQueries,
+                trading, marketPrices,
+                q -> ExitFeeEstimateResult.pending(
+                        ExitFeeEstimateResult.Reason.SOURCE_AUTHORITY_UNAVAILABLE),
+                Set.of(), symbol -> Optional.empty(), Set.of(),
+                (scope, identity) -> Optional.empty(), Set.of(), sellAudit,
+                new JooqPortfolioValuationSnapshotStore(dsl),
+                () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
+        var request = new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(),
+                "BACKTEST", "run:" + entry.portfolioId(), "unproved-run", "1d",
+                Instant.now().truncatedTo(ChronoUnit.MICROS),
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
+        var snapshot = valuation.assess(request);
+        var rate = valuation.ratesBySnapshotId(request.snapshotId()).orElseThrow()
+                .positions().getFirst();
+        assertEquals(com.qsp.portfolio.api.PositionNetProfitRateEvidence.Kind.FULL_ACTUAL_CLOSED,
+                rate.kind(), rate.toString());
+        equal("50.10", rate.originalAcquisitionCost());
+        equal(expectedProfit, rate.netProfit());
+        assertEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy.rate(d(expectedProfit),
+                d("50.10")).compareTo(rate.netProfitRate()));
+        assertEquals(com.qsp.portfolio.domain.ReturnMathPolicy.ID, rate.returnPolicyId());
+        assertNull(rate.marketFact());
+        assertNull(rate.feeFact());
+        assertNull(rate.runProof());
+        assertEquals(position.revision(), rate.appliedFinancialPnL().positionRevision());
+        assertEquals(ledger.revision(), rate.appliedFinancialPnL().portfolioRevision());
+        var storedRate = dsl.fetchOne("SELECT original_acquisition_cost, net_profit, "
+                        + "net_profit_rate FROM position_net_profit_rate_amount "
+                        + "WHERE snapshot_id = ? AND position_id = ?",
+                request.snapshotId(), position.positionId());
+        equal("50.10", storedRate.get("original_acquisition_cost", BigDecimal.class));
+        equal(expectedProfit, storedRate.get("net_profit", BigDecimal.class));
+        assertEquals(0, rate.netProfitRate().compareTo(
+                storedRate.get("net_profit_rate", BigDecimal.class)));
+        assertEquals(snapshot, valuation.bySnapshotId(request.snapshotId()).orElseThrow());
+        assertEquals(rate, new JooqPortfolioValuationSnapshotStore(dsl)
+                .ratesById(request.snapshotId()).orElseThrow().positions().getFirst());
     }
 
     @Test void readOnlyPnLUsesAppliedW06FactsAndSeparatesExecutionCompleteness() {
@@ -609,7 +717,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void concurrentReplayRestartAndDistinctBuysKeepOneEconomicEffectPerFill() throws Exception {
-        assertEquals(21, postgresMigrationsExecuted());
+        assertEquals(22, postgresMigrationsExecuted());
         Order order = entryOrder();
         Fill first = fill(order, "buy-1", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
         var service = service();

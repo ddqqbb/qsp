@@ -154,7 +154,7 @@ class PortfolioValuationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void all205MembersAreCapturedAndReplayIsIdempotentAcrossRestart() {
-        assertEquals(21, postgresMigrationsExecuted());
+        assertEquals(22, postgresMigrationsExecuted());
         portfolio();
         pending(205);
         var id = UUID.randomUUID();
@@ -166,9 +166,15 @@ class PortfolioValuationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(Status.UNAVAILABLE, first.portfolioAggregationReadiness().status());
         assertTrue(first.financialReadiness().reasons().contains(Reason.INCOMPLETE_EXECUTION_FACTS));
         assertNull(first.equity());
+        var rates = service(realTradingFacts()).ratesBySnapshotId(id).orElseThrow();
+        assertEquals(205, rates.positions().size());
+        assertTrue(rates.positions().stream().allMatch(p ->
+                p.kind() == PositionNetProfitRateEvidence.Kind.UNAVAILABLE
+                && p.netProfitRate() == null));
         assertEquals(first, service(terminalFacts()).bySnapshotId(id).orElseThrow());
         pending(1);
         assertEquals(first, service(terminalFacts()).assess(request));
+        assertEquals(rates, service(terminalFacts()).ratesBySnapshotId(id).orElseThrow());
         assertThrows(IllegalStateException.class, () -> service(terminalFacts()).assess(
                 request(id, PortfolioValuationRequest.Kind.HISTORICAL_POINT_IN_TIME)));
     }
@@ -231,6 +237,42 @@ class PortfolioValuationIT extends PostgreSqlIntegrationTestSupport {
             return null;
         });
         assertTrue(service(terminalFacts()).bySnapshotId(request.snapshotId()).isEmpty());
+        assertTrue(service(terminalFacts()).ratesBySnapshotId(request.snapshotId()).isEmpty());
+    }
+
+    @Test void rateProjectionIsImmutableIdempotentAndRejectsSameIdentityConflict() {
+        portfolio();
+        pending(1);
+        var request = request(UUID.randomUUID(),
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
+        var valuation = service(realTradingFacts());
+        valuation.assess(request);
+        var store = new JooqPortfolioValuationSnapshotStore(dsl());
+        var original = store.ratesById(request.snapshotId()).orElseThrow();
+        assertEquals(original, store.saveRates(original));
+        var p = original.positions().getFirst();
+        var changed = new PositionNetProfitRateEvidence(original.snapshotId(),
+                original.portfolioId(), original.valuationAsOf(), original.portfolioRevision(),
+                List.of(new PositionNetProfitRateEvidence.PositionRate(p.positionId(),
+                        p.positionRevision(), p.strategyVersionId(),
+                        PositionNetProfitRateEvidence.Kind.UNAVAILABLE,
+                        List.of(Reason.INVALID_COST_BASIS), p.originalAcquisitionCost(),
+                        null, null, null, p.appliedFinancialPnL(), null, null, null, null)));
+        assertThrows(IllegalStateException.class, () -> store.saveRates(changed));
+        assertThrows(org.jooq.exception.DataAccessException.class, () -> dsl().execute(
+                "UPDATE position_net_profit_rate_evidence SET content_hash = content_hash "
+                        + "WHERE snapshot_id = ?", request.snapshotId()));
+        assertThrows(org.jooq.exception.DataAccessException.class, () -> dsl().execute(
+                "DELETE FROM position_net_profit_rate_evidence WHERE snapshot_id = ?",
+                request.snapshotId()));
+        assertThrows(org.jooq.exception.DataAccessException.class, () -> dsl().execute(
+                "UPDATE position_net_profit_rate_amount SET net_profit_rate = net_profit_rate "
+                        + "WHERE snapshot_id = ?", request.snapshotId()));
+        assertThrows(org.jooq.exception.DataAccessException.class, () -> dsl().execute(
+                "DELETE FROM position_net_profit_rate_amount WHERE snapshot_id = ?",
+                request.snapshotId()));
+        assertEquals(original, new JooqPortfolioValuationSnapshotStore(dsl())
+                .ratesById(request.snapshotId()).orElseThrow());
     }
 
     @Test void provenEmptySetCanHaveExactZeroButUnprovedRunCannot() {
@@ -361,6 +403,26 @@ class PortfolioValuationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(new BigDecimal("999.89984375"), value.equity());
         assertEquals(BigDecimal.ZERO, value.realizedPnL());
         assertEquals(value, valuations.bySnapshotId(request.snapshotId()).orElseThrow());
+        var fullRate = valuations.ratesBySnapshotId(request.snapshotId()).orElseThrow()
+                .positions().getFirst();
+        assertEquals(PositionNetProfitRateEvidence.Kind.CURRENT_ESTIMATED_FULL_POSITION,
+                fullRate.kind());
+        assertEquals(0, new BigDecimal("-0.10015625").compareTo(fullRate.netProfit()));
+        assertEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy.rate(
+                fullRate.netProfit(), new BigDecimal("80.125"))
+                .compareTo(fullRate.netProfitRate()));
+        var inventedProfit = fullRate.netProfit().add(BigDecimal.ONE);
+        var forged = new PositionNetProfitRateEvidence(request.snapshotId(), portfolioId, asOf,
+                value.portfolioRevision(), List.of(new PositionNetProfitRateEvidence.PositionRate(
+                        fullRate.positionId(), fullRate.positionRevision(),
+                        fullRate.strategyVersionId(), fullRate.kind(), List.of(),
+                        fullRate.originalAcquisitionCost(), inventedProfit,
+                        com.qsp.portfolio.domain.ReturnMathPolicy.rate(inventedProfit,
+                                fullRate.originalAcquisitionCost()), fullRate.returnPolicyId(),
+                        fullRate.appliedFinancialPnL(), fullRate.marketFact(), fullRate.feeFact(),
+                        fullRate.quoteProof(), fullRate.runProof())));
+        assertThrows(IllegalStateException.class,
+                () -> new JooqPortfolioValuationSnapshotStore(dsl()).saveRates(forged));
 
         var originalFee = value.positions().getFirst().feeFact();
         for (String field : List.of("kline", "issuer", "policy", "version", "hash",
@@ -503,6 +565,11 @@ class PortfolioValuationIT extends PostgreSqlIntegrationTestSupport {
         assertNull(value.unrealizedPnL());
         assertNull(value.totalPnL());
         assertNull(value.equity());
+        var rates = service.ratesBySnapshotId(value.request().snapshotId()).orElseThrow();
+        assertEquals(2, rates.positions().size());
+        assertTrue(rates.positions().stream().allMatch(p ->
+                p.kind() == PositionNetProfitRateEvidence.Kind.UNAVAILABLE
+                && p.netProfitRate() == null));
     }
 
     @Test void openDeepHoldAndPendingExitAllRetainRemainingAssetUnderMissingFee() {
