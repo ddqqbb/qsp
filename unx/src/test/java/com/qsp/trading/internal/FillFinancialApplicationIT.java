@@ -14,6 +14,7 @@ import com.qsp.portfolio.application.CapitalClaimUseCase;
 import com.qsp.portfolio.application.PortfolioStore;
 import com.qsp.portfolio.domain.AccountingCurrency;
 import com.qsp.portfolio.domain.Portfolio;
+import com.qsp.portfolio.domain.ExitFeeEstimationPolicy;
 import com.qsp.portfolio.internal.JooqCapitalClaimRepository;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import com.qsp.trading.application.*;
@@ -173,6 +174,34 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
         return observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(4),
                 OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
+    }
+
+    @Test void prospectiveFeeDifferentFromAppliedFillFeeCannotChangeRealizedPnL() {
+        Order entry = entryOrder("1");
+        Fill buy = fill(entry, "fee-boundary-buy", "1", "50", quoteFee("0"), T.plusSeconds(1));
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, service().apply(buy.fillId()).status());
+        Order exit = exitOrder(entry);
+        Fill sell = fill(exit, "fee-boundary-sell", "0.4", "60", quoteFee("0.02"),
+                T.plusSeconds(211));
+        var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+        assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(sell.fillId()).status());
+        equal("0.02", sell.fee().quoteValue());
+        var before = positionQueries.byPositionId(entry.positionId()).orElseThrow();
+        equal("3.98", before.realizedPnL());
+        var portfolioBefore = portfolioQueries.byId(entry.portfolioId()).orElseThrow();
+        equal("3.98", portfolioBefore.realizedPnL());
+
+        BigDecimal prospective = ExitFeeEstimationPolicy.estimateQuoteFee(
+                sell.quoteAmount(), new BigDecimal("0.00125"));
+        equal("0.03", prospective);
+        assertNotEquals(0, prospective.compareTo(sell.fee().quoteValue()));
+        equal("3.98", positionQueries.byPositionId(entry.positionId()).orElseThrow().realizedPnL());
+        equal("3.98", portfolioQueries.byId(entry.portfolioId()).orElseThrow().realizedPnL());
+        assertEquals(FillFinancialApplicationResult.Status.ALREADY_APPLIED,
+                later.apply(sell.fillId()).status());
+        equal("3.98", positionQueries.byPositionId(entry.positionId()).orElseThrow().realizedPnL());
     }
 
     @Test void readOnlyPnLUsesAppliedW06FactsAndSeparatesExecutionCompleteness() {
@@ -361,7 +390,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void concurrentReplayRestartAndDistinctBuysKeepOneEconomicEffectPerFill() throws Exception {
-        assertEquals(18, postgresMigrationsExecuted());
+        assertEquals(20, postgresMigrationsExecuted());
         Order order = entryOrder();
         Fill first = fill(order, "buy-1", "0.5", "50", quoteFee("0.05"), T.plusSeconds(1));
         var service = service();

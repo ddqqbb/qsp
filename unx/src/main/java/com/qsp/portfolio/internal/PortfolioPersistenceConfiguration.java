@@ -16,7 +16,16 @@ import com.qsp.portfolio.api.PortfolioFillSettlements;
 import com.qsp.portfolio.api.PortfolioEntryFinalizations;
 import com.qsp.portfolio.api.PositionPnLInterpretations;
 import com.qsp.portfolio.api.SellTradeAuditQueries;
+import com.qsp.portfolio.api.ExitFeeSourceAuthority;
+import com.qsp.portfolio.api.ExitFeeRevocationProof;
+import com.qsp.portfolio.api.ExitFeeSnapshotTerms;
+import com.qsp.portfolio.application.ExitFeeSnapshotStore;
+import com.qsp.portfolio.application.ExitFeeSnapshotUseCase;
+import com.qsp.market.api.MarketValuationPriceQueryService;
 import java.util.OptionalInt;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -28,6 +37,30 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "spring.datasource.url")
 class PortfolioPersistenceConfiguration {
+    @Bean ExitFeeSnapshotStore exitFeeSnapshotStore(DSLContext dsl) {
+        return new JooqExitFeeSnapshotStore(dsl);
+    }
+
+    @Bean @ConditionalOnMissingBean(ExitFeeSourceAuthority.class)
+    ExitFeeSourceAuthority unavailableExitFeeSourceAuthority() {
+        return new ExitFeeSourceAuthority() {
+            @Override public Optional<ExitFeeSnapshotTerms> preAttestedSnapshot(UUID sourceFactId) {
+                return Optional.empty();
+            }
+            @Override public Optional<ExitFeeRevocationProof> preAttestedRevocation(UUID sourceFactId) {
+                return Optional.empty();
+            }
+        };
+    }
+
+    @Bean ExitFeeSnapshotUseCase exitFeeSnapshotUseCase(ExitFeeSourceAuthority authority,
+            ExitFeeSnapshotStore store, MarketValuationPriceQueryService market,
+            QspClock clock, PlatformTransactionManager manager) {
+        // No production run-frozen fee issuer is approved. Even an accidental provider bean
+        // cannot authorize a fee until an independently reviewed allowlist is supplied.
+        return new ExitFeeSnapshotUseCase(authority, Set.of(), store, market, clock, manager);
+    }
+
     @Bean PositionPnLInterpretations positionPnLInterpretations() {
         return new PositionPnLInterpretationUseCase();
     }
