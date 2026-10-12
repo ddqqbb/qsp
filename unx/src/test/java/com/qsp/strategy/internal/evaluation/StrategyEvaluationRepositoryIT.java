@@ -148,9 +148,10 @@ class StrategyEvaluationRepositoryIT extends PostgreSqlIntegrationTestSupport {
                         null, null, null, soldPosition, null, null, null)).size());
                 var restarted = new SaveStrategyEvaluationUseCase(repository, clock,
                         () -> "revision-2", manager, context);
+                var originalDurableFacts = repository.decisions(sellAndHold.evaluation().evaluationId());
                 var equivalentSnapshot = restarted.process(paper, SNAPSHOT, signal(paper),
                         () -> { throw new AssertionError("same Edge produced again"); }, null,
-                        prior -> prior.equals(sellAndHold.decisions()));
+                        prior -> prior.equals(originalDurableFacts));
                 assertEquals(StrategyEvaluationProcessOutcome.Kind.REUSED, equivalentSnapshot.kind());
                 assertEquals(sellAndHold.decisions(), equivalentSnapshot.decisions());
                 var conflictingSnapshot = restarted.process(paper, SNAPSHOT, signal(paper),

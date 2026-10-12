@@ -312,8 +312,9 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 Set.of("TEST_B05_RUN_ISSUER"), sellAudit,
                 new JooqPortfolioValuationSnapshotStore(dsl),
                 () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
+        Instant pendingAsOf = asOf.minusMillis(100);
         var pendingRequest = new PortfolioValuationRequest(UUID.randomUUID(),
-                entry.portfolioId(), "BACKTEST", runScope, runIdentity, "1d", asOf,
+                entry.portfolioId(), "BACKTEST", runScope, runIdentity, "1d", pendingAsOf,
                 PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
         var pending = valuations.assess(pendingRequest);
         assertEquals(PortfolioValuationResult.Status.UNAVAILABLE,
@@ -337,7 +338,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 positionQueries, new JooqActivePositionExitFacts(dsl, portfolioQueries,
                         positionQueries, valuations));
         var pendingContext = boundary.execute(ignored -> pendingAdapter.load(
-                position.strategyVersionId(), "BTCUSDT", "1d", asOf,
+                position.strategyVersionId(), "BTCUSDT", "1d", pendingAsOf,
                 com.qsp.strategy.domain.context.ExecutionMode.BACKTEST, runScope, "FIXED_PROFIT"));
         assertNotNull(pendingContext);
         assertEquals(1, pendingContext.orElseThrow().positions().size());
