@@ -1,58 +1,155 @@
 package com.qsp.strategy.internal.orchestration;
 
+import com.qsp.portfolio.api.ActivePositionExitFacts;
 import com.qsp.portfolio.api.PortfolioQueries;
 import com.qsp.portfolio.api.PortfolioScope;
-import com.qsp.portfolio.api.PortfolioValuations;
+import com.qsp.portfolio.api.PortfolioValuationResult;
+import com.qsp.portfolio.api.PositionNetProfitRateEvidence;
 import com.qsp.portfolio.api.PositionQueries;
+import com.qsp.portfolio.api.PositionView;
 import com.qsp.strategy.application.StrategyPortfolioContextProvider;
 import com.qsp.strategy.domain.context.ExecutionMode;
+import com.qsp.strategy.domain.context.ExitProfitInput;
 import com.qsp.strategy.domain.context.PortfolioContext;
+import com.qsp.strategy.domain.context.PositionContext;
+import com.qsp.strategy.domain.decision.ReasonCode;
+import com.qsp.strategy.domain.version.StrategyCanonicalJson;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Read-only Strategy projection of persisted M4 financial facts. */
+/** Read-only Strategy projection of Portfolio-owned current V021/V022 and persisted Position facts. */
 public final class PersistedStrategyPortfolioContextProvider implements StrategyPortfolioContextProvider {
     private final PortfolioQueries portfolios;
     private final PositionQueries positions;
-    private final PortfolioValuations valuations;
+    private final ActivePositionExitFacts facts;
 
     public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios, PositionQueries positions) {
         this(portfolios, positions, null);
     }
 
     public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios, PositionQueries positions,
-            PortfolioValuations valuations) {
+            ActivePositionExitFacts facts) {
         this.portfolios = Objects.requireNonNull(portfolios);
         this.positions = Objects.requireNonNull(positions);
-        this.valuations = valuations;
+        this.facts = facts;
     }
 
-    @Override public Optional<Context> load(UUID strategyVersionId, String symbol, Instant asOfMarketTime,
+    @Override public List<UUID> originVersions(String symbol, ExecutionMode mode, String runScope) {
+        return facts == null ? List.of() : facts.originVersions(new PortfolioScope(mode.name(), runScope), symbol);
+    }
+
+    @Override public Optional<Context> load(UUID version, String symbol, Instant asOf,
             ExecutionMode mode, String runScope) {
-        Objects.requireNonNull(strategyVersionId);
-        Objects.requireNonNull(symbol);
-        Objects.requireNonNull(asOfMarketTime);
-        Objects.requireNonNull(mode);
+        return load(version, symbol, null, asOf, mode, runScope, "UNRESOLVED");
+    }
+
+    @Override public Optional<Context> load(UUID version, String symbol, String interval, Instant asOf,
+            ExecutionMode mode, String runScope, String exitMode) {
+        Objects.requireNonNull(version); Objects.requireNonNull(symbol); Objects.requireNonNull(asOf);
+        Objects.requireNonNull(mode); Objects.requireNonNull(exitMode);
         var scope = new PortfolioScope(mode.name(), runScope);
+        if (facts == null || interval == null) return legacyEmpty(scope, asOf);
+        var read = facts.read(scope, symbol, interval, asOf);
+        if (read.isEmpty()) return Optional.empty();
+        var source = read.orElseThrow();
+        var valuation = source.valuation().orElse(null);
+        var rates = source.rates().orElse(null);
+        if (valuation != null && (!valuation.request().marketInterval().equals(interval)
+                || !valuation.request().valuationAsOf().equals(asOf)
+                || !valuation.ledgerPortfolio().equals(source.ledger())
+                || !rates.valuationAsOf().equals(asOf)
+                || rates.positions().size() != source.members().size()))
+            valuation = null;
+        var targets = new ArrayList<PositionContext>();
+        for (var member : source.members()) {
+            if (!member.symbol().equals(symbol) || !member.strategyVersionId().equals(version)
+                    || !active(member.state())) continue;
+            var input = operand(member, valuation, rates, source.conflictingCaptures());
+            targets.add(new PositionContext(member.positionId(), member.strategyVersionId(), member.symbol(),
+                    member.remainingQuantity(), member.acquisitionCost(), member.averageEntryPrice(),
+                    member.entryFeeQuoteValue(), member.openedAt(), member.highestPrice(),
+                    member.highestProfitRate(), null, member.state(), exitMode, input));
+        }
+        var aggregation = valuation == null ? null : valuation.portfolioAggregationReadiness();
+        boolean ready = aggregation != null && aggregation.status() == PortfolioValuationResult.Status.READY;
+        var ledger = source.ledger();
+        var context = new PortfolioContext(ledger.availableCapital(), ledger.frozenCapital(),
+                ledger.positionCapital(), ledger.realizedPnL(), ready ? valuation.unrealizedPnL() : null,
+                ready ? valuation.equity() : null, ready ? valuation.capitalUtilization() : null,
+                (int) source.members().stream().filter(p -> active(p.state())).count());
+        return Optional.of(new Context(targets, context));
+    }
+
+    private static boolean active(String state) {
+        return state.equals("OPEN") || state.equals("DEEP_HOLD") || state.equals("PENDING_EXIT");
+    }
+
+    private static ExitProfitInput operand(PositionView member, PortfolioValuationResult valuation,
+            PositionNetProfitRateEvidence rates, boolean conflicting) {
+        if (conflicting || valuation == null || rates == null)
+            return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
+        var rate = rates.positions().stream().filter(p -> p.positionId().equals(member.positionId()))
+                .findFirst().orElse(null);
+        var financial = valuation.positions().stream().filter(p -> p.positionId().equals(member.positionId()))
+                .findFirst().orElse(null);
+        if (rate == null || financial == null || !financial.ledgerPosition().equals(member)
+                || rate.positionRevision() != member.revision()
+                || !rate.strategyVersionId().equals(member.strategyVersionId()))
+            return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
+        if (rate.kind() == PositionNetProfitRateEvidence.Kind.UNAVAILABLE)
+            return unavailable(rate.reasons());
+        if (rate.kind() != PositionNetProfitRateEvidence.Kind.CURRENT_ESTIMATED_FULL_POSITION
+                || !active(member.state()) || rate.originalAcquisitionCost() == null
+                || rate.originalAcquisitionCost().signum() <= 0
+                || rate.originalAcquisitionCost().compareTo(member.acquisitionCost()) != 0
+                || rate.netProfit() == null || financial.totalPositionPnL() == null
+                || rate.netProfit().compareTo(financial.totalPositionPnL()) != 0
+                || rate.appliedFinancialPnL() == null || rate.marketFact() == null
+                || rate.feeFact() == null || rate.quoteProof() == null || rate.runProof() == null)
+            return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
+        // V022 read verifies immutable JSON/hash and NUMERIC; this excludes snapshotId from
+        // the semantic source proof while retaining underlying financial/source content.
+        String sourceHash = StrategyCanonicalJson.hash(rate.toString()).hex();
+        return ExitProfitInput.qualified(rate.originalAcquisitionCost(), rate.netProfit(), sourceHash);
+    }
+
+    private static ExitProfitInput unavailable(List<PortfolioValuationResult.Reason> causes) {
+        var categories = EnumSet.noneOf(ReasonCode.class);
+        boolean invalid = causes.isEmpty();
+        for (var cause : causes) {
+            switch (cause) {
+                case PENDING_FEE_VALUATION, PENDING_EXIT_FEE_ESTIMATE ->
+                    categories.add(ReasonCode.FEE_VALUATION_PENDING);
+                case PENDING_MARKET_VALUATION -> categories.add(ReasonCode.MARKET_VALUATION_NOT_READY);
+                case PENDING_AUTHORITY, INCOMPLETE_EXECUTION_FACTS, STALE_EXIT_FLOW ->
+                    categories.add(ReasonCode.AUTHORITY_NOT_READY);
+                case CURRENCY_PROOF_UNAVAILABLE -> categories.add(ReasonCode.QUOTE_PROOF_NOT_READY);
+                default -> invalid = true;
+            }
+        }
+        var sorted = categories.stream().sorted(Comparator.comparing(Enum::name)).toList();
+        ReasonCode primary = !invalid && sorted.size() == 1 ? sorted.getFirst() : ReasonCode.PNL_NOT_READY;
+        var secondary = primary == ReasonCode.PNL_NOT_READY ? sorted : List.<ReasonCode>of();
+        var original = causes.stream().map(Enum::name).distinct().sorted().toList();
+        return ExitProfitInput.unavailable(primary, secondary, original);
+    }
+
+    private Optional<Context> legacyEmpty(PortfolioScope scope, Instant asOf) {
         var portfolio = portfolios.byScope(scope);
         if (portfolio.isEmpty()) return Optional.empty();
         var p = portfolio.orElseThrow();
-        var snapshot = portfolios.snapshotAt(p.portfolioId(), asOfMarketTime);
+        var snapshot = portfolios.snapshotAt(p.portfolioId(), asOf);
         if (snapshot.isEmpty()) return Optional.empty();
         var s = snapshot.orElseThrow();
-        // Raw Position persistence cannot yet supply authoritative currentNetProfitRate (W07).
         if (positions.activeCount(p.portfolioId()) != 0 || s.activePositionCount() != 0
-                || s.positionCapital().signum() != 0
-                || p.positionCapital().signum() != 0 || s.capitalUtilization().isEmpty()
-                || s.revision() != p.revision()
-                || !s.accountingCurrency().equals(p.accountingCurrency())
-                || s.availableCapital().compareTo(p.availableCapital()) != 0
-                || s.frozenCapital().compareTo(p.frozenCapital()) != 0
-                || s.positionCapital().compareTo(p.positionCapital()) != 0
-                || s.realizedPnL().compareTo(p.realizedPnL()) != 0) return Optional.empty();
+                || s.positionCapital().signum() != 0 || p.positionCapital().signum() != 0
+                || s.capitalUtilization().isEmpty() || s.revision() != p.revision()) return Optional.empty();
         return Optional.of(new Context(List.of(), new PortfolioContext(s.availableCapital(),
                 s.frozenCapital(), s.positionCapital(), s.realizedPnL(), s.unrealizedPnL(),
                 s.equity(), s.capitalUtilization().orElseThrow(), s.activePositionCount())));

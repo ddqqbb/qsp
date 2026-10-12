@@ -18,6 +18,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.function.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -65,18 +66,29 @@ public final class SaveStrategyEvaluationUseCase {
             Instant startedAt) {
         Objects.requireNonNull(result);
         Objects.requireNonNull(startedAt);
-        return processInternal(key, configSnapshotId, signalSnapshotKey, () -> result, null, startedAt).evaluation();
+        return processInternal(key, configSnapshotId, signalSnapshotKey, () -> result, null, startedAt,
+                ignored -> true).evaluation();
     }
 
     public StrategyEvaluationProcessOutcome process(StrategyEvaluationKey key, UUID configSnapshotId,
             Optional<SignalEvaluationKey> signalSnapshotKey, Supplier<StrategyEvaluationResult> producer,
             UUID correlationId) {
-        return processInternal(key, configSnapshotId, signalSnapshotKey, producer, correlationId, null);
+        return processInternal(key, configSnapshotId, signalSnapshotKey, producer, correlationId, null,
+                ignored -> true);
+    }
+
+    /** Reuse proof executes under the same advisory claim before exposing prior SELL facts. */
+    public StrategyEvaluationProcessOutcome process(StrategyEvaluationKey key, UUID configSnapshotId,
+            Optional<SignalEvaluationKey> signalSnapshotKey, Supplier<StrategyEvaluationResult> producer,
+            UUID correlationId, Predicate<List<DurableStrategyDecision>> reuseProof) {
+        return processInternal(key, configSnapshotId, signalSnapshotKey, producer, correlationId, null,
+                Objects.requireNonNull(reuseProof));
     }
 
     private StrategyEvaluationProcessOutcome processInternal(StrategyEvaluationKey key, UUID configSnapshotId,
             Optional<SignalEvaluationKey> signalSnapshotKey, Supplier<StrategyEvaluationResult> producer,
-            UUID correlationId, Instant suppliedStartedAt) {
+            UUID correlationId, Instant suppliedStartedAt,
+            Predicate<List<DurableStrategyDecision>> reuseProof) {
         Objects.requireNonNull(key);
         Objects.requireNonNull(configSnapshotId);
         Objects.requireNonNull(signalSnapshotKey);
@@ -99,7 +111,10 @@ public final class SaveStrategyEvaluationUseCase {
                     case FAILED -> StrategyEvaluationProcessOutcome.Kind.FAILED;
                     case COMPLETED, SKIPPED -> StrategyEvaluationProcessOutcome.Kind.REUSED;
                 };
-                return new StrategyEvaluationProcessOutcome(kind, fact, repository.decisions(fact.evaluationId()));
+                var prior = repository.decisions(fact.evaluationId());
+                if (kind == StrategyEvaluationProcessOutcome.Kind.REUSED && !reuseProof.test(prior))
+                    kind = StrategyEvaluationProcessOutcome.Kind.CONFLICT;
+                return new StrategyEvaluationProcessOutcome(kind, fact, prior);
             }
             Instant startedAt = suppliedStartedAt == null ? clock.now() : suppliedStartedAt;
             var started = new DurableStrategyEvaluation(UUID.randomUUID(), key, configSnapshotId,

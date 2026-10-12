@@ -12,9 +12,7 @@ public record PortfolioContext(BigDecimal availableCapital, BigDecimal frozenCap
         Objects.requireNonNull(frozenCapital, "frozenCapital");
         Objects.requireNonNull(positionCapital, "positionCapital");
         Objects.requireNonNull(realizedPnL, "realizedPnL");
-        Objects.requireNonNull(unrealizedPnL, "unrealizedPnL");
-        Objects.requireNonNull(equity, "equity");
-        Objects.requireNonNull(capitalUtilization, "capitalUtilization");
+        // An unavailable V021 aggregation cannot assert these derived amounts.
         if (activePositionCount < 0) throw new IllegalArgumentException("activePositionCount must be nonnegative");
     }
 }

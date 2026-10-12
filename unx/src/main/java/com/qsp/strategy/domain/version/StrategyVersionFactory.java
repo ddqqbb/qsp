@@ -22,7 +22,8 @@ public final class StrategyVersionFactory {
             List<IndicatorRequirement> indicators, SignalDefinition signal, ExitDefinition exit,
             UUID futureSnapshotId, Optional<String> codeRevision, CreatorIdentity creator, Instant createdAt) {
         return new StrategyVersion(id, strategyId, number, StrategyVersionStatus.DRAFT,
-                indicators, signal, exit, futureSnapshotId, Optional.empty(), codeRevision, creator, createdAt);
+                indicators, signal, exit, futureSnapshotId, Optional.empty(), codeRevision, creator, createdAt,
+                "v2");
     }
 
     public StrategyVersion replaceDraft(StrategyVersion source, List<IndicatorRequirement> indicators,
@@ -61,7 +62,8 @@ public final class StrategyVersionFactory {
                 StrategyVersionStatus.CANDIDATE, source.indicatorRequirements(), source.signalDefinition(),
                 source.exitDefinition(), source.configSnapshotId(),
                 Optional.of(StrategyCanonicalJson.hash(StrategyCanonicalJson.definition(source, config))),
-                source.codeRevision(), source.createdBy(), source.createdAt());
+                source.codeRevision(), source.createdBy(), source.createdAt(),
+                source.definitionSchemaVersion());
         return new FreezeResult(validation, Optional.of(frozen), Optional.of(snapshot));
     }
 

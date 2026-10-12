@@ -37,9 +37,14 @@ public final class StrategyCanonicalJson {
         else if (exit instanceof ExitDefinition.TrailingProfit trailing)
             result.append(",\"activationRate\":").append(decimal(trailing.activationRate()))
                     .append(",\"drawdownRate\":").append(decimal(trailing.drawdownRate()));
+        else if (exit instanceof ExitDefinition.TrailingProfitV2 trailing)
+            result.append(",\"activationProfitRate\":").append(decimal(trailing.activationProfitRate()))
+                    .append(",\"trailingDrawdownRate\":").append(decimal(trailing.trailingDrawdownRate()))
+                    .append(",\"minimumExitProfitRate\":").append(decimal(trailing.minimumExitProfitRate()))
+                    .append(",\"requireSellSignal\":").append(trailing.requireSellSignal());
         result.append("},\"indicatorRequirements\":");
         requirements(result, version.indicatorRequirements());
-        result.append(",\"schemaVersion\":").append(quote(SCHEMA_VERSION));
+        result.append(",\"schemaVersion\":").append(quote(version.definitionSchemaVersion()));
         result.append(",\"signalDefinition\":{\"components\":[");
         boolean first = true;
         for (ComponentDefinition component : signal.components().stream()

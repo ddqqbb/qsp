@@ -9,7 +9,18 @@ import java.util.UUID;
 public record PositionContext(UUID positionId, UUID strategyVersionId, String symbol,
         BigDecimal remainingQuantity, BigDecimal acquisitionCost, BigDecimal averageEntryPrice,
         BigDecimal entryFeeQuoteValue, Instant openedAt, BigDecimal highestPrice,
-        BigDecimal highestProfitRate, BigDecimal currentNetProfitRate, String state, String exitMode) {
+        BigDecimal highestProfitRate, BigDecimal currentNetProfitRate, String state, String exitMode,
+        ExitProfitInput exitProfit) {
+    public PositionContext(UUID positionId, UUID strategyVersionId, String symbol,
+            BigDecimal remainingQuantity, BigDecimal acquisitionCost, BigDecimal averageEntryPrice,
+            BigDecimal entryFeeQuoteValue, Instant openedAt, BigDecimal highestPrice,
+            BigDecimal highestProfitRate, BigDecimal currentNetProfitRate, String state, String exitMode) {
+        this(positionId, strategyVersionId, symbol, remainingQuantity, acquisitionCost,
+                averageEntryPrice, entryFeeQuoteValue, openedAt, highestPrice, highestProfitRate,
+                currentNetProfitRate, state, exitMode,
+                ExitProfitInput.unavailable(com.qsp.strategy.domain.decision.ReasonCode.PNL_NOT_READY,
+                        java.util.List.of(), java.util.List.of("LEGACY_RATE_UNQUALIFIED")));
+    }
     public PositionContext {
         Objects.requireNonNull(positionId, "positionId");
         Objects.requireNonNull(strategyVersionId, "strategyVersionId");
@@ -19,10 +30,9 @@ public record PositionContext(UUID positionId, UUID strategyVersionId, String sy
         Objects.requireNonNull(averageEntryPrice, "averageEntryPrice");
         Objects.requireNonNull(entryFeeQuoteValue, "entryFeeQuoteValue");
         Objects.requireNonNull(openedAt, "openedAt");
-        Objects.requireNonNull(highestPrice, "highestPrice");
-        Objects.requireNonNull(highestProfitRate, "highestProfitRate");
-        Objects.requireNonNull(currentNetProfitRate, "currentNetProfitRate");
+        // W03 peak and W07 displayed rate may be absent; neither is B01 eligibility authority.
         Objects.requireNonNull(state, "state");
         Objects.requireNonNull(exitMode, "exitMode");
+        Objects.requireNonNull(exitProfit, "exitProfit");
     }
 }

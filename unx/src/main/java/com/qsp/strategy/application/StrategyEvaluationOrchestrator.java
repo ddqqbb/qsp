@@ -19,7 +19,7 @@ import java.util.UUID;
 /** B01 fresh LIVE orchestration. Market reads precede the short Strategy write transaction. */
 public final class StrategyEvaluationOrchestrator {
     public enum Kind { INVALID_PROVENANCE, NO_ELIGIBLE_STRATEGY, ARCHIVED, NO_CHAMPION,
-        PORTFOLIO_UNAVAILABLE, RECOVERY_BLOCKED, CREATED, REUSED, IN_PROGRESS, FAILED }
+        PORTFOLIO_UNAVAILABLE, RECOVERY_BLOCKED, CREATED, REUSED, CONFLICT, IN_PROGRESS, FAILED }
     public record Outcome(UUID strategyId, Kind kind, Optional<StrategyEvaluationProcessOutcome> evaluation) { }
 
     private final MarketQueryService market;
@@ -64,7 +64,19 @@ public final class StrategyEvaluationOrchestrator {
         if (strategies.isEmpty())
             return List.of(new Outcome(null, Kind.NO_ELIGIBLE_STRATEGY, Optional.empty()));
         var outcomes = new ArrayList<Outcome>();
-        for (var strategy : strategies) outcomes.add(evaluate(strategy, event, kline.orElseThrow()));
+        var origins = portfolios.originVersions(event.symbol(), ExecutionMode.LIVE, "live");
+        for (var strategy : strategies) {
+            var champion = strategy.currentChampionVersionId();
+            if (champion.isPresent()) outcomes.add(evaluate(strategy, champion.orElseThrow(), true,
+                    event, kline.orElseThrow()));
+            else outcomes.add(new Outcome(strategy.strategyId(), Kind.NO_CHAMPION, Optional.empty()));
+            for (var origin : origins) {
+                if (champion.isPresent() && champion.orElseThrow().equals(origin)) continue;
+                var found = versions.findVersion(origin);
+                if (found.isPresent() && found.orElseThrow().strategyId().equals(strategy.strategyId()))
+                    outcomes.add(evaluate(strategy, origin, false, event, kline.orElseThrow()));
+            }
+        }
         return List.copyOf(outcomes);
     }
 
@@ -79,16 +91,15 @@ public final class StrategyEvaluationOrchestrator {
                 && fact.closeTime().equals(event.closeTime()) ? Optional.of(fact) : Optional.empty();
     }
 
-    private Outcome evaluate(Strategy strategy, KlineClosedEvent event, MarketKlineView fact) {
-        if (strategy.status() == StrategyStatus.ARCHIVED)
+    private Outcome evaluate(Strategy strategy, UUID versionId, boolean champion,
+            KlineClosedEvent event, MarketKlineView fact) {
+        if (strategy.status() == StrategyStatus.ARCHIVED && champion)
             return new Outcome(strategy.strategyId(), Kind.ARCHIVED, Optional.empty());
-        var championId = strategy.currentChampionVersionId();
-        if (championId.isEmpty())
-            return new Outcome(strategy.strategyId(), Kind.NO_CHAMPION, Optional.empty());
-        var frozen = versionUseCase.resolveFrozen(championId.orElseThrow());
+        var frozen = versionUseCase.resolveFrozen(versionId);
         var version = frozen.version();
         var config = frozen.snapshot();
-        if (!version.strategyId().equals(strategy.strategyId()) || version.status() != StrategyVersionStatus.CHAMPION
+        if (!version.strategyId().equals(strategy.strategyId())
+                || champion && version.status() != StrategyVersionStatus.CHAMPION
                 || version.definitionHash().isEmpty() || config.configHash().isEmpty())
             throw new IllegalStateException("Current Champion/frozen provenance mismatch");
         if (!StrategyCanonicalJson.hash(StrategyCanonicalJson.definition(version, config.config()))
@@ -130,17 +141,19 @@ public final class StrategyEvaluationOrchestrator {
         var signalContext = new SignalContext(version.strategyVersionId(), event.symbol(), event.interval(),
                 event.openTime(), marketSnapshot, indicator);
         var signalKey = new SignalEvaluationKey(scope, event.openTime());
-        var portfolio = portfolios.load(version.strategyVersionId(), event.symbol(), fact.closeTime(),
-                key.executionMode(), key.runScope());
-        if (portfolio.isEmpty() && indicator.status() != IndicatorSnapshotStatus.NOT_READY)
-            return new Outcome(strategy.strategyId(), Kind.PORTFOLIO_UNAVAILABLE, Optional.empty());
-        // A future M4 provider may perform I/O; recheck immediately before the LIVE write phase.
+        // The active Portfolio bridge locks complete ledger members inside the Strategy claim
+        // transaction, so it must not be read here before claim.
         if (currentReadiness(event) != MarketReadiness.READY)
             return saved(strategy, key, config, event, Optional.empty(),
                     () -> skip(ReasonCode.MARKET_DATA_NOT_READY));
-        var available = portfolio;
-        return saved(strategy, key, config, event, Optional.of(signalKey), () -> signals.evaluateThenCommit(
-                new SignalEvaluationUseCase.Input(signalContext, version.signalDefinition(), scope),
+        var signalInput = new SignalEvaluationUseCase.Input(signalContext, version.signalDefinition(), scope);
+        return saved(strategy, key, config, event, Optional.of(signalKey), () -> {
+            var available = portfolios.load(version.strategyVersionId(), event.symbol(), event.interval(),
+                    fact.closeTime(), key.executionMode(), key.runScope(),
+                    version.exitDefinition().mode().name());
+            if (available.isEmpty()) return skip(ReasonCode.INVALID_CONTEXT);
+            return signals.evaluateThenCommit(
+                signalInput,
                 SignalEvaluationUseCase.Mode.FRESH, signal -> {
                     if (signal.outcome() == SignalAdvanceResult.Outcome.STALE_SIGNAL_EVALUATION
                             || signal.outcome() == SignalAdvanceResult.Outcome.DUPLICATE_SAME_AS_OF)
@@ -150,15 +163,69 @@ public final class StrategyEvaluationOrchestrator {
                                 StrategyCalculationFailureException.Source.SIGNAL,
                                 signal.snapshot().evidence().failure().orElseThrow().name());
                     if (signal.snapshot().status() == SignalCalculationStatus.NOT_READY)
-                        return skip(ReasonCode.INDICATOR_NOT_READY);
+                        return signalNotReady(available.orElseThrow());
                     var financial = available.orElseThrow();
                     var context = new StrategyContext(marketSnapshot, indicator, signal.snapshot(),
                             financial.positions(), financial.portfolio(), config, Optional.empty(),
                             new TimeContext(fact.closeTime(), clock.now()), ExecutionMode.LIVE);
                     var result = runtime.evaluate(context, version);
+                    if (!champion) result = originOnly(result);
                     validator.validate(result.decisions());
                     return result;
-                }));
+                });
+        }, prior -> reusable(prior, signalInput, version, event, fact, key));
+    }
+
+    private static StrategyEvaluationResult signalNotReady(StrategyPortfolioContextProvider.Context financial) {
+        if (financial.positions().isEmpty()) return skip(ReasonCode.SIGNAL_NOT_READY);
+        return new StrategyEvaluationResult(financial.positions().stream().map(position ->
+                new StrategyDecision(DecisionType.HOLD, position.positionId(), ReasonCode.SIGNAL_NOT_READY,
+                        List.of(), new DecisionEvidence(Map.of(
+                                "position.id", position.positionId().toString(),
+                                "position.state", position.state(),
+                                "signal.proof", "NOT_READY"), Map.of(), Map.of()))).toList());
+    }
+
+    private static StrategyEvaluationResult originOnly(StrategyEvaluationResult result) {
+        var retained = result.decisions().stream().filter(d -> d.decisionType() != DecisionType.BUY).toList();
+        return retained.isEmpty() ? new StrategyEvaluationResult(List.of(new StrategyDecision(
+                DecisionType.NO_ACTION, null, ReasonCode.NO_SIGNAL_EDGE, List.of(),
+                DecisionEvidence.empty()))) : new StrategyEvaluationResult(retained);
+    }
+
+    private boolean reusable(List<DurableStrategyDecision> prior,
+            SignalEvaluationUseCase.Input signalInput, StrategyVersion version,
+            KlineClosedEvent event, MarketKlineView fact, StrategyEvaluationKey key) {
+        if (!signals.matchesCommitted(signalInput)) return false;
+        var current = portfolios.load(version.strategyVersionId(), event.symbol(), event.interval(),
+                fact.closeTime(), key.executionMode(), key.runScope(),
+                version.exitDefinition().mode().name());
+        if (current.isEmpty()) return false;
+        var targets = current.orElseThrow().positions();
+        var recorded = prior.stream().filter(d -> d.targetPositionId() != null).toList();
+        if (recorded.size() != targets.size()) return false;
+        for (var decision : recorded) {
+            var position = targets.stream().filter(p -> p.positionId().equals(decision.targetPositionId()))
+                    .findFirst().orElse(null);
+            if (position == null || !position.state().equals(
+                    decision.evidence().textFacts().get("position.state"))) return false;
+            String oldHash = decision.evidence().textFacts().get("profit.sourceHash");
+            if (oldHash != null) {
+                if (!position.exitProfit().qualified()
+                        || !oldHash.equals(position.exitProfit().sourceHash())) return false;
+            } else if (position.exitProfit().qualified()) return false;
+            else {
+                String original = String.join(",", position.exitProfit().sourceReasons());
+                StringBuilder priorReasons = new StringBuilder();
+                for (int i = 0; ; i++) {
+                    String part = decision.evidence().textFacts().get("w07.reasons." + i);
+                    if (part == null) break;
+                    priorReasons.append(part);
+                }
+                if (!original.contentEquals(priorReasons)) return false;
+            }
+        }
+        return true;
     }
 
     private MarketReadiness currentReadiness(KlineClosedEvent event) {
@@ -169,11 +236,19 @@ public final class StrategyEvaluationOrchestrator {
     private Outcome saved(Strategy strategy, StrategyEvaluationKey key, StrategyConfigSnapshot config,
             KlineClosedEvent event, Optional<SignalEvaluationKey> signalKey,
             java.util.function.Supplier<StrategyEvaluationResult> producer) {
+        return saved(strategy, key, config, event, signalKey, producer, ignored -> true);
+    }
+
+    private Outcome saved(Strategy strategy, StrategyEvaluationKey key, StrategyConfigSnapshot config,
+            KlineClosedEvent event, Optional<SignalEvaluationKey> signalKey,
+            java.util.function.Supplier<StrategyEvaluationResult> producer,
+            java.util.function.Predicate<List<DurableStrategyDecision>> reuseProof) {
         var result = evaluations.process(key, config.configSnapshotId(), signalKey, producer,
-                event.correlationId());
+                event.correlationId(), reuseProof);
         Kind kind = switch (result.kind()) {
             case CREATED -> Kind.CREATED;
             case REUSED -> Kind.REUSED;
+            case CONFLICT -> Kind.CONFLICT;
             case IN_PROGRESS -> Kind.IN_PROGRESS;
             case FAILED -> Kind.FAILED;
         };
