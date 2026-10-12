@@ -2,6 +2,7 @@ package com.qsp.strategy.internal.orchestration;
 
 import com.qsp.portfolio.api.PortfolioQueries;
 import com.qsp.portfolio.api.PortfolioScope;
+import com.qsp.portfolio.api.PortfolioValuations;
 import com.qsp.portfolio.api.PositionQueries;
 import com.qsp.strategy.application.StrategyPortfolioContextProvider;
 import com.qsp.strategy.domain.context.ExecutionMode;
@@ -16,10 +17,17 @@ import java.util.UUID;
 public final class PersistedStrategyPortfolioContextProvider implements StrategyPortfolioContextProvider {
     private final PortfolioQueries portfolios;
     private final PositionQueries positions;
+    private final PortfolioValuations valuations;
 
     public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios, PositionQueries positions) {
+        this(portfolios, positions, null);
+    }
+
+    public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios, PositionQueries positions,
+            PortfolioValuations valuations) {
         this.portfolios = Objects.requireNonNull(portfolios);
         this.positions = Objects.requireNonNull(positions);
+        this.valuations = valuations;
     }
 
     @Override public Optional<Context> load(UUID strategyVersionId, String symbol, Instant asOfMarketTime,

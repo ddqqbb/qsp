@@ -9,6 +9,8 @@ import static com.qsp.infrastructure.jooq.generated.tables.TradeRecord.TRADE_REC
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.qsp.QspApplication;
+import com.qsp.strategy.domain.context.ExecutionMode;
+import com.qsp.strategy.internal.orchestration.PersistedStrategyPortfolioContextProvider;
 import com.qsp.portfolio.api.*;
 import com.qsp.portfolio.application.CapitalClaimUseCase;
 import com.qsp.portfolio.application.ExitFeeSnapshotUseCase;
@@ -389,6 +391,13 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 .CURRENT_ESTIMATED_FULL_POSITION, rate.kind());
         equal("50.10", rate.originalAcquisitionCost());
         equal("21.82", rate.netProfit());
+        // B01 red-first: a genuine APPLIED BUY/partial SELL must reach Strategy through V022.
+        var strategyContext = new PersistedStrategyPortfolioContextProvider(
+                portfolioQueries, positionQueries, valuations).load(
+                        position.strategyVersionId(), "BTCUSDT", asOf,
+                        ExecutionMode.BACKTEST, runScope);
+        assertTrue(strategyContext.isPresent(), "qualified active Position must reach Strategy");
+        assertEquals(1, strategyContext.orElseThrow().positions().size());
         assertEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
                 .rate(d("21.82"), d("50.10")).compareTo(rate.netProfitRate()));
         assertNotEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
