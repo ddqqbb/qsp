@@ -66,7 +66,7 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                 || valuation.ledgerPortfolio() == null
                 || !valuation.ledgerPortfolio().equals(source.ledger())
                 || !rates.valuationAsOf().equals(asOf)
-                || rates.positions().size() != source.members().size()))
+                || !completeMembers(source.members(), valuation, rates)))
             valuation = null;
         var targets = new ArrayList<PositionContext>();
         for (var member : source.members()) {
@@ -90,6 +90,22 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
 
     private static boolean active(String state) {
         return state.equals("OPEN") || state.equals("DEEP_HOLD") || state.equals("PENDING_EXIT");
+    }
+
+    private static boolean completeMembers(List<PositionView> members,
+            PortfolioValuationResult valuation, PositionNetProfitRateEvidence rates) {
+        if (valuation.positions().size() != members.size() || rates.positions().size() != members.size())
+            return false;
+        var byId = new java.util.HashMap<UUID, PositionView>();
+        for (var member : members)
+            if (byId.putIfAbsent(member.positionId(), member) != null) return false;
+        return valuation.positions().stream().allMatch(position ->
+                    position.ledgerPosition().equals(byId.get(position.positionId())))
+                && rates.positions().stream().allMatch(rate -> {
+                    var member = byId.get(rate.positionId());
+                    return member != null && rate.positionRevision() == member.revision()
+                            && rate.strategyVersionId().equals(member.strategyVersionId());
+                });
     }
 
     private static ExitProfitInput operand(PositionView member, PortfolioValuationResult valuation,
