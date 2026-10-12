@@ -1,5 +1,12 @@
 # QSP Project Status
 
+**Latest verified authority (2026-10-12; Issue #57 SPEC branch):** [PR #54 Human Post-Merge ACCEPTED](https://github.com/ddqqbb/qsp/pull/54#issuecomment-6130356605) establishes M4-W07 = **ACCEPTED** on actual merge/main `83f5f55e10b710fc6936248bf8b9d130e2242113`; [main push CI #200](https://github.com/ddqqbb/qsp/actions/runs/38291478417) backend-quality and frontend-quality both SUCCESS at that SHA. Original HOLD/R1/R2 and Q0 history below remains unchanged. M4 = **IN_PROGRESS**; M4-W08 business implementation = **NOT_STARTED**. [Issue #57](https://github.com/ddqqbb/qsp/issues/57) authorizes only `SPEC-M4-W08-ENTRY-01` candidate contract work on its dedicated branch. Candidate QSP-05F v1.3 / QSP-15G v1.4 are **NOT CANONICAL / HUMAN_DIRECTION_REQUIRED**; INDEX v1.3 still selects v1.2/v1.3. C1–C5 direction and independent Human Review are pending on the same Issue/PR; no B01/B02 or production source issuer is authorized. See [decision report](docs/implementation/SPEC-M4-W08-ENTRY-01-COMPLETION-AND-DECISION-REPORT.md). Production fee/run/quote, Market N=4096, historical ledger, per-SELL UNPROVEN_LEGACY, G2, M3-PORTFOLIO-01 and M4-CAPACITY-01 remain fail-closed/open. Earlier "Current" snapshots below are historical as of their own dates.
+
+Latest Current Work Unit: M4-W08 entry SPEC only (HUMAN_DIRECTION_REQUIRED / BLOCKED); W08 business Work Unit NOT_STARTED.
+Latest Current Batch: SPEC-M4-W08-ENTRY-01 / Issue #57; no M4-W08-B01/B02.
+Latest Next Batch: NONE pending C1–C5 Human direction, review, merge and exact-main CI.
+
+
 Current Milestone: M4 — Portfolio / Trading Core
 State: IN_PROGRESS
 Current Work Unit: M4-W07 — PnL / Valuation / TradeRecord (READY_FOR_REVIEW; Human Work Unit Exit Re-Review required)
