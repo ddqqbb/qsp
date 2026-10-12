@@ -20,10 +20,12 @@ docs/
 Always use these navigation documents first:
 
 ```text
-docs/QSP-INDEX-开发文档索引与Codex实施导航-v1.3.md
+docs/QSP-INDEX-开发文档索引与Codex实施导航-v1.4.md
 docs/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md
 docs/QSP-15B-Codex-Task-Batching与Implementation-Execution-Protocol-v1.0.md
 ```
+
+QSP-INDEX v1.4 is an Issue #59 **candidate**. Until independent Human Review, explicit merge authorization/manual merge, exact-main backend/frontend SUCCESS and Human Post-Merge ACCEPTED, the accepted `docs/QSP-INDEX-开发文档索引与Codex实施导航-v1.3.md` remains the current navigation authority. Read v1.4 for Issue #59 review; use v1.3 for current implementation authority until that gate completes.
 
 Do **not** read all QSP documents for every task.
 
@@ -40,9 +42,10 @@ INDEX
 
 Development baseline: `docs/QSP-00-开发总基线-v1.0.md`.
 
-The current Canonical specification set is selected by accepted QSP-INDEX v1.3: QSP-05B and QSP-05D use v1.1, QSP-05F uses v1.2, QSP-15G uses v1.3, and all other formal QSP specifications remain v1.0. Historical versions remain stored in `docs/`.
+Current INDEX v1.3 selects QSP-05B/05D v1.1, QSP-05F v1.2, QSP-15G v1.3 and the remaining 94 formal IDs v1.0. After the complete Issue #59 gate only, INDEX v1.4 selects QSP-05B/05D v1.1, QSP-05F v1.3, QSP-15G v1.4 and the remaining 94 formal IDs v1.0. Older versions remain immutable history.
 
-Issue #44 / `SPEC-M4-W07-B02-FIN-01` was accepted after PR #45 Human Re-Review, manual merge and exact-main backend/frontend CI. Its candidate-version language in the immutable formal files records the historical pre-acceptance state; INDEX v1.3 is now the accepted navigation authority. No production frozen exit-fee issuer is approved, so missing fee evidence remains non-READY.
+Issue #44 / PR #45 established accepted INDEX v1.3. [Issue #57 Post-Merge ACCEPTED](https://github.com/ddqqbb/qsp/issues/57#issuecomment-6132337554) followed [PR #58](https://github.com/ddqqbb/qsp/pull/58) merge at `c29959c0a1651ec658a7d2b87c61cffc1f229f54` and exact-main CI #207 backend/frontend SUCCESS. The `NOT CANONICAL` text in the accepted QSP-05F v1.3 and QSP-15G v1.4 file headers records their earlier candidate state; this Issue #59 navigation gate controls their future selection without editing those historical headers. No production frozen exit-fee issuer is approved; missing fee evidence stays non-READY. W08-B01/B02 remain NOT_STARTED.
+
 
 If formal specifications conflict:
 
