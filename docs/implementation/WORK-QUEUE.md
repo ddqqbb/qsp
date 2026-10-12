@@ -1,5 +1,7 @@
 # QSP Work Queue
 
+**Current queue — M4-W08-B01 R1 (2026-10-13):** Execute only same Issue #61 / `m4-w08-b01-issue-61` / PR #62 rework and independent Human Re-Review. [R1](https://github.com/ddqqbb/qsp/pull/62#pullrequestreview-5496816793) is REWORK_REQUIRED on `421868cc80aeb008c5cff0fa984ca027a66764cc`; older #221/#222 dual CI and initial delivery status below are historical. R3-01/02/03 code HEAD `57f699ffd180c1c5a8ae883db856b03cbf58bf59` passed push #229 and PR #230 backend/frontend plus PostgreSQL; failed #223–#228 remain audit history. Final documentation HEAD CI and tracking/fixtures are pending before COMPLETED_READY_FOR_REVIEW; Human Re-Review follows. W07 ACCEPTED, M4/W08 IN_PROGRESS, B02 NOT_STARTED. Next Batch: NONE; no merge, W09, Live or production authority.
+
 **M4-W08-B01 delivery candidate (2026-10-13):** [Issue #61](https://github.com/ddqqbb/qsp/issues/61) B01 is **COMPLETED_READY_FOR_REVIEW** on its dedicated branch after implementation HEAD `9a9caef78acc9ff0f6fb0f508281039b47f90947` passed [push CI #218](https://github.com/ddqqbb/qsp/actions/runs/38316835451) backend-quality/frontend-quality SUCCESS, including PostgreSQL 18.6, Flyway V001–V022, jOOQ and 329/329 unit plus 240/240 integration tests. Final documentation HEAD push/PR dual CI and independent Human Review remain separate gates; the earlier B01 IN_PROGRESS entry below is historical. W07 = ACCEPTED, M4/W08 = IN_PROGRESS, B02 = NOT_STARTED; no B01/W08/M4 ACCEPTED, merge, production issuer or W09 authority.
 
 

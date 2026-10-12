@@ -1,5 +1,7 @@
 # QSP Risk Register
 
+**M4-W08-B01 R1 risk gate (2026-10-13):** [PR #62 R1](https://github.com/ddqqbb/qsp/pull/62#pullrequestreview-5496816793) is REWORK_REQUIRED on immutable `421868cc80aeb008c5cff0fa984ca027a66764cc`; prior #221/#222 CI did not approve merge. R3-01/02/03 code correction at `57f699ffd180c1c5a8ae883db856b03cbf58bf59` passed exact push #229 and PR #230 dual CI with real PostgreSQL. Failed #223–#228 remain historical; final documentation HEAD CI is open before COMPLETED_READY_FOR_REVIEW and independent Human Re-Review. Existing production fee/run/quote absence, B03 bound, historical ledger, per-SELL UNPROVEN_LEGACY, G2, M3-PORTFOLIO-01 and M4-CAPACITY-01 remain open/fail closed. B02 NOT_STARTED, M4/W08 IN_PROGRESS, W07 ACCEPTED; no production READY, ACCEPTED, merge or W09 authority.
+
 **M4-W08-B01 delivery candidate (2026-10-13):** [Issue #61](https://github.com/ddqqbb/qsp/issues/61) B01 is **COMPLETED_READY_FOR_REVIEW** on its dedicated branch after implementation HEAD `9a9caef78acc9ff0f6fb0f508281039b47f90947` passed [push CI #218](https://github.com/ddqqbb/qsp/actions/runs/38316835451) backend-quality/frontend-quality SUCCESS, including PostgreSQL 18.6, Flyway V001–V022, jOOQ and 329/329 unit plus 240/240 integration tests. Final documentation HEAD push/PR dual CI and independent Human Review remain separate gates; the earlier B01 IN_PROGRESS entry below is historical. W07 = ACCEPTED, M4/W08 = IN_PROGRESS, B02 = NOT_STARTED; no B01/W08/M4 ACCEPTED, merge, production issuer or W09 authority.
 
 
