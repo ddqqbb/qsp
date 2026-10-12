@@ -1,6 +1,7 @@
 package com.qsp.portfolio.application;
 
 import com.qsp.portfolio.api.PortfolioValuationResult;
+import com.qsp.portfolio.api.PositionNetProfitRateEvidence;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -8,4 +9,6 @@ import java.util.UUID;
 public interface PortfolioValuationSnapshotStore {
     PortfolioValuationResult save(PortfolioValuationResult result);
     Optional<PortfolioValuationResult> byId(UUID snapshotId);
+    PositionNetProfitRateEvidence saveRates(PositionNetProfitRateEvidence evidence);
+    Optional<PositionNetProfitRateEvidence> ratesById(UUID snapshotId);
 }

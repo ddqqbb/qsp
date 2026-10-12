@@ -76,7 +76,7 @@ class ExecutionRequestRepositoryIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void guardedPreparationRoundTripsAndOuterRollbackLeavesNoRequest() {
-        assertEquals(21, postgresMigrationsExecuted());
+        assertEquals(22, postgresMigrationsExecuted());
         var f = reserved();
         var proposed = request(f, UUID.randomUUID());
         assertThrows(org.springframework.transaction.IllegalTransactionStateException.class,

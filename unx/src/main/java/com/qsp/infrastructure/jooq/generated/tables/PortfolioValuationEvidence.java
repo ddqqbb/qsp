@@ -8,6 +8,7 @@ import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio.PortfolioPath;
+import com.qsp.infrastructure.jooq.generated.tables.PositionNetProfitRateEvidence.PositionNetProfitRateEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PortfolioValuationEvidenceRecord;
 
 import java.math.BigDecimal;
@@ -178,6 +179,15 @@ public class PortfolioValuationEvidence extends TableImpl<PortfolioValuationEvid
             _portfolio = new PortfolioPath(this, Keys.PORTFOLIO_VALUATION_EVIDENCE__PORTFOLIO_VALUATION_EVIDENCE_PORTFOLIO_ID_FKEY, null);
 
         return _portfolio;
+    }
+
+    private transient PositionNetProfitRateEvidencePath _positionNetProfitRateEvidence;
+
+    public PositionNetProfitRateEvidencePath positionNetProfitRateEvidence() {
+        if (_positionNetProfitRateEvidence == null)
+            _positionNetProfitRateEvidence = new PositionNetProfitRateEvidencePath(this, null, Keys.POSITION_NET_PROFIT_RATE_EVIDENCE__POSITION_NET_PROFIT_RATE_EVIDENCE_SNAPSHOT_ID_FKEY.getInverseKey());
+
+        return _positionNetProfitRateEvidence;
     }
 
     @Override
