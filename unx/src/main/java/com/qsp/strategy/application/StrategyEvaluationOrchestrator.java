@@ -163,13 +163,16 @@ public final class StrategyEvaluationOrchestrator {
                             version.exitDefinition().mode().name());
                     if (available.isEmpty()) return skip(ReasonCode.INVALID_CONTEXT);
                     if (signal.snapshot().status() == SignalCalculationStatus.NOT_READY)
-                        return signalNotReady(available.orElseThrow());
+                        return bindEventIdentity(signalNotReady(available.orElseThrow()), key,
+                                SignalEdge.NONE, version.exitDefinition().mode());
                     var financial = available.orElseThrow();
                     var context = new StrategyContext(marketSnapshot, indicator, signal.snapshot(),
                             financial.positions(), financial.portfolio(), config, Optional.empty(),
                             new TimeContext(fact.closeTime(), clock.now()), ExecutionMode.LIVE);
                     var result = runtime.evaluate(context, version);
                     if (!champion) result = originOnly(result);
+                    result = bindEventIdentity(result, key,
+                            signal.snapshot().signalEdge().orElseThrow(), version.exitDefinition().mode());
                     validator.validate(result.decisions());
                     return result;
                 }), prior -> reusable(prior, signalInput, version, event, fact, key));
@@ -209,6 +212,30 @@ public final class StrategyEvaluationOrchestrator {
                 DecisionEvidence.empty()))) : new StrategyEvaluationResult(retained);
     }
 
+    private static StrategyEvaluationResult bindEventIdentity(StrategyEvaluationResult result,
+            StrategyEvaluationKey key, SignalEdge edge,
+            com.qsp.strategy.domain.version.ExitMode exitMode) {
+        return new StrategyEvaluationResult(result.decisions().stream().map(decision -> {
+            if (decision.targetPositionId() == null) return decision;
+            String purpose = edge == SignalEdge.SELL_CANDIDATE
+                    && exitMode == com.qsp.strategy.domain.version.ExitMode.SIGNAL_AND_PROFIT
+                    ? "SELL_CANDIDATE_CONSUMPTION" : "POSITION_EXIT_EVALUATION";
+            var text = new java.util.TreeMap<>(decision.evidence().textFacts());
+            text.put("event.purpose", purpose);
+            text.put("event.semanticKeyHash", semanticKey(key, decision.targetPositionId(), purpose));
+            return new StrategyDecision(decision.decisionType(), decision.targetPositionId(),
+                    decision.primaryReasonCode(), decision.reasonCodes(),
+                    new DecisionEvidence(text, decision.evidence().decimalFacts(),
+                            decision.evidence().booleanFacts()));
+        }).toList());
+    }
+
+    private static String semanticKey(StrategyEvaluationKey key, UUID positionId, String purpose) {
+        return StrategyCanonicalJson.hash(positionId + "|" + key.strategyVersionId() + "|"
+                + key.executionMode() + "|" + key.runScope() + "|" + key.symbol() + "|"
+                + key.interval() + "|" + key.asOfKlineOpenTime() + "|" + purpose).hex();
+    }
+
     private boolean reusable(List<DurableStrategyDecision> prior,
             SignalEvaluationUseCase.Input signalInput, StrategyVersion version,
             KlineClosedEvent event, MarketKlineView fact, StrategyEvaluationKey key) {
@@ -225,6 +252,9 @@ public final class StrategyEvaluationOrchestrator {
                     .findFirst().orElse(null);
             if (position == null || !position.state().equals(
                     decision.evidence().textFacts().get("position.state"))) return false;
+            String purpose = decision.evidence().textFacts().get("event.purpose");
+            if (purpose == null || !semanticKey(key, position.positionId(), purpose).equals(
+                    decision.evidence().textFacts().get("event.semanticKeyHash"))) return false;
             String oldHash = decision.evidence().textFacts().get("profit.sourceHash");
             if (oldHash != null) {
                 if (!position.exitProfit().qualified()

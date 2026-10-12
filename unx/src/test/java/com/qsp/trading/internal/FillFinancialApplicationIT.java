@@ -342,8 +342,13 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertNotNull(pendingContext);
         assertEquals(1, pendingContext.orElseThrow().positions().size());
         assertFalse(pendingContext.orElseThrow().positions().getFirst().exitProfit().qualified());
-        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.AUTHORITY_NOT_READY,
+        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.PNL_NOT_READY,
                 pendingContext.orElseThrow().positions().getFirst().exitProfit().unavailablePrimary());
+        assertEquals(java.util.List.of(com.qsp.strategy.domain.decision.ReasonCode.AUTHORITY_NOT_READY,
+                        com.qsp.strategy.domain.decision.ReasonCode.MARKET_VALUATION_NOT_READY),
+                pendingContext.orElseThrow().positions().getFirst().exitProfit().unavailableSecondary());
+        assertEquals(java.util.List.of("INCOMPLETE_EXECUTION_FACTS", "PENDING_MARKET_VALUATION"),
+                pendingContext.orElseThrow().positions().getFirst().exitProfit().sourceReasons());
 
         Order submitting = observed(exit, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(221),
                 OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
@@ -435,6 +440,66 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                         com.qsp.strategy.domain.signal.SignalEdge.NONE,
                         new com.qsp.strategy.domain.version.ExitDefinition.SignalAndProfit(d("0.4")))
                         .decisionType());
+        var recaptureRequest = new PortfolioValuationRequest(UUID.randomUUID(),
+                entry.portfolioId(), "BACKTEST", runScope, runIdentity, "1d", asOf,
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
+        valuations.assess(recaptureRequest);
+        var equivalentCapture = boundary.execute(ignored -> adapter.load(position.strategyVersionId(),
+                "BTCUSDT", "1d", asOf,
+                com.qsp.strategy.domain.context.ExecutionMode.BACKTEST, runScope, "FIXED_PROFIT"))
+                .orElseThrow().positions().getFirst().exitProfit();
+        assertTrue(equivalentCapture.qualified());
+        assertEquals(activeTarget.exitProfit().sourceHash(), equivalentCapture.sourceHash());
+        assertEquals(readyRequest.snapshotId(), equivalentCapture.sourceIdentity().snapshotId(),
+                "a second capture cannot mint a new business event identity");
+        var noFeeAuthority = new PortfolioValuationUseCase(portfolioQueries, positionQueries,
+                trading, marketPrices, feeService, Set.of(), symbols,
+                Set.of("TEST_B05_INSTRUMENT_ISSUER"), runs, Set.of("TEST_B05_RUN_ISSUER"),
+                sellAudit, new JooqPortfolioValuationSnapshotStore(dsl),
+                () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
+        Instant feeAsOf = asOf.plusSeconds(1);
+        var feeRequest = new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(),
+                "BACKTEST", runScope, runIdentity, "1d", feeAsOf,
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY);
+        noFeeAuthority.assess(feeRequest);
+        var feeAdapter = new PersistedStrategyPortfolioContextProvider(portfolioQueries,
+                positionQueries, new JooqActivePositionExitFacts(dsl, portfolioQueries,
+                        positionQueries, noFeeAuthority));
+        var feeInput = boundary.execute(ignored -> feeAdapter.load(position.strategyVersionId(),
+                "BTCUSDT", "1d", feeAsOf,
+                com.qsp.strategy.domain.context.ExecutionMode.BACKTEST, runScope, "FIXED_PROFIT"))
+                .orElseThrow().positions().getFirst().exitProfit();
+        assertFalse(feeInput.qualified());
+        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.FEE_VALUATION_PENDING,
+                feeInput.unavailablePrimary());
+        assertEquals(java.util.List.of("PENDING_EXIT_FEE_ESTIMATE"), feeInput.sourceReasons());
+
+        MarketValuationPriceQueryService unavailableMarket = request ->
+                ValuationPriceEvidence.unavailable(request, ValuationPriceEvidence.Reason.NO_ELIGIBLE_CLOSED);
+        var missingMarket = new PortfolioValuationUseCase(portfolioQueries, positionQueries,
+                trading, unavailableMarket, feeService, Set.of("TEST_B05_INDEPENDENT_FEE_ISSUER"),
+                symbols, Set.of("TEST_B05_INSTRUMENT_ISSUER"), runs,
+                Set.of("TEST_B05_RUN_ISSUER"), sellAudit,
+                new JooqPortfolioValuationSnapshotStore(dsl),
+                () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
+        Instant marketAsOf = asOf.plusSeconds(2);
+        missingMarket.assess(new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(),
+                "BACKTEST", runScope, runIdentity, "1d", marketAsOf,
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY));
+        var marketAdapter = new PersistedStrategyPortfolioContextProvider(portfolioQueries,
+                positionQueries, new JooqActivePositionExitFacts(dsl, portfolioQueries,
+                        positionQueries, missingMarket));
+        var multi = boundary.execute(ignored -> marketAdapter.load(position.strategyVersionId(),
+                "BTCUSDT", "1d", marketAsOf,
+                com.qsp.strategy.domain.context.ExecutionMode.BACKTEST, runScope, "FIXED_PROFIT"))
+                .orElseThrow().positions().getFirst().exitProfit();
+        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.PNL_NOT_READY,
+                multi.unavailablePrimary());
+        assertEquals(java.util.List.of(com.qsp.strategy.domain.decision.ReasonCode.FEE_VALUATION_PENDING,
+                        com.qsp.strategy.domain.decision.ReasonCode.MARKET_VALUATION_NOT_READY),
+                multi.unavailableSecondary());
+        assertEquals(java.util.List.of("PENDING_EXIT_FEE_ESTIMATE", "PENDING_MARKET_VALUATION"),
+                multi.sourceReasons());
         assertEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
                 .rate(d("21.82"), d("50.10")).compareTo(rate.netProfitRate()));
         assertNotEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy

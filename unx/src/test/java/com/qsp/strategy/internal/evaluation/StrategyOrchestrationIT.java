@@ -44,12 +44,15 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
             var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
             var manager = new DataSourceTransactionManager(source);
             QspClock clock = () -> T.plusSeconds(10000);
+            var originVersion = new java.util.concurrent.atomic.AtomicReference<UUID>();
             var evaluator = new SignalComponentEvaluator() {
                 @Override public String evaluatorId() { return "test.orchestration.v1"; }
                 @Override public SignalScore evaluate(SignalContext context, ComponentDefinition definition,
                         List<IndicatorReference> indicators) {
                     long index = Duration.between(T, context.asOfKlineOpenTime()).dividedBy(STEP);
-                    return new SignalScore(index == 2 ? new BigDecimal("-0.8") : new BigDecimal("0.8"));
+                    return new SignalScore(index == 2 || (index == 13 || index == 15)
+                            && context.strategyVersionId().equals(originVersion.get())
+                            ? new BigDecimal("-0.8") : new BigDecimal("0.8"));
                 }
             };
             var evaluators = new SignalComponentEvaluatorRegistry(List.of(evaluator));
@@ -67,8 +70,9 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
                             BigDecimal.ONE, List.of("trend"))), new BigDecimal("0.5"), new BigDecimal("-0.5"));
             var draft = versionUseCase.createDraft(strategyId, UUID.randomUUID(), UUID.randomUUID(),
                     List.of(indicator), signalDefinition,
-                    new ExitDefinition.FixedProfit(new BigDecimal("0.01")), new StrategyConfig(),
+                    new ExitDefinition.SignalAndProfit(new BigDecimal("0.01")), new StrategyConfig(),
                     Optional.empty(), CREATOR);
+            originVersion.set(draft.strategyVersionId());
             assertTrue(versionUseCase.freezeCandidate(draft.strategyVersionId()).validation().valid());
             versionUseCase.enterShadow(draft.strategyVersionId());
             var signalRepo = new JooqSignalRepository(dsl);
@@ -79,7 +83,7 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
             var save = new SaveStrategyEvaluationUseCase(evalRepo, clock, () -> "test-revision", manager,
                     published::add);
             var candles = new ArrayList<MarketKlineView>();
-            for (int i = 0; i < 13; i++) candles.add(candle(T.plus(STEP.multipliedBy(i))));
+            for (int i = 0; i < 16; i++) candles.add(candle(T.plus(STEP.multipliedBy(i))));
             for (var candle : candles) {
                 dsl.execute("""
                         INSERT INTO market_kline
@@ -256,7 +260,89 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
                     stale.evaluation().orElseThrow().evaluation().status());
             assertEquals(T.plus(STEP.multipliedBy(12)), signalRepo.load(scope).orElseThrow().lastAsOf());
             assertEquals(1, published.stream().filter(StrategyDecisionCreatedEvent.class::isInstance).count());
+
+            // A retained Position continues under its own frozen version after Champion B.
+            var successor = versionUseCase.createDraft(strategyId, UUID.randomUUID(), UUID.randomUUID(),
+                    List.of(indicator), signalDefinition,
+                    new ExitDefinition.SignalAndProfit(new BigDecimal("0.5")),
+                    new StrategyConfig(), Optional.empty(), CREATOR);
+            assertTrue(versionUseCase.freezeCandidate(successor.strategyVersionId()).validation().valid());
+            versionUseCase.enterShadow(successor.strategyVersionId());
+            versionUseCase.promoteAuthorizedShadow(successor.strategyVersionId(),
+                    versionRepo.lockStrategy(strategyId).rowVersion());
+            var held = new java.util.concurrent.atomic.AtomicReference<>(
+                    exitPosition(draft.strategyVersionId(), "OPEN", "a".repeat(64), 1, 13));
+            StrategyPortfolioContextProvider originPortfolio = new StrategyPortfolioContextProvider() {
+                @Override public Optional<Context> load(UUID version, String symbol, Instant asOf,
+                        ExecutionMode mode, String runScope) {
+                    return Optional.of(new Context(version.equals(draft.strategyVersionId())
+                            ? List.of(held.get()) : List.of(), new PortfolioContext(BigDecimal.TEN,
+                            BigDecimal.ZERO, BigDecimal.TEN, BigDecimal.ZERO, BigDecimal.ZERO,
+                            BigDecimal.TEN, BigDecimal.ZERO, 1)));
+                }
+                @Override public List<UUID> originVersions(String symbol, ExecutionMode mode, String runScope) {
+                    return List.of(draft.strategyVersionId());
+                }
+            };
+            var perOrigin = new StrategyEvaluationOrchestrator(market, ready, versionRepo, versionUseCase,
+                    new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
+                    signalUseCase, reconstructor, new DefaultStrategyRuntime(), originPortfolio, save, clock);
+            var firstExit = originOutcome(perOrigin, draft.strategyVersionId(), 13);
+            assertEquals(StrategyEvaluationOrchestrator.Kind.CREATED, firstExit.kind());
+            var sold = firstExit.evaluation().orElseThrow().decisions().getFirst();
+            assertEquals(DecisionType.SELL, sold.decisionType());
+            assertEquals("SELL_CANDIDATE_CONSUMPTION",
+                    sold.evidence().textFacts().get("event.purpose"));
+            assertEquals(draft.strategyVersionId(), sold.strategyVersionId());
+            var championAtSameBar = originOutcome(perOrigin, successor.strategyVersionId(), 13);
+            assertEquals(StrategyEvaluationOrchestrator.Kind.REUSED, championAtSameBar.kind());
+            assertTrue(championAtSameBar.evaluation().orElseThrow().decisions().stream()
+                    .noneMatch(decision -> decision.decisionType() == DecisionType.SELL));
+            held.set(exitPosition(draft.strategyVersionId(), "OPEN", "a".repeat(64), 1, 13));
+            assertEquals(StrategyEvaluationOrchestrator.Kind.REUSED,
+                    originOutcome(perOrigin, draft.strategyVersionId(), 13).kind());
+            held.set(exitPosition(draft.strategyVersionId(), "OPEN", "b".repeat(64), 2, 13));
+            var conflict = originOutcome(perOrigin, draft.strategyVersionId(), 13);
+            assertEquals(StrategyEvaluationOrchestrator.Kind.CONFLICT, conflict.kind());
+            assertTrue(conflict.evaluation().orElseThrow().decisions().isEmpty());
+            assertEquals(1, evalRepo.decisions(firstExit.evaluation().orElseThrow()
+                    .evaluation().evaluationId()).size());
+
+            held.set(exitPosition(draft.strategyVersionId(), "PENDING_EXIT", "c".repeat(64), 3, 14));
+            var pendingExit = originOutcome(perOrigin, draft.strategyVersionId(), 14);
+            assertEquals(DecisionType.HOLD,
+                    pendingExit.evaluation().orElseThrow().decisions().getFirst().decisionType());
+            held.set(exitPosition(draft.strategyVersionId(), "OPEN", "d".repeat(64), 4, 15));
+            var newEdge = originOutcome(perOrigin, draft.strategyVersionId(), 15);
+            assertEquals(DecisionType.SELL,
+                    newEdge.evaluation().orElseThrow().decisions().getFirst().decisionType());
+            assertNotEquals(sold.evidence().textFacts().get("event.semanticKeyHash"),
+                    newEdge.evaluation().orElseThrow().decisions().getFirst()
+                            .evidence().textFacts().get("event.semanticKeyHash"));
         }
+    }
+
+    private static PositionContext exitPosition(UUID version, String state, String hash,
+            long revision, int bar) {
+        return new PositionContext(new UUID(0, 0xaaa), version, SYMBOL, BigDecimal.ONE,
+                BigDecimal.TEN, BigDecimal.TEN, BigDecimal.ZERO, T, null, null, null,
+                state, "SIGNAL_AND_PROFIT", ExitProfitInput.qualified(BigDecimal.TEN,
+                        BigDecimal.ONE, hash, new ExitSourceIdentity(UUID.randomUUID(),
+                        new UUID(0, 0xaab), revision, revision, "LIVE", "live", SYMBOL, INTERVAL,
+                        T.plus(STEP.multipliedBy(bar + 1)), T.plus(STEP.multipliedBy(bar + 1)),
+                        new UUID(0, 0xaac), new UUID(0, 0xaad), new UUID(0, 0xaae),
+                        new UUID(0, 0xaaf))));
+    }
+
+    private static StrategyEvaluationOrchestrator.Outcome originOutcome(
+            StrategyEvaluationOrchestrator orchestrator, UUID version, int index) {
+        Instant asOf = T.plus(STEP.multipliedBy(index));
+        return orchestrator.onClosed(new KlineClosedEvent(UUID.randomUUID(), SYMBOL, INTERVAL, asOf,
+                asOf.plus(STEP), asOf.plusSeconds(1), CORRELATION)).stream()
+                .filter(outcome -> outcome.evaluation().isPresent()
+                        && outcome.evaluation().orElseThrow().evaluation().key()
+                                .strategyVersionId().equals(version))
+                .findFirst().orElseThrow();
     }
 
     private static StrategyEvaluationOrchestrator.Outcome process(StrategyEvaluationOrchestrator orchestrator,
