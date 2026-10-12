@@ -6,6 +6,7 @@ import com.qsp.portfolio.api.PortfolioScope;
 import com.qsp.portfolio.api.PortfolioValuationRequest;
 import com.qsp.portfolio.api.PortfolioValuationResult;
 import com.qsp.portfolio.api.PortfolioValuations;
+import com.qsp.portfolio.api.PositionNetProfitRateEvidence;
 import com.qsp.portfolio.api.PositionQueries;
 import com.qsp.portfolio.api.PositionQuery;
 import com.qsp.portfolio.api.PositionView;
@@ -92,25 +93,52 @@ public final class JooqActivePositionExitFacts implements ActivePositionExitFact
                 .map(row -> row.get("snapshot_id", UUID.class));
         if (ids.isEmpty()) return Optional.of(new Read(ledger, members, Optional.empty(), Optional.empty(), false));
         if (ids.size() > 100) return Optional.of(new Read(ledger, members, Optional.empty(), Optional.empty(), true));
-        var value = valuations.bySnapshotId(ids.getFirst());
-        var rates = valuations.ratesBySnapshotId(ids.getFirst());
-        if (value.isEmpty() || rates.isEmpty() || !value.orElseThrow().request().portfolioId().equals(portfolioId)
-                || !value.orElseThrow().request().kind().equals(
-                    PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY)
-                || value.orElseThrow().portfolioRevision() != ledger.revision()
-                || value.orElseThrow().completeMemberCount() != count
-                || !rates.orElseThrow().portfolioId().equals(portfolioId)
-                || rates.orElseThrow().portfolioRevision() != ledger.revision())
-            return Optional.of(new Read(ledger, members, Optional.empty(), Optional.empty(), true));
-        for (int i = 1; i < ids.size(); i++) {
-            var otherValue = valuations.bySnapshotId(ids.get(i));
-            var otherRates = valuations.ratesBySnapshotId(ids.get(i));
-            if (otherValue.isEmpty() || otherRates.isEmpty()
-                    || !otherRates.orElseThrow().positions().equals(rates.orElseThrow().positions())
-                    || !sameValuationContent(value.orElseThrow(), otherValue.orElseThrow()))
+        PortfolioValuationResult currentValue = null;
+        PositionNetProfitRateEvidence currentRates = null;
+        for (var id : ids) {
+            var value = valuations.bySnapshotId(id);
+            var rates = valuations.ratesBySnapshotId(id);
+            if (value.isEmpty() || rates.isEmpty())
                 return Optional.of(new Read(ledger, members, Optional.empty(), Optional.empty(), true));
+            var candidateRates = rates.orElseThrow();
+            // An accepted Peak-only update advances Position revision but not Portfolio
+            // economic revision. Its older V022 capture cannot conflict with a current
+            // capture, and cannot be reused when no current capture exists.
+            if (!matchesCurrentMembers(candidateRates, members)) continue;
+            var candidateValue = value.orElseThrow();
+            if (!candidateValue.request().portfolioId().equals(portfolioId)
+                    || !candidateValue.request().kind().equals(
+                            PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY)
+                    || candidateValue.portfolioRevision() != ledger.revision()
+                    || candidateValue.completeMemberCount() != count
+                    || !candidateRates.portfolioId().equals(portfolioId)
+                    || candidateRates.portfolioRevision() != ledger.revision())
+                return Optional.of(new Read(ledger, members, Optional.empty(), Optional.empty(), true));
+            if (currentValue == null) {
+                currentValue = candidateValue;
+                currentRates = candidateRates;
+            } else if (!candidateRates.positions().equals(currentRates.positions())
+                    || !sameValuationContent(currentValue, candidateValue)) {
+                return Optional.of(new Read(ledger, members, Optional.empty(), Optional.empty(), true));
+            }
         }
-        return Optional.of(new Read(ledger, members, value, rates, false));
+        if (currentValue == null)
+            return Optional.of(new Read(ledger, members, Optional.empty(), Optional.empty(), false));
+        return Optional.of(new Read(ledger, members, Optional.of(currentValue),
+                Optional.of(currentRates), false));
+    }
+
+    private static boolean matchesCurrentMembers(
+            PositionNetProfitRateEvidence rates, List<PositionView> members) {
+        if (rates.positions().size() != members.size()) return false;
+        var byId = new java.util.HashMap<UUID, PositionView>();
+        for (var member : members)
+            if (byId.putIfAbsent(member.positionId(), member) != null) return false;
+        return rates.positions().stream().allMatch(rate -> {
+            var member = byId.get(rate.positionId());
+            return member != null && rate.positionRevision() == member.revision()
+                    && rate.strategyVersionId().equals(member.strategyVersionId());
+        });
     }
 
     private static boolean sameValuationContent(PortfolioValuationResult first,

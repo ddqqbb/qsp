@@ -295,12 +295,11 @@ public final class StrategyEvaluationOrchestrator {
             try { revision = Long.parseLong(oldRevision); }
             catch (NumberFormatException invalid) { return false; }
             if (revision != proof.sourceIdentity().positionRevision()) {
-                // The content hash covers all non-Peak Position and V021/V022 fields.
-                // A changed Peak proof is required to explain an increased revision.
+                // The content hash covers all non-Peak Position and V021/V022 fields;
+                // the separate Peak proof covers higher and lower/no-op observations.
                 String oldPeak = oldText.get("profit.peakHash");
                 if (revision >= proof.sourceIdentity().positionRevision()
-                        || oldPeak == null || proof.peakHash() == null
-                        || oldPeak.equals(proof.peakHash())) return false;
+                        || oldPeak == null || proof.peakHash() == null) return false;
             }
             boolean previouslyQualified = decision.evidence().decimalFacts()
                     .containsKey("profit.originalCost");

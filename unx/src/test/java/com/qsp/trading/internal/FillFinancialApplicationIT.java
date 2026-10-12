@@ -424,9 +424,15 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(StrategyEvaluationOrchestrator.Kind.REUSED, originAt.apply(4).kind());
         assertEquals(1, evaluations.decisions(first.evaluation().orElseThrow()
                 .evaluation().evaluationId()).size());
-        positions.updatePeak(entry.positionId(), new PositionPeakFact(d("81.5"), d("0.455"),
+        positions.updatePeak(entry.positionId(), new PositionPeakFact(d("79"), d("0.2"),
                 bars.get(4).closeTime().plusSeconds(1),
                 bars.get(4).closeTime().plusSeconds(1)));
+        capture.apply(4);
+        assertEquals(StrategyEvaluationOrchestrator.Kind.REUSED, originAt.apply(4).kind(),
+                "a lower Peak observation changes only metadata revision, not Edge authority");
+        positions.updatePeak(entry.positionId(), new PositionPeakFact(d("81.5"), d("0.455"),
+                bars.get(4).closeTime().plusSeconds(2),
+                bars.get(4).closeTime().plusSeconds(2)));
         var otherQualifiedRun = new PortfolioRunIdentityEvidence.Proof(UUID.randomUUID(),
                 "TEST_W08_RUN_ISSUER", new PortfolioScope("BACKTEST", runScope), runIdentity);
         PortfolioRunIdentityEvidence qualifiedRuns = (scope, identity) ->
