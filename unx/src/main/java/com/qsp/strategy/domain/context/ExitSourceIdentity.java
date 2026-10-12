@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Separate immutable snapshot/provenance identity; never a new Signal Edge key. */
+/** Separate snapshot/provenance identity; nullable source IDs describe unavailable V022 facts. */
 public record ExitSourceIdentity(UUID snapshotId, UUID portfolioId, long positionRevision,
         long portfolioRevision, String executionMode, String runScope, String symbol,
         String interval, Instant valuationAsOf, Instant ledgerCapturedAt,
@@ -14,11 +14,14 @@ public record ExitSourceIdentity(UUID snapshotId, UUID portfolioId, long positio
         Objects.requireNonNull(snapshotId); Objects.requireNonNull(portfolioId);
         Objects.requireNonNull(executionMode); Objects.requireNonNull(runScope);
         Objects.requireNonNull(symbol); Objects.requireNonNull(interval);
-        Objects.requireNonNull(valuationAsOf); Objects.requireNonNull(ledgerCapturedAt);
-        Objects.requireNonNull(marketFactId); Objects.requireNonNull(feeSnapshotId);
-        Objects.requireNonNull(quoteProofId); Objects.requireNonNull(runProofId);
+        Objects.requireNonNull(valuationAsOf);
         if (positionRevision < 0 || portfolioRevision < 0)
             throw new IllegalArgumentException("negative source revision");
+    }
+
+    public boolean complete() {
+        return ledgerCapturedAt != null && marketFactId != null && feeSnapshotId != null
+                && quoteProofId != null && runProofId != null;
     }
 
     public String proofIdentityHash() {

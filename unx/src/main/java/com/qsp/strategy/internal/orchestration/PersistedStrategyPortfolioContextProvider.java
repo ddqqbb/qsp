@@ -14,7 +14,6 @@ import com.qsp.strategy.domain.context.ExitSourceIdentity;
 import com.qsp.strategy.domain.context.PortfolioContext;
 import com.qsp.strategy.domain.context.PositionContext;
 import com.qsp.strategy.domain.decision.ReasonCode;
-import com.qsp.strategy.domain.version.StrategyCanonicalJson;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -61,24 +60,24 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
         var source = read.orElseThrow();
         var valuation = source.valuation().orElse(null);
         var rates = source.rates().orElse(null);
-        if (valuation != null && (!valuation.request().marketInterval().equals(interval)
-                || !valuation.request().valuationAsOf().equals(asOf)
-                || valuation.ledgerPortfolio() == null
-                || !valuation.ledgerPortfolio().equals(source.ledger())
-                || !rates.valuationAsOf().equals(asOf)
-                || !completeMembers(source.members(), valuation, rates)))
-            valuation = null;
+        boolean consistent = valuation != null && valuation.request().marketInterval().equals(interval)
+                && valuation.request().valuationAsOf().equals(asOf)
+                && valuation.ledgerPortfolio() != null
+                && valuation.ledgerPortfolio().equals(source.ledger())
+                && rates.valuationAsOf().equals(asOf)
+                && completeMembers(source.members(), valuation, rates);
+        // A present but inconsistent V022 pair is still evidence for a typed HOLD.
         var targets = new ArrayList<PositionContext>();
         for (var member : source.members()) {
             if (!member.symbol().equals(symbol) || !member.strategyVersionId().equals(version)
                     || !active(member.state())) continue;
-            var input = operand(member, valuation, rates, source.conflictingCaptures());
+            var input = operand(member, valuation, rates, source.conflictingCaptures(), consistent);
             targets.add(new PositionContext(member.positionId(), member.strategyVersionId(), member.symbol(),
                     member.remainingQuantity(), member.acquisitionCost(), member.averageEntryPrice(),
                     member.entryFeeQuoteValue(), member.openedAt(), member.highestPrice(),
                     member.highestProfitRate(), null, member.state(), exitMode, input));
         }
-        var aggregation = valuation == null ? null : valuation.portfolioAggregationReadiness();
+        var aggregation = consistent ? valuation.portfolioAggregationReadiness() : null;
         boolean ready = aggregation != null && aggregation.status() == PortfolioValuationResult.Status.READY;
         var ledger = source.ledger();
         var context = new PortfolioContext(ledger.availableCapital(), ledger.frozenCapital(),
@@ -109,19 +108,20 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
     }
 
     private static ExitProfitInput operand(PositionView member, PortfolioValuationResult valuation,
-            PositionNetProfitRateEvidence rates, boolean conflicting) {
+            PositionNetProfitRateEvidence rates, boolean conflicting, boolean consistent) {
         if (conflicting || valuation == null || rates == null)
             return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
         var rate = rates.positions().stream().filter(p -> p.positionId().equals(member.positionId()))
                 .findFirst().orElse(null);
         var financial = valuation.positions().stream().filter(p -> p.positionId().equals(member.positionId()))
                 .findFirst().orElse(null);
-        if (rate == null || financial == null || !financial.ledgerPosition().equals(member)
+        if (!consistent || rate == null || financial == null || !financial.ledgerPosition().equals(member)
                 || rate.positionRevision() != member.revision()
                 || !rate.strategyVersionId().equals(member.strategyVersionId()))
-            return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
+            return unavailableWithProof(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT),
+                    member, valuation, rates, rate);
         if (rate.kind() == PositionNetProfitRateEvidence.Kind.UNAVAILABLE)
-            return unavailable(rate.reasons());
+            return unavailableWithProof(rate.reasons(), member, valuation, rates, rate);
         if (rate.kind() != PositionNetProfitRateEvidence.Kind.CURRENT_ESTIMATED_FULL_POSITION
                 || !active(member.state()) || member.remainingQuantity().signum() <= 0
                 || rate.originalAcquisitionCost() == null
@@ -132,7 +132,8 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                 || rate.appliedFinancialPnL() == null || rate.marketFact() == null
                 || rate.feeFact() == null || rate.quoteProof() == null || rate.runProof() == null
                 || valuation.ledgerCapturedAt() == null)
-            return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
+            return unavailableWithProof(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT),
+                    member, valuation, rates, rate);
         var applied = rate.appliedFinancialPnL();
         var market = rate.marketFact();
         var fee = rate.feeFact();
@@ -167,17 +168,47 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                 || !rate.runProof().scope().equals(new PortfolioScope(
                         request.executionMode(), request.runScope()))
                 || !rate.runProof().runIdentity().equals(request.runIdentity()))
-            return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
+            return unavailableWithProof(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT),
+                    member, valuation, rates, rate);
         // V022 read verifies immutable JSON/hash and NUMERIC; this excludes snapshotId from
         // the semantic source proof while retaining underlying financial/source content.
-        String sourceHash = StrategyCanonicalJson.hash(rate.toString()).hex();
-        var identity = new ExitSourceIdentity(rates.snapshotId(), rates.portfolioId(),
-                rate.positionRevision(), rates.portfolioRevision(), request.executionMode(),
-                request.runScope(), member.symbol(), request.marketInterval(), rates.valuationAsOf(),
-                valuation.ledgerCapturedAt(), rate.marketFact().id(), rate.feeFact().snapshotId(),
-                rate.quoteProof().sourceFactId(), rate.runProof().sourceFactId());
+        String sourceHash = ExitSourceContent.hash(valuation, rates);
+        var identity = identity(member, valuation, rates, rate);
         return ExitProfitInput.qualified(rate.originalAcquisitionCost(), rate.netProfit(),
-                sourceHash, identity);
+                sourceHash, identity, ExitSourceContent.peakHash(member));
+    }
+
+    private static ExitProfitInput unavailableWithProof(List<PortfolioValuationResult.Reason> causes,
+            PositionView member, PortfolioValuationResult valuation,
+            PositionNetProfitRateEvidence rates,
+            PositionNetProfitRateEvidence.PositionRate rate) {
+        var classified = unavailable(causes);
+        return ExitProfitInput.unavailable(classified.unavailablePrimary(),
+                classified.unavailableSecondary(), classified.sourceReasons(),
+                ExitSourceContent.hash(valuation, rates), identity(member, valuation, rates, rate),
+                ExitSourceContent.peakHash(member));
+    }
+
+    private static ExitSourceIdentity identity(PositionView member, PortfolioValuationResult valuation,
+            PositionNetProfitRateEvidence rates,
+            PositionNetProfitRateEvidence.PositionRate rate) {
+        var request = valuation.request();
+        var financial = valuation.positions().stream()
+                .filter(p -> p.positionId().equals(member.positionId())).findFirst().orElse(null);
+        var market = rate != null && rate.marketFact() != null ? rate.marketFact()
+                : financial == null ? null : financial.marketFact();
+        var fee = rate != null && rate.feeFact() != null ? rate.feeFact()
+                : financial == null ? null : financial.feeFact();
+        var quote = rate != null && rate.quoteProof() != null ? rate.quoteProof()
+                : financial == null ? null : financial.quoteProof();
+        var run = rate != null && rate.runProof() != null ? rate.runProof() : valuation.runProof();
+        return new ExitSourceIdentity(rates.snapshotId(), rates.portfolioId(), member.revision(),
+                rates.portfolioRevision(), request.executionMode(), request.runScope(),
+                member.symbol(), request.marketInterval(), rates.valuationAsOf(),
+                valuation.ledgerCapturedAt(), market == null ? null : market.id(),
+                fee == null ? null : fee.snapshotId(),
+                quote == null ? null : quote.sourceFactId(),
+                run == null ? null : run.sourceFactId());
     }
 
     static ExitProfitInput unavailable(List<PortfolioValuationResult.Reason> causes) {

@@ -16,7 +16,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/** B01 fresh LIVE orchestration. Market reads precede the short Strategy write transaction. */
+/** B01 fresh scoped orchestration. Market reads precede the short Strategy write transaction. */
 public final class StrategyEvaluationOrchestrator {
     public enum Kind { INVALID_PROVENANCE, NO_ELIGIBLE_STRATEGY, ARCHIVED, NO_CHAMPION,
         PORTFOLIO_UNAVAILABLE, RECOVERY_BLOCKED, CREATED, REUSED, CONFLICT, IN_PROGRESS, FAILED }
@@ -34,6 +34,8 @@ public final class StrategyEvaluationOrchestrator {
     private final StrategyPortfolioContextProvider portfolios;
     private final SaveStrategyEvaluationUseCase evaluations;
     private final QspClock clock;
+    private final ExecutionMode executionMode;
+    private final String runId;
     private final StrategyEvaluationResultValidator validator = new StrategyEvaluationResultValidator();
 
     public StrategyEvaluationOrchestrator(MarketQueryService market, MarketStatusQueryService marketStatus,
@@ -42,6 +44,17 @@ public final class StrategyEvaluationOrchestrator {
             StrategySignalStateReconstructor reconstructor,
             StrategyRuntime runtime, StrategyPortfolioContextProvider portfolios,
             SaveStrategyEvaluationUseCase evaluations, QspClock clock) {
+        this(market, marketStatus, versions, versionUseCase, history, indicators, signals,
+                reconstructor, runtime, portfolios, evaluations, clock, ExecutionMode.LIVE, null);
+    }
+
+    public StrategyEvaluationOrchestrator(MarketQueryService market, MarketStatusQueryService marketStatus,
+            StrategyVersionRepository versions, StrategyVersionUseCase versionUseCase,
+            IndicatorContextBuilder history, IndicatorEngine indicators, SignalEvaluationUseCase signals,
+            StrategySignalStateReconstructor reconstructor,
+            StrategyRuntime runtime, StrategyPortfolioContextProvider portfolios,
+            SaveStrategyEvaluationUseCase evaluations, QspClock clock,
+            ExecutionMode executionMode, String runId) {
         this.market = Objects.requireNonNull(market);
         this.marketStatus = Objects.requireNonNull(marketStatus);
         this.versions = Objects.requireNonNull(versions);
@@ -54,6 +67,8 @@ public final class StrategyEvaluationOrchestrator {
         this.portfolios = Objects.requireNonNull(portfolios);
         this.evaluations = Objects.requireNonNull(evaluations);
         this.clock = Objects.requireNonNull(clock);
+        this.executionMode = Objects.requireNonNull(executionMode);
+        this.runId = runId;
     }
 
     public List<Outcome> onClosed(KlineClosedEvent event) {
@@ -64,7 +79,9 @@ public final class StrategyEvaluationOrchestrator {
         if (strategies.isEmpty())
             return List.of(new Outcome(null, Kind.NO_ELIGIBLE_STRATEGY, Optional.empty()));
         var outcomes = new ArrayList<Outcome>();
-        var origins = portfolios.originVersions(event.symbol(), ExecutionMode.LIVE, "live");
+        var scope = SignalStateScope.of(new UUID(0, 0), event.symbol(), event.interval(),
+                executionMode, runId);
+        var origins = portfolios.originVersions(event.symbol(), executionMode, scope.runScope());
         for (var strategy : strategies) {
             var champion = strategy.currentChampionVersionId();
             if (champion.isPresent()) outcomes.add(evaluate(strategy, champion.orElseThrow(), true,
@@ -106,7 +123,7 @@ public final class StrategyEvaluationOrchestrator {
                 .equals(version.definitionHash().orElseThrow()))
             throw new IllegalStateException("Frozen StrategyVersion definition hash mismatch");
         var key = StrategyEvaluationKey.of(version.strategyVersionId(), event.symbol(), event.interval(),
-                event.openTime(), ExecutionMode.LIVE, null);
+                event.openTime(), executionMode, runId);
         if (strategy.status() == StrategyStatus.DISABLED)
             return saved(strategy, key, config, event, Optional.empty(),
                     () -> skip(ReasonCode.STRATEGY_DISABLED));
@@ -116,7 +133,7 @@ public final class StrategyEvaluationOrchestrator {
                     () -> skip(ReasonCode.MARKET_DATA_NOT_READY));
 
         var scope = SignalStateScope.of(version.strategyVersionId(), event.symbol(), event.interval(),
-                ExecutionMode.LIVE, null);
+                executionMode, runId);
         var reconstruction = reconstructor.reconstructBefore(version, scope, event.openTime());
         if (reconstruction == StrategySignalStateReconstructor.Outcome.HISTORY_GAP
                 || reconstruction == StrategySignalStateReconstructor.Outcome.DURABLE_CONFLICT)
@@ -168,7 +185,7 @@ public final class StrategyEvaluationOrchestrator {
                     var financial = available.orElseThrow();
                     var context = new StrategyContext(marketSnapshot, indicator, signal.snapshot(),
                             financial.positions(), financial.portfolio(), config, Optional.empty(),
-                            new TimeContext(fact.closeTime(), clock.now()), ExecutionMode.LIVE);
+                new TimeContext(fact.closeTime(), clock.now()), executionMode);
                     var result = runtime.evaluate(context, version);
                     if (!champion) result = originOnly(result);
                     result = bindEventIdentity(result, key,
@@ -185,12 +202,20 @@ public final class StrategyEvaluationOrchestrator {
             var facts = new java.util.TreeMap<String, String>(Map.of(
                     "position.id", position.positionId().toString(),
                     "position.state", position.state(), "signal.proof", "NOT_READY"));
-            if (proof.qualified()) {
+            if (proof.sourceHash() != null) {
                 facts.put("profit.sourceHash", proof.sourceHash());
                 facts.put("profit.snapshotId", proof.sourceIdentity().snapshotId().toString());
+                facts.put("profit.proofIdentityHash", proof.sourceIdentity().proofIdentityHash());
+                facts.put("profit.positionRevision",
+                        Long.toString(proof.sourceIdentity().positionRevision()));
+                if (proof.peakHash() != null) facts.put("profit.peakHash", proof.peakHash());
+            }
+            if (proof.qualified()) {
                 return new StrategyDecision(DecisionType.HOLD, position.positionId(),
                         ReasonCode.SIGNAL_NOT_READY, List.of(),
-                        new DecisionEvidence(facts, Map.of(), Map.of()));
+                        new DecisionEvidence(facts, Map.of(
+                                "profit.originalCost", proof.originalCost(),
+                                "profit.fullNet", proof.fullNetProfit()), Map.of()));
             }
             String codes = String.join(",", proof.sourceReasons());
             for (int i = 0, part = 0; i < codes.length(); i += 240, part++)
@@ -255,12 +280,33 @@ public final class StrategyEvaluationOrchestrator {
             String purpose = decision.evidence().textFacts().get("event.purpose");
             if (purpose == null || !semanticKey(key, position.positionId(), purpose).equals(
                     decision.evidence().textFacts().get("event.semanticKeyHash"))) return false;
-            String oldHash = decision.evidence().textFacts().get("profit.sourceHash");
-            if (oldHash != null) {
-                if (!position.exitProfit().qualified()
-                        || !oldHash.equals(position.exitProfit().sourceHash())) return false;
-            } else if (position.exitProfit().qualified()) return false;
-            else {
+            var oldText = decision.evidence().textFacts();
+            var proof = position.exitProfit();
+            String oldHash = oldText.get("profit.sourceHash");
+            // An unproven missing projection cannot be certified as an equivalent retry.
+            if (oldHash == null || !oldHash.equals(proof.sourceHash())) return false;
+            String oldRevision = oldText.get("profit.positionRevision");
+            if (oldRevision == null || proof.sourceIdentity() == null) return false;
+            long revision;
+            try { revision = Long.parseLong(oldRevision); }
+            catch (NumberFormatException invalid) { return false; }
+            if (revision != proof.sourceIdentity().positionRevision()) {
+                // The content hash covers all non-Peak Position and V021/V022 fields.
+                // A changed Peak proof is required to explain an increased revision.
+                String oldPeak = oldText.get("profit.peakHash");
+                if (revision >= proof.sourceIdentity().positionRevision()
+                        || oldPeak == null || proof.peakHash() == null
+                        || oldPeak.equals(proof.peakHash())) return false;
+            }
+            boolean previouslyQualified = decision.evidence().decimalFacts()
+                    .containsKey("profit.originalCost");
+            if (previouslyQualified != proof.qualified()) return false;
+            if (proof.qualified()) {
+                if (decision.evidence().decimalFacts().get("profit.originalCost")
+                            .compareTo(proof.originalCost()) != 0
+                        || decision.evidence().decimalFacts().get("profit.fullNet")
+                            .compareTo(proof.fullNetProfit()) != 0) return false;
+            } else {
                 String original = String.join(",", position.exitProfit().sourceReasons());
                 StringBuilder priorReasons = new StringBuilder();
                 for (int i = 0; ; i++) {

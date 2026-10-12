@@ -23,10 +23,8 @@ final class ExitPolicyDecisions {
         if (position.exitProfit().qualified()) {
             decimals.put("profit.originalCost", position.exitProfit().originalCost());
             decimals.put("profit.fullNet", position.exitProfit().fullNetProfit());
-            text.put("profit.sourceHash", position.exitProfit().sourceHash());
-            text.put("profit.proofIdentityHash", position.exitProfit().sourceIdentity().proofIdentityHash());
-            text.put("profit.snapshotId", position.exitProfit().sourceIdentity().snapshotId().toString());
         }
+        sourceProof(text, position);
         return new StrategyDecision(type, position.positionId(), reason, List.of(),
                 new DecisionEvidence(text, decimals, Map.of()));
     }
@@ -39,8 +37,19 @@ final class ExitPolicyDecisions {
         String codes = String.join(",", input.sourceReasons());
         for (int i = 0, part = 0; i < codes.length(); i += 240, part++)
             text.put("w07.reasons." + part, codes.substring(i, Math.min(i + 240, codes.length())));
+        sourceProof(text, position);
         return new StrategyDecision(DecisionType.HOLD, position.positionId(),
                 input.unavailablePrimary(), input.unavailableSecondary(),
                 new DecisionEvidence(text, Map.of(), Map.of()));
+    }
+
+    private static void sourceProof(Map<String, String> text, PositionContext position) {
+        var proof = position.exitProfit();
+        if (proof.sourceHash() == null) return;
+        text.put("profit.sourceHash", proof.sourceHash());
+        text.put("profit.proofIdentityHash", proof.sourceIdentity().proofIdentityHash());
+        text.put("profit.snapshotId", proof.sourceIdentity().snapshotId().toString());
+        text.put("profit.positionRevision", Long.toString(proof.sourceIdentity().positionRevision()));
+        if (proof.peakHash() != null) text.put("profit.peakHash", proof.peakHash());
     }
 }
