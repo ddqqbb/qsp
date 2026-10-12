@@ -96,7 +96,7 @@ public final class JooqStrategyVersionRepository implements StrategyVersionRepos
                 row.getDraftSnapshotId(), Optional.ofNullable(row.getDefinitionHash()).map(Sha256Hash::new),
                 Optional.ofNullable(row.getCodeRevision()),
                 new CreatorIdentity(CreatorType.valueOf(row.getCreatorType()), row.getCreatorId()),
-                row.getCreatedAt().toInstant()));
+                row.getCreatedAt().toInstant(), parsed.schemaVersion()));
     }
 
     @Override public StrategyConfig loadConfig(UUID versionId) {

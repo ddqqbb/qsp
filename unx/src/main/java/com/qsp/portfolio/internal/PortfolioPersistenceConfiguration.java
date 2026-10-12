@@ -24,6 +24,7 @@ import com.qsp.portfolio.application.ExitFeeSnapshotUseCase;
 import com.qsp.portfolio.application.PortfolioValuationSnapshotStore;
 import com.qsp.portfolio.application.PortfolioValuationUseCase;
 import com.qsp.portfolio.api.PortfolioValuations;
+import com.qsp.portfolio.api.ActivePositionExitFacts;
 import com.qsp.portfolio.api.SymbolQuoteEvidence;
 import com.qsp.portfolio.api.PortfolioRunIdentityEvidence;
 import com.qsp.portfolio.api.ExitFeeEstimates;
@@ -44,6 +45,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "spring.datasource.url")
 class PortfolioPersistenceConfiguration {
+    @Bean ActivePositionExitFacts activePositionExitFacts(DSLContext dsl,
+            com.qsp.portfolio.api.PortfolioQueries portfolios,
+            com.qsp.portfolio.api.PositionQueries positions, PortfolioValuations valuations) {
+        return new JooqActivePositionExitFacts(dsl, portfolios, positions, valuations);
+    }
     @Bean PortfolioValuationSnapshotStore portfolioValuationSnapshotStore(DSLContext dsl) {
         return new JooqPortfolioValuationSnapshotStore(dsl);
     }

@@ -101,6 +101,15 @@ public class SignalEvaluationUseCase {
         return value;
     }
 
+    /** Read-only check for an already accepted transition; does not advance Signal State. */
+    public boolean matchesCommitted(Input input) {
+        Objects.requireNonNull(input);
+        var calculated = engine.evaluate(input.context(), input.definition());
+        var key = new SignalEvaluationKey(input.scope(), calculated.asOfKlineOpenTime());
+        return snapshots.find(key).map(stored -> sameCalculation(calculated, stored.snapshot())
+                && stored.snapshot().calculatedAt().isPresent()).orElse(false);
+    }
+
     private SignalAdvanceResult observed(SignalAdvanceResult result, Mode mode, SignalCalculationStatus status) {
         try {
             observation.record(status, result.snapshot() == null ? null

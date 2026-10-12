@@ -14,7 +14,9 @@ public final class FixedProfitExitPolicy implements ExitPolicy {
 
     @Override public StrategyDecision evaluate(PositionContext position, SignalEdge edge, ExitDefinition definition) {
         var threshold = ((ExitDefinition.FixedProfit) definition).minProfitRate();
-        boolean reached = position.currentNetProfitRate().compareTo(threshold) >= 0;
+        if (!position.exitProfit().qualified())
+            return ExitPolicyDecisions.notReady(position, edge);
+        boolean reached = position.exitProfit().reaches(threshold);
         return ExitPolicyDecisions.decision(position, edge, reached ? DecisionType.SELL : DecisionType.HOLD,
                 reached ? ReasonCode.PROFIT_TARGET_REACHED : ReasonCode.PROFIT_NOT_ELIGIBLE,
                 Map.of("exit.minProfitRate", threshold));

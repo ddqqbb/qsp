@@ -14,7 +14,15 @@ public record StrategyVersion(UUID strategyVersionId, UUID strategyId, VersionNu
         StrategyVersionStatus status, List<IndicatorRequirement> indicatorRequirements,
         SignalDefinition signalDefinition, ExitDefinition exitDefinition, UUID configSnapshotId,
         Optional<Sha256Hash> definitionHash, Optional<String> codeRevision,
-        CreatorIdentity createdBy, Instant createdAt) {
+        CreatorIdentity createdBy, Instant createdAt, String definitionSchemaVersion) {
+    public StrategyVersion(UUID strategyVersionId, UUID strategyId, VersionNumber version,
+            StrategyVersionStatus status, List<IndicatorRequirement> indicatorRequirements,
+            SignalDefinition signalDefinition, ExitDefinition exitDefinition, UUID configSnapshotId,
+            Optional<Sha256Hash> definitionHash, Optional<String> codeRevision,
+            CreatorIdentity createdBy, Instant createdAt) {
+        this(strategyVersionId, strategyId, version, status, indicatorRequirements, signalDefinition,
+                exitDefinition, configSnapshotId, definitionHash, codeRevision, createdBy, createdAt, "v1");
+    }
     public StrategyVersion {
         Objects.requireNonNull(strategyVersionId, "strategyVersionId");
         Objects.requireNonNull(strategyId, "strategyId");
@@ -29,6 +37,17 @@ public record StrategyVersion(UUID strategyVersionId, UUID strategyId, VersionNu
         if (codeRevision.isPresent() && codeRevision.get().isBlank()) throw new IllegalArgumentException("codeRevision");
         Objects.requireNonNull(createdBy, "createdBy");
         Objects.requireNonNull(createdAt, "createdAt");
+        if (!"v1".equals(definitionSchemaVersion) && !"v2".equals(definitionSchemaVersion))
+            throw new IllegalArgumentException("unsupported definition schema");
+        if ("v1".equals(definitionSchemaVersion)) {
+            if (exitDefinition instanceof ExitDefinition.FixedProfit fixed
+                    && fixed.minProfitRate().signum() <= 0
+                    || exitDefinition instanceof ExitDefinition.SignalAndProfit signal
+                    && signal.minProfitRate().signum() <= 0
+                    || exitDefinition instanceof ExitDefinition.TrailingProfitV2)
+                throw new IllegalArgumentException("invalid v1 exit definition");
+        } else if (exitDefinition instanceof ExitDefinition.TrailingProfit)
+            throw new IllegalArgumentException("v2 trailing requires four explicit fields");
         indicatorRequirements = indicatorRequirements.stream()
                 .peek(requirement -> Objects.requireNonNull(requirement, "indicatorRequirement"))
                 .sorted(Comparator.comparing(IndicatorRequirement::alias)).toList();

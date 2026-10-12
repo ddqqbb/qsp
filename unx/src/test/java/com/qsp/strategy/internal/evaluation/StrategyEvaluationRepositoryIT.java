@@ -27,6 +27,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -146,6 +147,23 @@ class StrategyEvaluationRepositoryIT extends PostgreSqlIntegrationTestSupport {
                 assertEquals(soldPosition, listener.decisions.getLast().targetPositionId());
                 assertEquals(1, queries.decisions(new StrategyDecisionFilter(TIME, TIME.plusSeconds(2), 10, 0,
                         null, null, null, soldPosition, null, null, null)).size());
+                var restarted = new SaveStrategyEvaluationUseCase(repository, clock,
+                        () -> "revision-2", manager, context);
+                var originalDurableFacts = repository.decisions(sellAndHold.evaluation().evaluationId());
+                var equivalentSnapshot = restarted.process(paper, SNAPSHOT, signal(paper),
+                        () -> { throw new AssertionError("same Edge produced again"); }, null,
+                        prior -> prior.equals(originalDurableFacts));
+                assertEquals(StrategyEvaluationProcessOutcome.Kind.REUSED, equivalentSnapshot.kind());
+                assertEquals(Set.copyOf(sellAndHold.decisions()),
+                        Set.copyOf(equivalentSnapshot.decisions()));
+                var conflictingSnapshot = restarted.process(paper, SNAPSHOT, signal(paper),
+                        () -> { throw new AssertionError("conflicting Edge produced again"); }, null,
+                        prior -> false);
+                assertEquals(StrategyEvaluationProcessOutcome.Kind.CONFLICT, conflictingSnapshot.kind());
+                assertTrue(conflictingSnapshot.decisions().isEmpty());
+                assertEquals(Set.copyOf(sellAndHold.decisions()),
+                        Set.copyOf(repository.decisions(sellAndHold.evaluation().evaluationId())));
+                assertEquals(2, listener.decisions.size(), "a conflicting proof cannot publish a second SELL");
 
                 var noActionKey = key(ExecutionMode.BACKTEST, "no-action");
                 insertSignal(dsl, noActionKey);

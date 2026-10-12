@@ -125,13 +125,18 @@ public final class DefaultStrategyRuntime implements StrategyRuntime {
     }
 
     private static StrategyDecision exitDecision(PositionContext position, SignalEdge edge, StrategyVersion version) {
+        if (!position.exitProfit().qualified())
+            return ExitPolicyDecisions.notReady(position, edge);
         if (!position.state().equals("OPEN") && !position.state().equals("DEEP_HOLD")) {
             return ExitPolicyDecisions.decision(position, edge, DecisionType.HOLD,
                     ReasonCode.POSITION_NOT_SELLABLE, Map.of());
         }
-        if (position.state().equals("DEEP_HOLD") && position.currentNetProfitRate().signum() < 0) {
+        // DEEP_HOLD retains its economics and may be re-evaluated on later qualified facts.
+        // Both historical two-field v1 Trailing and new v2 wire stay HOLD-only until B02.
+        if (version.exitDefinition().mode() == com.qsp.strategy.domain.version.ExitMode.TRAILING_PROFIT) {
+            if (!position.exitProfit().qualified()) return ExitPolicyDecisions.notReady(position, edge);
             return ExitPolicyDecisions.decision(position, edge, DecisionType.HOLD,
-                    ReasonCode.DEEP_HOLD_ACTIVE, Map.of());
+                    ReasonCode.TRAILING_NOT_ACTIVATED, Map.of());
         }
         return EXIT_POLICIES.resolve(version.exitDefinition().mode())
                 .evaluate(position, edge, version.exitDefinition());

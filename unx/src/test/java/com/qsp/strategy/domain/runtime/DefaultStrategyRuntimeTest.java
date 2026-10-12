@@ -186,7 +186,7 @@ class DefaultStrategyRuntimeTest {
         assertNull(expected.decisions().getFirst().targetPositionId());
     }
 
-    @Test void fixedProfitUsesFrozenThresholdAndPrecomputedRateIncludingEquality() {
+    @Test void fixedProfitUsesOriginalCostAndExactFullProfitIncludingEquality() {
         var definition = new ExitDefinition.FixedProfit(new BigDecimal("0.023"));
         for (var profit : List.of("0.024", "0.023")) {
             var input = ready(SignalEdge.NONE, List.of(position(1, profit, "FIXED_PROFIT", "OPEN")));
@@ -198,6 +198,68 @@ class DefaultStrategyRuntimeTest {
         assertEquals(DecisionType.HOLD, only(runtime.evaluate(
                 ready(SignalEdge.NONE, List.of(position(1, "0.022", "FIXED_PROFIT", "OPEN"))),
                 version(definition))).decisionType());
+    }
+
+    @Test void exactAmountComparisonRejectsRoundedRateBoundaryTrap() {
+        var position = position(1, "0.333333333333333333", "FIXED_PROFIT", "OPEN");
+        var exact = new PositionContext(position.positionId(), position.strategyVersionId(),
+                position.symbol(), position.remainingQuantity(), new BigDecimal("3"),
+                position.averageEntryPrice(), position.entryFeeQuoteValue(), position.openedAt(),
+                position.highestPrice(), position.highestProfitRate(),
+                new BigDecimal("0.333333333333333333"), position.state(), position.exitMode(),
+                ExitProfitInput.qualified(new BigDecimal("3"), BigDecimal.ONE, "b".repeat(64),
+                        sourceIdentity()));
+        assertEquals(DecisionType.SELL, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(exact)), version(
+                        new ExitDefinition.FixedProfit(new BigDecimal("0.333333333333333333")))))
+                .decisionType());
+        assertEquals(DecisionType.HOLD, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(exact)), version(
+                        new ExitDefinition.FixedProfit(new BigDecimal("0.333333333333333334")))))
+                .decisionType());
+        var below = new PositionContext(exact.positionId(), exact.strategyVersionId(), exact.symbol(),
+                exact.remainingQuantity(), exact.acquisitionCost(), exact.averageEntryPrice(),
+                exact.entryFeeQuoteValue(), exact.openedAt(), exact.highestPrice(),
+                exact.highestProfitRate(), exact.currentNetProfitRate(), exact.state(), exact.exitMode(),
+                ExitProfitInput.qualified(new BigDecimal("3"),
+                        new BigDecimal("0.999999999999999998"), "c".repeat(64), sourceIdentity()));
+        assertEquals(DecisionType.HOLD, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(below)), version(
+                        new ExitDefinition.FixedProfit(new BigDecimal("0.333333333333333333")))))
+                .decisionType());
+    }
+
+    @Test void approvedAmountVectorsIncludeEqualityBothSidesAndV2Zero() {
+        var fixed = new ExitDefinition.FixedProfit(new BigDecimal("0.01"));
+        assertEquals(DecisionType.SELL, amountDecision("1", "100", fixed));
+        assertEquals(DecisionType.HOLD,
+                amountDecision("0.9999999999999999995", "100", fixed));
+        assertEquals(DecisionType.SELL,
+                amountDecision("1.0000000000000000005", "100", fixed));
+        var zero = new ExitDefinition.FixedProfit(BigDecimal.ZERO);
+        assertEquals(DecisionType.SELL, amountDecision("0", "100", zero));
+        assertEquals(DecisionType.HOLD, amountDecision("-0.0000000000000000001", "100", zero));
+        assertThrows(IllegalArgumentException.class,
+                () -> ExitProfitInput.qualified(BigDecimal.ZERO, BigDecimal.ONE,
+                        "a".repeat(64), sourceIdentity()));
+        assertThrows(IllegalArgumentException.class,
+                () -> ExitProfitInput.qualified(new BigDecimal("-1"), BigDecimal.ONE,
+                        "a".repeat(64), sourceIdentity()));
+    }
+
+    private DecisionType amountDecision(String profit, String cost, ExitDefinition.FixedProfit policy) {
+        var original = position(1, "0.01", "FIXED_PROFIT", "OPEN");
+        var input = new PositionContext(original.positionId(), original.strategyVersionId(),
+                original.symbol(), original.remainingQuantity(), new BigDecimal(cost),
+                original.averageEntryPrice(), original.entryFeeQuoteValue(), original.openedAt(),
+                original.highestPrice(), original.highestProfitRate(), original.currentNetProfitRate(),
+                original.state(), original.exitMode(), ExitProfitInput.qualified(
+                        new BigDecimal(cost), new BigDecimal(profit), "a".repeat(64), sourceIdentity()));
+        return only(runtime.evaluate(ready(SignalEdge.NONE, List.of(input)),
+                new StrategyVersion(VERSION, STRATEGY, new VersionNumber(1),
+                        StrategyVersionStatus.CANDIDATE, List.of(REQUIRED), SIGNAL_DEFINITION, policy,
+                        CONFIG, Optional.of(HASH), Optional.empty(), CREATOR, OPEN, "v2")))
+                .decisionType();
     }
 
     @Test void signalAndProfitNeedsFreshSellEdgeAndEligibleProfit() {
@@ -226,7 +288,7 @@ class DefaultStrategyRuntimeTest {
                 expected.decisions().stream().map(StrategyDecision::decisionType).toList());
         assertEquals(List.of(a.positionId(), b.positionId(), c.positionId()),
                 expected.decisions().stream().map(StrategyDecision::targetPositionId).toList());
-        assertEquals(ReasonCode.DEEP_HOLD_ACTIVE, expected.decisions().get(2).primaryReasonCode());
+        assertEquals(ReasonCode.PROFIT_NOT_ELIGIBLE, expected.decisions().get(2).primaryReasonCode());
         for (int i = 0; i < 100; i++) assertEquals(expected, runtime.evaluate(forward, version(definition)));
         assertEquals(new BigDecimal("-0.03"), c.currentNetProfitRate());
         var withBuy = runtime.evaluate(ready(SignalEdge.BUY_TRIGGER, List.of(c, a, b)), version(definition));
@@ -260,17 +322,18 @@ class DefaultStrategyRuntimeTest {
         var inactive = new PositionContext(sample.positionId(), sample.strategyVersionId(), sample.symbol(),
                 sample.remainingQuantity(), sample.acquisitionCost(), sample.averageEntryPrice(),
                 sample.entryFeeQuoteValue(), sample.openedAt(), sample.highestPrice(),
-                new BigDecimal("0.005"), sample.currentNetProfitRate(), sample.state(), sample.exitMode());
+                new BigDecimal("0.005"), sample.currentNetProfitRate(), sample.state(), sample.exitMode(),
+                sample.exitProfit());
         var active = position(1, "0.015", "TRAILING_PROFIT", "OPEN");
         assertEquals(ReasonCode.TRAILING_NOT_ACTIVATED, only(runtime.evaluate(
                 ready(SignalEdge.NONE, List.of(inactive)), version(definition))).primaryReasonCode());
-        assertEquals(ReasonCode.TRAILING_DRAWDOWN_NOT_REACHED, only(runtime.evaluate(
+        assertEquals(ReasonCode.TRAILING_NOT_ACTIVATED, only(runtime.evaluate(
                 ready(SignalEdge.NONE, List.of(active)), version(definition))).primaryReasonCode());
         var triggered = only(runtime.evaluate(
                 ready(SignalEdge.NONE, List.of(position(1, "0.01", "TRAILING_PROFIT", "OPEN"))),
                 version(definition)));
         assertEquals(DecisionType.HOLD, triggered.decisionType());
-        assertEquals(ReasonCode.TRAILING_ACTIVE, triggered.primaryReasonCode());
+        assertEquals(ReasonCode.TRAILING_NOT_ACTIVATED, triggered.primaryReasonCode());
         assertEquals(0, active.highestProfitRate().compareTo(new BigDecimal("0.015")));
     }
 
@@ -307,9 +370,18 @@ class DefaultStrategyRuntimeTest {
     }
 
     private static PositionContext position(int id, String profit, String mode, String state) {
+        var rate = new BigDecimal(profit);
         return new PositionContext(new UUID(0, id), VERSION, "BTCUSDT", BigDecimal.ONE,
                 BigDecimal.TEN, BigDecimal.TEN, BigDecimal.ZERO, OPEN,
-                BigDecimal.TEN, new BigDecimal("0.015"), new BigDecimal(profit), state, mode);
+                BigDecimal.TEN, new BigDecimal("0.015"), rate, state, mode,
+                ExitProfitInput.qualified(BigDecimal.TEN, BigDecimal.TEN.multiply(rate),
+                        "a".repeat(64), sourceIdentity()));
+    }
+
+    private static ExitSourceIdentity sourceIdentity() {
+        return new ExitSourceIdentity(new UUID(0, 100), new UUID(0, 101), 1, 2,
+                "BACKTEST", "run:runtime-test", "BTCUSDT", "15m", CLOSE, CLOSE,
+                new UUID(0, 102), new UUID(0, 103), new UUID(0, 104), new UUID(0, 105));
     }
 
     private static StrategyContext context(ExecutionMode mode, MarketReadiness readiness,

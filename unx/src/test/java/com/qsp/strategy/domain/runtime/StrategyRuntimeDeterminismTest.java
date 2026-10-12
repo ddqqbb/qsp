@@ -159,9 +159,15 @@ class StrategyRuntimeDeterminismTest {
     }
 
     private static PositionContext position(int id, String profit, boolean alternateScale) {
+        var rate = decimal(profit, alternateScale);
         return new PositionContext(new UUID(0, id), VERSION, "BTCUSDT", BigDecimal.ONE,
                 BigDecimal.TEN, BigDecimal.TEN, BigDecimal.ZERO, OPEN.minus(STEP), BigDecimal.TEN,
-                decimal("0.02", alternateScale), decimal(profit, alternateScale), "OPEN", "FIXED_PROFIT");
+                decimal("0.02", alternateScale), rate, "OPEN", "FIXED_PROFIT",
+                ExitProfitInput.qualified(BigDecimal.TEN, BigDecimal.TEN.multiply(rate).stripTrailingZeros(),
+                        "a".repeat(64), new ExitSourceIdentity(new UUID(0, 100), new UUID(0, 101),
+                                1, 2, "BACKTEST", "run:determinism", "BTCUSDT", "15m",
+                                OPEN, OPEN.plus(STEP), new UUID(0, 102), new UUID(0, 103),
+                                new UUID(0, 104), new UUID(0, 105))));
     }
 
     private static BigDecimal decimal(String value, boolean alternateScale) {

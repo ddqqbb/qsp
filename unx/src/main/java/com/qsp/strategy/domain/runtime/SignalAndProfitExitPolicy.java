@@ -14,8 +14,10 @@ public final class SignalAndProfitExitPolicy implements ExitPolicy {
 
     @Override public StrategyDecision evaluate(PositionContext position, SignalEdge edge, ExitDefinition definition) {
         var threshold = ((ExitDefinition.SignalAndProfit) definition).minProfitRate();
+        if (!position.exitProfit().qualified())
+            return ExitPolicyDecisions.notReady(position, edge);
         boolean sellEdge = edge == SignalEdge.SELL_CANDIDATE;
-        boolean profitEligible = position.currentNetProfitRate().compareTo(threshold) >= 0;
+        boolean profitEligible = position.exitProfit().reaches(threshold);
         var reason = !sellEdge ? ReasonCode.NO_SIGNAL_EDGE
                 : profitEligible ? ReasonCode.SELL_SIGNAL_EDGE : ReasonCode.PROFIT_NOT_ELIGIBLE;
         return ExitPolicyDecisions.decision(position, edge,

@@ -9,17 +9,47 @@ import com.qsp.strategy.domain.signal.SignalEdge;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 final class ExitPolicyDecisions {
     private ExitPolicyDecisions() {}
 
     static StrategyDecision decision(PositionContext position, SignalEdge edge, DecisionType type, ReasonCode reason,
             Map<String, BigDecimal> thresholds) {
-        var decimals = new java.util.TreeMap<String, BigDecimal>(thresholds);
-        decimals.put("profit.currentNetRate", position.currentNetProfitRate());
+        var decimals = new TreeMap<String, BigDecimal>(thresholds);
+        var text = new TreeMap<String, String>(Map.of("exit.mode", position.exitMode(),
+                "position.id", position.positionId().toString(), "position.state", position.state(),
+                "signal.edge", edge.name()));
+        if (position.exitProfit().qualified()) {
+            decimals.put("profit.originalCost", position.exitProfit().originalCost());
+            decimals.put("profit.fullNet", position.exitProfit().fullNetProfit());
+        }
+        sourceProof(text, position);
         return new StrategyDecision(type, position.positionId(), reason, List.of(),
-                new DecisionEvidence(Map.of("exit.mode", position.exitMode(),
-                        "position.id", position.positionId().toString(),
-                        "signal.edge", edge.name()), decimals, Map.of()));
+                new DecisionEvidence(text, decimals, Map.of()));
+    }
+
+    static StrategyDecision notReady(PositionContext position, SignalEdge edge) {
+        var input = position.exitProfit();
+        var text = new TreeMap<String, String>(Map.of("exit.mode", position.exitMode(),
+                "position.id", position.positionId().toString(), "position.state", position.state(),
+                "signal.edge", edge.name()));
+        String codes = String.join(",", input.sourceReasons());
+        for (int i = 0, part = 0; i < codes.length(); i += 240, part++)
+            text.put("w07.reasons." + part, codes.substring(i, Math.min(i + 240, codes.length())));
+        sourceProof(text, position);
+        return new StrategyDecision(DecisionType.HOLD, position.positionId(),
+                input.unavailablePrimary(), input.unavailableSecondary(),
+                new DecisionEvidence(text, Map.of(), Map.of()));
+    }
+
+    private static void sourceProof(Map<String, String> text, PositionContext position) {
+        var proof = position.exitProfit();
+        if (proof.sourceHash() == null) return;
+        text.put("profit.sourceHash", proof.sourceHash());
+        text.put("profit.proofIdentityHash", proof.sourceIdentity().proofIdentityHash());
+        text.put("profit.snapshotId", proof.sourceIdentity().snapshotId().toString());
+        text.put("profit.positionRevision", Long.toString(proof.sourceIdentity().positionRevision()));
+        if (proof.peakHash() != null) text.put("profit.peakHash", proof.peakHash());
     }
 }

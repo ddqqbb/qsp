@@ -14,6 +14,9 @@ public final class TrailingProfitExitPolicy implements ExitPolicy {
     @Override public ExitMode mode() { return ExitMode.TRAILING_PROFIT; }
 
     @Override public StrategyDecision evaluate(PositionContext position, SignalEdge edge, ExitDefinition definition) {
+        if (definition instanceof ExitDefinition.TrailingProfitV2)
+            return ExitPolicyDecisions.decision(position, edge, DecisionType.HOLD,
+                    ReasonCode.TRAILING_NOT_ACTIVATED, Map.of());
         var trailing = (ExitDefinition.TrailingProfit) definition;
         var peak = position.highestProfitRate();
         var current = position.currentNetProfitRate();
