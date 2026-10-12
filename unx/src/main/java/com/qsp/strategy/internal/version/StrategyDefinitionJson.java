@@ -29,6 +29,9 @@ final class StrategyDefinitionJson {
         String schema = text(root, "schemaVersion");
         if (!StrategyCanonicalJson.SCHEMA_VERSION.equals(schema) && !"v2".equals(schema))
             throw new IllegalStateException("Unsupported strategy definition schema");
+        if ("v2".equals(schema))
+            exactKeys(root, "config", "exitDefinition", "indicatorRequirements",
+                    "schemaVersion", "signalDefinition");
         var strategyConfig = parseConfig(root.get("config"));
         var indicators = requirements(root.get("indicatorRequirements"));
         var signalNode = root.get("signalDefinition");
@@ -97,7 +100,10 @@ final class StrategyDefinitionJson {
         var value = node.get(key);
         if (value == null || !value.isTextual())
             throw new IllegalStateException("Invalid v2 decimal " + key);
-        return new BigDecimal(value.asText());
+        var parsed = new BigDecimal(value.asText());
+        if (!parsed.stripTrailingZeros().toPlainString().equals(value.asText()))
+            throw new IllegalStateException("Noncanonical v2 decimal " + key);
+        return parsed;
     }
 
     static StrategyConfig parseConfig(String json) { return parseConfig(JSON.readTree(json)); }

@@ -10,6 +10,7 @@ import com.qsp.portfolio.api.PositionView;
 import com.qsp.strategy.application.StrategyPortfolioContextProvider;
 import com.qsp.strategy.domain.context.ExecutionMode;
 import com.qsp.strategy.domain.context.ExitProfitInput;
+import com.qsp.strategy.domain.context.ExitSourceIdentity;
 import com.qsp.strategy.domain.context.PortfolioContext;
 import com.qsp.strategy.domain.context.PositionContext;
 import com.qsp.strategy.domain.decision.ReasonCode;
@@ -62,6 +63,7 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
         var rates = source.rates().orElse(null);
         if (valuation != null && (!valuation.request().marketInterval().equals(interval)
                 || !valuation.request().valuationAsOf().equals(asOf)
+                || valuation.ledgerPortfolio() == null
                 || !valuation.ledgerPortfolio().equals(source.ledger())
                 || !rates.valuationAsOf().equals(asOf)
                 || rates.positions().size() != source.members().size()))
@@ -111,15 +113,23 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                 || rate.netProfit() == null || financial.totalPositionPnL() == null
                 || rate.netProfit().compareTo(financial.totalPositionPnL()) != 0
                 || rate.appliedFinancialPnL() == null || rate.marketFact() == null
-                || rate.feeFact() == null || rate.quoteProof() == null || rate.runProof() == null)
+                || rate.feeFact() == null || rate.quoteProof() == null || rate.runProof() == null
+                || valuation.ledgerCapturedAt() == null)
             return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
         // V022 read verifies immutable JSON/hash and NUMERIC; this excludes snapshotId from
         // the semantic source proof while retaining underlying financial/source content.
         String sourceHash = StrategyCanonicalJson.hash(rate.toString()).hex();
-        return ExitProfitInput.qualified(rate.originalAcquisitionCost(), rate.netProfit(), sourceHash);
+        var request = valuation.request();
+        var identity = new ExitSourceIdentity(rates.snapshotId(), rates.portfolioId(),
+                rate.positionRevision(), rates.portfolioRevision(), request.executionMode(),
+                request.runScope(), member.symbol(), request.marketInterval(), rates.valuationAsOf(),
+                valuation.ledgerCapturedAt(), rate.marketFact().id(), rate.feeFact().snapshotId(),
+                rate.quoteProof().sourceFactId(), rate.runProof().sourceFactId());
+        return ExitProfitInput.qualified(rate.originalAcquisitionCost(), rate.netProfit(),
+                sourceHash, identity);
     }
 
-    private static ExitProfitInput unavailable(List<PortfolioValuationResult.Reason> causes) {
+    static ExitProfitInput unavailable(List<PortfolioValuationResult.Reason> causes) {
         var categories = EnumSet.noneOf(ReasonCode.class);
         boolean invalid = causes.isEmpty();
         for (var cause : causes) {

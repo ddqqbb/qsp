@@ -1,6 +1,7 @@
 package com.qsp.strategy.domain.decision;
 
-import java.util.TreeSet;
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -17,11 +18,10 @@ public record StrategyDecision(DecisionType decisionType, UUID targetPositionId,
         if (targeted != (targetPositionId != null)) {
             throw new InvalidStrategyResultException(decisionType + " targetPositionId rule violated");
         }
-        var normalized = new TreeSet<ReasonCode>(java.util.Comparator.comparing(Enum::name));
-        normalized.add(primaryReasonCode);
+        var normalized = EnumSet.of(primaryReasonCode);
         for (ReasonCode reason : reasonCodes) {
             normalized.add(Objects.requireNonNull(reason, "reasonCode"));
         }
-        reasonCodes = List.copyOf(normalized);
+        reasonCodes = List.copyOf(new ArrayList<>(normalized));
     }
 }

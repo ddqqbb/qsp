@@ -113,7 +113,8 @@ public final class SaveStrategyEvaluationUseCase {
                 };
                 var prior = repository.decisions(fact.evaluationId());
                 if (kind == StrategyEvaluationProcessOutcome.Kind.REUSED && !reuseProof.test(prior))
-                    kind = StrategyEvaluationProcessOutcome.Kind.CONFLICT;
+                    return new StrategyEvaluationProcessOutcome(StrategyEvaluationProcessOutcome.Kind.CONFLICT,
+                            fact, List.of());
                 return new StrategyEvaluationProcessOutcome(kind, fact, prior);
             }
             Instant startedAt = suppliedStartedAt == null ? clock.now() : suppliedStartedAt;

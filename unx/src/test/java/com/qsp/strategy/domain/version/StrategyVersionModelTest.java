@@ -96,7 +96,15 @@ class StrategyVersionModelTest {
                 new ExitDefinition.SignalAndProfit(new BigDecimal("0.01")).mode());
         assertEquals(ExitMode.TRAILING_PROFIT,
                 new ExitDefinition.TrailingProfit(new BigDecimal("0.03"), new BigDecimal("0.01")).mode());
-        assertThrows(IllegalArgumentException.class, () -> new ExitDefinition.FixedProfit(BigDecimal.ZERO));
+        var zero = new ExitDefinition.FixedProfit(BigDecimal.ZERO);
+        var requirements = List.of(requirement("trend.fast", 9));
+        assertThrows(IllegalArgumentException.class, () -> new StrategyVersion(VERSION_A, STRATEGY_ID,
+                new VersionNumber(1), StrategyVersionStatus.DRAFT, requirements, signal(requirements),
+                zero, SNAPSHOT_A, Optional.empty(), Optional.empty(), CREATOR, TIME));
+        assertEquals("v2", new StrategyVersion(VERSION_A, STRATEGY_ID, new VersionNumber(1),
+                StrategyVersionStatus.DRAFT, requirements, signal(requirements), zero,
+                SNAPSHOT_A, Optional.empty(), Optional.empty(), CREATOR, TIME, "v2")
+                .definitionSchemaVersion());
         assertThrows(NullPointerException.class, () -> new ExitDefinition.TrailingProfit(null, BigDecimal.ONE));
         assertThrows(IllegalArgumentException.class,
                 () -> new ExitDefinition.TrailingProfit(BigDecimal.ONE, BigDecimal.ZERO));

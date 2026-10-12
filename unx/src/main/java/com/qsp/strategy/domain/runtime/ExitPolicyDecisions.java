@@ -24,6 +24,8 @@ final class ExitPolicyDecisions {
             decimals.put("profit.originalCost", position.exitProfit().originalCost());
             decimals.put("profit.fullNet", position.exitProfit().fullNetProfit());
             text.put("profit.sourceHash", position.exitProfit().sourceHash());
+            text.put("profit.proofIdentityHash", position.exitProfit().sourceIdentity().proofIdentityHash());
+            text.put("profit.snapshotId", position.exitProfit().sourceIdentity().snapshotId().toString());
         }
         return new StrategyDecision(type, position.positionId(), reason, List.of(),
                 new DecisionEvidence(text, decimals, Map.of()));
