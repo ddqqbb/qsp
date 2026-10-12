@@ -506,6 +506,50 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 multi.unavailableSecondary());
         assertEquals(java.util.List.of("PENDING_EXIT_FEE_ESTIMATE", "PENDING_MARKET_VALUATION"),
                 multi.sourceReasons());
+
+        var missingRun = new PortfolioValuationUseCase(portfolioQueries, positionQueries,
+                trading, marketPrices, feeService, Set.of("TEST_B05_INDEPENDENT_FEE_ISSUER"),
+                symbols, Set.of("TEST_B05_INSTRUMENT_ISSUER"), runs, Set.of(), sellAudit,
+                new JooqPortfolioValuationSnapshotStore(dsl),
+                () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
+        Instant runAsOf = asOf.plusSeconds(3);
+        missingRun.assess(new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(),
+                "BACKTEST", runScope, runIdentity, "1d", runAsOf,
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY));
+        var runInput = boundary.execute(ignored -> new PersistedStrategyPortfolioContextProvider(
+                portfolioQueries, positionQueries, new JooqActivePositionExitFacts(dsl,
+                        portfolioQueries, positionQueries, missingRun)).load(position.strategyVersionId(),
+                "BTCUSDT", "1d", runAsOf,
+                com.qsp.strategy.domain.context.ExecutionMode.BACKTEST, runScope, "FIXED_PROFIT"))
+                .orElseThrow().positions().getFirst().exitProfit();
+        assertFalse(runInput.qualified());
+        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.AUTHORITY_NOT_READY,
+                runInput.unavailablePrimary());
+        assertEquals(java.util.List.of("PENDING_AUTHORITY"), runInput.sourceReasons());
+
+        SymbolQuoteEvidence missingQuote = symbol -> Optional.empty();
+        var noQuoteAuthority = new PortfolioValuationUseCase(portfolioQueries, positionQueries,
+                trading, marketPrices, feeService, Set.of("TEST_B05_INDEPENDENT_FEE_ISSUER"),
+                missingQuote, Set.of("TEST_B05_INSTRUMENT_ISSUER"), runs,
+                Set.of("TEST_B05_RUN_ISSUER"), sellAudit,
+                new JooqPortfolioValuationSnapshotStore(dsl),
+                () -> Instant.now().truncatedTo(ChronoUnit.MICROS), manager);
+        Instant quoteAsOf = asOf.plusSeconds(4);
+        noQuoteAuthority.assess(new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(),
+                "BACKTEST", runScope, runIdentity, "1d", quoteAsOf,
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY));
+        var quoteInput = boundary.execute(ignored -> new PersistedStrategyPortfolioContextProvider(
+                portfolioQueries, positionQueries, new JooqActivePositionExitFacts(dsl,
+                        portfolioQueries, positionQueries, noQuoteAuthority)).load(position.strategyVersionId(),
+                "BTCUSDT", "1d", quoteAsOf,
+                com.qsp.strategy.domain.context.ExecutionMode.BACKTEST, runScope, "FIXED_PROFIT"))
+                .orElseThrow().positions().getFirst().exitProfit();
+        assertFalse(quoteInput.qualified());
+        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.PNL_NOT_READY,
+                quoteInput.unavailablePrimary());
+        assertTrue(quoteInput.unavailableSecondary().contains(
+                com.qsp.strategy.domain.decision.ReasonCode.QUOTE_PROOF_NOT_READY));
+        assertTrue(quoteInput.sourceReasons().contains("CURRENCY_PROOF_UNAVAILABLE"));
         assertEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
                 .rate(d("21.82"), d("50.10")).compareTo(rate.netProfitRate()));
         assertNotEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
