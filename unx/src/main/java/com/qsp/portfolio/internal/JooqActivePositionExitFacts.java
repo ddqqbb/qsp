@@ -4,6 +4,7 @@ import com.qsp.portfolio.api.ActivePositionExitFacts;
 import com.qsp.portfolio.api.PortfolioQueries;
 import com.qsp.portfolio.api.PortfolioScope;
 import com.qsp.portfolio.api.PortfolioValuationRequest;
+import com.qsp.portfolio.api.PortfolioValuationResult;
 import com.qsp.portfolio.api.PortfolioValuations;
 import com.qsp.portfolio.api.PositionQueries;
 import com.qsp.portfolio.api.PositionQuery;
@@ -106,9 +107,34 @@ public final class JooqActivePositionExitFacts implements ActivePositionExitFact
             var otherRates = valuations.ratesBySnapshotId(ids.get(i));
             if (otherValue.isEmpty() || otherRates.isEmpty()
                     || !otherRates.orElseThrow().positions().equals(rates.orElseThrow().positions())
-                    || otherValue.orElseThrow().portfolioRevision() != ledger.revision())
+                    || !sameValuationContent(value.orElseThrow(), otherValue.orElseThrow()))
                 return Optional.of(new Read(ledger, members, Optional.empty(), Optional.empty(), true));
         }
         return Optional.of(new Read(ledger, members, value, rates, false));
+    }
+
+    private static boolean sameValuationContent(PortfolioValuationResult first,
+            PortfolioValuationResult other) {
+        if (other.portfolioRevision() != first.portfolioRevision()) return false;
+        var request = other.request();
+        if (!first.request().equals(new PortfolioValuationRequest(first.request().snapshotId(),
+                request.portfolioId(), request.executionMode(), request.runScope(),
+                request.runIdentity(), request.marketInterval(), request.valuationAsOf(),
+                request.kind()))) return false;
+        // Capture ID/time are observation identity. Every underlying V021 source fact
+        // must agree before two V022 captures may count as one economic proof.
+        return new PortfolioValuationResult(first.request(), null, first.portfolioRevision(),
+                first.ledgerPortfolio(), first.completeMemberCount(), first.positions(),
+                first.financialReadiness(), first.marketValuationReadiness(),
+                first.portfolioAggregationReadiness(), first.runProof(), first.tradeAuditReasons(),
+                first.realizedPnL(), first.unrealizedPnL(), first.totalPnL(),
+                first.costBasisCapital(), first.equity(), first.capitalUtilization()).equals(
+                new PortfolioValuationResult(first.request(), null, other.portfolioRevision(),
+                        other.ledgerPortfolio(), other.completeMemberCount(), other.positions(),
+                        other.financialReadiness(), other.marketValuationReadiness(),
+                        other.portfolioAggregationReadiness(), other.runProof(),
+                        other.tradeAuditReasons(), other.realizedPnL(), other.unrealizedPnL(),
+                        other.totalPnL(), other.costBasisCapital(), other.equity(),
+                        other.capitalUtilization()));
     }
 }

@@ -134,10 +134,14 @@ public final class StrategyEvaluationOrchestrator {
 
         var scope = SignalStateScope.of(version.strategyVersionId(), event.symbol(), event.interval(),
                 executionMode, runId);
-        var reconstruction = reconstructor.reconstructBefore(version, scope, event.openTime());
-        if (reconstruction == StrategySignalStateReconstructor.Outcome.HISTORY_GAP
-                || reconstruction == StrategySignalStateReconstructor.Outcome.DURABLE_CONFLICT)
-            return new Outcome(strategy.strategyId(), Kind.RECOVERY_BLOCKED, Optional.empty());
+        // The M3 reconstructor is deliberately LIVE-only. Scoped non-LIVE fresh
+        // evaluation uses its own durable Signal State and never asserts Live recovery.
+        if (executionMode == ExecutionMode.LIVE) {
+            var reconstruction = reconstructor.reconstructBefore(version, scope, event.openTime());
+            if (reconstruction == StrategySignalStateReconstructor.Outcome.HISTORY_GAP
+                    || reconstruction == StrategySignalStateReconstructor.Outcome.DURABLE_CONFLICT)
+                return new Outcome(strategy.strategyId(), Kind.RECOVERY_BLOCKED, Optional.empty());
+        }
 
         // Immutable CLOSED history is bounded to the exact target candle by calculator requirements.
         var indicatorContext = history.build(version.strategyVersionId(), event.symbol(), event.interval(),

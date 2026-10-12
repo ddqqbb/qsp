@@ -419,6 +419,29 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(StrategyEvaluationOrchestrator.Kind.REUSED, originAt.apply(4).kind());
         assertEquals(1, evaluations.decisions(first.evaluation().orElseThrow()
                 .evaluation().evaluationId()).size());
+        positions.updatePeak(entry.positionId(), new PositionPeakFact(d("81.5"), d("0.455"),
+                bars.get(4).closeTime().plusSeconds(1),
+                bars.get(4).closeTime().plusSeconds(1)));
+        var otherQualifiedRun = new PortfolioRunIdentityEvidence.Proof(UUID.randomUUID(),
+                "TEST_W08_RUN_ISSUER", new PortfolioScope("BACKTEST", runScope), runIdentity);
+        PortfolioRunIdentityEvidence qualifiedRuns = (scope, identity) ->
+                otherQualifiedRun.scope().equals(scope)
+                        && otherQualifiedRun.runIdentity().equals(identity)
+                        ? Optional.of(otherQualifiedRun) : Optional.empty();
+        var conflictingQualified = new PortfolioValuationUseCase(portfolioQueries,
+                positionQueries, trading, marketPrices, fee,
+                Set.of("TEST_W08_INDEPENDENT_FEE_ISSUER"), quotes,
+                Set.of("TEST_W08_INSTRUMENT_ISSUER"), qualifiedRuns,
+                Set.of("TEST_W08_RUN_ISSUER"), sellAudit, snapshots,
+                () -> T.plusSeconds(100_000), manager);
+        var conflictingQualifiedSnapshot = conflictingQualified.assess(
+                new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(),
+                        "BACKTEST", runScope, runIdentity, "1h", bars.get(4).closeTime(),
+                        PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY));
+        assertEquals(PortfolioValuationResult.Status.READY,
+                conflictingQualifiedSnapshot.portfolioAggregationReadiness().status());
+        assertEquals(StrategyEvaluationOrchestrator.Kind.CONFLICT, originAt.apply(4).kind(),
+                "same Edge with changed qualified run source must not issue a second SELL");
         capture.apply(5);
         originAt.apply(5);
         capture.apply(6);
@@ -441,6 +464,22 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertNotNull(held.evaluation().orElseThrow().decisions().getFirst().evidence()
                 .textFacts().get("profit.sourceHash"));
         assertEquals(StrategyEvaluationOrchestrator.Kind.REUSED, originAt.apply(8).kind());
+        var conflictingRun = new PortfolioRunIdentityEvidence.Proof(UUID.randomUUID(),
+                "TEST_W08_RUN_ISSUER", new PortfolioScope("BACKTEST", runScope), runIdentity);
+        PortfolioRunIdentityEvidence otherRuns = (scope, identity) -> conflictingRun.scope().equals(scope)
+                && conflictingRun.runIdentity().equals(identity)
+                ? Optional.of(conflictingRun) : Optional.empty();
+        var conflictingUnavailable = new PortfolioValuationUseCase(portfolioQueries,
+                positionQueries, trading, marketPrices, fee, Set.of(), quotes,
+                Set.of("TEST_W08_INSTRUMENT_ISSUER"), otherRuns,
+                Set.of("TEST_W08_RUN_ISSUER"), sellAudit, snapshots,
+                () -> T.plusSeconds(100_000), manager);
+        conflictingUnavailable.assess(new PortfolioValuationRequest(UUID.randomUUID(),
+                entry.portfolioId(), "BACKTEST", runScope, runIdentity, "1h",
+                bars.get(8).closeTime(),
+                PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY));
+        assertEquals(StrategyEvaluationOrchestrator.Kind.CONFLICT, originAt.apply(8).kind(),
+                "same-revision V021 source conflict must not be hidden by equal V022 reasons");
         positions.updatePeak(entry.positionId(), new PositionPeakFact(d("82"), d("0.46"),
                 bars.get(8).closeTime(), bars.get(8).closeTime()));
         var unavailableS2 = unavailable.assess(new PortfolioValuationRequest(UUID.randomUUID(),
@@ -452,16 +491,6 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         positions.updatePeak(entry.positionId(), new PositionPeakFact(d("83"), d("0.47"),
                 bars.get(8).closeTime().plusSeconds(1),
                 bars.get(8).closeTime().plusSeconds(1)));
-        var conflictingRun = new PortfolioRunIdentityEvidence.Proof(UUID.randomUUID(),
-                "TEST_W08_RUN_ISSUER", new PortfolioScope("BACKTEST", runScope), runIdentity);
-        PortfolioRunIdentityEvidence otherRuns = (scope, identity) -> conflictingRun.scope().equals(scope)
-                && conflictingRun.runIdentity().equals(identity)
-                ? Optional.of(conflictingRun) : Optional.empty();
-        var conflictingUnavailable = new PortfolioValuationUseCase(portfolioQueries,
-                positionQueries, trading, marketPrices, fee, Set.of(), quotes,
-                Set.of("TEST_W08_INSTRUMENT_ISSUER"), otherRuns,
-                Set.of("TEST_W08_RUN_ISSUER"), sellAudit, snapshots,
-                () -> T.plusSeconds(100_000), manager);
         conflictingUnavailable.assess(new PortfolioValuationRequest(UUID.randomUUID(),
                 entry.portfolioId(), "BACKTEST", runScope, runIdentity, "1h",
                 bars.get(8).closeTime(),
