@@ -333,6 +333,17 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertNull(pendingRate.netProfitRate());
         assertTrue(pendingRate.reasons().contains(
                 PortfolioValuationResult.Reason.INCOMPLETE_EXECUTION_FACTS));
+        var pendingAdapter = new PersistedStrategyPortfolioContextProvider(portfolioQueries,
+                positionQueries, new JooqActivePositionExitFacts(dsl, portfolioQueries,
+                        positionQueries, valuations));
+        var pendingContext = boundary.execute(ignored -> pendingAdapter.load(
+                position.strategyVersionId(), "BTCUSDT", "1d", asOf,
+                com.qsp.strategy.domain.context.ExecutionMode.BACKTEST, runScope, "FIXED_PROFIT"));
+        assertNotNull(pendingContext);
+        assertEquals(1, pendingContext.orElseThrow().positions().size());
+        assertFalse(pendingContext.orElseThrow().positions().getFirst().exitProfit().qualified());
+        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.AUTHORITY_NOT_READY,
+                pendingContext.orElseThrow().positions().getFirst().exitProfit().unavailablePrimary());
 
         Order submitting = observed(exit, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(221),
                 OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
@@ -399,6 +410,31 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 runScope, "FIXED_PROFIT"));
         assertTrue(strategyContext.isPresent(), "qualified active Position must reach Strategy");
         assertEquals(1, strategyContext.orElseThrow().positions().size());
+        var activeTarget = strategyContext.orElseThrow().positions().getFirst();
+        assertTrue(activeTarget.exitProfit().qualified());
+        equal("50.10", activeTarget.exitProfit().originalCost());
+        equal("21.82", activeTarget.exitProfit().fullNetProfit());
+        assertEquals(readyRequest.snapshotId(), activeTarget.exitProfit().sourceIdentity().snapshotId());
+        assertEquals(com.qsp.strategy.domain.decision.DecisionType.SELL,
+                new com.qsp.strategy.domain.runtime.FixedProfitExitPolicy().evaluate(activeTarget,
+                        com.qsp.strategy.domain.signal.SignalEdge.NONE,
+                        new com.qsp.strategy.domain.version.ExitDefinition.FixedProfit(d("0.4")))
+                        .decisionType());
+        assertEquals(com.qsp.strategy.domain.decision.DecisionType.HOLD,
+                new com.qsp.strategy.domain.runtime.FixedProfitExitPolicy().evaluate(activeTarget,
+                        com.qsp.strategy.domain.signal.SignalEdge.NONE,
+                        new com.qsp.strategy.domain.version.ExitDefinition.FixedProfit(d("0.5")))
+                        .decisionType());
+        assertEquals(com.qsp.strategy.domain.decision.DecisionType.SELL,
+                new com.qsp.strategy.domain.runtime.SignalAndProfitExitPolicy().evaluate(activeTarget,
+                        com.qsp.strategy.domain.signal.SignalEdge.SELL_CANDIDATE,
+                        new com.qsp.strategy.domain.version.ExitDefinition.SignalAndProfit(d("0.4")))
+                        .decisionType());
+        assertEquals(com.qsp.strategy.domain.decision.DecisionType.HOLD,
+                new com.qsp.strategy.domain.runtime.SignalAndProfitExitPolicy().evaluate(activeTarget,
+                        com.qsp.strategy.domain.signal.SignalEdge.NONE,
+                        new com.qsp.strategy.domain.version.ExitDefinition.SignalAndProfit(d("0.4")))
+                        .decisionType());
         assertEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy
                 .rate(d("21.82"), d("50.10")).compareTo(rate.netProfitRate()));
         assertNotEquals(0, com.qsp.portfolio.domain.ReturnMathPolicy

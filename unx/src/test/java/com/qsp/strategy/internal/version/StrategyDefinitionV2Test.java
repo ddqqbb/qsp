@@ -33,6 +33,20 @@ class StrategyDefinitionV2Test {
                 Instant.parse("2026-10-12T00:00:00Z"), schema);
     }
 
+    @Test void oldV1FullBytesAndHashRemainFrozenAcrossReaderRoundTrip() {
+        String expected = PREFIX + "{\"mode\":\"FIXED_PROFIT\",\"minProfitRate\":\"0.01\"}"
+                + SUFFIX.replace("\"schemaVersion\":\"v2\"", "\"schemaVersion\":\"v1\"");
+        assertEquals(expected, StrategyCanonicalJson.definition(
+                version(new ExitDefinition.FixedProfit(new BigDecimal("0.01")), "v1"),
+                new StrategyConfig()));
+        assertEquals("8d92718cd08b39bd4d0928a024904f4b20535254433548227ef98bcaddf1b4ea",
+                StrategyCanonicalJson.hash(expected).hex());
+        var parsed = StrategyDefinitionJson.parse(expected);
+        assertEquals("v1", parsed.schemaVersion());
+        assertEquals(expected, StrategyCanonicalJson.definition(
+                version(parsed.exit(), parsed.schemaVersion()), parsed.config()));
+    }
+
     @Test void fixedAndSignalV2ZeroAreExplicitStringsAndV1CannotReinterpretThem() {
         for (var exit : List.<ExitDefinition>of(new ExitDefinition.FixedProfit(BigDecimal.ZERO),
                 new ExitDefinition.SignalAndProfit(BigDecimal.ZERO))) {
@@ -40,6 +54,9 @@ class StrategyDefinitionV2Test {
                     + "\",\"minProfitRate\":\"0\"}" + SUFFIX;
             assertEquals(expected, StrategyCanonicalJson.definition(version(exit, "v2"),
                     new StrategyConfig()));
+            if (exit.mode() == ExitMode.FIXED_PROFIT)
+                assertEquals("d8352060b39a14b54c97fb4e565fb6ba3f7c61be6d6649ecef5b4a4efb5b2e39",
+                        StrategyCanonicalJson.hash(expected).hex());
             var parsed = StrategyDefinitionJson.parse(expected);
             assertEquals("v2", parsed.schemaVersion());
             assertEquals(exit, parsed.exit());

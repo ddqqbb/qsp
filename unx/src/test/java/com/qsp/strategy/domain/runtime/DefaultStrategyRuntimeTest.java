@@ -229,6 +229,39 @@ class DefaultStrategyRuntimeTest {
                 .decisionType());
     }
 
+    @Test void approvedAmountVectorsIncludeEqualityBothSidesAndV2Zero() {
+        var fixed = new ExitDefinition.FixedProfit(new BigDecimal("0.01"));
+        assertEquals(DecisionType.SELL, amountDecision("1", "100", fixed));
+        assertEquals(DecisionType.HOLD,
+                amountDecision("0.9999999999999999995", "100", fixed));
+        assertEquals(DecisionType.SELL,
+                amountDecision("1.0000000000000000005", "100", fixed));
+        var zero = new ExitDefinition.FixedProfit(BigDecimal.ZERO);
+        assertEquals(DecisionType.SELL, amountDecision("0", "100", zero));
+        assertEquals(DecisionType.HOLD, amountDecision("-0.0000000000000000001", "100", zero));
+        assertThrows(IllegalArgumentException.class,
+                () -> ExitProfitInput.qualified(BigDecimal.ZERO, BigDecimal.ONE,
+                        "a".repeat(64), sourceIdentity()));
+        assertThrows(IllegalArgumentException.class,
+                () -> ExitProfitInput.qualified(new BigDecimal("-1"), BigDecimal.ONE,
+                        "a".repeat(64), sourceIdentity()));
+    }
+
+    private DecisionType amountDecision(String profit, String cost, ExitDefinition.FixedProfit policy) {
+        var original = position(1, "0.01", "FIXED_PROFIT", "OPEN");
+        var input = new PositionContext(original.positionId(), original.strategyVersionId(),
+                original.symbol(), original.remainingQuantity(), new BigDecimal(cost),
+                original.averageEntryPrice(), original.entryFeeQuoteValue(), original.openedAt(),
+                original.highestPrice(), original.highestProfitRate(), original.currentNetProfitRate(),
+                original.state(), original.exitMode(), ExitProfitInput.qualified(
+                        new BigDecimal(cost), new BigDecimal(profit), "a".repeat(64), sourceIdentity()));
+        return only(runtime.evaluate(ready(SignalEdge.NONE, List.of(input)),
+                new StrategyVersion(VERSION, STRATEGY, new VersionNumber(1),
+                        StrategyVersionStatus.CANDIDATE, List.of(REQUIRED), SIGNAL_DEFINITION, policy,
+                        CONFIG, Optional.of(HASH), Optional.empty(), CREATOR, OPEN, "v2")))
+                .decisionType();
+    }
+
     @Test void signalAndProfitNeedsFreshSellEdgeAndEligibleProfit() {
         var definition = new ExitDefinition.SignalAndProfit(new BigDecimal("0.01"));
         var eligible = position(1, "0.02", "SIGNAL_AND_PROFIT", "OPEN");

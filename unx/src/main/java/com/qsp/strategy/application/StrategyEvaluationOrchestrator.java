@@ -147,12 +147,8 @@ public final class StrategyEvaluationOrchestrator {
             return saved(strategy, key, config, event, Optional.empty(),
                     () -> skip(ReasonCode.MARKET_DATA_NOT_READY));
         var signalInput = new SignalEvaluationUseCase.Input(signalContext, version.signalDefinition(), scope);
-        return saved(strategy, key, config, event, Optional.of(signalKey), () -> {
-            var available = portfolios.load(version.strategyVersionId(), event.symbol(), event.interval(),
-                    fact.closeTime(), key.executionMode(), key.runScope(),
-                    version.exitDefinition().mode().name());
-            if (available.isEmpty()) return skip(ReasonCode.INVALID_CONTEXT);
-            return signals.evaluateThenCommit(
+        return saved(strategy, key, config, event, Optional.of(signalKey), () ->
+            signals.evaluateThenCommit(
                 signalInput,
                 SignalEvaluationUseCase.Mode.FRESH, signal -> {
                     if (signal.outcome() == SignalAdvanceResult.Outcome.STALE_SIGNAL_EVALUATION
@@ -162,6 +158,10 @@ public final class StrategyEvaluationOrchestrator {
                         throw new StrategyCalculationFailureException(
                                 StrategyCalculationFailureException.Source.SIGNAL,
                                 signal.snapshot().evidence().failure().orElseThrow().name());
+                    var available = portfolios.load(version.strategyVersionId(), event.symbol(),
+                            event.interval(), fact.closeTime(), key.executionMode(), key.runScope(),
+                            version.exitDefinition().mode().name());
+                    if (available.isEmpty()) return skip(ReasonCode.INVALID_CONTEXT);
                     if (signal.snapshot().status() == SignalCalculationStatus.NOT_READY)
                         return signalNotReady(available.orElseThrow());
                     var financial = available.orElseThrow();
@@ -172,18 +172,34 @@ public final class StrategyEvaluationOrchestrator {
                     if (!champion) result = originOnly(result);
                     validator.validate(result.decisions());
                     return result;
-                });
-        }, prior -> reusable(prior, signalInput, version, event, fact, key));
+                }), prior -> reusable(prior, signalInput, version, event, fact, key));
     }
 
     private static StrategyEvaluationResult signalNotReady(StrategyPortfolioContextProvider.Context financial) {
         if (financial.positions().isEmpty()) return skip(ReasonCode.SIGNAL_NOT_READY);
-        return new StrategyEvaluationResult(financial.positions().stream().map(position ->
-                new StrategyDecision(DecisionType.HOLD, position.positionId(), ReasonCode.SIGNAL_NOT_READY,
-                        List.of(), new DecisionEvidence(Map.of(
-                                "position.id", position.positionId().toString(),
-                                "position.state", position.state(),
-                                "signal.proof", "NOT_READY"), Map.of(), Map.of()))).toList());
+        return new StrategyEvaluationResult(financial.positions().stream().map(position -> {
+            var proof = position.exitProfit();
+            var facts = new java.util.TreeMap<String, String>(Map.of(
+                    "position.id", position.positionId().toString(),
+                    "position.state", position.state(), "signal.proof", "NOT_READY"));
+            if (proof.qualified()) {
+                facts.put("profit.sourceHash", proof.sourceHash());
+                facts.put("profit.snapshotId", proof.sourceIdentity().snapshotId().toString());
+                return new StrategyDecision(DecisionType.HOLD, position.positionId(),
+                        ReasonCode.SIGNAL_NOT_READY, List.of(),
+                        new DecisionEvidence(facts, Map.of(), Map.of()));
+            }
+            String codes = String.join(",", proof.sourceReasons());
+            for (int i = 0, part = 0; i < codes.length(); i += 240, part++)
+                facts.put("w07.reasons." + part, codes.substring(i, Math.min(i + 240, codes.length())));
+            var secondary = new java.util.TreeSet<ReasonCode>(java.util.Comparator.comparing(Enum::name));
+            secondary.add(ReasonCode.SIGNAL_NOT_READY);
+            secondary.addAll(proof.unavailableSecondary());
+            if (proof.unavailablePrimary() != ReasonCode.PNL_NOT_READY)
+                secondary.add(proof.unavailablePrimary());
+            return new StrategyDecision(DecisionType.HOLD, position.positionId(), ReasonCode.PNL_NOT_READY,
+                    List.copyOf(secondary), new DecisionEvidence(facts, Map.of(), Map.of()));
+        }).toList());
     }
 
     private static StrategyEvaluationResult originOnly(StrategyEvaluationResult result) {

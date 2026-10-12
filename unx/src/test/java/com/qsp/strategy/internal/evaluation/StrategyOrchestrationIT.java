@@ -203,8 +203,12 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
                     new IndicatorContextBuilder(market, calculators), new DefaultIndicatorEngine(calculators),
                     signalUseCase, reconstructor, new DefaultStrategyRuntime(),
                     (version, symbol, asOf, mode, runScope) -> Optional.empty(), save, clock);
-            assertEquals(StrategyEvaluationOrchestrator.Kind.PORTFOLIO_UNAVAILABLE,
-                    process(unavailable, 8).kind());
+            var missingPortfolio = process(unavailable, 8);
+            assertEquals(StrategyEvaluationOrchestrator.Kind.CREATED, missingPortfolio.kind());
+            assertEquals(StrategyEvaluationStatus.SKIPPED,
+                    missingPortfolio.evaluation().orElseThrow().evaluation().status());
+            assertEquals(ReasonCode.INVALID_CONTEXT,
+                    missingPortfolio.evaluation().orElseThrow().decisions().getFirst().primaryReasonCode());
             var checks = new java.util.concurrent.atomic.AtomicInteger();
             MarketStatusQueryService changing = (symbol, interval) -> Optional.of(new MarketStatusView(
                     symbol, interval, MarketConnectionState.CONNECTED, MarketDataQuality.HEALTHY,
@@ -247,9 +251,9 @@ class StrategyOrchestrationIT extends PostgreSqlIntegrationTestSupport {
 
             assertEquals(StrategyEvaluationOrchestrator.Kind.CREATED, process(orchestrator, 12).kind());
             var stale = process(orchestrator, 8);
-            assertEquals(StrategyEvaluationOrchestrator.Kind.FAILED, stale.kind());
-            assertEquals(StrategyEvaluationFailureCode.INPUT_NOT_READY,
-                    stale.evaluation().orElseThrow().evaluation().failureCode());
+            assertEquals(StrategyEvaluationOrchestrator.Kind.REUSED, stale.kind());
+            assertEquals(StrategyEvaluationStatus.SKIPPED,
+                    stale.evaluation().orElseThrow().evaluation().status());
             assertEquals(T.plus(STEP.multipliedBy(12)), signalRepo.load(scope).orElseThrow().lastAsOf());
             assertEquals(1, published.stream().filter(StrategyDecisionCreatedEvent.class::isInstance).count());
         }

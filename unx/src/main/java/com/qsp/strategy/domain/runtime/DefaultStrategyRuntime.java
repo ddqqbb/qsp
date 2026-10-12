@@ -125,6 +125,8 @@ public final class DefaultStrategyRuntime implements StrategyRuntime {
     }
 
     private static StrategyDecision exitDecision(PositionContext position, SignalEdge edge, StrategyVersion version) {
+        if (!position.exitProfit().qualified())
+            return ExitPolicyDecisions.notReady(position, edge);
         if (!position.state().equals("OPEN") && !position.state().equals("DEEP_HOLD")) {
             return ExitPolicyDecisions.decision(position, edge, DecisionType.HOLD,
                     ReasonCode.POSITION_NOT_SELLABLE, Map.of());

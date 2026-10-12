@@ -107,7 +107,8 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
         if (rate.kind() == PositionNetProfitRateEvidence.Kind.UNAVAILABLE)
             return unavailable(rate.reasons());
         if (rate.kind() != PositionNetProfitRateEvidence.Kind.CURRENT_ESTIMATED_FULL_POSITION
-                || !active(member.state()) || rate.originalAcquisitionCost() == null
+                || !active(member.state()) || member.remainingQuantity().signum() <= 0
+                || rate.originalAcquisitionCost() == null
                 || rate.originalAcquisitionCost().signum() <= 0
                 || rate.originalAcquisitionCost().compareTo(member.acquisitionCost()) != 0
                 || rate.netProfit() == null || financial.totalPositionPnL() == null
@@ -116,10 +117,44 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                 || rate.feeFact() == null || rate.quoteProof() == null || rate.runProof() == null
                 || valuation.ledgerCapturedAt() == null)
             return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
+        var applied = rate.appliedFinancialPnL();
+        var market = rate.marketFact();
+        var fee = rate.feeFact();
+        var request = valuation.request();
+        if (!request.kind().equals(com.qsp.portfolio.api.PortfolioValuationRequest.Kind
+                    .CURRENT_LEDGER_AT_MARKET_BOUNDARY)
+                || !rate.returnPolicyId().equals("QSP-05F-v1.2-RETURN-1")
+                || applied.portfolioRevision() != rates.portfolioRevision()
+                || applied.positionRevision() != member.revision()
+                || applied.acquisitionCost().compareTo(member.acquisitionCost()) != 0
+                || applied.remainingCostBasis().compareTo(member.remainingCostBasis()) != 0
+                || applied.appliedRealizedPnL().compareTo(member.realizedPnL()) != 0
+                || financial.provenRealizedPnL() == null || financial.unrealizedPnL() == null
+                || financial.provenRealizedPnL().compareTo(applied.appliedRealizedPnL()) != 0
+                || rate.netProfit().compareTo(
+                        applied.appliedRealizedPnL().add(financial.unrealizedPnL())) != 0
+                || !market.symbol().equals(member.symbol())
+                || !market.interval().equals(request.marketInterval())
+                || !market.valuationAsOf().equals(request.valuationAsOf())
+                || market.closeTime().isAfter(request.valuationAsOf())
+                || market.firstAcceptedClosedAt().isAfter(request.valuationAsOf())
+                || !fee.marketPriceFact().equals(market)
+                || !fee.strategyVersionId().equals(member.strategyVersionId())
+                || !fee.symbol().equals(member.symbol())
+                || !fee.executionMode().equals(request.executionMode())
+                || !fee.runScope().equals(request.runScope())
+                || !fee.runIdentity().equals(request.runIdentity())
+                || !fee.valuationAsOf().equals(request.valuationAsOf())
+                || !rate.quoteProof().symbol().equals(member.symbol())
+                || !rate.quoteProof().quoteCurrency().equals(
+                        valuation.ledgerPortfolio().accountingCurrency())
+                || !rate.runProof().scope().equals(new PortfolioScope(
+                        request.executionMode(), request.runScope()))
+                || !rate.runProof().runIdentity().equals(request.runIdentity()))
+            return unavailable(List.of(PortfolioValuationResult.Reason.INCONSISTENT_SNAPSHOT));
         // V022 read verifies immutable JSON/hash and NUMERIC; this excludes snapshotId from
         // the semantic source proof while retaining underlying financial/source content.
         String sourceHash = StrategyCanonicalJson.hash(rate.toString()).hex();
-        var request = valuation.request();
         var identity = new ExitSourceIdentity(rates.snapshotId(), rates.portfolioId(),
                 rate.positionRevision(), rates.portfolioRevision(), request.executionMode(),
                 request.runScope(), member.symbol(), request.marketInterval(), rates.valuationAsOf(),
