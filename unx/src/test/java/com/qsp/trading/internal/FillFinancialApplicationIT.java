@@ -471,9 +471,14 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 com.qsp.strategy.domain.context.ExecutionMode.BACKTEST, runScope, "FIXED_PROFIT"))
                 .orElseThrow().positions().getFirst().exitProfit();
         assertFalse(feeInput.qualified());
-        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.FEE_VALUATION_PENDING,
+        // W07 also reports missing unrealized PnL as pending Market when its fee estimate is absent.
+        assertEquals(com.qsp.strategy.domain.decision.ReasonCode.PNL_NOT_READY,
                 feeInput.unavailablePrimary());
-        assertEquals(java.util.List.of("PENDING_EXIT_FEE_ESTIMATE"), feeInput.sourceReasons());
+        assertEquals(java.util.List.of(com.qsp.strategy.domain.decision.ReasonCode.FEE_VALUATION_PENDING,
+                        com.qsp.strategy.domain.decision.ReasonCode.MARKET_VALUATION_NOT_READY),
+                feeInput.unavailableSecondary());
+        assertEquals(java.util.List.of("PENDING_EXIT_FEE_ESTIMATE", "PENDING_MARKET_VALUATION"),
+                feeInput.sourceReasons());
 
         MarketValuationPriceQueryService unavailableMarket = request ->
                 ValuationPriceEvidence.unavailable(request, ValuationPriceEvidence.Reason.NO_ELIGIBLE_CLOSED);

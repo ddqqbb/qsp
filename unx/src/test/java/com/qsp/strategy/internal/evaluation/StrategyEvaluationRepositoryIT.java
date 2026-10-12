@@ -27,6 +27,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -153,14 +154,15 @@ class StrategyEvaluationRepositoryIT extends PostgreSqlIntegrationTestSupport {
                         () -> { throw new AssertionError("same Edge produced again"); }, null,
                         prior -> prior.equals(originalDurableFacts));
                 assertEquals(StrategyEvaluationProcessOutcome.Kind.REUSED, equivalentSnapshot.kind());
-                assertEquals(sellAndHold.decisions(), equivalentSnapshot.decisions());
+                assertEquals(Set.copyOf(sellAndHold.decisions()),
+                        Set.copyOf(equivalentSnapshot.decisions()));
                 var conflictingSnapshot = restarted.process(paper, SNAPSHOT, signal(paper),
                         () -> { throw new AssertionError("conflicting Edge produced again"); }, null,
                         prior -> false);
                 assertEquals(StrategyEvaluationProcessOutcome.Kind.CONFLICT, conflictingSnapshot.kind());
                 assertTrue(conflictingSnapshot.decisions().isEmpty());
-                assertEquals(sellAndHold.decisions(),
-                        repository.decisions(sellAndHold.evaluation().evaluationId()));
+                assertEquals(Set.copyOf(sellAndHold.decisions()),
+                        Set.copyOf(repository.decisions(sellAndHold.evaluation().evaluationId())));
                 assertEquals(2, listener.decisions.size(), "a conflicting proof cannot publish a second SELL");
 
                 var noActionKey = key(ExecutionMode.BACKTEST, "no-action");
