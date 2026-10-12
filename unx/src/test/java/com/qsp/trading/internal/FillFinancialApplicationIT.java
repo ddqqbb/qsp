@@ -202,13 +202,17 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void appliedPartialSellReachesOriginalVersionRuntimeAndDurableDecision() {
-        var clock = (com.qsp.common.time.QspClock) () -> T.plusSeconds(100_000);
+        // V021 CURRENT valuation must be later than the real PostgreSQL commit of
+        // its Market fixture; all simulated CLOSED timestamps stay ordered.
+        Instant marketBase = Instant.now().truncatedTo(ChronoUnit.HOURS)
+                .plus(1, ChronoUnit.HOURS);
+        var clock = (com.qsp.common.time.QspClock) () -> marketBase.plusSeconds(100_000);
         var calculators = IndicatorCalculatorRegistry.production();
         SignalComponentEvaluator evaluator = new SignalComponentEvaluator() {
             @Override public String evaluatorId() { return "test.w08.real.applied.v1"; }
             @Override public SignalScore evaluate(SignalContext context, ComponentDefinition component,
                     List<IndicatorReference> indicators) {
-                int bar = (int) Duration.between(T.plusSeconds(3600),
+                int bar = (int) Duration.between(marketBase,
                         context.asOfKlineOpenTime()).toHours();
                 return new SignalScore(bar == 4 || bar == 6 || bar == 8 || bar == 10
                         ? d("-0.8") : d("0.8"));
@@ -281,7 +285,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
 
         var bars = new ArrayList<MarketKlineView>();
         for (int i = 0; i <= 10; i++) {
-            Instant open = T.plusSeconds(3600L * (i + 1));
+            Instant open = marketBase.plusSeconds(3600L * i);
             Instant close = open.plusSeconds(3600);
             BigDecimal price = i == 6 ? d("70") : d("80");
             var kline = new MarketKline(UUID.randomUUID(), new MarketSymbol("BTCUSDT"),
@@ -298,8 +302,9 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 "TEST_W08_INDEPENDENT_FEE_ISSUER", "test-fixture", UUID.randomUUID(),
                 UUID.randomUUID(), UUID.randomUUID(), "BACKTEST", runScope, runIdentity,
                 origin.strategyVersionId(), "BTCUSDT", "SELL", "USDT", "USDT", "USDT",
-                "QUOTE_PROPORTIONAL", d("0.00125"), T, T.plusSeconds(100_000),
-                T.plusSeconds(240), T.plusSeconds(300));
+                "QUOTE_PROPORTIONAL", d("0.00125"), marketBase.minusSeconds(7200),
+                marketBase.plusSeconds(100_000), marketBase.minusSeconds(3000),
+                marketBase.minusSeconds(2900));
         ExitFeeSourceAuthority attestation = new ExitFeeSourceAuthority() {
             @Override public Optional<ExitFeeSnapshotTerms> preAttestedSnapshot(UUID id) {
                 return terms.sourceFactId().equals(id) ? Optional.of(terms) : Optional.empty();
@@ -310,7 +315,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         };
         var fee = new ExitFeeSnapshotUseCase(attestation,
                 Set.of("TEST_W08_INDEPENDENT_FEE_ISSUER"), new JooqExitFeeSnapshotStore(dsl),
-                marketPrices, () -> T.plusSeconds(301), manager);
+                marketPrices, () -> marketBase.minusSeconds(2800), manager);
         assertEquals(ExitFeeSnapshotFreezes.FreezeResult.Status.FROZEN,
                 fee.freeze(terms.sourceFactId()).status());
         var quote = new SymbolQuoteEvidence.Proof(UUID.randomUUID(),
@@ -329,12 +334,12 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 trading, marketPrices, fee, Set.of("TEST_W08_INDEPENDENT_FEE_ISSUER"),
                 quotes, Set.of("TEST_W08_INSTRUMENT_ISSUER"), runs,
                 Set.of("TEST_W08_RUN_ISSUER"), sellAudit, snapshots,
-                () -> T.plusSeconds(100_000), manager);
+                () -> marketBase.plusSeconds(100_000), manager);
         var unavailable = new PortfolioValuationUseCase(portfolioQueries, positionQueries,
                 trading, marketPrices, fee, Set.of(), quotes,
                 Set.of("TEST_W08_INSTRUMENT_ISSUER"), runs,
                 Set.of("TEST_W08_RUN_ISSUER"), sellAudit, snapshots,
-                () -> T.plusSeconds(100_000), manager);
+                () -> marketBase.plusSeconds(100_000), manager);
         var adapter = new PersistedStrategyPortfolioContextProvider(portfolioQueries,
                 positionQueries, new JooqActivePositionExitFacts(dsl, portfolioQueries,
                         positionQueries, valuations));
@@ -433,7 +438,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 Set.of("TEST_W08_INDEPENDENT_FEE_ISSUER"), quotes,
                 Set.of("TEST_W08_INSTRUMENT_ISSUER"), qualifiedRuns,
                 Set.of("TEST_W08_RUN_ISSUER"), sellAudit, snapshots,
-                () -> T.plusSeconds(100_000), manager);
+                () -> marketBase.plusSeconds(100_000), manager);
         var conflictingQualifiedSnapshot = conflictingQualified.assess(
                 new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(),
                         "BACKTEST", runScope, runIdentity, "1h", bars.get(4).closeTime(),
@@ -473,7 +478,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 positionQueries, trading, marketPrices, fee, Set.of(), quotes,
                 Set.of("TEST_W08_INSTRUMENT_ISSUER"), otherRuns,
                 Set.of("TEST_W08_RUN_ISSUER"), sellAudit, snapshots,
-                () -> T.plusSeconds(100_000), manager);
+                () -> marketBase.plusSeconds(100_000), manager);
         conflictingUnavailable.assess(new PortfolioValuationRequest(UUID.randomUUID(),
                 entry.portfolioId(), "BACKTEST", runScope, runIdentity, "1h",
                 bars.get(8).closeTime(),
