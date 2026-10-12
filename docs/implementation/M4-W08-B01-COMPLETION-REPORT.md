@@ -6,6 +6,8 @@ Authority: [Issue #61](https://github.com/ddqqbb/qsp/issues/61), [Human executio
 
 Entry: independently verified main `0809eb7d369423b3784fa6dc430313c964ef4ba2`, CI #210 backend-quality/frontend-quality SUCCESS; Issue #57/#59 Post-Merge ACCEPTED, INDEX v1.4 / QSP-05F v1.3 / QSP-15G v1.4 Canonical, W07 ACCEPTED, M4/W08 IN_PROGRESS, B02 NOT_STARTED. Dedicated branch: `m4-w08-b01-issue-61`.
 
+State: **COMPLETED_READY_FOR_REVIEW** after implementation HEAD `9a9caef78acc9ff0f6fb0f508281039b47f90947` passed push CI #218; the final documentation/PR HEAD must independently pass both CI triggers before handoff. This status is not Human ACCEPTED.
+
 ## B01 implementation and authority boundary
 
 | Contract | Implementation | Proof |
@@ -21,8 +23,56 @@ No Flyway migration or generated jOOQ change is necessary: existing durable `str
 ## Red-first and verification history
 
 - Red-first active Position test failed against the pre-B01 adapter that returned empty; the bounded read adapter then enabled real PostgreSQL APPLIED facts. CI #211 was expected red. Subsequent #212 found two stale v1-oriented test expectations (`TEST_DEFECT`), corrected without weakening financial assertions. CI #213 found a Signal snapshot FK on a skipped old-version evaluation (`REGRESSION_CAUSED_BY_BATCH`); the Signal audit is now persisted first. CI #214 reached genuine W06/W07 PostgreSQL facts and found the pending V022 test expected only authority when W07 correctly emitted both incomplete execution and pending Market (`TEST_DEFECT`); the assertion now checks deterministic multi-category PNL plus both secondaries and source codes. Failed CI runs remain historical, not acceptance evidence.
+- Push CI #215 had two PostgreSQL test defects: a pending and later ready recapture shared one asOf/revision and correctly conflicted, and a durable-vs-domain decision type comparison was invalid. CI #216 then found two further fixture expectations: durable decision read order is unspecified, and W07 correctly emits both fee and Market pending when a missing fee leaves unrealized PnL absent. Tests now use distinct valuation asOf where appropriate, compare immutable decision sets, and assert the canonical multi-category primary/secondaries and original W07 codes. [Push CI #217](https://github.com/ddqqbb/qsp/actions/runs/38316462984) and [#218](https://github.com/ddqqbb/qsp/actions/runs/38316835451) each passed backend/frontend; #218 covers the added full-member identity/revision check. Both had Surefire 329/329 and Failsafe 240/240 on PostgreSQL 18.6/Flyway V001–V022, jOOQ and architecture checks. #215/#216 failed results remain historical.
 - Java 25 local compilation and focused runtime/version/classification tests passed. `scripts/verify-frontend.sh` passed lint, typecheck, Vitest, Node tests, build and dist integrity. `scripts/check-project-tracking.sh --root .` passed T01–T12. Tracking fixture first failed in the restricted child-process sandbox (`ENVIRONMENT_FAILURE`); one current-user retry passed 21/21. `git diff --check` is required on the final revision.
 - Local Docker/Testcontainers preflight could not access its socket under sandbox and one current-user retry (`ENVIRONMENT_FAILURE`), so local full PostgreSQL/clean-backend cannot be claimed PASS. Exact-head GitHub backend CI runs PostgreSQL/Flyway/jOOQ/architecture/full regression and is the required executable proof. Its result and final push/PR CI are recorded before review, never inferred from an older HEAD.
+
+## Exact changed-file scope
+
+The following paths are the complete Issue #61 branch diff against entry main; no Migration or generated jOOQ path is changed.
+
+| Path | B01 reason |
+|---|---|
+| `PROJECT_STATUS.md` | Completion evidence or append-only project tracking |
+| `docs/implementation/M4-W08-B01-COMPLETION-REPORT.md` | Completion evidence or append-only project tracking |
+| `docs/implementation/MILESTONE-PLAN.md` | Completion evidence or append-only project tracking |
+| `docs/implementation/RISK-REGISTER.md` | Completion evidence or append-only project tracking |
+| `docs/implementation/WORK-QUEUE.md` | Completion evidence or append-only project tracking |
+| `docs/implementation/WORK-UNIT-LOG.md` | Completion evidence or append-only project tracking |
+| `unx/src/main/java/com/qsp/portfolio/api/ActivePositionExitFacts.java` | Typed read-only qualified Portfolio facts port |
+| `unx/src/main/java/com/qsp/portfolio/internal/JooqActivePositionExitFacts.java` | Transactional Portfolio fact reader and bean wiring |
+| `unx/src/main/java/com/qsp/portfolio/internal/PortfolioPersistenceConfiguration.java` | Transactional Portfolio fact reader and bean wiring |
+| `unx/src/main/java/com/qsp/strategy/application/SaveStrategyEvaluationUseCase.java` | Per-origin orchestration, Signal proof and durable evaluation reuse |
+| `unx/src/main/java/com/qsp/strategy/application/SignalEvaluationUseCase.java` | Per-origin orchestration, Signal proof and durable evaluation reuse |
+| `unx/src/main/java/com/qsp/strategy/application/StrategyEvaluationOrchestrator.java` | Per-origin orchestration, Signal proof and durable evaluation reuse |
+| `unx/src/main/java/com/qsp/strategy/application/StrategyEvaluationProcessOutcome.java` | Per-origin orchestration, Signal proof and durable evaluation reuse |
+| `unx/src/main/java/com/qsp/strategy/application/StrategyPortfolioContextProvider.java` | Per-origin orchestration, Signal proof and durable evaluation reuse |
+| `unx/src/main/java/com/qsp/strategy/domain/context/ExitProfitInput.java` | Qualified Position operands and provenance context |
+| `unx/src/main/java/com/qsp/strategy/domain/context/ExitSourceIdentity.java` | Qualified Position operands and provenance context |
+| `unx/src/main/java/com/qsp/strategy/domain/context/PortfolioContext.java` | Qualified Position operands and provenance context |
+| `unx/src/main/java/com/qsp/strategy/domain/context/PositionContext.java` | Qualified Position operands and provenance context |
+| `unx/src/main/java/com/qsp/strategy/domain/decision/ReasonCode.java` | Typed non-READY vocabulary |
+| `unx/src/main/java/com/qsp/strategy/domain/runtime/DefaultStrategyRuntime.java` | Existing pure ExitPolicy/runtime exact B01 qualification |
+| `unx/src/main/java/com/qsp/strategy/domain/runtime/ExitPolicyDecisions.java` | Existing pure ExitPolicy/runtime exact B01 qualification |
+| `unx/src/main/java/com/qsp/strategy/domain/runtime/FixedProfitExitPolicy.java` | Existing pure ExitPolicy/runtime exact B01 qualification |
+| `unx/src/main/java/com/qsp/strategy/domain/runtime/SignalAndProfitExitPolicy.java` | Existing pure ExitPolicy/runtime exact B01 qualification |
+| `unx/src/main/java/com/qsp/strategy/domain/runtime/TrailingProfitExitPolicy.java` | Existing pure ExitPolicy/runtime exact B01 qualification |
+| `unx/src/main/java/com/qsp/strategy/domain/version/ExitDefinition.java` | Frozen v1/v2 definition compatibility |
+| `unx/src/main/java/com/qsp/strategy/domain/version/StrategyCanonicalJson.java` | Frozen v1/v2 definition compatibility |
+| `unx/src/main/java/com/qsp/strategy/domain/version/StrategyVersion.java` | Frozen v1/v2 definition compatibility |
+| `unx/src/main/java/com/qsp/strategy/domain/version/StrategyVersionFactory.java` | Frozen v1/v2 definition compatibility |
+| `unx/src/main/java/com/qsp/strategy/internal/orchestration/PersistedStrategyPortfolioContextProvider.java` | Persisted Position adapter, wiring or classification test |
+| `unx/src/main/java/com/qsp/strategy/internal/orchestration/StrategyOrchestrationConfiguration.java` | Persisted Position adapter, wiring or classification test |
+| `unx/src/main/java/com/qsp/strategy/internal/version/JooqStrategyVersionRepository.java` | Strict v2 read/write and v1 compatibility test |
+| `unx/src/main/java/com/qsp/strategy/internal/version/StrategyDefinitionJson.java` | Strict v2 read/write and v1 compatibility test |
+| `unx/src/test/java/com/qsp/strategy/domain/runtime/DefaultStrategyRuntimeTest.java` | Existing pure ExitPolicy/runtime exact B01 qualification |
+| `unx/src/test/java/com/qsp/strategy/domain/runtime/StrategyRuntimeDeterminismTest.java` | Existing pure ExitPolicy/runtime exact B01 qualification |
+| `unx/src/test/java/com/qsp/strategy/domain/version/StrategyVersionModelTest.java` | Frozen v1/v2 definition compatibility |
+| `unx/src/test/java/com/qsp/strategy/internal/evaluation/StrategyEvaluationRepositoryIT.java` | PostgreSQL origin Signal and durable replay test |
+| `unx/src/test/java/com/qsp/strategy/internal/evaluation/StrategyOrchestrationIT.java` | PostgreSQL origin Signal and durable replay test |
+| `unx/src/test/java/com/qsp/strategy/internal/orchestration/W08UnavailableClassificationTest.java` | Persisted Position adapter, wiring or classification test |
+| `unx/src/test/java/com/qsp/strategy/internal/version/StrategyDefinitionV2Test.java` | Strict v2 read/write and v1 compatibility test |
+| `unx/src/test/java/com/qsp/trading/internal/FillFinancialApplicationIT.java` | Existing W06/W07 real APPLIED PostgreSQL acceptance test only |
 
 ## Limits and handoff
 
