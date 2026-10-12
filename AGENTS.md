@@ -20,7 +20,7 @@ docs/
 Always use these navigation documents first:
 
 ```text
-docs/QSP-INDEX-开发文档索引与Codex实施导航-v1.2.md
+docs/QSP-INDEX-开发文档索引与Codex实施导航-v1.3.md
 docs/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md
 docs/QSP-15B-Codex-Task-Batching与Implementation-Execution-Protocol-v1.0.md
 ```
@@ -40,9 +40,9 @@ INDEX
 
 Development baseline: `docs/QSP-00-开发总基线-v1.0.md`.
 
-The current Canonical specification set is selected by accepted QSP-INDEX v1.2: QSP-05B, QSP-05D and QSP-05F use v1.1, QSP-15G uses v1.2, and all other formal QSP specifications remain v1.0. Historical versions remain stored in `docs/`.
+The current Canonical specification set is selected by accepted QSP-INDEX v1.3: QSP-05B and QSP-05D use v1.1, QSP-05F uses v1.2, QSP-15G uses v1.3, and all other formal QSP specifications remain v1.0. Historical versions remain stored in `docs/`.
 
-Issue #44 / `SPEC-M4-W07-B02-FIN-01` adds candidate QSP-05F v1.2, QSP-15G v1.3 and INDEX v1.3. Human Direction approved the four A/B/C/D financial decisions; original PR #45 review required rework. INDEX v1.2 remains current until new-head Human Re-Review, manual merge and exact-main backend/frontend CI. The candidate does not authorize M4-W07-B02 implementation; absent a verified frozen exit-fee issuer, valuation remains non-READY.
+Issue #44 / `SPEC-M4-W07-B02-FIN-01` was accepted after PR #45 Human Re-Review, manual merge and exact-main backend/frontend CI. Its candidate-version language in the immutable formal files records the historical pre-acceptance state; INDEX v1.3 is now the accepted navigation authority. No production frozen exit-fee issuer is approved, so missing fee evidence remains non-READY.
 
 If formal specifications conflict:
 
