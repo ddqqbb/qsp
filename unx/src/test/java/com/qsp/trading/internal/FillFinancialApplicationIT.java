@@ -541,8 +541,23 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
     }
 
+    @Test void skippedPredecessorBarsCannotInitializeTrailingPeak() throws Exception {
+        trailingPostgreSqlPath(true, false);
+    }
+
+    @Test void unavailableMiddleObservationCannotBeBridgedByLaterReadySources() throws Exception {
+        trailingPostgreSqlPath(false, true);
+    }
+
     @Test void appliedPartialSellFlowsThroughDurableExactPeakToTrailingDecision() throws Exception {
-        Instant marketBase = Instant.parse("2030-01-01T00:00:00Z");
+        trailingPostgreSqlPath(false, false);
+    }
+
+    private void trailingPostgreSqlPath(boolean skippedBeforeFirstPeak,
+            boolean unavailableMiddleObservation) throws Exception {
+        Instant marketBase = skippedBeforeFirstPeak
+                ? Instant.parse("2030-01-01T00:00:00Z")
+                : Instant.parse("2026-10-09T07:00:00Z");
         var clock = (com.qsp.common.time.QspClock) () -> marketBase.plusSeconds(100_000);
         var calculators = IndicatorCalculatorRegistry.production();
         var originVersion = new java.util.concurrent.atomic.AtomicReference<UUID>();
@@ -737,15 +752,43 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 .filter(decision -> entry.positionId().equals(decision.targetPositionId()))
                 .findFirst().orElseThrow();
         assertEquals(DecisionType.HOLD, firstTarget.decisionType(), "first peak has zero drawdown");
-        assertEquals(ReasonCode.PEAK_NOT_READY, firstTarget.primaryReasonCode(),
-                "a qualified current quote cannot certify skipped Position observations since opening");
-        assertEquals(0, ((Number) dsl.fetchValue("""
+        if (skippedBeforeFirstPeak) {
+            assertEquals(ReasonCode.PEAK_NOT_READY, firstTarget.primaryReasonCode(),
+                    "a qualified current quote cannot certify skipped Position observations since opening");
+            assertEquals(0, ((Number) dsl.fetchValue("""
+                    SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
+                    """, entry.positionId())).intValue());
+            assertEquals(0, ((Number) dsl.fetchValue("""
+                    SELECT count(*) FROM portfolio_peak_state WHERE position_id = ?
+                    """, entry.positionId())).intValue());
+            return;
+        }
+        assertEquals(1, ((Number) dsl.fetchValue("""
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue());
         equal("21.82", (BigDecimal) dsl.fetchValue(
                 "SELECT peak_profit FROM portfolio_peak_state WHERE position_id = ?", entry.positionId()));
         equal("50.10", (BigDecimal) dsl.fetchValue(
                 "SELECT peak_cost FROM portfolio_peak_state WHERE position_id = ?", entry.positionId()));
+        if (unavailableMiddleObservation) {
+            currentQuote.set(null);
+            assertNotEquals(PortfolioValuationResult.Status.READY,
+                    capture.apply(4).portfolioAggregationReadiness().status());
+            currentQuote.set(quote);
+            assertEquals(PortfolioValuationResult.Status.READY,
+                    capture.apply(5).portfolioAggregationReadiness().status());
+            var laterOutcome = originAt.apply(5);
+            var laterTarget = laterOutcome.evaluation().orElseThrow().decisions().stream()
+                    .filter(decision -> entry.positionId().equals(decision.targetPositionId()))
+                    .findFirst().orElseThrow();
+            assertEquals(DecisionType.HOLD, laterTarget.decisionType());
+            assertEquals(ReasonCode.PEAK_OUT_OF_ORDER, laterTarget.primaryReasonCode(),
+                    "later READY sources cannot certify the missing bar 4 Position observation");
+            assertEquals(1, ((Number) dsl.fetchValue("""
+                    SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
+                    """, entry.positionId())).intValue());
+            return;
+        }
         assertEquals(PortfolioValuationResult.Status.READY,
                 capture.apply(4).portfolioAggregationReadiness().status());
         var second = originAt.apply(4);
@@ -856,7 +899,8 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue(), "concurrent same-bar claims admit once");
 
-        Order pendingExit = exitOrder(entry, T.plusSeconds(270));
+        Instant pendingStart = bars.get(6).openTime().plusSeconds(1800);
+        Order pendingExit = exitOrder(entry, pendingStart);
         assertEquals("PENDING_EXIT", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
         capture.apply(6);
         var duringExit = originAt.apply(6);
@@ -872,21 +916,22 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue(), "PENDING_EXIT cannot observe Peak");
         var zeroSubmitting = observed(pendingExit, OrderStatus.SUBMITTING, "0", "0",
-                T.plusSeconds(271), OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
+                pendingStart.plusSeconds(1), OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
                 ReconciliationReason.NONE);
         var zeroSubmitted = observed(zeroSubmitting, OrderStatus.SUBMITTED, "0", "0",
-                T.plusSeconds(272), OrderObservation.Provenance.EXTERNAL_ACK,
+                pendingStart.plusSeconds(2), OrderObservation.Provenance.EXTERNAL_ACK,
                 ReconciliationReason.NONE);
         var zeroCancelled = observed(zeroSubmitted, OrderStatus.CANCELLED, "0", "0",
-                T.plusSeconds(273), OrderObservation.Provenance.EXTERNAL_STATUS,
+                bars.get(6).closeTime().plusSeconds(1), OrderObservation.Provenance.EXTERNAL_STATUS,
                 ReconciliationReason.NONE);
         var zeroFinalizer = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
                 applications, settlement, entryFinalizations, authority,
-                () -> T.plusSeconds(280), manager, FillApplicationStageObserver.none());
+                () -> bars.get(6).closeTime().plusSeconds(2), manager,
+                FillApplicationStageObserver.none());
         assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
                 zeroFinalizer.finalizeExitOrder(zeroCancelled.orderId()).status());
         assertEquals("OPEN", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
-        positions.enterDeepHold(entry.positionId(), T.plusSeconds(281));
+        positions.enterDeepHold(entry.positionId(), bars.get(6).closeTime().plusSeconds(3));
         assertEquals("DEEP_HOLD", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
         assertEquals(PortfolioValuationResult.Status.READY,
                 capture.apply(7).portfolioAggregationReadiness().status());

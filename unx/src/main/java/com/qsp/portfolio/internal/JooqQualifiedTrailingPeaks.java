@@ -98,6 +98,8 @@ public final class JooqQualifiedTrailingPeaks implements QualifiedTrailingPeaks 
         if (price.openTime().getNano() != 0 || Math.floorMod(price.openTime().getEpochSecond(), seconds) != 0)
             return refused(Status.NOT_READY);
         long barSequence = Math.floorDiv(price.openTime().getEpochSecond(), seconds);
+        if (target.openedAt() == null || price.closeTime().isBefore(target.openedAt()))
+            return refused(Status.NOT_READY);
         var events = dsl.fetch("""
                 SELECT e.event_sequence, e.fill_id, e.side, e.position_revision, e.portfolio_revision
                   FROM portfolio_applied_event_epoch e WHERE e.position_id = ?
@@ -169,6 +171,9 @@ public final class JooqQualifiedTrailingPeaks implements QualifiedTrailingPeaks 
                     || price.firstAcceptedClosedAt().isBefore(state.get(
                             "last_market_first_accepted_closed_at", OffsetDateTime.class).toInstant()))
                 return refused(Status.OUT_OF_ORDER);
+            if (barSequence > lastBar + 1 && !pendingExitCoversMissingBars(
+                    target.positionId(), lastBar + 1, barSequence, seconds))
+                return refused(Status.OUT_OF_ORDER);
             sameBarNewFinancialEpoch = barSequence == lastBar && sequence > lastEpoch;
             var previousP = state.get("peak_profit", BigDecimal.class);
             var previousC = state.get("peak_cost", BigDecimal.class);
@@ -176,6 +181,15 @@ public final class JooqQualifiedTrailingPeaks implements QualifiedTrailingPeaks 
                 peakProfit = previousP;
                 peakCost = previousC;
             }
+        } else {
+            // The Position cannot have had a qualified P/C before its first
+            // applicable CLOSED boundary. A later first Peak needs proof that
+            // every skipped boundary was in an unresolved exit, not just V023
+            // genesis or Market continuity at the current boundary.
+            long openingBar = Math.floorDiv(target.openedAt().getEpochSecond(), seconds);
+            if (barSequence < openingBar || !pendingExitCoversMissingBars(
+                    target.positionId(), openingBar, barSequence, seconds))
+                return refused(Status.NOT_READY);
         }
         return new Preparation(Status.FRESH, peakProfit, peakCost,
                 new Candidate(semantic, target.positionId(), target.strategyVersionId(),
@@ -264,6 +278,27 @@ public final class JooqQualifiedTrailingPeaks implements QualifiedTrailingPeaks 
                 a.appliedRealizedPnL(), rate.marketFact(), rate.feeFact(), rate.quoteProof(),
                 rate.runProof(), value.provenRealizedPnL(), value.unrealizedPnL(),
                 value.estimatedExitFeeQuote(), value.totalPositionPnL() }));
+    }
+
+    private boolean pendingExitCoversMissingBars(UUID positionId,
+            long fromInclusive, long toExclusive, long intervalSeconds) {
+        long next = fromInclusive;
+        while (next < toExclusive) {
+            Instant boundary = Instant.ofEpochSecond(Math.multiplyExact(next + 1, intervalSeconds));
+            var flows = dsl.fetch("""
+                    SELECT started_at, ended_at FROM position_exit_flow
+                     WHERE position_id = ? AND state = 'CANCELLED'
+                       AND started_at <= ?::timestamptz AND ended_at > ?::timestamptz
+                     ORDER BY started_at LIMIT 2
+                    """, positionId, at(boundary), at(boundary));
+            if (flows.size() != 1) return false;
+            Instant end = flows.getFirst().get("ended_at", OffsetDateTime.class).toInstant();
+            long lastCoveredCloseSecond = end.getEpochSecond() - (end.getNano() == 0 ? 1 : 0);
+            long lastCoveredBar = Math.floorDiv(lastCoveredCloseSecond, intervalSeconds) - 1;
+            if (lastCoveredBar < next) return false;
+            next = Math.min(lastCoveredBar, toExclusive - 1) + 1;
+        }
+        return true;
     }
 
     private static Preparation refused(Status status) { return Preparation.refused(status); }
