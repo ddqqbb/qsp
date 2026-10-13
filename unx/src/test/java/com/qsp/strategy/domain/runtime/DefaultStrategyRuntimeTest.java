@@ -391,6 +391,31 @@ class DefaultStrategyRuntimeTest {
                 ready(SignalEdge.NONE, List.of(pending)), versionV2(definition))).decisionType());
     }
 
+    @Test void v2TrailingRejectsEveryUnqualifiedPeakWithoutSell() {
+        var definition = new ExitDefinition.TrailingProfitV2(BigDecimal.ZERO,
+                new BigDecimal("0.1"), BigDecimal.ZERO, false);
+        var qualifiedProfit = trailing("1", "4", "2", "4");
+        var expected = Map.of(
+                TrailingPeakInput.Status.LEGACY_UNQUALIFIED, ReasonCode.PEAK_LEGACY_UNQUALIFIED,
+                TrailingPeakInput.Status.OUT_OF_ORDER, ReasonCode.PEAK_OUT_OF_ORDER,
+                TrailingPeakInput.Status.REPLAY, ReasonCode.PEAK_OBSERVATION_REPLAY,
+                TrailingPeakInput.Status.CONFLICT, ReasonCode.PEAK_PROOF_CONFLICT,
+                TrailingPeakInput.Status.NOT_READY, ReasonCode.PEAK_NOT_READY);
+        expected.forEach((status, reason) -> {
+            var position = new PositionContext(qualifiedProfit.positionId(),
+                    qualifiedProfit.strategyVersionId(), qualifiedProfit.symbol(),
+                    qualifiedProfit.remainingQuantity(), qualifiedProfit.acquisitionCost(),
+                    qualifiedProfit.averageEntryPrice(), qualifiedProfit.entryFeeQuoteValue(),
+                    qualifiedProfit.openedAt(), qualifiedProfit.highestPrice(),
+                    qualifiedProfit.highestProfitRate(), null, "OPEN", qualifiedProfit.exitMode(),
+                    qualifiedProfit.exitProfit(), TrailingPeakInput.unavailable(status));
+            var decision = only(runtime.evaluate(ready(SignalEdge.SELL_CANDIDATE,
+                    List.of(position)), versionV2(definition)));
+            assertEquals(DecisionType.HOLD, decision.decisionType());
+            assertEquals(reason, decision.primaryReasonCode());
+        });
+    }
+
     private static PositionContext trailing(String profit, String cost, String peakProfit,
             String peakCost) {
         var sample = position(1, "0.01", "TRAILING_PROFIT", "OPEN");
@@ -400,7 +425,8 @@ class DefaultStrategyRuntimeTest {
                 sample.highestProfitRate(), null, sample.state(), sample.exitMode(),
                 ExitProfitInput.qualified(new BigDecimal(cost), new BigDecimal(profit),
                         "a".repeat(64), sourceIdentity()),
-                TrailingPeakInput.fresh(new BigDecimal(peakProfit), new BigDecimal(peakCost)));
+                TrailingPeakInput.fresh(new BigDecimal(peakProfit), new BigDecimal(peakCost),
+                        "a".repeat(64)));
     }
 
     private void assertDecision(StrategyContext input, DecisionType type, ReasonCode reason) {

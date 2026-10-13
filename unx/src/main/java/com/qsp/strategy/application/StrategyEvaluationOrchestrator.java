@@ -301,7 +301,7 @@ public final class StrategyEvaluationOrchestrator {
                 frozen == null ? null : frozen.snapshot().configSnapshotId(), reference);
         if (current.isEmpty()) return false;
         var available = current.orElseThrow();
-        boolean equivalent = matchesPrior(prior, available.positions(), key);
+        boolean equivalent = matchesPrior(prior, available.positions(), key, trailingV2);
         // A later APPLIED partial SELL can advance Portfolio's economic epoch on the
         // same CLOSED bar. Admit only that newly proved Peak observation; the
         // existing StrategyEvaluation/Signal Edge remains consumed and conflicts.
@@ -310,7 +310,8 @@ public final class StrategyEvaluationOrchestrator {
     }
 
     private static boolean matchesPrior(List<DurableStrategyDecision> prior,
-            List<com.qsp.strategy.domain.context.PositionContext> targets, StrategyEvaluationKey key) {
+            List<com.qsp.strategy.domain.context.PositionContext> targets, StrategyEvaluationKey key,
+            boolean requirePeakReplay) {
         var recorded = prior.stream().filter(d -> d.targetPositionId() != null).toList();
         if (recorded.size() != targets.size()) return false;
         for (var decision : recorded) {
@@ -318,6 +319,10 @@ public final class StrategyEvaluationOrchestrator {
                     .findFirst().orElse(null);
             if (position == null || !position.state().equals(
                     decision.evidence().textFacts().get("position.state"))) return false;
+            if (requirePeakReplay && (position.trailingPeak() == null
+                    || position.trailingPeak().status()
+                            != com.qsp.strategy.domain.context.TrailingPeakInput.Status.REPLAY))
+                return false;
             String purpose = decision.evidence().textFacts().get("event.purpose");
             if (purpose == null || !semanticKey(key, position.positionId(), purpose).equals(
                     decision.evidence().textFacts().get("event.semanticKeyHash"))) return false;

@@ -55,7 +55,7 @@ final class ExitPolicyDecisions {
         text.put("profit.proofIdentityHash", proof.sourceIdentity().proofIdentityHash());
         text.put("profit.snapshotId", proof.sourceIdentity().snapshotId().toString());
         text.put("profit.positionRevision", Long.toString(proof.sourceIdentity().positionRevision()));
-        text.put("peak.status", "FRESH");
+        text.put("peak.observationKeyHash", position.trailingPeak().observationKeyHash());
         var decimals = new TreeMap<String, BigDecimal>();
         decimals.put("profit.originalCost", proof.originalCost());
         decimals.put("profit.fullNet", proof.fullNetProfit());

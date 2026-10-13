@@ -97,7 +97,7 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                             exitDefinitionReference, interval);
                     peak = prepared.status() == QualifiedTrailingPeaks.Status.FRESH
                             ? TrailingPeakInput.fresh(prepared.effectivePeakProfit(),
-                                    prepared.effectivePeakCost())
+                                    prepared.effectivePeakCost(), prepared.candidate().semanticKeyHash())
                             : TrailingPeakInput.unavailable(TrailingPeakInput.Status.valueOf(
                                     prepared.status().name()));
                     if (prepared.candidate() != null) {

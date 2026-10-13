@@ -620,7 +620,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 versions.lockStrategy(strategyId).rowVersion());
 
         var bars = new ArrayList<MarketKlineView>();
-        for (int i = 0; i <= 5; i++) {
+        for (int i = 0; i <= 7; i++) {
             Instant open = marketBase.plusSeconds(3600L * i);
             Instant close = open.plusSeconds(3600);
             BigDecimal price = i == 4 ? d("70") : d("80");
@@ -747,6 +747,11 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(original.strategyVersionId(), secondTarget.strategyVersionId());
         equal("50.10", secondTarget.evidence().decimalFacts().get("profit.originalCost"));
         equal("15.8275", secondTarget.evidence().decimalFacts().get("profit.fullNet"));
+        assertEquals(dsl.fetchValue("""
+                SELECT semantic_key_hash FROM portfolio_peak_observation
+                 WHERE position_id = ? AND market_bar_sequence = ?
+                """, entry.positionId(), Math.floorDiv(bars.get(4).openTime().getEpochSecond(), 3600)),
+                secondTarget.evidence().textFacts().get("peak.observationKeyHash"));
         assertEquals(2, ((Number) dsl.fetchValue("""
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue());
@@ -765,7 +770,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                         SELECT * FROM portfolio_peak_observation WHERE position_id = ?
                         ORDER BY recorded_at LIMIT 1
                         """, entry.positionId())), "database semantic uniqueness must reject replay insert");
-        assertThrows(org.springframework.dao.DataAccessException.class, () -> tx(() ->
+        assertThrows(org.jooq.exception.DataAccessException.class, () -> tx(() ->
                 dsl.execute("""
                         UPDATE portfolio_peak_state SET peak_profit = peak_profit - 1
                         WHERE position_id = ?
@@ -839,20 +844,54 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue(), "concurrent same-bar claims admit once");
 
+        Order pendingExit = exitOrder(entry, T.plusSeconds(270));
+        assertEquals("PENDING_EXIT", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
+        capture.apply(6);
+        var duringExit = originAt.apply(6);
+        assertEquals(StrategyEvaluationOrchestrator.Kind.CREATED, duringExit.kind());
+        var pendingTarget = duringExit.evaluation().orElseThrow().decisions().stream()
+                .filter(decision -> entry.positionId().equals(decision.targetPositionId()))
+                .findFirst().orElseThrow();
+        assertEquals(DecisionType.HOLD, pendingTarget.decisionType());
+        assertEquals(4, ((Number) dsl.fetchValue("""
+                SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
+                """, entry.positionId())).intValue(), "PENDING_EXIT cannot observe Peak");
+        var zeroSubmitting = observed(pendingExit, OrderStatus.SUBMITTING, "0", "0",
+                T.plusSeconds(271), OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
+                ReconciliationReason.NONE);
+        var zeroSubmitted = observed(zeroSubmitting, OrderStatus.SUBMITTED, "0", "0",
+                T.plusSeconds(272), OrderObservation.Provenance.EXTERNAL_ACK,
+                ReconciliationReason.NONE);
+        var zeroCancelled = observed(zeroSubmitted, OrderStatus.CANCELLED, "0", "0",
+                T.plusSeconds(273), OrderObservation.Provenance.EXTERNAL_STATUS,
+                ReconciliationReason.NONE);
+        var zeroFinalizer = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> T.plusSeconds(280), manager, FillApplicationStageObserver.none());
+        assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
+                zeroFinalizer.finalizeExitOrder(zeroCancelled.orderId()).status());
+        assertEquals("OPEN", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
+        assertEquals(PortfolioValuationResult.Status.READY,
+                capture.apply(7).portfolioAggregationReadiness().status());
+        assertEquals(StrategyEvaluationOrchestrator.Kind.CREATED, originAt.apply(7).kind());
+        assertEquals(5, ((Number) dsl.fetchValue("""
+                SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
+                """, entry.positionId())).intValue(), "cancelled exit resumes on later qualified bar");
+
         // A changed quote authority proof is not a new economic/Market event.
         currentQuote.set(new SymbolQuoteEvidence.Proof(UUID.randomUUID(),
                 "TEST_W08_INSTRUMENT_ISSUER", "BTCUSDT", "USDT"));
         assertEquals(PortfolioValuationResult.Status.READY,
                 capture.apply(4).portfolioAggregationReadiness().status());
         assertEquals(StrategyEvaluationOrchestrator.Kind.CONFLICT, originAt.apply(4).kind());
-        assertEquals(4, ((Number) dsl.fetchValue("""
+        assertEquals(5, ((Number) dsl.fetchValue("""
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue(), "conflicting source cannot replace Peak");
         currentQuote.set(null);
         assertNotEquals(PortfolioValuationResult.Status.READY,
                 capture.apply(4).portfolioAggregationReadiness().status());
         assertEquals(StrategyEvaluationOrchestrator.Kind.CONFLICT, originAt.apply(4).kind());
-        assertEquals(4, ((Number) dsl.fetchValue("""
+        assertEquals(5, ((Number) dsl.fetchValue("""
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue(), "missing source cannot assert Peak");
     }
