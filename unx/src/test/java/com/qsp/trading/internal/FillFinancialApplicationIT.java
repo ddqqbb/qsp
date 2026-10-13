@@ -737,7 +737,9 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 .filter(decision -> entry.positionId().equals(decision.targetPositionId()))
                 .findFirst().orElseThrow();
         assertEquals(DecisionType.HOLD, firstTarget.decisionType(), "first peak has zero drawdown");
-        assertEquals(1, ((Number) dsl.fetchValue("""
+        assertEquals(ReasonCode.PEAK_NOT_READY, firstTarget.primaryReasonCode(),
+                "a qualified current quote cannot certify skipped Position observations since opening");
+        assertEquals(0, ((Number) dsl.fetchValue("""
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue());
         equal("21.82", (BigDecimal) dsl.fetchValue(
