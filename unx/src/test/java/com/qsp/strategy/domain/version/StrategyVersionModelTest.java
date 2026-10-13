@@ -3,12 +3,14 @@ package com.qsp.strategy.domain.version;
 import com.qsp.strategy.domain.context.StrategyConfig;
 import com.qsp.strategy.domain.context.StrategyConfigSnapshot;
 import com.qsp.strategy.domain.indicator.IndicatorDefinition;
+import com.qsp.strategy.domain.indicator.IndicatorCalculatorRegistry;
 import com.qsp.strategy.domain.indicator.IndicatorParameterValue;
 import com.qsp.strategy.domain.indicator.IndicatorRequirement;
 import com.qsp.strategy.domain.indicator.IndicatorType;
 import com.qsp.strategy.domain.signal.ComponentDefinition;
 import com.qsp.strategy.domain.signal.ComponentKey;
 import com.qsp.strategy.domain.signal.SignalDefinition;
+import com.qsp.strategy.domain.signal.SignalComponentEvaluatorRegistry;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -122,6 +124,104 @@ class StrategyVersionModelTest {
         assertThrows(IllegalArgumentException.class, () -> new Sha256Hash("not-a-hash"));
         assertThrows(IllegalArgumentException.class,
                 () -> new CreatorIdentity(CreatorType.AI_RESEARCH, " "));
+    }
+
+    @Test void legacyTrailingNoOverrideCloneRequiresExplicitV2Definition() {
+        var requirements = List.of(requirement("trend.fast", 9));
+        var source = new StrategyVersion(VERSION_A, STRATEGY_ID, new VersionNumber(1),
+                StrategyVersionStatus.CANDIDATE, requirements, signal(requirements),
+                new ExitDefinition.TrailingProfit(new BigDecimal("0.03"), new BigDecimal("0.01")),
+                SNAPSHOT_A, Optional.of(new Sha256Hash("a".repeat(64))), Optional.empty(),
+                CREATOR, TIME, "v1");
+        var factory = new StrategyVersionFactory(new StrategyValidator(
+                IndicatorCalculatorRegistry.production(), new SignalComponentEvaluatorRegistry(List.of())));
+        var rejected = assertThrows(IllegalArgumentException.class,
+                () -> factory.cloneToDraft(source, VERSION_B, new VersionNumber(2),
+                        UUID.randomUUID(), CREATOR, TIME.plusSeconds(1)));
+        assertEquals("LEGACY_TRAILING_V2_DEFINITION_REQUIRED", rejected.getMessage());
+        assertEquals(LegacyTrailingV2DefinitionRequiredException.CODE,
+                assertInstanceOf(LegacyTrailingV2DefinitionRequiredException.class, rejected).code());
+        assertEquals("v1", source.definitionSchemaVersion());
+        assertInstanceOf(ExitDefinition.TrailingProfit.class, source.exitDefinition());
+    }
+
+    @Test void explicitLegacyTrailingCloneUsesOnlyCallerSuppliedV2Fields() {
+        var requirements = List.of(requirement("trend.fast", 9));
+        var source = new StrategyVersion(VERSION_A, STRATEGY_ID, new VersionNumber(1),
+                StrategyVersionStatus.CANDIDATE, requirements, signal(requirements),
+                new ExitDefinition.TrailingProfit(new BigDecimal("0.03"), new BigDecimal("0.01")),
+                SNAPSHOT_A, Optional.of(new Sha256Hash("a".repeat(64))),
+                Optional.of("frozen-code"), CREATOR, TIME, "v1");
+        var factory = new StrategyVersionFactory(new StrategyValidator(
+                IndicatorCalculatorRegistry.production(), new SignalComponentEvaluatorRegistry(List.of())));
+        var exit = new ExitDefinition.TrailingProfitV2(new BigDecimal("0.04"),
+                new BigDecimal("0.015"), new BigDecimal("0.02"), true);
+        UUID newSnapshot = UUID.randomUUID();
+        var clone = factory.cloneLegacyTrailingToDraft(source, VERSION_B, new VersionNumber(2),
+                newSnapshot, CREATOR, TIME.plusSeconds(1), exit);
+        assertEquals(StrategyVersionStatus.DRAFT, clone.status());
+        assertEquals("v2", clone.definitionSchemaVersion());
+        assertEquals(exit, clone.exitDefinition());
+        assertNotEquals(((ExitDefinition.TrailingProfit) source.exitDefinition()).activationRate(),
+                exit.activationProfitRate());
+        assertNotEquals(((ExitDefinition.TrailingProfit) source.exitDefinition()).drawdownRate(),
+                exit.trailingDrawdownRate());
+        assertEquals(source.indicatorRequirements(), clone.indicatorRequirements());
+        assertEquals(source.signalDefinition(), clone.signalDefinition());
+        assertEquals(source.codeRevision(), clone.codeRevision());
+        assertEquals(newSnapshot, clone.configSnapshotId());
+        assertTrue(clone.definitionHash().isEmpty());
+        assertEquals(StrategyVersionStatus.CANDIDATE, source.status());
+        assertThrows(NullPointerException.class, () -> factory.cloneLegacyTrailingToDraft(source, VERSION_B,
+                new VersionNumber(2), newSnapshot, CREATOR, TIME, null));
+        assertThrows(IllegalArgumentException.class, () -> factory.cloneLegacyTrailingToDraft(source,
+                VERSION_A, new VersionNumber(2), newSnapshot, CREATOR, TIME, exit));
+        assertThrows(IllegalArgumentException.class, () -> factory.cloneLegacyTrailingToDraft(source,
+                VERSION_B, new VersionNumber(1), newSnapshot, CREATOR, TIME, exit));
+        assertThrows(IllegalArgumentException.class, () -> factory.cloneLegacyTrailingToDraft(source,
+                VERSION_B, new VersionNumber(2), SNAPSHOT_A, CREATOR, TIME, exit));
+        var invalidSource = new StrategyVersion(VERSION_A, STRATEGY_ID, new VersionNumber(1),
+                StrategyVersionStatus.DRAFT, requirements, signal(requirements), source.exitDefinition(),
+                SNAPSHOT_A, Optional.empty(), Optional.empty(), CREATOR, TIME, "v1");
+        assertThrows(IllegalArgumentException.class, () -> factory.cloneLegacyTrailingToDraft(invalidSource,
+                VERSION_B, new VersionNumber(2), newSnapshot, CREATOR, TIME, exit));
+        var v2Source = new StrategyVersion(VERSION_A, STRATEGY_ID, new VersionNumber(1),
+                StrategyVersionStatus.CANDIDATE, requirements, signal(requirements), exit,
+                SNAPSHOT_A, Optional.of(new Sha256Hash("a".repeat(64))), Optional.empty(),
+                CREATOR, TIME, "v2");
+        assertThrows(IllegalArgumentException.class, () -> factory.cloneLegacyTrailingToDraft(v2Source,
+                VERSION_B, new VersionNumber(2), newSnapshot, CREATOR, TIME, exit));
+        assertEquals(exit, factory.cloneToDraft(v2Source, VERSION_B, new VersionNumber(2),
+                newSnapshot, CREATOR, TIME).exitDefinition());
+    }
+
+    @Test void ordinaryFixedSignalAndV2TrailingClonesKeepTheirExitDefinitions() {
+        var requirements = List.of(requirement("trend.fast", 9));
+        var factory = new StrategyVersionFactory(new StrategyValidator(
+                IndicatorCalculatorRegistry.production(), new SignalComponentEvaluatorRegistry(List.of())));
+        for (var exit : List.<ExitDefinition>of(
+                new ExitDefinition.FixedProfit(new BigDecimal("0.01")),
+                new ExitDefinition.SignalAndProfit(new BigDecimal("0.02")),
+                new ExitDefinition.TrailingProfitV2(BigDecimal.ZERO, new BigDecimal("0.01"),
+                        BigDecimal.ZERO, false))) {
+            for (String schema : List.of("v1", "v2")) {
+                if (schema.equals("v1") && exit instanceof ExitDefinition.TrailingProfitV2) continue;
+                var source = new StrategyVersion(VERSION_A, STRATEGY_ID, new VersionNumber(1),
+                        StrategyVersionStatus.CANDIDATE, requirements, signal(requirements), exit,
+                        SNAPSHOT_A, Optional.of(new Sha256Hash("a".repeat(64))), Optional.empty(),
+                        CREATOR, TIME, schema);
+                var clone = factory.cloneToDraft(source, VERSION_B, new VersionNumber(2),
+                        UUID.randomUUID(), CREATOR, TIME.plusSeconds(1));
+                assertEquals("v2", clone.definitionSchemaVersion());
+                assertEquals(exit, clone.exitDefinition());
+            }
+        }
+        assertThrows(NullPointerException.class, () -> new ExitDefinition.TrailingProfitV2(
+                null, new BigDecimal("0.01"), BigDecimal.ZERO, false));
+        assertThrows(NullPointerException.class, () -> new ExitDefinition.TrailingProfitV2(
+                BigDecimal.ZERO, new BigDecimal("0.01"), null, false));
+        assertThrows(IllegalArgumentException.class, () -> new ExitDefinition.TrailingProfitV2(
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, false));
     }
 
     private static IndicatorRequirement requirement(String alias, int period) {

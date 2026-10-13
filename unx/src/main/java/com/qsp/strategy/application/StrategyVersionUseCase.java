@@ -104,6 +104,22 @@ public final class StrategyVersionUseCase {
         });
     }
 
+    /** The caller supplies every new v2 Trailing field; no v1 exit parameter is mapped. */
+    public StrategyVersion cloneLegacyTrailingToDraft(UUID sourceId, UUID newVersionId, UUID newSnapshotId,
+            CreatorIdentity creator, ExitDefinition.TrailingProfitV2 explicitExit) {
+        Objects.requireNonNull(explicitExit, "explicitExit");
+        return transactions.execute(ignored -> {
+            var source = repository.loadVersion(sourceId);
+            repository.lockStrategy(source.strategyId());
+            source = repository.loadVersion(sourceId);
+            var draft = factory.cloneLegacyTrailingToDraft(source, newVersionId,
+                    new VersionNumber(repository.nextVersionNumber(source.strategyId())), newSnapshotId,
+                    creator, clock.now(), explicitExit);
+            repository.insertDraft(draft, repository.loadConfig(sourceId));
+            return draft;
+        });
+    }
+
     public void enterShadow(UUID versionId) { transition(versionId, StrategyVersionStatus.SHADOW); }
 
     public void retire(UUID versionId) { transition(versionId, StrategyVersionStatus.RETIRED); }

@@ -31,15 +31,19 @@ import com.qsp.strategy.domain.version.StrategyValidator;
 import com.qsp.strategy.domain.version.StrategyVersionFactory;
 import com.qsp.strategy.domain.version.StrategyVersion;
 import com.qsp.strategy.domain.version.VersionNumber;
+import com.qsp.strategy.domain.version.StrategyCanonicalJson;
 import com.qsp.strategy.domain.version.StrategyVersionStatus;
 import com.qsp.strategy.support.StrategyFixture;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.HexFormat;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import org.jooq.DSLContext;
@@ -54,7 +58,7 @@ class StrategyVersionRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant NOW = Instant.parse("2026-10-05T00:00:00Z");
     private static final CreatorIdentity CREATOR = new CreatorIdentity(CreatorType.HUMAN, "operator");
 
-    @Test void legacyTrailingNoOverrideCloneFailsBeforeAnyPostgreSqlWrite() {
+    @Test void legacyTrailingNoOverrideCloneFailsBeforeAnyPostgreSqlWrite() throws Exception {
         var source = postgresDataSource();
         var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
         var repository = new JooqStrategyVersionRepository(dsl);
@@ -75,6 +79,7 @@ class StrategyVersionRepositoryIT extends PostgreSqlIntegrationTestSupport {
         repository.insertDraft(legacy, new StrategyConfig());
         assertTrue(useCase.freezeCandidate(legacy.strategyVersionId()).validation().valid());
         var frozen = repository.loadVersion(legacy.strategyVersionId());
+        var originalSnapshot = repository.findSnapshot(legacy.strategyVersionId()).orElseThrow();
         String originalJson = dsl.select(STRATEGY_VERSION.DEFINITION_JSON).from(STRATEGY_VERSION)
                 .where(STRATEGY_VERSION.ID.eq(legacy.strategyVersionId()))
                 .fetchOne(STRATEGY_VERSION.DEFINITION_JSON).data();
@@ -90,6 +95,101 @@ class StrategyVersionRepositoryIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(originalJson, dsl.select(STRATEGY_VERSION.DEFINITION_JSON).from(STRATEGY_VERSION)
                 .where(STRATEGY_VERSION.ID.eq(frozen.strategyVersionId()))
                 .fetchOne(STRATEGY_VERSION.DEFINITION_JSON).data());
+
+        var supplied = new ExitDefinition.TrailingProfitV2(new BigDecimal("0.04"),
+                new BigDecimal("0.015"), new BigDecimal("0.02"), true);
+        UUID newSnapshotId = UUID.randomUUID();
+        var draft = useCase.cloneLegacyTrailingToDraft(frozen.strategyVersionId(), cloneId,
+                newSnapshotId, CREATOR, supplied);
+        assertEquals(StrategyVersionStatus.DRAFT, draft.status());
+        assertEquals("v2", draft.definitionSchemaVersion());
+        assertEquals(2, draft.version().value());
+        assertEquals(newSnapshotId, draft.configSnapshotId());
+        assertEquals(supplied, draft.exitDefinition());
+        assertEquals(frozen.indicatorRequirements(), draft.indicatorRequirements());
+        assertEquals(frozen.signalDefinition(), draft.signalDefinition());
+        assertEquals(frozen.codeRevision(), draft.codeRevision());
+        assertEquals(new StrategyConfig(), repository.loadConfig(draft.strategyVersionId()));
+        assertTrue(repository.findSnapshot(draft.strategyVersionId()).isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> useCase.cloneLegacyTrailingToDraft(
+                draft.strategyVersionId(), UUID.randomUUID(), UUID.randomUUID(), CREATOR, supplied));
+        String draftJson = dsl.select(STRATEGY_VERSION.DEFINITION_JSON).from(STRATEGY_VERSION)
+                .where(STRATEGY_VERSION.ID.eq(draft.strategyVersionId()))
+                .fetchOne(STRATEGY_VERSION.DEFINITION_JSON).data();
+        assertEquals("v2", StrategyDefinitionJson.parse(draftJson).schemaVersion());
+        assertEquals(supplied, StrategyDefinitionJson.parse(draftJson).exit());
+        assertFalse(draftJson.contains("\"activationRate\""));
+        assertFalse(draftJson.contains("\"drawdownRate\""));
+
+        var editedExit = new ExitDefinition.TrailingProfitV2(new BigDecimal("0.05"),
+                new BigDecimal("0.02"), new BigDecimal("0.025"), false);
+        var edited = useCase.editDraft(draft.strategyVersionId(), draft.indicatorRequirements(),
+                draft.signalDefinition(), editedExit, new StrategyConfig(), draft.codeRevision());
+        assertEquals(editedExit, repository.loadVersion(edited.strategyVersionId()).exitDefinition());
+        var newFreeze = useCase.freezeCandidate(edited.strategyVersionId());
+        assertTrue(newFreeze.validation().valid(), () -> newFreeze.validation().errors().toString());
+        var newRepository = new JooqStrategyVersionRepository(dsl);
+        var newFrozen = newRepository.loadVersion(edited.strategyVersionId());
+        assertEquals(StrategyVersionStatus.CANDIDATE, newFrozen.status());
+        assertEquals(editedExit, newFrozen.exitDefinition());
+        assertEquals(newFreeze.version().orElseThrow(), newFrozen);
+        assertEquals(newFreeze.snapshot().orElseThrow(),
+                newRepository.findSnapshot(newFrozen.strategyVersionId()).orElseThrow());
+        String storedJson = dsl.select(STRATEGY_VERSION.DEFINITION_JSON).from(STRATEGY_VERSION)
+                .where(STRATEGY_VERSION.ID.eq(newFrozen.strategyVersionId()))
+                .fetchOne(STRATEGY_VERSION.DEFINITION_JSON).data();
+        assertEquals(editedExit, StrategyDefinitionJson.parse(storedJson).exit());
+        String fullJson = StrategyCanonicalJson.definition(newFrozen, new StrategyConfig());
+        String completeHash;
+        try {
+            completeHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(fullJson.getBytes(StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new AssertionError(impossible);
+        }
+        assertEquals(completeHash, newFrozen.definitionHash().orElseThrow().hex());
+        assertEquals(frozen, newRepository.loadVersion(frozen.strategyVersionId()));
+        assertEquals(originalSnapshot, newRepository.findSnapshot(frozen.strategyVersionId()).orElseThrow());
+        assertEquals(originalJson, dsl.select(STRATEGY_VERSION.DEFINITION_JSON).from(STRATEGY_VERSION)
+                .where(STRATEGY_VERSION.ID.eq(frozen.strategyVersionId()))
+                .fetchOne(STRATEGY_VERSION.DEFINITION_JSON).data());
+        assertEquals(2, dsl.fetchCount(STRATEGY_VERSION, STRATEGY_VERSION.STRATEGY_ID.eq(strategyId)));
+        assertEquals(2, dsl.fetchCount(STRATEGY_CONFIG_SNAPSHOT,
+                STRATEGY_CONFIG_SNAPSHOT.STRATEGY_VERSION_ID.in(frozen.strategyVersionId(),
+                        newFrozen.strategyVersionId())));
+
+        assertThrows(NullPointerException.class, () -> useCase.cloneLegacyTrailingToDraft(
+                frozen.strategyVersionId(), UUID.randomUUID(), UUID.randomUUID(), CREATOR, null));
+        assertThrows(IllegalArgumentException.class, () -> useCase.cloneLegacyTrailingToDraft(
+                draft.strategyVersionId(), UUID.randomUUID(), UUID.randomUUID(), CREATOR, supplied));
+        assertThrows(IllegalArgumentException.class, () -> useCase.cloneLegacyTrailingToDraft(
+                frozen.strategyVersionId(), frozen.strategyVersionId(), UUID.randomUUID(), CREATOR, supplied));
+        assertThrows(IllegalArgumentException.class, () -> useCase.cloneLegacyTrailingToDraft(
+                frozen.strategyVersionId(), UUID.randomUUID(), frozen.configSnapshotId(), CREATOR, supplied));
+        assertThrows(NullPointerException.class, () -> useCase.cloneLegacyTrailingToDraft(
+                frozen.strategyVersionId(), UUID.randomUUID(), UUID.randomUUID(), null, supplied));
+        assertThrows(DataAccessException.class, () -> useCase.cloneLegacyTrailingToDraft(
+                frozen.strategyVersionId(), cloneId, UUID.randomUUID(), CREATOR, supplied));
+        assertEquals(2, dsl.fetchCount(STRATEGY_VERSION, STRATEGY_VERSION.STRATEGY_ID.eq(strategyId)));
+
+        var start = new CountDownLatch(1);
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            var a = workers.submit(() -> {
+                start.await();
+                return useCase.cloneLegacyTrailingToDraft(frozen.strategyVersionId(), UUID.randomUUID(),
+                        UUID.randomUUID(), CREATOR, supplied);
+            });
+            var b = workers.submit(() -> {
+                start.await();
+                return useCase.cloneLegacyTrailingToDraft(frozen.strategyVersionId(), UUID.randomUUID(),
+                        UUID.randomUUID(), CREATOR, supplied);
+            });
+            start.countDown();
+            assertEquals(java.util.Set.of(3, 4), java.util.Set.of(
+                    a.get().version().value(), b.get().version().value()));
+        }
+        assertEquals(4, dsl.fetchCount(STRATEGY_VERSION, STRATEGY_VERSION.STRATEGY_ID.eq(strategyId)));
+        assertEquals(frozen, new JooqStrategyVersionRepository(dsl).loadVersion(frozen.strategyVersionId()));
     }
 
     @Test void postgresFreezeCloneLifecycleAndConcurrentChampion() throws Exception {
