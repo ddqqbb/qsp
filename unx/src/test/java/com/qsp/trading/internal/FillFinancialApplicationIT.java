@@ -136,26 +136,30 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         return entryOrder(normalizedQuantity, version, "version");
     }
     private Order entryOrder(String normalizedQuantity, UUID version, String exitReference) {
+        return entryOrderAt(normalizedQuantity, version, exitReference, T);
+    }
+    private Order entryOrderAt(String normalizedQuantity, UUID version,
+            String exitReference, Instant at) {
         UUID portfolio = UUID.randomUUID(), position = UUID.randomUUID();
         portfolios.insert(new PortfolioScope("BACKTEST", "run:" + portfolio),
-                Portfolio.initial(portfolio, new AccountingCurrency("USDT"), d("1000"), T));
+                Portfolio.initial(portfolio, new AccountingCurrency("USDT"), d("1000"), at));
         var intent = intents.insertOrExisting(TradingIntent.create(UUID.randomUUID(), UUID.randomUUID(),
                 portfolio, version, "BTCUSDT", TradingAction.OPEN_POSITION, null,
-                d("100"), null, ExecutionMode.BACKTEST, T));
+                d("100"), null, ExecutionMode.BACKTEST, at));
         var claim = new CapitalClaim(UUID.randomUUID(), portfolio, intent.tradingIntentId(),
-                position, version, "BTCUSDT", exitReference, "USDT", d("100"), T);
+                position, version, "BTCUSDT", exitReference, "USDT", d("100"), at);
         assertEquals(CapitalClaimResult.Status.RESERVED,
                 new CapitalClaimUseCase(claims, ignored -> OptionalInt.of(2)).claim(claim).status());
-        var eligible = intent.eligible(T);
+        var eligible = intent.eligible(at);
         assertTrue(intents.saveRevision(eligible, 0));
-        assertTrue(intents.saveRevision(eligible.reserve(T), 1));
+        assertTrue(intents.saveRevision(eligible.reserve(at), 1));
         var request = ExecutionRequest.prepare(UUID.randomUUID(), intent.tradingIntentId(),
                 portfolio, position, "BTCUSDT", TradingAction.OPEN_POSITION,
                 ExecutionOrderType.MARKET, null, d("100"), d(normalizedQuantity), null,
-                ExecutionMode.BACKTEST, T);
+                ExecutionMode.BACKTEST, at);
         tx(() -> preparation.persistReserved(request));
         return new ExecutionObservationApplicationService(orders, requests, intents, manager)
-                .createFromAdmittedRequest(request.executionRequestId(), UUID.randomUUID(), T);
+                .createFromAdmittedRequest(request.executionRequestId(), UUID.randomUUID(), at);
     }
 
     private Order exitOrder(Order entry) { return exitOrder(entry, T.plusSeconds(210)); }
@@ -535,9 +539,12 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     private Order acknowledged(Order order) {
-        Order submitting = observed(order, OrderStatus.SUBMITTING, "0", "0", T.plusSeconds(3),
+        return acknowledgedAt(order, T);
+    }
+    private Order acknowledgedAt(Order order, Instant at) {
+        Order submitting = observed(order, OrderStatus.SUBMITTING, "0", "0", at.plusSeconds(3),
                 OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE, ReconciliationReason.NONE);
-        return observed(submitting, OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(4),
+        return observed(submitting, OrderStatus.SUBMITTED, "0", "0", at.plusSeconds(4),
                 OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE);
     }
 
@@ -555,9 +562,12 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
 
     private void trailingPostgreSqlPath(boolean skippedBeforeFirstPeak,
             boolean unavailableMiddleObservation) throws Exception {
-        Instant marketBase = skippedBeforeFirstPeak
-                ? Instant.parse("2030-01-01T00:00:00Z")
-                : Instant.parse("2026-10-09T07:00:00Z");
+        // B03/V021 requires the Market commit to precede the requested asOf.
+        // A future aligned fixture keeps the real PostgreSQL commit qualified.
+        Instant marketBase = Instant.now().truncatedTo(ChronoUnit.HOURS)
+                .plus(1, ChronoUnit.HOURS);
+        Instant tradeBase = marketBase.plusSeconds(skippedBeforeFirstPeak ? 0 : 3 * 3600L)
+                .plusNanos(123_456_000);
         var clock = (com.qsp.common.time.QspClock) () -> marketBase.plusSeconds(100_000);
         var calculators = IndicatorCalculatorRegistry.production();
         var originVersion = new java.util.concurrent.atomic.AtomicReference<UUID>();
@@ -577,7 +587,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         var versionUseCase = new StrategyVersionUseCase(versions,
                 new StrategyVersionFactory(new StrategyValidator(calculators, evaluators)), clock, manager);
         UUID strategyId = UUID.randomUUID();
-        versionUseCase.createStrategy(StrategyFixture.active(strategyId, "W08 real Trailing", T));
+        versionUseCase.createStrategy(StrategyFixture.active(strategyId, "W08 real Trailing", tradeBase));
         var indicator = new IndicatorRequirement("trend", IndicatorDefinition.of(IndicatorType.EMA,
                 Map.of("period", new IndicatorParameterValue.IntegerValue(2),
                         "priceField", new IndicatorParameterValue.TokenValue("CLOSE")), "v1"), true);
@@ -596,33 +606,37 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 versions.lockStrategy(strategyId).rowVersion());
         var exitReference = new StrategyExitDefinitionQuery(versions)
                 .referenceForFrozenVersion(original.strategyVersionId()).orElseThrow();
-        Order entry = entryOrder("1", original.strategyVersionId(), exitReference);
-        var apply = service();
-        Fill buy = fill(entry, "w08-trailing-buy", "1", "50", quoteFee("0.10"), T.plusSeconds(1));
+        Order entry = entryOrderAt("1", original.strategyVersionId(), exitReference, tradeBase);
+        var apply = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
+                applications, settlement, entryFinalizations, authority,
+                () -> tradeBase.plusSeconds(200), manager, FillApplicationStageObserver.none());
+        Fill buy = fill(entry, "w08-trailing-buy", "1", "50", quoteFee("0.10"),
+                tradeBase.plusSeconds(1));
         assertEquals(FillFinancialApplicationResult.Status.APPLIED, apply.apply(buy.fillId()).status());
-        var entryFilled = observed(acknowledged(entry), OrderStatus.FILLED, "1", "50",
-                T.plusSeconds(5), OrderObservation.Provenance.EXTERNAL_STATUS,
+        var entryFilled = observed(acknowledgedAt(entry, tradeBase), OrderStatus.FILLED, "1", "50",
+                tradeBase.plusSeconds(5), OrderObservation.Provenance.EXTERNAL_STATUS,
                 ReconciliationReason.NONE);
         assertEquals(EntryOrderFinalizationResult.Status.FINALIZED,
                 apply.finalizeEntryOrder(entryFilled.orderId()).status());
-        Order exit = exitOrder(entry);
+        Order exit = exitOrder(entry, tradeBase.plusSeconds(210));
         Fill sell = fill(exit, "w08-trailing-sell", "0.4", "60", quoteFee("0.02"),
-                T.plusSeconds(211));
+                tradeBase.plusSeconds(211));
         var later = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
                 applications, settlement, entryFinalizations, authority,
-                () -> T.plusSeconds(220), manager, FillApplicationStageObserver.none());
+                () -> tradeBase.plusSeconds(220), manager, FillApplicationStageObserver.none());
         assertEquals(FillFinancialApplicationResult.Status.APPLIED, later.apply(sell.fillId()).status());
         var cancelled = observed(observed(observed(exit, OrderStatus.SUBMITTING, "0", "0",
-                T.plusSeconds(221), OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
-                ReconciliationReason.NONE), OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(222),
+                tradeBase.plusSeconds(221), OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
+                ReconciliationReason.NONE), OrderStatus.SUBMITTED, "0", "0", tradeBase.plusSeconds(222),
                 OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE),
-                OrderStatus.PARTIALLY_FILLED, "0.4", "24", T.plusSeconds(223),
+                OrderStatus.PARTIALLY_FILLED, "0.4", "24", tradeBase.plusSeconds(223),
                 OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
-        cancelled = observed(cancelled, OrderStatus.CANCELLED, "0.4", "24", T.plusSeconds(225),
+        cancelled = observed(cancelled, OrderStatus.CANCELLED, "0.4", "24",
+                tradeBase.plusSeconds(225),
                 OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
         var finalizer = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
                 applications, settlement, entryFinalizations, authority,
-                () -> T.plusSeconds(230), manager, FillApplicationStageObserver.none());
+                () -> tradeBase.plusSeconds(230), manager, FillApplicationStageObserver.none());
         assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
                 finalizer.finalizeExitOrder(cancelled.orderId()).status());
         var position = positionQueries.byPositionId(entry.positionId()).orElseThrow();
@@ -712,7 +726,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                         positionQueries, valuations), peakAuthority);
         MarketStatusQueryService ready = (symbol, interval) -> Optional.of(new MarketStatusView(
                 symbol, interval, MarketConnectionState.CONNECTED, MarketDataQuality.HEALTHY,
-                MarketReadiness.READY, null, null, null, T));
+                MarketReadiness.READY, null, null, null, tradeBase));
         var signalRepo = new JooqSignalRepository(dsl);
         var signalUseCase = new SignalEvaluationUseCase(new DefaultSignalEngine(evaluators),
                 new SignalEdgeDetector(), signalRepo, signalRepo, clock);
@@ -744,8 +758,9 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 new PortfolioValuationRequest(UUID.randomUUID(), entry.portfolioId(), "BACKTEST",
                         runScope, runIdentity, "1h", bars.get(bar).closeTime(),
                         PortfolioValuationRequest.Kind.CURRENT_LEDGER_AT_MARKET_BOUNDARY));
+        var firstValuation = capture.apply(3);
         assertEquals(PortfolioValuationResult.Status.READY,
-                capture.apply(3).portfolioAggregationReadiness().status());
+                firstValuation.portfolioAggregationReadiness().status(), firstValuation::toString);
         var first = originAt.apply(3);
         assertEquals(StrategyEvaluationOrchestrator.Kind.CREATED, first.kind());
         var firstTarget = first.evaluation().orElseThrow().decisions().stream()
@@ -833,22 +848,22 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
 
         // A new APPLIED partial SELL on the same CLOSED bar advances the economic
         // epoch, not the already consumed Strategy Evaluation or Signal Edge.
-        Order nextExit = exitOrder(entry, T.plusSeconds(240));
+        Order nextExit = exitOrder(entry, tradeBase.plusSeconds(240));
         Fill nextSell = fill(nextExit, "w08-trailing-second-sell", "0.2", "70",
-                quoteFee("0.01"), T.plusSeconds(241));
+                quoteFee("0.01"), tradeBase.plusSeconds(241));
         var nextApply = new FillFinancialApplicationUseCase(fills, orders, requests, intents,
                 applications, settlement, entryFinalizations, authority,
-                () -> T.plusSeconds(250), manager, FillApplicationStageObserver.none());
+                () -> tradeBase.plusSeconds(250), manager, FillApplicationStageObserver.none());
         assertEquals(FillFinancialApplicationResult.Status.APPLIED,
                 nextApply.apply(nextSell.fillId()).status());
         var nextCancelled = observed(observed(observed(nextExit, OrderStatus.SUBMITTING, "0", "0",
-                T.plusSeconds(251), OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
-                ReconciliationReason.NONE), OrderStatus.SUBMITTED, "0", "0", T.plusSeconds(252),
+                tradeBase.plusSeconds(251), OrderObservation.Provenance.LOCAL_SUBMISSION_STAGE,
+                ReconciliationReason.NONE), OrderStatus.SUBMITTED, "0", "0", tradeBase.plusSeconds(252),
                 OrderObservation.Provenance.EXTERNAL_ACK, ReconciliationReason.NONE),
-                OrderStatus.PARTIALLY_FILLED, "0.2", "14", T.plusSeconds(253),
+                OrderStatus.PARTIALLY_FILLED, "0.2", "14", tradeBase.plusSeconds(253),
                 OrderObservation.Provenance.EXTERNAL_STATUS, ReconciliationReason.NONE);
         nextCancelled = observed(nextCancelled, OrderStatus.CANCELLED, "0.2", "14",
-                T.plusSeconds(254), OrderObservation.Provenance.EXTERNAL_STATUS,
+                tradeBase.plusSeconds(254), OrderObservation.Provenance.EXTERNAL_STATUS,
                 ReconciliationReason.NONE);
         assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
                 nextApply.finalizeExitOrder(nextCancelled.orderId()).status());
