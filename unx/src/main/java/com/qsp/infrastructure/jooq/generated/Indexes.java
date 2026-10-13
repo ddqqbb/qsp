@@ -14,6 +14,7 @@ import com.qsp.infrastructure.jooq.generated.tables.MarketKline;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeRevocation;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakObservation;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence;
@@ -50,6 +51,7 @@ public class Indexes {
     public static final Index ORDER_RECORD_PORTFOLIO_IDX = Internal.createIndex(DSL.name("order_record_portfolio_idx"), OrderRecord.ORDER_RECORD, new OrderField[] { OrderRecord.ORDER_RECORD.PORTFOLIO_ID, OrderRecord.ORDER_RECORD.CREATED_AT.desc(), OrderRecord.ORDER_RECORD.ID.desc() }, false);
     public static final Index PORTFOLIO_EXIT_FEE_REVOCATION_TARGET_UK = Internal.createIndex(DSL.name("portfolio_exit_fee_revocation_target_uk"), PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION, new OrderField[] { PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION.SNAPSHOT_ID }, true);
     public static final Index PORTFOLIO_EXIT_FEE_SELECTION_IDX = Internal.createIndex(DSL.name("portfolio_exit_fee_selection_idx"), PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT, new OrderField[] { PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT.EXECUTION_MODE, PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT.RUN_SCOPE, PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT.RUN_IDENTITY, PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT.SYMBOL, PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT.EFFECTIVE_FROM, PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT.EFFECTIVE_TO }, false);
+    public static final Index PORTFOLIO_PEAK_OBSERVATION_ORDER_IDX = Internal.createIndex(DSL.name("portfolio_peak_observation_order_idx"), PortfolioPeakObservation.PORTFOLIO_PEAK_OBSERVATION, new OrderField[] { PortfolioPeakObservation.PORTFOLIO_PEAK_OBSERVATION.POSITION_ID, PortfolioPeakObservation.PORTFOLIO_PEAK_OBSERVATION.MARKET_BAR_SEQUENCE, PortfolioPeakObservation.PORTFOLIO_PEAK_OBSERVATION.FINANCIAL_EPOCH_SEQUENCE }, false);
     public static final Index PORTFOLIO_POSITION_HISTORY_IDX = Internal.createIndex(DSL.name("portfolio_position_history_idx"), PortfolioPosition.PORTFOLIO_POSITION, new OrderField[] { PortfolioPosition.PORTFOLIO_POSITION.CREATED_AT.desc(), PortfolioPosition.PORTFOLIO_POSITION.ID.desc() }, false);
     public static final Index PORTFOLIO_POSITION_PORTFOLIO_STATE_IDX = Internal.createIndex(DSL.name("portfolio_position_portfolio_state_idx"), PortfolioPosition.PORTFOLIO_POSITION, new OrderField[] { PortfolioPosition.PORTFOLIO_POSITION.PORTFOLIO_ID, PortfolioPosition.PORTFOLIO_POSITION.STATE }, false);
     public static final Index PORTFOLIO_POSITION_STRATEGY_IDX = Internal.createIndex(DSL.name("portfolio_position_strategy_idx"), PortfolioPosition.PORTFOLIO_POSITION, new OrderField[] { PortfolioPosition.PORTFOLIO_POSITION.STRATEGY_VERSION_ID }, false);

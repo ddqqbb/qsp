@@ -60,7 +60,7 @@ class CapitalReservationConcurrencyIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void migrationRoundTripConstraintsAndExactFinancialIdentity() {
-        assertEquals(22, postgresMigrationsExecuted());
+        assertEquals(23, postgresMigrationsExecuted());
         UUID id = portfolio("PAPER", "paper", "100.123456789012345678901");
         var c = claim(id, UUID.randomUUID(), "0.123456789012345678901");
         var result = useCase(3).claim(c);

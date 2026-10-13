@@ -137,7 +137,7 @@ class ExitFeeSnapshotMigrationIT {
     @Test void disabledCommitTrackingIsNotTreatedAsHistoricalVisibilityProof() throws Exception {
         try (var pg = new PostgreSQLContainer<>("postgres:18.6")) {
             pg.start();
-            assertEquals(22, Flyway.configure().dataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())
+            assertEquals(23, Flyway.configure().dataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())
                     .locations("classpath:db/migration").load().migrate().migrationsExecuted);
             try (var connection = DriverManager.getConnection(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())) {
                 assertFalse(new JooqExitFeeSnapshotStore(DSL.using(connection, SQLDialect.POSTGRES))

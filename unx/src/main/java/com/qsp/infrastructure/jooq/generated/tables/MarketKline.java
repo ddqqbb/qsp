@@ -8,6 +8,7 @@ import com.qsp.infrastructure.jooq.generated.Indexes;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict.MarketKlineClosedConflictPath;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakObservation.PortfolioPeakObservationPath;
 import com.qsp.infrastructure.jooq.generated.tables.StrategyEvaluation.StrategyEvaluationPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.MarketKlineRecord;
 
@@ -178,6 +179,15 @@ public class MarketKline extends TableImpl<MarketKlineRecord> {
             _marketKlineClosedConflict = new MarketKlineClosedConflictPath(this, null, Keys.MARKET_KLINE_CLOSED_CONFLICT__MARKET_KLINE_CLOSED_CONFLICT_KLINE_ID_FKEY.getInverseKey());
 
         return _marketKlineClosedConflict;
+    }
+
+    private transient PortfolioPeakObservationPath _portfolioPeakObservation;
+
+    public PortfolioPeakObservationPath portfolioPeakObservation() {
+        if (_portfolioPeakObservation == null)
+            _portfolioPeakObservation = new PortfolioPeakObservationPath(this, null, Keys.PORTFOLIO_PEAK_OBSERVATION__PORTFOLIO_PEAK_OBSERVATION_MARKET_BAR_ID_FKEY.getInverseKey());
+
+        return _portfolioPeakObservation;
     }
 
     private transient StrategyEvaluationPath _strategyEvaluation;

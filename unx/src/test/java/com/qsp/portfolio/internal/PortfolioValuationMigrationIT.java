@@ -33,7 +33,7 @@ class PortfolioValuationMigrationIT {
                           '2026-10-08T00:00:00Z', '2026-10-08T00:00:00Z')
                         """, oldPortfolio);
                 var upgrade = Flyway.configure().dataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword())
-                        .locations("classpath:db/migration").load();
+                        .locations("classpath:db/migration").target("22").load();
                 assertEquals(2, upgrade.migrate().migrationsExecuted);
                 assertTrue(upgrade.validateWithResult().validationSuccessful);
                 assertEquals(0, upgrade.migrate().migrationsExecuted);
@@ -82,7 +82,7 @@ class PortfolioValuationMigrationIT {
                 oldJson = row.get("original_json", String.class);
             }
             var upgrade = Flyway.configure().dataSource(pg.getJdbcUrl(), pg.getUsername(),
-                    pg.getPassword()).locations("classpath:db/migration").load();
+                    pg.getPassword()).locations("classpath:db/migration").target("22").load();
             assertEquals(1, upgrade.migrate().migrationsExecuted);
             assertTrue(upgrade.validateWithResult().validationSuccessful);
             try (var connection = java.sql.DriverManager.getConnection(pg.getJdbcUrl(),

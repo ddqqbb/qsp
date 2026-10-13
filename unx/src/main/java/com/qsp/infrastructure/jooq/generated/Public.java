@@ -18,9 +18,13 @@ import com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict;
 import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioAppliedEventEpoch;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeConflict;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeRevocation;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakGenesis;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakObservation;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakState;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence;
@@ -84,11 +88,19 @@ public class Public extends SchemaImpl {
 
     public final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
 
+    public final PortfolioAppliedEventEpoch PORTFOLIO_APPLIED_EVENT_EPOCH = PortfolioAppliedEventEpoch.PORTFOLIO_APPLIED_EVENT_EPOCH;
+
     public final PortfolioExitFeeConflict PORTFOLIO_EXIT_FEE_CONFLICT = PortfolioExitFeeConflict.PORTFOLIO_EXIT_FEE_CONFLICT;
 
     public final PortfolioExitFeeRevocation PORTFOLIO_EXIT_FEE_REVOCATION = PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION;
 
     public final PortfolioExitFeeSnapshot PORTFOLIO_EXIT_FEE_SNAPSHOT = PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT;
+
+    public final PortfolioPeakGenesis PORTFOLIO_PEAK_GENESIS = PortfolioPeakGenesis.PORTFOLIO_PEAK_GENESIS;
+
+    public final PortfolioPeakObservation PORTFOLIO_PEAK_OBSERVATION = PortfolioPeakObservation.PORTFOLIO_PEAK_OBSERVATION;
+
+    public final PortfolioPeakState PORTFOLIO_PEAK_STATE = PortfolioPeakState.PORTFOLIO_PEAK_STATE;
 
     public final PortfolioPosition PORTFOLIO_POSITION = PortfolioPosition.PORTFOLIO_POSITION;
 
@@ -153,9 +165,13 @@ public class Public extends SchemaImpl {
             OrderAppliedFillTotals.ORDER_APPLIED_FILL_TOTALS,
             OrderRecord.ORDER_RECORD,
             Portfolio.PORTFOLIO,
+            PortfolioAppliedEventEpoch.PORTFOLIO_APPLIED_EVENT_EPOCH,
             PortfolioExitFeeConflict.PORTFOLIO_EXIT_FEE_CONFLICT,
             PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION,
             PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT,
+            PortfolioPeakGenesis.PORTFOLIO_PEAK_GENESIS,
+            PortfolioPeakObservation.PORTFOLIO_PEAK_OBSERVATION,
+            PortfolioPeakState.PORTFOLIO_PEAK_STATE,
             PortfolioPosition.PORTFOLIO_POSITION,
             PortfolioSnapshot.PORTFOLIO_SNAPSHOT,
             PortfolioValuationEvidence.PORTFOLIO_VALUATION_EVIDENCE,

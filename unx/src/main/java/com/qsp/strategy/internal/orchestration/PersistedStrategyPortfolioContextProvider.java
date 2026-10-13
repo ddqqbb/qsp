@@ -120,8 +120,8 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                 ready ? valuation.equity() : null, ready ? valuation.capitalUtilization() : null,
                 (int) source.members().stream().filter(p -> active(p.state())).count());
         return Optional.of(new Context(targets, context,
-                () -> admissions.forEach(peaks::admit),
-                () -> sameBarFinancialEpochs.forEach(peaks::admit)));
+                () -> { if (peaks != null) admissions.forEach(peaks::admit); },
+                () -> { if (peaks != null) sameBarFinancialEpochs.forEach(peaks::admit); }));
     }
 
     private static boolean active(String state) {

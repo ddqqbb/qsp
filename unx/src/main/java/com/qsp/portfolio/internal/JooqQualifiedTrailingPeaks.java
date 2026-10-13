@@ -209,7 +209,9 @@ public final class JooqQualifiedTrailingPeaks implements QualifiedTrailingPeaks 
                  financial_epoch_hash, snapshot_id, snapshot_content_hash, source_content_hash,
                  source_identity_hash, position_revision, portfolio_revision, original_cost, net_profit,
                  effective_peak_cost, effective_peak_profit, recorded_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz,
+                        ?::timestamptz, ?::timestamptz, ?::timestamptz,
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
                 """, c.semanticKeyHash(), c.positionId(), c.originVersionId(), c.configSnapshotId(),
                 c.exitDefinitionReference(), c.executionMode(), c.runScope(), c.symbol(), c.interval(),
                 c.marketBarId(), c.marketBarSequence(), at(c.marketOpenTime()), at(c.marketCloseTime()),
@@ -226,7 +228,7 @@ public final class JooqQualifiedTrailingPeaks implements QualifiedTrailingPeaks 
                      original_cost, peak_cost, peak_profit, last_market_bar_sequence,
                      last_market_first_accepted_closed_at, last_financial_epoch_sequence,
                      last_observation_key_hash, revision)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz, ?, ?, 1)
                     """, c.positionId(), c.originVersionId(), c.configSnapshotId(),
                     c.exitDefinitionReference(), c.executionMode(), c.runScope(), c.symbol(), c.interval(),
                     c.originalCost(), c.effectivePeakCost(), c.effectivePeakProfit(),
@@ -236,7 +238,7 @@ public final class JooqQualifiedTrailingPeaks implements QualifiedTrailingPeaks 
         } else {
             int count = dsl.execute("""
                     UPDATE portfolio_peak_state SET peak_cost = ?, peak_profit = ?,
-                        last_market_bar_sequence = ?, last_market_first_accepted_closed_at = ?,
+                        last_market_bar_sequence = ?, last_market_first_accepted_closed_at = ?::timestamptz,
                         last_financial_epoch_sequence = ?, last_observation_key_hash = ?,
                         revision = revision + 1
                      WHERE position_id = ? AND revision = ?

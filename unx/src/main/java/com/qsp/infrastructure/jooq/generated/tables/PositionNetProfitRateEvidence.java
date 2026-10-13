@@ -7,6 +7,7 @@ package com.qsp.infrastructure.jooq.generated.tables;
 import com.qsp.infrastructure.jooq.generated.Keys;
 import com.qsp.infrastructure.jooq.generated.Public;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio.PortfolioPath;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakObservation.PortfolioPeakObservationPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence.PortfolioValuationEvidencePath;
 import com.qsp.infrastructure.jooq.generated.tables.PositionNetProfitRateAmount.PositionNetProfitRateAmountPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.PositionNetProfitRateEvidenceRecord;
@@ -149,6 +150,15 @@ public class PositionNetProfitRateEvidence extends TableImpl<PositionNetProfitRa
             _portfolioValuationEvidence = new PortfolioValuationEvidencePath(this, Keys.POSITION_NET_PROFIT_RATE_EVIDENCE__POSITION_NET_PROFIT_RATE_EVIDENCE_SNAPSHOT_ID_FKEY, null);
 
         return _portfolioValuationEvidence;
+    }
+
+    private transient PortfolioPeakObservationPath _portfolioPeakObservation;
+
+    public PortfolioPeakObservationPath portfolioPeakObservation() {
+        if (_portfolioPeakObservation == null)
+            _portfolioPeakObservation = new PortfolioPeakObservationPath(this, null, Keys.PORTFOLIO_PEAK_OBSERVATION__PORTFOLIO_PEAK_OBSERVATION_SNAPSHOT_ID_FKEY.getInverseKey());
+
+        return _portfolioPeakObservation;
     }
 
     private transient PositionNetProfitRateAmountPath _positionNetProfitRateAmount;
