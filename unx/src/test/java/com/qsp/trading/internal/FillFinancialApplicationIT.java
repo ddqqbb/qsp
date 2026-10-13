@@ -820,7 +820,7 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertThrows(IllegalStateException.class, () -> tx(() -> {
             var prepared = adapter.load(original.strategyVersionId(), "BTCUSDT", "1h",
                     bars.get(5).closeTime(), com.qsp.strategy.domain.context.ExecutionMode.BACKTEST,
-                    entry.portfolioId().toString(), "TRAILING_PROFIT",
+                    runScope, "TRAILING_PROFIT",
                     original.configSnapshotId(), exitReference).orElseThrow();
             prepared.admitPeaks().run();
             throw new IllegalStateException("forced post-admission rollback");
@@ -871,12 +871,17 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(ExitOrderFinalizationResult.Status.CANCELLED,
                 zeroFinalizer.finalizeExitOrder(zeroCancelled.orderId()).status());
         assertEquals("OPEN", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
+        positions.enterDeepHold(entry.positionId(), T.plusSeconds(281));
+        assertEquals("DEEP_HOLD", positionQueries.byPositionId(entry.positionId()).orElseThrow().state());
         assertEquals(PortfolioValuationResult.Status.READY,
                 capture.apply(7).portfolioAggregationReadiness().status());
         assertEquals(StrategyEvaluationOrchestrator.Kind.CREATED, originAt.apply(7).kind());
         assertEquals(5, ((Number) dsl.fetchValue("""
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
-                """, entry.positionId())).intValue(), "cancelled exit resumes on later qualified bar");
+                """, entry.positionId())).intValue(),
+                "cancelled exit and DEEP_HOLD resume on a later qualified bar");
+        assertEquals("DEEP_HOLD", positionQueries.byPositionId(entry.positionId()).orElseThrow().state(),
+                "Trailing decision cannot mutate Position lifecycle");
 
         // A changed quote authority proof is not a new economic/Market event.
         currentQuote.set(new SymbolQuoteEvidence.Proof(UUID.randomUUID(),
@@ -894,6 +899,24 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         assertEquals(5, ((Number) dsl.fetchValue("""
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue(), "missing source cannot assert Peak");
+        currentQuote.set(quote);
+        positions.updatePeak(entry.positionId(), new PositionPeakFact(d("90"), d("0.9"),
+                bars.get(7).closeTime(), bars.get(7).closeTime()));
+        capture.apply(7);
+        var legacy = tx(() -> {
+            var read = new JooqActivePositionExitFacts(dsl, portfolioQueries,
+                    positionQueries, valuations).read(new PortfolioScope("BACKTEST", runScope),
+                    "BTCUSDT", "1h", bars.get(7).closeTime()).orElseThrow();
+            return peakAuthority.prepare(read, read.members().stream()
+                    .filter(member -> member.positionId().equals(entry.positionId()))
+                    .findFirst().orElseThrow(), original.configSnapshotId(), exitReference, "1h");
+        });
+        assertEquals(QualifiedTrailingPeaks.Status.LEGACY_UNQUALIFIED, legacy.status());
+        assertEquals(StrategyEvaluationOrchestrator.Kind.CONFLICT, originAt.apply(7).kind());
+        assertEquals(5, ((Number) dsl.fetchValue("""
+                SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
+                """, entry.positionId())).intValue(),
+                "unqualified M3 Peak metadata cannot rewrite qualified observation");
     }
 
     @Test void appliedFillAndTerminalExitProduceRealTradingEvidenceAndB05Ready() {

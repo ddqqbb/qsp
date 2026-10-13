@@ -137,8 +137,31 @@ CREATE TABLE portfolio_peak_state (
 );
 
 CREATE FUNCTION portfolio_peak_state_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE admitted portfolio_peak_observation%ROWTYPE;
 BEGIN
     IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'qualified Peak cannot be deleted'; END IF;
+    SELECT * INTO admitted FROM portfolio_peak_observation
+     WHERE semantic_key_hash = NEW.last_observation_key_hash;
+    IF admitted.semantic_key_hash IS NULL OR
+       admitted.position_id <> NEW.position_id OR
+       admitted.origin_strategy_version_id <> NEW.origin_strategy_version_id OR
+       admitted.config_snapshot_id <> NEW.config_snapshot_id OR
+       admitted.exit_definition_reference <> NEW.exit_definition_reference OR
+       admitted.execution_mode <> NEW.execution_mode OR
+       admitted.run_scope <> NEW.run_scope OR
+       admitted.symbol <> NEW.symbol OR
+       admitted.market_interval <> NEW.market_interval OR
+       admitted.original_cost <> NEW.original_cost OR
+       admitted.effective_peak_cost <> NEW.peak_cost OR
+       admitted.effective_peak_profit <> NEW.peak_profit OR
+       admitted.market_bar_sequence <> NEW.last_market_bar_sequence OR
+       admitted.market_first_accepted_closed_at <> NEW.last_market_first_accepted_closed_at OR
+       admitted.financial_epoch_sequence <> NEW.last_financial_epoch_sequence THEN
+        RAISE EXCEPTION 'qualified Peak state lacks matching admitted observation';
+    END IF;
+    IF TG_OP = 'INSERT' AND NEW.revision <> 1 THEN
+        RAISE EXCEPTION 'qualified Peak state must start at revision one';
+    END IF;
     IF TG_OP = 'UPDATE' AND (
         OLD.position_id <> NEW.position_id OR
         OLD.origin_strategy_version_id <> NEW.origin_strategy_version_id OR
@@ -158,5 +181,5 @@ BEGIN
     END IF;
     RETURN NEW;
 END $$;
-CREATE TRIGGER portfolio_peak_state_write_guard BEFORE UPDATE OR DELETE ON portfolio_peak_state
+CREATE TRIGGER portfolio_peak_state_write_guard BEFORE INSERT OR UPDATE OR DELETE ON portfolio_peak_state
     FOR EACH ROW EXECUTE FUNCTION portfolio_peak_state_guard();
