@@ -2,6 +2,7 @@ package com.qsp.strategy.application;
 
 import com.qsp.common.time.QspClock;
 import com.qsp.market.api.*;
+import com.qsp.strategy.api.StrategyExitDefinitions;
 import com.qsp.strategy.domain.context.*;
 import com.qsp.strategy.domain.decision.*;
 import com.qsp.strategy.domain.indicator.*;
@@ -31,6 +32,7 @@ public final class StrategyEvaluationOrchestrator {
     private final SignalEvaluationUseCase signals;
     private final StrategySignalStateReconstructor reconstructor;
     private final StrategyRuntime runtime;
+    private final StrategyExitDefinitions exitDefinitions;
     private final StrategyPortfolioContextProvider portfolios;
     private final SaveStrategyEvaluationUseCase evaluations;
     private final QspClock clock;
@@ -45,7 +47,7 @@ public final class StrategyEvaluationOrchestrator {
             StrategyRuntime runtime, StrategyPortfolioContextProvider portfolios,
             SaveStrategyEvaluationUseCase evaluations, QspClock clock) {
         this(market, marketStatus, versions, versionUseCase, history, indicators, signals,
-                reconstructor, runtime, portfolios, evaluations, clock, ExecutionMode.LIVE, null);
+                reconstructor, runtime, portfolios, evaluations, clock, ExecutionMode.LIVE, null, null);
     }
 
     public StrategyEvaluationOrchestrator(MarketQueryService market, MarketStatusQueryService marketStatus,
@@ -55,6 +57,17 @@ public final class StrategyEvaluationOrchestrator {
             StrategyRuntime runtime, StrategyPortfolioContextProvider portfolios,
             SaveStrategyEvaluationUseCase evaluations, QspClock clock,
             ExecutionMode executionMode, String runId) {
+        this(market, marketStatus, versions, versionUseCase, history, indicators, signals,
+                reconstructor, runtime, portfolios, evaluations, clock, executionMode, runId, null);
+    }
+
+    public StrategyEvaluationOrchestrator(MarketQueryService market, MarketStatusQueryService marketStatus,
+            StrategyVersionRepository versions, StrategyVersionUseCase versionUseCase,
+            IndicatorContextBuilder history, IndicatorEngine indicators, SignalEvaluationUseCase signals,
+            StrategySignalStateReconstructor reconstructor,
+            StrategyRuntime runtime, StrategyPortfolioContextProvider portfolios,
+            SaveStrategyEvaluationUseCase evaluations, QspClock clock,
+            ExecutionMode executionMode, String runId, StrategyExitDefinitions exitDefinitions) {
         this.market = Objects.requireNonNull(market);
         this.marketStatus = Objects.requireNonNull(marketStatus);
         this.versions = Objects.requireNonNull(versions);
@@ -64,6 +77,7 @@ public final class StrategyEvaluationOrchestrator {
         this.signals = Objects.requireNonNull(signals);
         this.reconstructor = Objects.requireNonNull(reconstructor);
         this.runtime = Objects.requireNonNull(runtime);
+        this.exitDefinitions = exitDefinitions;
         this.portfolios = Objects.requireNonNull(portfolios);
         this.evaluations = Objects.requireNonNull(evaluations);
         this.clock = Objects.requireNonNull(clock);
@@ -168,7 +182,11 @@ public final class StrategyEvaluationOrchestrator {
             return saved(strategy, key, config, event, Optional.empty(),
                     () -> skip(ReasonCode.MARKET_DATA_NOT_READY));
         var signalInput = new SignalEvaluationUseCase.Input(signalContext, version.signalDefinition(), scope);
-        return saved(strategy, key, config, event, Optional.of(signalKey), () ->
+        String expectedExitReference = version.exitDefinition() instanceof ExitDefinition.TrailingProfitV2
+                && exitDefinitions != null
+                ? exitDefinitions.referenceForFrozenVersion(version.strategyVersionId()).orElse(null)
+                : null;
+        return savedPrepared(strategy, key, config, event, Optional.of(signalKey), () ->
             signals.evaluateThenCommit(
                 signalInput,
                 SignalEvaluationUseCase.Mode.FRESH, signal -> {
@@ -181,11 +199,12 @@ public final class StrategyEvaluationOrchestrator {
                                 signal.snapshot().evidence().failure().orElseThrow().name());
                     var available = portfolios.load(version.strategyVersionId(), event.symbol(),
                             event.interval(), fact.closeTime(), key.executionMode(), key.runScope(),
-                            version.exitDefinition().mode().name());
-                    if (available.isEmpty()) return skip(ReasonCode.INVALID_CONTEXT);
+                            version.exitDefinition().mode().name(), config.configSnapshotId(),
+                            expectedExitReference);
+                    if (available.isEmpty()) return prepared(skip(ReasonCode.INVALID_CONTEXT));
                     if (signal.snapshot().status() == SignalCalculationStatus.NOT_READY)
-                        return bindEventIdentity(signalNotReady(available.orElseThrow()), key,
-                                SignalEdge.NONE, version.exitDefinition().mode());
+                        return prepared(bindEventIdentity(signalNotReady(available.orElseThrow()), key,
+                                SignalEdge.NONE, version.exitDefinition()));
                     var financial = available.orElseThrow();
                     var context = new StrategyContext(marketSnapshot, indicator, signal.snapshot(),
                             financial.positions(), financial.portfolio(), config, Optional.empty(),
@@ -193,9 +212,10 @@ public final class StrategyEvaluationOrchestrator {
                     var result = runtime.evaluate(context, version);
                     if (!champion) result = originOnly(result);
                     result = bindEventIdentity(result, key,
-                            signal.snapshot().signalEdge().orElseThrow(), version.exitDefinition().mode());
+                            signal.snapshot().signalEdge().orElseThrow(), version.exitDefinition());
                     validator.validate(result.decisions());
-                    return result;
+                    return new SaveStrategyEvaluationUseCase.PreparedResult(result,
+                            financial.admitPeaks());
                 }), prior -> reusable(prior, signalInput, version, event, fact, key));
     }
 
@@ -243,11 +263,14 @@ public final class StrategyEvaluationOrchestrator {
 
     private static StrategyEvaluationResult bindEventIdentity(StrategyEvaluationResult result,
             StrategyEvaluationKey key, SignalEdge edge,
-            com.qsp.strategy.domain.version.ExitMode exitMode) {
+            ExitDefinition exitDefinition) {
         return new StrategyEvaluationResult(result.decisions().stream().map(decision -> {
             if (decision.targetPositionId() == null) return decision;
             String purpose = edge == SignalEdge.SELL_CANDIDATE
-                    && exitMode == com.qsp.strategy.domain.version.ExitMode.SIGNAL_AND_PROFIT
+                    && (exitDefinition.mode() == ExitMode.SIGNAL_AND_PROFIT
+                        || exitDefinition instanceof ExitDefinition.TrailingProfitV2 trailing
+                            && trailing.requireSellSignal()
+                            && decision.decisionType() == DecisionType.SELL)
                     ? "SELL_CANDIDATE_CONSUMPTION" : "POSITION_EXIT_EVALUATION";
             var text = new java.util.TreeMap<>(decision.evidence().textFacts());
             text.put("event.purpose", purpose);
@@ -269,11 +292,27 @@ public final class StrategyEvaluationOrchestrator {
             SignalEvaluationUseCase.Input signalInput, StrategyVersion version,
             KlineClosedEvent event, MarketKlineView fact, StrategyEvaluationKey key) {
         if (!signals.matchesCommitted(signalInput)) return false;
+        boolean trailingV2 = version.exitDefinition() instanceof ExitDefinition.TrailingProfitV2;
+        var frozen = trailingV2 ? versionUseCase.resolveFrozen(version.strategyVersionId()) : null;
+        String reference = trailingV2 && exitDefinitions != null
+                ? exitDefinitions.referenceForFrozenVersion(version.strategyVersionId()).orElse(null) : null;
         var current = portfolios.load(version.strategyVersionId(), event.symbol(), event.interval(),
                 fact.closeTime(), key.executionMode(), key.runScope(),
-                version.exitDefinition().mode().name());
+                version.exitDefinition().mode().name(),
+                frozen == null ? null : frozen.snapshot().configSnapshotId(), reference);
         if (current.isEmpty()) return false;
-        var targets = current.orElseThrow().positions();
+        var available = current.orElseThrow();
+        boolean equivalent = matchesPrior(prior, available.positions(), key, trailingV2);
+        // A later APPLIED partial SELL can advance Portfolio's economic epoch on the
+        // same CLOSED bar. Admit only that newly proved Peak observation; the
+        // existing StrategyEvaluation/Signal Edge remains consumed and conflicts.
+        if (!equivalent && trailingV2) available.admitSameBarNewFinancialEpoch().run();
+        return equivalent;
+    }
+
+    private static boolean matchesPrior(List<DurableStrategyDecision> prior,
+            List<com.qsp.strategy.domain.context.PositionContext> targets, StrategyEvaluationKey key,
+            boolean requirePeakReplay) {
         var recorded = prior.stream().filter(d -> d.targetPositionId() != null).toList();
         if (recorded.size() != targets.size()) return false;
         for (var decision : recorded) {
@@ -281,6 +320,10 @@ public final class StrategyEvaluationOrchestrator {
                     .findFirst().orElse(null);
             if (position == null || !position.state().equals(
                     decision.evidence().textFacts().get("position.state"))) return false;
+            if (requirePeakReplay && (position.trailingPeak() == null
+                    || position.trailingPeak().status()
+                            != com.qsp.strategy.domain.context.TrailingPeakInput.Status.REPLAY))
+                return false;
             String purpose = decision.evidence().textFacts().get("event.purpose");
             if (purpose == null || !semanticKey(key, position.positionId(), purpose).equals(
                     decision.evidence().textFacts().get("event.semanticKeyHash"))) return false;
@@ -348,6 +391,27 @@ public final class StrategyEvaluationOrchestrator {
             case FAILED -> Kind.FAILED;
         };
         return new Outcome(strategy.strategyId(), kind, Optional.of(result));
+    }
+
+    private Outcome savedPrepared(Strategy strategy, StrategyEvaluationKey key,
+            StrategyConfigSnapshot config, KlineClosedEvent event,
+            Optional<SignalEvaluationKey> signalKey,
+            java.util.function.Supplier<SaveStrategyEvaluationUseCase.PreparedResult> producer,
+            java.util.function.Predicate<List<DurableStrategyDecision>> reuseProof) {
+        var result = evaluations.processPrepared(key, config.configSnapshotId(), signalKey,
+                producer, event.correlationId(), reuseProof);
+        Kind kind = switch (result.kind()) {
+            case CREATED -> Kind.CREATED;
+            case REUSED -> Kind.REUSED;
+            case CONFLICT -> Kind.CONFLICT;
+            case IN_PROGRESS -> Kind.IN_PROGRESS;
+            case FAILED -> Kind.FAILED;
+        };
+        return new Outcome(strategy.strategyId(), kind, Optional.of(result));
+    }
+
+    private static SaveStrategyEvaluationUseCase.PreparedResult prepared(StrategyEvaluationResult result) {
+        return new SaveStrategyEvaluationUseCase.PreparedResult(result, () -> {});
     }
 
     private static StrategyEvaluationResult skip(ReasonCode reason) {

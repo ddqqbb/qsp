@@ -337,6 +337,102 @@ class DefaultStrategyRuntimeTest {
         assertEquals(0, active.highestProfitRate().compareTo(new BigDecimal("0.015")));
     }
 
+    @Test void v2TrailingUsesExactEffectiveFractionsAndIndependentSignalRequirement() {
+        var definition = new ExitDefinition.TrailingProfitV2(BigDecimal.ZERO,
+                new BigDecimal("0.0000000000000000001"), BigDecimal.ZERO, false);
+        var atEquality = trailing("0.9999999999999999997", "3", "1", "3");
+        var below = trailing("0.99999999999999999985", "3", "1", "3");
+        assertEquals(DecisionType.SELL, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(atEquality)), versionV2(definition))).decisionType());
+        assertEquals(DecisionType.HOLD, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(below)), versionV2(definition))).decisionType());
+        assertEquals(DecisionType.HOLD, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(trailing("1", "3", "1", "3"))),
+                versionV2(definition))).decisionType(), "new exact peak has zero drawdown");
+
+        var signalRequired = new ExitDefinition.TrailingProfitV2(BigDecimal.ZERO,
+                new BigDecimal("0.0000000000000000001"), BigDecimal.ZERO, true);
+        assertEquals(DecisionType.HOLD, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(atEquality)), versionV2(signalRequired))).decisionType());
+        assertEquals(DecisionType.SELL, only(runtime.evaluate(
+                ready(SignalEdge.SELL_CANDIDATE, List.of(atEquality)), versionV2(signalRequired))).decisionType());
+    }
+
+    @Test void v2TrailingHonorsActivationMinimumAndStateAtExactBoundaries() {
+        var definition = new ExitDefinition.TrailingProfitV2(new BigDecimal("0.5"),
+                new BigDecimal("0.25"), new BigDecimal("0.25"), false);
+        assertEquals(ReasonCode.TRAILING_DRAWDOWN_NOT_REACHED, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(trailing("2", "4", "2", "4"))),
+                versionV2(definition))).primaryReasonCode(),
+                "current activation equality establishes a peak with zero drawdown");
+        var equality = trailing("1", "4", "2", "4");
+        assertEquals(ReasonCode.TRAILING_STOP_TRIGGERED, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(equality)), versionV2(definition))).primaryReasonCode());
+        assertEquals(ReasonCode.TRAILING_NOT_ACTIVATED, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(trailing("1", "4", "1.9999999999999999999", "4"))),
+                versionV2(definition))).primaryReasonCode());
+        assertEquals(ReasonCode.TRAILING_MINIMUM_NOT_REACHED, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(trailing("0.9999999999999999999", "4", "2", "4"))),
+                versionV2(definition))).primaryReasonCode());
+        var differentDenominators = new ExitDefinition.TrailingProfitV2(BigDecimal.ZERO,
+                new BigDecimal("0.08"), BigDecimal.ZERO, false);
+        assertEquals(DecisionType.SELL, only(runtime.evaluate(ready(SignalEdge.NONE,
+                List.of(trailing("1", "4", "1", "3"))),
+                versionV2(differentDenominators))).decisionType());
+        var deepHold = new PositionContext(equality.positionId(), equality.strategyVersionId(),
+                equality.symbol(), equality.remainingQuantity(), equality.acquisitionCost(),
+                equality.averageEntryPrice(), equality.entryFeeQuoteValue(), equality.openedAt(),
+                equality.highestPrice(), equality.highestProfitRate(), null, "DEEP_HOLD",
+                equality.exitMode(), equality.exitProfit(), equality.trailingPeak());
+        assertEquals(DecisionType.SELL, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(deepHold)), versionV2(definition))).decisionType());
+        var pending = new PositionContext(equality.positionId(), equality.strategyVersionId(),
+                equality.symbol(), equality.remainingQuantity(), equality.acquisitionCost(),
+                equality.averageEntryPrice(), equality.entryFeeQuoteValue(), equality.openedAt(),
+                equality.highestPrice(), equality.highestProfitRate(), null, "PENDING_EXIT",
+                equality.exitMode(), equality.exitProfit(), equality.trailingPeak());
+        assertEquals(DecisionType.HOLD, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(pending)), versionV2(definition))).decisionType());
+    }
+
+    @Test void v2TrailingRejectsEveryUnqualifiedPeakWithoutSell() {
+        var definition = new ExitDefinition.TrailingProfitV2(BigDecimal.ZERO,
+                new BigDecimal("0.1"), BigDecimal.ZERO, false);
+        var qualifiedProfit = trailing("1", "4", "2", "4");
+        var expected = Map.of(
+                TrailingPeakInput.Status.LEGACY_UNQUALIFIED, ReasonCode.PEAK_LEGACY_UNQUALIFIED,
+                TrailingPeakInput.Status.OUT_OF_ORDER, ReasonCode.PEAK_OUT_OF_ORDER,
+                TrailingPeakInput.Status.REPLAY, ReasonCode.PEAK_OBSERVATION_REPLAY,
+                TrailingPeakInput.Status.CONFLICT, ReasonCode.PEAK_PROOF_CONFLICT,
+                TrailingPeakInput.Status.NOT_READY, ReasonCode.PEAK_NOT_READY);
+        expected.forEach((status, reason) -> {
+            var position = new PositionContext(qualifiedProfit.positionId(),
+                    qualifiedProfit.strategyVersionId(), qualifiedProfit.symbol(),
+                    qualifiedProfit.remainingQuantity(), qualifiedProfit.acquisitionCost(),
+                    qualifiedProfit.averageEntryPrice(), qualifiedProfit.entryFeeQuoteValue(),
+                    qualifiedProfit.openedAt(), qualifiedProfit.highestPrice(),
+                    qualifiedProfit.highestProfitRate(), null, "OPEN", qualifiedProfit.exitMode(),
+                    qualifiedProfit.exitProfit(), TrailingPeakInput.unavailable(status));
+            var decision = only(runtime.evaluate(ready(SignalEdge.SELL_CANDIDATE,
+                    List.of(position)), versionV2(definition)));
+            assertEquals(DecisionType.HOLD, decision.decisionType());
+            assertEquals(reason, decision.primaryReasonCode());
+        });
+    }
+
+    private static PositionContext trailing(String profit, String cost, String peakProfit,
+            String peakCost) {
+        var sample = position(1, "0.01", "TRAILING_PROFIT", "OPEN");
+        return new PositionContext(sample.positionId(), sample.strategyVersionId(), sample.symbol(),
+                sample.remainingQuantity(), new BigDecimal(cost), sample.averageEntryPrice(),
+                sample.entryFeeQuoteValue(), sample.openedAt(), sample.highestPrice(),
+                sample.highestProfitRate(), null, sample.state(), sample.exitMode(),
+                ExitProfitInput.qualified(new BigDecimal(cost), new BigDecimal(profit),
+                        "a".repeat(64), sourceIdentity()),
+                TrailingPeakInput.fresh(new BigDecimal(peakProfit), new BigDecimal(peakCost),
+                        "a".repeat(64)));
+    }
+
     private void assertDecision(StrategyContext input, DecisionType type, ReasonCode reason) {
         var result = runtime.evaluate(input, version());
         assertEquals(1, result.decisions().size());
@@ -361,6 +457,12 @@ class DefaultStrategyRuntimeTest {
         return new StrategyVersion(VERSION, STRATEGY, new VersionNumber(1), StrategyVersionStatus.CANDIDATE,
                 List.of(REQUIRED), SIGNAL_DEFINITION, definition,
                 CONFIG, Optional.of(HASH), Optional.empty(), CREATOR, OPEN);
+    }
+
+    private static StrategyVersion versionV2(ExitDefinition definition) {
+        return new StrategyVersion(VERSION, STRATEGY, new VersionNumber(1), StrategyVersionStatus.CANDIDATE,
+                List.of(REQUIRED), SIGNAL_DEFINITION, definition,
+                CONFIG, Optional.of(HASH), Optional.empty(), CREATOR, OPEN, "v2");
     }
 
     private static StrategyContext ready(SignalEdge edge, List<PositionContext> positions) {

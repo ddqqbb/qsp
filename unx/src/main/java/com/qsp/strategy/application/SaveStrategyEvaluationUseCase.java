@@ -29,6 +29,12 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 /** Transactional claim/reuse boundary for one logical StrategyEvaluationKey. */
 public final class SaveStrategyEvaluationUseCase {
+    public record PreparedResult(StrategyEvaluationResult result, Runnable afterCalculation) {
+        public PreparedResult {
+            Objects.requireNonNull(result);
+            Objects.requireNonNull(afterCalculation);
+        }
+    }
     private static final Logger LOG = LoggerFactory.getLogger(SaveStrategyEvaluationUseCase.class);
     private final StrategyEvaluationRepository repository;
     private final QspClock clock;
@@ -66,14 +72,16 @@ public final class SaveStrategyEvaluationUseCase {
             Instant startedAt) {
         Objects.requireNonNull(result);
         Objects.requireNonNull(startedAt);
-        return processInternal(key, configSnapshotId, signalSnapshotKey, () -> result, null, startedAt,
+        return processInternal(key, configSnapshotId, signalSnapshotKey,
+                () -> new PreparedResult(result, () -> {}), null, startedAt,
                 ignored -> true).evaluation();
     }
 
     public StrategyEvaluationProcessOutcome process(StrategyEvaluationKey key, UUID configSnapshotId,
             Optional<SignalEvaluationKey> signalSnapshotKey, Supplier<StrategyEvaluationResult> producer,
             UUID correlationId) {
-        return processInternal(key, configSnapshotId, signalSnapshotKey, producer, correlationId, null,
+        return processInternal(key, configSnapshotId, signalSnapshotKey,
+                () -> new PreparedResult(producer.get(), () -> {}), correlationId, null,
                 ignored -> true);
     }
 
@@ -81,12 +89,22 @@ public final class SaveStrategyEvaluationUseCase {
     public StrategyEvaluationProcessOutcome process(StrategyEvaluationKey key, UUID configSnapshotId,
             Optional<SignalEvaluationKey> signalSnapshotKey, Supplier<StrategyEvaluationResult> producer,
             UUID correlationId, Predicate<List<DurableStrategyDecision>> reuseProof) {
-        return processInternal(key, configSnapshotId, signalSnapshotKey, producer, correlationId, null,
+        return processInternal(key, configSnapshotId, signalSnapshotKey,
+                () -> new PreparedResult(producer.get(), () -> {}), correlationId, null,
                 Objects.requireNonNull(reuseProof));
     }
 
+    /** B02 plans the exact Peak under locks, then writes it after pure Runtime succeeds. */
+    public StrategyEvaluationProcessOutcome processPrepared(StrategyEvaluationKey key,
+            UUID configSnapshotId, Optional<SignalEvaluationKey> signalSnapshotKey,
+            Supplier<PreparedResult> producer, UUID correlationId,
+            Predicate<List<DurableStrategyDecision>> reuseProof) {
+        return processInternal(key, configSnapshotId, signalSnapshotKey, producer, correlationId,
+                null, Objects.requireNonNull(reuseProof));
+    }
+
     private StrategyEvaluationProcessOutcome processInternal(StrategyEvaluationKey key, UUID configSnapshotId,
-            Optional<SignalEvaluationKey> signalSnapshotKey, Supplier<StrategyEvaluationResult> producer,
+            Optional<SignalEvaluationKey> signalSnapshotKey, Supplier<PreparedResult> producer,
             UUID correlationId, Instant suppliedStartedAt,
             Predicate<List<DurableStrategyDecision>> reuseProof) {
         Objects.requireNonNull(key);
@@ -122,9 +140,9 @@ public final class SaveStrategyEvaluationUseCase {
                     revision.sourceRevision(), StrategyEvaluationStatus.STARTED, startedAt, null, startedAt,
                     null, null);
             repository.insertStarted(started);
-            StrategyEvaluationResult result;
+            PreparedResult prepared;
             try {
-                result = Objects.requireNonNull(producer.get(), "evaluation result");
+                prepared = Objects.requireNonNull(producer.get(), "evaluation result");
             } catch (RuntimeException failure) {
                 var code = failureCode(failure);
                 repository.fail(started.evaluationId(), code, clock.now());
@@ -138,6 +156,10 @@ public final class SaveStrategyEvaluationUseCase {
                 return new StrategyEvaluationProcessOutcome(StrategyEvaluationProcessOutcome.Kind.FAILED,
                         fact, List.of());
             }
+            // A write/constraint failure here rolls back Signal, Peak, Evaluation and Decision
+            // together. Pure calculation failures above retain M3's durable FAILED audit.
+            prepared.afterCalculation().run();
+            StrategyEvaluationResult result = prepared.result();
             var completedAt = clock.now();
             var status = result.decisions().getFirst().decisionType() == DecisionType.SKIP
                     ? StrategyEvaluationStatus.SKIPPED : StrategyEvaluationStatus.COMPLETED;

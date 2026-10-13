@@ -30,7 +30,7 @@ class JooqGenerationIT {
                     .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
                     .locations("classpath:db/migration")
                     .load();
-            assertEquals(22, flyway.migrate().migrationsExecuted);
+            assertEquals(23, flyway.migrate().migrationsExecuted);
             flyway.validate();
 
             Path generatedRoot = Path.of("target/jooq-consistency");

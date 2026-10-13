@@ -18,11 +18,29 @@ public interface StrategyPortfolioContextProvider {
         return load(strategyVersionId, symbol, asOfMarketTime, executionMode, runScope);
     }
 
+    default Optional<Context> load(UUID strategyVersionId, String symbol, String interval,
+            Instant asOfMarketTime, ExecutionMode executionMode, String runScope, String exitMode,
+            UUID configSnapshotId, String exitDefinitionReference) {
+        return load(strategyVersionId, symbol, interval, asOfMarketTime, executionMode, runScope,
+                exitMode);
+    }
+
     default List<UUID> originVersions(String symbol, ExecutionMode executionMode, String runScope) {
         return List.of();
     }
 
-    record Context(List<PositionContext> positions, PortfolioContext portfolio) {
-        public Context { positions = List.copyOf(positions); }
+    record Context(List<PositionContext> positions, PortfolioContext portfolio, Runnable admitPeaks,
+            Runnable admitSameBarNewFinancialEpoch) {
+        public Context(List<PositionContext> positions, PortfolioContext portfolio) {
+            this(positions, portfolio, () -> {}, () -> {});
+        }
+        public Context(List<PositionContext> positions, PortfolioContext portfolio, Runnable admitPeaks) {
+            this(positions, portfolio, admitPeaks, () -> {});
+        }
+        public Context {
+            positions = List.copyOf(positions);
+            java.util.Objects.requireNonNull(admitPeaks);
+            java.util.Objects.requireNonNull(admitSameBarNewFinancialEpoch);
+        }
     }
 }

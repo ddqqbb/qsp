@@ -10,6 +10,7 @@ import com.qsp.infrastructure.jooq.generated.tables.FeeValuationEvidence.FeeValu
 import com.qsp.infrastructure.jooq.generated.tables.FillRecord.FillRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord.OrderRecordPath;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio.PortfolioPath;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioAppliedEventEpoch.PortfolioAppliedEventEpochPath;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition.PortfolioPositionPath;
 import com.qsp.infrastructure.jooq.generated.tables.records.FillFinancialApplicationRecord;
 
@@ -179,6 +180,15 @@ public class FillFinancialApplication extends TableImpl<FillFinancialApplication
             _portfolioPosition = new PortfolioPositionPath(this, Keys.FILL_FINANCIAL_APPLICATION__FILL_FINANCIAL_APPLICATION_POSITION_ID_FKEY, null);
 
         return _portfolioPosition;
+    }
+
+    private transient PortfolioAppliedEventEpochPath _portfolioAppliedEventEpoch;
+
+    public PortfolioAppliedEventEpochPath portfolioAppliedEventEpoch() {
+        if (_portfolioAppliedEventEpoch == null)
+            _portfolioAppliedEventEpoch = new PortfolioAppliedEventEpochPath(this, null, Keys.PORTFOLIO_APPLIED_EVENT_EPOCH__PORTFOLIO_APPLIED_EVENT_EPOCH_FILL_ID_FKEY.getInverseKey());
+
+        return _portfolioAppliedEventEpoch;
     }
 
     @Override

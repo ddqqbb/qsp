@@ -60,13 +60,13 @@ public final class JooqActivePositionExitFacts implements ActivePositionExitFact
         var located = portfolios.byScope(scope);
         if (located.isEmpty()) return Optional.empty();
         UUID portfolioId = located.orElseThrow().portfolioId();
-        if (dsl.fetchOne("SELECT id FROM portfolio WHERE id = ? FOR SHARE", portfolioId) == null)
+        if (dsl.fetchOne("SELECT id FROM portfolio WHERE id = ? FOR UPDATE", portfolioId) == null)
             return Optional.empty();
         long count = positions.totalCount(portfolioId);
         if (count > MAX) return Optional.empty();
         // The bound matches V021; a partial member lock or page is never certified.
         var locked = dsl.fetch("SELECT id FROM portfolio_position WHERE portfolio_id = ? "
-                + "ORDER BY id LIMIT ? FOR SHARE", portfolioId, MAX + 1);
+                + "ORDER BY id LIMIT ? FOR UPDATE", portfolioId, MAX + 1);
         if (locked.size() != count) return Optional.empty();
         var ledger = portfolios.byId(portfolioId).orElseThrow();
         if (!ledger.scope().equals(scope)) return Optional.empty();

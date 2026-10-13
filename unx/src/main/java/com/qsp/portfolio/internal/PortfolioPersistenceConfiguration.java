@@ -25,11 +25,13 @@ import com.qsp.portfolio.application.PortfolioValuationSnapshotStore;
 import com.qsp.portfolio.application.PortfolioValuationUseCase;
 import com.qsp.portfolio.api.PortfolioValuations;
 import com.qsp.portfolio.api.ActivePositionExitFacts;
+import com.qsp.portfolio.api.QualifiedTrailingPeaks;
 import com.qsp.portfolio.api.SymbolQuoteEvidence;
 import com.qsp.portfolio.api.PortfolioRunIdentityEvidence;
 import com.qsp.portfolio.api.ExitFeeEstimates;
 import com.qsp.portfolio.api.PortfolioFinancialEvidence;
 import com.qsp.market.api.MarketValuationPriceQueryService;
+import com.qsp.market.api.MarketQueryService;
 import java.util.OptionalInt;
 import java.util.Optional;
 import java.util.Set;
@@ -49,6 +51,11 @@ class PortfolioPersistenceConfiguration {
             com.qsp.portfolio.api.PortfolioQueries portfolios,
             com.qsp.portfolio.api.PositionQueries positions, PortfolioValuations valuations) {
         return new JooqActivePositionExitFacts(dsl, portfolios, positions, valuations);
+    }
+    @Bean QualifiedTrailingPeaks qualifiedTrailingPeaks(DSLContext dsl,
+            MarketValuationPriceQueryService market, MarketQueryService marketQueries,
+            QspClock clock) {
+        return new JooqQualifiedTrailingPeaks(dsl, market, marketQueries, clock);
     }
     @Bean PortfolioValuationSnapshotStore portfolioValuationSnapshotStore(DSLContext dsl) {
         return new JooqPortfolioValuationSnapshotStore(dsl);

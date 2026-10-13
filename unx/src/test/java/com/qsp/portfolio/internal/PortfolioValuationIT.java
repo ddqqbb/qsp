@@ -154,7 +154,7 @@ class PortfolioValuationIT extends PostgreSqlIntegrationTestSupport {
     }
 
     @Test void all205MembersAreCapturedAndReplayIsIdempotentAcrossRestart() {
-        assertEquals(22, postgresMigrationsExecuted());
+        assertEquals(23, postgresMigrationsExecuted());
         portfolio();
         pending(205);
         var id = UUID.randomUUID();

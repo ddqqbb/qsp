@@ -18,9 +18,13 @@ import com.qsp.infrastructure.jooq.generated.tables.MarketKlineClosedConflict;
 import com.qsp.infrastructure.jooq.generated.tables.OrderAppliedFillTotals;
 import com.qsp.infrastructure.jooq.generated.tables.OrderRecord;
 import com.qsp.infrastructure.jooq.generated.tables.Portfolio;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioAppliedEventEpoch;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeConflict;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeRevocation;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioExitFeeSnapshot;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakGenesis;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakObservation;
+import com.qsp.infrastructure.jooq.generated.tables.PortfolioPeakState;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioPosition;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioSnapshot;
 import com.qsp.infrastructure.jooq.generated.tables.PortfolioValuationEvidence;
@@ -72,11 +76,19 @@ public class Tables {
 
     public static final Portfolio PORTFOLIO = Portfolio.PORTFOLIO;
 
+    public static final PortfolioAppliedEventEpoch PORTFOLIO_APPLIED_EVENT_EPOCH = PortfolioAppliedEventEpoch.PORTFOLIO_APPLIED_EVENT_EPOCH;
+
     public static final PortfolioExitFeeConflict PORTFOLIO_EXIT_FEE_CONFLICT = PortfolioExitFeeConflict.PORTFOLIO_EXIT_FEE_CONFLICT;
 
     public static final PortfolioExitFeeRevocation PORTFOLIO_EXIT_FEE_REVOCATION = PortfolioExitFeeRevocation.PORTFOLIO_EXIT_FEE_REVOCATION;
 
     public static final PortfolioExitFeeSnapshot PORTFOLIO_EXIT_FEE_SNAPSHOT = PortfolioExitFeeSnapshot.PORTFOLIO_EXIT_FEE_SNAPSHOT;
+
+    public static final PortfolioPeakGenesis PORTFOLIO_PEAK_GENESIS = PortfolioPeakGenesis.PORTFOLIO_PEAK_GENESIS;
+
+    public static final PortfolioPeakObservation PORTFOLIO_PEAK_OBSERVATION = PortfolioPeakObservation.PORTFOLIO_PEAK_OBSERVATION;
+
+    public static final PortfolioPeakState PORTFOLIO_PEAK_STATE = PortfolioPeakState.PORTFOLIO_PEAK_STATE;
 
     public static final PortfolioPosition PORTFOLIO_POSITION = PortfolioPosition.PORTFOLIO_POSITION;
 
