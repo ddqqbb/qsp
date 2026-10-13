@@ -54,6 +54,9 @@ public final class TrailingProfitExitPolicy implements ExitPolicy {
         BigDecimal cp = peak.peakCost();
         ReasonCode reason;
         DecisionType type = DecisionType.HOLD;
+        // Every admitted Peak was itself a qualified current P/C observation.
+        // Thus monotonic Peak >= A proves a prior exact P >= C*A activation;
+        // activation remains reconstructible after drawdown and restart.
         if (pp.compareTo(cp.multiply(definition.activationProfitRate())) < 0)
             reason = ReasonCode.TRAILING_NOT_ACTIVATED;
         else if (pp.multiply(c).subtract(p.multiply(cp)).compareTo(

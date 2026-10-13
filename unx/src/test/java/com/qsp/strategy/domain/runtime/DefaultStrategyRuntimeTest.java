@@ -361,6 +361,10 @@ class DefaultStrategyRuntimeTest {
     @Test void v2TrailingHonorsActivationMinimumAndStateAtExactBoundaries() {
         var definition = new ExitDefinition.TrailingProfitV2(new BigDecimal("0.5"),
                 new BigDecimal("0.25"), new BigDecimal("0.25"), false);
+        assertEquals(ReasonCode.TRAILING_DRAWDOWN_NOT_REACHED, only(runtime.evaluate(
+                ready(SignalEdge.NONE, List.of(trailing("2", "4", "2", "4"))),
+                versionV2(definition))).primaryReasonCode(),
+                "current activation equality establishes a peak with zero drawdown");
         var equality = trailing("1", "4", "2", "4");
         assertEquals(ReasonCode.TRAILING_STOP_TRIGGERED, only(runtime.evaluate(
                 ready(SignalEdge.NONE, List.of(equality)), versionV2(definition))).primaryReasonCode());
