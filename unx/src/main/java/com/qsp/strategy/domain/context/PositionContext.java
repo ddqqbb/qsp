@@ -10,7 +10,16 @@ public record PositionContext(UUID positionId, UUID strategyVersionId, String sy
         BigDecimal remainingQuantity, BigDecimal acquisitionCost, BigDecimal averageEntryPrice,
         BigDecimal entryFeeQuoteValue, Instant openedAt, BigDecimal highestPrice,
         BigDecimal highestProfitRate, BigDecimal currentNetProfitRate, String state, String exitMode,
-        ExitProfitInput exitProfit) {
+        ExitProfitInput exitProfit, TrailingPeakInput trailingPeak) {
+    public PositionContext(UUID positionId, UUID strategyVersionId, String symbol,
+            BigDecimal remainingQuantity, BigDecimal acquisitionCost, BigDecimal averageEntryPrice,
+            BigDecimal entryFeeQuoteValue, Instant openedAt, BigDecimal highestPrice,
+            BigDecimal highestProfitRate, BigDecimal currentNetProfitRate, String state, String exitMode,
+            ExitProfitInput exitProfit) {
+        this(positionId, strategyVersionId, symbol, remainingQuantity, acquisitionCost,
+                averageEntryPrice, entryFeeQuoteValue, openedAt, highestPrice, highestProfitRate,
+                currentNetProfitRate, state, exitMode, exitProfit, null);
+    }
     public PositionContext(UUID positionId, UUID strategyVersionId, String symbol,
             BigDecimal remainingQuantity, BigDecimal acquisitionCost, BigDecimal averageEntryPrice,
             BigDecimal entryFeeQuoteValue, Instant openedAt, BigDecimal highestPrice,
@@ -19,7 +28,7 @@ public record PositionContext(UUID positionId, UUID strategyVersionId, String sy
                 averageEntryPrice, entryFeeQuoteValue, openedAt, highestPrice, highestProfitRate,
                 currentNetProfitRate, state, exitMode,
                 ExitProfitInput.unavailable(com.qsp.strategy.domain.decision.ReasonCode.PNL_NOT_READY,
-                        java.util.List.of(), java.util.List.of("LEGACY_RATE_UNQUALIFIED")));
+                        java.util.List.of(), java.util.List.of("LEGACY_RATE_UNQUALIFIED")), null);
     }
     public PositionContext {
         Objects.requireNonNull(positionId, "positionId");

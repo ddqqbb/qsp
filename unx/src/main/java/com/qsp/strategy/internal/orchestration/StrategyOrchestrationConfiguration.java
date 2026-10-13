@@ -6,6 +6,8 @@ import com.qsp.market.api.MarketStatusQueryService;
 import com.qsp.portfolio.api.PortfolioQueries;
 import com.qsp.portfolio.api.PositionQueries;
 import com.qsp.portfolio.api.ActivePositionExitFacts;
+import com.qsp.portfolio.api.QualifiedTrailingPeaks;
+import com.qsp.strategy.api.StrategyExitDefinitions;
 import com.qsp.strategy.application.*;
 import com.qsp.strategy.domain.indicator.*;
 import com.qsp.strategy.domain.runtime.DefaultStrategyRuntime;
@@ -49,13 +51,15 @@ class StrategyOrchestrationConfiguration {
     @ConditionalOnMissingBean(StrategyPortfolioContextProvider.class)
     @Bean StrategyPortfolioContextProvider strategyPortfolioContextProvider(
             ObjectProvider<PortfolioQueries> queries, ObjectProvider<PositionQueries> positionQueries,
-            ObjectProvider<ActivePositionExitFacts> activeFacts) {
+            ObjectProvider<ActivePositionExitFacts> activeFacts,
+            ObjectProvider<QualifiedTrailingPeaks> trailingPeaks) {
         var portfolioQueries = queries.getIfAvailable();
         var positions = positionQueries.getIfAvailable();
         var facts = activeFacts.getIfAvailable();
         return portfolioQueries == null || positions == null || facts == null
                 ? (version, symbol, marketTime, mode, runScope) -> java.util.Optional.empty()
-                : new PersistedStrategyPortfolioContextProvider(portfolioQueries, positions, facts);
+                : new PersistedStrategyPortfolioContextProvider(portfolioQueries, positions, facts,
+                        trailingPeaks.getIfAvailable());
     }
 
     @Bean StrategyEvaluationOrchestrator strategyEvaluationOrchestrator(MarketQueryService market,
@@ -64,9 +68,10 @@ class StrategyOrchestrationConfiguration {
             IndicatorEngine indicators, SignalEvaluationUseCase signals,
             StrategySignalStateReconstructor reconstructor, StrategyRuntime runtime,
             StrategyPortfolioContextProvider portfolios, SaveStrategyEvaluationUseCase evaluations,
-            QspClock clock) {
+            QspClock clock, StrategyExitDefinitions exitDefinitions) {
         return new StrategyEvaluationOrchestrator(market, marketStatus, versions, versionUseCase,
-                history, indicators, signals, reconstructor, runtime, portfolios, evaluations, clock);
+                history, indicators, signals, reconstructor, runtime, portfolios, evaluations, clock,
+                com.qsp.strategy.domain.context.ExecutionMode.LIVE, null, exitDefinitions);
     }
 
     @Bean KlineClosedStrategyListener klineClosedStrategyListener(StrategyEvaluationOrchestrator orchestrator) {

@@ -7,12 +7,14 @@ import com.qsp.portfolio.api.PortfolioValuationResult;
 import com.qsp.portfolio.api.PositionNetProfitRateEvidence;
 import com.qsp.portfolio.api.PositionQueries;
 import com.qsp.portfolio.api.PositionView;
+import com.qsp.portfolio.api.QualifiedTrailingPeaks;
 import com.qsp.strategy.application.StrategyPortfolioContextProvider;
 import com.qsp.strategy.domain.context.ExecutionMode;
 import com.qsp.strategy.domain.context.ExitProfitInput;
 import com.qsp.strategy.domain.context.ExitSourceIdentity;
 import com.qsp.strategy.domain.context.PortfolioContext;
 import com.qsp.strategy.domain.context.PositionContext;
+import com.qsp.strategy.domain.context.TrailingPeakInput;
 import com.qsp.strategy.domain.decision.ReasonCode;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -28,6 +30,7 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
     private final PortfolioQueries portfolios;
     private final PositionQueries positions;
     private final ActivePositionExitFacts facts;
+    private final QualifiedTrailingPeaks peaks;
 
     public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios, PositionQueries positions) {
         this(portfolios, positions, null);
@@ -35,9 +38,15 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
 
     public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios, PositionQueries positions,
             ActivePositionExitFacts facts) {
+        this(portfolios, positions, facts, null);
+    }
+
+    public PersistedStrategyPortfolioContextProvider(PortfolioQueries portfolios, PositionQueries positions,
+            ActivePositionExitFacts facts, QualifiedTrailingPeaks peaks) {
         this.portfolios = Objects.requireNonNull(portfolios);
         this.positions = Objects.requireNonNull(positions);
         this.facts = facts;
+        this.peaks = peaks;
     }
 
     @Override public List<UUID> originVersions(String symbol, ExecutionMode mode, String runScope) {
@@ -51,6 +60,12 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
 
     @Override public Optional<Context> load(UUID version, String symbol, String interval, Instant asOf,
             ExecutionMode mode, String runScope, String exitMode) {
+        return load(version, symbol, interval, asOf, mode, runScope, exitMode, null, null);
+    }
+
+    @Override public Optional<Context> load(UUID version, String symbol, String interval, Instant asOf,
+            ExecutionMode mode, String runScope, String exitMode,
+            UUID configSnapshotId, String exitDefinitionReference) {
         Objects.requireNonNull(version); Objects.requireNonNull(symbol); Objects.requireNonNull(asOf);
         Objects.requireNonNull(mode); Objects.requireNonNull(exitMode);
         var scope = new PortfolioScope(mode.name(), runScope);
@@ -68,14 +83,34 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                 && completeMembers(source.members(), valuation, rates);
         // A present but inconsistent V022 pair is still evidence for a typed HOLD.
         var targets = new ArrayList<PositionContext>();
+        var admissions = new ArrayList<QualifiedTrailingPeaks.Candidate>();
+        var sameBarFinancialEpochs = new ArrayList<QualifiedTrailingPeaks.Candidate>();
         for (var member : source.members()) {
             if (!member.symbol().equals(symbol) || !member.strategyVersionId().equals(version)
                     || !active(member.state())) continue;
             var input = operand(member, valuation, rates, source.conflictingCaptures(), consistent);
+            TrailingPeakInput peak = null;
+            if (exitMode.equals("TRAILING_PROFIT") && configSnapshotId != null
+                    && exitDefinitionReference != null && peaks != null) {
+                if (input.qualified() && active(member.state())) {
+                    var prepared = peaks.prepare(source, member, configSnapshotId,
+                            exitDefinitionReference, interval);
+                    peak = prepared.status() == QualifiedTrailingPeaks.Status.FRESH
+                            ? TrailingPeakInput.fresh(prepared.effectivePeakProfit(),
+                                    prepared.effectivePeakCost())
+                            : TrailingPeakInput.unavailable(TrailingPeakInput.Status.valueOf(
+                                    prepared.status().name()));
+                    if (prepared.candidate() != null) {
+                        admissions.add(prepared.candidate());
+                        if (prepared.candidate().sameBarNewFinancialEpoch())
+                            sameBarFinancialEpochs.add(prepared.candidate());
+                    }
+                } else peak = TrailingPeakInput.unavailable(TrailingPeakInput.Status.NOT_READY);
+            }
             targets.add(new PositionContext(member.positionId(), member.strategyVersionId(), member.symbol(),
                     member.remainingQuantity(), member.acquisitionCost(), member.averageEntryPrice(),
                     member.entryFeeQuoteValue(), member.openedAt(), member.highestPrice(),
-                    member.highestProfitRate(), null, member.state(), exitMode, input));
+                    member.highestProfitRate(), null, member.state(), exitMode, input, peak));
         }
         var aggregation = consistent ? valuation.portfolioAggregationReadiness() : null;
         boolean ready = aggregation != null && aggregation.status() == PortfolioValuationResult.Status.READY;
@@ -84,7 +119,9 @@ public final class PersistedStrategyPortfolioContextProvider implements Strategy
                 ledger.positionCapital(), ledger.realizedPnL(), ready ? valuation.unrealizedPnL() : null,
                 ready ? valuation.equity() : null, ready ? valuation.capitalUtilization() : null,
                 (int) source.members().stream().filter(p -> active(p.state())).count());
-        return Optional.of(new Context(targets, context));
+        return Optional.of(new Context(targets, context,
+                () -> admissions.forEach(peaks::admit),
+                () -> sameBarFinancialEpochs.forEach(peaks::admit)));
     }
 
     private static boolean active(String state) {
