@@ -545,10 +545,17 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         Instant marketBase = Instant.parse("2030-01-01T00:00:00Z");
         var clock = (com.qsp.common.time.QspClock) () -> marketBase.plusSeconds(100_000);
         var calculators = IndicatorCalculatorRegistry.production();
+        var originVersion = new java.util.concurrent.atomic.AtomicReference<UUID>();
         SignalComponentEvaluator evaluator = new SignalComponentEvaluator() {
             @Override public String evaluatorId() { return "test.w08.trailing.real.v1"; }
             @Override public SignalScore evaluate(SignalContext context, ComponentDefinition component,
-                    List<IndicatorReference> indicators) { return new SignalScore(d("0.8")); }
+                    List<IndicatorReference> indicators) {
+                // Only the retained Position's frozen version has this fresh
+                // GREEN -> RED edge. The promoted Champion stays GREEN.
+                return new SignalScore(context.strategyVersionId().equals(originVersion.get())
+                        && context.asOfKlineOpenTime().equals(marketBase.plusSeconds(4 * 3600L))
+                        ? d("-0.8") : d("0.8"));
+            }
         };
         var evaluators = new SignalComponentEvaluatorRegistry(List.of(evaluator));
         var versions = new JooqStrategyVersionRepository(dsl);
@@ -565,8 +572,9 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
         var creator = new CreatorIdentity(CreatorType.HUMAN, "test");
         var original = versionUseCase.createDraft(strategyId, UUID.randomUUID(), UUID.randomUUID(),
                 List.of(indicator), signal, new ExitDefinition.TrailingProfitV2(
-                        d("0.4"), d("0.1"), d("0.2"), false), new StrategyConfig(),
+                        d("0.4"), d("0.1"), d("0.2"), true), new StrategyConfig(),
                 Optional.empty(), creator);
+        originVersion.set(original.strategyVersionId());
         assertTrue(versionUseCase.freezeCandidate(original.strategyVersionId()).validation().valid());
         versionUseCase.enterShadow(original.strategyVersionId());
         versionUseCase.promoteAuthorizedShadow(original.strategyVersionId(),
@@ -745,6 +753,8 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 .findFirst().orElseThrow();
         assertEquals(DecisionType.SELL, secondTarget.decisionType());
         assertEquals(original.strategyVersionId(), secondTarget.strategyVersionId());
+        assertEquals("SELL_CANDIDATE_CONSUMPTION",
+                secondTarget.evidence().textFacts().get("event.purpose"));
         equal("50.10", secondTarget.evidence().decimalFacts().get("profit.originalCost"));
         equal("15.8275", secondTarget.evidence().decimalFacts().get("profit.fullNet"));
         assertEquals(dsl.fetchValue("""
@@ -853,6 +863,9 @@ class FillFinancialApplicationIT extends PostgreSqlIntegrationTestSupport {
                 .filter(decision -> entry.positionId().equals(decision.targetPositionId()))
                 .findFirst().orElseThrow();
         assertEquals(DecisionType.HOLD, pendingTarget.decisionType());
+        assertEquals("POSITION_EXIT_EVALUATION",
+                pendingTarget.evidence().textFacts().get("event.purpose"),
+                "PENDING_EXIT cannot consume another Position Signal Edge");
         assertEquals(4, ((Number) dsl.fetchValue("""
                 SELECT count(*) FROM portfolio_peak_observation WHERE position_id = ?
                 """, entry.positionId())).intValue(), "PENDING_EXIT cannot observe Peak");

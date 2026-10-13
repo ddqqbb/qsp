@@ -269,7 +269,8 @@ public final class StrategyEvaluationOrchestrator {
             String purpose = edge == SignalEdge.SELL_CANDIDATE
                     && (exitDefinition.mode() == ExitMode.SIGNAL_AND_PROFIT
                         || exitDefinition instanceof ExitDefinition.TrailingProfitV2 trailing
-                            && trailing.requireSellSignal())
+                            && trailing.requireSellSignal()
+                            && decision.decisionType() == DecisionType.SELL)
                     ? "SELL_CANDIDATE_CONSUMPTION" : "POSITION_EXIT_EVALUATION";
             var text = new java.util.TreeMap<>(decision.evidence().textFacts());
             text.put("event.purpose", purpose);
