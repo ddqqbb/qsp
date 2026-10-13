@@ -35,15 +35,38 @@ public final class StrategyVersionFactory {
 
     public StrategyVersion cloneToDraft(StrategyVersion source, UUID newId, VersionNumber newNumber,
             UUID newSnapshotId, CreatorIdentity creator, Instant createdAt) {
+        requireCloneIdentity(source, newId, newNumber, newSnapshotId);
+        if (source.exitDefinition() instanceof ExitDefinition.TrailingProfit)
+            throw new LegacyTrailingV2DefinitionRequiredException();
+        return draft(newId, source.strategyId(), newNumber, source.indicatorRequirements(),
+                source.signalDefinition(), source.exitDefinition(), newSnapshotId, source.codeRevision(),
+                creator, createdAt);
+    }
+
+    public StrategyVersion cloneLegacyTrailingToDraft(StrategyVersion source, UUID newId,
+            VersionNumber newNumber, UUID newSnapshotId, CreatorIdentity creator, Instant createdAt,
+            ExitDefinition.TrailingProfitV2 explicitExit) {
+        Objects.requireNonNull(explicitExit, "explicitExit");
+        requireCloneIdentity(source, newId, newNumber, newSnapshotId);
+        if (!"v1".equals(source.definitionSchemaVersion())
+                || !(source.exitDefinition() instanceof ExitDefinition.TrailingProfit))
+            throw new IllegalArgumentException("explicit v2 Trailing clone requires v1 two-field source");
+        return draft(newId, source.strategyId(), newNumber, source.indicatorRequirements(),
+                source.signalDefinition(), explicitExit, newSnapshotId, source.codeRevision(), creator, createdAt);
+    }
+
+    private static void requireCloneIdentity(StrategyVersion source, UUID newId, VersionNumber newNumber,
+            UUID newSnapshotId) {
+        Objects.requireNonNull(source, "source");
+        Objects.requireNonNull(newId, "newId");
+        Objects.requireNonNull(newNumber, "newNumber");
+        Objects.requireNonNull(newSnapshotId, "newSnapshotId");
         if (source.status() != StrategyVersionStatus.CANDIDATE
                 && source.status() != StrategyVersionStatus.SHADOW
                 && source.status() != StrategyVersionStatus.CHAMPION)
             throw new IllegalArgumentException("clone source must be Candidate, Shadow or Champion");
         if (newId.equals(source.strategyVersionId()) || newSnapshotId.equals(source.configSnapshotId())
                 || newNumber.equals(source.version())) throw new IllegalArgumentException("new clone identity required");
-        return draft(newId, source.strategyId(), newNumber, source.indicatorRequirements(),
-                source.signalDefinition(), source.exitDefinition(), newSnapshotId, source.codeRevision(),
-                creator, createdAt);
     }
 
     public StrategyValidationResult validate(StrategyVersion source, StrategyConfig config) {

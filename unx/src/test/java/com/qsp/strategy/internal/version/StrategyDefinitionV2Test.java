@@ -47,6 +47,21 @@ class StrategyDefinitionV2Test {
                 version(parsed.exit(), parsed.schemaVersion()), parsed.config()));
     }
 
+    @Test void oldV1TwoFieldTrailingHasAnIndependentFullGoldenAndCannotBecomeV2() {
+        var exit = new ExitDefinition.TrailingProfit(new BigDecimal("0.03"), new BigDecimal("0.01"));
+        String expected = PREFIX + "{\"mode\":\"TRAILING_PROFIT\","
+                + "\"activationRate\":\"0.03\",\"drawdownRate\":\"0.01\"}"
+                + SUFFIX.replace("\"schemaVersion\":\"v2\"", "\"schemaVersion\":\"v1\"");
+        assertEquals(expected, StrategyCanonicalJson.definition(version(exit, "v1"), new StrategyConfig()));
+        assertEquals("71d0516113adab5b9f48af1cfb4a54f6c53b0e4379cc03a6d06825398751b767",
+                StrategyCanonicalJson.hash(expected).hex());
+        assertEquals(exit, StrategyDefinitionJson.parse(expected).exit());
+        assertThrows(IllegalArgumentException.class, () -> version(exit, "v2"));
+        assertThrows(RuntimeException.class, () -> StrategyDefinitionJson.parse(
+                expected.replace("\"schemaVersion\":\"v1\",\"signalDefinition\"",
+                        "\"schemaVersion\":\"v2\",\"signalDefinition\"")));
+    }
+
     @Test void fixedAndSignalV2ZeroAreExplicitStringsAndV1CannotReinterpretThem() {
         for (var exit : List.<ExitDefinition>of(new ExitDefinition.FixedProfit(BigDecimal.ZERO),
                 new ExitDefinition.SignalAndProfit(BigDecimal.ZERO))) {
@@ -76,6 +91,8 @@ class StrategyDefinitionV2Test {
                 + "\"minimumExitProfitRate\":\"0\",\"requireSellSignal\":false}" + SUFFIX;
         assertEquals(expected, StrategyCanonicalJson.definition(version(exit, "v2"),
                 new StrategyConfig()));
+        assertEquals("0f8bb41f0f4ee1c3b84229c6781f804e090d0c20f689735f74c0f932270803b4",
+                StrategyCanonicalJson.hash(expected).hex());
         assertEquals(exit, StrategyDefinitionJson.parse(expected).exit());
         for (String bad : List.of(
                 expected.replace(",\"requireSellSignal\":false", ""),
