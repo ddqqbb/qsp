@@ -29,6 +29,8 @@ import com.qsp.strategy.domain.version.Strategy;
 import com.qsp.strategy.domain.version.StrategyStatus;
 import com.qsp.strategy.domain.version.StrategyValidator;
 import com.qsp.strategy.domain.version.StrategyVersionFactory;
+import com.qsp.strategy.domain.version.StrategyVersion;
+import com.qsp.strategy.domain.version.VersionNumber;
 import com.qsp.strategy.domain.version.StrategyVersionStatus;
 import com.qsp.strategy.support.StrategyFixture;
 import com.qsp.testsupport.PostgreSqlIntegrationTestSupport;
@@ -51,6 +53,44 @@ import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 class StrategyVersionRepositoryIT extends PostgreSqlIntegrationTestSupport {
     private static final Instant NOW = Instant.parse("2026-10-05T00:00:00Z");
     private static final CreatorIdentity CREATOR = new CreatorIdentity(CreatorType.HUMAN, "operator");
+
+    @Test void legacyTrailingNoOverrideCloneFailsBeforeAnyPostgreSqlWrite() {
+        var source = postgresDataSource();
+        var dsl = DSL.using(new TransactionAwareDataSourceProxy(source), SQLDialect.POSTGRES);
+        var repository = new JooqStrategyVersionRepository(dsl);
+        var useCase = new StrategyVersionUseCase(repository, factory(), () -> NOW,
+                new DataSourceTransactionManager(source));
+        UUID strategyId = UUID.randomUUID();
+        useCase.createStrategy(StrategyFixture.active(strategyId, "Legacy trailing", NOW));
+        var indicator = new IndicatorRequirement("trend.fast", IndicatorDefinition.of(IndicatorType.EMA,
+                Map.of("period", new IndicatorParameterValue.IntegerValue(9),
+                        "priceField", new IndicatorParameterValue.TokenValue("CLOSE")), "v1"), true);
+        var signal = new SignalDefinition("v1", List.of(indicator), List.of(new ComponentDefinition(
+                new ComponentKey("trend"), "test.rule.v1", BigDecimal.ONE, List.of("trend.fast"))),
+                new BigDecimal("0.5"), new BigDecimal("-0.5"));
+        var legacy = new StrategyVersion(UUID.randomUUID(), strategyId, new VersionNumber(1),
+                StrategyVersionStatus.DRAFT, List.of(indicator), signal,
+                new ExitDefinition.TrailingProfit(new BigDecimal("0.03"), new BigDecimal("0.01")),
+                UUID.randomUUID(), Optional.empty(), Optional.of("legacy-revision"), CREATOR, NOW, "v1");
+        repository.insertDraft(legacy, new StrategyConfig());
+        assertTrue(useCase.freezeCandidate(legacy.strategyVersionId()).validation().valid());
+        var frozen = repository.loadVersion(legacy.strategyVersionId());
+        String originalJson = dsl.select(STRATEGY_VERSION.DEFINITION_JSON).from(STRATEGY_VERSION)
+                .where(STRATEGY_VERSION.ID.eq(legacy.strategyVersionId()))
+                .fetchOne(STRATEGY_VERSION.DEFINITION_JSON).data();
+        UUID cloneId = UUID.randomUUID();
+        var error = assertThrows(IllegalArgumentException.class, () -> useCase.cloneToDraft(
+                frozen.strategyVersionId(), cloneId, UUID.randomUUID(), CREATOR));
+        assertEquals("LEGACY_TRAILING_V2_DEFINITION_REQUIRED", error.getMessage());
+        assertTrue(repository.findVersion(cloneId).isEmpty());
+        assertEquals(1, dsl.fetchCount(STRATEGY_VERSION, STRATEGY_VERSION.STRATEGY_ID.eq(strategyId)));
+        assertEquals(1, dsl.fetchCount(STRATEGY_CONFIG_SNAPSHOT,
+                STRATEGY_CONFIG_SNAPSHOT.STRATEGY_VERSION_ID.eq(frozen.strategyVersionId())));
+        assertEquals(frozen, repository.loadVersion(frozen.strategyVersionId()));
+        assertEquals(originalJson, dsl.select(STRATEGY_VERSION.DEFINITION_JSON).from(STRATEGY_VERSION)
+                .where(STRATEGY_VERSION.ID.eq(frozen.strategyVersionId()))
+                .fetchOne(STRATEGY_VERSION.DEFINITION_JSON).data());
+    }
 
     @Test void postgresFreezeCloneLifecycleAndConcurrentChampion() throws Exception {
         {
