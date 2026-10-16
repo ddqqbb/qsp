@@ -28,7 +28,7 @@ WORKFLOW 定义流程；STATE 定义当前进度和授权位置；DECISIONS 保�
 
 ## 当前限制
 
-D00 已由用户以 `2333d7c672de71d07c26ebe246c4517967d4616a` 为基线验收通过；D00-B01 的入口缺失已解决。验收决定见 [DECISIONS](DECISIONS.md)，此前远端工具请求的拦截及入口核验事实见 [STATE](STATE.md)。D00 保持 `D00_ACCEPTED`；用户已按 GOV-003 授权 D01 第一批范围总览，工作稿见 [SCOPE-REVIEW](workspace/SCOPE-REVIEW.md)。本批完成后停在 D01 第一批讨论／审查点；后续批次、D02、业务开发和合并 main 均未授权。
+D00 已由用户以 `2333d7c672de71d07c26ebe246c4517967d4616a` 为基线验收通过；D00-B01 的入口缺失已解决。验收决定见 [DECISIONS](DECISIONS.md)，此前远端工具请求的拦截及入口核验事实见 [STATE](STATE.md)。D00 保持 `D00_ACCEPTED`；用户按 DIR-001 明确个人本地产品定位，授权本轮修正 D01 工作稿并整理全模块总览，见 [SCOPE-REVIEW r02](workspace/SCOPE-REVIEW.md)。本轮完成后停在 D01 全模块总览讨论点；不按最小版本延期功能，其余具体去留未批准；后续详细审计、D02、业务开发和合并 main 均未授权。
 
 ## 新会话入口
 
