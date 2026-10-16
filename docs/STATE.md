@@ -12,10 +12,11 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 67 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 31 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 13 份全文、17 份部分、69 份未读。strategy 的 15F／退出细则等关联、其余 9 模块、完整共性能力和第 4 步全局交叉检查仍未完成。
-- 最近已发布：strategy 运行／指标组 `cf2ee5291b94ac5537992e1f70719fd4e961849e`，5 个变更路径已远端回读；本次补入信号／决策组。
-- 下一步：读 QSP-15F L1 起，对照 strategy 的旧实施／验收材料；04A–E/14F 已全文读，不重复初始化。退出细则随 05F 专项核对，晋升页面随 evolution 核对；其后继续其他业务模块。未选定未来产品讨论范围。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 68 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 31 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 14 份全文、17 份部分、68 份未读。strategy 的退出细则等关联、其余 9 模块、完整共性能力和第 4 步全局交叉检查仍未完成。
+- 最近已发布：strategy 信号／决策组 `df77bb0d53c68c77f86d26f8db28f07efcbfd410`，5 个变更路径已远端回读；本次补齐 15F 对照，保留指标失败处理差异。
+- 下一步：portfolio，从 QSP-05A L221 起（L1–220 已读），再读 05B/05F，查 14D 对应资金／仓位界面及 15G。04A–E/14F/15F 已全文读，不重复初始化；05F 退出细则按原文核对归属，晋升页面随 evolution 核对。未选定未来讨论范围。
+- 本次保存：受本轮上下文容量限制，按中断规则保留部分完成检查点；第 4 步未完成，第 5 步首卡未准备或呈现，后续不重复申请普通操作授权。
 - 剩余授权：按 WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须逐项再申请。允许路径见 GOV-004。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
