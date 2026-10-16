@@ -3,7 +3,7 @@
 ## 当前任务与授权
 
 - 模式：DOCS_ONLY；仓库 `/home/pt-asky/ai/qsp`，`ddqqbb/qsp`，分支 `docs/replan`。
-- 当前工作：按 GOV-004 执行目录重整、V1 功能树与逐点讨论机制准备；正在第 3 步；market、strategy 核心及关联界面、portfolio 资金／独立仓位组已落盘，整体仍部分完成。
+- 当前工作：按 GOV-004 执行目录重整、V1 功能树与逐点讨论机制准备；正在第 3 步；market、strategy 核心及关联界面、portfolio 资金／独立仓位／盈亏与 strategy 退出组已落盘，整体仍部分完成。
 - 产品方向：DIR-001 有效；D00 保持 D00_ACCEPTED。建树不等于批准功能，具体去留未确认。
 - BASE_SHA：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；起始本地与远端 main：`65506f5076deb305ad99a45ed2850a44007681ea`。
 - 起始核验：origin fetch/push 均为 `git@github.com:ddqqbb/qsp.git`；分支与远端一致、工作区和暂存区干净，无进行中的 Git 操作或额外 worktree。普通远端查询受系统 SSH 配置权限限制，经工具权限审查后正常查询成功。
@@ -12,11 +12,12 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 68 点、[portfolio](workspace/modules/portfolio.md) 22 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 31 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 16 份全文、16 份部分、67 份未读。portfolio 盈亏／退出及关联、其余 8 模块、完整共性能力和第 4 步全局交叉检查仍未完成。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 27 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 35 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 17 份全文、17 份部分、65 份未读。portfolio 的 15G／全局关联、其余 8 模块、完整共性能力和第 4 步全局交叉检查仍未完成。
 - 恢复核验：本次确为新会话，本地与远端 docs/replan 均为 `700ec5c730b7b31a85dc81e567bd8c103bf5687b`，没有后续提交；origin、仓库、分支与预期一致，工作区／暂存区干净，无进行中的 Git 操作或额外 worktree，main 仍为起点。按入口、GOV-004／DIR-001 和覆盖记录恢复至 05A L221；这只验证本次实际恢复，不代表其他恢复场景均通过。
-- 下一步：05F L1 起核对精确盈亏与退出归属，再查 14D 资金／仓位界面和 15G。05A/B 已全文提取，不重复读；04A–E/14F/15F 已全文读，晋升页面随 evolution 核对。未选定未来讨论范围。
-- 本次保存：portfolio 资金与独立仓位组的有意义检查点；整体仍部分完成，第 4 步未完成，第 5 步首卡未准备或呈现。继续原授权，不重复申请普通操作授权。
+- 最近已发布：资金／仓位组 `62cce3f714596a5273c8321f8e1597361154e347`，5 个变更路径已按远端提交回读，工作区当时干净，main 未变。
+- 下一步：15G L1 起做 portfolio 旧实施材料对照；交易专项待进入 trading 时接 05C L221，再核对 05D/E 与 10C/D/E，14D 最早未读 L1288（已读区间见 INVENTORY，不重复整份）。05A/B/F、04A–E/14F/15F 已全文读。未选定未来讨论范围。
+- 本次保存：盈亏／退出及相关界面组检查点；05F 已明确替代 05A 利用率公式，三种退出主记录放 strategy。整体仍部分完成，第 4 步未完成，第 5 步首卡未准备或呈现。
 - 剩余授权：按 WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须逐项再申请。允许路径见 GOV-004。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
