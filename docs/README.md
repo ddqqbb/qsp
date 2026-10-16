@@ -18,7 +18,7 @@
 | [V1.0](V1.0/README.md) | 原始文档归档、历史依据 | 不自动继承范围，不是执行授权 |
 | [workspace](workspace/README.md) | 盘点、审计、候选方案与未决问题 | 草稿不等于已批准结论 |
 | [V2.0](V2.0/README.md) | 逐渐形成的新规格 | 目前仅入口，没有业务规格 |
-| [迁移清单](workspace/INVENTORY.md) | 文件路径、原始 blob 和读取覆盖 | D00 元数据盘点，不是 D01 审计 |
+| [迁移清单](workspace/INVENTORY.md) | 文件路径、原始 blob 和读取覆盖 | 保留 D00 元数据映射，追加 D01 正文读取覆盖 |
 
 V2.0 表示第二轮文档规划，不自动决定软件产品版本。一般修订留在同一目录；建立 V3.0 等新基线必须另行确认。
 
@@ -28,7 +28,7 @@ WORKFLOW 定义流程；STATE 定义当前进度和授权位置；DECISIONS 保�
 
 ## 当前限制
 
-D00 已由用户以 `2333d7c672de71d07c26ebe246c4517967d4616a` 为基线验收通过；D00-B01 的入口缺失已解决。验收决定见 [DECISIONS](DECISIONS.md)，此前远端工具请求的拦截及入口核验事实见 [STATE](STATE.md)。当前停在 D00 已验收停点；D01、业务开发和合并 main 均未授权。
+D00 已由用户以 `2333d7c672de71d07c26ebe246c4517967d4616a` 为基线验收通过；D00-B01 的入口缺失已解决。验收决定见 [DECISIONS](DECISIONS.md)，此前远端工具请求的拦截及入口核验事实见 [STATE](STATE.md)。D00 保持 `D00_ACCEPTED`；用户已按 GOV-003 授权 D01 第一批范围总览，工作稿见 [SCOPE-REVIEW](workspace/SCOPE-REVIEW.md)。本批完成后停在 D01 第一批讨论／审查点；后续批次、D02、业务开发和合并 main 均未授权。
 
 ## 新会话入口
 
@@ -36,6 +36,6 @@ D00 已由用户以 `2333d7c672de71d07c26ebe246c4517967d4616a` 为基线验收�
 继续 QSP 文档重规划。
 读取 ddqqbb/qsp 的 docs/replan 分支并核验 HEAD，
 以 docs/STATE.md 为起点，遵循 AGENTS.md 和 docs/WORKFLOW.md。
-只执行下一项已授权文档工作；没有后续授权则报告验收停点。
+只执行下一项已授权文档工作；没有后续授权则报告当前停点。
 不进入未获授权阶段，不开始开发，不自行重建或覆盖工作分支。
 ```
