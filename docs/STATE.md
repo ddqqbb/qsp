@@ -7,20 +7,22 @@
 | 工作模式 | DOCS_ONLY |
 | 仓库 / 工作分支 | ddqqbb/qsp / docs/replan |
 | 当前阶段 | D00：文档工作环境初始化 |
-| 本检查点 | D00-B01-01 |
-| 执行状态 | LOCAL_CHECKED_REMOTE_PENDING |
+| 本检查点 | D00-B01-02 |
+| 执行状态 | READY_FOR_D00_ACCEPTANCE |
 | 用户验收 | PENDING；不得标记 ACCEPTED |
-| D01 授权 | 未授予；尚未开始 |
-| 业务开发 / 合并 main | 均未授权 |
+| D01 | NOT_AUTHORIZED / NOT_STARTED |
+| 业务开发 | NOT_AUTHORIZED / NOT_STARTED |
+| 合并 main | NOT_AUTHORIZED |
 | 规划系列 | V2.0 文档规划；未决定软件产品版本 |
 | 原 D00 分析和迁移起点 | 65506f5076deb305ad99a45ed2850a44007681ea |
 | 本轮修复起点 BASE_SHA | 735dcad0fdba224d9e55f350255ede897a0554fa |
 | 本轮远端 main 起点 | 65506f5076deb305ad99a45ed2850a44007681ea |
 | 前轮已发布并核验的内容提交 | 248ae40ea77b3b0d5299ec7bb696014866621efe（D00-PARTIAL-01） |
+| 本轮已发布并核验的入口提交 | 2e2892709586a2a53abfc5cc65bcad1c3dcbc70d（D00-B01-01） |
 
-授权依据：[GOV-001](DECISIONS.md)和用户本轮明确要求以本地文件编辑、正常 Git 提交与推送补齐 D00-B01。当前记录仅反映已完成的本地修改和检查；尚未宣称本轮提交、推送或远端回读成功。包含此记录的最终 HEAD 由远端读取和交付回执确认，不追写自身提交 SHA。
+授权依据：[GOV-001](DECISIONS.md)和用户本轮明确要求以本地文件编辑、正常 Git 提交与推送补齐 D00-B01。入口提交已经按下文核验；包含本核验记录的最终 HEAD 由远端读取和交付回执确认，不追写自身提交 SHA。
 
-## 已完成的部分交付
+## 前轮已完成的部分交付
 
 原始 99 份 V1 文档已移入 docs/V1.0，文件名、mode 和 blob 保持不变。新增 8 份 docs 内流程/入口文件：本状态、README、WORKFLOW、DECISIONS、V1.0/README、V2.0/README、workspace/README、workspace/INVENTORY。
 
@@ -51,13 +53,13 @@
 
 前轮 D00-VERIFY-02 记录仅更新 docs/STATE.md 和 docs/README.md 的执行结果说明；没有改变原归档、流程授权或业务范围。
 
-## 本轮 D00-B01 本地执行与待核验项
+## 本轮 D00-B01 本地执行与远端核验
 
 本轮在 `/home/pt-asky/ai/qsp` 核验：origin 的 fetch/push 均为 `git@github.com:ddqqbb/qsp.git`；初始 `main` 工作区和暂存区均干净，无进行中的 merge/rebase；本地原无 `docs/replan`，且未被其他 worktree 占用。远端 `docs/replan` 为上述 BASE_SHA，`main` 为上述起点；抓取后建立本地跟踪分支，未发现领先提交或分叉。
 
-本地已补齐根 README.md 和 AGENTS.md，并更新 docs/README.md 的导航及本 STATE。仅这四个文件属于本轮变更。`docs/V1.0` 相对 BASE_SHA 无变化；按 INVENTORY 逐项核对原始 99 份归档与源提交，路径、mode、blob 和大小全部一致，共 6,948,533 字节。已检查当前新增及更新的 19 个本地 Markdown 导航目标，均存在；`git diff --check` 通过。入口可定位阶段、授权、未决问题及下一步；未进行独立新会话恢复或人工验收。
+本地已补齐根 README.md 和 AGENTS.md，并更新 docs/README.md 的导航及本 STATE。仅这四个文件属于本轮变更。`docs/V1.0` 相对 BASE_SHA 无变化；按 INVENTORY 逐项核对原始 99 份归档与源提交，路径、mode、blob 和大小全部一致，共 6,948,533 字节。已检查四份入口中的 19 个本地 Markdown 导航目标，均存在；`git diff --check` 和首个提交的暂存差异检查通过，暂存区仅含这四个文件，权限均为 `100644`。入口可定位阶段、授权、未决问题及下一步；未进行独立新会话恢复或人工验收。
 
-本记录写入时，本轮提交、推送、远端回读以及提交前并发复查尚待执行。不能以本地修改成功推定远端发布成功。
+提交前及首次推送前重新读取远端，`docs/replan` 均为 BASE_SHA，`main` 均为上述起点；没有发现并发变化。正常推送 D00-B01-01 后，重新 fetch 两个远端分支：`origin/docs/replan` 为 `2e2892709586a2a53abfc5cc65bcad1c3dcbc70d`，`origin/main` 仍为上述起点。按远端提交读取根 README.md、AGENTS.md、docs/README.md 和 docs/STATE.md，四份内容均与本地入口提交逐字节一致。D00-B01 的“入口缺失”已补齐并核验；前轮远端工具拦截原因仍未诊断。本核验记录写入时自身尚待正常提交、推送并回读，最终 HEAD 以交付回执为准。
 
 ## 阅读覆盖与其他限制
 
@@ -67,6 +69,6 @@
 
 ## 当前停点与下一步
 
-本轮下一项已授权工作仅为完成 D00-B01 的提交前检查、正常提交和推送、远端回读；任何失败保留真实停点。远端回读通过后交付 D00 人工验收并停止，不自行进入 D01。
+本轮只需收尾发布并回读 D00-B01-02 核验记录；完成后下一项已授权工作为无，停在 D00 等待用户人工验收。没有进一步文档阶段或业务开发授权。
 
 D01 仅为后续候选，须 D00 完整交付并由用户明确验收/授权后才能开始。“继续”不越过此停点；不合并 main、不生成审计结论、功能取舍、开发任务包或业务实现。
