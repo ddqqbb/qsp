@@ -1657,3 +1657,31 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 累计607点（COM207），79/99份有覆盖：75全文、4部分、20未读。14M检查点 `027b44852bf7decbe5752d178ca92c3c5356595d` 已推送并回读4文件一致、工作区当时干净且main未变。其发布首次自动权限审查超时、命令未启动；核对HEAD／暂存未变后按工具仅重试一次同范围成功，未扩大权限或改安全配置。下一处 **13B L1**，接13C/D/E及剩余共性／工程／验收；第4步与首卡未做，持续授权不变。
 
 13A本组自检：逐项实际diff已审；607个编号连续且唯一、1397处本地引用与来源范围有效；业务场景沿既有主编号，未自动批准具体功能。V1.0/V2.0对BASE无差异，git diff --check通过；只有STATE/COMMON-REVIEW/INVENTORY/workspace README四文件。本句是本地自检，不预写发布成功。
+
+### 13B 验收环境、确定前置与外部模拟组
+
+[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) **FULL_READ：L1–5633**。四段L1–1400、1401–2800、2801–4200、4201–5633均无截断，仅省格式行；固定BASE_SHA。新增COM-208/209，生命周期细节留已有COM-206，未运行任何fixture、重置／清理命令或测试。
+
+| 范围 | 对应 | 说明 |
+| --- | --- | --- |
+| §1–8，L37–413 | COM-206/208/209 | 边界／旧排除及工程布局 |
+| §9–52，L414–1043 | COM-206 | 版本拓扑／exact artifacts／guard／bootstrap与自检 |
+| §53–93，L1044–1527 | COM-208 | typed确定fixture与独立corruption |
+| §94–152，L1528–2224 | COM-209/190/054 | 外部模拟／验收钟／failpoints／身份 |
+| §153–175，L2225–2483 | COM-206/208 | dirty／reset／snapshot |
+| §176–183，L2484–2576 | COM-198/208 | provenance与显式bypass |
+| §184–222，L2577–3030 | COM-206/209/196/054 | 产物边界／内部控制／CI隔离／故障 |
+| §223–250，L3031–3406 | COM-195/208 | 完整业务lineage示例和范围声明 |
+| §251–268，L3407–3625 | COM-206/209 | 模板迁移／self-check／fake协议 |
+| §269–284，L3626–3773 | COM-209/190 | 时间签名／限流／有界故障 |
+| §285–299，L3774–3931 | COM-198/206/046 | manifest／证据／资源／harness API |
+| §300–317，L3932–4134 | COM-054/046/206 | Actor／观测／安全teardown |
+| §318–338，L4135–4370 | COM-196/208/200 | 环境流程／cache／fixture格式及依赖影响 |
+| §339–374，L4371–4806 | 上述能力验证义务 | self-test／生产隔离／模板／manifest；已读未执行 |
+| §375–384，L4807–5633 | COM-079及旧实施材料 | 指南／实施任务／报告／验收清单，不继承执行指令 |
+
+13B明确浏览器不可直达内部clock/failpoint控制，但未给14M请求到harness代理契约。same exact artifact与production image无failpoint runtime类仍并存；profile缺bean不等image无类，留12N/13D。§266可选Binance facade与§267至少Binance兼容子集需厘清；不把provider-neutral fake说成adapter已验。LOCAL_SYSTEM本地build不作formal release evidence的旧要求与DIR-001本地实际产品仍需政策适用讨论。组织角色测试矩阵已排除，其余个人认证／来源上限不删。
+
+累计609点（COM209），80/99份有覆盖：76全文、4部分、19未读。13A检查点 `41d187ebf1b12218afabf176dd2c41a1bf32921b` 已推送并回读4文件一致、当时干净且main未变。下一处 **13C L1**，接13D/E；第4步与首卡未做，持续授权不变。
+
+13B本组自检：实际diff已审，609个编号连续唯一、1408处引用及关联来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；仅四个授权文档变化。尚未执行原文所列运行测试或用户验收，发布结果随后实际核验。
