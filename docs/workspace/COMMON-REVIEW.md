@@ -86,6 +86,7 @@
 - 原文性质与限制：V1 明确；保留原始数值精度、市场时间与接收时间，展示更新不倒退收盘状态。
 - 证据：已核实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §134–155，L1998–2260。chart显source/time range/interval/asOf/sampling/gap policy；OHLC/volume/openTime/closed state清楚，open/provisional与closed正式历史有区别；Signal/Edge/Intent/Order/Fill/Position用不同marker，BUY_TRIGGER不是order，SELL_CANDIDATE不是fill，指标warmup或失败是NOT_READY/gap不是零。
 
 #### COM-006 查看行情概览与健康原因
 
@@ -106,6 +107,7 @@
 - 原文性质与限制：V1 明确；不补造 Candle，补回历史的边沿标为回放，页面默认只读。恢复留存衔接引用 MKT-018。
 - 证据：已核实，记录范围衔接见 MKT-018。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §134–144/330–341，L1998–2142、L4266–4402。默认smooth=false，市场缺口显示gap不可connectNulls静默插值；明确标注的presentation-only derived metric才可不同策略。旧图失败保留STALE+asOf/error，不能画假0线。视觉平滑/采样不改market原事实或策略输入。
 
 ### 图表查询与解释
 
@@ -118,6 +120,7 @@
 - 原文性质与限制：V1 明确缩放／平移／返回最新；跳到指定时间为原文可选，对数轴 V1 可不实现，预设范围是界面便利。
 - 证据：已核实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §134–141/156–188/262–266，L1998–2104、L2261–2650、L3494–3544。图表缩放只view，normalize/aggregate/downsample/smooth/interpolate变换显式；采样注明method/original/rendered count，不用渲染序列作decision数据。tooltip有timestamp/series/value/unit/source状态并有表格或摘要替代；PnL零线、equity与cost-basis、utilization定义、DD参考peak来自backend，非浏览器重算。LIVE/PAPER/BACKTEST/SHADOW+环境明示，研究图不winner色暗示推广；真实事实可drilldown表格/detail，无readiness/security/integrity百分仪表。ECharts resize/dispose只资源治理。
 
 #### COM-009 图上查看指标结果
 
@@ -251,6 +254,7 @@
 - 总览失败隔离：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §20–34/184–186/205–206/244–247/280–294（L538–701、L2529–2559、L2773–2788、L3216–3265、L3643–3790）各分区保留自己的来源时点／可用性／新鲜度；整体 PARTIAL 可与正常分区并存，单卡异常不清空其他卡。失败／超时不是零，陈旧不等于已恢复；可只重试读取，原因／关联 ID 可追查。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §339–343，L4234–4292。风险panel失效时可保留成功的Live状态，但总体不得据部分成功显示健康；分panel loading/error，reload仅GET。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §1–37/163–178/179–193，L37–867、L2411–2613、L2614–2800。INITIAL/LOADING只首次无可用值；EMPTY须成功且确为空；刷新失败保留旧值标STALE+error，不清空成EMPTY或全屏skeleton。UNAUTHORIZED/NOT_FOUND/INDETERMINATE各有语义，长loading不自动FAILED；backend freshness/revision/asOf为权威，浏览器仅相对显示。API ONLINE/DEGRADED/OFFLINE与业务健康独立。toast适合短暂结果，关键结果留持久页面，202提示已受理非成功；banner持续offline/stale/限制。render error有safe fallback/reload且panel隔离，尽量保留环境/Live限制；不自动发命令恢复。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §230–237/330–341/349–353，L3082–3180、L4266–4402、L4488–4553。empty细分NO_DATA/NO_MATCHING_FILTERS/NOT_CONFIGURED/NOT_APPLICABLE；Unknown/Not Collected/N/A按DTO不统一为横线或0。无事故不证明全面健康；stale旧数据仍可读，unsupported backend enum是兼容问题不是新的业务UNKNOWN。
 
 #### COM-020 复制并恢复观察视图链接
 
@@ -274,6 +278,7 @@
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §130–150/309–314/413–419，L2172–2433、L4393–4459、L5755–5832。增长历史用opaque cursor绑定filter hash／排序键／稳定tie-breaker，变filter旧cursor无效；小有界catalog可简单list或offset。typed筛选／排序allowlist／时间范围／页长有界，默认不昂贵COUNT(*)，不是任意SQL/Lucene查询。金融与Live状态no-store，静态catalog可ETag；read默认read-committed/projection一致性，多个endpoint不承诺全局snapshot，必要组合查询带各自asOf/revision，前端不自行Join推导Ready或RiskAllowed。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §225–231，L3478–3591。需求图有界展开／服务端筛选／cursor，证据懒载，coverage可预计算但Redis非Gate/Coverage/Evidence/Pack权威；验收与构包任务不能饿死Live。RESEARCH/ACCEPTANCE或MAINTENANCE/ACCEPTANCE仅页面示例，实际沿12H/J registered资源类。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §214–233/297–302/308–312，L3022–3247、L4004–4068、L4110–4162。URL只安全view filters/sort/cursor/time/tab/resource refs，typed bounded query未知值安全默认；禁secret/token/credential/raw command/key/敏感批准hash及未保存草稿。back/forward不发POST，returnTo仅内部allowlist；filter变化清cursor/selection，跨页批量默认不保留，正式批命令必须exact IDs/revisions。列表实时更新避免用户点击时行移位，用new updates提示/refetch；搜索debounce/abort仅GET。下载走安全server文件名/受控地址，未来upload规范不新增本轮业务上传功能。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §84–100/217–229/317–320，L1420–1611、L2921–3081、L4099–4154。游标仅Next/Previous不伪造total/pagecount；整行点击不同时承担selection/navigation/mutation，row动作明确且可键盘。关键列窄屏不静默隐藏，comparison有两侧label/unit/revision/hash与old/new/delta，不只有红绿或无base百分变化。
 
 #### COM-021 导出视图元数据
 
@@ -284,6 +289,7 @@
 - 原文性质与限制：原文允许／可选；不等于大批原始行情导出，不自动提交故障报告；专门截图系统非必需。
 - 证据：已核实为可选。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §185–188，L2603–2650。chart图片只是presentation；完整数据导出必须正式backend export，不能把downsampled ECharts内存CSV称全部事实。该规则不自行增加所有页面导出端点，已有视图metadata可选性质不变。
 
 #### COM-022 时间显示与精确值查看
 
@@ -302,13 +308,14 @@
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §15–23/91–95/115–120，L473–593、L1500–1568、L1809–1873。API/持久时间为UTC Instant语义，UI本地时间仅展示；用户输入维护／安排需显式UTC或时区，生产默认UTC。范围一般建议[start,end)，06A既有evaluationStart/End inclusive明确保留，不用全局默认偷偷改历史数据边界。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §24–38/375–394，L639–843、L5250–5482。金融数值输入输出JSON decimal string／plain form，字段scale与单位明示，rate 0.01=1%，非固定quote需currency；溢出／NaN/Infinity／未经契约允许的科学计数与coercion拒绝，不截断。UTC ISO Instant、UTC riskDay、ISO duration分开，opaque IDs不能JS number或解析结构推业务。DTO与内部entity分离，schema／helper字段不是独立产品功能。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §179–193，L2614–2800。DTO Decimal字符串精确展示不JS float重算PnL；UTC来源与本地呈现分离。Signal GREEN/RED不得混为操作SUCCESS/FAILURE，UNKNOWN/INDETERMINATE文字明确，不用模糊绿色推定安全。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §97–133/238–247/334–343，L1568–1997、L3181–3299、L4307–4420。decimal-string按asset/unit和显示precision，显示price精度不等tick-size资格，fee金额与fee asset/quote折算区别，Realized/Unrealized与净收益分开。rate contract明确0.01还是1，不由组件猜；rounding只展示，可展开/Copy Exact canonical plain，不通过JS float重算，极小值科学计数只显式policy。非关键count可compact，关键值精确；NaN/Infinity/decimal-time parse失败显Unknown/Invalid/INDET不变0，-0.00按语义处理。hash/ID缩略可看/复制完整，前缀碰撞扩展示；UTC Instant仍canonical，local/relative辅助绝对UTC、candle open/close/interval清楚，duration不当timestamp。i18n-ready不等V1全多语言，locale分隔符不改单位和数值。
 
-#### COM-023 图表的文字与键盘替代操作
+#### COM-023 使用可访问的界面与图表替代操作
 
-用途：通过文字摘要和可键盘操作的事件列表理解图表关键状态。
+用途：通过键盘、可读文字和图表替代视图理解状态并完成界面操作。
 
 - V1 来源：[14C](../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) §381–393，L4473–4584。
-- 原文归属与关联：前端／跨模块观察；共性可访问性；后续 14P/Q 核对，不改变各模块规则。
+- 原文归属与关联：前端／跨模块观察；共性可访问性；14P已核，14Q继续核对，不改变各模块规则。
 - 原文性质与限制：V1 明确；状态不只靠颜色，窄屏保持重要状态可见，不扩为移动原生交易应用。
 - 补充来源与操作：14F §427–433（L4710–4775）补充信号文字、可键盘时间线、差异增删改标签、表格替代和表单／确认框焦点；移动端原文主要只读。
 - 资金／仓位操作补充：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 14D §420–422（L5024–5055）：仓位状态、部分成交和资金值有文字标签，时间线可键盘访问，关系图提供有序文字节点，表格保留语义。
@@ -326,6 +333,7 @@
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §203–208/235–236，L3236–3299、L3636–3674。门槛／覆盖／场景边界／pipeline／attempt／manifest有文字和表格替代图，不靠绿／红或奖杯排名；历史FAIL与INVALIDATED数量明确可见。desktop优先和mobile只读属于原界面限制，具体个人设备方案未批准。
 - 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §155–184/204–205，L2484–2907、L3177–3207。时钟图表有表格替代、UTC及明确local tooltip；production与健康同时文本/图标不只色彩、hash可键盘完整复制、SBOM服务器分页/过滤。14N移动端READ_ONLY/no approve属原限制，是否沿用个人产品未讨论；不扩成新角色体系。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §234–238，L3248–3289。aria-busy/读屏通知、表单错误焦点、键盘确认与错误摘要、reduced-motion及状态文字沿共性实现；toast同时需要持久结果，不每个a11y属性独立建功能。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §23–44/61–100/161–165/189–229/292–299，L653–934、L1148–1611、L2318–2376、L2651–3081、L3815–3908。目标为WCAG 2.2 AA设计开发而非已认证；全导航/表单/表格/命令键盘可达、可见focus、语义label/heading/landmarks/skip link、route/提交错误/对话框focus转移与返回，关键提示不能hover-only。critical文字+非颜色形状，signal/financial/severity各自辨识；aria-live仅重要状态不刷行情tick。reduced-motion禁快速闪烁，200% zoom保留blocker/主动作，高对比可读；重要chart有summary/table、selected OHLC详情。DESKTOP_PRIMARY、mobile不承诺完整生产操作且各页可禁是V1 UX限制，不是身份权限；窄屏用横滚/stack/detail保留env/status/risk/PnL/order/severity，density不隐藏关键信息，具体个人设备取舍未批准。
 
 #### COM-024 解释标记及状态含义
 
@@ -338,6 +346,7 @@
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 - 总览状态解释：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §61–75/265–269（L1050–1286、L3465–3520）多维状态保留领域原状态，显示映射未知时落 UNKNOWN，提供状态含义帮助；Redis 为可重建缓存，不以缓存故障推断金融事实丢失。§70 Clock DEGRADED 示例与 15M 的 WARNING 等须由 12M 正式模型核对，不把 UI token 直接增成领域枚举。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §1–15/40–70/248–261/273–291/304–329/344–353，L36–573、L874–1261、L3300–3493、L3614–3814、L3951–4265、L4421–4553。全workspace共用typed状态/语义token映射，status/severity/Signal/PnL正负/环境分开：GREEN不是success、RED不是error、负PnL不是incident，restrictive安全动作也不等destructive删除。UNKNOWN/STALE有文字与原因/时点；后端unrecognized enum显示Unsupported state及诊断，区别canonical UNKNOWN，不crash或绿。AI-generated research与权威指标区别，candidate/hypothesis不译confirmed，个人APPROVED与executed分开；历史actor snapshot与current身份不混、最终成功不抹历史失败。帮助inline或安全docs链接不只hover；registry/tokens/CSS/组件封装是实现支撑，不每组件建功能，不能成为第二业务规则引擎。
 
 ## 策略版本工作台
 
@@ -810,6 +819,7 @@
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §55–65/190–192/215–220/259–269/281–283/337–344，L1066–1245、L2918–2950、L3176–3253、L3747–3891、L4048–4092、L4733–4832。错误／审计／snapshot／SSE只安全摘要、hash/ref，无stack/SQL/signedURL/token/secret或完整个人body，documentationRef仅安全相对标识；query日志allowlist脱敏，幂等key仅hash前缀。§283提出未来rotation的dedicated secret channel，与12B/14K当前UI/API不收明文的规则边界需区分：它不授权本轮增加明文凭据入口，未来通道契约尚缺。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §7/147–148/220–224，L466–488、L2464–2485、L3434–3477。证据仅安全metadata与有界excerpt，HTML/Markdown清理，禁止Secret/生产token/Auth/raw env；下载受控且hash核验，浏览器不持storage credential。无任意shell/test editor，安全下载不意味着正式证据内容可编辑。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §152–158/239–248/308–312/374，L2281–2363、L3290–3461、L4110–4162、L5509–5721。业务draft默认memory，sessionStorage只无害偏好/筛选，localStorage不存金融快照/权限/秘密/token/敏感凭据meta/生产命令状态。安全copy仅code/request/command ref，无raw response/stack/SQL；telemetry route/op/code/latency/连接状态不带敏感完整请求或高基数ID label。命令drawer §161另允许最小安全refs进sessionStorage，与§155/374偏好allowlist的例外边界须明确，不能存权威状态或URL key。跨刷新UNKNOWN且尚未收到ref时如何保留/找回原key，原文未完整说明，见COM-243/193。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §258/300–303，L3441–3451、L3909–3950。组件不接受raw unsafe HTML/随意状态色；凭据仍metadata-only，REDACTED明确显示不装空，禁止copy redacted值，不增加SecretMaterial输入。
 
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 
@@ -2723,6 +2733,7 @@
 - 原文归属与关联：QualityGateRun/QualityEvidence；COM-202 RC汇总、COM-169生产验收、COM-194追溯。
 - 原文性质与限制：V1 run RUNNING/PASS/FAIL/INDETERMINATE/CANCELLED，单gate result另有NOT_APPLICABLE；required失败FAIL、缺报告/缺shard INDET、篡改hash FAIL，不能默认绿或平均评分。证据绑定source/build/artifacts/suite/report+hash/统计与环境fingerprint，raw报告CI store、DB仅refs/history；修test或重跑形成新证据不改旧FAIL。static exact-artifact证据通常不日历过期，security/testnet等随policy，digest变化STALE。UI显required suites/failed checks/age/waiver，低频SSE投影、只读查询与治理，不Mark Passed或生产Run Tests。手动演练证据同样结构化并精确绑定，不能代替Q0自动证明；PASS不授权部署/Live/晋升/风险改变。
 - 证据：12K L1–7323全文已读，13A–E/14M及已读模块验证义务已对应；12L/N及剩余材料、全局未完。讨论：未讨论。
+- 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §267–281/347–390，L3545–3719、L4450–5046。shared semantic变化须核受影响workspace/a11y/业务歧义，受控Playwright截图固定viewport/theme/locale/timezone/font/fixture/time并关动画；pixel PASS不等功能/a11y/业务正确性。关键token/formatter/status exhaustive与未知enum、安全精度/键盘/gap等正反场景沿已有质量／系统验收证据，非新增业务点。Storybook/internal dev catalog仅可选、不默认生产暴露，不强制外部视觉SaaS或新axe依赖；本轮未运行这些验证。
 
 ### COM-229 识别并有期限地隔离不稳定测试
 
@@ -2867,3 +2878,14 @@
 - 原文归属与关联：原文推荐Global Command Activity Drawer；COM-002发起、COM-193重复保护、COM-047审计独立。
 - 原文性质与限制：V1推荐session级drawer展示recent command目标/时间/state/ref/request ID与结果入口，memory投影并查后端；不是audit log或长期业务authority。路由离开可由全局drawer接续有界观察，停止poll不取消服务端；刷新可按safe ref恢复或发现backend long workflow，非仅browser pending。§161可选sessionStorage最小安全refs，与§155/374仅无害偏好allowlist存在需明确例外；不能持久化秘密/权威权限或把状态作已成功。无ref且UNKNOWN的跨刷新原key发现方式仍未详，不承诺所有断点自动恢复；可选NotificationCenter沿COM-064，不扩第二套事件库。
 - 证据：14O L1–5721全文已读；共用状态与规则归入已有点，14P/Q及全局仍待核。讨论：未讨论。
+
+## 个人显示偏好（14P）
+
+### COM-244 调整界面主题、密度与时间显示偏好
+
+用途：在不改变业务事实和关键提示的前提下适配个人阅读习惯。
+
+- V1 来源：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §16–22/33–35/122–133/238–247/262，L574–652、L786–828、L1866–1997、L3181–3299、L3494–3506。
+- 原文归属与关联：共用呈现偏好；COM-017图层、COM-020筛选/列偏好、COM-022精确格式和COM-023可访问性分别主记。
+- 原文性质与限制：LIGHT/DARK/SYSTEM仅“如果产品设置支持”；COMFORTABLE/COMPACT亦条件性、默认建议COMPACT but accessible；UTC/LOCAL时区偏好明确未来能力。只改显示，不改变API时间、金融值/单位、后台env或权限，dark不等production、密度不隐藏revision/状态/blocker，主题仍对比可读。i18n-ready并不要求本版全部翻译，不由此新建多语言管理平台。原非目标user-custom CSS/任意配色编辑/主题市场/拖拽dashboard不自动纳入；各偏好是否保留未讨论。
+- 证据：14P L1–5926全文已读；14Q及工程材料/全局仍待核。讨论：未讨论。
