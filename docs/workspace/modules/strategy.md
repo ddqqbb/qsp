@@ -248,6 +248,7 @@
 - 原文性质与限制：原文未来；只有不可变快照可进入上下文，04C §67（L1446–1469）补充 provider/model/prompt/inputHash 等冻结来源；完整能力及必要性未定。
 - 证据：已核实本点原文；跨项目关联未全量核验。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
+- 11A关联：[11A](../../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §53–55，L1011–1049。若未来启用OptionalAISnapshot，只允许预先计算冻结的研究artifact，不在确定性Live/Backtest/Shadow路径在线调用模型；沿本点未来属性，AIR-005保存模型来源。
 
 #### STR-022 使用有固定种子的随机研究过程
 

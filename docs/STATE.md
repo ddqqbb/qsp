@@ -3,7 +3,7 @@
 ## 当前任务与授权
 
 - 模式：DOCS_ONLY；仓库 `/home/pt-asky/ai/qsp`，`ddqqbb/qsp`，分支 `docs/replan`。
-- 当前工作：GOV-004 五步准备的第3步。market、strategy、portfolio、trading、account、backtest、experiment已有实质功能树及已读关联；研究核心07A/B、08A/B/C与15J本组已核。shadow观察执行／指标评价及15K已核；evolution证据包与10A晋升／回退11点已提取，research、ai及完整共性、第4步全局检查仍未完成。
+- 当前工作：GOV-004 五步准备的第3步。market、strategy、portfolio、trading、account、backtest、experiment已有实质功能树及已读关联；研究核心07A/B、08A/B/C与15J本组已核。shadow观察执行／指标评价及15K已核；evolution证据包与10A晋升／回退11点已提取，research／ai已据11A初建，11B–E及完整共性、第4步全局检查仍未完成。
 - 产品方向：DIR-001 有效；D00 保持 D00_ACCEPTED。建树不等于批准功能，具体去留未确认。
 - BASE_SHA：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；起始本地与远端 main：`65506f5076deb305ad99a45ed2850a44007681ea`。
 - 起始核验：origin fetch/push 均为 `git@github.com:ddqqbb/qsp.git`；分支与远端一致、工作区和暂存区干净，无进行中的 Git 操作或额外 worktree。普通远端查询受系统 SSH 配置权限限制，经工具权限审查后正常查询成功。
@@ -12,12 +12,12 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 165 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 58 份全文、9 份部分、32 份未读。账户／交易完整运行页面与旧实施、全局关联、evolution演化及关联、research／ai、shadow后续及 experiment 关联、完整共性能力和第 4 步全局交叉检查仍未完成。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 165 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 12 点、[research](workspace/modules/research.md) 11 点、[ai](workspace/modules/ai.md) 10 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 59 份全文、8 份部分、32 份未读。账户／交易完整运行页面与旧实施、全局关联、evolution演化及关联、research／ai、shadow后续及 experiment 关联、完整共性能力和第 4 步全局交叉检查仍未完成。
 - 本次接续核验：持续执行目标起点本地 HEAD、origin/docs/replan 与实际远端均为 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`；仓库／origin／分支正确，工作区与暂存区干净，无进行中 Git 操作或额外 worktree，main 未变，未发现未知提交／并发变化。只记实际核对，不扩大为所有恢复场景通过。
-- 最近已发布：15L 晋升关联组 `0eae672b2b488a9b3e84bf6ad64f153701ca7e4c`，8 文件按实际远端回读一致，工作区当时干净，main 未变。
-- 下一步：11A **L311** 起（建树所需L1–310边界可必要复核），随后11B–E；14H已全文对应COM-154–165，沿现有编号补业务关联。
-- 本次保存：14H L1–5087全文；新增COM-154–165共12个界面功能，累计492点。11A–E业务契约仍待全文，界面示例未充作域状态；演化／research／ai、完整共性与第4步未完，首卡未准备。
+- 最近已发布：14H 工作台组 `0dda82c8d3695601e6f78118d384162c25627152`，5 文件按实际远端回读一致，工作区当时干净，main 未变。
+- 下一步：11B **L141** 起，已读L265–320仅必要关联复核；建立Mutation功能前可复核L1–140边界，随后11C–E。11A全文已提取，沿AIR/RSH/EVL和COM主点。
+- 本次保存：11A L1–4865全文；新建ai 10点、research 11点，evolution新增EVL-012，累计514点。11B–E、完整共性及第4步仍未完；14H与11A状态／工具边界差异已记录，首卡未准备。
 - 剩余授权：按 GOV-004／WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须再申请。用户已明确持续执行到全树／覆盖检查达标并呈现首卡；普通检查点、模块切换及正常上下文压缩不作为停点，不新增自动续跑脚本／并行任务。仅目标完成、用户暂停或实际权限／现场／系统阻断时停止并报告。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 

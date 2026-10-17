@@ -130,6 +130,17 @@
 - 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11系和全局关联尚缺。讨论：未讨论。
 - 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §96–100/123–134/167–189，L1955–2052、L2347–2521、L2995–3386。查询及typed命令沿原主点；逐策略sequence/revision、可选hash链与after-commit幂等事件保留，不把前端只读GET变工作流推进。诊断低基数与凭据脱敏沿COM-046/057。
 
+### 从AI建议生成待验证草稿
+
+#### EVL-012 校验AI策略提案并物化新草稿
+
+用途：把研究建议转成有来源的DRAFT供后续验证。
+
+- V1 来源：[11A](../../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §89–96/169/198–203，L1493–1612、L2545–2560、L2904–2964。
+- 原文归属与关联：evolution候选形成主记录；ai生成产物AIR-006、research复核RSH-005，strategy STR-002/005创建／冻结，COM-160界面。
+- 原文性质与限制：V1提案明确base、definition/config/indicator/signal/exit变更、理由／evidence／tradeoffs及validationPlan；校验同strategy、base存在、schema/支持calculator/参数及无越模块引用，无Live/risk/gateway修改。通过显式controlled command带artifactId/hash/review状态创建新DRAFT，base/schema变更则拒绝；不改原版本，保存artifact/session/evidenceSetHash。AI不能直接造CANDIDATE/SHADOW/CHAMPION，冻结／验证分开；Java代码建议只作文本，不自动commit应用。11B Mutation Engine详规尚待全文。
+- 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+
 ## C. 必要关联与待核实
 
 - 10A晋升门槛／个人确认／替换和回退已提取；15L实施关联已核；14H界面已对应COM-154–165，11B/C候选生成／验证循环仍缺。15L已补Gate动态上下文的identity/hash，混合失败／不可判优先级仍未完备；不裁决新政策。
