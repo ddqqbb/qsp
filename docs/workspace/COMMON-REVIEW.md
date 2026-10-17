@@ -14,9 +14,11 @@
 
 - V1 来源：[14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) §11–14，L437–516。
 - 原文归属：Operator Console；前端按任务组织，原文列九项一级导航，不是九个业务模块。
-- 关联：各模块只提供事实与命令；具体页面能力待 14B–N 核实后归位。
+- 关联：各模块只提供事实与命令；14B–N页面能力已对应本稿各组，页面不重新拥有领域规则。
 - 证据：已核实本点任务导航用途；具体导航取舍未决定。性质：V1 明确要求。
 - 讨论：未讨论，无用户结论。
+
+- 14A导航补核：[14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) §15–45/73–89/195–203/239–257/272–285/337–342，L518–1069、L1414–1639、L2856–2939、L3380–3590、L3739–3905、L4541–4804。typed code-defined route catalog支撑九类任务、稳定ID深链、breadcrumb和返回原筛选；refresh/new tab仍查权威实体，不依赖内存先加载。登录返回仅安全内部地址，bookmark改名保留至少一release安全GET别名，不产生业务动作。可选最近查看仅本地短期type/opaque ID/safe label，logout/session失效清除；不保存敏感payload，不变成行为追踪，favorites原文不要求。组织角色菜单按DIR-001排除，个人身份/可信来源与后台实际操作边界继续引用COM-053/054；准确ID查找单列COM-248。
 
 ### COM-002 从界面发起明确操作
 
@@ -76,6 +78,8 @@
 - 证据：已核实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §130–141/279–284，L2043–2160、L3827–3887。query key绑定resource/typed filters/cursor/env/actor-session；切环境hard invalidate相关cache/draft/selection/subscription，不将acceptance显示为production。未知env禁关键动作、production环境醒目；logout/actor切换清敏感store/cache/连接，BroadcastChannel仅可选会话/环境提示，不承担金融锁或事实同步。
+
+- 14A导航补核：[14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) §46–72/343–348/365–377，L1070–1413、L4805–4866、L5027–5201。全局生产上下文来自可信后端元数据，持续显示环境/账户/Live/Guard/限制/新鲜度；环境与executionMode不同，Shadow/Paper/Backtest不冒充LIVE。生产身份不可只靠hostname/颜色或关闭提示，元数据不明禁敏感mutation，SSE失败保留REST但显断开。这里只选择/呈现上下文，不在浏览器切生产事实。
 
 #### COM-005 区分未收盘与正式 K 线
 
@@ -692,6 +696,8 @@
 - 12O 安全关联：critical 或政策指定的不确定性要立即在本地阻新 entry，再关联 12D 事故与 10D 限制，不能只等异步消费者。默认 ENTRY_BLOCK；不能可信确定订单／仓位／资金时是否 EXECUTION_HALT 由 10D 政策决定，可信减仓可保留，不自动生成 SELL。扫描不阻事实接收／恢复／对账；finding 条件消失仍锁存到单独 ReArm。DataIntegrity 健康不等同 DB 健康／账户对账／Live 就绪。启动、部署迁移、还原、导入和投产须相应新鲜定向证据，10F 全文关联尚缺。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §137–153/241–246/334–339，L2440–2659、L3883–3973、L5136–5233。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §1–7/70–138/171–185/266–308/313–322，L42–411、L1290–2153、L2508–2669、L3517–3969、L4014–4100。正式运行页整合exact环境／账户／release/schema/config/Champion/risk及各安全来源、cause/latch、来源时间与真实timeline；验收历史和动态readiness分开。所有active/recovered/unknown causes显示，不自行猜primary cause，恢复不等解除。收紧动作集中本页，明确禁入场／停执行／禁Live，快速但有reason与确认；放宽用专用review列新鲜Risk/对账/Clock/Market/Integrity/Incident/UNKNOWN及预期结果，后台capability与最终复核决定。提交成功以权威新revision为准，202不等动作已完成；不提供Reset/Force Clear或清限制+启Live。正式动作语义沿TRD-049–054，Go-Live/Arm导航独立（12P待全文）；可一次导航到安全页，不在每个风险／对账页复制按钮。
 - 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §177–191/393–396，L2944–3154、L5970–6008。readiness/plan/preflight/观察各有可导航事实，风险／限制页继续保留Guard/Live/Restriction分栏；启用导航到COM-181–184，审查后变化页展示旧新context，不在安全页提供盲目Force Enable或总分放行。
+
+- 14A导航补核：[14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) §60–67/129–138，L1247–1345、L2095–2220。14A全局Live枚举只列ENABLED/DISABLED/UNKNOWN，Guard用DISARMED，而10D有EXIT_ONLY、10F用BLOCKED；同14E的视图适配缺口，不能把遗漏当取消。收紧固定入口且一次导航可达，增加权限单独明确确认；后台权威不因路由/flag/按钮可见而放宽。
 
 ## 风险观察与政策审阅
 
@@ -2936,6 +2942,8 @@
 - 原文性质与限制：LIGHT/DARK/SYSTEM仅“如果产品设置支持”；COMFORTABLE/COMPACT亦条件性、默认建议COMPACT but accessible；UTC/LOCAL时区偏好明确未来能力。只改显示，不改变API时间、金融值/单位、后台env或权限，dark不等production、密度不隐藏revision/状态/blocker，主题仍对比可读。i18n-ready并不要求本版全部翻译，不由此新建多语言管理平台。原非目标user-custom CSS/任意配色编辑/主题市场/拖拽dashboard不自动纳入；各偏好是否保留未讨论。
 - 证据：14P L1–5926全文已读；14Q及工程材料/全局仍待核。讨论：未讨论。
 
+- 14A导航补核：[14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) §101–103/391–394，L1756–1786、L5312–5347。14A允许保存local timezone preference，默认UTC或已配置操作者时区且详情能看exact UTC；02§18也允许本地显示，14P将UTC/LOCAL偏好列未来。可配置程度与默认呈现仍需讨论，不据“未来”删除已记能力；市场边界与业务时钟仍归COM-022/190。
+
 ## 浏览器兼容与旧页面恢复（14Q）
 
 ### COM-245 识别旧前端页面并安全刷新或恢复资源加载
@@ -2969,3 +2977,14 @@
 - 证据：15C L1–5680全文；仅文档提取，工具链、构建、容器、测试和网络连接均未执行。讨论：未讨论。
 
 - 基线补核：[01](../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md) §28–29/40–45/59–60，L917–974、L1300–1457、L1751–1797；[02](../V1.0/QSP-02-前端架构-v1.0.md) §57–59/79–80，L1649–1714、L2143–2289。Compose有volume/healthcheck及环境注入，production profile仍默认禁Live，Vite proxy不关闭浏览器保护，无API明确不可用，不伪造数据或连接。技术工具链与旧实施任务只作证据，不执行。
+
+## 跨任务对象定位
+
+### COM-248 按准确编号查找并打开业务对象
+
+用途：拿到订单、仓位、事故或发布证据编号后，直接定位相应详情。
+
+- V1 来源：[14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) §90–94/308–309/337/407，L1640–1685、L4178–4203、L4541–4645、L5641–5853；固定来源沿本稿BASE_SHA。
+- 原文归属与关联：Operator Console全局entity jump，COM-001导航、COM-020页面筛选与链接、COM-041订单专用查询各保留原用途；领域后端负责对象存在性与可读范围。
+- 原文性质与限制：§90为V1可实现的exact ID/known prefix搜索，目标Order/clientOrderId/Position/StrategyVersion/Incident/RC/ValidationRun；§337 Task19及验收项86–87又将搜索与授权列完成要求，原文可选与实施必需措辞差异保留。结果只能是当前可读对象，不能先探测无权对象是否存在；不以显示名字猜ID，不从敏感客户端缓存跨域检索。全量全文搜索、导航个性化/行为追踪与AI控制导航在原文排除/延后清单，不自动纳入或批准取消。具体跨对象backend查询契约没有在14A给出，不能用UI私自拼合同名对象；这是待明确设计，不再标正文未读。
+- 证据：14A本次已全文读取并核对既有查询点，非重复的字段或路由编号。讨论：未讨论。
