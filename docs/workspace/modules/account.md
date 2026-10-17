@@ -67,6 +67,7 @@
 - 原文归属与关联：account；COM-052 展示，TRD-052/053 接事故与限制。
 - 原文性质与限制：V1 明确 finding 区分 INFO/WARNING/BLOCKING/CRITICAL，含范围、预期／实际、来源证据；CRITICAL 表示身份／归属／不变量严重矛盾。不可变结果关联账户观察、相关本地 Order/Fill/Position/Portfolio 修订指纹、修复及游标，不要求整库 hash。CONSISTENT 仅针对本次观察边界，不保证未来；核验时有合法 Fill 改变本地事实须重读重比，持续变化以明确不稳定原因结束，不能把旧比较标一致。
 - 证据：10B 本组正文已核实，与已读交易／资金／运行控制关联已对照；旧实施、完整页面及全局关联未完成。讨论：未讨论。
+- 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §45–63/250–265，L975–1217、L3368–3516。界面MATCHED/MISMATCH/FAILED/INDETERMINATE/STALE及mismatch OPEN/INVESTIGATING/RECOVERED/RESOLVED/ACCEPTED_EXTERNAL_ACTIVITY是明确要求服从10B/12O的显示例，不能把run/result/freshness与事故状态混作新增account域enum。每维证据时间、源delta与触发来源可追，backend判断匹配，不因曾MATCHED永远ready。
 
 #### ACC-007 按账户和品种增量推进已验证交易游标
 
@@ -85,6 +86,7 @@
 - 原文归属与关联：account 识别／编排；TRD-017–023 订单、Fill、费用及恢复主记录，POR-020/023–026 记账。
 - 原文性质与限制：V1 明确仅导入真实订单观察／缺失 Fill、正常终态推进、释放确定未用预留及重建可再生投影；小事务幂等执行，网络读取不放长事务。先接纳实际部分成交再处理取消，只释放未成交余量；FILLED 缺明细不伪造平均价 Fill，终态不回退。UNKNOWN 用稳定 clientOrderId 查询，满足明确交易所语义的有界重复查证才确认查无，仍不自动补单（10C 已进一步明确）；不得改费用、归属、策略或从余额重建仓位。计划／repairKey 是上述能力支撑，不独立拆为私有方法功能。
 - 证据：10B 本组正文已核实，与已读交易／资金／运行控制关联已对照；旧实施、完整页面及全局关联未完成。讨论：未讨论。
+- 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §42/54–55/68–69/162–164/385，L917–927、L1095–1123、L1266–1289、L2395–2431、L4751–4763。14E界面声明对账请求不自动repair，缺Fill不由UI直接插入；10B本点明确后台按真实观察导入缺失Fill／推进正常事实。可区分浏览器手改、正式恢复事实与12O独立修复，但“request不repair”向用户如何准确披露后台可能补录的效果尚需契约说明；不借界面文案删除正常恢复或授权自动任意修账。
 
 #### ACC-009 核对受管资产总覆盖与单笔可用余额
 

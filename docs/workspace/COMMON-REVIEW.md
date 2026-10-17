@@ -33,6 +33,7 @@
 
 - 14L 共用命令补核：数据页 GET 不启动扫描／备份／修复／对账／还原／清理／hold release／cutover；按钮依后端 capability、阻因、当前 revision/hash，未知结果查询原 run/plan，不新起第二次还原／清理／修复。禁用通用 SQL、FORCE_REPAIR／DELETE／RESTORE 权限；旧多人分权继续排除，个人确认与 SYSTEM/AI 上限保留。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §10–11/185–205/210，L686–733、L2972–3260、L3315–3326。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §171–185/283，L2421–2591、L3789–3799。研究start/run/materialize/取消用幂等typed命令；同key异payload冲突，超时查权威结果不盲重建；期望修订冲突显示409，不从页面GET产生model/tool副作用。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §186–213/302–305/317–338，L2670–2952、L3889–3932、L4040–4233。安全动作绑定exact context/current expectedRevision及同意图幂等key；timeout先查权威控制，409刷新capability，权限／状态／环境／policy共同决定allowed，后端提交再次校验。typed reason或magic phrase只能防误触；不使用任意safety/Risk PATCH、不允许client随意选actor。放宽前刷新capability并对比revision，不乐观显示成功。
 
 ## 已明确排除的旧多人方案
 
@@ -218,6 +219,7 @@
 
 - 14L 同步补核：各 finding／backup／restore／DR／archive／hold／purge／privacy／journal 事件默认 invalidate＋权威重取，去重／拒旧修订，RESYNC_REQUIRED 全量 REST 重载；离线时只可看标记过时的数据、不得发变更。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §206–210，L3261–3326。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §186–192，L2592–2668。研究事件复用正式契约，默认失效重取，revision防乱序，重复不增行，RESYNC权威reload；离线可stale读但禁启动／取消／materialize／curate等写。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §214–238，L2953–3264。全局与安全页复用同源revision，冲突显示UNKNOWN/INCONSISTENT并刷新，不能选择更宽松值。SSE仅invalidate+refetch并刷新相关capability，duplicate不触发命令，RESYNC重载；离线收紧和放宽默认都禁用，显示last-confirmed+STALE，不提供假离线急停，真正应急沿后台Runbook。
 
 #### COM-019 局部加载、无数据与失败提示
 
@@ -230,6 +232,7 @@
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 - 总览失败隔离：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §20–34/184–186/205–206/244–247/280–294（L538–701、L2529–2559、L2773–2788、L3216–3265、L3643–3790）各分区保留自己的来源时点／可用性／新鲜度；整体 PARTIAL 可与正常分区并存，单卡异常不清空其他卡。失败／超时不是零，陈旧不等于已恢复；可只重试读取，原因／关联 ID 可追查。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §339–343，L4234–4292。风险panel失效时可保留成功的Live状态，但总体不得据部分成功显示健康；分panel loading/error，reload仅GET。
 
 #### COM-020 复制并恢复观察视图链接
 
@@ -247,6 +250,7 @@
 - 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §69–80/156–160（L1264–1412、L2402–2468）有序查询显式排序与稳定唯一 tie-breaker、匹配 filter／sort 索引，大历史游标不依赖物理行顺序或巨型 OFFSET/COUNT；有界列／batch 避免 N+1，频繁过滤字段不用 JSONB 藏起。性能优化不改变原业务排序／幂等／精度；同身份 Fill 内容冲突进入异常／对账而不覆盖，行情仍循 03D 来源规则。COPY 是未来／可选离线导入方式，不提升为当前独立功能。
 
 - 14L 查询补核：当前摘要与历史详情分开，按状态／范围／规则／严重性／政策／时间在服务端筛选、cursor 分页，证据按需加载；查询及 worker 使用 12J/12H 的资源准入，不逐过滤器或索引拆点。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §215–227，L3428–3627。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §344–351，L4293–4382。风险／对账／timeline有界游标；不全拉历史／审计，不让UI占满交易DB池。长run沿SSE+有界polling fallback；operation/workload采用12J正式类，不凭示例另建业务功能。
 
 #### COM-021 导出视图元数据
 
@@ -271,6 +275,7 @@
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 - 总览数值与时点：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §22–24/88–95/188–189/289–290（L566–595、L1440–1527、L2591–2606、L3725–3751）聚合 generatedAt、来源 asOf 与相对年龄分开，精确 UTC 可查；DecimalString 和计价币种保留，不把缓存读取时刻写成来源刷新。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §323–335，L4101–4209。金融值／百分比来自后台精确字符串，区分policy激活、快照asOf、run起止、交易所观察和cause/control时间，UTC权威、本地显示可选；浏览器clock不决定freshness或放宽资格。
 
 #### COM-023 图表的文字与键盘替代操作
 
@@ -289,6 +294,7 @@
 
 - 14L 可访问性补核：严重性、repairability、验证、RPO/RTO、hold 与阻因有文字，时间线可键盘操作、矩阵有表格替代。V1 mobile 只读摘要，不执行 repair／restore／cutover／purge 或破坏性隐私动作；本轮尚未批准端侧取舍。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §235–236，L3726–3766。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §210/264–265，L2915–2926、L3529–3559。DAG文字顺序、谱系表格替代、状态文字和预算数值；mobile只读，复杂研究写可限desktop，非新业务能力。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §370–379，L4573–4682。状态非仅颜色、limits精确文本、表格／安全动作键盘可达及确认焦点约束；明确Apply Execution Halt/Request Restriction Release/Disable Live而非Stop/Resume。窄屏优先环境与Live/Guard/限制原因，V1建议desktop mutation、mobile只读紧急观察，是否允许手机收紧是未讨论产品选择。
 
 #### COM-024 解释标记及状态含义
 
@@ -568,6 +574,7 @@
 - 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §166–177/328–336/359–361（L2536–2734、L4713–4826、L5112–5144）DB 诊断按注册 operationId／低基数 group 采样聚合，不把 SQL、literal、订单 ID 或任意表名写 metric label，证据／日志不含 bind 值和 DB 凭据。采集器低频有界、不是每请求全库统计／EXPLAIN；SEV1 DB 事故可暂停可选重诊断，保留轻健康。具体 DB 调查与计划证据见 COM-095/096，原通道健康不重建。
 
 - 12F 留存补核：遥测不放个人身份 metric tag，日志／trace 最小化并按类轮转与容量上限，外部留存政策有据可查；普通 debug 留存不等同审计。生命周期 backlog／健康只观察告警，不以监控值自动批准删除，外部处理结果见 COM-139。 来源：[12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) §148–150/189–196/249–251，L2478–2516、L3029–3113、L3814–3864。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §352–356，L4383–4437。查询失败可告警但不由UI改变restriction；实际安全来源不可用由后台detector判断。业务metrics沿domain权威，console只低基数请求／延迟，不重复统计权威经济事实。
 
 ## 实盘运行观察与个人操作证据
 
@@ -595,6 +602,7 @@
 - 12O 补核：发现、复核、修复批准／执行／失败和结案留下可追溯记录；缺失关键历史审计通常不能补造，只能事故／治理核对。审计不当作业务事实源，hash 用于篡改证据、计划确认与验收绑定，不等于密码学账本。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §75–77/187–194/252–256，L1485–1532、L3119–3222、L4033–4095。
 
 - 14L 记录补核：高风险数据命令保留可信 Actor、目标、plan/manifest hash、政策、修订、原因与实际结果；不把存储凭据、加密密钥或原始个人数据塞审计。沿既有记录入口，不建第二套业务权威。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §233–234，L3677–3725。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §133–138/266–269/357–362，L2073–2153、L3517–3554、L4438–4505。安全timeline来自真实domain/application/audit，保留effective/initiator、reason、old/new及evidence；SYSTEM自动收紧明确来源，AI建议不能冒充执行actor，后台写审计而非客户端伪造。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -612,6 +620,7 @@
 - 总览入口：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §76–86/137–149/327–334（L1293–1427、L2003–2125、L4147–4235）把 acceptance／readiness／approval／Guard／Live／restriction 分开，首页只链接专用页面，不直接 enable、arm、清锁。全局上下文和总览须同源，不一致要显示并刷新，不能静默选绿色；告警恢复、事故解决、修复进行和限制清除分开。完整事故页面已对应 14I／12D，正式生产治理仍待专项。
 
 - 12O 安全关联：critical 或政策指定的不确定性要立即在本地阻新 entry，再关联 12D 事故与 10D 限制，不能只等异步消费者。默认 ENTRY_BLOCK；不能可信确定订单／仓位／资金时是否 EXECUTION_HALT 由 10D 政策决定，可信减仓可保留，不自动生成 SELL。扫描不阻事实接收／恢复／对账；finding 条件消失仍锁存到单独 ReArm。DataIntegrity 健康不等同 DB 健康／账户对账／Live 就绪。启动、部署迁移、还原、导入和投产须相应新鲜定向证据，10F 全文关联尚缺。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §137–153/241–246/334–339，L2440–2659、L3883–3973、L5136–5233。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §1–7/70–138/171–185/266–308/313–322，L42–411、L1290–2153、L2508–2669、L3517–3969、L4014–4100。正式运行页整合exact环境／账户／release/schema/config/Champion/risk及各安全来源、cause/latch、来源时间与真实timeline；验收历史和动态readiness分开。所有active/recovered/unknown causes显示，不自行猜primary cause，恢复不等解除。收紧动作集中本页，明确禁入场／停执行／禁Live，快速但有reason与确认；放宽用专用review列新鲜Risk/对账/Clock/Market/Integrity/Incident/UNKNOWN及预期结果，后台capability与最终复核决定。提交成功以权威新revision为准，202不等动作已完成；不提供Reset/Force Clear或清限制+启Live。正式动作语义沿TRD-049–054，Go-Live/Arm导航独立（12P待全文）；可一次导航到安全页，不在每个风险／对账页复制按钮。
 
 ## 风险观察与政策审阅
 
@@ -623,6 +632,7 @@
 - 原文归属与关联：前端观察，portfolio POR-028–040 是业务事实主记录，COM-038/048 关联意图与运行事故。
 - 原文性质与限制：V1 明确政策版本、快照就绪／时点、利用率／余额、仓位／待入场、日活动／损失、权益高点／回撤及品种 settled／pending 暴露；显示当前、预留、适用投影、上限与余量。警告、硬超限、事实未就绪和锁定的资金保护区分，盈利不代表整体安全，限制新开仓不暗示已清仓；breach 可关联事故和限制原因。SSE 更新投影，重载查询权威；预留恢复／跨日卡住、HWM 无效等可告警，指标和字段不各建新功能。
 - 证据：10E／14D 相关正文已对应；14I／12D 运行与告警关联已查，其他全局关联待查。讨论：未讨论。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §18–40/148–159/239–249/309–310，L567–904、L2251–2374、L3265–3367、L3970–3985。风险工作台以观察为主，显示policy/hash/激活来源、snapshot及各输入revision/asOf、entry backend状态、资金保护、逐limit exact current/limit/unit/state/reason/source/影响范围与时间线；禁止自设80%warning／总风险评分／inline阈值编辑。APPROVED及INDETERMINATE/FAILED等显示例须适配10E DRAFT/ACTIVE/RETIRED与READY/NOT_READY/STALE/INCONSISTENT，不能扩域enum。仓位数／单仓预算／品种取policy，profit-exit目标不当风险阈值；risk recovered不解运行锁。
 
 ### COM-050 编辑并预览、审阅风险政策变更
 
@@ -643,6 +653,7 @@
 - 原文归属与关联：前端账户观察；ACC-001–004/009/010 是事实主记录，COM-032 是 QSP 资金观察。
 - 原文性质与限制：V1 明确显示真实账户、交易所许可、快照年龄、余额／受管要求／未分配额／短缺、基线与游标状态，标签区分 Exchange Balance、QSP Managed Requirement、QSP Portfolio Capital。外部订单／成交及孤儿 QSP 订单须高可见，不能仅写日志；不提供编辑余额、仓位量、Fill fee 或按交易所重设 QSP 资金的按钮。
 - 证据：10B 已全文，14D 账户／对账上下文已关联；14B 总览已对照，14I 关联运行页面已查。讨论：未讨论。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §49–58/143–147，L1028–1151、L2196–2250。展示余额期望／观察／delta、外部manual order/fill及可检测转入转出分类；未绑定明确UNBOUND，保留观察时间／source／exchange identity，链接订单／成交／仓位／完整性／事故，绝不绑定当前Champion或按余额造仓。接受外部活动仅导航正式治理，不在账户页改真值。
 
 ### COM-052 发起并查看对账过程与差异证据
 
@@ -652,6 +663,7 @@
 - 原文归属与关联：前端对账查询／命令入口；ACC-005–008 定义运行与修复；COM-002/018/020 共用命令、同步与查询。
 - 原文性质与限制：V1 明确可手动 StartAccountReconciliation，重复触发沿后端返回已有 run 或明确冲突；显示触发原因、阶段／状态、起止、按严重性分组的 finding、实际修复引用、源快照与结果 hash。对账中不显示已一致，完成也须显示时效；SSE 丢失后查询权威状态，不在前端猜 repair 成功或添加强制认领／手改真值操作。
 - 证据：10B 已核实；完整运行控制台、Job／事故／完整性专项尚未核完。讨论：未讨论。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §41–69/139–147/160–170/195–196/205–209/250–265/311–312，L905–1289、L2154–2250、L2375–2507、L2763–2788、L2869–2909、L3368–3516、L3986–4013。完整对账页分运行过程、各维度结果和freshness；MATCHED+STALE不能绿色，失败／不可判不等mismatch。展示balance/order/fill/fee/position derivation/external activity的expected/observed/delta与source time，finding各状态计数分开，不在浏览器算tolerance或插入缺Fill。历史有界游标，trigger/actor/job/window/hash可追。手动入口沿ACC-005已明确能力，exact account/reason/idempotency→durable job；返回请求已接受不称同步成功，同run不鼓励重复。GET只读持久事实、不probe交易所，UI不Repair All；后台正常事实补录和独立repair边界见ACC-008。MATCHED/MISMATCH等展示状态对10B正式CONSISTENT/INCONSISTENT需适配。
 
 ## 可信操作来源、凭据与时钟保护
 
@@ -715,6 +727,7 @@
 
 - 14L 安全补核：数据页不暴露 shell／SQL／DB 超级凭据／备份密钥／秘密库材料，V1 无生产 DB backup 浏览器下载；原始个人数据非默认展示。归档受控下载是原条件性、非核心项，见 COM-130；不等同 COM-135 有明确范围的隐私导出。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §237–239，L3767–3811。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §138–145/233–248/260–263，L2080–2172、L3210–3359、L3469–3528。研究输入最小化且无秘密，界面和analytics不泄露raw prompts/response；safe markdown禁raw HTML/iframe，日志低基数，tool输入只safe summaries/hashes/refs；未来debug也须sanitized，未继承多人debug角色。
+- 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §363–369，L4506–4572。页面不显示secret/signature/token/DBcredential，raw exchange payload默认不展示，不console打印完整账户／对账数据；V1不提供raw account reconciliation dump，copy仅安全IDs/hash/reason/ref。
 
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 

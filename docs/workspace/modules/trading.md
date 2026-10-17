@@ -526,6 +526,7 @@
 - 证据：10D 全文与 10C／14D 关联已核实；10E 已对应 POR-028–040；10B 已对应 ACC-001–013；旧实施及全局来源待查。讨论：未讨论。
 
 - 启用预检：[10B](../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) §162–173/319（L2797–2973、L4848–4852）对应 ACC-013：未过期 PASS 且来源／Champion 修订仍适用才可启用；预检、就绪、操作意图与本稿 10D 限制层保持独立。
+- 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §74–79/94–99/171–179，L1348–1419、L1606–1693、L2508–2604。界面只列ENABLED/DISABLED/UNKNOWN不足覆盖正式EXIT_ONLY，显示适配须保留。运行页提供正式收紧动作／Go-Live导航，Enable/Arm不能绕12P流程；UNKNOWN是观察不可确认，不改域控制态。Guard DISARMED按TRD-059 canonical BLOCKED别名处理。
 
 #### TRD-050 按具体动作合并所有实盘限制
 
@@ -535,6 +536,7 @@
 - 原文归属与关联：trading operations 策略；account/market/portfolio 提供事实，COM-048 展示。
 - 原文性质与限制：V1 明确配置、人工控制、运行限制、就绪、单意图资格及发送前检查取交集，最严格适用条件生效；限制只能收紧。ENTRY_BLOCK 可留合格退出；EXECUTION_HALT 禁自动开平仓；ACCOUNT_QUARANTINE 禁自动交易所写操作，仍可安全只读／恢复。多个原因分别持久，清一个不解除其他；EffectiveMode 仅展示投影，严重性不是许可。发送／取消前再核当前修订，已可能发送继续按真实事实恢复；Champion 晋升回退不解除限制。
 - 证据：10D 全文与 10C／14D 关联已核实；10E 已对应 POR-028–040；10B 已对应 ACC-001–013；旧实施及全局来源待查。讨论：未讨论。
+- 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §3–7/80–93/270–288，L232–411、L1420–1605、L3555–3752。14E要求复用10D lattice／actions，UI EXECUTION_HALT称external effects halted不能替代10D按动作含受管应急cancel等实际许可，默认禁自动开平仓／禁止暗示cancel-all或liquidation。Risk/Clock/Market等恢复不解latch，incident存在不必自动加限制、silence不清锁；来源决定而非绿色总览。
 
 #### TRD-051 快速触发分级实盘紧急限制
 
@@ -579,6 +581,7 @@
 - 证据：10D 全文与 10C／14D 关联已核实；10E 已对应 POR-028–040；10B 已对应 ACC-001–013；旧实施及全局来源待查。讨论：未讨论。
 
 - 风险恢复：[10E](../../V1.0/QSP-10E-Live-Risk-Limits与Capital-Protection-v1.0.md) §173–186/274–277（L2645–2837、L3954–3999）复用本命令；POR-040 提供风险原因和恢复证据，跨日、政策放宽及指标恢复均不自动清除既有锁定。
+- 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §100–113/302–308/317–322，L1694–1879、L3889–3969、L4040–4100。放宽review含cause与fresh Risk/reconciliation/clock/market/integrity/incident/UNKNOWN及exact revision，capability false解释blocker，个人确认后只改变明确restriction、Live/Guard/risk activation独立。14E要求no conflicting active cause并用成为NONE举例，10D可逐级／按原因放宽；全解除与部分降级能力如何映射仍未完整，不能让一个UI按钮抹掉其他原因。
 
 #### TRD-055 显式开始与结束实盘维护限制
 

@@ -376,6 +376,7 @@
 - 原文归属与关联：portfolio 风险计算；trading TRD-003/004/042 消费最新事实，COM-049/050 观察。
 - 性质与限制：V1 明确 READY/NOT_READY/STALE/INCONSISTENT，缺政策／日计数／HWM、过期或守恒异常不能冒充 READY，非 READY 阻开仓但不一概阻安全 CLOSE。快照关联政策、资金／对账修订和市场时点；准入结果 ALLOW/ALLOW_WITH_WARNING/REJECT，列当前值、投影值、阈值与稳定排序原因，复用已有同义原因。原文推荐事件触发持久刷新，不要求每 tick 存整份；Fill、准入、发送前须即时核对，准入／breach／激活／恢复引用证据须保留。预览不占预算也不授权，hash 是审计语义，不代替研究确定性。
 - 证据：10E 正文与已读资金／交易／运行控制对应已核实；10B 已对应 ACC-001–013；完整运行页面、旧实施及全局关联仍待查。讨论：未讨论，无用户采用决定。
+- 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §23–30/33–40/239–249，L651–764、L794–904、L3265–3367。14E风险显示以10E正式模型为准，样例INDETERMINATE/FAILED及Entry ALLOWED/BLOCKED与实际快照／准入枚举不同，保留适配要求，不能给状态换名后丢NOT_READY或INCONSISTENT。显示来源新鲜度、current与limit，不在浏览器重算risk或按图表放行。
 
 #### POR-039 在接近风险上限时给出不阻断的预警
 
