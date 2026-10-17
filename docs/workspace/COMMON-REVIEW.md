@@ -257,6 +257,8 @@
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §1–37/163–178/179–193，L37–867、L2411–2613、L2614–2800。INITIAL/LOADING只首次无可用值；EMPTY须成功且确为空；刷新失败保留旧值标STALE+error，不清空成EMPTY或全屏skeleton。UNAUTHORIZED/NOT_FOUND/INDETERMINATE各有语义，长loading不自动FAILED；backend freshness/revision/asOf为权威，浏览器仅相对显示。API ONLINE/DEGRADED/OFFLINE与业务健康独立。toast适合短暂结果，关键结果留持久页面，202提示已受理非成功；banner持续offline/stale/限制。render error有safe fallback/reload且panel隔离，尽量保留环境/Live限制；不自动发命令恢复。
 - 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §230–237/330–341/349–353，L3082–3180、L4266–4402、L4488–4553。empty细分NO_DATA/NO_MATCHING_FILTERS/NOT_CONFIGURED/NOT_APPLICABLE；Unknown/Not Collected/N/A按DTO不统一为横线或0。无事故不证明全面健康；stale旧数据仍可读，unsupported backend enum是兼容问题不是新的业务UNKNOWN。
 
+- 15Q缺失能力关联：[15Q](../V1.0/QSP-15Q-M14-Operator-Console-Core-Execution-Spec-v1.0.md) §227–233/242–245/297，L3437–3548、L3649–3713、L4432–4454。旧M14先于M15时验收页可路由，但正式backend capability缺失应明确NOT_AVAILABLE；不是空列表、PASS或服务故障。已有Quality/Performance/SupplyChain/Readiness证据不能冒称SystemAcceptanceGate、ReleaseCoverageGate、RC Validation或EvidencePack。后端能力提供后沿同一页面契约接入，不用前端模拟命令；这是如实呈现能力状态，不据旧分期批准产品延期。
+
 #### COM-020 复制并恢复观察视图链接
 
 用途：复制当前范围与上下文，并通过刷新或浏览器返回恢复观察位置。
@@ -2782,6 +2784,8 @@
 - 原文性质与限制：V1版本化target/arrival/concurrency/mix/hot-cold distribution/seed与dataset/env/hash；MICRO/COMPONENT/QUERY/LOAD/STRESS/SOAK/RECOVERY/FRONTEND是类型，P0–P2是风险，不逐字段拆功能。OPEN_LOOP优先暴露P0排队，CLOSED_LOOP用于有限操作并显式coordinated omission，EVENT_DRIVEN按固定事件；真实CPU/memory/storage/DB/JVM/network/工具/trace/config/flags及适用strategy/risk绑定，不用十行数据或本机结果冒充生产容量。component直seed/直接query须声明绕过边界，E2E走正常准入。默认合成或冻结公开历史，不copy生产；工具建议JMH/单一获准load工具是实现选择，本轮未采用。
 - 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
 - 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §17–34/133–155/168–191/267–292，L585–816、L1972–2279、L2393–2618、L3490–3751。前端CI_DESKTOP/DEGRADED_DESKTOP/LONG_SESSION固定engine/viewport/CPU/network/fixture，production build及clean browser profile，cold initial/warm route分测。建议nightly 2h soak非每PR强制；routecycles/subscription/chart/poller/timer计数+heap趋势，不能跨browser统一MB断leak。大表cursor/有界DOM/最大page，chart sampling仅呈现；virtualization/worker需确实场景与profiling证据，不替分页或业务计算。code splitting/按需UI与chart/有界prefetch是实现支撑、不过拆tinychunks或重vendor，不逐import建功能。
+
+- 15Q长会话实施参数关联：[15Q](../V1.0/QSP-15Q-M14-Operator-Console-Core-Execution-Spec-v1.0.md) §123–124/290–291/314/334，L2072–2105、L4319–4351、L4819–4840、L5416–5433。§314提出至少4h synthetic session或accelerated equivalent，14Q的2h nightly是另一参考要求；正式适用时长／加速可比性需由版本化场景／政策说明，不能用较短运行自动宣称两者均通过。资源清理与有界buffer/DOM、hidden-tab降低非必要渲染但保持安全同步仍沿已有规则，NOT RUN不计PASS。
 
 ### COM-232 有界运行负载、压力、长时与恢复性能验证
 
