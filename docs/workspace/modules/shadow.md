@@ -41,6 +41,7 @@
 - 原文性质与限制：V1准入是工程就绪，不是优胜判断。候选须已SHADOW或通过公共生命周期在准入事务内CANDIDATE→SHADOW，不接受DRAFT；核对成员唯一、不可变版本／配置、预热、规则、模型、资金、终止条件及无真实交易适配器。研究来源可引用Walk-Forward证据，但09A不强制PASS，不能由AI绕过准入；未来质量门槛另明定，完成也不自动Champion。
 - 证据：09A全文已核，09B相关指标／证据已核，15K已对照，全局关联仍缺。讨论：未讨论。
 - 15K关联：[15K](../../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) §35–42，L804–928。§39明确Admission不默认要求Robustness PASS，开头“通过历史研究阶段”的描述不覆盖本条；未授AI override。
+- 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §93–103/225–230，L1503–1650、L3248–3321。演化默认WF ADVANCE后才申请Shadow，建议整代WF完成再freeze成员，迟到候选另活动／计划；这是EVL-021/022验证流程门槛，不把所有独立Shadow工程准入自动改成完整研究链。
 
 #### SHD-004 为每个成员建立独立模拟运行
 

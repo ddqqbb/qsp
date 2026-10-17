@@ -1742,6 +1742,7 @@
 - 原文性质与限制：V1 按 Backtest→Walk-Forward→Shadow→Promotion Evidence 展示确切 run IDs、阶段和 evidence completeness，缺阶段为 NOT_RUN/INCOMPLETE；整体结果后端给出，不能全绿就算 PASS。stepper 只导航；后台 capability允许才看／建 Promotion Request，无 Promote Now/Make Champion。Evolution 列表按时间／阶段／状态而非默认收益造赢家，AI可在受控边界生成研究和 DRAFT，不获审批／执行晋升、Live、RiskPolicy激活权。多人权限划分按DIR-001排除，个人必要批准与来源边界仍保留。
 - 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11系及全局关联尚缺。讨论：未讨论。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §116–127，L1846–1972。演化界面复用正式验证链，细节见COM-165；证据到请求交接沿EVL-001–005，不能另造全绿即晋升路径。
+- 11C关联：[11C](../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §272–280/285–289，L3843–3960、L4013–4071。验证主记录EVL-021–024/033；明确NOT_RUN／评价FAIL／执行故障／INDETERMINATE及run completed不等PASS，钻取权威hash／条件，无手工Mark PASS。
 
 ### COM-152 并列研究结果并说明可比性限制
 
@@ -1910,3 +1911,4 @@
 - 原文性质与限制：V1列表／详情展示base、Program、iteration、budget、parent→proposal→MutationPlan→DRAFT→freeze→Backtest/WF/Shadow→评价／next action及来源图。状态与计数来自后台，不算单一Evolution Score或把某节点标winner，当前Champion最多作外部参照。停止原因如上限、无有效变更、人停止、全部失败和预算耗尽如实显示，不等于生产Kill。完成不自动Promotion ready；只可在正式capability允许时查看／创建请求，不在此执行切换或拖拽晋升。图须有表格替代、候选数有界，页面不能隐式开始下一轮。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11B关联：[11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §156–170/253–254，L2375–2601、L3704–3728。mutation派生来源沿STR-011，不另建立第二谱系权威；正式迭代／验证仍待11C。
+- 11C关联：[11C](../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §272–289，L3843–4071。EVL-020–033已补完整活动／预算／代际／复核／停止与恢复。显示稳定候选列表不自动排名，Pause／Stop Gracefully／Cancel分开，已验证仅Build Promotion Evidence；模型面板标解释建议。

@@ -223,6 +223,7 @@
 - 15I 关联核对：[15I](../../V1.0/QSP-15I-M6-Historical-Replay与Backtest-Execution-Spec-v1.0.md) §181–184/271–274，L2877–2927、L4047–4093。15I 对 runtime mismatch 的 exact 例外仅是能真正运行保留的相同 artifact/runtime；本文仍未给自动部署历史产物的完整能力，不把记旧 SHA 当复现。崩溃后的推荐新 run 与本点统一。
 - 14G 界面核对：[14G](../../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §82–84，L1659–1697。UI rerun新run并记录sourceRunId，旧输入／指标／hash不改；非语义label若正式contract支持可改，不影响定义证据。
 - 证据：06C 全文及已有策略／模拟／后台任务必要关联已核；06D 评价已核，15I 旧实施已全文关联，14G 已核，全局关联尚缺，未运行原测试。讨论：未讨论。
+- 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §81–84/174–183，L1356–1413、L2636–2746。演化可对高价值候选做推荐的fingerprint复验，系统故障有界attempt；评价FAIL不重复求PASS，相同成功结果不一致标确定性违规，不能选更好者。编排主点EVL-031，原有有意新Run复现功能仍保留。
 
 #### BKT-022 比较重复回测的业务轨迹及首处差异
 

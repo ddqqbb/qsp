@@ -27,6 +27,7 @@
 - 原文归属与关联：research假设；COM-158展示，11D详规待继续。
 - 原文性质与限制：11A提供PROPOSED/TESTING/SUPPORTED/NOT_SUPPORTED/INCONCLUSIVE/RETIRED及statement/rationale/prediction/experiment/supporting/contradicting evidence。AI只能提出PROPOSED，后续实际Experiment/WF/Shadow证据才更新研究状态。14H的UNDER_TEST/INDETERMINATE/SUPERSEDED并非同一命名，需11D核对映射，未擅自合并。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+- 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §212–220，L3099–3190。候选证据可关联多假设／问题，假设也可跨候选；由evidence evaluation服务更新TESTING/SUPPORTED/NOT_SUPPORTED/INCONCLUSIVE，保留dataset/symbol/interval/runtime/policy范围，非AI直接设置；正式与11D的状态适配待续核。
 
 #### RSH-003 记录有范围和质量依据的研究发现
 
@@ -66,6 +67,7 @@
 - 原文归属与关联：research记忆语义／publication，ai可创建来源产物；COM-157界面。
 - 原文性质与限制：V1记忆不是聊天dump，FINDING/HYPOTHESIS/LESSON/FAILURE_MODE/REGIME_OBSERVATION/PARAMETER_SENSITIVITY/EXECUTION_OBSERVATION/RESEARCH_DECISION/OPEN_QUESTION；DRAFT artifact不自动ACTIVE。发布检查artifact/citation有效、scope、confidence、反证及个人复核要求；可由确定代码直接生成，不强制LLM。保留SYSTEM/HUMAN/AI_SESSION创建来源、artifact/session/evidence；confidence结合证据不只模型自评。scope含策略版本、symbol/interval、时期、regime、mode/runtime等，局部经验不扩为普遍规则。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+- 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §152–158/205–211，L2308–2404、L3021–3098。代际记忆复用publication policy，包含失败／不可判的原因及条件，不只收录成功候选；未运行阶段标NOT_RUN，memory仍不是指标权威。
 
 #### RSH-007 追加修订并追溯研究记忆的历史
 
@@ -115,7 +117,7 @@
 
 ## C. 必要关联与待核实
 
-- 11B/C候选生成／验证、11D假设／反事实、11E编排仍缺；14H状态与目录是示例，需以专项契约核对映射。11A只读工具与后续研究Job创建的自治边界、正式不硬删记录与12F受控purge层次仍未裁决。
+- 11B/C候选生成／验证已补关联；11D假设／反事实、11E编排仍缺；14H状态与目录是示例，需以专项契约核对映射。11A只读工具与后续研究Job创建的自治边界、正式不硬删记录与12F受控purge层次仍未裁决。
 - 11A非目标的多agent swarm、无界外网研究、自动代码／部署、RL/fine-tuning/custom training、Live在线模型等保留来源边界，不据旧非目标裁决个人产品去留。跨模块安全／审计／凭据沿COMMON-REVIEW，不重复建立功能号。
 
 ## D. 讨论位置

@@ -66,6 +66,7 @@
 - 原文性质与限制：V1 明确；冻结前校验，冻结后不可解冻原地编辑；并发配置改变须拒绝旧确认。冻结不是晋升或实盘启用。
 - 证据：已核实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
+- 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §7–17，L305–463。仍用本点记录DRAFT→CANDIDATE，额外要求lineage、无物化不一致和review policy；授权研究流程可执行、AI只建议，可配置个人确认。冻结记录绑定definition/config/lineage与policy hash；冻结前草稿变更使preview失效，冻结不说明研究绩效。
 
 ### 固定版本、运行引用与追溯
 

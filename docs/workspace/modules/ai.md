@@ -27,6 +27,7 @@
 - 原文归属与关联：ai assembler通过各模块公共snapshot；research组织证据，COM-156展示、COM-054/057安全。
 - 原文性质与限制：V1按versioned policy限定item types、必需项、样本／token／memory／时间窗／排序／脱敏与摘要；build/preview/query结构化DTO，不把entity toString或数据库dump作prompt。调用开始后snapshot不可改，保存subject、source refs/hash、scope、有序item/evidence hashes与schema/policy，canonical hash排除UUID/createdAt；missing required拒绝/NOT_READY。正式使用immutable终态结果；失败Run可作failure证据而非performance，RUNNING可变指标默认不作正式事实。无隐藏上下文；账户只聚合相关无密钥事实，身份元数据留审计。11A工具若启用仅读冻结context、已授权指定证据或schema验证并审计，和14H/11E研究Job工具范围尚待协调。外部非可信文本仅未来单独标记并防注入，不自动纳入V1。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+- 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §137–144/205–209，L2098–2214、L3021–3079。代际POST_RUN_ANALYSIS冻结全代outcomes／stage证据／lineage／memory／policy；未运行阶段明确NOT_RUN，不省掉失败原因或注入下一代证据。预算内复核可输出NO_ACTION，不能替evaluator改结果。
 
 #### AIR-003 在有限上下文中保留代表样本及反证
 
@@ -104,7 +105,7 @@
 
 ## C. 必要关联与待核实
 
-- 11B/C候选生成／验证、11D假设／反事实、11E编排仍缺；14H状态与目录是示例，需以专项契约核对映射。11A只读工具与后续研究Job创建的自治边界、正式不硬删记录与12F受控purge层次仍未裁决。
+- 11B/C候选生成／验证已补关联；11D假设／反事实、11E编排仍缺；14H状态与目录是示例，需以专项契约核对映射。11A只读工具与后续研究Job创建的自治边界、正式不硬删记录与12F受控purge层次仍未裁决。
 - 11A非目标的多agent swarm、无界外网研究、自动代码／部署、RL/fine-tuning/custom training、Live在线模型等保留来源边界，不据旧非目标裁决个人产品去留。跨模块安全／审计／凭据沿COMMON-REVIEW，不重复建立功能号。
 
 ## D. 讨论位置
