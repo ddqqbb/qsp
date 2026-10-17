@@ -1678,6 +1678,73 @@
 - 证据：14L 全文与已读 12C/F/O、15M 及原有共性点关联；正式后端缺口如上，12A/P、10F 及全局验收关联未完。没有执行原开发／测试命令。讨论：未讨论。
 
 
+## 研究工作台与候选证据界面
+
+### COM-147 浏览回测结果并检查来源和验证状态
+
+用途：在同一界面区分运行完成、表现评价、复现验证和模拟限制。
+
+- V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §12–28/130–132/145/153–154，L443–825、L2489–2532、L2702–2716、L2831–2855。
+- 原文归属与关联：研究界面；BKT-001–007/013–034 为数据、运行与报告主记录，COM-004 行情上下文。
+- 原文性质与限制：V1 列表／详情显示确切版本、数据修订／hash／质量、Runtime、模拟假设、运行及评价状态、指标／曲线／交易／决定／审计；可链接 BACKTEST_RUN 行情工作台。关键 provenance 缺失使正式证据 INDETERMINATE。Determinism VERIFIED 不代表无未来泄漏或未来盈利；如有 leakage checks 独立显示。指标只格式化，样本量与胜率同看，实体明确 SIMULATED。14G 的 decisionSequenceHash/economicResultHash 与06C resultFingerprint、quality VALID与06A READY/质量分类须适配，Exposure 没有在已读06D提供算法，不凭界面标签新增公式。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
+
+### COM-148 浏览实验候选并对照参数与失败结果
+
+用途：看到有界参数研究的全部结果，并区别排序与产品选择。
+
+- V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §29–40/91/113–114/133/146–147/155–156，L826–1072、L1787–1804、L2153–2206、L2533–2547、L2717–2747、L2856–2881。
+- 原文归属与关联：研究界面；experiment 07A/B 正文待完整提取，STR-003/005 的草稿与冻结保持分离。
+- 原文性质与限制：V1 参数空间 typed INTEGER/DECIMAL/BOOLEAN/ENUM，后端校验／估算／限制候选数，前端不生成巨大笛卡尔积。列表保留失败／取消／未知／负结果，过滤显式标示；按收益排序只写排序依据，不叫 Best/Winner 或生产推荐。可并列2–5候选和描述性分布，不能自判稳健性。若07B正式支持 materialize，则生成有实验／candidate／参数hash／源版本来源的新 DRAFT，不继承冻结或晋升批准；此条件须核正文。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
+
+### COM-149 查看滚动验证窗口及完整样本外证据
+
+用途：保留每个窗口的好坏结果，防止平均值掩盖验证缺陷。
+
+- V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §41–51/92/134/148/157–158，L1073–1246、L1805–1817、L2548–2563、L2748–2762、L2882–2902。
+- 原文归属与关联：研究界面；experiment 下 Walk-Forward 的08A/B/C正式业务待完整提取。
+- 原文性质与限制：V1 展示 WindowPlan 的 IS／selection／OOS／step／count／overlap，视觉与语义分离；逐窗选定配置、状态、reason及全部 OOS 结果可见，包括负值／失败／未知。汇总离散度、窗口数、失败负值数和极值，稳健性来自后端，不用平均收益自行认定 PASS。窗口非法或 leakage risk 显著呈现并阻正式 PASS；图表有表／文本替代。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
+
+### COM-150 查看 Shadow 候选观察与样本充分性
+
+用途：解释实时模拟观察覆盖了哪些市场时段和样本。
+
+- V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §52–59/93/101/135/149/159，L1247–1368、L1818–1830、L1914–1935、L2564–2580、L2763–2777、L2903–2914。
+- 原文归属与关联：研究界面；shadow09A/B业务待全文，TRD Paper 模型仅按后续正式契约复用。
+- 原文性质与限制：V1 永久标 SHADOW／无生产下单权限，候选与基线精确绑定；显示信号／决定／模拟执行、时间线、时长／样本／经济指标／差异与证据。样本 SUFFICIENT/INSUFFICIENT/INDETERMINATE 由后端给出，不能按“已7天”猜足够；COMPLETED 不等于 Promotion Evidence READY。模拟对象不可混为 Live，不能因看见盈利就启用生产。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
+
+### COM-151 跟踪候选验证阶段与证据完整性
+
+用途：定位候选还缺哪段证据，而不从界面颜色猜通过。
+
+- V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §60–68/94/114–118/136–137/150/160–161，L1369–1515、L1831–1847、L2175–2283、L2581–2609、L2778–2792、L2915–2938。
+- 原文归属与关联：跨研究界面；evolution 10A/11C 及研究编排正文待完整核对。
+- 原文性质与限制：V1 按 Backtest→Walk-Forward→Shadow→Promotion Evidence 展示确切 run IDs、阶段和 evidence completeness，缺阶段为 NOT_RUN/INCOMPLETE；整体结果后端给出，不能全绿就算 PASS。stepper 只导航；后台 capability允许才看／建 Promotion Request，无 Promote Now/Make Champion。Evolution 列表按时间／阶段／状态而非默认收益造赢家，AI可在受控边界生成研究和 DRAFT，不获审批／执行晋升、Live、RiskPolicy激活权。多人权限划分按DIR-001排除，个人必要批准与来源边界仍保留。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
+
+### COM-152 并列研究结果并说明可比性限制
+
+用途：在跨运行查看差异时说明哪些条件不相同。
+
+- V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §69–79/132/147，L1516–1630、L2518–2532、L2732–2747。
+- 原文归属与关联：研究界面共同比较；BKT-033 是回测比较主记录，其他域的比较政策待核。
+- 原文性质与限制：V1 展示后端 dataset/runtime/simulator/evaluator/windowPlan/marketPeriod 兼容性和原因，状态COMPATIBLE/PARTIALLY_COMPATIBLE/INCOMPATIBLE/UNKNOWN。不兼容仍可并列看，但不可算正式改善差值／百分比或赢家；显著标来源与时段差异。UNKNOWN 是研究展示扩展，不能默当06D的正式判断；规则与部分兼容细分未由本页面定义，不由浏览器补算。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
+
+### COM-153 查看研究产物元数据与保留情况
+
+用途：按需读取大结果并知道其身份、大小和保留条件。
+
+- V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §111–112/122–127，L2106–2152、L2336–2446。
+- 原文归属与关联：研究产物界面；COM-126–132 数据资产／保留／归档、COM-094/097资源及COM-100缓存已有主记录。
+- 原文性质与限制：V1 metadata先行，显示 artifact ref/type/hash/size/retentionState，再按需读取，大文件不内嵌普通JSON；图表／时序有界范围、分页／安全降采样和懒加载，不改指标权威。关联Promotion evidence可提高保留级别，UI不自行删除；缓存不是真值。本文没有明确通用导出／下载命令，不从lazy access推导任意下载能力。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
+
+研究共用交互沿 COM-002 类型命令／幂等／超时查证、COM-018/019 SSE失效重取／乱序／断线／离线、COM-020/022/023 筛选／格式／可访问性，COM-047/054 来源审计／自动化上限，COM-073–075/085/087/093 Job／协作取消／运行隔离与恢复，不重复建立规则。14G §8/78–89/102–108：UI 统一状态需显式映射领域；job attempt 不等于 run，排队／容量阻断不等于策略失败；总量未知显示不定进度，离线禁止 create/cancel/rerun/materialize。14G 的 durable RESEARCH job 与15I原 bounded executor推荐有来源强度差异，后续实现须统一，当前仅记录。
+
 ## 待核实与讨论记录
 
 14C 操作为 COM-004–024，14F 的版本／信号／决策操作为 COM-025–031，晋升仍待 evolution。14D 已全文读取：资金／仓位 COM-032–035、意图／请求／因果链 COM-036–038、订单／Fill 与恢复／取消 COM-039–042，Paper 上下文 COM-043；共用表单、筛选、显示、同步、可访问性与保护合并原编号。10C/D 的通道、时间、凭据、运行控制观察与个人记录为 COM-044–048；业务控制不在此复制。14D 风险预留／快照／保护已对照 10E（POR-028–040、COM-049/050）；账户／对账已对应 ACC-001–013；完整性已补 12O/14L，状态适配及全局关联仍缺，Job 已由 12H 补核，不能用已读全文冒充关联完成。14D §417 不提供全账户订单／成交 CSV 导出，和 COM-021 可选视图元数据导出分开。多人角色权限按 DIR-001 排除（含 10E §204/267–273），个人操作保护继续保留。15M L1–6746 已全文对照，COM-053–061 及既有保护／观察编号承接相关能力；原文初始规则 ID 不作为本树编号。15N 已全文对应既有交易观察／保护并新增 COM-062；12A/B/M/O、完整前端、安全、验收和本地启动仍未完成，配置／备份恢复专项的后续已读组见下文，完整关联仍缺。
@@ -1695,3 +1762,5 @@
 12O 扫描政策激活契约、修复前 finding OPEN 与阶段状态映射、非金融自动执行权限待核；扫描规则不能补足灾后缺失历史 HWM／日基线的重建证据，也未解决交易所 Fill identity 的跨文范围差异。
 
 14L 与 12O/C/F 的状态、能力及政策适配未裁决：扫描／finding／repairability、备份类型与验证／queue、还原阶段／barrier／Guard、hold 到期与隐私类型各见主点；非关键 accepted exception、DR declaration 与 anonymize 的独立后端契约尚缺。切换的已接受事故不能被视为豁免 critical discrepancy。
+
+14G已全文，研究界面新增 COM-147–153；实际运行、指标及逐点取舍仍归业务模块，experiment／Walk-Forward、shadow、候选验证尚须07–11原文核对，不能把界面字段当完整后端能力。
