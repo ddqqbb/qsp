@@ -1422,6 +1422,8 @@
 
 - 15C构建基线关联：[15C](../V1.0/QSP-15C-M0-Repository-Bootstrap与Build-Baseline-Execution-Spec-v1.0.md) §140–175，L2281–2807；§263–267，L3999–4061。本地开发可真实标DIRTY或UNKNOWN，不捏造SHA，也不把其当正式生产Release；无app image时无须虚构image digest。稳定输入身份hash与每次构建实例分开：原建议BuildInstanceId / ReproducibleBuildKey，或规范化／排除volatile builtAt后求稳定input hash；与12N每次rebuild新buildId并不相互替代。相同输入hash不证明exact bytes相同，复现比较仍见COM-238。M0报告不是正式Release Evidence Pack，技术版本与旧实施阶段不在本轮采纳或执行。
 
+- 15P实施对照与原文差异：[15P](../V1.0/QSP-15P-M13-Production-Governance-Foundation-Execution-Spec-v1.0.md) §22–26/133–144/206/222，L635–719、L2102–2240、L3273–3402、L3632–3644。§26写rebuild同时new BuildIdentity/new artifact digest，而§136/222按每次构建实例绑定实际摘要，REQ-007又给exact bytes/provenance证明同一retained artifact的例外；12N允许不同buildId产出相同digest。保留为“构建实例、字节身份和旧产物复用如何命名”的原文差异，不把必然新摘要当事实。exact retained bytes跨环境晋级／回退仍对应COM-239/117，未因同commit或同digest继承批准。
+
 ### COM-110 验证并批准发布候选进入目标环境
 
 用途：把确切产物与测试、安全及迁移证据绑定后，明确是否允许进入部署流程。
@@ -2367,7 +2369,7 @@
 - 证据：12I全文已读并对应已有操作／安全／发布／交易／任务提取；其余工程及全局关联未完。讨论：未讨论。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §51–93/271–278，L1057–1620、L3732–3826。前端UNKNOWN应查询commandId/domain resource，若只有key则依正式恢复契约，不生成新逻辑请求；刷新可发现服务端workflow，browser pending不是authority。尚未收到command/resource ref时的跨reload key保存/查询协议没有完整给出，尤其storage限制存在；不能用“可恢复”笼统保证所有断点。
 
-- 15D工程基础关联：[15D](../V1.0/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md) §165–230/300–311/460–493，L2550–3520、L4315–4478、L6555–6931。M1只完整实施LOCAL_ATOMIC：claim、DB变更与安全结果snapshot同事务，commit后发送响应，丢响应后同key重放；DOMAIN_RECOVERABLE/EXTERNAL_AMBIGUOUS只定义契约，后者stale IN_PROGRESS不能通用takeover，须交领域恢复。不同key独立，同key单owner；snapshot有界且不存secret，重放业务结果不重新计算，新transport仍有新requestId。Fingerprint按typed语义保留missing/null及有意义顺序／scale。原M1推荐operationId+key唯一且尚未接Actor，12I正式scope含Actor/context，不把阶段性匿名技术表当生产安全契约；15D §182/183的FAILED_REPLAYABLE或TERMINAL_RESPONSE选择与12I UNKNOWN/EXPIRED完整状态也须明确映射。此文不补跨reload丢ref时的客户端key发现协议，不声称该缺口已解。
+- 15D工程基础关联：[15D](../V1.0/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md) §165–230/300–311/460–493，L2550–3520、L4315–4478、L6555–6931。M1只完整实施LOCAL_ATOMIC：claim、DB变更与安全结果snapshot同事务，commit后发送响应，丢响应后同key重放；DOMAIN_RECOVERABLE/EXTERNAL_AMBIGUOUS只定义契约，后者stale IN_PROGRESS不能通用takeover，须交领域恢复。不同key独立，同key单owner；snapshot有界且不存secret，重放业务结果不重新计算，新transport仍有新requestId。Fingerprint按typed语义保留missing/null及有意义顺序／scale。原M1推荐operationId+key唯一且尚未接Actor，12I §74–75另有ACTOR_ENDPOINT/ACTOR_OPERATION/GLOBAL_OPERATION/RESOURCE_OPERATION且生产敏感命令推荐Actor scope，不把阶段性匿名技术表当生产安全契约；15D §182/183的FAILED_REPLAYABLE或TERMINAL_RESPONSE选择与12I UNKNOWN/EXPIRED完整状态也须明确映射。此文不补跨reload丢ref时的客户端key发现协议，不声称该缺口已解。
 
 ## 系统验收、需求追溯与发布证据
 
