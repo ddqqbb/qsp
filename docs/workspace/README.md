@@ -11,7 +11,7 @@ V1 正文核实为 **11 个业务模块**；这些是讨论容器，不是已批
 | portfolio | 管理策略资金和独立仓位 | 资金分配／预留、权益与盈亏、仓位与快照 | [portfolio.md](modules/portfolio.md)：POR-001–041；05A/B/F、10E 全文提取，14D 资金／仓位及 15G 已对照，12C灾后来源与重算已关联；第4步本组归属／可讨论性已核，具体原文差异见稿C |
 | trading | 判断并执行具体交易意图 | 意图与准入、资金／仓位预留、订单成交、模拟与实盘 | [trading.md](modules/trading.md)：TRD-001–059；05C/D/E、10C/D/E、14D 和 15G/H 全文对照，Live 风险已关联，10B 账户已关联，15M/N 全文已补核相关组，14E运行界面及12P/15S上线治理已核；第4步本组归属／可讨论性已核，具体差异见稿C |
 | account | 维护交易所账户事实并核对本地记录 | 账户绑定与快照、余额与新鲜度、对账与外部活动 | [account.md](modules/account.md)：ACC-001–014；10B 全文提取，15M/N 相关账户／恢复组已对照；14B 总览已对应，14I 关联运行入口及14E风险／对账／安全界面已对照，12C灾后缺口已提取；第4步本组归属／可讨论性已核，具体差异见稿C |
-| backtest | 在固定历史数据上复现策略表现 | 数据集修订、冻结与质量、回放时间、运行与评价 | [backtest.md](modules/backtest.md)：BKT-001–034 数据集／回放／模拟／Runner／指标／评价／报告；06A–D 全文，公共模拟规则沿 TRD-028–033/036/038，15I/14G 全文已关联，研究模块全局待核 |
+| backtest | 在固定历史数据上复现策略表现 | 数据集修订、冻结与质量、回放时间、运行与评价 | [backtest.md](modules/backtest.md)：BKT-001–034 数据集／回放／模拟／Runner／指标／评价／报告；06A–D 全文，公共模拟规则沿 TRD-028–033/036/038，15I/14G全文已关联；第4步本组研究／共性归属和可讨论性已核，设计差异见稿C |
 | experiment | 对照参数候选并做滚动验证 | 变量与固定条件、候选生成、实验执行评价、Walk-Forward | [experiment.md](modules/experiment.md)：EXP-001–047 定义／候选／执行评价与恢复及滚动窗口／选择／OOS聚合与稳健性；07A/B、08A/B/C、14G及15J全文已核，后续模块与全局待补 |
 | shadow | 用实时行情观察冻结候选的模拟表现 | 准入与活动、隔离运行、模拟执行、观察证据 | [shadow.md](modules/shadow.md)：SHD-001–024活动／观察执行／指标／比较／充分性和评价；09A/B、15K全文及COM-150已对应，全局待核 |
 | research | 组织研究问题、证据和结论 | 证据组合、成果复核、研究记忆语义、假设与反事实、研究编排 | [research.md](modules/research.md)：RSH-001–040研究Program／Workflow／Run／能力预算与个人Gate／恢复／结论及问题／假设登记／证据与评价／反事实研究／复核／记忆／检索及实验草稿；11A/D/E及15O全文，全局待核 |
@@ -24,4 +24,4 @@ V1 正文核实为 **11 个业务模块**；这些是讨论容器，不是已批
 
 ## 覆盖与已知缺口
 
-当前已建 market 21 点、strategy 76 点、portfolio 41 点、trading 59 点、account 14 点、backtest 34 点、experiment 47 点、shadow 24 点、evolution 33 点和共性稿 248 点；portfolio本组交易／账户／共性关联已核，research 40 点与ai 11 点已建，15O旧实施已核，全局未全，evolution候选演化已核、全局关联尚缺、shadow全局关联待补，experiment后续模块与全局关联待补，backtest 核心及 15I/14G 已核，研究模块全局关联待查，market本组全局关联已核，项目总检查仍待收口。原文正文读取与 99 份文件对应进度见 [INVENTORY](INVENTORY.md)。未创建空模块模板；99份原文已全文读取并对应，仍须完成第4步全局关联／遗漏／重复／可讨论性检查，不能宣布准备完成。全部具体功能默认未讨论；多人角色权限按 DIR-001 已明确不纳入，不重新询问。
+当前已建 market 21 点、strategy 76 点、portfolio 41 点、trading 59 点、account 14 点、backtest 34 点、experiment 47 点、shadow 24 点、evolution 33 点和共性稿 248 点；portfolio本组交易／账户／共性关联已核，research 40 点与ai 11 点已建，15O旧实施已核，全局未全，evolution候选演化已核、全局关联尚缺、shadow全局关联待补，experiment后续模块与全局关联待补，backtest本组研究关联已核，market本组全局关联已核，项目总检查仍待收口。原文正文读取与 99 份文件对应进度见 [INVENTORY](INVENTORY.md)。未创建空模块模板；99份原文已全文读取并对应，仍须完成第4步全局关联／遗漏／重复／可讨论性检查，不能宣布准备完成。全部具体功能默认未讨论；多人角色权限按 DIR-001 已明确不纳入，不重新询问。

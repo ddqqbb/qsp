@@ -1698,8 +1698,8 @@
 用途：在不改实盘事实的前提下复查冷数据或复现历史研究。
 
 - V1 来源：[12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) §61–66/87–94/173–179/240/355–357，L1243–1321、L1606–1708、L2817–2916、L3710–3721、L5141–5158。
-- 原文归属与关联：跨模块 ArchiveRehydration；MKT-010 行情、backtest 的 BKT-003/004 已提取冻结修订与读取，完整运行流程仍待核。
-- 原文性质与限制：V1 支持 READ_ONLY_QUERY、TEMPORARY_RESEARCH_DATASET、ISOLATED_RESTORE；当前归档重新载入不能写生产 Live 表。行情值、顺序、时间、closed 标记和 gap／质量信息需保真，研究重新物化为带 manifest 来源的新 dataset revision；冻结数据集须仍有原物化内容或已验证归档，不能因运行行情清理而失去可复现性。归档查询显式发起，不在交易热路径自动取冷数据；全库数据湖／全文检索是原非目标，不代表本轮产品取舍。
+- 原文归属与关联：跨模块 ArchiveRehydration；MKT-010行情、backtest BKT-003/004冻结修订与读取、BKT-021精确重跑保持主记录；本组关联已核。
+- 原文性质与限制：V1 支持 READ_ONLY_QUERY、TEMPORARY_RESEARCH_DATASET、ISOLATED_RESTORE；当前归档重新载入不能写生产 Live 表。行情值、顺序、时间、closed 标记和 gap／质量信息需保真，研究重新物化须生成含archive manifest的new dataset provenance；§65未规定所有载入都新建revision，既有冻结DatasetRevision按§93仍须保持物化或引用已验证归档，不能因运行行情清理而失去可复现性。归档查询显式发起，不在交易热路径自动取冷数据；全库数据湖／全文检索是原非目标，不代表本轮产品取舍。
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
 
