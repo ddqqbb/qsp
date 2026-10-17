@@ -1811,6 +1811,7 @@
 - 原文性质与限制：V1列表／详情展示目标、Program、固定autonomy／context／budget、工具调用、假设／反事实／提案／记忆、人工等待、产物与后台timeline。显式typed start可后台返回202，打开页面不能调用模型；支持时请求取消，requested不等于cancelled。重跑创建新session保留来源；完成后的timeline/outputs不可编辑。effectiveActor为AI_SESSION，保留initiator，不能全归为发起人。UI失败／预算耗尽／不可判不隐藏，状态映射须遵正式域。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §9–13/160–165/321–322，L310–403、L2435–2509、L4040–4071。业务主记录AIR-001/009/010；正式细分context构建／调用／校验阶段，14H额外等待／预算状态尚需11E适配。已调用provider取消best-effort，迟到只审计不自动发布；重复request与有意新session区分。
+- 15O关联：[15O](../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §274–278/335–338，L4860–4952、L5954–6016。会话完成、artifact校验、假设支持、候选验证、证据包、Gate、Champion及Live分别展示，不合成SUCCESS；timeout只标AI调用，不污染已存在研究事实。
 
 ### COM-156 核对研究上下文并区分事实与AI解释
 
@@ -1885,6 +1886,7 @@
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §187–193，L2772–2853。11A工具只读frozen context／已授权证据／schema校验，14H研究Job创建与mutation工具须11E说明范围分层，当前不认定相互替代。
 - 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §61–68/137–152/317–318/330–331，L1079–1211、L2106–2287、L4211–4233、L4375–4400。主记录RSH-033/034；registry version、ALLOW/DENY、hash结果／原因与overlay可查；11A只读session与11E研究执行policy协商仍是待明确边界，不把所有model会话扩权。
+- 15O关联：[15O](../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §279–280/337，L4953–4979、L5990–6002。拒绝请求高可见并留审计；WAITING_HUMAN显示exact gate/scope hash/budget effect/requested task，不能静默丢掉越界尝试。
 
 ### COM-163 查看研究预算及耗尽原因
 
@@ -1918,3 +1920,14 @@
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11B关联：[11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §156–170/253–254，L2375–2601、L3704–3728。mutation派生来源沿STR-011，不另建立第二谱系权威；正式迭代／验证仍待11C。
 - 11C关联：[11C](../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §272–289，L3843–4071。EVL-020–033已补完整活动／预算／代际／复核／停止与恢复。显示稳定候选列表不自动排名，Pause／Stop Gracefully／Cancel分开，已验证仅Build Promotion Evidence；模型面板标解释建议。
+
+## 研究验收支撑
+
+### COM-166 用固定模型场景复查研究边界与故障处理
+
+用途：不用远程模型和真实资金，也能重复检查研究流程、权限及恢复是否符合预期。
+
+- V1 来源：[15O](../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §243–250/289–319/358–360/368–371，L4340–4474、L5135–5753、L6409–6453、L6814–6900。
+- 原文归属与关联：AI研究验收支撑，AIR-005/008/009、RSH-028–038、EVL-012–033提供被核能力；COM-062测试网验证独立，后续13系全局验收待关联。
+- 原文性质与限制：V1要求test/acceptance-only FakeAIModelGateway，按固定scenario模拟合法／坏schema／假引用／未知与禁止tool／timeout／暂时或永久故障／取消后迟到／usage。验证有限循环、预算并发、恢复不重复、禁止生产副作用、AI关闭或故障时核心独立。FakeModel在production禁止加载；CI不依赖付费远程模型。真实provider smoke仅可选且未运行如实NOT RUN；fake通过不证明真实模型质量、盈利或可上线。这里仅记录验收能力及证据条件，不执行任何旧测试／开发指令，不把测试类拆成功能点。
+- 证据：15O全文读取并与11A–E、14H已提取规则关联；完整验收／工程材料仍缺。讨论：未讨论。
