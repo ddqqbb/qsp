@@ -15,9 +15,9 @@
 - 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 248 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 33 点、[research](workspace/modules/research.md) 40 点、[ai](workspace/modules/ai.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
 - [INVENTORY](workspace/INVENTORY.md)：本轮 99 份全文、0 份部分、0 份未读。14E完整风险／对账／安全页已核；12P正式投产治理及14J发布／配置界面、12A身份／Actor与12B凭据／安全基线、14K安全界面及12M时钟、12I接口专项已核，14M验收界面已提取并已核13A–E，14N平台界面已核，12K质量、12L性能、12N供应链正式核心及14O共用交互及14P呈现及14Q浏览器／性能规则已核，14A及全部工程导航材料也已对应；全部模块第4步全局检查仍未完成。
 - 本次接续核验：持续执行目标起点本地 HEAD、origin/docs/replan 与实际远端均为 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`；仓库／origin／分支正确，工作区与暂存区干净，无进行中 Git 操作或额外 worktree，main 未变，未发现未知提交／并发变化。只记实际核对，不扩大为所有恢复场景通过。
-- 最近已发布：shadow全局检查组 `6843dd6afae9b11d420477a5657b247477be0f09`，4文件按实际远端回读一致，工作区当时干净，main未变。
-- 下一步：第4步 research RSH-001起，随后ai、共性及99份覆盖总表。
-- 本次保存：evolution 33点本组关联／重复／可讨论性已核；九个模块已记录，648点未变，二模块／共性／总表／首卡未完。
+- 最近已发布：evolution全局检查组 `263938f22e45fee89cc760866439c8ba8c186184`，4文件按实际远端回读一致，工作区当时干净，main未变。
+- 下一步：第4步 COMMON-REVIEW COM-001起，按界面／运行治理／研究／验收等有意义功能组复核，随后99份覆盖总表及最终检查。
+- 本次保存：research 40点与ai 11点本组关联／重复／可讨论性已核；11个业务模块已记录，648点未变，共性全组／总表／首卡未完。
 - 剩余授权：按 GOV-004／WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须再申请。用户已明确持续执行到全树／覆盖检查达标并呈现首卡；普通检查点、模块切换及正常上下文压缩不作为停点，不新增自动续跑脚本／并行任务。仅目标完成、用户暂停或实际权限／现场／系统阻断时停止并报告。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
