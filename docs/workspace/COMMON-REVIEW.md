@@ -605,6 +605,7 @@
 - 13B正式环境补核：[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) §215–217/285–294/305–308，L2950–2986、L3774–3876、L4005–4050。环境日志带environment/run与业务correlation，指标不以runId作label；guard/reset/hash/drift/orphan失败走验收／release提示，不自动当生产on-call事故。验收资源足够防虚假失败，但功能环境耗时不等12L性能基线。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §276–278，L3881–3915。追溯按risk/status/type有界指标，禁止requirementId标签；Q0/Q1 gap、stale critical trace、invalid registry/catalog与coverage失败发发布治理告警，不自动当交易业务事故。
 - 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §204–208/324，L3029–3088、L4456–4467。profile/category/result与failure class低基数指标，不candidateId label；验证失败默认release工程通知，critical production-safety regression可建release-blocking defect/incident，但普通validation失败不直接触发生产交易限制。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §74–78/149–150/180–184，L1357–1422、L2391–2414、L2878–2936。release所需critical metrics/alert/dashboard须随功能具备；后补alert仅当feature保持安全OFF且policy允许，required critical runbook漂移阻断。handoff/RC blocker/expiry/STALE低基数发布提示不加candidateId label，默认不混生产交易告警，critical safety defect可建release-blocking incident。
 
 ## 实盘运行观察与个人操作证据
 
@@ -643,6 +644,7 @@
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §232–234，L3592–3635。运行／取消／失效／重建registry／validation／重跑／复用决定／构包／核包记录Actor、candidate、scenario/stage、policy/hash、reason、旧新、request/correlation；追加审计不能取代不可变证据本身。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §197–204/255–259/270–275，L2844–2945、L3659–3709、L3822–3880。registry/catalog发布、trace变化、gap/debt创建或解决、例外批准、gate评价均审计并保留RELEASE_CHANGE_AUDIT历史；canonical definitions code/docs、DB存版本快照/results/governance。manual例外不改原状态证据，当前重评另建结果。
 - 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §199–203/239–248/284–291，L2955–3028、L3460–3582、L3938–4038。记录create/start/complete/rerun/cancel/exception/gate/reuse/pack create-validate-publish；reuse能查旧evidence、why与who/policy，formal invalidation有reason+审计，旧product失败仍显示。packed历史不删除，revocation仅治理状态。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §164–167/221–226，L2626–2714、L3576–3663。exit/criterion/blocker/known issue/risk/manifest/signoff/handoff状态变更审计，已决定的ExitDecision、已签manifest/风险问题snapshot/signoff/acceptance不可变；变化新版本或失效记录，不覆盖旧决定。并发必须在仍current的hash/revision下才增加权限，具体锁/事务协议未给，不以测试清单冒充实现。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -743,6 +745,7 @@
 - 13B正式环境补核：[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) §127–131/188–199/300–304/357–358，L1950–1999、L2631–2774、L3932–4004、L4550–4588。SYSTEM_ACCEPTANCE_RUNNER只在隔离环境bootstrap/reset/materialize/fault/teardown、生产零权限，manual destructive staging reset需明确Human/CI权限；组织测试角色矩阵按DIR-001排除，不取消个人认证及SYSTEM/AI来源边界测试。AI仅建议fixture/fault和分析故障，不改guard或关闭生产检测。内部专用credential、无browser CORS且不混/api/v1；QSP adapter只调用fake正常协议，harness独占control。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §23/155–161/193–196/300，L593–616、L2311–2383、L2778–2843、L4305–4323。Human管理正式registry并批准允许的coverage例外，SYSTEM仅确定性算coverage/gap/impact、不能waive Q0，AI建议links/gaps/impact但不能mark covered/批准closure/waiver/改risk。traceability不下单/取消订单/改资金/风险/Champion/Live或mark scenario PASS；产品确认权不由工程ownerArea产生。
 - 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §187–198/284–291/318，L2803–2954、L3938–4038、L4364–4384。CI SYSTEM可create/execute/确定性evaluate/assemble draft，Human例外批准独立，AI仅总结／建议分类／草拟报告；无改PASS、不兼容证据选择、生产deploy/Live/Promotion/RiskPolicy权限。pack发布§188 Human-only与§291 policy可SYSTEM矛盾留COM-213，不因UIcapability给自动授权。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §21–26/34–42/98–109/160–167/219–225，L651–739、L830–950、L1692–1862、L2545–2714、L3528–3646。SYSTEM只算criteria/检测STALE/生成draft manifest与报告，AI只总结/草拟notes/建议runbook，不accept risk/approve exit/handoff/signoff/deploy/Live/Guard。Human exact hash/revision确认不赋予来源代理权限；多人角色签字矩阵已排除，个人需要几次不可分或独立确认尚待讨论，不能由建树自动增加审批负担。
 
 ### COM-055 维护凭据用途、环境与有效性状态
 
@@ -1390,6 +1393,7 @@
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §144–145/215–216，L2415–2439、L3376–3394。Release Review绑定exact candidate+ValidationGateHash+EvidencePackHash；14M只显示批准关系与可用ProductionHandoffManifest/ReleaseSignoff链接，审批仍14J/12E职责，不在验收页偷偷批准／部署／生产验收或GoLive。13D/E正式映射待接读。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §204–221/281–286/320–324，L3257–3472、L4351–4428、L4779–4830。exact artifact的SystemAcceptanceGateRef作为release证据，与Quality/SupplyChain/Performance依policy组合，Human发布批准仍独立；ProductionAcceptance可引用、12P验证归属已部署artifact及动态证据，不重复全系统验收或自动enable。旧CI/staging岗位和流程适用性按DIR-001待讨论，不自动成为个人产品审批层。
 - 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §169–174/257–259/284–291/315–317，L2559–2659、L3661–3681、L3938–4038、L4330–4363。13D要求12E Human release approval同时绑定candidateId/ValidationGateHash/EvidencePackHash；新exception、新artifact或新selected evidence使旧批准STALE，不从验证PASS自动批准／部署／Live。批准前新CVE可使证据过期重评，批准后新CVE另current exposure/security evaluation不改历史已知事实；stale/revoked pack不能审批。13D§171建议candidate DRAFT→VALIDATING→READY与12E正式状态仍须显式映射；pack正式publish是否Human由COM-213保留原文差异。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §6–7/115–124/185–192，L403–440、L1934–2079、L2937–3028。13E要求12E Release引用ExitDecision/HandoffAcceptance/ValidationGate/EvidencePack，Exit或handoff通过仅具备进入发布部署治理的资格，不是Release批准或Deployment授权。§118明确复用12E状态机，可validationReady/handoffReady/releaseEligibility元数据表达，不另造冲突READY状态，回应13D建议状态映射；是否保留多层个人确认仍未讨论，COM-215/221只提取来源。组织多岗位签字按COM-003排除，不能据此删除兼容性／风险／exact evidence信息。
 
 ### COM-111 退役或撤销不再适合部署的发布版本
 
@@ -1410,6 +1414,7 @@
 - 原文性质与限制：V1 区分应用、配置、schema、基础设施、观测、安全和紧急修复的运行风险，不能代替市场风控或 Strategy/Risk/Secret/Live/DR 专项批准。生产批准绑定 changeHash，内容变化旧批准失效，已批准核心内容须新修订或新请求；窗口持久时间 UTC，维护与静音独立。个人可以请求／批准／执行但不可冒充四眼审批。紧急修复可缩短窗口／评审安排，仍需 exact artifact、Human、回退、记录及验证，事故中修复明确链接 incident。技术 Live flag true 仍不能启 Live；clientOrder namespace／endpoint 变化核碰撞、历史恢复与环境兼容。12E 将 config 经 ConfigBundle→ChangeRequest，12G 动态 DB 配置经 ConfigChangeSet；两者 ID／审批绑定关系未完整说明，不能默认双重审批或自动互认。
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §31–42/180/216，L837–1013、L2701–2711、L3170–3182。变更页面列类型／风险级／当前与目标状态／exact changeHash／环境／refs／backup／核验／rollback或forwardfix，批准与执行分开；变更后由后台判STALE。加入configChangeSetRef明确关联12G对象，但仍未完整定义ConfigBundle与ChangeSet的审批互认／消费；不据引用擅设双重批准。紧急变更不免digest／identity／audit／postverify，多人岗位分离按DIR-001排除。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §79–90/115–124/138–153/185–186，L1423–1576、L1934–2079、L2252–2465、L2937–2965。13E运行准备包可预填ChangeRequest/DeploymentPlan的artifact/migration/rollback/runbook/expected config，仍形成12E immutable计划及个人明确批准；窗口是建议／约束非自动调度。production base变更后重评，不能沿用旧兼容性；部门owner矩阵／separation of duties已排除，个人安排窗口/必要在场/回退决定点不据此删除。
 
 ### COM-113 设置变更冻结并记录必要的紧急例外
 
@@ -1430,6 +1435,7 @@
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 - 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §45–55，L866–999。验收核manifest支持的运行时／DB版本及migrationSet，validate与隔离克隆dry-run记录锁／时长／大表影响；不假定自动down migration，禁止普通上线删除权威交易表／历史。12E允许有审查的DESTRUCTIVE分类并不等于10F允许普通上线删交易事实，例外处理仍须明确而非借技术分类放行。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §70–83/183–184，L1376–1542、L2738–2751。迁移页显示from/to、计划hash、compatibility、锁/WAL/磁盘空间/连接压力／backup与validate结果；UNKNOWN生产拒绝，显式批准执行，可先prepare再部署，backfill有界可恢复。不提供Flyway repair／盲down migration／任意SQL入口，兼容性由backend证据而非UI猜测。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §48–66/138–153，L1028–1264、L2252–2465。迁移handoff列exact set/from/to、lock/WAL/storage headroom、backup/窗口/验证/rollback；敏感迁移成本UNKNOWN阻断，不把SMALL/MEDIUM/HEAVY当秒数保证。13E仅交代期望与计划，不执行、不auto Flyway repair、不重写12E顺序；部署前比较当前base，已有migration验证不证明任意生产规模/窗口安全。
 
 ### COM-115 按冻结计划执行受控重启部署
 
@@ -1461,6 +1467,7 @@
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 - 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §168–175，L2398–2503。必须有production-like回退演练；旧app不能读新schema时除已演练backup-restore停机方案否则上线失败。应用／配置回退与EVL-010 Champion回退分别记录，不能丢Order/Fill/Position/Portfolio/risk/audit。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §84–91，L1543–1640。按后台allowed modes展示应用／配置／组合／forwardfix／restore，旧app不兼容当前schema禁应用回退，restore仅导航12C；SLO告警进入个人复核，不自动回退，回退成功仍不启Live。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §48–66/138–148，L1028–1264、L2252–2390。回退准备须核previous approved exact bytes可取、旧config与新schema兼容；存在旧包不等safe rollback，也不能重build旧commit替旧产物。DESTRUCTIVE默认可能无法app rollback，需FORWARD_FIX或RESTORE_REQUIRED明确路径；backup何时创建／核验与DR/lifecycle重放/对账/完整性条件显式，不拿旧backup或restore做快捷回退。compatibility预评归COM-219，实际回退／restore仍12E/12C。
 
 ## 备份、隔离还原与灾备切换
 
@@ -2072,6 +2079,7 @@
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §183–187/233–236，L2687–2754、L3254–3300。上线验收／部署后／DR切换需fresh ClockHealth与source证据、预期policyHash、无近期unsafe jump及有效监测；启动或恢复可运行应用但Live未就绪，旧snapshot不可跨process generation复用。host observer是否必需按COM-058所留适用性差异核对，不把验收PASS当持续健康。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §233–236，L3413–3463。验收要求OpenAPI生成／diff、major兼容、无未解决breaking、幂等持久化健康、SSE认证及敏感操作边界证据；这是一组验收来源，不表示本轮已运行。COM-192契约变更与COM-193恢复保留主记录。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §1–5/85–91，L45–419、L1678–1773。COM-194–206为系统验收／RC证据链，不能据SystemAcceptanceGate或CoverageGate PASS直接生成10F ProductionAcceptance；ReleaseApproval、Deployment、当前Readiness、GoLive继续分开。此处是源码要求映射，不把本次文档自检当任何运行验收。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §125–129/185–195/219–220，L2080–2162、L2937–3080、L3528–3575。13E handoff只expected生产状态，10F/12P仍以actual deployed artifact/config/schema/account/readiness重新证明；handoff hash可记provenance但不代替动态证据。部署后Live仍DISABLED，另行ProductionAcceptance/Readiness/GoLive，known issue/residual risk不能豁免Clock UNSAFE等实时阻断。
 
 ### COM-170 在不下真实订单的情况下预演执行请求
 
@@ -2309,7 +2317,7 @@
 
 ## 系统验收、需求追溯与发布证据
 
-以下先据14M完整界面规格提取，13A–D系统验收、环境、追溯及RC验证核心已补核，13E与12K/L/N仍未读取，不能把界面view当完整后端契约；后续按同编号补核。与COM-167–185生产验收／投产流程分开，具体保留或简化均未讨论。
+以下先据14M完整界面规格提取，13A–E系统验收、环境、追溯、RC验证及发布准备核心已补核，12K/L/N与后续界面仍待读取，不能把界面view当完整后端契约；后续按同编号补核。与COM-167–185生产验收／投产流程分开，具体保留或简化均未讨论。
 
 ### COM-194 追溯正式要求及其验收义务
 
@@ -2332,6 +2340,7 @@
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §23–29/36–51/52–109/139–150/227–228/325–329/334–337，L634–746、L823–1030、L1031–2077、L2452–2593、L3549–3572、L4831–4877、L4910–4982。code-defined versioned catalog、不可变fixture/seed与typed前置／step／assertion／fault/restart，实际业务走正式use case，不任意shell或直接写结果。独立有界场景替代一个EVERYTHING测试；stateful GoLive/DR/Incident只在一个明确场景内多阶段，完整隔离才可并行。13A类目与GROUP-A–G覆盖交易闭环、恢复、研究／晋升／AI边界、治理、部署上线、DR与UI，对应各业务主编号见INVENTORY，不生成第二套功能。风险级Q0_CRITICAL/Q1_HIGH/Q2_STANDARD与14M Q0–Q3显示需适配；13A RETIRED与14M场景状态列表也需映射。旧首阶段／扩展顺序仅实施建议，不按DIR-001据此延期功能。
 - 13B正式环境补核：[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) §53–93/176–183/223–250/326–338，L1044–1527、L2484–2576、L3031–3406、L4221–4370。场景目录只引用COM-208版本化fixture及COM-209模拟／注入能力；前置事实、真实scenario生成事实、recovered/imported事实必须分清。SELL fixture需完整entry Strategy/Order/Fill/fee/Portfolio/risk lineage，UNKNOWN须intent/risk admission/request/reservation及fake外部真实状态；不能用一行Position或少一侧authority掩盖缺陷。测试Config/Risk activation/Promotion/GoLive/Scheduler时必须走对应正式流，仅当明确out-of-scope才seed已批准状态；无新业务能力或测试即通过的含义。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §31–54/108–141/177–180/187/209–222/244–253，L702–1041、L1772–2158、L2559–2624、L2692–2708、L3006–3243、L3519–3636。正式scenario ACTIVE/EXPERIMENTAL/DEPRECATED/RETIRED，仅ACTIVE满足required；明确requirement版本兼容范围和断言ID，禁止通配宣称覆盖；具体behavior/前置/out-of-scope/forbiddenBypass和covered/not-covered维度必填。Q0须直接主场景，supporting可冗余不能替代。review触发requirements/fixture/fake/refactor/incident/flaky，结果UNCHANGED_VALID/UPDATE_REQUIRED/RETIRE/SPLIT/MERGE保留replacement历史，ownerArea仅维护归属非权限。ScenarioReliabilityRecord分执行次数、产品/infra失败及flake嫌疑；禁止反复重跑直到绿，flaky Q0仍不豁免且须修harness。blocking断言须具体、machine-verifiable及authority-backed，金融遵域内精度，negative有观察窗口，NO_SIDE_EFFECT有前后及外部authority证据；关键UI同时需后端断言。13C四档风险/RETIRED补足14M展示，但与13A三档scenario风险仍需显式兼容，不静默改来源enum。GROUP-A–G沿13A业务映射，不另建测试同名功能。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §229–235，L3700–3787。13E建议RC-EXIT-HANDOFF、RC-EXIT-STALE、RC-ROLLBACK-HANDOFF系统场景，覆盖exact hashes/no secret/no deploy/no Live、new critical issue失效与rollback兼容；13C registry/coverage须包含新增Q0/Q1。沿COM-214–221及114/117/110映射，组织多角色签字部分按DIR-001不继承，测试目录不自动批准这套多层流程。
 
 ### COM-196 执行指定候选的系统验收并查看历次结果
 
@@ -2354,6 +2363,7 @@
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §133–138/253/273–275，L2387–2451、L3866–3881、L4272–4301。正式区分PRODUCT_DEFECT/TEST_HARNESS_DEFECT/ENVIRONMENT_FAILURE/EXTERNAL_DEPENDENCY_FAILURE/DATA_FIXTURE_FAILURE/INDETERMINATE；harness修正新run不改旧，环境可重建，非法fixture INDETERMINATE并改fixtureVersion。外部故障分类仅可选testnet等，不让fake核心因此跳过。13A没有完整14M INVALIDATION_REQUESTED批准转态模型，后续13D仍待核。
 - 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §49–66/141–145/239–248/301，L985–1233、L2230–2285、L3460–3582、L4165–4182。13D正式validity VALID/INVALIDATED/SUPERSEDED独立于run原结果；只有有证据的harness/environment invalid run，经reason、Human/release治理或typed SYSTEM规则与审计才能从selection排除，不能把product failure冒充harness。旧FAIL和invalidation仍可见，AI只建议分类。14M请求态INVALIDATION_REQUESTED不是13D正式validity；完整请求批准链、typed SYSTEM规则范围仍未给定，不能凭字段视为已完成。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §19–42/98–114，L612–950、L1692–1933。13E的ExitDecision、风险接受和handoff acceptance均独立发布准备对象，未补14M验收run INVALIDATION_REQUESTED审核链；13A–E核心已读后仍明确该契约不足，13D已有reason+证据+Human或typed SYSTEM原则继续有效，不借发布批准代替失效审查。
 
 ### COM-198 核对验收证据的对象、适用性和有效期
 
@@ -2401,6 +2411,7 @@
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §244–250/290–291/330–333，L3756–3833、L4461–4486、L4878–4909。跨模块defect修复后须新增／加强scenario或assertion并取得证据；纯module-local问题由12K unit/integration回归即可，避免每个缺陷都复制系统场景。Q0缺场景默认阻发布且不永久manual-only，Q1/Q2 open debt在release review可见。13A确认缺口语义但未补14M debt完整转态/暂接受契约，留13C/E。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §81–87/125–133/162–178/193–204/224–225/233–234/255–259/290–297，L1345–1446、L1958–2053、L2384–2588、L2778–2945、L3263–3291、L3390–3411、L3659–3709、L4174–4278。CoverageGap正式OPEN/ACKNOWLEDGED/PLANNED/RESOLVED/WAIVED，含缺scenario/failure/negative/UI/drill/assertion/evidence、STALE、FIXTURE_BYPASS、环境不足；与14M AcceptanceDebt view状态是不同对象，不混enum。AcceptanceDebt保存type/risk/reason/planned scenario/due/status但13C仍未给完整转态契约，14M暂接受待13E。Q0 debt无V1 emergency放行政策，Q1默认阻断仅有Human例外，Q2可见。跨模块/生产安全/DR/治理defect或incident必须复查真实测试语义、更新scenario/assertion/fault/fixture和新run，局部unit问题不强迫系统场景；已有测试却漏检须查不真实fixture/弱assertion/env/config差异，postmortem引用永久trace。ResolveAcceptanceDebt仅建议治理API，不等无证据人工关闭。
+- 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §27–42/110–114/229–235，L740–950、L1863–1933、L3700–3787。13E给KnownIssue/ResidualRisk/ExitBlocker及新的handoff场景，未给AcceptanceDebt的完整转态或14M ACCEPTED_TEMPORARILY契约，13A–E读完后此项仍原文契约缺口。不能用KnownIssue ACCEPTED_FOR_RELEASE、Risk ACCEPTED或ExitBlocker WAIVED代替debt状态／CoverageException；主记录分别COM-216/217/215，具体gate仍COM-199。
 
 ### COM-202 运行确切发布候选的分阶段验证
 
@@ -2517,3 +2528,79 @@
 - 原文归属与关联：EvidencePack publication；COM-204构包、COM-205校验、COM-110批准release。
 - 原文性质与限制：V1 DRAFT/VALIDATED/PUBLISHED/REVOKED；validate→metadata→immutable store，同validationRunId+manifestHash重试返回同logical pack，different manifest新ID/版本，冻结后rerun不改旧包。REVOKED仅治理标记不删证据，corruption为例，撤销包禁新审批；candidate revoke也阻新验证。§188列正式pack publish Human-only，§291又允许policy决定SYSTEM在确定性验证后publish且推荐Human；两条原文并存，保留待讨论，不自行放宽或认已统一。旧CI/release role按DIR-001需本地个人流程适用；不会自动形成部署或Live授权。
 - 证据：13D全文已读并与13A–C/14M既有点对应；13E与12K/L/N及全局未完成。讨论：未讨论。
+
+## 发布前准备与个人确认（13E）
+
+以下保留原文各能力的定位。原组织OperationalOwnership、四类岗位signoff、职责分离、Operations团队接收按DIR-001/COM-003已排除；个人是否需要独立Exit／签收步骤、能否合并到既有发布确认均未讨论，不因建树自动继承层数。预期部署信息和正确性／秘密／回退边界仍有个人价值。
+
+### COM-214 维护发布候选退出验证阶段的条件
+
+用途：明确交给部署准备前必须具备的证据、风险与运行资料。
+
+- V1 来源：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §8–18/110–114/193–195，L441–611、L1863–1933、L3029–3080。
+- 原文归属与关联：ReleaseCandidateExitPolicyVersion；COM-211验证政策、COM-215评估。
+- 原文性质与限制：V1 DRAFT/ACTIVE/RETIRED、ACTIVE immutable，required criteria/known-issue/residual-risk/handoff/signoff/staleness版本化；criterion PASS/FAIL/INDETERMINATE/WAIVED/NOT_APPLICABLE，缺required不可当PASS。criteria引用exact identity、ValidationGate、EvidencePack、Quality/SupplyChain/Performance/SystemAcceptance/Coverage、迁移回退/DR/config/observability/runbooks/notes。waiver只允许项+Human+context+复查/期限；identity不符、ValidationGate非PASS、pack hash错、Q0质量/验收/coverage、秘密/供应链/迁移完整性、破坏迁移回退未知及critical integrity均不可豁免。原岗位配置不继承，个人适用政策未确定，未给完整激活API。
+- 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
+
+### COM-215 评估候选是否具备进入发布准备的条件
+
+用途：把阻断、尚未知的信息和确切证据集中给个人判断。
+
+- V1 来源：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §19–26/107–120/154–179/203–204/223–225，L612–739、L1819–2030、L2466–2877、L3303–3342、L3603–3646。
+- 原文归属与关联：ReleaseCandidateExitEvaluation/Decision/Blocker；COM-110最终Release批准、COM-220准备包。
+- 原文性质与限制：V1绑定candidate/source/digests/build/migration/ValidationGate/EvidencePack/registry/catalog及policy，评估DRAFT/EVALUATING/READY_FOR_REVIEW/BLOCKED/APPROVED/REJECTED/STALE/CANCELLED；decision APPROVE_EXIT/REJECT_EXIT/HOLD由Human作出并固定manifest/issues/risk snapshots/reason/actor。blocker OPEN/ACKNOWLEDGED/RECOVERED/RESOLVED/WAIVED，critical不可waive；未恢复不以ACK当通过。context/selected evidence/新exception/过期改变须重评，artifact新candidate；缺窗口、runbook或回退明晰可HOLD。API key+expectedRevision/context/manifest，async assessment可202；本步骤不部署、不armGuard、不改Risk/Champion/Live。原文只是资格判断，个人是否需要独立Exit审批未批准。
+- 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
+
+### COM-216 登记并复核发布版本的已知问题
+
+用途：让尚未修复的问题、使用影响与替代办法在发布前清楚可见。
+
+- V1 来源：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §27–33/43–47/130–137/173/205，L740–829、L951–1027、L2163–2251、L2780–2793、L3343–3354。
+- 原文归属与关联：KnownIssue与Snapshot；COM-201验收缺口、COM-189安全发现、COM-217剩余风险。
+- 原文性质与限制：V1记录user/operation/production影响、severity、workaround、责任、defectRef与计划；LOW/MEDIUM/HIGH/CRITICAL，critical默认阻exit，HIGH按policy明确review。OPEN/MITIGATED/ACCEPTED_FOR_RELEASE/FIXED/DEFERRED，accepted不等fixed；不可藏非豁免failed gate。签收时freeze snapshot，新critical立即使exit/handoff STALE，非critical默认生产发布前refresh、依policy判断。DEFERRED是旧issue状态，不自动把本轮产品功能延期。
+- 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
+
+### COM-217 在允许范围内记录个人剩余风险接受
+
+用途：说明保留哪些已知限制、如何应对，以及何时重新检查。
+
+- V1 来源：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §34–42/134–137/161–167/174/188–190/206，L830–950、L2206–2251、L2565–2714、L2794–2809、L2979–3014、L3355–3368。
+- 原文归属与关联：ResidualRisk/Acceptance；关联COM-212验证例外、COM-216问题，非交易RiskPolicy。
+- 原文性质与限制：V1来源known issue/validation/performance/security exception、operational limitation/external dependency；记录likelihood/impact class、mitigation/detection/contingency、责任/review/expiry，PROPOSED/ACCEPTED/REJECTED/EXPIRED/CLOSED。Human接受绑定candidate/context/rationale/时间，AI与SYSTEM无接受权，时限到期使适用准备失效，不要求数字风险分。重复下单/Fill双应用/资金PnL守恒缺陷/UNKNOWN盲retry/不能failclosed/Kill无效/AI生产越权/秘密泄露/产物不明/critical integrity/无治理restore的不可恢复迁移不可接受；不能绕过runtime readiness blocker或修改原gate。个人是否使用独立风险登记流程未讨论。
+- 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
+
+### COM-218 整理绑定版本的发布说明与影响摘要
+
+用途：让个人升级前知道功能、配置、数据与操作上的实际变化。
+
+- V1 来源：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §43–47/130–137/151–152/207，L951–1027、L2163–2251、L2415–2447、L3369–3380。
+- 原文归属与关联：ReleaseNote/ReleaseImpactSummary；COM-220运行准备清单与COM-192API兼容。
+- 原文性质与限制：V1 typed canonical notes覆盖user/operation/DB/config/security/observability/runbook/known issue/compatibility/upgrade/rollback，Markdown只是render，candidate/version/hash绑定。影响NONE/LOW/MEDIUM/HIGH/CRITICAL/UNKNOWN，required area UNKNOWN不能通过准备。签字后改notes新hash使signoff STALE；API breaking需说明前后端顺序/兼容，即使monorepo一起部署；实际使用CDN/browser缓存才说明version/invalidation，不强加未用CDN。不在本轮生成某个真实发布的说明。
+- 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
+
+### COM-219 预评升级目标与当前运行环境的兼容性
+
+用途：在实施前确认迁移、配置和回退方案适用于当前实际版本。
+
+- V1 来源：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §48–66/85–90/138–153/191–192/208–211/215–218，L1028–1264、L1499–1576、L2252–2465、L3015–3028、L3381–3427、L3466–3527。
+- 原文归属与关联：DeploymentCompatibilityAssessment；COM-114迁移执行、COM-117回退、COM-122/124restore，不替这些功能。
+- 原文性质与限制：V1绑定当前release/schema/config baseline与目标，核old-app/new-schema、new-app/old-schema、config/API/rollback/rolling及maintenance；BACKWARD_COMPATIBLE/FORWARD_ONLY/DESTRUCTIVE/UNKNOWN沿12E，UNKNOWN阻断，V1 CONTROLLED_RESTART不假称零停机。迁移锁/WAL/headroom/成本/backup窗口，旧exact artifact/config可取及schema回退可行，破坏迁移需forwardfix或正式restore；运行时/DB/Redis/timezone/storage/network/SecretRefs期望比较。另一个release先部署或schema/base变化使旧评估STALE，12E执行前仍重比actual，不全局假设一次只有一个候选。这里只预评和交代条件，不运行迁移或自动恢复。
+- 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
+
+### COM-220 生成不可变的部署准备资料包
+
+用途：把确切产物、运行要求和失败后的处理依据放在同一份可检查资料中。
+
+- V1 来源：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §55–97/107–109/123–153/164–179/193–195/212–224，L1109–1691、L1819–1862、L2056–2465、L2626–2877、L3029–3080、L3428–3627。
+- 原文归属与关联：ProductionHandoffManifest/Package；COM-204证据包证明已验证，此包说明预期如何部署，COM-221个人复核。
+- 原文性质与限制：V1 manifest绑定candidate/context/gate/pack/notes/impact/compatibility、migration/rollback/restore/config/security/observability/runbook、window/environment及issues/risk snapshots，refs+hash不复制巨大证据。列明确配置/重启/动态项/flags初态与退役/SecretRefs/轮换要求但不含秘密，不激活config或轮换；critical监控/runbook应随版本可用，不可仅存在未部署。window是约束非schedule，backup明确何时取并核验，DR变化需刷新证据。JSON/DB snapshot权威、MD/清单供个人阅读，checkbox不等criterion/evidence；签收后不可改，关键内容、风险期限、生产base改变需新manifest及新确认。原组织owner分工排除，不因此删个人需掌握的恢复步骤。本轮不新增窗口交接报告，功能来源中的产品部署资料包与当前聊天交接不同。
+- 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
+
+### COM-221 复核确切部署准备资料并记录个人确认
+
+用途：避免在证据、回退条件或准备资料已变化后沿用旧确认。
+
+- V1 来源：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §98–124/154–179/185–195/213–225，L1692–2079、L2466–2877、L2937–3080、L3440–3646。
+- 原文归属与关联：ReleaseSignoff/ProductionHandoffAcceptance原文；COM-110 Release批准与COM-112变更批准保持分开定位，个人是否合并待讨论。
+- 原文性质与限制：V1 signoff绑定ExitDecision/manifest/gate/pack；原RELEASE_OWNER/OPERATIONS/SECURITY/DATABASE多岗位与同人签多岗组织政策已按DIR-001排除，记录原义不作为新增角色功能。原Human acceptance ACCEPTED/REJECTED/HOLD/STALE绑定exact manifest，不可用缺回退、未知迁移、缺critical监控/runbook、过期risk、无效pack或环境不兼容资料。关键内容改变须新manifest/signoff/acceptance，不静默刷新；原ELIGIBLE需Exit Approved+Handoff Accepted仍不等Release/Change批准或部署。个人保留哪些明确确认点尚未决定，不自动继承组织多道签收，也不由SYSTEM/AI代答。
+- 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
