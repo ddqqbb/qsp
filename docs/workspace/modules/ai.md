@@ -66,6 +66,7 @@
 - 原文归属与关联：ai解析并创建artifact；RSH-005复核，QSP各域计算仍权威。
 - 原文性质与限制：V1正式输出必须schema，按session type裁剪findings/hypotheses/recommendations等；初始artifact DRAFT，VALIDATED仅结构／lineage及policy校验或复核通过，不代表盈利／假设真实；REJECTED/SUPERSEDED保留历史。claim明确FACTUAL_SUMMARY/INTERPRETATION/HYPOTHESIS/RECOMMENDATION/COUNTERFACTUAL；事实引用非空且全部存在冻结context并核source hash。已知numeric自动比对，正式财务按BigDecimal语义，不宽容掩错；缺权威metric则claim invalid，不由模型补值。简单derived须标签，反事实非观察事实，LOW/MEDIUM/HIGH为模型判断不是统计概率。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+- 11D关联：[11D](../../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §181–188/209–214/242–243，L2664–2776、L3036–3117、L3496–3524。假设proposal必须statement/scope/prediction/falsification/建议判据与证据要求，context已见目标结果则POST_HOC/EXPLORATORY。structured schema不含CAUSAL_FACT，文本解释须模拟限定语并review，不能手填权威metric或由AI直接REGISTERED/SUPPORTED；主点RSH-012/015/021。
 
 #### AIR-007 计量AI研究用量并执行调用预算
 
@@ -105,7 +106,7 @@
 
 ## C. 必要关联与待核实
 
-- 11B/C候选生成／验证已补关联；11D假设／反事实、11E编排仍缺；14H状态与目录是示例，需以专项契约核对映射。11A只读工具与后续研究Job创建的自治边界、正式不硬删记录与12F受控purge层次仍未裁决。
+- 11B/C候选生成／验证已补关联；11D假设／反事实已补关联，11E编排仍缺；14H状态与目录是示例，需以专项契约核对映射。11A只读工具与后续研究Job创建的自治边界、正式不硬删记录与12F受控purge层次仍未裁决。
 - 11A非目标的多agent swarm、无界外网研究、自动代码／部署、RL/fine-tuning/custom training、Live在线模型等保留来源边界，不据旧非目标裁决个人产品去留。跨模块安全／审计／凭据沿COMMON-REVIEW，不重复建立功能号。
 
 ## D. 讨论位置

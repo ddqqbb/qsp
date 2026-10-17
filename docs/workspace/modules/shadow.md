@@ -31,6 +31,7 @@
 - 原文性质与限制：V1可选0..1 comparator；缺省不自动取当前Champion，无参照仍能运行。显式冻结可执行CHAMPION/SHADOW版本，其后Champion变化不改本活动；参照使用与候选相同资金／模型／事件的独立模拟Run，不能借真实Live Fill替代。比较指标已见SHD-021。
 - 证据：09A全文已核，09B相关指标／证据已核，15K已对照，全局关联仍缺。讨论：未讨论。
 - 15K关联：[15K](../../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) §28–34/201–212，L704–803、L2794–2934。REFERENCE仅例子并声明服从09A canonical roles，不能凭该词增加新用户角色；冻结参照和缺省不替代与09A/B一致。
+- 11D关联：[11D](../../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §117–120/206–208，L1775–1826、L2992–3035。反事实baseline须冻结并同campaign/events公平比较，不能第二次未来窗口冒充同一反事实。11D费用压力研究如何满足09A V1同模型/fee/slippage限制未明确，见RSH-018；不把界面可选研究媒介当已支持差异化成本。
 
 #### SHD-003 检查候选与活动是否具备观察条件
 

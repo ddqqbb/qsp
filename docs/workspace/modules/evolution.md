@@ -171,6 +171,7 @@
 - 原文归属与关联：evolution计划；STR-004/023等已有定义／指标／信号／退出语义。
 - 原文性质与限制：V1正式操作SET_CONFIG_VALUE、UPSERT/REMOVE_INDICATOR_REQUIREMENT、SET_SIGNAL_WEIGHT/PARAMETER、SET_EXIT_MODE/PARAMETER；typed target/value与绝对目标值，decimal规范化，不相对叠乘。推荐expectedOldValue，不符则STALE_BASE；同semantic target多改或同indicator增删冲突，canonical顺序不依输入list。VALID后operations不可改；绑定base definition/config、policy/capability hash、engine/schema和有序operations。Indicator UPSERT完整显式定义不隐藏merge，REMOVE不存在默认invalid、仍被signal引用则失败，新增未用指标按policy警告或拒绝。权重不静默归一化，须明确全部受影响值；只改合法参数，不改变Signal Edge/status、退出算法或注入未定义stop-loss，既有05F未来退出功能不被本限制取消。
 - 证据：11B全文已提取，11A/14H及既有strategy／experiment主记录已关联；11C已关联，11D/E及全局仍缺。讨论：未讨论。
+- 11D关联：[11D](../../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §83–86/106–108，L1303–1356、L1638–1671。11D研究component增删必须路由本引擎，但11B §38正式operation无明确signal component结构增删，只有indicator增删及signal权重／参数；所需映射仍未定义，不自行增加operation或把权重0当完全移除，见RSH-017。
 
 #### EVL-016 检查变更计划和结果的合法性及兼容情况
 

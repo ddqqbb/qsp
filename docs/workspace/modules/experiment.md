@@ -22,6 +22,7 @@
 - 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合已核，15J已核，全局关联仍缺。讨论：未讨论。
 - 07B关联：[07B](../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §5/30，L137–174、L854–885。一个Experiment只对应一次正式执行，COMPLETED/FAILED/CANCELLED终态不可重新RUNNING；正式重做clone新ID保留旧事实，诊断Backtest重跑不替换原实验结果。
 - 11B关联：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §14–19/171–180，L443–543、L2602–2724。AI参数范围提案先形成Experiment DRAFT，研究建议主点RSH-011；不经MutationEngine直接生成大批策略版本，正式count/conditions等沿本模块。
+- 11D关联：[11D](../../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §197–205，L2880–2991。假设参数空间复用本模块DRAFT及全部planned candidates；最好一个variant不自动证明一般假设，未测参数不插值。fee/slippage压力是独立RSH-018条件研究，不能混进本模块同条件候选比较。
 
 #### EXP-002 固定基线与候选共同的研究条件
 

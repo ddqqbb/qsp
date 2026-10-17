@@ -1841,6 +1841,7 @@
 - 原文性质与限制：V1列表／详情展示statement、assumptions、预期观察、falsification、scope、证据／运行链接和evaluator来源。AI可提PROPOSED，不能凭文字设置SUPPORTED；状态由正式确定性证据与评价产生，不提供generic status PATCH。不能只写“改进策略”，要明确变更、预期影响、范围及标准。SUPPORTED不等于因果证明，14H状态示例服从11D。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §81–84，L1379–1440。主记录RSH-002；11A TESTING/INCONCLUSIVE/RETIRED与14H UNDER_TEST/INDETERMINATE/SUPERSEDED须11D核对，不擅自改域状态。
+- 11D关联：[11D](../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §246–253/259–265，L3555–3658、L3725–3804。主记录RSH-002/012–015；11D沿11A状态，不采14H示例作新枚举。显示origin、完整variants、primary/secondary、反证／充分性／复验与评价历史；无Mark Supported，事后假设可新建独立证据的事前follow-up。
 
 ### COM-159 比较反事实重放结果及其适用范围
 
@@ -1851,6 +1852,7 @@
 - 原文性质与限制：V1显示baseline/treatment、dataset/version、scope/replayType、假设／限制及测得差异；EVENT_LOCAL不能证明完整组合经济表现，完整策略／组合重放状态服从11D。明确replay不是因果证明，不写“导致盈利”；权威结果来自QSP replay/calculators，AI只解释可能原因或下一实验。时序／输入须验证无未来泄漏，取消／创建沿typed命令。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §139–145，L2190–2279。RSH-004先记录反事实设想；未跑实际研究只能hypothesis，不能当measured result，11D重放详规待核。
+- 11D关联：[11D](../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §254–258/263–265，L3659–3724、L3777–3804。RSH-016–024补正式研究／结果；披露baseline/intervention/allowed differences、typed delta、历史模拟或forward媒介、compound和future-aware slice限制。14H EVENT_LOCAL/FULL_STRATEGY_REPLAY/FULL_PORTFOLIO_REPLAY未在11D正式模型定义，仍是待适配显示示例，不声称已提取三类实现。
 
 ### COM-160 审阅类型化策略提案并确认生成草稿
 
