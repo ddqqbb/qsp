@@ -1717,3 +1717,33 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 累计610点（COM210），81/99份有覆盖：77全文、4部分、18未读。13B检查点 `5393009c95287e01b7f0e0eed7477c55519cb143` 已推送回读4文件、当时干净且main未变。下一处 **13D L1**，接13E；第4步与首卡尚未完成，持续授权不变。
 
 13C本组自检：实际diff与关键语义对应已核；610个编号连续唯一、1420处引用及来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过，仅四个授权文档变化。不以文档自检替代运行测试／用户批准。
+
+### 13D 发布候选验证、证据复用与正式证据包组
+
+[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) **FULL_READ：L1–5348**。四段L1–1400、1401–2800、2801–4200、4201–5348均无截断，仅省格式行；固定BASE_SHA。新增COM-211–213，既有执行/证据/失效/复用沿原编号；没有运行任何CI、build、验证stage或发布产品证据包。
+
+| 范围 | 对应 | 说明 |
+| --- | --- | --- |
+| §1–8，L32–439 | COM-202/204 | 验证链与旧排除／阶段顺序 |
+| §9–33，L440–785 | COM-202/211 | 冻结context／versioned pipeline／DAG |
+| §34–66，L786–1233 | COM-202/197 | 已有stage／attempt／失败分类，不每stage新点 |
+| §67–84，L1234–1502 | COM-198 | typed证据与适用性／freshness |
+| §85–97，L1503–1677 | COM-204/205 | manifest／semantic hash／可见历史 |
+| §98–111，L1678–1869 | COM-202/212/199 | run与聚合gate／有限例外 |
+| §112–140，L1870–2229 | COM-203/200 | stage特定复用／impact／hotfix |
+| §141–155，L2230–2382 | COM-202/211/198 | 有界rerun／cancel／环境 |
+| §156–178，L2383–2699 | COM-204/205/110 | 不可变pack／核验／Human批准／时间 |
+| §179–208，L2700–3088 | COM-202/198/054/047/046 | UI／API／Actor／持久／观测 |
+| §209–226，L3089–3298 | COM-202/204/205 | 各gate组合／required证据／安全export |
+| §227–248，L3299–3582 | COM-211/203/197/202 | profile／选择／formal invalidation |
+| §249–272，L3583–3832 | COM-198/202 | report／展示／取消与extractor |
+| §273–283，L3833–3937 | COM-211/202 | CI编排与typed evaluator边界 |
+| §284–296，L3938–4096 | COM-213/204 | 包发布／撤销／幂等／可重复hash |
+| §297–324，L4097–4467 | 上述能力验证义务 | 测试矩阵／并发约束／retention／DR，已读未执行 |
+| §325–338，L4468–5348 | COM-079及旧实施／报告 | 指南／任务／CI建议／验收约束，只读 |
+
+13D明确gate先于pack，gate模型不含packHash；但required RC-EVIDENCE-PACK自身是否排除聚合selection与hash自包含规则未明，仍记缺口。§188 Human-only publish与§291允许policy SYSTEM publish并存。§38 frontend build与不可rebuild candidate的界限仍待12N；13B failpoint类产物边界未解决。invalidation可Human或typed SYSTEM+证据审计，但14M请求批准态链及规则范围尚未完整；13D聚合例外不改子gate，Q1与12K组合继续核。§232 source-bound例外只按subject和policy解释，不能跨digest复用系统验收。
+
+累计613点（COM213），82/99份有覆盖：78全文、4部分、17未读。13C检查点 `6cb65cd2c8f29e225ae11ec3e5d8b105ec5176db` 已推送回读4文件、当时干净且main未变。下一处 **13E L1**，其后14N、12K/L/N及其他剩余；第4步及首卡未做，持续授权不变。
+
+13D本组自检：实际diff与发布／失效／例外边界逐项审阅，613个编号连续唯一、1435处引用及来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；仅四个授权文档变更。本地检查不冒充产品运行验证或已推送。

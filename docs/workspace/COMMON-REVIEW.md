@@ -604,6 +604,7 @@
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §184–188/195–196/240–244，L3011–3069、L3154–3171、L3709–3769。系统验收核metrics/alert与fake notification sink送达、真实Incident/domain审计、correlation和安全标签；验收自身按group/result记录低基数指标，CI失败默认release工作提示，严重缺陷可开发／发布incident，不当真实生产事故。E2E整体耗时仅粗有界运行，不能声称12L性能门槛通过。
 - 13B正式环境补核：[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) §215–217/285–294/305–308，L2950–2986、L3774–3876、L4005–4050。环境日志带environment/run与业务correlation，指标不以runId作label；guard/reset/hash/drift/orphan失败走验收／release提示，不自动当生产on-call事故。验收资源足够防虚假失败，但功能环境耗时不等12L性能基线。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §276–278，L3881–3915。追溯按risk/status/type有界指标，禁止requirementId标签；Q0/Q1 gap、stale critical trace、invalid registry/catalog与coverage失败发发布治理告警，不自动当交易业务事故。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §204–208/324，L3029–3088、L4456–4467。profile/category/result与failure class低基数指标，不candidateId label；验证失败默认release工程通知，critical production-safety regression可建release-blocking defect/incident，但普通validation失败不直接触发生产交易限制。
 
 ## 实盘运行观察与个人操作证据
 
@@ -641,6 +642,7 @@
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §66–69/215–216/327–329/343–348，L1246–1299、L3176–3204、L4622–4653、L4805–4914。保留requestId单次HTTP、correlation/causation链、实际actor、operation/resource、key hash／expectedRevision及结果；HTTP key不直接变Job key或clientOrderId。冲突／UNKNOWN／权威恢复／breaking变更批准／弃用访问均可追，组织权限按COM-003排除，审计真实性不随之取消。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §232–234，L3592–3635。运行／取消／失效／重建registry／validation／重跑／复用决定／构包／核包记录Actor、candidate、scenario/stage、policy/hash、reason、旧新、request/correlation；追加审计不能取代不可变证据本身。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §197–204/255–259/270–275，L2844–2945、L3659–3709、L3822–3880。registry/catalog发布、trace变化、gap/debt创建或解决、例外批准、gate评价均审计并保留RELEASE_CHANGE_AUDIT历史；canonical definitions code/docs、DB存版本快照/results/governance。manual例外不改原状态证据，当前重评另建结果。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §199–203/239–248/284–291，L2955–3028、L3460–3582、L3938–4038。记录create/start/complete/rerun/cancel/exception/gate/reuse/pack create-validate-publish；reuse能查旧evidence、why与who/policy，formal invalidation有reason+审计，旧product失败仍显示。packed历史不删除，revocation仅治理状态。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -740,6 +742,7 @@
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §82–83/222–225/314–318，L1584–1622、L3473–3530、L4728–4763。隔离CI SYSTEM_ACCEPTANCE_RUNNER可执行／收集／评价，仅预批准非生产目标无生产权限；Human管理验收政策/waiver，AI可总结失败／建议缺场景／草拟分析，不能改required目录、mark PASS、批准waiver或开生产。测试Human actor的模拟批准不构成真实生产授权，COM-003旧组织角色矩阵仍排除。
 - 13B正式环境补核：[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) §127–131/188–199/300–304/357–358，L1950–1999、L2631–2774、L3932–4004、L4550–4588。SYSTEM_ACCEPTANCE_RUNNER只在隔离环境bootstrap/reset/materialize/fault/teardown、生产零权限，manual destructive staging reset需明确Human/CI权限；组织测试角色矩阵按DIR-001排除，不取消个人认证及SYSTEM/AI来源边界测试。AI仅建议fixture/fault和分析故障，不改guard或关闭生产检测。内部专用credential、无browser CORS且不混/api/v1；QSP adapter只调用fake正常协议，harness独占control。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §23/155–161/193–196/300，L593–616、L2311–2383、L2778–2843、L4305–4323。Human管理正式registry并批准允许的coverage例外，SYSTEM仅确定性算coverage/gap/impact、不能waive Q0，AI建议links/gaps/impact但不能mark covered/批准closure/waiver/改risk。traceability不下单/取消订单/改资金/风险/Champion/Live或mark scenario PASS；产品确认权不由工程ownerArea产生。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §187–198/284–291/318，L2803–2954、L3938–4038、L4364–4384。CI SYSTEM可create/execute/确定性evaluate/assemble draft，Human例外批准独立，AI仅总结／建议分类／草拟报告；无改PASS、不兼容证据选择、生产deploy/Live/Promotion/RiskPolicy权限。pack发布§188 Human-only与§291 policy可SYSTEM矛盾留COM-213，不因UIcapability给自动授权。
 
 ### COM-055 维护凭据用途、环境与有效性状态
 
@@ -1386,6 +1389,7 @@
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §249–252，L3278–3320。12B要求依赖版本管理／已知高危漏洞扫描hook，production critical默认阻断且有明确waiver record；原文此处不建完整漏洞治理或指定厂商，12N具体政策待核，不能凭该概述自动豁免其他不可豁免投产条件。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §144–145/215–216，L2415–2439、L3376–3394。Release Review绑定exact candidate+ValidationGateHash+EvidencePackHash；14M只显示批准关系与可用ProductionHandoffManifest/ReleaseSignoff链接，审批仍14J/12E职责，不在验收页偷偷批准／部署／生产验收或GoLive。13D/E正式映射待接读。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §204–221/281–286/320–324，L3257–3472、L4351–4428、L4779–4830。exact artifact的SystemAcceptanceGateRef作为release证据，与Quality/SupplyChain/Performance依policy组合，Human发布批准仍独立；ProductionAcceptance可引用、12P验证归属已部署artifact及动态证据，不重复全系统验收或自动enable。旧CI/staging岗位和流程适用性按DIR-001待讨论，不自动成为个人产品审批层。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §169–174/257–259/284–291/315–317，L2559–2659、L3661–3681、L3938–4038、L4330–4363。13D要求12E Human release approval同时绑定candidateId/ValidationGateHash/EvidencePackHash；新exception、新artifact或新selected evidence使旧批准STALE，不从验证PASS自动批准／部署／Live。批准前新CVE可使证据过期重评，批准后新CVE另current exposure/security evaluation不改历史已知事实；stale/revoked pack不能审批。13D§171建议candidate DRAFT→VALIDATING→READY与12E正式状态仍须显式映射；pack正式publish是否Human由COM-213保留原文差异。
 
 ### COM-111 退役或撤销不再适合部署的发布版本
 
@@ -2305,7 +2309,7 @@
 
 ## 系统验收、需求追溯与发布证据
 
-以下先据14M完整界面规格提取，13A/B/C系统验收、环境及追溯核心已补核，13D/E与12K/L/N仍未读取，不能把界面view当完整后端契约；后续按同编号补核。与COM-167–185生产验收／投产流程分开，具体保留或简化均未讨论。
+以下先据14M完整界面规格提取，13A–D系统验收、环境、追溯及RC验证核心已补核，13E与12K/L/N仍未读取，不能把界面view当完整后端契约；后续按同编号补核。与COM-167–185生产验收／投产流程分开，具体保留或简化均未讨论。
 
 ### COM-194 追溯正式要求及其验收义务
 
@@ -2349,6 +2353,7 @@
 - 原文性质与限制：V1仅harness/environment/fixture/fake/evidence/clock control/wrong candidate或policy等执行有效性问题；请求需scope、reason、evidence、actor/time与后果，Human governed审查，VALID/INVALIDATION_REQUESTED/INVALIDATED可见。产品缺陷不可用invalidation抹掉，需要修复产物新digest／新candidate再验证；历史仍保留，不能手工调数据后洗成绿。具体批准与生效契约待13A/D，不将发请求视作批准完成。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §133–138/253/273–275，L2387–2451、L3866–3881、L4272–4301。正式区分PRODUCT_DEFECT/TEST_HARNESS_DEFECT/ENVIRONMENT_FAILURE/EXTERNAL_DEPENDENCY_FAILURE/DATA_FIXTURE_FAILURE/INDETERMINATE；harness修正新run不改旧，环境可重建，非法fixture INDETERMINATE并改fixtureVersion。外部故障分类仅可选testnet等，不让fake核心因此跳过。13A没有完整14M INVALIDATION_REQUESTED批准转态模型，后续13D仍待核。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §49–66/141–145/239–248/301，L985–1233、L2230–2285、L3460–3582、L4165–4182。13D正式validity VALID/INVALIDATED/SUPERSEDED独立于run原结果；只有有证据的harness/environment invalid run，经reason、Human/release治理或typed SYSTEM规则与审计才能从selection排除，不能把product failure冒充harness。旧FAIL和invalidation仍可见，AI只建议分类。14M请求态INVALIDATION_REQUESTED不是13D正式validity；完整请求批准链、typed SYSTEM规则范围仍未给定，不能凭字段视为已完成。
 
 ### COM-198 核对验收证据的对象、适用性和有效期
 
@@ -2361,6 +2366,7 @@
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §49–51/121–125/179–190/204–208/230–231/274–289/297，L1001–1030、L2205–2288、L2947–3094、L3257–3316、L3589–3614、L4284–4460、L4543–4555。CrossModuleTrace串Kline→Decision/Intent/Order/Fill/Position与audit/events但不替业务ID；证据从受控只读domain/DB/API/audit/metric/alert/UI采集，真实UI不等金融权威，测试DB直读不放宽生产模块边界。正式大文件ref/hash与最小快照，安全sentinel不进报告；关键失败长期RELEASE_CHANGE_AUDIT，raw video/log可较短按12F，保存runner/tool/workflow来源。13A系统验收通常artifact-bound、不按小时自动过期，外部testnet可有freshness；14M动态证据可validUntil须按具体类型policy，不一律时限。相同commit重build改digest旧验收不适用，新active required场景需新验收；生产config改变仍要12P当前证据，不能只凭旧artifact验收。
 - 13B正式环境补核：[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) §29/172–180/200–203/247–250/285–294/309–311/326–332/372–374，L699–724、L2438–2543、L2775–2828、L3363–3406、L3774–3876、L4051–4077、L4221–4299、L4777–4806。environment/fixture/effective compose/runtime/self-check manifests各SHA-256进入13A子包，含infra/fake版本、资源限额、配置refs、声明的seed bypass与materialization initial hash；大fixture artifact immutable/hash，受控调试dump先防泄。详尽fixture状态只在harness/CI artifact，不灌生产DB或为了provenance改业务schema；正式元数据只引用manifest/fixture hash。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §48–76/134–146/201–208/226–230/244–253/270–275/298，L934–1293、L2054–2212、L2900–3005、L3292–3366、L3519–3636、L3822–3880、L4279–4289。Requirement↔Scenario→Assertion→Evidence→Run→Gate双向精确trace，DIRECT/INDIRECT_SUPPORTING/NEGATIVE/RECOVERY/OPERATOR_UI/DRILL不混，fixture bypass不可计实测。每blocking assertion至少一个证据ref，无证据即INDETERMINATE即便runner认为true，hash改动INDETERMINATE/FAIL依policy。金融需DB/domain/trace，安全需backend DENY/no-side-effect，UI截图不能替代；DR真实隔离restore，时间受控证据，供应链runtime digest。release report JSON/Markdown同语义hash、registry/catalog/双gate绑定，历史RELEASE_CHANGE_AUDIT不可被新catalog覆盖；当前重新评价归COM-210。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §67–97/126–137/150–155/175–178/199–203/214–226/239–259/261–272，L1234–1677、L2046–2187、L2322–2382、L2660–2699、L2955–3028、L3135–3298、L3460–3681、L3695–3832。正式ValidationEvidence按producerStage、subject/tool/policy/environment/content hash绑定；先APPLICABLE/INCOMPATIBLE/STALE/SUPERSEDED/UNKNOWN，再STATIC/FRESH/STALE/NOT_APPLICABLE，UNKNOWN required不PASS。unit/provenance/SBOM为exact artifact静态证据不按小时过期，vulnerability/testnet/DR依freshness窗口；scanner与规则/漏洞DB版本、性能profile/配置/环境必须显式。每executor先执行后typed extractor校验报告，unknown output不假PASS。大文件artifact store，DB metadata/hash/ref；selected/historical/supporting分类且JSON/MD报告不替pack。治理timestamp UTC，耗时monotonic；安全归COM-057，已有source-bound例外范围见COM-203。
 
 ### COM-199 分别核对系统验收成功与要求覆盖门槛
 
@@ -2372,6 +2378,7 @@
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §126–132/142–144/217–221/281–285/321–324，L2289–2386、L2478–2511、L3399–3472、L4351–4418、L4797–4830。13A正式SystemAcceptanceGate只PASS/FAIL/INDETERMINATE，14M BLOCKED为view需映射；required全PASS+环境兼容+必需证据齐才PASS，required FAIL则FAIL，missing/不可判/SKIPPED不能PASS，Q0重复经济效果／UNKNOWN／资金PnL／幂等／风险／Kill／无自动ReArm／AI生产拒绝／digest／秘密／DR禁Live不可豁免。部分Q1例外引用12K QualityGateWaiver，不另造无限豁免；例外与全required PASS规则的组合待12K/13C/D。13A缺Q0 trace已阻SystemAcceptanceGate，14M另立ReleaseCoverageGate不会取消此要求，最终以13C具体组合核对。optional testnet不可用按policy判是否阻断，不跳fake核心。Quality/SupplyChain/Performance/SystemAcceptance各自门槛，不平均分，不自动发布。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §59–87/147–161/162–167/184–190/225–230/251–259/288–289/297–299，L1102–1446、L2213–2383、L2384–2447、L2648–2752、L3282–3366、L3603–3709、L4150–4173、L4263–4304。13C明确正式RC须SystemAcceptanceGate PASS与ReleaseCoverageGate PASS同时成立；前者执行、后者义务完整，不能用一方取代13A的Q0 trace要求。coverage正式NOT_REQUIRED/COVERED/PARTIALLY_COVERED/MISSING/STALE/INDETERMINATE，COVERED需ACTIVE兼容场景+所需断言+适用run有效证据；14M PARTIAL等view需映射。Gate仅PASS/FAIL/INDETERMINATE，Q0任一缺口不可PASS且不能豁免；Q1默认阻断，policy且Human有效CoverageException才可治理，Q2有限debt可见。例外绑定gap/reason/compensatingEvidence/expiry/批准hash，不改变原coverage/evidence、不是mark-covered API。13C补coverage侧Q1规则，但13A required scenarios全PASS与12K waiver组合仍须12K/13D，13C本身不提供将FAIL改PASS的授权。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §101–111/209–213/299，L1724–1869、L3089–3134、L4135–4149。13D聚合允许“可豁免stage原FAIL保留、aggregate policy PASS附exception”，且Q0系统验收失败／coverage gap不可豁免；沿COM-212记录例外，不改13A/C原gate。它说明聚合层可能的例外，不自动解决13A所有required PASS与Q1 waiver的子gate组合，仍需12K正式政策；各gate为何被接受必须逐层解释。
 
 ### COM-200 分析变更对验收与证据复用的影响
 
@@ -2403,6 +2410,7 @@
 - 原文归属与关联：ReleaseValidation／ValidationStageRun；COM-109产物、COM-192接口、COM-199双gate、COM-204包。
 - 原文性质与限制：V1冻结source/artifact/image/build/migration/schema/API/requirements/scenario/fixture/policy身份，阶段覆盖identity/provenance/backend/frontend/architecture/API/migration/secret/supplychain/performance/system/traceability/compatibility/pack，不逐阶段另建用户功能。全部必需阶段依policy满足才PASS，运行态与result分开；start／stage rerun经正式命令，重跑新attempt，当前选latest applicable valid，不能旧PASS压新FAIL。invalidation沿COM-197，产品修复须新candidate；validation PASS不等发布批准或生产上线。阶段依赖、恢复与正式状态待13D。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §6–11/22–66/98–106/138–155/179–198/209–213/227–230/235–272/274–283/311–318/332–335，L380–488、L613–1233、L1678–1798、L2188–2382、L2700–2954、L3089–3134、L3299–3345、L3413–3832、L3843–3937、L4287–4384、L4692–4749。开始固定context，artifact/config schema/migration变化新candidate/context；code-defined stage DAG分REQUIRES_PASS/REQUIRES_COMPLETE/EVIDENCE_ONLY，身份/provenance错fail-fast，允许独立阶段并行，CI调度不替gate判断。StageRun正式CREATED/QUEUED/RUNNING/PASS/FAIL/INDETERMINATE/SKIPPED/CANCELLED/TIMED_OUT，ValidationRun CREATED/RUNNING/PASS/FAIL/INDETERMINATE/CANCELLED，与14M独立status/result视图需适配；TIMED_OUT依stage policy不一概产品FAIL，scanner timeout/runner crash/required report缺失即INDETERMINATE，JUnit真实失败FAIL，exit0不够。不可变attempt，same context且harness/env修复可新attempt，product代码修复需新artifact，复现可重跑但禁止rerun-until-green。latest completed applicable valid决定当前结果，不旧PASS压新FAIL；正式invalidation归COM-197。取消阻后续queued、running安全协作取消，保留完成证据、不得产PASS；candidate revoke阻新执行并保留旧历史。API可create/rerun/cancel/evaluate，12I key+expectedRevision/contextHash，长任务202；可policy限制每candidate/pipeline一个active formal run、重复返已有或冲突，具体并发原子协议未给定。ValidationGate按Quality/SupplyChain/requiredPerformance/SystemAcceptance/Coverage/Migration/Compatibility逐项policy组合，不平均；PASS须gate PASS且pack finalized。13D正式API支持14M验证请求，但CI优先编排、QSP存/评metadata，不新建通用CI平台；13A单scenario入口到13B控制面的具体桥接仍未给定。§38 frontend quality列build而核心禁止validation重build candidate，需区分验证副产物与正式bundle，留12N。
 
 ### COM-203 在兼容性核实后复用验收证据
 
@@ -2413,6 +2421,7 @@
 - 原文性质与限制：V1逐来源evidence与目标candidate评估artifact/schema/config/runtime/environment/policy/tool/fixture/scenario、适用性／新鲜度及impact，得REUSE_ALLOWED/REUSE_DENIED/RERUN_REQUIRED/INDETERMINATE和reason/hash。允许时才正式接受复用，仍可请求强制重跑；不可Reuse All，CI cache或同commit不是复用批准。静态证据也须绑定兼容artifact，hotfix的非可复用必需Q0/Q1仍重跑。capability不等授权已生效，自动与Human决策分工待13D。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §142–146/203–208，L2159–2212、L2930–3005。13C系统验收evidence仅same exact artifact+compatible scenario/catalog可复用；digest变化旧证据不适用，requirement新版本先STALE直到兼容review，scenario新版本不能自动迁移旧证据。14M广义reuse view与13D其他类型静态证据需逐类区分，不能将旧系统验收挪到新artifact。旧release对新registry复核独立COM-210，不重写原验收。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §3/112–140/203/229–248，L193–315、L1870–2229、L3017–3028、L3330–3582。正式reuse classes NEVER/EXACT_CANDIDATE/EXACT_ARTIFACT/EXACT_ARTIFACT_AND_POLICY/EXACT_ARTIFACT_AND_ENVIRONMENT_CLASS/FRESHNESS_BOUND，逐stage context comparator输出IDENTICAL/COMPATIBLE_FOR_STAGE/INCOMPATIBLE/INDETERMINATE；记录EvidenceReuseDecision REUSABLE/NOT_REUSABLE/INDETERMINATE、检查与hash，不等14Mview枚举。identity/compatibility/final pack每run重算，static证据仅相同相关artifact按policy可复用，系统验收还需compatible环境定义与catalog，catalog新必需场景需新证据。frontend-only可保留未变backend静态，frontend/API/联合验收重跑；backend变同理不能跳联合场景。tool/漏洞库/policy/benchmark版本、schema/API及依赖证据hash改变需按stage重验，cache命中仍验证hash。hotfix仍重验identity/provenance/secret/supply integrity/impacted Q0Q1/system/traceability/compatibility及新pack，不移除不可复用Q0。§3禁止跨artifact digest复用，§232允许仅source-bound且policy明确的例外，需按证据subject范围解释、Production RC默认保守；不将此例外套系统验收或任意artifact-bound报告。
 
 ### COM-204 构建绑定候选与验证门槛的不可变证据包
 
@@ -2423,6 +2432,7 @@
 - 原文性质与限制：V1构包绑定exact candidate与ValidationGateHash，manifest列selected evidence、required stages、历史FAIL/invalidated、例外、coverage、impact/reuse、tool/environment/hashes，不能只打包最后绿色结果或随机文件夹。canonical hash与packHash、candidateHash不同；重建新包不改旧包，hotfix同样新包，排除秘密。构包完成不等VALID、批准、部署、ProductionAcceptance或Live；gate与pack阶段相互绑定的正式hash生成顺序待13D核对。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §123–125/277–280，L2233–2288、L4312–4350。13A SystemAcceptanceEvidencePack按acceptanceRun/catalog/results/evidence形成系统验收子证据包，SystemAcceptanceReport再包含gateResult；它与13D/14M最终Release EvidencePack及ValidationGateHash不同，不以同名Pack合并权威。13A没有解决最终RC pack阶段与gate hash生成次序，仍待13D。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §6–8/24/48/85–108/156–178/214–226/249–259/284–296/311–316/321–323/332–335，L380–439、L660–682、L973–984、L1503–1837、L2383–2699、L3135–3298、L3583–3681、L3938–4096、L4287–4349、L4422–4455、L4692–4749。13D给出gate→pack freeze顺序，ValidationGate本身无packHash字段；pack manifest引用aggregateGate、context/pipeline/policy、selected/历史失败/waiver/exception及entry hash。semantic hash规范排序/Decimal/UTC，generatedAt在语义hash外或规范化，相同context+selected hashes+policy可重复；zip/tar archiveSha256另算，SHA-256不是数字签名（V1不强制）。重建呈现包newID但相同规范输入可samehash，同validationRun+manifest的发布重试归COM-213；新rerun采用新证据必须新pack，不改冻包及gate。正式CI/release runner生成，非手工zip；app artifact不嵌最终release证据，受控store+12F至少release生命周期，external refs须URI/hash/size，后续丢失使完整性降级/无效。已有顺序减少循环，但RC-EVIDENCE-PACK仍列required stage，而gate泛称required全满足，是否从自身预冻结selection排除及hash自包含边界未明确，保留契约缺口，不自选算法。
 
 ### COM-205 核验证据包完整性并取得安全报告
 
@@ -2432,6 +2442,7 @@
 - 原文归属与关联：EvidencePack validation及受控artifact下载；COM-204构包、COM-057防泄。
 - 原文性质与限制：V1显式请求核验manifest schema、refs存在、hash、candidate/gate绑定、无秘密／缺必需stage／陈旧或无效selected evidence；VALID/INVALID/INDETERMINATE清楚，任一artifact/hash被改不能通过。下载仅受控安全artifact/report并hash校验，敏感取用按需审计；浏览器不持storage凭据或任意执行HTML。证据包VALID仅证明包的规定核验结果，不替代所有生产前置。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §156–168/214–226/284–296/297/307–310/321–323，L2383–2558、L3135–3298、L3938–4096、L4097–4114、L4239–4286、L4422–4455。正式EvidencePackValidator核schema/entries/hash/bindings/secret/gate refs与版本，required evidence缺失、stale/revoked/unknownmedia/duplicateID及sentinel都不能放行；review前需validator PASS。14M VALID/INVALID/INDETERMINATE展示与13D验证结果需适配。安全下载zip/tar只是传输形式，manifest内容hash仍权威，保留校验版本以验证历史；外部artifact retention与pack同保护，DR后仍应可解析。发布和撤销另归COM-213，不把VALIDATE当发布。
 
 ### COM-206 核对验收环境隔离、测试替身与重置状态
 
@@ -2479,3 +2490,30 @@
 - 原文归属与关联：CURRENT_COMPATIBILITY；COM-194新registry、COM-198旧历史、COM-199覆盖门槛、COM-203复用、COM-178当前就绪。
 - 原文性质与限制：V1允许用新registry评价old release，另得COMPATIBLE/GAP_FOUND/INDETERMINATE；新安全要求可发现旧版当前缺口，但不能改旧Release依据的registry/catalog/evidence或历史PASS。相同artifact重新部署时12P可依policy要求current traceability compatibility，不能直接沿用历史绿色结果或凭新评价自动重新批准生产上线。
 - 证据：13C全文已读并与13A/B/14M对应；13D/E、12K/L/N及全局尚待。讨论：未讨论。
+
+### COM-211 维护版本化发布验证流水线与执行政策
+
+用途：明确各类验证必须执行的阶段、依赖及可复用证据，避免临时跳过门槛。
+
+- V1 来源：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §12–33/107–140/141–145/227–230/274–281，L489–785、L1799–2229、L2230–2285、L3299–3345、L3843–3917。
+- 原文归属与关联：ValidationPipelineVersion/StageDefinition与RerunPolicy；COM-202执行、COM-203复用、COM-212例外。
+- 原文性质与限制：V1 DRAFT/ACTIVE/RETIRED、ACTIVE不可变；PR_FAST/MAINLINE/RELEASE_CANDIDATE/HOTFIX_RELEASE_CANDIDATE/DR_VALIDATION各有versioned stage/dependency/gate/evidence/reuse/freshness/retry/timeout/waiver政策。PR快检与DR验证不替正式RC，hotfix不跳不可复用关键阶段。stage仅repo/code-defined known commands，DB不存任意shell，gate在typed evaluator不散落CI YAML；RerunPolicy限attempts/classes/backoff/reset/必要Human ACK，禁止无限试绿。本文给维护模型和发布治理边界，没有完整pipeline激活命令/并发协议；个人本地正式验证政策仍按DIR-001讨论。
+- 证据：13D全文已读并与13A–C/14M既有点对应；13E与12K/L/N及全局未完成。讨论：未讨论。
+
+### COM-212 按允许范围批准发布验证例外
+
+用途：让可豁免问题的风险、补偿证据和期限可见，并保留原失败事实。
+
+- V1 来源：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §101–111/187–191/209–213/299，L1724–1869、L2803–2875、L3089–3134、L4135–4149。
+- 原文归属与关联：ValidationException；COM-202聚合gate、COM-199系统与覆盖子gate，沿12K/L/N各自例外政策。
+- 原文性质与限制：V1例外精确绑定stage/evidence/context、reason/risk/compensatingEvidence/批准来源/期限/hash，Human-only；stage FAIL不改，只有该stage及policy允许时aggregate可PASS附exception。artifact/provenance不符、生产secret、Q0质量／生产边界、必需migration、供应链完整性、系统验收Q0与coverage Q0缺口均不可豁免。漏洞与性能例外继承12N/12L，不在聚合器另开宽松规则；具体撤销/过期重评及与子gate合成待12K/L/N后核，不推断任意make-green能力。
+- 证据：13D全文已读并与13A–C/14M既有点对应；13E与12K/L/N及全局未完成。讨论：未讨论。
+
+### COM-213 发布或撤销已核验的正式证据包
+
+用途：使发布复核引用固定、可追查的证据版本，发现损坏时停止使用而保留历史。
+
+- V1 来源：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §165–174/187–198/257–259/284–296/311–317，L2498–2659、L2803–2954、L3661–3681、L3938–4096、L4287–4363。
+- 原文归属与关联：EvidencePack publication；COM-204构包、COM-205校验、COM-110批准release。
+- 原文性质与限制：V1 DRAFT/VALIDATED/PUBLISHED/REVOKED；validate→metadata→immutable store，同validationRunId+manifestHash重试返回同logical pack，different manifest新ID/版本，冻结后rerun不改旧包。REVOKED仅治理标记不删证据，corruption为例，撤销包禁新审批；candidate revoke也阻新验证。§188列正式pack publish Human-only，§291又允许policy决定SYSTEM在确定性验证后publish且推荐Human；两条原文并存，保留待讨论，不自行放宽或认已统一。旧CI/release role按DIR-001需本地个人流程适用；不会自动形成部署或Live授权。
+- 证据：13D全文已读并与13A–C/14M既有点对应；13E与12K/L/N及全局未完成。讨论：未讨论。
