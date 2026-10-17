@@ -303,6 +303,7 @@
 - 原文归属与关联：portfolio；POR-003/007 资金口径、POR-017 仓位计数、TRD-004/009 准入。
 - 性质与限制：V1 明确投影可用资金减含费请求预算、冻结增加同额，以 CostBasisCapital 为利用率分母；最大值含等号，最小可用余额可配置为零，但不得出现负可用。非正分母为 INCONSISTENT。Live 活动仓位上限权威正式来自 ACTIVE risk policy，复用原四种活动状态与 POSITION_LIMIT_REACHED；待入场数量还覆盖已准入未终态释放的风险预留，不能漏算或重复占同逻辑名额。外部交易所余额不增加 QSP 风险容量。
 - 证据：10E 正文与已读资金／交易／运行控制对应已核实；10B 已对应 ACC-001–013；完整运行页面、旧实施及全局关联仍待查。讨论：未讨论，无用户采用决定。
+- 10F关联：[10F](../../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §187–207，L2649–2920。上线阶段额外cap只收紧，主记录COM-173/174；effectiveLimit取ACTIVE policy与stage cap较小值，风险和资金的原子预留仍沿本组，不复制账本。具体total-deployed定义／并发stage改变的契约须补齐。
 
 #### POR-031 限制单笔买入预算与同品种总敞口
 

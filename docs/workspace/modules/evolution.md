@@ -90,6 +90,7 @@
 - 原文性质与限制：V1普通晋升只SHADOW→CHAMPION，旧Champion同时RETIRED；首次可无旧Champion，每strategy最多一位。锁策略范围并重读权威状态，同一事务保存批准／切换、pointer与revision+1、execution／审计／after-commit事件；失败整体不留半切换，失败审计在回滚外可靠记录。重复同命令或同请求返回既有成功，不重复revision／逻辑事件；并发不同目标只一个可依原expected成功。不能依赖Redis正确性或在事务调用交易所／AI／外部消息；成功事件不生成交易或自动启Live。缓存查询与已准入订单边界沿STR-008和TRD-004/009。
 - 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11系和全局关联尚缺。讨论：未讨论。
 - 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §77–104/152–160，L1689–2101、L2767–2891。确认DB权威、策略范围锁及统一锁序、同事务pointer/status/revision和批准／执行／outbox；同请求重复返回既有成功，不同旧预期请求STALE。核心事务失败不可伪造成功审计，缓存失败不回滚已commit状态。
+- 10F关联：[10F](../../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §88–94/176–186，L1405–1487、L2504–2648。Champion存在／晋升已执行不等于实盘上线许可；上线还核promotion lineage/hash/runtime及旧仓位来源exit可解析。LaunchAuthorization绑定Champion/revision，变化需新delta验收／授权；旧仓位继续originating策略，正式上线能力在COM-167–176。
 
 #### EVL-008 识别失效请求并要求重新准备
 

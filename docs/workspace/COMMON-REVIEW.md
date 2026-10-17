@@ -983,6 +983,7 @@
 - 12F 指南补核：留存、归档校验／重新载入、清理、hold、隐私处理与还原后重放指南仍沿本入口，不另拆功能，不生成旧实施指南或运行原文命令。 来源：[12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) §325–331/447，L4852–4967、L5772–5786。
 
 - 12O 指南补核：财务差异、订单／Fill、预留孤儿、修复及灾后完整性均沿已有 Runbook 入口，强调权威来源／修订、先恢复再有类型修复和独立 ReArm；不生成或执行原文要求的指南脚本。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §326–332，L4867–4987。
+- 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §160–167，L2291–2397。上线所需startup/shutdown、断流、UNKNOWN、对账／shortfall／external activity、kill/ReArm/managed cancel、DB/Redis/crash、risk/Champion、credential/backup/release rollback指南须绑定release；关键演练与个人操作能力见COM-171，不照搬备岗与多人角色要求。
 
 ## 观测政策、事故登记与后续事项
 
@@ -1283,6 +1284,7 @@
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 
 - 12F 关联：发布／部署、事故与恢复记录作为治理数据受版本化保留政策保护，不能仅按日志短期轮转；当前运行／回退引用仍须保护。具体产物存储清理与 12E 引用绑定仍待全局核对。 来源：[12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) §185–188，L2979–3028。
+- 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §8–22，L309–542。ProductionRelease状态CANDIDATE/ACCEPTANCE_RUNNING/ACCEPTED/REJECTED/DEPLOYED/RETIRED与12E ReleaseCandidate/Release并非同一生命周期；保留用途和exact artifact/manifest/environment来源，状态映射未统一，不另建重复发布功能。环境fingerprint还绑定DB/account等身份且不含secret。
 
 ### COM-110 验证并批准发布候选进入目标环境
 
@@ -1328,6 +1330,7 @@
 - 原文归属与关联：跨模块 DatabaseMigrationPlan／Flyway；COM-094/098 保留 DB 资源和维护计划，COM-117 评估应用回退，12C 管真正 restore。
 - 原文性质与限制：V1 计划冻结 from/to、版本、锁／重写风险、预估时长、验证与回退语义；UNKNOWN 生产拒绝，DESTRUCTIVE 需明确高风险人工审查、新鲜已验证备份与 Runbook。Flyway 为迁移事实来源，validate 通过、使用同 Release migration bundle，迁移是显式步骤，不偷偷在生产启动中执行；原文推荐生产 auto-migrate=false。一次一个迁移，审批不持长 DB 锁。重迁移可拆 prepare/backfill/validate/switch/cleanup，backfill 幂等、可重启、有界；不强制所有迁移零停机。失败／超时／部分迁移记录 FAILED 并调查真实 Flyway 状态，不自动 repair 或盲目启动；验证 history/schema/索引约束／关键不变量及应用兼容。
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+- 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §45–55，L866–999。验收核manifest支持的运行时／DB版本及migrationSet，validate与隔离克隆dry-run记录锁／时长／大表影响；不假定自动down migration，禁止普通上线删除权威交易表／历史。12E允许有审查的DESTRUCTIVE分类并不等于10F允许普通上线删交易事实，例外处理仍须明确而非借技术分类放行。
 
 ### COM-115 按冻结计划执行受控重启部署
 
@@ -1346,6 +1349,7 @@
 - 原文归属与关联：跨模块 PostDeploymentVerification／ReleaseHealth；COM-115 部署，COM-048 观察实盘状态，10F 正式验收待全文关联。
 - 原文性质与限制：V1 验证 exact runtime/artifact/schema/config、安全、DB/Redis、行情／私有流恢复、账户对账／UNKNOWN 已知或解决、风险可用及观测／前后端兼容。PASS/FAIL/INDETERMINATE 不把未知当通过；Deployment COMPLETED、PostVerification PASS 与完整证据才 Change COMPLETED。短观察窗口证明运行一致，不宣称长期 SLO 已验证。部署或回退改变 startupGeneration 等事实，使旧 exact-build Acceptance STALE，首次／升级／hotfix 均刷新动态证据；PASS 仍不启 Live 或 arm guard，后续 Human 生产许可独立。近期变更可以是 incident 证据但不自动是根因，SSE 只投影。
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+- 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §176–186/226–233，L2504–2648、L3182–3315。部署后验证沿原能力，完整实盘验收/新鲜证据/个人授权新增主点COM-167–172；两种PASS不等，环境/配置/产物改变不能静默继承旧上线许可。
 
 ### COM-117 评估兼容性后回退应用或选择其他恢复路径
 
@@ -1355,6 +1359,7 @@
 - 原文归属与关联：跨模块 RollbackPlan／CompatibilityEvaluator／Run；COM-104 配置回退、COM-114 schema、COM-116 回退后验证，12C restore 独立。
 - 原文性质与限制：V1 每个生产 change 预备回退计划，区分 APPLICATION_ONLY/CONFIG_ONLY/APPLICATION_AND_CONFIG/FORWARD_FIX/RESTORE_REQUIRED。旧应用必须兼容当前 schema，确定性评估 ALLOW_APPLICATION_ROLLBACK/FORWARD_FIX_REQUIRED/RESTORE_REQUIRED/INDETERMINATE，不能盲目 down migration 或因 SLO 告警自动回退。生产 Human 明确发起，部署精确旧产物或另建修复 release；数据库必须还原则转 12C，不伪作普通 rollback。回退后核 runtime/schema/config/health/对账/观测、刷新验收，仍 Live DISABLED；失败保留事故与限制。恢复旧配置仍走 COM-104 新 revision，具体 ConfigBundle 与 ConfigSnapshot 映射待核。
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+- 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §168–175，L2398–2503。必须有production-like回退演练；旧app不能读新schema时除已演练backup-restore停机方案否则上线失败。应用／配置回退与EVL-010 Champion回退分别记录，不能丢Order/Fill/Position/Portfolio/risk/audit。
 
 ## 备份、隔离还原与灾备切换
 
@@ -1931,3 +1936,95 @@
 - 原文归属与关联：AI研究验收支撑，AIR-005/008/009、RSH-028–038、EVL-012–033提供被核能力；COM-062测试网验证独立，后续13系全局验收待关联。
 - 原文性质与限制：V1要求test/acceptance-only FakeAIModelGateway，按固定scenario模拟合法／坏schema／假引用／未知与禁止tool／timeout／暂时或永久故障／取消后迟到／usage。验证有限循环、预算并发、恢复不重复、禁止生产副作用、AI关闭或故障时核心独立。FakeModel在production禁止加载；CI不依赖付费远程模型。真实provider smoke仅可选且未运行如实NOT RUN；fake通过不证明真实模型质量、盈利或可上线。这里仅记录验收能力及证据条件，不执行任何旧测试／开发指令，不把测试类拆成功能点。
 - 证据：15O全文读取并与11A–E、14H已提取规则关联；完整验收／工程材料仍缺。讨论：未讨论。
+
+## 上线验收与分阶段启用
+
+### COM-167 制定版本化的实盘上线验收计划
+
+用途：明确进入真实资金阶段前必须拿出哪些证据。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §1–7/23–36/240–245，L35–308、L543–756、L3420–3496。
+- 原文归属与关联：跨模块ProductionAcceptancePlan；COM-109/110发布候选、COM-168执行与COM-169证据，11个业务模块提供既有权威事实。
+- 原文性质与限制：V1不可变versioned plan明确required/conditional checks、drills、approvals与hash，覆盖build/dependency/config/DB/backup/security/market/account/reconciliation/strategy/promotion/risk/execution/recovery/ops/observability/frontend/runbook/operator/rollback/launch。required必须PASS，无手工override；NOT_APPLICABLE只给plan声明的optional/conditional项。部署成功、Champion、Shadow PASS或账户READY各自都不能代替验收；验收证明工程／恢复条件，不保证盈利、不自动启Live。多人备岗与角色分工按DIR-001排除，个人操作证据仍见COM-171。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-168 运行上线检查并追溯结果与重试
+
+用途：从每个失败或缺证结果定位原因，避免用勾选代替验证。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §19–36/45–55/68–101/143–159/234–245/257–260/382–386，L476–756、L866–999、L1158–1556、L2063–2290、L3316–3496、L3627–3679、L4607–4660。
+- 原文归属与关联：跨模块ProductionAcceptanceRun/Check；COM-167计划，COM-109/101运行环境／配置，COM-169最终结果。
+- 原文性质与限制：V1绑定exact release/plan/environment，执行typed check并保留actual/expected/source/hash/观察时间与expiry；状态CREATED/RUNNING/PASS/FAIL/INDETERMINATE/CANCELLED。全部required通过且无blocking证据才PASS；至少required FAIL则FAIL，缺证／中断／hash不符可INDETERMINATE，混合两类情况的完整优先表未说明。重试创建新attempt不覆盖，final使用latest valid completed并固定引用，同run/check不能并发两个权威final。按分类查看矩阵、hash/时间/有效期并钻取证据；前端不自算通过。验收核对当前账户／策略／资金／风险等来源，不复制其权威、不修改交易事实；保留withdraw权限即blocking、TESTNET/PRODUCTION错配拒绝、required告警路由可达等原条件。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-169 冻结最终验收证据并检查是否仍然适用
+
+用途：确认验收结论对应当前产物、环境及仍新鲜的证据。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §37–44/102–110/226–238，L757–865、L1557–1649、L3182–3393。
+- 原文归属与关联：跨模块ProductionAcceptanceSnapshot；COM-101/105配置与漂移，COM-172授权引用，COM-153证据产物及COM-127/128保留政策。
+- 原文性质与限制：V1finalize重新核每类validFor/hash，新鲜度失效不能沿旧PASS；冻结semantic acceptanceHash及release/environment/config/migration和各域证据。新artifact（即使一行代码）或关键环境变化新Run；plan允许且未过期可复用既有证据但保存source/hash/expiry，最终snapshot新建。配置行为值冻结、只保存secret引用，live flags/凭据绑定/执行与恢复政策等重大变更新验收，小显示偏好可分类豁免。§102验收时双flag=false而§43将flag变化列为完整重验，向真实启用配置过渡的规则未完整给出；不擅自加豁免。正式验收与授权no-hard-delete对12F受控保留清理仍待全局协调。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-170 在不下真实订单的情况下预演执行请求
+
+用途：验证准入、风险与订单构造链是否能正确到达最终屏障。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §102–119/272，L1557–1770、L3838–3863。
+- 原文归属与关联：共性验收执行预演，TRD-007/016/059拥有正式准入／发送边界，COM-062另管真实测试网验证。
+- 原文性质与限制：V1验收Live双开关默认false、Guard BLOCKED；dry-run复用正式request builder/clientOrderId/filter/fee/preflight/risk guard，BUY及隔离fixture SELL保留intent/eligibility/risk/normalized request/expected block证据。允许必要生产只读time/account/exchangeInfo/known-order query，绝不生产place/cancel，不对真实Position产生写入。EXPECTED_BLOCK区别异常告警。真实小额测试单不是验收前置，首单属于独立staged launch；如何在上游disabled正常拒绝与预演下游builder之间分离上下文仍须实现契约，不能绕过真实守卫。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-171 按隔离场景演练故障恢复及个人操作
+
+用途：验证系统出错后能恢复事实，并确认操作者会使用必要控制。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §56–67/79–80/117–142/143–175，L1000–1157、L1296–1320、L1730–2062、L2063–2503。
+- 原文归属与关联：共性验收drill；COM-062测试网、COM-079指南、COM-118–125备份恢复、COM-117发布回退及TRD/ACC/POR既有规则提供能力。
+- 原文性质与限制：V1在隔离mock/fault-injection/Testnet或production-like环境记录UNKNOWN同ID查询且保留预算、断流补Fill、重复／乱序、kill-vs-submit、ReArm拒绝过期证据、托管撤单竞态、并发限额、crash points与DB/Redis重启；不重复经济效果、不fake close、无SellAll。备份必须实际restore核counts/hashes/Flyway/关键交易事实并比较配置RPO/RTO，不能只证明文件存在；发布回退需schema兼容或已演练restore停机方案。HIGH/CRITICAL告警实际触发并核路由／去重／恢复；关键Runbook与个人识别UNKNOWN／限制执行／按证据ReArm的操作要留演练证据，阅读文档不等通过。旧primary/backup operator与多人LIVE_ADMIN/VIEWER安排已排除，不自动去掉个人恢复能力。这里仅提取，未运行演练。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-172 为具体环境与证据作出可失效的个人上线许可
+
+用途：防止旧验收或别的账户版本被用来放行当前真实执行。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §176–186/251–256/261，L2504–2648、L3549–3626、L3680–3694。
+- 原文归属与关联：跨模块LaunchAuthorization；COM-169验收证据，TRD-059独立Guard与TRD-049运行意图，EVL-005策略晋升批准另行。
+- 原文性质与限制：V1只有PASS才可显式Human授权，精确绑定release/acceptance/environment/config/account/portfolio/Champion+revision/riskPolicy/launchPlan及expiry/hash，可ACTIVE/EXPIRED/REVOKED/CONSUMED。任一关键对象／blocking incident／required reconciliation改变使旧授权失效，Champion或风险变更新delta验收与授权；AI无此权力。首stage成功可CONSUMED而§251仍要求ACTIVE才能ARM，消费时序／后续重启re-arm没有完整衔接，保留缺口。准许上线不绕过正常准入、不默认满额，旧角色分工不继承。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-173 配置分阶段上线计划与额外资金限额
+
+用途：在正常风险上限内先以更小规模观察真实运行。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §187–199，L2649–2828。
+- 原文归属与关联：跨模块ProductionLaunchPlan/LaunchStageRiskCap；POR-028–040风险规则保持主记录，COM-174执行阶段。
+- 原文性质与限制：V1至少2stage，首stage显著收紧且不能直接全部允许资金；不硬编码三阶段或金额。计划明确caps、minimum duration、可选minimum completed trades、advance要求、rollback triggers及hash。cap可限active positions、单仓quote预算、总deployed capital、daily open notional，只收紧原ACTIVE风险，effectiveLimit=min(policy,cap)，不修改不可变风险政策。阶段PENDING/ACTIVE/COMPLETED/FAILED/CANCELLED；具体总资金口径及stage变更与并发预留原子边界仍需同POR规则精确对接，不产生第二套资金账。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-174 核对当前条件后人工启用或扩大上线阶段
+
+用途：每次扩大真实执行能力前复核运行稳定性与当前限制。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §200–207/213–217/246–256/263–266，L2829–2920、L2993–3074、L3497–3626、L3712–3768。
+- 原文归属与关联：跨模块stage activation/advance，TRD-049/054/056/059控制／恢复／Guard，COM-172授权、COM-173计划。
+- 原文性质与限制：V1人工显式activate/advance，核持续时间、配置时的完成交易数、UNKNOWN=0、无critical incident/hard breach、对账／风险／私有流／执行通道健康；盈利不自动加额。上线依次exact产物环境、startup恢复、对账／Champion／risk、stage cap、Guard arm、明确LiveControl及再评价；可先EXIT_ONLY再ENABLED，部署不会自动启用。UI分开Guard与Control，明确启用真实交易所副作用、比较旧新cap和证据，不用模糊Start。授权CONSUMED与重新ARM、验收配置false→enabled的衔接分别见COM-172/169，未补造原子状态机。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-175 降低上线阶段或中止上线且保留现存交易事实
+
+用途：发生关键异常时迅速限制继续扩大风险并保留恢复依据。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §205–207/218–221/267–268，L2898–2920、L3075–3132、L3769–3786。
+- 原文归属与关联：跨模块launch regression/abort；TRD-049/050/059最终权限，COM-069事故和COM-117发布回退独立。
+- 原文性质与限制：V1降cap或halt可自动／个人快速收紧，扩大只人工；关键gate失败abort，记录reason/stage/actor/Positions/Orders/UNKNOWN/control，不被复杂审批阻塞。默认DISABLED或EXIT_ONLY并Guard BLOCKED；已有仓位不删除／fake close，原文建议由operator据10D考虑EXIT_ONLY持续管理。但Guard BLOCKED拒绝全部mutation，怎样保持必要exit执行未完整说明；记录冲突，不凭此授权绕屏障或清仓。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+
+### COM-176 重点观察首单、首笔往返与上线稳定窗口
+
+用途：核实真实成交和账务链一致后，再判断是否具备扩大阶段的运行条件。
+
+- V1 来源：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §208–212/222–225/262，L2921–2992、L3133–3181、L3695–3711。
+- 原文归属与关联：跨模块上线监测；TRD订单／Fill、POR成本／PnL／资金释放、ACC对账保持各自权威，COM-067确认告警。
+- 原文性质与限制：V1首真实order仍过全部正常gate、UI/告警加强观察；首Fill核order/quantity/price/commission/Position/Portfolio/exchange balance/reconciliation，首完整entry/exit核PnL/cost/fee/capital release。稳定窗口跟踪UNKNOWN、reject、对账／断流／Fill lag、风险拒绝、capital drift、fee valuation、告警与个人干预；HIGH/CRITICAL须ack且无未解critical才可advance。首单成功不免minimum duration和已配置最少交易数，收益仅参考；不把一次成功扩大成全面恢复验收。
+- 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。

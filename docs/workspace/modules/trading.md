@@ -638,6 +638,7 @@
 - 后续实施边界：[15N](../../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) §90–95/200/266–269/301–302（L1826–1938、L3489–3502、L4630–4671、L5243–5273）使最终 Guard 覆盖真实 placement 和 cancel，TESTNET 授权仅非生产环境，误载 production 必须启动失败。缺环境／绑定／凭据／守卫或必需健康不放行；M11 仅提供执行代码与受控 Testnet 验证，不包含正式 production ARM／Go-Live 授权，10F 仍待提取。
 
 - 12C 灾备关联：[12C](../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) §113–118/161–166/227–233，L1751–1835、L2368–2431、L3168–3256。RECOVERY_MODE 阻生产 submit/cancel，12C 的 DISARMED 与已有 canonical BLOCKED 按别名区别；PostRestoreExecutionBarrier 是还原流程屏障，VERIFIED/RELEASED 不自动 arm 或 enable。普通投产身份与状态适配仍待 10F，灾后不自动撤单。
+- 10F关联：[10F](../../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §102–110/246–256/387–390，L1557–1649、L3497–3626、L4661–4721。10F正式上线授权见COM-172，Guard持久BLOCKED/ARMED与启动本地fail-safe共同保护；BLOCK立即，ARM要求当前ACTIVE授权、startup clear及无限制，所有gate为AND，缓存不确定BLOCK，不在submit网络调用验收。§255允许Stage1激活后授权CONSUMED，和后续ARM的ACTIVE要求衔接不完整；10F abort BLOCKED与EXIT_ONLY继续管理持仓的差异见COM-175，不能自行豁免。
 
 ## C. 关系与待核实项
 
