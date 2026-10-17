@@ -562,6 +562,7 @@
 - 缺失凭据：[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) §316 Req-012（L5205）要求缺失／无效 secret 关闭相应能力，不能偷偷用默认凭据或其他环境回退；完整部署配置待专项。
 
 - 私有资料留存：[15N](../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) §150/218（L2786–2797、L3791–3799）要求脱敏私有原始事件有受限访问与保留政策，不能把不含 secret 误作可任意公开账户事件；具体政策待安全／留存专项。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §6–43/56–57/65–88/193–199/207–214/403–414，L300–837、L973–1004、L1089–1372、L2596–2681、L2781–2874、L4459–4885。12B全文补齐秘密来源：ENVIRONMENT／FILE_MOUNT及vendor-neutral EXTERNAL_SECRET_STORE SPI，生产优先file/external，ENV并非绝对禁止但须明确policy。DB只存引用／profile，Redis不存material；仅purpose/consumer allowlist适配器取有界lease／内存cache，短寿命尽力清理不保证Java完美zeroization，轮换／撤销立即失效，miss／外部source有界timeout，不每order必读vault/DB。FILE_MOUNT受base路径、realpath/symlink、遍历及权限policy约束，只按规则处理末尾newline，不任意trim秘密；只解析已注册Ref，不接受任意环境变量名。API key本身按秘密；UI/API既不读也不提交明文，不写外部store，用户在外部source更新，QSP仅Ref版本元数据。示例cache TTL/大小非硬编码产品决定。
 
 ### COM-046 查看实盘执行通道健康与待恢复异常
 
@@ -581,6 +582,7 @@
 - 12F 留存补核：遥测不放个人身份 metric tag，日志／trace 最小化并按类轮转与容量上限，外部留存政策有据可查；普通 debug 留存不等同审计。生命周期 backlog／健康只观察告警，不以监控值自动批准删除，外部处理结果见 COM-139。 来源：[12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) §148–150/189–196/249–251，L2478–2516、L3029–3113、L3814–3864。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §352–356，L4383–4437。查询失败可告警但不由UI改变restriction；实际安全来源不可用由后台detector判断。业务metrics沿domain权威，console只低基数请求／延迟，不重复统计权威经济事实。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §216–221，L3366–3464。认证异常、AI/自动化企图操作生产、catalog不可用／hash异常及必需审计失败可观测；低基数mode/result/reason/actor-type统计不把个人标识塞label。组织角色授予／管理员剩余量告警属COM-003排除项，不新建个人功能。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §279–289，L3600–3733。provider失联／缺秘密／重复拒绝／auth失败／轮换失败／可得expiry、危险TLS/Actuator/logger基线可告警；仅type/provider/purpose/result低基数，alias/path/value不作metric标签，安全基线当前结果见COM-188。
 
 ## 实盘运行观察与个人操作证据
 
@@ -612,6 +614,7 @@
 - 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §171–176/307–308/361，L2851–2943、L4837–4856、L5574–5579。治理动作保留real actor、exact hashes、旧新状态与关联，关键Human审计写失败禁止放行，修正追加不重写。持久化只存治理绑定不复制Order/Fill/Portfolio权威事实。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §231–238，L3385–3457。后台留effective/initiator与目标refs、旧新、exact artifact/change/plan/config hashes、reason/request/correlation，配置敏感值只hash/ref，客户端不成为审计权威。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §100–120/173–179/190–192/201–221/330–332，L1768–2120、L2783–2865、L3013–3054、L3188–3464、L4257–4290。12A统一不可变Actor快照及domain audit引用，保留当时effective/initiator、scope、能力依据/hash与correlation/causation，历史改名／停用不改来源；安全记录不取代各域审计。认证失败、拒绝、敏感ALLOW/DENY/SUCCESS/FAIL可追，低风险成功读不必逐条记录，高频拒绝可有界聚合而非消失。可按actor/event/decision/permission/date/correlation/target查及看历史来源，与当前能力分开；旧role快照只作为历史事实不恢复多人产品。敏感mutation与所需审计一致，必需审计写失败fail-closed，不在安全DB事务内做OIDC网络验证。长期append-only、普通API不改删与12F按政策隐私／保留的分层边界仍要明确，不能视为所有PII永久保存。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §38–43/104–116/218–229，L767–837、L1553–1688、L2907–3050。轮换／激活／暂停／撤销完整记录实际Human、版本refs、检查结果、hash与时间；resolve成功可采样／聚合，失败／拒绝不能消失，事件仅IDs/refs/status/hash不含值。metadata事实可更新过程状态，完成／激活历史不可改写；在途请求不能因撤销记录就假称未发送。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -688,6 +691,7 @@
 
 - 会话失效：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §295（L3795–3797）要求清除总览敏感数据并回登录入口；沿 COM-053 的个人认证方式待讨论，不继承多人角色平台。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §10–24/43–48/121–130/145–150/180–184/193–200/222–226，L420–657、L902–996、L2121–2239、L2422–2509、L2866–2946、L3055–3187、L3465–3542。12A正式认证层沿旧production OIDC、DEV_STATIC仅开发测试，production禁关闭security；稳定身份issuer+subject而非email，显示信息同步不改身份／历史，Suspended禁新特权、Disabled禁认证访问及旧session后续请求。Web推荐服务端session，HttpOnly/Secure/SameSite、cookie命令CSRF、CORS显式allowlist、可配idle timeout、me/logout与401/403区别；缓存失效不授未知旧权，敏感操作查当前权威。Assurance ELEVATED只是契约，MFA／reauth、bearer、独立M2M和离线break-glass为未来／非目标，不虚称已实现。IdP故障可使新登录失败而不停止已有Live／恢复，仍有效个人会话可正式禁Live；没有硬编码应急密码。DIR-001下个人本地是否采用外部OIDC和何种会话形式仍未讨论，不把local强制当dev。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §169–179/269–277，L2300–2425、L3489–3587。可信proxy才决定外部HTTPS／cookie语义，登录redirect只allowlisted relative路径，OIDC state/nonce保持，logout清本地session并按IdP能力处理。敏感操作re-auth/MFA仅预留ELEVATED policy hook，未实现不得标ELEVATED；Web输入／暴露控制见COM-186。
 
 ### COM-054 限制 AI 与自动化可执行的敏感操作
 
@@ -703,6 +707,7 @@
 - 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §235–239/351–354（L3474–3558、L5009–5051）生产 DB maintenance／capacity policy 需 Human；AI 可总结慢查询和建议索引候选，不能执行 SQL/DDL、改生产池大小或 PostgreSQL 配置。SYSTEM collector 只采集／生成快照预测／检测压力、发事实，不拥有 DDL；旧多人分权仍排除，个人与自动来源边界保留。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §3–4/9–10/168–170/212–213，L250–415、L522–564、L2391–2420、L2941–2965。AI_SESSION保留initiator但不继承其生产权限，禁止交易／晋升／Guard／风险激活／清限制／密钥／任意SQL-shell-code-deploy与无界研究；工具调用可核查见COM-162，旧多人角色目录排除。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §25–45/78–104/131–172/327–332，L658–955、L1410–1850、L2240–2782、L4224–4290。effectiveActor与initiator明确分开，HTTP与应用用例均核来源和能力，客户端X-Actor/Role/User及委托body不可信；委托只能内部创建，权限取delegator范围∩actor-type ceiling∩workflow profile，缺上下文／未知能力／无效主体／resolver失败拒绝。AI_SESSION与AUTOMATION不能审批或操作生产控制，包括Live disable；SYSTEM只注册的恢复／确定性任务，SERVICE未来显式read-only范围且无生产治理，ANONYMOUS无业务命令。异步持久携snapshot/ref与causation，ThreadLocal非恢复依据；纯SYSTEM恢复不依赖原人登录持续有效。12A ceiling示例AI仅research read/create、mutation propose、draft create，研究执行由AUTOMATION；与11E工具适配应按实际effective actor交集，不借工具名字扩大AI直接执行权。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §30–38/101–103/148–150/202–210，L650–784、L1531–1552、L2063–2092、L2714–2838。profile创建／轮换／暂停／撤销均Human，AI及研究自动化无secret-read／任意provider URL或凭据操作能力。adapter底层resolve可为SYSTEM/service-internal，但留causation而不冒充人读取；即便管理员也无明文read/write业务API。
 
 ### COM-055 维护凭据用途、环境与有效性状态
 
@@ -714,6 +719,7 @@
 - 证据：15M 所列正文已核实；15M 已全文对照，12A/B/M 等基础专项及完整交互／验收关联仍待核。讨论：未讨论，未批准个人本地采用方案。
 
 - 失效补核：[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) §277/316（L4393–4395、L5205）要求重启保留 SUSPENDED／REVOKED 等状态，缺失／无效秘密不回退默认值；只查元数据不能变更或显示 secret。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §44–64/85–95/117–120/200–206/215–216/230–238/279–281，L838–1088、L1322–1458、L1689–1732、L2682–2780、L2875–2900、L3051–3149、L3600–3625。正式profile由Human创建元数据，DRAFT/ACTIVE/ROTATING/SUSPENDED/REVOKED/FAILED，health独立UNKNOWN/HEALTHY/DEGRADED/UNHEALTHY及观察时间、原因和可得expiry；ACTIVE仍须账户／环境／capability匹配及全部业务gate。健康可以有界signed account/time/远端权限或model-list验证，不能下单或默认昂贵推理；远端不支持权限核验只记configured expectation，不假称已证实。缺值／空值／非法provider拒绝，失败不默认换其他profile／账户；健康降级由正式Live规则判影响。UI只看元数据、健康／版本／rotation，默认隐藏完整locator、rawproviderresponse和秘密，旧SYSTEM_ADMIN分工不继承。
 
 ### COM-056 验证后更换凭据并显式停用或撤销
 
@@ -723,6 +729,7 @@
 - 原文归属与关联：基础凭据操作；COM-055 状态／健康、COM-047 不可变来源记录。
 - 原文性质与限制：V1 明确轮换、暂停、撤销仅限可信人类操作；ACTIVE(old)→ROTATING，先验证新值的解析／格式／环境账户和可支持的远端认证，再短事务切换活动元数据、失效缓存，ACTIVE(new) 后记录外部旧凭据撤销确认。远端验证不在长数据库事务中；QSP REVOKED 与交易所端真正撤销需区分，不能假称 QSP 标记完成就已远端吊销。秘密值管理与提供方式见 COM-045，完整异常／回退流程仍待 12B，不补造。
 - 证据：15M 所列正文已核实；15M 已全文对照，12A/B/M 等基础专项及完整交互／验收关联仍待核。讨论：未讨论，未批准个人本地采用方案。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §96–120/207–238/403–407/415–417，L1459–1732、L2781–3149、L4459–4517、L4886–4935。轮换分Begin/Validate/Activate/Complete/Abort，STARTED/VALIDATING/READY_TO_ACTIVATE/ACTIVATED/COMPLETED/ABORTED/FAILED；同profile一个active rotation，验证新Ref可解析／格式／可支持的远端auth／环境账户／capability后原子切活动版本并失效cache，网络验证不放长DB事务。终端激活／完成事实不可重写。旧provider撤销由个人／provider完成，QSP可记checklist/status，未经明确远端成功不声称已撤销；已发出的in-flight请求不能保证撤回，继续准确审计／恢复。泄漏时先QSP暂停撤销、外部撤销轮换、invalidate、验证新健康、核暴露范围再明确恢复就绪，不能只删日志继续；不自动轮换不支持provider。Abort命令已列，但ACTIVATED以后回退旧版本／外部已撤销时Abort精确前提未完整定义，保留契约缺口。
 
 ### COM-057 限制诊断信息暴露并验证外部安全连接
 
@@ -742,6 +749,7 @@
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §363–369，L4506–4572。页面不显示secret/signature/token/DBcredential，raw exchange payload默认不展示，不console打印完整账户／对账数据；V1不提供raw account reconciliation dump，copy仅安全IDs/hash/reason/ref。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §227–230，L3332–3384。界面无shell/SSH/rawSQL/Docker/kubectl/Flywayrepair/Actuatorenv/RedisCONFIG或environmentdump；敏感值redacted／存在性，内部artifact下载走受控端点，不泄存储凭据。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §109–110/120–125/177–180/198–200/217–221，L1919–1945、L2111–2181、L2827–2892、L3131–3187、L3383–3464。身份资料最小化，可存principalKeyHash，审计／事件／前端me不带token/cookie/password/APIkey或全claims；服务器默认不长期持久OIDC tokens。403只给必要reason，不泄全内部安全策略；日志默认不打完整email，metrics不带actor/subject/email/correlation等高基数标识。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §75–79/121–156/200–201/208–217/253–277/282–289/402/415–417，L1191–1261、L1733–2172、L2682–2713、L2799–2906、L3321–3587、L3626–3733、L4434–4458、L4886–4935。统一secret-aware保护headers/query/exception/toString/log/audit/event/metric/trace/DTO/AI/context/memory，默认完整REDACTED不露真secret尾数；非secret identifier可mask。禁止credential-bearing full wire/body及原始signed query/JDBCURL/环境dump；安全错误只code/message/correlation，客户端无stack，服务端exception也不能嵌密钥。浏览器无secret/localStorage token，AI Markdown禁任意HTML/script、外链防opener，原始研究prompt日志另按11A。repo scan/.gitignore/placeholder、跨全链路sentinel测试是防泄验证支撑，redactor与pattern scan不保证找到所有secret，首要不把值交给logger。本轮未跑测试；泄漏事故只记profile与受影响面，实际撤销见COM-056。
 
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 
@@ -1332,6 +1340,7 @@
 - 原文性质与限制：V1 候选 DRAFT 可编辑，进入 VALIDATING 冻结核心 artifact refs；READY 需所要求的后端／前端／集成、安全、digest、迁移与 manifest 证据。生产 Release Human 批准，APPROVED/ACTIVE 定义不可变；ACTIVE 表示至少一个受控环境在运行，不表示 Live。环境推进复用相同产物并绑定该环境所需证据，hotfix 为新候选／新发布而非改旧产物。旧多角色审批分工按 COM-003 排除；个人放行与 AI 无生产批准权保留，本轮仅记录能力、未作任何实际发布批准。
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §15–18/26–30，L619–688、L775–836。质量／安全证据绑定candidate/artifact，policy例外展示scope/reason/批准来源/到期，过期不当PASS；Quality PASS不代替验收或当前就绪。Candidate和Release正式枚举与12E对应，不按页面另建发布状态。
+- 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §249–252，L3278–3320。12B要求依赖版本管理／已知高危漏洞扫描hook，production critical默认阻断且有明确waiver record；原文此处不建完整漏洞治理或指定厂商，12N具体政策待核，不能凭该概述自动豁免其他不可豁免投产条件。
 
 ### COM-111 退役或撤销不再适合部署的发布版本
 
@@ -2163,3 +2172,32 @@
 - 原文归属与关联：LaunchCompletion／GoLiveReport；COM-176观察、COM-084后续事项、COM-175中止。
 - 原文性质与限制：V1观察充分且无未解critical异常才STABILIZED后完成，首次建议个人确认；后续可由SYSTEM提出／Human确认依policy。保存不可变final health、异常／非阻断待办、actor与依据，完成不清限制、不提高risk或加品种、不改变策略。Readiness／GoLive报告可导出Markdown/JSON和hash证据包，含批准／preflight／步骤／观察／首单（如有）／abort／完成，不含秘密，权威仍DB，长期RELEASE_CHANGE_AUDIT保留依COM-127而非随意硬删。重启后须重新建立观察证据；后续事项不能藏blocking问题，自由备注不是决策覆盖。
 - 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+## 网络与安全基线支撑
+
+### COM-186 保护网络入口、管理端点与不可信输入
+
+用途：限制被暴露的管理能力并防止异常请求影响个人操作和交易服务。
+
+- V1 来源：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §136–147/157/169–186/253–277，L1929–2062、L2173–2182、L2300–2521、L3321–3587。
+- 原文归属与关联：跨模块HTTP／管理端口与输入保护；COM-053会话、COM-057秘密展示、COM-094资源预算。
+- 原文性质与限制：V1生产外部入口TLS，反向代理信任明确，不无条件信任Forwarded；Actuator默认不公开env/configprops/heapdump/logfile/mappings/beans，仅明确health/info/metrics受网络与认证保护，脱敏不等可公开dump。Web按拓扑配置安全headers/CSP/frame/nosniff/referrer与CSRF/CORS；request/上传/JSON深度长度集合、SSE连接／buffer/backlog有界，敏感入口可轻量限流，不要求分布式网关。禁止不可信反序列化／表达式eval、用户拼SQL或任意排序列；未来上传仅预留大小／类型／文件名／受控目录防遍历，不因此新增dataset上传功能。个人本地实际暴露拓扑和具体限额待讨论，不把旧production外网假设照搬为已选方案。
+- 证据：12B全文已读，12A/15M及现有交易／AI／配置必要关联已核；14K及剩余工程／验收和全局关联未完。讨论：未讨论。
+
+### COM-187 约束外部服务连接目标与凭据传输
+
+用途：确保认证请求只到指定服务，并避免重定向或错误证书暴露凭据。
+
+- V1 来源：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §157–168/187–192/403–407，L2173–2299、L2522–2595、L4459–4517。
+- 原文归属与关联：跨模块outbound client／URL policy；COM-045短期秘密、COM-101受控配置、各gateway保留请求语义。
+- 原文性质与限制：V1生产Exchange HTTPS/WSS、AI/OIDC HTTPS且证书／hostname核验，开发localhost例外仅显式；自定义CA用truststore，不trust-all或旧TLS。connect/response有限timeout，认证跨host redirect默认禁或严格限，避免Auth转发。个人配置scheme/host allowlist或trusted endpoints，AI不能自选URL，研究artifact链接不自动由后端抓取；重定向到internal/metadata也须重校验。V1无通用fetcher，未来才需单独考虑私网／DNSrebind等完整策略，不据例子引入网络爬取功能。不得把业务UNKNOWN重试规则改变为通用HTTP重试。
+- 证据：12B全文已读，12A/15M及现有交易／AI／配置必要关联已核；14K及剩余工程／验收和全局关联未完。讨论：未讨论。
+
+### COM-188 检查并查看当前安全基线结果
+
+用途：在启动或检查时明确危险配置和待修复项，而不暴露敏感值。
+
+- V1 来源：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §239–248/282–289/381–384/410，L3150–3277、L3626–3733、L4280–4303、L4752–4791。
+- 原文归属与关联：SecurityHardeningValidator／可选Hardening状态页；COM-186/187/053/045为实际保护，COM-046告警与COM-177就绪证据。
+- 原文性质与限制：V1检查auth/security/CSRF/CORS、外部TLS／证书、管理端暴露、secret provider／必需Ref／inline secret、危险wire日志，PASS/FAIL/WARNING分开；关键生产不安全配置建议fail startup，例如关闭security、DEV_STATIC、trust-all、内嵌exchange秘密或敏感管理口匿名暴露。ENV source按policy可允许同时建议改file/external，warning不伪装fail或pass；报错只点属性名不echo值。可选只读页显示各policy/status与危险日志检测，不提供一键关保护。仍属旧production规则待个人部署讨论，不宣称本轮真实环境已通过任何检查。
+- 证据：12B全文已读，12A/15M及现有交易／AI／配置必要关联已核；14K及剩余工程／验收和全局关联未完。讨论：未讨论。

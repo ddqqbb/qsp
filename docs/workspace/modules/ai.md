@@ -30,6 +30,7 @@
 - 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §137–144/205–209，L2098–2214、L3021–3079。代际POST_RUN_ANALYSIS冻结全代outcomes／stage证据／lineage／memory／policy；未运行阶段明确NOT_RUN，不省掉失败原因或注入下一代证据。预算内复核可输出NO_ACTION，不能替evaluator改结果。
 - 11E关联：[11E](../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §137–152/218–225，L2106–2287、L3008–3087。每个研究AI任务仍冻结context并经过正式session，工具scope限制可见事实，结果／错误不带secret；大输出refs/hash不全塞prompt。研究写／运行工具只在RSH-033显式profile内，11A只读会话不自动扩权。
 - 15O关联：[15O](../../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §10–11/22–35/37/41–42，L539–612、L822–1090、L1103–1121、L1176–1210。§10将context composition semantics明确交research，ai负责会话／调用／解析；这里保留AIR-002为功能主记录，不由建树裁决V2类放置。正式context逐项核source/hash，required缺失或不符则build失败；request可绑定toolRegistrySnapshotHash，但仍未完整定义11A只读toolPolicy与研究写／执行profile的会话协商。
+- 12B关联：[12B](../../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §65–67/148–150/413，L1089–1128、L2063–2092、L4852–4866。contextbuilder有secret-aware denylist且没有SecretProvider依赖，key仅modeladapter取lease，不进prompt／context或产物；known-pattern过滤是附加防线，不保证消除全部外部输入秘密，主权限边界见COM-045/057。
 
 #### AIR-003 在有限上下文中保留代表样本及反证
 
@@ -58,6 +59,7 @@
 - 原文性质与限制：V1 provider-neutral gateway，模型配置冻结provider/model、参数、可选seed、response format、tool/retry/timeout和hash；支持时记录model revision，低temperature只是建议，不宣称LLM确定性。保存context/prompt/model配置及rendered prompt request hash、返回parsed output/hash、finishReason和model身份；可选sanitized raw prompt/response可用外部blob引用，原始内容受留存保护。正式元数据／parsed结果／lineage长期保留，禁止硬删与12F受控purge层次待全局核对。AI默认disabled，core正常启动；provider故障不停止market/strategy/paper/backtest/live。密钥用credentialRef等，不入配置文件或prompt。
 - 证据：11A全文已提取，14H界面已关联；11A–E及15O相关正文已读提取，全局关联待核。讨论：未讨论，无确认方案或批准依据。
 - 15O关联：[15O](../../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §12–15/36–46/287/315–318，L613–710、L1091–1274、L5093–5110、L5679–5740。缺provider key/model/endpoint标UNAVAILABLE/NOT_CONFIGURED，不暗换公共模型；provider完全不可用也不影响核心、对账、恢复或晋升治理。凭据沿COM-055/057，raw prompt/response生产日志默认关闭，受控脱敏快照另存；可选真实provider smoke缺凭据为NOT RUN，不能冒充验证。
+- 12B关联：[12B](../../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §65–67/93–95/159–168/187–192/413，L1089–1128、L1427–1458、L2203–2299、L2522–2595、L4852–4866。provider凭据profile可限定model，HTTPS／证书与timeout／redirect遵COM-187；baseURL由个人正式配置，不让AI/artifact选择或自动fetch外链。健康检查仅provider支持时轻量auth/model-list，不默认产生昂贵推理，产物来源记录不含key。
 
 ### 产物校验与运行控制
 

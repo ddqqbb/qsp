@@ -73,6 +73,7 @@
 - 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §152–158/205–211，L2308–2404、L3021–3098。代际记忆复用publication policy，包含失败／不可判的原因及条件，不只收录成功候选；未运行阶段标NOT_RUN，memory仍不是指标权威。
 - 11D关联：[11D](../../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §172–180，L2554–2663。支持／不支持均可按publication policy发布，不能决定时可OPEN_QUESTION，保留validityScope/testPlan/evidenceSet/evaluation hashes；新反证可使旧memory CONTESTED，旧评价不删。
 - 15O关联：[15O](../../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §55–66/239–240，L1404–1610、L4282–4309。版本化MemoryPublicationPolicy显式允许时，BOUNDED_AUTONOMOUS可发布validated、immutable evidence、scope明确的记忆；是否需个人复核按该policy及profile，不能自动免掉原required review。
+- 12B关联：[12B](../../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §148–150，L2063–2092。memory validator拒绝或脱敏已知secret patterns，研究工具无秘密能力；这不授予覆盖既有immutable记忆／evidence hash权，已发布资料的隐私处置仍沿COM-137/138等正式生命周期，模式匹配不当绝对无泄漏保证。
 
 #### RSH-007 追加修订并追溯研究记忆的历史
 
