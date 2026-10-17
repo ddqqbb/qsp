@@ -35,6 +35,7 @@
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §171–185/283，L2421–2591、L3789–3799。研究start/run/materialize/取消用幂等typed命令；同key异payload冲突，超时查权威结果不盲重建；期望修订冲突显示409，不从页面GET产生model/tool副作用。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §186–213/302–305/317–338，L2670–2952、L3889–3932、L4040–4233。安全动作绑定exact context/current expectedRevision及同意图幂等key；timeout先查权威控制，409刷新capability，权限／状态／环境／policy共同决定allowed，后端提交再次校验。typed reason或magic phrase只能防误触；不使用任意safety/Risk PATCH、不允许client随意选actor。放宽前刷新capability并对比revision，不乐观显示成功。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §179–200/213–214，L2686–2956、L3136–3155。生产动作全部typed、幂等、expected revision/hash与必要If-Match，timeout先查authority不盲发新意图；后台capability不是根据前端enum猜权限，提交重新校验。高风险review显exact对象、当前/目标状态、hash和阻断证据，不能只有Are you sure；GET无部署／迁移／配置／flag／Arm／Enable副作用。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §159–172/196–206，L2498–2692、L3028–3179。GET审计／凭据只读且不触发外部validation；变更typed、有来源／reason、expectedRevision/If-Match及同意图幂等key，timeout先查command结果，不制造第二次轮换。权限与前置失败禁操作但可保持允许的读取；按钮隐藏不是后端边界，未正式支持的会话／access-review命令不能由页面发明。
 
 ## 已明确排除的旧多人方案
 
@@ -53,6 +54,7 @@
 
 - 总览旧权限：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §8–13/191–192/270–279（L379–458、L2619–2629、L3524–3638）定义按 permission 分区而非按角色另建首页；多人角色／目录／分工按 DIR-001 排除，个人可信入口、服务端不泄露敏感数据与登录失效清理仍分别由 COM-053/057 承接。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §8–9/49–77/155–158/185–189/194–197/334–335，L382–419、L997–1409、L2562–2612、L2947–3012、L3068–3130、L4504–4654。全文已核：单workspace的八角色目录、code-defined role-permission映射／版本、授予撤销、principal管理页、one-time SYSTEM_ADMIN bootstrap、strict双人分权及未来多租户/ACL均是旧多人治理，按DIR-001不建立新功能。12A原本也允许单操作者请求并批准，禁止虚称双人控制。此排除不去掉COM-053个人可信入口／会话、COM-054自动来源上限、COM-047历史真实归因；不把角色bootstrap改写成已批准个人安装方案。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §18–59/149–151，L677–1251、L2345–2394。principal目录／角色分配／scope与expiry／周期或事件AccessReview及KEEP/REVOKE/REDUCE_SCOPE等均属旧多人权限治理，按DIR-001不新增个人功能。旧显示Principal ACTIVE/DISABLED/REVOKED/UNKNOWN与12A ACTIVE/SUSPENDED/DISABLED不完全相同，不能把界面enum改作正式身份模型；个人会话与真实来源沿COM-053/054。
 
 ## 行情工作台中的跨模块操作
 
@@ -223,6 +225,7 @@
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §186–192，L2592–2668。研究事件复用正式契约，默认失效重取，revision防乱序，重复不增行，RESYNC权威reload；离线可stale读但禁启动／取消／materialize／curate等写。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §214–238，L2953–3264。全局与安全页复用同源revision，冲突显示UNKNOWN/INCONSISTENT并刷新，不能选择更宽松值。SSE仅invalidate+refetch并刷新相关capability，duplicate不触发命令，RESYNC重载；离线收紧和放宽默认都禁用，显示last-confirmed+STALE，不提供假离线急停，真正应急沿后台Runbook。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §201–207，L2957–3042。事件invalidate+权威refetch，只有稳定event sequence的timeline可append，duplicate不重复动作、乱序不倒退revision，RESYNC重载；离线只带stale读，生产变更禁用。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §183–189，L2823–2925。审计新事件只通知增量可用，不广播完整敏感payload；自身份／凭据／安全变化invalidate权威read model，离线禁变更，重新连接先refresh能力，UI不因凭据事件自行clear限制。
 
 #### COM-019 局部加载、无数据与失败提示
 
@@ -255,6 +258,7 @@
 - 14L 查询补核：当前摘要与历史详情分开，按状态／范围／规则／严重性／政策／时间在服务端筛选、cursor 分页，证据按需加载；查询及 worker 使用 12J/12H 的资源准入，不逐过滤器或索引拆点。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §215–227，L3428–3627。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §344–351，L4293–4382。风险／对账／timeline有界游标；不全拉历史／审计，不让UI占满交易DB池。长run沿SSE+有界polling fallback；operation/workload采用12J正式类，不凭示例另建业务功能。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §215–226，L3156–3331。历史游标、typed filters、证据懒加载、有界metadata防N+1；按12J operation catalog分资源等级，页面称LIVE_CRITICAL须映射正式类，Redis不作发布／配置／上线权威。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §222–233，L3353–3494。审计查询有界时间／cursor／可用索引及懒加载，大导出async；12J operation/resource catalog统一归类，Redis不可作审计／凭据／身份权威，UI不能自行把示例OPERATIONAL_LOW当新正式资源类。
 
 #### COM-021 导出视图元数据
 
@@ -300,6 +304,7 @@
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §210/264–265，L2915–2926、L3529–3559。DAG文字顺序、谱系表格替代、状态文字和预算数值；mobile只读，复杂研究写可限desktop，非新业务能力。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §370–379，L4573–4682。状态非仅颜色、limits精确文本、表格／安全动作键盘可达及确认焦点约束；明确Apply Execution Halt/Request Restriction Release/Disable Live而非Stop/Resume。窄屏优先环境与Live/Guard/限制原因，V1建议desktop mutation、mobile只读紧急观察，是否允许手机收紧是未讨论产品选择。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §239–240，L3458–3489。状态／兼容性／drift／blocker用文字、timeline／hash复制键盘可达；原文mobile只读、敏感动作建议desktop，作为界面建议待讨论，不私定产品设备范围。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §276–278，L4043–4087。actor/credential/finding/audit等状态用文字和键盘可达表格／对话框，敏感确认聚焦可理解的具体对象与影响，不能只靠颜色。
 
 #### COM-024 解释标记及状态含义
 
@@ -615,6 +620,7 @@
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §231–238，L3385–3457。后台留effective/initiator与目标refs、旧新、exact artifact/change/plan/config hashes、reason/request/correlation，配置敏感值只hash/ref，客户端不成为审计权威。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §100–120/173–179/190–192/201–221/330–332，L1768–2120、L2783–2865、L3013–3054、L3188–3464、L4257–4290。12A统一不可变Actor快照及domain audit引用，保留当时effective/initiator、scope、能力依据/hash与correlation/causation，历史改名／停用不改来源；安全记录不取代各域审计。认证失败、拒绝、敏感ALLOW/DENY/SUCCESS/FAIL可追，低风险成功读不必逐条记录，高频拒绝可有界聚合而非消失。可按actor/event/decision/permission/date/correlation/target查及看历史来源，与当前能力分开；旧role快照只作为历史事实不恢复多人产品。敏感mutation与所需审计一致，必需审计写失败fail-closed，不在安全DB事务内做OIDC网络验证。长期append-only、普通API不改删与12F按政策隐私／保留的分层边界仍要明确，不能视为所有PII永久保存。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §38–43/104–116/218–229，L767–837、L1553–1688、L2907–3050。轮换／激活／暂停／撤销完整记录实际Human、版本refs、检查结果、hash与时间；resolve成功可采样／聚合，失败／拒绝不能消失，事件仅IDs/refs/status/hash不含值。metadata事实可更新过程状态，完成／激活历史不可改写；在途请求不能因撤销记录就假称未发送。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §110–139/207–221/288–290，L1840–2229、L3180–3352、L4217–4251。审计浏览区分历史effective/initiator快照与当前身份；ACCEPTED不等SUCCEEDED，DENIED可检索，原记录不可编辑删除，纠错追加补充／supersession。宽查要求时间范围、游标及有界导出，可异步附query/asOf/actor/hash manifest；metadata按typed allowlist，不默认raw JSON或请求体。审计与业务timeline互链，不伪合并权威；eventHash／可选chainHash与VERIFIED/NOT_VERIFIED/FAILED/INDETERMINATE只在正式后端支持时展示，前端重算不成为验证权威。安全操作有审计，运行安全telemetry可独立存储；可疑行为detector若存在只展示权威finding，不凭UI创建事实。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -692,6 +698,7 @@
 - 会话失效：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §295（L3795–3797）要求清除总览敏感数据并回登录入口；沿 COM-053 的个人认证方式待讨论，不继承多人角色平台。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §10–24/43–48/121–130/145–150/180–184/193–200/222–226，L420–657、L902–996、L2121–2239、L2422–2509、L2866–2946、L3055–3187、L3465–3542。12A正式认证层沿旧production OIDC、DEV_STATIC仅开发测试，production禁关闭security；稳定身份issuer+subject而非email，显示信息同步不改身份／历史，Suspended禁新特权、Disabled禁认证访问及旧session后续请求。Web推荐服务端session，HttpOnly/Secure/SameSite、cookie命令CSRF、CORS显式allowlist、可配idle timeout、me/logout与401/403区别；缓存失效不授未知旧权，敏感操作查当前权威。Assurance ELEVATED只是契约，MFA／reauth、bearer、独立M2M和离线break-glass为未来／非目标，不虚称已实现。IdP故障可使新登录失败而不停止已有Live／恢复，仍有效个人会话可正式禁Live；没有硬编码应急密码。DIR-001下个人本地是否采用外部OIDC和何种会话形式仍未讨论，不把local强制当dev。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §169–179/269–277，L2300–2425、L3489–3587。可信proxy才决定外部HTTPS／cookie语义，登录redirect只allowlisted relative路径，OIDC state/nonce保持，logout清本地session并按IdP能力处理。敏感操作re-auth/MFA仅预留ELEVATED policy hook，未实现不得标ELEVATED；Web输入／暴露控制见COM-186。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §18–29/173–178/184–189，L677–881、L2693–2762、L2842–2925。个人可查看安全的身份／会话元数据，issuer+subject不随email变；不显示token，会话撤销只在12A正式命令支持时可用，完整session管理套件为原非目标，不能由UI说明推定已有逐session管理员撤销能力。能力／身份变化或SSE断线重连后重新取权威session及capability，禁用陈旧敏感动作；提交后台仍再检查。
 
 ### COM-054 限制 AI 与自动化可执行的敏感操作
 
@@ -708,6 +715,7 @@
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §3–4/9–10/168–170/212–213，L250–415、L522–564、L2391–2420、L2941–2965。AI_SESSION保留initiator但不继承其生产权限，禁止交易／晋升／Guard／风险激活／清限制／密钥／任意SQL-shell-code-deploy与无界研究；工具调用可核查见COM-162，旧多人角色目录排除。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §25–45/78–104/131–172/327–332，L658–955、L1410–1850、L2240–2782、L4224–4290。effectiveActor与initiator明确分开，HTTP与应用用例均核来源和能力，客户端X-Actor/Role/User及委托body不可信；委托只能内部创建，权限取delegator范围∩actor-type ceiling∩workflow profile，缺上下文／未知能力／无效主体／resolver失败拒绝。AI_SESSION与AUTOMATION不能审批或操作生产控制，包括Live disable；SYSTEM只注册的恢复／确定性任务，SERVICE未来显式read-only范围且无生产治理，ANONYMOUS无业务命令。异步持久携snapshot/ref与causation，ThreadLocal非恢复依据；纯SYSTEM恢复不依赖原人登录持续有效。12A ceiling示例AI仅research read/create、mutation propose、draft create，研究执行由AUTOMATION；与11E工具适配应按实际effective actor交集，不借工具名字扩大AI直接执行权。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §30–38/101–103/148–150/202–210，L650–784、L1531–1552、L2063–2092、L2714–2838。profile创建／轮换／暂停／撤销均Human，AI及研究自动化无secret-read／任意provider URL或凭据操作能力。adapter底层resolve可为SYSTEM/service-internal，但留causation而不冒充人读取；即便管理员也无明文read/write业务API。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §11–17/140–148/282–283，L557–676、L2230–2344、L4144–4166。界面明确发起来源、实际来源、有限委托及actor ceiling，不提供任意act-as或客户端actor选择。§17列AI_SESSION/AUTOMATION可有“明确设计的自动收紧安全动作”，与12A §98及15M禁止两类actor直接生产控制存在差异；本稿不据此授予Disable/Kill，确定性SYSTEM保护仍按正式规则区分。授权／批准／capability／成功是不同事实。
 
 ### COM-055 维护凭据用途、环境与有效性状态
 
@@ -720,6 +728,7 @@
 
 - 失效补核：[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) §277/316（L4393–4395、L5205）要求重启保留 SUSPENDED／REVOKED 等状态，缺失／无效秘密不回退默认值；只查元数据不能变更或显示 secret。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §44–64/85–95/117–120/200–206/215–216/230–238/279–281，L838–1088、L1322–1458、L1689–1732、L2682–2780、L2875–2900、L3051–3149、L3600–3625。正式profile由Human创建元数据，DRAFT/ACTIVE/ROTATING/SUSPENDED/REVOKED/FAILED，health独立UNKNOWN/HEALTHY/DEGRADED/UNHEALTHY及观察时间、原因和可得expiry；ACTIVE仍须账户／环境／capability匹配及全部业务gate。健康可以有界signed account/time/远端权限或model-list验证，不能下单或默认昂贵推理；远端不支持权限核验只记configured expectation，不假称已证实。缺值／空值／非法provider拒绝，失败不默认换其他profile／账户；健康降级由正式Live规则判影响。UI只看元数据、健康／版本／rotation，默认隐藏完整locator、rawproviderresponse和秘密，旧SYSTEM_ADMIN分工不继承。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §75–92/105–109/155–156/201–205，L1444–1672、L1787–1839、L2442–2470、L3093–3163。凭据页只展示profile/ref元数据及明确环境、账户、用途、允许能力、过期来源和实际依赖；验证是请求后端健康检查，不是浏览器测试秘密。原UI ACTIVE/ROTATION_DUE/EXPIRED/REVOKED/INVALID/UNKNOWN与12B正式六态、VALID/INVALID/NOT_VALIDATED/INDETERMINATE与health四态均需显式适配，不丢DRAFT/ROTATING/SUSPENDED/FAILED；EXTERNAL_PROVIDER也只是EXTERNAL_SECRET_STORE显示别名。withdrawal非需要时的禁止／finding提示以实际支持的权限证据与policy为准，不推定所有交易所可查询权限或实际发提现测试。
 
 ### COM-056 验证后更换凭据并显式停用或撤销
 
@@ -730,6 +739,7 @@
 - 原文性质与限制：V1 明确轮换、暂停、撤销仅限可信人类操作；ACTIVE(old)→ROTATING，先验证新值的解析／格式／环境账户和可支持的远端认证，再短事务切换活动元数据、失效缓存，ACTIVE(new) 后记录外部旧凭据撤销确认。远端验证不在长数据库事务中；QSP REVOKED 与交易所端真正撤销需区分，不能假称 QSP 标记完成就已远端吊销。秘密值管理与提供方式见 COM-045，完整异常／回退流程仍待 12B，不补造。
 - 证据：15M 所列正文已核实；15M 已全文对照，12A/B/M 等基础专项及完整交互／验收关联仍待核。讨论：未讨论，未批准个人本地采用方案。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §96–120/207–238/403–407/415–417，L1459–1732、L2781–3149、L4459–4517、L4886–4935。轮换分Begin/Validate/Activate/Complete/Abort，STARTED/VALIDATING/READY_TO_ACTIVATE/ACTIVATED/COMPLETED/ABORTED/FAILED；同profile一个active rotation，验证新Ref可解析／格式／可支持的远端auth／环境账户／capability后原子切活动版本并失效cache，网络验证不放长DB事务。终端激活／完成事实不可重写。旧provider撤销由个人／provider完成，QSP可记checklist/status，未经明确远端成功不声称已撤销；已发出的in-flight请求不能保证撤回，继续准确审计／恢复。泄漏时先QSP暂停撤销、外部撤销轮换、invalidate、验证新健康、核暴露范围再明确恢复就绪，不能只删日志继续；不自动轮换不支持provider。Abort命令已列，但ACTIVATED以后回退旧版本／外部已撤销时Abort精确前提未完整定义，保留契约缺口。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §93–104/202–206/287–288，L1673–1786、L3111–3179、L4203–4227。外部先准备SecretRef，个人请求验证／轮换／撤销；轮换不启Live，旧secret实际撤销仍需外部provider。撤销确认显示环境／账户／用途／依赖及当前Live与readiness影响，不偷偷组合Revoke+DisableLive或cancel-all／清仓；当前阻断由backend重新判定。无SecretLease管理UI。
 
 ### COM-057 限制诊断信息暴露并验证外部安全连接
 
@@ -750,6 +760,7 @@
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §227–230，L3332–3384。界面无shell/SSH/rawSQL/Docker/kubectl/Flywayrepair/Actuatorenv/RedisCONFIG或environmentdump；敏感值redacted／存在性，内部artifact下载走受控端点，不泄存储凭据。
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §109–110/120–125/177–180/198–200/217–221，L1919–1945、L2111–2181、L2827–2892、L3131–3187、L3383–3464。身份资料最小化，可存principalKeyHash，审计／事件／前端me不带token/cookie/password/APIkey或全claims；服务器默认不长期持久OIDC tokens。403只给必要reason，不泄全内部安全策略；日志默认不打完整email，metrics不带actor/subject/email/correlation等高基数标识。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §75–79/121–156/200–201/208–217/253–277/282–289/402/415–417，L1191–1261、L1733–2172、L2682–2713、L2799–2906、L3321–3587、L3626–3733、L4434–4458、L4886–4935。统一secret-aware保护headers/query/exception/toString/log/audit/event/metric/trace/DTO/AI/context/memory，默认完整REDACTED不露真secret尾数；非secret identifier可mask。禁止credential-bearing full wire/body及原始signed query/JDBCURL/环境dump；安全错误只code/message/correlation，客户端无stack，服务端exception也不能嵌密钥。浏览器无secret/localStorage token，AI Markdown禁任意HTML/script、外链防opener，原始研究prompt日志另按11A。repo scan/.gitignore/placeholder、跨全链路sentinel测试是防泄验证支撑，redactor与pattern scan不保证找到所有secret，首要不把值交给logger。本轮未跑测试；泄漏事故只记profile与受影响面，实际撤销见COM-056。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §8–10/75–80/121–126/173–182/250–251，L493–556、L1444–1523、L2003–2063、L2693–2822、L3694–3730。所有UI/DTO/浏览器状态/URL/剪贴板/日志/导出无SecretMaterial；复制仅安全IDs、允许的masked Ref或hash。§8–10及12B不收原始秘密的明确边界不因其他“若严格需要”的笼统描述放宽；provider故障无明文应急兜底。错误不泄身份存在性，AI Markdown仍清理不可信内容。
 
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 
@@ -2201,3 +2212,13 @@
 - 原文归属与关联：SecurityHardeningValidator／可选Hardening状态页；COM-186/187/053/045为实际保护，COM-046告警与COM-177就绪证据。
 - 原文性质与限制：V1检查auth/security/CSRF/CORS、外部TLS／证书、管理端暴露、secret provider／必需Ref／inline secret、危险wire日志，PASS/FAIL/WARNING分开；关键生产不安全配置建议fail startup，例如关闭security、DEV_STATIC、trust-all、内嵌exchange秘密或敏感管理口匿名暴露。ENV source按policy可允许同时建议改file/external，warning不伪装fail或pass；报错只点属性名不echo值。可选只读页显示各policy/status与危险日志检测，不提供一键关保护。仍属旧production规则待个人部署讨论，不宣称本轮真实环境已通过任何检查。
 - 证据：12B全文已读，12A/15M及现有交易／AI／配置必要关联已核；14K及剩余工程／验收和全局关联未完。讨论：未讨论。
+- 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §60–67/152–154/285，L1252–1361、L2395–2441、L4180–4192。安全总览分别呈现认证、TLS、CSP、CORS/CSRF、凭据与provider健康、近期敏感拒绝、发现／事故和供应链链接；不将其折成绿色总分或把健康等于操作授权。AccessReview旧组织项仍排除，发现跟踪见COM-189。
+
+### COM-189 跟踪安全发现、处置依据与有期限的风险接受
+
+用途：让安全问题从发现到复核有可追踪证据，避免恢复后被无条件忽略。
+
+- V1 来源：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §68–74/136–139/249，L1362–1443、L2178–2229、L3679–3693。
+- 原文归属与关联：SecurityFindingView／Security Console；COM-188当前基线、COM-069/071事故与关闭、COM-110供应链证据、COM-180就绪例外分别保留主记录。
+- 原文性质与限制：V1展示来源／影响／证据／事故与修复关联及OPEN/INVESTIGATING/MITIGATING/RECOVERED/RESOLVED/ACCEPTED_RISK，恢复不等关闭；发现不必成为事故，critical可由后台policy创建。风险接受仅在正式支持时有Human、原因、owner、expiry或review date，无永久Ignore，也不把接受当PASS或豁免生产硬阻断。14K提供视图／验证要求，12B基线并未给完整finding转态／风险接受命令契约；12N等后续核对，不能将界面字段视为已完整后台设计。组织owner分工不自动继承，个人责任记录仍可讨论。
+- 证据：14K全文已读并对照12A/B既有提取；剩余工程及全局关联未完。讨论：未讨论。
