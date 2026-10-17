@@ -230,6 +230,7 @@
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §183–189，L2823–2925。审计新事件只通知增量可用，不广播完整敏感payload；自身份／凭据／安全变化invalidate权威read model，离线禁变更，重新连接先refresh能力，UI不因凭据事件自行clear限制。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §168–196/277–279/330–336/418–419，L2649–2996、L3994–4037、L4654–4732、L5813–5832。SSE是带eventType/version的有界projection/ref流，eventId仅续传标识，非domainEventId或全域因果顺序；同连接发出顺序，不承诺exactly-once，短窗口dedup及subjectRevision防回退。Last-Event-ID过旧／慢client溢出RESYNC_REQUIRED，REST重载后订阅；buffer可短期PostgreSQL或内存+resync，非领域authority。未知type安全忽略诊断，未知version刷新／升级，scope变更属敏感契约。心跳不证明Market freshness，离线不推断业务没发生；§189 snapshot first→subscribe/resume没有完整写snapshot与cursor的无遗漏交接，关联前端专项继续核对。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §188–192，L2976–3040。验收SSE invalidate+REST refetch，重复／乱序不生成新attempt或回退覆盖，RESYNC权威重载，offline仅stale读、禁run/invalidate/build/validate。仍未补12I snapshot/cursor精确无遗漏交接协议，保留该共性缺口。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §170–178/270–272，L2836–2946、L4240–4271。关键UI系统场景使用真实unm+unx artifact，不能mock后端API；真实SSE验证revision顺序／reconnect/resync与慢client边界，UNKNOWN/STALE/INDETERMINATE不绿。测试义务不等补出snapshot/cursor无遗漏交接的实现契约。
 
 #### COM-019 局部加载、无数据与失败提示
 
@@ -600,6 +601,7 @@
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §279–289，L3600–3733。provider失联／缺秘密／重复拒绝／auth失败／轮换失败／可得expiry、危险TLS/Actuator/logger基线可告警；仅type/provider/purpose/result低基数，alias/path/value不作metric标签，安全基线当前结果见COM-188。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §154–165/237–243，L2298–2452、L3301–3366。时钟来源／offset／不确定性／年龄／跳变指标低基数，不用sampleId/hostname/accountID标签。严重时钟可请求TIME_SYNCHRONIZATION限制／事故；12D未有CLOCK时原文仅建议扩类别，非新业务模块。latency用monotonic，日志／trace时间不替代金融事实；alert持续时间避免回拨负值，监测SLO窗口与回放时间分离。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §217–224/327–329，L3205–3313、L4622–4653。route template／有限operation_group、error_group等低基数指标覆盖latency、4xx/5xx、409/412、幂等UNKNOWN和SSE resync；4xx激增须区分滥用／客户端bug／版本错配，不自动算系统故障。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §184–188/195–196/240–244，L3011–3069、L3154–3171、L3709–3769。系统验收核metrics/alert与fake notification sink送达、真实Incident/domain审计、correlation和安全标签；验收自身按group/result记录低基数指标，CI失败默认release工作提示，严重缺陷可开发／发布incident，不当真实生产事故。E2E整体耗时仅粗有界运行，不能声称12L性能门槛通过。
 
 ## 实盘运行观察与个人操作证据
 
@@ -732,6 +734,7 @@
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §25–45/78–104/131–172/327–332，L658–955、L1410–1850、L2240–2782、L4224–4290。effectiveActor与initiator明确分开，HTTP与应用用例均核来源和能力，客户端X-Actor/Role/User及委托body不可信；委托只能内部创建，权限取delegator范围∩actor-type ceiling∩workflow profile，缺上下文／未知能力／无效主体／resolver失败拒绝。AI_SESSION与AUTOMATION不能审批或操作生产控制，包括Live disable；SYSTEM只注册的恢复／确定性任务，SERVICE未来显式read-only范围且无生产治理，ANONYMOUS无业务命令。异步持久携snapshot/ref与causation，ThreadLocal非恢复依据；纯SYSTEM恢复不依赖原人登录持续有效。12A ceiling示例AI仅research read/create、mutation propose、draft create，研究执行由AUTOMATION；与11E工具适配应按实际effective actor交集，不借工具名字扩大AI直接执行权。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §30–38/101–103/148–150/202–210，L650–784、L1531–1552、L2063–2092、L2714–2838。profile创建／轮换／暂停／撤销均Human，AI及研究自动化无secret-read／任意provider URL或凭据操作能力。adapter底层resolve可为SYSTEM/service-internal，但留causation而不冒充人读取；即便管理员也无明文read/write业务API。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §11–17/140–148/282–283，L557–676、L2230–2344、L4144–4166。界面明确发起来源、实际来源、有限委托及actor ceiling，不提供任意act-as或客户端actor选择。§17列AI_SESSION/AUTOMATION可有“明确设计的自动收紧安全动作”，与12A §98及15M禁止两类actor直接生产控制存在差异；本稿不据此授予Disable/Kill，确定性SYSTEM保护仍按正式规则区分。授权／批准／capability／成功是不同事实。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §82–83/222–225/314–318，L1584–1622、L3473–3530、L4728–4763。隔离CI SYSTEM_ACCEPTANCE_RUNNER可执行／收集／评价，仅预批准非生产目标无生产权限；Human管理验收政策/waiver，AI可总结失败／建议缺场景／草拟分析，不能改required目录、mark PASS、批准waiver或开生产。测试Human actor的模拟批准不构成真实生产授权，COM-003旧组织角色矩阵仍排除。
 
 ### COM-055 维护凭据用途、环境与有效性状态
 
@@ -1377,6 +1380,7 @@
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §15–18/26–30，L619–688、L775–836。质量／安全证据绑定candidate/artifact，policy例外展示scope/reason/批准来源/到期，过期不当PASS；Quality PASS不代替验收或当前就绪。Candidate和Release正式枚举与12E对应，不按页面另建发布状态。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §249–252，L3278–3320。12B要求依赖版本管理／已知高危漏洞扫描hook，production critical默认阻断且有明确waiver record；原文此处不建完整漏洞治理或指定厂商，12N具体政策待核，不能凭该概述自动豁免其他不可豁免投产条件。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §144–145/215–216，L2415–2439、L3376–3394。Release Review绑定exact candidate+ValidationGateHash+EvidencePackHash；14M只显示批准关系与可用ProductionHandoffManifest/ReleaseSignoff链接，审批仍14J/12E职责，不在验收页偷偷批准／部署／生产验收或GoLive。13D/E正式映射待接读。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §204–221/281–286/320–324，L3257–3472、L4351–4428、L4779–4830。exact artifact的SystemAcceptanceGateRef作为release证据，与Quality/SupplyChain/Performance依policy组合，Human发布批准仍独立；ProductionAcceptance可引用、12P验证归属已部署artifact及动态证据，不重复全系统验收或自动enable。旧CI/staging岗位和流程适用性按DIR-001待讨论，不自动成为个人产品审批层。
 
 ### COM-111 退役或撤销不再适合部署的发布版本
 
@@ -2295,7 +2299,7 @@
 
 ## 系统验收、需求追溯与发布证据
 
-以下先据14M完整界面规格提取，13A–E与12K/L/N正式核心仍未读取，不能把界面view当完整后端契约；后续按同编号补核。与COM-167–185生产验收／投产流程分开，具体保留或简化均未讨论。
+以下先据14M完整界面规格提取，13A系统验收核心已补核，13B–E与12K/L/N仍未读取，不能把界面view当完整后端契约；后续按同编号补核。与COM-167–185生产验收／投产流程分开，具体保留或简化均未讨论。
 
 ### COM-194 追溯正式要求及其验收义务
 
@@ -2314,6 +2318,7 @@
 - 原文归属与关联：AcceptanceScenario／ScenarioBoundary／Assertion；COM-194义务、COM-196运行、COM-206环境。
 - 原文性质与限制：V1场景由code/repository治理、UI只读，语义改变新version/hash，绑定要求、fixture版本、环境、断言和证据契约。BEHAVIOR_UNDER_TEST、FIXTURE_PRECONDITION、OUT_OF_SCOPE、FORBIDDEN_BYPASS明确区分；SELL场景可预置完整OPEN仓位前提，BUY场景不能预造Fill/Position来声称买入链已测。Q0断言要DB/domain API/audit/fake等权威状态，截图不能单独证明关键正确性。场景分组与assertion字段是本能力支撑，不逐项拆新功能。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §23–29/36–51/52–109/139–150/227–228/325–329/334–337，L634–746、L823–1030、L1031–2077、L2452–2593、L3549–3572、L4831–4877、L4910–4982。code-defined versioned catalog、不可变fixture/seed与typed前置／step／assertion／fault/restart，实际业务走正式use case，不任意shell或直接写结果。独立有界场景替代一个EVERYTHING测试；stateful GoLive/DR/Incident只在一个明确场景内多阶段，完整隔离才可并行。13A类目与GROUP-A–G覆盖交易闭环、恢复、研究／晋升／AI边界、治理、部署上线、DR与UI，对应各业务主编号见INVENTORY，不生成第二套功能。风险级Q0_CRITICAL/Q1_HIGH/Q2_STANDARD与14M Q0–Q3显示需适配；13A RETIRED与14M场景状态列表也需映射。旧首阶段／扩展顺序仅实施建议，不按DIR-001据此延期功能。
 
 ### COM-196 执行指定候选的系统验收并查看历次结果
 
@@ -2323,6 +2328,7 @@
 - 原文归属与关联：AcceptanceRun；COM-195场景、COM-197失效、COM-198证据、COM-206环境。
 - 原文性质与限制：V1绑定exact candidate/artifact、scenarioVersion、environment fingerprint、fixtureCatalog与运行前核实initialStateHash；不以branch/tag代版本。运行QUEUED/RUNNING/COMPLETED/FAILED_TO_EXECUTE/CANCELLED/INDETERMINATE与PASS/FAIL/INDETERMINATE结果分开，COMPLETED+FAIL有效。可发start/cancel/rerun请求依后台capability；重跑新attempt，历史FAIL/invalidated不可覆盖或藏掉。当前由后台选latest applicable valid attempt，较新有效FAIL不能挑旧PASS替代。取消细节与正式run枚举待13A核对，不能从UI列举推定完整状态转移。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §30–31/110–125/197–208/214–216/277–280/292–301/312–320，L747–779、L2078–2288、L3172–3316、L3367–3398、L4312–4350、L4487–4595、L4702–4796。13A AcceptanceRun是exact catalog的一次完整执行，含scenarioResults，正式status CREATED/PREPARING/RUNNING/PASS/FAIL/INDETERMINATE/CANCELLED；scenario结果另有PASS/FAIL/INDETERMINATE/SKIPPED，与14M单scenario+attempt的同名view必须区分适配，不能直接覆盖enum。runner按机器前置→typed steps／有界条件等待→权威断言→收集证据／cleanup，不bare sleep；identity mismatch、生产endpoint、schema迁移失败fast-fail，独立场景可继续收集失败但gate不洗绿，依赖与停止策略显式。运行中未预期config/schema变化INDETERMINATE，专门测试该变化场景例外。结果生成immutable JSON/Markdown系统报告，含scenario failures/indeterminate/waiver/gate/hash，原始大文件存artifact、DB只refs/hash，不整库复制。13A主要CI/scripts执行、生产UI建议只读，14M有run/cancel等请求；需要明确console与预批准隔离runner之间的控制边界。原正式发布只认approved CI/staging、local仅开发预查，和DIR-001个人本地产品适用方案待讨论，不能将本地实际使用降为dev或擅改来源。
 
 ### COM-197 凭依据请求验收运行或阶段证据失效
 
@@ -2332,6 +2338,7 @@
 - 原文归属与关联：Run/Stage Invalidation；COM-196/202历次运行，COM-198证据。
 - 原文性质与限制：V1仅harness/environment/fixture/fake/evidence/clock control/wrong candidate或policy等执行有效性问题；请求需scope、reason、evidence、actor/time与后果，Human governed审查，VALID/INVALIDATION_REQUESTED/INVALIDATED可见。产品缺陷不可用invalidation抹掉，需要修复产物新digest／新candidate再验证；历史仍保留，不能手工调数据后洗成绿。具体批准与生效契约待13A/D，不将发请求视作批准完成。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §133–138/253/273–275，L2387–2451、L3866–3881、L4272–4301。正式区分PRODUCT_DEFECT/TEST_HARNESS_DEFECT/ENVIRONMENT_FAILURE/EXTERNAL_DEPENDENCY_FAILURE/DATA_FIXTURE_FAILURE/INDETERMINATE；harness修正新run不改旧，环境可重建，非法fixture INDETERMINATE并改fixtureVersion。外部故障分类仅可选testnet等，不让fake核心因此跳过。13A没有完整14M INVALIDATION_REQUESTED批准转态模型，后续13D仍待核。
 
 ### COM-198 核对验收证据的对象、适用性和有效期
 
@@ -2341,6 +2348,7 @@
 - 原文归属与关联：EvidenceRecord；COM-203复用、COM-199门槛、COM-204/205证据包。
 - 原文性质与限制：V1 immutable记录绑定candidate/artifact/environment/scenario/stage/tool/policy/hash及安全artifact，不能改结果或绑定。先兼容／适用，再freshness、integrity与sufficiency；APPLICABLE/NOT_APPLICABLE/PARTIALLY_APPLICABLE/UNKNOWN独立FRESH/STALE/NON_EXPIRING/UNKNOWN及VERIFIED/FAILED/NOT_VERIFIED/INDETERMINATE。静态digest/SBOM/provenance仅对exact artifact可不时限，动态结果按policy validUntil，浏览器本地时间不作有效性权威。同commit不同digest不自动适用，各种evidenceType不各自建产品功能。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §49–51/121–125/179–190/204–208/230–231/274–289/297，L1001–1030、L2205–2288、L2947–3094、L3257–3316、L3589–3614、L4284–4460、L4543–4555。CrossModuleTrace串Kline→Decision/Intent/Order/Fill/Position与audit/events但不替业务ID；证据从受控只读domain/DB/API/audit/metric/alert/UI采集，真实UI不等金融权威，测试DB直读不放宽生产模块边界。正式大文件ref/hash与最小快照，安全sentinel不进报告；关键失败长期RELEASE_CHANGE_AUDIT，raw video/log可较短按12F，保存runner/tool/workflow来源。13A系统验收通常artifact-bound、不按小时自动过期，外部testnet可有freshness；14M动态证据可validUntil须按具体类型policy，不一律时限。相同commit重build改digest旧验收不适用，新active required场景需新验收；生产config改变仍要12P当前证据，不能只凭旧artifact验收。
 
 ### COM-199 分别核对系统验收成功与要求覆盖门槛
 
@@ -2350,6 +2358,7 @@
 - 原文归属与关联：SystemAcceptanceGate／ReleaseCoverageGate；COM-194–198提供来源，COM-202消费。
 - 原文性质与限制：V1系统门槛回答所需场景是否执行成功，覆盖门槛回答正式要求是否由有效边界／断言／适用且新鲜证据证明，两者都要按policy满足。覆盖COVERED/PARTIAL/MISSING/STALE/INDETERMINATE分开，门槛PASS/FAIL/INDETERMINATE/BLOCKED按正式模型待13A/C。Q0缺失／陈旧／无效边界或证据阻断，数量或百分比不能平均掉；Q1/Q2只在正式policy允许时typed exception记录个人责任、scope/reason/expiry/剩余风险及批准，显示EXCEPTION ACCEPTED而不是PASS。具体例外流程还待13C，不预设可以豁免未核义务。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §126–132/142–144/217–221/281–285/321–324，L2289–2386、L2478–2511、L3399–3472、L4351–4418、L4797–4830。13A正式SystemAcceptanceGate只PASS/FAIL/INDETERMINATE，14M BLOCKED为view需映射；required全PASS+环境兼容+必需证据齐才PASS，required FAIL则FAIL，missing/不可判/SKIPPED不能PASS，Q0重复经济效果／UNKNOWN／资金PnL／幂等／风险／Kill／无自动ReArm／AI生产拒绝／digest／秘密／DR禁Live不可豁免。部分Q1例外引用12K QualityGateWaiver，不另造无限豁免；例外与全required PASS规则的组合待12K/13C/D。13A缺Q0 trace已阻SystemAcceptanceGate，14M另立ReleaseCoverageGate不会取消此要求，最终以13C具体组合核对。optional testnet不可用按policy判是否阻断，不跳fake核心。Quality/SupplyChain/Performance/SystemAcceptance各自门槛，不平均分，不自动发布。
 
 ### COM-200 分析变更对验收与证据复用的影响
 
@@ -2368,6 +2377,7 @@
 - 原文归属与关联：Defect/Incident Regression Trace与AcceptanceDebt；COM-084事故后续事项、COM-194/199需求覆盖。
 - 原文性质与限制：V1缺陷关联root要求／回归场景／修复release／验证证据，事故暴露gap形成CoverageGap/AcceptanceDebt。记录source、要求、缺场景说明、风险、责任和可选due；OPEN/PLANNED/IN_PROGRESS/RESOLVED/ACCEPTED_TEMPORARILY可见，Q0 debt默认阻发布，不隐形backlog或当已测。这是验收关联而非另造通用bug tracker，组织分工不自动继承；debt转态/暂接受前提待13C/E核实。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §244–250/290–291/330–333，L3756–3833、L4461–4486、L4878–4909。跨模块defect修复后须新增／加强scenario或assertion并取得证据；纯module-local问题由12K unit/integration回归即可，避免每个缺陷都复制系统场景。Q0缺场景默认阻发布且不永久manual-only，Q1/Q2 open debt在release review可见。13A确认缺口语义但未补14M debt完整转态/暂接受契约，留13C/E。
 
 ### COM-202 运行确切发布候选的分阶段验证
 
@@ -2395,6 +2405,7 @@
 - 原文归属与关联：EvidencePack／canonical manifest；COM-198/202/203来源、COM-205核验、COM-110发布复核。
 - 原文性质与限制：V1构包绑定exact candidate与ValidationGateHash，manifest列selected evidence、required stages、历史FAIL/invalidated、例外、coverage、impact/reuse、tool/environment/hashes，不能只打包最后绿色结果或随机文件夹。canonical hash与packHash、candidateHash不同；重建新包不改旧包，hotfix同样新包，排除秘密。构包完成不等VALID、批准、部署、ProductionAcceptance或Live；gate与pack阶段相互绑定的正式hash生成顺序待13D核对。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §123–125/277–280，L2233–2288、L4312–4350。13A SystemAcceptanceEvidencePack按acceptanceRun/catalog/results/evidence形成系统验收子证据包，SystemAcceptanceReport再包含gateResult；它与13D/14M最终Release EvidencePack及ValidationGateHash不同，不以同名Pack合并权威。13A没有解决最终RC pack阶段与gate hash生成次序，仍待13D。
 
 ### COM-205 核验证据包完整性并取得安全报告
 
@@ -2413,3 +2424,13 @@
 - 原文归属与关联：AcceptanceEnvironmentIdentity read model；COM-196运行、COM-195fixture边界，13B环境正式契约待读。
 - 原文性质与限制：V1运行前显示exact artifact/schema/config、namespace、fixture/fake版本、独立AcceptanceClock、initialStateHash与fingerprint/reset generation。DB/Redis身份与production隔离，真实交易所credentials和SecretRef不可用；生产身份未知／碰撞fail closed，guard PASS才运行，reset失败或dirty禁下一run。FakeExchange模拟发送前后timeout/partial/duplicate/乱序/cancel race等，FakeMarket模拟gap/reconnect/future，FakeAI scripted deterministic，标识不能混真实服务。failpoint仅acceptance profile且生产artifact/runtime不可用，control plane内部隔离；与exact candidate构建方式的关系待13B/N核实，不能凭14M先选实现或实际重置环境。
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+- 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §7–22/145–178/197–203/292–310/312–318，L401–633、L2512–2946、L3172–3256、L4487–4687、L4702–4763。13A补正式准备／重置：LOCAL_SYSTEM/CI_SYSTEM/STAGING_ACCEPTANCE/DRILL_ENVIRONMENT使用已构建exact前后端artifact，独立namespace/DB/compose，test-only全部凭据与fake交易/行情/AI/OIDC/通知；acceptance config值可不同但schema/feature/safety语义同。每完整run已知空/seed态，通常每scenario fresh reset，DB/Redis/fakes/clock/jobs/audit一起可复现；失败禁止脏状态接续，结束销毁隔离环境，可短期留安全失败snapshot。只预批准environment IDs，不任意URL；fake Live仍完整Eligibility/Risk/Guard/审计/对账，真实restart/container crash与隔离restore，typed corruption仅测试场景，非生产注入或SQL入口。生产profile无failpoints、harness/injector不进production image，同时又要求same released artifact；适配钩子与外部harness的边界尚待13B/N，不能凭profile名认安全。
+
+### COM-207 维护系统验收政策及必需场景版本
+
+用途：明确一个发布候选必须通过哪些场景、环境与证据要求，并保留政策变更依据。
+
+- V1 来源：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §23–35/126–132/222–225/238–239/287–289/292–293，L634–822、L2289–2386、L3473–3530、L3685–3708、L4429–4460、L4487–4505。
+- 原文归属与关联：SystemAcceptancePolicyVersion；COM-195场景目录、COM-196执行、COM-199门槛、12K QualityGateWaiver正式核心待核。
+- 原文性质与限制：V1版本DRAFT/ACTIVE/RETIRED、ACTIVE不可改；绑定requiredScenarioIds、环境／证据／external integration／waiver／report规则，限制总时长／并发环境／artifact/log大小，catalog按stable IDs+version+hash规范排序。发布需所有required Q0/Q1满足政策；新active必需场景不能用旧run冒充，optional testnet采集频率与阻断按政策。生产政策管理和例外批准Human-only，AI不能减少required目录；Q0列明不可豁免，允许的部分Q1例外引用12K并精确scenario/reason/risk/expiry/批准来源，不改原FAIL结果。13A未给全激活API/并发协议，不能仅以版本字段宣称完整。旧阶段实施顺序不改变个人完整考虑方向。
+- 证据：13A全文已读并与14M/10F/12P对应；13B–E/12K/L/N与全局关联未完。讨论：未讨论。

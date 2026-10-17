@@ -12,12 +12,12 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 206 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 33 点、[research](workspace/modules/research.md) 40 点、[ai](workspace/modules/ai.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 74 份全文、4 份部分、21 份未读。14E完整风险／对账／安全页已核；12P正式投产治理及14J发布／配置界面、12A身份／Actor与12B凭据／安全基线、14K安全界面及12M时钟、12I接口专项已核，14M验收界面已提取但13A–E正式契约未核，剩余共性／工程／验收与全部模块第4步全局关联仍未完成。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 207 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 33 点、[research](workspace/modules/research.md) 40 点、[ai](workspace/modules/ai.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 75 份全文、4 份部分、20 份未读。14E完整风险／对账／安全页已核；12P正式投产治理及14J发布／配置界面、12A身份／Actor与12B凭据／安全基线、14K安全界面及12M时钟、12I接口专项已核，14M验收界面已提取并已核13A，13B–E正式契约未核，剩余共性／工程／验收与全部模块第4步全局关联仍未完成。
 - 本次接续核验：持续执行目标起点本地 HEAD、origin/docs/replan 与实际远端均为 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`；仓库／origin／分支正确，工作区与暂存区干净，无进行中 Git 操作或额外 worktree，main 未变，未发现未知提交／并发变化。只记实际核对，不扩大为所有恢复场景通过。
-- 最近已发布：12I 接口兼容与命令恢复组 `282403cf23dda0795d2471fd25f044ef00ad4345`，5 文件按实际远端回读一致，工作区当时干净，main 未变。
-- 下一步：13A **L1** 起，按13A→13B→13C→13D→13E核对系统验收正式核心，沿COM-194–206补充避免重复；其后14N、12K/L/N及其他剩余材料。仍为第3步，非全树及全局完成。
-- 本次保存：14M L1–5539全文，新增COM-194–206共13组系统验收／追溯／证据与隔离环境功能，累计606点；通用交互沿既有点补核。正式状态／失效审查／环境构建与gate-pack hash顺序等尚待13A–E；完整共性及全局未完，首卡未准备。
+- 最近已发布：14M 系统验收界面组 `027b44852bf7decbe5752d178ca92c3c5356595d`，4 文件按实际远端回读一致，工作区当时干净，main 未变。
+- 下一步：13B **L1** 起，核对环境／fixture编排，再接13C→13D→13E，沿COM-194–207补充避免重复；其后14N、12K/L/N及其他剩余材料。仍为第3步，非全树及全局完成。
+- 本次保存：13A L1–5583全文，新增COM-207系统验收政策，累计607点；验收目录／runner／环境／证据／gate与全业务场景对应已核。14M单场景view与正式catalog run、触发入口／环境适用及harness隔离等差异保留；完整共性及全局未完，首卡未准备。
 - 剩余授权：按 GOV-004／WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须再申请。用户已明确持续执行到全树／覆盖检查达标并呈现首卡；普通检查点、模块切换及正常上下文压缩不作为停点，不新增自动续跑脚本／并行任务。仅目标完成、用户暂停或实际权限／现场／系统阻断时停止并报告。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
