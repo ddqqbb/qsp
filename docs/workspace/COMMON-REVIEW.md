@@ -1704,9 +1704,10 @@
 用途：保留每个窗口的好坏结果，防止平均值掩盖验证缺陷。
 
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §41–51/92/134/148/157–158，L1073–1246、L1805–1817、L2548–2563、L2748–2762、L2882–2902。
-- 原文归属与关联：研究界面；experiment 下 Walk-Forward 的08A/B/C正式业务待完整提取。
+- 原文归属与关联：研究界面；experiment 下Walk-Forward EXP-020–034已提取08A/B，08C聚合待核。
 - 原文性质与限制：V1 展示 WindowPlan 的 IS／selection／OOS／step／count／overlap，视觉与语义分离；逐窗选定配置、状态、reason及全部 OOS 结果可见，包括负值／失败／未知。汇总离散度、窗口数、失败负值数和极值，稳健性来自后端，不用平均收益自行认定 PASS。窗口非法或 leakage risk 显著呈现并阻正式 PASS；图表有表／文本替代。
 - 08A关联：[08A](../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §114–116/124–128，L2427–2471、L2608–2707。正式计划与DRAFT preview、ROLLING/ANCHORED时间轴、有效边界和未用数据见EXP-020–025；预览不执行，不填未产生的收益，窗口业务由experiment主记录。
+- 08B关联：[08B](../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §135–141，L2596–2735。新增执行plan／阶段／选择轨迹与排除原因查询沿EXP-011/029–034，No Selection与系统失败明确区分，选中不表示Champion。
 - 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
 
 ### COM-150 查看 Shadow 候选观察与样本充分性

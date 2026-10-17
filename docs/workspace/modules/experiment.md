@@ -6,7 +6,7 @@
 
 原文职责：定义实验、参数空间、候选与研究编排；Walk-Forward按既有顶层地图归本模块。策略配置／完整验证归strategy，历史运行与指标归backtest，实时模拟归shadow，生产晋升归evolution；本文件不是V2架构批准。
 
-固定来源提交：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；07A L1–3397、07B L1–2853已全文，08A L1–3749已全文，08B/C与15J仍待提取。14G界面已由COM-148/149记录。全部功能默认未讨论，无已确认方案／确认依据／方案修订。
+固定来源提交：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；07A L1–3397、07B L1–2853已全文，08A L1–3749已全文，08B L1–3636已全文，08C与15J仍待提取。14G界面已由COM-148/149记录。全部功能默认未讨论，无已确认方案／确认依据／方案修订。
 
 ## B. 功能树
 
@@ -19,7 +19,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §1–13/119–121/139–140，L24–337、L1912–1968、L2282–2314。
 - 原文归属与关联：experiment；STR-003/005 管策略版本，实验冻结有自己的边界。
 - 原文性质与限制：V1 STRATEGY_PARAMETER_SEARCH。DRAFT 可改 baseline、条件、空间、约束及评价器；VALIDATING→READY 时冻结正式定义，之后更改须 clone 新实验。定义hash包含研究语义、排除名称描述及生成时间等展示身份；允许修改展示元数据为原文推荐。运行状态由07B补核，不把 DRAFT/READY 当策略的同名状态。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 - 07B关联：[07B](../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §5/30，L137–174、L854–885。一个Experiment只对应一次正式执行，COMPLETED/FAILED/CANCELLED终态不可重新RUNNING；正式重做clone新ID保留旧事实，诊断Backtest重跑不替换原实验结果。
 
 #### EXP-002 固定基线与候选共同的研究条件
@@ -29,7 +29,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §14–28/106–108，L338–557、L1720–1775。
 - 原文归属与关联：experiment 研究条件；BKT-003/005/012/014/024/031 仍是数据、运行及评价主点。
 - 原文性质与限制：V1 接受冻结的 CANDIDATE/SHADOW/CHAMPION/RETIRED baseline，拒绝 DRAFT；基线是参照而非最佳声明。所有候选共享 READY dataset revision及hash、品种周期、评价区间、初始资金、模拟费用滑点及交易规则、指标／评价器／运行代码修订。不能把环境、费用或日期混为可调策略参数；候选间仅派生策略版本变化。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 - 07B关联：[07B](../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §16–17/36–37，L451–520、L1042–1104。只允许策略版本／配置不同，创建后验证共同条件投影一致；完整Backtest定义hash随策略变化是正常的。条件不一致在启动前拒绝，兼容性沿BKT-033。
 
 #### EXP-003 用显式可调参数定义搜索空间
@@ -39,7 +39,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §29–54/114–118/124，L558–962、L1844–1911、L2006–2025。
 - 原文归属与关联：experiment 空间；strategy 的参数描述与完整配置验证通过公共契约复用 STR-004/023，不另建任意配置编辑器。
 - 原文性质与限制：V1 CARTESIAN_GRID。描述符显式 tunable，默认不可调，限定 INTEGER/DECIMAL/BOOLEAN/ENUM；支持列举值与整数／十进制范围，十进制精确运算、正step、边界可达才含末值。规范化去重并稳定排序维度和值，枚举顺序固定；禁止任意 JSONPath、反射、自由字符串搜索及身份、代码、状态、密钥、Live权限等保护字段。参数/策略配置语义变更须能由版本／hash追溯；具体字段非独立功能。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 
 #### EXP-004 用参数约束排除无意义组合
 
@@ -48,7 +48,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §60–68/125–128，L1041–1156、L2026–2076。
 - 原文归属与关联：experiment 约束；完整策略有效性仍归 STR-004，不重复实现指标／信号／退出验证器。
 - 原文性质与限制：V1 比较两个参数或参数与常量，限定 LT/LTE/GT/GTE/EQ/NEQ；不允许表达式DSL。约束剪枝只是第二层，不能替代类型边界检查与物化后的策略完整验证。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 
 #### EXP-005 预览候选规模并阻止组合爆炸
 
@@ -57,7 +57,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §55–59/148–151，L963–1040、L2411–2472。
 - 原文归属与关联：experiment；COM-148 展示后端结果，COM-087/097 管资源准入与容量。
 - 原文性质与限制：V1 对规范化维度求笛卡尔积，以防溢出的方式先计原始组合数，比较实验上限与平台安全上限，超限先拒绝，不能依赖剪枝后减少或生成中途才停。DRAFT preview可返回前N样例和警告，不持久化正式候选，不返回无界数组。500等是示例而非批准默认值。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 
 #### EXP-006 确定性生成同一组候选并安全重试
 
@@ -66,8 +66,9 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §69–80/109–110/113–118/122–123/141–142，L1157–1352、L1776–1797、L1831–1911、L1969–2005、L2315–2339。
 - 原文归属与关联：experiment 候选集；BKT-022 的运行指纹不同于参数空间／候选hash。
 - 原文性质与限制：V1 在任何回测之前生成完整候选集，不根据已看到的收益再追加组合。规范化、展开、校验、计数、稳定枚举、剪枝与候选hash／ordinal均可复现，生成与物化版本明确；候选key在实验内定位，不用显示名称作身份。重复生成返回原集合，不append。原始、剪枝、有效、已物化与基线等价计数分别表达，生成／验证／执行状态不混用。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 - 08A关联：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §14–19，L409–539。滚动研究的Candidate Universe在READY前生成、去重、物化并冻结，候选定义身份跨窗口不变，不依赖训练／验证／FORWARD结果或window ordinal；更改集合新建Study。07A候选hash含experimentDefinitionHash而08A要求时间无关，跨phase投影身份需08B/15J核对，不能直接复用带日期的hash而声称一致。
+- 08B关联：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §25–27，L581–654。要求各TRAIN派生Experiment后的CandidateDefinitionHash集合严格等于冻结Universe；07A hash包含实验定义而各窗口日期不同的投影差异仍未解释，不能把此条等式当实现已解决。待15J核对。
 
 #### EXP-007 解释无效或被剪枝的候选
 
@@ -76,7 +77,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §77–80/125–132，L1298–1352、L2026–2144。
 - 原文归属与关联：experiment；COM-148 保留负结果，BKT-020 处理真正回测故障。
 - 原文性质与限制：V1 参数无效或约束不满足不是服务故障，记录结构化原因及实际值／边界／基线／约束证据；PRUNED 不运行，推荐保存轻量候选记录供审计。数据库失败、hash不一致或未预期异常按系统故障处理，不能伪装为参数无效。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 
 #### EXP-008 保留独立基线对照并复用等价版本
 
@@ -85,7 +86,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §81–84/108，L1353–1398、L1760–1775。
 - 原文归属与关联：experiment 对照；BKT-033 负责运行兼容条件，候选排名尚待07B。
 - 原文性质与限制：V1 解析基线参数，等价候选标记 baselineEquivalent 并复用 baselineStrategyVersionId，不创建相同派生版本；基线在空间外仍独立回测，所有条件与候选一致。本文规定的是版本复用，不据此推导可以省略必需的对照结果。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 - 07B关联：[07B](../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §18/35/50，L521–545、L1021–1041、L1466–1492。明确不重复运行等价Backtest，仍建CandidateResult并引用baseline run/metrics/evaluation，标REUSED_BASELINE／BASELINE_REUSE，不能伪装独立证据；基线先完成后才可复用。
 
 #### EXP-009 把候选物化为可追溯的冻结策略版本
@@ -95,7 +96,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §85–105/123–124/143–145，L1399–1719、L1988–2025、L2340–2379。
 - 原文归属与关联：experiment 发起，strategy 拥有 clone、参数应用、完整验证与冻结；关联 STR-003/004/005/010/013、BKT-015。
 - 原文性质与限制：V1 读取冻结基线→内存草稿克隆→仅应用类型化参数→解析完整指标信号退出配置→策略验证→保存冻结 CANDIDATE→关联candidate。无效候选不留正式派生版本，CANDIDATE不等于获胜／晋升。copy-on-write不改基线；一候选最多一个派生版本，并发与部分批次失败后重试复用已有结果。07A要求回测前冻结CANDIDATE，与04D未来overlay成功后生成正式版及14G条件性materialize新DRAFT存在时点／状态差异，先记录而不假定同一操作或自行调和，07B §1/10再次要求执行前已有不可变版本，未定义14G的可选DRAFT动作；15J继续核对。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 - 07B关联：[07B](../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §1/10，L22–54、L288–331。正式RunPlan只纳入MATERIALIZED、VALID且关联不可变策略版本的候选；支持07A的回测前物化，没有补足14G可选新DRAFT命令契约，差异仍未裁决。
 
 #### EXP-010 在实验就绪前验证全部候选可运行条件
@@ -105,7 +106,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §21–23/101–103/146–147，L445–485、L1636–1691、L2380–2410。
 - 原文归属与关联：experiment preflight；BKT-005/015 管单次回测预热及准入，STR-024/030/031等指标仍由策略解析。
 - 原文性质与限制：V1 评价区间固定，指标参数可改变候选预热需求；READY前须覆盖全部合法候选所需的最大warm-up、完成定义与空间验证、固定候选集合并解析共同条件。原文推荐VALIDATING内完成有效候选物化后才READY；就绪不等于运行成功或研究通过。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 
 #### EXP-011 查询实验定义、候选与来源链
 
@@ -114,9 +115,10 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §92–93/133–140/148，L1501–1533、L2145–2314、L2411–2425。
 - 原文归属与关联：experiment 查询；COM-148 是界面，COM-126–132/139–140 管统一保留与隐私政策。
 - 原文性质与限制：V1 保存实验、定义、候选、基线、派生版本、参数hash与物化版本关系；稳定唯一键和分页／计数支撑查询，不把存储表或索引单列用户功能。READY/RUNNING/COMPLETED定义及候选不能硬删；无结果DRAFT可按后续生命周期政策删除，不能从此推导任意删除历史证据的权力。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 - 07B关联：[07B](../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §39/46–51/57/61–62，L1123–1167、L1379–1528、L1662–1681、L1763–1833。可查询plan、进度、基线、候选执行／结果及汇总。进度分母只计runnable，PRUNED/INVALID另列，基线独立展示；SSE仅投影可由查询重建。正式执行记录不可硬删，hash与运行状态分别展示。
 - 08A关联：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §94–103/114–116/124–126，L2026–2271、L2427–2471、L2608–2671。滚动研究可查冻结定义／窗口计划／逐窗口时间轴、数据与候选hash、有效首尾边界及未用前缀／尾段，后者可能用于预热或不足完整末窗。READY之后定义／plan／windows不能硬删或改时间边界；未来ARCHIVED visibility不破坏lineage，统一归COM-126–132，不另建本模块删除政策。
+- 08B关联：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §128/135–141，L2477–2495、L2596–2735。可逐层查Study进度、窗口、admission、validation、selection解释、forward结果与执行汇总；正式运行事实不可hard delete，进度不进入研究hash。UI需展示考虑／排除候选与原因及tie-break，No Selection不当Error。
 
 #### EXP-012 未来按历史观察自适应提出候选
 
@@ -125,7 +127,7 @@
 - V1 来源：[07A](../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) §4/111–112，L118–141、L1798–1830。
 - 原文归属与关联：experiment 的未来搜索；AI建议和演化权限待11A–E专项，不从研究能力获得Live或Champion权力。
 - 原文性质与限制：原文未来：Bayesian、genetic、adaptive AI等需冻结算法版本、历史、seed与观察顺序；V1网格无随机搜索／结果驱动候选追加。此处记录原文边界，不代表本轮延期或取消决定。
-- 证据：07A/B已全文提取，08A计划关联已核，08B/C执行聚合、15J及全局关联仍缺。讨论：未讨论。
+- 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合、15J及全局关联仍缺。讨论：未讨论。
 
 ### 实验执行、评价与恢复
 
@@ -137,6 +139,7 @@
 - 原文归属与关联：experiment 编排；EXP-010就绪、BKT-015/016启动与EXP-008基线对照。
 - 原文性质与限制：V1 仅READY可启动，重查定义hash、不可变基线／候选、数据READY及模型／评价器／代码可解析；冻结带runnerVersion的计划和按ordinal排列的work。Baseline必须先Backtest COMPLETED、指纹存在并取得MetricSnapshot，才调度普通候选；基线评价PASS/FAIL/INDETERMINATE不阻止后续，基线运行／指标失败或事实损坏则整个实验FAILED。本文baseline evaluator写可选而candidate链及表要求evaluation；缺省评价器语义不据此自行补齐，待15J。
 - 证据：07A/B全文与已读backtest／14G必要关系已核，08/15J及全局关联待补。讨论：未讨论。
+- 08B关联：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §22/39–41/52–53，L508–528、L850–902、L1097–1132。08B明确支持未配置Evaluator时TRAIN完整成功结果入选及VALIDATION完整指标参与选择，评价字段可空；这补充研究流程意图，但07B普通候选结果／表的必填evaluation契约仍未同步，保留适配差异待15J，不自行删评价功能。
 
 #### EXP-014 有界并行执行并隔离每个候选
 
@@ -174,7 +177,7 @@
 - 原文性质与限制：V1 候选级失败不终止其他候选；只要基线可信、所有可运行work终态且汇总原子保存，可COMPLETED，包括全部评价FAIL、全部INDETERMINATE甚至全部候选执行失败。实验级计划／定义损坏、重复active run、结果链接破坏或无法一致finalize才FAILED。汇总保留各类计数，按ordinal的结果／终态／失败原因形成hash，不包含并行数或墙钟；相同输入且回测全部成功时串并行研究hash相同，不声称系统故障也必定产生相同结果。
 - 证据：07A/B全文与已读backtest／14G必要关系已核，08/15J及全局关联待补。讨论：未讨论。
 
-#### EXP-018 协作取消实验并保留已有研究结果
+#### EXP-018 协作取消研究运行并保留已有结果
 
 用途：停止新工作，明确等待在途工作结束。
 
@@ -182,6 +185,7 @@
 - 原文归属与关联：experiment取消；BKT-019单次取消、COM-074界面及任务操作。
 - 原文性质与限制：V1 取消后不再调度新候选，未启动转CANCELLED且不建run，对在途Backtest发best-effort取消并等终态；恰好完成结果可保留。基线阶段取消也不得启动候选。最终实验CANCELLED，不能resume；继续正式研究须clone新实验，不能把发送取消请求当已完成取消。
 - 证据：07A/B全文与已读backtest／14G必要关系已核，08/15J及全局关联待补。讨论：未讨论。
+- 08B关联：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §110–112，L2103–2154。WalkForward取消停止新phase/window，按阶段取消当前Experiment／Backtest并等终态；TRAIN取消后无Validation，VALIDATION取消后无选择，选择已冻结则保留并取消Forward。已完成窗口和不可变事实保留，活动Window与Study标CANCELLED，不能resume，正式续作clone新Study。共用取消原则不再新编号。
 
 #### EXP-019 在崩溃或丢事件后核对并继续编排
 
@@ -191,6 +195,7 @@
 - 原文归属与关联：experiment恢复；BKT-020/021与COM-093区分单次回测终止、诊断重跑及外层编排恢复。
 - 原文性质与限制：V1 重启查RUNNING实验及未终态work，先查询已关联backtestRunId，不能立即创建第二个run；重复／乱序事件幂等、不回退状态。已完成run漏事件可补指标／评价并复用已有snapshot/result，重复finalize只有同一summary/hash。失败work默认一个正式attempt，不blind retry；RUNNING实验继续调度不意味着中途恢复ReplayClock，也不授权复活终态实验或任何Live副作用。
 - 证据：07A/B全文与已读backtest／14G必要关系已核，08/15J及全局关联待补。讨论：未讨论。
+- 08B关联：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §96–109/129–134，L1887–2102、L2496–2595。RUNNING Study按已有child关联核对首个未完成确定步骤；已提交SelectionRecord必须复用，未提交可基于冻结输入确定重算；已建Forward run先查而不重复建。已有WindowResult核验hash后幂等完成。child系统失败不静默替换，诊断run不覆盖正式lineage；终态Study只能clone重做，容量满等待不重新选择。
 
 ### 滚动验证的设计、时间计划与隔离
 
@@ -201,7 +206,7 @@
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §1–12/20–22/91–100/119–121，L23–386、L540–597、L1977–2205、L2507–2569。
 - 原文归属与关联：experiment Walk-Forward；EXP-001单实验与EXP-006候选集合分别复用，Study／Plan／Window／Experiment／BacktestRun保持区别。
 - 原文性质与限制：V1 DRAFT可改数据、候选、ROLLING/ANCHORED、各段长度及边界／共同条件；VALIDATING拒绝并发编辑，READY时定义hash、plan、所有窗口与状态一致保存。条件包含不可变READY数据修订与hash、单品种周期、初始资金／模型／规则／指标评价器／代码和时钟信号语义，跨窗口只改变时间范围及phase等研究定位。READY后更改clone新Study，不修改旧计划；纯时间计划没有赢家或运行绩效。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
 
 #### EXP-021 按实际行情序列生成滚动或扩展训练窗口
 
@@ -210,7 +215,7 @@
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §24–25/29–47/55–72/84–86/104–106/117–118，L627–668、L721–1118、L1265–1625、L1833–1881、L2272–2325、L2472–2506。
 - 原文归属与关联：experiment Window Planner；BKT-003/005提供冻结序列与回放时间，不用当前行情重算历史边界。
 - 原文性质与限制：V1 按Dataset连续sequence及bar count，范围以Kline openTime首尾包含，事件回放仍closeTime。ROLLING训练长度固定；ANCHORED训练起点固定、长度随step增长。TRAIN→VALIDATION→FORWARD三段相邻且非零，stepBars=forwardBars，使FORWARD连续不重叠；完整末窗不足则不生成。指定首尾须精确存在，不取最近bar；按时间顺序截取maxWindowCount，不随机抽窗口，至少满足minimumWindowCount。稳定ordinal与plannerVersion进入计划hash，UTC与实际数据时间为准，墙钟／UUID／创建日期不决定边界。长度例子不是产品默认值。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
 
 #### EXP-022 校验窗口质量、预热容量与规模
 
@@ -219,16 +224,17 @@
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §48–52/81–90/101/107–113，L1119–1224、L1781–1976、L2206–2223、L2326–2426。
 - 原文归属与关联：experiment就绪；BKT-002数据质量、EXP-010和STR-024策略预热解析，不能再硬编码EMA/MACD预热算法。
 - 原文性质与限制：V1 校验所有候选与基线最大预热需求、冻结候选非空与hash、数据READY及质量、品种周期、边界、最小窗口数、平台数量上限与算术溢出。默认首TRAIN从数据首序列加最大预热开始；显式起点不足则失败，不偷偷后移。运行按各策略真实需求预热，不强迫一样长；记录resolverVersion。缺数据不能补假Kline，结构化列出required/available等证据。08A的HEALTHY为质量要求，具体与06A质量报告状态适配仍需保留，不新建领域状态。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
 
 #### EXP-023 隔离每个研究阶段可见的数据与结果
 
 用途：避免看过未来行情或绩效后反过来调整研究选择。
 
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §3/26–28/73–80，L88–107、L669–720、L1626–1780。
-- 原文归属与关联：experiment时间隔离；BKT-006逐事件回放是基础，选择算法后续08B，本点不替其作赢家决定。
+- 原文归属与关联：experiment时间隔离；BKT-006逐事件回放是基础，选择算法见EXP-032，本点不替其作赢家决定。
 - 原文性质与限制：V1 TRAIN只见截至TRAIN末尾，VALIDATION可见已冻结TRAIN事实但不能见FORWARD；FORWARD逐事件推进。通过run范围、replay feed及增量history等结构边界限制，不把全量数据交给逻辑后只靠约定。已存在数据库的未来MetricSnapshot/缓存同样不可读取。窗口选择只能用冻结候选、TRAIN/VALIDATION事实及预冻结政策，必须在FORWARD开始前定案；未来人工选择也须记录允许证据及时间，不能事后回填。后续窗口可以使用已成为过去的早期FORWARD时间段，phase是窗口相对关系。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
+- 08B关联：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §51/62/66–70，L1072–1096、L1280–1297、L1353–1443。选择输入也排除later-window、Shadow、Live结果；纯selector不访问DB/AI/交易所/墙钟/随机。SelectionRecord提交后才可创建Forward，不能因结果差替换候选、目标或tie-break；详见EXP-032。
 
 #### EXP-024 让各窗口各阶段从独立资金状态开始
 
@@ -237,7 +243,8 @@
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §23/49–54，L598–626、L1141–1264。
 - 原文归属与关联：experiment phase隔离；BKT-007、EXP-014运行状态隔离，POR-001资金语义保持原主位置。
 - 原文性质与限制：V1 TRAIN仓位／资金不带入VALIDATION，VALIDATION不带入FORWARD，窗口之间也不继承；每个phase以冻结initialPortfolioDefinition初始化。可用phase开始前的真实历史预热指标与信号，但预热不产生交易／成交／仓位／盈亏。未来连续资本曲线须由样本外聚合显式定义，不能偷共享mutable portfolio；08C继续核对。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
+- 08B关联：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §43–45/77–80/116–118，L916–972、L1537–1608、L2228–2297。验证和Forward均重置资金／仓位／信号等状态，再用过去历史预热；每child启动前核对共同条件投影、phase精确范围及角色策略。跨phase的CommonConditionFingerprint排除范围／策略身份，不能要求不同日期的完整定义hash相等。
 
 #### EXP-025 预览窗口计划并区分正式研究身份
 
@@ -246,7 +253,7 @@
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §114–116/124–128，L2427–2471、L2608–2707。
 - 原文归属与关联：experiment preview／query；COM-149时间轴与计划界面，EXP-011查询正式事实。
 - 原文性质与限制：V1 DRAFT可预览临时计划，显示数据首尾、有效首训练／末forward、未用前后缀及窗口数。preview不是可执行、不可变的正式研究记录；即使有preview hash，只有READY冻结持久化的plan hash才是正式身份。规划页面不展示尚未执行的收益／PnL。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
 
 #### EXP-026 未来支持多品种同步滚动验证
 
@@ -255,7 +262,7 @@
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §13，L387–408。
 - 原文归属与关联：experiment未来能力；BKT-010多品种基础与market来源另行关联。
 - 原文性质与限制：原文未来；当前单Study单symbol单interval，不据此批准取消多品种需求。同步规则未在08A定义，不能自行泛化出多资产同步引擎。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
 
 #### EXP-027 未来支持非固定日历周期的窗口规划
 
@@ -264,7 +271,7 @@
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §32，L793–811。
 - 原文归属与关联：experiment未来Window Planner；BKT-005回放范围需相应兼容。
 - 原文性质与限制：原文未来；08A只支持固定bar progression，非固定calendar interval需独立扩展，算法未规定。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
 
 #### EXP-028 未来扩展窗口抽样和分段研究模式
 
@@ -273,12 +280,68 @@
 - V1 来源：[08A](../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §38–39/67，L899–952、L1511–1524。
 - 原文归属与关联：experiment未来研究模式，当前正式模式见EXP-021。
 - 原文性质与限制：原文将重叠FORWARD或带间隔FORWARD、两段TRAIN+FORWARD、随机／bootstrap日期抽样留给另发版本或独立模式；随机模式须冻结seed。这里只按同一窗口研究方式保存候选分支，不视作已批准整体保留／延期，讨论时可选择其中一种具体方法；不能静默validation=0或step不等forward。
-- 证据：08A全文已提取，08B/C与15J、全局关联仍待核对。讨论：未讨论。
+- 证据：08A/B全文已提取，08C与15J、全局关联仍待核对。讨论：未讨论。
+
+### 滚动研究执行、准入与窗口选择
+
+#### EXP-029 按时间顺序执行滚动研究并在证据损坏时停止
+
+用途：保持完整的窗口顺序及每个阶段的执行依赖。
+
+- V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §5–18/97–100，L144–461、L1902–1973。
+- 原文归属与关联：experiment Walk-Forward编排；EXP-013普通Experiment可部分失败的语义与本层完整性门槛分开。
+- 原文性质与限制：V1 仅READY可Start，重查定义／计划／候选集合／数据／选择政策与代码及不可变策略hash，生成一次冻结执行计划。同Study最多一个活动窗口，前窗COMPLETED才开下一窗；窗内TRAIN→VALIDATION→选择冻结→FORWARD，阶段内有界并行沿EXP-014。系统或研究完整性失败使Window/Study FAILED、后窗留PENDING；无合格候选则记录NO_SELECTION并跑Forward基线，窗口仍可完成。终态不能原地重开。
+- 证据：08B全文与已读关联已核；08C/15J及全局检查尚缺。讨论：未讨论。
+
+#### EXP-030 用训练结果形成明确的候选准入集合
+
+用途：让每个候选有可追溯的训练通过或排除理由。
+
+- V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §22–35，L508–801。
+- 原文归属与关联：experiment TRAIN复用EXP-001–019；不重写参数展开、物化、回测或评价器。
+- 原文性质与限制：V1 从冻结Study按TRAIN精确范围派生Experiment，核对候选身份集合、条件和完整结果。配置Evaluator时只PASS admitted，FAIL/INDETERMINATE是正常EXCLUDED；未配置时完整成功结果admitted。任何可运行候选系统FAILED、意外CANCELLED或结果缺失是证据不完整，不能装作EXCLUDED，必须停止Study。保存不可变admission与原因/hash；零admitted合法，跳过验证、冻结NO_TRAIN_ELIGIBLE_CANDIDATE，仅跑Forward基线。
+- 证据：08B全文与已读关联已核；08C/15J及全局检查尚缺。讨论：未讨论。
+
+#### EXP-031 在独立验证区间评估训练准入候选
+
+用途：使用下一段数据验证已冻结候选，避免再次调参。
+
+- V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §36–50，L802–1071。
+- 原文归属与关联：experiment VALIDATION；EXP-024隔离、BKT-024–033指标与评价／比较；窗口选择另见EXP-032。
+- 原文性质与限制：V1 只对TRAIN admitted冻结版本独立回测，不展开参数／生成／修改候选。存在admitted时先取得验证基线，再有界调度候选，精确匹配VALIDATION范围，公共回测指标评价链形成不可变结果。所有期待结果完整、无系统失败才进入VALIDATION_COMPLETED；评价FAIL/INDETERMINATE可完成但不可选。任一admitted执行／指标／评价器系统失败或链接损坏停止batch/window/study，不从残缺证据继续选择。
+- 证据：08B全文与已读关联已核；08C/15J及全局检查尚缺。讨论：未讨论。
+
+#### EXP-032 按预先冻结的政策选择窗口候选并解释理由
+
+用途：以可复现的验证指标选择本窗口要观察的版本。
+
+- V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §19–21/51–70/115，L462–507、L1072–1443、L2208–2227。
+- 原文归属与关联：experiment Selection；EXP-023负责数据隔离，evolution才负责生产晋升。
+- 原文性质与限制：V1 选择政策作为研究条件typed子定义在READY前冻结，至少一个typed MetricKey及MAXIMIZE/MINIMIZE方向。候选须TRAIN admitted、验证完整且有评价器时PASS；目标值只取VALIDATION，TRAIN只用于准入及审计。按目标顺序LEXICOGRAPHIC，数值按精确比较；任一必需目标null/undefined/missing则排除，不补0；全目标相等按candidateDefinitionHash升序稳定破同值，不表示hash更优。无合格验证候选记录NO_VALIDATION_ELIGIBLE_CANDIDATE及原因；政策无目标须preflight拒绝。保存考虑／排除集合、目标值、比较轨迹与选择hash，原子提交SelectionRecord后才可创建Forward，之后不可事后改选。无加权魔法分数、全局best或Champion声明。
+- 证据：08B全文与已读关联已核；08C/15J及全局检查尚缺。讨论：未讨论。
+
+#### EXP-033 对已选候选与基线做受保护的样本外运行
+
+用途：记录没有参与选择的后续区间表现。
+
+- V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §71–89，L1444–1775。
+- 原文归属与关联：experiment FORWARD；EXP-023/024隔离、BKT-006/033回放及兼容比较。
+- 原文性质与限制：V1 SelectionRecord冻结后，每个正常到达Forward的窗口都跑基线；SELECTED则另跑选中版本，NO_SELECTION只有基线且不伪造候选。两角色共同条件／范围相同，可有界并行；完全等价时只跑一次并显式BASELINE_REUSE。独立资金起点、无预热交易，逐事件回放。基线或选中版本运行／指标／评价器系统失败使窗口失败；评价FAIL/INDETERMINATE仍是完整样本外结果。兼容比较及不可变结果hash关联selection，不把表现差解释为执行错误或反过来。
+- 证据：08B全文与已读关联已核；08C/15J及全局检查尚缺。讨论：未讨论。
+
+#### EXP-034 冻结逐窗结果与完整执行汇总
+
+用途：追溯训练、选择和样本外事实链是否完整执行。
+
+- V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §90–96，L1776–1901。
+- 原文归属与关联：experiment execution summary；EXP-017单实验汇总不同，08C负责跨窗样本外聚合与稳健性。
+- 原文性质与限制：V1 每窗结果绑定TRAIN结果、admission、validation、selection和forward的hash；只有所有有序窗口COMPLETED后Study才完成并保存选中／未选窗口数及有序结果hash。执行hash不含并行数、时间或机器；不在08B执行汇总生成robustnessScore、bestParameter、recommendedStrategy或promotionDecision，不能把执行完成当研究验收。
+- 证据：08B全文与已读关联已核；08C/15J及全局检查尚缺。讨论：未讨论。
 
 ## C. 必要关联与待核实
 
 - 07A物化的冻结CANDIDATE、14G条件性DRAFT与04D未来overlay差异集中EXP-009，不据此改写原文或批准实现。
-- 07B运行调度、失败／取消与候选评价已对应EXP-013–019；08A窗口与隔离已核，08B/C执行／稳健性及15J尚缺，本次未宣称模块完成。
+- 07B运行调度、失败／取消与候选评价已对应EXP-013–019；08A窗口与隔离已核，08B执行已核，08C稳健性及15J尚缺，本次未宣称模块完成。
 - 原文日志、指标维度与敏感值保护归COM-046/057；多人分权按DIR-001排除，个人可追溯与正确性仍需讨论。旧测试／任务／验收均仅作功能依据，未执行。
 
 ## D. 讨论位置
