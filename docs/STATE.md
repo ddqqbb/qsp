@@ -12,12 +12,12 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 153 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 57 份全文、9 份部分、33 份未读。账户／交易完整运行页面与旧实施、全局关联、evolution演化及关联、research／ai、shadow后续及 experiment 关联、完整共性能力和第 4 步全局交叉检查仍未完成。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 165 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 58 份全文、9 份部分、32 份未读。账户／交易完整运行页面与旧实施、全局关联、evolution演化及关联、research／ai、shadow后续及 experiment 关联、完整共性能力和第 4 步全局交叉检查仍未完成。
 - 本次接续核验：持续执行目标起点本地 HEAD、origin/docs/replan 与实际远端均为 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`；仓库／origin／分支正确，工作区与暂存区干净，无进行中 Git 操作或额外 worktree，main 未变，未发现未知提交／并发变化。只记实际核对，不扩大为所有恢复场景通过。
-- 最近已发布：10A 晋升组 `e69fa84ec12662e24b13c3e01929e9643fc284cf`，8 文件按实际远端回读一致，工作区当时干净，main 未变。
-- 下一步：evolution／research／ai关联，14H **L1**（5087行），接11A–E；10A/15L已全文，沿EVL-001–011，不重建已完成模块。
-- 本次保存：15L L1–5223全文关联，480点编号不变；补明Gate动态上下文hash和STALE无批准事实，保留混合检查优先级缺口。演化／research／ai、完整共性与全局检查未完，首卡未准备。
+- 最近已发布：15L 晋升关联组 `0eae672b2b488a9b3e84bf6ad64f153701ca7e4c`，8 文件按实际远端回读一致，工作区当时干净，main 未变。
+- 下一步：11A **L311** 起（建树所需L1–310边界可必要复核），随后11B–E；14H已全文对应COM-154–165，沿现有编号补业务关联。
+- 本次保存：14H L1–5087全文；新增COM-154–165共12个界面功能，累计492点。11A–E业务契约仍待全文，界面示例未充作域状态；演化／research／ai、完整共性与第4步未完，首卡未准备。
 - 剩余授权：按 GOV-004／WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须再申请。用户已明确持续执行到全树／覆盖检查达标并呈现首卡；普通检查点、模块切换及正常上下文压缩不作为停点，不新增自动续跑脚本／并行任务。仅目标完成、用户暂停或实际权限／现场／系统阻断时停止并报告。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
