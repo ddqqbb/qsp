@@ -1695,8 +1695,9 @@
 
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §29–40/91/113–114/133/146–147/155–156，L826–1072、L1787–1804、L2153–2206、L2533–2547、L2717–2747、L2856–2881。
 - 原文归属与关联：研究界面；experiment EXP-001–019 已按07A/B提取；STR-003/005 的草稿与冻结保持分离。
-- 原文性质与限制：V1 参数空间 typed INTEGER/DECIMAL/BOOLEAN/ENUM，后端校验／估算／限制候选数，前端不生成巨大笛卡尔积。列表保留失败／取消／未知／负结果，过滤显式标示；按收益排序只写排序依据，不叫 Best/Winner 或生产推荐。可并列2–5候选和描述性分布，不能自判稳健性。若07B正式支持 materialize，则生成有实验／candidate／参数hash／源版本来源的新 DRAFT，不继承冻结或晋升批准；07A §85–105已明确回测前冻结CANDIDATE，时点／状态差异见EXP-009；尚不能假定两处materialize是同一操作，07B只接受已物化不可变候选，未补可选DRAFT契约；待15J对照。
+- 原文性质与限制：V1 参数空间 typed INTEGER/DECIMAL/BOOLEAN/ENUM，后端校验／估算／限制候选数，前端不生成巨大笛卡尔积。列表保留失败／取消／未知／负结果，过滤显式标示；按收益排序只写排序依据，不叫 Best/Winner 或生产推荐。可并列2–5候选和描述性分布，不能自判稳健性。若07B正式支持 materialize，则生成有实验／candidate／参数hash／源版本来源的新 DRAFT，不继承冻结或晋升批准；07A §85–105已明确回测前冻结CANDIDATE，时点／状态差异见EXP-009；尚不能假定两处materialize是同一操作，07B只接受已物化不可变候选，未补可选DRAFT契约；15J仍要求正式回测前冻结CANDIDATE，独立DRAFT契约仍未补足。
 - 07B关联：[07B](../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §38–39/61–62，L1105–1167、L1763–1833。默认ordinal、基线单列、runnable分母、失败／评价状态分开；业务规则见EXP-013–019，SSE沿COM-018。
+- 15J关联：[15J](../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §8/48–52/256–260/279–281，L396–426、L1036–1118、L3822–3923、L4148–4192。EXP-009明确公共生命周期物化，14G独立DRAFT动作仍缺明确后端契约；查询不产生候选／启动／物化副作用，先预览数量并明确结果排序不是winner。
 - 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
 
 ### COM-149 查看滚动验证窗口及完整样本外证据
@@ -1704,11 +1705,12 @@
 用途：保留每个窗口的好坏结果，防止平均值掩盖验证缺陷。
 
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §41–51/92/134/148/157–158，L1073–1246、L1805–1817、L2548–2563、L2748–2762、L2882–2902。
-- 原文归属与关联：研究界面；experiment 下Walk-Forward EXP-020–047已提取08A/B/C，15J及全局待核。
+- 原文归属与关联：研究界面；experiment 下Walk-Forward EXP-020–047已提取08A/B/C，15J已核，全局待核。
 - 原文性质与限制：V1 展示 WindowPlan 的 IS／selection／OOS／step／count／overlap，视觉与语义分离；逐窗选定配置、状态、reason及全部 OOS 结果可见，包括负值／失败／未知。汇总离散度、窗口数、失败负值数和极值，稳健性来自后端，不用平均收益自行认定 PASS。窗口非法或 leakage risk 显著呈现并阻正式 PASS；图表有表／文本替代。
 - 08A关联：[08A](../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §114–116/124–128，L2427–2471、L2608–2707。正式计划与DRAFT preview、ROLLING/ANCHORED时间轴、有效边界和未用数据见EXP-020–025；预览不执行，不填未产生的收益，窗口业务由experiment主记录。
 - 08B关联：[08B](../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §135–141，L2596–2735。新增执行plan／阶段／选择轨迹与排除原因查询沿EXP-011/029–034，No Selection与系统失败明确区分，选中不表示Champion。
 - 08C关联：[08C](../V1.0/QSP-08C-Walk-Forward-OOS聚合与Robustness-Evaluation-v1.0.md) §165–172，L3306–3444。POLICY／BASELINE曲线、窗口边界、现金未选、显著覆盖率、泛化与选择／参数稳定性、逐约束理由及PRE_REGISTERED/POST_HOC见EXP-035–045；指数不冒充账户资金，低覆盖不隐藏，null显N/A，不凭stability判好坏。
+- 15J关联：[15J](../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §257–260/279–285，L3847–3923、L4148–4238。业务已提取EXP-020–047；展示三阶段、选择比较轨迹、coverage、POLICY/CASH与BASELINE，不以Robustness PASS显示生产批准；GET不触发聚合或评价。
 - 证据：14G全文；06A–D/15I及已读共性必要关联已核，07–11完整业务与14H关联尚缺。讨论：未讨论。
 
 ### COM-150 查看 Shadow 候选观察与样本充分性
