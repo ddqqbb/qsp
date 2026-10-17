@@ -6,7 +6,7 @@ V1 正文核实为 **11 个业务模块**；这些是讨论容器，不是已批
 
 | 模块 | 简明用途 | 本轮已核实的主要功能组 | 文件入口／覆盖缺口 |
 | --- | --- | --- | --- |
-| market | 提供可信行情事实 | 来源与输入、行情事实与查询、连接／恢复／可信状态、原文未来能力 | [market.md](modules/market.md)：21 点；03A–E/14C/15E 全文已查，跨项目共性关联仍有缺口 |
+| market | 提供可信行情事实 | 来源与输入、行情事实与查询、连接／恢复／可信状态、原文未来能力 | [market.md](modules/market.md)：21 点；03A–E/14C/15E 全文已查；第4步本组关联／主归属／可讨论性已核，四类设计差异见稿C |
 | strategy | 从输入事实形成可解释策略决策 | 运行上下文、指标与信号、策略版本、决策 | [strategy.md](modules/strategy.md)：STR-001–076：版本、运行、指标、信号、决策与退出；04A–E/05F/14F/15F 全文已读，全局关联待查 |
 | portfolio | 管理策略资金和独立仓位 | 资金分配／预留、权益与盈亏、仓位与快照 | [portfolio.md](modules/portfolio.md)：POR-001–041；05A/B/F、10E 全文提取，14D 资金／仓位及 15G 已对照，12C 灾后来源与重算已关联，全局待查 |
 | trading | 判断并执行具体交易意图 | 意图与准入、资金／仓位预留、订单成交、模拟与实盘 | [trading.md](modules/trading.md)：TRD-001–059；05C/D/E、10C/D/E、14D 和 15G/H 全文对照，Live 风险已关联，10B 账户已关联，15M/N 全文已补核相关组，14E运行界面及12P上线治理已核，全局待查 |
@@ -24,4 +24,4 @@ V1 正文核实为 **11 个业务模块**；这些是讨论容器，不是已批
 
 ## 覆盖与已知缺口
 
-当前已建 market 21 点、strategy 76 点、portfolio 41 点、trading 59 点、account 14 点、backtest 34 点、experiment 47 点、shadow 24 点、evolution 33 点和共性稿 248 点；portfolio 仍待 trading 等全局关联，research 40 点与ai 11 点已建，15O旧实施已核，全局未全，evolution候选演化已核、全局关联尚缺、shadow全局关联待补，experiment后续模块与全局关联待补，backtest 核心及 15I/14G 已核，研究模块全局关联待查，market 也须等待全局关联检查。原文正文读取与 99 份文件对应进度见 [INVENTORY](INVENTORY.md)。未创建空模块模板；99份原文已全文读取并对应，仍须完成第4步全局关联／遗漏／重复／可讨论性检查，不能宣布准备完成。全部具体功能默认未讨论；多人角色权限按 DIR-001 已明确不纳入，不重新询问。
+当前已建 market 21 点、strategy 76 点、portfolio 41 点、trading 59 点、account 14 点、backtest 34 点、experiment 47 点、shadow 24 点、evolution 33 点和共性稿 248 点；portfolio 仍待 trading 等全局关联，research 40 点与ai 11 点已建，15O旧实施已核，全局未全，evolution候选演化已核、全局关联尚缺、shadow全局关联待补，experiment后续模块与全局关联待补，backtest 核心及 15I/14G 已核，研究模块全局关联待查，market本组全局关联已核，项目总检查仍待收口。原文正文读取与 99 份文件对应进度见 [INVENTORY](INVENTORY.md)。未创建空模块模板；99份原文已全文读取并对应，仍须完成第4步全局关联／遗漏／重复／可讨论性检查，不能宣布准备完成。全部具体功能默认未讨论；多人角色权限按 DIR-001 已明确不纳入，不重新询问。
