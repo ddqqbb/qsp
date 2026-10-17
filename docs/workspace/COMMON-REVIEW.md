@@ -2367,6 +2367,8 @@
 - 证据：12I全文已读并对应已有操作／安全／发布／交易／任务提取；其余工程及全局关联未完。讨论：未讨论。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §51–93/271–278，L1057–1620、L3732–3826。前端UNKNOWN应查询commandId/domain resource，若只有key则依正式恢复契约，不生成新逻辑请求；刷新可发现服务端workflow，browser pending不是authority。尚未收到command/resource ref时的跨reload key保存/查询协议没有完整给出，尤其storage限制存在；不能用“可恢复”笼统保证所有断点。
 
+- 15D工程基础关联：[15D](../V1.0/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md) §165–230/300–311/460–493，L2550–3520、L4315–4478、L6555–6931。M1只完整实施LOCAL_ATOMIC：claim、DB变更与安全结果snapshot同事务，commit后发送响应，丢响应后同key重放；DOMAIN_RECOVERABLE/EXTERNAL_AMBIGUOUS只定义契约，后者stale IN_PROGRESS不能通用takeover，须交领域恢复。不同key独立，同key单owner；snapshot有界且不存secret，重放业务结果不重新计算，新transport仍有新requestId。Fingerprint按typed语义保留missing/null及有意义顺序／scale。原M1推荐operationId+key唯一且尚未接Actor，12I正式scope含Actor/context，不把阶段性匿名技术表当生产安全契约；15D §182/183的FAILED_REPLAYABLE或TERMINAL_RESPONSE选择与12I UNKNOWN/EXPIRED完整状态也须明确映射。此文不补跨reload丢ref时的客户端key发现协议，不声称该缺口已解。
+
 ## 系统验收、需求追溯与发布证据
 
 以下先据14M完整界面规格提取，13A–E系统验收、环境、追溯、RC验证及发布准备核心已补核，12K/L/N与后续界面仍待读取，不能把界面view当完整后端契约；后续按同编号补核。与COM-167–185生产验收／投产流程分开，具体保留或简化均未讨论。

@@ -2096,3 +2096,29 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 累计647点（COM247），93/99有覆盖：89全文、4部分、6未读。15B检查点 `a27f32e8d8abe7a296982a45fd94eda5a0248088` 已推送回读2文件、干净且main未变。下一处 **15D L1**，再15P/Q/R/S/INDEX及4份部分；第4步/首卡未做，持续授权不变。
 
 15C本组自检：实际diff、工程／产品归属与hash语义已审，647个编号连续唯一，1567处链接及模块／共性来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；四份授权文档修改，全局未完。
+
+### 15D 共用架构与持久化实施对照组
+
+[15D](../V1.0/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md) **FULL_READ：L1–7395**。L1–1600、1601–3200、3201–4800、4801–6200、6201–7395完整，仅省格式行，固定BASE_SHA。不把package/interface/字段/测试/技术限制拆成新用户功能；HTTP幂等补到COM-193，其余对应既有能力与旧实施约束。
+
+| 范围 | 对应 | 说明 |
+| --- | --- | --- |
+| §1–40，L25–835 | 旧M1模块/边界/test安排；11模块地图与COM-228 | 模块非Maven子项目，无新业务授权 |
+| §41–60，L836–1115 | COM-190/208 | 可注入UTC/Instant/测试时钟；业务time非monotonic elapsed |
+| §61–84，L1116–1505 | COM-022/192及POR/TRD精度边界 | BigDecimal/NUMERIC/JSON string，无统一scale/交易舍入 |
+| §85–124，L1506–2037 | COM-114/109/208及旧SQL/事务约束 | Flyway不可改历史，codegen不依赖手工DB，application事务不跨网络 |
+| §125–164，L2038–2549 | COM-192/002/020/022/057/242 | typed error/request/correlation/opaque cursor/revision，不把RequestContext当Actor |
+| §165–230，L2550–3520 | COM-193/127及TRD-015/018、COM-085 | LOCAL_ATOMIC同事务；外部不明不得通用takeover；scope/状态阶段差异显式 |
+| §231–262，L3521–3884 | COM-192/057/095/100/193及旧事务/event实施 | API error非领域reason；事件registry/outbox不是强行新增架构 |
+| §263–334，L3885–4776 | COM-192/020/022/053/109/114/193及旧技术文档 | strict mutation、additive response、safe replay；SQL/框架选择不自动批准 |
+| §335–370，L4777–5599 | 旧batch/任务/出口/要求/tests/禁止过度框架 | 30要求/测试全读，不执行或自报ACCEPTED |
+| §371–419，L5600–6127 | COM-057/186/193/046/208及旧测试技术细节 | safe typed fingerprint、低基数观察、test-only端点、context清理 |
+| §420–448，L6128–6413 | 旧跟踪/阻断/工具链与COM-109/114/057 | 实施文档不覆盖原规格，原停点不覆盖当前授权 |
+| §449–493，L6414–6931 | COM-020/242/193/053/127 | typed cursor/revision；auth-before-claim，key清理与重试语义 |
+| §494–500，L6932–7395 | 上述能力验证与旧报告/150条验收/最终约束 | 开发证据非Release Evidence Pack，未运行 |
+
+已必要复查12I L1385–1514的scope/状态，与15D阶段性operation+key／未接Actor区别保存COM-193；无跨reload新恢复机制。Decimal负零／尾零canonicalization按字段语义，不能用基础serializer改领域金融值。技术栈/迁移/并发实现仍为原要求与待讨论选择，不产生新增业务点。
+
+累计647点（COM247），94/99有覆盖：90全文、4部分、5未读。15C检查点 `f724ef923e7a134758aade8b3691d2800de2b568` 已推送回读4文件、干净且main未变。下一处 **15P L1**，再15Q/R/S/INDEX及4份部分；第4步/首卡未做，持续授权不变。
+
+15D本组自检：实际diff、旧实施与正式幂等状态差异已审，647个编号连续唯一，1569处链接及模块／共性来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；三份授权文档修改，全局未完。
