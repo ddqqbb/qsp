@@ -238,6 +238,8 @@
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 关联补核：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §359–366（L4445–4529）：补核状态快速筛选；可保存列名／宽度偏好，不持久存敏感列值，窄视图仍须显示 UNKNOWN、数量和必要来源。
 
+- 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §69–80/156–160（L1264–1412、L2402–2468）有序查询显式排序与稳定唯一 tie-breaker、匹配 filter／sort 索引，大历史游标不依赖物理行顺序或巨型 OFFSET/COUNT；有界列／batch 避免 N+1，频繁过滤字段不用 JSONB 藏起。性能优化不改变原业务排序／幂等／精度；同身份 Fill 内容冲突进入异常／对账而不覆盖，行情仍循 03D 来源规则。COPY 是未来／可选离线导入方式，不提升为当前独立功能。
+
 #### COM-021 导出视图元数据
 
 用途：保存观察范围、版本和数据修订信息用于复现问题。
@@ -549,6 +551,8 @@
 
 - 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §6–12/68–78/91–94（L185–453、L2162–2518、L2790–2878）补齐跨模块安全指标／结构日志／采样 trace 与分层 health；业务 ID 不作高基数 metric label，traceId 不代幂等键，普通日志不是审计、trace 不是业务事实。查询关联依靠安全结构字段，导出异步有界，不阻塞交易事务。匿名仅简单 liveness，详细健康／metrics 入口受保护。外部 metrics/log/trace 故障可降级，SLO 缺数据不 PASS；必要审计持久化仍按 12A fail-closed（详文待核）。告警评估停摆、关键来源缺失、时钟失效或必要通知路由故障形成 OBSERVABILITY_BLINDNESS；是否收紧 Live 由受影响业务就绪规则决定，不能因监控故障一概启停。生产直接安全检测器不可整体关闭；每个探针／指标不独立编号。
 
+- 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §166–177/328–336/359–361（L2536–2734、L4713–4826、L5112–5144）DB 诊断按注册 operationId／低基数 group 采样聚合，不把 SQL、literal、订单 ID 或任意表名写 metric label，证据／日志不含 bind 值和 DB 凭据。采集器低频有界、不是每请求全库统计／EXPLAIN；SEV1 DB 事故可暂停可选重诊断，保留轻健康。具体 DB 调查与计划证据见 COM-095/096，原通道健康不重建。
+
 ## 实盘运行观察与个人操作证据
 
 ### COM-047 查看不可改写的运行操作记录
@@ -565,6 +569,8 @@
 - 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §33/60–62/86/91–92（L1142–1181、L1901–1971、L2666–2687、L2790–2830）事故状态／时间线／审计保持一致，更正追加 correction；通知提交后异步。事故与复盘不硬删除，活动或事故关联告警保留；重启后事故、静音到期、复盘和既有运行限制不能丢失，历史告警不重写。
 
 - 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §209–218（L3100–3250）手动触发、取消／requeue、死信确认、pool 与 schedule 变更保留可信 Actor 快照和审计；高频 claim/run/success 不要求逐次 security audit，用 attempt／结构日志／指标即可。Schedule 不硬删除；Job／Attempt／DeadLetter 按 12F 留存，金融关联需支撑恢复与审计，12F 详文仍待核。
+
+- 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §351–352（L5009–5028）容量政策变更、维护计划创建／执行、索引候选 review 和保护请求追加可信操作记录；实际执行由正式变更流程负责，本轮只提取能力。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -644,6 +650,8 @@
 - 证据：15M 所列正文已核实；15M 已全文对照，12A/B/M 等基础专项及完整交互／验收关联仍待核。讨论：未讨论，未批准个人本地采用方案。
 
 - 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §152–160/216–219/241–245（L2365–2497、L3204–3270、L3560–3614）任务记录 requestedBy，实际执行受注册 SYSTEM 能力上限约束，不继承 Human 请求者权限。AI 只能看研究任务／建议重跑，不能管理生产关键池、取消恢复任务、激活生产调度或生成 Live Job；专门 producer 调用原模块公共契约，不能从通用 context 获得 SQL／shell 或越模块内部写入口。旧多角色目录排除，自动来源边界保留。
+
+- 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §235–239/351–354（L3474–3558、L5009–5051）生产 DB maintenance／capacity policy 需 Human；AI 可总结慢查询和建议索引候选，不能执行 SQL/DDL、改生产池大小或 PostgreSQL 配置。SYSTEM collector 只采集／生成快照预测／检测压力、发事实，不拥有 DDL；旧多人分权仍排除，个人与自动来源边界保留。
 
 ### COM-055 维护凭据用途、环境与有效性状态
 
@@ -895,10 +903,10 @@
 
 - V1 来源：[14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) §101–111/194/208，L1776–1899、L2918–2940、L3112–3114。
 - 原文归属与关联：跨模块 worker／资源支撑；COM-073 提供任务详情、COM-063 仅总览。
-- 原文性质与限制：V1 明确按 queue class 显示并发、深度、最老等待、心跳和后端判定状态，突出 LIVE_CRITICAL／RECOVERY 队列年龄，资源隔离不被研究占用；UI 不猜饱和门槛或严重性。无进程重启／杀线程按钮；formal graceful drain 有能力才显示状态，不在本页发明命令。12H 资源治理已补核，12J 详细 DB 能力待核。
+- 原文性质与限制：V1 明确按 queue class 显示并发、深度、最老等待、心跳和后端判定状态，突出 LIVE_CRITICAL／RECOVERY 队列年龄，资源隔离不被研究占用；UI 不猜饱和门槛或严重性。无进程重启／杀线程按钮；formal graceful drain 有能力才显示状态，不在本页发明命令。12H/J 资源治理已补核，配置／研究完整关联待核。
 - 证据：14I 本点正文及后文测试／需求／验收描述已对照；未执行旧开发／测试命令，未将条件性能力当成已采用。讨论：未讨论。
 
-- 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §51–52（L1665–1713）观察研究队列、worker、AI 延迟、研究 DB 超时和 Live 饥饿；研究影响 Live 时优先暂停／限制研究。这里为保护方向，资源执行边界须继续读 12H/J，不等于研究模块已完整提取。
+- 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §51–52（L1665–1713）观察研究队列、worker、AI 延迟、研究 DB 超时和 Live 饥饿；研究影响 Live 时优先暂停／限制研究。这里为保护方向，资源执行边界已按 12H/J 补核，不等于研究模块已完整提取。
 
 - 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §175/233–236/259–270（L2678–2693、L3451–3493、L3800–3958）需区分正式 WorkerPoolState STARTING/RUNNING/PAUSED/DRAINING/STOPPED/FAILED、WorkerHealth HEALTHY/DEGRADED/UNHEALTHY/UNKNOWN，以及 14I §103 的 HEALTHY/SATURATED/DEGRADED/UNAVAILABLE/UNKNOWN 页面压力示例。12H 未明确这三者的完整适配，不擅自替换枚举；后台池控制另见 COM-092。关键积压综合年龄／数量／领域状态判断，正常空队列不告警；研究积压不默认 Live 事故。BACKGROUND_JOB 是可新增或映射原领域的建议，未擅自改写 12D 类型目录。
 
@@ -908,8 +916,10 @@
 
 - V1 来源：[14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) §112–125/209，L1903–2070、L3118–3120。
 - 原文归属与关联：跨模块容量观察；12J 为正式来源，COM-063 是摘要，关联 COM-077 队列和 COM-069 事故。
-- 原文性质与限制：V1 明确 PostgreSQL／Redis、存储／WAL／连接池／表增长、研究准入、留存归档积压、备份大小与预测；使用后端 policy 阈值，显示 estimate／method／confidence／asOf，不保证预测。只显示节流、维护阻断或收紧请求，不由前端执行；CRITICAL 不变成强制清仓。没有任意 SQL／数据库维护按钮，Redis 可重建且非真值。完整 12J 能力未提取，不能仅凭页面认定完成。
+- 原文性质与限制：V1 明确 PostgreSQL／Redis、存储／WAL／连接池／表增长、研究准入、留存归档积压、备份大小与预测；使用后端 policy 阈值，显示 estimate／method／confidence／asOf，不保证预测。只显示节流、维护阻断或收紧请求，不由前端执行；CRITICAL 不变成强制清仓。没有任意 SQL／数据库维护按钮，Redis 可重建且非真值。12J 正式能力已补核见下及 COM-094–100，跨专项关联仍未完成。
 - 证据：14I 本点正文及后文测试／需求／验收描述已对照；未执行旧开发／测试命令，未将条件性能力当成已采用。讨论：未讨论。
+
+- 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §103–107/114–137/161–165/178–184/224–225/264–265/363–369（L1697–1761、L1841–2170、L2472–2532、L2738–2844、L3346–3367、L3890–3915、L5154–5240）正式快照 READY/PARTIAL/INDETERMINATE 与压力 NORMAL/WARNING/HIGH/CRITICAL/UNKNOWN 分开；缺磁盘指标不能假无限空间或正常。周期有界采集表／索引／WAL／bloat／连接／备份与留存积压，bloat 是估计；可用 headroom 须考虑 WAL 突增、索引／迁移临时空间、本地备份及 work files。预测采用一种版本化简单可解释趋势／近期速率法，保留样本窗口、低样本／波动／不可判定、突增限制，不承诺精确满盘日期；历史快照／预测追加，方法变化不重写旧值。不新增“每字段一个功能”，政策动作见 COM-097、维护建议 COM-098。
 
 ### COM-079 查阅与当前故障相关的操作指南
 
@@ -925,6 +935,8 @@
 - 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §44–46/99（L1477–1536、L3241–3254）critical 告警必须有版本化 Runbook；指南须说明权威事实、安全／禁止动作、预期限制、恢复证据与为什么结案不 ReArm。UNKNOWN 指南沿原 clientOrderId 查询及真实对账，不创建新 ID 重试。原开发命令要求生成指南不在本轮执行。
 
 - 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §271–276（L3962–4058）后台任务指南覆盖队列、心跳、租约、死信分类、安全重跑 lineage、调度错过范围／政策及重启；Live dispatch 超时／崩溃先停通用 retry，再查原订单／请求／clientOrderId、对账和真实资金／仓位，不另创新发单。仍只导航／复制，未执行原文命令或生成旧实施指南。
+
+- 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §266–272/370（L3920–4038、L5244–5257）DB 指南说明 workload、连接池／慢查询／锁／事务、索引／计划、WAL／vacuum、容量与 Redis 恢复，明确先节流谁、重试何时安全、哪些维护阻塞及哪些需要变更记录。继续只导航，不因命令示例执行 SQL 或新建旧 runbook 文件。
 
 ## 观测政策、事故登记与后续事项
 
@@ -1004,6 +1016,8 @@
 - 原文性质与限制：V1 明确隔离且有界的池／线程、队列和 DB 并发／超时，优先 LIVE_CRITICAL、RECOVERY、OPERATIONAL，再节流 RESEARCH／MAINTENANCE；仅优先级高低不足以代替隔离。准入可 ALLOW/DEFER/REJECT_NON_CRITICAL/PAUSE_SOURCE，拒绝明确返回；关键队列满报 incident 不静默 drop。SEV1/2 或维护按政策先暂停自主研究／重维护准入，恢复不随之停；研究默认不能借关键池，恢复可选有界借 operational 容量。每账号对账 singleton、研究 run／归档按 typed key 防并发，属于同能力约束不按锁拆号。普通 config 不随意把关键池设零，研究扩容受安全上限。
 - 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
 
+- 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §8–16/23–37/143–144/219（L422–553、L659–859、L2251–2268、L3273–3280）Job queue 与 DatabaseWorkloadClass 是不同分类，研究获 worker 后还须数据库准入，避免线程隔离但 DB 连接仍耗尽。数据库预算主记录 COM-094；Redis fallback 负载升高也可先节流研究／维护。
+
 ### COM-088 建立和启用有类型的定时工作版本
 
 用途：为允许定时运行的后台工作设置可验证、可追溯的触发安排。
@@ -1058,12 +1072,77 @@
 - 原文性质与限制：V1 明确启动校验注册、回收过期 lease、核对陈旧 CLAIMED/RUNNING、处理 due schedule／缺失工作后 polling；不把 RUNNING 一律标失败。安全幂等任务按定义重新排队，模糊外部变更 RECOVERY_REQUIRED，未过 job deadline 仍重做当前执行 preflight。过期交易意图不能因为 worker 恢复而执行。优雅关闭 stop claims／有界 drain，强退走 lease 恢复；还原后按类型、恢复时点、真实外部状态与期限核对，旧 submit/cancel 默认 RECOVERY_REQUIRED、自主研究默认不自动恢复、维护按当前生命周期重评，不整批重放。长任务 checkpoint／心跳／协作取消不替代领域 run 真值。
 - 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
 
+## 数据库性能、容量政策与缓存恢复
+
+### COM-094 保护数据库并发、连接和事务预算
+
+用途：限制重查询、等锁和重试对实盘持久化与恢复造成的资源挤占。
+
+- V1 来源：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §8–68/143–159，L422–1259、L2251–2452。
+- 原文归属与关联：跨模块 DB admission，与 COM-087 worker 隔离分层；trading／portfolio／account 保持事务业务意义。
+- 原文性质与限制：V1 明确 LIVE_CRITICAL/RECOVERY/OPERATIONAL/RESEARCH/MAINTENANCE/MIGRATION 分类，code-first 稳定操作目录和有界并发／等待、连接 headroom、语句／锁／事务预算；默认一个 Hikari pool 加 class limiter，多物理 pool 是未来选项。关键资源耗尽明确失败／告警或安全请求，研究／维护延后或拒绝，不自动扩大池。外部调用在已提交本地意图与结果提交之间，不跨 DB 锁；重试仅 allowlisted SQLSTATE 且只读或内部幂等、有界且不占连接等待，绝不通用重放交易所副作用。默认 READ COMMITTED，具体用例才可要求更强隔离；字段／锁／timeout／SQLSTATE 不逐个拆点。§64 推荐 Portfolio→Reservation/Risk→Position→Order，§65 又举 Account→Order→Position→Portfolio 且禁止反向交叉；跨用例事务边界与一致锁顺序尚未明确，不自行选一套覆盖另一套。
+- 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+
+### COM-095 调查数据库慢查询、锁和维护压力
+
+用途：通过安全证据判断延迟来自连接、查询、事务、WAL、vacuum 或资源负载。
+
+- V1 来源：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §37–54/67–68/101–117/134–137/166–177/221–223/231/355–358，L852–1087、L1239–1259、L1681–1881、L2127–2170、L2536–2734、L3298–3342、L3430–3445、L5056–5107。
+- 原文归属与关联：跨模块数据库诊断，COM-046 提供共用安全遥测、COM-078 容量、COM-096 计划对照。
+- 原文性质与限制：V1 按稳定 operationId/workload 查询分位延迟（若有）、超时、行数、慢证据、锁等待与 deadlock、长事务／idle transaction、临时文件、autovacuum／dead tuples／bloat 和 WAL；保留关联 ID 而无敏感 literal。生产 autovacuum 保持开启，例外须明确替代方案；不能观察到 bloat 就自动 VACUUM FULL。慢一次不必成事故，按频率／关键性／年龄和 12D 政策判断；DB health 不是 Live readiness。没有任意 SQL/EXPLAIN／kill connection／pg_cancel_backend API，只能取消自身超时 statement。
+- 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+
+### COM-096 核对关键查询索引及执行计划退化
+
+用途：查清关键查询依赖哪些索引，以及版本变化后是否出现有证据的性能退化。
+
+- V1 来源：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §81–100/230–234/253–259/274–278/339–350，L1416–1677、L3415–3470、L3731–3832、L4216–4315、L4856–5004。
+- 原文归属与关联：跨模块查询正确性与发布证据支撑，COM-095 提供慢查询，COM-099 索引候选、12E 发布完整关联待查。
+- 原文性质与限制：V1 维护索引需求／状态／所支持操作及理由，检查关键索引、幂等唯一约束、重复候选和写入／WAL／空间代价；不所有字段建索引。计划仅采集已注册操作并绑定 schema/DB 版本与 dataset profile，比较 PASS/WARNING/FAIL/INDETERMINATE，重视意外无界扫描／缺索引／基数爆炸／spill，不能以 raw planner cost 或固定节点名作绝对结论。生产默认禁 EXPLAIN ANALYZE，优先不执行的计划与安全统计，pg_stat_statements 可选不当正确性依赖；足够规模 synthetic 性能验证是旧规格要求，本轮未执行。分区不强制，未来月度行情等候选须正式变更，不因本点自动实施。
+- 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+
+### COM-097 配置容量阈值并按压力请求保护
+
+用途：用可追溯政策判定容量风险，并逐级限制非关键负载。
+
+- V1 来源：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §121–142/235–239/366，L1940–2246、L3474–3558、L5188–5195。
+- 原文归属与关联：跨模块容量政策；COM-078 测量预测、COM-087/094 资源准入；12D/10D 提供正式限制权威。
+- 原文性质与限制：V1 阈值／最少样本／预测窗口／保护政策配置化，绝对空间与百分比同时评价，ACTIVE policy 不改写，Human 经 12G ConfigChangeSet 新版本；server 设置走 12E ChangeRequest，详细流程尚待原专项。WARNING 告警／review；HIGH 先 throttle/pause 研究／维护并挡新重实验回测；CRITICAL 继续减负，只有持久化安全受威胁才请求 ENTRY_BLOCK，不能保证执行正确时才可能更强 EXECUTION_HALT。12J 发事实／建议／安全信号，不直接改 Live；尽量保留订单恢复／对账，不强卖仓位，容量恢复不自动 ReArm。
+- 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+
+### COM-098 依据容量证据准备数据库维护或扩容计划
+
+用途：在执行可能锁表、改写或占用大量空间的维护前记录影响与恢复安排。
+
+- V1 来源：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §105/108–113/178–200/239–244/253–265/355–358/367，L1727–1735、L1765–1836、L2738–3022、L3545–3631、L3731–3915、L5056–5107、L5200–5217。
+- 原文归属与关联：跨模块 DatabaseMaintenancePlan，关联 COM-078 容量与 COM-096/099 索引，执行走 12E Change/Flyway；12C 灾备、12F 留存详文仍待查。
+- 原文性质与限制：V1 计划绑定目标对象、原因、锁／WAL／存储影响、前置、回退或恢复计划及 ChangeRequest，批准后不可变；routine vacuum 依正常 autovacuum，手动须证据，VACUUM FULL/大 REINDEX/索引构建等需明确维护计划。评估临时空间、WAL、连接、DDL 等锁和备份新鲜度，迁移锁等不到就中止，不长期阻塞 Live；purge 有界且看 WAL 压力，备份 staging／还原／RTO/RPO 都进容量评估。服务器调优不由应用 ALTER SYSTEM，索引以 Flyway 为准，紧急 DDL 仍需 Human/Incident/Change 和事后迁移对齐；无自动扩容／回滚／Web 维护按钮，界面进入 Change 或 Runbook。具体批准／执行生命周期未在此臆造，仍待 12E。
+- 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+
+### COM-099 审查有证据的索引优化候选
+
+用途：权衡查询收益与写入、WAL、空间成本，再决定候选是否形成正式迁移。
+
+- V1 来源：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §81–88/226–228/244–247/351，L1416–1535、L3372–3394、L3626–3674、L5009–5018。
+- 原文归属与关联：跨模块 IndexCandidateEvidence；COM-096 检查需求和计划，COM-098 正式维护，AI 仅建议。
+- 原文性质与限制：V1 候选绑定 operationIds／慢证据／定义／预期收益／写成本／空间估计及 PROPOSED/REVIEWED/REJECTED/MATERIALIZED_AS_MIGRATION。自动遥测或 AI 最多形成候选，Human/工程审阅后才走 Flyway；删索引先证明没有必需操作依赖，不自动 materialize 或创建索引。本点是旧方案能力提取，本轮未批准任何索引变更。
+- 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+
+### COM-100 在缓存失效后有界重建并保持事实正确
+
+用途：缓存丢失或逐出时从权威存储恢复加速数据，同时避免集中回源压垮数据库。
+
+- V1 来源：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §201–219/229/314–319/360，L3027–3280、L3399–3410、L4559–4591、L5122–5131。
+- 原文归属与关联：跨模块 Redis／缓存支撑；COM-078 观察、COM-087/094 回源保护，业务事实始终原模块 PostgreSQL。
+- 原文性质与限制：V1 Redis 可重建，只是缓存／临时投影；不能承载订单、成交、仓位、预留、风险、持久 Job、API 幂等、配置或审计唯一真值。业务提交后失效／更新失败可最终重建，不回滚权威事务，金融事实不能采用 write-behind。显式 TTL/生命周期及 key 总量限制、内存／逐出政策验证；回源重建有界，可用 single-flight/适当 jitter TTL，不依赖这些保证业务正确。Redis 故障能从 PostgreSQL 继续时降级，回源压力先节流研究／维护；应用不 CONFIG SET 自动改逐出政策，丢失演练只是 12C/10F 关联要求，本轮未运行。
+- 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+
 ## 待核实与讨论记录
 
 14C 操作为 COM-004–024，14F 的版本／信号／决策操作为 COM-025–031，晋升仍待 evolution。14D 已全文读取：资金／仓位 COM-032–035、意图／请求／因果链 COM-036–038、订单／Fill 与恢复／取消 COM-039–042，Paper 上下文 COM-043；共用表单、筛选、显示、同步、可访问性与保护合并原编号。10C/D 的通道、时间、凭据、运行控制观察与个人记录为 COM-044–048；业务控制不在此复制。14D 风险预留／快照／保护已对照 10E（POR-028–040、COM-049/050）；账户／对账已对应 ACC-001–013；完整性还需 12O 核实，Job 已由 12H 补核，不能用已读全文冒充关联完成。14D §417 不提供全账户订单／成交 CSV 导出，和 COM-021 可选视图元数据导出分开。多人角色权限按 DIR-001 排除（含 10E §204/267–273），个人操作保护继续保留。15M L1–6746 已全文对照，COM-053–061 及既有保护／观察编号承接相关能力；原文初始规则 ID 不作为本树编号。15N 已全文对应既有交易观察／保护并新增 COM-062；12A/B/M/O、完整前端、配置、备份恢复、安全、运行诊断、验收和本地启动仍未完成。
 
 14B 已全文对应 COM-063/064、上述共用操作与既有模块观察。其 §70 Clock 状态示例仍需 12M 核对，§117 信号状态已与 04C 对上，§119 决定例子按 04E 正式类型适配；不将显示标签扩成领域功能。首页平台、Job、发布及治理摘要不代表这些完整专项已提取。
 
-14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker 已补 COM-085–093 与既有点；12J 容量、12C/E/F/G 及其他正式专项仍有实质缺口。
+14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker 已补 COM-085–093 与既有点；12J 容量／性能／缓存已补 COM-094–100 与既有点；12C/E/F/G 及其他正式专项仍有实质缺口。
 
 本轮只有原文提取，没有用户逐点讨论结果。准备工作继续按 STATE；首卡须等前四步可核验完成后再呈现。
