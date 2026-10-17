@@ -1100,6 +1100,8 @@
 - 12O 指南补核：财务差异、订单／Fill、预留孤儿、修复及灾后完整性均沿已有 Runbook 入口，强调权威来源／修订、先恢复再有类型修复和独立 ReArm；不生成或执行原文要求的指南脚本。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §326–332，L4867–4987。
 - 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §160–167，L2291–2397。上线所需startup/shutdown、断流、UNKNOWN、对账／shortfall／external activity、kill/ReArm/managed cancel、DB/Redis/crash、risk/Champion、credential/backup/release rollback指南须绑定release；关键演练与个人操作能力见COM-171，不照搬备岗与多人角色要求。
 
+- 15S实施对照：[15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) §290–292，L4818–4859。UI不可用时另有authenticated CLI/HTTP的有类型、留审计安全路径；不是浏览器执行任意shell，也不允许直接改DB来enable。极端DB break-glass仍需独立正式流程，不把本入口升级为通用管理终端。
+
 ## 观测政策、事故登记与后续事项
 
 ### COM-080 设置并保存可靠性目标版本
@@ -2151,6 +2153,8 @@
 - 原文性质与限制：V1在隔离mock/fault-injection/Testnet或production-like环境记录UNKNOWN同ID查询且保留预算、断流补Fill、重复／乱序、kill-vs-submit、ReArm拒绝过期证据、托管撤单竞态、并发限额、crash points与DB/Redis重启；不重复经济效果、不fake close、无SellAll。备份必须实际restore核counts/hashes/Flyway/关键交易事实并比较配置RPO/RTO，不能只证明文件存在；发布回退需schema兼容或已演练restore停机方案。HIGH/CRITICAL告警实际触发并核路由／去重／恢复；关键Runbook与个人识别UNKNOWN／限制执行／按证据ReArm的操作要留演练证据，阅读文档不等通过。旧primary/backup operator与多人LIVE_ADMIN/VIEWER安排已排除，不自动去掉个人恢复能力。这里仅提取，未运行演练。
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
 
+- 15S实施对照：[15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) §26–58/206–213，L779–1261、L3307–3415。UNKNOWN/恢复破坏性场景在fake/Testnet/隔离环境，生产只验证接线与不发单dry-run，不能故意制造真实资金结果不明。备份实际restore与告警实际可达个人渠道、Runbook操作演练都有证据；旧多人协作排除不取消个人可操作性，模拟演练通过不等真实投产通过。
+
 ### COM-172 为具体环境与证据作出可失效的个人上线许可
 
 用途：防止旧验收或别的账户版本被用来放行当前真实执行。
@@ -2171,6 +2175,8 @@
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
 - 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §115–116/221/335–336，L1970–1999、L3501–3522、L5218–5241。12P要求初期保守资金由既有RiskPolicy／StrategyConfig／capital配置表达，拒绝隐藏launch-only规则，§221将渐进ramp列未来；10F却明确至少两stage及额外LaunchStageRiskCap。可分离阶段治理与限额来源，但两层正式对接原文未全，保留差异，不自动取消分阶段或另造第二风控。
 
+- 15S实施对照：[15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) §79–104/163–172，L1574–1918、L2775–2871。仍明确至少两stage，Stage1通常严格小于既有RiskPolicy；只有Human证明原policy已经最小才允许例外。四类cap取min、不写第二套资金事实；扩容依运行证据与个人批准，非盈利自动加额。12P渐进ramp列未来的差异仍在；stage更新和并发资金预留的正式原子接线未补全。
+
 ### COM-174 核对当前条件后人工启用或扩大上线阶段
 
 用途：每次扩大真实执行能力前复核运行稳定性与当前限制。
@@ -2190,6 +2196,8 @@
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
 - 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §125–140/292–294/330/412，L2139–2375、L4639–4678、L5156–5167、L6186–6191。12P策略化异常至少ENTRY_BLOCK，严重时HALT/quarantine，自动只能收紧、现存订单继续事实恢复；若执行可信可安全管理原仓位，不默认cancel-all或强卖。abort留exact原因、证据与控制结果，关联Incident/Postmortem；发布回退归12E，restore归12C，均不自动恢复Live，任何abort后旧批准不可复用，需新review。10F默认Guard BLOCKED与这里保留安全退出条件的对接未完整，不能据此绕Guard。
 
+- 15S实施对照：[15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) §146–162，L2534–2774。15S将Guard BLOCKED限定为safe/appropriate且交正式规则决定，并建议已有仓位通常EXIT_ONLY；比10F默认全部BLOCKED更有条件，但仍没有精确列出Guard与允许exit的组合表。abort保留订单/仓位/UNKNOWN并按既有恢复，rollback可NO/APP/FORWARD_FIX/RESTORE/HOLD，不能自动强卖或必然回退；恢复后旧readiness/approval/preflight不复用。
+
 ### COM-176 重点观察首单、首笔往返与上线稳定窗口
 
 用途：核实真实成交和账务链一致后，再判断是否具备扩大阶段的运行条件。
@@ -2199,6 +2207,8 @@
 - 原文性质与限制：V1首真实order仍过全部正常gate、UI/告警加强观察；首Fill核order/quantity/price/commission/Position/Portfolio/exchange balance/reconciliation，首完整entry/exit核PnL/cost/fee/capital release。稳定窗口跟踪UNKNOWN、reject、对账／断流／Fill lag、风险拒绝、capital drift、fee valuation、告警与个人干预；HIGH/CRITICAL须ack且无未解critical才可advance。首单成功不免minimum duration和已配置最少交易数，收益仅参考；不把一次成功扩大成全面恢复验收。
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
 - 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §109–124/245–251/287–291/339–345，L1876–2138、L3807–3905、L4557–4638、L5258–5340。12P强制有policy规定最小／最大时长及采样点的观察窗口，分钟示例非固定数；轻量typed健康／异常证据cover核心源，ACTIVE/HEALTHY/DEGRADED/ABORT_REQUIRED/COMPLETED独立显示。没有自然信号不强制交易，可按policy以FIRST_LIVE_TRADE_PENDING完成观察，之后首单仍补证据；与10F已配置最少完成交易数的条件需区别适用。UNKNOWN首单立刻禁入并正常恢复，不第二次提交；首Fill核实际费用／账务。正常亏损不等技术上线失败，盈利不等技术成功或自动扩容。
+
+- 15S实施对照：[15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) §130–145/163–180/263–264，L2265–2533、L2775–2973、L4329–4365。首单未自然发生不算失败、不制造订单；政策明确首单证据是完成前必需还是后续阶段补齐，已配置minCompletedTrades仍须满足。由此区分12P FIRST_LIVE_TRADE_PENDING与10F可选最少交易数的适用条件，不能概括为无首单一律完成或一律失败。真正Fill/往返发生后仍核账务/费用/对账，不用Testnet冒充。
 
 ## 当前投产就绪与上线治理
 
@@ -2277,6 +2287,8 @@
 - 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §162–178/189–191，L2497–2685、L2802–2823。backend GoLiveCapabilities决定可批准／Arm／Enable与blockers，提交时再核freshness/acceptance/restriction/Guard/risk/account/config；Guard独立步骤、restriction非NONE阻断，解除只能导航安全页。12P明确先Arm再Enable，14J“如果规定”不是可省略Arm；不得合并部署+上线或批准+启用。
 
+- 15S实施对照：[15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) §105–129/282–286，L1919–2264、L4675–4778。15S§111允许初始DISABLED或计划允许的EXIT_ONLY，§117–118支持EXIT_ONLY再个人ENABLED；§282清单仍写DISABLED，12P初态与10F过渡的适用条件须统一。§111要求初始Stage1 cap已active，§284却按preflight PASS后activate cap叙述；计划内cap/Guard变化对已批准context及preflight失效的顺序没有完整契约。正常cap→ARM并回读→再核→Live并回读→观察，超时查询同命令事实、崩溃不自动enable；不得据此补造10F flag/authorization消费映射。
+
 ### COM-185 依据稳定观察证据完成上线并保留后续事项
 
 用途：明确何时结束特别观察，同时保留尚未关闭的运行问题。
@@ -2285,6 +2297,8 @@
 - 原文归属与关联：LaunchCompletion／GoLiveReport；COM-176观察、COM-084后续事项、COM-175中止。
 - 原文性质与限制：V1观察充分且无未解critical异常才STABILIZED后完成，首次建议个人确认；后续可由SYSTEM提出／Human确认依policy。保存不可变final health、异常／非阻断待办、actor与依据，完成不清限制、不提高risk或加品种、不改变策略。Readiness／GoLive报告可导出Markdown/JSON和hash证据包，含批准／preflight／步骤／观察／首单（如有）／abort／完成，不含秘密，权威仍DB，长期RELEASE_CHANGE_AUDIT保留依COM-127而非随意硬删。重启后须重新建立观察证据；后续事项不能藏blocking问题，自由备注不是决策覆盖。
 - 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+- 15S实施对照：[15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) §173–180/293–299，L2872–2973、L4860–5824。完成要求实际生产观察及政策要求的证据；旧M16 implementation-ready可以成立但必须明记actual drill NOT_RUN、INITIAL_PRODUCTION_OPERATIONAL=NO。没发生首单/Fill不能伪造，未实际GoLive不能用测试或文档完整自报投产成功。完成依policy的Human确认，不解除限制或扩风险。
 
 ## 网络与安全基线支撑
 
