@@ -3,7 +3,7 @@
 ## 当前任务与授权
 
 - 模式：DOCS_ONLY；仓库 `/home/pt-asky/ai/qsp`，`ddqqbb/qsp`，分支 `docs/replan`。
-- 当前工作：按 GOV-004 执行目录重整、V1 功能树与逐点讨论机制准备；正在第 3 步；market、strategy 核心及关联界面、portfolio 资金／独立仓位／盈亏、strategy 退出与 trading 意图／准入／订单／成交／费用与 Paper 会话／模拟执行、Live 下单／通道／恢复及运行控制、Live 风险政策与资金保护、account 账户／对账／就绪已落盘，整体仍部分完成。
+- 当前工作：按 GOV-004 执行目录重整、V1 功能树与逐点讨论机制准备；正在第 3 步；market、strategy 核心及关联界面、portfolio 资金／独立仓位／盈亏、strategy 退出与 trading 意图／准入／订单／成交／费用与 Paper 会话／模拟执行、Live 下单／通道／恢复及运行控制、Live 风险政策与资金保护、account 账户／对账／就绪及 15M 已读部分相关共性保护已落盘，整体仍部分完成。
 - 产品方向：DIR-001 有效；D00 保持 D00_ACCEPTED。建树不等于批准功能，具体去留未确认。
 - BASE_SHA：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；起始本地与远端 main：`65506f5076deb305ad99a45ed2850a44007681ea`。
 - 起始核验：origin fetch/push 均为 `git@github.com:ddqqbb/qsp.git`；分支与远端一致、工作区和暂存区干净，无进行中的 Git 操作或额外 worktree。普通远端查询受系统 SSH 配置权限限制，经工具权限审查后正常查询成功。
@@ -12,12 +12,12 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 40 点、[trading](workspace/modules/trading.md) 58 点、[account](workspace/modules/account.md) 13 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 52 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 27 份全文、14 份部分、58 份未读。账户／交易完整运行页面与旧实施、全局关联、其余 6 模块、完整共性能力和第 4 步全局交叉检查仍未完成。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 40 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 13 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 58 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 27 份全文、15 份部分、57 份未读。账户／交易完整运行页面与旧实施、全局关联、其余 6 模块、完整共性能力和第 4 步全局交叉检查仍未完成。
 - 本次接续核验：本地 HEAD、origin/docs/replan 和实际远端均为 `79982e6b3be3cc6af7c72d0e98f5dc4b19a37460`；仓库、origin 和分支符合预期，工作区／暂存区干净，无进行中的 Git 操作或额外 worktree，main 未变。没有发现未知提交或并发改动；这是本次实际核对，不新增“所有恢复场景通过”的结论。
-- 最近已发布：Live 风险政策／资金保护组 `24ef71acac1c216db057b78f4df5d0ff1547ddfe`，6 个变更路径按远端提交回读，工作区当时干净，main 未变。
-- 下一步：旧实施 15M L1（M10 Live Safety Foundation，6746 行，本轮未读），再接 15N L1（6761 行）及 14B/I 页面。10B 已全文并提取，不机械重读；按必要关联复查已有功能稿。
-- 本次保存：account 账户事实／对账／就绪功能组检查点，累计 260 个讨论定位点。第 3 步仍有其余 6 模块、完整运行页面／旧实施和共性缺口，第 4 步全局检查未完成，第 5 步首卡未准备或呈现；未确认功能去留。
+- 最近已发布：account 账户／对账／就绪组 `ddc462893ac3e88a987638936a532ca20cebefe6`，7 个变更路径按远端提交回读，工作区当时干净，main 未变。
+- 下一步：15M **L2911，§168 M10-W08 — LiveRiskPolicy**；本轮已读 L1–2910，余文 L2911–6746 未读，接着 15N L1（6761 行）与 14B/I 完整运行页面。10B/E 全文和 15M 已读组不机械重读，必要关联可复查。
+- 本次保存：按上下文容量保存 15M 身份／凭据／账户／控制／最终屏障／时钟组的部分完成检查点，累计 267 点。尚未完成 15M 全文或其验收对照；剩余 6 模块、完整共性和跨模块关联有缺口，第 4 步全局检查未完成，第 5 步首卡未生成。快照 hash 唯一性、Fill identity、费用 fallback 及完整认证／凭据／时钟基础专项仍待核；无新功能批准。
 - 剩余授权：按 WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须逐项再申请。允许路径见 GOV-004。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
