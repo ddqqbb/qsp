@@ -164,6 +164,7 @@
 - 原文归属与关联：portfolio 提供只读事实；[strategy](strategy.md) STR-010/016/020 负责旧版本持续运行和逐仓决定。
 - 性质与限制：V1 明确；常规评估 OPEN／DEEP_HOLD，PENDING_EXIT 不重复 SELL，PENDING_ENTRY 不退出。旧版本有持仓仍须可查询、解析指标和信号，不把“当前 Champion”作为唯一可管理版本；禁止红信号直接卖全部余额。
 - 证据：已核实并与已有 strategy 编号互引。讨论：未讨论。
+- 10A关联：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §115–119/126–130，L2153–2218、L2310–2383。切换／回退不迁仓、不强平或重置Portfolio／realizedPnL／availableCapital；多代旧仓及pending exit/已准入entry可并存，活动名额仍含当前全部active positions，不能给新Champion凭空新资金。
 
 #### POR-017 计算并保护活动仓位名额
 
