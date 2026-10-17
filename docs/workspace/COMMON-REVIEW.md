@@ -1420,6 +1420,8 @@
 - 12N供应链核心补核：[12N](../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) §1–3/33–73/118–130/166–187/209–221/226–236，L27–275、L715–1244、L1793–1981、L2446–2734、L3018–3181、L3233–3389。12N完整BuildInputManifest绑定clean source/descriptor/lock/Dockerfile/config/生成器输入输出及base/toolchain/env，jOOQ绑Flyway schema、OpenAPI绑spec hash；构建UTC/locale固定，工具/CI action/runner可固定则immutable，不可完全固定则明确兼容限制。每次rebuild新buildId，即使同commit/同digest；digest相同仅字节相同，不是同Release批准。构建一次测试后晋级exact bytes；环境运行配置外置，前端若必须env build-time配置则不同digest分别测试治理。production approved CI-only、Human local不能正式发布是V1原限制，和DIR-001个人本地的实际工具适用性仍待讨论，不假定必须云平台或已批准排除本地构建。详细复现COM-238、跨registry晋级COM-239；startup仅safe summary，详细provenance受个人认证保护，不需另部署runtime agent。
 - 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §6–16/48–61/235–245/246–255，L406–584、L980–1130、L3122–3248、L3249–3365。FrontendBuildIdentity绑定exact source/tree/toolchain/lock与bundleManifest/entry/CSS digest，runtime嵌入安全build/source/hash/loadedAt；同commit不等same build。machine-readable manifest为assets/chunks/relations/sizes/hashes，不含source/secret/private path；bundle report含gzip/可选brotli、dependency贡献/baseline差异但不替SBOM。production dist无dev mock/failpoint/auth controls，frozen统一lock、受控source-map；此排除仍未解释13B frontend同exact产物验收的failpoint机制，不假已解。新frontend digest和browser/perf policy变更须重核证据适用，依赖/框架升级同时核bundle/安全/a11y/浏览器。
 
+- 15C构建基线关联：[15C](../V1.0/QSP-15C-M0-Repository-Bootstrap与Build-Baseline-Execution-Spec-v1.0.md) §140–175，L2281–2807；§263–267，L3999–4061。本地开发可真实标DIRTY或UNKNOWN，不捏造SHA，也不把其当正式生产Release；无app image时无须虚构image digest。稳定输入身份hash与每次构建实例分开：原建议BuildInstanceId / ReproducibleBuildKey，或规范化／排除volatile builtAt后求稳定input hash；与12N每次rebuild新buildId并不相互替代。相同输入hash不证明exact bytes相同，复现比较仍见COM-238。M0报告不是正式Release Evidence Pack，技术版本与旧实施阶段不在本轮采纳或执行。
+
 ### COM-110 验证并批准发布候选进入目标环境
 
 用途：把确切产物与测试、安全及迁移证据绑定后，明确是否允许进入部署流程。
@@ -2921,3 +2923,15 @@
 - 原文归属与关联：BrowserSupportPolicy/ClientCapabilityView；COM-192 API兼容、COM-245版本、COM-023设备/a11y、COM-236验证证据独立。
 - 原文性质与限制：V1版本化policy建议Tier A Chrome/Edge current+previous stable major、Tier B Firefox同类及supported macOS Safari current+previous，具体版本每release解析记录而非本轮推荐。IE/EdgeHTML/过旧WebView为原不支持，mobile只best-effort读取非critical承诺，个人支持范围未裁决。feature检测优先，UA只支持诊断，SUPPORTED/DEGRADED/UNSUPPORTED/UNKNOWN；缺非关键展示可降级，secure-random/必要SSE/fetch等关键能力缺则影响范围内critical UI禁用且解释，浏览器能力不是身份权限、后台照常校验。crypto.randomUUID需支持policy或getRandomValues安全fallback，禁Math.random幂等key。展示engine/version/features/兼容/blockers/安全只读与allowlisted帮助，无fingerprint或自动升级。required Chromium/Firefox/WebKit关键旅程证据不等真实厂商认证；若声明Safari/实际Edge支持则需相应真实browser smoke，完整政策/实际测试尚未执行。
 - 证据：14Q L1–6156全文已读；前端系列除14A剩余部分外已核，工程实施材料及全局未完。讨论：未讨论。
+
+## 本地开发与验证环境（15C）
+
+### COM-247 准备并启动本地开发或验证环境
+
+用途：从干净检出核对工具链并启动隔离依赖，使构建、验证和停止过程可复现。
+
+- V1 来源：[15C](../V1.0/QSP-15C-M0-Repository-Bootstrap与Build-Baseline-Execution-Spec-v1.0.md) §87–139/196–205/223–245/289–302/303–337/344–346/360–361，L1561–2280、L3241–3377、L3545–3808、L4279–4399、L4400–4764、L4945–5050、L5399–5680；固定来源沿本稿BASE_SHA。
+- 原文归属与关联：M0工程支撑，非新业务模块。配置COM-101、网络／凭据COM-057/186、构建COM-109、正式部署COM-115、隔离验收COM-206/208分别为主记录。
+- 原文性质与限制：V1明确开发／测试用途；原固定版本、wrapper、lock及显式依赖镜像提供可复现基础，检测工具缺失后报告，不自动安装或运行远程安装脚本。Compose提供PostgreSQL/Redis，应用可在host运行，按项目隔离名称／端口／volume；示例无真实凭据，默认本地入口，按infra→backend→frontend启动并验证实际健康。普通stop/down保留数据，down -v单独标明删除开发数据，不触及生产资源。Testcontainers测试独立于手工Compose，不能用H2代替数据库语义；验证fail-fast且失败返回非零，不隐藏重试。启动失败清理本次拥有的进程，不能留下孤儿进程／占用端口或删除别人资源。
+- 适用边界：health UP／Backend Reachable只是进程／连接事实，不等Live Ready；数据库缺失选择失败或显式降级须记录实际基线，Redis不可成为金融事实权威。CI与local依赖失败可ENV_BLOCKED，NOT RUN不算PASS。源码M0分期和默认禁Live不是DIR-001产品延期；是否形成个人实际使用的安装／启动入口及具体方式须结合00/01/02与COM-115讨论，15C没有规定生产一键安装功能，不据此新增建议或执行启动。
+- 证据：15C L1–5680全文；仅文档提取，工具链、构建、容器、测试和网络连接均未执行。讨论：未讨论。
