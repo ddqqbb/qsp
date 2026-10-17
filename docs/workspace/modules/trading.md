@@ -582,6 +582,7 @@
 
 - 风险恢复：[10E](../../V1.0/QSP-10E-Live-Risk-Limits与Capital-Protection-v1.0.md) §173–186/274–277（L2645–2837、L3954–3999）复用本命令；POR-040 提供风险原因和恢复证据，跨日、政策放宽及指标恢复均不自动清除既有锁定。
 - 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §100–113/302–308/317–322，L1694–1879、L3889–3969、L4040–4100。放宽review含cause与fresh Risk/reconciliation/clock/market/integrity/incident/UNKNOWN及exact revision，capability false解释blocker，个人确认后只改变明确restriction、Live/Guard/risk activation独立。14E要求no conflicting active cause并用成为NONE举例，10D可逐级／按原因放宽；全解除与部分降级能力如何映射仍未完整，不能让一个UI按钮抹掉其他原因。
+- 12P关联：[12P](../../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §125–140/385–388，L2139–2375、L5862–5928。post-incident还需事故恢复依据、clear资格与原因／减损证据，RESOLVED不等Live enabled，abort必须新readiness与新批准；仅按10D正式命令放宽，不让Go-Live自建clear路径。
 
 #### TRD-055 显式开始与结束实盘维护限制
 
@@ -642,6 +643,7 @@
 
 - 12C 灾备关联：[12C](../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) §113–118/161–166/227–233，L1751–1835、L2368–2431、L3168–3256。RECOVERY_MODE 阻生产 submit/cancel，12C 的 DISARMED 与已有 canonical BLOCKED 按别名区别；PostRestoreExecutionBarrier 是还原流程屏障，VERIFIED/RELEASED 不自动 arm 或 enable。普通投产身份与状态适配仍待 10F，灾后不自动撤单。
 - 10F关联：[10F](../../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §102–110/246–256/387–390，L1557–1649、L3497–3626、L4661–4721。10F正式上线授权见COM-172，Guard持久BLOCKED/ARMED与启动本地fail-safe共同保护；BLOCK立即，ARM要求当前ACTIVE授权、startup clear及无限制，所有gate为AND，缓存不确定BLOCK，不在submit网络调用验收。§255允许Stage1激活后授权CONSUMED，和后续ARM的ACTIVE要求衔接不完整；10F abort BLOCKED与EXIT_ONLY继续管理持仓的差异见COM-175，不能自行豁免。
+- 12P关联：[12P](../../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §98–108/304–305/406–415，L1683–1875、L4800–4824、L6118–6231。12P明确生产Guard应持久化，重启需查状态并重新核验而不自动启Live；与10F进程safe默认共同解释，不能凭持久ARMED绕启动防护。Guard变化的context失效与计划内arm衔接缺口见COM-182；10F消费授权问题仍在。
 
 ## C. 关系与待核实项
 

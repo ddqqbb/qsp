@@ -603,6 +603,7 @@
 
 - 14L 记录补核：高风险数据命令保留可信 Actor、目标、plan/manifest hash、政策、修订、原因与实际结果；不把存储凭据、加密密钥或原始个人数据塞审计。沿既有记录入口，不建第二套业务权威。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §233–234，L3677–3725。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §133–138/266–269/357–362，L2073–2153、L3517–3554、L4438–4505。安全timeline来自真实domain/application/audit，保留effective/initiator、reason、old/new及evidence；SYSTEM自动收紧明确来源，AI建议不能冒充执行actor，后台写审计而非客户端伪造。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §171–176/307–308/361，L2851–2943、L4837–4856、L5574–5579。治理动作保留real actor、exact hashes、旧新状态与关联，关键Human审计写失败禁止放行，修正追加不重写。持久化只存治理绑定不复制Order/Fill/Portfolio权威事实。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -621,6 +622,7 @@
 
 - 12O 安全关联：critical 或政策指定的不确定性要立即在本地阻新 entry，再关联 12D 事故与 10D 限制，不能只等异步消费者。默认 ENTRY_BLOCK；不能可信确定订单／仓位／资金时是否 EXECUTION_HALT 由 10D 政策决定，可信减仓可保留，不自动生成 SELL。扫描不阻事实接收／恢复／对账；finding 条件消失仍锁存到单独 ReArm。DataIntegrity 健康不等同 DB 健康／账户对账／Live 就绪。启动、部署迁移、还原、导入和投产须相应新鲜定向证据，10F 全文关联尚缺。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §137–153/241–246/334–339，L2440–2659、L3883–3973、L5136–5233。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §1–7/70–138/171–185/266–308/313–322，L42–411、L1290–2153、L2508–2669、L3517–3969、L4014–4100。正式运行页整合exact环境／账户／release/schema/config/Champion/risk及各安全来源、cause/latch、来源时间与真实timeline；验收历史和动态readiness分开。所有active/recovered/unknown causes显示，不自行猜primary cause，恢复不等解除。收紧动作集中本页，明确禁入场／停执行／禁Live，快速但有reason与确认；放宽用专用review列新鲜Risk/对账/Clock/Market/Integrity/Incident/UNKNOWN及预期结果，后台capability与最终复核决定。提交成功以权威新revision为准，202不等动作已完成；不提供Reset/Force Clear或清限制+启Live。正式动作语义沿TRD-049–054，Go-Live/Arm导航独立（12P待全文）；可一次导航到安全页，不在每个风险／对账页复制按钮。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §177–191/393–396，L2944–3154、L5970–6008。readiness/plan/preflight/观察各有可导航事实，风险／限制页继续保留Guard/Live/Restriction分栏；启用导航到COM-181–184，审查后变化页展示旧新context，不在安全页提供盲目Force Enable或总分放行。
 
 ## 风险观察与政策审阅
 
@@ -1037,6 +1039,7 @@
 - 证据：12D 全文及 14I 相关界面已核实，测试／验收仅作原文对照，未做运行验证。讨论：未讨论。
 
 - 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §297–299（L4316–4344）通知可有界重试但保留通知幂等／去重；provider 若支持幂等应使用，不能把通知投递的可重复语义扩到交易副作用。通知死信不影响原事故存在。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §198–205/365–367，L3233–3332、L5616–5655。批准／preflight失败／实际启用／critical异常／abort／完成通知沿既有通道，通知失败不回滚治理事实但告警；若policy要求上线沟通且所有通道不可用可阻断初次上线，保留个人可达用途，不恢复组织沟通分工。
 
 ### COM-084 跟踪事故复盘后续改进事项
 
@@ -1057,6 +1060,7 @@
 - 原文归属与关联：跨模块任务基础支撑；COM-073 是观察入口，原模块负责业务结果／幂等，TRD-016/021/023/042 保持交易副作用规则。
 - 原文性质与限制：V1 明确注册类型、typed/versioned/bounded 载荷与允许 producer，经校验／幂等后入 PostgreSQL 持久队列，Redis 只提示。after-commit 事件重复只产生一项逻辑工作，调度／claim／完成短事务且无网络；至少一次交付假定下，lease/fencing 防旧 worker 写任务完成，领域写仍独立幂等／乐观锁。handler 已提交业务而 Job 完成写失败可被再次调用，不能重复经济效果；不承诺 exactly-once。定义未知或 schema 不支持 fail-closed；没有任意用户 job／SQL／shell。
 - 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §192–197/316–317，L3155–3232、L4987–5003。证据刷新与观察采样以持久jobs有界执行，execution+samplePoint幂等；operational轻任务不饿死交易，不每秒全库完整性扫，12H资源类别与12J预算保持权威。
 
 ### COM-086 发现并补入遗漏的持久工作
 
@@ -1978,6 +1982,7 @@
 - 原文归属与关联：跨模块ProductionAcceptanceSnapshot；COM-101/105配置与漂移，COM-172授权引用，COM-153证据产物及COM-127/128保留政策。
 - 原文性质与限制：V1finalize重新核每类validFor/hash，新鲜度失效不能沿旧PASS；冻结semantic acceptanceHash及release/environment/config/migration和各域证据。新artifact（即使一行代码）或关键环境变化新Run；plan允许且未过期可复用既有证据但保存source/hash/expiry，最终snapshot新建。配置行为值冻结、只保存secret引用，live flags/凭据绑定/执行与恢复政策等重大变更新验收，小显示偏好可分类豁免。§102验收时双flag=false而§43将flag变化列为完整重验，向真实启用配置过渡的规则未完整给出；不擅自加豁免。正式验收与授权no-hard-delete对12F受控保留清理仍待全局协调。
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §1–8/264–268，L43–469、L4066–4114。12P正式引用已完成10F ProductionAcceptance，通过关联记录绑定readiness，不能修改旧不可变验收。验收通过不等当前就绪，更不等批准启用；动态后续证据独立记录。
 
 ### COM-170 在不下真实订单的情况下预演执行请求
 
@@ -2005,6 +2010,7 @@
 - 原文归属与关联：跨模块LaunchAuthorization；COM-169验收证据，TRD-059独立Guard与TRD-049运行意图，EVL-005策略晋升批准另行。
 - 原文性质与限制：V1只有PASS才可显式Human授权，精确绑定release/acceptance/environment/config/account/portfolio/Champion+revision/riskPolicy/launchPlan及expiry/hash，可ACTIVE/EXPIRED/REVOKED/CONSUMED。任一关键对象／blocking incident／required reconciliation改变使旧授权失效，Champion或风险变更新delta验收与授权；AI无此权力。首stage成功可CONSUMED而§251仍要求ACTIVE才能ARM，消费时序／后续重启re-arm没有完整衔接，保留缺口。准许上线不绕过正常准入、不默认满额，旧角色分工不继承。
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §88–108/419，L1545–1875、L6708–6948。12P新增exact GoLiveApproval及激活执行层见COM-182/184，仍要求保留10F边界，未明确消除本点CONSUMED与ARM需ACTIVE的矛盾；不假定两个approval只是别名。
 
 ### COM-173 配置分阶段上线计划与额外资金限额
 
@@ -2014,6 +2020,7 @@
 - 原文归属与关联：跨模块ProductionLaunchPlan/LaunchStageRiskCap；POR-028–040风险规则保持主记录，COM-174执行阶段。
 - 原文性质与限制：V1至少2stage，首stage显著收紧且不能直接全部允许资金；不硬编码三阶段或金额。计划明确caps、minimum duration、可选minimum completed trades、advance要求、rollback triggers及hash。cap可限active positions、单仓quote预算、总deployed capital、daily open notional，只收紧原ACTIVE风险，effectiveLimit=min(policy,cap)，不修改不可变风险政策。阶段PENDING/ACTIVE/COMPLETED/FAILED/CANCELLED；具体总资金口径及stage变更与并发预留原子边界仍需同POR规则精确对接，不产生第二套资金账。
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §115–116/221/335–336，L1970–1999、L3501–3522、L5218–5241。12P要求初期保守资金由既有RiskPolicy／StrategyConfig／capital配置表达，拒绝隐藏launch-only规则，§221将渐进ramp列未来；10F却明确至少两stage及额外LaunchStageRiskCap。可分离阶段治理与限额来源，但两层正式对接原文未全，保留差异，不自动取消分阶段或另造第二风控。
 
 ### COM-174 核对当前条件后人工启用或扩大上线阶段
 
@@ -2032,6 +2039,7 @@
 - 原文归属与关联：跨模块launch regression/abort；TRD-049/050/059最终权限，COM-069事故和COM-117发布回退独立。
 - 原文性质与限制：V1降cap或halt可自动／个人快速收紧，扩大只人工；关键gate失败abort，记录reason/stage/actor/Positions/Orders/UNKNOWN/control，不被复杂审批阻塞。默认DISABLED或EXIT_ONLY并Guard BLOCKED；已有仓位不删除／fake close，原文建议由operator据10D考虑EXIT_ONLY持续管理。但Guard BLOCKED拒绝全部mutation，怎样保持必要exit执行未完整说明；记录冲突，不凭此授权绕屏障或清仓。
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §125–140/292–294/330/412，L2139–2375、L4639–4678、L5156–5167、L6186–6191。12P策略化异常至少ENTRY_BLOCK，严重时HALT/quarantine，自动只能收紧、现存订单继续事实恢复；若执行可信可安全管理原仓位，不默认cancel-all或强卖。abort留exact原因、证据与控制结果，关联Incident/Postmortem；发布回退归12E，restore归12C，均不自动恢复Live，任何abort后旧批准不可复用，需新review。10F默认Guard BLOCKED与这里保留安全退出条件的对接未完整，不能据此绕Guard。
 
 ### COM-176 重点观察首单、首笔往返与上线稳定窗口
 
@@ -2041,3 +2049,87 @@
 - 原文归属与关联：跨模块上线监测；TRD订单／Fill、POR成本／PnL／资金释放、ACC对账保持各自权威，COM-067确认告警。
 - 原文性质与限制：V1首真实order仍过全部正常gate、UI/告警加强观察；首Fill核order/quantity/price/commission/Position/Portfolio/exchange balance/reconciliation，首完整entry/exit核PnL/cost/fee/capital release。稳定窗口跟踪UNKNOWN、reject、对账／断流／Fill lag、风险拒绝、capital drift、fee valuation、告警与个人干预；HIGH/CRITICAL须ack且无未解critical才可advance。首单成功不免minimum duration和已配置最少交易数，收益仅参考；不把一次成功扩大成全面恢复验收。
 - 证据：10F全文已读提取，与已有发布／恢复／交易及风险规则对应；14E及其余验收／全局关联仍待核。讨论：未讨论。
+- 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §109–124/245–251/287–291/339–345，L1876–2138、L3807–3905、L4557–4638、L5258–5340。12P强制有policy规定最小／最大时长及采样点的观察窗口，分钟示例非固定数；轻量typed健康／异常证据cover核心源，ACTIVE/HEALTHY/DEGRADED/ABORT_REQUIRED/COMPLETED独立显示。没有自然信号不强制交易，可按policy以FIRST_LIVE_TRADE_PENDING完成观察，之后首单仍补证据；与10F已配置最少完成交易数的条件需区别适用。UNKNOWN首单立刻禁入并正常恢复，不第二次提交；首Fill核实际费用／账务。正常亏损不等技术上线失败，盈利不等技术成功或自动扩容。
+
+## 当前投产就绪与上线治理
+
+### COM-177 配置版本化投产要求、适用性及新鲜度政策
+
+用途：使每次审查明确哪些证据必需、何时过期以及哪些条件不可例外。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §9–13/46–72/147–160/381–392，L470–562、L1044–1359、L2464–2668、L5818–5969。
+- 原文归属与关联：ReadinessRequirementCatalog／ProductionReadinessPolicy；COM-167是10F验收计划，本点是12P当前投产治理规则。
+- 原文性质与限制：V1目录逐类定义typed requirement、severity、blocking、freshness、compatibility与waivable，政策DRAFT/ACTIVE/RETIRED、ACTIVE不可变，放宽需个人明确原因与审计。首次Live全目录不缩减，常规重新部署可复用适用静态证据而不删安全类别；生产环境身份来自可信部署配置，不可套DEV/PAPER减配政策。覆盖产物／质量性能供应链／配置身份凭据／行情账户恢复／资金风险Champion／时钟完整性／DB容量缓存／备份灾备／观测事故／指南及个人可操作性。首次Kill/ReArm/UNKNOWN恢复/对账/还原核验/告警送达演练不可伪造或豁免；具体多人值班／分权按DIR-001排除，个人上线时可联系与有能力处理异常仍保留。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+### COM-178 收集当前上下文的就绪证据并呈现阻断项
+
+用途：让个人知道现在要启用的确切版本是否具备仍然适用的依据。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §14–28/37–40/147–160/177–184/319–324/358–361/393–399，L563–796、L908–968、L2464–2668、L2944–3056、L5010–5103、L5516–5579、L5970–6050。
+- 原文归属与关联：ProductionReadinessReview／ReadinessEvidenceSnapshot／Blocker；引用COM-169历史验收，COM-177政策和各模块权威read model。
+- 原文性质与限制：V1显式新review收集typed证据，固定release/deployment/artifact/config/schema/risk/Champion/account/environment/policy与hash；PASS/FAIL/INDETERMINATE/NOT_APPLICABLE和适用性／STALE分别显示，缺必需证据不可判，不能拿截图、绿色总分或自由备注代替机器可验证关键事实。静态产物证据可按兼容性复用，动态证据必须有效期；变化使旧批准失效，历史review不重开。阻断项OPEN/ACK/RECOVERED/RESOLVED/WAIVED区别保留，恢复不等消除。页面展示阻断、豁免、未知、证据时间、批准与当前context差异，可导出带refs/hash的ReadinessReport，DB记录仍权威。§358是跨对象总流程，不能合并成§28单Review枚举；§399并发示例SUPERSEDED不在原Review枚举，需适配。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+### COM-179 对精确就绪审查作出个人批准、拒绝或暂候决定
+
+用途：把人的投产判断和系统收集的事实分开保存。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §27–36/165–170/369–374/397–399，L763–907、L2732–2850、L5666–5749、L6009–6050。
+- 原文归属与关联：ReadinessDecision；COM-178提供冻结证据，COM-182为另一次Go-Live计划批准。
+- 原文性质与限制：V1只有Human可APPROVE/REJECT/HOLD，HOLD不伪装拒绝或批准；决定带reason、context/snapshot hash与来源并追加历史，一次仅有当前exact context批准。关键context变化并发批准须拒绝／失效，无中间假批准；人工确认仅适用于个人在场、沟通可用等不能自动核验事项，并绑定窗口期限，不能手填Clock/UNKNOWN/产物digest为正常。AI可整理建议、SYSTEM可集证据，均无批准权；多reviewer、部署者与批准者分离是已排除组织安排，不从原文恢复。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+### COM-180 审阅有范围、有期限的非关键投产例外
+
+用途：让被容许的暂时缺口公开可见且不会被冒充检查通过。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §41–45/239–244/278–279，L969–1043、L3719–3806、L4439–4474。
+- 原文归属与关联：ReadinessWaiver；COM-178阻断项，区别COM-144完整性异常例外和COM-167必需验收不覆盖。
+- 原文性质与限制：V1只对policy明确可豁免的要求，以个人批准、风险评估、补偿控制、exact context、期限留证；WAIVED不等PASS，到期使review失效或阻断。UNKNOWN、digest不符、关键凭据／授权／Clock／完整性／对账／风险／Guard或fail-closed失效、Q0与供应链关键不符等不可豁免，无waiver-all或最后一刻忽略。不能把blocking issue移到follow-up规避，也不能借12P例外改写10F全部required PASS规则；两层具体兼容条件留待明确。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+### COM-181 准备绑定变更和时间窗口的上线计划
+
+用途：在开始前明确要执行的步骤、观察要求和异常时的收紧路径。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §73–87/215–224/351–357/385–388，L1360–1544、L3431–3558、L5416–5515、L5862–5928。
+- 原文归属与关联：GoLivePlan／GoLiveWindow；COM-112变更、COM-113冻结、COM-173分阶段限额。
+- 原文性质与限制：V1计划引用ChangeRequest／DeploymentPlan／就绪审查和exact context，列UTC窗口、步骤、观察、abort与回退条件；INITIAL_LIVE、POST_DEPLOYMENT_REENABLE、POST_INCIDENT_REENABLE、POST_DR_REENABLE分别补对应证据，无NORMAL捷径。窗口过期未启动须新final review；冻结禁止普通部署／配置／risk／Champion／凭据／schema变更，但允许恢复／对账／事故减损，紧急修正仍需变更记录、个人批准及新证据。首投产需人在场，时机由人选，不由AI预测市场。DR须切换批准／tombstone重放／完整对账和完整性等，不以restore成功当启用。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+### COM-182 批准确切上线计划并在变化后重新批准
+
+用途：防止同意过的旧方案被用于不同窗口、账户或运行状态。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §88–91/165–170/279/359–361/378–384，L1545–1608、L2732–2850、L4460–4474、L5542–5579、L5778–5861。
+- 原文归属与关联：GoLiveApproval；COM-179就绪判断、COM-172的10F LaunchAuthorization独立来源待对接。
+- 原文性质与限制：V1个人显式批准exact planHash/contextHash/evidence snapshot与有效期；修改步骤、窗口、context或abort条件即旧批准失效，审批只留事实、不自动arm/enable。AI、SYSTEM、AUTOMATION、CI均不可批准；未来assistant也只可承载真实个人授权的typed命令。原文没有完整说明GoLiveApproval与10F ACTIVE/CONSUMED LaunchAuthorization的消费映射；同时§26把Guard状态变化列失效条件，而计划本身先arm，计划内预期改变如何排除误失效仍缺精确契约。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+### COM-183 在扩大生产权限前即时核验权威状态
+
+用途：避免审查后出现的新异常被旧的绿色证据掩盖。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §92–97/155–160/280/300–302/403–405，L1609–1682、L2584–2668、L4475–4491、L4748–4786、L6079–6117。
+- 原文归属与关联：FinalPreFlightSnapshot；COM-182批准，COM-184启用，业务模块提供权威状态。
+- 原文性质与限制：V1执行前即时查实际artifact/config/risk/Champion/clock/行情私有流/对账/UNKNOWN/完整性/事故限制/DB/Guard/凭据，PASS/FAIL/INDETERMINATE与refs/hash/time保存；任一阻断FAIL或不可判停止，无last-second ignore。不用UI缓存或昂贵全库深扫替代有界权威检查；治理store、关键审计／事务失败则fail-closed。preflight后并发新UNKNOWN、Kill或abort仍须由原控制和执行边界最终阻断，不能把一张PASS快照当持续放行锁。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+### COM-184 按顺序启用、核实结果并恢复中断的上线执行
+
+用途：每一步都能判断实际完成情况，超时后不重复增加权限。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §98–108/185–191/281–286/299–308/400–415，L1683–1875、L3057–3154、L4492–4556、L4733–4856、L6051–6231。
+- 原文归属与关联：GoLiveExecution／ActivationStep；只编排TRD-059 Guard和TRD-049 Live正式命令，不自建交易或限制引擎。
+- 原文性质与限制：V1从Live DISABLED和Guard DISARMED开始，个人Arm→查已ARMED→另行个人Enable→查持久ENABLED与ready→观察；Guard失败不启Live，Enable失败可留ARMED/DISABLED供人查明后disarm或按原已批命令重试。过程CREATED/PRE_FLIGHT/ACTIVATING/LIVE_ENABLED/OBSERVING/STABILIZED/COMPLETED及异常态独立于review；步骤保存前后状态／命令／hash／actor，exact plan+expectedRevision幂等、同环境一active execution／一观察窗口。超时查询已提交事实，重启查控制／订单／对账／完整性并重建新鲜证据，不能自动继续enable；异常发现Live已启用先ENTRY_BLOCK+事故+个人复核。launch recovery是执行恢复而非新增global mode。Guard DISARMED与10F BLOCKED的别名、12P必须DISABLED初态与10F可EXIT_ONLY过渡需适配，未覆盖或取消原能力。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。
+
+### COM-185 依据稳定观察证据完成上线并保留后续事项
+
+用途：明确何时结束特别观察，同时保留尚未关闭的运行问题。
+
+- V1 来源：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §141–146/191/264–268/295/322–338/346–347/413，L2376–2463、L3142–3154、L4066–4114、L4679–4690、L5069–5257、L5341–5368、L6192–6203。
+- 原文归属与关联：LaunchCompletion／GoLiveReport；COM-176观察、COM-084后续事项、COM-175中止。
+- 原文性质与限制：V1观察充分且无未解critical异常才STABILIZED后完成，首次建议个人确认；后续可由SYSTEM提出／Human确认依policy。保存不可变final health、异常／非阻断待办、actor与依据，完成不清限制、不提高risk或加品种、不改变策略。Readiness／GoLive报告可导出Markdown/JSON和hash证据包，含批准／preflight／步骤／观察／首单（如有）／abort／完成，不含秘密，权威仍DB，长期RELEASE_CHANGE_AUDIT保留依COM-127而非随意硬删。重启后须重新建立观察证据；后续事项不能藏blocking问题，自由备注不是决策覆盖。
+- 证据：12P全文已读，10F/14E及现有发布／风险／恢复必要关联已核；14J及其余共性与全局关联未完。讨论：未讨论。

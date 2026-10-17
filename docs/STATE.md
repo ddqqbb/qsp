@@ -12,12 +12,12 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 176 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 33 点、[research](workspace/modules/research.md) 40 点、[ai](workspace/modules/ai.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 66 份全文、4 份部分、29 份未读。14E完整风险／对账／安全页已核；12P正式投产治理、剩余共性／工程／验收与全部模块第4步全局关联仍未完成。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 185 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 33 点、[research](workspace/modules/research.md) 40 点、[ai](workspace/modules/ai.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 67 份全文、4 份部分、28 份未读。14E完整风险／对账／安全页已核；12P正式投产治理已核，剩余共性／工程／验收与全部模块第4步全局关联仍未完成。
 - 本次接续核验：持续执行目标起点本地 HEAD、origin/docs/replan 与实际远端均为 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`；仓库／origin／分支正确，工作区与暂存区干净，无进行中 Git 操作或额外 worktree，main 未变，未发现未知提交／并发变化。只记实际核对，不扩大为所有恢复场景通过。
-- 最近已发布：10F 上线验收组 `7a737be2451d37e016f70aaafd02aa2cf678594c`，7 文件按实际远端回读一致，工作区当时干净，main 未变。
-- 下一步：12P **L1** 起，核对动态就绪与Go-Live治理，再接14J发布／部署／配置界面；随后剩余共性／工程／验收材料。仍为第3步，非全树及全局完成。
-- 本次保存：14E L1–6263全文，沿既有功能补风险／对账／运行安全交互、命令／同步／查询／审计等来源，无新增编号，累计576点。界面状态适配、请求对账与后台事实补录的披露、全解除与分级放宽映射已保留；完整共性与全局未完，首卡未准备。
+- 最近已发布：14E 风险／对账／安全界面组 `813be64d9d9083fb7a44a6e38e21168af027630a`，7 文件按实际远端回读一致，工作区当时干净，main 未变。
+- 下一步：14J **L1** 起，核对发布／部署／配置界面，再接剩余共性／工程／验收材料。仍为第3步，非全树及全局完成。
+- 本次保存：12P L1–6948全文，新增COM-177–185九点，累计585点；既有上线观察／中止／限额及交易／风险／Champion已关联。双层授权消费、计划内Guard变化失效、stage限额来源等契约差异如实保留；完整共性及全局未完，首卡未准备。
 - 剩余授权：按 GOV-004／WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须再申请。用户已明确持续执行到全树／覆盖检查达标并呈现首卡；普通检查点、模块切换及正常上下文压缩不作为停点，不新增自动续跑脚本／并行任务。仅目标完成、用户暂停或实际权限／现场／系统阻断时停止并报告。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 

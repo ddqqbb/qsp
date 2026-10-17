@@ -91,6 +91,7 @@
 - 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11系和全局关联尚缺。讨论：未讨论。
 - 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §77–104/152–160，L1689–2101、L2767–2891。确认DB权威、策略范围锁及统一锁序、同事务pointer/status/revision和批准／执行／outbox；同请求重复返回既有成功，不同旧预期请求STALE。核心事务失败不可伪造成功审计，缓存失败不回滚已commit状态。
 - 10F关联：[10F](../../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §88–94/176–186，L1405–1487、L2504–2648。Champion存在／晋升已执行不等于实盘上线许可；上线还核promotion lineage/hash/runtime及旧仓位来源exit可解析。LaunchAuthorization绑定Champion/revision，变化需新delta验收／授权；旧仓位继续originating策略，正式上线能力在COM-167–176。
+- 12P关联：[12P](../../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §222–225/337–340，L3523–3574、L5242–5283。Champion ACTIVE不等Live enabled，切换使旧就绪context失效；已有Position保持origin，新上线完成不自动扩symbols/timeframes或再切Champion，盈利证据由原晋升链评价，不在12P重复评分。
 
 #### EVL-008 识别失效请求并要求重新准备
 
