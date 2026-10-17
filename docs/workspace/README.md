@@ -14,8 +14,8 @@ V1 正文核实为 **11 个业务模块**；这些是讨论容器，不是已批
 | backtest | 在固定历史数据上复现策略表现 | 数据集修订、冻结与质量、回放时间、运行与评价 | [backtest.md](modules/backtest.md)：BKT-001–034 数据集／回放／模拟／Runner／指标／评价／报告；06A–D 全文，公共模拟规则沿 TRD-028–033/036/038，15I/14G 全文已关联，研究模块全局待核 |
 | experiment | 对照参数候选并做滚动验证 | 变量与固定条件、候选生成、实验执行评价、Walk-Forward | [experiment.md](modules/experiment.md)：EXP-001–047 定义／候选／执行评价与恢复及滚动窗口／选择／OOS聚合与稳健性；07A/B、08A/B/C、14G及15J全文已核，后续模块与全局待补 |
 | shadow | 用实时行情观察冻结候选的模拟表现 | 准入与活动、隔离运行、模拟执行、观察证据 | [shadow.md](modules/shadow.md)：SHD-001–024活动／观察执行／指标／比较／充分性和评价；09A/B、15K全文及COM-150已对应，全局待核 |
-| research | 组织研究问题、证据和结论 | 证据组合、成果复核、研究记忆语义、假设与反事实、研究编排 | [research.md](modules/research.md)：RSH-001–024问题／假设登记／证据与评价／反事实研究／复核／记忆／检索及实验草稿；11A/D全文，11E及全局待核 |
-| ai | 辅助解释与提出研究建议 | 上下文、模型与提示词、结构化输出、用量、记忆创建 | [ai.md](modules/ai.md)：AIR-001–010会话／上下文／抽样／提示／模型／产物校验／预算／故障／取消与重跑；11A全文，11B–E关联待核 |
+| research | 组织研究问题、证据和结论 | 证据组合、成果复核、研究记忆语义、假设与反事实、研究编排 | [research.md](modules/research.md)：RSH-001–040研究Program／Workflow／Run／能力预算与个人Gate／恢复／结论及问题／假设登记／证据与评价／反事实研究／复核／记忆／检索及实验草稿；11A/D/E全文，15O及全局待核 |
+| ai | 辅助解释与提出研究建议 | 上下文、模型与提示词、结构化输出、用量、记忆创建 | [ai.md](modules/ai.md)：AIR-001–011研究计划建议／会话／上下文／抽样／提示／模型／产物校验／预算／故障／取消与重跑；11A/E全文及11B–D必要关联已核，15O及全局待核 |
 | evolution | 管理候选演化及正式版本切换 | 确定性变更、候选验证循环、晋升门槛、切换与回退 | [evolution.md](modules/evolution.md)：EVL-001–033证据包／AI草稿／变更政策计划及确定应用／去重预览／Gate／个人确认／原子切换／失效／回退／追溯；10A/15L全文已核，14H界面已核，11A/B草稿与变更已核，11C验证循环已核，11D/E关联待补 |
 
 ## 共性能力
@@ -24,4 +24,4 @@ V1 正文核实为 **11 个业务模块**；这些是讨论容器，不是已批
 
 ## 覆盖与已知缺口
 
-当前已建 market 21 点、strategy 76 点、portfolio 41 点、trading 59 点、account 14 点、backtest 34 点、experiment 47 点、shadow 24 点、evolution 33 点和共性稿 165 点；portfolio 仍待 trading 等全局关联，research 24 点与ai 10 点已初建，11E业务及全局未全，evolution候选演化已核、全局关联尚缺、shadow全局关联待补，experiment后续模块与全局关联待补，backtest 核心及 15I/14G 已核，研究模块全局关联待查，market 也须等待全局关联检查。原文正文读取与 99 份文件对应进度见 [INVENTORY](INVENTORY.md)。未创建空模块模板；专项正文、前端细节、配置／恢复／安全／验收仍可能含实质遗漏，不能宣布准备完成。全部具体功能默认未讨论；多人角色权限按 DIR-001 已明确不纳入，不重新询问。
+当前已建 market 21 点、strategy 76 点、portfolio 41 点、trading 59 点、account 14 点、backtest 34 点、experiment 47 点、shadow 24 点、evolution 33 点和共性稿 165 点；portfolio 仍待 trading 等全局关联，research 40 点与ai 11 点已建，15O旧实施及全局未全，evolution候选演化已核、全局关联尚缺、shadow全局关联待补，experiment后续模块与全局关联待补，backtest 核心及 15I/14G 已核，研究模块全局关联待查，market 也须等待全局关联检查。原文正文读取与 99 份文件对应进度见 [INVENTORY](INVENTORY.md)。未创建空模块模板；专项正文、前端细节、配置／恢复／安全／验收仍可能含实质遗漏，不能宣布准备完成。全部具体功能默认未讨论；多人角色权限按 DIR-001 已明确不纳入，不重新询问。

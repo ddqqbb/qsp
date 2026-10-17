@@ -1873,6 +1873,7 @@
 - 原文归属与关联：research编排Program界面；实际归属／生命周期待11E；工具COM-162、预算COM-163、人工等待COM-164。
 - 原文性质与限制：V1详情展示目标、自治级别、typed DAG、工具／预算／人工门政策、会话、产物、验证及审计；MANUAL/ASSISTED/BOUNDED_AUTONOMOUS为界面示例服从11E。节点只来自有界目录，不是任意代码。仅DRAFT/PAUSED等正式允许状态可编辑，ACTIVE关键语义建议新ProgramVersion，禁止热改；运行session冻结Program/工具/预算/自治snapshot，后改不追溯改写运行或完成会话。原多角色owner分工排除，个人研究范围和自动化上限仍待讨论。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
+- 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §319–325/332–337，L4234–4318、L4401–4478。RSH-025–028/031–040已补Program/Run/Workflow与正式ASSISTED/SUPERVISED/BOUNDED_AUTONOMOUS，14H示例MANUAL命名须适配。ACTIVE Workflow改版供newRun，不在暂停时热改旧frozenRun；操作披露本次继续范围。
 
 ### COM-162 检查研究工具政策与每次允许或拒绝的调用
 
@@ -1883,6 +1884,7 @@
 - 原文性质与限制：V1展示正式registry的schema、范围、side effect class、actor/autonomy上限、成本与状态；不必注册不存在的危险工具来展示禁用。调用按schema→scope→权限→budget→production boundary，ALLOW/DENY和原因及safe typed输入摘要永留timeline，执行结果指向exact artifact/run。ALLOW不是结果正确或正式证据，拒绝不隐藏也无override按钮；禁止工具目录沿COM-054，不另造权限功能。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §187–193，L2772–2853。11A工具只读frozen context／已授权证据／schema校验，14H研究Job创建与mutation工具须11E说明范围分层，当前不认定相互替代。
+- 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §61–68/137–152/317–318/330–331，L1079–1211、L2106–2287、L4211–4233、L4375–4400。主记录RSH-033/034；registry version、ALLOW/DENY、hash结果／原因与overlay可查；11A只读session与11E研究执行policy协商仍是待明确边界，不把所有model会话扩权。
 
 ### COM-163 查看研究预算及耗尽原因
 
@@ -1893,6 +1895,7 @@
 - 原文性质与限制：V1显示tool calls/jobs/candidates/runtime及启用时token/cost各limit/used/remaining/state/asOf；UNKNOWN不得显示0。耗尽按正式policy停止或暂停，AI不能自增预算。预算图有数值文本；这不是策略资金、收益或生产Kill Switch。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §49–52，L944–1010。AIR-007按每日session/单次tokens/每日cost限制新模型调用；11E更广工具／Job预算仍待核。
+- 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §95–118/326，L1568–1878、L4319–4337。主记录RSH-030，Run冻结预算、原子reserve/consume/release、child扣减和耗尽停止；总数与局部AIR/EVL额度均受约束，不与交易capital混用。
 
 ### COM-164 处理等待个人决定的研究继续请求
 
@@ -1903,6 +1906,7 @@
 - 原文性质与限制：V1 WAITING明确需要什么决定、关联请求、上下文／证据及原因；若允许个人approve，明确仅研究继续，例如继续研究、生成draft或扩大研究范围。NOT_REQUIRED/WAITING/APPROVED/REJECTED/EXPIRED示例服从正式域；不能继承为Promotion批准或生产操作权限。多人权限角色按DIR-001排除，不连带删除必要个人确认。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §166–171，L2510–2588。RSH-005 artifact复核与RSH-006记忆发布政策已补；仍不等EVL-005晋升批准，11E继续研究Gate待核。
+- 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §85–94/327–329，L1433–1567、L4338–4374。主记录RSH-029；正式Gate PENDING/APPROVED/REJECTED/EXPIRED/CANCELLED，hash精确绑定、一次对象状态、expiry与HUMAN来源。14H WAITING/NOT_REQUIRED为显示示例需适配，不能审批新对象或自动超时同意。
 
 ### COM-165 查看演化迭代、候选谱系与停止原因
 

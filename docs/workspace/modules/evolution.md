@@ -219,6 +219,7 @@
 - 原文归属与关联：evolution活动定义；STR-005冻结，EVL-014变更政策、AIR-001模型研究、RSH-005复核。
 - 原文性质与限制：V1 Campaign定义包含strategy、初始候选、验证计划、research conditions、mutation/AI policies、预算、停止及代际政策；READY后不可改，同语义定义可另建新campaign。初代来自人工DRAFT/CANDIDATE、11B或Experiment派生版本，PRIMARY参与验证、REFERENCE只作基线，稳定ordinal无WINNER角色。MANUAL_RESEARCH逐次物化显式人工；BOUNDED_AUTOMATED_RESEARCH只可按已批准policy调度研究／review／合法变更／DRAFT及允许的冻结，默认proposal仍需human review；不产生生产授权。READY表示定义／预算／候选／条件／计划合法，COMPLETED不代表找到好策略；FAILED仅活动级系统或完整性问题。
 - 证据：11C全文已提取，已有strategy／backtest／experiment／shadow及14G/H已关联；11D/E与全局仍缺。讨论：未讨论。
+- 11E关联：[11E](../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §26–27/69–80/209–217/280–285，L603–648、L1212–1387、L2920–3007、L3708–3806。ResearchProgram可作为上层调度EVL验证循环，正式候选Freeze／review／预算规则仍要满足，不复制演化引擎。11E只交PromotionEvidence，不创建／批准请求；三种research autonomy与11C MANUAL/BOUNDED执行模式不是同枚举，须明确配置映射。
 
 #### EVL-021 冻结候选验证计划及每阶段研究条件
 
@@ -264,6 +265,7 @@
 - 原文归属与关联：evolution活动预算；AIR-007模型预算、COM-078资源准入、后续11E整体研究预算关联。
 - 原文性质与限制：V1至少maxGenerations、maxCandidatesTotal、maxCandidatesPerGeneration有限；可限制BT/WF/Shadow、AI session、mutation及墙钟时长。创建候选／run、开始AI、应用变更消费相应额度，并发用reservation或原子计数防超额。初始候选超预算拒绝定义，不启动后暗截断；下游积压暂停调度不无限enqueue。预算耗尽可正常COMPLETED，不冒充系统失败。墙钟预算是编排停止条件，不改指标；并发恢复的额度归还／失败计数细则原文未全面给出，不推定失败工作免费。
 - 证据：11C全文已提取，已有strategy／backtest／experiment／shadow及14G/H已关联；11D/E与全局仍缺。讨论：未讨论。
+- 11E关联：[11E](../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §95–105/114–118/183–184，L1568–1710、L1826–1878、L2633–2652。上层RSH-030原子预留，未启动release、authoritative start consume、child从parent扣减且重启不重复消费；各Evolution资源计数与上层如何归属仍需资源policy，不能新建child重置预算。
 
 #### EVL-026 按明确条件结束演化并解释停止原因
 

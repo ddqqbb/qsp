@@ -28,6 +28,7 @@
 - 原文性质与限制：V1按versioned policy限定item types、必需项、样本／token／memory／时间窗／排序／脱敏与摘要；build/preview/query结构化DTO，不把entity toString或数据库dump作prompt。调用开始后snapshot不可改，保存subject、source refs/hash、scope、有序item/evidence hashes与schema/policy，canonical hash排除UUID/createdAt；missing required拒绝/NOT_READY。正式使用immutable终态结果；失败Run可作failure证据而非performance，RUNNING可变指标默认不作正式事实。无隐藏上下文；账户只聚合相关无密钥事实，身份元数据留审计。11A工具若启用仅读冻结context、已授权指定证据或schema验证并审计，和14H/11E研究Job工具范围尚待协调。外部非可信文本仅未来单独标记并防注入，不自动纳入V1。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
 - 11C关联：[11C](../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §137–144/205–209，L2098–2214、L3021–3079。代际POST_RUN_ANALYSIS冻结全代outcomes／stage证据／lineage／memory／policy；未运行阶段明确NOT_RUN，不省掉失败原因或注入下一代证据。预算内复核可输出NO_ACTION，不能替evaluator改结果。
+- 11E关联：[11E](../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §137–152/218–225，L2106–2287、L3008–3087。每个研究AI任务仍冻结context并经过正式session，工具scope限制可见事实，结果／错误不带secret；大输出refs/hash不全塞prompt。研究写／运行工具只在RSH-033显式profile内，11A只读会话不自动扩权。
 
 #### AIR-003 在有限上下文中保留代表样本及反证
 
@@ -76,6 +77,7 @@
 - 原文归属与关联：ai预算／usage；COM-163界面，11E多工具总预算待关联。
 - 原文性质与限制：V1记录可用input/output/cached tokens和估算成本；计量只作运行预算，不改变结论。政策可限制每天sessions、每session输入／输出token和每日成本，耗尽拒绝新AI会话，不停交易核心。未知usage允许nullable，不造0；原文未完整定义外部provider计费不可得时的预留／结算语义，后续11E对照。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+- 11E关联：[11E](../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §95–105/114–118/183–184，L1568–1710、L1826–1878、L2633–2652。RSH-030统一Run预算reserve/consume/release及child扣减，局部模型预算同时适用；未知价格／用量不能静默0，具体外部调用预留仍待资源policy，未因此宣称可绝对控制账单。
 
 #### AIR-008 有界重试模型故障或修复无效输出
 
@@ -104,9 +106,20 @@
 - 原文性质与限制：V1同explicit requestId防UI重试重复创建；有意rerun建新session，即使context/prompt/model相同也允许，sessionHash覆盖语义输入但不作唯一键。比较responseHash、claims及artifact differences；研究证据可复现不代表LLM文字字节一致。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
 
+### 结构化研究计划建议
+
+#### AIR-011 生成有证据和预算估算的下一步研究计划
+
+用途：辅助提出下一步值得做的研究，并交由确定性流程检查后再执行。
+
+- V1 来源：[11E](../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §54–60/233–241/258–267/315–318，L988–1078、L3189–3282、L3442–3567、L4193–4233。
+- 原文归属与关联：ai可选Planner产物；RSH-026正式图校验、RSH-028权限、RSH-029个人门、RSH-030预算及RSH-033工具执行。
+- 原文性质与限制：V1经AIResearchSession生成typed/versioned ResearchPlanProposal，含tasks/dependencies/rationale/evidence/expectedInformationGain/budgetEstimate；视为untrusted proposal，不由AI自己验证自己。未知task/tool、越scope／权限／生产边界、无界循环／嵌套、虚构或stale refs全部拒绝；schema可有界repair，free-form文本不可执行。AI只能用冻结profile子集，information gain与成本是建议不能覆盖gate/budget，也不能自己提高priority。每session留context/prompt/model/response/artifact，模型升级不改metric权威。如何将合法动态proposal纳入单一frozen workflow snapshot见RSH-026的契约缺口。
+- 证据：11E全文已提取并与11A/C/D关联；15O与全局仍缺。讨论：未讨论。
+
 ## C. 必要关联与待核实
 
-- 11B/C候选生成／验证已补关联；11D假设／反事实已补关联，11E编排仍缺；14H状态与目录是示例，需以专项契约核对映射。11A只读工具与后续研究Job创建的自治边界、正式不硬删记录与12F受控purge层次仍未裁决。
+- 11B/C候选生成／验证已补关联；11D假设／反事实已补关联，11E编排已补RSH-025–040及AIR-011，15O仍缺；14H状态与目录是示例，需以专项契约核对映射。11A只读工具与11E受控研究写／执行的session政策协商、正式不硬删记录与12F受控purge层次仍未裁决。
 - 11A非目标的多agent swarm、无界外网研究、自动代码／部署、RL/fine-tuning/custom training、Live在线模型等保留来源边界，不据旧非目标裁决个人产品去留。跨模块安全／审计／凭据沿COMMON-REVIEW，不重复建立功能号。
 
 ## D. 讨论位置
