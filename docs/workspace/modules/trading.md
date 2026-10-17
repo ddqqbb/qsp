@@ -396,6 +396,7 @@
 - 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §4/32–33/53–55/71–74，L114–132、L609–642、L929–986、L1243–1301。06B 的未来成交量参与率／随机滑点／概率或延迟及 LIMIT 仍属本点扩展线索，不能从 OHLC 假装知道高低价先后或排队路径；LIMIT 需 touch、gap、时点、bar path、volume 正式模型。若随机则 seed 随快照固定，比较经济序列不比较 UUID。此核对没有批准未来模型去留。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 - 09A关联：[09A](../../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) §4/112–113/128–129，L175–206、L2278–2327、L2622–2659。Shadow当前排除随机拒绝／随机滑点、盘口／流动性／部分成交／LIMIT；未来随机模型须显式种子与新版本，仍是共享未来模型候选，不按影子另建重复点。
+- 15A旧实施对照：[15A](../../V1.0/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md) §11/54，L851–936、L2587–2597。M5概览仍复用统一交易/资金与Paper gateway，但M5-W03列“Paper partial fills / fees”；05E及更专门15H当前全量模拟成交、复杂partial为扩展，15A任务名未说明如何改该边界。作为原文差异留存，不因实施任务列表自动升级部分成交为当前Paper要求；真实Live partial也不等Paper已支持。
 
 #### TRD-037 未来模拟不同收费资产与费率政策
 
