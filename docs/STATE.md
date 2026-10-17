@@ -15,9 +15,9 @@
 - 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 248 点、[backtest](workspace/modules/backtest.md) 34 点、[experiment](workspace/modules/experiment.md) 47 点、[shadow](workspace/modules/shadow.md) 24 点、[evolution](workspace/modules/evolution.md) 33 点、[research](workspace/modules/research.md) 40 点、[ai](workspace/modules/ai.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
 - [INVENTORY](workspace/INVENTORY.md)：本轮 99 份全文、0 份部分、0 份未读。14E完整风险／对账／安全页已核；12P正式投产治理及14J发布／配置界面、12A身份／Actor与12B凭据／安全基线、14K安全界面及12M时钟、12I接口专项已核，14M验收界面已提取并已核13A–E，14N平台界面已核，12K质量、12L性能、12N供应链正式核心及14O共用交互及14P呈现及14Q浏览器／性能规则已核，14A及全部工程导航材料也已对应；全部模块第4步全局检查仍未完成。
 - 本次接续核验：持续执行目标起点本地 HEAD、origin/docs/replan 与实际远端均为 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`；仓库／origin／分支正确，工作区与暂存区干净，无进行中 Git 操作或额外 worktree，main 未变，未发现未知提交／并发变化。只记实际核对，不扩大为所有恢复场景通过。
-- 最近已发布：99份原文覆盖组 `8ce036142f823faf53c59c9e5e4310db371cdc04`，4 文件按实际远端回读一致，工作区当时干净，main 未变。
-- 下一步：第4步 strategy 既有功能树 STR-001 起，按版本／运行／指标／信号／决策／退出分组核对过期“待查”、来源语义与主归属；其后其余模块、共性及99份覆盖总表。
-- 本次保存：第4步market 21点已复核关联／重复／归属／可讨论性，清理过期待读，四类原文设计差异仍定位保留；648点未变，其余组及全局收口／首卡未完成。
+- 最近已发布：market全局检查组 `e18836ff9b6c957e8dcf0d8577bb01d4e0fdac32`，4文件按实际远端回读一致，工作区当时干净，main未变。
+- 下一步：第4步 portfolio POR-001 起，核对资金／仓位／估值／Live风险及trading/account主归属；随后其余模块、共性及99份覆盖总表。
+- 本次保存：strategy 76点关联／重复／可讨论性已复核，已解退役疑点与真正选择／保存范围等差异分开；连同market本组检查完成，648点未变，其他组及全局收口／首卡未完。
 - 剩余授权：按 GOV-004／WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须再申请。用户已明确持续执行到全树／覆盖检查达标并呈现首卡；普通检查点、模块切换及正常上下文压缩不作为停点，不新增自动续跑脚本／并行任务。仅目标完成、用户暂停或实际权限／现场／系统阻断时停止并报告。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
@@ -25,4 +25,4 @@
 
 历史定位：D00 验收基线 `2333d7c672de71d07c26ebe246c4517967d4616a`，验收记录 `58c6e804ef4aa6a6d247aec0f7dd1c1cdf9c6fa9`；旧 D01 总览与长篇执行报告见 BASE_SHA 下本文件及 GOV-001–003、DIR-001，未搬到新报告。旧工作稿已停用，Git 历史保留。
 
-本轮已完成目录、顶层地图、market、strategy 核心组／关联界面、portfolio、trading 基础／Paper／Live 执行与运行控制、portfolio Live 风险组及相关界面提取，尚未完成全部功能树提取与核验；历史 22 份正文阅读不算本轮完成。此前新会话恢复与本次接续的实际核对已记录；未验证其他恢复场景，未执行业务运行验证或用户验收；V1.0 和 V2.0 保持不变。本轮禁止业务实现、测试实现、迁移、CI／运行配置、业务依赖安装、交易接口、外部业务副作用、main 合并／推送和其他分支／标签修改。
+本轮已完成目录、顶层地图、market、strategy 核心组／关联界面、portfolio、trading 基础／Paper／Live 执行与运行控制、portfolio Live 风险组及相关界面提取，第3步99份提取已完成、第4步全局核验未完；历史22份正文阅读未直接算成本轮完成。此前新会话恢复与本次接续的实际核对已记录；未验证其他恢复场景，未执行业务运行验证或用户验收；V1.0 和 V2.0 保持不变。本轮禁止业务实现、测试实现、迁移、CI／运行配置、业务依赖安装、交易接口、外部业务副作用、main 合并／推送和其他分支／标签修改。
