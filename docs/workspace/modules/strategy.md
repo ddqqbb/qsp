@@ -139,6 +139,7 @@
 - 原文性质与限制：V1 明确；HUMAN/SYSTEM/AI_RESEARCH 是动作来源，不能把 AI 来源当成人类批准；记录来源不等于重新纳入多人角色。
 - 证据：已核实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
+- 11B关联：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §156–170/188–193/253–254，L2375–2601、L2839–2925、L3704–3728。版本派生lineage关联base/derived、MANUAL/AI/SYSTEM/EXPERIMENT来源、proposal/plan/application hashes与evidenceSetHash；不可原地改，重复DRAFT可增加多个合法证据关联。Champion/RETIRED base只产生新DRAFT不移旧仓／重启旧版本，主流程EVL-012/018。
 
 #### STR-012 比较两个版本的语义差异
 

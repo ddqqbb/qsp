@@ -1860,6 +1860,7 @@
 - 原文性质与限制：V1 Proposal并非StrategyVersion，分开proposal状态与validation状态；展示base、objective/rationale、typed操作before/after、MutationPlan/hash、结果与来源会话／假设。禁止源码diff或任意JSON Patch作为正式计划，不从AIprose自动生成配置。Materialize经确定性校验只生成DRAFT，并deep-link策略编辑；不自动Freeze/Promotion。确认披露base、proposal、hash、typed changes和预期DRAFT；11E若许可自动materialize仍只DRAFT，未据界面裁决具体自治权限。操作类型示例服从正式Engine。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §85–96/166–169/198–203，L1441–1612、L2510–2560、L2904–2964。候选物化主记录EVL-012，实验建议RSH-011；draft-only、hash/review/过期检查和来源，11B详规待核。
+- 11B关联：[11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §244–254，L3556–3728。主记录EVL-012–019及RSH-011；typed变更／正式操作名按11B，不沿14H概括示例。显示semantic diff/warmup/compatibility/duplicate链接，preview不承诺绩效、range建Experiment DRAFT，实际物化门槛由后台提供。
 
 ### COM-161 查看并配置有边界的研究计划
 
@@ -1908,3 +1909,4 @@
 - 原文归属与关联：evolution界面；候选生成／循环待11B/C，验证展示复用COM-151，正式晋升EVL-001–011。
 - 原文性质与限制：V1列表／详情展示base、Program、iteration、budget、parent→proposal→MutationPlan→DRAFT→freeze→Backtest/WF/Shadow→评价／next action及来源图。状态与计数来自后台，不算单一Evolution Score或把某节点标winner，当前Champion最多作外部参照。停止原因如上限、无有效变更、人停止、全部失败和预算耗尽如实显示，不等于生产Kill。完成不自动Promotion ready；只可在正式capability允许时查看／创建请求，不在此执行切换或拖拽晋升。图须有表格替代、候选数有界，页面不能隐式开始下一轮。
 - 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
+- 11B关联：[11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §156–170/253–254，L2375–2601、L3704–3728。mutation派生来源沿STR-011，不另建立第二谱系权威；正式迭代／验证仍待11C。

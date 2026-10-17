@@ -21,6 +21,7 @@
 - 原文性质与限制：V1 STRATEGY_PARAMETER_SEARCH。DRAFT 可改 baseline、条件、空间、约束及评价器；VALIDATING→READY 时冻结正式定义，之后更改须 clone 新实验。定义hash包含研究语义、排除名称描述及生成时间等展示身份；允许修改展示元数据为原文推荐。运行状态由07B补核，不把 DRAFT/READY 当策略的同名状态。
 - 证据：07A/B已全文提取，08A/B窗口计划与执行关联已核，08C聚合已核，15J已核，全局关联仍缺。讨论：未讨论。
 - 07B关联：[07B](../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §5/30，L137–174、L854–885。一个Experiment只对应一次正式执行，COMPLETED/FAILED/CANCELLED终态不可重新RUNNING；正式重做clone新ID保留旧事实，诊断Backtest重跑不替换原实验结果。
+- 11B关联：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §14–19/171–180，L443–543、L2602–2724。AI参数范围提案先形成Experiment DRAFT，研究建议主点RSH-011；不经MutationEngine直接生成大批策略版本，正式count/conditions等沿本模块。
 
 #### EXP-002 固定基线与候选共同的研究条件
 

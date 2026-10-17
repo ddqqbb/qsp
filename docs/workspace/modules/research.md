@@ -54,6 +54,7 @@
 - 原文归属与关联：research artifact review，ai保存产物；COM-160/164界面，EVL-005晋升批准独立。
 - 原文性质与限制：V1 candidate proposal、高影响memory synthesis、research decision推荐/要求Human Review，PENDING/APPROVED/REJECTED/REVISION_REQUESTED；具体哪些必须复核按policy，生产式draft materialize推荐require review。批准artifact不批准Champion；修订不能改原不可变artifact，后续新产物与review关联契约待11B/11E补核。多人分权排除，个人检查未自动删除。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+- 11B关联：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §8–13/181–186/219–220，L342–442、L2725–2801、L3243–3264。AI来源默认VALIDATED并满足review，生产式流程推荐APPROVED；每proposal独立，不以AI rank决定物化，修订新artifact/proposal，不原地改。AI不能在required review缺失时自行物化。
 
 ### 研究记忆与后续建议
 
@@ -110,6 +111,7 @@
 - 原文归属与关联：research提案组织／application物化，experiment EXP-001–010负责正式定义与执行。
 - 原文性质与限制：V1 AI可提baseline、tunable params/ranges/constraints、dataset requirements、evaluator引用／理由／evidence；先确定性验证，再个人/application显式materialize Experiment DRAFT，不直接READY/RUNNING。请求带artifactId/hash/expected review，base/schema变化拒绝，保存source artifact/session/evidenceSetHash，不能修改原版本。与07A/B正式冻结定义／预检及11E受控Job调用如何衔接待后文，不能把建议当已运行实验。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+- 11B关联：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §14–19/171–180/222，L443–543、L2602–2724、L3286–3297。PARAMETER_SPACE range/set/grid必须交07A；先确定计数、类型／tunable／跨参数约束／统一研究条件，过大拒绝不暗截断或随机采样，不批量生成StrategyVersion。仅Experiment DRAFT，后续显式验证／启动，具体候选单计划交EVL-013。
 
 ## C. 必要关联与待核实
 

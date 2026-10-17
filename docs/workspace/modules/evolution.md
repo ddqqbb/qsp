@@ -2,7 +2,7 @@
 
 ## A. 模块简介
 
-用途：组织候选演化和晋升依据，最终管理正式版本切换与回退；当前已保存09B证据聚合与10A晋升／回退；11B/C候选演化仍待全文，14H界面已对应COM-160/165，不把本稿当模块全量完成。
+用途：组织候选演化和晋升依据，最终管理正式版本切换与回退；当前已保存09B证据聚合与10A晋升／回退；11B变更计划／引擎已全文，11C验证循环仍待全文，14H界面已对应COM-160/165，不把本稿当模块全量完成。
 
 原文职责边界：09B推荐evolution通过backtest、experiment/research、shadow公共接口组装通用PromotionEvidence，Shadow指标／规则仍归shadow；旧材料条件性允许先经shadow.api提供Facade，不是已批准V2架构。个人使用方向按DIR-001，多人审批权限不继承。
 
@@ -138,13 +138,80 @@
 
 - V1 来源：[11A](../../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §89–96/169/198–203，L1493–1612、L2545–2560、L2904–2964。
 - 原文归属与关联：evolution候选形成主记录；ai生成产物AIR-006、research复核RSH-005，strategy STR-002/005创建／冻结，COM-160界面。
-- 原文性质与限制：V1提案明确base、definition/config/indicator/signal/exit变更、理由／evidence／tradeoffs及validationPlan；校验同strategy、base存在、schema/支持calculator/参数及无越模块引用，无Live/risk/gateway修改。通过显式controlled command带artifactId/hash/review状态创建新DRAFT，base/schema变更则拒绝；不改原版本，保存artifact/session/evidenceSetHash。AI不能直接造CANDIDATE/SHADOW/CHAMPION，冻结／验证分开；Java代码建议只作文本，不自动commit应用。11B Mutation Engine详规尚待全文。
+- 原文性质与限制：V1提案明确base、definition/config/indicator/signal/exit变更、理由／evidence／tradeoffs及validationPlan；校验同strategy、base存在、schema/支持calculator/参数及无越模块引用，无Live/risk/gateway修改。通过显式controlled command带artifactId/hash/review状态创建新DRAFT，base/schema变更则拒绝；不改原版本，保存artifact/session/evidenceSetHash。AI不能直接造CANDIDATE/SHADOW/CHAMPION，冻结／验证分开；Java代码建议只作文本，不自动commit应用。11B Mutation Engine详规已补EVL-013–019。
 - 证据：11A全文已提取，14H界面已关联；11B–E及全局关联待核。讨论：未讨论，无确认方案或批准依据。
+- 11B关联：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §145–170/188–193/211–220，L2247–2601、L2839–2925、L3153–3264。Plan VALID+Application APPLIED+result validators PASS+来源和review有效才经strategy公共CreateDerivedDraft；只DRAFT，不改base/旧仓/Champion，不触发Live reload。重复plan/application返回相同derived id，创建DRAFT必须带lineage和物化引用；崩溃凭idempotency/lineage关联既有DRAFT，不重建。原文推荐同事务或可靠补偿/outbox，事务不跨network。冻结、验证与生产晋升仍独立。
+
+### 确定性策略变更
+
+#### EVL-013 把明确变更建议登记为有来源的演化提案
+
+用途：区分一次具体候选变更与参数空间研究。
+
+- V1 来源：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §5–25/181–193/199–205/229–232，L273–637、L2725–2925、L3000–3077、L3371–3418。
+- 原文归属与关联：evolution提案；AIR-006产物、RSH-005复核、RSH-011范围研究。
+- 原文性质与限制：V1允许AI_ARTIFACT/HUMAN_RESEARCH/SYSTEM_RESEARCH同一typed流程。AI来源必须candidate proposal artifact、默认VALIDATED并满足review政策，解析后不可变，修改要新artifact/proposal；来源保留session/evidenceSetHash及每operation合法证据。SINGLE_CANDIDATE及有限STRUCTURAL_VARIANT只生成一个具体plan；range/set/grid必须走Experiment，不藏范围在单候选。每proposal独立审阅，超单session数量显式reject而非只取前N或AI排名第一；VALID仅基础schema/identity/lineage合法。允许base生命周期由policy决定，原推荐冻结版本且默认可研究DRAFT base；DRAFT可变时必须以snapshot/hash复核，不沿用“base永不变”假设。rationale/tradeoffs非运行时事实，validationPlan不自动启动研究。
+- 证据：11B全文已提取，11A/14H及既有strategy／experiment主记录已关联；11C–E及全局仍缺。讨论：未讨论。
+
+#### EVL-014 版本化允许的策略变更范围与限额
+
+用途：控制研究能改变多少内容及哪些内容必须保持原样。
+
+- V1 来源：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §26–36/59–70/97–101/234–235/263–266，L638–792、L1092–1259、L1578–1651、L3438–3455、L3850–3896。
+- 原文归属与关联：evolution MutationPolicy；strategy domain validators权威，COM-101/106配置治理已有主记录。
+- 原文性质与限制：V1 DRAFT/ACTIVE/RETIRED，ACTIVE不可改，按明确scope推荐单ACTIVE。限定typed operations/targets、indicator allowlist、参数bounds、结构操作／组件／每session proposal预算；边界不是“最优范围”或Live RiskPolicy。保护身份／状态／runtime修订／账户资金绑定／生产控制风险／执行设置及凭据，不允许generic reflection/JSON Patch。dataset/fee/slippage/初始资金/execution/rules/clock/seed等研究条件不可偷偷mutation，以保持实验对照。初始missing ACTIVE阻止物化；已冻结plan应用旧policy见EVL-017的原文差异。技术开关可分别关闭mutation和materialization，不影响Live，不据默认关闭决定取消功能。
+- 证据：11B全文已提取，11A/14H及既有strategy／experiment主记录已关联；11C–E及全局仍缺。讨论：未讨论。
+
+#### EVL-015 生成确切的类型化策略变更计划
+
+用途：在应用前明确每项允许变化及其预期旧值。
+
+- V1 来源：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §37–58/71–101/102–109，L793–1091、L1260–1651、L1652–1773。
+- 原文归属与关联：evolution计划；STR-004/023等已有定义／指标／信号／退出语义。
+- 原文性质与限制：V1正式操作SET_CONFIG_VALUE、UPSERT/REMOVE_INDICATOR_REQUIREMENT、SET_SIGNAL_WEIGHT/PARAMETER、SET_EXIT_MODE/PARAMETER；typed target/value与绝对目标值，decimal规范化，不相对叠乘。推荐expectedOldValue，不符则STALE_BASE；同semantic target多改或同indicator增删冲突，canonical顺序不依输入list。VALID后operations不可改；绑定base definition/config、policy/capability hash、engine/schema和有序operations。Indicator UPSERT完整显式定义不隐藏merge，REMOVE不存在默认invalid、仍被signal引用则失败，新增未用指标按policy警告或拒绝。权重不静默归一化，须明确全部受影响值；只改合法参数，不改变Signal Edge/status、退出算法或注入未定义stop-loss，既有05F未来退出功能不被本限制取消。
+- 证据：11B全文已提取，11A/14H及既有strategy／experiment主记录已关联；11C–E及全局仍缺。讨论：未讨论。
+
+#### EVL-016 检查变更计划和结果的合法性及兼容情况
+
+用途：知道变更为何可研究、明确无效或因证据不足无法判断。
+
+- V1 来源：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §63–81/110–115/129–137/188–198/211–215，L1149–1389、L1774–1863、L2036–2144、L2839–2999、L3153–3205。
+- 原文归属与关联：evolution预校验／结果兼容；复用strategy各纯validator及指标能力元数据，BKT-005后续核数据warmup。
+- 原文性质与限制：V1 pre检查base/hash、source/review、policy、typed值／bounds／budget／冲突／expected值及结构；VALID/INVALID/INDETERMINATE分开，缺capability或不可验证base为不可判。post复用Strategy/Indicator/Signal/Exit/Config validators，显示runtime支持与warmup before/after，不能伪造runtime revision。warmup重新计算，Engine不查Dataset，后续Backtest检查足量预热；兼容通过只表示可研究，不说明绩效。物化前重核review未撤销、base存在、result validators与engine受支持；旧capability不可重建则不能偷换新registry，要新Plan validation/application。
+- 证据：11B全文已提取，11A/14H及既有strategy／experiment主记录已关联；11C–E及全局仍缺。讨论：未讨论。
+
+#### EVL-017 确定性应用计划并保存语义差异
+
+用途：对同一组冻结输入得到可重复的候选定义结果。
+
+- V1 来源：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §116–144/206–215/226–232/239，L1864–2246、L3078–3205、L3331–3418、L3492–3501。
+- 原文归属与关联：evolution纯MutationEngine；EVL-012才持久物化，COM-160展示结果。
+- 原文性质与限制：V1 frozen base/plan/policy/capability与engine版本输入相同则status、result hashes、semantic diff、compatibility/applicationHash相同；无I/O、AI、时钟、随机或运行Strategy/Backtest。APPLIED合法有变化，NO_OP无变化，REJECTED业务非法有typed原因，FAILED仅内部异常；diff事实不打better/worse盈利分。结果semantic fields不可改，derived引用只写一次，同plan一个authoritative application；算法／ordering／canonicalization改变须新engine版本。重试使用frozen policy而非当前active，§210明确旧policy只须仍可用，不必当前ACTIVE；但§31“无ACTIVE阻物化”与§211最终物化条件是否允许retired政策未完整统一。§213缺旧capability写INDETERMINATE/cannot apply，而application status未含此态，究竟由validation层表达还是另有适配尚未明确，当前不补枚举。未来随机演化仅有独立seed/operator/population设计要求，未成为V1算法。
+- 证据：11B全文已提取，11A/14H及既有strategy／experiment主记录已关联；11C–E及全局仍缺。讨论：未讨论。
+
+#### EVL-018 识别无变化或语义重复的候选结果
+
+用途：避免重复建议堆积相同版本或绕过生命周期。
+
+- V1 来源：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §120–126/160–166/240–243，L1934–2002、L2433–2532、L3502–3555。
+- 原文归属与关联：evolution去重／strategy版本查询，STR-011来源，EVL-012物化。
+- 原文性质与限制：V1 definitionHash与configHash均等base为NO_OP，默认不建新版本。同strategy/definition/config语义DRAFT若生命周期允许可复用并追加来源／evidence关联；已有非DRAFT返回SEMANTIC_VERSION_ALREADY_EXISTS及链接，不能另建clone绕过其状态。AI label不成为权威human version，命名由strategy policy生成／校验。原文警示历史模型可能有例外，不轻率加语义三元组DB唯一；推荐application查找与invariant验证，跨不同plan同时产生相同结果的原子去重契约仍需后续确定。
+- 证据：11B全文已提取，11A/14H及既有strategy／experiment主记录已关联；11C–E及全局仍缺。讨论：未讨论。
+
+#### EVL-019 预览策略变更而不创建或保留版本
+
+用途：先查看真实算法会产生的变化和警告再决定是否生成草稿。
+
+- V1 来源：[11B](../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §223–225/244–254，L3298–3330、L3556–3728。
+- 原文归属与关联：evolution可选preview；COM-160展示，EVL-012正式物化。
+- 原文性质与限制：V1可提供non-binding preview，用与正式apply同一Engine，不持久StrategyVersion、不reserve名称／版本、不授Candidate状态。显示typed old/new、policy bound、semantic diff、warmup和兼容；不展示伪造盈利／胜率，AI预期必须标non-measured。按钮明确Create DRAFT，只有review满足、Plan VALID和Application APPLIED才可物化，range另导Experiment DRAFT。
+- 证据：11B全文已提取，11A/14H及既有strategy／experiment主记录已关联；11C–E及全局仍缺。讨论：未讨论。
 
 ## C. 必要关联与待核实
 
-- 10A晋升门槛／个人确认／替换和回退已提取；15L实施关联已核；14H界面已对应COM-154–165，11B/C候选生成／验证循环仍缺。15L已补Gate动态上下文的identity/hash，混合失败／不可判优先级仍未完备；不裁决新政策。
+- 10A晋升门槛／个人确认／替换和回退已提取；15L实施关联已核；14H界面已对应COM-154–165，11B候选变更已全文，11C验证循环仍缺。15L已补Gate动态上下文的identity/hash，混合失败／不可判优先级仍未完备；不裁决新政策。
 - 10A非目标的自动行情阶段切换、多Champion分配和策略组合只保留来源边界，未按其旧实施非目标裁决整个产品取消／延期。
+- 11B旧政策是否可最终物化、缺capability的validation/application状态表达及跨plan语义去重并发边界见EVL-016–018；原文差异不阻断其余提取，也不自行裁决。
 - 原文模块推荐仅用于功能讨论主记录，未裁决新架构。后续相同证据能力复用EVL-001，不再新号。
 
 ## D. 讨论位置
