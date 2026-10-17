@@ -403,6 +403,8 @@
 - 原文性质与限制：V1 在真实 Fill 导入后核对 Position、预留／资金桶、数量、实际成本与收益，不从余额强行配平。缺失原 Position/Intent 时记录 RecoveryPositionResolution，说明依据、原有及缺失 lineage；能证实则保持原 StrategyVersion，未知不得绑当前 Champion。RECOVERY_UNRESOLVED 为原文可定义的恢复异常状态，不直接加入 05B 正式生命周期；未解决来源阻交易／切换，不能静默造仓。资金和 PnL 沿既有 Fill＋Fee 语义重算，外部手工活动仍不能伪装策略交易。最高价／收益峰值按恢复点后 accepted closed Klines 事件时间重建，标 RECOVERY_REPLAY，不把历史买卖条件自动执行为实时订单，恢复后一致行情建立新 baseline。
 - 证据与差异：12C 全文已读，既有 portfolio 与普通对账规则已对照；10B 不自动合成认领与本专项 RecoveryPositionResolution 的精确边界未定，见 ACC-014。原文未完整交代灾后风险日基线／HWM／预留修复契约，继续关联 POR-028–040，不能声称全部资金恢复关系已核验。讨论：未讨论，无功能取舍。
 
+- 12O 关联：[12O](../../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §57–69/99–106/151–152/195–197/201–205，L1137–1387、L1885–1997、L2613–2647、L3223–3277、L3324–3391。完整性扫描可用真实 Fill/费用／仓位／预留核对数量、三桶、成本、PnL、日 consumed/reserved 与 HWM 单调性，UNKNOWN 不能按年龄释放，迟到 Fill 不改 executedAt。它没有补足灾后丢失日初基线／历史 READY equity 高点的重建来源；不能把扫描期望值直接当权威资金覆盖，仍保留此缺口。检查主记 COM-059，具体 typed correction 经 COM-143/061 回原领域。
+
 ## C. 关系、差异与待查
 
 - 05A §66–84、05B §61–67 的类、表、字段和私有方法属于功能证据，不逐个新增功能；精度、来源、事务和幂等按对应资金／仓位能力维护。
