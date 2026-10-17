@@ -303,6 +303,7 @@
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §15–16/67–72，L326–357、L1255–1354；[15H](../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §21–41/270–273，L668–996、L4090–4133。
 - 原文归属与关联：trading ExecutionModel；STR-006 策略配置另有主记录。
 - 原文性质与限制：V1 明确独立模型版本、完全解析后的配置快照与规范哈希；非法费率／滑点和未知策略创建时拒绝，不运行时偷偷修正。15H 明确新配置建新快照及会话，不热改；请求绑定规则快照／修订，不用最新规则悄改旧请求。规则变更后按原请求执行还是显式 stale 拒绝尚需固定政策，原文推荐不以新规则重算已规范数量。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §7–9/81–83，L170–226、L1395–1440。Backtest 同样冻结 modelVersion／configHash，费用／滑点／时点／Fill policy 启动前校验，变化新快照及新 run；公共模拟配置主记录仍在此，BKT-012 另记历史交易规则假设。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
 #### TRD-029 冻结无未来数据的成交价格与业务时间依据
@@ -312,15 +313,17 @@
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §9–14/18/54–55，L217–322、L374–391、L1022–1053；[15H](../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §64–73/268–269，L1307–1481、L4060–4085。
 - 原文归属与关联：trading 价格依据；market 已接受 closed 事实，STR-017/027。
 - 原文性质与限制：05E 推荐触发 closed close，15H 明确使用确切触发行情及其修订，拒绝缺失、错品种、非正价、晚于评估时点或不支持类型；不读取异步执行时的 latest 或下一根 Kline。模拟成交时间政策固定，15H §268 明确市场／事件时间，与 QspClock 处理时间分开；§72 曾允许旧实现另记 processing policy，该差异保留，不虚构已有实现。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §10–15/47–48/63/74–76，L227–319、L844–871、L1103–1120、L1289–1341。Backtest 明确 SAME_EVENT_CLOSE：决策只见已闭合 N，用 N.close 作参考，在同一回放事件成交；executedAt=N.closeTime，receivedAt=ReplayClock，不能因处理延迟使用 N+1，也不能回看 N.high/low 选择有利成交。无决策／网络延迟或 spread 的真实性承诺。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
-#### TRD-030 以标准成交事实完成 Paper 全量模拟成交
+#### TRD-030 以标准成交事实完成全量模拟成交
 
 用途：在统一交易链中观察一次合格模拟订单如何形成仓位和结算。
 
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §17–20/43–53/59–66，L361–423、L821–1018、L1104–1251；[15H](../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §24–25/100–148，L713–744、L1836–2443。
 - 原文归属与关联：trading；TRD-015–018、POR-020/023–026、STR-069–071 为标准事实和经济主记录。
 - 原文性质与限制：05E 推荐、15H 明确正常 MARKET 使用 FULL_FILL，一次产生完整可执行量的标准 Fill，来源 PAPER_SIMULATOR；不伪造 Binance 标识或绕过准入直接改资金。只接受 PAPER，缺 Live gateway 不能回退 Paper，不访问私有交易接口／Live 凭据。全量模拟不删除公共领域的部分成交／UNKNOWN 能力；随机失败和 FORCE_REJECT 仅测试政策，不作为用户运行默认。LIMIT 完整模拟语义为 15H §80 的未来线索。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §1–6/30–32/41–51/70–72/84–95，L23–169、L576–628、L738–916、L1223–1272、L1441–1640。Backtest 复用同一交易／资金／PnL 链，标准 MARKET FULL_FILL，一订单一 Fill，明确 BACKTEST_SIMULATOR 模拟来源；只接受 BACKTEST，不碰 Live balance／凭据／资金。领域仍支持部分成交；不支持 LIMIT 则明确拒绝，不能默转 MARKET。运行内同步落账及业务键保证 crash/retry 不重复经济效果，后续 06C 的失败重启政策尚待核对。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
 #### TRD-031 按配置生成可解释的模拟手续费
@@ -330,6 +333,7 @@
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §22–26，L448–537；[15H](../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §27–28/81–85，L770–796、L1566–1626。
 - 原文归属与关联：trading 模拟模型；TRD-019 原始费用结构与 portfolio 统一结算。
 - 原文性质与限制：V1 明确可配置 feeRate，05E 推荐、15H 明确 quote 币费用，金额为成交 quote × feeRate，DIRECT 估值并保留费率与快照来源。零费率合法，所有费用明确模拟；不覆盖 Live 的实际费率／资产，不另算 Paper PnL。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §22–29/46/80，L452–575、L834–843、L1383–1394。Backtest 同样 FIXED_RATE quote 费、0.001=0.1%，配置且冻结，不能硬编码“当前 Binance 费率”；费用标 SIMULATED，净额统一复用 05F。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
 #### TRD-032 按固定滑点假设模拟买卖成交价格
@@ -339,6 +343,7 @@
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §27–32，L541–630；[15H](../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §29/74–80，L800–811、L1486–1562。
 - 原文归属与关联：trading 模拟模型；TRD-008 复用精度／规范化规则。
 - 原文性质与限制：V1 明确可配置非负滑点及安全上限，零合法；BUY 参考价×(1+滑点)，SELL ×(1−滑点)，价格须为正。固定滑点不代表真实盘口、价差、冲击或延迟；保留模型假设，不以负滑点暗示价格改善。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §16–19/64–66/77–79，L320–407、L1121–1178、L1342–1382。Backtest 同样先按 side 应用固定滑点再求数量，允许零且必须显式声明；拒绝导致 SELL 非正价的值。原文建议不因客户端订单 tickSize 就机械舍入 MARKET Fill 价格；交易数量／notional 仍遵守共享规则，保留模型和原始／规范后价格证据。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
 #### TRD-033 按含费预算推导可执行数量并保护预留
@@ -348,6 +353,7 @@
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §33–42，L634–817；[15H](../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §86–99/274–283，L1631–1831、L4138–4251。
 - 原文归属与关联：trading 模拟数量；TRD-008/009、POR-004/005。
 - 原文性质与限制：15H 正式采用 05E 推荐：requestedQuoteAmount 是含费总预算，先除以 (1+feeRate)，再按模拟成交价计算数量并用共享规则规范，最后重验 Fill+Fee≤预留，释放未用部分；不得生成零数量 Fill。SELL 用目标可卖剩余数量、费用扣 proceeds；quote 费不另扣 base 数量。准入预先可见同一费用／滑点假设。要求 exchange rules 时缺规则拒绝，非强制 fixture 不伪装真实规则。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §20–26/38–40/64–69，L408–533、L696–737、L1121–1222。Backtest 同样含费总预算除以(1+feeRate)、除以滑点后价格、stepSize 向下规范，再验 minQty/minNotional；Fill+Fee 不超过预留，释放余款。SELL 以权威可卖剩余量为准；dust 不强记零，实际 remainingQuantity=0 才 CLOSED。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
 #### TRD-034 恢复中断的 Paper 执行及运行会话
@@ -373,8 +379,9 @@
 用途：研究部分成交和流动性假设对模拟执行的影响。
 
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §4/21/53，L113–135、L427–444、L1002–1018；[15H](../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §26/33/80/213–214，L749–766、L857–868、L1558–1562、L3328–3348。
-- 原文归属与关联：trading 模拟模型；历史回放及 Shadow 专项仍待核对。
+- 原文归属与关联：trading 模拟模型；历史回放 06B 已核，Shadow 专项仍待核对。
 - 原文性质与限制：原文未来线索，包括固定比例、成交量约束、概率与订单簿模型、完整 LIMIT 语义；微观延迟、冲击、排队等不属于当前模型。扩展须新版本／快照；随机模型有显式种子。同属模拟保真度功能组，不把每个算法名字或私有方法另建用户功能。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §4/32–33/53–55/71–74，L114–132、L609–642、L929–986、L1243–1301。06B 的未来成交量参与率／随机滑点／概率或延迟及 LIMIT 仍属本点扩展线索，不能从 OHLC 假装知道高低价先后或排队路径；LIMIT 需 touch、gap、时点、bar path、volume 正式模型。若随机则 seed 随快照固定，比较经济序列不比较 UUID。此核对没有批准未来模型去留。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
 #### TRD-037 未来模拟不同收费资产与费率政策
@@ -391,8 +398,9 @@
 用途：研究下一根开盘、中间价、买卖报价或订单簿基准。
 
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §13，L286–304。
-- 原文归属与关联：trading 价格政策；backtest 06A/B 的回放语义待核。
+- 原文归属与关联：trading 价格政策；backtest 06A/B 已核，Shadow 关联待查。
 - 原文性质与限制：原文未来扩展，任何新增政策须明确可用时间和新快照／运行边界，不静默改既有 Paper Run；未来 NEXT_KLINE_OPEN 不等于允许当前 closed 策略使用未来数据。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §12–13，L262–291。Backtest 的未来 NEXT_BAR_OPEN 是新模型，不能静默替换 SAME_EVENT_CLOSE；06A/B 已核回放语义，Shadow 及其余关联仍缺。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
 #### TRD-039 未来只停止开仓并继续退出管理

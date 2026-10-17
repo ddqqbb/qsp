@@ -3,7 +3,7 @@
 ## 当前任务与授权
 
 - 模式：DOCS_ONLY；仓库 `/home/pt-asky/ai/qsp`，`ddqqbb/qsp`，分支 `docs/replan`。
-- 当前工作：按 GOV-004 执行目录重整、V1 功能树与逐点讨论机制准备；正在第 3 步；market、strategy 核心及关联界面、portfolio 资金／独立仓位／盈亏、strategy 退出与 trading 意图／准入／订单／成交／费用与 Paper 会话／模拟执行、Live 下单／通道／恢复及运行控制、Live 风险政策与资金保护、account 账户／对账／就绪及 15M/N 全文相关保护／完整性／受控测试网验证及 14B 总览、14I 运行工作台及 12D 观测／事故及 12H 持久任务／调度及 12J 数据库／容量／缓存、12G 配置／开关及 12E 发布／变更／迁移／部署回退、12C 备份／还原／灾备与账户资金恢复能力及 12F 保留／归档／隐私处理及 12O 完整性专项和 14L 综合界面及 backtest 的 06A 数据集／回放组已落盘，整体仍部分完成。
+- 当前工作：按 GOV-004 执行目录重整、V1 功能树与逐点讨论机制准备；正在第 3 步；market、strategy 核心及关联界面、portfolio 资金／独立仓位／盈亏、strategy 退出与 trading 意图／准入／订单／成交／费用与 Paper 会话／模拟执行、Live 下单／通道／恢复及运行控制、Live 风险政策与资金保护、account 账户／对账／就绪及 15M/N 全文相关保护／完整性／受控测试网验证及 14B 总览、14I 运行工作台及 12D 观测／事故及 12H 持久任务／调度及 12J 数据库／容量／缓存、12G 配置／开关及 12E 发布／变更／迁移／部署回退、12C 备份／还原／灾备与账户资金恢复能力及 12F 保留／归档／隐私处理及 12O 完整性专项和 14L 综合界面及 backtest 的 06A/B 数据集／回放／执行模拟组已落盘，整体仍部分完成。
 - 产品方向：DIR-001 有效；D00 保持 D00_ACCEPTED。建树不等于批准功能，具体去留未确认。
 - BASE_SHA：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；起始本地与远端 main：`65506f5076deb305ad99a45ed2850a44007681ea`。
 - 起始核验：origin fetch/push 均为 `git@github.com:ddqqbb/qsp.git`；分支与远端一致、工作区和暂存区干净，无进行中的 Git 操作或额外 worktree。普通远端查询受系统 SSH 配置权限限制，经工具权限审查后正常查询成功。
@@ -12,12 +12,12 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 146 点、[backtest](workspace/modules/backtest.md) 11 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 41 份全文、13 份部分、45 份未读。账户／交易完整运行页面与旧实施、全局关联、其余 5 模块及 backtest 后续、完整共性能力和第 4 步全局交叉检查仍未完成。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 41 点、[trading](workspace/modules/trading.md) 59 点、[account](workspace/modules/account.md) 14 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 146 点、[backtest](workspace/modules/backtest.md) 13 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 42 份全文、13 份部分、44 份未读。账户／交易完整运行页面与旧实施、全局关联、其余 5 模块及 backtest 后续、完整共性能力和第 4 步全局交叉检查仍未完成。
 - 本次接续核验：持续执行目标起点本地 HEAD、origin/docs/replan 与实际远端均为 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`；仓库／origin／分支正确，工作区与暂存区干净，无进行中 Git 操作或额外 worktree，main 未变，未发现未知提交／并发变化。只记实际核对，不扩大为所有恢复场景通过。
-- 最近已发布：14L 综合界面组 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`，4 个变更文件已按远端回读；本次再次核实相同 HEAD 和干净现场。
-- 下一步：backtest，06B **L1**（2267 行，Execution Simulator），接 06C Runner 与 06D 评价；06A 已全文提取。按有意义组保存后直接接续，必要时核对已有模块与共性关联。
-- 本次保存：backtest 06A 数据集／质量／修订／读取、评价热身／回放／运行隔离与原条件性能力共 11 点，累计 368 点；其余模块及完整共性／界面／安全／验收／全局检查未完。原文差异继续保留，不自动裁决；第 4 步与首卡未完成。
+- 最近已发布：06A 数据集／回放组 `2699bb2d2b4af14307acb74bc278db690a31725e`，5 个变更文件已按实际远端回读一致，工作区当时干净，main 未变。
+- 下一步：backtest，06C **L1**（3102 行，Runner），接 06D 评价；06A/B 已全文提取。每组检查点后直接接续。
+- 本次保存：06B 模拟执行全文，新增 BKT-012/013；相同费用／滑点／全量成交等复用并补证 TRD-028–033/036/038，不重复建点。累计 370 点；其余模块及完整共性／界面／安全／验收／全局检查未完，第 4 步与首卡未完成。
 - 剩余授权：按 GOV-004／WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须再申请。用户已明确持续执行到全树／覆盖检查达标并呈现首卡；普通检查点、模块切换及正常上下文压缩不作为停点，不新增自动续跑脚本／并行任务。仅目标完成、用户暂停或实际权限／现场／系统阻断时停止并报告。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
