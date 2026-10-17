@@ -6,6 +6,12 @@
 
 固定 V1 来源提交：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；下列行号均在该提交的 `docs/V1.0` 文件中。各点的 V1 归属为前端／跨模块支撑，非新模块。讨论状态默认未讨论；建树不等于采用原设计。
 
+## 第4步共性分组复核（进行中）
+
+- COM-001–043：已读本组全部条目及后续证据，核对11个业务模块主记录、COM-193/242–244/248及相关安全／时钟支撑；来源、性质、主要归属及可讨论性已核。图上定位、列表详情、因果图分别是同一事实的查阅用途；命令发起、后台幂等、表单冲突和会话进度各有主位置。重复的页面技术要求只保留来源引用，不新增业务功能或内部字段号。
+- 本组真实缺口：SSE snapshot/cursor无遗漏交接、无ref的UNKNOWN命令跨刷新恢复、界面与领域状态别名、Paper完整创建／启停页面、AI解释可选性、移动端操作及UTC/LOCAL偏好适用。不得把旧待读标签当缺口，也不在这里裁决去留。全部普通功能未讨论，COM-003只沿DIR-001既有排除。
+- 其余COM-044–248尚待按组完成；上述对后续点的必要引用不代表后续整组复核完成。全量来源记录见[INVENTORY](INVENTORY.md)。
+
 ## 界面操作与导航
 
 ### COM-001 按操作任务导航
@@ -26,7 +32,7 @@
 
 - V1 来源：[02](../V1.0/QSP-02-前端架构-v1.0.md) §1，L15–46。
 - 原文归属：前端负责 Observe、Configure、Operate、Research、Explain，不重新实现交易规则。
-- 关联：策略编辑、回测与实验启动等命令语义由各业务模块维护；个人必要确认还须查安全与交互正文。
+- 关联：策略编辑、回测与实验启动等命令语义由各业务模块维护；个人必要确认沿COM-053/054及已读各正式命令；通用交互沿COM-002/242/243。
 - 证据：已核实前端职责；不是逐页操作清单。性质：V1 明确要求。
 - 讨论：未讨论，无用户结论。
 - 关联补核：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §264–278/336–354/429–441（L3448–3591、L4232–4398、L5103–5235）：共用命令表单包含目标、环境／账户、原因、当前修订，一次人类意图一个幂等键；网络重试同键同载荷，未知结果先查状态，刷新丢键不能猜结果重发。202 是已请求不是已完成；409 刷新能力，不做乐观金融终态或 Undo；多标签页靠后端并发保护。禁止任意订单创建／改状态／覆盖 clientOrderId，长流程显示 operation ref。
@@ -52,9 +58,9 @@
 - V1 来源：[14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) §6–7，L354–391。
 - 原文归属：前端与 12A 身份权限规则；不是交易所账户管理。
 - 证据：已核实旧方案存在；新规划状态：按 [DIR-001](../DECISIONS.md) 已明确不纳入多人角色、权限分工与组织协作。
-- 关联：账户事实、密钥保护和个人必要确认不随之删除；12A/B、14K 待分别核实。
+- 关联：账户事实、密钥保护和个人必要确认不随之删除；12A/B、14K已核，对应COM-053–057等；认证形式仍需个人产品讨论。
 - 讨论：本轮未新讨论；沿用 DIR-001，不要求重复确认，不把该确认扩展至其他点。
-- 关联补核：[10D](../V1.0/QSP-10D-Live-Operations与Kill-Switch-v1.0.md) §148–153（L2298–2357）列 VIEWER/LIVE_OPERATOR/LIVE_ADMIN，这是已排除的旧多人分权，不重新纳入。§146–147/154–158 的个人操作原因、可信来源与记录不随之取消；具体认证方式待 12A/B 结合 DIR-001 核对。
+- 关联补核：[10D](../V1.0/QSP-10D-Live-Operations与Kill-Switch-v1.0.md) §148–153（L2298–2357）列 VIEWER/LIVE_OPERATOR/LIVE_ADMIN，这是已排除的旧多人分权，不重新纳入。§146–147/154–158 的个人操作原因、可信来源与记录不随之取消；12A/B已核，原OIDC／DEV_STATIC适用与个人认证形式仍待讨论，见COM-053。
 
 - 旧实施对应：[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) §14–17/26–34/44–46（L601–660、L811–959、L1116–1159）中的多角色目录／授权分工、角色授予撤销和目录版本依赖按 DIR-001 排除，不搬入本地产品树。可信个人操作来源与历史记录保留见 COM-047/053/054，不把整份 security 一并删除。
 
@@ -163,7 +169,7 @@
 - V1 来源：[14C](../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) §141–145，L1947–2024；§166–167，L2245–2263。
 - 原文归属与关联：前端／跨模块观察；trading 的 Order；不在行情图提供下单／撤单动作。
 - 原文性质与限制：V1 明确；UNKNOWN 与已成交区别呈现，不从策略决策猜订单。
-- 证据：已核实展示要求，交易专项后续核对。
+- 证据：已与TRD-014–024订单／成交／费用／恢复事实及COM-039/040详情核对；图上入口不另算或改变事实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 #### COM-013 图上查看实际成交
@@ -173,7 +179,7 @@
 - V1 来源：[14C](../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) §146–150，L2026–2073。
 - 原文归属与关联：前端／跨模块观察；trading 的 Fill 权威事实；不能仅凭订单状态推导。
 - 原文性质与限制：V1 明确；部分成交独立记录，视觉聚合不伪造成交均价。
-- 证据：已核实展示要求，交易专项后续核对。
+- 证据：已与TRD-014–024订单／成交／费用／恢复事实及COM-039/040详情核对；图上入口不另算或改变事实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 #### COM-014 图上查看仓位过程
@@ -183,7 +189,7 @@
 - V1 来源：[14C](../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) §151–159，L2075–2178。
 - 原文归属与关联：前端／跨模块观察；[portfolio](modules/portfolio.md) POR-011–020/023–026 仓位／盈亏、trading 成交、strategy 来源版本。
 - 原文性质与限制：V1 明确；保留历史来源版本，退出成交以 Fill 为依据，前端不计算正式盈亏。
-- 证据：已核实展示要求，05A/B/F 资金、仓位和盈亏关联已核实，05D Fill 基础已核实，Live／全局关联仍待查。
+- 证据：已核实展示要求，05A/B/F 资金、仓位和盈亏关联已核实，05D Fill 基础已核实，Live成交／费用及本组必要关联已核，具体契约差异仍留原业务点。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 #### COM-015 事件定位与详情跳转
@@ -238,7 +244,7 @@
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §214–238，L2953–3264。全局与安全页复用同源revision，冲突显示UNKNOWN/INCONSISTENT并刷新，不能选择更宽松值。SSE仅invalidate+refetch并刷新相关capability，duplicate不触发命令，RESYNC重载；离线收紧和放宽默认都禁用，显示last-confirmed+STALE，不提供假离线急停，真正应急沿后台Runbook。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §201–207，L2957–3042。事件invalidate+权威refetch，只有稳定event sequence的timeline可append，duplicate不重复动作、乱序不倒退revision，RESYNC重载；离线只带stale读，生产变更禁用。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §183–189，L2823–2925。审计新事件只通知增量可用，不广播完整敏感payload；自身份／凭据／安全变化invalidate权威read model，离线禁变更，重新连接先refresh能力，UI不因凭据事件自行clear限制。
-- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §168–196/277–279/330–336/418–419，L2649–2996、L3994–4037、L4654–4732、L5813–5832。SSE是带eventType/version的有界projection/ref流，eventId仅续传标识，非domainEventId或全域因果顺序；同连接发出顺序，不承诺exactly-once，短窗口dedup及subjectRevision防回退。Last-Event-ID过旧／慢client溢出RESYNC_REQUIRED，REST重载后订阅；buffer可短期PostgreSQL或内存+resync，非领域authority。未知type安全忽略诊断，未知version刷新／升级，scope变更属敏感契约。心跳不证明Market freshness，离线不推断业务没发生；§189 snapshot first→subscribe/resume没有完整写snapshot与cursor的无遗漏交接，关联前端专项继续核对。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §168–196/277–279/330–336/418–419，L2649–2996、L3994–4037、L4654–4732、L5813–5832。SSE是带eventType/version的有界projection/ref流，eventId仅续传标识，非domainEventId或全域因果顺序；同连接发出顺序，不承诺exactly-once，短窗口dedup及subjectRevision防回退。Last-Event-ID过旧／慢client溢出RESYNC_REQUIRED，REST重载后订阅；buffer可短期PostgreSQL或内存+resync，非领域authority。未知type安全忽略诊断，未知version刷新／升级，scope变更属敏感契约。心跳不证明Market freshness，离线不推断业务没发生；§189 snapshot first→subscribe/resume没有完整写snapshot与cursor的无遗漏交接，14O已补bootstrap方向但逐资源契约仍缺，见本点后续关联。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §188–192，L2976–3040。验收SSE invalidate+REST refetch，重复／乱序不生成新attempt或回退覆盖，RESYNC权威重载，offline仅stale读、禁run/invalidate/build/validate。仍未补12I snapshot/cursor精确无遗漏交接协议，保留该共性缺口。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §170–178/270–272，L2836–2946、L4240–4271。关键UI系统场景使用真实unm+unx artifact，不能mock后端API；真实SSE验证revision顺序／reconnect/resync与慢client边界，UNKNOWN/STALE/INDETERMINATE不绿。测试义务不等补出snapshot/cursor无遗漏交接的实现契约。
 - 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §137–154，L2248–2483。平台SSE只invalidate后REST取权威；高频clock/runtime指标聚合节流，旧事件不得回滚generation/revision/health/finding。RESYNC_REQUIRED重取；离线页面显示stale并禁写，不由browser计算健康。
@@ -303,7 +309,7 @@
 用途：用个人时区阅读图表，同时能查看准确 UTC 和原始数值。
 
 - V1 来源：[14C](../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) §28–29/206–209，L723–751、L2666–2690。
-- 原文归属与关联：前端／跨模块观察；跨模块展示能力；市场时间事实归 market，后续 14A/P 统一核对。
+- 原文归属与关联：前端／跨模块观察；跨模块展示能力；市场时间事实归 market，14A/P显示来源已核，UTC／LOCAL偏好性质差异见COM-244。
 - 原文性质与限制：V1 明确；显示转换不改变市场时间、计算精度或时点归属。
 - 补充来源与操作：14F §242–250（L3037–3087）补充精确 Decimal／UTC 及版本、配置、运行和决策指纹复制。
 - 资金／仓位操作补充：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 14D §378–392/418–419（L4632–4774、L5008–5023）：区分创建、成交、观察、开平仓和估值时点；时区仅显示，后端给出新鲜度。费用分解保留原币种与折算来源，不能重舍入历史事实；可复制 ID／原因／哈希，不复制秘密。
@@ -352,12 +358,12 @@
 - 证据：已核实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
-- 总览状态解释：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §61–75/265–269（L1050–1286、L3465–3520）多维状态保留领域原状态，显示映射未知时落 UNKNOWN，提供状态含义帮助；Redis 为可重建缓存，不以缓存故障推断金融事实丢失。§70 Clock DEGRADED 示例与 15M 的 WARNING 等须由 12M 正式模型核对，不把 UI token 直接增成领域枚举。
+- 总览状态解释：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §61–75/265–269（L1050–1286、L3465–3520）多维状态保留领域原状态，显示映射未知时落 UNKNOWN，提供状态含义帮助；Redis 为可重建缓存，不以缓存故障推断金融事实丢失。§70 Clock DEGRADED 示例与 15M 的 WARNING 等已与12M正式HEALTHY/WARN/UNSAFE/UNKNOWN模型对照，DEGRADED/WARNING显示别名仍需适配，不把 UI token 直接增成领域枚举。
 - 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §1–15/40–70/248–261/273–291/304–329/344–353，L36–573、L874–1261、L3300–3493、L3614–3814、L3951–4265、L4421–4553。全workspace共用typed状态/语义token映射，status/severity/Signal/PnL正负/环境分开：GREEN不是success、RED不是error、负PnL不是incident，restrictive安全动作也不等destructive删除。UNKNOWN/STALE有文字与原因/时点；后端unrecognized enum显示Unsupported state及诊断，区别canonical UNKNOWN，不crash或绿。AI-generated research与权威指标区别，candidate/hypothesis不译confirmed，个人APPROVED与executed分开；历史actor snapshot与current身份不混、最终成功不抹历史失败。帮助inline或安全docs链接不只hover；registry/tokens/CSS/组件封装是实现支撑，不每组件建功能，不能成为第二业务规则引擎。
 
 ## 策略版本工作台
 
-来源 [14F](../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) 已全文读取；版本操作在本节，信号和决策操作在下节；业务规则见 [strategy](modules/strategy.md)，晋升界面仍待 evolution 核对。
+来源 [14F](../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) 已全文读取；版本操作在本节，信号和决策操作在下节；业务规则见 [strategy](modules/strategy.md)，晋升与个人确认已与evolution核对，具体状态映射差异留原点。
 
 ### COM-025 浏览策略目录与版本列表
 
@@ -366,7 +372,7 @@
 - V1 来源：14F §11–43/334–341，L517–965、L3900–3955。
 - 原文归属与关联：前端／跨模块导航；strategy STR-001/008 提供身份与当前版本；可进入研究、交易与审计关联。
 - 原文性质与限制：V1 明确；区分最新版本与 Champion，过滤／排序／分页由后端支持，精确版本详情可直接链接并刷新。
-- 证据：已核实本组界面操作；全局交互规则仍待 14O 核对。
+- 证据：已核实本组界面操作；14O通用交互已归COM-002/018/019/020/242/243。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 ### COM-026 查看版本配置、来源和验证证据
@@ -376,17 +382,17 @@
 - V1 来源：14F §37–43/65–73/231–235/253–269，L866–965、L1166–1261、L2922–2957、L3115–3262。
 - 原文归属与关联：前端跨模块查询；STR-006/009/011 提供版本证据，portfolio／backtest／experiment／shadow／evolution 提供各自事实。
 - 原文性质与限制：V1 明确；原始配置 JSON 仅只读且可选；验证结果绑定确切运行，不混合成“好策略”标签；配置不能含秘密，退役版本及旧仓位关系仍可查。版本语义比较主记录仅在 STR-012。
-- 证据：已核实展示能力；验证链规则待相关模块提取。
+- 证据：已核实展示能力；验证链已与BKT/EXP/SHD及EVL-001/021/022核对，通用证据查看不代替各域评价。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
-- 10A关联：[10A](../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §175–182，L3184–3322。显示EVL-002–011的Gate政策／检查／来源／年龄、当前与目标及expected revision；明确确认入口披露退役／不迁仓／不自动Live，STALE禁批准，回退仅列曾Champion不可变版本。具体个人确认主点EVL-005，14H后续核对页面，不另按字段建号。
-- 15L关联：[15L](../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §177–185，L3143–3318。明确区分验证PASS／Gate资格／个人批准／切换／Live；展示精确证据和预期修订、已有仓位按原版本分组，批准不启Live，回退不平仓。14H完整界面尚待核。
+- 10A关联：[10A](../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §175–182，L3184–3322。显示EVL-002–011的Gate政策／检查／来源／年龄、当前与目标及expected revision；明确确认入口披露退役／不迁仓／不自动Live，STALE禁批准，回退仅列曾Champion不可变版本。具体个人确认主点EVL-005，14H页面已对应COM-160/164/165，不另按字段建号。
+- 15L关联：[15L](../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §177–185，L3143–3318。明确区分验证PASS／Gate资格／个人批准／切换／Live；展示精确证据和预期修订、已有仓位按原版本分组，批准不启Live，回退不平仓。14H完整界面已核，正式晋升沿EVL-005，研究继续沿RSH-029。
 
 ### COM-027 通过结构化表单保存与冻结草稿
 
 用途：在支持编辑的界面中明确保存草稿或另行确认冻结，并看懂失败和冲突。
 
 - V1 来源：14F §180–200/295–299/307–319/418–422，L2401–2607、L3505–3581、L3660–3762、L4619–4677。
-- 原文归属与关联：前端操作；STR-002–005 提供编辑、克隆、校验、冻结语义；14O 后续核对通用操作反馈。
+- 原文归属与关联：前端操作；STR-002–005 提供编辑、克隆、校验、冻结语义；通用操作反馈沿COM-002/242，冻结语义仍STR-005。
 - 原文性质与限制：原文将表单列为可选／有正式能力时提供；仅编辑 DRAFT，显式保存不自动提交，离开提示未保存更改；冻结另行确认准确版本／哈希，冲突先重读，结果未知先查询，不以新意图自动重试；离线不提交。
 - 证据：已核实为条件性界面能力，不把后端必有草稿能力推定为界面必选。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
@@ -402,7 +408,7 @@
 - V1 来源：[14F](../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) §74–110/201–202/236–242/328–332，L1262–1651、L2608–2640、L2961–3039、L3848–3890。
 - 原文归属与关联：前端跨模块观察；strategy STR-049–055 提供权威事实，COM-010 图中定位、COM-009 指标叠加、market 提供源 K 线。
 - 原文性质与限制：V1 明确；可筛选／分页、查看时间线及详情；当前指后端最新事实，不是缓存最后一行。旧 GREEN、未就绪、失败、新鲜／恢复／回测／Shadow 来源均明确，不由浏览器重算颜色或边沿。
-- 证据：已与 04C 核对计算归属和恢复语义；全局交互仍待 14O。
+- 证据：已与 04C 核对计算归属和恢复语义；14O交互已归共性主点。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 - 总览信号：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §114–122/256–258（L1730–1852、L3360–3392）旧 GREEN 在 NOT_READY 时不能冒充当前有效信号，分数不是下单概率、回放边沿不是新交易触发，当前 Champion 不改旧仓位来源；READY/NOT_READY/FAILED 已与 04C §24（L585–605）核对一致。
@@ -435,15 +441,15 @@
 
 - V1 来源：[14F](../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) §397–399，L4431–4454。
 - 原文归属与关联：前端解释；ai 提供辅助说明，strategy STR-064 保留权威结构化事实。
-- 原文性质与限制：原文可选；标明 AI 生成且非权威，不改写原因代码、计算或决策；AI 侧具体生成能力仍待 11 系列核验。
-- 证据：已核实界面可选能力，AI 专项关联待查。
+- 原文性质与限制：原文可选；标明 AI 生成且非权威，不改写原因代码、计算或决策；11A会话／冻结上下文／校验产物沿AIR-001/002/006，完整研究功能不授实时交易决定权。
+- 证据：已核实界面可选能力，并与AIR-001/002/006及COM-156事实／解释分区核对。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
-- 关联补核：[10D](../V1.0/QSP-10D-Live-Operations与Kill-Switch-v1.0.md) §177–178（L2696–2724）：事故场景可解释、总结和建议诊断，UI 标 advisory；AI 不能实盘写操作、解除限制、启用、重新授权、确认紧急取消或绕过确定检查解决事故。AI 模块完整提取未完成，未借此建立自动执行能力。
+- 关联补核：[10D](../V1.0/QSP-10D-Live-Operations与Kill-Switch-v1.0.md) §177–178（L2696–2724）：事故场景可解释、总结和建议诊断，UI 标 advisory；AI 不能实盘写操作、解除限制、启用、重新授权、确认紧急取消或绕过确定检查解决事故。AI模块已提取，生产操作仍受COM-054来源上限，未建立自动执行权限。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §21–27/138–147，L723–804、L2080–2194。研究上下文事实／解释分区见COM-156，决策说明沿此点；AI输出不提供权威指标或支持状态。
 
 ## 资金与仓位工作台
 
-14D 仅下列已读区间完成本组提取，交易订单／恢复和全部共性要求仍待后续核对。
+14D全文已读并对应本组，资金／仓位事实与交易订单／恢复已分别核对；下列页面操作不重建业务计算。
 
 ### COM-032 查看资金构成并下钻冻结来源
 
@@ -452,7 +458,7 @@
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §16–31/256/457–459，L627–841、L3364–3375、L5366–5401。
 - 原文归属与关联：前端观察；[portfolio](modules/portfolio.md) POR-003/004/007/008/023–026 提供权威数据。
 - 原文性质与限制：V1 明确；冻结金额必须能查到预留事实、用途及关联请求／仓位，收益与估算明确，浏览器不计算另一套会计公式。资金视图不是交易所余额。
-- 证据：资金／仓位界面已与 05A/B/F 核对，跨项目关联未完成。
+- 证据：资金／仓位界面已与POR资金／PnL和TRD成交／费用／恢复核对，本组必要关联已核。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 - 总览摘要：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §87–96/248–250（L1432–1534、L3270–3300）区分可用／冻结／持仓成本、权益、已实现与未实现收益以及待入／待退／深套仓数量；由后端给定，不用单一“Profit”或盈利好坏标签替代事实，详情仍走本资金入口。
@@ -464,7 +470,7 @@
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §32–62/189–206/257/483–484，L845–1232、L2731–2934、L3376–3385、L5640–5667。
 - 原文归属与关联：前端观察；portfolio POR-011–026 与 [strategy](modules/strategy.md) STR-010/069–071；通用筛选见 COM-020。
 - 原文性质与限制：V1 明确列表／详情；活动过滤包括未完成开仓和退出，原版本及冻结退出配置永久可见。DEEP_HOLD 中性显示，尾量不假关闭；估值不可用或陈旧须标明。只读页面，无任意改仓或 Sell Now；PROTECTION 名称适配 05F 正式 TRAILING_PROFIT，不能增枚举。
-- 证据：资金／仓位界面已与 05A/B/F 核对，跨项目关联未完成。
+- 证据：资金／仓位界面已与POR资金／PnL和TRD成交／费用／恢复核对，本组必要关联已核。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 ### COM-034 沿仓位时间线检查真实业务来源
@@ -473,8 +479,8 @@
 
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §41–43/63–65/374–377/503–510，L958–1000、L1236–1284、L4596–4630、L5833–5956。
 - 原文归属与关联：前端观察；portfolio POR-019，strategy STR-064，trading 各链路事实；图上定位仍用 COM-015。
-- 原文性质与限制：V1 明确；时间线按业务事件时间排列，不能由状态差异编造事件。当前状态与选中的历史事件分开，来源不因 Champion 变化重绑。跨实体图与时间线统一见 COM-038，交易操作仍待 14D 余文。
-- 证据：资金／仓位界面已与 05A/B/F 核对，跨项目关联未完成。
+- 原文性质与限制：V1 明确；时间线按业务事件时间排列，不能由状态差异编造事件。当前状态与选中的历史事件分开，来源不因 Champion 变化重绑。跨实体图与时间线统一见 COM-038，交易操作见COM-036–043及业务主点。
+- 证据：资金／仓位界面已与POR资金／PnL和TRD成交／费用／恢复核对，本组必要关联已核。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 ### COM-035 可选查看资金趋势
@@ -484,7 +490,7 @@
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §355–357，L4403–4424。
 - 原文归属与关联：前端观察；portfolio POR-008 提供快照或权威读模型。
 - 原文性质与限制：原文可选；浏览器显示时间序列，不重建资金账本；独立功能去留未决定。
-- 证据：资金／仓位界面已与 05A/B/F 核对，跨项目关联未完成。
+- 证据：资金／仓位界面已与POR资金／PnL和TRD成交／费用／恢复核对，本组必要关联已核。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 - 总览可选趋势：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §251–253/404–407（L3304–3329、L5054–5083）短趋势来自权威时序／读模型，Dashboard 不另建历史快照账本；验收可捕获快照引用不代表运行时持久化要求。
@@ -497,8 +503,8 @@
 
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §111–124，L1838–1998。
 - 原文归属与关联：前端观察；trading TRD-001–011/014；portfolio 的冻结与 strategy 的原决定保留独立归属。
-- 原文性质与限制：V1 明确列表／详情、来源决定、准入证据与风控结果分开展示。无资金未创建订单是意图拒绝，不显示订单失败；ALLOW/DENY 等 UI 示例以正式后端模型适配，浏览器不重算准入。完整风险专项待 10E。
-- 证据：已与 [trading](modules/trading.md) 的 05C／15G 准入组核对，订单／恢复专项仍待查。
+- 原文性质与限制：V1 明确列表／详情、来源决定、准入证据与风控结果分开展示。无资金未创建订单是意图拒绝，不显示订单失败；ALLOW/DENY 等 UI 示例以正式后端模型适配，浏览器不重算准入。10E风险规则已归POR-028–041及TRD-004/005。
+- 证据：已与 [trading](modules/trading.md) 准入／订单／恢复及portfolio资金事实核对，本组必要关联已核。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 ### COM-037 查看执行请求身份和关联恢复进度
@@ -506,9 +512,9 @@
 用途：知道已准入动作的请求、订单、后台任务和恢复之间的关系。
 
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §125–135，L2002–2119。
-- 原文归属与关联：前端观察；trading TRD-012/014；Job 与恢复完整规范待 10C/12H。
+- 原文归属与关联：前端观察；trading TRD-012/014；10C订单恢复沿TRD-021/022，12H通用Job沿COM-085–093，不把两者当同一状态机。
 - 原文性质与限制：V1 明确列表／详情；显示稳定业务身份和请求状态，不把 Job 当执行权威；订单尚未建立可明确显示 pending identity，不伪造已发送或已成交。恢复／重试命令不能由此页面自行发明。
-- 证据：已与 [trading](modules/trading.md) 的 05C／15G 准入组核对，订单／恢复专项仍待查。
+- 证据：已与 [trading](modules/trading.md) 准入／订单／恢复及portfolio资金事实核对，本组必要关联已核。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 ### COM-038 沿交易因果关系图和时间线查证
@@ -518,9 +524,9 @@
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §136–157，L2123–2375。
 - 原文归属与关联：前端观察；前端跨模块解释；trading TRD-014、portfolio POR-019；COM-034 为仓位入口，COM-015 为行情图定位。
 - 原文性质与限制：V1 明确关系解释，通用图组件和时间线复用是推荐。拒绝后下游未创建是正常节点，不造流程事实；可深链版本、行情、审计、事件、对账和风险。按业务时间与稳定次序排列，不能按浏览器到达顺序。发起来源与实际执行者分开，AI 发起元数据不等于实盘执行权限；多人权限按 DIR-001 排除，个人来源追踪保留。
-- 证据：已与 [trading](modules/trading.md) 的 05C／15G 准入组核对，订单／恢复专项仍待查。
+- 证据：已与 [trading](modules/trading.md) 准入／订单／恢复及portfolio资金事实核对，本组必要关联已核。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
-- 关联补核：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §235–248/393–410（L3178–3296、L4775–4935）：当前风险与历史准入分开，资金预留与风险预留不混为单个 Reserved；对账带新鲜度、恢复导入事实保留 provenance，孤儿／外部活动不自动归当前 Champion。完整性 finding、事故、告警各保留类型，安全限制下事实页面仍可读，深链正式运行页面；10E/10B/12O 完整语义仍待核。
+- 关联补核：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §235–248/393–410（L3178–3296、L4775–4935）：当前风险与历史准入分开，资金预留与风险预留不混为单个 Reserved；对账带新鲜度、恢复导入事实保留 provenance，孤儿／外部活动不自动归当前 Champion。完整性 finding、事故、告警各保留类型，安全限制下事实页面仍可读，深链正式运行页面；10E/10B/12O已核，分别引用POR风险、ACC对账、COM-059/141–145完整性主记录。
 
 ## 订单、成交与条件操作
 
@@ -531,7 +537,7 @@
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §66–87/158–175，L1288–1560、L2376–2558。
 - 原文归属与关联：前端观察／受控操作；trading TRD-015–024、portfolio 预留和仓位。
 - 原文性质与限制：V1 明确列表／详情，UNKNOWN 独立高可见且可无 exchangeOrderId；同时显示请求／规范／实际数量、费用、预留和来源，部分成交有精确数值。恢复时长阈值由后端给，前端不设新严重性规则，不提供 Retry Submit／复制订单。
-- 证据：本组正文及 05D 基础语义已核实，10C 恢复／取消能力已补核，10D/14D 已核实，10E 和其他共性关联待查。
+- 证据：本组正文及 05D 基础语义已核实，10C 恢复／取消能力已补核，10D/14D 已核实，10E风险及共性命令／恢复关联已核，原领域差异保留。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 关联补核：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §359/393–408/429–441（L4445–4452、L4775–4916、L5103–5235）：请求／规范／交易所接受值分别显示，不编辑 clientOrderId；观察来源／事实时间／接收时间分开。详情 404 不证明交易所订单消失；动作后重新查询，未知结果保持提示。
 
@@ -544,7 +550,7 @@
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §100–110，L1721–1837。
 - 原文归属与关联：前端观察／受控操作；trading TRD-018–020/024，portfolio PnL 仅读取这些事实。
 - 原文性质与限制：V1 明确成交列表／详情与订单、仓位、版本、决定关联。只有后端有权威折算和来源才显示 quote value，不拿配置 feeRate 冒充真实手续费，不提供编辑／删除 Fill。
-- 证据：本组正文及 05D 基础语义已核实，10C 恢复／取消能力已补核，10D/14D 已核实，10E 和其他共性关联待查。
+- 证据：本组正文及 05D 基础语义已核实，10C 恢复／取消能力已补核，10D/14D 已核实，10E风险及共性命令／恢复关联已核，原领域差异保留。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 ### COM-041 有正式能力时显式请求原订单恢复检查
@@ -554,7 +560,7 @@
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §88–92/176–181，L1565–1623、L2562–2643。
 - 原文归属与关联：前端观察／受控操作；trading TRD-021；10C §150（L2430–2435）已明确 RecoverLiveOrderCommand，关联 TRD-021。
 - 原文性质与限制：原文条件能力；10C 正式命令已核实，仍仅在后端 capability 允许时显示，指定原 Order／clientOrderId、原因、幂等键并确认；已在恢复中不鼓励重复请求。它查询／对账原订单，不重提新订单；多人权限机制按 DIR-001 排除，个人显式操作与保护保留。
-- 证据：本组正文及 05D 基础语义已核实，10C 恢复／取消能力已补核，10D/14D 已核实，10E 和其他共性关联待查。
+- 证据：本组正文及 05D 基础语义已核实，10C 恢复／取消能力已补核，10D/14D 已核实，10E风险及共性命令／恢复关联已核，原领域差异保留。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 ### COM-042 有正式能力时请求取消订单并跟踪结果
@@ -564,7 +570,7 @@
 - V1 来源：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §93–99/182–188，L1627–1716、L2648–2730。
 - 原文归属与关联：前端观察／受控操作；trading TRD-023；10C §110–120/220（L1840–1990、L3389–3399）已明确取消能力，关联 TRD-023。
 - 原文性质与限制：原文条件能力；依据后端可取消状态和修订，确认环境、账户、原身份、已成／剩余数量及仓位影响。状态变更冲突须刷新；CANCEL_PENDING 和未知超时保持真实状态，UNKNOWN 默认不暴露取消除非 10C 明确支持；前端不直连交易所、不乐观改成 CANCELLED。
-- 证据：本组正文及 05D 基础语义已核实，10C 恢复／取消能力已补核，10D/14D 已核实，10E 和其他共性关联待查。
+- 证据：本组正文及 05D 基础语义已核实，10C 恢复／取消能力已补核，10D/14D 已核实，10E风险及共性命令／恢复关联已核，原领域差异保留。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 
 ## Paper 观察与运行上下文
@@ -575,8 +581,8 @@
 
 - V1 来源：[15H](../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §245/252–258/287–288，L3759–3772、L3865–3935、L4292–4314；[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §249–255，L3300–3363。
 - 原文归属与关联：前端／跨模块查询；[trading](modules/trading.md) TRD-025–035 提供会话语义；COM-004/038–040 复用上下文、因果链和订单／成交显示。
-- 原文性质与限制：V1 明确显示会话状态、策略与模型来源、参考价、成交价、滑点和费用；PAPER/SIMULATED 与 LIVE 显著区分，列表默认当前执行范围，混合视图逐行标模式。Backtest 不进入 production Orders；Shadow 仅正式模型生成相应实体才可对应，否则优先研究页。原文未在此确定完整会话创建表单／启停页面，不自行发明按钮。
-- 证据：05E/15H 和已读 14D 区间已核实；其他页面及全局交互仍待查。讨论：未讨论，无用户方案批准。
+- 原文性质与限制：V1 明确显示会话状态、策略与模型来源、参考价、成交价、滑点和费用；PAPER/SIMULATED 与 LIVE 显著区分，列表默认当前执行范围，混合视图逐行标模式。Backtest 不进入 production Orders；SHD-004已明确按独立run复用标准模拟实体；Shadow详情仍明确run与模拟范围，研究总览归COM-150。原文未在此确定完整会话创建表单／启停页面，不自行发明按钮。
+- 证据：05E/15H、14D和通用交互已核实；完整Paper创建／启停界面契约仍留缺，TRD-026的后端能力不能自行补出页面。讨论：未讨论，无用户方案批准。
 
 ## 私有执行的时间、凭据与诊断
 
