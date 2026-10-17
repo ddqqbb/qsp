@@ -52,6 +52,7 @@
 
 - 风险上限：[10E](../../V1.0/QSP-10E-Live-Risk-Limits与Capital-Protection-v1.0.md) §38–74（L766–1262）明确 Live 活动仓位上限来自 ACTIVE risk policy；整体资金、待入场、品种与每日活动限制主记录 POR-030–032，pending 风险纳入投影。
 - 10A关联：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §13–14/85–87/124–130，L303–335、L1627–1680、L2275–2383。退役后未准入旧BUY即便来自旧缓存／进行中评估也拒绝新OPEN；旧仓退出仍合法。Champion切换可以在无资金／Market恢复期间发生，但不解除任何实际交易准入门槛。
+- 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §109–112/121–122，L2152–2217、L2325–2346。旧BUY在退役后未准入则拒绝；无资金／行情恢复不妨碍治理切换，但新BUY仍受实际准入限制。
 
 #### TRD-005 核验指定仓位的退出资格
 
@@ -106,6 +107,7 @@
 
 - 风险准入：[10E](../../V1.0/QSP-10E-Live-Risk-Limits与Capital-Protection-v1.0.md) §75–86/245–253（L1267–1432、L3588–3737）加入 POR-033 风险预算预留，和实际资金／PENDING_ENTRY／请求关联一致成功，失败无半成品，短事务不跨网络；preview 不授权。10E 推荐同一事务与原 15G 要求并列，不擅自选新事务架构。
 - 10A关联：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §128–130，L2336–2383。TradeAdmission已commit的旧版本Entry不因随后retirement自动撤销，执行／恢复继续走原事实与幂等规则；尚未准入的旧BUY按TRD-004拒绝，不能把两个时间边界混为“全部取消”。
+- 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §112–117，L2197–2279。已commit准入的订单继续原execution/recovery；晋升不自动取消、释放reservation或重写仓位来源。
 
 #### TRD-010 原子提交单仓退出准入
 

@@ -86,9 +86,10 @@
 - V1 来源：[04D](../../V1.0/QSP-04D-Strategy-Version与Config-Snapshot-v1.0.md) §13–23/58/62，L323–524、L1195–1216、L1275–1298；14F §256–260，L3150–3178。
 - 原文归属与关联：strategy 维护版本状态；晋升门槛、个人确认和执行见evolution EVL-002–011。
 - 原文性质与限制：V1 明确 DRAFT/CANDIDATE/SHADOW/CHAMPION/RETIRED 及合法转换，正式版本不硬删除；未使用草稿删除为可选。14F 不提供删除版本入口，有未平仓是否阻止退役需正式规则，不由界面裁决。
-- 证据：已核实；退役与未平仓已由10A关联明确，15L及全局待查。
+- 证据：已核实；退役与未平仓已由10A关联明确，15L已对照，全局待查。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 10A关联：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §6–14/102–116，L173–335、L1905–2178。普通晋升仅SHADOW→CHAMPION；RETIRED仍管理旧仓位。10A正式补受控Rollback唯一RETIRED→CHAMPION例外，主流程EVL-010；14F不能由界面否定有旧仓位退役或另设通用状态修改。
+- 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §102–109，L2065–2162。原文明确普通SHADOW晋升和专门RETIRED回退例外；退役拒新开但仍可退出原仓。
 
 #### STR-008 查询当前正式版本与切换历史
 
@@ -102,6 +103,7 @@
 - 证据：已核实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 10A关联：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §15–17/70–87/153–164，L336–387、L1356–1680、L2850–3037。确认每strategy最多一位、允许暂无Champion、pointer/status同事务及revision单调；查询只读DTO，DB权威，缓存失效失败不回滚已commit切换。主流程EVL-007/011；旧缓存解析的RETIRED仍须准入挡新BUY。
+- 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §77–85/123–134，L1689–1788、L2347–2521。每策略单一Champion、初始null/0、成功修订一次递增；DB权威与生命周期查询主记录沿此点。
 
 #### STR-009 绑定评估使用的版本与代码修订
 
@@ -115,6 +117,7 @@
 - 证据：实际运行修订与历史不可改写的要求已核实；具体兼容流程仍属于 STR-014 未来项。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 10A关联：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §11–14，L268–335。一次评估开始绑定版本，中途切换不改in-flight evaluation；后续新评估解析新Champion，旧BUY能否准入另见TRD-004。
+- 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §110，L2163–2178。评估开始解析的版本不受进行中Champion变化替换，后续才解析新版本。
 
 #### STR-010 保留旧仓位的原策略版本
 
@@ -556,6 +559,7 @@
 - 证据：已核实本点原文；跨项目关联未全量核验。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 10A关联：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §120–123，L2219–2274。新版本不复制旧Champion或Shadow run的Signal State；mode/runScope隔离保持，切换事件本身不是交易信号。
+- 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §118–120，L2280–2324。不复制old/Shadow/Paper Signal State到新Champion Live域，切换不构成交易事件。
 
 #### STR-051 识别信号刚发生的边沿
 
@@ -577,6 +581,7 @@
 - 证据：已核实本点原文；跨项目关联未全量核验。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 10A关联：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §120–123，L2219–2274。新Champion Live域无baseline时首观察只建基线，GREEN也edge=NONE，不把Promotion事件伪造成BUY_TRIGGER。
+- 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §119–120，L2294–2324。首观察只建baseline、GREEN也edge NONE，沿已有信号点。
 
 #### STR-053 恢复历史时重建信号状态
 
