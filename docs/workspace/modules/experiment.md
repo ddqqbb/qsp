@@ -6,7 +6,7 @@
 
 原文职责：定义实验、参数空间、候选与研究编排；Walk-Forward按既有顶层地图归本模块。策略配置／完整验证归strategy，历史运行与指标归backtest，实时模拟归shadow，生产晋升归evolution；本文件不是V2架构批准。
 
-固定来源提交：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；07A L1–3397、07B L1–2853已全文，08A L1–3749已全文，08B L1–3636已全文，08C L1–5180已全文，15J L1–5893已全文对照，核心与14G研究界面已核，第4步本组必要关联／主归属／可讨论性已核，项目总检查尚未完成。14G界面已由COM-148/149记录。全部功能默认未讨论，无已确认方案／确认依据／方案修订。
+固定来源提交：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；07A L1–3397、07B L1–2853已全文，08A L1–3749已全文，08B L1–3636已全文，08C L1–5180已全文，15J L1–5893已全文对照，核心与14G研究界面已核，第4步本组必要关联／主归属／可讨论性已核，全局结果见[INVENTORY](../INVENTORY.md)。14G界面已由COM-148/149记录。全部功能默认未讨论，无已确认方案／确认依据／方案修订。
 
 ## B. 功能树
 
@@ -307,7 +307,7 @@
 - V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §5–18/97–100，L144–461、L1902–1973。
 - 原文归属与关联：experiment Walk-Forward编排；EXP-013普通Experiment可部分失败的语义与本层完整性门槛分开。
 - 原文性质与限制：V1 仅READY可Start，重查定义／计划／候选集合／数据／选择政策与代码及不可变策略hash，生成一次冻结执行计划。同Study最多一个活动窗口，前窗COMPLETED才开下一窗；窗内TRAIN→VALIDATION→选择冻结→FORWARD，阶段内有界并行沿EXP-014。系统或研究完整性失败使Window/Study FAILED、后窗留PENDING；无合格候选则记录NO_SELECTION并跑Forward基线，窗口仍可完成。终态不能原地重开。
-- 证据：08B全文与已读关联已核；08C关联已核，15J已核，全局检查尚缺。讨论：未讨论。
+- 证据：08B全文与已读关联已核；08C关联已核，15J已核，本组关联与全局对应已核。讨论：未讨论。
 - 15J关联：[15J](../../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §132–138/183–189/339，L2247–2338、L2914–2996、L4844–4983。§135及08B明确前窗COMPLETED才开下窗；REQ-031只写前窗terminal的宽松措辞不能用于绕过§184失败即停止。保留原文粒度差异，本稿按正文描述完整条件，不批准新跳窗政策。
 
 #### EXP-030 用训练结果形成明确的候选准入集合
@@ -317,7 +317,7 @@
 - V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §22–35，L508–801。
 - 原文归属与关联：experiment TRAIN复用EXP-001–019；不重写参数展开、物化、回测或评价器。
 - 原文性质与限制：V1 从冻结Study按TRAIN精确范围派生Experiment，核对候选身份集合、条件和完整结果。配置Evaluator时只PASS admitted，FAIL/INDETERMINATE是正常EXCLUDED；未配置时完整成功结果admitted。任何可运行候选系统FAILED、意外CANCELLED或结果缺失是证据不完整，不能装作EXCLUDED，必须停止Study。保存不可变admission与原因/hash；零admitted合法，跳过验证、冻结NO_TRAIN_ELIGIBLE_CANDIDATE，仅跑Forward基线。
-- 证据：08B全文与已读关联已核；08C关联已核，15J已核，全局检查尚缺。讨论：未讨论。
+- 证据：08B全文与已读关联已核；08C关联已核，15J已核，本组关联与全局对应已核。讨论：未讨论。
 - 15J关联：[15J](../../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §139–146，L2339–2430。无Evaluator按08B完整metrics admission政策明确冻结；有评价器FAIL/INDETERMINATE是未准入而非系统失败。TRAIN主要供准入／审计，不参与V1词典序目标。
 
 #### EXP-031 在独立验证区间评估训练准入候选
@@ -327,7 +327,7 @@
 - V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §36–50，L802–1071。
 - 原文归属与关联：experiment VALIDATION；EXP-024隔离、BKT-024–033指标与评价／比较；窗口选择另见EXP-032。
 - 原文性质与限制：V1 只对TRAIN admitted冻结版本独立回测，不展开参数／生成／修改候选。存在admitted时先取得验证基线，再有界调度候选，精确匹配VALIDATION范围，公共回测指标评价链形成不可变结果。所有期待结果完整、无系统失败才进入VALIDATION_COMPLETED；评价FAIL/INDETERMINATE可完成但不可选。任一admitted执行／指标／评价器系统失败或链接损坏停止batch/window/study，不从残缺证据继续选择。
-- 证据：08B全文与已读关联已核；08C关联已核，15J已核，全局检查尚缺。讨论：未讨论。
+- 证据：08B全文与已读关联已核；08C关联已核，15J已核，本组关联与全局对应已核。讨论：未讨论。
 - 15J关联：[15J](../../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §147–151，L2431–2512。只验证准入集，任何admitted系统失败停止Window/Study；评价不通过仍是完整事实，不借旧实施改成忽略失败候选继续选。
 
 #### EXP-032 按预先冻结的政策选择窗口候选并解释理由
@@ -337,7 +337,7 @@
 - V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §19–21/51–70/115，L462–507、L1072–1443、L2208–2227。
 - 原文归属与关联：experiment Selection；EXP-023负责数据隔离，evolution才负责生产晋升。
 - 原文性质与限制：V1 选择政策作为研究条件typed子定义在READY前冻结，至少一个typed MetricKey及MAXIMIZE/MINIMIZE方向。候选须TRAIN admitted、验证完整且有评价器时PASS；目标值只取VALIDATION，TRAIN只用于准入及审计。按目标顺序LEXICOGRAPHIC，数值按精确比较；任一必需目标null/undefined/missing则排除，不补0；全目标相等按candidateDefinitionHash升序稳定破同值，不表示hash更优。无合格验证候选记录NO_VALIDATION_ELIGIBLE_CANDIDATE及原因；政策无目标须preflight拒绝。保存考虑／排除集合、目标值、比较轨迹与选择hash，原子提交SelectionRecord后才可创建Forward，之后不可事后改选。无加权魔法分数、全局best或Champion声明。
-- 证据：08B全文与已读关联已核；08C关联已核，15J已核，全局检查尚缺。讨论：未讨论。
+- 证据：08B全文与已读关联已核；08C关联已核，15J已核，本组关联与全局对应已核。讨论：未讨论。
 - 15J关联：[15J](../../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §152–175，L2513–2825。typed validation目标、词典序、null排除及hash tie-break与08B一致，纯selector禁止AI和后续市场输入，冻结后不能因Forward差而改选。
 
 #### EXP-033 对已选候选与基线做受保护的样本外运行
@@ -347,7 +347,7 @@
 - V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §71–89，L1444–1775。
 - 原文归属与关联：experiment FORWARD；EXP-023/024隔离、BKT-006/033回放及兼容比较。
 - 原文性质与限制：V1 SelectionRecord冻结后，每个正常到达Forward的窗口都跑基线；SELECTED则另跑选中版本，NO_SELECTION只有基线且不伪造候选。两角色共同条件／范围相同，可有界并行；完全等价时只跑一次并显式BASELINE_REUSE。独立资金起点、无预热交易，逐事件回放。基线或选中版本运行／指标／评价器系统失败使窗口失败；评价FAIL/INDETERMINATE仍是完整样本外结果。兼容比较及不可变结果hash关联selection，不把表现差解释为执行错误或反过来。
-- 证据：08B全文与已读关联已核；08C关联已核，15J已核，全局检查尚缺。讨论：未讨论。
+- 证据：08B全文与已读关联已核；08C关联已核，15J已核，本组关联与全局对应已核。讨论：未讨论。
 - 15J关联：[15J](../../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §176–185，L2826–2946。每正常到Forward窗口保留基线，选中才跑候选，严格等价可显式复用；无选中是CASH政策的输入，不是把基线当候选。
 
 #### EXP-034 冻结逐窗结果与完整执行汇总
@@ -357,7 +357,7 @@
 - V1 来源：[08B](../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §90–96，L1776–1901。
 - 原文归属与关联：experiment execution summary；EXP-017单实验汇总不同，08C负责跨窗样本外聚合与稳健性。
 - 原文性质与限制：V1 每窗结果绑定TRAIN结果、admission、validation、selection和forward的hash；只有所有有序窗口COMPLETED后Study才完成并保存选中／未选窗口数及有序结果hash。执行hash不含并行数、时间或机器；不在08B执行汇总生成robustnessScore、bestParameter、recommendedStrategy或promotionDecision，不能把执行完成当研究验收。
-- 证据：08B全文与已读关联已核；08C关联已核，15J已核，全局检查尚缺。讨论：未讨论。
+- 证据：08B全文与已读关联已核；08C关联已核，15J已核，本组关联与全局对应已核。讨论：未讨论。
 
 ### 样本外聚合、稳定性与明确规则评价
 
@@ -496,4 +496,4 @@
 
 ## D. 讨论位置
 
-尚未进入逐点产品讨论；前四步全局可核验完成后按STATE准备首卡。
+尚未进入逐点产品讨论；全局结果见INVENTORY，首卡进度与停点见[STATE](../../STATE.md)。
