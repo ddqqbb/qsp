@@ -18,7 +18,9 @@
 - 本组保留的准确差异：Flag scope组合、ConfigBundle与ChangeSet的批准／消费、漂移分类投影、部署锁时机与状态别名、SBOM要求强度、构建实例／摘要／旧产物复用，以及个人本地的CI与多层确认适用。全部17点未讨论；备份及数据治理整组复核仍待下组，不据已有引用提前声称完成。
 - COM-118–146：已读备份／DR／生命周期／隐私／完整性组全部条目和关联来源，核对交易现实、来源版本、研究冻结数据与精选记忆、发布exact bytes、Actor、时钟、界面及验收。备份与冷归档用途不同，恢复／核验／切换／ReArm分步；规则／政策／扫描／finding／批准／执行各自单一主点，技术字段不添号。29点保持未讨论。
 - 本组实际缺口：备份删除及自动hold权限、备份／还原／barrier／隐私状态投影、事故接受与critical discrepancy、研究不硬删与资产purge映射、journal与DB崩溃一致性、扫描政策激活、finding OPEN语义、数据页例外／DR登记／匿名化缺正式后端契约。已知来源的要求／未来／排除性质分别保留，未执行清理、还原或验证。
-- 其余COM-147–248尚待按组完成；上述对后续点的必要引用不代表后续整组复核完成。全量来源记录见[INVENTORY](INVENTORY.md)。
+- COM-147–166：已读研究／AI／演化界面及FakeAI全组，关联400个业务点中的对应研究主记录、保留治理与系统验收支撑；清理11系过期待读和中间历史进度总述。运行、评价、证据、批准分开；界面观察与领域计算各有主位置，不重复造规则。20点未讨论。
+- 本组真实差异：研究状态／hash／质量与可比性显示、可选实验DRAFT物化、会话与上层Run投影、记忆类别、反事实媒介、Mutation操作、Program自治与暂停修改、11A只读工具与11E执行工具、Gate消费和未知外部计费。Fake通过不证明真实模型或盈利，所有缺口留对应点。
+- 其余COM-167–248尚待按组完成；上述对后续点的必要引用不代表后续整组复核完成。全量来源记录见[INVENTORY](INVENTORY.md)。
 
 ## 界面操作与导航
 
@@ -311,6 +313,8 @@
 - 证据：已核实为可选。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
 - 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §185–188，L2603–2650。chart图片只是presentation；完整数据导出必须正式backend export，不能把downsampled ECharts内存CSV称全部事实。该规则不自行增加所有页面导出端点，已有视图metadata可选性质不变。
+
+- 14D排除范围：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §417，L4996–5005。原文不提供全账户订单／成交CSV，除非后续数据导出治理；与本点可选视图元数据不同，不据清理历史进度段落丢掉该排除。
 
 #### COM-022 时间显示与精确值查看
 
@@ -1883,7 +1887,7 @@
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §12–28/130–132/145/153–154，L443–825、L2489–2532、L2702–2716、L2831–2855。
 - 原文归属与关联：研究界面；BKT-001–007/013–034 为数据、运行与报告主记录，COM-004 行情上下文。
 - 原文性质与限制：V1 列表／详情显示确切版本、数据修订／hash／质量、Runtime、模拟假设、运行及评价状态、指标／曲线／交易／决定／审计；可链接 BACKTEST_RUN 行情工作台。关键 provenance 缺失使正式证据 INDETERMINATE。Determinism VERIFIED 不代表无未来泄漏或未来盈利；如有 leakage checks 独立显示。指标只格式化，样本量与胜率同看，实体明确 SIMULATED。14G 的 decisionSequenceHash/economicResultHash 与06C resultFingerprint、quality VALID与06A READY/质量分类须适配，Exposure 没有在已读06D提供算法，不凭界面标签新增公式。
-- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11系及全局关联尚缺。讨论：未讨论。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11A–E及研究各模块主记录已关联，具体界面映射差异保留。讨论：未讨论。
 
 ### COM-148 浏览实验候选并对照参数与失败结果
 
@@ -1894,20 +1898,20 @@
 - 原文性质与限制：V1 参数空间 typed INTEGER/DECIMAL/BOOLEAN/ENUM，后端校验／估算／限制候选数，前端不生成巨大笛卡尔积。列表保留失败／取消／未知／负结果，过滤显式标示；按收益排序只写排序依据，不叫 Best/Winner 或生产推荐。可并列2–5候选和描述性分布，不能自判稳健性。若07B正式支持 materialize，则生成有实验／candidate／参数hash／源版本来源的新 DRAFT，不继承冻结或晋升批准；07A §85–105已明确回测前冻结CANDIDATE，时点／状态差异见EXP-009；尚不能假定两处materialize是同一操作，07B只接受已物化不可变候选，未补可选DRAFT契约；15J仍要求正式回测前冻结CANDIDATE，独立DRAFT契约仍未补足。
 - 07B关联：[07B](../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §38–39/61–62，L1105–1167、L1763–1833。默认ordinal、基线单列、runnable分母、失败／评价状态分开；业务规则见EXP-013–019，SSE沿COM-018。
 - 15J关联：[15J](../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §8/48–52/256–260/279–281，L396–426、L1036–1118、L3822–3923、L4148–4192。EXP-009明确公共生命周期物化，14G独立DRAFT动作仍缺明确后端契约；查询不产生候选／启动／物化副作用，先预览数量并明确结果排序不是winner。
-- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11系及全局关联尚缺。讨论：未讨论。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11A–E及研究各模块主记录已关联，具体界面映射差异保留。讨论：未讨论。
 
 ### COM-149 查看滚动验证窗口及完整样本外证据
 
 用途：保留每个窗口的好坏结果，防止平均值掩盖验证缺陷。
 
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §41–51/92/134/148/157–158，L1073–1246、L1805–1817、L2548–2563、L2748–2762、L2882–2902。
-- 原文归属与关联：研究界面；experiment 下Walk-Forward EXP-020–047已提取08A/B/C，15J已核，全局待核。
+- 原文归属与关联：研究界面；experiment 下Walk-Forward EXP-020–047已提取08A/B/C，15J已核，主点来源／必要关联已完成本组复核。
 - 原文性质与限制：V1 展示 WindowPlan 的 IS／selection／OOS／step／count／overlap，视觉与语义分离；逐窗选定配置、状态、reason及全部 OOS 结果可见，包括负值／失败／未知。汇总离散度、窗口数、失败负值数和极值，稳健性来自后端，不用平均收益自行认定 PASS。窗口非法或 leakage risk 显著呈现并阻正式 PASS；图表有表／文本替代。
 - 08A关联：[08A](../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) §114–116/124–128，L2427–2471、L2608–2707。正式计划与DRAFT preview、ROLLING/ANCHORED时间轴、有效边界和未用数据见EXP-020–025；预览不执行，不填未产生的收益，窗口业务由experiment主记录。
 - 08B关联：[08B](../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) §135–141，L2596–2735。新增执行plan／阶段／选择轨迹与排除原因查询沿EXP-011/029–034，No Selection与系统失败明确区分，选中不表示Champion。
 - 08C关联：[08C](../V1.0/QSP-08C-Walk-Forward-OOS聚合与Robustness-Evaluation-v1.0.md) §165–172，L3306–3444。POLICY／BASELINE曲线、窗口边界、现金未选、显著覆盖率、泛化与选择／参数稳定性、逐约束理由及PRE_REGISTERED/POST_HOC见EXP-035–045；指数不冒充账户资金，低覆盖不隐藏，null显N/A，不凭stability判好坏。
 - 15J关联：[15J](../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §257–260/279–285，L3847–3923、L4148–4238。业务已提取EXP-020–047；展示三阶段、选择比较轨迹、coverage、POLICY/CASH与BASELINE，不以Robustness PASS显示生产批准；GET不触发聚合或评价。
-- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11系及全局关联尚缺。讨论：未讨论。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11A–E及研究各模块主记录已关联，具体界面映射差异保留。讨论：未讨论。
 
 ### COM-150 查看 Shadow 候选观察与样本充分性
 
@@ -1916,7 +1920,7 @@
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §52–59/93/101/135/149/159，L1247–1368、L1818–1830、L1914–1935、L2564–2580、L2763–2777、L2903–2914。
 - 原文归属与关联：研究界面；SHD-001–024活动执行及09B指标／评价已核；模拟模型主记录TRD-028–033。
 - 原文性质与限制：V1 永久标 SHADOW／无生产下单权限，候选与基线精确绑定；显示信号／决定／模拟执行、时间线、时长／样本／经济指标／差异与证据。样本 SUFFICIENT/INSUFFICIENT/INDETERMINATE 由后端给出，不能按“已7天”猜足够；COMPLETED 不等于 Promotion Evidence READY。模拟对象不可混为 Live，不能因看见盈利就启用生产。
-- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07/08及15J已核，15K已核，10A／11和14H关联尚缺。讨论：未讨论。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07/08及15J已核，15K已核，10A／11和14H主记录已关联，观察PASS不等晋升资格。讨论：未讨论。
 - 09A关联：[09A](../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) §230–235，L4541–4634。SHD-001–014已提取活动／共同起点／隔离／观察来源／停止和完成证据；页面显示结束仍OPEN，不造exchange ID，不能把手动stop映射为启动前CANCELLED。09B指标与充分性已核，界面仍不先行补阈值。
 - 09B关联：[09B](../V1.0/QSP-09B-Shadow-Metrics与Promotion-Evidence-v1.0.md) §158–163，L2919–3026。SHD-015–024和EVL-001分别对应收益／风险／交易／行为／来源覆盖、参照差异、充分性、逐规则与证据包；N/A／∞显式，delta不自动染色判优劣，PASS显著标仅证据，不授生产权限。
 - 15K关联：[15K](../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) §263–274，L3594–3820。只读GET与明确计算请求分开；revision-aware SSE及重同步沿COM-018；N/A／∞、中立差异、逐check、PASS无晋升权已对照，不新增页面字段编号。
@@ -1926,9 +1930,9 @@
 用途：定位候选还缺哪段证据，而不从界面颜色猜通过。
 
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §60–68/94/114–118/136–137/150/160–161，L1369–1515、L1831–1847、L2175–2283、L2581–2609、L2778–2792、L2915–2938。
-- 原文归属与关联：跨研究界面；evolution 10A/11C 及研究编排正文待完整核对。
+- 原文归属与关联：跨研究界面；EVL-001–011/020–033与RSH-025–040维护验证及编排规则。
 - 原文性质与限制：V1 按 Backtest→Walk-Forward→Shadow→Promotion Evidence 展示确切 run IDs、阶段和 evidence completeness，缺阶段为 NOT_RUN/INCOMPLETE；整体结果后端给出，不能全绿就算 PASS。stepper 只导航；后台 capability允许才看／建 Promotion Request，无 Promote Now/Make Champion。Evolution 列表按时间／阶段／状态而非默认收益造赢家，AI可在受控边界生成研究和 DRAFT，不获审批／执行晋升、Live、RiskPolicy激活权。多人权限划分按DIR-001排除，个人必要批准与来源边界仍保留。
-- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11系及全局关联尚缺。讨论：未讨论。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11A–E及研究各模块主记录已关联，具体界面映射差异保留。讨论：未讨论。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §116–127，L1846–1972。演化界面复用正式验证链，细节见COM-165；证据到请求交接沿EVL-001–005，不能另造全绿即晋升路径。
 - 11C关联：[11C](../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §272–280/285–289，L3843–3960、L4013–4071。验证主记录EVL-021–024/033；明确NOT_RUN／评价FAIL／执行故障／INDETERMINATE及run completed不等PASS，钻取权威hash／条件，无手工Mark PASS。
 
@@ -1937,9 +1941,9 @@
 用途：在跨运行查看差异时说明哪些条件不相同。
 
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §69–79/132/147，L1516–1630、L2518–2532、L2732–2747。
-- 原文归属与关联：研究界面共同比较；BKT-033 是回测比较主记录，其他域的比较政策待核。
+- 原文归属与关联：研究界面共同比较；BKT-033 是回测比较主记录，EXP-008/013/035–045、SHD-016–024及RSH-014/017/018维护各自比较政策，跨域页面不补出统一可比性算法。
 - 原文性质与限制：V1 展示后端 dataset/runtime/simulator/evaluator/windowPlan/marketPeriod 兼容性和原因，状态COMPATIBLE/PARTIALLY_COMPATIBLE/INCOMPATIBLE/UNKNOWN。不兼容仍可并列看，但不可算正式改善差值／百分比或赢家；显著标来源与时段差异。UNKNOWN 是研究展示扩展，不能默当06D的正式判断；规则与部分兼容细分未由本页面定义，不由浏览器补算。
-- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11系及全局关联尚缺。讨论：未讨论。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11A–E及研究各模块主记录已关联，具体界面映射差异保留。讨论：未讨论。
 
 ### COM-153 查看研究产物元数据与保留情况
 
@@ -1948,7 +1952,7 @@
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §111–112/122–127，L2106–2152、L2336–2446。
 - 原文归属与关联：研究产物界面；COM-126–132 数据资产／保留／归档、COM-094/097资源及COM-100缓存已有主记录。
 - 原文性质与限制：V1 metadata先行，显示 artifact ref/type/hash/size/retentionState，再按需读取，大文件不内嵌普通JSON；图表／时序有界范围、分页／安全降采样和懒加载，不改指标权威。关联Promotion evidence可提高保留级别，UI不自行删除；缓存不是真值。本文没有明确通用导出／下载命令，不从lazy access推导任意下载能力。
-- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11系及全局关联尚缺。讨论：未讨论。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，14H已全文关联，11A–E及研究各模块主记录已关联，具体界面映射差异保留。讨论：未讨论。
 
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §247–259，L3340–3468。研究timeline/tool calls/iteration/graph分页有界，RESEARCH负载不能饿死Live；memory与tool policy不以Redis为权威。留存规则沿既有COM-126–140，不另按资产类型重复编号。
 
@@ -1956,49 +1960,32 @@
 
 研究共用交互沿 COM-002 类型命令／幂等／超时查证、COM-018/019 SSE失效重取／乱序／断线／离线、COM-020/022/023 筛选／格式／可访问性，COM-047/054 来源审计／自动化上限，COM-073–075/085/087/093 Job／协作取消／运行隔离与恢复，不重复建立规则。14G §8/78–89/102–108：UI 统一状态需显式映射领域；job attempt 不等于 run，排队／容量阻断不等于策略失败；总量未知显示不定进度，离线禁止 create/cancel/rerun/materialize。14G 的 durable RESEARCH job 与15I原 bounded executor推荐有来源强度差异，后续实现须统一，当前仅记录。
 
-## 待核实与讨论记录
+## 讨论记录与关联定位
 
-14C 操作为 COM-004–024，14F 的版本／信号／决策操作为 COM-025–031，晋升仍待 evolution。14D 已全文读取：资金／仓位 COM-032–035、意图／请求／因果链 COM-036–038、订单／Fill 与恢复／取消 COM-039–042，Paper 上下文 COM-043；共用表单、筛选、显示、同步、可访问性与保护合并原编号。10C/D 的通道、时间、凭据、运行控制观察与个人记录为 COM-044–048；业务控制不在此复制。14D 风险预留／快照／保护已对照 10E（POR-028–040、COM-049/050）；账户／对账已对应 ACC-001–013；完整性已补 12O/14L，状态适配及全局关联仍缺，Job 已由 12H 补核，不能用已读全文冒充关联完成。14D §417 不提供全账户订单／成交 CSV 导出，和 COM-021 可选视图元数据导出分开。多人角色权限按 DIR-001 排除（含 10E §204/267–273），个人操作保护继续保留。15M L1–6746 已全文对照，COM-053–061 及既有保护／观察编号承接相关能力；原文初始规则 ID 不作为本树编号。15N 已全文对应既有交易观察／保护并新增 COM-062；12A/B/M/O、完整前端、安全、验收和本地启动仍未完成，配置／备份恢复专项的后续已读组见下文，完整关联仍缺。
-
-14B 已全文对应 COM-063/064、上述共用操作与既有模块观察。其 §70 Clock 状态示例仍需 12M 核对，§117 信号状态已与 04C 对上，§119 决定例子按 04E 正式类型适配；不将显示标签扩成领域功能。首页平台、Job、发布及治理摘要不代表这些完整专项已提取。
-
-14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker 已补 COM-085–093 与既有点；12J 容量／性能／缓存已补 COM-094–100 与既有点；12G 配置／开关已补 COM-101–108，12E 发布／变更／迁移／部署与回退已补 COM-109–117；12C 已补 COM-118–125 及 ACC-014／POR-041，12F 已补 COM-126–140 并关联既有留存／灾备点，12O 主要补核 COM-059–061 并新增 COM-141–143；14L 已补各已有点并新增 COM-144–146；10F、12A/P 及其他正式专项仍有实质缺口。
-
-本轮只有原文提取，没有用户逐点讨论结果。准备工作继续按 STATE；首卡须等前四步可核验完成后再呈现。
-
-12C 的备份删除 Human/SYSTEM 边界、灾后来源重建与普通对账“不自动认领”的关系仍未裁决；策略恢复基线／峰值只关联 STR-053/071、POR-015，不重建退出算法。恢复后晋升／AI／研究的完整处理仍待其模块原文。
-
-12F 的保护性 SYSTEM hold 与 Human-only 表、请求 INDETERMINATE 与状态表、外置 journal 与破坏性提交崩溃契约保持未决；个人隐私能力不随多人角色排除自动取消。03D 的不自动删 CLOSED 与 12F 有条件归档／purge 的层次关系见 MKT-010，尚未裁决。
-
-12O 扫描政策激活契约、修复前 finding OPEN 与阶段状态映射、非金融自动执行权限待核；扫描规则不能补足灾后缺失历史 HWM／日基线的重建证据，也未解决交易所 Fill identity 的跨文范围差异。
-
-14L 与 12O/C/F 的状态、能力及政策适配未裁决：扫描／finding／repairability、备份类型与验证／queue、还原阶段／barrier／Guard、hold 到期与隐私类型各见主点；非关键 accepted exception、DR declaration 与 anonymize 的独立后端契约尚缺。切换的已接受事故不能被视为豁免 critical discrepancy。
-
-14G已全文，研究界面新增 COM-147–153；实际运行、指标及逐点取舍仍归业务模块，experiment／Walk-Forward、shadow、候选验证尚须07–11原文核对，不能把界面字段当完整后端能力。
-
+本稿只有原文提取及第4步分组复核，没有用户逐点结论。各点保存准确原文差异与缺失契约，已读来源／历史续读事实见[INVENTORY](INVENTORY.md)，当前组进度见本稿开头及[STATE](../STATE.md)。多人角色按DIR-001已排除，其余取舍均未批准；首卡须等前四步可核验完成后再呈现。
 
 ## AI研究与演化工作台（14H界面组）
 
-以下为全文界面提取；11A–E正文仍待逐组补齐业务契约。界面状态、操作目录示例不升级为已核实后端规则，后续业务主记录互引，不重复编号。固定来源提交沿本稿 BASE_SHA。
+以下为全文界面提取；11A–E及15O业务主记录已互引。界面状态与操作示例服从对应正式域，未统一部分明确保留，不重复编号。固定来源提交沿本稿 BASE_SHA。
 
 ### COM-154 查看AI研究总览与服务可用情况
 
 用途：知道研究工作、模型服务和待处理事项目前处于什么状态。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §11–16/194–198/229–232，L565–643、L2722–2786、L3163–3209。
-- 原文归属与关联：跨研究总览；COM-063跨模块首页、COM-046诊断，ai模型调用详规待11A。
+- 原文归属与关联：跨研究总览；COM-063跨模块首页、COM-046诊断，AIR-001–010维护模型调用规则。
 - 原文性质与限制：V1汇集活动会话／Program、近期假设／提案、Evolution、拒绝调用／预算告警和记忆／验证交接。Provider只展示安全profile/model引用、可用／退化／不可用／限流／未知及asOf；可用不代表正确，不显示key。AI中断可能暂停研究，不应成为确定性策略／Live的直接依赖。若追踪token／成本，只作研究预算，不混为交易PnL。正常DENY不自动渲染为系统故障，是否事故由政策决定。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
 
 ### COM-155 启动并跟踪有明确范围的AI研究会话
 
 用途：把一次研究的目标、上下文、进展及产物对应到真实执行记录。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §17–20/148–159/168–171/196，L644–722、L2195–2325、L2391–2435、L2739–2758。
-- 原文归属与关联：AI会话界面；实际模型调用及生命周期待11A/11E；COM-002/018/047/054处理命令、更新和来源。
+- 原文归属与关联：AI会话界面；实际调用AIR-001/009/010及上层Run RSH-028/032/034/038；COM-002/018/047/054处理命令、更新和来源。
 - 原文性质与限制：V1列表／详情展示目标、Program、固定autonomy／context／budget、工具调用、假设／反事实／提案／记忆、人工等待、产物与后台timeline。显式typed start可后台返回202，打开页面不能调用模型；支持时请求取消，requested不等于cancelled。重跑创建新session保留来源；完成后的timeline/outputs不可编辑。effectiveActor为AI_SESSION，保留initiator，不能全归为发起人。UI失败／预算耗尽／不可判不隐藏，状态映射须遵正式域。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
-- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §9–13/160–165/321–322，L310–403、L2435–2509、L4040–4071。业务主记录AIR-001/009/010；正式细分context构建／调用／校验阶段，14H额外等待／预算状态尚需11E适配。已调用provider取消best-effort，迟到只审计不自动发布；重复request与有意新session区分。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
+- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §9–13/160–165/321–322，L310–403、L2435–2509、L4040–4071。业务主记录AIR-001/009/010；正式细分context构建／调用／校验阶段，14H额外等待／预算需投影11E的RSH-028/029/030，完整会话与上层Run显示映射仍未定义。已调用provider取消best-effort，迟到只审计不自动发布；重复request与有意新session区分。
 - 15O关联：[15O](../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §274–278/335–338，L4860–4952、L5954–6016。会话完成、artifact校验、假设支持、候选验证、证据包、Gate、Champion及Live分别展示，不合成SUCCESS；timeout只标AI调用，不污染已存在研究事实。
 
 ### COM-156 核对研究上下文并区分事实与AI解释
@@ -2006,9 +1993,9 @@
 用途：看清模型实际依据哪些时间、版本和来源作出说明。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §21–27/138–147/233–246，L723–804、L2080–2194、L3210–3339。
-- 原文归属与关联：研究上下文界面；ai/research具体构建待11A；COM-031决策说明、COM-057脱敏、COM-134隐私。
-- 原文性质与限制：V1上下文结构化、有限范围而非数据库dump，每块显示source/asOf/revision/hash；QSP FACT与非权威AI EXPLANATION分区，不仅用颜色区分。Prompt默认只看template版本和context摘要，模型引用／可用安全hash保留；未来raw debug也须脱敏，原多人debug角色不继承。后台provider请求限大小／超时／速率，返回先parse/validate，坏输出拒绝而非猜结构；AI非确定性不替代QSP确定计算。正文安全渲染，不执行HTML/iframe/SQL/任意URL／代码；完整域约束待11A。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
+- 原文归属与关联：研究上下文界面；实际构建与校验见AIR-002–006；COM-031决策说明、COM-057脱敏、COM-134隐私。
+- 原文性质与限制：V1上下文结构化、有限范围而非数据库dump，每块显示source/asOf/revision/hash；QSP FACT与非权威AI EXPLANATION分区，不仅用颜色区分。Prompt默认只看template版本和context摘要，模型引用／可用安全hash保留；未来raw debug也须脱敏，原多人debug角色不继承。后台provider请求限大小／超时／速率，返回先parse/validate，坏输出拒绝而非猜结构；AI非确定性不替代QSP确定计算。正文安全渲染，不执行HTML/iframe/SQL/任意URL／代码；正式约束见下列11A及AIR主记录。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §14–48/63–80，L404–943、L1141–1378。主记录AIR-002–006；输入frozen且来源精确，claim类型／引用／numeric自动校验；缺权威metric不能模型补值，confidence不是概率。
 
 ### COM-157 检索并整理有来源的研究记忆
@@ -2016,9 +2003,9 @@
 用途：找回研究结论并知道哪些已被新证据替代。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §28–37/128–137/178/225–228/247–248，L805–919、L1973–2079、L2505–2515、L3104–3162、L3340–3359。
-- 原文归属与关联：research记忆界面；实际语义待11A，COM-126–140已有保留／隐私主记录。
+- 原文归属与关联：research记忆界面；实际语义见RSH-006–010，COM-126–140已有保留／隐私主记录。
 - 原文性质与限制：V1区分raw transcript、curated memory及各类summary/note，展示source、创建与整理来源、有效范围、supersession、retention与hash。可按type/strategy/version/hypothesis/experiment/date/status检索；如正式命令支持，可整理、注释、supersede，不能改不可变证据。旧与新或矛盾记忆可共存保留来源，整段会话不默认变curated真值。原始对话默认短于curated保留，正式证据引用按政策提升保留。未来embedding只作只读检索、不是权威；PG元数据／source refs仍为正式记录。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §99–130/170–181，L1644–2074、L2561–2701。主记录RSH-006–010；append-only修订、scope/confidence/creator、contradiction和CONTESTED、确定有界检索及可选embedding。11A memory类型／状态不同于14H展示分类／保留状态，保留适配差异，不互相覆盖。
 
 ### COM-158 查看假设、可证伪条件与评价证据
@@ -2026,10 +2013,10 @@
 用途：把可检验主张和AI的解说分开审阅。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §38–48/172–173/199–201，L920–1062、L2436–2458、L2787–2817。
-- 原文归属与关联：research假设界面；具体模型与评估待11D；COM-156事实来源。
+- 原文归属与关联：research假设界面；具体模型与评估见RSH-002/012–015；COM-156事实来源。
 - 原文性质与限制：V1列表／详情展示statement、assumptions、预期观察、falsification、scope、证据／运行链接和evaluator来源。AI可提PROPOSED，不能凭文字设置SUPPORTED；状态由正式确定性证据与评价产生，不提供generic status PATCH。不能只写“改进策略”，要明确变更、预期影响、范围及标准。SUPPORTED不等于因果证明，14H状态示例服从11D。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
-- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §81–84，L1379–1440。主记录RSH-002；11A TESTING/INCONCLUSIVE/RETIRED与14H UNDER_TEST/INDETERMINATE/SUPERSEDED须11D核对，不擅自改域状态。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
+- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §81–84，L1379–1440。主记录RSH-002；11A TESTING/INCONCLUSIVE/RETIRED与14H UNDER_TEST/INDETERMINATE/SUPERSEDED由下列11D沿用11A正式状态，页面仍需适配，不擅自改域状态。
 - 11D关联：[11D](../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §246–253/259–265，L3555–3658、L3725–3804。主记录RSH-002/012–015；11D沿11A状态，不采14H示例作新枚举。显示origin、完整variants、primary/secondary、反证／充分性／复验与评价历史；无Mark Supported，事后假设可新建独立证据的事前follow-up。
 
 ### COM-159 比较反事实重放结果及其适用范围
@@ -2037,10 +2024,10 @@
 用途：理解同一重放条件下改变某项后结果怎样不同。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §49–58/174/202–203，L1063–1189、L2459–2469、L2818–2845。
-- 原文归属与关联：research反事实界面；重放／时序验证契约待11D，复用Backtest权威计算。
+- 原文归属与关联：research反事实界面；重放／时序验证契约见RSH-016–024，复用Backtest权威计算。
 - 原文性质与限制：V1显示baseline/treatment、dataset/version、scope/replayType、假设／限制及测得差异；EVENT_LOCAL不能证明完整组合经济表现，完整策略／组合重放状态服从11D。明确replay不是因果证明，不写“导致盈利”；权威结果来自QSP replay/calculators，AI只解释可能原因或下一实验。时序／输入须验证无未来泄漏，取消／创建沿typed命令。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
-- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §139–145，L2190–2279。RSH-004先记录反事实设想；未跑实际研究只能hypothesis，不能当measured result，11D重放详规待核。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
+- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §139–145，L2190–2279。RSH-004先记录反事实设想；未跑实际研究只能hypothesis，不能当measured result，11D重放详规及14H媒介差异见下文。
 - 11D关联：[11D](../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) §254–258/263–265，L3659–3724、L3777–3804。RSH-016–024补正式研究／结果；披露baseline/intervention/allowed differences、typed delta、历史模拟或forward媒介、compound和future-aware slice限制。14H EVENT_LOCAL/FULL_STRATEGY_REPLAY/FULL_PORTFOLIO_REPLAY未在11D正式模型定义，仍是待适配显示示例，不声称已提取三类实现。
 
 ### COM-160 审阅类型化策略提案并确认生成草稿
@@ -2048,10 +2035,10 @@
 用途：看清提案会改变什么，再把有效计划转成可继续验证的草稿。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §59–79/175/204–208，L1190–1406、L2470–2479、L2846–2898。
-- 原文归属与关联：evolution/ai提案界面，Mutation Engine待11B；STR-002/005草稿／冻结、COM-027已有编辑入口。
+- 原文归属与关联：evolution/ai提案界面，Mutation Engine见EVL-012–019；STR-002/005草稿／冻结、COM-027已有编辑入口。
 - 原文性质与限制：V1 Proposal并非StrategyVersion，分开proposal状态与validation状态；展示base、objective/rationale、typed操作before/after、MutationPlan/hash、结果与来源会话／假设。禁止源码diff或任意JSON Patch作为正式计划，不从AIprose自动生成配置。Materialize经确定性校验只生成DRAFT，并deep-link策略编辑；不自动Freeze/Promotion。确认披露base、proposal、hash、typed changes和预期DRAFT；11E若许可自动materialize仍只DRAFT，未据界面裁决具体自治权限。操作类型示例服从正式Engine。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
-- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §85–96/166–169/198–203，L1441–1612、L2510–2560、L2904–2964。候选物化主记录EVL-012，实验建议RSH-011；draft-only、hash/review/过期检查和来源，11B详规待核。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
+- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §85–96/166–169/198–203，L1441–1612、L2510–2560、L2904–2964。候选物化主记录EVL-012，实验建议RSH-011；draft-only、hash/review/过期检查和来源，11B详规见下文及EVL主记录。
 - 11B关联：[11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §244–254，L3556–3728。主记录EVL-012–019及RSH-011；typed变更／正式操作名按11B，不沿14H概括示例。显示semantic diff/warmup/compatibility/duplicate链接，preview不承诺绩效、range建Experiment DRAFT，实际物化门槛由后台提供。
 
 ### COM-161 查看并配置有边界的研究计划
@@ -2059,9 +2046,9 @@
 用途：明确自动研究可以做哪些步骤、在什么范围内运行。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §80–90/160–167/176/209–213，L1407–1542、L2326–2390、L2480–2491、L2899–2965。
-- 原文归属与关联：research编排Program界面；实际归属／生命周期待11E；工具COM-162、预算COM-163、人工等待COM-164。
+- 原文归属与关联：research编排Program界面；实际归属／生命周期见RSH-025–028/031–040；工具COM-162、预算COM-163、人工等待COM-164。
 - 原文性质与限制：V1详情展示目标、自治级别、typed DAG、工具／预算／人工门政策、会话、产物、验证及审计；MANUAL/ASSISTED/BOUNDED_AUTONOMOUS为界面示例服从11E。节点只来自有界目录，不是任意代码。仅DRAFT/PAUSED等正式允许状态可编辑，ACTIVE关键语义建议新ProgramVersion，禁止热改；运行session冻结Program/工具/预算/自治snapshot，后改不追溯改写运行或完成会话。原多角色owner分工排除，个人研究范围和自动化上限仍待讨论。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
 - 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §319–325/332–337，L4234–4318、L4401–4478。RSH-025–028/031–040已补Program/Run/Workflow与正式ASSISTED/SUPERVISED/BOUNDED_AUTONOMOUS，14H示例MANUAL命名须适配。ACTIVE Workflow改版供newRun，不在暂停时热改旧frozenRun；操作披露本次继续范围。
 
 ### COM-162 检查研究工具政策与每次允许或拒绝的调用
@@ -2069,9 +2056,9 @@
 用途：知道AI请求了什么、为何被允许或拦截、实际得到什么。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §91–102/156–159/197–198/211–213，L1543–1677、L2272–2325、L2759–2786、L2927–2965。
-- 原文归属与关联：研究工具界面；实际注册／执行边界待11E，COM-054已有敏感操作上限，COM-047审计。
+- 原文归属与关联：研究工具界面；实际注册／执行边界见RSH-033/034，COM-054已有敏感操作上限，COM-047审计。
 - 原文性质与限制：V1展示正式registry的schema、范围、side effect class、actor/autonomy上限、成本与状态；不必注册不存在的危险工具来展示禁用。调用按schema→scope→权限→budget→production boundary，ALLOW/DENY和原因及safe typed输入摘要永留timeline，执行结果指向exact artifact/run。ALLOW不是结果正确或正式证据，拒绝不隐藏也无override按钮；禁止工具目录沿COM-054，不另造权限功能。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
 - 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §187–193，L2772–2853。11A工具只读frozen context／已授权证据／schema校验，14H研究Job创建与mutation工具须11E说明范围分层，当前不认定相互替代。
 - 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §61–68/137–152/317–318/330–331，L1079–1211、L2106–2287、L4211–4233、L4375–4400。主记录RSH-033/034；registry version、ALLOW/DENY、hash结果／原因与overlay可查；11A只读session与11E研究执行policy协商仍是待明确边界，不把所有model会话扩权。
 - 15O关联：[15O](../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §279–280/337，L4953–4979、L5990–6002。拒绝请求高可见并留审计；WAITING_HUMAN显示exact gate/scope hash/budget effect/requested task，不能静默丢掉越界尝试。
@@ -2081,10 +2068,10 @@
 用途：在自动研究消耗超出边界前看到限额、用量和剩余。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §103–107/214–215/231–232，L1678–1735、L2966–2984、L3191–3209。
-- 原文归属与关联：研究预算界面；计量／准入契约待11E，不能和POR风险预算混用。
+- 原文归属与关联：研究预算界面；计量／准入契约见RSH-030及AIR-007/EVL-025，不能和POR风险预算混用。
 - 原文性质与限制：V1显示tool calls/jobs/candidates/runtime及启用时token/cost各limit/used/remaining/state/asOf；UNKNOWN不得显示0。耗尽按正式policy停止或暂停，AI不能自增预算。预算图有数值文本；这不是策略资金、收益或生产Kill Switch。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
-- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §49–52，L944–1010。AIR-007按每日session/单次tokens/每日cost限制新模型调用；11E更广工具／Job预算仍待核。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
+- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §49–52，L944–1010。AIR-007按每日session/单次tokens/每日cost限制新模型调用；11E更广工具／Job预算见下文，不替代AIR本地上限。
 - 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §95–118/326，L1568–1878、L4319–4337。主记录RSH-030，Run冻结预算、原子reserve/consume/release、child扣减和耗尽停止；总数与局部AIR/EVL额度均受约束，不与交易capital混用。
 
 ### COM-164 处理等待个人决定的研究继续请求
@@ -2092,10 +2079,10 @@
 用途：在看清范围与证据后决定是否让研究继续。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §108–111/216–217，L1736–1782、L2985–3008。
-- 原文归属与关联：research个人Human Gate界面；正式用例待11E，正式晋升仍EVL-005。
+- 原文归属与关联：research个人Human Gate界面；正式用例见RSH-029，正式晋升仍EVL-005。
 - 原文性质与限制：V1 WAITING明确需要什么决定、关联请求、上下文／证据及原因；若允许个人approve，明确仅研究继续，例如继续研究、生成draft或扩大研究范围。NOT_REQUIRED/WAITING/APPROVED/REJECTED/EXPIRED示例服从正式域；不能继承为Promotion批准或生产操作权限。多人权限角色按DIR-001排除，不连带删除必要个人确认。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
-- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §166–171，L2510–2588。RSH-005 artifact复核与RSH-006记忆发布政策已补；仍不等EVL-005晋升批准，11E继续研究Gate待核。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
+- 11A关联：[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) §166–171，L2510–2588。RSH-005 artifact复核与RSH-006记忆发布政策已补；仍不等EVL-005晋升批准，11E继续研究Gate见下文，和产物复核不同对象。
 - 11E关联：[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) §85–94/327–329，L1433–1567、L4338–4374。主记录RSH-029；正式Gate PENDING/APPROVED/REJECTED/EXPIRED/CANCELLED，hash精确绑定、一次对象状态、expiry与HUMAN来源。14H WAITING/NOT_REQUIRED为显示示例需适配，不能审批新对象或自动超时同意。
 
 ### COM-165 查看演化迭代、候选谱系与停止原因
@@ -2103,10 +2090,10 @@
 用途：追溯候选从何产生、验证到哪一步以及为何停止研究。
 
 - V1 来源：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §112–127/218–224，L1783–1972、L3009–3103。
-- 原文归属与关联：evolution界面；候选生成／循环待11B/C，验证展示复用COM-151，正式晋升EVL-001–011。
+- 原文归属与关联：evolution界面；候选生成／循环见EVL-012–033，验证展示复用COM-151，正式晋升EVL-001–011。
 - 原文性质与限制：V1列表／详情展示base、Program、iteration、budget、parent→proposal→MutationPlan→DRAFT→freeze→Backtest/WF/Shadow→评价／next action及来源图。状态与计数来自后台，不算单一Evolution Score或把某节点标winner，当前Champion最多作外部参照。停止原因如上限、无有效变更、人停止、全部失败和预算耗尽如实显示，不等于生产Kill。完成不自动Promotion ready；只可在正式capability允许时查看／创建请求，不在此执行切换或拖拽晋升。图须有表格替代、候选数有界，页面不能隐式开始下一轮。
-- 证据：14H L1–5087全文已读；11A–E仅既有部分范围，业务与全局关联尚缺。讨论：未讨论。
-- 11B关联：[11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §156–170/253–254，L2375–2601、L3704–3728。mutation派生来源沿STR-011，不另建立第二谱系权威；正式迭代／验证仍待11C。
+- 证据：14H L1–5087全文已读；11A–E/15O及AIR/RSH/EVL主记录已关联，页面差异见本点。讨论：未讨论。
+- 11B关联：[11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) §156–170/253–254，L2375–2601、L3704–3728。mutation派生来源沿STR-011，不另建立第二谱系权威；正式迭代／验证见下列11C。
 - 11C关联：[11C](../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) §272–289，L3843–4071。EVL-020–033已补完整活动／预算／代际／复核／停止与恢复。显示稳定候选列表不自动排名，Pause／Stop Gracefully／Cancel分开，已验证仅Build Promotion Evidence；模型面板标解释建议。
 
 ## 研究验收支撑
@@ -2116,9 +2103,9 @@
 用途：不用远程模型和真实资金，也能重复检查研究流程、权限及恢复是否符合预期。
 
 - V1 来源：[15O](../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §243–250/289–319/358–360/368–371，L4340–4474、L5135–5753、L6409–6453、L6814–6900。
-- 原文归属与关联：AI研究验收支撑，AIR-005/008/009、RSH-028–038、EVL-012–033提供被核能力；COM-062测试网验证独立，后续13系全局验收待关联。
+- 原文归属与关联：AI研究验收支撑，AIR-005/008/009、RSH-028–038、EVL-012–033提供被核能力；COM-062测试网验证独立，13A/B系统场景与隔离环境见COM-195/196/206/209，FakeAI只是其中一类支撑。
 - 原文性质与限制：V1要求test/acceptance-only FakeAIModelGateway，按固定scenario模拟合法／坏schema／假引用／未知与禁止tool／timeout／暂时或永久故障／取消后迟到／usage。验证有限循环、预算并发、恢复不重复、禁止生产副作用、AI关闭或故障时核心独立。FakeModel在production禁止加载；CI不依赖付费远程模型。真实provider smoke仅可选且未运行如实NOT RUN；fake通过不证明真实模型质量、盈利或可上线。这里仅记录验收能力及证据条件，不执行任何旧测试／开发指令，不把测试类拆成功能点。
-- 证据：15O全文读取并与11A–E、14H已提取规则关联；完整验收／工程材料仍缺。讨论：未讨论。
+- 证据：15O全文读取并与11A–E、14H已提取规则关联；13A/B及15Q/R工程验收已有主点已关联；本点不证明真实provider质量或运行验收通过。讨论：未讨论。
 
 ## 上线验收与分阶段启用
 
