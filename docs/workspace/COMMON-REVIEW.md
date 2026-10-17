@@ -38,6 +38,7 @@
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §159–172/196–206，L2498–2692、L3028–3179。GET审计／凭据只读且不触发外部validation；变更typed、有来源／reason、expectedRevision/If-Match及同意图幂等key，timeout先查command结果，不制造第二次轮换。权限与前置失败禁操作但可保持允许的读取；按钮隐藏不是后端边界，未正式支持的会话／access-review命令不能由页面发明。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §39–69/106–129/159–167/247–267/293–308/349–369/375–380，L844–1299、L1819–2171、L2538–2648、L3597–3866、L4196–4392、L4915–5206、L5250–5313。统一typed客户端按稳定errorCode处理，human message仅解释；business rejection不全转500，校验400／并发409／If-Match 412／语义422按契约，重试提示不授予外部副作用重试。未知command enum要求刷新或升级；生产request未知字段／类型错误拒绝，response新增可选字段可忽略。敏感命令一个用户意图一key，重复／reload查原run；仅endpoint允许且同key可自动HTTP重试，明确前次终态拒绝后个人新尝试才新key。AbortController／proxy超时不等业务取消；业务取消用专门命令。202仅接纳，长流程返回既有domain run，只有必要时建ApiOperation，不复制Backtest/Reconciliation/DeploymentRun权威。mutable对象修订冲突显式拒绝，GET不变更，不提供任意state setter/force=true或泛admin命令。后台重复命令持久保护主记录COM-193。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §172–187，L2752–2975。scenario/registry/gate读查询不启动运行／重跑／失效／证据包构建／批准；命令用后台capability和exact candidate hash／scenario version／policy hash／revision及同意图幂等key，timeout先查原run/stage/pack。不能提供PATCH result=PASS或手工mark covered；实际业务规则见COM-194–206。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §137–154/185–195，L2248–2483、L2908–3067。平台GET不触发采样同步/restart/build/SBOM更新/修复/JVM命令；仅在正式支持时有安全diagnostic snapshot请求和供应链waiver请求。后者expectedRevision+findingHash+12Ikey，UNKNOWN先查同请求，不重发新key；权限由后端判，UI无任意shell/jcmd/heap dump/JVM flags/loglevel/restart。
 
 ## 已明确排除的旧多人方案
 
@@ -231,6 +232,7 @@
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §168–196/277–279/330–336/418–419，L2649–2996、L3994–4037、L4654–4732、L5813–5832。SSE是带eventType/version的有界projection/ref流，eventId仅续传标识，非domainEventId或全域因果顺序；同连接发出顺序，不承诺exactly-once，短窗口dedup及subjectRevision防回退。Last-Event-ID过旧／慢client溢出RESYNC_REQUIRED，REST重载后订阅；buffer可短期PostgreSQL或内存+resync，非领域authority。未知type安全忽略诊断，未知version刷新／升级，scope变更属敏感契约。心跳不证明Market freshness，离线不推断业务没发生；§189 snapshot first→subscribe/resume没有完整写snapshot与cursor的无遗漏交接，关联前端专项继续核对。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §188–192，L2976–3040。验收SSE invalidate+REST refetch，重复／乱序不生成新attempt或回退覆盖，RESYNC权威重载，offline仅stale读、禁run/invalidate/build/validate。仍未补12I snapshot/cursor精确无遗漏交接协议，保留该共性缺口。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §170–178/270–272，L2836–2946、L4240–4271。关键UI系统场景使用真实unm+unx artifact，不能mock后端API；真实SSE验证revision顺序／reconnect/resync与慢client边界，UNKNOWN/STALE/INDETERMINATE不绿。测试义务不等补出snapshot/cursor无遗漏交接的实现契约。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §137–154，L2248–2483。平台SSE只invalidate后REST取权威；高频clock/runtime指标聚合节流，旧事件不得回滚generation/revision/health/finding。RESYNC_REQUIRED重取；离线页面显示stale并禁写，不由browser计算健康。
 
 #### COM-019 局部加载、无数据与失败提示
 
@@ -315,6 +317,7 @@
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §239–240，L3458–3489。状态／兼容性／drift／blocker用文字、timeline／hash复制键盘可达；原文mobile只读、敏感动作建议desktop，作为界面建议待讨论，不私定产品设备范围。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §276–278，L4043–4087。actor/credential/finding/audit等状态用文字和键盘可达表格／对话框，敏感确认聚焦可理解的具体对象与影响，不能只靠颜色。
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §203–208/235–236，L3236–3299、L3636–3674。门槛／覆盖／场景边界／pipeline／attempt／manifest有文字和表格替代图，不靠绿／红或奖杯排名；历史FAIL与INVALIDATED数量明确可见。desktop优先和mobile只读属于原界面限制，具体个人设备方案未批准。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §155–184/204–205，L2484–2907、L3177–3207。时钟图表有表格替代、UTC及明确local tooltip；production与健康同时文本/图标不只色彩、hash可键盘完整复制、SBOM服务器分页/过滤。14N移动端READ_ONLY/no approve属原限制，是否沿用个人产品未讨论；不扩成新角色体系。
 
 #### COM-024 解释标记及状态含义
 
@@ -606,6 +609,7 @@
 - 13C正式追溯补核：[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) §276–278，L3881–3915。追溯按risk/status/type有界指标，禁止requirementId标签；Q0/Q1 gap、stale critical trace、invalid registry/catalog与coverage失败发发布治理告警，不自动当交易业务事故。
 - 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §204–208/324，L3029–3088、L4456–4467。profile/category/result与failure class低基数指标，不candidateId label；验证失败默认release工程通知，critical production-safety regression可建release-blocking defect/incident，但普通validation失败不直接触发生产交易限制。
 - 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §74–78/149–150/180–184，L1357–1422、L2391–2414、L2878–2936。release所需critical metrics/alert/dashboard须随功能具备；后补alert仅当feature保持安全OFF且policy允许，required critical runbook漂移阻断。handoff/RC blocker/expiry/STALE低基数发布提示不加candidateId label，默认不混生产交易告警，critical safety defect可建release-blocking incident。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §60–70/119–136/185–203，L1268–1403、L2026–2247、L2908–3176。平台综合JVM/GC/线程/模块/event/job/gateway及DBRedis健康是safe聚合；runtime snapshot/finding详COM-222。只低频有界汇总，不每秒全量profile或stream大SBOM；操作按OPERATIONAL/MAINTENANCE预算不得抢Live。clock transition可记运行事件，触发restriction时有关审计/incident；普通页面读取不制造业务审计噪声。
 
 ## 实盘运行观察与个人操作证据
 
@@ -807,6 +811,7 @@
 
 - 执行关联：[15N](../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) §60–64/297（L1355–1442、L5174–5198）明确签名偏移须有界、显式且可观察，recvWindow 不因失败持续扩大；协议约束不另创业务时钟或竞争健康阈值。timestamp 错误能否确定拒绝仍依发送证据，不盲重提订单。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §44–69/121–170/177–187/212–226/233–236/260–263/290–291/297–299，L862–1192、L1874–2521、L2597–2754、L3022–3192、L3254–3300、L3583–3646、L4260–4288、L4358–4399。全文补核：交易所／DB多次有界样本含offset估计、RTT／uncertainty和年龄，host NTP观察可选，host synced不能投票抵消关键source UNSAFE；样本过期STALE、不足UNKNOWN，DEGRADED evidence不新增第六健康enum。跳变用wall增量与monotonic流逝差，长GC不必是跳变；暂停恢复／新进程／部署／DR后重新采样，历史snapshot不当当前健康。周期与手动采样走READ_ONLY OPERATIONAL job、有界频率／retry，不阻core线程，不自动restart或改OS/NTP。WARN是否阻entry按exchange容差policy，UNSAFE阻entry，签名不安全可HALT，安全exit仍由10C/D判断，不造SELL、不自动ReArm。显示来源／offset／年龄／RTT／跳变和UTC，非只NTP OK；重要转态／unsafe／incident／验收证据持久，raw samples按12F保留。host可选与§187 DR要求fresh host/exchange/database的适用性须明确，不能凭缺可选host一概拒绝或省略必需检查。政策调整主记录见COM-191。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §12–40/157–166/235–239，L611–985、L2549–2691、L3560–3618。界面显式12M为权威，但列SAFE/DEGRADED/UNSAFE/UNKNOWN/STALE，12M正式模型WARN而非DEGRADED，保留映射差异。offset正值是source领先local，年龄/RTT/jitter/健康来自backend及实际policy，缺exchange样本UNKNOWN而非零；browser时间只显示/提示本机漂移，不直连Binance、不设置OS/NTP、不Mark Safe。每次重启processGeneration新样本，图表分代断开，旧SAFE不可续用；unsafe仅依后台风险限制，不forced SELL或自动ReArm。
 
 ## 事实完整性检查与修复验证
 
@@ -1226,6 +1231,7 @@
 - 原文归属与关联：跨模块数据库诊断，COM-046 提供共用安全遥测、COM-078 容量、COM-096 计划对照。
 - 原文性质与限制：V1 按稳定 operationId/workload 查询分位延迟（若有）、超时、行数、慢证据、锁等待与 deadlock、长事务／idle transaction、临时文件、autovacuum／dead tuples／bloat 和 WAL；保留关联 ID 而无敏感 literal。生产 autovacuum 保持开启，例外须明确替代方案；不能观察到 bloat 就自动 VACUUM FULL。慢一次不必成事故，按频率／关键性／年龄和 12D 政策判断；DB health 不是 Live readiness。没有任意 SQL/EXPLAIN／kill connection／pg_cancel_backend API，只能取消自身超时 statement。
 - 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §119–136/185–203，L2026–2247、L2908–3176。平台诊断仅安全DB/Redis connectivity、latency/pool/schema与rebuildable cache状态，不直接查询原始连接串、执行SQL、杀连接或清Redis；缓存丢失不应丢历史权威证据。详细慢查询调查仍在本点，不重复编号。
 
 ### COM-096 核对关键查询索引及执行计划退化
 
@@ -1379,6 +1385,7 @@
 - 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §8–22，L309–542。ProductionRelease状态CANDIDATE/ACCEPTANCE_RUNNING/ACCEPTED/REJECTED/DEPLOYED/RETIRED与12E ReleaseCandidate/Release并非同一生命周期；保留用途和exact artifact/manifest/environment来源，状态映射未统一，不另建重复发布功能。环境fingerprint还绑定DB/account等身份且不含secret。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §11–25/210–212/215，L568–774、L3111–3135、L3156–3169。发布目录／详情独立呈现Candidate与Release、exact source/digest／dirty build／provenance／SBOM／quality/security／在用部署和撤销记录；可短显hash但完整复制，不用latest或tag当生产身份。UI不构建或改生产源码、不同环境不重复build；14J SBOM至少字段与12E推荐性质保留，待12N供应链明确要求。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §225–236，L3314–3463。release manifest保留apiMajorVersion／openApiSpecHash／sseCatalogVersion，API major独立于app release/schema/策略版本；runtime catalogHash仅诊断，hash不同不必不兼容。实际兼容检查由COM-192，部署后核预期schema hash与前后端支持。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §41–59/71–85/113–118/155–156/170–184/196–203，L986–1267、L1404–1602、L1951–2025、L2484–2548、L2737–2907、L3068–3176。运行清单按runtimeInstance/processGeneration展示backend自报identity与release/deployment registry的expected/observed build/artifact/image/runtimeRevision/schema/config；APPLICATION默认monolith，WORKER/ACCEPTANCE仅真实隔离才列。RuntimeRevision指策略实现，不等app/config；浏览器静态frontendBuild无生产Node就不捏造Node进程。状态STARTING/RUNNING/DEGRADED/STOPPING/OFFLINE/UNKNOWN、heartbeat非orchestrator/liveness权威。drift NONE/DETECTED/RECOVERING/RESOLVED/UNKNOWN来自后台，与expected摘要不同需证据，UI不归一化/修复/回退；后台可依规则阻deployment/readiness或关联Incident。构建页只读clean/source/tools/依赖/provenance/复现证据，不Build Now或Rebuild；同commit不证明复现，byte-identical/functional-equivalence等14N视图等级待12N。12E推荐SBOM与14N必备视图要求仍待12N正式规则，不把页面字段当取舍批准。
 
 ### COM-110 验证并批准发布候选进入目标环境
 
@@ -1456,6 +1463,7 @@
 - 原文性质与限制：V1 验证 exact runtime/artifact/schema/config、安全、DB/Redis、行情／私有流恢复、账户对账／UNKNOWN 已知或解决、风险可用及观测／前后端兼容。PASS/FAIL/INDETERMINATE 不把未知当通过；Deployment COMPLETED、PostVerification PASS 与完整证据才 Change COMPLETED。短观察窗口证明运行一致，不宣称长期 SLO 已验证。部署或回退改变 startupGeneration 等事实，使旧 exact-build Acceptance STALE，首次／升级／hotfix 均刷新动态证据；PASS 仍不启 Live 或 arm guard，后续 Human 生产许可独立。近期变更可以是 incident 证据但不自动是根因，SSE 只投影。
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 - 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §176–186/226–233，L2504–2648、L3182–3315。部署后验证沿原能力，完整实盘验收/新鲜证据/个人授权新增主点COM-167–172；两种PASS不等，环境/配置/产物改变不能静默继承旧上线许可。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §51–59/119–136，L1142–1267、L2026–2247。RuntimeRevision/drift/诊断发现是当前运行证据入口；JVM/module READY、DB连接和gateway健康均不能代替正式PostDeploymentVerification或LiveReadiness。预期digest A实测B不得UI标正常；发现可链接发布/事故/容量，但无自动修复或deployment入口。
 
 ### COM-117 评估兼容性后回退应用或选择其他恢复路径
 
@@ -2273,6 +2281,7 @@
 - 原文归属与关联：SecurityFindingView／Security Console；COM-188当前基线、COM-069/071事故与关闭、COM-110供应链证据、COM-180就绪例外分别保留主记录。
 - 原文性质与限制：V1展示来源／影响／证据／事故与修复关联及OPEN/INVESTIGATING/MITIGATING/RECOVERED/RESOLVED/ACCEPTED_RISK，恢复不等关闭；发现不必成为事故，critical可由后台policy创建。风险接受仅在正式支持时有Human、原因、owner、expiry或review date，无永久Ignore，也不把接受当PASS或豁免生产硬阻断。14K提供视图／验证要求，12B基线并未给完整finding转态／风险接受命令契约；12N等后续核对，不能将界面字段视为已完整后台设计。组织owner分工不自动继承，个人责任记录仍可讨论。
 - 证据：14K全文已读并对照12A/B既有提取；剩余工程及全局关联未完。讨论：未讨论。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §86–118，L1603–2025。平台的vulnerability/license及SupplyChainWaiver是供应链专用发现与例外，主记录COM-224/226；与SecurityFinding可能关联但不自动合并状态或关闭。14N依赖12N正式后台命令，不能据此补齐14K通用安全风险接受契约。
 
 ## 统一时间基础与政策
 
@@ -2294,6 +2303,7 @@
 - 原文归属与关联：ClockHealthPolicyVersion／ClockSourcePolicy／ClockSafetyCeiling；COM-058消费政策，COM-102配置治理与COM-047审计关联。
 - 原文性质与限制：V1建议DRAFT/ACTIVE/RETIRED，ACTIVE不可变，新版本声明阈值、样本年龄／RTT／恢复稳定期、来源requiredForLive及stale/unsafe处理；关键source不安全整体不能靠平均变健康。Exchange在Live必需，DB推荐必需，host可选但jump检测仍需；移除来源要审计。TIGHTENING/LOOSENING/MIXED/SAME有分类，生产管理Human-only，放宽需原因与批准，AI不改阈值或解除事故。12G typed change或政策操作受不可配置安全上界限制，普通config禁用必需监测只能UNKNOWN/fail-closed，不能继续Live。政策激活不解除既有latch；安全上界具体数值及MIXED批准分类契约尚未量化，不把建议值当用户批准。
 - 证据：12M全文已读并对应已读业务／时钟／调度／恢复来源；剩余工程与全局关联未完。讨论：未讨论。
+- 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §25–40/164–169，L811–985、L2650–2736。平台页阈值仅展示权威policy，不硬编码500/1000ms或直接修改；正式变更沿12G/12M治理，不因页面无编辑按钮删除政策调整能力。ReplayClock、验收可控钟与生产钟分开，不允许生产时间设置。
 
 ## 接口兼容与重复命令恢复
 
@@ -2604,3 +2614,50 @@
 - 原文归属与关联：ReleaseSignoff/ProductionHandoffAcceptance原文；COM-110 Release批准与COM-112变更批准保持分开定位，个人是否合并待讨论。
 - 原文性质与限制：V1 signoff绑定ExitDecision/manifest/gate/pack；原RELEASE_OWNER/OPERATIONS/SECURITY/DATABASE多岗位与同人签多岗组织政策已按DIR-001排除，记录原义不作为新增角色功能。原Human acceptance ACCEPTED/REJECTED/HOLD/STALE绑定exact manifest，不可用缺回退、未知迁移、缺critical监控/runbook、过期risk、无效pack或环境不兼容资料。关键内容改变须新manifest/signoff/acceptance，不静默刷新；原ELIGIBLE需Exit Approved+Handoff Accepted仍不等Release/Change批准或部署。个人保留哪些明确确认点尚未决定，不自动继承组织多道签收，也不由SYSTEM/AI代答。
 - 证据：13E全文已读并与12E/10F/12P及13A–D关联；14N、12K/L/N与全局尚未完成。讨论：未讨论。
+
+## 运行诊断与供应链可见性（14N，正式供应链规则待12N）
+
+### COM-222 查看安全运行诊断并留存确切快照
+
+用途：定位进程或通道异常，并保存可追溯的运行证据供调查。
+
+- V1 来源：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §60–70/119–136/137–154/185–203，L1268–1403、L2026–2247、L2248–2483、L2908–3176。
+- 原文归属与关联：RuntimeDiagnostics/RuntimeDiagnosticFinding/Snapshot；COM-046遥测、COM-095数据库、COM-109identity、COM-069事故。
+- 原文性质与限制：V1按当前generation提供heap/GC/thread/class/uptime安全聚合、模块public状态/版本与安全error、event/job滞后和gateway健康；module READY不等Live ready。finding OPEN/INVESTIGATING/RECOVERED/RESOLVED/INDETERMINATE按clock/runtime/DB/cache/gateway等分类，可链接Incident而不等同Incident。immutable snapshot绑定identity/clock/config/schema与摘要/hash；自动周期capture，手动Request及JSON下载只有正式支持时有界/脱敏/audit。V1不提供raw heap；thread dump仅未来正式支持时restricted/sanitized/bounded，默认不暴露。禁raw env/properties/secret/classpath敏感路径/任意shell/jcmd/强制GC/debugger，不擅自补成运维控制台；具体后台snapshot/finding契约仍不足，先保存界面能力定位。
+- 证据：14N L1–4730全文已读，已读时钟／发布／安全关联已核；12K/L/N及其他材料、全局检查未完。讨论：未讨论。
+
+### COM-223 查验发布产物的SBOM与依赖来源
+
+用途：查清确切版本包含什么依赖、从何处取得及是否有完整证据。
+
+- V1 来源：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §86–98/113–118/172–180/197–203，L1603–1762、L1951–2025、L2764–2870、L3086–3176。
+- 原文归属与关联：SupplyChain/SBOM/DependencyInventory；COM-109artifact/provenance、COM-224findings。
+- 原文性质与限制：V1 SBOM绑定exact artifact、generator/format/version/hash/integrity及components，CycloneDX/SPDX依12N实际支持；组件/依赖按Maven/NPM/container base及有覆盖时OS package查询，含version/source/checksum/directness/scope/license/finding关联。Maven不假称必须lockfile，正式resolved manifest/repository provenance/checksums；前端用实际package-manager lock hash。base image pinned digest，approved repo identity不含凭据。UI只读/服务器分页过滤，不升级dependency或重新生成SBOM。12E推荐SBOM与后续正式12N最低要求待核，不能仅依视图断言全部依赖已被证明安全。
+- 证据：14N L1–4730全文已读，已读时钟／发布／安全关联已核；12K/L/N及其他材料、全局检查未完。讨论：未讨论。
+
+### COM-224 查看漏洞和许可证发现及处置证据
+
+用途：区分已发现风险、评估不足、缓解与真正解决，避免把豁免当修复。
+
+- V1 来源：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §99–118/172–184，L1763–2025、L2764–2907。
+- 原文归属与关联：Vulnerability/LicenseFinding；COM-189通用安全发现、COM-225供应链准入、COM-226例外。
+- 原文性质与限制：V1漏洞OPEN/NOT_AFFECTED/MITIGATED/WAIVED/RESOLVED/INDETERMINATE，严重度与exploitability分开；后端给scanner/version/assessment/evidence/适用artifact，UI不推断NOT_AFFECTED。许可证ALLOWED/REVIEW_REQUIRED/DENIED/UNKNOWN依版本policy，无结果不当允许。WAIVED不等RESOLVED，版本/来源/扫描时间及waiver可追溯；正式枚举与转态待12N，不借此自动重写SecurityFinding。
+- 证据：14N L1–4730全文已读，已读时钟／发布／安全关联已核；12K/L/N及其他材料、全局检查未完。讨论：未讨论。
+
+### COM-225 查看供应链检查对当前产物的准入结论
+
+用途：明确哪些证据或发现阻止该产物进入后续发布判断。
+
+- V1 来源：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §86–118/181–184/196–203，L1603–2025、L2871–2907、L3068–3176。
+- 原文归属与关联：SupplyChainGateView；COM-110发布、COM-199验收、COM-204pack各自保留。
+- 原文性质与限制：V1综合provenance/SBOM/dependency integrity/vulnerability/license/base image/expiry及版本policy；视图PASS/FAIL/INDETERMINATE/BLOCKED待12N正式模型对齐，缺证据不PASS。runtime→artifact→build→SBOM→finding/waiver可追溯，gate PASS不代替Release/Acceptance/Readiness/Live批准。UI不能Ignore、改gate或生成release授权，过期/新证据影响由后端治理。
+- 证据：14N L1–4730全文已读，已读时钟／发布／安全关联已核；12K/L/N及其他材料、全局检查未完。讨论：未讨论。
+
+### COM-226 在正式支持范围内申请有期限的供应链例外
+
+用途：记录例外所针对的发现、残余风险与失效时间，供个人明确判断。
+
+- V1 来源：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §104–112/137–145/179–184/190–195，L1833–1950、L2248–2370、L2855–2907、L2977–3067。
+- 原文归属与关联：SupplyChainWaiver；COM-212验证例外、COM-217剩余风险关联，非同一批准对象。
+- 原文性质与限制：V1仅12N正式支持且Human capability允许才出现申请/批准，绑定findingRefs/reason/residual risk/owner/approved/expiry/hash；production有期限，到期恢复后台blocking，不永久Ignore、不标RESOLVED。命令revision+findingHash+key并审计，无API支持时只读显示。个人是否采用独立例外步骤尚未讨论，不把界面假设当已完整后台权限／批准契约。
+- 证据：14N L1–4730全文已读，已读时钟／发布／安全关联已核；12K/L/N及其他材料、全局检查未完。讨论：未讨论。
