@@ -189,6 +189,7 @@
 - 原文性质与限制：V1 明确记录交易所时间／可用序列，合法状态推进保护终态，旧 PARTIALLY_FILLED 不回退 FILLED。Fill 先于 Ack 仍通过已有本地订单／稳定身份关联，不能丢失；ACK 不增仓，FILLED 缺明细转 TRD-022 补查。
 - 证据：05D 与已读 15G 对照核实，Live／其他模式和全局关联仍待检查。讨论：未讨论。
 - Live 关联补核：[10C](../../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) §83–105/131–135/200–217/233–238/366–367（L1455–1775、L2142–2211、L3099–3354、L3587–3672、L4883–4902）要求私有事件先持久 inbox 后幂等应用，去密钥并留可追溯指纹／连接代次；旧事件可能带新 Fill，先接纳唯一真实成交再推进单调状态。未知可选字段不使流崩溃，未知关键状态／缺关键字段／毒事件／处理积压降级并对账，不无限阻塞。余额事件交 account，不凭余额差造 Fill／改 Portfolio；STP prevented quantity 无成交不造 Fill。inbox／方法／字段只是此能力的支撑，不独立拆号。
+- 12M时间关联：[12M](../../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §27–30/35–43/107–114/197–198，L630–677、L730–861、L1713–1808、L2858–2887。Fill与订单保留交易所发生时间及本地收到时间，延迟不天然无效；同毫秒按exchange identity/sequence稳定处理，不能以时间当去重键。过度未来Fill进入隔离／对账，不能clamp timestamp或由接收时间重造事实；Position openedAt/closedAt仍分别首entry／末exit真实Fill时间。
 
 #### TRD-018 持久保留成交事实并只应用一次经济效果
 

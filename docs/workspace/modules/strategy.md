@@ -196,6 +196,7 @@
 - 原文性质与限制：V1 明确；不可混品种周期、未来数据或评估中的动态配置，不直接传可变业务实体。
 - 证据：已核实本点原文；跨项目关联未全量核验。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
+- 12M时间关联：[12M](../../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §96–106，L1569–1712。Live/Paper/Shadow评估使用已接纳closed Kline的closeTime及≤当前bar的事实，processing now另记；回放advance后评估，现实等待／wall clock不引入策略语义。具体信号／决策仍由原模块，时钟基础见COM-190。
 
 #### STR-017 由新收盘事实驱动正式评估
 

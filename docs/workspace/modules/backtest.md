@@ -70,6 +70,7 @@
 - 原文性质与限制：V1 每根 N 先将 ReplayClock 推到 closeTime，再按指标→信号→策略→交易→模拟执行→资金完成后推进下一根；只暴露 ≤N，不把未来列表或预计算信号整段泄漏给策略。Clock 单调，由 Runner 推进，策略不能自行调时间，决策路径不用机器 wall clock。每 run 顺序／同步是原确定性建议，共享业务契约不要求共享 Live 异步线程；回放标 HISTORICAL_REPLAY，不能订阅 Live WebSocket。时钟方法和防未来字段属于此能力保护。
 - 15I 关联核对：[15I](../../V1.0/QSP-15I-M6-Historical-Replay与Backtest-Execution-Spec-v1.0.md) §58–69/79–87，L1274–1432、L1542–1649。未来 Fill／Position outcome 同样不可提前可见，不能把整个 Dataset reader 交给 Runtime。业务 clock 与 processing metadata 分开；性能、时区、locale 不进入结果语义。
 - 证据：06A/B/C 已读，相关运行语义沿本文件追加点核对；06D 已核本文件评价组，15I 已关联，14G 已核，全局关联尚缺，未执行原测试或开发命令。讨论：未讨论。
+- 12M时间关联：[12M](../../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §11–14/101–104/115–118/200/275，L423–472、L1635–1680、L1809–1853、L2900–2911、L4022–4039。每run独立ReplayQspClock，由引擎单调推进到closeTime后处理，无SystemQspClock依赖；模拟延时用ExecutionModel而非真实sleep，性能计时用真实monotonic且不进入结果语义。12M明确保留06A评价结束inclusive，与一般half-open查询默认分开。
 
 #### BKT-007 隔离重复或并行回测的运行状态
 
