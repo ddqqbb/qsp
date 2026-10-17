@@ -37,6 +37,7 @@
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §179–200/213–214，L2686–2956、L3136–3155。生产动作全部typed、幂等、expected revision/hash与必要If-Match，timeout先查authority不盲发新意图；后台capability不是根据前端enum猜权限，提交重新校验。高风险review显exact对象、当前/目标状态、hash和阻断证据，不能只有Are you sure；GET无部署／迁移／配置／flag／Arm／Enable副作用。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §159–172/196–206，L2498–2692、L3028–3179。GET审计／凭据只读且不触发外部validation；变更typed、有来源／reason、expectedRevision/If-Match及同意图幂等key，timeout先查command结果，不制造第二次轮换。权限与前置失败禁操作但可保持允许的读取；按钮隐藏不是后端边界，未正式支持的会话／access-review命令不能由页面发明。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §39–69/106–129/159–167/247–267/293–308/349–369/375–380，L844–1299、L1819–2171、L2538–2648、L3597–3866、L4196–4392、L4915–5206、L5250–5313。统一typed客户端按稳定errorCode处理，human message仅解释；business rejection不全转500，校验400／并发409／If-Match 412／语义422按契约，重试提示不授予外部副作用重试。未知command enum要求刷新或升级；生产request未知字段／类型错误拒绝，response新增可选字段可忽略。敏感命令一个用户意图一key，重复／reload查原run；仅endpoint允许且同key可自动HTTP重试，明确前次终态拒绝后个人新尝试才新key。AbortController／proxy超时不等业务取消；业务取消用专门命令。202仅接纳，长流程返回既有domain run，只有必要时建ApiOperation，不复制Backtest/Reconciliation/DeploymentRun权威。mutable对象修订冲突显式拒绝，GET不变更，不提供任意state setter/force=true或泛admin命令。后台重复命令持久保护主记录COM-193。
+- 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §172–187，L2752–2975。scenario/registry/gate读查询不启动运行／重跑／失效／证据包构建／批准；命令用后台capability和exact candidate hash／scenario version／policy hash／revision及同意图幂等key，timeout先查原run/stage/pack。不能提供PATCH result=PASS或手工mark covered；实际业务规则见COM-194–206。
 
 ## 已明确排除的旧多人方案
 
@@ -228,6 +229,7 @@
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §201–207，L2957–3042。事件invalidate+权威refetch，只有稳定event sequence的timeline可append，duplicate不重复动作、乱序不倒退revision，RESYNC重载；离线只带stale读，生产变更禁用。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §183–189，L2823–2925。审计新事件只通知增量可用，不广播完整敏感payload；自身份／凭据／安全变化invalidate权威read model，离线禁变更，重新连接先refresh能力，UI不因凭据事件自行clear限制。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §168–196/277–279/330–336/418–419，L2649–2996、L3994–4037、L4654–4732、L5813–5832。SSE是带eventType/version的有界projection/ref流，eventId仅续传标识，非domainEventId或全域因果顺序；同连接发出顺序，不承诺exactly-once，短窗口dedup及subjectRevision防回退。Last-Event-ID过旧／慢client溢出RESYNC_REQUIRED，REST重载后订阅；buffer可短期PostgreSQL或内存+resync，非领域authority。未知type安全忽略诊断，未知version刷新／升级，scope变更属敏感契约。心跳不证明Market freshness，离线不推断业务没发生；§189 snapshot first→subscribe/resume没有完整写snapshot与cursor的无遗漏交接，关联前端专项继续核对。
+- 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §188–192，L2976–3040。验收SSE invalidate+REST refetch，重复／乱序不生成新attempt或回退覆盖，RESYNC权威重载，offline仅stale读、禁run/invalidate/build/validate。仍未补12I snapshot/cursor精确无遗漏交接协议，保留该共性缺口。
 
 #### COM-019 局部加载、无数据与失败提示
 
@@ -262,6 +264,7 @@
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §215–226，L3156–3331。历史游标、typed filters、证据懒加载、有界metadata防N+1；按12J operation catalog分资源等级，页面称LIVE_CRITICAL须映射正式类，Redis不作发布／配置／上线权威。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §222–233，L3353–3494。审计查询有界时间／cursor／可用索引及懒加载，大导出async；12J operation/resource catalog统一归类，Redis不可作审计／凭据／身份权威，UI不能自行把示例OPERATIONAL_LOW当新正式资源类。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §130–150/309–314/413–419，L2172–2433、L4393–4459、L5755–5832。增长历史用opaque cursor绑定filter hash／排序键／稳定tie-breaker，变filter旧cursor无效；小有界catalog可简单list或offset。typed筛选／排序allowlist／时间范围／页长有界，默认不昂贵COUNT(*)，不是任意SQL/Lucene查询。金融与Live状态no-store，静态catalog可ETag；read默认read-committed/projection一致性，多个endpoint不承诺全局snapshot，必要组合查询带各自asOf/revision，前端不自行Join推导Ready或RiskAllowed。
+- 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §225–231，L3478–3591。需求图有界展开／服务端筛选／cursor，证据懒载，coverage可预计算但Redis非Gate/Coverage/Evidence/Pack权威；验收与构包任务不能饿死Live。RESEARCH/ACCEPTANCE或MAINTENANCE/ACCEPTANCE仅页面示例，实际沿12H/J registered资源类。
 
 #### COM-021 导出视图元数据
 
@@ -310,6 +313,7 @@
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §370–379，L4573–4682。状态非仅颜色、limits精确文本、表格／安全动作键盘可达及确认焦点约束；明确Apply Execution Halt/Request Restriction Release/Disable Live而非Stop/Resume。窄屏优先环境与Live/Guard/限制原因，V1建议desktop mutation、mobile只读紧急观察，是否允许手机收紧是未讨论产品选择。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §239–240，L3458–3489。状态／兼容性／drift／blocker用文字、timeline／hash复制键盘可达；原文mobile只读、敏感动作建议desktop，作为界面建议待讨论，不私定产品设备范围。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §276–278，L4043–4087。actor/credential/finding/audit等状态用文字和键盘可达表格／对话框，敏感确认聚焦可理解的具体对象与影响，不能只靠颜色。
+- 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §203–208/235–236，L3236–3299、L3636–3674。门槛／覆盖／场景边界／pipeline／attempt／manifest有文字和表格替代图，不靠绿／红或奖杯排名；历史FAIL与INVALIDATED数量明确可见。desktop优先和mobile只读属于原界面限制，具体个人设备方案未批准。
 
 #### COM-024 解释标记及状态含义
 
@@ -631,6 +635,7 @@
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §110–139/207–221/288–290，L1840–2229、L3180–3352、L4217–4251。审计浏览区分历史effective/initiator快照与当前身份；ACCEPTED不等SUCCEEDED，DENIED可检索，原记录不可编辑删除，纠错追加补充／supersession。宽查要求时间范围、游标及有界导出，可异步附query/asOf/actor/hash manifest；metadata按typed allowlist，不默认raw JSON或请求体。审计与业务timeline互链，不伪合并权威；eventHash／可选chainHash与VERIFIED/NOT_VERIFIED/FAILED/INDETERMINATE只在正式后端支持时展示，前端重算不成为验证权威。安全操作有审计，运行安全telemetry可独立存储；可疑行为detector若存在只展示权威finding，不凭UI创建事实。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §89–90/207–211/291，L1474–1499、L2968–3021、L4274–4288。Audit recordedAt为处理时间，因果不能只靠timestamp，排序加稳定唯一tie breaker；updatedAt不当rowVersion，same-second不当幂等identity。时钟政策激活／放宽批准／unsafe／恢复／跳变／手动sample留审计，不改旧记录时间。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §66–69/215–216/327–329/343–348，L1246–1299、L3176–3204、L4622–4653、L4805–4914。保留requestId单次HTTP、correlation/causation链、实际actor、operation/resource、key hash／expectedRevision及结果；HTTP key不直接变Job key或clientOrderId。冲突／UNKNOWN／权威恢复／breaking变更批准／弃用访问均可追，组织权限按COM-003排除，审计真实性不随之取消。
+- 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §232–234，L3592–3635。运行／取消／失效／重建registry／validation／重跑／复用决定／构包／核包记录Actor、candidate、scenario/stage、policy/hash、reason、旧新、request/correlation；追加审计不能取代不可变证据本身。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -773,6 +778,7 @@
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §75–79/121–156/200–201/208–217/253–277/282–289/402/415–417，L1191–1261、L1733–2172、L2682–2713、L2799–2906、L3321–3587、L3626–3733、L4434–4458、L4886–4935。统一secret-aware保护headers/query/exception/toString/log/audit/event/metric/trace/DTO/AI/context/memory，默认完整REDACTED不露真secret尾数；非secret identifier可mask。禁止credential-bearing full wire/body及原始signed query/JDBCURL/环境dump；安全错误只code/message/correlation，客户端无stack，服务端exception也不能嵌密钥。浏览器无secret/localStorage token，AI Markdown禁任意HTML/script、外链防opener，原始研究prompt日志另按11A。repo scan/.gitignore/placeholder、跨全链路sentinel测试是防泄验证支撑，redactor与pattern scan不保证找到所有secret，首要不把值交给logger。本轮未跑测试；泄漏事故只记profile与受影响面，实际撤销见COM-056。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §8–10/75–80/121–126/173–182/250–251，L493–556、L1444–1523、L2003–2063、L2693–2822、L3694–3730。所有UI/DTO/浏览器状态/URL/剪贴板/日志/导出无SecretMaterial；复制仅安全IDs、允许的masked Ref或hash。§8–10及12B不收原始秘密的明确边界不因其他“若严格需要”的笼统描述放宽；provider故障无明文应急兜底。错误不泄身份存在性，AI Markdown仍清理不可信内容。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §55–65/190–192/215–220/259–269/281–283/337–344，L1066–1245、L2918–2950、L3176–3253、L3747–3891、L4048–4092、L4733–4832。错误／审计／snapshot／SSE只安全摘要、hash/ref，无stack/SQL/signedURL/token/secret或完整个人body，documentationRef仅安全相对标识；query日志allowlist脱敏，幂等key仅hash前缀。§283提出未来rotation的dedicated secret channel，与12B/14K当前UI/API不收明文的规则边界需区分：它不授权本轮增加明文凭据入口，未来通道契约尚缺。
+- 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §7/147–148/220–224，L466–488、L2464–2485、L3434–3477。证据仅安全metadata与有界excerpt，HTML/Markdown清理，禁止Secret/生产token/Auth/raw env；下载受控且hash核验，浏览器不持storage credential。无任意shell/test editor，安全下载不意味着正式证据内容可编辑。
 
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 
@@ -1370,6 +1376,7 @@
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §15–18/26–30，L619–688、L775–836。质量／安全证据绑定candidate/artifact，policy例外展示scope/reason/批准来源/到期，过期不当PASS；Quality PASS不代替验收或当前就绪。Candidate和Release正式枚举与12E对应，不按页面另建发布状态。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §249–252，L3278–3320。12B要求依赖版本管理／已知高危漏洞扫描hook，production critical默认阻断且有明确waiver record；原文此处不建完整漏洞治理或指定厂商，12N具体政策待核，不能凭该概述自动豁免其他不可豁免投产条件。
+- 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §144–145/215–216，L2415–2439、L3376–3394。Release Review绑定exact candidate+ValidationGateHash+EvidencePackHash；14M只显示批准关系与可用ProductionHandoffManifest/ReleaseSignoff链接，审批仍14J/12E职责，不在验收页偷偷批准／部署／生产验收或GoLive。13D/E正式映射待接读。
 
 ### COM-111 退役或撤销不再适合部署的发布版本
 
@@ -2051,6 +2058,7 @@
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §67–69/147–156，L1352–1375、L2296–2422。readiness页分开历史Acceptance PASS/FAIL/INDETERMINATE及适用性STALE与当前动态证据，deployment/schema/敏感配置/关键flag或实质漂移由backend判旧证据失效。不能把UI的STALE当改写已冻结验收快照，也不将当前READY当永久证书。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §183–187/233–236，L2687–2754、L3254–3300。上线验收／部署后／DR切换需fresh ClockHealth与source证据、预期policyHash、无近期unsafe jump及有效监测；启动或恢复可运行应用但Live未就绪，旧snapshot不可跨process generation复用。host observer是否必需按COM-058所留适用性差异核对，不把验收PASS当持续健康。
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §233–236，L3413–3463。验收要求OpenAPI生成／diff、major兼容、无未解决breaking、幂等持久化健康、SSE认证及敏感操作边界证据；这是一组验收来源，不表示本轮已运行。COM-192契约变更与COM-193恢复保留主记录。
+- 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §1–5/85–91，L45–419、L1678–1773。COM-194–206为系统验收／RC证据链，不能据SystemAcceptanceGate或CoverageGate PASS直接生成10F ProductionAcceptance；ReleaseApproval、Deployment、当前Readiness、GoLive继续分开。此处是源码要求映射，不把本次文档自检当任何运行验收。
 
 ### COM-170 在不下真实订单的情况下预演执行请求
 
@@ -2284,3 +2292,124 @@
 - 原文归属与关联：API入口的ApiIdempotencyRecord／Reconciler；COM-002用户交互、COM-085 Job及各领域命令／订单／Fill身份独立。
 - 原文性质与限制：V1每endpoint声明REQUIRED/OPTIONAL/NOT_SUPPORTED、scope、保留与响应策略；敏感命令需key，按parsed typed canonical request/fingerprint判同语义（Decimal尾零按字段契约），PostgreSQL唯一约束保留单owner，Redis/浏览器非权威。同key同请求返回同logical result或既有resource/ref，异payload409；IN_PROGRESS提供可用查询ref，UNKNOWN不得删记录重做。纯DB命令建议与reserve/result原子或可靠编排，外部网络不包在DB事务，API仅确保同domain command，领域自行维护安全。校验/授权失败在reserve前，业务明确拒绝建议记COMPLETED logical rejection，环境变好也不让旧key突然执行；只有前次明确终态且新个人意图才新key。按policy保留key hash/最小安全结果，过期不故意复用，tombstone窗口可拒过期key。崩溃后从command/resource权威查询恢复stale IN_PROGRESS/UNKNOWN，不能HTTP层直接查交易所或手工force-complete；外部UNKNOWN沿领域恢复。正式来源提出同库原子/编排建议，但所有endpoint的提交前后故障协议仍需落实，不宣称已经端到端验证。
 - 证据：12I全文已读并对应已有操作／安全／发布／交易／任务提取；其余工程及全局关联未完。讨论：未讨论。
+
+## 系统验收、需求追溯与发布证据
+
+以下先据14M完整界面规格提取，13A–E与12K/L/N正式核心仍未读取，不能把界面view当完整后端契约；后续按同编号补核。与COM-167–185生产验收／投产流程分开，具体保留或简化均未讨论。
+
+### COM-194 追溯正式要求及其验收义务
+
+用途：从一条要求找到出处、风险级别、场景、断言和实际证据。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §3–4/15–24/76–84/149–156/180/237–238，L276–312、L638–775、L1556–1677、L2486–2575、L2860–2879、L3675–3700。
+- 原文归属与关联：Derived Requirement Registry／AcceptanceObligation；COM-195场景、COM-199覆盖、COM-200变更影响。
+- 原文性质与限制：V1正式Markdown是上游权威，registry派生、版本/hash与source section可追，要求stable ID与ACTIVE/SUPERSEDED/RETIRED/INVALID_SOURCE，风险Q0–Q3。义务区分系统／契约／架构／确定性／安全／性能／恢复／人工复核，需要相应场景、断言和证据。UI只读原义，不随意编辑要求或mark covered；需要时从正式源发registry regeneration request再做影响分析，双向导航不是单纯链接数当覆盖。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-195 查看验收场景实际验证的行为与前置条件
+
+用途：确认某次通过证明了哪些行为，哪些只是测试前准备好的状态。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §25–39/177/239–241，L776–1021、L2820–2836、L3701–3747。
+- 原文归属与关联：AcceptanceScenario／ScenarioBoundary／Assertion；COM-194义务、COM-196运行、COM-206环境。
+- 原文性质与限制：V1场景由code/repository治理、UI只读，语义改变新version/hash，绑定要求、fixture版本、环境、断言和证据契约。BEHAVIOR_UNDER_TEST、FIXTURE_PRECONDITION、OUT_OF_SCOPE、FORBIDDEN_BYPASS明确区分；SELL场景可预置完整OPEN仓位前提，BUY场景不能预造Fill/Position来声称买入链已测。Q0断言要DB/domain API/audit/fake等权威状态，截图不能单独证明关键正确性。场景分组与assertion字段是本能力支撑，不逐项拆新功能。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-196 执行指定候选的系统验收并查看历次结果
+
+用途：在确切版本和隔离环境下运行场景，并保留每次通过或失败的依据。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §40–50/57–59/172–173/178–179/194–199/206–208/244–245，L1022–1174、L1252–1296、L2752–2782、L2837–2859、L3092–3182、L3264–3299、L3777–3803。
+- 原文归属与关联：AcceptanceRun；COM-195场景、COM-197失效、COM-198证据、COM-206环境。
+- 原文性质与限制：V1绑定exact candidate/artifact、scenarioVersion、environment fingerprint、fixtureCatalog与运行前核实initialStateHash；不以branch/tag代版本。运行QUEUED/RUNNING/COMPLETED/FAILED_TO_EXECUTE/CANCELLED/INDETERMINATE与PASS/FAIL/INDETERMINATE结果分开，COMPLETED+FAIL有效。可发start/cancel/rerun请求依后台capability；重跑新attempt，历史FAIL/invalidated不可覆盖或藏掉。当前由后台选latest applicable valid attempt，较新有效FAIL不能挑旧PASS替代。取消细节与正式run枚举待13A核对，不能从UI列举推定完整状态转移。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-197 凭依据请求验收运行或阶段证据失效
+
+用途：在测试环境或证据本身无效时说明原因，同时保留真实产品失败。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §51–56/115–116/173–175/209–210/246–247/294，L1175–1251、L2080–2099、L2769–2808、L3300–3332、L3804–3823、L4402–4416。
+- 原文归属与关联：Run/Stage Invalidation；COM-196/202历次运行，COM-198证据。
+- 原文性质与限制：V1仅harness/environment/fixture/fake/evidence/clock control/wrong candidate或policy等执行有效性问题；请求需scope、reason、evidence、actor/time与后果，Human governed审查，VALID/INVALIDATION_REQUESTED/INVALIDATED可见。产品缺陷不可用invalidation抹掉，需要修复产物新digest／新candidate再验证；历史仍保留，不能手工调数据后洗成绿。具体批准与生效契约待13A/D，不将发请求视作批准完成。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-198 核对验收证据的对象、适用性和有效期
+
+用途：判断一份结果是否能证明当前候选，而不是只看它新不新或是否通过。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §60–69/75/169–171/200/248–251，L1297–1471、L1537–1555、L2726–2751、L3183–3200、L3824–3864。
+- 原文归属与关联：EvidenceRecord；COM-203复用、COM-199门槛、COM-204/205证据包。
+- 原文性质与限制：V1 immutable记录绑定candidate/artifact/environment/scenario/stage/tool/policy/hash及安全artifact，不能改结果或绑定。先兼容／适用，再freshness、integrity与sufficiency；APPLICABLE/NOT_APPLICABLE/PARTIALLY_APPLICABLE/UNKNOWN独立FRESH/STALE/NON_EXPIRING/UNKNOWN及VERIFIED/FAILED/NOT_VERIFIED/INDETERMINATE。静态digest/SBOM/provenance仅对exact artifact可不时限，动态结果按policy validUntil，浏览器本地时间不作有效性权威。同commit不同digest不自动适用，各种evidenceType不各自建产品功能。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-199 分别核对系统验收成功与要求覆盖门槛
+
+用途：发现已运行场景全部通过但关键要求仍缺证明的情况。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §12–14/76–91/149–152/252–255/289，L578–637、L1556–1773、L2486–2534、L3865–3910、L4345–4355。
+- 原文归属与关联：SystemAcceptanceGate／ReleaseCoverageGate；COM-194–198提供来源，COM-202消费。
+- 原文性质与限制：V1系统门槛回答所需场景是否执行成功，覆盖门槛回答正式要求是否由有效边界／断言／适用且新鲜证据证明，两者都要按policy满足。覆盖COVERED/PARTIAL/MISSING/STALE/INDETERMINATE分开，门槛PASS/FAIL/INDETERMINATE/BLOCKED按正式模型待13A/C。Q0缺失／陈旧／无效边界或证据阻断，数量或百分比不能平均掉；Q1/Q2只在正式policy允许时typed exception记录个人责任、scope/reason/expiry/剩余风险及批准，显示EXCEPTION ACCEPTED而不是PASS。具体例外流程还待13C，不预设可以豁免未核义务。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-200 分析变更对验收与证据复用的影响
+
+用途：说明修改后哪些要求或场景需要重验，哪些证据仍可能适用。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §92–97/213–214/256–257，L1774–1850、L3352–3375、L3911–3938。
+- 原文归属与关联：ChangeImpactAnalysis；COM-194要求、COM-203复用、COM-202候选验证。
+- 原文性质与限制：V1针对spec/code/schema/API/config/scenario/fixture/fake/policy/toolchain变化，保留受影响requirement/scenario/evidence、rerun requirements、reuse候选及风险/hash。要求或场景新版本不自动继承旧结果，FakeExchange变化须复查恢复场景；hotfix也需影响分析、必须重验的Q0/Q1、新gate和新pack，不能改旧包。UI展示不替后台自动裁决或新增任意代码分析工具。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-201 把缺陷和事故暴露的验收缺口关联到回归工作
+
+用途：防止已发现的问题在后续版本中失去对应验证。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §98–103/258/297，L1851–1932、L3939–3950、L4441–4452。
+- 原文归属与关联：Defect/Incident Regression Trace与AcceptanceDebt；COM-084事故后续事项、COM-194/199需求覆盖。
+- 原文性质与限制：V1缺陷关联root要求／回归场景／修复release／验证证据，事故暴露gap形成CoverageGap/AcceptanceDebt。记录source、要求、缺场景说明、风险、责任和可选due；OPEN/PLANNED/IN_PROGRESS/RESOLVED/ACCEPTED_TEMPORARILY可见，Q0 debt默认阻发布，不隐形backlog或当已测。这是验收关联而非另造通用bug tracker，组织分工不自动继承；debt转态/暂接受前提待13C/E核实。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-202 运行确切发布候选的分阶段验证
+
+用途：将质量、兼容性和系统验收证据按正式门槛汇总到同一个候选。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §104–132/172/181/201/213–214/259–263，L1933–2276、L2752–2768、L2880–2892、L3201–3218、L3352–3375、L3951–4007。
+- 原文归属与关联：ReleaseValidation／ValidationStageRun；COM-109产物、COM-192接口、COM-199双gate、COM-204包。
+- 原文性质与限制：V1冻结source/artifact/image/build/migration/schema/API/requirements/scenario/fixture/policy身份，阶段覆盖identity/provenance/backend/frontend/architecture/API/migration/secret/supplychain/performance/system/traceability/compatibility/pack，不逐阶段另建用户功能。全部必需阶段依policy满足才PASS，运行态与result分开；start／stage rerun经正式命令，重跑新attempt，当前选latest applicable valid，不能旧PASS压新FAIL。invalidation沿COM-197，产品修复须新candidate；validation PASS不等发布批准或生产上线。阶段依赖、恢复与正式状态待13D。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-203 在兼容性核实后复用验收证据
+
+用途：减少不必要重验，同时明确复用范围及必须重新验证的部分。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §70–75/174–175/211–214/250–251/262–263/291，L1472–1555、L2783–2808、L3333–3375、L3855–3864、L3990–4007、L4367–4378。
+- 原文归属与关联：EvidenceReuseDecision；COM-198证据、COM-200影响分析、COM-202pipeline。
+- 原文性质与限制：V1逐来源evidence与目标candidate评估artifact/schema/config/runtime/environment/policy/tool/fixture/scenario、适用性／新鲜度及impact，得REUSE_ALLOWED/REUSE_DENIED/RERUN_REQUIRED/INDETERMINATE和reason/hash。允许时才正式接受复用，仍可请求强制重跑；不可Reuse All，CI cache或同commit不是复用批准。静态证据也须绑定兼容artifact，hotfix的非可复用必需Q0/Q1仍重跑。capability不等授权已生效，自动与Human决策分工待13D。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-204 构建绑定候选与验证门槛的不可变证据包
+
+用途：把可审查的证据、失败历史和例外一起保存为一次完整发布依据。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §132–143/172–175/183/202/213–216/264/295，L2267–2414、L2752–2808、L2903–2913、L3219–3235、L3352–3394、L4008–4026、L4417–4430。
+- 原文归属与关联：EvidencePack／canonical manifest；COM-198/202/203来源、COM-205核验、COM-110发布复核。
+- 原文性质与限制：V1构包绑定exact candidate与ValidationGateHash，manifest列selected evidence、required stages、历史FAIL/invalidated、例外、coverage、impact/reuse、tool/environment/hashes，不能只打包最后绿色结果或随机文件夹。canonical hash与packHash、candidateHash不同；重建新包不改旧包，hotfix同样新包，排除秘密。构包完成不等VALID、批准、部署、ProductionAcceptance或Live；gate与pack阶段相互绑定的正式hash生成顺序待13D核对。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-205 核验证据包完整性并取得安全报告
+
+用途：发现缺失或被改动的证据，确认下载的报告对应确切候选。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §137–148/183/220–224/264–267/296，L2336–2485、L2903–2913、L3434–3477、L4008–4058、L4431–4440。
+- 原文归属与关联：EvidencePack validation及受控artifact下载；COM-204构包、COM-057防泄。
+- 原文性质与限制：V1显式请求核验manifest schema、refs存在、hash、candidate/gate绑定、无秘密／缺必需stage／陈旧或无效selected evidence；VALID/INVALID/INDETERMINATE清楚，任一artifact/hash被改不能通过。下载仅受控安全artifact/report并hash校验，敏感取用按需审计；浏览器不持storage凭据或任意执行HTML。证据包VALID仅证明包的规定核验结果，不替代所有生产前置。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
+
+### COM-206 核对验收环境隔离、测试替身与重置状态
+
+用途：避免把测试发到真实生产系统，或在残留脏环境中得到误导结果。
+
+- V1 来源：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §37–42/58–59/157–168/217–219/242–243，L980–1067、L1275–1296、L2576–2725、L3395–3433、L3748–3776。
+- 原文归属与关联：AcceptanceEnvironmentIdentity read model；COM-196运行、COM-195fixture边界，13B环境正式契约待读。
+- 原文性质与限制：V1运行前显示exact artifact/schema/config、namespace、fixture/fake版本、独立AcceptanceClock、initialStateHash与fingerprint/reset generation。DB/Redis身份与production隔离，真实交易所credentials和SecretRef不可用；生产身份未知／碰撞fail closed，guard PASS才运行，reset失败或dirty禁下一run。FakeExchange模拟发送前后timeout/partial/duplicate/乱序/cancel race等，FakeMarket模拟gap/reconnect/future，FakeAI scripted deterministic，标识不能混真实服务。failpoint仅acceptance profile且生产artifact/runtime不可用，control plane内部隔离；与exact candidate构建方式的关系待13B/N核实，不能凭14M先选实现或实际重置环境。
+- 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
