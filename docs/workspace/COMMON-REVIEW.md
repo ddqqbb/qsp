@@ -1119,6 +1119,8 @@
 - 原文性质与限制：V1 计划绑定目标对象、原因、锁／WAL／存储影响、前置、回退或恢复计划及 ChangeRequest，批准后不可变；routine vacuum 依正常 autovacuum，手动须证据，VACUUM FULL/大 REINDEX/索引构建等需明确维护计划。评估临时空间、WAL、连接、DDL 等锁和备份新鲜度，迁移锁等不到就中止，不长期阻塞 Live；purge 有界且看 WAL 压力，备份 staging／还原／RTO/RPO 都进容量评估。服务器调优不由应用 ALTER SYSTEM，索引以 Flyway 为准，紧急 DDL 仍需 Human/Incident/Change 和事后迁移对齐；无自动扩容／回滚／Web 维护按钮，界面进入 Change 或 Runbook。具体批准／执行生命周期未在此臆造，仍待 12E。
 - 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
 
+- 12E 关联补核：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §76–90/235–240，L1438–1663、L3661–3731。正式迁移与故障流程见 COM-114/117；容量维护计划在本点保留，不再标为 12E 全文未读。备份与保留详文仍缺。
+
 ### COM-099 审查有证据的索引优化候选
 
 用途：权衡查询收益与写入、WAL、空间成本，再决定候选是否形成正式迁移。
@@ -1166,6 +1168,8 @@
 - 原文性质与限制：V1 核对 expected revision、批准与完整校验后一次事务提交全部键／单调 revision／审计，同基线竞争一胜一 STALE，同变更至多一次成功激活；提交后发布，listener 应用指定 revision。模块失败须暴露，不能撤销已提交事实或伪报 applied revision；必需模块收敛前不能声称生产生效完成，关键收紧未应用 fail-closed。需重启不由 API 偷偷 restart。启动缺必要配置、目录不符或关键漂移按政策关闭 readiness；DB 不可用不能以未知旧缓存开启 Live。部署期间生产 config 默认阻断，除非同一已批准 ChangeRequest；敏感 flag 默认阻断，研究 flag 推荐冻结，12E 具体关联待读。
 - 证据：12G 全文已核实；真实激活／并发／恢复测试未执行，发布／灾备全流程未核完。讨论：未讨论。
 
+- 12E 关联补核：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §73–75/143–144/209，L1399–1437、L2434–2458、L3372–3383。动态 reload 仍需治理、指纹与验证，生产配置不可与部署竞争（同 ChangeRequest 除外）；需重启转 COM-115，配置激活与部署不混作一次成功。ChangeRequest 与 ConfigChangeSet 绑定细节仍缺，见 COM-112。
+
 ### COM-104 用新的配置修订恢复旧值
 
 用途：在变更出现问题时有记录地恢复兼容的旧配置，而不改写历史。
@@ -1183,6 +1187,8 @@
 - 原文归属与关联：跨模块 ConfigDrift／Health；COM-103 收敛、COM-066/069 告警事故，10D 保持限制与 ReArm 权威。
 - 原文性质与限制：V1 对照批准快照、bootstrap/env、部署指纹和模块 revision，分类 SOURCE/VALUE/REVISION/MODULE_CONVERGENCE/UNREGISTERED/MISSING_REQUIRED；严重度按键政策。检查缺失不当正常，Health 不等于 Live readiness；关键放宽／未应用收紧可关闭就绪并请求 10D 限制，不自动覆盖源配置。配置恢复可恢复告警，但不自动清除锁定原因或 ReArm。12G 建议 CONFIGURATION incident type，若 12D 尚无则需正式扩展，本轮不把建议写成已完成目录变更。恢复后仍核 environment／bootstrap／SecretRef／部署兼容，12C 全流程待查。
 - 证据：12G 全文及既有 12D/10D 关联已对照，事故类型适配仍未决。讨论：未讨论。
+
+- 12E 关联补核：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §69–75/247–251/383，L1350–1437、L3806–3876、L5023–5038。部署漂移 EXPECTED/UNAPPROVED/INDETERMINATE 是审批分类，12G SOURCE/VALUE 等是差异类型，分开显示不互相替换。未经批准漂移阻止部署完成，按影响请求限制，不自动覆盖；完整状态适配尚待 14J 等界面。
 
 ### COM-106 建立、批准并解释功能开关版本
 
@@ -1211,12 +1217,97 @@
 - 原文性质与限制：V1 Catalog hash 不符先校验／迁移，deprecated 仍兼容可 warning，已删除键作为 UNREGISTERED 漂移不静默忽略。仅 typed 的 rename/copy/default-if-absent/enum-remap/safe-type/remove-deprecated 等迁移，不执行任意脚本，无法安全转换 FAIL、不猜值。ReleaseManifest／DeploymentPlan 记录预期 catalog/schema/config hash，部署后核实 observed revision/fingerprint/convergence；备份含元数据／快照而非 Secret 值，还原不免兼容校验。
 - 证据：12G 全文已核实；12E/C 的发布、恢复执行关系尚待读文，不以本点声称迁移可运行。讨论：未讨论。
 
+- 12E 关联补核：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §32–33/65–75/91–93/111–119，L747–792、L1289–1437、L1664–1711、L1990–2134。发布绑定 schema/config，启动及部署后核验见 COM-115/116。12E ConfigBundle 与 12G ConfigSnapshot／Catalog 的具体绑定契约未完整定义，保留关联缺口。
+
+## 发布产物、运行变更与部署恢复
+
+### COM-109 追溯不可变发布产物及当前运行版本
+
+用途：确认运行中的前后端究竟是哪份构建产物，并追溯来源与验证证据。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §8–22/32–37/163–180/201–203/220–227/378–379/391–394，L395–633、L747–856、L2723–2960、L3300–3327、L3478–3574、L4943–4972、L5135–5175。
+- 原文归属与关联：跨模块 BuildIdentity／Artifact／ReleaseManifest 与安全版本观察；COM-047/057 保护记录，COM-110 管发布准入。
+- 原文性质与限制：V1 固定 commit、build provenance、依赖解析／lockfile／base image 与 exact digest，生产默认拒绝 dirty build、要求 CI provenance，不在生产现场 rebuild 或挂源目录。构建一次按同 digest 跨环境推进，tag／humanVersion 仅人类别名；不强制逐字节可复现。SBOM 推荐、格式可选，安全扫描证据可关联；包字节放 artifact store、不塞业务 DB。展示精确运行 revision、schema、配置指纹与 startupGeneration；浏览器旧前端与后端不兼容应提示 reload／兼容处理，不靠旧 UI 擅发命令。发布记录不硬删，当前运行／回退目标／事故所需产物受保留保护；12F 具体政策待查。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
+### COM-110 验证并批准发布候选进入目标环境
+
+用途：把确切产物与测试、安全及迁移证据绑定后，明确是否允许进入部署流程。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §23–37/163–175/184–194/202–203/379/402，L634–856、L2723–2885、L3004–3195、L3310–3327、L4957–4972、L5841–6050。
+- 原文归属与关联：跨模块 ReleaseCandidate／Release／EnvironmentPromotionRecord；与 strategy 晋升分开，COM-115 才实际部署。
+- 原文性质与限制：V1 候选 DRAFT 可编辑，进入 VALIDATING 冻结核心 artifact refs；READY 需所要求的后端／前端／集成、安全、digest、迁移与 manifest 证据。生产 Release Human 批准，APPROVED/ACTIVE 定义不可变；ACTIVE 表示至少一个受控环境在运行，不表示 Live。环境推进复用相同产物并绑定该环境所需证据，hotfix 为新候选／新发布而非改旧产物。旧多角色审批分工按 COM-003 排除；个人放行与 AI 无生产批准权保留，本轮仅记录能力、未作任何实际发布批准。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
+### COM-111 退役或撤销不再适合部署的发布版本
+
+用途：阻止有问题的产物被新部署，同时保留当前运行实例的明确处理决定。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §27–31/171–175/243–244，L700–746、L2813–2885、L3759–3785。
+- 原文归属与关联：跨模块 Release 生命周期；COM-109 保留产物证据，COM-069/112 处理在用版本问题。
+- 原文性质与限制：V1 RETIRED 不再推荐新部署、历史可运行；REVOKED 因安全／完整性问题禁止新部署。已运行被撤销版本发告警，由 Human 事故／变更决定是否下线，不自动 kill 进程，不自动改为其他产物。撤销、退役不是删除发布历史或自动确认某产品功能取消。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
+### COM-112 准备并批准有明确影响的运行变更
+
+用途：记录为什么改、影响什么、何时执行、如何验证和失败后如何处理。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §38–55/56–64/138/143–152/184–196/204–212/226–233/380，L857–1131、L1132–1288、L2365–2394、L2434–2596、L3004–3238、L3328–3409、L3550–3647、L4973–4990。
+- 原文归属与关联：跨模块 ChangeRequest／Approval／Window／MaintenancePlan；COM-102 管配置项变更、COM-114/115 管迁移部署，COM-068 静音与 TRD-055 维护各自保留。
+- 原文性质与限制：V1 区分应用、配置、schema、基础设施、观测、安全和紧急修复的运行风险，不能代替市场风控或 Strategy/Risk/Secret/Live/DR 专项批准。生产批准绑定 changeHash，内容变化旧批准失效，已批准核心内容须新修订或新请求；窗口持久时间 UTC，维护与静音独立。个人可以请求／批准／执行但不可冒充四眼审批。紧急修复可缩短窗口／评审安排，仍需 exact artifact、Human、回退、记录及验证，事故中修复明确链接 incident。技术 Live flag true 仍不能启 Live；clientOrder namespace／endpoint 变化核碰撞、历史恢复与环境兼容。12E 将 config 经 ConfigBundle→ChangeRequest，12G 动态 DB 配置经 ConfigChangeSet；两者 ID／审批绑定关系未完整说明，不能默认双重审批或自动互认。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
+### COM-113 设置变更冻结并记录必要的紧急例外
+
+用途：在灾备、重大事故或计划窗口阻止普通生产改动，保留有理由的人工例外。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §139–142/229–233/245–246，L2395–2433、L3595–3647、L3786–3805。
+- 原文归属与关联：跨模块 ChangeFreezePolicy；COM-112 变更、COM-115 执行前检查，COM-054 限定来源能力。
+- 原文性质与限制：V1 可按生产应用／schema／配置设冻结，活跃 DR、关键事故或计划冻结阻止非紧急变化；执行前重查。紧急 override 必须 Human、原因与审计，AI 不可 override；EMERGENCY_FIX 保持验证与安全条件，不是恢复实盘捷径。仅明确例外与完整绑定的变更可继续，未替用户批准任何冻结或例外。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
+### COM-114 校验并明确执行数据库迁移计划
+
+用途：在改变 schema 前确认兼容性、资源与恢复条件，并核验实际迁移结果。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §63–64/76–90/210–212/225/235–240/268/374–377/399，L1255–1288、L1438–1663、L3384–3409、L3538–3549、L3661–3731、L4097–4115、L4890–4942、L5659–5680。
+- 原文归属与关联：跨模块 DatabaseMigrationPlan／Flyway；COM-094/098 保留 DB 资源和维护计划，COM-117 评估应用回退，12C 管真正 restore。
+- 原文性质与限制：V1 计划冻结 from/to、版本、锁／重写风险、预估时长、验证与回退语义；UNKNOWN 生产拒绝，DESTRUCTIVE 需明确高风险人工审查、新鲜已验证备份与 Runbook。Flyway 为迁移事实来源，validate 通过、使用同 Release migration bundle，迁移是显式步骤，不偷偷在生产启动中执行；原文推荐生产 auto-migrate=false。一次一个迁移，审批不持长 DB 锁。重迁移可拆 prepare/backfill/validate/switch/cleanup，backfill 幂等、可重启、有界；不强制所有迁移零停机。失败／超时／部分迁移记录 FAILED 并调查真实 Flyway 状态，不自动 repair 或盲目启动；验证 history/schema/索引约束／关键不变量及应用兼容。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
+### COM-115 按冻结计划执行受控重启部署
+
+用途：在当前环境和前置条件匹配时，把确切产物安装到目标环境并保留步骤证据。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §6–7/50–64/91–110/192–194/206–225/229–237/252–257/263–265/374–377/381/398，L336–394、L1041–1288、L1664–1989、L3129–3195、L3350–3549、L3595–3696、L3877–3956、L4026–4061、L4890–4942、L4991–5007、L5618–5658。
+- 原文归属与关联：跨模块 DeploymentPlan／Run／typed executor；COM-112 审批、COM-114 迁移、COM-116 验证；恢复复用 COM-093、ACC-005 和 TRD-021/056。
+- 原文性质与限制：V1 默认 CONTROLLED_RESTART；BLUE_GREEN 标为 UNSUPPORTED，不当本轮产品取消决定。冻结 planHash 与 exact artifacts/current runtime/schema/config，执行前不符拒绝；检查备份、空间/WAL、秘密引用、事件、观测等。每环境一个部署，typed 已注册步骤、已知 Compose 模板或适配器，不接任意 shell/SQL；UI 不可用时有等价 CLI，生产确认参数不替代批准。Human 发起、SYSTEM 仅代执行固定已批准步骤，不批准／改计划／启 Live。部署默认 Live DISABLED，停止新的应用侧生产变更并保存恢复点，不 cancel-all；启动 guard 后恢复对账，失败保持／收紧限制并留事故证据，required step 不静默跳过。锁恢复需 expired 且无活动 worker，强制操作 Human＋原因＋审计；lease 过期本身不证明 worker 死亡。§94 先 acquire lock，§398 则在维护／备份校验之后，两序列的统一锁定时机仍待明确。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
+### COM-116 核验部署实际结果并刷新投产证据
+
+用途：证明运行环境与目标一致，区分部署完成、证据有效和真正允许实盘。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §111–119/153–162/176–182/234/241–242/258–262/381–388/398，L1990–2134、L2597–2722、L2886–2991、L3648–3660、L3732–3758、L3957–4025、L4991–5105、L5618–5658。
+- 原文归属与关联：跨模块 PostDeploymentVerification／ReleaseHealth；COM-115 部署，COM-048 观察实盘状态，10F 正式验收待全文关联。
+- 原文性质与限制：V1 验证 exact runtime/artifact/schema/config、安全、DB/Redis、行情／私有流恢复、账户对账／UNKNOWN 已知或解决、风险可用及观测／前后端兼容。PASS/FAIL/INDETERMINATE 不把未知当通过；Deployment COMPLETED、PostVerification PASS 与完整证据才 Change COMPLETED。短观察窗口证明运行一致，不宣称长期 SLO 已验证。部署或回退改变 startupGeneration 等事实，使旧 exact-build Acceptance STALE，首次／升级／hotfix 均刷新动态证据；PASS 仍不启 Live 或 arm guard，后续 Human 生产许可独立。近期变更可以是 incident 证据但不自动是根因，SSE 只投影。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
+### COM-117 评估兼容性后回退应用或选择其他恢复路径
+
+用途：变更失败时明确可否运行旧产物，避免错误地倒退数据库或隐瞒恢复风险。
+
+- V1 来源：[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) §120–137/172/234–242/269/382–384/400，L2135–2364、L2831–2844、L3648–3758、L4116–4130、L5008–5050、L5681–5700。
+- 原文归属与关联：跨模块 RollbackPlan／CompatibilityEvaluator／Run；COM-104 配置回退、COM-114 schema、COM-116 回退后验证，12C restore 独立。
+- 原文性质与限制：V1 每个生产 change 预备回退计划，区分 APPLICATION_ONLY/CONFIG_ONLY/APPLICATION_AND_CONFIG/FORWARD_FIX/RESTORE_REQUIRED。旧应用必须兼容当前 schema，确定性评估 ALLOW_APPLICATION_ROLLBACK/FORWARD_FIX_REQUIRED/RESTORE_REQUIRED/INDETERMINATE，不能盲目 down migration 或因 SLO 告警自动回退。生产 Human 明确发起，部署精确旧产物或另建修复 release；数据库必须还原则转 12C，不伪作普通 rollback。回退后核 runtime/schema/config/health/对账/观测、刷新验收，仍 Live DISABLED；失败保留事故与限制。恢复旧配置仍走 COM-104 新 revision，具体 ConfigBundle 与 ConfigSnapshot 映射待核。
+- 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
+
 ## 待核实与讨论记录
 
 14C 操作为 COM-004–024，14F 的版本／信号／决策操作为 COM-025–031，晋升仍待 evolution。14D 已全文读取：资金／仓位 COM-032–035、意图／请求／因果链 COM-036–038、订单／Fill 与恢复／取消 COM-039–042，Paper 上下文 COM-043；共用表单、筛选、显示、同步、可访问性与保护合并原编号。10C/D 的通道、时间、凭据、运行控制观察与个人记录为 COM-044–048；业务控制不在此复制。14D 风险预留／快照／保护已对照 10E（POR-028–040、COM-049/050）；账户／对账已对应 ACC-001–013；完整性还需 12O 核实，Job 已由 12H 补核，不能用已读全文冒充关联完成。14D §417 不提供全账户订单／成交 CSV 导出，和 COM-021 可选视图元数据导出分开。多人角色权限按 DIR-001 排除（含 10E §204/267–273），个人操作保护继续保留。15M L1–6746 已全文对照，COM-053–061 及既有保护／观察编号承接相关能力；原文初始规则 ID 不作为本树编号。15N 已全文对应既有交易观察／保护并新增 COM-062；12A/B/M/O、完整前端、配置、备份恢复、安全、运行诊断、验收和本地启动仍未完成。
 
 14B 已全文对应 COM-063/064、上述共用操作与既有模块观察。其 §70 Clock 状态示例仍需 12M 核对，§117 信号状态已与 04C 对上，§119 决定例子按 04E 正式类型适配；不将显示标签扩成领域功能。首页平台、Job、发布及治理摘要不代表这些完整专项已提取。
 
-14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker 已补 COM-085–093 与既有点；12J 容量／性能／缓存已补 COM-094–100 与既有点；12G 配置／开关已补 COM-101–108；12C/E/F 及其他正式专项仍有实质缺口。
+14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker 已补 COM-085–093 与既有点；12J 容量／性能／缓存已补 COM-094–100 与既有点；12G 配置／开关已补 COM-101–108，12E 发布／变更／迁移／部署与回退已补 COM-109–117；12C/F、10F 及其他正式专项仍有实质缺口。
 
 本轮只有原文提取，没有用户逐点讨论结果。准备工作继续按 STATE；首卡须等前四步可核验完成后再呈现。
