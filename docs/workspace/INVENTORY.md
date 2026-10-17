@@ -2186,3 +2186,34 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 累计647点（COM247），96/99有覆盖：92全文、4部分、3未读。下一处 **15R L1**，再15S/INDEX及4份部分；第4步/首卡未做，持续授权不变。
 
 15Q本组自检：实际diff、界面主归属／能力不可用及长会话差异已审，647个编号连续唯一，1574处链接及模块／共性来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；三份授权文档修改，全局未完。
+
+### 15R 系统验收与发布证据实施对照组
+
+[15R](../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) **FULL_READ：L1–5936**。L1–1500、1501–3000、3001–4500完整；4501–5936显示中§321开头被截，已单独补读L5168–5201，其余正文可见。固定BASE_SHA。无新增点，COM-197/201/202/204/206补证据与限定缺口。15Q检查点 `7ffef4746f2a70de20192b566de69d133cf8c32d` 已推送回读3文件，干净且main未变。
+
+| 范围 | 对应 | 说明 |
+| --- | --- | --- |
+| §1–11，L52–570 | 旧M15目标/范围/批次/目录与COM-206/209 | 只读旧实施，exact candidate与production testcode差异保留 |
+| §12–25，L571–761 | COM-194/199 | derived requirement/obligation，Markdown来源权威，Q0不可用覆盖率抵消 |
+| §26–34，L762–915 | COM-195/208 | 版本场景/被测边界/前置fixture不算已测试转态 |
+| §35–51，L916–1145 | COM-206/109 | exact前后端/no rebuild/nonprod guard/隔离与selfcheck |
+| §52–72，L1146–1442 | COM-208/209/206 | 合法完整前置lineage/fakes/clock/注入/reset失败禁后续 |
+| §73–97，L1443–1781 | COM-196–199 | immutable attempt、失败/无效分类、证据与机器gate |
+| §98–127，L1782–2258 | 既有MKT/STR/POR/TRD/ACC/RSH/AIR/EVL、COM-002/018/054/057/123/193/195/199/245 | mandatory Q0交易partial/UNKNOWN/Fill/cancel/risk/recovery/Redis/DR/UI等场景不新增业务功能；最低集非全量 |
+| §128–142，L2259–2476 | COM-199–201 | coverage/debt/impact/regression；debt枚举补全，转态仍缺 |
+| §143–173，L2477–2852 | COM-202/211/228/236/225 | candidate/pipeline/stage/selectedattempt/gate，冻结后不得替换build |
+| §174–189，L2853–3043 | COM-198/203 | binding→compatibility→applicability→freshness→integrity→sufficiency/reuse |
+| §190–200，L3044–3191 | COM-204/205 | manifest含gate hash且pack在required stage，自身依赖缺口；safe download |
+| §201–229，L3192–3584 | COM-214–221/079/114/117/123 | exit/knownissue/residual/Human/handoff，组织多owner按DIR-001排除 |
+| §230–244，L3585–3798 | COM-019/194–205/214–221 | 已有验收页接真实后端，Human失效入口明确但完整批准链仍缺 |
+| §245–258，L3799–3956 | COM-196/202/206/087/093 | 旧CI/隔离runner/崩溃恢复/有界图查询，未执行 |
+| §259–276，L3957–4268 | 上述typed API/persistence/Actor/audit及COM-047/054 | 表结构不逐项新功能，SYSTEM可buildpack不替Human批准 |
+| §277–296，L4269–4749 | 上述验证义务 | fakes/环境/runner/覆盖/pack/exit/UI及64要求全读，未运行 |
+| §297–320，L4750–5169 | 上述拒绝/验证与旧指南/跟踪 | 完整链和失败链不代表收益保证，命令未执行 |
+| §321–325，L5170–5936 | 旧完成报告/306验收/最终链 | 结果不预填，不自报ACCEPTED或进入真实投产 |
+
+15R提供AcceptanceDebt五态及attempt invalidation的Human typed入口，但两者完整转态条件不足仍保留；明确冻结后不能重建candidate，不能再只写“15R待查”。pack循环hash、同artifact与无testhook、required门槛与非关键例外适配仍有原文缺口，提取不裁决。测试集含FakeExchange partial不表示批准Paper引入partial模型。
+
+累计647点（COM247），97/99有覆盖：93全文、4部分、2未读。下一处 **15S L1**，再INDEX及4份部分；第4步/首卡未做，持续授权不变。
+
+15R本组自检：实际diff、验收主归属与已补／仍缺契约已审，647个编号连续唯一，1580处链接及模块／共性来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；三份授权文档修改，全局未完。

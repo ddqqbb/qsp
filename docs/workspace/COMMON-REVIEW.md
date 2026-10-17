@@ -2424,6 +2424,8 @@
 - 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §49–66/141–145/239–248/301，L985–1233、L2230–2285、L3460–3582、L4165–4182。13D正式validity VALID/INVALIDATED/SUPERSEDED独立于run原结果；只有有证据的harness/environment invalid run，经reason、Human/release治理或typed SYSTEM规则与审计才能从selection排除，不能把product failure冒充harness。旧FAIL和invalidation仍可见，AI只建议分类。14M请求态INVALIDATION_REQUESTED不是13D正式validity；完整请求批准链、typed SYSTEM规则范围仍未给定，不能凭字段视为已完成。
 - 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §19–42/98–114，L612–950、L1692–1933。13E的ExitDecision、风险接受和handoff acceptance均独立发布准备对象，未补14M验收run INVALIDATION_REQUESTED审核链；13A–E核心已读后仍明确该契约不足，13D已有reason+证据+Human或typed SYSTEM原则继续有效，不借发布批准代替失效审查。
 
+- 15R实施对照：[15R](../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) §78–81/242–244/265/271–273，L1526–1572、L3759–3798、L4094–4103、L4150–4200。15R已给attempt invalidation请求API及Human/reason/evidence、专门permission，产品缺陷须新artifact/candidate，不能Ignore Failure；不是13A–E完全无入口。仍未给14M INVALIDATION_REQUESTED完整请求→审查→生效转态／拒绝／并发契约，13D typed SYSTEM失效范围与此Human治理要求需映射，保留该限定缺口。
+
 ### COM-198 核对验收证据的对象、适用性和有效期
 
 用途：判断一份结果是否能证明当前候选，而不是只看它新不新或是否通过。
@@ -2474,6 +2476,8 @@
 - 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §27–42/110–114/229–235，L740–950、L1863–1933、L3700–3787。13E给KnownIssue/ResidualRisk/ExitBlocker及新的handoff场景，未给AcceptanceDebt的完整转态或14M ACCEPTED_TEMPORARILY契约，13A–E读完后此项仍原文契约缺口。不能用KnownIssue ACCEPTED_FOR_RELEASE、Risk ACCEPTED或ExitBlocker WAIVED代替debt状态／CoverageException；主记录分别COM-216/217/215，具体gate仍COM-199。
 - 12K质量核心补核：[12K](../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) §387–411/343–354，L5590–5888、L5032–5193。扩展同一回归缺口主点：QualityDebtItem用于missing/quarantined/manual-only test，OPEN/PLANNED/RESOLVED/ACCEPTED_TEMPORARILY，暂接受须expiry+waiver，Q0/Q1不永久won’t-test。它与14M AcceptanceDebt及13C CoverageGap分属对象，未提供AcceptanceDebt状态映射或完整转态，不能认为12K已经补齐。Q0/Q1逃逸缺陷原则需回归证据，技术可行时先证明old fails再fix passes；postmortem可关联新test/fault/gate，局部问题不强加系统场景。manual drill/external证据可结构化保actor/time/exact artifact/步骤/result/hash，但Q0 correctness不能仅靠manual。
 
+- 15R实施对照：[15R](../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) §128–142，L2259–2476。AcceptanceDebt明确OPEN/PLANNED/IN_PROGRESS/RESOLVED/ACCEPTED_TEMPORARILY，与14M展示枚举相合；Q0默认阻发布，defect/incident对应要求→回归场景→新candidate证据。它补状态目录，仍未给每条转态及暂接受的资格／批准／到期契约，不借12K QualityDebt或KnownIssue代替。
+
 ### COM-202 运行确切发布候选的分阶段验证
 
 用途：将质量、兼容性和系统验收证据按正式门槛汇总到同一个候选。
@@ -2486,6 +2490,8 @@
 - 12K质量核心补核：[12K](../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) §166–202/255–259/331–347/369–386，L2713–3230、L3900–3950、L4883–5096、L5343–5589。12K分COMMIT/PR/MAIN/RC/PRODUCTION_ACCEPTANCE质量stage，流水线可合并job但证据分辨；早失败与RC独立suite完整收集依policy，只有INFRA/EXTERNAL_FAILURE可自动rerun，PRODUCT/TEST_DEFECT修复后新证据不改旧失败。品质门槛归COM-228，生产UI不Run Tests On Production，CI可发布RC产物但不自动部署/Live/Promotion/Risk。12K构建命令是旧实施要求，13D exact candidate验证不得以另一次build替被测产物，继续待12N核对构建/验证产物关联。
 - 12N供应链核心补核：[12N](../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) §53–73/121–130/166–187/280–282/285，L987–1244、L1836–1981、L2446–2734、L4091–4152、L4558–4764。12N明确Build→Test→promote same artifact，重build新identity；12K frontend build/13D验证stage不能拿新输出替被测candidate。12N仍未逐命令解释13D验证阶段哪些build是验证副产物，须实施时保持exact bytes；13B“production artifact不含failpoint classes且验收exact artifact”形式问题也未给解。§282/285概览将ProductionAcceptance写在deployment前，而10F/12P要求actual deployed identity证据，顺序图简写与正式阶段关系留明，不据图提前签actual证据。
 - 15A旧实施对照：[15A](../V1.0/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md) §21–23/81，L1720–1943、L3197–3264。M15再次要求exact candidate、历史FAIL/invalidated保留，RC顺序仍含RC-EVIDENCE-PACK，未解释13D自包含stage/hash细节。M16及§81明确使用exact validated bytes、回退用retained artifacts、不rebuild；部署→ProductionAcceptance→Readiness→HumanGoLive→fresh preflight/Arm/Verify/Enable/观察，支持10F/12P分层，未因此重写12N简图。M0–M16是旧实施依赖及出口投影，非本轮任务/完成状态或产品延期授权，M12 AI不在确定交易硬路径不等删AI研究。
+
+- 15R实施对照：[15R](../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) §39–40/145–173/245–258/293/314–318，L974–1004、L2503–2852、L3799–3956、L4557–4568、L5033–5138。冻结RC后的formal acceptance与CI明确不得mvn package/npm build重新生成candidate；Playwright运行exact frontend，产品fix新artifact/newRC。13D/15R质量阶段列build/verify是验证输入／旧工程命令，不能替换已冻结字节；构建与候选冻结实现接线仍需明确。stage重跑保留所有attempt并取latest applicable valid，不能选旧PASS盖新FAIL。15R所有required stage PASS措辞与13D部分非关键例外组合仍需政策映射，不以新措辞擅自取消例外。
 
 ### COM-203 在兼容性核实后复用验收证据
 
@@ -2510,6 +2516,8 @@
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §123–125/277–280，L2233–2288、L4312–4350。13A SystemAcceptanceEvidencePack按acceptanceRun/catalog/results/evidence形成系统验收子证据包，SystemAcceptanceReport再包含gateResult；它与13D/14M最终Release EvidencePack及ValidationGateHash不同，不以同名Pack合并权威。13A没有解决最终RC pack阶段与gate hash生成次序，仍待13D。
 - 13D正式验证补核：[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) §6–8/24/48/85–108/156–178/214–226/249–259/284–296/311–316/321–323/332–335，L380–439、L660–682、L973–984、L1503–1837、L2383–2699、L3135–3298、L3583–3681、L3938–4096、L4287–4349、L4422–4455、L4692–4749。13D给出gate→pack freeze顺序，ValidationGate本身无packHash字段；pack manifest引用aggregateGate、context/pipeline/policy、selected/历史失败/waiver/exception及entry hash。semantic hash规范排序/Decimal/UTC，generatedAt在语义hash外或规范化，相同context+selected hashes+policy可重复；zip/tar archiveSha256另算，SHA-256不是数字签名（V1不强制）。重建呈现包newID但相同规范输入可samehash，同validationRun+manifest的发布重试归COM-213；新rerun采用新证据必须新pack，不改冻包及gate。正式CI/release runner生成，非手工zip；app artifact不嵌最终release证据，受控store+12F至少release生命周期，external refs须URI/hash/size，后续丢失使完整性降级/无效。已有顺序减少循环，但RC-EVIDENCE-PACK仍列required stage，而gate泛称required全满足，是否从自身预冻结selection排除及hash自包含边界未明确，保留契约缺口，不自选算法。
 
+- 15R实施对照：[15R](../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) §145–173/190–200，L2503–2852、L3044–3191。15R将RC-EVIDENCE-PACK列最后required stage，前面required可接受后build/validate，而最终Gate要求全部required PASS；manifest仍含validationGateHash。仍未说明预冻结gate selection是否排除自身pack stage或分两次gate，不能声称循环hash疑点已解。状态BUILDING/VALID/INVALID/STALE/SUPERSEDED是此实施视图，和13D发布/验证状态须区分；build/VALID不等publish或Release批准。
+
 ### COM-205 核验证据包完整性并取得安全报告
 
 用途：发现缺失或被改动的证据，确认下载的报告对应确切候选。
@@ -2530,6 +2538,8 @@
 - 证据：14M全文已读，已与10F/12P及发布／API／安全既有提取区分；13A–E与12K/L/N及全局关联未核，保持部分准备。讨论：未讨论。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §7–22/145–178/197–203/292–310/312–318，L401–633、L2512–2946、L3172–3256、L4487–4687、L4702–4763。13A补正式准备／重置：LOCAL_SYSTEM/CI_SYSTEM/STAGING_ACCEPTANCE/DRILL_ENVIRONMENT使用已构建exact前后端artifact，独立namespace/DB/compose，test-only全部凭据与fake交易/行情/AI/OIDC/通知；acceptance config值可不同但schema/feature/safety语义同。每完整run已知空/seed态，通常每scenario fresh reset，DB/Redis/fakes/clock/jobs/audit一起可复现；失败禁止脏状态接续，结束销毁隔离环境，可短期留安全失败snapshot。只预批准environment IDs，不任意URL；fake Live仍完整Eligibility/Risk/Guard/审计/对账，真实restart/container crash与隔离restore，typed corruption仅测试场景，非生产注入或SQL入口。生产profile无failpoints、harness/injector不进production image，同时又要求same released artifact；适配钩子与外部harness的边界尚待13B/N，不能凭profile名认安全。
 - 13B正式环境补核：[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) §9–52/153–175/184–222/251–268/285–299/309–325/339–358/367–374，L414–1043、L2225–2483、L2577–3030、L3407–3625、L3774–3931、L4051–4220、L4371–4588、L4718–4806。版本化environment definition绑定拓扑／网络／artifact／config／clock／reset／self-check，独立run namespace隔离DB/Redis/fakes/clock/ports/output；共享仅immutable images/fixtures/cache。bootstrap按exact前后端digest→infra/fakes→同Flyway迁移→markers→app→self-check→base fixture/hash→READY，container healthy不等业务ready；实际endpoint/DB身份/SecretRef/account/OIDC多层guard，未知拒绝，不能只认profile或名称。默认Live DISABLED、Guard DISARMED，无业务残留，特殊fixture须声明。fixture开始即DIRTY；FAST_RESET须证明等价full recreate，正式critical组推荐重建，reset清DB/Redis/clock/identity/job/审计/幂等/fake/failpoint并验证；失败保留证据、停止后续，不当产品FAIL已证实。所有结束finally teardown，删隔离容器/卷/网络/临时secret/token但保留证据，重复清理安全；失败单记hygiene FAIL/WARNING不改scenario产品结果，可选marker+TTL有界reaper只清验收资源。debug snapshot先脱敏扫描，不能直接复用为fixture；known clean DB模板须schema+fixture匹配，迁移失效重建且至少一组空库迁移，不用生产备份，正式run不缓存可变状态。13B§184/358仍要求production image无failpoint runtime类，同时§20–26要求same exact artifact，内部control hooks与外部harness如何兼容尚未给定，留12N/13D核对，不伪称已解决。
+
+- 15R实施对照：[15R](../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) §10–11/35–51/66–72/258/296/320，L540–570、L916–1145、L1360–1442、L3941–3956、L4614–4749、L5156–5169。15R坚持same exact production candidate运行隔离验收，又要求生产image无fixture/failpoint/injector；REQ-059写无active能力，§11/320则写不包含runtime组件。外部harness与内部控制钩子如何同时满足仍未给出，不用profile配置自动消除13B差异。LOCAL_SYSTEM作为隔离环境类型存在，但13A正式CI/staging证据适用范围仍须按policy判断，不能将任意本地测试自动认作正式发布验收。
 
 ### COM-207 维护系统验收政策及必需场景版本
 
