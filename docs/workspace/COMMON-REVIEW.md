@@ -36,6 +36,7 @@
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §186–213/302–305/317–338，L2670–2952、L3889–3932、L4040–4233。安全动作绑定exact context/current expectedRevision及同意图幂等key；timeout先查权威控制，409刷新capability，权限／状态／环境／policy共同决定allowed，后端提交再次校验。typed reason或magic phrase只能防误触；不使用任意safety/Risk PATCH、不允许client随意选actor。放宽前刷新capability并对比revision，不乐观显示成功。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §179–200/213–214，L2686–2956、L3136–3155。生产动作全部typed、幂等、expected revision/hash与必要If-Match，timeout先查authority不盲发新意图；后台capability不是根据前端enum猜权限，提交重新校验。高风险review显exact对象、当前/目标状态、hash和阻断证据，不能只有Are you sure；GET无部署／迁移／配置／flag／Arm／Enable副作用。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §159–172/196–206，L2498–2692、L3028–3179。GET审计／凭据只读且不触发外部validation；变更typed、有来源／reason、expectedRevision/If-Match及同意图幂等key，timeout先查command结果，不制造第二次轮换。权限与前置失败禁操作但可保持允许的读取；按钮隐藏不是后端边界，未正式支持的会话／access-review命令不能由页面发明。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §39–69/106–129/159–167/247–267/293–308/349–369/375–380，L844–1299、L1819–2171、L2538–2648、L3597–3866、L4196–4392、L4915–5206、L5250–5313。统一typed客户端按稳定errorCode处理，human message仅解释；business rejection不全转500，校验400／并发409／If-Match 412／语义422按契约，重试提示不授予外部副作用重试。未知command enum要求刷新或升级；生产request未知字段／类型错误拒绝，response新增可选字段可忽略。敏感命令一个用户意图一key，重复／reload查原run；仅endpoint允许且同key可自动HTTP重试，明确前次终态拒绝后个人新尝试才新key。AbortController／proxy超时不等业务取消；业务取消用专门命令。202仅接纳，长流程返回既有domain run，只有必要时建ApiOperation，不复制Backtest/Reconciliation/DeploymentRun权威。mutable对象修订冲突显式拒绝，GET不变更，不提供任意state setter/force=true或泛admin命令。后台重复命令持久保护主记录COM-193。
 
 ## 已明确排除的旧多人方案
 
@@ -226,6 +227,7 @@
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §214–238，L2953–3264。全局与安全页复用同源revision，冲突显示UNKNOWN/INCONSISTENT并刷新，不能选择更宽松值。SSE仅invalidate+refetch并刷新相关capability，duplicate不触发命令，RESYNC重载；离线收紧和放宽默认都禁用，显示last-confirmed+STALE，不提供假离线急停，真正应急沿后台Runbook。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §201–207，L2957–3042。事件invalidate+权威refetch，只有稳定event sequence的timeline可append，duplicate不重复动作、乱序不倒退revision，RESYNC重载；离线只带stale读，生产变更禁用。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §183–189，L2823–2925。审计新事件只通知增量可用，不广播完整敏感payload；自身份／凭据／安全变化invalidate权威read model，离线禁变更，重新连接先refresh能力，UI不因凭据事件自行clear限制。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §168–196/277–279/330–336/418–419，L2649–2996、L3994–4037、L4654–4732、L5813–5832。SSE是带eventType/version的有界projection/ref流，eventId仅续传标识，非domainEventId或全域因果顺序；同连接发出顺序，不承诺exactly-once，短窗口dedup及subjectRevision防回退。Last-Event-ID过旧／慢client溢出RESYNC_REQUIRED，REST重载后订阅；buffer可短期PostgreSQL或内存+resync，非领域authority。未知type安全忽略诊断，未知version刷新／升级，scope变更属敏感契约。心跳不证明Market freshness，离线不推断业务没发生；§189 snapshot first→subscribe/resume没有完整写snapshot与cursor的无遗漏交接，关联前端专项继续核对。
 
 #### COM-019 局部加载、无数据与失败提示
 
@@ -259,6 +261,7 @@
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §344–351，L4293–4382。风险／对账／timeline有界游标；不全拉历史／审计，不让UI占满交易DB池。长run沿SSE+有界polling fallback；operation/workload采用12J正式类，不凭示例另建业务功能。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §215–226，L3156–3331。历史游标、typed filters、证据懒加载、有界metadata防N+1；按12J operation catalog分资源等级，页面称LIVE_CRITICAL须映射正式类，Redis不作发布／配置／上线权威。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §222–233，L3353–3494。审计查询有界时间／cursor／可用索引及懒加载，大导出async；12J operation/resource catalog统一归类，Redis不可作审计／凭据／身份权威，UI不能自行把示例OPERATIONAL_LOW当新正式资源类。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §130–150/309–314/413–419，L2172–2433、L4393–4459、L5755–5832。增长历史用opaque cursor绑定filter hash／排序键／稳定tie-breaker，变filter旧cursor无效；小有界catalog可简单list或offset。typed筛选／排序allowlist／时间范围／页长有界，默认不昂贵COUNT(*)，不是任意SQL/Lucene查询。金融与Live状态no-store，静态catalog可ETag；read默认read-committed/projection一致性，多个endpoint不承诺全局snapshot，必要组合查询带各自asOf/revision，前端不自行Join推导Ready或RiskAllowed。
 
 #### COM-021 导出视图元数据
 
@@ -285,6 +288,7 @@
 - 总览数值与时点：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §22–24/88–95/188–189/289–290（L566–595、L1440–1527、L2591–2606、L3725–3751）聚合 generatedAt、来源 asOf 与相对年龄分开，精确 UTC 可查；DecimalString 和计价币种保留，不把缓存读取时刻写成来源刷新。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §323–335，L4101–4209。金融值／百分比来自后台精确字符串，区分policy激活、快照asOf、run起止、交易所观察和cause/control时间，UTC权威、本地显示可选；浏览器clock不决定freshness或放宽资格。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §15–23/91–95/115–120，L473–593、L1500–1568、L1809–1873。API/持久时间为UTC Instant语义，UI本地时间仅展示；用户输入维护／安排需显式UTC或时区，生产默认UTC。范围一般建议[start,end)，06A既有evaluationStart/End inclusive明确保留，不用全局默认偷偷改历史数据边界。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §24–38/375–394，L639–843、L5250–5482。金融数值输入输出JSON decimal string／plain form，字段scale与单位明示，rate 0.01=1%，非固定quote需currency；溢出／NaN/Infinity／未经契约允许的科学计数与coercion拒绝，不截断。UTC ISO Instant、UTC riskDay、ISO duration分开，opaque IDs不能JS number或解析结构推业务。DTO与内部entity分离，schema／helper字段不是独立产品功能。
 
 #### COM-023 图表的文字与键盘替代操作
 
@@ -591,6 +595,7 @@
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §216–221，L3366–3464。认证异常、AI/自动化企图操作生产、catalog不可用／hash异常及必需审计失败可观测；低基数mode/result/reason/actor-type统计不把个人标识塞label。组织角色授予／管理员剩余量告警属COM-003排除项，不新建个人功能。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §279–289，L3600–3733。provider失联／缺秘密／重复拒绝／auth失败／轮换失败／可得expiry、危险TLS/Actuator/logger基线可告警；仅type/provider/purpose/result低基数，alias/path/value不作metric标签，安全基线当前结果见COM-188。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §154–165/237–243，L2298–2452、L3301–3366。时钟来源／offset／不确定性／年龄／跳变指标低基数，不用sampleId/hostname/accountID标签。严重时钟可请求TIME_SYNCHRONIZATION限制／事故；12D未有CLOCK时原文仅建议扩类别，非新业务模块。latency用monotonic，日志／trace时间不替代金融事实；alert持续时间避免回拨负值，监测SLO窗口与回放时间分离。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §217–224/327–329，L3205–3313、L4622–4653。route template／有限operation_group、error_group等低基数指标覆盖latency、4xx/5xx、409/412、幂等UNKNOWN和SSE resync；4xx激增须区分滥用／客户端bug／版本错配，不自动算系统故障。
 
 ## 实盘运行观察与个人操作证据
 
@@ -625,6 +630,7 @@
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §38–43/104–116/218–229，L767–837、L1553–1688、L2907–3050。轮换／激活／暂停／撤销完整记录实际Human、版本refs、检查结果、hash与时间；resolve成功可采样／聚合，失败／拒绝不能消失，事件仅IDs/refs/status/hash不含值。metadata事实可更新过程状态，完成／激活历史不可改写；在途请求不能因撤销记录就假称未发送。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §110–139/207–221/288–290，L1840–2229、L3180–3352、L4217–4251。审计浏览区分历史effective/initiator快照与当前身份；ACCEPTED不等SUCCEEDED，DENIED可检索，原记录不可编辑删除，纠错追加补充／supersession。宽查要求时间范围、游标及有界导出，可异步附query/asOf/actor/hash manifest；metadata按typed allowlist，不默认raw JSON或请求体。审计与业务timeline互链，不伪合并权威；eventHash／可选chainHash与VERIFIED/NOT_VERIFIED/FAILED/INDETERMINATE只在正式后端支持时展示，前端重算不成为验证权威。安全操作有审计，运行安全telemetry可独立存储；可疑行为detector若存在只展示权威finding，不凭UI创建事实。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §89–90/207–211/291，L1474–1499、L2968–3021、L4274–4288。Audit recordedAt为处理时间，因果不能只靠timestamp，排序加稳定唯一tie breaker；updatedAt不当rowVersion，same-second不当幂等identity。时钟政策激活／放宽批准／unsafe／恢复／跳变／手动sample留审计，不改旧记录时间。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §66–69/215–216/327–329/343–348，L1246–1299、L3176–3204、L4622–4653、L4805–4914。保留requestId单次HTTP、correlation/causation链、实际actor、operation/resource、key hash／expectedRevision及结果；HTTP key不直接变Job key或clientOrderId。冲突／UNKNOWN／权威恢复／breaking变更批准／弃用访问均可追，组织权限按COM-003排除，审计真实性不随之取消。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -766,6 +772,7 @@
 - 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §109–110/120–125/177–180/198–200/217–221，L1919–1945、L2111–2181、L2827–2892、L3131–3187、L3383–3464。身份资料最小化，可存principalKeyHash，审计／事件／前端me不带token/cookie/password/APIkey或全claims；服务器默认不长期持久OIDC tokens。403只给必要reason，不泄全内部安全策略；日志默认不打完整email，metrics不带actor/subject/email/correlation等高基数标识。
 - 12B关联：[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §75–79/121–156/200–201/208–217/253–277/282–289/402/415–417，L1191–1261、L1733–2172、L2682–2713、L2799–2906、L3321–3587、L3626–3733、L4434–4458、L4886–4935。统一secret-aware保护headers/query/exception/toString/log/audit/event/metric/trace/DTO/AI/context/memory，默认完整REDACTED不露真secret尾数；非secret identifier可mask。禁止credential-bearing full wire/body及原始signed query/JDBCURL/环境dump；安全错误只code/message/correlation，客户端无stack，服务端exception也不能嵌密钥。浏览器无secret/localStorage token，AI Markdown禁任意HTML/script、外链防opener，原始研究prompt日志另按11A。repo scan/.gitignore/placeholder、跨全链路sentinel测试是防泄验证支撑，redactor与pattern scan不保证找到所有secret，首要不把值交给logger。本轮未跑测试；泄漏事故只记profile与受影响面，实际撤销见COM-056。
 - 14K界面关联：[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) §8–10/75–80/121–126/173–182/250–251，L493–556、L1444–1523、L2003–2063、L2693–2822、L3694–3730。所有UI/DTO/浏览器状态/URL/剪贴板/日志/导出无SecretMaterial；复制仅安全IDs、允许的masked Ref或hash。§8–10及12B不收原始秘密的明确边界不因其他“若严格需要”的笼统描述放宽；provider故障无明文应急兜底。错误不泄身份存在性，AI Markdown仍清理不可信内容。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §55–65/190–192/215–220/259–269/281–283/337–344，L1066–1245、L2918–2950、L3176–3253、L3747–3891、L4048–4092、L4733–4832。错误／审计／snapshot／SSE只安全摘要、hash/ref，无stack/SQL/signedURL/token/secret或完整个人body，documentationRef仅安全相对标识；query日志allowlist脱敏，幂等key仅hash前缀。§283提出未来rotation的dedicated secret channel，与12B/14K当前UI/API不收明文的规则边界需区分：它不授权本轮增加明文凭据入口，未来通道契约尚缺。
 
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 
@@ -1099,6 +1106,7 @@
 - 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
 - 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §192–197/316–317，L3155–3232、L4987–5003。证据刷新与观察采样以持久jobs有界执行，execution+samplePoint幂等；operational轻任务不饿死交易，不每秒全库完整性扫，12H资源类别与12J预算保持权威。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §81–86/203–205，L1343–1429、L2930–2959。持久notBefore/deadline用Instant，attempt timeout与heartbeat间隔用monotonic；12M将durable multi-worker lease expiry固定为共享DB时间，补强12H推荐，不能用各JVM wall clock判断所有权。数据库时间跳变仍需健康观察，DB权威不表示绝对不漂移。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §106–110/343–348，L1819–1892、L4805–4914。HTTP重复仅映射同一应用命令／run，Job仍独立按领域key去重，不能直接透传HTTP key。manual reconciliation重复返回同Request/Run并且Job层独立保护，不能因此生成新的ExecutionRequest或Order。
 
 ### COM-086 发现并补入遗漏的持久工作
 
@@ -1350,6 +1358,7 @@
 - 12F 关联：发布／部署、事故与恢复记录作为治理数据受版本化保留政策保护，不能仅按日志短期轮转；当前运行／回退引用仍须保护。具体产物存储清理与 12E 引用绑定仍待全局核对。 来源：[12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) §185–188，L2979–3028。
 - 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §8–22，L309–542。ProductionRelease状态CANDIDATE/ACCEPTANCE_RUNNING/ACCEPTED/REJECTED/DEPLOYED/RETIRED与12E ReleaseCandidate/Release并非同一生命周期；保留用途和exact artifact/manifest/environment来源，状态映射未统一，不另建重复发布功能。环境fingerprint还绑定DB/account等身份且不含secret。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §11–25/210–212/215，L568–774、L3111–3135、L3156–3169。发布目录／详情独立呈现Candidate与Release、exact source/digest／dirty build／provenance／SBOM／quality/security／在用部署和撤销记录；可短显hash但完整复制，不用latest或tag当生产身份。UI不构建或改生产源码、不同环境不重复build；14J SBOM至少字段与12E推荐性质保留，待12N供应链明确要求。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §225–236，L3314–3463。release manifest保留apiMajorVersion／openApiSpecHash／sseCatalogVersion，API major独立于app release/schema/策略版本；runtime catalogHash仅诊断，hash不同不必不兼容。实际兼容检查由COM-192，部署后核预期schema hash与前后端支持。
 
 ### COM-110 验证并批准发布候选进入目标环境
 
@@ -2041,6 +2050,7 @@
 - 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §1–8/264–268，L43–469、L4066–4114。12P正式引用已完成10F ProductionAcceptance，通过关联记录绑定readiness，不能修改旧不可变验收。验收通过不等当前就绪，更不等批准启用；动态后续证据独立记录。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §67–69/147–156，L1352–1375、L2296–2422。readiness页分开历史Acceptance PASS/FAIL/INDETERMINATE及适用性STALE与当前动态证据，deployment/schema/敏感配置/关键flag或实质漂移由backend判旧证据失效。不能把UI的STALE当改写已冻结验收快照，也不将当前READY当永久证书。
 - 12M时间关联：[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) §183–187/233–236，L2687–2754、L3254–3300。上线验收／部署后／DR切换需fresh ClockHealth与source证据、预期policyHash、无近期unsafe jump及有效监测；启动或恢复可运行应用但Live未就绪，旧snapshot不可跨process generation复用。host observer是否必需按COM-058所留适用性差异核对，不把验收PASS当持续健康。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §233–236，L3413–3463。验收要求OpenAPI生成／diff、major兼容、无未解决breaking、幂等持久化健康、SSE认证及敏感操作边界证据；这是一组验收来源，不表示本轮已运行。COM-192契约变更与COM-193恢复保留主记录。
 
 ### COM-170 在不下真实订单的情况下预演执行请求
 
@@ -2205,6 +2215,7 @@
 - 原文归属与关联：跨模块HTTP／管理端口与输入保护；COM-053会话、COM-057秘密展示、COM-094资源预算。
 - 原文性质与限制：V1生产外部入口TLS，反向代理信任明确，不无条件信任Forwarded；Actuator默认不公开env/configprops/heapdump/logfile/mappings/beans，仅明确health/info/metrics受网络与认证保护，脱敏不等可公开dump。Web按拓扑配置安全headers/CSP/frame/nosniff/referrer与CSRF/CORS；request/上传/JSON深度长度集合、SSE连接／buffer/backlog有界，敏感入口可轻量限流，不要求分布式网关。禁止不可信反序列化／表达式eval、用户拼SQL或任意排序列；未来上传仅预留大小／类型／文件名／受控目录防遍历，不因此新增dataset上传功能。个人本地实际暴露拓扑和具体限额待讨论，不把旧production外网假设照搬为已选方案。
 - 证据：12B全文已读，12A/15M及现有交易／AI／配置必要关联已核；14K及剩余工程／验收和全局关联未完。讨论：未讨论。
+- 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §197–214/315–322/337–340，L2997–3175、L4460–4561、L4733–4782。复用12A/B认证、cookie CSRF与CORS，body/JSON深度/数组/文字/SSE连接有限，生产mutation application/json，不把text/plain伪JSON接受；Swagger生产默认禁或受控，Actuator分离。简单HTTP限流可保护登录／人工生产／昂贵研究，但不能影响内部恢复job；429/503需说明命令是否已接纳，不以限流代授权。未来上传专用契约仍非本轮新增导入。
 
 ### COM-187 约束外部服务连接目标与凭据传输
 
@@ -2253,3 +2264,23 @@
 - 原文归属与关联：ClockHealthPolicyVersion／ClockSourcePolicy／ClockSafetyCeiling；COM-058消费政策，COM-102配置治理与COM-047审计关联。
 - 原文性质与限制：V1建议DRAFT/ACTIVE/RETIRED，ACTIVE不可变，新版本声明阈值、样本年龄／RTT／恢复稳定期、来源requiredForLive及stale/unsafe处理；关键source不安全整体不能靠平均变健康。Exchange在Live必需，DB推荐必需，host可选但jump检测仍需；移除来源要审计。TIGHTENING/LOOSENING/MIXED/SAME有分类，生产管理Human-only，放宽需原因与批准，AI不改阈值或解除事故。12G typed change或政策操作受不可配置安全上界限制，普通config禁用必需监测只能UNKNOWN/fail-closed，不能继续Live。政策激活不解除既有latch；安全上界具体数值及MIXED批准分类契约尚未量化，不把建议值当用户批准。
 - 证据：12M全文已读并对应已读业务／时钟／调度／恢复来源；剩余工程与全局关联未完。讨论：未讨论。
+
+## 接口兼容与重复命令恢复
+
+### COM-192 检查客户端与服务端契约兼容并说明变更
+
+用途：避免版本不兼容时继续发出错误操作，也让升级后的接口变化有据可查。
+
+- V1 来源：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §6–23/151–158/173–175/225–236/270–271/284–292/330–336/375–394/410–412，L361–638、L2434–2537、L2728–2759、L3314–3463、L3892–3917、L4093–4195、L4654–4732、L5250–5482、L5720–5754。
+- 原文归属与关联：ApiContractCatalog／OpenAPI／error与SSE catalogs；COM-109发布、COM-169验收、COM-002操作、COM-018同步关联。
+- 原文性质与限制：V1 /api/v1按major显式版本，endpoint稳定operationId、DTO/错误／分页／auth／幂等／并发／审计契约；兼容可加安全默认request字段和可选response字段，移除/改单位/类型/副作用/幂等/分页等breaking须新major或明确adapter。契约生成与baseline差异分NON_BREAKING/BREAKING/UNKNOWN，breaking阻检查除已批准major变更，不盲更新golden；frontend typed client检验支持major，不支持时阻断兼容页，catalogHash不同不自动判不兼容。弃用有替代与计划major至少一次有文档过渡，无静默移除。SSE payload breaking独立升eventVersion，权限scope变更也敏感。代码生成／库与tests只是支撑，未运行；公众开发者平台、GraphQL等原非目标不自动转成本轮取消决定。
+- 证据：12I全文已读并对应已有操作／安全／发布／交易／任务提取；其余工程及全局关联未完。讨论：未讨论。
+
+### COM-193 持久识别重复命令并核对中断后的真实结果
+
+用途：在重复请求或网络中断后找到同一次操作，避免制造第二次副作用。
+
+- V1 来源：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §70–110/237–256/273/280–281/293–308/323–326/343–352/400–401，L1300–1892、L3464–3726、L3930–3946、L4038–4063、L4196–4392、L4562–4621、L4805–4978、L5548–5593。
+- 原文归属与关联：API入口的ApiIdempotencyRecord／Reconciler；COM-002用户交互、COM-085 Job及各领域命令／订单／Fill身份独立。
+- 原文性质与限制：V1每endpoint声明REQUIRED/OPTIONAL/NOT_SUPPORTED、scope、保留与响应策略；敏感命令需key，按parsed typed canonical request/fingerprint判同语义（Decimal尾零按字段契约），PostgreSQL唯一约束保留单owner，Redis/浏览器非权威。同key同请求返回同logical result或既有resource/ref，异payload409；IN_PROGRESS提供可用查询ref，UNKNOWN不得删记录重做。纯DB命令建议与reserve/result原子或可靠编排，外部网络不包在DB事务，API仅确保同domain command，领域自行维护安全。校验/授权失败在reserve前，业务明确拒绝建议记COMPLETED logical rejection，环境变好也不让旧key突然执行；只有前次明确终态且新个人意图才新key。按policy保留key hash/最小安全结果，过期不故意复用，tombstone窗口可拒过期key。崩溃后从command/resource权威查询恢复stale IN_PROGRESS/UNKNOWN，不能HTTP层直接查交易所或手工force-complete；外部UNKNOWN沿领域恢复。正式来源提出同库原子/编排建议，但所有endpoint的提交前后故障协议仍需落实，不宣称已经端到端验证。
+- 证据：12I全文已读并对应已有操作／安全／发布／交易／任务提取；其余工程及全局关联未完。讨论：未讨论。

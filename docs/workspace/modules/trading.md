@@ -529,6 +529,7 @@
 - 启用预检：[10B](../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) §162–173/319（L2797–2973、L4848–4852）对应 ACC-013：未过期 PASS 且来源／Champion 修订仍适用才可启用；预检、就绪、操作意图与本稿 10D 限制层保持独立。
 - 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §74–79/94–99/171–179，L1348–1419、L1606–1693、L2508–2604。界面只列ENABLED/DISABLED/UNKNOWN不足覆盖正式EXIT_ONLY，显示适配须保留。运行页提供正式收紧动作／Go-Live导航，Enable/Arm不能绕12P流程；UNKNOWN是观察不可确认，不改域控制态。Guard DISARMED按TRD-059 canonical BLOCKED别名处理。
 - 12A关联：[12A](../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §95–104/147–150/159–165，L1688–1850、L2456–2509、L2613–2687。个人启用仍需业务就绪／验收／Guard，不因认证通过放行；禁Live也是正式Human动作，AI或研究自动化连降风险理由也不直接改生产控制。纯SYSTEM安全检测器按注册能力收紧是另外路径，见COM-054/TRD-052；IdP不可达不自动停Live，离线应急旁路未提供，不私加万能密码。
+- 12I接口关联：[12I](../../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §111–114/353–369/424，L1893–1963、L4979–5206、L6070–6097。Live Enable/Disable/Exit-Only、Kill/ReArm必须走既有typed命令与fresh前置、revision和个人来源；API无通用手工place订单／sell-all／cancel-all／force。API key保护重复命令不替代TRD-015订单UNKNOWN及正式execution/Fill去重。原controller／架构测试是证据支撑，未实施。
 
 #### TRD-050 按具体动作合并所有实盘限制
 
