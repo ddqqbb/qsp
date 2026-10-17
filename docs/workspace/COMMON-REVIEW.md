@@ -240,6 +240,7 @@
 - 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §137–154，L2248–2483。平台SSE只invalidate后REST取权威；高频clock/runtime指标聚合节流，旧事件不得回滚generation/revision/health/finding。RESYNC_REQUIRED重取；离线页面显示stale并禁写，不由browser计算健康。
 - 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §94–99/132–136/267–287/414–421/432–434，L1738–1809、L2291–2354、L4072–4329、L6169–6258、L6373–6413。负载证据区分published/delivered/slow-client buffer丢弃/resync，满buffer必须disconnect/resync不能静默缺projection；browser长期SSE历史/订阅/DOM/heap有界。测多连接/reconnect storm不建立第二套SSE业务协议，也未补12I snapshot/cursor交接缺口。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §94–141/256–270，L1621–2160、L3558–3731。transport CONNECTED与数据SYNCED独立；resume/online/重连先REST resync并刷新权限/关键状态再标同步，navigator在线仅hint。§99提出两种bootstrap：先订阅记cursor再snapshot并协调更晚事件，或带revision的snapshot后从该cursor/revision订阅；需后端正式支持，补了无遗漏方向但未给12I逐资源snapshot/cursor的实际契约。eventId去重、subjectRevision拒旧、gap/未知修订关键数据invalidate；revision是opaque string，比较必须契约定义，不自行lexical排序。默认invalidate+REST，完整typed patch仅有正式revision语义时；高频可合并呈现不丢业务事实。路由退出解绑/取消GET及poll/timer、requestGeneration拒旧回包；hidden/sleep不保证定时器，唤醒超阈值STALE重载。offline禁mutation且无浏览器离线队列/replay；共享有界SSE连接与capped backoff不掩盖stale。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §150–167/299–308/314–321，L2198–2392、L3812–3928、L3987–4071。long-session要求subscription/timer/chart/buffer有界，复用manager不是每widget一个SSE；hidden减少render/noncriticalpoll不暂停server，resume及bfcache pageshow persisted先兼容/freshness/resync。read query短期inflight合并不等mutation幂等；beforeunload/cleanup request不保证送到，server正确性独立。事件风暴coalesce呈现、重连/GETretry有界，不改变金融事实。
 
 #### COM-019 局部加载、无数据与失败提示
 
@@ -315,7 +316,7 @@
 用途：通过键盘、可读文字和图表替代视图理解状态并完成界面操作。
 
 - V1 来源：[14C](../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) §381–393，L4473–4584。
-- 原文归属与关联：前端／跨模块观察；共性可访问性；14P已核，14Q继续核对，不改变各模块规则。
+- 原文归属与关联：前端／跨模块观察；共性可访问性；14P/Q已核，具体设备取舍未讨论，不改变各模块规则。
 - 原文性质与限制：V1 明确；状态不只靠颜色，窄屏保持重要状态可见，不扩为移动原生交易应用。
 - 补充来源与操作：14F §427–433（L4710–4775）补充信号文字、可键盘时间线、差异增删改标签、表格替代和表单／确认框焦点；移动端原文主要只读。
 - 资金／仓位操作补充：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 14D §420–422（L5024–5055）：仓位状态、部分成交和资金值有文字标签，时间线可键盘访问，关系图提供有序文字节点，表格保留语义。
@@ -630,6 +631,7 @@
 - 12K质量核心补核：[12K](../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) §252–254/269–279/350–354，L3852–3899、L4079–4220、L5119–5193。quality metrics按suite/gate/risk聚合不test name/candidate标签，失败报告含安全refs/seed/correlation/env及有界截图trace；12F留存保护release/incident证据。gate绕过、当前artifact缺required evidence、Q0 flaky回归或contract drift可触发治理incident；新CI失败本身不自动停Live，须证明当前生产受影响后按10D限制。
 - 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §219–228/262–275/365–376/438–443/506–509，L3457–3565、L4018–4190、L5334–5461、L6465–6530、L6969–7024。性能报告关联同run测量窗口的既有12D/12J指标，低基数scenario group不runId标签，错误按稳定code聚合不大量body/log；perf告警与生产分开。profiling/JFR/trace配置及overhead记入env，两边不同不能直接比；client latency用monotonic，不简单相减不同clock定义得到network。raw histogram/report保artifact refs/hash/tool/parser version，12F治理；不执行profiler或另造业务metrics。
 - 12N供应链核心补核：[12N](../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) §214–225，L3092–3232。供应链指标按result/severity/status/type/scan_group低基数，无component name爆炸；digest漂移、部署不受信、新critical CVE、例外将到期/过期、SBOM/provenance缺失及scan stale可告警。安全详细provenance不放public endpoint，检测器不改runtime或source，处置仍依12D/12E。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §133–141/209–217/309–333/342–348，L1972–2085、L2796–2891、L3929–4176、L4285–4362。可收build/route template/engine版本bucket/env与navigation/route/API/chunk/longtask/SSE/resync指标；PerformanceObserver或memory API缺失仅降级诊断，不影响critical UI。client timing只是UX，不替12M，error SLI非Live readiness；错误上升可incident但不自动rollback。可选typed performance/error端点采样/rate-limit/schema验证，无rawlog/完整URL/业务IDs labels/prompt/body/secret或fingerprint；telemetry故障不能拖垮app。System可链接aggregate frontend质量摘要，不新建APM SaaS。
 
 ## 实盘运行观察与个人操作证据
 
@@ -820,6 +822,7 @@
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §7/147–148/220–224，L466–488、L2464–2485、L3434–3477。证据仅安全metadata与有界excerpt，HTML/Markdown清理，禁止Secret/生产token/Auth/raw env；下载受控且hash核验，浏览器不持storage credential。无任意shell/test editor，安全下载不意味着正式证据内容可编辑。
 - 14O共用交互补核：[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) §152–158/239–248/308–312/374，L2281–2363、L3290–3461、L4110–4162、L5509–5721。业务draft默认memory，sessionStorage只无害偏好/筛选，localStorage不存金融快照/权限/秘密/token/敏感凭据meta/生产命令状态。安全copy仅code/request/command ref，无raw response/stack/SQL；telemetry route/op/code/latency/连接状态不带敏感完整请求或高基数ID label。命令drawer §161另允许最小安全refs进sessionStorage，与§155/374偏好allowlist的例外边界须明确，不能存权威状态或URL key。跨刷新UNKNOWN且尚未收到ref时如何保留/找回原key，原文未完整说明，见COM-243/193。
 - 14P呈现规则补核：[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) §258/300–303，L3441–3451、L3909–3950。组件不接受raw unsafe HTML/随意状态色；凭据仍metadata-only，REDACTED明确显示不装空，禁止copy redacted值，不增加SecretMaterial输入。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §48–61/124–128/209–212/235–245/309–315，L980–1130、L1881–1928、L2796–2848、L3122–3248、L3929–4011。production .map默认不公开，可受控保存hidden/private source map与release/access/retention；report不含source或CI绝对路径。无任意runtime CDN JS/remote code/plugin/eval，CSP约束、system font优先、icons bundle；polyfill只明确有界capability且进lock/SBOM/report，非任意旧浏览器包。安全诊断copy build/browser/API/generation/ref不导出history/token/localStorage/full browser dump；logout清stores/businessdata/SSE/commandactivity投影。
 
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 
@@ -1415,6 +1418,7 @@
 - 12I接口关联：[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) §225–236，L3314–3463。release manifest保留apiMajorVersion／openApiSpecHash／sseCatalogVersion，API major独立于app release/schema/策略版本；runtime catalogHash仅诊断，hash不同不必不兼容。实际兼容检查由COM-192，部署后核预期schema hash与前后端支持。
 - 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §41–59/71–85/113–118/155–156/170–184/196–203，L986–1267、L1404–1602、L1951–2025、L2484–2548、L2737–2907、L3068–3176。运行清单按runtimeInstance/processGeneration展示backend自报identity与release/deployment registry的expected/observed build/artifact/image/runtimeRevision/schema/config；APPLICATION默认monolith，WORKER/ACCEPTANCE仅真实隔离才列。RuntimeRevision指策略实现，不等app/config；浏览器静态frontendBuild无生产Node就不捏造Node进程。状态STARTING/RUNNING/DEGRADED/STOPPING/OFFLINE/UNKNOWN、heartbeat非orchestrator/liveness权威。drift NONE/DETECTED/RECOVERING/RESOLVED/UNKNOWN来自后台，与expected摘要不同需证据，UI不归一化/修复/回退；后台可依规则阻deployment/readiness或关联Incident。构建页只读clean/source/tools/依赖/provenance/复现证据，不Build Now或Rebuild；同commit不证明复现，byte-identical/functional-equivalence等14N视图等级待12N。12E推荐SBOM与14N必备视图要求仍待12N正式规则，不把页面字段当取舍批准。
 - 12N供应链核心补核：[12N](../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) §1–3/33–73/118–130/166–187/209–221/226–236，L27–275、L715–1244、L1793–1981、L2446–2734、L3018–3181、L3233–3389。12N完整BuildInputManifest绑定clean source/descriptor/lock/Dockerfile/config/生成器输入输出及base/toolchain/env，jOOQ绑Flyway schema、OpenAPI绑spec hash；构建UTC/locale固定，工具/CI action/runner可固定则immutable，不可完全固定则明确兼容限制。每次rebuild新buildId，即使同commit/同digest；digest相同仅字节相同，不是同Release批准。构建一次测试后晋级exact bytes；环境运行配置外置，前端若必须env build-time配置则不同digest分别测试治理。production approved CI-only、Human local不能正式发布是V1原限制，和DIR-001个人本地的实际工具适用性仍待讨论，不假定必须云平台或已批准排除本地构建。详细复现COM-238、跨registry晋级COM-239；startup仅safe summary，详细provenance受个人认证保护，不需另部署runtime agent。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §6–16/48–61/235–245/246–255，L406–584、L980–1130、L3122–3248、L3249–3365。FrontendBuildIdentity绑定exact source/tree/toolchain/lock与bundleManifest/entry/CSS digest，runtime嵌入安全build/source/hash/loadedAt；同commit不等same build。machine-readable manifest为assets/chunks/relations/sizes/hashes，不含source/secret/private path；bundle report含gzip/可选brotli、dependency贡献/baseline差异但不替SBOM。production dist无dev mock/failpoint/auth controls，frozen统一lock、受控source-map；此排除仍未解释13B frontend同exact产物验收的failpoint机制，不假已解。新frontend digest和browser/perf policy变更须重核证据适用，依赖/框架升级同时核bundle/安全/a11y/浏览器。
 
 ### COM-110 验证并批准发布候选进入目标环境
 
@@ -1482,6 +1486,7 @@
 - 原文性质与限制：V1 默认 CONTROLLED_RESTART；BLUE_GREEN 标为 UNSUPPORTED，不当本轮产品取消决定。冻结 planHash 与 exact artifacts/current runtime/schema/config，执行前不符拒绝；检查备份、空间/WAL、秘密引用、事件、观测等。每环境一个部署，typed 已注册步骤、已知 Compose 模板或适配器，不接任意 shell/SQL；UI 不可用时有等价 CLI，生产确认参数不替代批准。Human 发起、SYSTEM 仅代执行固定已批准步骤，不批准／改计划／启 Live。部署默认 Live DISABLED，停止新的应用侧生产变更并保存恢复点，不 cancel-all；启动 guard 后恢复对账，失败保持／收紧限制并留事故证据，required step 不静默跳过。锁恢复需 expired 且无活动 worker，强制操作 Human＋原因＋审计；lease 过期本身不证明 worker 死亡。§94 先 acquire lock，§398 则在维护／备份校验之后，两序列的统一锁定时机仍待明确。
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §43–66/181–182/198/217，L1014–1351、L2712–2737、L2910–2925、L3183–3194。部署页展示不可变plan和expected release/schema/config、precheck PASS/FAIL/INDETERMINATE、新鲜backup与restore verification分列、维护及Live要求、typed steps和真实timeline。生产不可判阻断，CONTROLLED_RESTART不叫零停机；需要禁Live时导航正式安全页，不能隐含cancel-all／arm／enable。14J PLANNED/SUCCEEDED/ROLLBACK_REQUIRED/INDETERMINATE显示例须与12E §100 CREATED/COMPLETED/ROLLBACK_PENDING等正式Run态适配，不改后台枚举；未知结果先查持久事实。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §62–70/192–208/267–281，L1131–1236、L2619–2795、L3490–3641。静态发布contract：hashed JS/CSS/image immutable cache，HTML no-cache/must-revalidate非immutable，新HTML可见前新assets齐备；bounded old-asset grace按最长tab期或明确reload策略，非无限保留。前后端非原子切换需grace内兼容matrix；HTML/JS共享build marker，不符INCOMPATIBLE，hash/manifest mismatch为fatal integrity并禁critical UI，无unversioned app.js兜底。API敏感no-store与静态缓存分开，V1无ServiceWorker/PWA/offline mutation queue；gzip统一budget、brotli可选，HTTP2/3仅优化，不新建部署技术要求。用户旧tab恢复主点COM-245。
 
 ### COM-116 核验部署实际结果并刷新投产证据
 
@@ -2348,6 +2353,7 @@
 - 原文归属与关联：ApiContractCatalog／OpenAPI／error与SSE catalogs；COM-109发布、COM-169验收、COM-002操作、COM-018同步关联。
 - 原文性质与限制：V1 /api/v1按major显式版本，endpoint稳定operationId、DTO/错误／分页／auth／幂等／并发／审计契约；兼容可加安全默认request字段和可选response字段，移除/改单位/类型/副作用/幂等/分页等breaking须新major或明确adapter。契约生成与baseline差异分NON_BREAKING/BREAKING/UNKNOWN，breaking阻检查除已批准major变更，不盲更新golden；frontend typed client检验支持major，不支持时阻断兼容页，catalogHash不同不自动判不兼容。弃用有替代与计划major至少一次有文档过渡，无静默移除。SSE payload breaking独立升eventVersion，权限scope变更也敏感。代码生成／库与tests只是支撑，未运行；公众开发者平台、GraphQL等原非目标不自动转成本轮取消决定。
 - 证据：12I全文已读并对应已有操作／安全／发布／交易／任务提取；其余工程及全局关联未完。讨论：未讨论。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §71–100/199–208/231–234/256–266/339–341，L1237–1610、L2675–2795、L3051–3121、L3366–3489、L4248–4284。frontend currency与API兼容、browser能力、权限、业务资格分别显示原因，不合成opaque boolean。build声明supported major/可选contract range，backend兼容projection，不能semver猜；UNKNOWN/INCOMPATIBLE禁生产critical mutation，可安全stale只读。bootstrap读embedded identity→session/env→API兼容→feature检测，discovery故障仍能显示基础error shell但禁关键写；deploymentGeneration/event变化、tab重开刷新，poll有界visibility-aware。前后端grace矩阵入handoff，COM-245处理旧tab/asset恢复；只是客户端UX防误用，后台独立校验，无POST强制reload所有用户接口。
 
 ### COM-193 持久识别重复命令并核对中断后的真实结果
 
@@ -2671,6 +2677,7 @@
 - 原文归属与关联：RuntimeDiagnostics/RuntimeDiagnosticFinding/Snapshot；COM-046遥测、COM-095数据库、COM-109identity、COM-069事故。
 - 原文性质与限制：V1按当前generation提供heap/GC/thread/class/uptime安全聚合、模块public状态/版本与安全error、event/job滞后和gateway健康；module READY不等Live ready。finding OPEN/INVESTIGATING/RECOVERED/RESOLVED/INDETERMINATE按clock/runtime/DB/cache/gateway等分类，可链接Incident而不等同Incident。immutable snapshot绑定identity/clock/config/schema与摘要/hash；自动周期capture，手动Request及JSON下载只有正式支持时有界/脱敏/audit。V1不提供raw heap；thread dump仅未来正式支持时restricted/sanitized/bounded，默认不暴露。禁raw env/properties/secret/classpath敏感路径/任意shell/jcmd/强制GC/debugger，不擅自补成运维控制台；具体后台snapshot/finding契约仍不足，先保存界面能力定位。
 - 证据：14N L1–4730全文已读，已读时钟／发布／安全关联已核；12K/L/N及其他材料、全局检查未完。讨论：未讨论。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §9–10/123–124/309–311/331–333，L462–489、L1863–1894、L3929–3958、L4146–4176。System/About/Runtime可显示当前loaded build/source/loadedAt/API兼容及coarse browser/features和aggregate frontend质量摘要，安全复制build/engine/version/API/generation，不full browser dump或fingerprinting。frontend missingfeature/compatibility见COM-246/245，不以浏览器诊断伪服务端health。
 
 ### COM-223 查验发布产物的SBOM与依赖来源
 
@@ -2753,6 +2760,7 @@
 - 原文性质与限制：V1 Human-only，绑定gate/failedEvidenceRefs/reason/riskAssessment/compensatingEvidence/expiry/approver/hash，immutable history，AI/SYSTEM不能approve，过期FAIL不得永久延期。只policy明确允许项；重复经济效果、Order/Fill幂等、资金PnL、Live/Kill、Human权限、secret、生产API幂等、Job外部副作用重试、DB事务外部调用和restore关键完整性不可waive。原FAIL/INDETERMINATE保持，治理可WAIVED_FOR_RELEASE，UI明确exception而非全绿；13A/C raw PASS要求与13D aggregate例外的表达尚未统一，不能自行改放行逻辑。
 - 证据：12K L1–7323全文已读，13A–E/14M及已读模块验证义务已对应；12L/N及剩余材料、全局未完。讨论：未讨论。
 - 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §187–195/315–319/440–442，L3054–3154、L4674–4755、L6490–6524。性能例外直接继承12K QualityWaiver而非新建独立waiver体系。仅政策允许的latency-only可Human+reason+expiry+capacity/risk assessment；负载下correctness、重复经济效果、秘密、外部变更安全，以及§442资金PnL/幂等/Recovery正确性/critical queue隔离均不可豁免。AI/SYSTEM不能接受baseline、改budget或waive；P0 FAIL/INDET默认阻release，WARNING如何聚合由policy显式，不能平均成绿。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §293–301，L3752–3847。前端performance例外同样需reason/scope/owner/expiry-review/impact，显示accepted exception而非把原结果PASS；critical workflow可用性回归仍应阻RC。14Q未独立定义新豁免API/权力，不因工程阈值可调整就静默抬预算。
 
 ## 性能场景、基线与证据（12L）
 
@@ -2766,6 +2774,7 @@
 - 原文归属与关联：PerformanceScenario/WorkloadModel/DatasetProfile/EnvironmentFingerprint；COM-208fixture、COM-209fake。
 - 原文性质与限制：V1版本化target/arrival/concurrency/mix/hot-cold distribution/seed与dataset/env/hash；MICRO/COMPONENT/QUERY/LOAD/STRESS/SOAK/RECOVERY/FRONTEND是类型，P0–P2是风险，不逐字段拆功能。OPEN_LOOP优先暴露P0排队，CLOSED_LOOP用于有限操作并显式coordinated omission，EVENT_DRIVEN按固定事件；真实CPU/memory/storage/DB/JVM/network/工具/trace/config/flags及适用strategy/risk绑定，不用十行数据或本机结果冒充生产容量。component直seed/直接query须声明绕过边界，E2E走正常准入。默认合成或冻结公开历史，不copy生产；工具建议JMH/单一获准load工具是实现选择，本轮未采用。
 - 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §17–34/133–155/168–191/267–292，L585–816、L1972–2279、L2393–2618、L3490–3751。前端CI_DESKTOP/DEGRADED_DESKTOP/LONG_SESSION固定engine/viewport/CPU/network/fixture，production build及clean browser profile，cold initial/warm route分测。建议nightly 2h soak非每PR强制；routecycles/subscription/chart/poller/timer计数+heap趋势，不能跨browser统一MB断leak。大表cursor/有界DOM/最大page，chart sampling仅呈现；virtualization/worker需确实场景与profiling证据，不替分页或业务计算。code splitting/按需UI与chart/有界prefetch是实现支撑、不过拆tinychunks或重vendor，不逐import建功能。
 
 ### COM-232 有界运行负载、压力、长时与恢复性能验证
 
@@ -2784,6 +2793,7 @@
 - 原文归属与关联：PerformanceBudgetPolicyVersion/ScenarioBudget/SaturationDefinition；COM-080生产SLO、COM-097容量policy分开。
 - 原文性质与限制：V1 DRAFT/ACTIVE/RETIRED，ACTIVE immutable；按env/scenario设置typed percentile ceilings、throughput/goodput floors、error/resource/queue limits与correctness要求、comparison/noise/evidence规则，明确<=或>=，不magic universal ms或quality score。performance budget是工程测试阈值不是SLO，saturation是goodput停涨/尾延迟/错误/不收敛/资源上限的证据，不自动视bug或调生产。生产policy Human-only，SYSTEM评估但不改budget，AI只建议；具体数值未批准。
 - 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §35–47/142–149/272–300/349–352，L817–979、L2086–2197、L3534–3835、L4363–4428。前端另有source-controlled bundle/runtime/profile policy文件，属于build/release review，明确不是普通Operator运行时可编辑budget；不能把12L政策管理API自动套到这些文件。bundle absolute+baseline regression，gzip一致基准/小chunk绝对delta，超required threshold FAIL不只warning；初始350KiB JS/120KiB CSS等与10%回归是V1工程建议值非本轮批准。runtime100ms本地反馈/路由progress、无连续>1s主线程阻塞是UX参考而非网络业务完成SLA。baseline显式review不每main自动漂移，多次/median-p75/noise策略；exception需owner/reason/scope/expiry/impact且不把原失败改PASS，主点COM-230。
 
 ### COM-234 个人复核并接受或退役性能基线
 
@@ -2811,6 +2821,7 @@
 - 原文归属与关联：PerformanceEvidence/PerformanceGateResult；COM-228QualityEvidence与COM-202RC聚合、COM-169实际投产分别保留。
 - 原文性质与限制：V1证据绑定exact source/build/scenario/workload/dataset/env/config及warmup/measurement、metrics/correctness/generator/baseline/report hashes，raw直方图在artifact store、DB refs/summary。Gate PASS/WARNING/FAIL/INDET，correctness最高优先FAIL，missing metric/generator或tooling故障INDET，P0 FAIL与默认INDET阻release，其他按policy。UI展示尾延迟/goodput/errors/resource/baseline/saturation/soak趋势及Not directly comparable，无单一score；12K引用该证据，性能PASS仅tested environment，不承诺production capacity/RTO/SLO或开启Live。旧失败rerun仍保留；latency-only例外沿COM-230，测试规模增长不自动变个人产品规模要求。
 - 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
+- 14Q前端运行补核：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §12–16/35–47/218–224/246–255/283–308/331–338/347–348/374–376，L506–584、L817–979、L2892–2987、L3249–3365、L3654–3928、L4146–4247、L4334–4362、L4667–4696。FrontendBundleGate/BrowserCompatibilityGate/FrontendRuntimePerformanceGate各绑定exact build/digest/policy/profile/route/scenario/required matrix、report和baseline，入RC-FRONTEND-QUALITY/RC-PERFORMANCE；建议四态PASS/FAIL/INDET/BLOCKED，与12L含WARNING的perf gate须明确adapter而非直接同enum。required browser缺项目INDET/FAIL不能skipPASS；UI critical冻结或回归阻RC。新digest默认不可直接复用，policy变也重核；approvedexception不伪rawPASS，不等Release/投产/就绪/GoLive许可。正式证据后台持久时可GET三类摘要，不触发build/reload/重跑命令。
 
 ## 供应链政策、复现和产物晋级（12N）
 
@@ -2889,3 +2900,23 @@
 - 原文归属与关联：共用呈现偏好；COM-017图层、COM-020筛选/列偏好、COM-022精确格式和COM-023可访问性分别主记。
 - 原文性质与限制：LIGHT/DARK/SYSTEM仅“如果产品设置支持”；COMFORTABLE/COMPACT亦条件性、默认建议COMPACT but accessible；UTC/LOCAL时区偏好明确未来能力。只改显示，不改变API时间、金融值/单位、后台env或权限，dark不等production、密度不隐藏revision/状态/blocker，主题仍对比可读。i18n-ready并不要求本版全部翻译，不由此新建多语言管理平台。原非目标user-custom CSS/任意配色编辑/主题市场/拖拽dashboard不自动纳入；各偏好是否保留未讨论。
 - 证据：14P L1–5926全文已读；14Q及工程材料/全局仍待核。讨论：未讨论。
+
+## 浏览器兼容与旧页面恢复（14Q）
+
+### COM-245 识别旧前端页面并安全刷新或恢复资源加载
+
+用途：升级或资源失配时明确当前页面能否继续操作，避免刷新丢掉未知命令。
+
+- V1 来源：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §71–100/199–208/256–266/339–341/368–373，L1237–1610、L2675–2795、L3366–3489、L4248–4284、L4616–4666。
+- 原文归属与关联：FrontendCurrencyState/ChunkLoadError；COM-109产物、COM-115发布缓存、COM-192契约、COM-242草稿/243命令观察。
+- 原文性质与限制：V1 loaded build与current deployed build明确区分CURRENT/OUTDATED_COMPATIBLE/OUTDATED_RELOAD_RECOMMENDED/INCOMPATIBLE/UNKNOWN，安全discovery可API或version.json、具体选择未定；outdated不自动等incompatible，backend正式major/contract/政策判而非semver猜。旧tab提示reload recommended/required，默认不惊喜自动hardreload；dirty关键form、UNKNOWN/unreconciled命令或未持久研究文字存在时不自动刷新，用户刷新也先查。PENDING有backend ref可再发现才可安全reload，UNKNOWN先查权威结果，reload不取消服务端。ChunkLoadError先判network/version/cache/corruption→version check→safe prompt，不重发POST，reloadAttempt防循环、持续失败明确fatal。HTML/JS marker或asset hash失配禁critical UI且无generic旧app兜底；discovery需后端契约，未解决无ref UNKNOWN跨刷新原key缺口。
+- 证据：14Q L1–6156全文已读；前端系列除14A剩余部分外已核，工程实施材料及全局未完。讨论：未讨论。
+
+### COM-246 查看浏览器支持范围与缺失能力的操作限制
+
+用途：说明当前浏览器哪些功能可用、哪些需要更换环境，保留安全的只读查看。
+
+- V1 来源：[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) §101–132/218–234/309–333/335–338/374–395，L1611–1971、L2892–3121、L3929–4176、L4196–4247、L4667–4868。
+- 原文归属与关联：BrowserSupportPolicy/ClientCapabilityView；COM-192 API兼容、COM-245版本、COM-023设备/a11y、COM-236验证证据独立。
+- 原文性质与限制：V1版本化policy建议Tier A Chrome/Edge current+previous stable major、Tier B Firefox同类及supported macOS Safari current+previous，具体版本每release解析记录而非本轮推荐。IE/EdgeHTML/过旧WebView为原不支持，mobile只best-effort读取非critical承诺，个人支持范围未裁决。feature检测优先，UA只支持诊断，SUPPORTED/DEGRADED/UNSUPPORTED/UNKNOWN；缺非关键展示可降级，secure-random/必要SSE/fetch等关键能力缺则影响范围内critical UI禁用且解释，浏览器能力不是身份权限、后台照常校验。crypto.randomUUID需支持policy或getRandomValues安全fallback，禁Math.random幂等key。展示engine/version/features/兼容/blockers/安全只读与allowlisted帮助，无fingerprint或自动升级。required Chromium/Firefox/WebKit关键旅程证据不等真实厂商认证；若声明Safari/实际Edge支持则需相应真实browser smoke，完整政策/实际测试尚未执行。
+- 证据：14Q L1–6156全文已读；前端系列除14A剩余部分外已核，工程实施材料及全局未完。讨论：未讨论。

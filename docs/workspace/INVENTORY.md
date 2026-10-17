@@ -1978,3 +1978,39 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 累计644点（COM244），89/99有覆盖：85全文、4部分、10未读。14O检查点 `4b748a43b4570fb244484d0851fa45f835edd9a7` 已推送回读4文件、干净且main未变。下一处 **14Q L1**，再15A/B/C/D/P/Q/R/S/INDEX及4份部分，第4步/首卡未做，持续授权不变。
 
 14P本组自检：实际diff及主归属已审，644个编号连续唯一、1546处链接及模块／共性来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；只有四份授权文档，无产品验证执行，全局未完。
+
+### 14Q 前端性能、产物与浏览器兼容组
+
+[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) **FULL_READ：L1–6156**。L1–1500、1501–3100、3101–4600、4601–6156完整，仅省格式行，固定BASE_SHA。新增COM-245/246，构建/性能/资源/安全复用既有点；没有运行build、browser或soak测试，没有改CI/配置。
+
+| 范围 | 对应 | 说明 |
+| --- | --- | --- |
+| §1–16，L31–584 | COM-109/236/245/246 | scope/build/manifest/report |
+| §17–34，L585–816 | COM-231及旧实现支撑 | route/vendor/modular imports非逐点功能 |
+| §35–47，L817–979 | COM-233/236 | absolute+regression budget |
+| §48–61，L980–1130 | COM-057/109 | dist/source map/runtime代码边界 |
+| §62–70，L1131–1236 | COM-115 | cache/atomicassets/oldgrace |
+| §71–100，L1237–1610 | COM-245/192 | currency/API兼容/safe reload/chunkfailure |
+| §101–132，L1611–1971 | COM-246/023/057 | browser policy/features/privacy/有界polyfill |
+| §133–155，L1972–2279 | COM-046/231/233 | UX指标/profile/soak/trend |
+| §156–167，L2280–2392 | COM-018 | 资源cleanup/hidden/resync/read vs mutation |
+| §168–191，L2393–2618 | COM-020/008/231及旧实现支撑 | 分页/DOM/chart/presentationworker/reactivity |
+| §192–208，L2619–2795 | COM-115/245/192 | API vs assetcache/noSW/mixedversion |
+| §209–217，L2796–2891 | COM-046/057 | typed telemetry/incident非自动rollback |
+| §218–234，L2892–3121 | COM-246/236 | cross-browser/厂商smoke/blocker解释 |
+| §235–245，L3122–3248 | COM-109/057及旧build脚本 | dist验证/exactlock/安全report |
+| §246–255，L3249–3365 | COM-236/240 | 证据适用/变更影响 |
+| §256–266，L3366–3489 | COM-245/192 | bootstrap/discovery/event/poll |
+| §267–292，L3490–3751 | COM-231/233及旧实现支撑 | prefetch/compression/CSS/正式build/coldwarm |
+| §293–308，L3752–3928 | COM-234/235/230/018 | baseline/noise/例外/风暴及memory验证 |
+| §309–333，L3929–4176 | COM-222/057/018/023 | 安全诊断/bfcache/浏览器差异 |
+| §334–348，L4177–4362 | COM-236/246/192/046 | 三类gate/readonly质量API/typedtelemetry |
+| §349–352，L4363–4428 | COM-233及旧架构 | sourcecontrolled policy非runtimeeditable |
+| §353–413，L4429–5174 | 上述能力验证义务及COM-194/195 | tests/E2E/20requirements已读未执行 |
+| §414–426，L5175–6156 | 旧实施材料及上述约束 | 指南/tasks/report/244项清单只读 |
+
+14Q frontend三gate含BLOCKED而12L performance含WARNING，须适配不自动同enum；例外保留原结果。前端budget/browser/profile是code-release policy非普通runtime可编辑，不直接挪12L管理API。建议阈值、浏览器矩阵和nightly 2h均原工程参考，个人采用未批准；引擎E2E不冒充Safari/Edge实测。旧tab明确禁止UNKNOWN自动刷新，但无ref原key跨reload恢复仍未详；production frontend不得含acceptance failpoint与13B exact产物验收的实现关系仍缺精确说明。
+
+累计646点（COM246），90/99有覆盖：86全文、4部分、9未读。14P检查点 `cb771c976011c725c4ab9aa11198f7973eed0138` 已推送回读4文件、干净且main未变。下一处 **15A L1**，接15B/C/D/P/Q/R/S/INDEX及4份部分；第4步/首卡未做，持续授权不变。
+
+14Q本组自检：实际diff及主归属已审，646个编号连续唯一、1560处链接及模块／共性来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；仅四份授权文档，没有运行浏览器/构建/性能测试，全局未完。
