@@ -1887,3 +1887,36 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 累计636点（COM236），86/99份有覆盖：82全文、4部分、13未读。12K检查点 `e7b32d9965f3c42eef98fe21775c5badf5773af5` 已推送回读4文件、当时干净且main未变。下一处 **12N L1**，接14O/P/Q及其他剩余材料；4份部分仍须补齐，第4步及首卡未做，持续授权不变。
 
 12L本组自检：实际diff与主归属已审，636个编号连续唯一，1503处链接及模块／共性来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；仅四份授权文档修改。未执行性能或产品测试，第4步全局仍未完成。
+
+### 12N 依赖供应链与可重复构建组
+
+[12N](../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) **FULL_READ：L1–4764**。L1–1500、1501–3100、3101–4764完整无截断，仅省格式行；固定BASE_SHA。新增COM-237–241，补既有COM-109/223–226等，未构建/扫描/安装依赖/升版/晋级产物或执行旧任务。
+
+| 范围 | 对应 | 说明 |
+| --- | --- | --- |
+| §1–5，L27–343 | COM-109/237–241 | 构建身份与供应链范围／旧非目标 |
+| §6–40，L344–826 | COM-223/237 | ecosystem/版本/来源/锁/OCI/二进制校验 |
+| §41–56，L827–1046 | COM-109/238 | generated inputs/toolchain/env/build identity |
+| §57–68，L1047–1184 | COM-238 | 复现四态／comparison/metadata |
+| §69–78，L1185–1314 | COM-109/223 | CI来源及必需SBOM/不可变 |
+| §79–94，L1315–1520 | COM-224/226/241 | 漏洞状态/exposure/重扫/许可证 |
+| §95–117，L1521–1792 | COM-237/223/240 | 政策／integrity／graph drift及registry |
+| §118–135，L1793–2035 | COM-109/239/057/101 | descriptor/release/exact晋级/config与secret分离 |
+| §136–143，L2036–2136 | COM-240 | 升级计划／语义分类／变更差异 |
+| §144–152，L2137–2275 | COM-226/054/239 | 正式例外与Human边界 |
+| §153–165，L2276–2445 | COM-225/224 | gate/例外合成/不可豁免/reachability |
+| §166–187，L2446–2734 | COM-109/237/238 | CI构建/运行无下载/runner限制/cache与clean比较 |
+| §188–208，L2735–3017 | COM-223/241/109/239/226/238 | 保留/inventory/views/APIs/晋级前置与幂等 |
+| §209–213，L3018–3091 | COM-238 | 分产物复现及实质DIFFERENT失败 |
+| §214–225，L3092–3232 | COM-046/116/109/241 | 当前digest drift/incident/safe metadata |
+| §226–236，L3233–3389 | COM-110/228/169/115/117/122/127/237 | 发布/验收/部署/DR保留/仓库不可用 |
+| §237–248，L3390–3518 | COM-237/240/223 | 新依赖与build/test/plugin风险 |
+| §249–272，L3519–3831 | 上述能力验证义务 | tests全部已读，未执行 |
+| §273–278，L3832–3936 | COM-079/240/238/241及旧指南安排 | incident/upgrade/复现指南，未新建文件 |
+| §279–285，L3937–4764 | 旧实施/报告与上述约束 | metadata/CI/250条验收要求只读，未声称通过 |
+
+12N明确生产SBOM必需（12E原推荐保留历史差异）；正式漏洞ACCEPTED_TEMPORARILY/FIXED/FALSE_POSITIVE与14N WAIVED/RESOLVED/INDETERMINATE、license ALLOW/FORBIDDEN与ALLOWED/DENIED、repro REPRODUCIBLE/SEMANTICALLY_EQUIVALENT/DIFFERENT/INDET与14N视图名须映射。DependencyException已有Approve/Expire及Human/expiry条件，SupplyChainGate可PASS+exceptionRefs，原scan不改clean；未因此解决泛SecurityFinding或系统验收Q1子gate组合。CI-only/no local production build是原限制，个人本地如何适用待讨论，不擅自删正确性来源保护。§282/285概览ProductionAcceptance→deployment与10F/12P实际部署后证据的阶段关系需明确；13D验证build命令及13B failpoint产物边界仍缺精确实现契约，不妨碍功能提取。
+
+累计641点（COM241），87/99份有覆盖：83全文、4部分、12未读。12L检查点 `d6724473029a008ae52a37c7ef0c2818fc9e0690` 已推送回读4文件、当时干净且main未变。下一处 **14O L1**，再14P/Q、15A/B/C/D/P/Q/R/S、INDEX；00/01/02/14A部分仍须补齐，第4步及首卡未做，持续授权不变。
+
+12N本组自检：实际diff与主归属已审，641个编号连续唯一，1519处链接及模块／共性来源范围有效，V1.0/V2.0对BASE无差异，git diff --check通过；仅四份授权文档修改。未执行业务测试或供应链扫描，全局检查仍未完成。
