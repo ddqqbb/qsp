@@ -12,12 +12,12 @@
 
 - 第 1 步完成并发布：`068a1f29c7243da6b7512a32c1b17838612c0f4e`，9 个变更路径已按远端提交回读，工作区当时干净，main 未变。
 - 第 2 步顶层地图已发布：`a442bf43a2b6f88f1ce83c6694f06a73f0c78e45`，4 个变更路径已回读；核实 11 个模块，未创建空模板。
-- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 27 点、[trading](workspace/modules/trading.md) 39 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 43 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
-- [INVENTORY](workspace/INVENTORY.md)：本轮 22 份全文、16 份部分、61 份未读。trading Live 执行与全局关联、其余 7 模块、完整共性能力和第 4 步全局交叉检查仍未完成。
+- 第 3 步：[market](workspace/modules/market.md) 21 点、[strategy](workspace/modules/strategy.md) 76 点、[portfolio](workspace/modules/portfolio.md) 27 点、[trading](workspace/modules/trading.md) 48 点、[COMMON-REVIEW](workspace/COMMON-REVIEW.md) 46 点已落盘。market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已推送并回读 5 个变更路径。
+- [INVENTORY](workspace/INVENTORY.md)：本轮 23 份全文、16 份部分、60 份未读。trading Live 控制／风险、完整账户与全局关联、其余 7 模块、完整共性能力和第 4 步全局交叉检查仍未完成。
 - 本次接续核验：本地 HEAD、origin/docs/replan 和实际远端均为 `8c66b39b36615a5c27c9cbe28b6489d394f265ad`；仓库、origin 和分支符合预期，工作区／暂存区干净，无进行中的 Git 操作或额外 worktree，main 未变。没有发现未知提交或并发改动；这是本次实际核对，不新增“所有恢复场景通过”的结论。
-- 最近已发布：订单／成交／费用组 `8c66b39b36615a5c27c9cbe28b6489d394f265ad`，前次已正常推送并回读，本次核对远端 HEAD 一致。
-- 下一步：10C L1（Binance Live Execution 与 Order Recovery），接 10D/E；14D 最早未读 L3386，跳过 INVENTORY 的离散已读段。05E/15H 已全文读取并提取 Paper，不重复初始化。
-- 本次保存：Paper 功能组检查点；第 3 步仍有 Live、其余 7 模块和完整共性缺口，第 4 步未完成，第 5 步未准备或呈现；未确认功能去留。
+- 最近已发布：Paper 会话／执行组 `821d596e1e999a7d5d5774a977843e2aedd7df01`，7 个变更路径已按远端提交回读，工作区当时干净，main 未变。
+- 下一步：10D L1（Live Operations 与 Kill Switch），接 10E；10C 已全文提取，10B L1707–1825 仅为恢复关联补读，完整账户仍待。14D 最早未读 L3386，跳过 INVENTORY 的离散已读段。
+- 本次保存：Live 下单／通道／订单恢复及相关时间／凭据／诊断组；第 3 步仍有 10D/E、其余 7 模块和完整共性缺口，第 4 步未完成，第 5 步未准备或呈现；未确认功能去留。
 - 剩余授权：按 WORKFLOW 完成五步及普通检查、提交、推送、远端回读，无须逐项再申请。允许路径见 GOV-004。
 - 最终停点：功能树与讨论机制准备可核验后，呈现建议范围与首个待讨论功能点，等待用户选择或回答；不自动确认取舍或展开第二个产品决定。
 
