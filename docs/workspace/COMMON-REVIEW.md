@@ -31,6 +31,8 @@
 
 - 旧实施补核：[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) §286–295（L4579–4744）再次限定有类型命令、来源／原因、修订和幂等；GET 不隐式启动扫描或修改状态，不用通用状态 PATCH 绕过流程。
 
+- 14L 共用命令补核：数据页 GET 不启动扫描／备份／修复／对账／还原／清理／hold release／cutover；按钮依后端 capability、阻因、当前 revision/hash，未知结果查询原 run/plan，不新起第二次还原／清理／修复。禁用通用 SQL、FORCE_REPAIR／DELETE／RESTORE 权限；旧多人分权继续排除，个人确认与 SYSTEM/AI 上限保留。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §10–11/185–205/210，L686–733、L2972–3260、L3315–3326。
+
 ## 已明确排除的旧多人方案
 
 ### COM-003 多人角色与权限导航
@@ -213,6 +215,8 @@
 
 - 总览同步：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §216–228/291–294（L2877–3021、L3755–3790）采用 REST 快照、SSE 使相关分区失效后重取，普通高频事件有界合并，安全事件可立即刷新；断开明确提示并有界轮询，重连按需 resync，按修订防旧响应覆盖。后台标签返回刷新关键区，离线旧数据标陈旧，不当当前健康。
 
+- 14L 同步补核：各 finding／backup／restore／DR／archive／hold／purge／privacy／journal 事件默认 invalidate＋权威重取，去重／拒旧修订，RESYNC_REQUIRED 全量 REST 重载；离线时只可看标记过时的数据、不得发变更。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §206–210，L3261–3326。
+
 #### COM-019 局部加载、无数据与失败提示
 
 用途：区分没有数据、数据缺口和某个叠加层读取失败。
@@ -239,6 +243,8 @@
 - 关联补核：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §359–366（L4445–4529）：补核状态快速筛选；可保存列名／宽度偏好，不持久存敏感列值，窄视图仍须显示 UNKNOWN、数量和必要来源。
 
 - 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §69–80/156–160（L1264–1412、L2402–2468）有序查询显式排序与稳定唯一 tie-breaker、匹配 filter／sort 索引，大历史游标不依赖物理行顺序或巨型 OFFSET/COUNT；有界列／batch 避免 N+1，频繁过滤字段不用 JSONB 藏起。性能优化不改变原业务排序／幂等／精度；同身份 Fill 内容冲突进入异常／对账而不覆盖，行情仍循 03D 来源规则。COPY 是未来／可选离线导入方式，不提升为当前独立功能。
+
+- 14L 查询补核：当前摘要与历史详情分开，按状态／范围／规则／严重性／政策／时间在服务端筛选、cursor 分页，证据按需加载；查询及 worker 使用 12J/12H 的资源准入，不逐过滤器或索引拆点。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §215–227，L3428–3627。
 
 #### COM-021 导出视图元数据
 
@@ -278,6 +284,8 @@
 - 关联补核：[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) §423–428（L5056–5099）：确认对话框焦点／键盘保护、无取消／恢复快捷键、窄屏仍保留状态／品种／数量／UNKNOWN／PnL／版本。移动端只读可用，生产取消／恢复可要求桌面；屏幕大小不是权限依据。
 
 - 总览可访问性：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §378–383（L4791–4851）卡片有标题、状态文字、可键盘进入事项与详情，趋势图有数值摘要；窄屏保留环境／注意事项／Live 限制与重要事故，不把关键信息只放在图中。
+
+- 14L 可访问性补核：严重性、repairability、验证、RPO/RTO、hold 与阻因有文字，时间线可键盘操作、矩阵有表格替代。V1 mobile 只读摘要，不执行 repair／restore／cutover／purge 或破坏性隐私动作；本轮尚未批准端侧取舍。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §235–236，L3726–3766。
 
 #### COM-024 解释标记及状态含义
 
@@ -580,6 +588,8 @@
 
 - 12O 补核：发现、复核、修复批准／执行／失败和结案留下可追溯记录；缺失关键历史审计通常不能补造，只能事故／治理核对。审计不当作业务事实源，hash 用于篡改证据、计划确认与验收绑定，不等于密码学账本。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §75–77/187–194/252–256，L1485–1532、L3119–3222、L4033–4095。
 
+- 14L 记录补核：高风险数据命令保留可信 Actor、目标、plan/manifest hash、政策、修订、原因与实际结果；不把存储凭据、加密密钥或原始个人数据塞审计。沿既有记录入口，不建第二套业务权威。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §233–234，L3677–3725。
+
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
 用途：从运行页了解当前能做什么、被什么限制，以及为何仍不能恢复。
@@ -696,6 +706,8 @@
 
 - 总览暴露面：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §296–298/410–417（L3801–3828、L5104–5188）只保留安全 profile 身份，不返回秘密引用值、过量凭据元数据、原始 AI 提示／敏感审计报文；错误给稳定原因和关联 ID，不给堆栈。生产缓存策略服从 12B，重载不能沿用旧安全状态，具体本地部署仍待核。
 
+- 14L 安全补核：数据页不暴露 shell／SQL／DB 超级凭据／备份密钥／秘密库材料，V1 无生产 DB backup 浏览器下载；原始个人数据非默认展示。归档受控下载是原条件性、非核心项，见 COM-130；不等同 COM-135 有明确范围的隐私导出。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §237–239，L3767–3811。
+
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 
 用途：发现时间证据失效会影响数据新鲜度或交易请求时，给出可追踪的限制依据。
@@ -722,6 +734,8 @@
 
 - 12O 全文补核：ONLINE_LIGHT／TARGETED、OFFLINE_DEEP、STARTUP_GUARD、PRODUCTION_ACCEPTANCE 和 REPAIR_VERIFICATION 都按固定 scope／规则版本／来源修订向量评价；深扫分批、游标 checkpoint 可续，未覆盖全部必需分区必须 INDETERMINATE，取消不改变业务事实。Scan 的 PASS/WARNING/FAIL/INDETERMINATE 与单条 observation PASS/FAIL/INDETERMINATE 分开，当前总览 HEALTHY/DEGRADED/UNSAFE/INDETERMINATE 还受 validUntil 限制。活跃数据修订跨越容忍度不能假装全局一致；对活跃尾部定向查，不用数小时全库事务。资金三桶／成本／权益／PnL、数量／费用／预留、日预算／HWM、意图／订单／Fill、幂等／任务／审计、归档／删除标记、版本／研究来源、产物／配置与时钟证据都引用各主领域的不变量，字段和示例 FIN/TRD/RSK 编码不成为本功能树新点。UNKNOWN 不是损坏、有效 dust 不是错误，CLOSED 仍剩数量才异常；同一入站事件被幂等忽略不等于重复经济效果。Exchange 余额不能直接等于受管仓位，缺真实 Fill 交正式对账，不能用累计字段合成。研究 FAIL 不等于腐坏，Job SUCCEEDED 只证明该任务职责的结果引用存在。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §19–43/53–104/109–117/154–160/195–200/213–227/241–251/318–325，L580–924、L1068–1967、L2029–2145、L2660–2738、L3223–3323、L3502–3692、L3883–4032、L4781–4866。
 
+- 14L 扫描界面补核：展示关键 finding、各域覆盖、近期轻量／深扫及最近可证明干净点，不以 96/100 总分掩盖 critical。§14 的 HEALTHY/DEGRADED/CRITICAL/UNKNOWN/STALE 是界面建议，12O 正式 snapshot 为 HEALTHY/DEGRADED/UNSAFE/INDETERMINATE＋有效期；§18 ONLINE/DEEP 是界面分组，不能取代 12O 六类 scan。§23 QUEUED/RUNNING/COMPLETED/FAILED 等运行标签与 12O scan PASS/WARNING/FAIL/INDETERMINATE 需分离映射，COMPLETED 不等于检查通过；具体适配仍未定义。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §12–25/40–43/213–214，L734–935、L1166–1206、L3407–3427。
+
 ### COM-060 调查并复核完整性异常
 
 用途：依据观察值、预期值与来源解释差异，区分待处理、条件恢复、误报和已验证解决。
@@ -733,6 +747,8 @@
 
 - 12O 补核：同规则／范围／root identity 的当前问题累加 occurrence，恢复后再出现建新 episode，保留首次证据和后续 observation，不覆盖历史。详情区别 observed／expected／delta／authority／repairability／safety impact；证据大内容用引用、列表游标分页，不复制第二套权威业务库。ACK 不解决问题，RECOVERED 表示条件消失但尚待收口，RESOLVED 仍须复扫 PASS。误报仅 Human 用证据证明不适用／模型例外／判断错误，不能因不想处理而忽略；不支持 ignore forever，长期误报应新规则版本／scope。异常与修复证据按 12F 治理保留，critical 金融证据更长。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §14–18/44–46/161–168/185–194/238–240/257–260/309–311，L506–579、L925–981、L2739–2842、L3095–3222、L3841–3882、L4096–4145、L4678–4709。
 
+- 14L finding 补核：typed 脱敏事实／预期／来源、关联恢复／事故／限制／修复和复扫历史，前端不判 repairability。§27 INVESTIGATING/RECOVERY_IN_PROGRESS/REPAIR_PLANNED/VERIFICATION_REQUIRED/ACCEPTED_EXCEPTION 与 12O §14 正式状态不一致；§29 RECOVERABLE_FROM_AUTHORITY/DETERMINISTIC_RECOMPUTE/TYPED_REPAIR_ALLOWED/HUMAN_INVESTIGATION_REQUIRED/UNKNOWN 也不是 12O §47 原枚举，映射待定，不替换后端。非关键异常限时接受单列 COM-144，不伪装 FALSE_POSITIVE 或已恢复。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §26–43/53–54/201，L936–1206、L1322–1344、L3195–3207。
+
 ### COM-061 将完整性问题交给原职责修复并复扫验证
 
 用途：找回真实缺失事实或重建派生结果后，证明异常已解决，避免检查器自行改账。
@@ -740,9 +756,11 @@
 - V1 来源：[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) §222–230/340，L3589–3723、L5670–5692。
 - 原文归属与关联：integrity 记录修复能力与验证；account ACC-008、trading TRD-021/022 执行原有事实恢复，TRD-054 单独管 ReArm。
 - 原文性质与限制：V1 区分不可修复、派生状态重建、权威来源恢复、领域命令修复及人工调查。缺失交易所事实交给对账／订单恢复，派生投影可经有类型 rebuild 用例重建；不授权扫描器直接补造 Fill、释放预留或改经济事实。执行修复不等于异常解决，复扫验证通过后按 finding 流程收口，也不自动 ReArm。§340 是旧测试演示，不是本轮已执行修复；12O 方案／审批／部分执行见本点后文与 COM-143。
-- 证据：15M 正文已核实，12O 已全文补核，14L 完整界面仍待查；不臆造命令或修复成功。讨论：未讨论。
+- 证据：15M 正文已核实，12O 已全文补核，14L 已补界面，状态适配仍待核；不臆造命令或修复成功。讨论：未讨论。
 
 - 12O 补核：COM-143 保存与批准 exact plan，执行调用原模块 typed use case。权威事实缺失先对账／订单恢复，派生 projection 可重建；权威 Portfolio aggregate 不能通用覆盖，只能本领域 correction，历史更正是原未来能力，需追加来源记录。确证全部相关生命周期终态且无 ambiguity 才能释放 stale reservation，不能按 age 判 orphan，UNKNOWN 仍有合法 owner。多步骤逐动作持久结果，崩溃／取消不假装回滚已提交动作，FAILED/INDETERMINATE 后重新扫描；安全派生重建可有界幂等重试，触发对账保持同 request identity，无 generic 外部副作用重试。SUCCEEDED 仅指动作执行完成，原范围＋依赖规则复扫才证明恢复。无直接下单／撤单／改账 SQL 接口；紧急 DBA 手术属于另行事故／变更／备份／Human 审查的外部流程，不是本轮或普通维护授权。生产修复批准及金融权威修复执行 Human-only；§263 对 approve/execute 又列 Human permission，非金融自动执行范围需正式权限注册说明，不推定 SYSTEM 有执行权。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §47–52/120–136/169–180/201–208/228–237/263–269/275–279，L982–1067、L2187–2439、L2843–3029、L3324–3443、L3693–3840、L4162–4243、L4307–4367。
+
+- 14L 修复界面补核：只从后端支持的 RepairTemplate 建计划，重算／派生重建、补投缺失持久工作、重新关联已有权威和 typed correction 不代表任意写账。14L §45 的类型标签与 12O §120 正式动作需适配，关联权威不等于认领外部孤儿。展示执行完成＋verification PASS，不能仅按 HTTP 200 标成功；12O execution SUCCEEDED 仍只代表动作完成，finding 收口另有验证。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §31–36/44–52/240–246/289–290，L1024–1125、L1207–1321、L3812–3931、L4474–4502。
 
 ## 受控执行验证
 
@@ -1339,6 +1357,8 @@
 - 原文性质与限制：V1 生产明确 RPO/RTO、频率、WAL 要求、恢复点数量／年龄、演练频率和版本，不硬编码 SLA、不保证零 RPO/RTO。支持 LOGICAL_SNAPSHOT 与 PHYSICAL_BASE_WAL 契约，生产推荐 physical+WAL；备份可由外部 scheduler／CLI 触发，不依赖主应用存活。生产备份不能仅同主库主机／卷，推荐独立 object store 或等价存储，具体云 provider 是扩展接口，不伪造已实现厂商。业务数据即使不含秘密仍敏感，生产要求静态加密、访问保护／独立凭据与可用时的不可变／版本存储；只记安全加密元数据，不虚称 APP_ENCRYPTED。Secret store 的灾备另有来源，数据库只含 SecretRef／credential 元数据；恢复还需要兼容应用包、身份／秘密服务与账户凭据。独立 manifest 签名／KMS 在原文属未来能力，未批准保留或延期。
 - 证据：12C 全文已读并与已读 12E/G/H/J 及账户／交易／资金必要关联对照；12F、14L、10F 与其余研究模块关联仍未完成，旧实施／测试／Runbook 命令未执行。讨论：未讨论。
 
+- 14L 政策展示补核：查看政策 hash、频率／保留／加密／独立存储、RPO 与演练规则，合规结果由后端按政策计算，不在浏览器猜测。§57 FULL/INCREMENTAL/WAL 示例须适配 12C LOGICAL_SNAPSHOT／PHYSICAL_BASE_WAL；不能据显示标签扩大为已确认的增量备份实现。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §55–71，L1345–1559。
+
 ### COM-119 创建一致备份并保留可离线发现的清单
 
 用途：在数据库丢失后仍能找到一份完整、可识别并带验证结果的备份。
@@ -1348,6 +1368,8 @@
 - 原文性质与限制：V1 PostgreSQL 一致快照／官方物理备份，不逐表异时导出；运行幂等，同时间槽至多一个活动 run，同库默认一个重备份并限资源。artifact 与自包含 manifest 放主库以外 repository，DB catalog 仅辅助；清单绑定 DB／环境／版本／schema／应用修订、备份时点、LSN、校验与加密信息。COMPLETED 需产物／清单写完、校验和及所需验证通过，exit 0 不够。支持安全查询目录／实际 PITR 区间，WAL 有缺口就拆区间；完整备份不可原地改，重验追加结果、迁移副本追加目录元数据但同内容校验。流式压缩／有界进程输出和超时，普通浏览器无大备份下载或任意 dump 上传，长流程用状态查询／SSE／CLI。
 - 证据：12C 全文已读并与已读 12E/G/H/J 及账户／交易／资金必要关联对照；12F、14L、10F 与其余研究模块关联仍未完成，旧实施／测试／Runbook 命令未执行。讨论：未讨论。
 
+- 14L 备份操作补核：请求用类型／reason／policyRef，目的地由已有注册政策限定，无任意文件系统／S3 管理。清单只显示安全文件名／大小／hash／存储类和生命周期 checkpoint；COMPLETED 与 verification 分开。§59 运行状态及 §75 MAINTENANCE/BACKUP 示例需适配 12C/12H 正式模型，BACKUP 不自动成为新 canonical queue。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §58–66/72–76/187，L1387–1511、L1560–1601、L3003–3015。
+
 ### COM-120 验证备份可用性并观察灾备准备状态
 
 用途：辨别备份是否仍满足新鲜度、完整性、恢复点覆盖和演练要求。
@@ -1356,6 +1378,8 @@
 - 原文归属与关联：跨模块 BackupValidation／DR readiness；COM-119 清单、COM-125 真实演练、COM-066/081 观测，10F 投产证据待关联。
 - 原文性质与限制：V1 验证 manifest／artifact checksum、可读性、工具版本和适用的 PostgreSQL 验证；PASS/FAIL/INDETERMINATE 明确保留缺证。checksum 只验证完整性，不证明来源身份；真正 restore drill 更强。readiness 看 age、policy、repository、PITR 覆盖与演练时效，可 UNKNOWN/READY/DEGRADED/NOT_READY；不以“有备份”判可恢复。WAL 缺失目标不可用，归档失败与磁盘压力告警。12C 默认备份故障／仓库不可用不自动 Kill Live、不让普通核心启动依赖仓库在线，长期故障限制留未来 operational policy；与 10F/12D 的具体就绪整合仍待核，不将只读状态直接当启停指令。
 - 证据：12C 全文已读并与已读 12E/G/H/J 及账户／交易／资金必要关联对照；12F、14L、10F 与其余研究模块关联仍未完成，旧实施／测试／Runbook 命令未执行。讨论：未讨论。
+
+- 14L 验证展示补核：区分最后完成／验证／离主存储验证、恢复点年龄和最近演练；off-primary pending/unknown 不能装成 verified，加密 UNKNOWN 不装成成功。§67 VERIFIED/FAILED/NOT_VERIFIED/INDETERMINATE 是页面标签，与 12C 验证 PASS/FAIL/INDETERMINATE 的映射需明确；备份可验证仍不等于演练或现实灾备已通过。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §60–71/247–250/291，L1423–1559、L3932–3967、L4503–4521。
 
 ### COM-121 保护恢复点并按政策清理过期备份
 
@@ -1377,6 +1401,8 @@
 - 原文性质与限制：V1 READY 后冻结 manifestHash／restorePoint／目标／应用与 schema／校验计划，生产不含糊 restore latest，默认隔离目标、不原地覆盖现库；保留故障数据供取证。支持 BACKUP_END、精确 UTC time／LSN 的 PITR；验证产物、环境／加密／PG 与备份模式兼容，WAL 缺口不伪造目标。TEST→PROD 默认拒绝，跨环境仅演练／明确测试且无生产副作用。先 Flyway validate 确认恢复事实，不自动 migrate/repair；较新应用需要显式计划迁移。DATABASE_RESTORED 仅说明数据库完成，不保证金融现实一致。生产 restore 需 Human 发起授权，SYSTEM 可代执行固定恢复工作；UI/DB 不可用仍有离线 CLI，确认参数不替代身份／治理，离线操作者不冒充在线 HUMAN。
 - 证据：12C 全文已读并与已读 12E/G/H/J 及账户／交易／资金必要关联对照；12F、14L、10F 与其余研究模块关联仍未完成，旧实施／测试／Runbook 命令未执行。讨论：未讨论。
 
+- 14L 还原界面补核：精确 backup manifest、目标环境、时间线及后端投影 stepper；点击步骤不产生状态推进。§83 DRILL/PRODUCTION_RECOVERY/PITR 与 §84 DATABASE_RESTORED/REBUILDING/CUTOVER_APPROVED 等阶段不取代 12C 正式 RestoreType/Status。DB 恢复只是中间阶段，不能显示最终成功；无 restore-and-enable 操作。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §81–93/188–189/292，L1644–1838、L3016–3032、L4522–4538。
+
 ### COM-123 在恢复模式中逐域核验并处理一致性缺口
 
 用途：看清数据库、交易现实和治理记录的恢复进度，阻止未解决关键差异进入切换。
@@ -1390,6 +1416,8 @@
 
 - 12O 灾备补核：还原后核对 Order/Fill、数量／资金、风险预留、幂等／Job、tombstone 与产物／配置身份；archive 重新载入还需来源 hash。Flyway 成功不证明数据完整性，验收绑定新 snapshot/hash/catalogVersion；COM-059 保持扫描主记录，COM-140 保持隐私重放主记录。 来源：[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) §151–153/247–251/332，L2613–2659、L3974–4032、L4967–4987。
 
+- 14L 灾后核验补核：矩阵展示 Market／Account／Order／Fill／Position／资金／治理及 journal 重放，明确 Exchange 时间线在本地离线时仍推进；孤儿事实保留证据，不随意丢弃或配当前 Champion，namespace/generation 只安全元数据展示。Guard DISARMED 仍需适配 15M BLOCKED；§88 READY_FOR_RELEASE 与 12C ACTIVE/RECONCILING/VERIFIED/RELEASED、§104 ORPHAN_EXTERNAL_FACT 与 12C 恢复来源分类均待明确，不由 UI 发明正式状态。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §86–111/251–257/293–294，L1721–2072、L3968–4067、L4539–4564。
+
 ### COM-124 以绑定最新证据的个人批准切换恢复环境
 
 用途：在完整核验后切换到恢复数据库，同时保持恢复实盘为后续独立操作。
@@ -1399,6 +1427,8 @@
 - 原文性质与限制：V1 RestoreRun READY_FOR_CUTOVER、关键校验 PASS、账户／交易所核对完成、open orders 已完整跟踪、秘密／应用／安全有效、barrier VERIFIED。Human 批准绑定 restorePlan/manifest/restorePoint/verification/reconciliation hash 与目标 DB identity，任一变化失效。切换是独立基础设施动作并留事实记录，之后仍 Live DISABLED、Guard DISARMED（canonical 适配见 TRD-059），重新走正常生产验收／就绪与显式 Human 实盘治理；没有 Restore And Resume Trading 合并按钮。非关键研究缓存可在后续重建，但不能掩盖交易正确性缺口。
 - 证据：12C 全文已读并与已读 12E/G/H/J 及账户／交易／资金必要关联对照；12F、14L、10F 与其余研究模块关联仍未完成，旧实施／测试／Runbook 命令未执行。讨论：未讨论。
 
+- 14L 切换补核：Human 确认前展示最新逐域核验与 barrier，完成后仍 Live DISABLED／Guard 未 armed，再进入独立 12P readiness 与 Go-Live（详文未读）。§113 写 critical incidents resolved or formally accepted，而 12C §267–270 禁接受 critical discrepancy；两者对象／政策映射未说明，不能用“事故已接受”跳过未解决 critical 差异。旧灾后认领／风险基线未决也未由此补全。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §112–117/258，L2073–2135、L4068–4084。
+
 ### COM-125 执行隔离灾备演练并记录真实覆盖与耗时
 
 用途：证明备份和恢复工具确实可用，区分演练过的能力与仍未验证的环节。
@@ -1407,6 +1437,8 @@
 - 原文归属与关联：跨模块 DisasterRecoveryDrill／Report；复用 COM-119/122/123，COM-120 消费演练新鲜度，COM-118 目标用于比较。
 - 原文性质与限制：V1 演练隔离 DB／Redis，不触生产 DB／路由／切换，不启 Live，不改 Champion/Risk，不调用交易写入；默认不挂生产交易秘密。如需验证真实只读账户，独立显式只读凭据。可用录制／sandbox 或跳过生产对账，但逐项说明 simulated/not-exercised，关键缺测必须 PARTIAL，不能 PASS。不可变报告绑定 manifest、目标、检查／跳过、结果及 measured duration，比较实际 RTO 而不许诺固定 SLA。工具集成／真实还原是旧验收要求，本轮未执行演练或承诺已可恢复。
 - 证据：12C 全文已读并与已读 12E/G/H/J 及账户／交易／资金必要关联对照；12F、14L、10F 与其余研究模块关联仍未完成，旧实施／测试／Runbook 命令未执行。讨论：未讨论。
+
+- 14L 演练补核：备份详情关联精确演练历史，隔离非生产环境验证所测流程；不证明所有未来灾难都满足 RTO。演练 finding 可形成事故／改进事项，不直接修改生产。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §77–80/133–134，L1602–1643、L2320–2342。
 
 ## 数据保留、归档与隐私处理
 
@@ -1420,6 +1452,8 @@
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
 
+- 14L 资产界面补核：展示资产所属模块、authority、敏感性、留存／归档／隐私／恢复需要；§137 的领域 data class 列表与 12F 分类、§139 SECRET_REFERENCE 示例都需适配实际 descriptor，SecretMaterial 不成为普通可归档资产。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §135–139，L2343–2419。
+
 ### COM-127 创建、校验并激活保留政策版本
 
 用途：为不同资产设定可追踪的保留规则，并看清缩短期限的影响。
@@ -1429,6 +1463,8 @@
 - 原文性质与限制：V1 每环境一个 ACTIVE 版本，DRAFT 校验后生产由 Human 批准激活、旧版 RETIRED；活动版本不可直接编辑。规则明确业务 retention anchor、HOT 窗口、归档与清理条件，不硬编码天数或将日历年偷换为 365 天。缩短期限属于 TIGHTENING_PURGE，需重新评价与计划，不立刻删除；历史动作仍引用原政策 hash。热数据窗口须满足 warmup、重建、订单对账与恢复，引用／hold／秘密／仓库等条件不满足则不能激活。
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
+
+- 14L 留存展示补核：查每个动作当时所据政策版本，过期只是进入资格评价，不意味着立即删除。金融事实、治理证据与可重建 cache 区别处理；页面展示 policy 不隐含任意编辑活动期限或绕最低留存。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §140–144，L2420–2488。
 
 ### COM-128 评估生命周期候选与不可清理原因
 
@@ -1450,6 +1486,8 @@
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
 
+- 14L hold 补核：展示依据、范围、状态、应用／解除历史，创建／解除是明确请求，release 后仍需新清理计划复核。§155 多出 EXPIRED，12F §77 仅 ACTIVE/RELEASED，且解除 Human-only；到期如何影响保护未定义，不从过期字段推导自动解除。原 SYSTEM 限制性建 hold 例外仍待权限关联。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §153–157/193/264–265/296，L2587–2644、L3066–3074、L4143–4160、L4581–4593。
+
 ### COM-130 创建一致归档并查看归档目录
 
 用途：把可离线保留的数据形成有明确范围和来源的冷归档，能查到运行进度与清单。
@@ -1459,6 +1497,8 @@
 - 原文性质与限制：V1 冻结资产范围、源 schema、政策、cutoff 与 manifest；多表金融 bundle 保持一致快照，迟到事实需复核。流式压缩／加密和有界重试、租约／checkpoint 属于本能力保护，失败续跑不能在不确定状态删除。生产仓库在业务 DB 之外、要求真实加密，秘密不得进入 payload；JSONL 为推荐，CSV 仅适合安全扁平格式，Parquet 属可选／未来形式，未作取舍。目录查元数据与范围，默认不在浏览器预览／下载原始 payload；仓库故障暂停相关归档／purge，Live 热路径不依赖冷库。归档 payload 的灾备由部署存储负责，不能假定业务 DB backup 已包含它。
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
+
+- 14L 归档界面补核：查看运行／不可变 bundle、范围／政策／清单／条数／存储与可读性；HASH_VERIFIED 和 READABILITY_VERIFIED 分项不能替代 12F 正式综合 verification。§239 受控下载须限定范围、授权、审计与后端安全处理，属原条件性非核心要求，不能当默认 raw payload 浏览器下载。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §145–152/192/239，L2489–2586、L3056–3065、L3795–3811。
 
 ### COM-131 验证归档完整性并处理损坏
 
@@ -1480,6 +1520,8 @@
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
 
+- 14L 范围差异：§152 把 controlled retrieval 写为“如果未来需要”，但 12F §61–66 已明确只读／研究／隔离重新载入。界面交付范围与后端能力的关系待定，不据“未来”自行延期或删掉该功能。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §152，L2573–2586。
+
 ### COM-133 预览并执行有边界的数据清理计划
 
 用途：在清楚知道将删除什么及为何可删之后，按固定计划清理源数据或归档。
@@ -1490,6 +1532,8 @@
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
 
+- 14L 清理补核：preview 显示范围、政策、archive 验证、hold 数、预算与 exact planHash；执行后还验证目标已删、保护对象保留、必要归档可读、journal 已追加。页面 DRAFT/READY_FOR_REVIEW/APPROVED/VERIFYING/BLOCKED 等把计划和执行阶段并列，与 12F PurgeRun 状态需明确适配；暂停／恢复仍在有界 checkpoint 与当前保护下，无 Delete Older Than X 通用按钮。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §158–167/194/225/269–270/297，L2645–2768、L3075–3086、L3553–3564、L4195–4217、L4594–4608。
+
 ### COM-134 受理并逐资产复核隐私处理请求
 
 用途：明确请求范围、可做的处理与必须保留的数据，并如实反馈部分完成或拒绝。
@@ -1499,6 +1543,8 @@
 - 原文性质与限制：V1 记录有来源的身份核验状态／依据，不伪造完整身份核验产品；Human review 后逐资产 ALLOW/PARTIAL/DENY/INDETERMINATE。请求不等于自动全删，交易经济事实、必要治理／审批、事故与恢复证据仍受政策／hold／完整性约束；无法删时明确保留或去标识。完成状态必须对应实际成功范围，外部必要确认缺失不能 COMPLETED。§259 使用请求 INDETERMINATE，但 §128 请求状态表未列该值（decision 有）；状态到页面映射待明确，不新增 canonical 状态。多人自助申请流程为原未来项，个人用途和保留代价尚未讨论。
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
+
+- 14L 隐私补核：逐资产展示方案、批准／执行／验证与必须保留理由；§175 的 PURGE/ANONYMIZE/DE_IDENTIFY/RESTRICT/NO_ACTION_REQUIRED 与 12F §123 五类正式请求动作不是同一枚举。NO_ACTION_REQUIRED 可能是处理结果而非新命令，适配待定；匿名化单列 COM-146，不能把 UI 名称混成已存在的后端接口。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §173–184/195/267–268/298，L2831–2971、L3087–3097、L4172–4194、L4609–4621。
 
 ### COM-135 安全导出本人可访问的隐私数据
 
@@ -1560,6 +1606,8 @@
 - 证据：12F 全文已读，与已读 12C/D/E/G/H/J 及行情／资金／交易必要关联对照；12A/B/O、14L 及其余研究模块完整关联仍缺。旧开发／测试／Runbook 命令未执行。讨论：未讨论。
 
 
+- 14L 重放展示补核：journal 列表／条目 hash、backup checkpoint 与后续 purge/隐私/保留动作可查，旧备份还原按后端重放状态核验；备份自身到期不等于应用记录删除。14L 把 archive/hold/ANONYMIZED 也列 journal 事件，与 12F 破坏性动作外置日志具体映射及崩溃契约仍需核对，UI 不以“看见列表”证明重放完整。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §110–111/168–172/180–184/256/294，L2046–2072、L2769–2830、L2915–2971、L4039–4057、L4553–4564。
+
 ## 完整性规则、扫描政策与修复批准
 
 ### COM-141 查阅与维护版本化完整性规则目录
@@ -1571,6 +1619,8 @@
 - 原文性质与限制：V1 typed 规则列稳定 ID／版本、必需来源、确定性求值、严重性、repairability 与范围；变更语义／严重性用新 catalog/policy 版本，退役不删旧语义，新规则可另扫历史但不重写旧结果。初始阻断规则按金融／交易／风险／操作／幂等／任务／留存分类，逐条指定 blocksNewEntry／blocksExecution／incident／Human review，不能代码猜严重性或由 AI 猜期望资金。原文 Q0 规则需所属模块 review／测试及误报说明，不恢复多人岗位分工。可查注册目录，不能通过用户 SQL／任意动态脚本自造规则；typed read model 或经批准只读查询不越界写私有仓库。
 - 证据：12O 全文与已读 15M、12C/E/F/H/J 及现有模块相关点对照；14L、12A/I/K/L/N、10F 及其余研究模块完整关联仍缺。原测试与开发命令未执行。讨论：未讨论。
 
+
+- 14L 规则目录补核：只读呈现规则所属领域、适用扫描、事实来源、实体、repairability、版本/hash；领域列表不是新增业务模块，页面不允许任意 SQL 规则编写。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §16–17，L790–829。
 
 ### COM-142 配置有版本的完整性扫描政策
 
@@ -1592,13 +1642,47 @@
 - 证据：12O 全文与已读 15M、12C/E/F/H/J 及现有模块相关点对照；14L、12A/I/K/L/N、10F 及其余研究模块完整关联仍缺。原测试与开发命令未执行。讨论：未讨论。
 
 
+- 14L 计划补核：来源 refs、模板动作、前提／预期影响、验证计划与风险在批准前可审阅，capability 限定创建／批准／执行／取消；不把浏览器推断的安全性作为执行依据。 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §44–52/198–205，L1207–1321、L3146–3260。
+
+## 数据治理界面补充的待核能力
+
+### COM-144 审阅有期限的非关键完整性异常例外
+
+用途：对确实存在但不可修复的非关键异常保留明确接受依据与到期时间。
+
+- V1 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §27/53–54/201/313，L960–977、L1322–1344、L3195–3207、L5177–5421。
+- 原文归属与关联：14L 界面明确提出 ACCEPTED_EXCEPTION／canAcceptException；COM-060 误报与复扫收口保持独立。
+- 原文性质与限制：仅限已知 non-critical、non-repairable finding，有 owner／reason／expiry，critical financial 默认不可豁免。12O 正式 finding 状态／API 未定义 ACCEPTED_EXCEPTION，只列 FALSE_POSITIVE 等；真实例外不能冒充误报或已恢复。后端命令、批准主体、到期后处理与限制关系尚缺，此点仅保留原文可讨论能力，不认可界面具备绕过限制权；owner 不自动恢复多人分工。
+- 证据：14L 全文与已读 12C/F/O、15M 及原有共性点关联；正式后端缺口如上，12A/P、10F 及全局验收关联未完。没有执行原开发／测试命令。讨论：未讨论。
+
+
+### COM-145 声明并追踪具体场景的灾备任务
+
+用途：把事故、恢复计划、实际损失窗口和恢复耗时串成可核对的一次灾备记录。
+
+- V1 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §118–134/190/197–203/259–262/295/307，L2136–2342、L3033–3044、L3116–3234、L4085–4123、L4565–4580、L4779–4795。
+- 原文归属与关联：14L DisasterRecoveryPlan／Run；COM-118 恢复目标、COM-122/123 还原核验、COM-124 切换、COM-125 演练。
+- 原文性质与限制：V1 页面按 DB／主机丢失、Redis、应用主机、凭据服务／交易所连接故障、部分腐坏组织场景，跨站点仅 if supported。声明绑定计划 hash、事故、目标、依赖／指南和实际里程碑；Redis 丢失通常走重建，不自动触发全 DB 还原。RPO 记录持久点／事故时间及估计或实际损失窗口，RTO 分声明／恢复／对账／切换阶段，MET/MISSED/INDETERMINATE 来自后端，不伪造保证。声明 Human／policy-governed，但 12C 已读正文未给对应独立 DR Plan/Run 状态契约，完整登记和自动声明权限待核；不因声明自动平仓、cancel-all 或启 Live。
+- 证据：14L 全文与已读 12C/F/O、15M 及原有共性点关联；正式后端缺口如上，12A/P、10F 及全局验收关联未完。没有执行原开发／测试命令。讨论：未讨论。
+
+
+### COM-146 按资产方案匿名化可处置的个人元数据
+
+用途：在明确保留要求下处理个人身份资料，并逐资产验证结果。
+
+- V1 来源：[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) §169/173–180/298/301，L2789–2804、L2831–2926、L4609–4621、L4645–4696。
+- 原文归属与关联：14L ANONYMIZE／ANONYMIZED 处置；COM-134 请求、COM-138 去标识、COM-140 重放。
+- 原文性质与限制：14L 明确把 identity metadata anonymized 与 audit de-identification overlay、derived cache purge、financial fact retain 分开；金融／审计不被盲删，处理追加 journal 以支持以后还原。12F §123 正式动作未列 ANONYMIZE，也未提供此词与 DE_IDENTIFY 的可逆性／证明标准／命令映射；原文概念差异保留，不擅自合并、声称不可逆匿名或法律合规，不把界面用词当已批准功能。
+- 证据：14L 全文与已读 12C/F/O、15M 及原有共性点关联；正式后端缺口如上，12A/P、10F 及全局验收关联未完。没有执行原开发／测试命令。讨论：未讨论。
+
+
 ## 待核实与讨论记录
 
-14C 操作为 COM-004–024，14F 的版本／信号／决策操作为 COM-025–031，晋升仍待 evolution。14D 已全文读取：资金／仓位 COM-032–035、意图／请求／因果链 COM-036–038、订单／Fill 与恢复／取消 COM-039–042，Paper 上下文 COM-043；共用表单、筛选、显示、同步、可访问性与保护合并原编号。10C/D 的通道、时间、凭据、运行控制观察与个人记录为 COM-044–048；业务控制不在此复制。14D 风险预留／快照／保护已对照 10E（POR-028–040、COM-049/050）；账户／对账已对应 ACC-001–013；完整性已补 12O，仍待 14L 与全局关联，Job 已由 12H 补核，不能用已读全文冒充关联完成。14D §417 不提供全账户订单／成交 CSV 导出，和 COM-021 可选视图元数据导出分开。多人角色权限按 DIR-001 排除（含 10E §204/267–273），个人操作保护继续保留。15M L1–6746 已全文对照，COM-053–061 及既有保护／观察编号承接相关能力；原文初始规则 ID 不作为本树编号。15N 已全文对应既有交易观察／保护并新增 COM-062；12A/B/M/O、完整前端、安全、验收和本地启动仍未完成，配置／备份恢复专项的后续已读组见下文，完整关联仍缺。
+14C 操作为 COM-004–024，14F 的版本／信号／决策操作为 COM-025–031，晋升仍待 evolution。14D 已全文读取：资金／仓位 COM-032–035、意图／请求／因果链 COM-036–038、订单／Fill 与恢复／取消 COM-039–042，Paper 上下文 COM-043；共用表单、筛选、显示、同步、可访问性与保护合并原编号。10C/D 的通道、时间、凭据、运行控制观察与个人记录为 COM-044–048；业务控制不在此复制。14D 风险预留／快照／保护已对照 10E（POR-028–040、COM-049/050）；账户／对账已对应 ACC-001–013；完整性已补 12O/14L，状态适配及全局关联仍缺，Job 已由 12H 补核，不能用已读全文冒充关联完成。14D §417 不提供全账户订单／成交 CSV 导出，和 COM-021 可选视图元数据导出分开。多人角色权限按 DIR-001 排除（含 10E §204/267–273），个人操作保护继续保留。15M L1–6746 已全文对照，COM-053–061 及既有保护／观察编号承接相关能力；原文初始规则 ID 不作为本树编号。15N 已全文对应既有交易观察／保护并新增 COM-062；12A/B/M/O、完整前端、安全、验收和本地启动仍未完成，配置／备份恢复专项的后续已读组见下文，完整关联仍缺。
 
 14B 已全文对应 COM-063/064、上述共用操作与既有模块观察。其 §70 Clock 状态示例仍需 12M 核对，§117 信号状态已与 04C 对上，§119 决定例子按 04E 正式类型适配；不将显示标签扩成领域功能。首页平台、Job、发布及治理摘要不代表这些完整专项已提取。
 
-14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker 已补 COM-085–093 与既有点；12J 容量／性能／缓存已补 COM-094–100 与既有点；12G 配置／开关已补 COM-101–108，12E 发布／变更／迁移／部署与回退已补 COM-109–117；12C 已补 COM-118–125 及 ACC-014／POR-041，12F 已补 COM-126–140 并关联既有留存／灾备点，12O 主要补核 COM-059–061 并新增 COM-141–143；10F、14L 和其他正式专项仍有实质缺口。
+14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker 已补 COM-085–093 与既有点；12J 容量／性能／缓存已补 COM-094–100 与既有点；12G 配置／开关已补 COM-101–108，12E 发布／变更／迁移／部署与回退已补 COM-109–117；12C 已补 COM-118–125 及 ACC-014／POR-041，12F 已补 COM-126–140 并关联既有留存／灾备点，12O 主要补核 COM-059–061 并新增 COM-141–143；14L 已补各已有点并新增 COM-144–146；10F、12A/P 及其他正式专项仍有实质缺口。
 
 本轮只有原文提取，没有用户逐点讨论结果。准备工作继续按 STATE；首卡须等前四步可核验完成后再呈现。
 
@@ -1607,3 +1691,5 @@
 12F 的保护性 SYSTEM hold 与 Human-only 表、请求 INDETERMINATE 与状态表、外置 journal 与破坏性提交崩溃契约保持未决；个人隐私能力不随多人角色排除自动取消。03D 的不自动删 CLOSED 与 12F 有条件归档／purge 的层次关系见 MKT-010，尚未裁决。
 
 12O 扫描政策激活契约、修复前 finding OPEN 与阶段状态映射、非金融自动执行权限待核；扫描规则不能补足灾后缺失历史 HWM／日基线的重建证据，也未解决交易所 Fill identity 的跨文范围差异。
+
+14L 与 12O/C/F 的状态、能力及政策适配未裁决：扫描／finding／repairability、备份类型与验证／queue、还原阶段／barrier／Guard、hold 到期与隐私类型各见主点；非关键 accepted exception、DR declaration 与 anonymize 的独立后端契约尚缺。切换的已接受事故不能被视为豁免 critical discrepancy。
