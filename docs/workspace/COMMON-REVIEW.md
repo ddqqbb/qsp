@@ -233,6 +233,7 @@
 - 14M验收界面关联：[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) §188–192，L2976–3040。验收SSE invalidate+REST refetch，重复／乱序不生成新attempt或回退覆盖，RESYNC权威重载，offline仅stale读、禁run/invalidate/build/validate。仍未补12I snapshot/cursor精确无遗漏交接协议，保留该共性缺口。
 - 13A正式核心补核：[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) §170–178/270–272，L2836–2946、L4240–4271。关键UI系统场景使用真实unm+unx artifact，不能mock后端API；真实SSE验证revision顺序／reconnect/resync与慢client边界，UNKNOWN/STALE/INDETERMINATE不绿。测试义务不等补出snapshot/cursor无遗漏交接的实现契约。
 - 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §137–154，L2248–2483。平台SSE只invalidate后REST取权威；高频clock/runtime指标聚合节流，旧事件不得回滚generation/revision/health/finding。RESYNC_REQUIRED重取；离线页面显示stale并禁写，不由browser计算健康。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §94–99/132–136/267–287/414–421/432–434，L1738–1809、L2291–2354、L4072–4329、L6169–6258、L6373–6413。负载证据区分published/delivered/slow-client buffer丢弃/resync，满buffer必须disconnect/resync不能静默缺projection；browser长期SSE历史/订阅/DOM/heap有界。测多连接/reconnect storm不建立第二套SSE业务协议，也未补12I snapshot/cursor交接缺口。
 
 #### COM-019 局部加载、无数据与失败提示
 
@@ -611,6 +612,7 @@
 - 13E发布准备补核：[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) §74–78/149–150/180–184，L1357–1422、L2391–2414、L2878–2936。release所需critical metrics/alert/dashboard须随功能具备；后补alert仅当feature保持安全OFF且policy允许，required critical runbook漂移阻断。handoff/RC blocker/expiry/STALE低基数发布提示不加candidateId label，默认不混生产交易告警，critical safety defect可建release-blocking incident。
 - 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §60–70/119–136/185–203，L1268–1403、L2026–2247、L2908–3176。平台综合JVM/GC/线程/模块/event/job/gateway及DBRedis健康是safe聚合；runtime snapshot/finding详COM-222。只低频有界汇总，不每秒全量profile或stream大SBOM；操作按OPERATIONAL/MAINTENANCE预算不得抢Live。clock transition可记运行事件，触发restriction时有关审计/incident；普通页面读取不制造业务审计噪声。
 - 12K质量核心补核：[12K](../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) §252–254/269–279/350–354，L3852–3899、L4079–4220、L5119–5193。quality metrics按suite/gate/risk聚合不test name/candidate标签，失败报告含安全refs/seed/correlation/env及有界截图trace；12F留存保护release/incident证据。gate绕过、当前artifact缺required evidence、Q0 flaky回归或contract drift可触发治理incident；新CI失败本身不自动停Live，须证明当前生产受影响后按10D限制。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §219–228/262–275/365–376/438–443/506–509，L3457–3565、L4018–4190、L5334–5461、L6465–6530、L6969–7024。性能报告关联同run测量窗口的既有12D/12J指标，低基数scenario group不runId标签，错误按稳定code聚合不大量body/log；perf告警与生产分开。profiling/JFR/trace配置及overhead记入env，两边不同不能直接比；client latency用monotonic，不简单相减不同clock定义得到network。raw histogram/report保artifact refs/hash/tool/parser version，12F治理；不执行profiler或另造业务metrics。
 
 ## 实盘运行观察与个人操作证据
 
@@ -1036,6 +1038,7 @@
 - 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §51–52（L1665–1713）观察研究队列、worker、AI 延迟、研究 DB 超时和 Live 饥饿；研究影响 Live 时优先暂停／限制研究。这里为保护方向，资源执行边界已按 12H/J 补核，不等于研究模块已完整提取。
 
 - 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §175/233–236/259–270（L2678–2693、L3451–3493、L3800–3958）需区分正式 WorkerPoolState STARTING/RUNNING/PAUSED/DRAINING/STOPPED/FAILED、WorkerHealth HEALTHY/DEGRADED/UNHEALTHY/UNKNOWN，以及 14I §103 的 HEALTHY/SATURATED/DEGRADED/UNAVAILABLE/UNKNOWN 页面压力示例。12H 未明确这三者的完整适配，不擅自替换枚举；后台池控制另见 COM-092。关键积压综合年龄／数量／领域状态判断，正常空队列不告警；研究积压不默认 Live 事故。BACKGROUND_JOB 是可新增或映射原领域的建议，未擅自改写 12D 类型目录。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §117–124/175–181/237–243/286–308/361–364/411–413/510–512，L2068–2181、L2864–2962、L3663–3771、L4302–4592、L5290–5333、L6134–6168、L7025–7065。性能验证critical/recovery保留资源、research先节流、priority/fairness按policy观察；允许critical优先但积压可见有界，不无条件要求严格公平。429/503仅未接纳工作，已202必须durable状态不silently drop；Order/Fill/Position/critical recovery/必需audit不可load shed。停止负载后queue需收敛，稳定场景backlog永不drain FAIL，不只看入队速度。
 
 ### COM-078 查看数据库与缓存容量压力及预测
 
@@ -1047,6 +1050,7 @@
 - 证据：14I 本点正文及后文测试／需求／验收描述已对照；未执行旧开发／测试命令，未将条件性能力当成已采用。讨论：未讨论。
 
 - 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §103–107/114–137/161–165/178–184/224–225/264–265/363–369（L1697–1761、L1841–2170、L2472–2532、L2738–2844、L3346–3367、L3890–3915、L5154–5240）正式快照 READY/PARTIAL/INDETERMINATE 与压力 NORMAL/WARNING/HIGH/CRITICAL/UNKNOWN 分开；缺磁盘指标不能假无限空间或正常。周期有界采集表／索引／WAL／bloat／连接／备份与留存积压，bloat 是估计；可用 headroom 须考虑 WAL 突增、索引／迁移临时空间、本地备份及 work files。预测采用一种版本化简单可解释趋势／近期速率法，保留样本窗口、低样本／波动／不可判定、突增限制，不承诺精确满盘日期；历史快照／预测追加，方法变化不重写旧值。不新增“每字段一个功能”，政策动作见 COM-097、维护建议 COM-098。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §156–181/205–213/237–243/257–266/510–514，L2606–2962、L3273–3390、L3663–3771、L3943–4071、L7025–7089。性能saturation/resource曲线、WAL/连接/查询趋势仅capacity review证据，不自动转forecast/扩容/承诺RTO；本地/共享CI/FakeExchange不证明production capacity或Binance实际latency。压力演练可降测试threshold，不能真打满磁盘；HIGH先节流research/maintenance、CRITICAL依10D请求限制、恢复不auto ReArm。调pool/concurrency走12G，DB/JVM/OS走12E，不由harness自动调生产。
 
 ### COM-079 查阅与当前故障相关的操作指南
 
@@ -1242,6 +1246,7 @@
 - 原文归属与关联：跨模块查询正确性与发布证据支撑，COM-095 提供慢查询，COM-099 索引候选、12E 发布完整关联待查。
 - 原文性质与限制：V1 维护索引需求／状态／所支持操作及理由，检查关键索引、幂等唯一约束、重复候选和写入／WAL／空间代价；不所有字段建索引。计划仅采集已注册操作并绑定 schema/DB 版本与 dataset profile，比较 PASS/WARNING/FAIL/INDETERMINATE，重视意外无界扫描／缺索引／基数爆炸／spill，不能以 raw planner cost 或固定节点名作绝对结论。生产默认禁 EXPLAIN ANALYZE，优先不执行的计划与安全统计，pg_stat_statements 可选不当正确性依赖；足够规模 synthetic 性能验证是旧规格要求，本轮未执行。分区不强制，未来月度行情等候选须正式变更，不因本点自动实施。
 - 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §11/125–128/227–236/294–308/422–434，L478–492、L2182–2254、L3542–3662、L4416–4592、L6259–6413。复用12J registered query，真实Postgres/代表规模/确定schema/index/ANALYZE与cache/bloat状态，load和plan证据一起保留。raw query仅component证明，完整路径必须走admission；无法控制OS cold cache就标限制。普通deadlock默认FAIL，明确fault场景才按有界recover且无外部重复判断；优化保持result/order/幂等/事务与semantic fingerprint，不自动建索引、改并发或reactive重写。
 
 ### COM-097 配置容量阈值并按压力请求保护
 
@@ -1282,6 +1287,7 @@
 - 证据：12J 全文及已读 14I／12D／12H 关联已对照；原实现／测试／验收命令未执行。讨论：未讨论。
 
 - 12C 灾备关联：[12C](../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) §119–123，L1836–1888。Redis dump 不作恢复权威；可选操作备份仅加速，仍验证从 PostgreSQL／行情的权威重建，DR 成功不依赖 RDB/AOF。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §129–131/237–243/414–421/422–434，L2255–2290、L3663–3771、L6169–6258、L6259–6413。warm/cold/down/eviction/stampede load验证同权威结果、bounded fallback/single-flight及research优先节流。cold只清允许的可重建cache不删facts；TTL keys长期有界，cache miss不得改变语义。SSE可合并中间projection但需latest subject revision，策略accepted closed Kline不得coalesce丢失；此处验证义务不改MKT/COM-018权威。
 
 ## 系统配置与功能开关治理
 
@@ -1465,6 +1471,7 @@
 - 证据：12E 全文及已读 12G/J/H/D、10D 相关边界已对照；12C/F、10F 及完整前端关联仍待核，原开发／测试／发布命令未执行。讨论：未讨论。
 - 10F关联：[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §176–186/226–233，L2504–2648、L3182–3315。部署后验证沿原能力，完整实盘验收/新鲜证据/个人授权新增主点COM-167–172；两种PASS不等，环境/配置/产物改变不能静默继承旧上线许可。
 - 14N平台界面补核：[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) §51–59/119–136，L1142–1267、L2026–2247。RuntimeRevision/drift/诊断发现是当前运行证据入口；JVM/module READY、DB连接和gateway健康均不能代替正式PostDeploymentVerification或LiveReadiness。预期digest A实测B不得UI标正常；发现可链接发布/事故/容量，但无自动修复或deployment入口。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §205–213/329–339，L3273–3390、L4883–5042。12L部署后仅可能低速/有界/只读无破坏smoke，专用PerformanceProductionSmokePolicy V1默认allowed=false；没有自动heavy stress/soak或synthetic订单。专用non-production lab UI触发原文“未来/现在可选”，不据此开放生产stress API或宣称已获启动授权。
 
 ### COM-117 评估兼容性后回退应用或选择其他恢复路径
 
@@ -2511,6 +2518,7 @@
 - 原文性质与限制：V1 FakeExchange是有状态外部authority，保留订单/Fill/free-lock余额/ID/event/rate/time；可控accept前、accept后、Fill后timeout、partial/重复/乱序/cancel-race/人工外部活动与真实fee；withdraw-like只特定场景余额注入、默认禁withdrawal行为。FakeMarket分eventTime与deliveryTime，支持WS/REST闭合／未闭合、gap/历史/reconnect/late/future；FakeAI脚本确定响应/延迟/schema错/限流，真实AI仅可选非核心集成；fakeOIDC合成身份/expiry，通知默认sink不真实发送。failpoint位于真实transaction/side-effect边界，ONCE/N_TIMES/ALWAYS_UNTIL_DISABLED有界且默认关闭、scenario后清除；真实container/DB/Redis停机由隔离harness，不提供生产host kill API。13B建议core fake+可选Binance facade，但§267又列Binance兼容REST/WS子集为V1最低要求；保留适用差异，统一gateway fake只证gateway集成不能代替Binance adapter协议验证。signature/window/server skew/429/503/坏payload均是测试支撑，非新业务功能。
 - 证据：13B全文已读，13A/14M已核；13C–E/12K/L/N及全局未完成。讨论：未讨论。
 - 12K质量核心补核：[12K](../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) §43–50/63–81/239–251/294–308/406–411，L922–1053、L1227–1487、L3682–3851、L4411–4600、L5825–5888。质量层也要求typed stateful exchange/fake market、独立external testnet可选，不以第三方可用性替核心验证。真实事务barrier/latch调度并发，不靠sleep碰race；crash按提交/外部may-have-sent/Fill边界，断言最终权威状态及无二次经济效果，回滚事务不广播已提交事件。测试入口硬拒production DB/endpoint/secret，production不加载test beans、不开放reset；12K test-only failpoint隔离仍未解决13B“exact runtime artifact且无failpoint classes”的产物形式差异。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §87–124/244–256/333–343/504–507，L1635–2181、L3772–3942、L4939–5078、L6942–6986。performance默认复用seeded FakeExchange/Market/AI/notification，latency分布单独报告；不得用真实生产交易凭据/DB/订单，target是approved env profile非任意URL。testnet仅专用可选/遵守provider限流，不与fake基线直接比；公开行情用recorded fixture，不把第三方高频REST当压测对象。预准入ExecutionRequest fixture仅component，不证明完整Decision→Risk→FakeExchange授权链；完整E2E另测。
 
 ### COM-210 按当前要求复核历史发布的覆盖适用性
 
@@ -2539,6 +2547,7 @@
 - 原文性质与限制：V1例外精确绑定stage/evidence/context、reason/risk/compensatingEvidence/批准来源/期限/hash，Human-only；stage FAIL不改，只有该stage及policy允许时aggregate可PASS附exception。artifact/provenance不符、生产secret、Q0质量／生产边界、必需migration、供应链完整性、系统验收Q0与coverage Q0缺口均不可豁免。漏洞与性能例外继承12N/12L，不在聚合器另开宽松规则；具体撤销/过期重评及与子gate合成待12K/L/N后核，不推断任意make-green能力。
 - 证据：13D全文已读并与13A–C/14M既有点对应；13E与12K/L/N及全局未完成。讨论：未讨论。
 - 12K质量核心补核：[12K](../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) §151–155/260–266/447–453，L2521–2582、L3951–4051、L6479–6611。QualityGateWaiver沿COM-230，绑定failed evidence、compensation、risk、期限及Human；12K原result永不改PASS，治理可WAIVED_FOR_RELEASE，13D ValidationException只能消费有效且允许的子政策。Q0最小不可豁免包括重复经济效果/资金PnL/Live Kill/Human权限/secret/生产API幂等/job外部重试/DB外部调用边界/restore完整性；过期FAIL，不自动延期。Q0 test quarantine紧急替代证据是隔离坏test，非豁免已失败的安全invariant。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §187–213/440–442，L3054–3390、L6490–6524。12L给性能子gate PASS/WARNING/FAIL/INDET，P0 FAIL/INDET阻断；上层ValidationException只能按COM-230允许的latency-only政策引用，correctness/critical isolation不可豁免，不借RC聚合扩权。性能证据供QualityEvidence/12E/10F，生产仍独立capacity/readiness。
 
 ### COM-213 发布或撤销已核验的正式证据包
 
@@ -2711,3 +2720,62 @@
 - 原文归属与关联：QualityGateWaiver；COM-212聚合验证例外、COM-199系统验收及COM-201缺口。
 - 原文性质与限制：V1 Human-only，绑定gate/failedEvidenceRefs/reason/riskAssessment/compensatingEvidence/expiry/approver/hash，immutable history，AI/SYSTEM不能approve，过期FAIL不得永久延期。只policy明确允许项；重复经济效果、Order/Fill幂等、资金PnL、Live/Kill、Human权限、secret、生产API幂等、Job外部副作用重试、DB事务外部调用和restore关键完整性不可waive。原FAIL/INDETERMINATE保持，治理可WAIVED_FOR_RELEASE，UI明确exception而非全绿；13A/C raw PASS要求与13D aggregate例外的表达尚未统一，不能自行改放行逻辑。
 - 证据：12K L1–7323全文已读，13A–E/14M及已读模块验证义务已对应；12L/N及剩余材料、全局未完。讨论：未讨论。
+- 12L性能核心补核：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §187–195/315–319/440–442，L3054–3154、L4674–4755、L6490–6524。性能例外直接继承12K QualityWaiver而非新建独立waiver体系。仅政策允许的latency-only可Human+reason+expiry+capacity/risk assessment；负载下correctness、重复经济效果、秘密、外部变更安全，以及§442资金PnL/幂等/Recovery正确性/critical queue隔离均不可豁免。AI/SYSTEM不能接受baseline、改budget或waive；P0 FAIL/INDET默认阻release，WARNING如何聚合由policy显式，不能平均成绿。
+
+## 性能场景、基线与证据（12L）
+
+各模块在负载下的幂等、金融、恢复和资源隔离验证对应既有主点；P0/P1场景目录不是新增业务功能。下列仅提取性能支撑能力，不运行压测、不安装工具、不批准生产阈值。
+
+### COM-231 定义可重复的性能场景与负载条件
+
+用途：说明性能数字测的是哪条路径、何种数据规模和运行条件。
+
+- V1 来源：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §1–47/48–80/81–86/109–113/344–360/384–386/435，L37–1066、L1067–1525、L1526–1634、L1938–2015、L5079–5289、L5749–5847、L6414–6437。
+- 原文归属与关联：PerformanceScenario/WorkloadModel/DatasetProfile/EnvironmentFingerprint；COM-208fixture、COM-209fake。
+- 原文性质与限制：V1版本化target/arrival/concurrency/mix/hot-cold distribution/seed与dataset/env/hash；MICRO/COMPONENT/QUERY/LOAD/STRESS/SOAK/RECOVERY/FRONTEND是类型，P0–P2是风险，不逐字段拆功能。OPEN_LOOP优先暴露P0排队，CLOSED_LOOP用于有限操作并显式coordinated omission，EVENT_DRIVEN按固定事件；真实CPU/memory/storage/DB/JVM/network/工具/trace/config/flags及适用strategy/risk绑定，不用十行数据或本机结果冒充生产容量。component直seed/直接query须声明绕过边界，E2E走正常准入。默认合成或冻结公开历史，不copy生产；工具建议JMH/单一获准load工具是实现选择，本轮未采用。
+- 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
+
+### COM-232 有界运行负载、压力、长时与恢复性能验证
+
+用途：在隔离环境测量负载行为，并在异常或结束后检查恢复与正确性。
+
+- V1 来源：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §48–80/156–184/196–204/227–243/293–314/329–343/347–369/387–397/411–421，L1067–1525、L2606–3014、L3155–3272、L3542–3771、L4402–4673、L4883–5078、L5116–5388、L5848–5982、L6134–6258。
+- 原文归属与关联：PerformanceRun/harness；COM-206隔离、COM-231条件、COM-236结果。
+- 原文性质与限制：V1 CREATED/PREPARING/WARMING_UP/RUNNING/COOLING_DOWN/ANALYZING/PASS/WARNING/FAIL/INDETERMINATE/CANCELLED；warmup与正式测量分开，未稳定INDET，测p50/p95/p99及有样本才p99.9、attempted/accepted/completed/successful/errors/reject/goodput和资源。generator饱和/缺指标/配置漂移INDET，不错认server能力；正常deadlock默认FAIL。stress逐级有上限，correctness破坏立即停止新load→FAIL并有界处理inflight；soak看after-GC/threads/connections/keys/queue趋势，不单点猜漏。stop→cooldown→收证据/核正确→隔离teardown，backlog不收敛按scenario FAIL/WARNING，稳定处理场景FAIL。默认CI/scripts，不通用生产stress接口；原专用lab UI可选须证明nonproduction，生产smoke另有默认关闭只读政策。取消的精确后台HTTP状态/幂等契约原文未详述，不假设所有环境有按钮。
+- 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
+
+### COM-233 维护版本化性能预算和饱和边界
+
+用途：为具体环境与场景规定可判断的延迟、有效吞吐及资源要求。
+
+- V1 来源：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §137–144/156–167/187–195/315–319/398–410/440–442，L2355–2470、L2606–2772、L3054–3154、L4674–4755、L5983–6133、L6490–6524。
+- 原文归属与关联：PerformanceBudgetPolicyVersion/ScenarioBudget/SaturationDefinition；COM-080生产SLO、COM-097容量policy分开。
+- 原文性质与限制：V1 DRAFT/ACTIVE/RETIRED，ACTIVE immutable；按env/scenario设置typed percentile ceilings、throughput/goodput floors、error/resource/queue limits与correctness要求、comparison/noise/evidence规则，明确<=或>=，不magic universal ms或quality score。performance budget是工程测试阈值不是SLO，saturation是goodput停涨/尾延迟/错误/不收敛/资源上限的证据，不自动视bug或调生产。生产policy Human-only，SYSTEM评估但不改budget，AI只建议；具体数值未批准。
+- 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
+
+### COM-234 个人复核并接受或退役性能基线
+
+用途：保存有明确环境和测试条件的比较参照，防止用改基线隐藏退化。
+
+- V1 来源：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §145–148/214–218/293–308/315–319/325–331/398–401，L2471–2518、L3391–3456、L4402–4592、L4674–4755、L4827–4930、L5983–6024。
+- 原文归属与关联：PerformanceBaseline；COM-235做比较，COM-236提供候选证据。
+- 原文性质与限制：V1接受后不可变，绑定scenario/workload/dataset/env/build/result与Human审阅时间，环境/代码/DB/JVM/index/workload/规模变化用新baseline+reason/audit，旧RETIRED历史comparison仍保留，可按env/scenario多基线。仅兼容accepted run可接受，CI/AI不能见慢就换baseline。独立重复全部按policy汇总median/variation，不只取最快；有明确env/infra失败才能排除且审计。原文没有给完整accept版本冲突协议，个人是否采用此独立确认未讨论。
+- 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
+
+### COM-235 比较候选与兼容基线并定位性能退化
+
+用途：判断变化是否可比、是否超出预算或噪声范围，并保留原因。
+
+- V1 来源：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §42–47/149–155/214–243/293–308/322–328/392–410/422–439，L979–1066、L2519–2605、L3391–3771、L4402–4592、L4784–4882、L5911–6133、L6259–6489。
+- 原文归属与关联：PerformanceRegressionComparison；COM-234基线、COM-096query计划、COM-222安全诊断。
+- 原文性质与限制：V1 compatibility COMPATIBLE/PARTIALLY_COMPATIBLE/INCOMPATIBLE，comparison PASS/WARNING/FAIL/INDET；不兼容INDET非FAIL/PASS，部分兼容哪些指标可比较未完整细化。结合absolute预算、noise/sample/env稳定性而非只百分点；shared CI宽边界，不固定2%或1ms。报告指出scenario/percentile/resource/operation/env、profile overhead，不可比trace/TLS/storage/cache不硬拼。shard p99不能平均，合histogram或逐shard判断；吞吐count只对齐时窗求和。优化前后留证据并保semantic hash/金融/排序/幂等，不自动改生产配置。
+- 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
+
+### COM-236 查看并评估性能证据对发布的影响
+
+用途：让个人看到性能结果的适用环境、缺失信息和实际阻断原因。
+
+- V1 来源：[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) §182–195/205–213/315–328/344–351/384–386/392–410/440–442/506–514，L2963–3154、L3273–3390、L4674–4882、L5079–5188、L5749–5847、L5911–6133、L6490–6524、L6969–7089。
+- 原文归属与关联：PerformanceEvidence/PerformanceGateResult；COM-228QualityEvidence与COM-202RC聚合、COM-169实际投产分别保留。
+- 原文性质与限制：V1证据绑定exact source/build/scenario/workload/dataset/env/config及warmup/measurement、metrics/correctness/generator/baseline/report hashes，raw直方图在artifact store、DB refs/summary。Gate PASS/WARNING/FAIL/INDET，correctness最高优先FAIL，missing metric/generator或tooling故障INDET，P0 FAIL与默认INDET阻release，其他按policy。UI展示尾延迟/goodput/errors/resource/baseline/saturation/soak趋势及Not directly comparable，无单一score；12K引用该证据，性能PASS仅tested environment，不承诺production capacity/RTO/SLO或开启Live。旧失败rerun仍保留；latency-only例外沿COM-230，测试规模增长不自动变个人产品规模要求。
+- 证据：12L L1–7839全文已读，并与12J/K/13D及已读共性验证关联；12N及其他剩余材料、全局未完。讨论：未讨论。
