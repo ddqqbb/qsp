@@ -323,7 +323,7 @@
 - V1 来源：[05E](../../V1.0/QSP-05E-Paper-Execution-v1.0.md) §17–20/43–53/59–66，L361–423、L821–1018、L1104–1251；[15H](../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) §24–25/100–148，L713–744、L1836–2443。
 - 原文归属与关联：trading；TRD-015–018、POR-020/023–026、STR-069–071 为标准事实和经济主记录。
 - 原文性质与限制：05E 推荐、15H 明确正常 MARKET 使用 FULL_FILL，一次产生完整可执行量的标准 Fill，来源 PAPER_SIMULATOR；不伪造 Binance 标识或绕过准入直接改资金。只接受 PAPER，缺 Live gateway 不能回退 Paper，不访问私有交易接口／Live 凭据。全量模拟不删除公共领域的部分成交／UNKNOWN 能力；随机失败和 FORCE_REJECT 仅测试政策，不作为用户运行默认。LIMIT 完整模拟语义为 15H §80 的未来线索。
-- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §1–6/30–32/41–51/70–72/84–95，L23–169、L576–628、L738–916、L1223–1272、L1441–1640。Backtest 复用同一交易／资金／PnL 链，标准 MARKET FULL_FILL，一订单一 Fill，明确 BACKTEST_SIMULATOR 模拟来源；只接受 BACKTEST，不碰 Live balance／凭据／资金。领域仍支持部分成交；不支持 LIMIT 则明确拒绝，不能默转 MARKET。运行内同步落账及业务键保证 crash/retry 不重复经济效果，后续 06C 的失败重启政策尚待核对。
+- 06B 关联核对：[06B](../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) §1–6/30–32/41–51/70–72/84–95，L23–169、L576–628、L738–916、L1223–1272、L1441–1640。Backtest 复用同一交易／资金／PnL 链，标准 MARKET FULL_FILL，一订单一 Fill，明确 BACKTEST_SIMULATOR 模拟来源；只接受 BACKTEST，不碰 Live balance／凭据／资金。领域仍支持部分成交；不支持 LIMIT 则明确拒绝，不能默转 MARKET。运行内同步落账及业务键保证 crash/retry 不重复经济效果，06C 已核终态不原地 resume，重跑见 BKT-021；执行幂等与运行恢复分开。
 - 证据：05E、15H 全文及 14D 已读关联核实；跨模式与全局来源尚未完成。讨论：未讨论。
 
 #### TRD-031 按配置生成可解释的模拟手续费

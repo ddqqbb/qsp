@@ -1112,6 +1112,8 @@
 
 - 12C 灾备关联：[12C](../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) §323–330，L4520–4615。RUNNING 研究工作需核对或标中断，AI 已结束但丢结果不伪造成功，自主研究默认不自动恢复；错过备份可取下一合格时刻，具体 catch-up 按类型政策，不回放交易。主记录继续本点与 COM-090，不另建第二套 Job。
 
+- 06C 研究运行关联：[06C](../V1.0/QSP-06C-Backtest-Runner与Determinism-v1.0.md) §69–76，L1126–1238。BKT-020/021 记录 FAILED/CANCELLED 终态新 run 从头重放；一般 worker 可重试不等于领域允许原地 resume，崩溃残留 RUNNING 的具体核对继续查旧实施。
+
 ## 数据库性能、容量政策与缓存恢复
 
 ### COM-094 保护数据库并发、连接和事务预算
