@@ -177,7 +177,8 @@
 - 原文性质与限制：V1 明确要求；历史补数不能集中重放成新实盘买入机会，具体已有仓位处置归 trading。
 - 证据：已核实。
 - 讨论记录：未讨论；没有已确认方案、确认依据或方案修订。
-- Shadow关联：[09A](../../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) §68–78/170–174，L1459–1678、L3380–3472。已运行Campaign的恢复数据可有序标记RECOVERY_BACKFILL观察，见SHD-007/008；不等于新实盘机会。03C §16与03E §57/58的恢复／新Live事件边界已复查，09A如何取得独立补数投递及如何隔离Signal/Intent仍需15K核对。
+- Shadow关联：[09A](../../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) §68–78/170–174，L1459–1678、L3380–3472。已运行Campaign的恢复数据可有序标记RECOVERY_BACKFILL观察，见SHD-007/008；不等于新实盘机会。03C §16与03E §57/58的恢复／新Live事件边界已复查，09A的独立补数投递及Signal/Intent隔离问题已对照15K（见下），公共投递契约仍待明确。
+- 15K关联：[15K](../../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) §57–78，L1089–1348。§66明确Shadow正式时段补数可接纳，须event-time有序并标RECOVERY_BACKFILL，已强化SHD-007；15K仍未补独立恢复投递API，03C/03E的新Live机会门槛不据此解除。
 
 #### MKT-017 行情就绪评估
 

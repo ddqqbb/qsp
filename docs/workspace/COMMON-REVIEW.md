@@ -1720,9 +1720,10 @@
 - V1 来源：[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) §52–59/93/101/135/149/159，L1247–1368、L1818–1830、L1914–1935、L2564–2580、L2763–2777、L2903–2914。
 - 原文归属与关联：研究界面；SHD-001–024活动执行及09B指标／评价已核；模拟模型主记录TRD-028–033。
 - 原文性质与限制：V1 永久标 SHADOW／无生产下单权限，候选与基线精确绑定；显示信号／决定／模拟执行、时间线、时长／样本／经济指标／差异与证据。样本 SUFFICIENT/INSUFFICIENT/INDETERMINATE 由后端给出，不能按“已7天”猜足够；COMPLETED 不等于 Promotion Evidence READY。模拟对象不可混为 Live，不能因看见盈利就启用生产。
-- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07/08及15J已核，15K与10A／11和14H关联尚缺。讨论：未讨论。
+- 证据：14G全文；06A–D/15I及已读共性必要关联已核，07/08及15J已核，15K已核，10A／11和14H关联尚缺。讨论：未讨论。
 - 09A关联：[09A](../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) §230–235，L4541–4634。SHD-001–014已提取活动／共同起点／隔离／观察来源／停止和完成证据；页面显示结束仍OPEN，不造exchange ID，不能把手动stop映射为启动前CANCELLED。09B指标与充分性已核，界面仍不先行补阈值。
 - 09B关联：[09B](../V1.0/QSP-09B-Shadow-Metrics与Promotion-Evidence-v1.0.md) §158–163，L2919–3026。SHD-015–024和EVL-001分别对应收益／风险／交易／行为／来源覆盖、参照差异、充分性、逐规则与证据包；N/A／∞显式，delta不自动染色判优劣，PASS显著标仅证据，不授生产权限。
+- 15K关联：[15K](../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) §263–274，L3594–3820。只读GET与明确计算请求分开；revision-aware SSE及重同步沿COM-018；N/A／∞、中立差异、逐check、PASS无晋升权已对照，不新增页面字段编号。
 
 ### COM-151 跟踪候选验证阶段与证据完整性
 
