@@ -172,6 +172,8 @@
 - 证据：05D 与已读 15G 对照核实，Live／其他模式和全局关联仍待检查。讨论：未讨论。
 - Live 关联补核：[10C](../../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) §8–16/22–25/46–51/65–82/153–159/210–211/230–231（L290–417、L502–565、L874–974、L1167–1450、L2465–2570、L3253–3273、L3539–3565）明确 ACCEPTED/REJECTED/AMBIGUOUS 是调用结果，AMBIGUOUS 映射订单 UNKNOWN，不新增订单枚举。发送可能发生而无法证明未建单时一律不当拒绝；重复 clientOrderId 转查询。DB 协调一个活动执行者，先短事务持久身份和 SUBMITTING；V1 自动 placement 仅一次，连明确发送前失败也不自动再下单。提交尝试追加审计，与查询恢复尝试分开；请求 COMPLETED 不等于订单 FILLED。
 
+- 持久任务关联：[12H](../../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §44–46/165–171/220–222/344/425（L961–1001、L2551–2642、L3275–3307、L4701–4703、L5556–5631）确认 submit／cancel dispatch 不通用重试或人工 requeue，补漏只补既有请求的 job、不创建第二个订单，崩溃或模糊结果转领域恢复；即使 pre-send failure 也不由 scheduler 创建第二次自动 placement。队列持久／重启规则主记录 COM-085/086/093，不重复交易执行规则。
+
 #### TRD-017 接纳重复、延迟和乱序执行更新
 
 用途：成交早到或状态晚到时仍恢复正确订单与成交事实。

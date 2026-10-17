@@ -564,6 +564,8 @@
 
 - 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §33/60–62/86/91–92（L1142–1181、L1901–1971、L2666–2687、L2790–2830）事故状态／时间线／审计保持一致，更正追加 correction；通知提交后异步。事故与复盘不硬删除，活动或事故关联告警保留；重启后事故、静音到期、复盘和既有运行限制不能丢失，历史告警不重写。
 
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §209–218（L3100–3250）手动触发、取消／requeue、死信确认、pool 与 schedule 变更保留可信 Actor 快照和审计；高频 claim/run/success 不要求逐次 security audit，用 attempt／结构日志／指标即可。Schedule 不硬删除；Job／Attempt／DeadLetter 按 12F 留存，金融关联需支撑恢复与审计，12F 详文仍待核。
+
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
 用途：从运行页了解当前能做什么、被什么限制，以及为何仍不能恢复。
@@ -640,6 +642,8 @@
 - 原文归属与关联：跨模块自动来源与执行边界；COM-031 AI 建议、TRD-051/054/059 控制、POR-029 激活；ai／evolution 详文待查。
 - 原文性质与限制：V1 明确记录 initiator 与 effective actor，异步任务显式携带来源，委托有范围和期限且只取许可交集；人类发起不使自动化获得 Live enable。AI／研究自动化不做正式晋升批准／执行、启用／停用 Live、Guard 操作、风险政策激活、清限制、凭据更改或修复批准。SYSTEM 只做注册能力（如定时对账／扫描、刷新、启动 reset、收紧限制），不是通用超级用户；§143 明确允许注册 SYSTEM 安全动作阻断最终副作用。角色授权目录按 DIR-001 排除，保留个人确认与自动化边界；不把 AI 判断等同安全检测器。
 - 证据：15M 所列正文已核实；15M 已全文对照，12A/B/M 等基础专项及完整交互／验收关联仍待核。讨论：未讨论，未批准个人本地采用方案。
+
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §152–160/216–219/241–245（L2365–2497、L3204–3270、L3560–3614）任务记录 requestedBy，实际执行受注册 SYSTEM 能力上限约束，不继承 Human 请求者权限。AI 只能看研究任务／建议重跑，不能管理生产关键池、取消恢复任务、激活生产调度或生成 Live Job；专门 producer 调用原模块公共契约，不能从通用 context 获得 SQL／shell 或越模块内部写入口。旧多角色目录排除，自动来源边界保留。
 
 ### COM-055 维护凭据用途、环境与有效性状态
 
@@ -846,9 +850,11 @@
 用途：查明一项持久工作为何等待、失败或需要领域恢复，以及各次尝试实际发生了什么。
 
 - V1 来源：[14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) §62–84/96–100/138，L1250–1593、L1715–1773、L2230–2244。
-- 原文归属与关联：跨模块 Job／worker 支撑；COM-037 是已有执行请求观察入口，交易对象仍由 trading 负责，正式 Job 模型待 12H。
+- 原文归属与关联：跨模块 Job／worker 支撑；COM-037 是已有执行请求观察入口，交易对象仍由 trading 负责，正式 Job 模型已按 12H 补核见下。
 - 原文性质与限制：V1 明确任务定义／载荷版本、queue、side-effect class、稳定业务身份、时间线、attempt、lease／fencing、重试政策与领域对象链接；只显示安全载荷。Job、Attempt、Schedule 分开；lease 到期不能证明旧 worker 已停，fencing 不替代业务幂等，不能声称运行 exactly-once。调度显示 occurrence／misfire，漏掉交易动作不得追赶补单，策略评估仍由 KlineClosedEvent 驱动。字段、状态、队列和 API 不逐个拆功能。
 - 证据：14I 本点正文及后文测试／需求／验收描述已对照；未执行旧开发／测试命令，未将条件性能力当成已采用。讨论：未讨论。
+
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §9–18/49–64/190–200/224–226/289–296（L452–606、L1037–1293、L2857–2980、L3324–3370、L4228–4311）确认 14I Job 状态／队列对应正式模型；定义 code-first、有界且版本化载荷、来源与业务键可追溯，不允许 UI/AI 注册任意可执行类型。进度可未知总量且仅提示，不假 100%，Job SUCCESS/NO_OP 与 Backtest／Experiment Run FAILED 可以并存，业务结果回原对象。长任务操作 cursor 不能重复建立业务 run 真值，持久交付见 COM-085。
 
 ### COM-074 请求取消后台任务
 
@@ -856,8 +862,10 @@
 
 - V1 来源：[14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) §83/88–90/145，L1570–1583、L1637–1661、L2317–2328。
 - 原文归属与关联：跨模块 Job 命令；COM-002/047 复用，交易所取消仍由 TRD-023／COM-042 独立处理。
-- 原文性质与限制：原文条件性能力由后端 capability 决定，保留 CANCEL_REQUESTED 与 CANCELLED 差别；Job 取消不表示交易所副作用已取消或回滚。不直接 PATCH Job 状态为成功或取消。12H 正式取消边界待查。
+- 原文性质与限制：原文条件性能力由后端 capability 决定，保留 CANCEL_REQUESTED 与 CANCELLED 差别；Job 取消不表示交易所副作用已取消或回滚。不直接 PATCH Job 状态为成功或取消。12H 正式取消边界已补核见下。
 - 证据：14I 本点正文及后文测试／需求／验收描述已对照；未执行旧开发／测试命令，未将条件性能力当成已采用。讨论：未讨论。
+
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §100–106/240（L1733–1806、L3527–3555）正式支持 RequestJobCancellationCommand。按定义可不可取消／协作取消／仅开始前／领域控制；QUEUED/RETRY_WAIT 可原子取消，RUNNING 先 CANCEL_REQUESTED，handler 在安全点配合。已产生副作用则 CANCELLATION_TOO_LATE 并完成或进入恢复，不伪称已回滚；取消 Job 永不隐式取消交易所订单。
 
 ### COM-075 请求安全任务再次执行或进入领域恢复
 
@@ -865,8 +873,10 @@
 
 - V1 来源：[14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) §79–87/145/203–205，L1514–1633、L2317–2328、L3048–3088。
 - 原文归属与关联：跨模块 Job 恢复操作；TRD-021/022 与 COM-041 承接 UNKNOWN Order，COM-073 显示证据。
-- 原文性质与限制：原文条件性 Safe Requeue 只用于后端确认安全且幂等的类型，优先同一逻辑 Job 新 attempt 或正式 lineage，不任意复制 payload。下单和取消外部副作用 generic retry 为 NEVER，RECOVERY_REQUIRED 不是 Retry；UNKNOWN 下单只进入领域恢复。超时不推定安全重试，没有 Retry All 或 force-success。12H 正式重试分类待查。
+- 原文性质与限制：原文条件性 Safe Requeue 只用于后端确认安全且幂等的类型，优先同一逻辑 Job 新 attempt 或正式 lineage，不任意复制 payload。下单和取消外部副作用 generic retry 为 NEVER，RECOVERY_REQUIRED 不是 Retry；UNKNOWN 下单只进入领域恢复。超时不推定安全重试，没有 Retry All 或 force-success。12H 正式重试分类已补核见下。
 - 证据：14I 本点正文及后文测试／需求／验收描述已对照；未执行旧开发／测试命令，未将条件性能力当成已采用。讨论：未讨论。
+
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §41–51/59–64/109–116/220–222/344/425（L917–1085、L1221–1293、L1841–1952、L3275–3307、L4701–4703、L5556–5631）正式区分自动 attempt 重试与有意 rerun：自动重试同 Job 新 attempt、持久 nextAttemptAt 且总次数有界；有意重跑保留 parentJob／reason／new generation，不删除绕幂等。死信不得复活旧状态，安全重跑新 Job。下单／取消 dispatch generic retry NEVER，manual trigger/requeue/schedule 也禁；即使 submit pre-send failure 也不由通用 scheduler 再发。只读订单恢复／对账可按定义有界重试，不能 retry 所有异常。
 
 ### COM-076 复核死信任务并保留失败证据
 
@@ -874,8 +884,10 @@
 
 - V1 来源：[14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) §91–95/157/232，L1663–1710、L2457–2466、L3402–3406。
 - 原文归属与关联：跨模块任务异常处理；COM-073 的尝试记录、COM-069 事故和 COM-079 Runbook 关联。
-- 原文性质与限制：V1 明确保留 DEAD_LETTER 与全部失败／attempt 历史，不能删除以清空列表；若正式 capability 支持 ACK，仅代表个人已审阅，不改写失败。不能借死信恢复重新发送模糊外部副作用。12H 持久与恢复模型待核。
+- 原文性质与限制：V1 明确保留 DEAD_LETTER 与全部失败／attempt 历史，不能删除以清空列表；若正式 capability 支持 ACK，仅代表个人已审阅，不改写失败。不能借死信恢复重新发送模糊外部副作用。12H 持久与恢复模型已补核见下。
 - 证据：14I 本点正文及后文测试／需求／验收描述已对照；未执行旧开发／测试命令，未将条件性能力当成已采用。讨论：未讨论。
+
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §107–110/217/229/240（L1810–1866、L3222–3230、L3397–3407、L3527–3555）正式持久 JobDeadLetter 与 AcknowledgeDeadLetterCommand，生产死信管理 Human-only；失败记录关联 final attempt／原因／确认／resolution，不 log-and-forget。安全 rerun 新 Job／generation 且 parentJob 保留，外部变更死信走领域恢复；与 14I 优先同 Job 新 attempt 的一般建议按自动重试／死信重跑情境区分，不一概套用。
 
 ### COM-077 观察隔离队列和工作池压力
 
@@ -883,10 +895,12 @@
 
 - V1 来源：[14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) §101–111/194/208，L1776–1899、L2918–2940、L3112–3114。
 - 原文归属与关联：跨模块 worker／资源支撑；COM-073 提供任务详情、COM-063 仅总览。
-- 原文性质与限制：V1 明确按 queue class 显示并发、深度、最老等待、心跳和后端判定状态，突出 LIVE_CRITICAL／RECOVERY 队列年龄，资源隔离不被研究占用；UI 不猜饱和门槛或严重性。无进程重启／杀线程按钮；formal graceful drain 有能力才显示状态，不在本页发明命令。12H/J 资源治理尚待核。
+- 原文性质与限制：V1 明确按 queue class 显示并发、深度、最老等待、心跳和后端判定状态，突出 LIVE_CRITICAL／RECOVERY 队列年龄，资源隔离不被研究占用；UI 不猜饱和门槛或严重性。无进程重启／杀线程按钮；formal graceful drain 有能力才显示状态，不在本页发明命令。12H 资源治理已补核，12J 详细 DB 能力待核。
 - 证据：14I 本点正文及后文测试／需求／验收描述已对照；未执行旧开发／测试命令，未将条件性能力当成已采用。讨论：未讨论。
 
 - 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §51–52（L1665–1713）观察研究队列、worker、AI 延迟、研究 DB 超时和 Live 饥饿；研究影响 Live 时优先暂停／限制研究。这里为保护方向，资源执行边界须继续读 12H/J，不等于研究模块已完整提取。
+
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §175/233–236/259–270（L2678–2693、L3451–3493、L3800–3958）需区分正式 WorkerPoolState STARTING/RUNNING/PAUSED/DRAINING/STOPPED/FAILED、WorkerHealth HEALTHY/DEGRADED/UNHEALTHY/UNKNOWN，以及 14I §103 的 HEALTHY/SATURATED/DEGRADED/UNAVAILABLE/UNKNOWN 页面压力示例。12H 未明确这三者的完整适配，不擅自替换枚举；后台池控制另见 COM-092。关键积压综合年龄／数量／领域状态判断，正常空队列不告警；研究积压不默认 Live 事故。BACKGROUND_JOB 是可新增或映射原领域的建议，未擅自改写 12D 类型目录。
 
 ### COM-078 查看数据库与缓存容量压力及预测
 
@@ -909,6 +923,8 @@
 共用要求只补核原编号：14I §142–167/178–217（L2278–2579、L2762–3220）的只读 GET、有类型 capability／修订／幂等、超时先查状态与离线禁写，分别由 COM-002 承接；SSE 去重／乱序／RESYNC 由 COM-018，筛选游标／有界查询由 COM-020，状态文字／键盘与移动端只读由 COM-023/024，脱敏日志／trace 与禁止凭据暴露由 COM-045/057，追加审计由 COM-047 承接。旧角色目录／权限分工仍按 COM-003 与 DIR-001 排除，个人必要保护不删除。§218–278（L3224–4626）只作证据与一致性对照，不生成旧实施文档、不执行命令、不把要求视为验证通过。
 
 - 12D 补核：[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) §44–46/99（L1477–1536、L3241–3254）critical 告警必须有版本化 Runbook；指南须说明权威事实、安全／禁止动作、预期限制、恢复证据与为什么结案不 ReArm。UNKNOWN 指南沿原 clientOrderId 查询及真实对账，不创建新 ID 重试。原开发命令要求生成指南不在本轮执行。
+
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §271–276（L3962–4058）后台任务指南覆盖队列、心跳、租约、死信分类、安全重跑 lineage、调度错过范围／政策及重启；Live dispatch 超时／崩溃先停通用 retry，再查原订单／请求／clientOrderId、对账和真实资金／仓位，不另创新发单。仍只导航／复制，未执行原文命令或生成旧实施指南。
 
 ## 观测政策、事故登记与后续事项
 
@@ -948,6 +964,8 @@
 - 原文性质与限制：V1 至少 LOG adapter，EMAIL／WEBHOOK 可选，不强制全实现。通知提交后异步、有界重试；失败不删除告警或事故，必要路由失效列监控盲点。Webhook 若用需 HTTPS／allowlist／SecretRef／安全摘要，不带秘密、原账户、完整堆栈或签名请求。原文可选超时未 ACK 通知下一个目标，不自动 ACK；多人轮值分工按 DIR-001 排除，个人通知目标与提醒是否采用仍未讨论。本轮不发送任何外部通知。
 - 证据：12D 全文及 14I 相关界面已核实，测试／验收仅作原文对照，未做运行验证。讨论：未讨论。
 
+- 12H 补核：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §297–299（L4316–4344）通知可有界重试但保留通知幂等／去重；provider 若支持幂等应使用，不能把通知投递的可重复语义扩到交易副作用。通知死信不影响原事故存在。
+
 ### COM-084 跟踪事故复盘后续改进事项
 
 用途：记住事故后应做的修复、测试、告警或流程改进及未做的理由。
@@ -957,12 +975,95 @@
 - 原文性质与限制：V1 明确类型、说明、期限、关联 issue 与 OPEN/IN_PROGRESS/DONE/WONT_DO；WONT_DO 必须有理由。事故结案后事项可继续，不自动执行改进或授权业务开发。个人跟踪保留，旧多人 owner 分配不作为新规划要求。
 - 证据：12D 全文及 14I 相关界面已核实，测试／验收仅作原文对照，未做运行验证。讨论：未讨论。
 
+## 持久任务交付、调度与资源保护
+
+### COM-085 可靠交付持久后台工作
+
+用途：让已产生的后台工作在重启或重复投递后仍能被追踪并安全执行。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §1–18/35–40/54–78/156–163/310–317，L31–606、L838–912、L1135–1478、L2424–2531、L4460–4517。
+- 原文归属与关联：跨模块任务基础支撑；COM-073 是观察入口，原模块负责业务结果／幂等，TRD-016/021/023/042 保持交易副作用规则。
+- 原文性质与限制：V1 明确注册类型、typed/versioned/bounded 载荷与允许 producer，经校验／幂等后入 PostgreSQL 持久队列，Redis 只提示。after-commit 事件重复只产生一项逻辑工作，调度／claim／完成短事务且无网络；至少一次交付假定下，lease/fencing 防旧 worker 写任务完成，领域写仍独立幂等／乐观锁。handler 已提交业务而 Job 完成写失败可被再次调用，不能重复经济效果；不承诺 exactly-once。定义未知或 schema 不支持 fail-closed；没有任意用户 job／SQL／shell。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
+### COM-086 发现并补入遗漏的持久工作
+
+用途：在事件未可靠到达时从现存事实找回尚缺的后台处理任务。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §164–167/168/375–376，L2535–2613、L4887–4895。
+- 原文归属与关联：跨模块 DurableWorkReconciler；交易／账户／行情提供公共事实，COM-085 入队，TRD-021/022 和 ACC-005 保持真正恢复职责。
+- 原文性质与限制：V1 明确检查已就绪但缺 dispatch 的 ExecutionRequest、需要恢复的 UNKNOWN Order、陈旧对账请求等，幂等补入缺失工作。扫描器只发现与入队，不创建第二个 Order、不改账务真值；dispatch handler 仍检查原 local Order/clientOrderId。不是可任意改业务状态的后台修复入口。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
+### COM-087 控制后台资源准入并保护实盘恢复容量
+
+用途：在研究或维护积压时限制非关键新工作，保留 Live 与恢复所需资源。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §19–34/80–92/179–189/254–258，L611–833、L1495–1653、L2721–2852、L3721–3795。
+- 原文归属与关联：跨模块 worker／queue admission；COM-077 观察，COM-092 管理池，12J DB 与 11E 研究资源仍待完整关联。
+- 原文性质与限制：V1 明确隔离且有界的池／线程、队列和 DB 并发／超时，优先 LIVE_CRITICAL、RECOVERY、OPERATIONAL，再节流 RESEARCH／MAINTENANCE；仅优先级高低不足以代替隔离。准入可 ALLOW/DEFER/REJECT_NON_CRITICAL/PAUSE_SOURCE，拒绝明确返回；关键队列满报 incident 不静默 drop。SEV1/2 或维护按政策先暂停自主研究／重维护准入，恢复不随之停；研究默认不能借关键池，恢复可选有界借 operational 容量。每账号对账 singleton、研究 run／归档按 typed key 防并发，属于同能力约束不按锁拆号。普通 config 不随意把关键池设零，研究扩容受安全上限。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
+### COM-088 建立和启用有类型的定时工作版本
+
+用途：为允许定时运行的后台工作设置可验证、可追溯的触发安排。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §117–129/141–142/201–208/230–232/240/287–288/303–310，L1957–2115、L2243–2261、L2985–3096、L3412–3446、L3527–3555、L4203–4224、L4384–4468。
+- 原文归属与关联：跨模块 JobSchedule 专项；COM-085 负责交付，COM-090 处理错过安排，正式业务动作仍由原模块。
+- 原文性质与限制：V1 明确 CRON/FIXED_INTERVAL/ONE_SHOT，typed form 仅用于 registered scheduleAllowed JobType；validate／approve／activate，生产敏感需 Human。ACTIVE version 不原地编辑，变化新版本；默认／建议生产 UTC，其他时区须明确 DST；固定间隔基于 activation anchor，不随 worker 完成漂移。调度仅产生 occurrence 与任务，无业务／网络调用；频率上下限与安全上限不可被普通 config 绕过，cron 不藏进 raw config。禁止用调度创建 BUY/SELL、回放信号／Kline 决策或 dispatch 下单／取消，策略仍由 KlineClosedEvent 驱动。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
+### COM-089 暂停、恢复或退役定时工作安排
+
+用途：停止或恢复未来触发，同时保留已经产生的工作和历史。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §143–145/201/209/240，L2265–2295、L2985–3000、L3100–3111、L3527–3555。
+- 原文归属与关联：跨模块 schedule 操作；COM-088 维护版本，COM-074 单独取消已入队任务，COM-090 管错过时刻。
+- 原文性质与限制：V1 明确 ACTIVE→PAUSED→ACTIVE；暂停不取消 ENQUEUED/RUNNING，恢复按 misfire policy 处理暂停期间时刻，退役不再生成未来工作并保留历史。关键对账／备份／DR 安排禁用按 policy warning/incident；不是停交易或 Pause All 的捷径。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
+### COM-090 按明确政策处理错过的调度时刻
+
+用途：恢复调度时明确跳过、合并当前一次、限量补跑或转当前对账。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §125–140/172–173/207–208/285–286，L2065–2238、L2647–2659、L3080–3096、L4185–4199。
+- 原文归属与关联：跨模块调度恢复；COM-088/089 管安排，COM-093 管重启／还原，业务决定不由 scheduler 生成。
+- 原文性质与限制：V1 明确 SKIP、FIRE_ONCE_NOW、CATCH_UP_BOUNDED、DOMAIN_RECONCILE；每个 occurrence 按版本＋scheduledFor 唯一，保留 skipped/misfire 证据，不一次性无限补跑。对账推荐一次当前领域核对，备份推荐当前一次或 12C 政策，研究可跳过／限量补跑；生产交易不 catch-up，不重建历史 BUY/SELL 或决策。具体领域政策仍待相关模块／12C，不把推荐当批准默认。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
+### COM-091 手动触发已允许的后台工作
+
+用途：以明确原因启动注册且允许人工触发的一项维护、验证或恢复工作。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §146–155/237–245/425，L2299–2420、L3497–3614、L5556–5631。
+- 原文归属与关联：跨模块统一触发机制；具体对账 COM-052、订单恢复 COM-041 及备份验证保留原职责，不复制业务功能。
+- 原文性质与限制：V1 明确按 JobDefinition 手动允许政策、typed 表单／原因与注册 producer 校验，不能任意 JSON raw enqueue；下单和取消 dispatch 不提供手动 trigger，不能由 Job UI 绕过业务许可。原文允许人工对账和备份验证；请求者与执行 SYSTEM 分开，不继承人的能力。多人 ADMIN/OPERATOR 分工已排除，个人明确触发与执行限制保留。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
+### COM-092 明确暂停或恢复指定后台工作池
+
+用途：控制一个工作池是否接收新任务，并看到已有任务与关键恢复受到的影响。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §174–178/213–219/234–236/240/256–257，L2663–2716、L3150–3270、L3468–3493、L3527–3555、L3754–3783。
+- 原文归属与关联：跨模块 worker pool 操作；COM-077 查看事实，COM-087 负责资源上限，TRD-049–055 保持生产控制／维护权威。
+- 原文性质与限制：V1 正式提供 PauseWorkerPoolCommand／ResumeWorkerPoolCommand；暂停不取消 in-flight，DRAINING 不领新任务并有界等待当前工作。生产 LIVE_CRITICAL/RECOVERY 管理 Human-only，暂停显示严重提示，不给随意 Pause All，也没有 kill-thread 或 restart-process 按钮。14I 未详列 pause/resume，但 12H 已明确，保留此原文能力供讨论，不自行以页面省略取消。控制池不能代替 10D 停生产，不能绕配置资源边界。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
+### COM-093 在重启或还原后核对后台工作并安全接续
+
+用途：避免旧任务因进程中断或备份还原而丢失、重复发单或盲目恢复。
+
+- V1 来源：[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) §93–99/168–178/190–200/278–286/316，L1657–1728、L2601–2716、L2857–2980、L4082–4199、L4501–4510。
+- 原文归属与关联：跨模块 worker 恢复与部署／灾备衔接；COM-086 补漏、COM-090 调度错过、TRD-021/022/056 订单恢复；12C/E 完整流程待核。
+- 原文性质与限制：V1 明确启动校验注册、回收过期 lease、核对陈旧 CLAIMED/RUNNING、处理 due schedule／缺失工作后 polling；不把 RUNNING 一律标失败。安全幂等任务按定义重新排队，模糊外部变更 RECOVERY_REQUIRED，未过 job deadline 仍重做当前执行 preflight。过期交易意图不能因为 worker 恢复而执行。优雅关闭 stop claims／有界 drain，强退走 lease 恢复；还原后按类型、恢复时点、真实外部状态与期限核对，旧 submit/cancel 默认 RECOVERY_REQUIRED、自主研究默认不自动恢复、维护按当前生命周期重评，不整批重放。长任务 checkpoint／心跳／协作取消不替代领域 run 真值。
+- 证据：12H 全文及已读 14I／12D 关联已核实；旧实现／测试／验收仅作来源对照，未执行。讨论：未讨论。
+
 ## 待核实与讨论记录
 
-14C 操作为 COM-004–024，14F 的版本／信号／决策操作为 COM-025–031，晋升仍待 evolution。14D 已全文读取：资金／仓位 COM-032–035、意图／请求／因果链 COM-036–038、订单／Fill 与恢复／取消 COM-039–042，Paper 上下文 COM-043；共用表单、筛选、显示、同步、可访问性与保护合并原编号。10C/D 的通道、时间、凭据、运行控制观察与个人记录为 COM-044–048；业务控制不在此复制。14D 风险预留／快照／保护已对照 10E（POR-028–040、COM-049/050）；账户／对账已对应 ACC-001–013；完整性和 Job 还需 12O/12H 核实，不能用已读全文冒充关联完成。14D §417 不提供全账户订单／成交 CSV 导出，和 COM-021 可选视图元数据导出分开。多人角色权限按 DIR-001 排除（含 10E §204/267–273），个人操作保护继续保留。15M L1–6746 已全文对照，COM-053–061 及既有保护／观察编号承接相关能力；原文初始规则 ID 不作为本树编号。15N 已全文对应既有交易观察／保护并新增 COM-062；12A/B/M/O、完整前端、配置、备份恢复、安全、运行诊断、验收和本地启动仍未完成。
+14C 操作为 COM-004–024，14F 的版本／信号／决策操作为 COM-025–031，晋升仍待 evolution。14D 已全文读取：资金／仓位 COM-032–035、意图／请求／因果链 COM-036–038、订单／Fill 与恢复／取消 COM-039–042，Paper 上下文 COM-043；共用表单、筛选、显示、同步、可访问性与保护合并原编号。10C/D 的通道、时间、凭据、运行控制观察与个人记录为 COM-044–048；业务控制不在此复制。14D 风险预留／快照／保护已对照 10E（POR-028–040、COM-049/050）；账户／对账已对应 ACC-001–013；完整性还需 12O 核实，Job 已由 12H 补核，不能用已读全文冒充关联完成。14D §417 不提供全账户订单／成交 CSV 导出，和 COM-021 可选视图元数据导出分开。多人角色权限按 DIR-001 排除（含 10E §204/267–273），个人操作保护继续保留。15M L1–6746 已全文对照，COM-053–061 及既有保护／观察编号承接相关能力；原文初始规则 ID 不作为本树编号。15N 已全文对应既有交易观察／保护并新增 COM-062；12A/B/M/O、完整前端、配置、备份恢复、安全、运行诊断、验收和本地启动仍未完成。
 
 14B 已全文对应 COM-063/064、上述共用操作与既有模块观察。其 §70 Clock 状态示例仍需 12M 核对，§117 信号状态已与 04C 对上，§119 决定例子按 04E 正式类型适配；不将显示标签扩成领域功能。首页平台、Job、发布及治理摘要不代表这些完整专项已提取。
 
-14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker、12J 容量等正式专项仍有实质缺口。
+14I 已全文提取，运维查看与明确命令见 COM-065–079，通用交互不重复编号；12D 告警／事故已补齐 COM-080–084 与已有点；12H 任务／调度／worker 已补 COM-085–093 与既有点；12J 容量、12C/E/F/G 及其他正式专项仍有实质缺口。
 
 本轮只有原文提取，没有用户逐点讨论结果。准备工作继续按 STATE；首卡须等前四步可核验完成后再呈现。
