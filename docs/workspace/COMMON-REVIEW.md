@@ -52,6 +52,7 @@
 - 旧实施对应：[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) §14–17/26–34/44–46（L601–660、L811–959、L1116–1159）中的多角色目录／授权分工、角色授予撤销和目录版本依赖按 DIR-001 排除，不搬入本地产品树。可信个人操作来源与历史记录保留见 COM-047/053/054，不把整份 security 一并删除。
 
 - 总览旧权限：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §8–13/191–192/270–279（L379–458、L2619–2629、L3524–3638）定义按 permission 分区而非按角色另建首页；多人角色／目录／分工按 DIR-001 排除，个人可信入口、服务端不泄露敏感数据与登录失效清理仍分别由 COM-053/057 承接。
+- 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §8–9/49–77/155–158/185–189/194–197/334–335，L382–419、L997–1409、L2562–2612、L2947–3012、L3068–3130、L4504–4654。全文已核：单workspace的八角色目录、code-defined role-permission映射／版本、授予撤销、principal管理页、one-time SYSTEM_ADMIN bootstrap、strict双人分权及未来多租户/ACL均是旧多人治理，按DIR-001不建立新功能。12A原本也允许单操作者请求并批准，禁止虚称双人控制。此排除不去掉COM-053个人可信入口／会话、COM-054自动来源上限、COM-047历史真实归因；不把角色bootstrap改写成已批准个人安装方案。
 
 ## 行情工作台中的跨模块操作
 
@@ -579,6 +580,7 @@
 
 - 12F 留存补核：遥测不放个人身份 metric tag，日志／trace 最小化并按类轮转与容量上限，外部留存政策有据可查；普通 debug 留存不等同审计。生命周期 backlog／健康只观察告警，不以监控值自动批准删除，外部处理结果见 COM-139。 来源：[12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) §148–150/189–196/249–251，L2478–2516、L3029–3113、L3814–3864。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §352–356，L4383–4437。查询失败可告警但不由UI改变restriction；实际安全来源不可用由后台detector判断。业务metrics沿domain权威，console只低基数请求／延迟，不重复统计权威经济事实。
+- 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §216–221，L3366–3464。认证异常、AI/自动化企图操作生产、catalog不可用／hash异常及必需审计失败可观测；低基数mode/result/reason/actor-type统计不把个人标识塞label。组织角色授予／管理员剩余量告警属COM-003排除项，不新建个人功能。
 
 ## 实盘运行观察与个人操作证据
 
@@ -609,6 +611,7 @@
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §133–138/266–269/357–362，L2073–2153、L3517–3554、L4438–4505。安全timeline来自真实domain/application/audit，保留effective/initiator、reason、old/new及evidence；SYSTEM自动收紧明确来源，AI建议不能冒充执行actor，后台写审计而非客户端伪造。
 - 12P关联：[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §171–176/307–308/361，L2851–2943、L4837–4856、L5574–5579。治理动作保留real actor、exact hashes、旧新状态与关联，关键Human审计写失败禁止放行，修正追加不重写。持久化只存治理绑定不复制Order/Fill/Portfolio权威事实。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §231–238，L3385–3457。后台留effective/initiator与目标refs、旧新、exact artifact/change/plan/config hashes、reason/request/correlation，配置敏感值只hash/ref，客户端不成为审计权威。
+- 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §100–120/173–179/190–192/201–221/330–332，L1768–2120、L2783–2865、L3013–3054、L3188–3464、L4257–4290。12A统一不可变Actor快照及domain audit引用，保留当时effective/initiator、scope、能力依据/hash与correlation/causation，历史改名／停用不改来源；安全记录不取代各域审计。认证失败、拒绝、敏感ALLOW/DENY/SUCCESS/FAIL可追，低风险成功读不必逐条记录，高频拒绝可有界聚合而非消失。可按actor/event/decision/permission/date/correlation/target查及看历史来源，与当前能力分开；旧role快照只作为历史事实不恢复多人产品。敏感mutation与所需审计一致，必需审计写失败fail-closed，不在安全DB事务内做OIDC网络验证。长期append-only、普通API不改删与12F按政策隐私／保留的分层边界仍要明确，不能视为所有PII永久保存。
 
 ### COM-048 查看实盘有效状态、事故与恢复前提
 
@@ -684,6 +687,7 @@
 - 证据：15M 所列正文已核实；15M 已全文对照，12A/B/M 等基础专项及完整交互／验收关联仍待核。讨论：未讨论，未批准个人本地采用方案。
 
 - 会话失效：[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) §295（L3795–3797）要求清除总览敏感数据并回登录入口；沿 COM-053 的个人认证方式待讨论，不继承多人角色平台。
+- 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §10–24/43–48/121–130/145–150/180–184/193–200/222–226，L420–657、L902–996、L2121–2239、L2422–2509、L2866–2946、L3055–3187、L3465–3542。12A正式认证层沿旧production OIDC、DEV_STATIC仅开发测试，production禁关闭security；稳定身份issuer+subject而非email，显示信息同步不改身份／历史，Suspended禁新特权、Disabled禁认证访问及旧session后续请求。Web推荐服务端session，HttpOnly/Secure/SameSite、cookie命令CSRF、CORS显式allowlist、可配idle timeout、me/logout与401/403区别；缓存失效不授未知旧权，敏感操作查当前权威。Assurance ELEVATED只是契约，MFA／reauth、bearer、独立M2M和离线break-glass为未来／非目标，不虚称已实现。IdP故障可使新登录失败而不停止已有Live／恢复，仍有效个人会话可正式禁Live；没有硬编码应急密码。DIR-001下个人本地是否采用外部OIDC和何种会话形式仍未讨论，不把local强制当dev。
 
 ### COM-054 限制 AI 与自动化可执行的敏感操作
 
@@ -698,6 +702,7 @@
 
 - 12J 补核：[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) §235–239/351–354（L3474–3558、L5009–5051）生产 DB maintenance／capacity policy 需 Human；AI 可总结慢查询和建议索引候选，不能执行 SQL/DDL、改生产池大小或 PostgreSQL 配置。SYSTEM collector 只采集／生成快照预测／检测压力、发事实，不拥有 DDL；旧多人分权仍排除，个人与自动来源边界保留。
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §3–4/9–10/168–170/212–213，L250–415、L522–564、L2391–2420、L2941–2965。AI_SESSION保留initiator但不继承其生产权限，禁止交易／晋升／Guard／风险激活／清限制／密钥／任意SQL-shell-code-deploy与无界研究；工具调用可核查见COM-162，旧多人角色目录排除。
+- 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §25–45/78–104/131–172/327–332，L658–955、L1410–1850、L2240–2782、L4224–4290。effectiveActor与initiator明确分开，HTTP与应用用例均核来源和能力，客户端X-Actor/Role/User及委托body不可信；委托只能内部创建，权限取delegator范围∩actor-type ceiling∩workflow profile，缺上下文／未知能力／无效主体／resolver失败拒绝。AI_SESSION与AUTOMATION不能审批或操作生产控制，包括Live disable；SYSTEM只注册的恢复／确定性任务，SERVICE未来显式read-only范围且无生产治理，ANONYMOUS无业务命令。异步持久携snapshot/ref与causation，ThreadLocal非恢复依据；纯SYSTEM恢复不依赖原人登录持续有效。12A ceiling示例AI仅research read/create、mutation propose、draft create，研究执行由AUTOMATION；与11E工具适配应按实际effective actor交集，不借工具名字扩大AI直接执行权。
 
 ### COM-055 维护凭据用途、环境与有效性状态
 
@@ -736,6 +741,7 @@
 - 14H关联：[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §138–145/233–248/260–263，L2080–2172、L3210–3359、L3469–3528。研究输入最小化且无秘密，界面和analytics不泄露raw prompts/response；safe markdown禁raw HTML/iframe，日志低基数，tool输入只safe summaries/hashes/refs；未来debug也须sanitized，未继承多人debug角色。
 - 14E关联：[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §363–369，L4506–4572。页面不显示secret/signature/token/DBcredential，raw exchange payload默认不展示，不console打印完整账户／对账数据；V1不提供raw account reconciliation dump，copy仅安全IDs/hash/reason/ref。
 - 14J界面关联：[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) §227–230，L3332–3384。界面无shell/SSH/rawSQL/Docker/kubectl/Flywayrepair/Actuatorenv/RedisCONFIG或environmentdump；敏感值redacted／存在性，内部artifact下载走受控端点，不泄存储凭据。
+- 12A关联：[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §109–110/120–125/177–180/198–200/217–221，L1919–1945、L2111–2181、L2827–2892、L3131–3187、L3383–3464。身份资料最小化，可存principalKeyHash，审计／事件／前端me不带token/cookie/password/APIkey或全claims；服务器默认不长期持久OIDC tokens。403只给必要reason，不泄全内部安全策略；日志默认不打完整email，metrics不带actor/subject/email/correlation等高基数标识。
 
 ### COM-058 观察时钟偏移、跳变与健康并限制不安全执行
 

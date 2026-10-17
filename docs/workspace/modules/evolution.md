@@ -68,6 +68,7 @@
 - 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11系和全局关联尚缺。讨论：未讨论。
 - 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §62–76/177–180，L1457–1688、L3143–3246。HUMAN必须由可信服务端ActorContext解析，不可信客户端自报；系统只可评价／探测失效。旧M9/M10生产身份接入安排只保留历史来源，不能据此在个人新方案自动要求企业SSO/RBAC或放宽确认。界面分别呈现批准事实与切换事实。
 - 14H关联：[14H](../../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §108–111，L1736–1782。研究继续Human Gate是独立范围，不可转换为本点正式晋升批准；研究界面COM-164明确说明。
+- 12A关联：[12A](../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §151–158，L2510–2612。请求与批准各留真实个人快照及exact request/evidence/gate hashes；12A虽列PROMOTION_EXECUTE为Human-only，§153明确允许10A批准后内部SYSTEM执行但必须保留Human治理批准和SYSTEM实际来源。这支持现有批准后原子执行分层，不把SYSTEM称批准者；单人可自请求自批准且不虚称两人，strict多人分离按DIR-001排除。
 
 #### EVL-006 在切换前重新核对请求与证据的适用性
 

@@ -325,6 +325,7 @@
 - 原文性质与限制：V1显式版本化registry只含read evidence、research draft/write/execution/memory等能力。每次先schema/scope/subject/permission/budget/gate/boundary检查再ALLOW执行，未知一律DENY且记录原因；返回schema/hash验证、脱敏，大输出ref+hash。工具不能直接写StrategyVersion，须11B受控命令；候选freeze也须profile与正式命令；不能下／撤Live单、启Live、改风险／Champion／生产批准、shell/SQL/secret/部署/删审计。模型层不直调adapter，所有AI任务走冻结context的AIResearchSession。11A §187–193仅只读模型工具，11E增加受profile限制研究写／启动工具；11E明确新能力但未完整写明session/toolPolicy协商或切换机制，不能默认给既有11A会话扩权。
 - 证据：11E全文已提取，11A–D与14H必要关联已核；15O关联已核，全局仍缺。讨论：未讨论。
 - 15O关联：[15O](../../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §70–93/318–321，L1658–2040、L5723–5775。明确注册READ_EVIDENCE/CREATE_RESEARCH_DRAFT/START_RESEARCH_RUN/REVIEW_RESEARCH_RESULT/WRITE_RESEARCH_MEMORY及三类副作用，只可用冻结profile子集，AI不能安装／注册／启用工具。模型产物及context文本不授予权限，schema/scope拒绝SQL/path/shell注入；15O仍未详述旧只读session与新研究执行profile之间的协商，不能隐式扩权。
+- 12A关联：[12A](../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §38–45/88–99/138–145/166–170，L838–955、L1561–1767、L2340–2445、L2688–2756。12A正式actor ceiling额外限制工具：AI_SESSION最多read/create/propose/draft，AUTOMATION可受界限运行研究引擎；11E含execute的统一registry不意味着每种actor均可调用，需明确实际调用者和委托交集。11A只读session与11E研究write/execute协商仍缺全契约，12A给权限上限但未补全部session快照和动态计划接口。
 
 #### RSH-034 立即收紧研究自动化并显示越界尝试
 
@@ -334,6 +335,7 @@
 - 原文归属与关联：research ResearchSafetyOverlay；COM-162/046显示与告警，TRD运行控制独立。
 - 原文性质与限制：V1NORMAL/BLOCK_AI_PLANNING/BLOCK_NEW_RESEARCH_EXECUTION/PAUSE_ALL只限制不放宽。越界先deny、audit和research告警，重复越界可阻AI规划；不存在已执行后再补授权。研究越界未产生生产副作用时默认不直接Kill Live，共享核心完整性怀疑另交10D/system safety。overlay对已发出的子任务如何取消／等待的细节须与RSH-035/036一致，不能假定收紧等于回滚已完成研究。
 - 证据：11E全文已提取，11A–D与14H必要关联已核；15O关联已核，全局仍缺。讨论：未讨论。
+- 12A关联：[12A](../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §166–172，L2688–2782。已冻结profile不能因后来新增权力自动扩大；后续高风险dispatch重新核delegation与安全overlay，主体被停用建议暂停新的委托动作，既成证据保留；纯SYSTEM恢复不因原Human登录失效阻塞，不等研究自动化继续扩权。
 
 #### RSH-035 暂停研究并在重新核对条件后恢复
 
