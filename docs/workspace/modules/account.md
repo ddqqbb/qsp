@@ -6,7 +6,7 @@
 
 原文职责：账户身份／绑定、交易所账户快照、资产余额、交易所许可、连接与数据就绪、对账编排／证据及外部活动。account 不拥有 QSP 订单、Fill、Position、Portfolio、PnL 或策略版本；这些事实经各模块公开能力读取／补齐。它不是多人用户管理，实际交易所账户不随 DIR-001 的多人排除而删除。模块文件是讨论容器，不是获批架构。
 
-固定来源提交：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；[10B](../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) L1–5997 已全文，10C/D/E 与 14D 已读必要关联已对照。14B/I 的完整账户／运行页面、15M 余文／15N 的旧实施要求及全局配置／恢复／安全／验收仍待核实。以下均为原文提取，未讨论，无已确认方案、确认依据或方案修订。
+固定来源提交：`2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`；[10B](../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) L1–5997 已全文，10C/D/E 与 14D 已读必要关联已对照。14B/I 与 15M/N 已读相关组、12C 灾后对账已补核；完整安全／验收与全局关联仍待核实。以下均为原文提取，未讨论，无已确认方案、确认依据或方案修订。
 
 ## B. 功能树
 
@@ -104,6 +104,8 @@
 - 原文性质与限制：V1 明确 QSP 命名空间只是来源主张，必须和本地不可变 lineage 相符；孤儿 QSP 订单 CRITICAL，不自动合成订单、仓位或意图认领。专用账户的外部活动使对账不一致、阻新 BUY；外部活动订单默认 BLOCKING，基线／游标后的外部成交默认 CRITICAL。入金导致超额可记 INFO/未分配，不自动当外部成交；出金造成受管资产短缺为 CRITICAL。外部资产／交易不自动增加 QSP 资金、Fill 或 PnL；未批准任何转账功能。
 - 证据：10B 本组正文已核实，与已读交易／资金／运行控制关联已对照；旧实施、完整页面及全局关联未完成。讨论：未讨论。
 
+- 12C 灾备关联：12C 专项事实重建与本点常规“不自动认领”存在适用边界缺口，见 ACC-014／POR-041；保留两份原文，不自行以灾备描述覆盖普通对账规则。
+
 #### ACC-011 通过只读账户通道查询事实并控制失败重试
 
 用途：在获取账户、订单和成交证据时区分短暂故障与认证失败。
@@ -136,6 +138,17 @@
 - 证据：10B 本组正文已核实，与已读交易／资金／运行控制关联已对照；旧实施、完整页面及全局关联未完成。讨论：未讨论。
 
 - 旧实施补核：[15M](../../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) §254–257（L4018–4113）继续使用 PASS/FAIL/INDETERMINATE；检查权限／控制／限制／Guard 与各事实来源，预检本身不产生交易所副作用，不能把全部通过视作 arm 或 enable 命令。
+
+### 灾后对账与丢失来源调查
+
+#### ACC-014 核对恢复点之后的交易所事实与本地缺口
+
+用途：在数据库回到过去而交易所未回退时，查清实际订单、成交和资产差异。
+
+- V1 来源：[12C](../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) §130–160/190–194/250/331–333，L1958–2367、L2703–2755、L3484–3499、L4616–4653。
+- 原文归属与关联：account 编排 PostRestoreReconciliationSession，trading 提供稳定订单／Fill 公共恢复契约，POR-041 处理仓位来源；COM-122–124 负责还原／验证／切换。
+- 原文性质与限制：V1 从 restorePoint 减安全 lookback 至当前对账时点查询账户余额、open/relevant orders、Fill/fee 与身份，分页／游标及重试有界。真实外部事实优先，但不改过去 StrategyDecision；缺失本地 Order 可按 12C 记录 POST_RESTORE_DISCOVERED 并以 EXCHANGE_RECONCILIATION 标来源，已知身份仅在安全可证时恢复 lineage，未知孤儿保持 unresolved/INDETERMINATE，不能绑任意仓位或伪造 Decision。Fill 幂等保留真实费／executedAt，receivedAt/recoveredAt 另存；已知未终态继续查询，不换新身份补单。未被完整跟踪的 open order／关键缺口阻 cutover。
+- 证据与差异：12C 是灾后专项；必要复查 10B L1783–1900（§99–105）确认普通对账 ACC-010 禁 synthetic Order/Position/Intent 认领。12C 允许来源可证的恢复事实但没有完整定义与 10B 的适用优先级／操作批准契约，不能把它直接视为已获准的自动认领例外。当前交易所历史可查跨度／Fill identity 合同也未实时验证。讨论：未讨论，无恢复执行或产品批准。
 
 ## C. 关系、差异与待核实项
 

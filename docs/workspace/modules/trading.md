@@ -133,6 +133,8 @@
 - 证据：本组原文已核实，Live／其他模式及全局关联仍未完成。讨论：未讨论。
 - Live 关联补核：[10C](../../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) §17–21（L422–497）要求稳定持久、命名空间唯一、适配当前长度字符限制的非秘密身份，格式只是建议；不能编码账户 ID／credentialRef／密钥。原文要求上线前查官方兼容性，本轮只核历史原文，未验证当前 Binance API。
 
+- 12C 灾备关联：[12C](../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) §157–160，L2321–2367。clientOrderId 须跨数据库还原抗碰撞，不能只用可回退的 DB sequence；UUID/ULID 类是建议，仍须交易所长度约束。恢复点后 ExecutionRequest 丢失须先对账，不能借生成新 ID 重发。
+
 #### TRD-013 提交后通知执行并防止重复经济动作
 
 用途：事件重复或进程恢复时，已接纳意图仍只有一条逻辑执行链。
@@ -240,6 +242,8 @@
 - 完整对账关联：[10B](../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) §53–56/79–105/120–129（L1032–1088、L1460–1900、L2152–2299）已核实，ACC-005–010 管编排／证据／覆盖／外部活动；导入走既有订单／Fill 管线，不形成第二套恢复或资金修正规则。
 
 - 有界确认补核：[15N](../../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) §114–141（L2220–2646）明确版本化 UnknownOrderConfirmationPolicy：次数、最短观察跨度、间隔、成交交叉核查／账户对账要求与 not-found 时效；证据全部满足才确认不存在。超龄仅升级告警／事故／限制，不能释放未知预留或伪造终态；确认不存在也不自动补下原意图。
+
+- 12C 灾备关联：[12C](../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) §130–156，L1958–2320。本地缺失事实的灾后发现／来源记录主归 ACC-014，仓位来源主归 POR-041；与普通 10B 不自动认领的适用差异保留，不在本点复制第二套导入／补单规则。
 
 #### TRD-023 按明确拒绝或取消结果恢复资金与仓位
 
@@ -611,6 +615,8 @@
 - 证据：15M 已全文，§137–148 本组已提取并与后续读到的控制／就绪／验收对照；15N 已全文对照执行／恢复边界；10F activation 与全局关系仍待核验。讨论：未讨论，无开发或启用授权。
 
 - 后续实施边界：[15N](../../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) §90–95/200/266–269/301–302（L1826–1938、L3489–3502、L4630–4671、L5243–5273）使最终 Guard 覆盖真实 placement 和 cancel，TESTNET 授权仅非生产环境，误载 production 必须启动失败。缺环境／绑定／凭据／守卫或必需健康不放行；M11 仅提供执行代码与受控 Testnet 验证，不包含正式 production ARM／Go-Live 授权，10F 仍待提取。
+
+- 12C 灾备关联：[12C](../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) §113–118/161–166/227–233，L1751–1835、L2368–2431、L3168–3256。RECOVERY_MODE 阻生产 submit/cancel，12C 的 DISARMED 与已有 canonical BLOCKED 按别名区别；PostRestoreExecutionBarrier 是还原流程屏障，VERIFIED/RELEASED 不自动 arm 或 enable。普通投产身份与状态适配仍待 10F，灾后不自动撤单。
 
 ## C. 关系与待核实项
 
