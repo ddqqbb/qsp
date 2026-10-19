@@ -150,6 +150,8 @@
 
 影响位置：[STATE](STATE.md)、[WORKFLOW](WORKFLOW.md)、[market](workspace/modules/market.md)及[AGENTS](../AGENTS.md)。
 
+执行结果记录时间：2026-10-19 21:56:30Z。GOV-006的market文档委托已完成，21点结论、旧缺口映射和未执行的实施验收见[market E节](workspace/modules/market.md#e-market委托收口当前结论与完成检查)；按约定停止，下一模块等待范围选择并恢复逐点审批。此为实际执行结果记录，不重标旧产品确认时间，不授予开发或新的推送权限。
+
 ## 后续记录规则
 
 新增重要决定须写 ID、修订、状态、问题和依据、决定及理由、替代方案/代价、影响位置、用户确认依据与生效范围。变更旧决定用新条目显式替代并保留历史；未经确认的提议先放 workspace。
