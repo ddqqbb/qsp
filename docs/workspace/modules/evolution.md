@@ -65,7 +65,7 @@
 - V1 来源：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §46–58/170/175–178/183–191，L914–1147、L3119–3132、L3184–3253、L3323–3468。
 - 原文归属与关联：evolution个人确认；COM-002明确命令、COM-026版本证据、COM-047操作来源。
 - 原文性质与限制：V1仅可信HUMAN actor可approve，AI、计划任务、研究完成回调或SYSTEM只能辅助评价／标失效，不能自动批准。批准绑定requestCoreHash、证据／政策／目标和expected Champion，旧批准不能用于未来请求。界面明确旧版本退役、目标成为Champion、仓位不迁移、Live不自动开启，必须显式点击；不是默认动作。推荐approve-and-execute本地事务，APPROVED可为短暂状态；原多人分权和未来多审批不继承，个人确认本身未被DIR-001排除，具体交互仍未讨论。
-- 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11A–E及本组必要共性关联已核，具体差异见C。讨论：未讨论。
+- 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11A–E及本组必要共性关联已核，具体差异见C。讨论：本点未整体确认；关联记录时间2026-10-23 19:50:38Z，[STR-007/r01](strategy.md#str-007--r01-确认记录)第03–04项已采用切换／回退须个人确认；具体证据、检查政策和执行方案未整体批准。
 - 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §62–76/177–180，L1457–1688、L3143–3246。HUMAN必须由可信服务端ActorContext解析，不可信客户端自报；系统只可评价／探测失效。旧M9/M10生产身份接入安排只保留历史来源，不能据此在个人新方案自动要求企业SSO/RBAC或放宽确认。界面分别呈现批准事实与切换事实。
 - 14H关联：[14H](../../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) §108–111，L1736–1782。研究继续Human Gate是独立范围，不可转换为本点正式晋升批准；研究界面COM-164明确说明。
 - 12A关联：[12A](../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §151–158，L2510–2612。请求与批准各留真实个人快照及exact request/evidence/gate hashes；12A虽列PROMOTION_EXECUTE为Human-only，§153明确允许10A批准后内部SYSTEM执行但必须保留Human治理批准和SYSTEM实际来源。这支持现有批准后原子执行分层，不把SYSTEM称批准者；单人可自请求自批准且不虚称两人，strict多人分离按DIR-001排除。
@@ -89,7 +89,7 @@
 - V1 来源：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §7–17/54–58/70–92/150–162，L199–387、L1054–1147、L1356–1771、L2803–3008。
 - 原文归属与关联：evolution协调批准／执行；strategy公共生命周期命令权威修改STR-007/008，不由evolution直写私有仓库。
 - 原文性质与限制：V1普通晋升只SHADOW→CHAMPION，旧Champion同时RETIRED；首次可无旧Champion，每strategy最多一位。锁策略范围并重读权威状态，同一事务保存批准／切换、pointer与revision+1、execution／审计／after-commit事件；失败整体不留半切换，失败审计在回滚外可靠记录。重复同命令或同请求返回既有成功，不重复revision／逻辑事件；并发不同目标只一个可依原expected成功。不能依赖Redis正确性或在事务调用交易所／AI／外部消息；成功事件不生成交易或自动启Live。缓存查询与已准入订单边界沿STR-008和TRD-004/009。
-- 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11A–E及本组必要共性关联已核，具体差异见C。讨论：未讨论。
+- 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11A–E及本组必要共性关联已核，具体差异见C。讨论：本点未整体确认；关联记录时间2026-10-23 19:50:38Z，[STR-VERSION-001](../../DECISIONS.md#str-version-001--r01正式版本切换与旧仓运行边界)承接已采用的检查后切换、旧版退役且不自动实盘、当次判断不换版与旧仓不迁移；事务／并发／失败实现仍未批准或验证。
 - 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §77–104/152–160，L1689–2101、L2767–2891。确认DB权威、策略范围锁及统一锁序、同事务pointer/status/revision和批准／执行／outbox；同请求重复返回既有成功，不同旧预期请求STALE。核心事务失败不可伪造成功审计，缓存失败不回滚已commit状态。
 - 10F关联：[10F](../../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) §88–94/176–186，L1405–1487、L2504–2648。Champion存在／晋升已执行不等于实盘上线许可；上线还核promotion lineage/hash/runtime及旧仓位来源exit可解析。LaunchAuthorization绑定Champion/revision，变化需新delta验收／授权；旧仓位继续originating策略，正式上线能力在COM-167–176。
 - 12P关联：[12P](../../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) §222–225/337–340，L3523–3574、L5242–5283。Champion ACTIVE不等Live enabled，切换使旧就绪context失效；已有Position保持origin，新上线完成不自动扩symbols/timeframes或再切Champion，盈利证据由原晋升链评价，不在12P重复评分。
@@ -120,8 +120,8 @@
 
 - V1 来源：[10A](../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) §102–119/173–174/182，L1905–2218、L3157–3183、L3305–3322。
 - 原文归属与关联：evolution专门Rollback用例；STR-007受控RETIRED→CHAMPION例外，STR-010及POR-016旧仓位继续归属。
-- 原文性质与限制：V1目标同Strategy、曾CHAMPION、当前不可变且定义／配置有效、runtime兼容，不能任意DRAFT或从未正式使用版本。独立RollbackRequest/Policy、新HUMAN批准与当前Champion修订核对，不复用旧批准、不伪造新晋升研究证据；原文允许无需重跑完整研究链，但必须保留历史、原证据如有、当前原因与兼容检查。原子当前→RETIRED、目标→CHAMPION并revision+1，失败不半切换；不强平、不迁仓、不重置资金／PnL／仓位计数，也不自动启停Live。原文对象例外不代表本轮用户已采用回退方案。
-- 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11A–E及本组必要共性关联已核，具体差异见C。讨论：未讨论。
+- 原文性质与限制：V1目标同Strategy、曾CHAMPION、当前不可变且定义／配置有效、runtime兼容，不能任意DRAFT或从未正式使用版本。独立RollbackRequest/Policy、新HUMAN批准与当前Champion修订核对，不复用旧批准、不伪造新晋升研究证据；原文允许无需重跑完整研究链，但必须保留历史、原证据如有、当前原因与兼容检查。原子当前→RETIRED、目标→CHAMPION并revision+1，失败不半切换；不强平、不迁仓、不重置资金／PnL／仓位计数，也不自动启停Live。原文对象例外不自动批准整个回退方案；本次局部产品确认见下方关联。
+- 证据：10A全文已提取，09B/15K及已读策略／交易主点已对照，15L已核，14H界面已核，11A–E及本组必要共性关联已核，具体差异见C。讨论：本点未整体确认；关联记录时间2026-10-23 19:50:38Z，[STR-007/r01](strategy.md#str-007--r01-确认记录)第04项已采用同策略曾正式使用旧版经兼容检查及新确认回退；[STR-010/r01](strategy.md#str-010--r01-确认记录)第07项旧仓仍按原版退出。完整Rollback政策与是否重跑研究链仍未采用。
 - 15L关联：[15L](../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) §135–151，L2522–2766。专门回退请求／新个人批准／expected修订、相同策略曾Champion与runtime兼容；同事务切换并保留全部历史，不复用批准或伪造新研究证据，不迁仓／平仓／重置资金。
 
 #### EVL-011 追溯晋升与回退的请求、依据和实际结果
