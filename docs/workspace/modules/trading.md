@@ -527,6 +527,8 @@
 - 原文性质与限制：V1 明确 ENABLED/EXIT_ONLY/DISABLED；ENABLED 只允许进入正常检查，EXIT_ONLY 禁开仓并允许合格平仓，DISABLED 禁止新的策略自动订单提交但继续事实接收、恢复、对账、估值与告警。收紧可立即执行，放宽需环境／账户／行情／通道／Champion／对账／未决单等目标相关证据；就绪自动变好不自动启用。缺 Champion 阻开仓，旧仓位仍按原版本退出。
 - 证据：10D 全文与 10C／14D 关联已核实；10E 已对应 POR-028–040；10B 已对应 ACC-001–013；15M/N、上线及共性必要关联已核；设计差异见C。讨论：未讨论。
 
+- 策略关联记录时间：2026-10-23 02:25:42Z；用户已采用[strategy STR-001/r04](strategy.md)（重要边界见[STR-STATE-001](../../DECISIONS.md#str-state-001--r01策略顶层状态与旧仓管理边界)）。Strategy.DISABLED收紧该策略的新开仓并继续原版本旧仓管理，不等同于本点LiveControl.DISABLED；旧仓退出仍受TRD-050／059所有适用限制。策略禁用不自动强平／撤单，已可能发送或迟到成交仍按事实恢复；策略启用不改LiveControl／Guard或资金。仅承接该已确认接口边界，本点、TRD-050／059的完整内部方案及并发实施均未获批或验证。
+
 - 启用预检：[10B](../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) §162–173/319（L2797–2973、L4848–4852）对应 ACC-013：未过期 PASS 且来源／Champion 修订仍适用才可启用；预检、就绪、操作意图与本稿 10D 限制层保持独立。
 - 14E关联：[14E](../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) §74–79/94–99/171–179，L1348–1419、L1606–1693、L2508–2604。界面只列ENABLED/DISABLED/UNKNOWN不足覆盖正式EXIT_ONLY，显示适配须保留。运行页提供正式收紧动作／Go-Live导航，Enable/Arm不能绕12P流程；UNKNOWN是观察不可确认，不改域控制态。Guard DISARMED按TRD-059 canonical BLOCKED别名处理。
 - 12A关联：[12A](../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) §95–104/147–150/159–165，L1688–1850、L2456–2509、L2613–2687。个人启用仍需业务就绪／验收／Guard，不因认证通过放行；禁Live也是正式Human动作，AI或研究自动化连降风险理由也不直接改生产控制。纯SYSTEM安全检测器按注册能力收紧是另外路径，见COM-054/TRD-052；IdP不可达不自动停Live，离线应急旁路未提供，不私加万能密码。
