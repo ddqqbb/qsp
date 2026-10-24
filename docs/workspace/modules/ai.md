@@ -61,6 +61,9 @@
 - 15O关联：[15O](../../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) §12–15/36–46/287/315–318，L613–710、L1091–1274、L5093–5110、L5679–5740。缺provider key/model/endpoint标UNAVAILABLE/NOT_CONFIGURED，不暗换公共模型；provider完全不可用也不影响核心、对账、恢复或晋升治理。凭据沿COM-055/057，raw prompt/response生产日志默认关闭，受控脱敏快照另存；可选真实provider smoke缺凭据为NOT RUN，不能冒充验证。
 - 12B关联：[12B](../../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) §65–67/93–95/159–168/187–192/413，L1089–1128、L1427–1458、L2203–2299、L2522–2595、L4852–4866。provider凭据profile可限定model，HTTPS／证书与timeout／redirect遵COM-187；baseURL由个人正式配置，不让AI/artifact选择或自动fetch外链。健康检查仅provider支持时轻量auth/model-list，不默认产生昂贵推理，产物来源记录不含key。
 
+- strategy关联（2026-10-24 18:56:09Z）：[STR-021/r01确认](strategy.md#str-021--r01-确认记录)当前不接入AI快照作为策略信号／买卖输入，包含预先冻结快照；独立AI研究、解释及建议未被取消。本条不批准AIR-005或AI模块完整方案，原文未来允许快照的线索仍保留为历史依据。
+
+
 ### 产物校验与运行控制
 
 #### AIR-006 校验结构化研究产物、事实主张和证据引用

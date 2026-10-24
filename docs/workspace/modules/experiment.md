@@ -106,6 +106,9 @@
 - 07B关联：[07B](../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) §1/10，L22–54、L288–331。正式RunPlan只纳入MATERIALIZED、VALID且关联不可变策略版本的候选；支持07A的回测前物化，没有补足14G可选新DRAFT命令契约，差异仍未裁决。
 - 15J关联：[15J](../../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) §8/48–52/294，L396–426、L1036–1118、L4394–4403。明确必须通过strategy公共API clone→DRAFT→类型化应用→完整验证/解析→freeze→CANDIDATE，禁止实验直接写状态。这里DRAFT是物化中间步骤，正式Backtest只用不可变版；仍未定义14G条件性独立新DRAFT动作，不能用中间态冒充已解决界面契约。04D未来overlay保存正式版本的时点差异继续留STR-013。
 
+- strategy关联（2026-10-24 18:56:09Z）：[STR-013/r01确认](strategy.md#str-013--r01-确认记录)已排除单次运行临时覆盖，改变配置须运行前形成冻结版本；实验批量候选不取消、不要求逐个手工操作。本条仅承接上游边界，不整体批准EXP-009；04D旧overlay与14G独立DRAFT原文差异保留，完整物化／复用及失败契约仍待讨论。
+
+
 #### EXP-010 在实验就绪前验证全部候选可运行条件
 
 用途：避免生成后才发现部分候选缺预热历史或输入未解析。
