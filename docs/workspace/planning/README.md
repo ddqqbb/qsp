@@ -5,20 +5,20 @@
 ## 来源与效力
 
 - 用户在初始化轮明确要求平铺本目录，采用七个目标模块，并把 experiment 的参数比较与滚动验证并入 backtest。该目录与合并方向已明确，不需要再次确认。
-- 用户补充提供2026-11-04产品总览及2026-11-03策略交接稿，r01接入时均全文读取。[PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)接入总览正文并准确调整七模块地图，保留来源版本、哈希和效力区别；Market r03后续确认单列增补，材料中的旧执行建议不代替当前授权。
+- 用户补充提供2026-11-04产品总览及2026-11-03策略交接稿，r01接入时均全文读取。[PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)接入总览正文并准确调整七模块地图，保留来源版本、哈希和效力区别；Market r03增补及r04局部后续修订均注明依据，材料中的旧执行建议不代替当前授权。
 - [旧模块稿](../README.md)和[旧共性稿](../COMMON-REVIEW.md)是对照来源，保留原稿与稳定编号；新规划不双向重写两份正文。旧确认、委托采用、新建议及未决分别标识。未被新总览覆盖的能力逐项判断，不自动删除或全部继承。
 - [DECISIONS](../../DECISIONS.md)保留重要决定及替代关系；旧稿中的历史待答以其最新修订为准。V1.0 仅作只读来源，V2.0 与业务代码不属于本轮写入范围。
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)，然后读 [COMMON](COMMON.md) 与 [Market 样稿](qsp-market.md)。审核重点是完整使用方案及Market第6节真实取舍，不按功能编号逐题审批。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
+先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)，然后读 [COMMON](COMMON.md) 与 [Market 样稿](qsp-market.md)。审核重点是方案落实及Market第6节跨模块待审依赖与实施边界，不按功能编号逐题审批。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
 | [README.md](README.md) | 已建立用途、来源关系、阅读顺序与进度入口 |
-| [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 总览及七模块依赖已接入；§8.6单列Market r03后续确认，其余效力不变 |
-| [COMMON.md](COMMON.md) | 已提取必要共性与协作边界，接续r03确认；未全量继承旧共性稿 |
-| [qsp-market.md](qsp-market.md) | r03：六部分、七类能力、三张流程图；A/B/C已落实，剩余产品取舍与实施细节分开，待整体独立审核；旧映射通过r02版本追溯 |
+| [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 总览及七模块依赖已接入；保留r03确认，r04就地修订缓存／重试／数据集相关口径，其余效力不变 |
+| [COMMON.md](COMMON.md) | 已提取必要共性与协作边界，接续r04三项确认；未全量继承旧共性稿 |
+| [qsp-market.md](qsp-market.md) | r04局部修订：保留六部分、七类能力、三张流程图；三项选择已确认落实，跨模块依赖保留，文稿待独立审核；旧映射仍通过r02追溯 |
 | `qsp-strategy.md` | 未生成 |
 | `qsp-portfolio.md` | 未生成 |
 | `qsp-trading.md` | 未生成 |
@@ -28,4 +28,4 @@
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本轮只落实Market r03及必要关联记录，自检并本地提交，不沿用r02的一次性推送授权，不自动整理其他模块。实际读取覆盖、未核对范围与审核停点见 [STATE](../../STATE.md)，不将旧稿历史全文阅读记录当成本轮全量核验。
+本轮只局部修订Market r04及必要关联记录，自检并本地提交，不沿用上一轮一次性推送授权，不自动整理其他模块。实际读取覆盖、未核对范围与审核停点见 [STATE](../../STATE.md)，不将旧稿历史全文阅读记录当成本轮全量核验。
