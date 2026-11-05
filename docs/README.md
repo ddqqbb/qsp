@@ -4,7 +4,8 @@ QSP 面向个人本地实际使用，当前在 `ddqqbb/qsp` 的 `docs/replan` �
 
 | 入口 | 职责 |
 | --- | --- |
-| [workspace](workspace/README.md) | 模块与共性能力地图、功能树、逐点讨论入口 |
+| [planning](workspace/planning/README.md) | 本轮新规划入口；七模块方向已记录，新总览接入与 Market 样稿尚待原文 |
+| [workspace](workspace/README.md) | 旧模块与共性能力地图、功能树及对照来源 |
 | [INVENTORY](workspace/INVENTORY.md) | V1 迁移映射、原哈希、历史阅读事实、本轮提取核验覆盖 |
 | [V1.0](V1.0/README.md) | 只读历史依据；旧实施命令不构成授权 |
 | [V2.0](V2.0/README.md) | 保持现有入口，本轮不写业务规格 |

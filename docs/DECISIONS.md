@@ -530,6 +530,20 @@
 
 影响：[AGENTS](../AGENTS.md)、[WORKFLOW](WORKFLOW.md)、[STATE](STATE.md)和[trading整体使用方案r01](workspace/modules/trading.md#f-trading整体使用方案-r01待审阅)。本轮没有新增TRD功能编号或产品修订、没有批准候选；当前范围与最终停点只在STATE维护。
 
+<a id="plan-001"></a>
+
+## PLAN-001 / r01：新规划区与回测验证模块合并
+
+记录时间：2026-11-05 06:03:40Z（系统UTC记录时间，不代替用户精确确认时刻）。状态：用户明确指定目录与模块方向，并授权“新规划区初始化＋Market 模块样稿”的文档整理；样稿与其他业务取舍尚未获批。
+
+决定与依据：本轮用户要求在 `docs/workspace/planning/` 平铺 README、PRODUCT-OVERVIEW、COMMON，以及七个目标模块 market、strategy、portfolio、trading、account、backtest、shadow。原 backtest 与 experiment 在新规划中合为“回测与验证”，保留单次回测、参数比较、滚动验证，内部区分执行与编排；不生成 `qsp-experiment.md`，不删除两个旧模块稿。新模块地图中的八改七不改写此前八轮讨论主题的历史事实；旧 workspace 的 11 个讨论容器同样保留为来源。
+
+理由、影响与代价：将历史执行与验证编排放在同一模块说明，外部模块依赖集中指向 backtest，内部仍需维持执行／编排边界及 BKT／EXP 稳定编号来源。合并不自动继承旧两个模块的全部方案，不修改其他交易规则或补定未决。完整数据与结果契约尚需在对应模块获选后核对，不能仅凭文件归并宣称内部设计已完成。
+
+替代关系与本轮边界：本次明确授权在旧 workspace/modules 之外建立新规划正文，旧稿作为对照来源，不双向重写；这是本轮对既有材料位置规则的局部安排，不改造整套 WORKFLOW，不重建功能树或任务包。新总览的明确修订须记录替代关系，未决不得用旧默认补定；重要产品、资金、数据及旧决定变更集中呈现待审核。新总览正文当前未取得，不能声称已经接入或判定其具体业务冲突。
+
+影响位置：[新规划入口](workspace/planning/README.md)、[产品总览](workspace/planning/PRODUCT-OVERVIEW.md)、[共性边界](workspace/planning/COMMON.md)及必要导航；当前完成情况与精确接续只在 [STATE](STATE.md) 维护。本轮只做相关文档、检查和本地提交，不推送，不改 V1.0／V2.0、业务代码或 main，不自动进入下一模块；最终目标停在本轮样稿审核，不代表开发规格全部定稿。
+
 ## 后续记录规则
 
 新增重要决定须写 ID、修订、状态、问题和依据、决定及理由、替代方案/代价、影响位置、用户确认依据与生效范围。变更旧决定用新条目显式替代并保留历史；未经确认的提议先放 workspace。
