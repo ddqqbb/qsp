@@ -11,14 +11,14 @@
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)，然后读 [COMMON](COMMON.md) 与 [Market 样稿](qsp-market.md)。审核重点是Market职责收缩、普通获取两项替代及第5节协作／待实施边界，不按功能编号逐题审批。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
+先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)，然后读 [COMMON](COMMON.md) 与 [Market 样稿](qsp-market.md)。Market r05参考版本已完成文档层面独立复核并作为当前规划基线，准确提交及审核记录见STATE；本轮仅澄清重试对象、跨模块名称、审核状态并补一条实施检查场景，新增修改只经Codex文档自检。跨模块待决及第5节实施事项仍保留，不按功能编号逐题审批。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
 | [README.md](README.md) | 已建立用途、来源关系、阅读顺序与进度入口 |
 | [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 总览及七模块依赖已接入；r05就地对齐轻量接入、普通下载替代和实际依据主责，其余效力不变 |
 | [COMMON.md](COMMON.md) | 已提取必要共性，接续r05职责及保护边界；未全量继承旧共性稿 |
-| [qsp-market.md](qsp-market.md) | r05轻量重构：五部分、四组接入能力、一张流程图；取消普通下载精确续传和旧任务继承阻断，业务保护及跨模块待审保留；文稿待独立审核，旧映射通过r02追溯 |
+| [qsp-market.md](qsp-market.md) | r05作为当前规划基线，保留五部分、四组能力、一张流程图及两项普通取数替代；参考版本已独立文档复核，本次收尾已自检；跨模块待决和实施细节保留，旧映射通过r02追溯 |
 | `qsp-strategy.md` | 未生成 |
 | `qsp-portfolio.md` | 未生成 |
 | `qsp-trading.md` | 未生成 |
@@ -28,4 +28,4 @@
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本轮按已确认范围重构Market r05并修订必要关联记录，自检并本地提交，不沿用上一轮一次性推送授权，不自动整理其他模块。实际读取覆盖、未核对范围与审核停点见 [STATE](../../STATE.md)，不将旧稿历史全文阅读记录当成本轮全量核验。
+本轮仅对现有r05作收尾澄清及必要关联记录，自检并本地提交，不追加推送授权；不启动r06职责重构，不继续排版迭代或自动整理其他模块。实际读取覆盖、未核对范围与审核停点见 [STATE](../../STATE.md)，不将旧稿历史全文阅读记录当成本轮全量核验。
