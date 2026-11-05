@@ -11,14 +11,14 @@
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)，然后读 [COMMON](COMMON.md) 与 [Market 样稿](qsp-market.md)。审核重点是完整使用方案及末尾真实取舍，不按功能编号逐题审批。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
+先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)，然后读 [COMMON](COMMON.md) 与 [Market 样稿](qsp-market.md)。审核重点是完整使用方案及Market第6节真实取舍，不按功能编号逐题审批。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
 | [README.md](README.md) | 已建立用途、来源关系、阅读顺序与进度入口 |
 | [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 已接入新总览；明确要求／规划方案／待定／已替代保持区分，七模块及依赖已调整 |
 | [COMMON.md](COMMON.md) | 已提取本轮共性与协作边界，对照新旧差异；未全量继承旧共性稿 |
-| [qsp-market.md](qsp-market.md) | r01业务样稿已形成，六段正文＋21项旧功能处置；真实取舍待审核，非开发规格定稿 |
+| [qsp-market.md](qsp-market.md) | r02结构优化样稿：七部分、七组场景、三张流程图＋21项旧功能映射；原规则和待审效力不变，非开发规格定稿 |
 | `qsp-strategy.md` | 未生成 |
 | `qsp-portfolio.md` | 未生成 |
 | `qsp-trading.md` | 未生成 |
@@ -28,4 +28,4 @@
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本轮仅初始化与 Market 样稿工作，不自动整理其他模块。实际读取覆盖、未核对范围与接续缺口见 [STATE](../../STATE.md)，不沿用旧稿的历史全文阅读记录宣称本轮全量核验。
+本轮只优化 Market 样稿结构并按授权同步，不自动整理其他模块。实际读取覆盖、未核对范围与审核停点见 [STATE](../../STATE.md)，不沿用旧稿的历史全文阅读记录宣称本轮全量核验。
