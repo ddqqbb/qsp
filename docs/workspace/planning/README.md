@@ -11,15 +11,15 @@
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)，然后读 [COMMON](COMMON.md) 与 [Market 样稿](qsp-market.md)。Market r05参考版本已完成文档层面独立复核并作为当前规划基线，准确提交及审核记录见STATE；本轮仅优化全文阅读结构与Markdown排版，保留r05业务基线；本轮检查属于Codex文档自检，等待阅读体验与内容保真复核。跨模块待决及第5节实施事项仍保留，不按功能编号逐题审批。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
+先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)、[Market](qsp-market.md)及[Strategy r01](qsp-strategy.md)。用户已表示“Market模块先过了”，按当前规划阶段通过记录，r05继续作为当前Market规划基线；跨模块待决和实施细节仍保留，不等于开发规格完成或开发授权。Strategy r01现供整体方案审核，原确认、已纳入规划的方向与新推荐分开，不按功能编号逐题审批。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
 | [README.md](README.md) | 已建立用途、来源关系、阅读顺序与进度入口 |
 | [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 总览及七模块依赖已接入；r05就地对齐轻量接入、普通下载替代和实际依据主责，其余效力不变 |
 | [COMMON.md](COMMON.md) | 已提取必要共性，接续r05职责及保护边界；未全量继承旧共性稿 |
-| [qsp-market.md](qsp-market.md) | r05作为当前规划基线，保留五部分、四组能力、一张流程图及两项普通取数替代；参考版本已独立文档复核，本次排版重组待阅读体验与内容保真复核；跨模块待决和实施细节保留，旧映射通过r02追溯 |
-| `qsp-strategy.md` | 未生成 |
+| [qsp-market.md](qsp-market.md) | r05按当前规划阶段通过；正文不再收尾或优化，跨模块待决与实施细节保留；独立复核及后续记录见STATE |
+| [qsp-strategy.md](qsp-strategy.md) | r01完整方案样稿已形成；覆盖方案管理、组件与组合、买入机会、逐笔止盈及状态接续，真实差异集中待整体审核 |
 | `qsp-portfolio.md` | 未生成 |
 | `qsp-trading.md` | 未生成 |
 | `qsp-account.md` | 未生成 |
@@ -28,4 +28,4 @@
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本轮仅调整现有r05的全文阅读结构、Markdown排版及必要入口记录，自检并本地提交，不追加推送授权；不改变业务规则或待审状态，不启动r06职责重构或自动整理其他模块。实际读取覆盖、未核对范围与审核停点见 [STATE](../../STATE.md)，不将旧稿历史全文阅读记录当成本轮全量核验。
+本轮新增Strategy r01，仅接续本入口和STATE；Market通过状态并入记录，不改Market正文、总览、COMMON、DECISIONS或旧稿。范围内对照、自检后本地提交，本轮未授权推送，不进入其他模块或开发。实际读取覆盖、未核对范围与“Strategy r01整体方案待审核”停点见 [STATE](../../STATE.md)。
