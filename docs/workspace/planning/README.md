@@ -11,11 +11,13 @@
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)；本批主读 [Trading r02](qsp-trading.md)和[Account r02](qsp-account.md)，其中[联合方案及剩余依赖](qsp-trading.md#review)只在Trading集中维护。Market、Strategy及Portfolio作为输入基线，不重开业务优化。
+先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)；本批主读 [Backtest r01](qsp-backtest.md)和[Shadow r01](qsp-shadow.md)。共同模拟模型及唯一[联合待审摘要](qsp-backtest.md#review)在Backtest维护，Shadow引用；Market r05、Strategy r04、Portfolio r03、Trading r02和Account r02作为输入基线，不重开业务优化。
 
-用户本批指令接续的既往独立审核事实：辅助审核窗口已对`84bf08ba7eddd698aa1dda4d6497828be52729a7`（Portfolio内容提交`1f7747aa8203472acdca56192b3e128b9d6e2f7b`）完成Portfolio r03文档收尾复核；稳定结算、真实更正、资源竞争、尾差和操作说明已落实，未发现阻断当前规划收口的问题。Portfolio r03作为后续联合规划输入，未覆盖的跨模块产品事项及实施验证继续保留。这不是Codex本轮自检、财务代码验收、全部V2规格完成或开发批准。
+用户本批指令接续的既往审核事实：辅助审核窗口对`f68583ebd0164b0147d05b6b48874f1e45dafe02`完成Trading＋Account r02独立差异复核。已认可方案及份额互斥、读存／核清分离两处衔接均已落实，未发现阻断当前规划收口的问题，两份r02作为后续规划基线。实际接入、实施与运行验证仍未完成。这是此前已发生的文档复核，不是Codex本轮再次独立审核，不扩大为全部开发规格、交易所适配或开发授权。
 
-本目录不建立 `modules/` 子目录，不预建未选模块空文件。r01样稿已完成并同步；依本轮附件，用户在联合审阅、推荐及两处澄清后表示“你以上所说我基本同意，继续下一步。”本轮按[PLAN-011](../../DECISIONS.md#plan-011)落实实际列明方案及代价，不伪称逐题答复、所有参数获批或r02独立差异复核已通过。
+Portfolio既往收尾复核继续有效：辅助审核窗口已对`84bf08ba7eddd698aa1dda4d6497828be52729a7`（内容提交`1f7747aa8203472acdca56192b3e128b9d6e2f7b`）完成r03文档复核，稳定结算、真实更正、资源竞争、尾差及操作说明已落实，未发现阻断当时规划收口的问题；未覆盖产品事项和实施验证仍保留。
+
+本目录不建立 `modules/` 子目录，不预建空模块。用户提供《QSP 第二联合批次：Backtest＋Shadow r01整体规划》并要求“按要求处理”；其“好，接受建议，继续”及本次授权覆盖样稿、集中推荐、范围内文档、自检、提交和直接同步，不批准未呈现的模型、参数或新产品取舍。两份r01正文同时包含来源、业务流程、异常、复杂度、协作和场景推演；新推荐仍待联合审核，已定内容不重新出题。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
@@ -25,11 +27,11 @@
 | [qsp-market.md](qsp-market.md) | r05按当前规划阶段通过，正文不改；相关峰值及持仓事项由Strategy r02在明确范围内承接，其他待决与实施细节保留 |
 | [qsp-strategy.md](qsp-strategy.md) | r04基线及上轮最小协作修正保留，本轮不改正文 |
 | [qsp-portfolio.md](qsp-portfolio.md) | r03既往文档收尾复核已接续，作为本批输入；本轮不改文件 |
-| [qsp-trading.md](qsp-trading.md) | r02已采用方案、份额互斥及16类文档场景推演，等待独立差异复核 |
-| [qsp-account.md](qsp-account.md) | r02已采用账户方案，区分可靠读存与业务核清进度，等待独立差异复核 |
-| `qsp-backtest.md` | 未生成；目标为“回测与验证”，含原 experiment 能力 |
-| `qsp-shadow.md` | 未生成 |
+| [qsp-trading.md](qsp-trading.md) | r02既往独立差异复核已接续，作为后续基线；仅更新审核状态，业务正文不改 |
+| [qsp-account.md](qsp-account.md) | r02既往独立差异复核已接续，读存／核清分离保持；仅更新审核状态，业务正文不改 |
+| [qsp-backtest.md](qsp-backtest.md) | r01完整样稿：数据集、单次、参数批次、滚动、结果／恢复，共同模拟模型及唯一联合待审摘要 |
+| [qsp-shadow.md](qsp-shadow.md) | r01完整样稿：一个实时模拟、独立观察／账目、停买／暂停／停止／终止、恢复和受控策略应用 |
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本批依[GOV-008](../../DECISIONS.md#gov-008)授权完成文档自检、本地提交后直接同步origin/docs/replan并回读，无需再次请求同步许可；实际提交与回读结果见Git核验和回执，不在STATE追写自身SHA。产品认可依据为本轮明确回复及PLAN-011，不能由同步反推更多批准。当前任务及最终停点只在[STATE](../../STATE.md)维护；不继续Backtest＋Shadow，不开发，不建联合超级文档、审计包或新审批体系。
+本批依[GOV-008](../../DECISIONS.md#gov-008)及本次附件明确授权，自检、本地提交后直接正常同步origin/docs/replan并固定实际远端HEAD回读；无需再次请求同步许可。实际提交与回读结果见Git核验和回执，不在STATE追写自身SHA。保存、同步、Codex自检、既往独立审核及新产品批准分别记录；本批不向DECISIONS写入候选已采用。当前任务及最终停点只在[STATE](../../STATE.md)维护；不自动进入七模块全局复核、正式V2手册或开发，不建联合超级文档、审计包或新审批体系。
