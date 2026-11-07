@@ -11,16 +11,16 @@
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)、[Market](qsp-market.md)、[Strategy r04](qsp-strategy.md)及本轮[Portfolio r02](qsp-portfolio.md)。Market规划基线及Strategy r04首版范围落实与一致性复核通过的历史事实不变；本轮附件记载的Portfolio r01独立复核与本轮r02文稿自检分开，r02仍待独立审核。PLAN-006—009效力及未覆盖事项保留，不等于全部规格或开发授权。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
+先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)、[Market](qsp-market.md)、[Strategy r04](qsp-strategy.md)及本轮[Portfolio r03](qsp-portfolio.md)。Market及Strategy既往复核事实不变；附件提供的Portfolio r02文档落实与一致性复核事实、本轮r03自检和待独立审核状态分开，见STATE。PLAN-009取消复投等取舍保留，PLAN-010仅补本轮结算边界与验证／信息要求，不等于全部规格或开发授权。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
 | [README.md](README.md) | 已建立用途、来源关系、阅读顺序与进度入口 |
-| [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 七模块、Market及Strategy方向保留；原位同步Portfolio r02本金周转、盈利留存、当前权益、首版裁剪及切换／锁定边界 |
-| [COMMON.md](COMMON.md) | 必要接续Portfolio资金、估值与锁定协作，其余共同保护保留；未全量继承旧共性稿 |
+| [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 保留既有方向；r03仅同步稳定结算及真实更正边界，不恢复复投 |
+| [COMMON.md](COMMON.md) | r03仅补结算与更正协作，其余共同保护保留；未全量继承旧共性稿 |
 | [qsp-market.md](qsp-market.md) | r05按当前规划阶段通过，正文不改；相关峰值及持仓事项由Strategy r02在明确范围内承接，其他待决与实施细节保留 |
-| [qsp-strategy.md](qsp-strategy.md) | r04基线不变，仅删除运行设置中复投的现行协作引用；信号、组合、机会、退出及状态设计不改 |
-| [qsp-portfolio.md](qsp-portfolio.md) | r02按PLAN-009落实A—F，利润复投退出当前范围，本金周转与盈利留存明确；本轮文稿自检完成，待独立审核 |
+| [qsp-strategy.md](qsp-strategy.md) | r04基线及上轮最小协作修正保留，本轮不改正文 |
+| [qsp-portfolio.md](qsp-portfolio.md) | r03保留r02八部分及PLAN-009取舍；补结算单位、真实更正、资源／尾差验证和操作说明，自检完成，待独立审核 |
 | `qsp-trading.md` | 未生成 |
 | `qsp-account.md` | 未生成 |
 | `qsp-backtest.md` | 未生成；目标为“回测与验证”，含原 experiment 能力 |
@@ -28,4 +28,4 @@
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本轮原位形成Portfolio r02，同步必要总览、COMMON、DECISIONS、本入口及STATE，Strategy仅一处最小关联修正。旧Portfolio只定向核对被替代的风险、估值、交接、深度持有及调整恢复确认，不重审41项或恢复逐点审批。整理阶段仅自检与本地提交；另行同步授权及实际状态统一见[STATE](../../STATE.md)和Git核验，旧同步许可不延续。停止在r02独立审核，不进入Trading或开发，不另开纯排版收尾任务。
+本轮仅局部补全Portfolio r03，并更新决定、状态及必要关联口径；不重审旧41项或其他模块，不恢复逐点审批。整理阶段仅自检与本地提交；另行同步授权及实际状态统一见[STATE](../../STATE.md)和Git核验，旧同步许可不延续。停止在r03独立审核，不进入Trading或开发，不另开纯排版收尾任务。
