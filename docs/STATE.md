@@ -1,6 +1,6 @@
 # QSP 当前状态
 
-记录时间：2026-11-07 09:41:14Z（系统UTC记录时间，不代替用户精确指令时刻）。
+记录时间：2026-11-07 09:52:08Z（系统UTC记录时间，不代替用户精确指令时刻）。
 
 > 历史补充（2026-10-26 00:55:31Z，系统UTC记录时间）：market 当时新增待复议议题：行情按需获取与存储方式。用户当时正在考虑减少普通行情长期落库和维护负担，尚未决定是否及如何调整。独立备忘原文件为`workspace/reconsiderations/market-data-access-and-storage.md`（现已按用户要求删除；此处仅保留曾建立该文件的历史事实）。当时的原确认和上一轮文档收口事实保留，未被替代。
 >
@@ -19,7 +19,8 @@
 - DOCS_ONLY；仓库 `/home/pt-asky/ai/qsp`，origin为`git@github.com:ddqqbb/qsp.git`，工作分支`docs/replan`。用户本轮选择Portfolio整模块对照与r01样稿，按资金授权、买入占用、实际成交、持仓、卖出回款和资金复用组织完整方案，不恢复逐功能点审批。
 - **历史审核事实，依本轮用户指令记录：**“Strategy r04 本轮首版范围落实与一致性复核通过，可作为后续模块规划输入；跨模块未决与实施细节继续保留。”对应本轮起点`a520d1783ea60b2ab577cc73cb89ef1a078d466e`中的r04正文。此为用户提供的已发生复核结论，不是本轮Codex再次独立审核；不代表全部产品取舍最终批准、V2规格完成或开发授权。Market已通过的规划基线不变，两份正文均不改。
 - 本轮新增[Portfolio r01](workspace/planning/qsp-portfolio.md)，仅必要更新planning/README及本STATE。已确认规则沿用，C5／C7等方向保留原认可程度，新建议留在Portfolio；总览、COMMON及DECISIONS无需改动，不新增产品决定。
-- 只完成文档对照、自检和必要本地提交；**本轮无推送授权**，不沿用Strategy或Market的旧同步许可。不改其他模块正文、旧modules、COMMON-REVIEW、INVENTORY、V1.0／V2.0、代码／配置／实际数据、AGENTS、WORKFLOW及main；不操作实际账户、订单、持仓或数据库，不建平台、审计包、任务包或空模块。
+- Portfolio整理轮只完成文档对照、自检和必要本地提交，当时无推送授权；下条本次明确同步指令单独授权，不沿用Strategy或Market的旧同步许可。不改其他模块正文、旧modules、COMMON-REVIEW、INVENTORY、V1.0／V2.0、代码／配置／实际数据、AGENTS、WORKFLOW及main；不操作实际账户、订单、持仓或数据库，不建平台、审计包、任务包或空模块。
+- **本次同步授权（2026-11-07 09:52:08Z，系统UTC记录时间）**：用户明确要求“好，同步到github”。仅同步Portfolio r01提交`3148da353d56d0d1e7492ec734cd20dee5bfa721`及本条STATE接续记录，不改产品正文。起点工作区／暂存区干净，仅该1个未推送提交；实际GitHub docs/replan仍为`a520d1783ea60b2ab577cc73cb89ef1a078d466e`，main仍为`65506f5076deb305ad99a45ed2850a44007681ea`。按WORKFLOW核验累计三份文档，fetch比较远端后，仅正常推送origin/docs/replan并按实际远端提交逐份回读。完成即停止；Portfolio r01仍待整体审核，不扩大产品批准、其他模块或开发授权。实际结果以Git核验及本轮回执为准，不追写自身SHA。
 - 未知改动、提交或分叉影响本轮时先核实，不覆盖、reset、clean、自动stash或强推。实际提交与远端状态以Git核验及回执为准，不追写本STATE自身SHA。
 
 ## 当前方案、剩余事项与停点
