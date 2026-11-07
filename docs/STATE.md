@@ -1,6 +1,6 @@
 # QSP 当前状态
 
-记录时间：2026-11-07 12:53:06Z（系统UTC记录时间，不代替用户精确指令时刻）。
+记录时间：2026-11-07 13:44:51Z（系统UTC记录时间，不代替用户精确指令时刻）。
 
 > 历史补充（2026-10-26 00:55:31Z，系统UTC记录时间）：market 当时新增待复议议题：行情按需获取与存储方式。用户当时正在考虑减少普通行情长期落库和维护负担，尚未决定是否及如何调整。独立备忘原文件为`workspace/reconsiderations/market-data-access-and-storage.md`（现已按用户要求删除；此处仅保留曾建立该文件的历史事实）。当时的原确认和上一轮文档收口事实保留，未被替代。
 >
@@ -16,17 +16,40 @@
 
 ## 当前范围与授权
 
+- DOCS_ONLY；仓库`/home/pt-asky/ai/qsp`，origin为`git@github.com:ddqqbb/qsp.git`，工作分支`docs/replan`。依用户《QSP Trading＋Account r02：联合方案收敛与两处衔接补全》及“按要求处理”，在原文件完成两份r02、必要关联及本轮记录，不进入Backtest＋Shadow或开发。
+- **认可依据与边界：**r01已形成并同步至`e2dae33326333a90816e04a0ebecac8eff2154e2`。依本轮附件，用户在联合审阅、推荐及两处澄清后表示“你以上所说我基本同意，继续下一步。”本轮按[PLAN-011](DECISIONS.md#plan-011)落实实际列明方案及代价；不当作逐功能答复、所有参数／未呈现异常获批，不声称取得其他窗口完整审核报告。r02独立差异复核尚待进行。
+- **本批明确直接同步授权：**完成获准文档、自检与本地提交后，核实累计待推来源和范围，fetch比较实际远端，无未知变化或分叉才正常推送origin/docs/replan，并固定实际远端HEAD回读变更文件。沿GOV-008及WORKFLOW，不再请求第二次同步指令，不在STATE追写自身SHA或自证同步。
+- 实际仅修改Trading、Account、PRODUCT-OVERVIEW、COMMON、planning/README、DECISIONS、STATE七文。Strategy／Portfolio现行必要份额规则已足够承接，本轮不需改文；Market、其他模块、旧modules、COMMON-REVIEW、INVENTORY、V1／V2、AGENTS、WORKFLOW、业务代码／配置／实际数据和main不改。不新增任务包、审计包、副本或空模块；主端写入、辅助只读，旧委托不延续。
+
+## 当前方案、剩余依赖与停止位置
+
+- [Trading r02](workspace/planning/qsp-trading.md)与[Account r02](workspace/planning/qsp-account.md)落实已基本认可的订单、费用、专用用途、个人凭据、人工冲突与低价提醒、合并启动／恢复、局部差异保护、必要证据保存和真实更正协作。唯一摘要见[Trading §9](workspace/planning/qsp-trading.md#review)；5%为已选且未校准设计值，实际账户及工程未验。
+- 两处衔接：Trading §2.3把旧TRD-010互斥范围调整到已有管理份额，同逻辑买入A／B可分别检查，真实数量排他及账户聚合保护不变；Account §4.1区分可靠读取保存与业务核清，已存未决不挡后续可靠读存，失败页留缺口，结算／资源／恢复保护不减。当前口径同步总览、COMMON和新决定，原历史不倒改。
+- **真正剩余产品依赖：**Backtest／Shadow具体模型及现有规则未涵盖的新归属、补偿、恢复路径须在具体范围被选后说明影响；本轮不扩设计。当前缺证按影响保持未决与保护，不保证本人必能修复，不重开已列方案选择。
+- **实施验证：**实际身份、权限、费用设置／买入A，执行报价、过滤器、STP与条件取消；成交作用域／经济顺序、份额排他及账户聚合量、读存覆盖与业务未决持久一致性、预占移交、并发／重启、更正一次生效及5%校准。普通字段／接口／分页／退避／存储组织按已定边界细化，不新增其他默认值或逐字段审批；改变产品风险、结果或操作仍须集中说明。
+- **最终停止位置：完成本批自检、提交、同步及固定远端回读后，Trading＋Account r02联合收敛稿已形成并同步；本轮认可方案及两处衔接已落实，等待独立差异复核。** 实际同步成功由Git与回读回执确认，不用本文件自证；不继续Backtest＋Shadow，不启动开发，不把文稿／同步当全部规格、接入或运行验收。
+
+## r02现场、读取与自检边界
+
+- 起点工作区／暂存区干净，无未推送提交、Git锁或合并／rebase操作，仅当前worktree；HEAD、跟踪分支和实际origin/docs/replan均为`e2dae33326333a90816e04a0ebecac8eff2154e2`。main及实际远端main仍为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验，没有回退或覆盖r01成果。
+- 主端与只读辅助合计读取本轮附件、AGENTS、docs入口／WORKFLOW、STATE当前及必要历史、两份r01及r02全文、planning入口、COMMON全文；总览定向核执行／费用／账户／恢复／未决，DECISIONS核相关授权及PLAN-009—010。旧Trading只定向核TRD-010来源与认可效力，Strategy §6.4及Portfolio §4.2核既有份额交接。未重读全部旧模块、V1／V2或此前独立审核完整报告，不把历史或截断输出算本轮全文。
+- 2026-11-07 13:36 UTC只读辅助定向复核币安官方ONLY_NEW、EXPIRE_TAKER、LIMIT IOC／GTC及费用资料，未发现改变本轮结论的新事实；订单页抓取超时用官方GitHub同源原文核验。完整来源表是r01既有记录，本轮不冒称全量重读。未读真实密钥、调用私人接口、试单或资金操作。
+- 完成Trading第10节16类文档场景推演，覆盖附件12类要求及预占、锁定、恢复、模拟隔离。两名只读辅助复核两稿及交接，没有发现阻断本轮收敛的实质遗漏；这是Codex本批自检，不是待进行的独立差异审核。
+- 七文允许路径、305处本地链接／锚点、43张表格列数、2处围栏及16类场景数量检查通过；git diff --check通过。DECISIONS原历史逐字保留，仅新增PLAN-011；STATE原记录仅标历史标题，正文保留。WORKFLOW、AGENTS、Market、Strategy、Portfolio及其他禁止路径未改，main不变；未宣称页面视觉验收。文档场景不等于接口、财务代码、数据库并发、真实订单、性能或故障运行测试。Portfolio r03既往收尾复核、Market r05及Strategy r04规划基线保持。
+
+## Trading＋Account r01范围与授权（历史事实）
+
 - DOCS_ONLY；仓库`/home/pt-asky/ai/qsp`，origin为`git@github.com:ddqqbb/qsp.git`，工作分支`docs/replan`。依用户提供的《QSP 第一联合批次：Portfolio收尾，Trading＋Account整体规划》及“按要求处理一下”，完成Portfolio审核状态接续、Trading＋Account联合调查和两份r01完整样稿／集中推荐。后续Backtest＋Shadow、七模块复核只记录用户接受的推进次序，本批不启动。
 - **本批已明确提前授权同步：**附件载明“本批完成自检与本地提交后，直接同步origin/docs/replan并回读核验，不再等待用户另发同步指令”。因此本批获准文档完成后直接提交、正常推送和固定实际远端HEAD回读；不是引用口令或沿用前批许可，不夹带无关成果。具体提交及实际同步状态以Git核验和回执为准，不追写STATE自身SHA。
 - **流程已采用，产品候选仍待审：**完整样稿与推荐一次准备，首次审核同时覆盖落实、完整性、复杂度和阅读体验，确认后集中修订，不逐功能审批。主端统一写入，辅助只读核对，见[GOV-008](DECISIONS.md#gov-008)和WORKFLOW；已结束的GOV-006／007不延续代决策。
 - 获准文件为新[Trading r01](workspace/planning/qsp-trading.md)、[Account r01](workspace/planning/qsp-account.md)、planning/README、本STATE，以及必要的WORKFLOW／DECISIONS流程记录、PRODUCT-OVERVIEW／COMMON入口和Portfolio页首／文末审核状态，共九文。Market／Strategy及Portfolio业务正文、其他模块、旧modules、COMMON-REVIEW、INVENTORY、V1／V2、AGENTS、代码／配置／真实数据和main不改。不建审计包、任务包、空模块或联合超级文档。
 
-## Portfolio当前规划基线
+## Portfolio输入基线的r01接续（历史事实）
 
 - **依本批用户指令接续的既往独立文档复核：**辅助审核窗口已对`84bf08ba7eddd698aa1dda4d6497828be52729a7`完成Portfolio r03收尾复核，内容提交为`1f7747aa8203472acdca56192b3e128b9d6e2f7b`。稳定结算、真实更正、资源竞争、尾差和操作说明已落实，未发现阻断当前规划收口的问题。Portfolio r03作为后续联合规划输入，未覆盖的跨模块产品事项及实施验证继续保留。
 - 以上不是Codex本轮自检，也不是财务代码验收、全部V2规格完成或开发获批；未重新取得此前独立审核完整会话／报告。只更新Portfolio页首／文末及planning入口的审核状态，业务正文保持。Market r05与Strategy r04基线不变，不追加优化轮次。
 
-## 当前样稿、待审及停止位置
+## Trading＋Account r01样稿与当时停点（历史事实）
 
 - 两份稿共同覆盖账户核验→有效候选→当前检查与预占→一次提交→订单／成交／费用→Portfolio稳定事实→停止、人工及恢复。Trading主定义执行、未知／撤单、费用与启停；Account主定义账户身份、外部事实、影响范围、核对与归属。联合摘要只在[Trading第9节](workspace/planning/qsp-trading.md#review)，Account引用，不重复维护共同结论。
 - 直接承接固定预算／足额本金／组容量、取消复投、买入A实际核验、自动逐笔净盈利与价格保护、人工限价可亏损、同笔预占复用、一次自动提交／未知先查、部分到账和整轮责任、批次不改经济分类、真实更正、锁定旧单与后续到账、直接切换和正常停止区别、实盘／模拟隔离。旧实际确认、GOV-007采用、E收口后修订及F待审分别列明；Account旧14项不伪称已批准。
@@ -34,7 +57,7 @@
 - 实施须验证当前接口身份／权限、费用及买入A、过滤器、时间／查询完整性、最终发送／条件取消、预占与一次经济效果、归属／排序／精度、必要持久保存及故障恢复。普通技术组织不逐字段请示；如改变风险、资金、保存／删除或体验须集中回访，不假称核心行为已经运行验证。
 - **停止位置：两份r01完整样稿及集中推荐已准备，按本批提前授权完成自检、提交、同步与回读后等待联合审核。** 不继续Backtest＋Shadow，不开发；保存、同步、独立审核与产品批准分别记录。同步完成事实由实际Git和回执确认，不用本文自证同步。
 
-## 本批现场、读取与自检边界
+## Trading＋Account r01现场、读取与自检（历史事实）
 
 - 起点工作区／暂存区干净，无未推送提交、Git锁、合并／rebase操作，仅当前worktree；HEAD与已跟踪origin/docs/replan均为`84bf08ba7eddd698aa1dda4d6497828be52729a7`。实际远端同SHA，main为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。检查了Portfolio内容及同步记录来源，没有回退到参考SHA或覆盖本地成果。
 - 主端与只读辅助合计读取附件、AGENTS、docs入口、WORKFLOW、STATE当前及必要历史、planning入口、COMMON全文、Portfolio全文、总览本批账户／执行／资金／恢复及全局边界；定向核对Market供数／恢复协作及Strategy候选、机会、卖出、锁定和切换。旧Trading读意图／订单／Live相关功能、D四批实际确认、E收口与F待审；旧Account全文14项。DECISIONS核对相关DIR／GOV／TRD／POR及PLAN-003—010；未把历史读取或截断内容算成本轮全文。
