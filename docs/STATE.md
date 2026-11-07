@@ -1,6 +1,6 @@
 # QSP 当前状态
 
-记录时间：2026-11-07 06:30:26Z（系统UTC记录时间，不代替用户精确指令时刻）。
+记录时间：2026-11-07 06:42:46Z（系统UTC记录时间，不代替用户精确指令时刻）。
 
 > 历史补充（2026-10-26 00:55:31Z，系统UTC记录时间）：market 当时新增待复议议题：行情按需获取与存储方式。用户当时正在考虑减少普通行情长期落库和维护负担，尚未决定是否及如何调整。独立备忘原文件为`workspace/reconsiderations/market-data-access-and-storage.md`（现已按用户要求删除；此处仅保留曾建立该文件的历史事实）。当时的原确认和上一轮文档收口事实保留，未被替代。
 >
@@ -18,7 +18,8 @@
 
 - DOCS_ONLY；仓库 `/home/pt-asky/ai/qsp`，origin为`git@github.com:ddqqbb/qsp.git`，工作分支`docs/replan`。本轮依《QSP Strategy r04：首版信号范围收敛》附件及用户“按要求处理”，原位更新Strategy及必要关联，不开发、不操作业务数据、不进入其他模块。
 - 附件载明用户对三个组件入选、其余14项参考及未使用通用能力不强制首版交付的整体推荐回复：“**好，接受建议，按你说的做，继续下一步。**”按[PLAN-008](DECISIONS.md#plan-008)落实该范围与代价，不重问三组件，不扩为盈利证明、全部技术参数或其他模块设计获批。首版指当前V2首个可运行版本，不是旧V1.0。
-- 仅改Strategy、PRODUCT-OVERVIEW、COMMON、planning/README、DECISIONS及本STATE六文档，完成必要检查和本地提交。**本轮没有推送授权**，下方r03等同步许可不延续；另行收到明确同步指令才按WORKFLOW核验推送。
+- r04整理轮仅改Strategy、PRODUCT-OVERVIEW、COMMON、planning/README、DECISIONS及本STATE六文档，完成必要检查和本地提交；整理轮未授权推送，下方r03等同步许可不延续。本次单独同步授权见下条。
+- **本次同步授权（2026-11-07 06:42:46Z，系统UTC记录时间）**：用户明确要求“好，同步到github”。仅同步r04提交`0bba0b8e1b83ea368578575a56c1d1d4d3f22643`及本条STATE授权记录，不改产品正文。起点工作区／暂存区干净，仅该1个未推送提交；实际GitHub docs/replan仍为`4801bb56f1a25886d63186c32a3fcd763182c624`，main仍为`65506f5076deb305ad99a45ed2850a44007681ea`。按WORKFLOW检查累计六份文档，fetch比较后仅正常推送origin/docs/replan，并按实际远端提交逐份回读。完成即停止；r04仍待整体审核，剩余事项保留，不扩大产品批准或开发授权。实际结果以Git核验及本次回执为准，不追写自身SHA。
 - Market当前规划阶段通过状态不变，正文不改；其他模块、旧modules、COMMON-REVIEW、INVENTORY、V1.0／V2.0、代码／配置／数据、AGENTS、WORKFLOW及main不改。不建组件目录、空实现、任务包或新平台。未知改动／提交／分叉影响本轮时先核实，不覆盖、reset、clean、自动stash或强推。
 
 ## 当前方案、剩余事项与停点
