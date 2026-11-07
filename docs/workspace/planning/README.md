@@ -11,21 +11,25 @@
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)、[Market](qsp-market.md)、[Strategy r04](qsp-strategy.md)及本轮[Portfolio r03](qsp-portfolio.md)。Market及Strategy既往复核事实不变；附件提供的Portfolio r02文档落实与一致性复核事实、本轮r03自检和待独立审核状态分开，见STATE。PLAN-009取消复投等取舍保留，PLAN-010仅补本轮结算边界与验证／信息要求，不等于全部规格或开发授权。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
+先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)；本批主读 [Trading r01](qsp-trading.md)和[Account r01](qsp-account.md)，其中[联合推荐摘要](qsp-trading.md#review)只在Trading集中维护。Market、Strategy及Portfolio作为输入基线，不重开业务优化。
+
+用户本批指令接续的既往独立审核事实：辅助审核窗口已对`84bf08ba7eddd698aa1dda4d6497828be52729a7`（Portfolio内容提交`1f7747aa8203472acdca56192b3e128b9d6e2f7b`）完成Portfolio r03文档收尾复核；稳定结算、真实更正、资源竞争、尾差和操作说明已落实，未发现阻断当前规划收口的问题。Portfolio r03作为后续联合规划输入，未覆盖的跨模块产品事项及实施验证继续保留。这不是Codex本轮自检、财务代码验收、全部V2规格完成或开发批准。
+
+本目录不建立 `modules/` 子目录，不预建未选模块空文件。新样稿完整不等于候选获批；首次联合审核同时看落实、完整性、复杂度和阅读体验，确认后集中修订。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
 | [README.md](README.md) | 已建立用途、来源关系、阅读顺序与进度入口 |
-| [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 保留既有方向；r03仅同步稳定结算及真实更正边界，不恢复复投 |
-| [COMMON.md](COMMON.md) | r03仅补结算与更正协作，其余共同保护保留；未全量继承旧共性稿 |
+| [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 已定产品方向保持，本批只增加联合稿入口，不把候选升级全局规则 |
+| [COMMON.md](COMMON.md) | 共同保护保持，仅增加联合主定义入口；未全量继承旧共性稿 |
 | [qsp-market.md](qsp-market.md) | r05按当前规划阶段通过，正文不改；相关峰值及持仓事项由Strategy r02在明确范围内承接，其他待决与实施细节保留 |
 | [qsp-strategy.md](qsp-strategy.md) | r04基线及上轮最小协作修正保留，本轮不改正文 |
-| [qsp-portfolio.md](qsp-portfolio.md) | r03保留r02八部分及PLAN-009取舍；补结算单位、真实更正、资源／尾差验证和操作说明，自检完成，待独立审核 |
-| `qsp-trading.md` | 未生成 |
-| `qsp-account.md` | 未生成 |
+| [qsp-portfolio.md](qsp-portfolio.md) | r03既往文档收尾复核已接续，作为本批输入；仅页首／文末状态更新，业务正文不改 |
+| [qsp-trading.md](qsp-trading.md) | r01完整执行样稿及唯一联合推荐、场景推演，等待联合审核 |
+| [qsp-account.md](qsp-account.md) | r01账户接入、事实、核对与外部归属样稿，引用联合推荐，等待联合审核 |
 | `qsp-backtest.md` | 未生成；目标为“回测与验证”，含原 experiment 能力 |
 | `qsp-shadow.md` | 未生成 |
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本轮仅局部补全Portfolio r03，并更新决定、状态及必要关联口径；不重审旧41项或其他模块，不恢复逐点审批。整理阶段仅自检与本地提交；另行同步授权及实际状态统一见[STATE](../../STATE.md)和Git核验，旧同步许可不延续。停止在r03独立审核，不进入Trading或开发，不另开纯排版收尾任务。
+本批依[GOV-008](../../DECISIONS.md#gov-008)授权完成文档自检、本地提交后直接同步origin/docs/replan并回读，无需再次请求同步许可；实际提交与回读结果见Git核验和回执，不在STATE追写自身SHA。同步不批准候选。当前任务及最终停点只在[STATE](../../STATE.md)维护；不继续Backtest＋Shadow，不开发，不建联合超级文档、审计包或新审批体系。

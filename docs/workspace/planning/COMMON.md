@@ -2,6 +2,8 @@
 
 r01共性整理；接续 [Market r03确认](../../DECISIONS.md#plan-003)及2026-11-05的 [r04三项确认](../../DECISIONS.md#plan-004)、[r05轻量方案](../../DECISIONS.md#plan-005)，并接续2026-11-06的 [Strategy r02收敛](../../DECISIONS.md#plan-006)及 [r03整体建议纳入规划](../../DECISIONS.md#plan-007)，再按2026-11-07的 [Strategy r04首版范围](../../DECISIONS.md#plan-008)收窄信号交付；同日 [Portfolio r02](../../DECISIONS.md#plan-009)补齐资金与锁定协作，不反写原来源日期。原整理从 [新总览](PRODUCT-OVERVIEW.md)、两份来源与必要旧记录提取；明确要求、C1—C8规划方案、旧兼容保障及待审差异分别表达，不复制旧 COMMON-REVIEW或批准全套共性平台。当前授权与停点见 [STATE](../../STATE.md)。
 
+本批[Trading r01](qsp-trading.md)与[Account r01](qsp-account.md)联合待审：执行／费用／启停主定义在Trading，账户事实／外部活动／核对证据在Account；[集中推荐](qsp-trading.md#review)不升级为本页现行共同规则。Portfolio r03既往收尾审核状态见STATE，业务边界保持。
+
 ## 产品与模块共同边界
 
 个人本地实际使用，减少不必要的操作和维护对象，完整考虑功能；多人角色、权限分工与组织协作已排除。个人必要确认、密钥保护、真实账户事实、资金／数据正确性、防重复与恢复仍保留。research、ai、evolution 当前不纳入，不是已经排定的下一阶段；旧稿保留为来源，不据此清理文件或外部成果。
