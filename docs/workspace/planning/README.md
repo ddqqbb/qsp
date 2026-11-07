@@ -11,7 +11,7 @@
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)、[Market](qsp-market.md)及[Strategy r04](qsp-strategy.md)。Market仍按当前规划阶段通过，r05为其规划基线，正文不改。Strategy保留[PLAN-006](../../DECISIONS.md#plan-006)的A—F及[PLAN-007](../../DECISIONS.md#plan-007)未收窄规则，按[PLAN-008](../../DECISIONS.md#plan-008)落实当前V2首版仅S01／S03／S08、其余14项参考。选择已接受，r04文稿等待整体审核，不等于全部规格或开发授权。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
+先读 [STATE](../../STATE.md) 和本页，再读 [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)、[Market](qsp-market.md)、[Strategy r04](qsp-strategy.md)及本轮[Portfolio r01](qsp-portfolio.md)。Market仍按当前规划阶段通过，r05为其规划基线。依本轮用户提供的历史审核事实，Strategy r04首版范围落实与一致性复核通过，可作为后续模块规划输入；PLAN-006／007／008效力及跨模块未决、实施细节保留，不等于全部规格或开发授权。两份模块正文均不改，审核状态以STATE接续。本目录不建立 `modules/` 子目录，不预建其他模块空文件。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
@@ -19,8 +19,8 @@
 | [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 总览及七模块依赖已接入；保留Market轻量边界及Strategy A—F，必要口径同步r04首版范围与操作边界，其余效力不变 |
 | [COMMON.md](COMMON.md) | 已提取必要共性，接续Market职责及Strategy r04首版范围、输入及实际提交边界；未全量继承旧共性稿 |
 | [qsp-market.md](qsp-market.md) | r05按当前规划阶段通过，正文不改；相关峰值及持仓事项由Strategy r02在明确范围内承接，其他待决与实施细节保留 |
-| [qsp-strategy.md](qsp-strategy.md) | r04首版信号范围收敛稿已形成；S01／S03／S08入选，14项仅参考；基础规则与交付范围分开，必要运行保护保留，等待整体审核 |
-| `qsp-portfolio.md` | 未生成 |
+| [qsp-strategy.md](qsp-strategy.md) | r04首版范围落实与一致性复核通过，可作后续规划输入；S01／S03／S08入选、14项仅参考不变，跨模块未决与实施细节保留 |
+| [qsp-portfolio.md](qsp-portfolio.md) | r01整模块样稿已形成；资金授权到回款复用的业务链、旧确认承接及真实差异集中说明，等待整体审核 |
 | `qsp-trading.md` | 未生成 |
 | `qsp-account.md` | 未生成 |
 | `qsp-backtest.md` | 未生成；目标为“回测与验证”，含原 experiment 能力 |
@@ -28,4 +28,4 @@
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本轮原位形成Strategy r04，仅更新总览、COMMON、本入口、DECISIONS及STATE等六份获准文档。首版指当前V2首个可运行版本，不是旧V1.0；仅落实三个组件及必要基础能力，不以通用四类全部完成作为当前收口前提。参考目录不承诺后续排期；已接受的范围选择与本轮文稿审核分开。自检后本地提交，本轮未授权推送，不进入其他模块或开发。实际读取、未核对范围及停点见[STATE](../../STATE.md)。
+本轮新增Portfolio r01，仅必要更新本入口与STATE。旧Portfolio整模块用于查漏与确认核对，不按旧编号重建正文或恢复逐点审批；新建议保留在样稿，不改写总览、COMMON或DECISIONS为已批准结论。Strategy r04历史复核事实并入STATE，与本轮Portfolio文档自检分开。自检后本地提交，本轮未授权推送，停止在Portfolio整体审核，不进入Trading或开发。实际读取、未核对范围及停点见[STATE](../../STATE.md)。
