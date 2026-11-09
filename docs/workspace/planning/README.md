@@ -5,38 +5,40 @@
 ## 来源与效力
 
 - 用户在初始化轮明确要求平铺本目录，采用七个目标模块，并把 experiment 的参数比较与滚动验证并入 backtest。该目录与合并方向已明确，不需要再次确认。
-- 用户补充提供2026-11-04产品总览及2026-11-03策略交接稿，r01接入时均全文读取。[PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)接入总览正文并准确调整七模块地图，保留来源版本、哈希和效力区别；Market轻量化、Strategy r02—r04及Portfolio r02收敛均注明后续依据，材料中的旧执行建议不代替当前授权。
+- 用户补充提供2026-11-04产品总览及2026-11-03策略交接稿，r01接入时均全文读取。[PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)接入总览正文并准确调整七模块地图，保留来源版本、哈希和效力区别；Market轻量化、Strategy r02—r05及Portfolio r02收敛均注明后续依据，材料中的旧执行建议不代替当前授权。
 - [旧模块稿](../README.md)和[旧共性稿](../COMMON-REVIEW.md)是对照来源，保留原稿与稳定编号；新规划不双向重写两份正文。旧确认、委托采用、新建议及未决分别标识。未被新总览覆盖的能力逐项判断，不自动删除或全部继承。
 - [DECISIONS](../../DECISIONS.md)保留重要决定及替代关系；旧稿中的历史待答以其最新修订为准。V1.0 仅作只读来源，V2.0 与业务代码不属于本轮写入范围。
 
 ## 阅读顺序与整理进度
 
-先读 [STATE](../../STATE.md) 和本页，再读 [七模块全局一致性审计报告](INTEGRATION-REVIEW.md)、[PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)及[COMMON](COMMON.md)，按报告定位七份模块正文。报告固定输入为`81fddf508b499b962302e4be03527c18b457f00f`：Market r05、Strategy r04、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。
+先读[STATE](../../STATE.md)和本页，再读[Strategy r05](qsp-strategy.md)、[PLAN-014](../../DECISIONS.md#plan-014)、[PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)及[COMMON](COMMON.md)，按需读关联模块。**当前七模块版本为Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。**
 
-本轮Codex联合审计未发现P0／P1阻断，登记8项P2：1项旧待定说明的效力接续，以及7组已定规则下的实施设计／验证，后者不是新增业务缺陷。18个联合场景、权威责任、证据和后续规格验证见报告；这不是Human最终验收或运行验证。旧模块中的“仍待关联／未定”按报告第3节及正式决定解释，不重开已确定的订单、费用、峰值或模拟选择。共同模拟模型仍只在[Backtest §3](qsp-backtest.md#model)主定义，审计报告不成为新业务权威。
+本轮首版独立指标收敛为EMA／SMA，并交付S01／S03／S08实际需要的直接计算；其余九类已确认指标保留产品设计与算法历史，暂缓首版代码、接口、配置界面和验收，不自动安排后续版本，清单见Strategy第3节。S01原合法EMA／SMA绑定及位置不缩小，S03不依赖ROC，S08按同根quote成交额；加权投票、AND／OR、三态、必要嵌套、六类机会控制和交易保护完整保留。按需计算、同轮持久依据共享、兼容回测输入复用及普通自动核查沿既有边界落实，不新增平台。本次r05及必要关联尚待独立差异复核。
 
-依本轮附件记录：用户已接受Backtest＋Shadow r03独立差异复核通过的结论，并明确同意本轮七模块全局审核。上述固定版本作为输入；只接续文档复核事实，不声称读到其他窗口完整审核报告，也不写成真实接口、数据库或交易运行验收。
+[七模块全局一致性审计报告](INTEGRATION-REVIEW.md)保持原状，其固定输入为`81fddf508b499b962302e4be03527c18b457f00f`（Strategy r04，其余模块版本同上），不覆盖本次r05交付修订。该次Codex联合审计未发现P0／P1阻断，登记8项P2：1项旧待定说明的效力接续，以及7组已定规则下的实施设计／验证，后者不是新增业务缺陷。18个联合场景、权威责任及后续规格验证见报告；历史结论不等于Human最终验收或运行验证。旧模块中的“仍待关联／未定”按报告第3节及正式决定解释，不重开已确定的订单、费用、峰值或模拟选择。共同模拟模型仍只在[Backtest §3](qsp-backtest.md#model)主定义，审计报告不成为新业务权威。
+
+此前全局审计指令已载明用户接受Backtest＋Shadow r03独立差异复核通过结论，并同意当时七模块全局审核；上述固定版本作为当时输入。只保留文档复核事实，不声称读到其他窗口完整审核报告，也不写成真实接口、数据库或交易运行验收。Portfolio／Trading页首的Strategy r04等来源标记保留其成稿历史，当前交付范围按PLAN-014及Strategy r05解释，不因此重写其资金或执行正文。
 
 此前指令已接续的既往审核事实：辅助审核窗口对`f68583ebd0164b0147d05b6b48874f1e45dafe02`完成Trading＋Account r02独立差异复核。已认可方案及份额互斥、读存／核清分离两处衔接均已落实，未发现阻断当时规划收口的问题，两份r02作为后续规划基线。实际接入、实施与运行验证仍未完成。这是此前已发生的文档复核，不是Codex本轮再次独立审核，不扩大为全部开发规格、交易所适配或开发授权。
 
 Portfolio既往收尾复核继续有效：辅助审核窗口已对`84bf08ba7eddd698aa1dda4d6497828be52729a7`（内容提交`1f7747aa8203472acdca56192b3e128b9d6e2f7b`）完成r03文档复核，稳定结算、真实更正、资源竞争、尾差及操作说明已落实，未发现阻断当时规划收口的问题；未覆盖产品事项和实施验证仍保留。
 
-本目录不建立 `modules/` 子目录，不预建空模块。此前按[PLAN-013](../../DECISIONS.md#plan-013)落实完整后续秒、close代理、IOC／GTC及真无成交／缺失／迟到区别，退出固定500ms和强制UTC评估相位；PLAN-012其他规则保持。此前r03落实／Codex自检、本轮附件载明的既往独立复核、本次全局审计分别记录，不倒改历史决定或扩大产品批准。
+本目录不建立 `modules/` 子目录，不预建空模块。此前按[PLAN-013](../../DECISIONS.md#plan-013)落实完整后续秒、close代理、IOC／GTC及真无成交／缺失／迟到区别，退出固定500ms和强制UTC评估相位；PLAN-012其他规则保持。此前r03落实／Codex自检、既往独立复核、固定版本全局审计和本次r05范围修订分别记录，不倒改历史决定或扩大产品批准。
 
 | 文件 | 当前整理情况 |
 | --- | --- |
 | [README.md](README.md) | 已建立用途、来源关系、阅读顺序与进度入口 |
-| [INTEGRATION-REVIEW.md](INTEGRATION-REVIEW.md) | 唯一七模块全局审计报告：完整业务链、18场景、P0／P1／P2及规格准备条件；等待独立Human Review |
-| [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 最小接续PLAN-013最终观察语义，原比较／操作保持，实际接入及实现仍待验证 |
-| [COMMON.md](COMMON.md) | 最小接续模拟输入、暂停待应用和异常终止隔离；既有费用／份额／账户边界保持 |
+| [INTEGRATION-REVIEW.md](INTEGRATION-REVIEW.md) | 固定原提交的历史全局审计报告，正文不改；不覆盖本次r05修订，既有待独立Human Review记录保留 |
+| [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 接续PLAN-014首版指标范围与必要流程优化；PLAN-013观察及原比较／操作保持 |
+| [COMMON.md](COMMON.md) | 接续r05按需计算、完整组合、输入复用及自动核查边界；既有费用／份额／恢复保护保持 |
 | [qsp-market.md](qsp-market.md) | r05按当前规划阶段通过，正文不改；相关峰值及持仓事项由Strategy r02在明确范围内承接，其他待决与实施细节保留 |
-| [qsp-strategy.md](qsp-strategy.md) | r04基线及上轮最小协作修正保留，本轮不改正文 |
+| [qsp-strategy.md](qsp-strategy.md) | r05原位收窄首版指标交付，九类已确认设计保留；三个信号、加权与六类机会控制不变，待独立差异复核 |
 | [qsp-portfolio.md](qsp-portfolio.md) | r03既往文档收尾复核已接续，作为本批输入；本轮不改文件 |
-| [qsp-trading.md](qsp-trading.md) | r02既往独立差异复核已接续；本批全文审计，不改正文 |
+| [qsp-trading.md](qsp-trading.md) | r02既往独立差异复核已接续；本批不改正文 |
 | [qsp-account.md](qsp-account.md) | r02既往独立差异复核已接续，读存／核清分离保持；本批不改文件 |
-| [qsp-backtest.md](qsp-backtest.md) | r03既往独立差异复核通过事实已接续；本批仅审核状态更新，完整后续秒模型及业务正文保持 |
-| [qsp-shadow.md](qsp-shadow.md) | r03既往独立差异复核通过事实已接续；本批仅审核状态更新，实时可知边界及操作正文保持 |
+| [qsp-backtest.md](qsp-backtest.md) | r03模型及既往审核事实保留；最小接续r05信号、候选范围和独立状态下的固定输入复用，参数比较与滚动验证保持 |
+| [qsp-shadow.md](qsp-shadow.md) | r03模型及既往审核事实保留；最小接续r05信号计算范围，实时可知边界及操作规则保持 |
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本批依[GOV-008](../../DECISIONS.md#gov-008)及本次全局审核附件明确授权，自检、本地提交后直接正常同步origin/docs/replan并固定实际远端HEAD回读；无需再次请求同步许可。实际提交与回读结果见Git核验和回执，不在STATE追写自身SHA。保存、同步、Codex自检、既往独立审核及产品批准分别记录；本批没有新产品取舍，不修改DECISIONS。当前任务及最终停点只在[STATE](../../STATE.md)维护；不自动修订业务规则、生成正式V2手册或启动开发，不新增业务模块、平台或审批体系。
+本批依[GOV-008](../../DECISIONS.md#gov-008)及Strategy r05明确指令，自检、本地提交后直接正常同步origin/docs/replan并固定实际远端HEAD回读；无需再次请求同步许可。实际提交与回读结果见Git核验和回执，不在STATE追写自身SHA。新交付范围记录于PLAN-014，PLAN-006—013原确认事实不改；保存、同步、Codex自检、既往独立审核及产品批准分别记录。当前任务及最终停点只在[STATE](../../STATE.md)维护；不自动启动新全局审计、生成正式V2手册或开发，不新增业务模块、平台或审批体系。
