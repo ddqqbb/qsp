@@ -1,14 +1,42 @@
 # QSP 当前状态
 
-记录时间：2026-11-09 10:47:11Z（系统UTC记录时间，不代替用户精确授权时刻）。
+记录时间：2026-11-09 11:48:28Z（系统UTC记录时间，不代替用户精确授权时刻）。
 
 ## 当前范围与授权
+
+- 本批为`DOCS_ONLY`，依用户《QSP｜V2编制前文档净化与权威来源收口》及“按要求处理一下”明确授权。仓库`/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支`docs/replan`；仅清理已失效措辞、引用与历史执行残留，固定后续V2有效输入，不改变七模块产品规则。
+- 实际修改docs/README、本STATE、planning/README、PRODUCT-OVERVIEW、COMMON、Market、Strategy、Portfolio、Trading及Account共十文。Account仅修正“当前未查询公开过滤器”的时态及既往核验／审核说明；Backtest、Shadow无需改动。DECISIONS、WORKFLOW、既有审计与排查报告、AGENTS、V1／V2、旧modules、INVENTORY、COMMON-REVIEW、代码／依赖／配置／私有数据及main保持。不新建清理报告、权威规则文件或PLAN。
+- 本批已授权自检、本地提交后直接正常同步origin/docs/replan：显式暂存获准路径，fetch比较实际远端，无未知变更／分叉才正常推送，再查询实际远端HEAD并按固定提交回读。不reset、clean、自动stash、rebase、强推或改写历史；不追写STATE自身SHA，实际同步结果以Git及回执为证。
+
+## 本批结果与停点
+
+- 固定输入`127a5cf51057cdfbc9e575ba9eff0d0189b1e0fd`；七模块版本仍为Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。净化不提升版本或宣称新的产品批准。
+- Market峰值／持仓接续、Strategy订单／费用／模拟、Portfolio正常费用／人工冲突／5%既定提醒及审核状态、Trading共同模拟模型的旧待选说明已接续当前主定义。实际账户费用、第三资产历史价值、经济顺序／归属、已占本金更正、精度／尾差及恢复验证继续保留；5%沿PLAN-011且尚未校准，没有新增默认。
+- [规划入口](workspace/planning/README.md#v2编制的有效输入边界)明确三层资料：现行总览／共性／模块主定义，正式决定与工程证据／验收，定向追溯的历史辅助材料。准确替代关系决定效力，不能按阅读顺序裁决或机械合并docs全库。旧首版排除项保持；STATE历史不变为新需求或授权。
+- 保留必要跨模块安全摘要，明确执行归Trading、核算归Portfolio、共同模拟模型归Backtest §3；没有增建账本、核对、管理或审批流程。旧审核事实按原版本保留；Strategy r05及关联原有待独立差异复核、本次等待Human差异复核分别记录，不互相冒充通过。
+- [IMPLEMENTATION-READINESS](workspace/planning/IMPLEMENTATION-READINESS.md)原文及15个未来案例、8组VERIFY_LATER保持；其DOC_CLEANUP和历史审计IR-001的旧措辞由本批修正，历史报告不追改。未发现需要改变有效业务行为或新增Human产品取舍的冲突；工程验证未因净化而完成。
+- **最终停点：QSP V2编制前文档净化完成，现行权威来源已收口，等待独立Human差异复核。** 不自动编制V2开发手册、创建开发任务、启动业务开发／交易或扩大为下一轮全局审计。
+
+## 本批现场与自检边界
+
+- 起点工作区及暂存区干净、无未推送成果、仅当前worktree，无进行中Git操作；HEAD、fetch后origin/docs/replan及实际远端均为固定输入，0／0无分叉。main及实际远端main只读核验为`65506f5076deb305ad99a45ed2850a44007681ea`。单次SSH方式核远端，未改配置或凭据。
+- 主端统一写入，三名辅助只读核对Market／Strategy、资金及共性、执行／账户与必要关联，并复核差异。读取附件、AGENTS、WORKFLOW、当前入口与状态、现行相关章节、PLAN-006—014的必要依据、排查§6及历史审计IR-001；未重复全库审计或以历史读取冒充本次覆盖。
+- 用户要求的14项集中差异检查通过；核对来源效力、首版范围、业务语义、历史／工程状态分离、15例和8组验证引用及版本。332处修改文件本地引用、111处指向修改文件的既有引用、十文件白名单及git diff --check通过；16组关键计算、组合、机会、退出、资金／真实更正、未知／撤单／恢复与历史段前后对照通过。Backtest／Shadow及只读材料保持，STATE旧正文除三个标题标历史外逐字保留；三名辅助交叉复核未发现剩余必修项。以上不作为独立Human Review，提交及固定回读以实际回执为证。
+- 本批没有新增公开行情验证、私人接口或账户操作，没有实施算法／订单／核算／模型／恢复代码。上轮公开样本只按其原时间与覆盖引用；实际账户、持久化、并发、费用、执行竞态及模型时序仍须后续授权验证。
+
+以下为历史记录；本次明确授权接续文档净化，不据此声称此前开发前排查或Strategy r05已完成独立Human Review。
+
+开发前可行性与返工风险排查历史记录：
+
+记录时间：2026-11-09 10:47:11Z（系统UTC记录时间，不代替用户精确授权时刻）。
+
+## 开发前排查范围与授权（历史事实）
 
 - 本批为`DOCS_ONLY + PUBLIC_READ_ONLY_VERIFICATION`，依用户《QSP｜开发前可行性与返工风险排查》明确授权。仓库`/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、工作分支`docs/replan`；先核验关键可行性，再等待独立Human Review，不启动V2手册、开发任务、业务代码或账户／交易操作。
 - 唯一新增[IMPLEMENTATION-READINESS](workspace/planning/IMPLEMENTATION-READINESS.md)，仅另改planning/README和本STATE。七模块、PRODUCT-OVERVIEW、COMMON、INTEGRATION-REVIEW、DECISIONS、AGENTS、WORKFLOW、V1／V2、旧modules、依赖／配置／数据及main保持。公开GET、短时行情订阅和临时解析获准；样本／脚本仅在仓库外，不提交、不持续采集，无私有接口或密钥读取。
 - 本批已明确授权自检、本地提交后直接正常同步origin/docs/replan：显式暂存三文件，fetch核无未知变更／分叉后正常推送，查询实际远端HEAD并固定回读。无需再次确认；不reset、clean、自动stash、强推或改写历史，不追写STATE自身SHA，实际同步以Git及回执为证。
 
-## 本批结果、剩余验证与停点
+## 开发前排查结果与当时停点（历史事实）
 
 - 固定输入`b4f3207f0de26ccdd76b0ddd823a96c4367531df`；七模块仍为Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。PLAN-014首版EMA／SMA、S01／S03／S08、完整AND／OR／加权与六类机会控制保持；九类指标仅保留已确认设计、不进入首版交付。
 - 报告登记**BLOCKER 0、VERIFY_LATER 8、DOC_CLEANUP 1、OPTIONAL 0**。最高返工风险是正式判断／逻辑意图／预占／原请求／成交／原结算的持久关联及一次经济效果；没有证据证明现行关键设计不可实施，也没有当前必须重选的产品问题。
@@ -17,7 +45,7 @@
 - 推荐依赖为数据／纯计算合同→稳定责任／资金与成交核算→共享模型下的隔离Backtest／Shadow及验证流程→另行授权的真实适配。旧待选措辞只在报告列位置与最小建议，不重新审批已选行为；不添加第二账本、扫描器或平台。
 - **最终停点：QSP开发前可行性与返工风险排查完成，等待独立Human Review。** 后续范围由Human明确选择，不自动生成V2开发手册、创建开发任务或启动业务开发／交易。
 
-## 本批现场与自检边界
+## 开发前排查现场与自检（历史事实）
 
 - 起点工作区／暂存区干净、无未推送成果、仅当前worktree；HEAD、fetch后origin/docs/replan及实际远端均为固定输入，无分叉。main及实际远端main只读核验为`65506f5076deb305ad99a45ed2850a44007681ea`。默认SSH权限及普通DNS受限后，沿单次SSH和本批获准联网方式完成核验，未改配置或凭据。
 - 主端统一写入，三名辅助只读检查公开接口、交易资金合同、案例／依赖及历史措辞。实际阅读与证据见报告第1–2节；旧modules仅定向追溯EMA／SMA，不重复V1／旧库全审。普通核算／来源解析不称业务实现验收，Codex复核不代替独立Human Review。

@@ -4,7 +4,7 @@
 
 **r02｜既往独立差异复核已接续，作为后续规划基线｜仅文档规划**
 
-审核状态接续：依Backtest＋Shadow本批附件，辅助审核窗口已对`f68583ebd0164b0147d05b6b48874f1e45dafe02`完成Trading＋Account r02独立差异复核，认可方案及份额互斥、读存／核清分离已落实，未发现阻断当前规划收口的问题；实际接入、实施与运行验证仍未完成。不是Codex本轮再次独立审核，业务正文保持，当前授权见[STATE](../../STATE.md)。
+审核状态接续：依当时Backtest＋Shadow批次附件，辅助审核窗口已对`f68583ebd0164b0147d05b6b48874f1e45dafe02`完成Trading＋Account r02独立差异复核，认可方案及份额互斥、读存／核清分离已落实，未发现阻断当时规划收口的问题；实际接入、实施与运行验证仍未完成。不是Codex本轮再次独立审核，已定业务规则保持，当前授权见[STATE](../../STATE.md)。
 
 本稿承接[产品总览](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)、[Portfolio r03](qsp-portfolio.md)及[Trading r02](qsp-trading.md)。旧[Account稿](../modules/account.md)的ACC-001—014均为原文提取、未讨论；旧稿中的专用账户、完整快照和就绪治理不等于用户已批准。
 
@@ -239,12 +239,12 @@ r01旧稿对照基线为`84bf08ba7eddd698aa1dda4d6497828be52729a7`，r02从已�
 
 r01必要原文曾定向核对V1 10B账户身份／专用与外部活动段落及旧共性凭据保护提取，不沿用其中多人认证、复杂凭据租约或全部平台结构。V1与旧稿保持只读；r02不重读全部原文或修改它们的历史批准状态。
 
-### 7.2 官方资料与本次实际限制
+### 7.2 历史公共资料核验与验证边界
 
 r01于**2026-11-07 UTC查询币安官方公共文档**；r02同日13:36 UTC仅定向复核条件取消、STP、LIMIT及费用语义，范围与结果共用[Trading记录](qsp-trading.md#sources)。账户相关依据为[账户查询与佣金接口](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/account)、[请求安全](https://developers.binance.com/en/docs/products/spot/rest-api#request-security)、[费用说明](https://developers.binance.com/en/docs/products/spot/faqs/commission_faq)、[用户流原文](https://github.com/binance/binance-spot-api-docs/blob/master/user-data-stream.md)。详细接口能力表只在[Trading §8.2](qsp-trading.md#sources)维护。
 
-已核官方文档支持余额free／locked、账户canTrade／权限、订单及成交查询、成交费用资产、账户／品种费率及折扣信息。它们不证明本账户身份、实际密钥权限、费率、BNB设置或买入A已验证；当前实际BTCUSDT和账户过滤器没有查询。API异步与查询边界意味着核对须解释时点和缺口，不能声称永久完整历史均可重新取得。
+已核官方文档支持余额free／locked、账户canTrade／权限、订单及成交查询、成交费用资产、账户／品种费率及折扣信息。它们不证明本账户身份、实际密钥权限、费率、BNB设置或买入A已验证；2026-11-07当次未查询实际BTCUSDT及账户过滤器。后续BTCUSDT公开参数样本见[开发前排查 §2.4](IMPLEMENTATION-READINESS.md#24-交易接口契约文档样本与账户分开)，具体账户过滤器及实际收费仍未验证。API异步与查询边界意味着核对须解释时点和缺口，不能声称永久完整历史均可重新取得。
 
 联合文档推演见[Trading第10节](qsp-trading.md#checks)：覆盖初次混有资产、许可／资金不足、提交竞态、未知结果、撤中成交、重复补查、人工冲突、锁定后到账、不同恢复、费用更正、批次无关及模拟隔离。Account主责为身份、外部事实、差异及其证据；执行和结算仍各归其模块。
 
-实际读取和自检结果在STATE记录。本轮未读真实密钥、未调用私人账户接口、试单、资金操作、数据库或执行代码；不冒称账户接入、实际交易、性能、故障恢复及财务代码测试通过。当轮不展开Backtest／Shadow内部设计、不开发；其后独立差异复核现已按本批附件接续，见页首及STATE，不改当轮读取／自检事实。
+Trading＋Account r02形成时的实际读取和自检结果在STATE历史记录。当轮未读真实密钥、未调用私人账户接口、试单、资金操作、数据库或执行代码；不冒称账户接入、实际交易、性能、故障恢复及财务代码测试通过。当轮不展开Backtest／Shadow内部设计、不开发；其后独立差异复核已按当时Backtest＋Shadow批次附件接续，见页首及STATE，不改当轮读取／自检事实。
