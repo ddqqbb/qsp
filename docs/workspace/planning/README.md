@@ -11,9 +11,11 @@
 
 ## 阅读顺序与整理进度
 
-先读[STATE](../../STATE.md)和本页，再读[Strategy r05](qsp-strategy.md)、[PLAN-014](../../DECISIONS.md#plan-014)、[PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)及[COMMON](COMMON.md)，按需读关联模块。**当前七模块版本为Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。**
+先读[STATE](../../STATE.md)和本页，再读本批[开发前可行性与返工风险排查](IMPLEMENTATION-READINESS.md)，结合[Strategy r05](qsp-strategy.md)、[PLAN-014](../../DECISIONS.md#plan-014)、[PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)及[COMMON](COMMON.md)，按需读关联模块。**当前七模块版本为Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。**
 
-本轮首版独立指标收敛为EMA／SMA，并交付S01／S03／S08实际需要的直接计算；其余九类已确认指标保留产品设计与算法历史，暂缓首版代码、接口、配置界面和验收，不自动安排后续版本，清单见Strategy第3节。S01原合法EMA／SMA绑定及位置不缩小，S03不依赖ROC，S08按同根quote成交额；加权投票、AND／OR、三态、必要嵌套、六类机会控制和交易保护完整保留。按需计算、同轮持久依据共享、兼容回测输入复用及普通自动核查沿既有边界落实，不新增平台。本次r05及必要关联尚待独立差异复核。
+本批在`b4f3207f0de26ccdd76b0ddd823a96c4367531df`上完成文档及公开只读排查：取得BTCUSDT秒线／15分钟线、一天官方归档、短时公开推送和当前公开品种约束；官方说明、实测样本与账户／实现未验分开。报告登记0项BLOCKER、8项VERIFY_LATER、1项DOC_CLEANUP，准备15个未来确定性验收案例及四阶段实施依赖建议。最高返工风险是原请求／预占／成交／结算的持久关联与一次经济效果；不把样本接通当作业务代码或具体账户验收。历史待选措辞的准确位置与最小修辞建议见报告第6节，本批不直接改七模块正文；未新增产品决定，独立Human Review仍需进行。
+
+此前首版独立指标收敛为EMA／SMA，并交付S01／S03／S08实际需要的直接计算；其余九类已确认指标保留产品设计与算法历史，暂缓首版代码、接口、配置界面和验收，不自动安排后续版本，清单见Strategy第3节。S01原合法EMA／SMA绑定及位置不缩小，S03不依赖ROC，S08按同根quote成交额；加权投票、AND／OR、三态、必要嵌套、六类机会控制和交易保护完整保留。按需计算、同轮持久依据共享、兼容回测输入复用及普通自动核查沿既有边界落实，不新增平台。r05及必要关联原有待独立差异复核记录保留，本批排查不代替该审核。
 
 [七模块全局一致性审计报告](INTEGRATION-REVIEW.md)保持原状，其固定输入为`81fddf508b499b962302e4be03527c18b457f00f`（Strategy r04，其余模块版本同上），不覆盖本次r05交付修订。该次Codex联合审计未发现P0／P1阻断，登记8项P2：1项旧待定说明的效力接续，以及7组已定规则下的实施设计／验证，后者不是新增业务缺陷。18个联合场景、权威责任及后续规格验证见报告；历史结论不等于Human最终验收或运行验证。旧模块中的“仍待关联／未定”按报告第3节及正式决定解释，不重开已确定的订单、费用、峰值或模拟选择。共同模拟模型仍只在[Backtest §3](qsp-backtest.md#model)主定义，审计报告不成为新业务权威。
 
@@ -28,6 +30,7 @@ Portfolio既往收尾复核继续有效：辅助审核窗口已对`84bf08ba7eddd
 | 文件 | 当前整理情况 |
 | --- | --- |
 | [README.md](README.md) | 已建立用途、来源关系、阅读顺序与进度入口 |
+| [IMPLEMENTATION-READINESS.md](IMPLEMENTATION-READINESS.md) | 本批唯一新增报告：公开样本、关键合同、15例未来验收、依赖建议及风险；不成为新业务权威 |
 | [INTEGRATION-REVIEW.md](INTEGRATION-REVIEW.md) | 固定原提交的历史全局审计报告，正文不改；不覆盖本次r05修订，既有待独立Human Review记录保留 |
 | [PRODUCT-OVERVIEW.md](PRODUCT-OVERVIEW.md) | 接续PLAN-014首版指标范围与必要流程优化；PLAN-013观察及原比较／操作保持 |
 | [COMMON.md](COMMON.md) | 接续r05按需计算、完整组合、输入复用及自动核查边界；既有费用／份额／恢复保护保持 |
@@ -41,4 +44,4 @@ Portfolio既往收尾复核继续有效：辅助审核窗口已对`84bf08ba7eddd
 
 不生成 `qsp-experiment.md`；旧 [backtest](../modules/backtest.md) 与 [experiment](../modules/experiment.md) 两份稿均保留。新总览记载的八轮讨论主题保留为历史，不因模块合并改成七轮。旧11个讨论容器同样不改写为新地图数量。
 
-本批依[GOV-008](../../DECISIONS.md#gov-008)及Strategy r05明确指令，自检、本地提交后直接正常同步origin/docs/replan并固定实际远端HEAD回读；无需再次请求同步许可。实际提交与回读结果见Git核验和回执，不在STATE追写自身SHA。新交付范围记录于PLAN-014，PLAN-006—013原确认事实不改；保存、同步、Codex自检、既往独立审核及产品批准分别记录。当前任务及最终停点只在[STATE](../../STATE.md)维护；不自动启动新全局审计、生成正式V2手册或开发，不新增业务模块、平台或审批体系。
+本批依[GOV-008](../../DECISIONS.md#gov-008)及用户开发前排查的明确授权，仅修改报告、本入口及STATE；自检、本地提交后直接正常同步origin/docs/replan并固定实际远端HEAD回读，无需再次请求同步许可。实际提交与回读结果见Git核验和回执，不在STATE追写自身SHA。PLAN-006—014及七模块业务正文保持；保存、同步、Codex自检、既往独立审核及产品批准分别记录。当前任务及最终停点只在[STATE](../../STATE.md)维护；不生成正式V2手册、创建开发任务或启动开发，不新增业务模块、平台或审批体系。

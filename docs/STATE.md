@@ -1,15 +1,42 @@
 # QSP 当前状态
 
-记录时间：2026-11-09 09:55:32Z（系统UTC记录时间，不代替用户精确确认时刻）。
+记录时间：2026-11-09 10:47:11Z（系统UTC记录时间，不代替用户精确授权时刻）。
 
 ## 当前范围与授权
+
+- 本批为`DOCS_ONLY + PUBLIC_READ_ONLY_VERIFICATION`，依用户《QSP｜开发前可行性与返工风险排查》明确授权。仓库`/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、工作分支`docs/replan`；先核验关键可行性，再等待独立Human Review，不启动V2手册、开发任务、业务代码或账户／交易操作。
+- 唯一新增[IMPLEMENTATION-READINESS](workspace/planning/IMPLEMENTATION-READINESS.md)，仅另改planning/README和本STATE。七模块、PRODUCT-OVERVIEW、COMMON、INTEGRATION-REVIEW、DECISIONS、AGENTS、WORKFLOW、V1／V2、旧modules、依赖／配置／数据及main保持。公开GET、短时行情订阅和临时解析获准；样本／脚本仅在仓库外，不提交、不持续采集，无私有接口或密钥读取。
+- 本批已明确授权自检、本地提交后直接正常同步origin/docs/replan：显式暂存三文件，fetch核无未知变更／分叉后正常推送，查询实际远端HEAD并固定回读。无需再次确认；不reset、clean、自动stash、强推或改写历史，不追写STATE自身SHA，实际同步以Git及回执为证。
+
+## 本批结果、剩余验证与停点
+
+- 固定输入`b4f3207f0de26ccdd76b0ddd823a96c4367531df`；七模块仍为Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。PLAN-014首版EMA／SMA、S01／S03／S08、完整AND／OR／加权与六类机会控制保持；九类指标仅保留已确认设计、不进入首版交付。
+- 报告登记**BLOCKER 0、VERIFY_LATER 8、DOC_CLEANUP 1、OPTIONAL 0**。最高返工风险是正式判断／逻辑意图／预占／原请求／成交／原结算的持久关联及一次经济效果；没有证据证明现行关键设计不可实施，也没有当前必须重选的产品问题。
+- 公开实测：2025-01-01 BTCUSDT一天86,400根1s与96根15m、对应少量REST、约18秒WS以及当前exchangeInfo／执行规则。归档哈希核对通过；S08 quote金额聚合一致，零成交秒有明确样本；发现朴素首秒open聚合会混入承接旧价，报告说明正确区分。当前默认STP、执行期价格范围、时间单位及来源覆盖均记录实际证据与限制。
+- **未验证：**具体账户身份／权限／过滤器／收费与买入A，真实IOC／GTC、ONLY_NEW／STP与撤成竞态，任意历史覆盖、长期接收／断连、实现持久化／并发／资源和恢复。公共样本不证明这些通过；本轮15例是未来确定性验收依据，不是当前代码测试。
+- 推荐依赖为数据／纯计算合同→稳定责任／资金与成交核算→共享模型下的隔离Backtest／Shadow及验证流程→另行授权的真实适配。旧待选措辞只在报告列位置与最小建议，不重新审批已选行为；不添加第二账本、扫描器或平台。
+- **最终停点：QSP开发前可行性与返工风险排查完成，等待独立Human Review。** 后续范围由Human明确选择，不自动生成V2开发手册、创建开发任务或启动业务开发／交易。
+
+## 本批现场与自检边界
+
+- 起点工作区／暂存区干净、无未推送成果、仅当前worktree；HEAD、fetch后origin/docs/replan及实际远端均为固定输入，无分叉。main及实际远端main只读核验为`65506f5076deb305ad99a45ed2850a44007681ea`。默认SSH权限及普通DNS受限后，沿单次SSH和本批获准联网方式完成核验，未改配置或凭据。
+- 主端统一写入，三名辅助只读检查公开接口、交易资金合同、案例／依赖及历史措辞。实际阅读与证据见报告第1–2节；旧modules仅定向追溯EMA／SMA，不重复V1／旧库全审。普通核算／来源解析不称业务实现验收，Codex复核不代替独立Human Review。
+- 自检涵盖证据分层、风险来源、15例数值与禁止结果、全部PLAN-014范围、私有未验声明、授权三路径、本地引用及git diff --check；既有决定／模块和本STATE历史保持。本批提交及远端固定回读在实际回执报告。
+
+以下为历史记录；上一轮Strategy r05等待独立差异复核的事实保留，本次用户明确授权接续开发前排查，不据此声称该独立复核已完成。
+
+Strategy r05历史记录：
+
+记录时间：2026-11-09 09:55:32Z（系统UTC记录时间，不代替用户精确确认时刻）。
+
+## Strategy r05范围与授权（历史事实）
 
 - DOCS_ONLY；仓库`/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、工作分支`docs/replan`。本轮按用户《QSP Strategy r05｜首版指标轻量化与七模块最小同步》落实已明确确认的方案，不开发、不生成正式V2开发手册、不操作真实账户、不自动开启新全局审计。
 - 用户本轮载明已确认“11类指标主要用于策略计算。”，在完整推荐方案后回复“好，就这样设计了，按你的建议继续。”，并特别要求“加权投票首版就要，不能去掉。”新增[PLAN-014](DECISIONS.md#plan-014)准确记录本次采用与旧决定替代范围，不编造逐题问答或另一窗口完整会话。
 - 仅写Strategy、PRODUCT-OVERVIEW、COMMON、planning/README、DECISIONS、STATE及必要Backtest／Shadow最小关联共八文；Strategy原结构原位形成r05。Market、Portfolio、Trading、Account正文无需调整；旧modules、V1／V2、INVENTORY、COMMON-REVIEW、INTEGRATION-REVIEW、AGENTS、WORKFLOW、代码／配置／数据及main保持。
 - **本批直接同步已明确授权：**全部修订与自检后显式暂存核实的获准文件、本地提交；fetch比较实际远端，无未知变化／分叉才正常推送origin/docs/replan，再查询实际远端HEAD、固定提交回读全部本轮修改文件。无需再次确认，不reset、clean、stash、rebase、强推或改写历史。实际同步以Git及回执为证，不追写STATE自身SHA。
 
-## Strategy r05当前有效范围与停点
+## Strategy r05有效范围与当时停点（历史事实）
 
 - 当前七模块基线：Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。[Strategy](workspace/planning/qsp-strategy.md)首版独立算法仅EMA／SMA；S01原合法绑定、参数与输入位置保持，S03直接比较选定根价格与正确相邻前一根已完成收盘且不依赖ROC，S08仍是同一15分钟根quote成交额比例，不改为BTC数量指标。
 - 九类指标暂缓首版：RSI、MACD、ROC、ATR、近期最高价、近期最低价、成交量均线、相对成交量、主动买入成交量比例（BTC数量）。其已确认产品设计和原算法历史保留，不进入首版代码、接口、配置界面或验收，不建空算法／兼容层／通用平台，不为其额外取存行情、默认每轮计算或承诺后续排期；以后依实际策略需求明确范围。
@@ -18,7 +45,7 @@
 - PLAN-006—013原确认事实及正文保持；PLAN-014仅收窄十一类指标全部首版交付的解释，不撤销其设计确认。既有[七模块全局审计](workspace/planning/INTEGRATION-REVIEW.md)固定于`81fddf508b499b962302e4be03527c18b457f00f`，是Strategy r04时期的历史结论，不覆盖本次r05；本次落实／Codex自检与待进行的独立差异复核分开。
 - **最终停点（以实际完成同步回读的回执为准）：QSP Strategy r05首版指标交付范围已收敛并同步，等待独立差异复核。** 不自动进入新全局审计、正式V2手册或开发。
 
-## 本批现场、实际阅读与自检边界
+## Strategy r05现场、实际阅读与自检边界（历史事实）
 
 - 起点工作区与暂存区干净，HEAD、origin跟踪引用及实际远端docs/replan均为`a29f7345f3da91f0551a2091e5014b0ff353a651`，无未推送成果；当前仅此worktree，无Git进行中操作或锁。main及实际远端main为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。参考SHA未作回退目标；网络核验沿获准单次SSH方式，未改系统配置、origin或凭据。
 - 主端读取本轮完整指令、AGENTS、docs入口、WORKFLOW、STATE当前及必要历史、planning入口，定向核对GOV-008／相关PLAN、Strategy修改与关联位置、Backtest／Shadow必要信号和比较／操作部分。三名只读辅助分别全文重读基线Strategy（509行）、PRODUCT-OVERVIEW（666行）／COMMON（93行）及Backtest／Shadow，定向核对旧EMA／SMA／ROC／BTC数量算法、E6／E8、必要V1算法段与执行／恢复依据；未重审旧modules或V1／V2全库，也未取得原下载材料或其他窗口完整报告。
