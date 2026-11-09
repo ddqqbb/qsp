@@ -4,7 +4,7 @@
 
 ## 当前入口与阅读顺序
 
-先核验现场并读[STATE](../../STATE.md)、[WORKFLOW](../../WORKFLOW.md)和本页，再按下列层级读取与实际议题有关的材料。当前七模块版本为**Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03**。本次仅净化旧待选措辞、历史执行说明与引用，不改产品规则、不提升模块版本、不编制V2手册。
+先核验现场并读[STATE](../../STATE.md)、[WORKFLOW](../../WORKFLOW.md)和本页，再按下列层级读取与实际议题有关的材料。当前七模块版本为**Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03**。本次按[PLAN-015](../../DECISIONS.md#plan-015)接入已确认的首版轻量运行日志，不改变既有计算、交易和核算规则，不机械提升模块版本、不编制V2手册。分类、关键事件与资源生命周期见[COMMON](COMMON.md#runtime-logs)，实时输出见[Strategy](qsp-strategy.md#live-output)，交易展示关联见[Trading](qsp-trading.md#event-display)；两类临时日志不代替正式记录或恢复依据，实际能力尚待实施验证。
 
 ## V2编制的有效输入边界
 
@@ -39,14 +39,14 @@
 
 ## 工程依据与历史复核
 
-[开发前排查](IMPLEMENTATION-READINESS.md)固定输入为`b4f3207f0de26ccdd76b0ddd823a96c4367531df`，成果提交为`127a5cf51057cdfbc9e575ba9eff0d0189b1e0fd`。报告原样保留：当时登记0项BLOCKER、8项VERIFY_LATER、1项DOC_CLEANUP及15个未来确定性案例。第6节的旧措辞建议由本次净化接续，报告不追改为当前行号或新的检查结论；8组工程验证及15例仍是后续依据，未变成已通过的代码测试。最高返工风险仍是判断／原请求／预占／成交／结算的持久关联及一次经济效果；公开样本、官方说明与具体账户／实现未验明确分开。
+[开发前排查](IMPLEMENTATION-READINESS.md)固定输入为`b4f3207f0de26ccdd76b0ddd823a96c4367531df`，成果提交为`127a5cf51057cdfbc9e575ba9eff0d0189b1e0fd`。报告原样保留：当时登记0项BLOCKER、8项VERIFY_LATER、1项DOC_CLEANUP及15个未来确定性案例。第6节的旧措辞建议已由此前净化接续，报告不追改为当前行号或新的检查结论；8组工程验证及15例仍是后续依据，未变成已通过的代码测试。最高返工风险仍是判断／原请求／预占／成交／结算的持久关联及一次经济效果；公开样本、官方说明与具体账户／实现未验明确分开。
 
-[全局一致性审计](INTEGRATION-REVIEW.md)的固定输入是`81fddf508b499b962302e4be03527c18b457f00f`（Strategy r04，其余模块版本同上）。当时未发现P0／P1，登记8项P2并推演18个场景；这是历史审计，不覆盖r05或本次净化，也不成为新的业务权威。其IR-001旧待定说明随当前正文及准确PLAN替代关系解释，不重开已确认选择。
+[全局一致性审计](INTEGRATION-REVIEW.md)的固定输入是`81fddf508b499b962302e4be03527c18b457f00f`（Strategy r04，其余模块版本同上）。当时未发现P0／P1，登记8项P2并推演18个场景；这是历史审计，不覆盖r05、后续净化或本次日志增补，也不成为新的业务权威。其IR-001旧待定说明随当前正文及准确PLAN替代关系解释，不重开已确认选择。
 
-既往文档复核事实继续保留：Portfolio r03对应`84bf08ba7eddd698aa1dda4d6497828be52729a7`（内容提交`1f7747aa8203472acdca56192b3e128b9d6e2f7b`）；Trading＋Account r02对应`f68583ebd0164b0147d05b6b48874f1e45dafe02`；此前用户已接受Backtest＋Shadow r03独立差异复核通过结论。各次范围和未覆盖事项见相应页首及STATE历史，不声称取得其他窗口完整报告，也不当作接口／交易运行验收。Strategy r05及必要关联仍保留待独立差异复核记录，本次净化与Codex自检不代替该复核或独立Human Review。
+既往文档复核事实继续保留：Portfolio r03对应`84bf08ba7eddd698aa1dda4d6497828be52729a7`（内容提交`1f7747aa8203472acdca56192b3e128b9d6e2f7b`）；Trading＋Account r02对应`f68583ebd0164b0147d05b6b48874f1e45dafe02`；此前用户已接受Backtest＋Shadow r03独立差异复核通过结论。各次范围和未覆盖事项见相应页首及STATE历史，不声称取得其他窗口完整报告，也不当作接口／交易运行验收。Strategy r05及必要关联仍保留待独立差异复核记录，此前净化及本次日志文档自检不代替该复核或独立Human Review。
 
 ## 来源保留与执行边界
 
 初始化轮已明确平铺七模块，并将experiment的参数比较与滚动验证并入Backtest，不再确认目录方案、不新建modules子目录或空模块。2026-11-04产品总览与2026-11-03策略交接稿在r01接入时全文读取，原版本、哈希及效力见PRODUCT-OVERVIEW；旧材料中的执行建议不代替当前授权。旧[Backtest](../modules/backtest.md)与[experiment](../modules/experiment.md)保留，不生成qsp-experiment.md；八轮讨论与旧11个容器不改写为七轮／七个历史对象。
 
-旧决定、用户确认和来源证据保持，未被现行规划覆盖的能力按具体疑点判断，不自动删除或全部继承，不双向重写旧稿。本次范围与提交／同步授权只见[STATE](../../STATE.md)；不修改DECISIONS、历史审计或排查报告，不新增PLAN、清理报告或权威规则文件，不启动V2手册、开发任务、业务开发或交易。
+旧决定、用户确认和来源证据保持，未被现行规划覆盖的能力按具体疑点判断，不自动删除或全部继承，不双向重写旧稿。本次范围与提交／同步授权只见[STATE](../../STATE.md)；PLAN-015仅记录用户已确认的轻量日志取舍，旧决定、历史审计与排查报告原文保持，不新增日志模块、独立方案副本或清理报告，不启动V2手册、开发任务、业务开发或交易。

@@ -1,14 +1,42 @@
 # QSP 当前状态
 
-记录时间：2026-11-09 11:48:28Z（系统UTC记录时间，不代替用户精确授权时刻）。
+记录时间：2026-11-09 13:45:38Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
 ## 当前范围与授权
+
+- 本批`DOCS_ONLY`。用户《QSP｜首版轻量运行日志设计接入规划》已明确确认《QSP轻量运行日志优化版》并授权原位纳入规划及记录正式决定；新增[PLAN-015](DECISIONS.md#plan-015)，不开发、不创建实际日志系统、不编制正式V2手册或操作真实账户。
+- 仓库`/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支`docs/replan`。主改PRODUCT-OVERVIEW、COMMON、Strategy、Trading、DECISIONS、本STATE、planning/README；Market／Account仅接续直接相关的旧普通摘要期限，docs/README仅移除上一批停点，共十文。不新增文件，Portfolio／Backtest／Shadow、V1／V2、旧modules、INVENTORY、COMMON-REVIEW、既有审计与IMPLEMENTATION-READINESS、AGENTS、WORKFLOW、代码／依赖／配置／数据及main保持。
+- 本批已授权自检、本地提交后正常同步origin/docs/replan，无须再次请求相同许可。先核本地及远端，无未知变更／分叉才显式暂存获准文件并正常推送；查询实际远端HEAD，固定提交回读全部修改文件。不reset、clean、自动stash、rebase、强推或改写历史，不追写STATE自身SHA；实际同步以Git及回执为证。
+
+## 已确认范围、落实与停点
+
+- 固定输入`d9d13a5dc2dc8894392d223c463bad3bd8ff13f6`。七模块基线仍为Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03；PLAN-015增补轻量观察，不机械提升版本，PLAN-006—014的计算／交易／资金及恢复规则保持。
+- 实时判断默认关；打开自动输出合法正式记录、可先显示最新一轮，无需刷新、不重算、不补关闭期间历史；关闭解除对应展示订阅，约200行按完整评估块淘汰，关页释放展示资源。正常评估与全部正式记录不受开关影响。
+- 关键事件独立收集，现有运行视图默认查看，可按全部／交易／异常与阻断筛选；全进程约8 MiB初始预算，按实际使用分配，不预占满、不按60分钟或50条截断。相同普通提示可合并，不误并不同订单、成交和经济结果；详情及同链状态按原正式事实，实盘与模拟分开。
+- 两类日志仅进程内临时保存，进程重启清空，不建独立永久文件／数据库或第二状态。PLAN-015仅在这两类日志范围接续旧30天摘要／网络轮转口径，原正式操作查询、业务事实、被引用／未决和恢复证据的留存不变；未解决异常由正式状态持续展示，淘汰不解除保护。
+- COMMON维护分类、事件和资源主定义，Strategy补实时输出，Trading补已有业务链展示关联，Market／Account只作必要引用。单体及原七模块职责保持，不增平台、通用事件总线或重复计算；慢界面不得阻塞关键处理或牺牲正式记录，敏感凭据不得输出。
+- **尚待实施与实测：**订阅启停／释放、最新合法记录读取、完整块和显示积压有界、对象实际内存、慢界面隔离、事件合并与同链状态、脱敏及重启后的正式责任接续。200行／8 MiB均是初始设计预算，未声称已通过界面、内存、订阅、交易或恢复测试；已有15个案例与8组工程待验仍保留。
+- **最终停点：QSP首版轻量运行日志方案已接入现行规划，等待独立Human差异复核。** 不自动编制V2手册、启动业务开发／真实账户操作或新全局审计；此前各批等待独立复核的历史不因此改为通过。
+
+## 本批现场与差异自检边界
+
+- 起点工作区／暂存区干净、无未推送成果、仅当前worktree，无Git进行中操作。HEAD、fetch后origin/docs/replan及实际远端均为固定输入，0／0无分叉；main及实际远端main仍为`65506f5076deb305ad99a45ed2850a44007681ea`。沿单次SSH完成核验，未改配置／凭据，未以参考SHA回退。
+- 主端统一写入，三名辅助只读核对日志与正式状态、Strategy记录、Trading关联及必要摘要引用，再复核diff。实际阅读AGENTS、WORKFLOW、当前STATE及入口、现行相关章节、PLAN-014和本次直接涉及的旧摘要／证据决定；未重做全库审计，不冒称另一个窗口原方案全文已取得。
+- 用户要求的14项集中边界检查通过；476处修改文件本地引用、214处指向修改文件的引用、57张表格、十文件白名单及git diff --check通过。逐字比对确认Strategy／Trading除新增日志段外原文保持，Market／Account仅摘要期限引用变更；总览／COMMON除日志增补及准确期限接续外原文保持，Portfolio／Backtest／Shadow及两份报告未改。PLAN-015唯一且旧DECISIONS完整保留，STATE历史只标三个旧标题；三名辅助复核无剩余必修项。日志开关、资源、来源、合并及正式记录／恢复保护按用户方案核对；提交与固定回读以实际回执为证。只有文档自检，不是独立Human Review或代码验收。
+
+以下为历史记录；本次用户明确授权接续轻量日志规划，不据此声称此前文档净化、开发前排查或Strategy r05已完成独立Human差异复核。
+
+V2编制前文档净化历史记录：
+
+记录时间：2026-11-09 11:48:28Z（系统UTC记录时间，不代替用户精确授权时刻）。
+
+## V2编制前净化范围与授权（历史事实）
 
 - 本批为`DOCS_ONLY`，依用户《QSP｜V2编制前文档净化与权威来源收口》及“按要求处理一下”明确授权。仓库`/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支`docs/replan`；仅清理已失效措辞、引用与历史执行残留，固定后续V2有效输入，不改变七模块产品规则。
 - 实际修改docs/README、本STATE、planning/README、PRODUCT-OVERVIEW、COMMON、Market、Strategy、Portfolio、Trading及Account共十文。Account仅修正“当前未查询公开过滤器”的时态及既往核验／审核说明；Backtest、Shadow无需改动。DECISIONS、WORKFLOW、既有审计与排查报告、AGENTS、V1／V2、旧modules、INVENTORY、COMMON-REVIEW、代码／依赖／配置／私有数据及main保持。不新建清理报告、权威规则文件或PLAN。
 - 本批已授权自检、本地提交后直接正常同步origin/docs/replan：显式暂存获准路径，fetch比较实际远端，无未知变更／分叉才正常推送，再查询实际远端HEAD并按固定提交回读。不reset、clean、自动stash、rebase、强推或改写历史；不追写STATE自身SHA，实际同步结果以Git及回执为证。
 
-## 本批结果与停点
+## V2编制前净化结果与当时停点（历史事实）
 
 - 固定输入`127a5cf51057cdfbc9e575ba9eff0d0189b1e0fd`；七模块版本仍为Market r05、Strategy r05、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r03。净化不提升版本或宣称新的产品批准。
 - Market峰值／持仓接续、Strategy订单／费用／模拟、Portfolio正常费用／人工冲突／5%既定提醒及审核状态、Trading共同模拟模型的旧待选说明已接续当前主定义。实际账户费用、第三资产历史价值、经济顺序／归属、已占本金更正、精度／尾差及恢复验证继续保留；5%沿PLAN-011且尚未校准，没有新增默认。
@@ -17,7 +45,7 @@
 - [IMPLEMENTATION-READINESS](workspace/planning/IMPLEMENTATION-READINESS.md)原文及15个未来案例、8组VERIFY_LATER保持；其DOC_CLEANUP和历史审计IR-001的旧措辞由本批修正，历史报告不追改。未发现需要改变有效业务行为或新增Human产品取舍的冲突；工程验证未因净化而完成。
 - **最终停点：QSP V2编制前文档净化完成，现行权威来源已收口，等待独立Human差异复核。** 不自动编制V2开发手册、创建开发任务、启动业务开发／交易或扩大为下一轮全局审计。
 
-## 本批现场与自检边界
+## V2编制前净化现场与自检（历史事实）
 
 - 起点工作区及暂存区干净、无未推送成果、仅当前worktree，无进行中Git操作；HEAD、fetch后origin/docs/replan及实际远端均为固定输入，0／0无分叉。main及实际远端main只读核验为`65506f5076deb305ad99a45ed2850a44007681ea`。单次SSH方式核远端，未改配置或凭据。
 - 主端统一写入，三名辅助只读核对Market／Strategy、资金及共性、执行／账户与必要关联，并复核差异。读取附件、AGENTS、WORKFLOW、当前入口与状态、现行相关章节、PLAN-006—014的必要依据、排查§6及历史审计IR-001；未重复全库审计或以历史读取冒充本次覆盖。
