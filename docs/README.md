@@ -9,7 +9,7 @@ QSP 面向个人本地实际使用，当前在 `ddqqbb/qsp` 的 `docs/replan` �
 | [workspace](workspace/README.md) | 旧模块与共性能力地图、功能树及对照来源 |
 | [INVENTORY](workspace/INVENTORY.md) | V1 迁移映射、原哈希及历史阅读／提取核验覆盖 |
 | [V1.0](V1.0/README.md) | 只读历史依据；旧实施命令不构成授权 |
-| [V2.0](V2.0/README.md) | 保持现有入口，本轮不写业务规格 |
+| [V2.0](V2.0/README.md) | P0手册目录与覆盖计划、技术继承及防返工依据；正式开发规格尚未形成，当前授权与停点见STATE |
 
 WORKFLOW 管流程，STATE 管当前快照，DECISIONS 管重要决定；功能依据与普通讨论记录留在对应模块稿。完整考虑功能不等于全部保留，准备完成不等于用户验收或开发授权。
 

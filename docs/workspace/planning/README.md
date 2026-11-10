@@ -4,9 +4,9 @@
 
 ## 当前入口与阅读顺序
 
-先核验现场并读[STATE](../../STATE.md)、[WORKFLOW](../../WORKFLOW.md)和本页，再按下列层级读取与实际议题有关的材料。当前七模块版本为**Market r05、Strategy r06、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r04**。按[PLAN-016](../../DECISIONS.md#plan-016)已落实七项已确认方案：Strategy首版自动卖出仅固定／浮动止盈，Shadow每场固定策略版本；其余五项保持财务与IOC／GTC规则，简化部分成交展示、复用回测能力及收敛只读版本比较。其他模块不机械升版，不编制V2手册。[PLAN-015](../../DECISIONS.md#plan-015)轻量运行日志及留存澄清保持。分类、关键事件与资源生命周期见[COMMON](COMMON.md#runtime-logs)，实时输出见[Strategy](qsp-strategy.md#live-output)，交易展示关联见[Trading](qsp-trading.md#event-display)；两类临时日志不代替正式记录或恢复依据，实际能力尚待实施验证。
+先核验现场并读[STATE](../../STATE.md)、[WORKFLOW](../../WORKFLOW.md)和本页，再按下列层级读取与实际议题有关的材料。当前七模块版本为**Market r05、Strategy r06、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r04**。按[PLAN-016](../../DECISIONS.md#plan-016)已落实七项已确认方案：Strategy首版自动卖出仅固定／浮动止盈，Shadow每场固定策略版本；其余五项保持财务与IOC／GTC规则，简化部分成交展示、复用回测能力及收敛只读版本比较。其他模块不机械升版；该批次当时未编制V2手册。[PLAN-015](../../DECISIONS.md#plan-015)轻量运行日志及留存澄清保持。分类、关键事件与资源生命周期见[COMMON](COMMON.md#runtime-logs)，实时输出见[Strategy](qsp-strategy.md#live-output)，交易展示关联见[Trading](qsp-trading.md#event-display)；两类临时日志不代替正式记录或恢复依据，实际能力尚待实施验证。
 
-本轮三模块实现轻量化只补充已有规划的编制约束：统一执行事实与经济应用入口、取消处理复用、Portfolio计算及展示复用；见[Portfolio计算与保护](qsp-portfolio.md#capital)、[核算](qsp-portfolio.md#returns)、[展示](qsp-portfolio.md#collaboration)及[Trading执行链](qsp-trading.md#execution)、[撤核](qsp-trading.md#recovery)、[事实归并](qsp-trading.md#facts)和[COMMON](COMMON.md)。[Account §4—6](qsp-account.md#reconcile)已完整定义同一有界核对、读存／核清分离及现有差异详情，本轮不重复修改。版本、产品规则和决定编号保持；本次差异等待独立Human复核，不构成V2编制或开发启动。
+此前三模块实现轻量化只补充已有规划的编制约束：统一执行事实与经济应用入口、取消处理复用、Portfolio计算及展示复用；见[Portfolio计算与保护](qsp-portfolio.md#capital)、[核算](qsp-portfolio.md#returns)、[展示](qsp-portfolio.md#collaboration)及[Trading执行链](qsp-trading.md#execution)、[撤核](qsp-trading.md#recovery)、[事实归并](qsp-trading.md#facts)和[COMMON](COMMON.md)。[Account §4—6](qsp-account.md#reconcile)已完整定义同一有界核对、读存／核清分离及现有差异详情，本轮不重复修改。版本、产品规则和决定编号保持；该次差异的待独立Human复核事实保留，不由本次P0入库冒充通过。当前V2编制已按用户新授权进入[HANDBOOK-PLAN](../../V2.0/HANDBOOK-PLAN.md)的P0，仅目录、覆盖、技术继承与防返工计划；正式规格尚未形成，范围及停点见STATE。
 
 ## V2编制的有效输入边界
 
@@ -52,4 +52,4 @@
 
 初始化轮已明确平铺七模块，并将experiment的参数比较与滚动验证并入Backtest，不再确认目录方案、不新建modules子目录或空模块。2026-11-04产品总览与2026-11-03策略交接稿在r01接入时全文读取，原版本、哈希及效力见PRODUCT-OVERVIEW；旧材料中的执行建议不代替当前授权。旧[Backtest](../modules/backtest.md)与[experiment](../modules/experiment.md)保留，不生成qsp-experiment.md；八轮讨论与旧11个容器不改写为七轮／七个历史对象。
 
-旧决定、用户确认和来源证据保持，未被现行规划覆盖的能力按具体疑点判断，不自动删除或全部继承，不双向重写旧稿。本次范围与提交／同步授权只见[STATE](../../STATE.md)；PLAN-016仅记录本轮七项已确认选择及共用能力约束，PLAN-015及此前决定按准确替代范围保留；历史审计与排查报告原文保持，不新增独立报告、任务包、模块或平台，不启动V2手册、开发任务、业务开发或交易。
+旧决定、用户确认和来源证据保持，未被现行规划覆盖的能力按具体疑点判断，不自动删除或全部继承，不双向重写旧稿。本次范围与提交／同步授权只见[STATE](../../STATE.md)；PLAN-016仅记录本轮七项已确认选择及共用能力约束，PLAN-015及此前决定按准确替代范围保留；历史审计与排查报告原文保持，不新增独立报告、任务包、模块或平台。此前未启动V2的限制由STATE所载P0新授权在准确范围内接续，后续阶段、开发任务、业务开发或交易仍未启动。
