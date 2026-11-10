@@ -4,7 +4,9 @@
 
 ## 当前入口与阅读顺序
 
-先核验现场并读[STATE](../../STATE.md)、[WORKFLOW](../../WORKFLOW.md)和本页，再按下列层级读取与实际议题有关的材料。当前七模块版本为**Market r05、Strategy r06、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r04**。本次按[PLAN-016](../../DECISIONS.md#plan-016)落实七项已确认方案：Strategy首版自动卖出仅固定／浮动止盈，Shadow每场固定策略版本；其余五项保持财务与IOC／GTC规则，简化部分成交展示、复用回测能力及收敛只读版本比较。其他模块不机械升版，不编制V2手册。[PLAN-015](../../DECISIONS.md#plan-015)轻量运行日志及留存澄清保持。分类、关键事件与资源生命周期见[COMMON](COMMON.md#runtime-logs)，实时输出见[Strategy](qsp-strategy.md#live-output)，交易展示关联见[Trading](qsp-trading.md#event-display)；两类临时日志不代替正式记录或恢复依据，实际能力尚待实施验证。
+先核验现场并读[STATE](../../STATE.md)、[WORKFLOW](../../WORKFLOW.md)和本页，再按下列层级读取与实际议题有关的材料。当前七模块版本为**Market r05、Strategy r06、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r04**。按[PLAN-016](../../DECISIONS.md#plan-016)已落实七项已确认方案：Strategy首版自动卖出仅固定／浮动止盈，Shadow每场固定策略版本；其余五项保持财务与IOC／GTC规则，简化部分成交展示、复用回测能力及收敛只读版本比较。其他模块不机械升版，不编制V2手册。[PLAN-015](../../DECISIONS.md#plan-015)轻量运行日志及留存澄清保持。分类、关键事件与资源生命周期见[COMMON](COMMON.md#runtime-logs)，实时输出见[Strategy](qsp-strategy.md#live-output)，交易展示关联见[Trading](qsp-trading.md#event-display)；两类临时日志不代替正式记录或恢复依据，实际能力尚待实施验证。
+
+本轮三模块实现轻量化只补充已有规划的编制约束：统一执行事实与经济应用入口、取消处理复用、Portfolio计算及展示复用；见[Portfolio计算与保护](qsp-portfolio.md#capital)、[核算](qsp-portfolio.md#returns)、[展示](qsp-portfolio.md#collaboration)及[Trading执行链](qsp-trading.md#execution)、[撤核](qsp-trading.md#recovery)、[事实归并](qsp-trading.md#facts)和[COMMON](COMMON.md)。[Account §4—6](qsp-account.md#reconcile)已完整定义同一有界核对、读存／核清分离及现有差异详情，本轮不重复修改。版本、产品规则和决定编号保持；本次差异等待独立Human复核，不构成V2编制或开发启动。
 
 ## V2编制的有效输入边界
 
