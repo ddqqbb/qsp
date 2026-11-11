@@ -1,8 +1,24 @@
 # QSP 当前状态
 
+记录时间：2026-11-11 12:49:21Z（系统UTC记录时间，不代替用户精确确认时刻）。
+
+## 当前V2 P2-01交易经济与账户核对共同合同
+
+- **授权与既有验收：**用户提供《QSP V2｜P2-01 交易经济与账户核对共同合同——Codex 执行指令》并要求执行，明确批准本批`DOCS_ONLY`编制、安全自检、本地提交、正常推送GitHub及准确远端SHA回读，无需再次申请本批同步。P0及`P1_EXIT_HUMAN_PASS`保持；P1八份规格的CONFIRMED和原修订不变，仅为文档设计验收，不代表工程已验证。
+- **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；HEAD、fetch后跟踪引用和GitHub实际HEAD均为`0fe6472c540c9fca4519f90d14852a80426ab7ef`。工作区／暂存区干净，无未推送提交、未知成果、分叉或进行中Git操作，仅当前worktree。main及实际远端main为`65506f5076deb305ad99a45ed2850a44007681ea`，仅只读核验；参考SHA不作reset目标。
+- **五文件范围：**新增[ORDER-ECONOMICS r01](V2.0/contracts/ORDER-ECONOMICS.md)与[ACCOUNT-RECONCILIATION r01](V2.0/contracts/ACCOUNT-RECONCILIATION.md)，均`DRAFT / READY_FOR_INDEPENDENT_REVIEW`；只最小更新本STATE、V2 README r10及WORKFLOW r18。八份P1、HANDBOOK-PLAN、全部planning／DECISIONS／READINESS、V1、main、业务代码及其余文件保持只读；不新增专项报告、空白规格、代码、SQL、测试文件或其他仓库文件。
+- **共同合同：**Strategy正式轮／候选仍沿P1；Trading唯一维护原意图／请求／订单／成交及实际费用，Portfolio唯一预占与经济应用，Account唯一外部观察／覆盖／核清。固定稳定身份、可靠预占／发送交接、原请求未知不重发、准确取消授权、部分成交／费用／更正差额及原组责任；固定一套有界核对、读存与核清分离、来源修订一致比较、局部差异与灾后禁写。15条无环依赖保持，Account不反向导入业务模块，不建第二订单／账本／核对器或全局READY。
+- **验收设计与证据：**两文联合覆盖RD-06～12、IRR-002～005、RD-05候选前置及适用PLAN-015／016、L15／L16；原READINESS数值和编号保持，未把设计用例当实际测试。只读核验Binance公开官方订单／查询／用户流／费用／过滤器／STP及枚举资料，区分官方支持、已确认产品选择、准确账户待验和工程待验。没有请求密钥、登录或调用私有账户／试单／下撤单接口，没有业务、数据库或浏览器测试。
+- **后续责任但未启动：**P2-02落实Trading／Portfolio完整规格、实体／唯一约束／完整锁序、最终交接实现、实际适配、精度／费用及经济应用故障；P2-03落实Account／Security、凭据机制、具体分页／预算／比较令牌及API／Frontend／Persistence／Recovery整合。P2-EXIT仍仅阶段收口规划；本次不提前编制或批准这些批次。P1依赖兼容、真实PostgreSQL保存／并发／恢复、Market来源预算、前端有界自动恢复及资源、后续实际适配／纵向整链等工程验证继续未完成，不标VERIFIED。
+- **自检与同步：**主端统一写入，三路辅助只读联合复核并修正外部人工来源、已读存待归并恢复、原应用身份及发送交接等缺口；五文件白名单、两文权威／状态／用例、181处本地链接／锚点、95处入向引用、16张表格及两张Mermaid语法解析、git diff --check通过，STATE历史保留，八份P1的blob SHA逐一等于起点，SYSTEM 15条依赖无环。内部复核不替代独立审核。只显式暂存获准路径，提交后再fetch核无未知远端或分叉，再正常推送`origin/docs/replan`，查询准确远端HEAD并逐文件回读全部交付及复核P1／main；实际结果由Git及完成回执证明，本STATE不追写自身SHA或“已同步”自证标签。
+- **冲突与未验证：**未发现需要改变现行订单行为、本金盈利分类、写权限或重大架构的已证产品冲突。异常第三资产费、历史来源缺失、发送不可判别窗口和持续并发观察可能长期待核，按两文保留真实事实及受影响保护，不自动配平。具体执行者隔离、数据库／网络竞态、分页完整性、实际账户身份／许可／收费与条件取消等仍须后续工程及相应明确账户授权验证。
+- **最终停点：`P2-01_COMPLETED_READY_FOR_INDEPENDENT_REVIEW`。** 仅表示两份合同草稿及本批交付准备接受准确远端提交上的独立只读审核，不表示P2-01 Human PASS或整个P2完成。下一步由ChatGPT独立审核，再由Human决定接受；完成本批提交／同步／回读后立即停止，不自动进入P2-02、P2-03或P2-EXIT，不开发、不操作真实账户、不发撤单、不修改main。
+
+以下保留P1 Human EXIT PASS状态接续及更早记录；其中“P2-01尚未授权”的当时边界由本次明确授权接续，P1验收与历史事实保持，不再把旧停点作为当前任务。
+
 记录时间：2026-11-11 12:19:11Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
-## 当前V2 P1 Human EXIT PASS状态接续
+## V2 P1 Human EXIT PASS状态接续（历史事实）
 
 - **最终验收：`P1_EXIT_HUMAN_PASS`。** Human已正式接受准确提交`26f3b5958042a42fc7bd14e15877703d721be409`上P1-EXIT独立审核`PASS_WITH_NOTES`，批准P1阶段Human EXIT PASS，**仅限文档设计阶段**。P1-01 SYSTEM、P1-02 MARKET-DECISION／MARKET／STRATEGY、P1-03 API／FRONTEND／PERSISTENCE／RECOVERY均已获Human验收，八份核心规格保持CONFIRMED及原技术修订。P0既有验收保持；不据此声明V2代码、单元／数据库／浏览器／整链测试、真实账户接入或交易已完成，也不批准main接入或P2～P5编制。
 - **实际起点及本批范围：**仓库`ddqqbb/qsp`、根`/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支`docs/replan`；本地HEAD、重新fetch后的跟踪引用及GitHub实际HEAD均为上述审核SHA。开始时工作区／暂存区干净，无未推送提交、未知成果、分叉或进行中Git操作，仅当前worktree；main及实际远端main仍为`65506f5076deb305ad99a45ed2850a44007681ea`。本次只最小更新本STATE、V2 README r09、WORKFLOW r17，获准自检、本地提交、安全正常推送和固定SHA逐文件回读；其余文件只读，不重新审核八份技术正文，不新增文件或目录。
