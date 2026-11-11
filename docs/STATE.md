@@ -1,8 +1,24 @@
 # QSP 当前状态
 
+记录时间：2026-11-11 07:05:31Z（系统UTC记录时间，不代替用户精确确认时刻）。
+
+## 当前V2 P1-02 Market＋Strategy联合规格
+
+- **Human验收及授权：**用户《QSP V2｜P1-02 Market＋Strategy 联合规格编制》明确接受准确提交`0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`上P1-01独立审核`PASS_WITH_NOTES`并批准记录Human PASS；P0既有Human PASS保持。本端依该明确结论接续，不声称重做或取得另一会话完整审核报告。当前仅`DOCS_ONLY`，明确包含三文编制、自检、安全核验、本地提交、正常推送GitHub及按准确SHA回读，无需再次申请本批同步许可。
+- **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`，实际HEAD为上述`0c7b3e6...`。先核本地工作区／暂存区干净、无未推送成果，仅当前worktree，无进行中Git操作；随后fetch核验远端docs/replan与本地一致，无未知成果或分叉，远端main为`65506f5076deb305ad99a45ed2850a44007681ea`。参考SHA仅比较；不重置或改写历史，不改main。
+- **本批交付：**新增[MARKET-DECISION r01](V2.0/contracts/MARKET-DECISION.md)、[MARKET r01](V2.0/modules/MARKET.md)、[STRATEGY r01](V2.0/modules/STRATEGY.md)，三文均DRAFT／待独立审核。最小更新V2 README r04、WORKFLOW r12和本STATE；SYSTEM仅更新Human审核状态，已验收的技术设计和15条依赖不变。其他现行产品稿、DECISIONS、READINESS、HANDBOOK-PLAN及V1只读；不创建其他规格、空目录、代码、迁移或测试文件。
+- **设计覆盖：**共同合同唯一确定时间／可知截止、固定行情、质量、正式轮外部行为及候选接收前置；Market负责来源适配、覆盖、有限历史与受控实时重连、缓存和查看／另存交接；Strategy负责完整版本操作、EMA/SMA及三个信号、完整组合、六机会、固定／浮动和份额接续、必要API／页面及正式持久化。MKT-01～06、STR-01～11逐项映射，RD-01～05、RD-13市场部分、IRR-001及适用L15/L16有固定输入与禁止结果。
+- **可靠保存设计：**稳定scope及调度键／roundSeq唯一；A原子登记冻结输入，B纯计算，C校验前序修订并同事务保存全部决策／计算依据／必要状态／候选，D核实后查询交接。提交回执丢失取得同一scope排他锁后核查原轮，不以普通查询未见即判回滚；状态缺证不清零，可信峰值遇观察中断可当前接续但不补历史。Trading按candidateId唯一接收，P2继续完成预占／发送／外部未知协议。无反向Strategy→Trading依赖，无重复资金、成交或模拟引擎。
+- **来源与分工：**主端统一写入；三名辅助只读，分别核Market输入／公开来源、Strategy完整能力、正式保存／恢复及跨模块边界。合计读取要求的本地入口、现行规划、PLAN-012～016、READINESS、HBP及SYSTEM；旧Strategy仅定向核已确认独立算法／操作查询规则，V1只沿HBP必要防返工证据，不机械移植旧模块。官方Binance及PostgreSQL资料只读核机制，不执行行情采集、账户操作或数据库业务测试。
+- **自检结果：**三文完整能力／排除项、时间／输入一致性、无环依赖与唯一事实权威、实盘／模拟及正式／临时隔离、实体约束／保存未知／恢复和P1～P5交接已核。三路只读复核发现的自身占位漏计、拟买价用途、数值舍入点、输入／计算证据分离、迟到登记封闭、一致数据库快照、非空决策唯一键、零成交／当前价／核验发布高水位及接入控制崩溃边界均已普通修订。168处本地Markdown链接／锚点、92处入向引用、46张表格／围栏、七文白名单、STATE旧正文保留、SYSTEM除审核状态外逐字保持及`git diff --check`通过；5张Mermaid图（本批3张、原SYSTEM2张）在本机临时预览实际解析渲染通过，预览已关闭。未运行V2构建、业务／数据库测试；内部自检不替代普通ChatGPT独立审核或Human验收。
+- **未决与未验证：**尚无需要改变现行产品、交易资金风险或重大架构的冲突。具体依赖锁定、Redis必要性、实际数值／适配、Modulith/ArchUnit、PostgreSQL并发及故障、真实交易所能力、资源／纵向链未运行；本批仅设计夹具，不能标为测试通过。后续API/FRONTEND收口、数据库物理映射及全局恢复、P2/P3领域协议均在三文列明准确剩余责任，不用后续阶段隐藏本批保存设计。
+- **最终停点：`P1-02_COMPLETED_READY_FOR_INDEPENDENT_REVIEW`。** 本批文档已准备接受独立审核，三份新规格仍DRAFT，未获Human PASS，不表示整个P1完成。按已授权流程显式暂存七文、本地提交、核远端无未知变化后正常推送并固定SHA回读；实际提交与同步结果以Git及本批完成回执为证，不追写STATE自身SHA或自证同步标签。独立审核精确范围为本批最终提交相对`0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`的七文件差异：三份新规格为技术主体，README／STATE／WORKFLOW仅导航接续，SYSTEM仅审核状态；来源文件只读。同步完成后等待普通ChatGPT会话基于GitHub准确提交独立只读审核，不启动P1下一批／P2、业务开发、交易、真实账户操作或部署。
+
+以下保留P1-01及更早原记录；其当时待审核／同步边界已由上述Human验收及本批明确授权接续，其余历史事实不改写。
+
 记录时间：2026-11-11 06:00:13Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
-## 当前V2 P1-01系统架构与独立审核停点
+## V2 P1-01系统架构与独立审核停点（历史事实）
 
 - **P0验收与本批授权：**用户《QSP V2｜P1-01 系统架构与模块边界——Codex 执行指令》明确载明Human已批准P0独立审核PASS，并批准进入P1-01。按该明确结论记录P0通过，不声称本端取得或重做另一会话的完整审核报告，也不扩大到其他历史批次。当前为`DOCS_ONLY`：正式编制SYSTEM、必要导航／流程接续、自检及本地提交；本次不含推送授权。
 - **实际起点：**仓库`ddqqbb/qsp`，本地`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。本地HEAD与跟踪分支均为`4298f159224d4a17b7fc3527fb8c629f2882edc5`；工作区／暂存区干净，无未推送提交、进行中Git操作，仅当前worktree。随后通过GitHub只读接口核验实际远端`docs/replan`仍为同SHA，无未知成果或分叉；远端main与本地main为`65506f5076deb305ad99a45ed2850a44007681ea`，远端`qsp-v1`为`d813604e99ee8dca3e5bb22ba01203cdb81f98b7`。本次未fetch或改动main，参考SHA只用于比较。
