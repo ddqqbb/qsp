@@ -1,8 +1,26 @@
 # QSP 当前状态
 
+记录时间：2026-11-11 11:41:30Z（系统UTC记录时间，不代替用户精确确认时刻）。
+
+## 当前V2 P1-EXIT轻量阶段收口
+
+- **Human验收及本批授权：**Human已正式接受准确提交`890a46f1864ede66ac8af64c0566e0740c16c039`上P1-03独立复审`PASS_WITH_NOTES`，批准记录P1-03 Human PASS；P0、P1-01、P1-02既有验收保持。本端按本次明确指令接续，不冒称取得另一会话完整审核报告。当前仅DOCS_ONLY P1-EXIT阶段核查、最小状态接续、自检、本地提交、安全正常推送及固定远端SHA逐文件回读，无需再次申请同步；整个P1尚未获Human EXIT PASS。
+- **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。本地HEAD、重新fetch后的跟踪引用及GitHub实际HEAD均为上述`890a46f...`；工作区／暂存区干净，无未推送提交、未知成果、分叉或进行中Git操作，仅当前worktree。main及实际远端main均为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。
+- **读取与交付：**主端与三路只读辅助合计完整读取八份P1核心规格：SYSTEM、MARKET-DECISION、MARKET、STRATEGY、API、FRONTEND、PERSISTENCE、RECOVERY；完整读取HANDBOOK-PLAN，核对必要总览、COMMON、DECISIONS、READINESS和当前入口。只作本阶段关联检查，未新开V1全量审计。仅四份P1-03规格页首接续CONFIRMED及准确验收引用，保留API／FRONTEND／RECOVERY r02、PERSISTENCE r01及全部技术正文；最小更新V2 README r08、WORKFLOW r16和本STATE，共七文件，无新文件／目录／专项报告。
+- **P1覆盖结论：**[SYSTEM职责与验收](V2.0/architecture/SYSTEM.md#modules)覆盖单体进程、七模块唯一权威、15条无环依赖、common／infra及三类运行隔离、通信／启停／灾后边界。[Market验收](V2.0/modules/MARKET.md#verification)与[Strategy验收](V2.0/modules/STRATEGY.md#verification)覆盖必要15m／1s、时间／形成完成／零成交／缺口、独立历史、版本／三信号／两均线／完整三态组合／六机会／两止盈及正式轮。四份跨层规格已给本阶段API／页面／数据库／恢复可实施设计；未发现新的实质阻断，不恢复已裁剪能力，也不将后续合同宣称完成。
+- **跨层核查：**Market→Strategy时间、固定输入及三态，Strategy→正式存储的A冻结／B纯计算／C全部决策状态证据候选原子保存／D核实交付，Persistence→Recovery原锁／新视图／原身份与未知保护一致。Strategy候选向Trading交接以完整提交可证及唯一接收为前提，未形成反向Java依赖或已完成真实发送的声明。API→Frontend区分保存／待应用／已生效／未知，GET纯读、无独立人工resolve；内部恢复与迟到保护保留。页面5秒、行情1s／价格3秒及正式评估15秒独立，低频自动恢复与两种过时状态一致。Market普通GET重取不绕确证来源等待；P1→P2／P3保留唯一订单／经济／核对及共用模拟责任，无第二算法／账本、统一业务READY或缓存／日志代替正式证据。
+- **验收设计定位：**RD-01～05、RD-13市场输入与IRR-001沿[共同合同§5](V2.0/contracts/MARKET-DECISION.md#verification)、Market§7、Strategy§10；P1-02 R1～R3及适用PLAN-015／016、L15／L16沿同处及[PERSISTENCE DB-01～10](V2.0/architecture/PERSISTENCE.md#verification)。P103-R1／R2沿[API§9](V2.0/architecture/API.md#verification)、[FRONTEND§8](V2.0/architecture/FRONTEND.md#verification)、[RECOVERY§7～8](V2.0/architecture/RECOVERY.md#matrix)。已核固定输入、处理／故障场景、预期与禁止结果及单元／契约／真实数据库／浏览器等未来测试责任；既有回归覆盖保持。RD-05真实资金纵向链仍需P2补证，RD-13完整撮合归P3，不能将整项编号当作已实测完成。
+- **A｜P1设计已明确、工程待验证：**后续获准工程验证落实Modulith／ArchUnit、Java／Spring／jOOQ／Flyway及Vue／Node实际依赖解析与可重复构建、Redis必要性、真实PostgreSQL迁移／唯一约束／锁／COMMIT未知及Strategy内部恢复、Market来源预算／冷启动／限流响应未持久即断电窗口、前端SSE／有界低频恢复／5秒显示与资源。入口为SYSTEM§7及四文末尾验收，P4再做全链／资源总装；本批没有构建、数据库或浏览器业务测试，不把历史样本和文档检查升级为实测。
+- **B｜P2未完成合同：**ORDER-ECONOMICS、ACCOUNT-RECONCILIATION、Trading／Portfolio／Account主规格及同步API／界面／持久化／RECOVERY／SECURITY；须完成原请求与预占、成交费用、一次经济效果、Account可靠读存与唯一有界核清、真实凭据、高风险锁序／未知发送／恢复，接续RD-06～12、IRR-002～005。P1候选可靠交接只是其前置，不代表真实资金事务已完成。
+- **C｜P3未完成合同：**SIMULATION、Backtest／Shadow主规格及所需跨层扩展；共用模拟执行、完整后续秒IOC／GTC、数据集保存／删除、可信检查点／参数比较／滚动、Shadow场内固定版本及恢复，接续RD-13～15、IRR-006～007。IRR-007的P1正式依据已有设计，其数据集／模拟部分仍归P3；IRR-008同机资源由P3／P4接续。三类分工沿[HANDBOOK-PLAN§2及覆盖附录](V2.0/HANDBOOK-PLAN.md#phase)，不新增台账或提前编制后续合同。
+- **自检与保护：**八文覆盖、跨层链路、RD／IRR／返工用例与阶段责任已核，无待裁决的真正阻断；四文仅审核元数据更新、其他四份核心规格及全部保护路径保持。12份相关文档的297处本地链接／锚点、93处入向引用、98张表格／围栏及10张Mermaid语法解析通过；SYSTEM图／矩阵15边一致且无环，八文技术正文／修订、STATE历史、文件白名单和git diff --check通过。内部只读复核不替代独立审核。
+- **最终停点：`P1_EXIT_READY_FOR_INDEPENDENT_REVIEW`。** 只表示本批Codex阶段核查完成、准备接受独立P1-EXIT审核，不表示整个P1已获Human EXIT PASS或P2已获授权。按本批许可显式暂存七文、本地提交、再次fetch核无未知成果／分叉后正常推送`origin/docs/replan`，查询实际远端HEAD并按固定SHA回读全部七文；实际结果以Git和完成回执为证，不追写STATE自身SHA。完成后立即停止，不启动P2／P3、main接入、代码开发、真实账户验证或交易。
+
+以下保留P1-03定向返工及更早原记录；其中P1-03待审核状态已由上述准确提交的Human PASS接续，其余历史事实不改写。P1-03验收不替代整个P1的独立EXIT审核。
+
 记录时间：2026-11-11 10:56:44Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
-## 当前V2 P1-03 R1／R2定向返工
+## V2 P1-03 R1／R2定向返工（历史事实）
 
 - **审核及授权：**P1-03准确提交`52ad0e3804d17b56d996065931684ede8a8dd025`的独立审核结论为`REWORK_REQUIRED`。Human明确批准本次最小范围DOCS_ONLY R1／R2返工，包含自检、本地提交、安全正常推送GitHub及准确远端SHA逐文件回读，无需再次申请。P0、P1-01、P1-02既有Human验收保持；P1-03尚未获Human PASS。
 - **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。开始时本地HEAD、跟踪引用和实际远端均为上述基线；工作区／暂存区干净，无未推送提交、未知成果、分叉或进行中Git操作，仅当前worktree。main及远端main均为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。

@@ -1,8 +1,9 @@
 # QSP V2｜P1 恢复与原结果核查规格
 
-> **文档 ID：V2-RECOVERY｜修订：r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW（R1／R2返工后）。**
+> **文档 ID：V2-RECOVERY｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；继承Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy恢复及跨层反馈；P2真实账户／经济恢复、P3模拟检查点尚未编制，本批不替代。
-> 定向返工基线：`52ad0e3804d17b56d996065931684ede8a8dd025`，独立审核REWORK_REQUIRED；本次仅收敛人工核查入口及普通显示自动恢复，不表示Human PASS。
+> 定向返工历史：`52ad0e3804d17b56d996065931684ede8a8dd025`为REWORK_REQUIRED基线；R1／R2返工收敛人工核查入口及普通显示自动恢复，当前验收见下行。
+> **审核状态接续：**Human已接受准确提交`890a46f1864ede66ac8af64c0566e0740c16c039`上P1-03独立复审`PASS_WITH_NOTES`，批准记录Human PASS。本次P1-EXIT仅更新审核元数据，技术修订及正文保持；工程事项未实测，不代表整个P1已获Human EXIT PASS。
 
 <a id="overview"></a>
 ## 1. 概览：恢复依据来自哪里

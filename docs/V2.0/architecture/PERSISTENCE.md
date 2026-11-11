@@ -1,7 +1,8 @@
 # QSP V2｜P1 持久化与事务规格
 
-> **文档 ID：V2-PERSISTENCE｜修订：r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。**
+> **文档 ID：V2-PERSISTENCE｜修订：r01｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；依据已获Human验收的`docs/replan@b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy数据库设计，不创建迁移、不执行数据库测试。P2／P3领域表和跨模块事务尚未完成。
+> **审核状态接续：**Human已接受准确提交`890a46f1864ede66ac8af64c0566e0740c16c039`上P1-03独立复审`PASS_WITH_NOTES`，批准记录Human PASS。本次P1-EXIT仅更新审核元数据，技术修订及正文保持；工程事项未实测，不代表整个P1已获Human EXIT PASS。
 
 <a id="overview"></a>
 ## 1. 概览与责任
