@@ -1,7 +1,8 @@
 # QSP V2｜Market 行情模块规格
 
-> **文档 ID：V2-MARKET｜修订：r02｜状态：DRAFT，定向返工后待独立审核。**
+> **文档 ID：V2-MARKET｜修订：r02｜状态：CONFIRMED（P1-02 Human验收通过）。**
 > P1-02；基线 `0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`，产品来源 Market r05。共同时间、输入及质量语义以 [MARKET-DECISION](../contracts/MARKET-DECISION.md) 为唯一主定义；架构遵循 [SYSTEM](../architecture/SYSTEM.md)。本文的 API、适配和资源数值为本批实施设计，未运行 V2 代码验证。
+> **审核状态接续：**Human已正式接受准确提交`b7501610d49196d283b8514e52cbd4f2e3b159ca`上的P1-02独立复审结论`PASS_WITH_NOTES`并批准记录Human PASS。本次仅更新状态及验收引用，r02技术正文不变；不代表整个P1完成或实现验证通过。
 
 <a id="overview"></a>
 ## 1. 模块概览与主要流程

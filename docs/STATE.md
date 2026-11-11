@@ -1,8 +1,24 @@
 # QSP 当前状态
 
+记录时间：2026-11-11 10:04:40Z（系统UTC记录时间，不代替用户精确确认时刻）。
+
+## 当前V2 P1-03跨层技术规格整合
+
+- **Human验收及授权：**Human已正式接受准确提交`b7501610d49196d283b8514e52cbd4f2e3b159ca`上的P1-02独立复审`PASS_WITH_NOTES`，批准记录P1-02 Human PASS；P0及P1-01既有验收保持。本端依据本次明确指令接续，不声称重新取得完整独立审核报告。当前仅DOCS_ONLY P1-03，明确包含文档、自检、安全核验、本地提交、正常推送GitHub及准确远端SHA逐文件回读，无需二次申请本批同步。
+- **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。开始时本地HEAD及fetch后的远端均为上述`b750161...`，工作区／暂存区干净，无未推送提交、进行中Git操作、未知成果或分叉，仅当前worktree。main及远端main为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。
+- **交付范围：**新增[API r01](V2.0/architecture/API.md)、[FRONTEND r01](V2.0/architecture/FRONTEND.md)、[PERSISTENCE r01](V2.0/architecture/PERSISTENCE.md)、[RECOVERY r01](V2.0/architecture/RECOVERY.md)，均为DRAFT / READY_FOR_INDEPENDENT_REVIEW。最小更新V2 README r06、WORKFLOW r14及本STATE；MARKET-DECISION／MARKET／STRATEGY r02仅更新验收状态及引用。共十文件；SYSTEM、HANDBOOK-PLAN、planning、DECISIONS、READINESS及V1不改，不新增代码、迁移、测试、空目录或其他正式规格。
+- **共同设计：**API接续原路径、无损时间／十进制、各类成功／未知、原操作、分页与非持久SSE；Frontend形成P1路由、独立表单、版本／应用和未知交互。Persistence确定V2新库、模块私有模型／唯一约束、草稿固定沿同业务身份、A/B/C/D、锁序／新视图；Recovery区分正常退出、崩溃、来源证据缺失、原操作／原轮核查及故障矩阵。业务主定义仍在原模块和共同合同，不建立第二算法、账本、订单或模拟引擎。
+- **本次确认的显示方案：**必要1s输入、既有3秒价格新鲜度工程初值、默认15秒可配置正式评估及模拟完整后续秒保持。普通行情／运行展示默认5秒，可在一个简单设置中调整（含10秒）；仅合并已有通知／权威查询，不启动新采集或计算。关键回执／保护即时反馈，来源时间、后端asOf、displayedAt及显示间隔分列；过期立即降级，不用页面刷新伪装新鲜。
+- **可靠性收口：**原操作查询纯读；必要resolve在原operation锁后新视图核原回执，查无则同原键可靠CANCELLED_NO_EFFECT封住迟到写，不重做业务。正式轮未知沿scope排他核原键及完整依据，历史stateChange不依赖当前头仍未前进。来源控制按适用及解除责任合并，已知等待／无期限／暂停不互相覆盖；收到限流但尚未持久即断电的证据丢失窗口明确保留，不恢复逐GET永久未决账本。
+- **自检与复核：**主端统一写入，三名辅助只读核Strategy保存／恢复、Market控制／技术证据、API／Frontend。已修订原操作及应用／取消锁序、来源限制解除水位、共享事实快照、字段／摘要投影和默认关闭输出后的状态校准。十文件白名单、234处本地链接／锚点、94处入向引用、62张表格／围栏、历史保留及git diff --check通过；四张新增Mermaid实际解析／渲染通过，五张既有模块／SYSTEM图逐字保持，SYSTEM 15条边与矩阵一致且无环。三份已验收文档除明确状态替换外逐字不变，所有保护路径不变；临时文档预览已关闭。只核文档，不把内部复核当普通ChatGPT独立审核或Human PASS。
+- **覆盖及后续验证：**四文逐项给出接口、持久状态、恢复动作与预期结果，覆盖RD-01～05、RD-13行情输入、IRR-001、R1～R3及适用PLAN-015／016、L15／L16。P1后续获准工程阶段验证Java／Spring／Modulith和Vue／Node依赖、Redis必要性、真实PostgreSQL迁移／生成／锁及故障、Market预算／接收—保存窗口、SSE与5秒显示性能；P2补真实订单／经济／账户及SECURITY，P3补模拟／数据集检查点，P4做全链与运行演练。以上均未实际运行；本批未构建、迁移、开发、执行交易或操作真实账户。
+- **最终停点：`P1-03_COMPLETED_READY_FOR_INDEPENDENT_REVIEW`。** 四份新文准备接受准确差异独立审核，尚未获Human PASS，不表示整个P1完成。按已授权流程显式暂存十文、本地提交、重新fetch核无未知变化后正常推送`origin/docs/replan`，查询实际远端HEAD并固定SHA逐文件回读；实际提交／同步结果以Git和完成回执为证，STATE不追写自身SHA。随后立即停止，下一步由普通ChatGPT会话基于准确GitHub提交独立只读审核，不自动进入下一批、P2／P3、main接入或业务开发。
+
+以下保留P1-02定向返工及更早原记录；其当时待审核状态已由上述准确提交的Human PASS及本批授权接续，其余历史事实不改写。
+
 记录时间：2026-11-11 07:39:30Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
-## 当前V2 P1-02 R1～R3定向返工
+## V2 P1-02 R1～R3定向返工（历史事实）
 
 - **审核及授权：**Human已接受准确提交`3e5c919aa55cec10677a7a220bd474cdf585152f`的P1-02独立审核结论`REWORK_REQUIRED`，明确授权一次最小范围DOCS_ONLY返工，包含自检、本地提交、正常同步GitHub及固定远端SHA回读，无需二次询问。P0及P1-01既有Human PASS保持；本次不把返工自检写成Human PASS。
 - **实际基线：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。开始时本地HEAD及fetch后的远端均为上述`3e5c919...`，工作区／暂存区干净，无未推送提交、进行中Git操作、未知成果或分叉；仅当前worktree。main仍为`65506f5076deb305ad99a45ed2850a44007681ea`，不修改main、不重置或改写历史。

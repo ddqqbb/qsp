@@ -1,0 +1,201 @@
+# QSP V2｜P1 API共同规范
+
+> **文档 ID：V2-API｜修订：r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。**
+> P1-03；基线为Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。统一P1 Market／Strategy传输与恢复合同；P2订单／资金／账户、P3数据集／模拟业务API未完成。本批无接口实现或实测。
+
+<a id="overview"></a>
+## 1. 概览与权威
+
+REST提交明确命令、查询所属模块权威结果；SSE仅提示已有状态发生变化。服务端的实际提交及查询证据决定成功，浏览器和通知不决定业务结果。
+
+| 合同 | 唯一主定义／本规格职责 |
+| --- | --- |
+| 行情与正式判断语义 | [MARKET-DECISION](../contracts/MARKET-DECISION.md)；不重写时间／三态／正式轮或候选规则 |
+| Market／Strategy具体能力 | [Market §6](../modules/MARKET.md#api)、[Strategy §9](../modules/STRATEGY.md#api)；既有路径与字段继续有效 |
+| 共同传输 | 本文定义身份、封装、错误、分页、幂等及SSE；不建设全局业务操作账本 |
+| 成功证据／恢复／展示 | [PERSISTENCE](PERSISTENCE.md)、[RECOVERY](RECOVERY.md)、[FRONTEND](FRONTEND.md)分别承担存储、核查和交互 |
+
+导航：[基础与身份](#foundation) → [状态](#states) → [命令与未知](#commands) → [Market](#market) → [Strategy](#strategy) → [分页](#pagination) → [SSE](#sse) → [验收](#verification)。
+
+```mermaid
+sequenceDiagram
+    participant U as 前端
+    participant S as 所属模块服务
+    participant D as PostgreSQL
+    U->>S: 原operationId及准确请求
+    S->>D: 业务变更与回执同事务
+    D-->>S: 提交结果
+    alt 结果可证明
+        S-->>U: 原结果与修订
+    else 回执未知
+        S-->>U: UNRESOLVED及原身份
+        U->>S: 查询原操作
+        S-->>U: 已证结果或继续待核
+    end
+```
+
+普通行情GET不套持久业务命令协议；正式保存未知不套普通网络下载重取。
+
+<a id="foundation"></a>
+## 2. 路径、信任边界和字段
+
+### 2.1 基础约定
+
+- 前后端优先同源，本机访问，路径以`/api/v2`开头；模块控制器调用本模块公开应用服务，不从HTTP层直接写仓储或协调第二套业务。
+- JSON为UTF-8，接口模式修订用`apiSchemaRevision`标识。新增可选响应字段兼容读取；未知请求schema／枚举／不可解释结构明确拒绝，不能静默删除配置字段。重复JSON键拒绝，服务端重做全部必要校验。
+- 命令不接受URL中的凭据；本机也须限制允许Host／Origin、默认不开放跨源，状态变更按同源请求校验及必要CSRF保护。完整会话／凭据／真实操作保护由P2 SECURITY补齐；P1不创建多人角色系统，不以“localhost”替代后端准入检查。
+- REST业务响应`Cache-Control: no-store`；页面只在内存维护当前视图。GET为查询，不隐式获取大历史、应用策略或创建交易。比较／预览虽POST仍是只读请求，不能由通用拦截器当成持久命令。
+
+### 2.2 身份不可混用
+
+| 字段 | 作用域／来源 | 不可替代 |
+| --- | --- | --- |
+| traceId | 每次HTTP诊断关联，可不同于重试 | 不是requestId／operationId或成功证据 |
+| demandId、USER_HISTORY.queryId | 一次明确行情需求；queryId可等于demandId | 不是运行ID／数据集ID；变化范围新需求不清来源控制 |
+| requestId、attemptKey | Market一次有限取数工作及同需求尝试键 | 不是持久业务操作；同在途同键同内容复用，重启可能不可查 |
+| consumerScope | RUN{purpose,businessRunId}或USER_HISTORY{queryId} | 取数mode LIVE/HISTORY不是需求来源；独立查询无businessRunId |
+| strategyId、versionId/draftId | 稳定档案及业务版本身份 | versionNo只在本策略内唯一；最高号不是生效版本 |
+| contentId、contentRevision | 同一业务版本的不可变保存内容 | 多次保存不发新versionNo；hash不是内容正文 |
+| operationId | Strategy写操作的持久幂等身份 | 超时不能换键、换名或重建；不从traceId生成 |
+| scope、roundId、调度键 | scope路径值为稳定scopeId，服务端解析purpose/businessRunId；原正式轮独立身份 | 不能用进程ID替代；浏览器不能发命令造正式轮 |
+| snapshotId、selectionId | 固定内容及固定选区 | 不是长期数据集或正式持久判断证据 |
+
+本地UUID以字符串传输并校验格式；外部ID按来源合同保留。业务revision、versionNo、contentRevision、roundSeq和epoch微秒均为十进制整数字符串，不能转JS Number。普通分页条数／显示间隔等有界小整数可用JSON number。
+
+金额、数量、价格、比率为十进制字符串，带字段定义的单位；空值须配缺失原因，不用0代缺失。UTC绝对微秒是传输真值，页面ISO／业务时区格式是展示；源事件、接收、knownThrough、后端asOf和页面更新时间分开。[共同时间合同](../contracts/MARKET-DECISION.md#time)及[PERSISTENCE类型](PERSISTENCE.md#baseline)负责精度，不新增页面舍入参与计算。
+
+### 2.3 响应外形
+
+保留模块已有顶层领域字段，只附加共同`meta`，不强制将所有资源包成同一种业务状态。meta含traceId、apiSchemaRevision、generatedAtUs、backendInstanceId；generatedAtUs是响应生成时刻，不是行情时刻／COMMIT时刻。需展示当前性的资源另给asOfUs、resourceRevision、来源时间及质量证据；进程代次只用于识别临时缓存／通知失效，不改变稳定运行身份。
+
+错误体保留`code,message`，按实际对象附`operationId/requestId/roundId/demandId`、`currentRevision`、`reasonCodes`、`affectedPaths/subjects/Range`、`retryCondition`、`notBefore`、`statusUrl`和meta。不存在的字段省略，不把Market requestId冒充HTTP traceId；正文脱敏，不返回堆栈或凭据。模块已有JSON字段notBefore保留原名，值统一为UTC微秒字符串；私有存储可用notBeforeUs标单位，不要求前端更名或返回双字段。
+
+retryCondition使用QUERY_ORIGINAL、RESOLVE_ORIGINAL、WAIT_UNTIL、FIX_INPUT、REFRESH_REVISION、REVIEW_IMPACT、EXPLICIT_NEW_ATTEMPT、PROTECTED等明确值；它不是自动重试命令。已知等待可附HTTP Retry-After秒数，向上取整且不早于真实notBefore；客户端不能以本地退避覆盖更长服务端等待，无期限时不编造秒数。
+
+<a id="states"></a>
+## 3. 状态与HTTP语义
+
+| 结果 | HTTP／领域字段 | 前端可得结论／下一步 |
+| --- | --- | --- |
+| 同步正式保存成功 | 200/201＋operation status=SUCCEEDED、原resultRefs／revision | 已持久保存；validationIssues可非空，不能推出应用／交易成功 |
+| 已受理／仍处理中 | 202＋可查询身份、state/status、statusUrl | 已受理不等于完成；Strategy的202须有可靠登记结果，不能仅内存排队报已保存 |
+| 等待应用／已应用 | 原application PENDING／APPLIED及准确version/applicationRevision | 分别显示，只有当前权威查询证明APPLIED才显示生效 |
+| 行情完整／部分 | 200＋COMPLETE/PARTIAL及actualCoverage/gaps | HTTP成功不等于全范围有效；PARTIAL不画成完整历史 |
+| 业务不可判定 | 200＋UNKNOWN/INSUFFICIENT_RANGE及受影响字段／原因 | 已成功查询一个受限判断，不以HTTP失败丢掉正式记录，不把UNKNOWN当FALSE |
+| 明确请求／校验失败 | 400结构错误；422不可固定／应用的校验失败 | 显示字段问题；可识别但不完整草稿保存成功仍200/201＋issues |
+| 并发／身份／预览冲突 | 409及NAME_CONFLICT、REVISION_CONFLICT、OPERATION_KEY_CONFLICT、IMPACT_CHANGED等 | 保留输入、查当前修订／重看影响，不自动覆盖／确认 |
+| 正式结果未知 | 503＋知识状态UNRESOLVED及原身份；或网络无响应 | 不覆盖数据库实际状态；查询／核查原操作，不换ID重发 |
+| 保护／完整性未证 | 423 STATE_UNRESOLVED/INTEGRITY_UNPROVEN | 允许查询受影响范围及恢复依据，禁止依赖它的新动作 |
+| 来源／预算受限 | 429 SOURCE_WAIT/BUDGET_WAIT/RESOURCE_LIMIT；PAUSED沿409 | 显示等待、实际原因与最早条件；新requestId不绕过 |
+| 来源／控制存储不可用 | 503 SOURCE_UNAVAILABLE/SOURCE_CONTROL_UNAVAILABLE | 普通传输失败、确证WAIT_UNCERTAIN、WS_RESOURCE_UNRESOLVED分列 |
+| 不存在／临时内容消失 | 404／410 CONTENT_GONE | 资源当前不可查；不能推断原业务写未发生；固定选区失效不能换新内容冒充原选区 |
+
+以上是传输映射，不创建统一领域状态机；正式轮仍只有PREPARED／COMMITTED／ABORTED，UNRESOLVED是知识状态。尚未持久的本机保护可显示“本进程已停止新增访问，保存未核”，不能标“已跨重启保存”。
+
+<a id="commands"></a>
+## 4. 命令、幂等与未知查询
+
+### 4.1 Strategy命令信封
+
+写请求包含原`operationId、operationKind、payloadHash/hashRevision、expectedRevision`及准确目标；涉及scope/草稿时携对应修订，不能用一个页面时间戳替代。创建无旧档案修订可明确为空；编辑／放弃／复制／应用按现行合同给足所需修订。后端先查原operation，再核新写前提，同键同内容返回原结果，同键异内容409；过期expectedRevision不能把原成功重放误报为新失败。
+
+`payloadHash`由后端按已验证请求重算，不能信任客户端声明。P1采用`hashRevision=p1-command-json-r01`：纳入原请求operationKind、路径目标、expectedRevision及各接口实际命名的源／目标／scope修订、schema及业务字段／预览确认；不把单修订字段替换成另一复数字段。摘要投影固定为{operationKind,targetRefs,payload}：targetRefs收录路径资源的命名ID，payload保留原业务请求字段名，包含expectedRevision及实际附加修订；排除traceId、发送时间、operationId、operationKind和payloadHash本身（operationKind已在投影顶层）。对象键按Unicode码点排序，数组顺序保留、字符串不做Unicode正规化，十进制／微秒字符串原样保留，省略与null区分。编码为无空白UTF-8 JSON：字符串只转义双引号、反斜线和U+0000～001F，控制字符统一为小写十六进制六字符转义；其余标量字符原样，拒绝孤立代理项；布尔／null用JSON字面量，有界number仅允许整数、无前导零，负零编码为0。对这些字节计算小写十六进制SHA-256。前端保存原请求及摘要用于核查，不以重新编辑后的表单重算原操作。共享技术函数须以键顺序、转义、补充字符、null／省略及十进制字符串固定向量验证，不把hash当正文或授权证明。
+
+无法得到结果时，原操作引用及输入保留在当前内存；不把未保存表单写浏览器存储。刷新后可凭页面URL中的原operationId或服务端近期操作列表找回；如果原请求未登记且身份丢失，则显示无法证明，不猜造另一个创建请求。没有自动重试业务写的通用HTTP拦截器。
+
+### 4.2 查询、核查终结与观察上限
+
+- 原GET查询纯读。已有结果返回准确resultRefs；NOT_REGISTERED_UNPROVEN不能等同于“未执行”。
+- 必要补充`POST /api/v2/strategy-operations/{operationId}/resolve`，请求携原operationKind、targetRefs、payloadHash/hashRevision及expectedRevisions，仅核查并终结尚未执行原提交，语义及锁见[RECOVERY §4](RECOVERY.md#operations)。它不是重做原业务；原回执先存在则返回原结果，锁后查无才写CANCELLED_NO_EFFECT。核查提交本身未知仍查原operationId。resolve的targetRefs等于原摘要投影targetRefs；expectedRevisions是从原payload按原字段名提取的修订映射（含expectedRevision及源／目标／scope修订，保留省略与null差异），不能重命名或填新值；payloadHash仍是原写请求摘要，不对resolve重新生成另一业务摘要。
+- 原operation自动观察保持既定上限：一轮最多60秒／5次含即时首查，后续最短间隔5/10/15/20秒从前次结束计，遵守Retry-After；终态、离页、后台、离线、取消或预算到限停止。不得由普通5秒显示定时器另开一轮。本人可再次明确查询；未知时优先原引用，不提示换身份重建。
+- Market的request查询／取消／显式重试仍为临时有限取数协议；同在途attemptKey幂等，不登记Strategy operation表，重启后按当前合法需求明确重取。
+
+<a id="market"></a>
+## 5. Market路径与DTO整合
+
+以下路径沿已确认局部合同；同进程模块用公开类型化接口，不要求绕HTTP。
+
+| 入口 | 请求要点 | 返回／边界 |
+| --- | --- | --- |
+| `POST /api/v2/market/history-requests` | MarketDemand＋attemptKey＋预算修订；scope为RUN或USER_HISTORY | demandId、consumerScope、requestId、state、statusUrl、实际预算；独立查询不需businessRunId |
+| `GET /api/v2/market/history-requests/{id}` | 原requestId | 原范围、actualCoverage/gaps、state、原因、notBefore、budget／revision；不可查不证明网络从未发生 |
+| `POST /api/v2/market/history-requests/{id}/cancel`、`.../{id}/retry` | expectedRevision、attemptKey；retry明确一次新尝试 | 取消只影响原需求；重试核来源控制和当前合法范围，不无限续接 |
+| `GET /api/v2/market/candles` | demandId、from/to微秒、granularity、cursor、limit | 已有固定内容的页、snapshotId、实际覆盖／质量；不隐式下载 |
+| `GET /api/v2/market/status` | 目标demandId／consumerScope过滤，可无运行查询总接入状态 | 已有需求、连接、来源控制、freshness、资源、asOf及修订；不返回统一“可交易”开关 |
+| `GET /api/v2/market/events` | 当前查看需求过滤 | 只通知已有状态／内容版本，不能以订阅自动申请大范围 |
+| `prepareHistory/readSnapshot/readCandles`等内部公开能力 | 原MarketDemand及固定范围／截止 | 继续沿模块合同，不开放内部仓储 |
+| `freezeSelection/readSelection/releaseSelection`内部能力 | demandId、范围、contentRevision／selectionId | Backtest从Market取得固定内容；Market不命名或创建数据集 |
+
+MarketDemand必填`market=BINANCE_SPOT,symbol=BTCUSDT,granularity,fields,from,to,allowedFrom,knownThrough,mode,sourceBoundary`及身份；from<to且不超过请求可知边界，调用方字段与来源真实能力均验证。USER_HISTORY为mode=HISTORY，由服务端确认allowedFrom=显式from；RUN的allowedFrom来自运行入口而非浏览器任意扩大。所需字段、完成证据及能力以[共同输入](../contracts/MARKET-DECISION.md#input)为准，unsupported/无权限明确报告，不裁成今天。
+
+“另存数据集”只导航Backtest唯一流程并携demandId、选区、内容修订及已有selection引用；P3确定其HTTP保存／状态路径，不在本批虚构Market保存API。内容固定后变更行情不能替换原selection；保存未知查Backtest原操作，不分配第二数据集身份。
+
+<a id="strategy"></a>
+## 6. Strategy路径与DTO整合
+
+| 入口（全部以`/api/v2`开头） | 关键请求／结果 | 成功的准确含义 |
+| --- | --- | --- |
+| `POST /strategies`；`GET /strategies`、`GET /strategies/{id}` | purpose/name/description及命令信封；查询返回档案、活动稿、当前／待应用引用 | 新建DISABLED＋首稿v1；列表不据名称猜身份 |
+| `PATCH /strategies/{id}` | 元信息、原operationId、expectedRevision | 原子查重及改名回执，归档先恢复；不改变执行版本 |
+| `POST /strategies/{id}/drafts`；`PUT /strategies/{id}/drafts/{draftId}` | 来源／目标修订及内容；返回versionNo、savedContentId/contentRevision/hash、validationIssues（savedContentId引用通用contentId） | POST新稿下一号；PUT同号新内容修订；检查不通过仍可保存合法结构 |
+| `POST /strategies/{id}/drafts/{draftId}/abandon` | 明确放弃及修订 | ABANDONED才释放活动名额，不能用超时推断成功 |
+| `POST /strategies/{id}/copies` | sourceContentRef/revision、目标同策略或新策略／用途 | 自动固定准确合法源并共同创建新稿；不复制运行状态 |
+| `POST /strategies/{id}/enable`、`disable`、`archive`、`restore` | 档案修订与操作键 | 改管理状态不启动运行；归档核活动依赖，restore回DISABLED |
+| `GET /strategies/{id}/versions`、`.../{id}/contents/{contentId}` | 准确身份，版本／修订游标 | 原保存内容、检查依据及来源；不以当前配置补旧历史 |
+| `POST /strategy-comparisons` | left/right准确合法content引用及修订 | 只读changedPaths、old/new值／单位、语义原因；不落新策略或应用 |
+| `POST /strategy-applications/preview` | scope、contentRef；服务端获取执行／经济事实修订 | previewId/contentHash/scopeRevision/factRevisions/impactHash、实际影响及受限原因 |
+| `POST /strategy-applications` | 原previewId/hash、本人确认、operationId及信封 | PENDING或可证APPLIED；前提变化IMPACT_CHANGED，不重新默认确认 |
+| `GET /strategy-operations/{operationId}`、`GET /strategy-operations` | 原身份或近期目标／状态过滤 | 原结果及引用，不将空列表当未执行 |
+| `POST /strategy-operations/{operationId}/resolve` | §4原请求身份摘要 | 只核查／可靠终结未执行原提交，回原结果或CANCELLED_NO_EFFECT／UNRESOLVED |
+| `GET /strategy-runs/{scope}/evaluations`、`.../evaluations/{roundId}` | scope、游标／范围／结果过滤，详情subject分页 | 原轮状态、版本、全部decision及依据／缺项，不重算 |
+| `GET /strategy-runs/{scope}/state` | scope、状态／份额分页 | 必要计数、激活/H/basis、中断／受限及原操作引用，无第二资金余额 |
+| `GET /strategy-runs/{scope}/evaluation-events` | 当前scope运行页的必要状态提示；实时输出另按开关消费 | 已提交roundId／状态变化及重要保护提示，不推执行命令；输出默认关闭不关闭当前页必要状态提示 |
+
+模块中尚未给独立HTTP路径的取消待应用／回退操作继续由应用服务沿原operation／application语义处理；本批统一映射：`POST /api/v2/strategy-applications/{applicationId}/cancel`携原目标修订及新的取消operationId，返回原申请当前状态；已APPLIED返回冲突，不能回滚。同步推进原申请结果时，取消键与原申请键须在scope之前按[PERSISTENCE锁序](PERSISTENCE.md#transactions)排序取得。回退不增专门捷径，选旧准确固定版本走同preview→application合同。
+
+预览所用factRevisions必须服务端经权威公开接口取得；客户端只回传原preview引用／摘要，不提交可被当作资金或持仓真相的数字。正式evaluate/resolveRound/queryCandidates等内部能力不开放“点一下重算并交易”的HTTP接口。Trading接收／预占与真实执行合同留P2，页面不能把Candidate当订单。
+
+<a id="pagination"></a>
+## 7. 有界查询和快照
+
+统一页外形`items,nextCursor,hasMore`，附snapshotId或resourceRevision及asOfUs。游标是不透明值，绑定资源／scope、过滤、排序、页长、固定内容修订和最后键；篡改／跨scope返回INVALID_CURSOR，内容消失返回CONTENT_GONE，不能静默改读“现在的下一页”。
+
+| 资源 | 默认／上限 | 稳定排序与快照 |
+| --- | --- | --- |
+| Market根 | 100／1000 | openAt升序＋根身份，绑定snapshotId；形成内容更换不拼旧页 |
+| 策略列表／版本历史 | 20／100 | strategyId或versionNo＋身份；列表绑定查询时修订视图，失效重读首页 |
+| 正式轮／subject／状态 | 20／100 | roundSeq倒序＋roundId；subject/state按稳定键，固定原轮或状态修订 |
+| 近期操作 | 20／20 | 记录时间倒序＋operationId，原操作至少30天查询保证不因分页减少 |
+
+不可变正式轮可按首次查询的最大roundSeq做高水位分页；可变列表用短期有界快照标识／修订检查，失效重新查询当前首页，不长期占数据库事务。详细大证据／差异按路径或块有界读取；资源不足明确错误，不截断整轮然后称完整。HTTP页重复不得使业务状态推进。
+
+<a id="sse"></a>
+## 8. SSE通知和重连
+
+事件外形为`event: resource-changed/protection-changed/resync-required`，data含backendInstanceId、eventSeq（字符串）、resourceType/resourceId、scope或consumerScope、resourceRevision、roundId可选、occurredAtUs、reasonCodes、statusUrl；不带密钥、订单命令或未持久候选。SSE id仅在当前连接／进程代次用于去重，不承诺跨重启重放或持久投递。
+
+先建立有限订阅，再GET当前权威状态；期间事件只置dirty，高于已查修订再合并查询，旧响应按资源修订和视图代次丢弃。正常通知不迫使每条GET，普通内容按[前端显示间隔](FRONTEND.md#cadence)合并；重要保护事件立即提示，按FRONTEND当前资源读取预算合并一次当前查询；预算已停则只提示待核，不自动GET。SSE无事件不能证明无变化或仍新鲜：当前可见资源按同一显示窗口作有界REST当前态校准，漏提示仍能收敛，不订阅／查询全部历史。原operation观察不加入此校准，仍有独立60秒5次上限。
+
+工程初值：每连接队列最多128条小提示且总计≤256KiB，15秒心跳仅查传输存活；慢消费者溢出发送resync-required或关闭连接，客户端重新GET，不阻Market接收或Strategy提交。提示可合并同资源最高修订，不能把未核保护展示成已解除；实际内存开销／连接负载须测，不是性能承诺。
+
+断线、backendInstanceId变化、溢出或页面重新可见时，重新订阅并按FRONTEND当前资源读取预算查询当前态；重连不重置连续失败预算，预算已停只提示待核，待明确刷新或页面重新进入／可见后再有限读取；不依赖Last-Event-ID补全所有历史。原生EventSource自动重连须受应用生命周期管理，离页显式close；输出关闭立即解绑输出消费器，若当前运行页仍需状态小提示则共享连接保留，无其他消费者才close。应用控制重连退避1/2/4/8/16/30秒并遵守服务端等待，同视图不并排开连接。断线期间显示“当前未核”；重新连接不自动重做命令、不启动采集／计算，也不补印关闭期间正式输出。
+
+<a id="verification"></a>
+## 9. 联合验收与交接
+
+以下是待实现的契约／浏览器／真实数据库验收，不能以本文检查记为测试通过。
+
+| 用例 | 接口与持久／恢复操作 | 预期结果及禁止 |
+| --- | --- | --- |
+| API-01 创建到应用 | create→PUT保存→检查issues→preview→application；查原operation/application | 首稿v1、多次保存不同contentRevision；不完整可保存、不可应用；PENDING≠APPLIED，保存／应用不启动 |
+| API-02／R1 | Alpha/alpha冲突、归档占名；同operation重投／ACK丢失→GET/resolve | 原IDs与号唯一；同键异内容409；终结后迟到原写不执行，不自动后缀 |
+| API-03 冲突／迟到 | 旧expectedRevision、旧preview事实、旧保存回执晚于新编辑 | 保留输入，REVISION_CONFLICT／IMPACT_CHANGED；不覆盖新表单或自动确认 |
+| API-04／R2 | 无运行USER_HISTORY请求2025-01-01～02→页查询→唯一另存入口 | 不要求runId、不改当日；RUN已有3根仍EMA5不足；另存未知查Backtest原操作 |
+| API-05／R3 | 来源等待／普通超时／控制存储失败→请求状态及显式retry | SOURCE_WAIT、BUDGET_WAIT、传输失败分开，重启和新ID不清可靠控制，无GET永久账本 |
+| API-06 SSE与频率 | 输出关闭、漏提示、慢客户端溢出；5秒改10秒；2秒收到保存回执／保护 | 轻量状态提示保留且漏提示可经有界校准收敛；不重复业务／续原操作观察；关键状态立即，1s／3s／15s不变 |
+| API-07 未知观察 | 原操作一直未终结；后台／离页／Retry-After | 最多60秒5次，停止后不被显示定时器续轮；404不证明失败 |
+| API-08／RD-01～05 | 按模块固定数值建正式轮，读evaluations及证据；C中故障／提交未知 | 返回原算法结果／三态和完整subject；候选仅D可证后公开，无半组保存 |
+| API-09／RD-13输入／IRR-001 | 微秒转换、零成交／缺根、完整后续秒证据经REST往返 | 数值／时间无损，不偷未来；API不另算模拟成交 |
+| API-10／L15/L16 | 关闭／重开输出、版本语义比较、两scope同对象号、旧H接续 | 正式记录不增减，约200行完整块；比较不写业务，状态隔离，不补峰值 |
+
+P1工程阶段验证DTO、前端编码、数据库成功证据、SSE资源与类型精度；P2沿同版本API原则扩订单／资金／账户命令、身份授权、真实未知查询及SECURITY，不把本批公共错误枚举当其完整状态机。P3补Backtest唯一数据集保存、模拟任务与检查点路径，P4做全链、慢浏览器及容量验收。来源：[SYSTEM前后端边界](SYSTEM.md#principles)、[COMMON](../../workspace/planning/COMMON.md)、[HBP阶段](../HANDBOOK-PLAN.md#phase)。具体依赖组合、实际版本兼容及端到端均未验证。

@@ -1,7 +1,8 @@
 # QSP V2｜行情与正式判断合同
 
-> **文档 ID：V2-MARKET-DECISION｜修订：r02｜状态：DRAFT，定向返工后待独立审核。**
+> **文档 ID：V2-MARKET-DECISION｜修订：r02｜状态：CONFIRMED（P1-02 Human验收通过）。**
 > P1-02 联合规格；产品与架构基线 `docs/replan@0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`。遵循已获 Human 验收的 [SYSTEM](../architecture/SYSTEM.md)。本文确定跨模块可观察合同，不授权开发或真实操作；当前授权及停点见 [STATE](../../STATE.md)。
+> **审核状态接续：**Human已正式接受准确提交`b7501610d49196d283b8514e52cbd4f2e3b159ca`上的P1-02独立复审结论`PASS_WITH_NOTES`并批准记录Human PASS。本次仅更新状态及验收引用，r02技术正文不变；不代表整个P1完成或实现验证通过。
 
 <a id="overview"></a>
 ## 1. 一页合同概览
@@ -176,4 +177,4 @@ RD-13 中哪一秒实际参与撮合、IOC/GTC结算及控制排序由 P3 `SIMUL
 | P3 `SIMULATION`／Backtest／Shadow | 数据集固定与删除协议、历史调度／恢复、实时接收迟到和单一执行模型；复用本合同输入和正式判断 |
 | P4 quality／OPERATIONS | 将本文夹具映射至单元、契约、真实 PostgreSQL 故障及整链测试，测有界资源与慢订阅者；本批未运行 |
 
-本合同连同两个模块给出 P1-02 所需可编码语义和验收设计；具体依赖版本、Modulith／ArchUnit、PostgreSQL锁／故障、性能及交易所适配均尚未实施验证。工具链锁定和 Redis 是否必要按后续授权处理。三文保持 DRAFT，不据文档自检声明 P1 完成或 Human PASS。
+本合同连同两个模块给出 P1-02 所需可编码语义和验收设计；具体依赖版本、Modulith／ArchUnit、PostgreSQL锁／故障、性能及交易所适配均尚未实施验证。工具链锁定和 Redis 是否必要按后续授权处理。三文P1-02已获上述Human验收；不据文档验收宣称整个P1完成或实现验证通过。
