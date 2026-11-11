@@ -1,6 +1,6 @@
 # QSP V2｜Strategy 策略模块规格
 
-> **文档 ID：V2-STRATEGY｜修订：r01｜状态：DRAFT，待独立审核。**
+> **文档 ID：V2-STRATEGY｜修订：r02｜状态：DRAFT，定向返工后待独立审核。**
 > P1-02；基线 `0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`，产品来源 Strategy r06。时间、固定行情、正式轮外部行为及候选接收前置合同唯一见 [MARKET-DECISION](../contracts/MARKET-DECISION.md)，架构遵循已获Human验收的 [SYSTEM](../architecture/SYSTEM.md)。本文完成策略内部实现合同；不是代码、数据库或真实账户验收。
 
 <a id="overview"></a>
@@ -34,11 +34,15 @@ flowchart TD
 
 ### 2.1 内容与状态
 
-`Strategy` 有稳定strategyId、purpose、name、description、managementState和revision。名称1～80个Unicode码点，说明≤2000；按保存的规范化Unicode内容精确查重，同库保留档案的当前名称唯一，不以大小写折叠静默改名。新建为DISABLED且不运行，无资金分配。ENABLED只允许方案参与新买入条件，仍需运行和执行许可；DISABLED限制新增买入，不停止旧仓和既有订单处理。ARCHIVED须无活动依赖，恢复为DISABLED。历史版本无总量配额、不自动删除，固定版本无手动删除入口。
+`Strategy` 有稳定strategyId、purpose、name、description、managementState和revision。名称必填、单行，去首尾空白后为1～80个Unicode码点；说明可空、最多2000个Unicode码点。保存／展示保留填写的大小写和内部空格；查重键只去首尾空白并将英文字母A–Z映射为a–z，内部空格不折叠，不增加Unicode全局大小写折叠、正规化或其他等价规则。本地所有保留策略的当前名称唯一，归档仍占名，历史旧名称不单独占名；后端以同事务查重及数据库唯一约束处理并发，冲突明确返回NAME_CONFLICT，不自动追加后缀或改名。
+
+新建为DISABLED且不运行，无资金分配。ENABLED只允许方案参与新买入条件，仍需运行和执行许可；DISABLED限制新增买入，不停止旧仓和既有订单处理。ARCHIVED须无活动依赖，恢复为DISABLED；归档只读，改名须先恢复。历史版本无总量配额、不自动删除，固定版本无手动删除入口。
 
 每策略最多一个可编辑DRAFT。未保存表单只在会话内存，离开提示未保存；不自动落浏览器存储、不承诺崩溃恢复。合法结构但配置不完整／语义错误可手动保存并返回检查问题，不能应用；未知schema、未知类型、无法解释字段结构拒绝保存并保留原内容，不静默删字段／补默认。已放弃稿为ABANDONED只读，放弃成功才释放名额，不恢复编辑或作为复制源。
 
-每次保存形成不可变 `SavedContent` 修订，草稿指针引用最新保存内容；这样比较／操作结果可准确指向过去修订。固定版本引用准确SavedContent，versionNo在策略内单调、不复用；最新号不代表当前生效。校验记录绑定 contentHash、schemaRevision、componentRevision、程序校验依据修订；内容或依据变化必须重检，检查通过不证明行情足够、可交易或盈利。
+strategyId是档案身份；`versionNo`是草稿创建时分配的业务版本号：首稿v1，此后每次新建／克隆新草稿按该策略上次已分配号码递增。反复保存同稿、内容校验、固定及放弃均不重新编号；已分配号不复用、不重排，允许失败／放弃造成缺号。复制为新策略使用新strategyId及独立编号空间，首稿仍为v1。最新号不代表当前生效。
+
+每次保存形成不可变 `SavedContent(contentId,contentRevision)`，草稿指针引用最新内容修订；同一业务版本可有多次保存修订。固定版本继承源稿的versionNo并引用准确SavedContent；自动固定成功后源稿不再可编辑，释放活动DRAFT名额，后续编辑须新建下一编号的草稿。放弃稿保留原号及内容，不占活动名额；不会因此恢复手动冻结入口。校验记录绑定 contentHash、schemaRevision、componentRevision、程序校验依据修订；内容或依据变化必须重检，检查通过不证明行情足够、可交易或盈利。
 
 ### 2.2 配置结构及合法性
 
@@ -57,9 +61,9 @@ S01的“短／长”是用户两条绑定的位置名称，首版不新增实�
 
 ### 2.3 保存、复制与应用协议
 
-所有写操作携 `operationId（客户端提交前生成）+operationKind+payloadHash+expectedRevision`。同键同内容返回原操作，异内容409；先在所属档案／草稿锁下核未结操作和修订，再同事务写操作回执及业务变更，禁止业务成功却缺可查询结果。新建／跨策略复制的档案＋首稿整体成功；保存的内容＋草稿指针＋检查结果整体成功；放弃＋释放活动草稿唯一约束整体成功。
+所有写操作携 `operationId（客户端提交前生成）+operationKind+payloadHash+expectedRevision`。同键同内容返回原操作，异内容409；先在所属档案／草稿锁下查原操作及未结结果，再核修订、活动名额和发号。每策略持久维护lastAllocatedVersionNo，分配、草稿登记与操作回执同事务保护；重放／未知恢复只查原稿原号，不再次发号。禁止业务成功却缺可查询结果。新建／跨策略复制的档案＋首稿v1整体成功；同稿保存的内容修订＋草稿指针＋检查结果整体成功且versionNo不变；放弃＋释放活动草稿唯一约束整体成功。唯一约束同时保护当前名称、策略内业务号及最多一个活动DRAFT；未提交事务中仅计算而未持久分配的候选号不算已分配，已持久分配号即使操作后来失败也不得回收。
 
-固定源复制支持：固定可读可操作版本，或准确保存且检查通过的草稿修订。后一种在同一操作中先形成固定内容，再建同策略新稿或跨策略新禁用档案＋首稿；源修订必须匹配，不自动拿随后修改的稿。跨用途只复制规则并验证目标用途，不复制订单、资金、持仓、计数、峰值、运行开关或测试资格。已有可编辑稿时不能隐式丢弃它；明确返回ACTIVE_DRAFT_EXISTS。
+固定源复制支持：固定可读可操作版本，或准确保存且检查通过的草稿修订。后一种在同一操作中先自动固定源稿及原业务号，再建同策略下一编号新稿或跨策略新禁用档案＋首稿v1；源修订必须匹配，不自动拿随后修改的稿。同策略复制该活动源稿时，固定源稿释放名额与新稿创建原子完成；目标另有活动稿则返回ACTIVE_DRAFT_EXISTS，不能隐式丢弃它。跨用途只复制规则并验证目标用途，不复制订单、资金、持仓、计数、峰值、运行开关或测试资格。
 
 应用由运行入口组织：取得准确内容检查及实际持仓／保留委托影响摘要 → 本人确认该摘要及版本 → Strategy登记待应用版本 → 在无活动正式轮的边界，以scope行锁整体切换版本及兼容状态。预览携 `previewId、contentHash、scopeRevision、factRevisions、impactHash`；确认时依据变化返回IMPACT_CHANGED并重看摘要，不逐字段弹窗。Strategy不直接调用Trading，运行入口负责传入其公开事实并实施执行侧保护。未来P2补齐应用与真正发送之间的并发栅栏；本批的Strategy切换不得留下半份新规则／新峰值状态。
 
@@ -193,7 +197,7 @@ S08形成中采用可知累计前缀，完成态采用终值；累计内容与�
 
 | 实体 | 关键字段／关系／唯一约束 |
 | --- | --- |
-| Strategy／Draft／SavedContent／Version | 档案及修订；每strategy最多一个活动draft的条件唯一约束；savedContent不可变；`(strategyId,versionNo)`唯一；version引用实际保存内容、检查及来源。档案＋首稿原子创建 |
+| Strategy／Draft／SavedContent／Version | strategyId稳定；当前nameKey在全部保留档案唯一（含归档），历史名称无独立占位；lastAllocatedVersionNo与草稿发号受同档案锁保护。`(strategyId,versionNo)`唯一标识一份草稿业务版本，固定Version继承同一号、不是第二次分配；每strategy最多一个活动draft的条件唯一约束。SavedContent的contentId／contentRevision标识不可变保存修订；固定Version引用准确内容、检查及来源。档案＋首稿v1原子创建 |
 | Operation／Application | operationId唯一、kind/payloadHash、target、expectedRevision、结果引用／终结时间；待应用关联scope、固定版本、确认依据；结果与领域变更同事务 |
 | StateScope | `(purpose,businessRunId)`唯一；currentVersion、applicationRevision、controlGeneration、scheduleRevision、stateRevision、nextRoundSeq、activeRoundId。是策略状态头，不是账户运行授权库 |
 | EvaluationAttempt | `(scope,scheduleRevision,scheduledAt)`唯一、payloadHash、expectedControlGeneration、roundId或CANCELLED_NO_ROUND；登记及排他查无终结同用scope锁，迟到登记必须先检查此键 |
@@ -271,14 +275,14 @@ S08形成中采用可知累计前缀，完成态采用终值；累计内容与�
 
 | REST／公开能力 | 必需请求与结果 |
 | --- | --- |
-| `POST /api/v2/strategies` | purpose/name/description＋操作键；返回strategyId、draftId、已保存初始内容、DISABLED |
+| `POST /api/v2/strategies` | purpose/name/description＋操作键；返回strategyId、draftId、versionNo=1、已保存初始内容及其contentRevision、DISABLED |
 | `GET /api/v2/strategies`、`GET /{id}` | 用途／管理状态过滤、游标；名称／修订／草稿／生效与待应用引用；列表默认20、上限100，不扫描所有历史 |
-| `PATCH /api/v2/strategies/{id}` | name/description、operationId、expectedRevision；原子编辑档案与回执，查重，不应用规则、不撤单、不改变追踪 |
-| `POST /{id}/drafts`、`PUT /{id}/drafts/{draftId}` | 来源固定版本或新内容、准确源／目标修订；返回savedContentId、hash、合法性和逐路径问题 |
+| `PATCH /api/v2/strategies/{id}` | name/description、operationId、expectedRevision；归档档案先恢复；按§2.1规则原子查重、编辑当前名称与回执，释放旧当前名但保留历史；不应用规则、不撤单、不改变追踪 |
+| `POST /{id}/drafts`、`PUT /{id}/drafts/{draftId}` | 来源固定版本或新内容、准确源／目标修订；POST创建新稿分配下一versionNo，PUT保存同稿保持versionNo、增加不可变内容修订；返回draftId、versionNo、savedContentId、contentRevision、hash、合法性和逐路径问题 |
 | `POST /{id}/drafts/{draftId}/abandon` | 本人明确放弃＋expectedRevision；返回ABANDONED及原操作，不删除历史 |
 | `POST /{id}/copies` | sourceContentRef/revision、目标同策略或新档案及用途；自动固定合法源后整体复制；无活动草稿名额则明确冲突 |
 | `POST /{id}/enable`、`disable`、`archive`、`restore` | 档案修订及操作键；归档返回活动依赖阻断，restore只回DISABLED |
-| `GET /{id}/versions`、`GET /{id}/contents/{contentId}` | 固定版本／已保存修订的内容、来源、程序／检查依据、时间线；不能把当前配置补旧缺失 |
+| `GET /{id}/versions`、`GET /{id}/contents/{contentId}` | 固定版本／已保存修订的versionNo、contentRevision、内容、来源、程序／检查依据、时间线；业务号与保存修订分列，不能把当前配置补旧缺失 |
 | `POST /api/v2/strategy-comparisons` | left/right准确合法保存修订；只读返回changes，完整详情分页／按路径展开；无应用副作用 |
 | `POST /api/v2/strategy-applications/preview` | scope、准确内容ref、当前事实修订（由运行入口服务端取得）；返回previewId、影响、兼容结果、待核及摘要hash |
 | `POST /api/v2/strategy-applications` | previewId/hash、本人确认、operationId；返回PENDING/APPLIED/REJECTED和准确版本；Shadow场内返回FIXED_RUN_VERSION |
@@ -287,7 +291,7 @@ S08形成中采用可知累计前缀，完成态采用终值；累计内容与�
 | `GET /api/v2/strategy-runs/{scope}/state` | 当前策略修订、必要计数、每份额激活/H/basis/观察中断、受限及原操作引用；分页不漏未知项 |
 | 内部 `evaluate/resolveRound/queryCandidates/checkCandidate/recheckOpportunity` | 仅被授权运行调用方使用；请求含稳定scope／调度键／事实修订，返回原round及候选资格；不为用户提供“点一下重算旧轮并交易”的HTTP入口 |
 
-错误至少有：400 UNKNOWN_SCHEMA/INVALID_STRUCTURE；422 VALIDATION_FAILED（阻固定／应用，不阻可识别草稿保存）；409 REVISION_CONFLICT/OPERATION_KEY_CONFLICT/ACTIVE_DRAFT_EXISTS/IMPACT_CHANGED/ROUND_CONFLICT/STALE_CANDIDATE；423 STATE_UNRESOLVED/INTEGRITY_UNPROVEN；503 STORAGE_UNAVAILABLE/INPUT_UNAVAILABLE。正文含affectedPaths/subjects、原操作／轮引用、可核查恢复条件；字段局部UNKNOWN记录在合法正式结果内，不用HTTP失败丢弃全轮。
+错误至少有：400 UNKNOWN_SCHEMA/INVALID_STRUCTURE；422 VALIDATION_FAILED（阻固定／应用，不阻可识别草稿保存）；409 NAME_CONFLICT/REVISION_CONFLICT/OPERATION_KEY_CONFLICT/ACTIVE_DRAFT_EXISTS/IMPACT_CHANGED/ROUND_CONFLICT/STALE_CANDIDATE；423 STATE_UNRESOLVED/INTEGRITY_UNPROVEN；503 STORAGE_UNAVAILABLE/INPUT_UNAVAILABLE。正文含affectedPaths/subjects、原操作／轮引用、可核查恢复条件；字段局部UNKNOWN记录在合法正式结果内，不用HTTP失败丢弃全轮。
 
 ### 9.2 页面操作语义
 
@@ -312,6 +316,10 @@ S08形成中采用可知累计前缀，完成态采用终值；累计内容与�
 
 | 用例／级别 | 固定输入、操作及准确预期 |
 | --- | --- |
+| R1 名称／并发 | 保留Alpha后创建alpha或` Alpha `均NAME_CONFLICT；保存Alpha大小写不变。`Al pha`与`Al  pha`不同；纯空白／含换行拒绝；80个补充平面字符按80码点接受、81个拒绝；说明2000／2001码点分别接受／拒绝。不额外合并非英文大小写或Unicode等价形式；并发相同nameKey最多一个成功 |
+| R1 名称历史 | Alpha归档后仍占名且不可直接改名；恢复DISABLED后将当前名改为Beta，Alpha可被新策略使用，历史Alpha记录保留且不独立占名；不会自动变成Alpha-2 |
+| R1 编号／内容修订 | 新策略v1连续保存10次仍v1、保存修订各自可定位；分别固定或放弃v1后新稿v2；放弃v2后新稿v3；固定／放弃／校验不另发号。跨策略复制首稿为新策略v1；同策略自动固定活动v1并复制原子得到固定v1＋唯一活动v2 |
+| R1 编号／原操作恢复 | 两个并发新稿最多一个活动DRAFT；同operationId同内容重放返回原draftId／versionNo，异内容冲突。提交成功丢回执及原事务尚持锁两分支均按原操作排他核查，不能以普通查无再发号／建第二稿；已持久分配号即使失败也不复用，缺号不重排 |
 | RD-01 单元 | 允许起点后完成价10/12/14/16/18，N3/N5：SMA3=(14+16+18)/3=16，SMA5=14；EMA3种子12→14→16，EMA5种子14；四种绑定S01均TRUE。仅10/12为UNKNOWN；五个10相等FALSE |
 | RD-01 形成／完成 | 从上述完成态，同形成20：EMA3=0.5×20+0.5×16=18，EMA5=(1/3)×20+(2/3)×14=16；改14则15/14；14完成只推进一次，重复不变；下一17得16/15。不得在20临时值上继续算14 |
 | RD-02 单元 | 前根 `[10:00,10:15)` close100，当前101/100/99→TRUE/FALSE/FALSE；删正确前根只留09:45 close99→UNKNOWN/MISSING_ADJACENT，不额外预热或跨缺口 |
@@ -350,7 +358,7 @@ S08形成中采用可知累计前缀，完成态采用终值；累计内容与�
 <a id="handoff"></a>
 ## 11. 来源、排除项及后续合同
 
-主来源：[Strategy r06](../../workspace/planning/qsp-strategy.md)、[PRODUCT-OVERVIEW](../../workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../../workspace/planning/COMMON.md)、[Portfolio净利润与份额](../../workspace/planning/qsp-portfolio.md#returns)、[Trading执行边界](../../workspace/planning/qsp-trading.md#execution)。EMA/SMA算法及OHLC沿[旧Strategy已确认独立算法](../../workspace/modules/strategy.md#指标计算口径-r01-确认与接续)，操作查询沿[原STR-002/r09](../../workspace/modules/strategy.md#str-002--r09-确认记录)，不继承旧评分或开发安排。数值及故障基线见[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)、[HBP RD/IRR/L15/L16](../HANDBOOK-PLAN.md#testing)。
+主来源：[Strategy r06](../../workspace/planning/qsp-strategy.md)、[PRODUCT-OVERVIEW](../../workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../../workspace/planning/COMMON.md)、[Portfolio净利润与份额](../../workspace/planning/qsp-portfolio.md#returns)、[Trading执行边界](../../workspace/planning/qsp-trading.md#execution)。名称与草稿业务编号恢复[STR-001/r03已确认规则](../../workspace/modules/strategy.md#str-001--r03-确认记录)；PLAN-006／007改变操作步骤和自动固定复制，不替代上述规则。EMA/SMA算法及OHLC沿[旧Strategy已确认独立算法](../../workspace/modules/strategy.md#指标计算口径-r01-确认与接续)，操作查询沿[原STR-002/r09](../../workspace/modules/strategy.md#str-002--r09-确认记录)，不继承旧评分或开发安排。数值及故障基线见[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)、[HBP RD/IRR/L15/L16](../HANDBOOK-PLAN.md#testing)。
 
 本批只读核对[PostgreSQL事务隔离](https://www.postgresql.org/docs/18/transaction-iso.html)及[显式锁](https://www.postgresql.org/docs/18/explicit-locking.html)，作为原事务排他核查的机制依据；链接版本不等于V2数据库版本锁定或故障已测。V1 E05/E06的正式记录与恢复防返工要求按[HBP经验](../HANDBOOK-PLAN.md#lessons)定向采用，不复制旧引擎。
 

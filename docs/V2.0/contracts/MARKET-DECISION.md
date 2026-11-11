@@ -1,6 +1,6 @@
 # QSP V2｜行情与正式判断合同
 
-> **文档 ID：V2-MARKET-DECISION｜修订：r01｜状态：DRAFT，待独立审核。**
+> **文档 ID：V2-MARKET-DECISION｜修订：r02｜状态：DRAFT，定向返工后待独立审核。**
 > P1-02 联合规格；产品与架构基线 `docs/replan@0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`。遵循已获 Human 验收的 [SYSTEM](../architecture/SYSTEM.md)。本文确定跨模块可观察合同，不授权开发或真实操作；当前授权及停点见 [STATE](../../STATE.md)。
 
 <a id="overview"></a>
@@ -63,12 +63,14 @@ flowchart LR
 
 | 对象 | 必需内容 |
 | --- | --- |
-| `MarketDemand` | demandId、consumerScope（用途＋稳定运行身份）、market=BINANCE_SPOT、symbol=BTCUSDT、granularity（15m／必要1s）、fields、`[from,to)`、allowedFrom、knownThrough、模式 LIVE/HISTORY、来源边界口径；禁止无起点查询 |
+| `MarketDemand` | demandId、consumerScope（RUN或USER_HISTORY，见下文）、market=BINANCE_SPOT、symbol=BTCUSDT、granularity（15m／必要1s）、fields、`[from,to)`、allowedFrom（按来源确定）、knownThrough、取数模式 LIVE/HISTORY、来源边界口径；禁止无起点查询 |
 | `MarketSnapshot` | snapshotId、规范化内容摘要 hash、schema/adapterRevision、上述请求、capturedAt、acceptedAt/acceptedSeq（实时，含进程代次）、sources、actualCoverage、gaps/conflicts、获取状态、能力列表及 freshness 证据；含实际数据值或本次读取期间固定的分块内容，不仅缓存地址 |
 | `CandleValue` | rootKey、updateIdentity、open/endExclusive、FORMING/CLOSED、completionEvidence、contentThrough、OHLC、baseVolume(BTC)、quoteVolume(USDT)、takerBuyBase、takerBuyQuote、tradeCount；每字段可用性、来源事件／接收时间、质量理由 |
 | `PriceEvidence` | value、单位 USDT/BTC、对应根／前缀、priceKind（TRADE_CLOSE/CARRIED_CLOSE）、真实成交存在证据、最新可证成交区间／年龄上界、适用时点、freshness、原因；旧 close 不冒充新成交 |
 | `Coverage` | 请求区间、已验证连续子区间、缺失子区间、冲突根、范围外不足说明、生成方式（直接根／完整秒前缀）；不以行数相等代替网格连续 |
 | `InputAvailability` | AVAILABLE／INSUFFICIENT_RANGE／UNKNOWN／NOT_APPLICABLE，及 reasonCodes、affectedPaths、expected/actual 范围。可用数值与有效性同时返回，UNKNOWN 的附带旧值仅供诊断 |
+
+`consumerScope`只采用两种带标签的值：`RUN {purpose,businessRunId}`表示有稳定运行身份的正式需求；`USER_HISTORY {queryId}`表示用户独立历史请求，不要求businessRunId，也不要求任何实盘／Shadow／Backtest已启动。queryId可直接复用demandId，同一需求的分页、有限重试、读取和固定选区沿用该身份；变更范围创建新需求，不能清除来源等待。稳定请求身份不要求持久保存普通查询生命周期。LIVE/HISTORY表示取数方式，RUN准备也可用HISTORY；USER_HISTORY只用HISTORY，不生成运行许可或数据集身份。
 
 没有 `AVAILABLE=true` 的统一交易开关。Market 证明实际输入能力；Strategy 决定哪些组件／份额可判断，Trading 独立重检执行。`NOT_APPLICABLE` 表该能力不适用于所请求用途（如仅最终15m不能支持秒级观察），不等于正常 FALSE；`INSUFFICIENT_RANGE` 只用于合法起点之前缺少组件样本，不能覆盖请求范围内部的缺行。
 
@@ -91,7 +93,11 @@ flowchart LR
 
 ### 3.3 有界输入与正式证据
 
-合法需求日期来自现有运行／恢复对象：无需自动接续对象时从当日起；否则从仍需接续对象的最早实际需要日期起。已结束对象和仅锁定持仓不独立扩大范围，不加60天上限，不为指标额外向前预热。获取总范围、内存驻留、正式保存内容分开。
+RUN的allowedFrom由运行入口按现行用途规则提供：实盘／实时Shadow无需自动接续对象时从业务时区当日起，否则从仍需接续对象的最早实际需要日期起；已结束对象和仅锁定持仓不独立扩大范围。Backtest按用户已选固定历史输入范围准备，不套实盘当日起点。各运行均不加60天上限，不为指标额外向前预热。
+
+USER_HISTORY的合法起止由用户显式指定，服务端以请求from确定allowedFrom并核验`[from,to)`，不强制改成当日或已有运行起点；来源不支持／无权限／覆盖或资源不足时返回实际原因及覆盖，不静默改范围。用户可查看并将固定选区送入Backtest唯一数据集另存流程，无需启动回测。获取总范围、内存驻留、正式保存内容分开；两类需求都遵守来源能力、有限范围、预算及安全重试约束。
+
+独立查询的快照不直接取得正式运行输入资格。RUN复用相同缓存时须重新核对自身allowedFrom、范围和knownThrough，不因用户查询到更早数据就扩大自动准备／增加预热；下文EvaluationInput的运行scope保持不变。
 
 每次请求有明确有限结束、分页和资源预算。首次准备可流式遍历合法范围建立计算起点；持续运行只处理新完成根、当前形成根及所需有界窗口。计数按索引时间窗或可靠聚合读取，不能每15秒全表／全历史扫描。资源不足如实 PARTIAL/RESOURCE_LIMIT，未遍历部分不算完整，不能静默缩短范围；具体请求与缓存控制见 [MARKET](../modules/MARKET.md#acquisition)。
 
@@ -145,6 +151,8 @@ Strategy 持久保存实际用于判断的原始值、时间／质量／来源�
 
 | 原验收 | 联合操作与必须证据 | 禁止结果 |
 | --- | --- | --- |
+| R2 无运行查询 | 实盘／Shadow／Backtest均未启动，USER_HISTORY明确请求业务时区2025-01-01至01-02；按来源夹具返回实际覆盖，固定选区后走Backtest原保存操作查询 | 强制businessRunId、改为今天、另存未知时新建第二数据集身份 |
+| R2 输入隔离 | RUN从当日开始、仅3根完成价，EMA5不足；独立查询缓存另有前日数据 | 借查询缓存补两根预热或扩大正式输入；Backtest自身已选历史范围也不能被改成今天 |
 | RD-01 | 同一允许范围价10/12/14/16/18，N3/N5四种均线绑定；形成20→14→完成→重复完成；核每轮前后状态 | 临时值反复递推、完成推进两次、缺样本额外预热 |
 | RD-02 | 前根100、当前101；删除正确前根仅留更早99 | 跨缺根判真，拿本根open／15秒前价格替代 |
 | RD-03 | 同根两秒 takerQuote/quote=80/100、10/20，重复第二秒、插入未可知未来秒 | 得75%；不得平均成65%、重复累计或偷未来 |

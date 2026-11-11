@@ -1,8 +1,25 @@
 # QSP 当前状态
 
+记录时间：2026-11-11 07:39:30Z（系统UTC记录时间，不代替用户精确确认时刻）。
+
+## 当前V2 P1-02 R1～R3定向返工
+
+- **审核及授权：**Human已接受准确提交`3e5c919aa55cec10677a7a220bd474cdf585152f`的P1-02独立审核结论`REWORK_REQUIRED`，明确授权一次最小范围DOCS_ONLY返工，包含自检、本地提交、正常同步GitHub及固定远端SHA回读，无需二次询问。P0及P1-01既有Human PASS保持；本次不把返工自检写成Human PASS。
+- **实际基线：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。开始时本地HEAD及fetch后的远端均为上述`3e5c919...`，工作区／暂存区干净，无未推送提交、进行中Git操作、未知成果或分叉；仅当前worktree。main仍为`65506f5076deb305ad99a45ed2850a44007681ea`，不修改main、不重置或改写历史。
+- **交付范围：**[STRATEGY r02](V2.0/modules/STRATEGY.md)、[MARKET-DECISION r02](V2.0/contracts/MARKET-DECISION.md)、[MARKET r02](V2.0/modules/MARKET.md)均保持DRAFT／返工后待独立审核；仅必要更新V2 README r05、WORKFLOW r13和本STATE。没有新增文件／目录，SYSTEM、HANDBOOK-PLAN、planning、DECISIONS、READINESS及V1只读。
+- **R1：**恢复STR-001/r03名称规则：首尾去空白、仅忽略英文字母大小写查重，归档仍占当前名，历史旧称不占名，后端并发唯一。区分策略身份、草稿业务号、不可变保存修订及固定来源；首稿v1、新稿递增，同稿保存／固定／放弃不换号，原操作恢复不重复发号，最多一个活动DRAFT。归档改名须先恢复。
+- **R2：**MarketDemand区分RUN与USER_HISTORY，独立历史查询无需businessRunId或已启动运行，按用户明确范围取数。RUN仍按当日／实际恢复需要或Backtest已选范围准备，不额外预热，查询缓存不扩大正式输入；固定选区仍进入Backtest唯一另存流程。
+- **R3：**删除普通GET逐次持久unsettled，以共享来源预算、并发、有界重试及有限冷启动预算保护重取；确证来源等待／暂停可靠保存并合并，普通成功不能清另一限制。普通断线、主动暂停、WS关闭未明分别接续；旧资源无终止证明不新开连接。响应只到内存且未持久即断电的证据丢失窗口明确披露，不能宣称恢复丢失的Retry-After。
+- **自检与复核：**主端统一写入，三名辅助分别只读核R1／R2／R3；R1归档改名夹具歧义已修正。新增名称／Unicode／编号并发与原操作恢复、无运行历史查询／缓存范围隔离／唯一另存、GET超时断电／429跨重启／418／并发等待／控制存储故障／WS资源固定验收设计；均是未来测试要求。六文件白名单、149处本地链接／锚点、94处入向引用、32张表格／围栏、历史保留及`git diff --check`通过；三文及SYSTEM共5张Mermaid图块与此前实际解析渲染通过的基线逐字一致，未新增或改写图法。实际提交与同步结果以完成回执为证。
+- **明确保留：**SYSTEM及15条无环依赖完整只读；EMA／SMA、S01／S03／S08、AND／OR／WEIGHTED三态、六机会及本笔占位、固定／浮动与份额接续、A冻结→B计算→C原子保存→D核实交付、COMMIT未知原轮排他核查、Candidate唯一接收、原RD／IRR和L15／L16覆盖均保持。未改变15秒周期、事实权威、实盘／模拟隔离、未知不重发或灾后只读。
+- **未决／未验证：**未发现需改变已确认产品决定的阻断；具体Unicode／数据库唯一性、真实PostgreSQL并发故障、来源限额／冷启动预算／控制接收—保存窗口、WS资源终止、适配及整链仍须后续获准实现验证。本批未构建或运行业务／数据库测试，不以文档自检替代运行证据。
+- **最终停点：`P1-02_REWORK_R1_COMPLETED_READY_FOR_INDEPENDENT_REVIEW`。** 指本次R1～R3返工文档准备接受独立审核，三文未获Human PASS，不表示整个P1完成。按本批授权显式暂存六文、本地提交，重新fetch核实无未知变化后正常推送`origin/docs/replan`，查询实际远端HEAD并固定SHA回读全部六文；不在STATE追写自身SHA。完成后等待准确差异独立审核，不自动进入P1下一批、P2、main集成、业务代码或真实账户操作。
+
+以下保留P1-02初稿及更早原记录；初稿待审核状态已由上述REWORK_REQUIRED及返工授权接续，其余历史事实不改写。
+
 记录时间：2026-11-11 07:05:31Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
-## 当前V2 P1-02 Market＋Strategy联合规格
+## V2 P1-02 Market＋Strategy联合规格（历史事实）
 
 - **Human验收及授权：**用户《QSP V2｜P1-02 Market＋Strategy 联合规格编制》明确接受准确提交`0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`上P1-01独立审核`PASS_WITH_NOTES`并批准记录Human PASS；P0既有Human PASS保持。本端依该明确结论接续，不声称重做或取得另一会话完整审核报告。当前仅`DOCS_ONLY`，明确包含三文编制、自检、安全核验、本地提交、正常推送GitHub及按准确SHA回读，无需再次申请本批同步许可。
 - **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`，实际HEAD为上述`0c7b3e6...`。先核本地工作区／暂存区干净、无未推送成果，仅当前worktree，无进行中Git操作；随后fetch核验远端docs/replan与本地一致，无未知成果或分叉，远端main为`65506f5076deb305ad99a45ed2850a44007681ea`。参考SHA仅比较；不重置或改写历史，不改main。

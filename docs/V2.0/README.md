@@ -1,6 +1,6 @@
 # V2 开发手册编制入口
 
-导航修订：r04。P0及P1-01的Human验收事实见[STATE](../STATE.md)；[SYSTEM r01](architecture/SYSTEM.md)已获Human接受独立审核PASS_WITH_NOTES。本次P1-02新增三份联合规格，均为DRAFT／待独立审核。
+导航修订：r05。P0及P1-01的Human验收事实见[STATE](../STATE.md)；[SYSTEM r01](architecture/SYSTEM.md)已获Human接受独立审核PASS_WITH_NOTES。Human已接受P1-02基线`3e5c919aa55cec10677a7a220bd474cdf585152f`的独立审核REWORK_REQUIRED；本次三份联合规格修至r02，仅修R1名称／编号、R2独立历史范围、R3公共取数中断，仍为DRAFT／返工后待独立审核。
 
 本目录是`docs/replan`上的V2手册编制区。[HANDBOOK-PLAN r10](HANDBOOK-PLAN.md)保留七模块70项计划级能力、四类手册目录、七份初始模块主规格、四份核心合同及P0～P5依赖路线。其页首及P0停点保留原入库记录，本批不改计划正文；新的验收与授权以STATE为准。P0通过不等于整本手册完成，SYSTEM落盘也不构成业务开发授权。
 
@@ -22,6 +22,6 @@
 
 后续正式规格在相应批次获准后逐步编制，标明文档ID、修订、范围、来源、状态和验收引用；落盘不自动变为CONFIRMED。P1起按需使用Work，其结果先经普通ChatGPT会话独立审核。P5后，审核通过的自足正式手册经独立授权才接入`main:docs/`；不直接合并整个`docs/replan`，不把本计划或planning当作main开发必读依赖。
 
-当前授权、未决与最终停点只由[STATE](../STATE.md)维护。现有正式规格为SYSTEM及本次三文；未创建全局API／FRONTEND／PERSISTENCE／RECOVERY等文件，本批所需接口、页面、实体和恢复已在模块正文设计，其余集成责任各有明确交接。本批仅P1-02 DOCS_ONLY，自检、本地提交及正常GitHub推送／固定SHA回读已获明确授权；完成后待独立审核，不自动进入P1下一批、P2、main接入、业务开发或真实账户操作。
+当前授权、未决与最终停点只由[STATE](../STATE.md)维护。现有正式规格为SYSTEM及本次三文；未创建全局API／FRONTEND／PERSISTENCE／RECOVERY等文件，本批所需接口、页面、实体和恢复已在模块正文设计，其余集成责任各有明确交接。本批仅P1-02 R1～R3定向DOCS_ONLY返工，SYSTEM及产品来源只读，不新增文件；自检、本地提交、正常GitHub推送／固定SHA回读已获明确授权。完成后待独立审核，不自动进入P1下一批、P2、main接入、业务开发或真实账户操作。
 
 [文档入口](../README.md) · [工作状态](../STATE.md) · [讨论区](../workspace/README.md) · [重要决定](../DECISIONS.md)
