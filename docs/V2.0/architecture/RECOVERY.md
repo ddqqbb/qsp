@@ -1,5 +1,7 @@
 # QSP V2｜P1 恢复与原结果核查规格
 
+> **分段状态：**原P1 r02保持CONFIRMED；文末[P2-02增补](#p202-recovery)为`p202-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`，不继承P1验收。
+
 > **文档 ID：V2-RECOVERY｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；继承Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy恢复及跨层反馈；P2真实账户／经济恢复、P3模拟检查点尚未编制，本批不替代。
 > 定向返工历史：`52ad0e3804d17b56d996065931684ede8a8dd025`为REWORK_REQUIRED基线；R1／R2返工收敛人工核查入口及普通显示自动恢复，当前验收见下行。
@@ -200,3 +202,54 @@ R1由RC-06及[PERSISTENCE DB-01/02](PERSISTENCE.md#verification)覆盖名称、�
 L15对应RC-11及缓存／日志清理；L16的固定／浮动、份额basis、只读比较、Shadow固定版本和用途隔离分别沿RC-07/10/12及模块原用例，不裁剪原覆盖。未来Testcontainers真实PostgreSQL验证锁等待、回滚、提交ACK丢失、旧请求迟到、迁移不兼容及损坏负例；浏览器测试验证P103-R1只读查询／无人工核查入口及P103-R2低频自动恢复、两类过时、原操作观察不续轮、离页和重要状态即时显示。全部尚未执行。
 
 本批不验证Java／Spring／数据库兼容、不操作真实账户。P1工程阶段验证表／锁／SSE和Market预算适配；P2补真实订单／经济／账户灾后恢复及凭据、执行权和跨模块锁序；P3补Backtest可信检查点和Shadow运行接续；P4补一致备份、恢复演练、资源与整链。来源为[SYSTEM故障边界](SYSTEM.md#failure)、[COMMON](../../workspace/planning/COMMON.md)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)及P1-02已确认合同；无额外治理平台或已确认产品规则变更。
+
+---
+
+<a id="p202-recovery"></a>
+## 9. P2-02原请求与经济应用恢复
+
+**增补ID：V2-RECOVERY-P202｜修订p202-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`；以上P1正文保持CONFIRMED。主协议为[Trading N1](../modules/TRADING.md#dispatch)、[Portfolio N2](../modules/PORTFOLIO.md#application)及[统一锁序](PERSISTENCE.md#p202-locks)。本节给Trading／Portfolio故障落点，不提前编制Account／Security全链恢复。
+
+### 9.1 谁恢复、怎样查证
+
+Trading所属启动／正常周期工作扫描原未结request/cancel、事实待交及回执缺口；Portfolio按原application与原经济前序完成唯一应用／差额。账户读取统一请求Account有界工作，认证／身份／来源等待不被新任务键绕过。没有通用恢复平台、第二账本或让普通GET执行修复的入口。明确本人“核查原请求”只请求有界外部读取，后续可靠结果仍经原事实归并及经济应用推进；它不终结未知、不赋予新的发撤单许可。
+
+内部核查按原操作／candidate／request／application等准确身份取**与原写相同的排他锁集合**，成功取得锁后再发新READ COMMITTED SELECT。原连接可能还活、锁不可得、旧快照查无、数据库不可读均维持未知。P1的内部CANCELLED_NO_EFFECT不能用来证明交易所未受理；本地未交接终结须证明原permit不可再用、所有潜在迟到路径已封闭，并可靠保存终结／资源结果。外部责任未知只查，允许长期待核，不能设“查N次即失败”。
+
+原claim不可转移、续租或重领。持OS文件锁的JVM暂停时第二进程不能取得真实出口；中断线程或取消Future不证明不会继续发送。H前原调用最终判据失败可证明未交接，H之后即使网络尚未写出也属可能已发送；后来的停止必须显示仍可能外发／成交。异常接管先证明旧JVM已终止，重新启动只查询旧claim，不能恢复旧发送资格。
+
+### 9.2 故障矩阵
+
+下表每行的“注入”均为未来测试，未执行。DB指真实PostgreSQL／Testcontainers；TX指可计数受控传输及双JVM进程夹具；UI指API／组件／后续浏览器。mock/H2不能替代DB排他、约束及提交未知证据。
+
+| 故障与可靠已存 | 尚未证明／原身份查询 | 允许与禁止 | 用户状态／未来注入及预期 |
+| --- | --- | --- | --- |
+| 接收／预占中途失败：仅已提交前序 | intent/request/reservation是否整组成立；查原candidate或manualOperation | 原锁后新视图核整组；已证回滚可结束本尝试，不自动下原意图；禁止半预占外发 | 未接收可证或结果未明；DB逐写点失败应全回滚，无可用半关系 |
+| T-ACCEPT提交ACK丢失：可能原链已全存 | 普通查无不证明回滚；原接收键和operation | 同原锁核原关联，不换ID，不提前释放；核得成功可恢复查询责任，不能把未知路径自动转成重送任务 | 接收结果未明；DB留原事务持锁／ACK丢失，唯一原映射与预占 |
+| T-CLAIM COMMIT未知：原claim可能已存 | 发送占位与真实H不同；查原request/claim | 原调用不构造permit；查到claim也不重建，保留责任核查；无证不释放 | 待核，未声称未发；DB断连接／延迟提交，恢复外发0 |
+| 唯一sender失效：原claim/session | 进程是否终止、旧线程能否迟到；原request | OS锁仍在则不接替写；终止旧JVM可接替查询，不重领原claim | 出口受限及原责任；TX暂停旧进程／第二启动，最多一活动出口 |
+| H前旧worker暂停：原claim可存 | 最终当前性尚未决定；原request/control revisions | 恢复重核，过期拒发；持门控制只能待处理，不能超时强解锁 | 控制尚未生效；TX闸点停至截止后，外发0，原尝试终结有证 |
+| H后／网络write前崩溃：原claim | 无持久H证据不证未H；查原client/order | 只查，保留可能发送及预占，不因“未记录write”断言零请求 | 可能已发；TX此点断电或暂停后恢复，旧原调用最多1，新调用0 |
+| 交易所受理响应丢失／回执未存 | 可能已有O1/F1；原clientOrderId/orderId | 原查询／流／Account补查统一归并，5XX/TIMEOUT非拒绝；不得生成新client ID | 可能受理／随后原单受理可证；TX丢响应和DB回执前崩溃，订单唯一 |
+| 单次not-found／空活动单／查询耗尽 | 未证明未受理或完整历史；原请求及准确来源范围 | 合并有界后续查询、遵守退避；禁止释放或自动重发 | 仍未知、缺证和下次允许条件；TX先查无后O1，责任始终存在 |
+| 明确拒绝／原调用可证未H | 拒绝是否确属未受理、迟到路径是否封闭 | 保存原完整错误／终结证据，再释放确定未用部分；不自动重发 | 原尝试结束；TX真实语义拒绝与普通5XX分支，后者不走释放 |
+| 部分成交、终态而明细／fee不全 | 原order/F1已存，尚缺fills/fee/归属 | 可靠分量先应用，余量责任及final分类待核；不能均价造fill或用终态关组 | 已成交＋活动／已结束余量＋fee待核并列；RD-06 DB各保存点故障，净0.001998/成本200最终一次 |
+| 取消失败／未知：原cancel及授权 | 原order当前状态、撤中fill、ONLY_NEW条件 | 只查原结果、接受成交；条件失败不降级无条件取消、不发替代单 | 原余量有效／未知；RD-09及RD-12 TX NEW变部分，0.008旧预览发0，余量0.006 |
+| Account已存观察、Trading已归并但接纳ACK丢失 | 原observation receipt是否已存 | 查原observationRef复用归并结果；未交部分有界重交，不另造fill | 事实已知与交接未明分列；DB丢ACK，F1只一份。已STORED但尚未进入Trading的崩溃分支按原待交引用恢复，无需重读页；Account完整发现／分页算法归P2-03 |
+| Trading事实／delivery已存，Portfolio未应用 | 原application及sourceRevision | 扫未完成delivery重交同键；缺前序待核，不按到达批次分资金 | 已成交／待经济应用；DB源事实提交后崩溃，启动能找回全部待交 |
+| Portfolio已应用、Trading回执丢失 | 原application/appliedRevision/resultHash | 查询原根或幂等重交，补T-ACK；不再加现金/fee/count | 经济已完成或回执待核；DB COMMIT丢ACK，重复delta0，待交最终可核 |
+| 同fill重复／逆序／同键异内容 | 复合键、来源修订和可靠经济前序 | 同内容复用，冲突保存双方，缺序只阻依赖分量；不用到达序或随机ID选成本 | 部分已知／冲突待核；RD-08跨页/流/REST同F1，裸tradeId跨账户不碰撞 |
+| fee迟到／原净回款／成本更正 | 原root的已应用目标、前序和新证据 | 只应用新旧目标差；原成本链闭包同事务，锁后核全部revision；不换root／虚构入金 | RD-11差额明示；DB闭包各点失败全回滚，A/B/C及分数夹具结果严格等于Portfolio固定值 |
+| 更正影响已占本金／已退出盈利 | 真实已存差额，尚缺可用覆盖／分类 | 照记真实事实，限制依赖承诺；原有效单依准确授权处理，不借钱／补钱／挪利润或自动撤全部 | 可用受限和具体差额；DB预占后fee更正，原asset真实、无虚假可用量 |
+| 已CLOSED原cycle迟到事实、group已复用 | 旧归属及关闭证据有效性 | 原事实回旧cycle，不挂新cycle，不删除新责任；标旧closureValidity待核并阻相关新增，照常归并真实事实 | 原关闭依据矛盾；DB旧cycle关闭→新cycle占组→旧F迟到，两个来源均保留，无第二活动cycle伪造 |
+| 资金调整／锁定／切版与H并发 | 原operation/control及资源revision | 同门／锁排序；控制先则旧资格失败，H先则保原外部责任；提交未知owner不回旧绿灯 | 处理中或已生效且旧责任未清；DB/TX本金1000买1000与减500不能同时成功 |
+| 正常停止／短断连／全程序重启 | 原授权、请求、份额、锁、count、U/H及原因 | 事实继续；零成交自动单条件撤核、部分默认保留；短断连按原授权接续，全重启须核摘要与本人恢复 | RD-12原状态不重置，TX重启旧claim发0，新候选仅恢复后合法形成 |
+| 旧备份／缺初始授权／账户来源 | 可读本地部分证据，完整性未证 | 灾后发单0撤单0；可证事实／应用可接纳；不能余额猜本金、清H或认领外部资产 | 灾后只读、缺口可见；RD-12 DB还原旧备份，不宣称完整恢复或已验证Account/Security |
+
+### 9.3 运行恢复与权限相分离
+
+正常停止不是停事实接纳；费用更正、已结束order的迟到fill、外部真实活动仍归原身份。恢复扫描有界分页、稳定高水位及原责任索引，不用一条大事务／通用队列包全部历史；交易所读取由Account拥有预算／合并工作。遇认证或身份错误停止相应网络尝试并显示处理条件，数据库可得的可靠经济事实仍按自身依赖处理。
+
+原程序重启先恢复数据库及引用、原claim／cancel、未交应用、资金／组／锁／basis／日用量／净值高点，再取得当前有效Account与Market依据并显示本人恢复摘要。不能先给出口permit再异步补核；P2-03尚未完成的核对／凭据／灾后条件不得用默认true绕过。本人确认不覆盖仍存在的禁写、未明责任或局部资源缺证。
+
+P1 Strategy原轮／原操作恢复、Market源控制、5秒展示及操作观察预算保持；经济更正不改旧轮证据或补造停机H。P2-02工程验收包括上述DB/TX/UI设计及IRR-002～005、L15/L16相关回归，尚未执行。P2-03负责Account完整分页、真实覆盖、比较令牌、核清失效及Security恢复；实际权限／费率／filters／ONLY_NEW／STP仍需明确账户验证授权。此处不宣称真实灾后全链已验证，不启动后续批次。

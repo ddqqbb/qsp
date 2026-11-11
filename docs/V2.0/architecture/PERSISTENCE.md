@@ -1,5 +1,7 @@
 # QSP V2｜P1 持久化与事务规格
 
+> **分段状态：**原P1 r01保持CONFIRMED；文末[P2-02增补](#p202-model)为`p202-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`，不继承P1验收。
+
 > **文档 ID：V2-PERSISTENCE｜修订：r01｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；依据已获Human验收的`docs/replan@b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy数据库设计，不创建迁移、不执行数据库测试。P2／P3领域表和跨模块事务尚未完成。
 > **审核状态接续：**Human已接受准确提交`890a46f1864ede66ac8af64c0566e0740c16c039`上P1-03独立复审`PASS_WITH_NOTES`，批准记录Human PASS。本次P1-EXIT仅更新审核元数据，技术修订及正文保持；工程事项未实测，不代表整个P1已获Human EXIT PASS。
@@ -184,3 +186,86 @@ P1启动验证schema版本、迁移checksum及必需约束；不兼容则拒绝�
 来源机制参考[PostgreSQL数值类型](https://www.postgresql.org/docs/18/datatype-numeric.html)、[约束](https://www.postgresql.org/docs/18/ddl-constraints.html)、[事务隔离](https://www.postgresql.org/docs/18/transaction-iso.html)及[显式锁](https://www.postgresql.org/docs/18/explicit-locking.html)。这些是机制资料，18不是V2已锁定版本，也不是本项目验证结果。
 
 P1后续工程验证落实实际依赖／迁移生成、精度、锁及故障夹具；P2补Trading／Portfolio／Account表、跨模块事务／锁序、真实发送与核对／备份恢复；P3补数据集与运行检查点；P4执行正式纵向链、资源及慢订阅验收。整链必须使用实际持久Trading Fill→Portfolio成本／份额→Strategy输入→正式保存，不能手工DTO替代。本文无需要新增业务模块或改变产品决定的设计；未测事项保持未验证。
+
+---
+
+<a id="p202-model"></a>
+## 8. P2-02 Trading／Portfolio物理映射
+
+**增补ID：V2-PERSISTENCE-P202｜修订p202-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`；以上P1 r01已确认正文保持。下列是未来V2新库私有schema／关系设计，无SQL迁移或数据库运行。主定义：[TRADING](../modules/TRADING.md#model)、[PORTFOLIO](../modules/PORTFOLIO.md#model)。
+
+所有本地业务身份UUID，外部ID用text；真实账户键含exchange/environment/accountIdentity，scope为稳定purpose/businessRunId；记录时间微秒UTC、业务日另存Asia/Shanghai结果及来源。完整复合键而非裸UUID用于作用域FK／唯一校验。技术schema边界不能被同库绕过：各模块公开应用服务参加同一事务，仓储／jOOQ表类型私有。
+
+| Trading私有表 | 必需列及关系 | 约束／索引 |
+| --- | --- | --- |
+| `trading.operation` | operationId、scope、kind、payload/hashRevision/hash、expectedRevisions、targetRefs、result/refs、recordedAtUs | 原operation唯一，同键异payload冲突；近期按recordedAt/id，未明持续可查 |
+| `trading.intent` | intentId、scope、sourceKind、candidate/round/decision/version或manualOperation、logicalBuyId、目标share、originalBudget、preview/confirmation、revision | 两来源互斥CHECK；UNIQUE(scope,candidateId)／(scope,manualOperationId)按非空分支；request仅一个；自动候选有效性由Strategy公开服务验证 |
+| `trading.request` | requestId、intentId、account/env/symbol、clientOrderId、side/type/tif/quantity/price、reservationRef、requestHash、protection/quote/fee/filter refs、state、sendKnowledge、revision | UNIQUE(intentId)，UNIQUE(exchange,environment,accountIdentity,clientOrderId)长期保留；固定请求不可覆盖；按未结责任索引 |
+| `trading.executor_session` | sessionId、processGeneration、安装／固定锁路径标识、startedAt、终止证据可空 | 只存诊断／claim关联，不是可续租许可；不保存可恢复permit或凭据 |
+| `trading.dispatch_claim` | requestId或cancelOperationId、sessionId、claimNonce、requestHash、依据revisions、claimRecordedAt、可靠结果引用 | 新单／取消目标恰一，目标UNIQUE且永不重领；无leaseUntil；H未持久不意味着未H |
+| `trading.order` / `order_evidence` | 复合order键、client原值及别名、requestRef可空、origin、原量／累计量／状态／明细覆盖、来源引用／revision | order键唯一；QSP request最多一个order，多个order事实冲突不能静默替换；原client别名独立唯一关联并校验账户环境 |
+| `trading.fill` / `fact_revision` | 复合fill键、复合order、side/base/price/quote/businessAt、sourceSequence及证据、origin、factRevision、内容hash/实际内容 | fill键唯一；同源重复不新建；revision不可变，修订指向前序及可靠cause，receivedAt不入经济等价 |
+| `trading.fee_item` / `fee_revision` | fill键、feeItemKey、asset/amount、标准／特殊／税费等可证语义、completeState、历史价值ref、sourceRevision/correction | UNIQUE(fillKey,feeItemKey,revision)；总额与分解是同一负担的不同表示，不累加两次；明确零须证据 |
+| `trading.correction` / `fact_conflict` | correctionId、sourceCorrectionKey、原对象／前后修订／证据；冲突双方来源及受影响范围 | 同来源更正身份唯一；无独立外部ID则原对象＋费项／修订依据规范键；不是每次到达随机新增 |
+| `trading.cancel_operation` / `cancel_batch_item` | cancelOperationId、原order、准确授权／条件、expected revisions、原请求／结果；batchId、ordinal、childCancelId | 原cancel键唯一；批清单固定，child键稳定；不能新增订单进入旧确认或自动重试未知项 |
+| `trading.economic_delivery` | fill根／sourceRevision、Portfolio输入hash/内容、applicationRef、前序／分配引用、PENDING/WAITING_EVIDENCE/ACKNOWLEDGED/CONFLICT、receipt | UNIQUE(scope,fillKey,sourceRevision,allocationRevision)；与源事实修订同事务，按未完成状态/稳定键扫描 |
+| `trading.observation_receipt` | Account observationRef/revision、内容hash、对应原事实及冲突／接纳结果 | 原观察唯一幂等；与归并同事务，Account回执丢失可按原键读回，不建第二外部观察权威 |
+
+外部有证来源允许request/reservation引用为空，同时必须有原order/fill及归属证据；疑似QSP漏记不能用空值伪装EXTERNAL_ORIGIN。适用关系有CHECK／复合FK／服务一致性验证，不以一个nullable字段自动放行。
+
+| Portfolio私有表 | 必需列及关系 | 约束／索引 |
+| --- | --- | --- |
+| `portfolio.operation` / `capital_scope` | 原operation内容／回执；scope、account、initialAuthorizationRef、budget/targetCapacity、config/economic/controlRevision | 活动真实账户资金范围部分UNIQUE；初始化operation唯一；模拟scope独立，资金配置变更留原修订 |
+| `portfolio.asset_state` / `cash_classification` | scope/asset、实际amount及来源revision；principal/profit/pending精确值、不可用原因、revision | PK(scope,asset)；actual source decimal，派生ratio；允许可证负差额事实，不能统一CHECK余额≥0使真实费被拒 |
+| `portfolio.group` / `group_cycle` | groupId、cycleId、logicalBuyId、originalBudget、责任集合／状态、closureValidity、revision | 每group至多一非CLOSED cycle的部分UNIQUE；logicalBuy唯一cycle，复用组不复用cycle |
+| `portfolio.reservation` / `reservation_component` | reservationId、scope/intent/request、resourceKind、原量、consumed/protected/released、resource refs、revision | 原intent/request/用途唯一；每原量分解精确相等；超额真实负担另有差额，不能强截原量 |
+| `portfolio.lock_mapping` | 原reservation/order、asset、可证对应量、外部evidence/revision、匹配状态 | 保存并集的重叠依据，不能凭相同数量猜映射；未知外部冻结不作可用 |
+| `portfolio.logical_position` / `share` / `basis_revision` | logicalBuy/cycle、firstFill/业务日、原预算／来源、logicalLock；share量/成本、原allocation ordinal及管理阶段引用；basis前后／cause | share不得跨logicalBuy；basis不可变修订，当前头单调；锁定跟logicalBuy不跟未来cycle；活动自动退出原share约束由reservation关系验证 |
+| `portfolio.application` / `application_revision` | applicationId、scope/fillRoot、origin、已应用修订／目标/masks；source hash、allocationRevision、expectedAppliedRevision、前序、target/delta、closureDigest、resultHash | 根UNIQUE(scope,fillRoot)；UNIQUE(root,revision)及源更正身份；child分配稳定不随hash换根；原结果可查 |
+| `portfolio.application_allocation` / `economic_predecessor` | root/childId/ordinal、share、原数量／费分配／记账单位证据、target/masks；精确前序root/basis修订 | 原child唯一；前序图及范围服务验证，不按修订数字大小自动覆盖；迟到修订检查整个受影响闭包 |
+| `portfolio.capital_flow` / `config_revision` | 原operation、增加／减少本金或盈利、外部来源及归属、E/U/v/H前后与依据；固定配置内容 | operation唯一，资金流不是交易所转账；不建利润转本金种类，历史配置不覆盖 |
+| `portfolio.risk_state` / `risk_evidence` / `risk_reason` | riskRevision、经济／价格／配置修订、E/U/v/H及高点／流锚、日用量来源、有效性；原因／触发／本人恢复引用 | 头与必要证据同事务；各原因独立ACTIVE/RELEASED，解除核原修订；不因重启初始化 |
+| `portfolio.day_usage` | scope/businessDay、真实买入金额、首次成交集合依据、当前未完预留投影、日R、revision | PK(scope,day)，投影可按原事实复核，不能仅累加推送；旧日修订不改旧Strategy轮 |
+
+源decimal仍用无固定scale NUMERIC；精确派生ratio的num/den分别为整数NUMERIC并验证den>0／约分／0=0/1，Java单一ExactRatio codec计算。数据库不隐式除法舍入，前端不负责经济算法。同份额未结自动退出在reservation_component保存owner_kind及auto_exit_open标记，以(scope,shareId) WHERE auto_exit_open的部分UNIQUE保证一个占位，标记与原reservation及责任同步转态；未知／有效余量不清标记。人工和外部占用仍在share锁及聚合数量核验中排他，不能靠这一自动唯一索引替代总量检查。
+
+已关闭cycle迟到事实仍归原cycle，保CLOSED历史并标closureValidity和未清责任，限制group新增；不新开第二活动cycle或移到已复用的新cycle，唯一约束不能拒记迟到事实。实际非有限值、非法精度、容量超限明确阻断本次派生应用并保源事实，不降精度。适用范围与成本分配唯一见[Portfolio N2](../modules/PORTFOLIO.md#precision)，P1 Strategy `decimal-r01`未被替换。
+
+<a id="p202-locks"></a>
+## 9. P2-02统一锁序与出口排他
+
+以下扩充P1 operation→scope→catalog规则，顺序唯一；只取本次需要的层但不能返回前层。请求／更正闭包的不可变引用可先预读决定集合，取得锁后重新验证，不能信预读当前状态。
+
+1. 真实进程先持生命周期OS FileLock，所有相关真实生效写在**任何数据库锁之前**取得单一REAL_WRITE_INTERLOCK。它只是技术mutex，业务状态在原owner；普通GET／网络获取／纯算在外，模拟不取真实门。门等待超时不强制unlock，不新建替代mutex。
+2. 全部本次operation及幂等根的**实际事务advisory键**先算齐、映射、去重并按实际键排序取得，不能先按UUID排再映射。命名域区分模块／operation／候选接收／application恢复，碰撞只增串行，唯一约束仍按完整业务键。取消若推进原operation，二者全在此层；无用户operation的原candidate／fill应用使用原幂等根锁，不因此建立通用operation表。
+3. Strategy scope按稳定ID排序，随后必要catalog→version/application→round/state；原纯catalog管理路径不再取scope。正式轮A/C、应用及相关控制在真实scope参加门；不改A/B/C/D内容及正式结果语义。
+4. Account适用证据／限制头按稳定账户／范围键，再Trading request→order→fill/fee/correction→delivery/observation receipt，各类内部按完整稳定键排序；取消原目标先列入集合。不在锁中请求交易所。Account完整私有表名／核清算法留P2-03，但其公开证据服务须能按此层参加当前事务或返回不适用，不能沿旧绿灯降级。
+5. Portfolio capitalScope→group/cycle→reservation及mapping→logicalBuy/share/basis→application及子修订→risk/day投影；多对象各类稳定排序。金额／日额度共享资金头，qty互斥还核share；先列全更正闭包再锁，不能从已持share的回调临时取前层Trading或Strategy锁。
+6. 提交并释放所有DB写锁后，若是唯一发送路径仍持本地门到最终H；H之后释放门才等待交易所网络。其他生效写保持门至结果可证或owner已安装准确提交未明保护。没有DB事务／写锁跨网络，不将模块公开同库事务扩成外部原子事务。
+
+Trading协调模块公开服务，服务可验证锁上下文及事务参与要求，不能自行REQUIRES_NEW留下半份预占。`EconomicEnvelope`由Portfolio公开接口自有，Trading适配自有fill/fee；Account比较DTO由Account自有，Trading适配Portfolio结果，保留15条边。真实Portfolio人工资金／解锁等需上游当前证据的命令由Trading已有运行协调入口组合；URL可仍为portfolio，控制器实际调用Trading公开协调服务，再调用Portfolio自有命令，不让Portfolio依赖Account/Strategy或root/infra协调业务。Portfolio应用后不能同事务首次回取Trading回执锁：要么在前层已锁原delivery，要么Portfolio提交后Trading另事务保存receipt。本稿采用后者，丢回执靠原application查询闭合。
+
+Market的sourceKey锁域仍独立。最终交接读已发布不可变执行快照，价格、时间、quality/source revision同批，不在Strategy／Trading写锁中再取Market source_control锁。Market收到429等确证限制仍立即在本进程阻对应来源新增读取，再可靠保存；不能等真实发送门才停止取数。source控制事务不得持sourceKey锁后等真实门：先按门→sourceKey独立路径，或先结束独立事务再在门内短发布失效引用。即时收紧读取与执行快照发布各有时点，最终H核当时已发布适用证据及可见限制，不把异步尚未可知事实承诺为瞬时全系统一致。普通Market网络／计算不在真实门内；无需Market导入Trading。
+
+任何路径发现还需较前层锁时，回滚已知尚未提交事务，重新收集集合后按原身份进入；不能递归回调倒序取锁。死锁／超时不自动重放未知写。内部恢复取得与原操作相同排他范围后，必须新READ COMMITTED语句读取结果，旧RR／锁前SELECT不能证明查无。COMMIT未知各owner保存本范围未明原因，真实发送必须重新核这些头及依据，mutex释放不是许可恢复；缺DB／锁／可靠结果不给permit。
+
+OS排他、claim、不可恢复permit、H和网络各自语义唯一见[Trading N1](../modules/TRADING.md#dispatch)。OS锁不随DB epoch／心跳到期，业务表没有“到期即重发”字段；旧JVM退出才允许新JVM接管实际出口，旧claim永远只查。
+
+<a id="p202-transactions"></a>
+## 10. P2-02事务、留存和固定故障落点
+
+| 事务 | 同一原子写集合／成功证据 | 失败保护与恢复 |
+| --- | --- | --- |
+| T-ACCEPT | 完整候选或人工确认当前校验、Trading intent/request/operation＋Portfolio reservation/group责任 | 任一步失败全回滚；提交未知查原接收键及一致关联，无半份可发送预占 |
+| T-CLAIM | 原request唯一claim、session/nonce、请求和最终依据修订 | 只有原调用明确COMMIT成功能形成一次permit；查到旧claim不重建资格 |
+| T-MERGE | 原order/fill/fee/correction事实修订、source/observation接纳回执＋economic_delivery | 已存未交启动／周期可发现；同键冲突不覆盖，终态不吞迟到fill |
+| T-ECON | 原application修订／分量目标／delta／前序、资产、share/basis、预占／组、分类／损益／日用量、风险有效性和可靠结果 | 受影响闭包全部或全无；提交未知按原根及原锁新视图核，重复原修订0效果 |
+| T-ACK | Trading原delivery关联Portfolio准确applicationRevision/resultHash | 不能靠内存通知删待交；ACK未知查询原结果，Portfolio不再入账 |
+| T-CONTROL／T-FUND | owner控制／资金／配置／锁／风险原因及本人确认、现金流中性流（适用时）、operation回执 | 与H按门排序；结果未知不宣称生效／释放，资金和旧请求责任按证据保留 |
+| T-CANCEL | 原cancel身份、确切目标／清单／授权／条件与claim及后续结果各可靠保存 | 登记、交接、交易所取消、回执分步；未知不清BTC或发替代单 |
+
+正式原请求防重键、订单、成交、费用／更正、经济应用／前序／必要成本、授权／资金流／组cycle／风险高点依据长期保存；RESTRICT关系，不级联删正式责任。普通已结束摘要可沿既定独立条件清理，不能删仍有引用／未知责任的防重证据。L15进程内约200行输出和8MiB摘要重启清空，不承载上述持久业务。备份须覆盖一致数据库及引用，旧备份不因此获得真实写许可。
+
+未来真实PostgreSQL／Testcontainers验证：RD-06在每原子写点断开，确认无半份资产／预占；RD-07两相同候选并发、claim唯一及COMMIT成功ACK丢失、原事务未结束／锁后新视图、控制与资金竞争；RD-08/11同fill多源／同更正并发、待交可恢复、整成本闭包任一写点失败全回滚及重送0；RD-09同share数量互斥与独立share合法并存；RD-10跨传输批次金额精确一致；RD-12重启保存原状态、灾后无外部写。数值固定向量见[Portfolio验收](../modules/PORTFOLIO.md#verification)，出口双JVM／H前后闸点见[Trading验收](../modules/TRADING.md#verification)。
+
+结构检查必须拒私有仓储跨写、Portfolio导入Trading/Account及门→DB与DB→门倒序；验证15条依赖仍无环。H2/mock不代替真实锁／约束／未知提交，传输桩不替代准确账户能力。P2-03补Account私有模型、Security及完整灾后核清；P1依赖解析、版本兼容、Redis必要性等仍未验。本批没有Flyway SQL、代码或测试执行。

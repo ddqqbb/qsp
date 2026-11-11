@@ -1,6 +1,6 @@
 # V2 开发手册编制入口
 
-导航修订：r10。P0及P1-01～03既有Human验收保持。Human已正式接受P1-EXIT准确提交`26f3b5958042a42fc7bd14e15877703d721be409`的独立审核`PASS_WITH_NOTES`，批准`P1_EXIT_HUMAN_PASS`，仅表示P1文档设计阶段通过。八份核心规格保持CONFIRMED；API r02、FRONTEND r02、PERSISTENCE r01、RECOVERY r02及其余已确认规格修订不变。工程验证尚未实测通过，不据此授予代码、main或真实账户／交易权限；准确验收事实与后续授权见[STATE](../STATE.md)。
+导航修订：r11。P0及P1-01～03既有Human验收保持。Human已正式接受P1-EXIT准确提交`26f3b5958042a42fc7bd14e15877703d721be409`的独立审核`PASS_WITH_NOTES`，批准`P1_EXIT_HUMAN_PASS`，仅表示P1文档设计阶段通过。八份核心规格原P1范围保持CONFIRMED；API r02、FRONTEND r02、PERSISTENCE r01、RECOVERY r02及其余已确认规格修订不变。四份跨层文末新增P2-02范围独立标`p202-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`，不继承P1验收。工程验证尚未实测通过，不据此授予代码、main或真实账户／交易权限；准确验收事实与后续授权见[STATE](../STATE.md)。
 
 本目录是`docs/replan`上的V2手册编制区。[HANDBOOK-PLAN r10](HANDBOOK-PLAN.md)保留七模块70项计划级能力、四类手册目录、七份初始模块主规格、四份核心合同及P0～P5依赖路线。其页首及P0停点保留原入库记录，本批不改计划正文；新的验收与授权以STATE为准。P0通过不等于整本手册完成，SYSTEM落盘也不构成业务开发授权。
 
@@ -14,8 +14,11 @@
 | [FRONTEND](architecture/FRONTEND.md#overview) | P1页面／表单／状态、默认5秒展示、有界自动恢复及即时重要反馈；P1-03已验收 |
 | [PERSISTENCE](architecture/PERSISTENCE.md#overview) | P1数据模型、唯一约束、事务锁序及真实PostgreSQL验收设计；P1-03已验收 |
 | [RECOVERY](architecture/RECOVERY.md#overview) | P1来源恢复、原操作／原轮排他核查及故障矩阵；P1-03已验收 |
-| [ORDER-ECONOMICS](contracts/ORDER-ECONOMICS.md#overview) | P2-01共同合同草稿：稳定身份、预占及发送边界、成交费用与一次经济效果，待独立审核 |
-| [ACCOUNT-RECONCILIATION](contracts/ACCOUNT-RECONCILIATION.md#overview) | P2-01共同合同草稿：唯一有界核对、可靠读存与业务核清、覆盖差异及灾后边界，待独立审核 |
+| [ORDER-ECONOMICS](contracts/ORDER-ECONOMICS.md#overview) | P2-01共同合同：稳定身份、预占及发送边界、成交费用与一次经济效果；准确基线Human PASS已接续，CONFIRMED，正文保持 |
+| [ACCOUNT-RECONCILIATION](contracts/ACCOUNT-RECONCILIATION.md#overview) | P2-01共同合同：唯一有界核对、可靠读存与业务核清、覆盖差异及灾后边界；Human PASS已接续，CONFIRMED，正文保持 |
+| [TRADING r01](modules/TRADING.md#overview) | P2-02草稿：原意图／请求、唯一发送交接、三类委托、成交费用与持久交付，待独立审核 |
+| [PORTFOLIO r01](modules/PORTFOLIO.md#overview) | P2-02草稿：资金／组／预占、份额成本、精确分配及原应用差额、现金流中性风险，待独立审核 |
+| [API增补](architecture/API.md#p202-api) · [前端增补](architecture/FRONTEND.md#p202-frontend) · [持久化增补](architecture/PERSISTENCE.md#p202-model) · [恢复增补](architecture/RECOVERY.md#p202-recovery) | P2-02跨层新增部分均DRAFT；P1原正文和CONFIRMED保持 |
 | [SYSTEM后续交接](architecture/SYSTEM.md#handoff) · [架构验收](architecture/SYSTEM.md#acceptance) | 未完成合同的责任与阶段；未来结构、真实数据库及整链检查要求，尚未运行 |
 | [P0一页概览](HANDBOOK-PLAN.md#quick) | 原P0交付与计划范围；当前验收、授权与停点见STATE |
 | [阶段与目录](HANDBOOK-PLAN.md#phase) · [目标文件责任](HANDBOOK-PLAN.md#directory) | P1～P5按依赖编制；未开始文件和空目录不预建 |
@@ -28,6 +31,6 @@
 
 后续正式规格在相应批次获准后逐步编制，标明文档ID、修订、范围、来源、状态和验收引用；落盘不自动变为CONFIRMED。P1起按需使用Work，其结果先经普通ChatGPT会话独立审核。P5后，审核通过的自足正式手册经独立授权才接入`main:docs/`；不直接合并整个`docs/replan`，不把本计划或planning当作main开发必读依赖。
 
-当前任务、授权、未决与最终停点统一见[STATE](../STATE.md)。本批P2-01已获明确DOCS_ONLY及安全自检、本地提交、正常推送／准确远端SHA回读授权；实际新增上述两份r01共同合同，均保持`DRAFT / READY_FOR_INDEPENDENT_REVIEW`，仅最小更新STATE、本文和WORKFLOW。P1 Human EXIT PASS及八份技术规格保持，工程验证仍待执行。P2-02 Trading／Portfolio、P2-03 Account／Security及跨层整合、P2-EXIT仅规划未启动，P2～P5及整本V2手册尚未完成。[阶段责任](HANDBOOK-PLAN.md#phase)继续提供后续归属，HANDBOOK-PLAN、planning及历史文件不因此转为正式开发规格。本批同步后停在独立只读审核，再由Human决定接受；不自动进入后续编制、代码开发、main或真实账户操作。
+当前任务、授权、未决与最终停点统一见[STATE](../STATE.md)。Human已接受`061b81ba8eefc6eb1e26b244546f79495a3e4424`的P2-01独立审核`PASS_WITH_NOTES`并批准文档PASS，两共同合同仅接续CONFIRMED元数据。本批P2-02明确授权DOCS_ONLY、必要调查、自检、安全核验、本地提交、正常推送及准确远端SHA逐文件回读；交付TRADING／PORTFOLIO r01及四份跨层必要增补，均保持DRAFT / READY_FOR_INDEPENDENT_REVIEW。仅另更新上述两合同审核元数据、STATE、本文及WORKFLOW，共11文。N1／N2有实现级设计和固定验收，N3完整Account／Security留P2-03，N4实际能力验证另需授权；工程均未实测。P1正文、P2-01正文及其他保护路径保持。本批完成后停于`P2-02_COMPLETED_READY_FOR_INDEPENDENT_REVIEW`，由独立审核后Human决定接受，不自动启动P2-03、P2-EXIT、P3、代码、main或真实账户操作；整个P2和V2手册未完成。
 
 [文档入口](../README.md) · [工作状态](../STATE.md) · [讨论区](../workspace/README.md) · [重要决定](../DECISIONS.md)

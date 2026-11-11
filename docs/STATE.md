@@ -1,8 +1,27 @@
 # QSP 当前状态
 
+记录时间：2026-11-11 14:19:18Z（系统UTC记录时间，不代替用户精确授权时刻）。
+
+## 当前V2 P2-02 Trading＋Portfolio联合规格
+
+- **P2-01 Human文档PASS：**用户《QSP V2｜P2-02 Trading＋Portfolio 联合规格——Codex执行指令》明确接受准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`上的独立审核`PASS_WITH_NOTES`并批准P2-01文档验收。[ORDER-ECONOMICS](V2.0/contracts/ORDER-ECONOMICS.md)与[ACCOUNT-RECONCILIATION](V2.0/contracts/ACCOUNT-RECONCILIATION.md)仅更新CONFIRMED状态及验收元数据，r01及技术正文逐字保持；不冒称本端取得另一会话完整审核报告。P0及P1 Human EXIT PASS保持，文档验收不代表工程实测。
+- **本批授权：**P2-02 DOCS_ONLY编制、必要调查、自检、安全核验、本地提交、正常推送GitHub及准确远端SHA回读均已明确授权，无需再次申请同步；没有代码、SQL、业务／数据库／浏览器测试、真实账户／密钥／私有查询／发撤单／试单或main权限。主端唯一写入，三路辅助仅只读设计复核。
+- **实际起点：**根`/home/pt-asky/ai/qsp`，仓库`ddqqbb/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；本地HEAD、fetch后跟踪引用与实际远端均为上述P2-01验收SHA。起点工作区／暂存区干净，无未推送提交、未知成果、分叉、冲突或进行中Git操作，仅当前worktree。main及实际远端main只读为`65506f5076deb305ad99a45ed2850a44007681ea`；SHA只比较，不reset、clean、自动stash、强推或改历史。
+- **11文件交付：**新增[TRADING r01](V2.0/modules/TRADING.md)及[PORTFOLIO r01](V2.0/modules/PORTFOLIO.md)；仅追加[API](V2.0/architecture/API.md#p202-api)、[FRONTEND](V2.0/architecture/FRONTEND.md#p202-frontend)、[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p202-model)、[RECOVERY](V2.0/architecture/RECOVERY.md#p202-recovery)必要P2-02内容及分段状态。两模块及四份跨层新增部分均`DRAFT / READY_FOR_INDEPENDENT_REVIEW`；跨层增补标p202-r01，原P1修订／CONFIRMED保持。其余仅两合同元数据、本文、V2 README r11及WORKFLOW r19。
+- **N1发送设计：**固定本地OS进程排他＋无业务READY的短临界互斥＋不可重领的持久claim＋不可恢复的一次permit；明确最终适配接受H、实际网络write、交易所受理和本地回执分步。自动／人工／取消按不同授权前提，控制与H排序、H前暂停重核、H后保留可能写出责任、COMMIT未知不产生发送资格，恢复只查原请求。统一operation→scope→catalog→Account→Trading→Portfolio锁序，DB写锁不跨网络；所属公开服务同事务，不跨私有仓储、不新增反向依赖。
+- **N2经济设计：**源BigDecimal／NUMERIC无损，派生成本／分类和净值用受限ExactRatio表示；原fill/application/child身份、经济前序、已应用分量目标、可靠差额及整成本链闭包原子提交。明确BTC买费净量、最后真实归零成本、尾量、份额追踪边界、迟到旧cycle责任、真实超预占及费用偏离、第三资产向量、已占本金／已退出盈利保护。资金／组／盈利分离，日界上海、净值高点现金流中性且重启不重置，人工资金调整无先停机要求。
+- **联合覆盖：**HBP TRD-01～14、POR-01～16共30项有主定义和验收去向；RD-06／07／09／10／11及RD-08／12的Trading／Portfolio部分、IRR-002～005、适用PLAN-015／016和L15／L16、P1候选／正式轮／scope回归均覆盖。固定数值包括0.001998 BTC／成本200、撤中余0.006、P950/L50/R0/cash1000、RD-11三组delta、精确1/3成本、单位余数、日界额度、现金流中性20%和P1舍入边界拒发。真实PostgreSQL／Testcontainers及双JVM／受控出口的未来注入点已列，本批没有运行业务测试。
+- **读取与内部复核：**接续本地入口／流程／STATE，主端与辅助合计核HBP、两P2合同、八份P1规格、Trading／Portfolio／Account现行规划、总览／COMMON／READINESS及相关PLAN决定；按疑点核必要既有来源，不开展V1全量审计。公开只读核Java FileLock／HttpClient、BigDecimal／BigInteger、PostgreSQL NUMERIC及Binance官方接口证据，区分QSP_CONFIRMED_CHOICE、OFFICIAL_DOCUMENTED、ACCOUNT_UNVERIFIED、IMPLEMENTATION_UNVERIFIED。三路复核发现的分动作前提、追踪份额边界、无反向依赖的人工命令协调、Market独立锁域、旧cycle迟到责任及固定夹具等均已修正；复核不替代独立Human验收。
+- **自检与保护：**11文件白名单、全部本地链接／锚点及入向引用、75张表格、8张Mermaid（含保留原文图）实际语法解析、围栏／标题与git diff --check通过。四份未扩充P1文件blob等于起点，四份跨层原P1文本逐字等于起点；两P2-01合同从原记录时间至末尾全部文本逐字等于起点，仅页首状态与新增审核元数据变化。STATE旧正文仅旧当前标题标历史，其余完整保留；WORKFLOW仅3／11／96行接续。SYSTEM 15条依赖无环。HANDBOOK-PLAN、planning、DECISIONS、READINESS、V1、所有代码／配置／测试及其他路径未改，无新空稿／报告。
+- **未完成与条件冲突：**N3完整Account分页、有界覆盖／核清、比较令牌及Security恢复归P2-03，N4真实账户权限／费用／资产精度／filters／ONLY_NEW／STP／历史覆盖须后续明确授权验证；缺证不得默认放行。N1物理出口及HTTP禁重送、N2数值／数据库／整链以及P1依赖解析、Redis必要性、Market预算和前端性能均IMPLEMENTATION_UNVERIFIED。本批未发现必须改变已确认产品规则或P2-01正文的已证冲突；具体非受管第三资产费、缺历史净值锚或更正短缺涉及未定义分类时保留真实事实和影响，需事实充分后由Human裁决，不默建借贷／补偿／配平政策。
+- **提交与同步：**按本批授权仅显式暂存上述11路径、本地提交，再fetch核无未知新增／分叉后正常推送origin/docs/replan，查询实际远端HEAD并用准确SHA逐文件回读11文，复核原P1／P2-01及main保护。实际提交、远端和回读结果以Git及最终回执为证，STATE不追写自身最终SHA，不用“已同步”标签自证。
+- **最终停点：`P2-02_COMPLETED_READY_FOR_INDEPENDENT_REVIEW`。** 本批文档交付准备接受准确远端提交上的独立只读审核，不表示P2-02 Human PASS或整个P2完成。完成获准提交／同步／回读后立即停止；下一步由ChatGPT独立审核，再由Human决定接受，不自动进入P2-03、P2-EXIT、P3、main、代码或真实账户操作。
+
+以下保留P2-01及更早批次原记录；其中待验收／未启动描述保留当时事实，当前授权与验收以上述记录为准。
+
 记录时间：2026-11-11 12:49:21Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
-## 当前V2 P2-01交易经济与账户核对共同合同
+## V2 P2-01交易经济与账户核对共同合同（历史事实）
 
 - **授权与既有验收：**用户提供《QSP V2｜P2-01 交易经济与账户核对共同合同——Codex 执行指令》并要求执行，明确批准本批`DOCS_ONLY`编制、安全自检、本地提交、正常推送GitHub及准确远端SHA回读，无需再次申请本批同步。P0及`P1_EXIT_HUMAN_PASS`保持；P1八份规格的CONFIRMED和原修订不变，仅为文档设计验收，不代表工程已验证。
 - **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；HEAD、fetch后跟踪引用和GitHub实际HEAD均为`0fe6472c540c9fca4519f90d14852a80426ab7ef`。工作区／暂存区干净，无未推送提交、未知成果、分叉或进行中Git操作，仅当前worktree。main及实际远端main为`65506f5076deb305ad99a45ed2850a44007681ea`，仅只读核验；参考SHA不作reset目标。

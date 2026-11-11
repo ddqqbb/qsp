@@ -1,5 +1,7 @@
 # QSP V2｜P1 API共同规范
 
+> **分段状态：**原P1 r02保持CONFIRMED；文末[P2-02增补](#p202-api)为`p202-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`，不继承P1验收。
+
 > **文档 ID：V2-API｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；基线为Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。统一P1 Market／Strategy传输与恢复合同；P2订单／资金／账户、P3数据集／模拟业务API未完成。本批无接口实现或实测。
 > 定向返工历史：`52ad0e3804d17b56d996065931684ede8a8dd025`为REWORK_REQUIRED基线；R1／R2返工收敛人工核查入口及普通显示自动恢复，当前验收见下行。
@@ -208,3 +210,66 @@ MarketDemand必填`market=BINANCE_SPOT,symbol=BTCUSDT,granularity,fields,from,to
 | P103-R2-API | 当前页3次GET失败后SSE恢复但GET仍失败；另分支SSE不恢复但REST恢复 | 两分支共用FRONTEND探测预算／单在途，前者不假报恢复，后者取得权威快照后自动恢复显示；不查原operation／列表、不发业务命令 |
 
 P1工程阶段验证DTO、前端编码、数据库成功证据、SSE资源与类型精度；P2沿同版本API原则扩订单／资金／账户命令、身份授权、真实未知查询及SECURITY，不把本批公共错误枚举当其完整状态机。P3补Backtest唯一数据集保存、模拟任务与检查点路径，P4做全链、慢浏览器及容量验收。来源：[SYSTEM前后端边界](SYSTEM.md#principles)、[COMMON](../../workspace/planning/COMMON.md)、[HBP阶段](../HANDBOOK-PLAN.md#phase)。具体依赖组合、实际版本兼容及端到端均未验证。
+
+---
+
+<a id="p202-api"></a>
+## 10. P2-02 Trading／Portfolio增补
+
+**增补ID：V2-API-P202｜修订p202-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`。以上P1正文及语义逐字保留；以下只扩Trading／Portfolio，完整Account／Security仍归P2-03。主定义：[TRADING](../modules/TRADING.md)、[PORTFOLIO](../modules/PORTFOLIO.md)。
+
+### 10.1 身份、命令和表示
+
+所有路径以`/api/v2`开头；scope由后端解析purpose/businessRunId及实际账户绑定，客户端不能用purpose字段将模拟对象改为实盘。Trading requestId是稳定原委托请求，不是P1 Market临时取数requestId，resourceType和路径始终区分。
+
+写信封沿§4的原operation、准确kind／目标／业务payload／前提修订及hash原则，P2采用`hashRevision=p202-command-json-r01`，规范化字节规则与P1相同。准确scope／账户、预览确认和expectedRevisions进入payload；后端重算，原内容及hash可靠保存。同键同内容先返回原结果，同键异内容409，无通用自动重发写命令拦截器。所有高风险动作仍核当前本人操作来源及同源防护；P2-03安全实现未完成前不能宣称具备真实使用准入。
+
+自动candidate接纳仅后端内部接口，无提交旧candidate或直接调用交易所的REST。服务端产生intent/request/reservation/application关联，客户端不得提供账面余额或任改关联。预览POST严格只读，返回带完整输入、权威修订及hash的有界可核引用；它不是永久授权。确认核当前相关修订，失效重取，不以缺省TTL延长业务资格。
+
+金额、数量、价格、fee及实际cash仍为十进制字符串；派生成本／内部分类可给`exactValue:{num,den,revision:"exact-ratio-r01"}`及`displayValue/displayOnly:true`，判据由后端精确运算。ratio是同一值的表示，显示值不能回传作真实资金；微秒及revision沿P1字符串。缺值附原因和affectedComponents，不能0兜底。
+
+### 10.2 资源与最小路径
+
+| 路径／动作 | 身份与前提 | 返回和责任 |
+| --- | --- | --- |
+| `GET /trading/intents/{id}`、`.../requests/{id}` | scope及原ID | candidate/round或manualOperation、logicalBuy、reservation、claim、sendKnowledge；查无不证未发 |
+| `GET /trading/orders`、`.../orders/{orderRef}`、`.../orders/{orderRef}/fills` | 账户／scope过滤，服务端不透明复合orderRef | 原order/client及别名、外部状态、累计量和明细覆盖、余量、fee／application／Account依据分列 |
+| `GET /trading/fills/{fillRef}` | 原复合fillRef及必要revision | 真实base/quote/time、fee项与完整性、来源冲突／correction、application根，不另算成本 |
+| `POST /trading/manual-settlements/preview` | 准确share、本人数量／限价 | 当前可用、冲突订单、有效参考／偏离、费用、预览依据与修订；不预占／取消 |
+| `POST /trading/manual-settlements` | 原operation、preview/hash、本人确认；触发时有低价确认 | T-ACCEPT可证后201及原intent/request/reservation，仅表示稳定接收。变化409 IMPACT_CHANGED，不能自动改数量确认 |
+| `POST /trading/cancellations/preview`、`.../cancellations` | 准确orderRef、理由／范围／条件、确认及expected revisions | 可靠登记202及cancelOperation；不等于撤成，ONLY_NEW失败不降级 |
+| `POST /trading/batch-cancellations/preview`、`.../batch-cancellations` | 确切受管清单、账户、本人确认及修订 | 批操作只编排原清单，各项有稳定cancel子键和独立结果；新增订单不自动纳入，不盲撤全账户 |
+| `POST /trading/original-checks` | 原request/order/cancel及既有责任 | 本人明确请求一次有界外部只读核查，合并Account工作；返回原责任及工作引用，不清责任／配平／公开resolve，不形成委托 |
+| `POST /trading/runs/{scope}/controls/preview`、`.../controls` | STOP_BUY/STOP_AUTO/FORBID_NEW等准确动作、原原因及controlRevision；恢复含本人确认 | 说明旧责任，门等待仍处理中，控制与回执可靠才生效。禁写／隔离沿所属原因服务，不能任意设READY |
+| `GET /trading/operations/{id}`、`.../operations` | 原operation或近期过滤 | 原结果／处理中／UNRESOLVED及关联；严格本地只读，不触发交易所查询或业务修复 |
+| `GET /portfolio/scopes/{scope}`、`.../positions`、`.../positions/{logicalBuyId}` | 当前scope／revision及分页 | 本金、盈利、pending、组／cycle、share数量成本／锁、预占、权益和风险有效性，账户总余额不是可用本金 |
+| `GET /portfolio/reservations/{id}`、`.../applications/{id}` | 原身份／修订 | 消耗／保护／释放与原责任；原application目标／差额／前序／known和final masks／可靠回执 |
+| `POST /portfolio/scopes/{scope}/changes/preview`、`.../changes` | 准确资本／配置变更及增加或减少本金／盈利类别；operation、本人确认、preview及修订 | 原子配置／资金变更＋现金流中性记录＋回执；COMMIT未知503查原键，不重复增减；无利润转本金 |
+| `POST /portfolio/positions/{id}/lock`、`.../unlock` | 原operation、expected revision、本人确认及解锁依据 | 同logicalBuy后续到账承接锁定，不取消旧单或释放组；缺解锁依据423 |
+| `POST /portfolio/scopes/{scope}/risk-recoveries` | 原operation、准确原因列表、当前经济／风险／配置修订及本人确认 | 仅解除核合格的所列锁存原因，其他原因保留，不重置本金／高点 |
+| `GET /portfolio/operations/{id}`、`.../operations` | 原操作／近期过滤 | 原变更与回执，GET只读，查无不等于未执行 |
+
+candidate/request→order→fill/fee→application及reservation/group/share链接指向各自权威，不返回密钥、签名或可调用permit。同进程用公开类型化服务，不为这些API引入反向依赖。需要当前Account／Trading／Strategy证据的真实Portfolio资金确认及解锁等路径由Trading既有运行协调控制器承接：持门取各owner公开证据，再传Portfolio自有命令；纯Portfolio查询仍归Portfolio。不让Portfolio反向导入、不交root/common协调，经济计算及持久化仍归Portfolio。当前Account引用只承接已验收合同所需事实，不提前设计P2-03页面／完整查询API。
+
+### 10.3 并列状态、失败及有界查询
+
+按对象实际适用分别返回`commandResult、sendKnowledge、orderState、fillCoverage、feeCompleteness、economicApplication、accountEvidence`。余量标活动／未知／可证结束；取消后仍可同时有成交及fee待核。application PENDING可包含已应用可靠分量，不能一律当失败。Account引用含准确账户、范围、来源／coverage／reconciliation修订、是否仍适用及受限原因，不是永久绿灯。
+
+| 情形 | 响应与允许动作 |
+| --- | --- |
+| 原子接收／配置变更可证 | 201/200及原IDs/revisions/receipt，显示接收或配置生效，不称交易完成 |
+| 可靠登记但处理中 | 202及原operation/statusUrl；仅内存等门不能声称可靠受理，未知返回503并保原键 |
+| 同键异内容／修订／预览变化 | 409 KEY_CONFLICT/REVISION_CONFLICT/IMPACT_CHANGED；保留输入，重看影响并确认，不后台自动确认 |
+| 明确余额／范围／过滤器不足 | 422及准确原因；不缩单、改价或挪别的资金 |
+| 未知／依赖缺证 | 503 UNRESOLVED或423 DEPENDENCY_UNPROVEN，原身份及queryOnly；无force-clear/retry-order/任意配平 |
+| 404／观察到限 | 只表示当前本地不可查或停止自动观察，不证明外部不存在，不换键重发 |
+
+原operation、未知request及cancel的页面观察沿独立一轮60秒／5次上限，普通5秒显示和SSE不续轮；本人可再次明确查询原状态。后台Account原责任核查与页面观察分开，GET不会启动外部读取。original-check只合并有限只读需求，不重置源预算／等待；完整分页预算留P2-03，缺实现则如实受限。
+
+新列表默认20／上限100，近期操作20／20；fills按业务时刻及稳定复合键展示，固定sourceRevision／高水位，此显示顺序不决定经济顺序。可变持仓／预占绑定economicRevision，失效重读首页，不长持数据库事务，不静默截断后称完整。未知原责任持续可定位，正式事实不因普通摘要留存规则删除；原P1历史／操作留存保持。
+
+SSE仍只提示resource/protection变化、scope/revision/statusUrl；fee／更正和未知保护即时提示，查询沿原有预算。漏事件、断线、离页或关闭不取消订单、释放预占、重复应用或发业务命令。临时日志不是可靠投递载体。
+
+### 10.4 联合验收
+
+未来API契约／组件测试固定RD-09旧0.008预览遇成交0.004，须409且外发0；RD-07未知／404只查原键，普通GET的数据库写及外部请求均0；RD-11应用ACK丢失后原回执一致、重复delta0；本金900/盈利100/预算1000明确不可买。另验证逐单批撤、隔离拒绝、同键异hash、ratio往返、60秒5次不被SSE续轮、无前端candidate执行接口。[持久化增补](PERSISTENCE.md#p202-transactions)以真实PostgreSQL证明可靠结果，本批不运行业务测试。

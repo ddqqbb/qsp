@@ -1,6 +1,8 @@
 # 账户核对共同合同
 
-文档ID：`V2-ACCOUNT-RECONCILIATION`　修订：`r01`　状态：`DRAFT / READY_FOR_INDEPENDENT_REVIEW`
+文档ID：`V2-ACCOUNT-RECONCILIATION`　修订：`r01`　状态：`CONFIRMED`（P2-01 Human文档验收通过）
+
+**审核状态接续：**Human已接受准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`上的P2-01独立审核`PASS_WITH_NOTES`并批准Human文档PASS；本批P2-02仅更新本段及状态元数据，r01和已验收技术正文逐字保持。N1唯一发送及N2精度／费用／差额由P2-02落实，N3完整Account核对归P2-03，N4实际账户能力仍须后续授权验证。下文P2-01编制及当时未启动后续批次的描述保留历史，当前授权／停点见[STATE](../../STATE.md)；文档验收不是工程验证。
 
 记录时间：2026-11-11 12:49:21Z（系统UTC记录时间）。P2-01 `DOCS_ONLY`，与[ORDER-ECONOMICS](ORDER-ECONOMICS.md)联合审核；不表示Human PASS或工程VERIFIED。P1文档设计Human EXIT PASS保持；P2-02／03／EXIT尚未启动。
 
