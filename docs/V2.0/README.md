@@ -1,6 +1,6 @@
 # V2 开发手册编制入口
 
-导航修订：r08。P0、P1-01、P1-02及P1-03均已获Human文档验收，准确事实见[STATE](../STATE.md)。Human已接受P1-03准确提交`890a46f1864ede66ac8af64c0566e0740c16c039`的独立复审PASS_WITH_NOTES；API r02、FRONTEND r02、PERSISTENCE r01、RECOVERY r02接续为CONFIRMED，仅确认各文已编制的P1范围。当前进行P1-EXIT轻量阶段核查，阶段独立审核与最终Human EXIT PASS仍须区分，不因单批验收宣布整个P1通过。
+导航修订：r09。P0及P1-01～03既有Human验收保持。Human已正式接受P1-EXIT准确提交`26f3b5958042a42fc7bd14e15877703d721be409`的独立审核`PASS_WITH_NOTES`，批准`P1_EXIT_HUMAN_PASS`，仅表示P1文档设计阶段通过。八份核心规格保持CONFIRMED；API r02、FRONTEND r02、PERSISTENCE r01、RECOVERY r02及其余已确认规格修订不变。工程验证尚未实测通过，不据此授予代码、main或真实账户／交易权限；准确验收事实与后续授权见[STATE](../STATE.md)。
 
 本目录是`docs/replan`上的V2手册编制区。[HANDBOOK-PLAN r10](HANDBOOK-PLAN.md)保留七模块70项计划级能力、四类手册目录、七份初始模块主规格、四份核心合同及P0～P5依赖路线。其页首及P0停点保留原入库记录，本批不改计划正文；新的验收与授权以STATE为准。P0通过不等于整本手册完成，SYSTEM落盘也不构成业务开发授权。
 
@@ -26,6 +26,6 @@
 
 后续正式规格在相应批次获准后逐步编制，标明文档ID、修订、范围、来源、状态和验收引用；落盘不自动变为CONFIRMED。P1起按需使用Work，其结果先经普通ChatGPT会话独立审核。P5后，审核通过的自足正式手册经独立授权才接入`main:docs/`；不直接合并整个`docs/replan`，不把本计划或planning当作main开发必读依赖。
 
-当前授权、未决与最终停点只由[STATE](../STATE.md)维护。八份P1核心规格为SYSTEM、三份P1-02规格及四份P1-03跨层规格。本批仅DOCS_ONLY阶段核查、必要审核状态／导航接续、自检、本地提交、安全正常推送及固定SHA逐文件回读，技术正文保持。未实施的P1工程验证、P2订单／资金／账户及SECURITY、P3模拟／数据集等合同分别沿[阶段责任](HANDBOOK-PLAN.md#phase)和各文交接，不能将未设计／未测试部分随文档验收标为完成。核查完成后等待独立P1-EXIT审核，不自动启动P2／P3、main接入、业务开发或真实账户操作。
+当前任务、授权、未决与最终停点统一见[STATE](../STATE.md)。本批只接续P1 Human EXIT PASS事实，最小更新STATE、本文及WORKFLOW，完成文档自检、本地提交、安全正常推送及固定SHA回读；八份技术规格保持只读。P2总体编制路线仅获原则认可，P2-01及整个P2正式编制尚未授权；P2～P5和整本V2手册尚未完成。既有[阶段责任](HANDBOOK-PLAN.md#phase)继续提供工程验证与后续合同归属，HANDBOOK-PLAN、planning及历史文件不因此转为正式开发规格。接续后仅待状态记录独立核验，不再次申请已批准的P1 EXIT，也不自动进入P2／P3、代码开发、main或真实账户操作。
 
 [文档入口](../README.md) · [工作状态](../STATE.md) · [讨论区](../workspace/README.md) · [重要决定](../DECISIONS.md)

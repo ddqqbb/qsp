@@ -1,8 +1,21 @@
 # QSP 当前状态
 
+记录时间：2026-11-11 12:19:11Z（系统UTC记录时间，不代替用户精确确认时刻）。
+
+## 当前V2 P1 Human EXIT PASS状态接续
+
+- **最终验收：`P1_EXIT_HUMAN_PASS`。** Human已正式接受准确提交`26f3b5958042a42fc7bd14e15877703d721be409`上P1-EXIT独立审核`PASS_WITH_NOTES`，批准P1阶段Human EXIT PASS，**仅限文档设计阶段**。P1-01 SYSTEM、P1-02 MARKET-DECISION／MARKET／STRATEGY、P1-03 API／FRONTEND／PERSISTENCE／RECOVERY均已获Human验收，八份核心规格保持CONFIRMED及原技术修订。P0既有验收保持；不据此声明V2代码、单元／数据库／浏览器／整链测试、真实账户接入或交易已完成，也不批准main接入或P2～P5编制。
+- **实际起点及本批范围：**仓库`ddqqbb/qsp`、根`/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支`docs/replan`；本地HEAD、重新fetch后的跟踪引用及GitHub实际HEAD均为上述审核SHA。开始时工作区／暂存区干净，无未推送提交、未知成果、分叉或进行中Git操作，仅当前worktree；main及实际远端main仍为`65506f5076deb305ad99a45ed2850a44007681ea`。本次只最小更新本STATE、V2 README r09、WORKFLOW r17，获准自检、本地提交、安全正常推送和固定SHA逐文件回读；其余文件只读，不重新审核八份技术正文，不新增文件或目录。
+- **工程验证尚未完成：**Java／Spring／Modulith／jOOQ／Flyway及Vue／Node依赖兼容、Redis必要性、真实PostgreSQL约束／事务／锁／COMMIT未知及Strategy内部恢复、Market来源限流／冷启动预算／限流响应未持久即断电证据窗口、前端SSE／5秒可配置展示／低频自动恢复及资源测试、必要实际适配／离线复放／后续整链验证均保留。已有设计及验收去向沿[既有阶段责任](V2.0/HANDBOOK-PLAN.md#phase)和各规格验收章节；尚未实测，不标VERIFIED，不新增治理表、报告或审批任务。
+- **P2总体规划，仅原则认可：**P2-01编制ORDER-ECONOMICS＋ACCOUNT-RECONCILIATION；P2-02编制Trading＋Portfolio联合规格及必要跨层扩充；P2-03编制Account＋Security及API／Frontend／Persistence／Recovery整合；P2-EXIT做阶段完整性、安全性与独立验收。这是路线共识，**不是P2-01或整个P2正式执行授权**；各批文件范围、写入及同步权限须另行明确授权，不继承本批推送许可。P2～P5及整本V2手册尚未完成。
+- **本批自检与同步边界：**仅核验验收SHA、三文状态／授权一致、历史完整、链接、三文件白名单及git diff --check；八份已验收规格以内容及blob SHA对照本批基线保持不变，不重做技术审查。按已授权流程显式暂存三文、本地提交、重新fetch核无未知成果／分叉后正常推送`origin/docs/replan`，查询实际远端HEAD并固定SHA回读三文、复核八文blob；实际结果以Git和完成回执为证，不追写本STATE自身SHA。本批不运行任何业务、数据库或浏览器测试。
+- **最终停点：`P1_EXIT_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`。** P1文档设计已获Human EXIT PASS，本批仅将该事实落盘并完成安全同步，随后等待独立核验状态记录是否准确；不要求Human再次批准已经批准的P1 EXIT。完成后立即停止；P2正式编制（含P2-01）、P3、代码开发、main接入、真实账户操作及交易均未获授权。
+
+以下保留原P1-EXIT待审核段落及更早记录；其当时状态已由上述准确提交的Human EXIT PASS接续，不再作为当前停点，原审核事实及正文保持。
+
 记录时间：2026-11-11 11:41:30Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
-## 当前V2 P1-EXIT轻量阶段收口
+## V2 P1-EXIT轻量阶段收口（历史事实）
 
 - **Human验收及本批授权：**Human已正式接受准确提交`890a46f1864ede66ac8af64c0566e0740c16c039`上P1-03独立复审`PASS_WITH_NOTES`，批准记录P1-03 Human PASS；P0、P1-01、P1-02既有验收保持。本端按本次明确指令接续，不冒称取得另一会话完整审核报告。当前仅DOCS_ONLY P1-EXIT阶段核查、最小状态接续、自检、本地提交、安全正常推送及固定远端SHA逐文件回读，无需再次申请同步；整个P1尚未获Human EXIT PASS。
 - **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。本地HEAD、重新fetch后的跟踪引用及GitHub实际HEAD均为上述`890a46f...`；工作区／暂存区干净，无未推送提交、未知成果、分叉或进行中Git操作，仅当前worktree。main及实际远端main均为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。
