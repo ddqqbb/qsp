@@ -1,7 +1,8 @@
 # QSP V2｜P1 API共同规范
 
-> **文档 ID：V2-API｜修订：r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。**
+> **文档 ID：V2-API｜修订：r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW（R1／R2返工后）。**
 > P1-03；基线为Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。统一P1 Market／Strategy传输与恢复合同；P2订单／资金／账户、P3数据集／模拟业务API未完成。本批无接口实现或实测。
+> 定向返工基线：`52ad0e3804d17b56d996065931684ede8a8dd025`，独立审核REWORK_REQUIRED；本次仅收敛人工核查入口及普通显示自动恢复，不表示Human PASS。
 
 <a id="overview"></a>
 ## 1. 概览与权威
@@ -70,7 +71,7 @@ sequenceDiagram
 
 错误体保留`code,message`，按实际对象附`operationId/requestId/roundId/demandId`、`currentRevision`、`reasonCodes`、`affectedPaths/subjects/Range`、`retryCondition`、`notBefore`、`statusUrl`和meta。不存在的字段省略，不把Market requestId冒充HTTP traceId；正文脱敏，不返回堆栈或凭据。模块已有JSON字段notBefore保留原名，值统一为UTC微秒字符串；私有存储可用notBeforeUs标单位，不要求前端更名或返回双字段。
 
-retryCondition使用QUERY_ORIGINAL、RESOLVE_ORIGINAL、WAIT_UNTIL、FIX_INPUT、REFRESH_REVISION、REVIEW_IMPACT、EXPLICIT_NEW_ATTEMPT、PROTECTED等明确值；它不是自动重试命令。已知等待可附HTTP Retry-After秒数，向上取整且不早于真实notBefore；客户端不能以本地退避覆盖更长服务端等待，无期限时不编造秒数。
+retryCondition使用QUERY_ORIGINAL、WAIT_UNTIL、FIX_INPUT、REFRESH_REVISION、REVIEW_IMPACT、EXPLICIT_NEW_ATTEMPT、PROTECTED等明确值；它不是自动重试命令。已知等待可附HTTP Retry-After秒数，向上取整且不早于真实notBefore；客户端不能以本地退避覆盖更长服务端等待，无期限时不编造秒数。
 
 <a id="states"></a>
 ## 3. 状态与HTTP语义
@@ -84,7 +85,7 @@ retryCondition使用QUERY_ORIGINAL、RESOLVE_ORIGINAL、WAIT_UNTIL、FIX_INPUT�
 | 业务不可判定 | 200＋UNKNOWN/INSUFFICIENT_RANGE及受影响字段／原因 | 已成功查询一个受限判断，不以HTTP失败丢掉正式记录，不把UNKNOWN当FALSE |
 | 明确请求／校验失败 | 400结构错误；422不可固定／应用的校验失败 | 显示字段问题；可识别但不完整草稿保存成功仍200/201＋issues |
 | 并发／身份／预览冲突 | 409及NAME_CONFLICT、REVISION_CONFLICT、OPERATION_KEY_CONFLICT、IMPACT_CHANGED等 | 保留输入、查当前修订／重看影响，不自动覆盖／确认 |
-| 正式结果未知 | 503＋知识状态UNRESOLVED及原身份；或网络无响应 | 不覆盖数据库实际状态；查询／核查原操作，不换ID重发 |
+| 正式结果未知 | 503＋知识状态UNRESOLVED及原身份；或网络无响应 | 不覆盖数据库实际状态；只读查询原操作，不换ID重发 |
 | 保护／完整性未证 | 423 STATE_UNRESOLVED/INTEGRITY_UNPROVEN | 允许查询受影响范围及恢复依据，禁止依赖它的新动作 |
 | 来源／预算受限 | 429 SOURCE_WAIT/BUDGET_WAIT/RESOURCE_LIMIT；PAUSED沿409 | 显示等待、实际原因与最早条件；新requestId不绕过 |
 | 来源／控制存储不可用 | 503 SOURCE_UNAVAILABLE/SOURCE_CONTROL_UNAVAILABLE | 普通传输失败、确证WAIT_UNCERTAIN、WS_RESOURCE_UNRESOLVED分列 |
@@ -103,11 +104,12 @@ retryCondition使用QUERY_ORIGINAL、RESOLVE_ORIGINAL、WAIT_UNTIL、FIX_INPUT�
 
 无法得到结果时，原操作引用及输入保留在当前内存；不把未保存表单写浏览器存储。刷新后可凭页面URL中的原operationId或服务端近期操作列表找回；如果原请求未登记且身份丢失，则显示无法证明，不猜造另一个创建请求。没有自动重试业务写的通用HTTP拦截器。
 
-### 4.2 查询、核查终结与观察上限
+### 4.2 只读查询、内部恢复与观察上限
 
-- 原GET查询纯读。已有结果返回准确resultRefs；NOT_REGISTERED_UNPROVEN不能等同于“未执行”。
-- 必要补充`POST /api/v2/strategy-operations/{operationId}/resolve`，请求携原operationKind、targetRefs、payloadHash/hashRevision及expectedRevisions，仅核查并终结尚未执行原提交，语义及锁见[RECOVERY §4](RECOVERY.md#operations)。它不是重做原业务；原回执先存在则返回原结果，锁后查无才写CANCELLED_NO_EFFECT。核查提交本身未知仍查原operationId。resolve的targetRefs等于原摘要投影targetRefs；expectedRevisions是从原payload按原字段名提取的修订映射（含expectedRevision及源／目标／scope修订，保留省略与null差异），不能重命名或填新值；payloadHash仍是原写请求摘要，不对resolve重新生成另一业务摘要。
-- 原operation自动观察保持既定上限：一轮最多60秒／5次含即时首查，后续最短间隔5/10/15/20秒从前次结束计，遵守Retry-After；终态、离页、后台、离线、取消或预算到限停止。不得由普通5秒显示定时器另开一轮。本人可再次明确查询；未知时优先原引用，不提示换身份重建。
+- 原operationId查询及近期操作查询严格只读，已有结果返回准确resultRefs；NOT_REGISTERED_UNPROVEN不能等同于“未执行”。GET不得登记恢复任务、触发终结或写业务结果，查询查无、刷新页面及查询预算到限都不是取消依据。
+- 不提供用户可调用的独立resolve REST操作，也不以其他名称提供人工核实／终结接口。安全核查及必要CANCELLED_NO_EFFECT仅由[Strategy受控内部恢复](RECOVERY.md#operations)完成；该内部写与GET查询分开，前端只观察原operation结果，不要求本人逐项批准普通安全恢复。
+- 内部恢复保留后端原operationId、operationKind、targetRefs、payloadHash/hashRevision及原请求修订；使用原写请求的摘要和已可靠保存结果，不让客户端重新提交恢复摘要。原锁、可靠回执及迟到封闭不变；后端无可信原上下文、数据库不可用、锁不可得或结果证据不足时继续UNRESOLVED，不能凭客户端超时或普通查无自动取消。
+- 原operation自动观察保持既定上限：一轮最多60秒／5次含即时首查，后续最短间隔5/10/15/20秒从前次结束计，遵守Retry-After；终态、离页、后台、离线、取消或预算到限停止。不得由普通5秒显示定时器另开一轮。到限仅停止观察，不是业务失败或未执行；本人可再次明确查询，未知时优先原引用，不提示换身份重建。
 - Market的request查询／取消／显式重试仍为临时有限取数协议；同在途attemptKey幂等，不登记Strategy operation表，重启后按当前合法需求明确重取。
 
 <a id="market"></a>
@@ -146,7 +148,6 @@ MarketDemand必填`market=BINANCE_SPOT,symbol=BTCUSDT,granularity,fields,from,to
 | `POST /strategy-applications/preview` | scope、contentRef；服务端获取执行／经济事实修订 | previewId/contentHash/scopeRevision/factRevisions/impactHash、实际影响及受限原因 |
 | `POST /strategy-applications` | 原previewId/hash、本人确认、operationId及信封 | PENDING或可证APPLIED；前提变化IMPACT_CHANGED，不重新默认确认 |
 | `GET /strategy-operations/{operationId}`、`GET /strategy-operations` | 原身份或近期目标／状态过滤 | 原结果及引用，不将空列表当未执行 |
-| `POST /strategy-operations/{operationId}/resolve` | §4原请求身份摘要 | 只核查／可靠终结未执行原提交，回原结果或CANCELLED_NO_EFFECT／UNRESOLVED |
 | `GET /strategy-runs/{scope}/evaluations`、`.../evaluations/{roundId}` | scope、游标／范围／结果过滤，详情subject分页 | 原轮状态、版本、全部decision及依据／缺项，不重算 |
 | `GET /strategy-runs/{scope}/state` | scope、状态／份额分页 | 必要计数、激活/H/basis、中断／受限及原操作引用，无第二资金余额 |
 | `GET /strategy-runs/{scope}/evaluation-events` | 当前scope运行页的必要状态提示；实时输出另按开关消费 | 已提交roundId／状态变化及重要保护提示，不推执行命令；输出默认关闭不关闭当前页必要状态提示 |
@@ -174,11 +175,11 @@ MarketDemand必填`market=BINANCE_SPOT,symbol=BTCUSDT,granularity,fields,from,to
 
 事件外形为`event: resource-changed/protection-changed/resync-required`，data含backendInstanceId、eventSeq（字符串）、resourceType/resourceId、scope或consumerScope、resourceRevision、roundId可选、occurredAtUs、reasonCodes、statusUrl；不带密钥、订单命令或未持久候选。SSE id仅在当前连接／进程代次用于去重，不承诺跨重启重放或持久投递。
 
-先建立有限订阅，再GET当前权威状态；期间事件只置dirty，高于已查修订再合并查询，旧响应按资源修订和视图代次丢弃。正常通知不迫使每条GET，普通内容按[前端显示间隔](FRONTEND.md#cadence)合并；重要保护事件立即提示，按FRONTEND当前资源读取预算合并一次当前查询；预算已停则只提示待核，不自动GET。SSE无事件不能证明无变化或仍新鲜：当前可见资源按同一显示窗口作有界REST当前态校准，漏提示仍能收敛，不订阅／查询全部历史。原operation观察不加入此校准，仍有独立60秒5次上限。
+先注册监听并发起有限订阅连接尝试，再GET当前权威状态，不等待SSE open；期间事件只置dirty，高于已查修订再合并查询，旧响应按资源修订和视图代次丢弃。正常通知不迫使每条GET，普通内容按[前端显示间隔](FRONTEND.md#cadence)合并；重要保护事件立即提示，按FRONTEND当前资源读取预算合并一次当前查询；处于受限读取时仍立即提示，查询须等待下一允许探测条件，不绕过退避／预算。SSE无事件不能证明无变化或仍新鲜：当前可见资源按同一显示窗口作有界REST当前态校准，漏提示仍能收敛，不订阅／查询全部历史。原operation观察不加入此校准，仍有独立60秒5次上限。
 
-工程初值：每连接队列最多128条小提示且总计≤256KiB，15秒心跳仅查传输存活；慢消费者溢出发送resync-required或关闭连接，客户端重新GET，不阻Market接收或Strategy提交。提示可合并同资源最高修订，不能把未核保护展示成已解除；实际内存开销／连接负载须测，不是性能承诺。
+工程初值：每连接队列最多128条小提示且总计≤256KiB，15秒心跳仅查传输存活；慢消费者溢出发送resync-required或关闭连接，客户端按同一读取预算重新GET，不阻Market接收或Strategy提交。提示可合并同资源最高修订，不能把未核保护展示成已解除；实际内存开销／连接负载须测，不是性能承诺。
 
-断线、backendInstanceId变化、溢出或页面重新可见时，重新订阅并按FRONTEND当前资源读取预算查询当前态；重连不重置连续失败预算，预算已停只提示待核，待明确刷新或页面重新进入／可见后再有限读取；不依赖Last-Event-ID补全所有历史。原生EventSource自动重连须受应用生命周期管理，离页显式close；输出关闭立即解绑输出消费器，若当前运行页仍需状态小提示则共享连接保留，无其他消费者才close。应用控制重连退避1/2/4/8/16/30秒并遵守服务端等待，同视图不并排开连接。断线期间显示“当前未核”；重新连接不自动重做命令、不启动采集／计算，也不补印关闭期间正式输出。
+断线、backendInstanceId变化、溢出或页面重新可见时，重新订阅并按FRONTEND当前资源读取预算查询当前态；SSE恢复只合并一个探测意图，不重置失败计数／退避／限额；到允许时刻作一次权威GET，即使SSE仍断也由同一低频计时器探测REST；不依赖Last-Event-ID补全所有历史。原生EventSource自动重连须受应用生命周期管理，离页显式close；输出关闭立即解绑输出消费器，若当前运行页仍需状态小提示则共享连接保留，无其他消费者才close。应用控制重连退避1/2/4/8/16/30秒并遵守服务端等待，同视图不并排开连接。连接与页面快照当前性分列，只有新权威GET才更新已读快照；重连本身不证明行情新鲜。具体退避、滚动预算、单在途及页面／Market过时区分唯一见[FRONTEND §3](FRONTEND.md#cadence)，不能把页面没新快照写成后端DISCONNECTED。重新连接不自动重做命令、不启动采集／计算，也不补印关闭期间正式输出。
 
 <a id="verification"></a>
 ## 9. 联合验收与交接
@@ -188,7 +189,7 @@ MarketDemand必填`market=BINANCE_SPOT,symbol=BTCUSDT,granularity,fields,from,to
 | 用例 | 接口与持久／恢复操作 | 预期结果及禁止 |
 | --- | --- | --- |
 | API-01 创建到应用 | create→PUT保存→检查issues→preview→application；查原operation/application | 首稿v1、多次保存不同contentRevision；不完整可保存、不可应用；PENDING≠APPLIED，保存／应用不启动 |
-| API-02／R1 | Alpha/alpha冲突、归档占名；同operation重投／ACK丢失→GET/resolve | 原IDs与号唯一；同键异内容409；终结后迟到原写不执行，不自动后缀 |
+| API-02／R1 | Alpha/alpha冲突、归档占名；同operation重投／ACK丢失→GET，所属后端内部核查 | 原IDs与号唯一；同键异内容409；符合内部恢复前提的无效果终结封住迟到原写，不自动后缀 |
 | API-03 冲突／迟到 | 旧expectedRevision、旧preview事实、旧保存回执晚于新编辑 | 保留输入，REVISION_CONFLICT／IMPACT_CHANGED；不覆盖新表单或自动确认 |
 | API-04／R2 | 无运行USER_HISTORY请求2025-01-01～02→页查询→唯一另存入口 | 不要求runId、不改当日；RUN已有3根仍EMA5不足；另存未知查Backtest原操作 |
 | API-05／R3 | 来源等待／普通超时／控制存储失败→请求状态及显式retry | SOURCE_WAIT、BUDGET_WAIT、传输失败分开，重启和新ID不清可靠控制，无GET永久账本 |
@@ -197,5 +198,12 @@ MarketDemand必填`market=BINANCE_SPOT,symbol=BTCUSDT,granularity,fields,from,to
 | API-08／RD-01～05 | 按模块固定数值建正式轮，读evaluations及证据；C中故障／提交未知 | 返回原算法结果／三态和完整subject；候选仅D可证后公开，无半组保存 |
 | API-09／RD-13输入／IRR-001 | 微秒转换、零成交／缺根、完整后续秒证据经REST往返 | 数值／时间无损，不偷未来；API不另算模拟成交 |
 | API-10／L15/L16 | 关闭／重开输出、版本语义比较、两scope同对象号、旧H接续 | 正式记录不增减，约200行完整块；比较不写业务，状态隔离，不补峰值 |
+
+以下P103-R1／R2用例专指本次返工；原API-02／04中的R1／R2仍指P1-02历史返工，不替换其覆盖。
+
+| 新增用例 | 固定输入／动作 | 预期结果 |
+| --- | --- | --- |
+| P103-R1-API | 对成功ACK丢失、仍持原锁、原记录查无、数据库不可读各查询一次；重复GET及近期查询 | GET和查询链不写状态、不唤醒终结；成功返回原IDs，其余准确待核；没有独立人工核实REST，内部触发／终结按RECOVERY验收 |
+| P103-R2-API | 当前页3次GET失败后SSE恢复但GET仍失败；另分支SSE不恢复但REST恢复 | 两分支共用FRONTEND探测预算／单在途，前者不假报恢复，后者取得权威快照后自动恢复显示；不查原operation／列表、不发业务命令 |
 
 P1工程阶段验证DTO、前端编码、数据库成功证据、SSE资源与类型精度；P2沿同版本API原则扩订单／资金／账户命令、身份授权、真实未知查询及SECURITY，不把本批公共错误枚举当其完整状态机。P3补Backtest唯一数据集保存、模拟任务与检查点路径，P4做全链、慢浏览器及容量验收。来源：[SYSTEM前后端边界](SYSTEM.md#principles)、[COMMON](../../workspace/planning/COMMON.md)、[HBP阶段](../HANDBOOK-PLAN.md#phase)。具体依赖组合、实际版本兼容及端到端均未验证。

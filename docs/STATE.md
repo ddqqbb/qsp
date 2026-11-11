@@ -1,8 +1,24 @@
 # QSP 当前状态
 
+记录时间：2026-11-11 10:56:44Z（系统UTC记录时间，不代替用户精确确认时刻）。
+
+## 当前V2 P1-03 R1／R2定向返工
+
+- **审核及授权：**P1-03准确提交`52ad0e3804d17b56d996065931684ede8a8dd025`的独立审核结论为`REWORK_REQUIRED`。Human明确批准本次最小范围DOCS_ONLY R1／R2返工，包含自检、本地提交、安全正常推送GitHub及准确远端SHA逐文件回读，无需再次申请。P0、P1-01、P1-02既有Human验收保持；P1-03尚未获Human PASS。
+- **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。开始时本地HEAD、跟踪引用和实际远端均为上述基线；工作区／暂存区干净，无未推送提交、未知成果、分叉或进行中Git操作，仅当前worktree。main及远端main均为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。
+- **本批交付：**[API r02](V2.0/architecture/API.md)、[FRONTEND r02](V2.0/architecture/FRONTEND.md)、[RECOVERY r02](V2.0/architecture/RECOVERY.md)定向修订；[PERSISTENCE r01](V2.0/architecture/PERSISTENCE.md)仅DB-08动作名称改为受控内部恢复，其他内容不变。最小更新V2 README r07、WORKFLOW r15及本STATE，共七文件，全部保持待独立审核；不新增文件或目录。
+- **R1：**撤销新增公开resolve及前端独立人工核查入口；原操作／近期操作GET纯读，不排队恢复写入。Strategy内部只在合格原故障上下文、原处理停止推进及原锁后新视图下核查；原业务未生效可证且同键封住迟到提交，才可靠CANCELLED_NO_EFFECT。原事务仍持锁、数据库不可用或证据不足保持UNRESOLVED，不换身份重做。内部一轮最多3次／60秒，有限事务与锁等待，耗尽须新可靠触发；前端原60秒／5次观察独立且不自动续轮。
+- **R2：**普通GET连续3次失败进入受限读取；同资源最多一在途，10／20／40／60秒退避、滚动300秒最多5次探测，遵守Retry-After／已知等待，恢复信号不刷新预算。SSE未恢复也可受控探测REST，权威读取成功恢复原显示节奏；前端快照当前未核与后端STALE_PRICE／DISCONNECTED分别展示。保留来源时间、后端asOf／有效性、成功读取时间和显示间隔；3秒报价到期立即降级所示旧报价，不推断后台流断开。
+- **固定验收：**新增P103-R1原提交成功丢回执／原锁未释／有证终结与迟到封闭／数据库不可用／GET纯读／无独立按钮及60秒5次；P103-R2覆盖页面持续可见自动恢复、SSE恢复但GET失败、仅REST恢复、单在途／退避／滑窗、Retry-After、即时保护、观察预算不重启和四种频率隔离。均为未来设计验收，未运行产品测试。
+- **保护范围：**SYSTEM、MARKET-DECISION、MARKET、STRATEGY、HANDBOOK-PLAN、planning、DECISIONS、READINESS及V1逐字保持；七模块15条无环依赖、原operation／round身份、A→B→C→D、唯一事实权威、真实／模拟隔离、来源控制／冷启动边界及RD／IRR、L15／L16覆盖不变。必要1s输入、价格3秒工程初值、正式评估默认15秒可配置、普通显示默认5秒可配置及模拟完整后续秒模型保持。
+- **自检与未验证：**主端写入、三路辅助只读定向复核；已收敛恢复图条件、滑窗端点及REST不等待SSE连接。交叉合同、七文件白名单、185处本地链接／锚点、95处入向引用、37张表格／围栏、历史保留及git diff --check通过；四张跨层Mermaid实际语法解析通过，SYSTEM 15条边与矩阵一致且无环；PERSISTENCE除DB-08标签外逐字保持。不把内部复核当独立Human审核。新增内部核查／探测参数均未实测，未来获准实现时需验证真实PostgreSQL锁／故障及浏览器时序。未进行业务构建、数据库业务测试、交易或真实账户操作；未发现需改变产品决定的重大冲突。
+- **最终停点：`P1-03_REWORK_R1_R2_COMPLETED_READY_FOR_INDEPENDENT_REVIEW`。** 本批返工准备接受准确差异独立审核，不表示Human PASS或整个P1完成。按已授权流程显式暂存七文、本地提交、fetch核无未知成果／分叉后正常推送`origin/docs/replan`，查询实际远端HEAD并固定SHA回读全部七文；实际提交与同步以Git和完成回执为证，不追写STATE自身SHA。完成后立即停止，不进入P1下一批、P2／P3、main接入、业务代码或真实账户操作。
+
+以下保留P1-03初稿及更早原记录；初稿待审核状态和新增人工核查设计已由上述REWORK_REQUIRED及R1／R2返工接续，历史描述不构成现行授权或恢复入口，其余历史事实不改写。
+
 记录时间：2026-11-11 10:04:40Z（系统UTC记录时间，不代替用户精确确认时刻）。
 
-## 当前V2 P1-03跨层技术规格整合
+## V2 P1-03跨层技术规格整合（历史事实）
 
 - **Human验收及授权：**Human已正式接受准确提交`b7501610d49196d283b8514e52cbd4f2e3b159ca`上的P1-02独立复审`PASS_WITH_NOTES`，批准记录P1-02 Human PASS；P0及P1-01既有验收保持。本端依据本次明确指令接续，不声称重新取得完整独立审核报告。当前仅DOCS_ONLY P1-03，明确包含文档、自检、安全核验、本地提交、正常推送GitHub及准确远端SHA逐文件回读，无需二次申请本批同步。
 - **实际起点：**仓库`ddqqbb/qsp`，根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`。开始时本地HEAD及fetch后的远端均为上述`b750161...`，工作区／暂存区干净，无未推送提交、进行中Git操作、未知成果或分叉，仅当前worktree。main及远端main为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。
