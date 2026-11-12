@@ -1,6 +1,6 @@
 # QSP 文档工作流程
 
-修订 r19，接续P1文档设计阶段Human EXIT PASS、P2-01 Human文档PASS及P2-02 Trading／Portfolio联合规格、十一文件白名单和本批直接同步授权；P0、P1-01～03既有Human验收保持；关联批次与提前同步授权按[GOV-008](DECISIONS.md#gov-008)补充；讨论方式依据[GOV-005/r03](DECISIONS.md#gov-005--r03整体使用方案与范围内技术细化)，沿[DIR-001/r02](DECISIONS.md#dir-001--r02个人使用的流程与讨论精简)的个人使用方向。以整体使用方案供审阅，确认后的普通技术设计在已呈现范围内完成；替代r07按固定批量出题和自动下一批的要求。GOV-006／GOV-007的历史模块委托与既有确认保留，不能继续用于新增候选代决策。日常仅本地记录、检查和提交，显式同步及开发授权边界不变，不扩大工具权限或重建功能树。
+修订 r20，接续P1文档设计阶段Human EXIT PASS、P2-01／P2-02 Human文档PASS及P2-03 Account／Security联合规格、十一文件白名单和本批直接同步授权；P0、P1-01～03既有Human验收保持；关联批次与提前同步授权按[GOV-008](DECISIONS.md#gov-008)补充；讨论方式依据[GOV-005/r03](DECISIONS.md#gov-005--r03整体使用方案与范围内技术细化)，沿[DIR-001/r02](DECISIONS.md#dir-001--r02个人使用的流程与讨论精简)的个人使用方向。以整体使用方案供审阅，确认后的普通技术设计在已呈现范围内完成；替代r07按固定批量出题和自动下一批的要求。GOV-006／GOV-007的历史模块委托与既有确认保留，不能继续用于新增候选代决策。日常仅本地记录、检查和提交，显式同步及开发授权边界不变，不扩大工具权限或重建功能树。
 
 ## 五步准备与当前范围
 
@@ -8,7 +8,7 @@ GOV-004的目录整理、顶层地图、逐模块建树、全局覆盖检查及�
 
 当前已选范围及用户选择依据在[STATE](STATE.md)维护。用户选择的组内允许必要调查、候选准备、记录、检查和本地提交；选择功能组不等于批准其中全部功能，也不授权其他模块。功能结论及替代关系以对应模块的最新明确确认记录为准，未决项见STATE；MKT-021只承接已确认部分，不整体批准。
 
-完整考虑功能，不以最小版本或延期假设代替取舍。只做已授权文档工作，V1.0整个目录只读，不开发、不合并或推送main。P0、P1-01～03已获Human验收；Human已接受P1-EXIT准确提交`26f3b5958042a42fc7bd14e15877703d721be409`的独立审核PASS_WITH_NOTES，正式批准P1文档设计阶段Human EXIT PASS。Human已接受准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`的P2-01独立审核PASS_WITH_NOTES并批准文档PASS，两合同仅更新CONFIRMED审核元数据，技术正文逐字保留。本批P2-02已明确授权DOCS_ONLY：新增TRADING／PORTFOLIO r01；仅增补API／FRONTEND／PERSISTENCE／RECOVERY的Trading／Portfolio部分；最小更新两合同元数据、STATE、V2 README及本WORKFLOW，共11文；完成必要调查、自检、安全核验、本地提交、正常推送和准确远端SHA回读，无需再次申请本批同步。P1原正文保持CONFIRMED，新模块及跨层新增部分为DRAFT / READY_FOR_INDEPENDENT_REVIEW；其余P1文件、HANDBOOK-PLAN、planning、DECISIONS、READINESS及全部未列文件只读。N1／N2本批落实设计，N3完整Account／Security归P2-03，N4实际账户验证另需明确授权；P2-03／EXIT和后续阶段未启动。工程未验证事项仍待实测，阶段文档验收不代替实现验证。P0～P5路线及质量要求见[HANDBOOK-PLAN](V2.0/HANDBOOK-PLAN.md)，其P0执行措辞保留为当时记录，各后续批次仍须明确启动；具体范围、未决及最终停点只见STATE。
+完整考虑功能，不以最小版本或延期假设代替取舍。只做已授权文档工作，V1.0整个目录只读，不开发、不合并或推送main。P0、P1-01～03已获Human验收；P1-EXIT准确提交`26f3b5958042a42fc7bd14e15877703d721be409`的Human EXIT PASS及P2-01准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`的Human文档PASS保持。Human已接受P2-02准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的独立审核PASS_WITH_NOTES并批准文档PASS；本批仅将TRADING／PORTFOLIO r01及四份跨层p202-r01审核元数据接续CONFIRMED，原技术正文逐字保留。本批P2-03已明确授权DOCS_ONLY：新增ACCOUNT／SECURITY r01；仅追加API／FRONTEND／PERSISTENCE／RECOVERY的P2-03部分；最小更新上述验收元数据、STATE、V2 README及本WORKFLOW，共11文；包含必要调查、自检、安全核验、本地提交、正常推送及准确远端SHA回读，无需再次申请同步。P2-03新模块及p203-r01为DRAFT / READY_FOR_INDEPENDENT_REVIEW；P1、两合同及P2-02原正文、HANDBOOK-PLAN、planning、DECISIONS、READINESS及其余文件只读。N3和N2-C本批落实设计，N1-V／N2-V／N3工程实测及N4实际账户验证仍待后续授权；P2-EXIT尚未启动。阶段文档验收不代替实现验证。P0～P5路线见[HANDBOOK-PLAN](V2.0/HANDBOOK-PLAN.md)，各后续批次仍须明确启动；当前范围、未决及最终停点只见STATE。
 
 ## 材料与证据
 
@@ -93,4 +93,4 @@ STATE不追写自身SHA，也不维护需要再次提交的“已同步”自证
 
 STATE保持短小：已选范围、当前点／修订、已确认与未决、下一步／授权、必要检查点和限制。上下文或系统限制下保存实际成果、精确续接与未决依赖，保持部分完成。恢复核验只描述实际执行的场景；文档自检不等于独立评审、运行验证或用户验收。
 
-重要产品决定、改变旧决定及开发始终需明确授权。继续采用“Codex编制／自检 → GitHub同步 → ChatGPT独立审核 → Human验收”的已确认方式，同步按当批明确授权执行。P1文档设计Human EXIT PASS保持，不要求再次批准，不将文档验收写成工程测试通过。P2-01两合同Human文档PASS按准确提交接续；本批P2-02两模块与四份跨层新增部分保持DRAFT／待独立审核，完成获准提交、正常同步及11文件固定SHA回读后停止。独立审核后由Human决定接受，不自动进入P2-03／EXIT或P3，后续批次不继承本批写入或推送授权。不修改main、不开发代码、不接入真实账户或交易，不执行历史开发／验收命令。当前任务与最终停点只见STATE。
+重要产品决定、改变旧决定及开发始终需明确授权。继续采用“Codex编制／自检 → GitHub同步 → ChatGPT独立审核 → Human验收”的已确认方式，同步按当批明确授权执行。P1文档设计Human EXIT PASS、P2-01／P2-02准确提交的Human文档PASS保持，不要求再次批准，不将文档验收写成工程测试通过。本批P2-03两份新规格及四份跨层新增部分保持DRAFT／待独立审核，完成获准提交、正常同步及11文件固定SHA回读后停止。独立审核后由Human决定接受，不自动进入P2-EXIT或P3，后续批次不继承本批写入或推送授权。不修改main、不开发代码、不接入真实账户或交易，不执行历史开发／验收命令。当前任务与最终停点只见STATE。

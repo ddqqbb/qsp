@@ -1,8 +1,26 @@
 # QSP 当前状态
 
+记录时间：2026-11-12 05:36:22Z（系统UTC记录时间，不代替用户精确授权时刻）。
+
+## 当前V2 P2-03 Account＋Security联合规格
+
+- **P2-02 Human文档PASS：**用户《QSP V2｜P2-03 Account＋Security联合规格——Codex执行指令》明确接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的独立审核`PASS_WITH_NOTES`并批准文档PASS。[TRADING r01](V2.0/modules/TRADING.md)／[PORTFOLIO r01](V2.0/modules/PORTFOLIO.md)及四份跨层p202-r01仅接续CONFIRMED审核元数据，技术正文逐字保持；本端依据用户明确指令记录，不冒称取得另一会话完整审核报告。P1 Human EXIT PASS及P2-01两合同CONFIRMED保持，仅为文档验收。
+- **本批授权：**P2-03 DOCS_ONLY编制、必要调查、自检、安全核验、本地提交、正常推送GitHub及准确远端SHA全部交付回读已明确授权，无需再次申请同步。没有代码、SQL迁移、业务／数据库／浏览器测试、真实账户／秘密／私有查询／发撤单／试单或main操作权限；主端唯一写入，三路辅助只读复核。
+- **实际起点：**根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；本地HEAD、fetch后跟踪引用与实际远端均为上述P2-02验收SHA。起点工作区／暂存区干净，ahead/behind 0/0，无未知成果、分叉、冲突或进行中Git操作，仅当前worktree。main及实际远端main只读为`65506f5076deb305ad99a45ed2850a44007681ea`；SHA不作为reset目标，不clean／自动stash／强推／改写历史。
+- **11文件交付：**新增[ACCOUNT r01](V2.0/modules/ACCOUNT.md)／[SECURITY r01](V2.0/architecture/SECURITY.md)，追加[API](V2.0/architecture/API.md#p203-api)／[FRONTEND](V2.0/architecture/FRONTEND.md#p203-frontend)／[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p203-model)／[RECOVERY](V2.0/architecture/RECOVERY.md#p203-recovery)的p203-r01，均DRAFT / READY_FOR_INDEPENDENT_REVIEW；仅另接续两模块审核元数据及最小更新本STATE、V2 README r12、WORKFLOW r20。全部其他文件只读。
+- **N3：**Account唯一拥有外部观察／C/G／差异／核清，Trading协调自有DTO及T/P同库RR输入，无Account反向业务依赖。原页内容／覆盖／待交关系原子保存，COMMIT未知原锁新RC核；STORED未交由持久关系恢复，ACK丢失查原observationRef。固定有界页数／请求／时间／并发／来源预算及原范围接续，非原子外部观察只按可证子范围／有限事件桥接比较，发布与最终H双检依赖，不凭相同余额核清。
+- **N2-C：**毛回款、已知资产分量、费用负担、known/final masks、pendingClassification和最终净现金分别传递；1100费未知可分配增量0，费10及原应用核清后1090，再更正费5仅+5；第三BNB费不虚扣USDT，余额相等不跳过应用ACK或费用前序。本笔准确预占可有证重算新适用revision，不忽略其他事实变化。
+- **Security／N1：**推荐已验证GNOME Keyring受密码保护collection，业务库只存引用，无明文fallback；本机TTY一次配对、同源Host／Origin／CSRF及后端准确确认。凭据变更参加原FileLock／REAL门／claim／Permit，停用先生效后无新H，已H原请求不能声称撤回；旧备份不复活旧Key。来源等待保留各owner持久权威、infra合取约束与统一预算，不添第二业务READY／出口。
+- **覆盖：**RD-08原F1/F2、R8/P1/P2/P3及完整顺序、逐层保存故障；RD-12原Z/P/H、ONLY_NEW失败／重启／灾后发撤0；RD-07／09／11、IRR-002～005、HBP ACC-01～10及旧ACC-001～014有效去向、PLAN-015／016和L15／L16均接续。固定未来真实PostgreSQL Testcontainers、数值、离线接口／provider／浏览器与N1进程故障验收，本批不运行业务测试。
+- **自检与保护：**主端写入、三路辅助只读复核已收口；11文件白名单、387处本地链接／锚点、99处入向引用、84张表格／围栏、8张Mermaid实际语法解析、git diff --check通过。六份受保护核心文件blob等于起点；两模块及四文P1／P2-02技术正文逐字保持，仅允许验收元数据差异。STATE历史保留，WORKFLOW仅第3／11／96行接续；SYSTEM 15条依赖无环。未新增代码、SQL、测试、秘密或报告文件，内部复核不代替独立审核。未发现需Human裁决的真正阻断；来源／能力不足按明确范围保守限制，不猜测核清。
+- **未验证：**N1-V OS锁／线程暂停／HTTP禁重送；N2-V精确数值／NUMERIC／成本闭包／真实DB与锁；N2-C／N3实际分页／快照／恢复；N4准确账户身份、权限、费率／BNB设置、过滤器、ONLY_NEW／STP及历史能力；秘密provider／Java绑定／loopback浏览器及本机资源均未工程实测。公开官方资料不证明本账户可用，也不解除未来明确授权要求。
+- **最终停点：`P2-03_COMPLETED_READY_FOR_INDEPENDENT_REVIEW`。** 本批文档编制及自检完成，新稿仍DRAFT；按已授权流程显式暂存11文、本地提交，再fetch核安全、正常推送`origin/docs/replan`、查询实际远端HEAD并固定SHA完整回读全部11文。实际提交／同步以Git和完成回执证明，不追写STATE自身SHA或自证同步标签。该状态不表示P2-03 Human PASS或P2 EXIT；完成获准同步后立即停止，下一步独立审核再由Human决定，不自动启动P2-EXIT、P3、main或开发。
+
+以下保留P2-02及更早原记录；其中待验收／未启动描述保留当时事实，当前验收、授权与停点以上述记录为准。
+
 记录时间：2026-11-11 14:19:18Z（系统UTC记录时间，不代替用户精确授权时刻）。
 
-## 当前V2 P2-02 Trading＋Portfolio联合规格
+## V2 P2-02 Trading＋Portfolio联合规格（历史事实）
 
 - **P2-01 Human文档PASS：**用户《QSP V2｜P2-02 Trading＋Portfolio 联合规格——Codex执行指令》明确接受准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`上的独立审核`PASS_WITH_NOTES`并批准P2-01文档验收。[ORDER-ECONOMICS](V2.0/contracts/ORDER-ECONOMICS.md)与[ACCOUNT-RECONCILIATION](V2.0/contracts/ACCOUNT-RECONCILIATION.md)仅更新CONFIRMED状态及验收元数据，r01及技术正文逐字保持；不冒称本端取得另一会话完整审核报告。P0及P1 Human EXIT PASS保持，文档验收不代表工程实测。
 - **本批授权：**P2-02 DOCS_ONLY编制、必要调查、自检、安全核验、本地提交、正常推送GitHub及准确远端SHA回读均已明确授权，无需再次申请同步；没有代码、SQL、业务／数据库／浏览器测试、真实账户／密钥／私有查询／发撤单／试单或main权限。主端唯一写入，三路辅助仅只读设计复核。

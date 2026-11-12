@@ -1,6 +1,6 @@
 # QSP V2｜P1 恢复与原结果核查规格
 
-> **分段状态：**原P1 r02保持CONFIRMED；文末[P2-02增补](#p202-recovery)为`p202-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`，不继承P1验收。
+> **分段状态：**原P1 r02及[P2-02增补](#p202-recovery) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-recovery)为`p203-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`；不继承前批验收。
 
 > **文档 ID：V2-RECOVERY｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；继承Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy恢复及跨层反馈；P2真实账户／经济恢复、P3模拟检查点尚未编制，本批不替代。
@@ -208,7 +208,9 @@ L15对应RC-11及缓存／日志清理；L16的固定／浮动、份额basis、�
 <a id="p202-recovery"></a>
 ## 9. P2-02原请求与经济应用恢复
 
-**增补ID：V2-RECOVERY-P202｜修订p202-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`；以上P1正文保持CONFIRMED。主协议为[Trading N1](../modules/TRADING.md#dispatch)、[Portfolio N2](../modules/PORTFOLIO.md#application)及[统一锁序](PERSISTENCE.md#p202-locks)。本节给Trading／Portfolio故障落点，不提前编制Account／Security全链恢复。
+**增补ID：V2-RECOVERY-P202｜修订p202-r01｜CONFIRMED。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`；以上P1正文保持CONFIRMED。主协议为[Trading N1](../modules/TRADING.md#dispatch)、[Portfolio N2](../modules/PORTFOLIO.md#application)及[统一锁序](PERSISTENCE.md#p202-locks)。本节给Trading／Portfolio故障落点，不提前编制Account／Security全链恢复。
+
+审核接续：上述P2-02增补按准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`接续Human文档PASS；修订及下列技术正文保持，原后续安排保留当时范围。P2-03新增仅见文末独立分段。
 
 ### 9.1 谁恢复、怎样查证
 
@@ -253,3 +255,49 @@ Trading所属启动／正常周期工作扫描原未结request/cancel、事实�
 原程序重启先恢复数据库及引用、原claim／cancel、未交应用、资金／组／锁／basis／日用量／净值高点，再取得当前有效Account与Market依据并显示本人恢复摘要。不能先给出口permit再异步补核；P2-03尚未完成的核对／凭据／灾后条件不得用默认true绕过。本人确认不覆盖仍存在的禁写、未明责任或局部资源缺证。
 
 P1 Strategy原轮／原操作恢复、Market源控制、5秒展示及操作观察预算保持；经济更正不改旧轮证据或补造停机H。P2-02工程验收包括上述DB/TX/UI设计及IRR-002～005、L15/L16相关回归，尚未执行。P2-03负责Account完整分页、真实覆盖、比较令牌、核清失效及Security恢复；实际权限／费率／filters／ONLY_NEW／STP仍需明确账户验证授权。此处不宣称真实灾后全链已验证，不启动后续批次。
+
+---
+
+<a id="p203-recovery"></a>
+## 10. P2-03账户、凭据与核清恢复
+
+**增补ID：V2-RECOVERY-P203｜修订p203-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02原正文保持CONFIRMED。唯一协议见[Account N3](../modules/ACCOUNT.md#coverage)、[核清](../modules/ACCOUNT.md#comparison)、[Security](SECURITY.md#lifecycle)及[事务](PERSISTENCE.md#p203-transactions)。本节不另建恢复扫描器或repair入口。
+
+### 10.1 原身份故障矩阵
+
+表中PG为未来真实PostgreSQL Testcontainers提交／锁故障，AD为离线接口／provider／调度替身，UI为离线浏览器，OS为真实工程进程／文件锁测试；全部未执行。每行只沿原operation、range/page/acquisition、observationRef、application或原request查结果；GET只是查看，不推进恢复。
+
+| 故障／已可靠保存 | 尚未证明与当前限制 | 允许接续／原身份与禁止结果 | 未来层级／应见结果 |
+| --- | --- | --- | --- |
+| 身份验证请求丢响应；K2已STAGED | UID／环境／能力未证，不可激活 | 原验证operation有限重取；若验证结果保存未知先原锁新RC核，不能READ成功即换绑 | AD＋PG：K2新H0，原K1若仍可信保留 |
+| K2准备provider成功DB未证／切换前崩溃 | item存在不表示ACTIVE | 原stageOperation查精确item及DB receipt；无引用且原操作终结才清孤儿，不换ID多建或自动激活 | AD＋PG：引用／有效头最多1，秘密普通DB0 |
+| 切换COMMIT成功ACK丢／旧事务未结束 | 新旧生效未明，相关域保护 | 原operation排他后新RC核activeRef及revision；未知不双活、不猜回退；旧锁仍持不以查无结论结束 | PG：成功只复用原结果，原资金历史不重建 |
+| K2验证为U2／错env／TRADE缺证 | 无权继承U1资产／原单 | 拒切并保留K1原可信来源；K1已停用不因失败复活；不试单 | AD＋UI：U2发撤0，U1历史保持 |
+| Q1取K1后H前停用先生效 | 缓存／claim不等于旧Key当前资格 | 门内最后重核拒新H；无需为保密等待未清单，仍显示旧责任 | OS＋AD：恢复旧worker新H0 |
+| K1私有GET准备后停用 | 缓存材料不证当前读取资格 | 原REAL门内READ_HANDOFF逐次核，停用先则拒；读交接先则原响应可回来，STAGED验证不循环要求已有READ证明 | AD＋PG：停用后新读取交接0，迟到可靠事实不丢 |
+| Q1已H后停用／隔离 | 外部写可能尚未完成，不能撤回 | 保留固定原Q1可能已发；不换Key重签、不重发、不称停用已撤单 | OS＋AD：原请求最多1，新增H0 |
+| Secret删除成功ACK丢／删除失败 | DB可能仍显示引用，实际删除待核 | 已证停用保持，查原item／Prompt补结果；不重新启用秘密，历史ref不删 | AD＋PG＋UI：DISABLED，外部吊销未宣称 |
+| 私有流断开／重连 | 连接不证断流区间完整 | 原subscriptionGeneration、断流R／G入同有界工作；Account已存事件待交可继续，Trading直接流事实仍唯一归并 | AD：不以连接清G／用户停止，不开第二扫描器 |
+| 换钥后旧页／旧流响应迟到 | 原credential／binding／身份版与当前不同 | 准确原身份可证则留原来源观察，同账户可靠fill／fee仍建pending沿原链应用；身份未证隔离，不能迁新账户或刷新新Key权限／当前新鲜度 | AD＋PG：旧来源可追溯，新身份不被污染 |
+| R8中间P2失败而P3存妥 | C不连续，G仍P2 | 同原R/参数接续P2，P3及其pending继续；不maxCursor越洞，不从头扫全生涯 | AD＋PG：连续prefix止于P2，后C独立 |
+| 最小时间桶1001条而limit1000 | 满页未证完整 | 时间分窗至最小桶后合法独立ID链／重叠；不能lastTime+1ms；无能力保留SATURATED_BUCKET | AD：取得1001或明确G，最多8页／12请求／30秒 |
+| T-PAGE提交前／后断电或COMMIT未知 | C／内容／pending未证时限制依赖H | 原range/page锁＋新RC查原acquisition；提交前无半页，提交后整份复用，不普通查无造新ID | PG：content/C/pending三者共同可见或共同不可见 |
+| 页STORED尚未交Trading即断电 | 业务归并／经济未完成 | 扫原pending索引交原observationRef，无须重查同页发现；同页重叠另属明确新采集 | PG＋AD：已存待交恢复，外部重取可为0 |
+| Trading已归并Account ACK丢 | 原fill可能已唯一保存 | 查Trading原observationRef receipt，补同ACK；不新fill、不抹pending假成功 | PG：每fill1份，重复经济delta0 |
+| Portfolio应用已提交Trading ACK／Account核清未完成 | 余额可相等但原应用链未证 | 查原applicationId/sourceRevision/resultHash，Trading补ACK；重新固定比较输入，不再重放全金额 | PG：净1090保持1090，补回执delta0 |
+| RR输入／余额／订单查询之间新成交或费用 | 比较边界或heads已变 | 有证有限桥接／重取受影响输入，最终发布及H双检，最多2次；不以两次余额同值放行 | AD＋PG：STALE_INPUT或局部未决，旧token拒用 |
+| 余额1100恰等毛额，费未知／第三费BNB价值缺失 | gross非net，分类未证 | 保存known/final masks与pending，按原实际fee应用；USDT相等不清BNB，不能填fee0或USDT−3 | AD＋PG＋UI：未知可分配增量0，A费10后1090、费5后1095 |
+| 外部转账／人工成交归属未知 | 源事实可存但目标成本／份额不证 | 展示原activity及证据、按真实来源预览确认；变化409重预览，再原Trading／Portfolio链 | AD＋PG＋UI：不按余额造fill、不现价造成本、不认领BTC |
+| 本笔reservation／claim推进revision | 旧token版本不匹配；本地变动未必改变外部 | 原门与完整锁证明准确本笔映射后重算新结果revision；无证明仍拒 | PG：同笔locked／reservation不双扣，新H不忽略其他变更 |
+| 429／418／预算或DB不可用 | 读源等待／存储能力不证 | 立即同sourceKey收紧；原owner持久限制投影合取，按真实解除／冷启动预算恢复，DB恢复先核未知 | AD＋PG：换work／Key不重置，DB不可用新外读0 |
+| 当前READ／TRADE能力不足 | 读取、写权限分项失效 | 当前准确引用重新验证；公开／本地事实仍可看，不以试单测试能力，不凭旧缓存新H | AD：相关新H0，原请求责任保留 |
+| 本人停用绑定／归档，仍有现金／尾量／未知单 | 活动责任未清，不能detach | 可停用保护秘密；Portfolio原流程处理现金，事实核清后才解除；不删除历史、不开放第二绑定认领 | PG＋UI：未清detach拒，停用仍成功 |
+| 隔离／灾后只读或旧备份缺来源 | 外部世界未回滚；旧ACTIVE、余额不证授权／成本／H | 原有限核对、可证补记、明确缺失及本人恢复条件；确认不能免证，可靠事实照常处理 | PG＋AD＋UI：全部禁写期间send0/cancel0，不重注本金／组／计数／H |
+
+### 10.2 RD-08／RD-12完整接续与联合验收
+
+RD-08继续P2-01固定`BINANCE/fixture/account-A/BTCUSDT`、R8、P1/P2/P3以及READINESS原F1/F2：**F2先推送→重叠P1得到F1/F2→P2失败、P3可靠存→重启重读→补P2→补F1费用**。在Account页／流观察保存、Trading接纳、Portfolio应用、Trading/Account ACK及Account发布结论各做提交前、提交成功回执丢失、原事务仍持锁、重复恢复分支。F1缺费／前序未证时STORED可长期UNRESOLVED；更后事实继续。最终每fill/root唯一，精确经济终值等于完整有序原fixture，G全部按证据消除，未因余额差造经济事实；原案例没有金额，不另造数值替代。历史策略动作不要求与先知完整顺序相同。
+
+RD-12保留原授权、持仓、计数和可信H；零成交Z与部分成交P有效。**正常停止→Z查询NEW后部分成交→ONLY_NEW失败→全程序重启**，新自动动作0，P默认保留、Z不得无条件撤；正常重启不重注资金／组／计数／H、不中途补评停机行情。另用缺授权／来源旧备份验证灾后读存／可证应用继续，发单和撤单均0，旧Key或本人恢复按钮不越过缺证。补齐必要来源、核对当前事实并满足本人恢复后，只允许未来新的合格动作，不重送原请求。
+
+RD-07原未知请求查询接Account读存而恢复新增发送0；RD-09原0.01BTC／人工0.008／撤中成交0.004后真实余0.006，旧摘要发单0；RD-11 A1100→1090→1095与B/C原分类差额保持，应用重复delta0。IRR-002为原请求／预占／Account准入，003为费用／成本／一次应用／N2-C，004为身份／权限／ONLY_NEW／STP，005为覆盖／缺口／外部边界／灾后。PLAN-015／L15的临时日志不得承担这些恢复依据，PLAN-016／L16只读比较／订单摘要不隐式重放。上述联合检查是本批设计覆盖，不等于P2-EXIT或工程验收。

@@ -1,6 +1,6 @@
 # QSP V2｜P1 持久化与事务规格
 
-> **分段状态：**原P1 r01保持CONFIRMED；文末[P2-02增补](#p202-model)为`p202-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`，不继承P1验收。
+> **分段状态：**原P1 r01及[P2-02增补](#p202-model) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-model)为`p203-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`；不继承前批验收。
 
 > **文档 ID：V2-PERSISTENCE｜修订：r01｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；依据已获Human验收的`docs/replan@b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy数据库设计，不创建迁移、不执行数据库测试。P2／P3领域表和跨模块事务尚未完成。
@@ -192,7 +192,9 @@ P1后续工程验证落实实际依赖／迁移生成、精度、锁及故障夹
 <a id="p202-model"></a>
 ## 8. P2-02 Trading／Portfolio物理映射
 
-**增补ID：V2-PERSISTENCE-P202｜修订p202-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`；以上P1 r01已确认正文保持。下列是未来V2新库私有schema／关系设计，无SQL迁移或数据库运行。主定义：[TRADING](../modules/TRADING.md#model)、[PORTFOLIO](../modules/PORTFOLIO.md#model)。
+**增补ID：V2-PERSISTENCE-P202｜修订p202-r01｜CONFIRMED。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`；以上P1 r01已确认正文保持。下列是未来V2新库私有schema／关系设计，无SQL迁移或数据库运行。主定义：[TRADING](../modules/TRADING.md#model)、[PORTFOLIO](../modules/PORTFOLIO.md#model)。
+
+审核接续：上述P2-02增补按准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`接续Human文档PASS；修订及下列技术正文保持，原后续安排保留当时范围。P2-03新增仅见文末独立分段。
 
 所有本地业务身份UUID，外部ID用text；真实账户键含exchange/environment/accountIdentity，scope为稳定purpose/businessRunId；记录时间微秒UTC、业务日另存Asia/Shanghai结果及来源。完整复合键而非裸UUID用于作用域FK／唯一校验。技术schema边界不能被同库绕过：各模块公开应用服务参加同一事务，仓储／jOOQ表类型私有。
 
@@ -269,3 +271,56 @@ OS排他、claim、不可恢复permit、H和网络各自语义唯一见[Trading 
 未来真实PostgreSQL／Testcontainers验证：RD-06在每原子写点断开，确认无半份资产／预占；RD-07两相同候选并发、claim唯一及COMMIT成功ACK丢失、原事务未结束／锁后新视图、控制与资金竞争；RD-08/11同fill多源／同更正并发、待交可恢复、整成本闭包任一写点失败全回滚及重送0；RD-09同share数量互斥与独立share合法并存；RD-10跨传输批次金额精确一致；RD-12重启保存原状态、灾后无外部写。数值固定向量见[Portfolio验收](../modules/PORTFOLIO.md#verification)，出口双JVM／H前后闸点见[Trading验收](../modules/TRADING.md#verification)。
 
 结构检查必须拒私有仓储跨写、Portfolio导入Trading/Account及门→DB与DB→门倒序；验证15条依赖仍无环。H2/mock不代替真实锁／约束／未知提交，传输桩不替代准确账户能力。P2-03补Account私有模型、Security及完整灾后核清；P1依赖解析、版本兼容、Redis必要性等仍未验。本批没有Flyway SQL、代码或测试执行。
+
+---
+
+<a id="p203-model"></a>
+## 11. P2-03 Account／Security物理映射
+
+**增补ID：V2-PERSISTENCE-P203｜修订p203-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02正文与锁序保持CONFIRMED。以下为未来V2独立Flyway历史设计，无SQL文件、迁移执行或数据库测试。业务主定义：[Account](../modules/ACCOUNT.md#model)、[Security](SECURITY.md#secrets)。
+
+所有Account关系私有，公开接口由Account自有DTO表达。使用准确exchange/env/accountIdentity复合范围；首次接入candidate和独立账户查询不要求运行scope，引用受管运行／动作才必须完整scope。金额无损NUMERIC，派生ExactRatio沿Portfolio，外部ID文本；不可变revision与当前head分开。跨模块逻辑引用通过owner公开校验及保存固定receipt/hash，不跨schema直接写私表；本模块内部用准确复合FK避免跨账户引用。
+
+| 私有关系 | 主键／唯一性与最小字段、恢复索引 |
+| --- | --- |
+| `account.binding`／`binding_revision` | bindingId PK；exchange/env/UID、scope可空、activeCredentialRef/revision、identityEvidenceRef、state/revision；活动真实资金scope部分UNIQUE，准确账户／环境身份关联不可迁移；历史revision不可变，归档不删 |
+| `account.credential_reference`／`validation` | credentialRef+revision PK、binding候选或已证身份、provider／collection非秘密引用、stageOperationId UNIQUE、STAGED/ACTIVE/DISABLED、deleteOutcome；validation固定身份／权限／费用／能力证据与hash／时刻，ACTIVE头最多一个；无Key／Secret明文、签名或敏感原payload |
+| `account.operation` | operationId PK、kind、准确非秘密目标／payloadHash/hashRevision、expectedRevisions、resultRefs／知识状态；原结果同业务写事务。敏感准备仅stagedRef及安全摘要，不能复用完整body通用序列化 |
+| `account.evidence_head`／`restriction` | 准确账户／资源范围PK、evidenceRevision/restrictionRevision、当前引用；restriction按原因／范围／原责任及解除依据唯一，普通局部限制不冒充全禁，COMMIT_UNKNOWN单独保留，不随成功查询删除 |
+| `account.observation`／`observation_content` | observationId+revision PK，account/env、sourceKind／实际范围、原内容或不可变content FK、credential/binding/identity revisions、源事件／订阅代次／业务时刻／实际acquisition时刻、完整性／冲突／hash及receipt；正式引用内容不被当前头替换 |
+| `account.read_range`／`coverage_segment`／`coverage_gap` | rangeId PK及固定R规范hash，端点／能力版／终止谓词；C/G子段复合FK到同账户R，保存区间／ID边界、实际覆盖证明／原因／revision／下一合法参数；不能只有maxCursor字段 |
+| `account.page_acquisition` | acquisitionId PK，pageRangeKey、rangeId FK、规范合法参数、采集credential/identity/binding版、PREPARED/存储receipt、实际响应及覆盖增量引用；pageRangeKey可有多个明确取得修订，原acquisition未知不得换ID；按range及原身份查询 |
+| `account.observation_delivery` | `(account/env,observationRef)` UNIQUE/FK，PENDING/ACCEPTED、Trading receiptId/hash/factRefs、ACK修订；按PENDING及稳定ID索引，页STORED而未交付可不查外部直接发现 |
+| `account.reconciliation`／`reconciliation_result` | reconciliationId PK、有限scope及当前head，结果(reconciliationId,revision) UNIQUE；固定inputHash、外部边界proof、C/G及T/P依赖、精确比较向量／差异、状态和currentApplicability；未决／部分／核清分别存，不直接以读取游标派生 |
+| `account.result_dependency` | result复合FK、owner/type/object/revision/hash、准确manifest、必要fee/predecessor/application及无待交证明；按被引用对象查影响。owner heads由Trading协调公开接口重核，不把foreign hash视为权限 |
+| `account.external_activity`／`attribution` | 外部复合事实键唯一、实际资产／订单／fill引用，归属版本、证据内容、previewHash、目标份额／成本来源、原确认operation FK；无Account自算成本／盈亏列，变更前提使预览失效 |
+| `account.reconciliation_work` | workId、有限R集合／slice、预算消耗／sourceKey/notBefore、触发／原operation、continuation；每账户活动work部分UNIQUE，重叠请求绑定原work且不重置预算；不建通用任务系统 |
+| `account.source_restriction`／`recovery_evidence` | 仅本模块确证来源限制及原sourceKey／解除revision、旧备份标识／缺失来源／恢复确认依据；与infra共享投影，Market原source控制不迁移、不由Account读写。没有逐普通私有GET永久未决账本 |
+
+可将同生命周期的小型内容嵌入对应关系，逻辑约束不减少；表名不是新业务平台。Account原引用／已存来源长期解释订单、资金、核清与灾后时不得级联删除。普通未引用重复观察可以替换／回收，但必须先排除正式、未决、当前恢复和待交引用；不得先删后发现receipt无法解释。保护存储不足限制新可靠动作，不能删除旧责任凑空间。
+
+Secret只存已验证provider。QSP普通备份含凭据引用及非秘密验证历史，排除Secret、主密钥、配对码和session；restore即使找到旧ACTIVE引用也受灾后控制。进程内REAL门／Permit／FileLock句柄、会话和CSRF不持久化；持久claim仍由Trading原表保存，不通过恢复重造Permit。删除provider item与DB不是原子事务，按Security原stage／delete身份可靠接续。
+
+<a id="p203-transactions"></a>
+## 12. P2-03事务、锁与提交未知
+
+统一锁序仍为§9，**真实门先于任何业务DB锁**，再全部幂等／operation实际advisory键排序→必要Strategy scope/catalog→Account范围头→Trading→Portfolio。Account内部头顺序固定`binding→credential/identity→evidence/restriction→range/page/observation→delivery→reconciliation/result→activity/attribution`，各类按完整稳定键排序；先收齐本次集合，无需的层可跳过，发现需要较前层则回滚未提交工作后按原身份重入。Security只使用对应Account头，不增倒序权限锁。
+
+| 事务／调用阶段 | 同事务保存及原结果证明 | 故障恢复与限制 |
+| --- | --- | --- |
+| T-PREPARE-READ | 原range/acquisition、准确合法参数及采集依据，准备成功才进入Security READ_HANDOFF：原REAL门内按Account头复核，DB锁释后按REAL→limiter固定签名GET交接，网络等待门外；STAGED验证与日常READ前提区分 | 准备COMMIT未知核原acquisition，不换ID；DB不可用停止新外读 |
+| T-PAGE／T-STREAM-OBS | 门＋原幂等根＋Account相关头，实际内容／观察、C/G、pendingDelivery、evidenceRevision／结论失效及receipt原子提交；单流事件不涂满时间C | 提交未知释放门前安装受影响COMMIT_UNKNOWN保护，禁止依赖范围新H；原range/page排他且旧事务结束后新READ COMMITTED核整份receipt，查无须封迟到才同acquisition再取，旧SELECT不作证 |
+| T-MERGE | 原Trading协议保存订单／fill／fee、observationRef receipt及待经济交付；Account工作先提交自己的页再调用，不能跨Account锁等他方事务或网络 | 已存页独立扫描pending索引发现；Trading接纳ACK丢失查原observationRef，重复同源不新fill；Account ACK另事务，不能从Trading较后层首次取Account锁 |
+| T-ECON／T-ACK | 沿原Portfolio application target−applied及Trading另事务ACK，不改N2 | 原应用已提交ACK未知查原application/sourceRevision/resultHash，重复delta0；Account不能因余额相等越过未证receipt |
+| T-COMPARE-READ | Trading同一本地只读RR通过各owner公开接口读取T/P固定快照／manifest，Account自有DTO记录内容及不可变引用；无网络或写锁跨RR | 不把snapshot编号当可重开快照；pure比较在锁外，相关变化由最终发布复核发现 |
+| T-RECONCILE-PUBLISH | 预收集全依赖，在原门及完整顺序提前持Account再T/P头，新RC重验Account／T／P heads、manifest、边界proof，匹配才Account保存结果／依赖／原operation receipt | 后层调用Account保存只复用预持句柄，不新取前层锁；任一变返回STALE_INPUT，不发布当前核清。COMMIT未知按原result/operation核，当前使用不猜成功 |
+| T-APPLICABILITY-REFRESH | 本笔准确request/reservation纯本地变化在同门／完整锁中证明未改外部资产，Account新结果revision记录ownReservationIncluded及本地桥接 | 不忽略resourceRevision；其他fill／fee／未知占用变化须重核，不挪旧token到新请求；最终H仍核当前全部依赖 |
+| T-CREDENTIAL／T-ATTRIBUTION／T-DETACH | Secret准备／网络验证门外；确认在原门与Account头原子保存引用切换／归属证据／合法解绑及receipt，需T/P证明时由Trading预收齐后层锁 | DB未知原operation锁后新视图核；停用资格已证后才门外删秘密；归属保存不直接改资金，解绑不能遗留受管现金／尾量 |
+
+T-PAGE的证据失效、T-MERGE事实变化、T-ECON经济变更均参加既定真实门；异步交付之间存在可见中间态，必须明确pending／COMMIT_UNKNOWN而不是假装四模块一个外部原子事务。持久receipt找到但缺预期内容／待交关系属于数据损坏或不完整证据，保持限制，不补猜半事务成功。
+
+**来源锁独立：**infra对sourceKey即时原子扣预算／收紧限制，不持有业务DB锁；每个owner独立保存自身已证来源控制，再以不可变projection和revision发布给同一技术门。所有适用owner限制合取，初始化未加载齐不访问源，普通成功不能清别人限制；冷启动各窗口零预算／未知请求不退款沿P1。source_control锁不夹在Account→Trading→Portfolio序列中，禁止持sourceKey锁等待REAL门；必要动作证据失效在独立源事务结束后门内短发布。Trading收到真实写限流先收紧同门，再经Account公开入口保存原来源限制；Account不导入Trading或Market／访问其私表，Market既有持久主定义不改；infra不持久另算一套业务核清或READY。最终H在REAL门内且全部DB锁释放后，依Security短取limiter锁核即时收紧、全部owner投影并扣预算到H；唯一顺序REAL→limiter，limiter内不回调业务／取DB／等REAL。源owner发布必须退出DB/sourceKey锁，启动投影未齐或加载失败不当空限制。
+
+### 12.1 未来数据库与隔离验收
+
+真实PostgreSQL Testcontainers分别验证：活动绑定／credential头／work唯一；跨账户FK拒绝；同页未知时旧锁未释不能查无；T-PAGE内容＋C/G＋pending原子；pending索引发现STORED未交页；原receipt重放fill/application数均1；RR固定输入与发布heads竞争；Account较前锁无反向获取；ownReservation正确重算；K1停用／K2切换COMMIT未知和H竞争；外部归属前提变化及detach仍有尾量拒绝；restore旧ACTIVE不复活。Account RD-08的R8/P1/P2/P3及RD-12的Z/P/H逐边界运行，最终精确经济向量等于完整原夹具，不用内存DB或mock成功冒充。本批仅设计，没有SQL、构建、迁移或业务测试。

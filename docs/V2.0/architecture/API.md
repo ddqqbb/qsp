@@ -1,6 +1,6 @@
 # QSP V2｜P1 API共同规范
 
-> **分段状态：**原P1 r02保持CONFIRMED；文末[P2-02增补](#p202-api)为`p202-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`，不继承P1验收。
+> **分段状态：**原P1 r02及[P2-02增补](#p202-api) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-api)为`p203-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`；不继承前批验收。
 
 > **文档 ID：V2-API｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；基线为Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。统一P1 Market／Strategy传输与恢复合同；P2订单／资金／账户、P3数据集／模拟业务API未完成。本批无接口实现或实测。
@@ -216,7 +216,9 @@ P1工程阶段验证DTO、前端编码、数据库成功证据、SSE资源与类
 <a id="p202-api"></a>
 ## 10. P2-02 Trading／Portfolio增补
 
-**增补ID：V2-API-P202｜修订p202-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`。以上P1正文及语义逐字保留；以下只扩Trading／Portfolio，完整Account／Security仍归P2-03。主定义：[TRADING](../modules/TRADING.md)、[PORTFOLIO](../modules/PORTFOLIO.md)。
+**增补ID：V2-API-P202｜修订p202-r01｜CONFIRMED。** 基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`。以上P1正文及语义逐字保留；以下只扩Trading／Portfolio，完整Account／Security仍归P2-03。主定义：[TRADING](../modules/TRADING.md)、[PORTFOLIO](../modules/PORTFOLIO.md)。
+
+审核接续：上述P2-02增补按准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`接续Human文档PASS；修订及下列技术正文保持，原后续安排保留当时范围。P2-03新增仅见文末独立分段。
 
 ### 10.1 身份、命令和表示
 
@@ -273,3 +275,46 @@ SSE仍只提示resource/protection变化、scope/revision/statusUrl；fee／更�
 ### 10.4 联合验收
 
 未来API契约／组件测试固定RD-09旧0.008预览遇成交0.004，须409且外发0；RD-07未知／404只查原键，普通GET的数据库写及外部请求均0；RD-11应用ACK丢失后原回执一致、重复delta0；本金900/盈利100/预算1000明确不可买。另验证逐单批撤、隔离拒绝、同键异hash、ratio往返、60秒5次不被SSE续轮、无前端candidate执行接口。[持久化增补](PERSISTENCE.md#p202-transactions)以真实PostgreSQL证明可靠结果，本批不运行业务测试。
+
+---
+
+<a id="p203-api"></a>
+## 11. P2-03 Account／Security接口增补
+
+**增补ID：V2-API-P203｜修订p203-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02正文保持CONFIRMED。主定义为[Account](../modules/ACCOUNT.md#interfaces)及[Security](SECURITY.md#local-api)，本节只落实传输及操作结果。
+
+### 11.1 信封、秘密与账户作用域
+
+Account级查询／初次接入无需先有运行；信封固定exchange/environment/accountIdentity（待验证时用bindingCandidateId），涉及受管运行才强制scope/purpose。币量、费用、ExactRatio、ID及微秒时间沿原无损表示。`expectedRevisions`列binding、credential、identity、evidence、reconciliation、activity及必要T/P资源修订，不接受一个总revision掩盖依赖。`hashRevision=p203-command-json-r01`沿P1规范化字节，新增字段含准确预览／确认hash；同operation同内容返回原结果、异内容409，未知先查原身份，不通用自动重发。
+
+敏感输入是例外编码路径：Secret仅受保护POST body进入provider，不进入普通operation payload／日志／导出；幂等记录只保存原stageOperationId、opaque stagedRef/revision及安全语义摘要，准确同内容验证由受信秘密适配器在短期内存完成（不假设provider有比较API），不能用提交前端明文hash充当可信检查。响应只给引用、验证级别和必要遮掩标识，绝不回完整Key／Secret／签名／已签URL；同源会话与CSRF见Security，不能用Secret查询串或GET解锁。provider解锁走原OS prompt，后端不接主密码。
+
+| 本机REST路径 | 必要输入／语义及输出 |
+| --- | --- |
+| `POST /api/v2/local-session/pair`、`.../logout` | 一次TTY配对码／原会话＋前置CSRF与精确Origin；只创建／销毁单个人本机会话，不授权运行。code与session不入URL；GET本机页面不自动配对 |
+| `POST /api/v2/account/credential-stages` | 原operation、环境、受保护secret body或准确已有ref；202/200返回stagedRef及准备结果，无实际账户验证完成承诺 |
+| `POST /api/v2/account/binding-previews` | 原operation、stagedRef/revision、预期账户及用途；请求有限只读身份／能力／基线验证，202返回原preview操作；结果GET只读，不在GET中再次验证 |
+| `GET /api/v2/account/binding-previews/{id}` | 原验证结果／真实UID及环境、来源时间、已有资产、能力级别、缺口及影响hash；未验证身份不能确认成可交易 |
+| `POST /api/v2/account/bindings` | 原operation、准确previewId/hash及前提修订、本人专用用途确认；可靠保存绑定，无注资或启用交易副作用；陈旧409重新预览 |
+| `GET /api/v2/account/bindings/{id}`、`.../capabilities` | 当前身份／credentialRef状态、分项READ／TRADE／canTrade／filter／fee／ONLY_NEW／STP、OFFICIAL_DOCUMENTED等证据级别及失效原因 |
+| `GET .../{id}/balances`、`.../observations`、`.../coverage` | 仅已存free/locked/total、实际费用资产／原订单观察、C/G／页及订阅代次；范围／cursor绑定结果revision，默认100上限1000，响应含实际范围和未决，不扫全历史 |
+| `POST .../{id}/reconciliations` | 原operation、有限资产／订单／时间目标、expectedBindingRevision；唯一有界工作合并，不重复起扫描器，返回workId/reconciliationId、预算／notBefore、受影响范围及statusUrl。可能补记已发生本地事实，无交易所写入 |
+| `GET .../{id}/reconciliations/{rid}` | 原work与slice、NOT_READ/PARTIAL/STORED、C/G、UNRESOLVED/PARTIALLY_RECONCILED/RECONCILED分别返回；结果revision、当前适用性、依赖摘要及合法继续条件，GET不续预算 |
+| `GET .../{id}/activities`、`.../activities/{aid}` | 已存外部资金／人工成交／孤儿线索、相关原事实和待证归属；不把外部BTC显示为受管持仓 |
+| `POST .../{id}/attribution-previews`、`.../attributions` | 原activity／fact及目标来源、份额／成本／数量证据→预览；确认绑定previewHash及全部当前修订。成功只表示归属依据可靠保存，Trading／Portfolio交付及核清状态另返回，不承诺马上可用 |
+| `POST .../{id}/credential-previews`、`.../credentials/activate` | K2 preparedRef→同账户／环境／权限有限验证→准确摘要确认；切换在原N1门生效，K2错误不切，旧K1已停用不回退 |
+| `POST .../{id}/credentials/{ref}/deactivate`、`.../delete-secret` | 前者可靠撤本地新使用资格，允许有未清单；后者需已停用并删除准确provider item。分别返回停用、删除、旧外部责任及查询能力，不能叫交易所“已吊销” |
+| `POST .../{id}/deactivate`、`.../archive`、`.../detach` | 原operation与准确修订／影响确认；归档不删历史，detach按无受管现金／尾量／未知责任条件；资金退出仍走Portfolio原入口，不能隐式归零 |
+| `GET /api/v2/account/operations/{operationId}` | 原结果纯读，包含UNKNOWN／WAITING_SOURCE／WAITING_SECRET／可靠结果和引用；404不证明未执行，不生成新业务操作 |
+
+路径省略号均承接`/api/v2/account/bindings`；本机命令路由控制器调用模块公开服务，不持有私有repository。Trading内部协调`pendingObservationDeliveries/ack`、ComparisonInput与publish/verifyApplicable不暴露为前端可填T/P快照或自行核清的POST。API不提供forceReconcile、targetBalance、clearUnknown、直接改exchangePermission或通用repair入口。
+
+### 11.2 结果、未知与后端限制
+
+202仅接受有界工作／验证，不是STORED／RECONCILED；200可含部分／未决。操作效果与知识分开：`COMMIT_UNKNOWN`可能已保存；旧receipt在当前revision已变时可返回原成功及当前不适用，不能覆盖新头。未通过明确前提400／409，身份／环境／隔离／权限403并带准确reason，来源等待429或503及notBefore，provider缺失503但不泄露底层Secret。未知不能伪装明确失败或自动提交另一operation。
+
+后台核对触发有可靠保存的scope／预算／continuation；GET/SSE只是现有事实投影，不隐式私有GET、工作推进、确认归属或经济应用。本人核对动作提示“可补记既有成交及费用到本地”，不提示会发撤单。凭据停用、隔离、灾后禁止在后端逐动作重验；人工取消也不能绕过。源等待共用[Account预算](../modules/ACCOUNT.md#bounded)，不靠页面轮询开第二预算。
+
+N2-C DTO逐项传grossObserved、knownAppliedComponents、known/final masks、unknownFeeLiability、pendingClassification、netAssetFinal与Portfolio可分配额；净额未证字段显式未知，不能通过空值转换为0。应用回执／覆盖／当前动作证据独立输出，不返回一个“账户已READY”。
+
+未来接口与离线浏览器契约固定：绑定预览后UID改变→409／写0；同operation异内容→409；余额1100但费未知→可分配增量0；STORED未交付→GET返回待交而不修复；GET/SSE的DB业务写及外部查询均0；归属前提变化不应用；K1停用但旧单仍可见；Secret在响应／URL／错误／普通payload泄漏0；隔离／灾后发撤0；会话到期不结束后台原单。真实DB原操作未知按Persistence验证，本批未运行测试。

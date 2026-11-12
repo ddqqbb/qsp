@@ -1,6 +1,8 @@
 # Portfolio｜唯一经济状态与资源保护
 
-文档ID：`V2-PORTFOLIO`　修订：`r01`　状态：`DRAFT / READY_FOR_INDEPENDENT_REVIEW`
+文档ID：`V2-PORTFOLIO`　修订：`r01`　状态：`CONFIRMED`
+
+审核接续：Human已明确接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02独立审核`PASS_WITH_NOTES`并批准文档PASS；r01及技术正文保持。N1-V／N2-V与实际账户能力仍未验证；以下原编制说明保留当时事实，不代表当前待验收状态。
 
 P2-02文档设计；来源及审核基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`。P2-01 Human文档PASS已接续；本稿落实N2并参加Trading的N1交接。尚未独立审核、Human批准或实现验证。
 
