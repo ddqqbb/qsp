@@ -305,7 +305,7 @@ Account级查询／初次接入无需先有运行；信封固定exchange/environ
 | `GET .../{id}/activities`、`.../activities/{aid}` | 已存外部资金／人工成交／孤儿线索、相关原事实和待证归属；不把外部BTC显示为受管持仓 |
 | `POST .../{id}/attribution-previews`、`.../attributions` | 原activity／fact及目标来源、份额／成本／数量证据→预览；确认绑定previewHash及全部当前修订。成功只表示归属依据可靠保存，Trading／Portfolio交付及核清状态另返回，不承诺马上可用 |
 | `POST .../{id}/credential-previews`、`.../credentials/activate` | K2 preparedRef→同账户／环境／权限有限验证→准确摘要确认；切换在原N1门生效，K2错误不切，旧K1已停用不回退 |
-| `POST .../{id}/credentials/{ref}/deactivate`、`.../delete-secret` | 前者可靠撤本地新使用资格，允许有未清单；后者需已停用并按准确ref/revision删除受控加密文件，保留nonce预留与历史引用。分别返回停用、删除、旧外部责任及查询能力，不能叫交易所“已吊销” |
+| `POST .../{id}/credentials/{ref}/deactivate`、`.../delete-secret` | 前者可靠撤本地新使用资格，允许有未清单；后者需已停用并按准确ref/revision删除受控加密文件，保留历史引用。分别返回停用、删除、旧外部责任及查询能力，不能叫交易所“已吊销” |
 | `POST .../{id}/deactivate`、`.../archive`、`.../detach` | 原operation与准确修订／影响确认；归档不删历史，detach按无受管现金／尾量／未知责任条件；资金退出仍走Portfolio原入口，不能隐式归零 |
 | `GET /api/v2/account/operations/{operationId}` | 原结果纯读，包含UNKNOWN／WAITING_SOURCE／WAITING_SECRET／可靠结果和引用；404不证明未执行，不生成新业务操作 |
 
@@ -313,7 +313,7 @@ Account级查询／初次接入无需先有运行；信封固定exchange/environ
 
 ### 11.2 结果、未知与后端限制
 
-202仅接受有界工作／验证，不是STORED／RECONCILED；200可含部分／未决。操作效果与知识分开：`COMMIT_UNKNOWN`可能已保存；旧receipt在当前revision已变时可返回原成功及当前不适用，不能覆盖新头。未通过明确前提400／409，身份／环境／隔离／权限403并带准确reason，来源等待429或503及notBefore，本地凭据不可用503，reason区分缺／坏master、文件／认证损坏、权限／路径、存储未验证、写入未知和nonce历史缺失，不泄露底层秘密或任意主机路径。文件操作结果未知与COMMIT_UNKNOWN分别保留，原operation查询，不返回“未执行”。未知不能伪装明确失败或自动提交另一operation。
+202仅接受有界工作／验证，不是STORED／RECONCILED；200可含部分／未决。操作效果与知识分开：`COMMIT_UNKNOWN`可能已保存；旧receipt在当前revision已变时可返回原成功及当前不适用，不能覆盖新头。未通过明确前提400／409，身份／环境／隔离／权限403并带准确reason，来源等待429或503及notBefore，本地凭据不可用503，reason区分缺／坏master、文件／认证损坏、权限／路径、存储未验证及写入未知，不泄露底层秘密或任意主机路径。文件操作结果未知与COMMIT_UNKNOWN分别保留，原operation查询，不返回“未执行”。未知不能伪装明确失败或自动提交另一operation。
 
 后台核对触发有可靠保存的scope／预算／continuation；GET/SSE只是现有事实投影，不隐式私有GET、工作推进、确认归属或经济应用。本人核对动作提示“可补记既有成交及费用到本地”，不提示会发撤单。凭据停用、隔离、灾后禁止在后端逐动作重验；人工取消也不能绕过。源等待共用[Account预算](../modules/ACCOUNT.md#bounded)，不靠页面轮询开第二预算。
 

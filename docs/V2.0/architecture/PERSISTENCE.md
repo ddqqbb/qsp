@@ -301,7 +301,7 @@ OS排他、claim、不可恢复permit、H和网络各自语义唯一见[Trading 
 
 可将同生命周期的小型内容嵌入对应关系，逻辑约束不减少；表名不是新业务平台。Account原引用／已存来源长期解释订单、资金、核清与灾后时不得级联删除。普通未引用重复观察可以替换／回收，但必须先排除正式、未决、当前恢复和待交引用；不得先删后发现receipt无法解释。保护存储不足限制新可靠动作，不能删除旧责任凑空间。
 
-API Key／Secret只存Security r02定义的本地加密文件，master.key及nonce-use位于仓库外独立受保护数据目录，业务DB仅非秘密引用／修订／验证结果；不存文件密钥或完整敏感body。普通DB备份排除秘密、master.key、配对码和session；本人另存可自动解锁备份时把key＋密文＋nonce-use作为同一敏感集合保护，无密钥分离保证。缺配套key不自动生成覆盖，旧ACTIVE不解除灾后控制。进程内REAL门／Permit／FileLock句柄、会话和CSRF不持久化，持久claim仍在Trading原表，恢复不重造Permit。 文件创建／替换／删除与DB不构成原子事务：先可靠新文件再STAGED，原stageOperation关联ref/revision；文件未知按原身份核完整目标，DB未知原operation排他＋新RC核回执，不能靠文件存在激活。停用已证后门外删准确文件，目录持久化／删除回执未知保持DISABLED与历史ref；孤儿仅原操作终结且无引用才清。文件互斥与nonce预留均在REAL／业务DB锁外，不改变§9／12锁序；细节唯一见Security §2／7。
+API Key／Secret只存Security r02定义的本地加密文件，master.key位于仓库外独立受保护数据目录，业务DB仅非秘密引用／修订／验证结果；不存文件密钥或完整敏感body。普通DB备份排除秘密、master.key、配对码和session；本人另存可自动解锁备份时把key＋密文及必要原身份／业务记录作为同一敏感集合保护，无密钥分离保证。缺配套key不自动生成覆盖，旧ACTIVE不解除灾后控制。进程内REAL门／Permit／FileLock句柄、会话和CSRF不持久化，持久claim仍在Trading原表，恢复不重造Permit。 文件创建／替换／删除与DB不构成原子事务：先可靠新文件再STAGED，原stageOperation关联ref/revision；文件未知按原身份核完整目标，DB未知原operation排他＋新RC核回执，不能靠文件存在激活。停用已证后门外删准确文件，目录持久化／删除回执未知保持DISABLED与历史ref；孤儿仅原操作终结且无引用才清。仅原文件I/O互斥在REAL／业务DB锁外，不设nonce预留／计数事务或持久记录，不改变§9／12锁序；细节唯一见Security §2／7。
 
 <a id="p203-transactions"></a>
 ## 12. P2-03事务、锁与提交未知

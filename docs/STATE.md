@@ -1,5 +1,21 @@
 # QSP 当前状态
 
+记录时间：2026-11-12 09:30:45Z（系统UTC记录时间，不代替用户精确授权时刻）。
+
+## 当前V2本地凭据nonce机制精简
+
+- **Human明确方向：**用户《QSP V2｜本地凭据nonce机制精简——Codex定向修订》保留本地AES-256-GCM＋同机32字节主密钥＋完全自动解锁及其较低隔离强度选择，明确取消上一稿nonce-use永久记录，不建立nonce表、累计计数、预留事务、历史校验／恢复任务或管理页面。当前秘密存储仅`master.key`与`items/<credentialRef>.enc`；这是尚待独立审核r02的继续收敛，不批准整套P2。
+- **现场与本批权限：**根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；初始本地HEAD、fetch后跟踪引用及实际远端一致为`5d6c6b18b49f49bb46a023a8a9589cf51a687c3f`，工作区／暂存区干净，ahead/behind 0/0，仅当前worktree，无未知成果、冲突或进行中Git操作；main及实际远端main只读为`65506f5076deb305ad99a45ed2850a44007681ea`。本次明确允许DOCS_ONLY安全自检、必要文件本地提交、正常推送origin/docs/replan和准确远端SHA回读；不强推、覆盖、reset、clean、stash、rebase或操作main。
+- **实际范围：**在上一批九文白名单内改[SECURITY](V2.0/architecture/SECURITY.md#secrets)、[ACCOUNT](V2.0/modules/ACCOUNT.md)、[API](V2.0/architecture/API.md#p203-api)、[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p203-model)、[RECOVERY](V2.0/architecture/RECOVERY.md#p203-recovery)及本STATE、V2 README r15、WORKFLOW r23，共八文；FRONTEND无相关nonce字段／错误码，保持不变。其他文件只读，无新增文件／表／配置平台；文件格式、AAD、数据库表与原事务不重设。
+- **随机nonce合同：**每次实际新增／更换凭据由Java SecureRandom生成新96位随机nonce，重新初始化AES-256-GCM Cipher，保留128位tag及完整认证后释放明文；nonce随原密文保存。重启、账户查询及交易签名只解密，不重新加密。NIST随机IV依赖适当随机源，同key跨实例认证加密调用总量不得超过2^32；本方案不累计计数、不自动证明上限或历史唯一，不保证绝对无碰撞。仅个人Binance凭据低频用途，未来大量调用／扩展前须重评。
+- **独立不变量接续：**原stageOperation与ref/revision曾借nonce预留关联，现沿既有操作上下文、Account原结果／引用元数据和原格式完整认证文件头恢复；查不清保持未知，不另造身份／接收无法证明相同的敏感payload，封迟到且可靠终结原操作后才由本人明确新准备。无需新增映射台账、预留阶段、锁或事务。文件I/O互斥仅继续保护安全创建／删除，始终在REAL与业务DB锁外；可靠文件后STAGED、COMMIT未知和旧发布封闭不变。
+- **保留安全合同：**Git外密钥／密文、0700／0600或等效ACL、安全路径、完整认证、缺key不覆盖、可信K1不被K2覆盖、停用／删除及旧请求责任、N1唯一出口／H／READ_HANDOFF和灾后禁写保持。自动解锁不恢复交易授权。备份保护master.key、密文及必要原身份／业务记录，不再要求nonce历史；不重建资金／成本／订单／H。
+- **状态与待验：**SECURITY r02、ACCOUNT credential-r02及跨层p203-r02的凭据差异继续DRAFT / READY_FOR_INDEPENDENT_REVIEW；P1、P2-01／02及P2-03 r01历史Human PASS不撤销，P2-EXIT尚待独立复核和Human验收。SEC-01d改为随机生成／每次初始化／记录取用及零后台重加密验收，删除永久台账与专用恢复测试；其余安全用例、RD-07／08／12、IRR-002～005、N1-V／N2-V／N2-C／N3-V／N4及P1工程待验继续保留。SEC-V仍待准确平台随机源、密码学、权限、文件持久化及原恢复／会话验证。本批没有真实Secret、运行代码／数据库／交易或创建测试。
+- **检查与恢复点：**主端唯一写入，三路辅助只读复核未见阻断。九文相关检查覆盖352处本地链接／锚点、110处入向引用、69张表格、6张Mermaid实际解析及git diff --check，均通过。实际八文白名单及其余141份文件blob核验通过；P1／p202、Security原文件格式／AAD／N1／会话／迟到发布封闭及非凭据正文保持，STATE旧全文逐字保留。仅实际保存内容构成本地恢复点，不追写本STATE自身SHA或同步自证。
+- **最终停点：`P2_EXIT_CREDENTIAL_REVISION_READY_FOR_INDEPENDENT_REVIEW`。** 完成本批安全提交、正常同步和准确SHA实际变更文件完整回读后停止；交ChatGPT独立定向复核并重新核对P2-EXIT，再由Human决定验收。不启动P3、不开发代码、不操作实际账户／密钥／私有API或main。
+
+以下逐字保留上一批及更早记录；其中nonce-use、nonce预留／历史完整性与当时停点仅属历史，已由本次Human精简指令明确替代，不再构成当前运行、备份或恢复要求。
+
 记录时间：2026-11-12 07:54:10Z（系统UTC记录时间，不代替用户精确授权时刻）。
 
 ## 当前V2本地凭据加密定向修订
