@@ -1,5 +1,26 @@
 # QSP 当前状态
 
+记录时间：2026-11-12 10:53:23Z（实际系统UTC记录时间，不代替Human精确确认时刻）。
+
+## 当前V2 P2-EXIT Human文档验收记录
+
+- **Human正式决定：**用户《QSP V2｜P2-EXIT Human验收记录与安全同步》明确接受准确提交`faa50a5b9ffca109b3581a01f017479f218cebe5`的P2-EXIT阶段完整性独立审核`PASS_WITH_NOTES`，正式批准`P2_EXIT_HUMAN_PASS`。本端按用户提供的正式决定落盘，不冒称读取另一会话完整报告；**仅表示QSP V2 P2文档设计阶段通过，不表示实际实现、数据库测试、账户接入或真实交易安全已经验证。**
+- **现场与本批授权：**根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；本地HEAD、fetch后跟踪引用及GitHub实际远端HEAD均为上述准确验收基线。起点工作区／暂存区干净，ahead/behind 0/0，仅当前worktree，无未知成果或进行中Git操作；本地及实际远端main只读为`65506f5076deb305ad99a45ed2850a44007681ea`。本批DOCS_ONLY，仅更新本STATE、[V2 README r17](V2.0/README.md)及[WORKFLOW r25](WORKFLOW.md)。用户明确授权必要调查、三文状态更新、自检、本地提交、正常推送origin/docs/replan及准确新SHA三文全文回读，无需再次申请；不强推、reset、clean、stash、rebase、覆盖未知成果或改写历史。
+- **既有验收与规格权威：**P0、P1_EXIT_HUMAN_PASS、P2-01两份共同合同、P2-02 Trading／Portfolio、P2-03 Account／Security r01以及SECURITY r02、ACCOUNT credential-r02和API／FRONTEND／PERSISTENCE／RECOVERY四份p203-r02凭据修订的Human文档PASS全部保持有效。P2十份核心规格ORDER-ECONOMICS、ACCOUNT-RECONCILIATION、TRADING、PORTFOLIO、ACCOUNT、SECURITY、API、FRONTEND、PERSISTENCE、RECOVERY的权威、已确认正文、修订号和CONFIRMED状态均不改变；SYSTEM及其他文档亦只读。本批没有新技术设计或工程实测，不新增报告、交接文件、台账、审批表、管理平台或其他治理机制。
+- **工程待验保持开放：**以下责任均未验证，不因阶段文档通过标记VERIFIED：
+  - **N1-V：**唯一真实出口、进程排他、最终H、HTTP／代理禁重送。
+  - **N2-V：**精确经济计算、成本、数据库事务及提交未知。
+  - **N2-C：**毛额／净额、费用与分量可分配边界。
+  - **N3-V：**完整分页、C/G、核清、可靠交付及恢复。
+  - **SEC-V：**AES-GCM、随机源、文件权限、持久化、自动解锁和本机会话。
+  - **N4：**准确Binance账户、权限、费用、过滤器、ONLY_NEW、STP及历史能力。
+  - **P1工程待验：**依赖兼容、真实保存／恢复、行情预算及前端资源等；原RD／IRR责任保持。
+- **非阻断意见继续保留：**storeId／installationId优先复用既有非秘密身份元数据，后续验证重启和恢复后身份稳定，不新增管理平台；未知订单、外部覆盖、第三资产费用及经济分类证据不足时，按既有保护规则限制相关动作，不自动配平或降低交易安全标准；后续验证账户证据新鲜度、核对预算及个人本地运行环境的实际可用性，若需改变重大使用限制再交Human。三项均不构成本次P2文档验收返工要求。
+- **最小自检与回读边界：**核验三文白名单、十份P2核心规格及其余受保护文件blob、历史全文、状态一致性、引用／Markdown和git diff --check；main只读保护。实际检查、提交及准确远端SHA三文全文回读结果见本批完成回执，不追写本STATE自身最终提交SHA或以“已同步”代替远端验证。文档检查不表示工程测试通过。
+- **最终停点：`P2_EXIT_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`。** 本批完成三文验收记录、安全提交、正常同步及准确远端SHA全文回读后立即停止；该停点表示Human的P2文档验收已批准且记录已提交，等待ChatGPT对实际GitHub状态独立只读复核。P3尚未启动，后续规划与正式执行须另行授权；不开发代码、创建SQL／配置／测试，不操作真实密钥、账户、私有API或交易，不修改或合并main。
+
+以下逐字保留上一批及更早正文；其中“P2_EXIT_HUMAN_PASS未批准”、阶段待审、当时“当前”标题及停点均属历史，已由本次Human正式阶段验收与当前停点接续。既有验收、工程待验及旧nonce-use方案已被替代的事实继续有效。
+
 记录时间：2026-11-12 10:18:44Z（系统UTC记录时间，不代替用户精确授权时刻）。
 
 ## 当前V2凭据r02验收与P2-EXIT接续
