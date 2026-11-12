@@ -1,8 +1,8 @@
 # Account｜外部观察、覆盖与有界核清
 
-文档ID：`V2-ACCOUNT`　主基线：`r01 / CONFIRMED`；凭据定向修订：`credential-r02 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`（其余r01范围保持）。
+文档ID：`V2-ACCOUNT`　主基线：`r01 / CONFIRMED`；凭据定向修订：`credential-r02 / CONFIRMED`（Human凭据文档验收通过，其余r01范围保持，工程未验证）。
 
-修订与历史：Human已接受`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核PASS_WITH_NOTES并批准r01文档PASS。以`12a73d717b72a5db3a94c35a4bea560fa2842d05`为本次基线，仅CredentialReference及凭据故障说明接续[Security r02](../architecture/SECURITY.md#secrets)的本地加密文件／自动解锁，具体差异待独立审核，不撤销原验收。身份、READ／TRADE、C/G、N2-C及恢复规则保持；原编制／待验收／后续安排按当时事实解释，P2-EXIT仍待Human验收。
+修订与历史：Human已接受`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核PASS_WITH_NOTES并批准r01文档PASS。凭据修订最初以`12a73d717b72a5db3a94c35a4bea560fa2842d05`为基线，仅CredentialReference及凭据故障说明接续[Security r02](../architecture/SECURITY.md#secrets)的本地加密文件／自动解锁，Human已接受准确提交`e4e9bdd76bdd0fd17736fa58017ff9d4581b9cb5`的独立定向审核`PASS_WITH_NOTES`，批准凭据r02文档设计验收，不撤销原验收；本批只更新元数据，技术正文保持。身份、READ／TRADE、C/G、N2-C及恢复规则保持；原编制／待验收／后续安排按当时事实解释，P2-EXIT仍待Human验收。
 
 P2-03文档设计；来源及审核基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`。Human已接受该提交P2-02独立审核PASS_WITH_NOTES并批准文档PASS；P1 EXIT及P2-01验收保持。本稿落实N3及N2-C账户边界，未做业务实现、数据库测试或实际账户验证，不表示P2-03 Human PASS。
 

@@ -1,6 +1,6 @@
 # QSP V2｜P1 恢复与原结果核查规格
 
-> **分段状态：**原P1 r02及[P2-02增补](#p202-recovery) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-recovery)接续`p203-r02`：仅本地凭据定向差异`DRAFT / READY_FOR_INDEPENDENT_REVIEW`，其余沿用已确认p203-r01。p203-r01在`accbb37e408da87c90f42c2501e1da18b41c59f5`的Human文档PASS历史保持；本次基线`12a73d717b72a5db3a94c35a4bea560fa2842d05`，P1／P2-02正文与修订不变，P2-EXIT尚待Human验收。
+> **分段状态：**原P1 r02及[P2-02增补](#p202-recovery) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-recovery)接续`p203-r02`：本地凭据定向差异`CONFIRMED`，Human已接受准确提交`e4e9bdd76bdd0fd17736fa58017ff9d4581b9cb5`的独立定向审核PASS_WITH_NOTES并批准文档PASS；其余沿用已确认p203-r01。p203-r01在`accbb37e408da87c90f42c2501e1da18b41c59f5`的Human文档PASS历史保持；凭据修订原起点`12a73d717b72a5db3a94c35a4bea560fa2842d05`，本批只更新验收元数据，技术正文与修订不变，P2-EXIT尚待独立阶段审核及Human验收。
 
 > **文档 ID：V2-RECOVERY｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；继承Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy恢复及跨层反馈；P2真实账户／经济恢复、P3模拟检查点尚未编制，本批不替代。
@@ -261,9 +261,9 @@ P1 Strategy原轮／原操作恢复、Market源控制、5秒展示及操作观�
 <a id="p203-recovery"></a>
 ## 10. P2-03账户、凭据与核清恢复
 
-**增补ID：V2-RECOVERY-P203｜修订p203-r02｜凭据定向差异DRAFT / READY_FOR_INDEPENDENT_REVIEW；其余p203-r01保持CONFIRMED。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02原正文保持CONFIRMED。唯一协议见[Account N3](../modules/ACCOUNT.md#coverage)、[核清](../modules/ACCOUNT.md#comparison)、[Security](SECURITY.md#lifecycle)及[事务](PERSISTENCE.md#p203-transactions)。本节不另建恢复扫描器或repair入口。
+**增补ID：V2-RECOVERY-P203｜修订p203-r02｜CONFIRMED（Human凭据文档验收通过）；其余p203-r01保持CONFIRMED，工程未验证。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02原正文保持CONFIRMED。唯一协议见[Account N3](../modules/ACCOUNT.md#coverage)、[核清](../modules/ACCOUNT.md#comparison)、[Security](SECURITY.md#lifecycle)及[事务](PERSISTENCE.md#p203-transactions)。本节不另建恢复扫描器或repair入口。
 
-修订与历史：p203-r01已按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`获Human文档PASS。此次按Human明确的本地AES-256-GCM／同机主密钥／自动解锁选择，仅同步[Security r02](SECURITY.md#secrets)所需凭据字段、流程、错误与验收；这些p203-r02差异待独立审核，其余原技术合同沿用。旧GNOME／Secret Service技术选择已被本次明确替代；原待审核／后续文字按编制历史解释，工程及P2阶段验收不自动通过。
+修订与历史：p203-r01已按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`获Human文档PASS。此次按Human明确的本地AES-256-GCM／同机主密钥／自动解锁选择，仅同步[Security r02](SECURITY.md#secrets)所需凭据字段、流程、错误与验收；Human已接受准确提交`e4e9bdd76bdd0fd17736fa58017ff9d4581b9cb5`的独立定向审核`PASS_WITH_NOTES`，批准凭据r02文档设计验收，包括本文件p203-r02凭据差异；其余原技术合同沿用，本批不改技术正文。旧GNOME／Secret Service技术选择已被本次明确替代；原待审核／后续文字按编制历史解释，工程及P2阶段验收不自动通过。
 
 ### 10.1 原身份故障矩阵
 

@@ -1,6 +1,6 @@
 # QSP V2｜P1 持久化与事务规格
 
-> **分段状态：**原P1 r01及[P2-02增补](#p202-model) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-model)接续`p203-r02`：仅本地凭据定向差异`DRAFT / READY_FOR_INDEPENDENT_REVIEW`，其余沿用已确认p203-r01。p203-r01在`accbb37e408da87c90f42c2501e1da18b41c59f5`的Human文档PASS历史保持；本次基线`12a73d717b72a5db3a94c35a4bea560fa2842d05`，P1／P2-02正文与修订不变，P2-EXIT尚待Human验收。
+> **分段状态：**原P1 r01及[P2-02增补](#p202-model) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-model)接续`p203-r02`：本地凭据定向差异`CONFIRMED`，Human已接受准确提交`e4e9bdd76bdd0fd17736fa58017ff9d4581b9cb5`的独立定向审核PASS_WITH_NOTES并批准文档PASS；其余沿用已确认p203-r01。p203-r01在`accbb37e408da87c90f42c2501e1da18b41c59f5`的Human文档PASS历史保持；凭据修订原起点`12a73d717b72a5db3a94c35a4bea560fa2842d05`，本批只更新验收元数据，技术正文与修订不变，P2-EXIT尚待独立阶段审核及Human验收。
 
 > **文档 ID：V2-PERSISTENCE｜修订：r01｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；依据已获Human验收的`docs/replan@b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy数据库设计，不创建迁移、不执行数据库测试。P2／P3领域表和跨模块事务尚未完成。
@@ -277,9 +277,9 @@ OS排他、claim、不可恢复permit、H和网络各自语义唯一见[Trading 
 <a id="p203-model"></a>
 ## 11. P2-03 Account／Security物理映射
 
-**增补ID：V2-PERSISTENCE-P203｜修订p203-r02｜凭据定向差异DRAFT / READY_FOR_INDEPENDENT_REVIEW；其余p203-r01保持CONFIRMED。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02正文与锁序保持CONFIRMED。以下为未来V2独立Flyway历史设计，无SQL文件、迁移执行或数据库测试。业务主定义：[Account](../modules/ACCOUNT.md#model)、[Security](SECURITY.md#secrets)。
+**增补ID：V2-PERSISTENCE-P203｜修订p203-r02｜CONFIRMED（Human凭据文档验收通过）；其余p203-r01保持CONFIRMED，工程未验证。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02正文与锁序保持CONFIRMED。以下为未来V2独立Flyway历史设计，无SQL文件、迁移执行或数据库测试。业务主定义：[Account](../modules/ACCOUNT.md#model)、[Security](SECURITY.md#secrets)。
 
-修订与历史：p203-r01已按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`获Human文档PASS。此次按Human明确的本地AES-256-GCM／同机主密钥／自动解锁选择，仅同步[Security r02](SECURITY.md#secrets)所需凭据字段、流程、错误与验收；这些p203-r02差异待独立审核，其余原技术合同沿用。旧GNOME／Secret Service技术选择已被本次明确替代；原待审核／后续文字按编制历史解释，工程及P2阶段验收不自动通过。
+修订与历史：p203-r01已按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`获Human文档PASS。此次按Human明确的本地AES-256-GCM／同机主密钥／自动解锁选择，仅同步[Security r02](SECURITY.md#secrets)所需凭据字段、流程、错误与验收；Human已接受准确提交`e4e9bdd76bdd0fd17736fa58017ff9d4581b9cb5`的独立定向审核`PASS_WITH_NOTES`，批准凭据r02文档设计验收，包括本文件p203-r02凭据差异；其余原技术合同沿用，本批不改技术正文。旧GNOME／Secret Service技术选择已被本次明确替代；原待审核／后续文字按编制历史解释，工程及P2阶段验收不自动通过。
 
 所有Account关系私有，公开接口由Account自有DTO表达。使用准确exchange/env/accountIdentity复合范围；首次接入candidate和独立账户查询不要求运行scope，引用受管运行／动作才必须完整scope。金额无损NUMERIC，派生ExactRatio沿Portfolio，外部ID文本；不可变revision与当前head分开。跨模块逻辑引用通过owner公开校验及保存固定receipt/hash，不跨schema直接写私表；本模块内部用准确复合FK避免跨账户引用。
 

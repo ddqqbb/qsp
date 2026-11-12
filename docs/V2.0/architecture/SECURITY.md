@@ -1,8 +1,8 @@
 # Security｜本机秘密与真实操作边界
 
-文档ID：`V2-SECURITY`　修订：`r02`　状态：`DRAFT / READY_FOR_INDEPENDENT_REVIEW`（仅本次凭据技术定向差异待审；未改安全合同沿用r01验收）。
+文档ID：`V2-SECURITY`　修订：`r02`　状态：`CONFIRMED`（Human凭据r02文档验收通过；未改安全合同沿用r01验收，工程未验证）。
 
-修订与历史：Human已接受`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核PASS_WITH_NOTES并批准r01文档PASS，该事实不撤销。上一批按Human明确技术选择，用本地AES-256-GCM文件＋同机解密密钥＋完全自动解锁替代r01的GNOME Keyring／Secret Service、collection／object path／Prompt及OS解锁依赖；只替代相关凭据条款。本次以`5d6c6b18b49f49bb46a023a8a9589cf51a687c3f`为基线，按Human进一步要求取消nonce-use永久记录，仅每次实际加密生成随机nonce；仍属r02收敛，文件格式不变。技术选择已同意，具体r02合同仍待独立审核；旧编制说明按当时事实解释，P2-EXIT尚待Human验收。
+修订与历史：Human已接受`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核PASS_WITH_NOTES并批准r01文档PASS，该事实不撤销。上一批按Human明确技术选择，用本地AES-256-GCM文件＋同机解密密钥＋完全自动解锁替代r01的GNOME Keyring／Secret Service、collection／object path／Prompt及OS解锁依赖；只替代相关凭据条款。nonce精简轮以`5d6c6b18b49f49bb46a023a8a9589cf51a687c3f`为基线，按Human进一步要求取消nonce-use永久记录，仅每次实际加密生成随机nonce；仍属r02收敛，文件格式不变。Human已接受准确提交`e4e9bdd76bdd0fd17736fa58017ff9d4581b9cb5`的独立定向审核`PASS_WITH_NOTES`，批准凭据r02文档设计验收；本批仅接续验收元数据，技术正文保持。原待审及编制说明按当时事实解释，文档通过不等于工程验证，P2-EXIT尚待独立阶段审核及Human验收。
 
 P2-03文档设计，准确基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；P2-02 Human文档PASS已接续。只规定个人本机Binance BTCUSDT现货程序所需安全机制，未创建秘密、验证实际账户或运行代码。本稿不是独立业务模块、授权中心或工程VERIFIED声明。
 
@@ -92,7 +92,7 @@ Account按[身份规则](../modules/ACCOUNT.md#binding)验证env＋UID及准确�
 
 公开API不能可靠显示的Key权限、提现／转账关闭状态或主／子账户归属，由本人在交易所准确账户／Key设置页核验，保存非秘密的来源描述、日期、准确Key引用及确认；不能填一个“已检查”替代可见矛盾。无法证实必要能力则`CAPABILITY_UNPROVEN`；存在多余高危权限提示在交易所收紧后重新验证，不把READ成功当满足最小权限。任何矛盾以更严格当前限制生效，不做真实试单／试撤校验。
 
-证据分层贯穿API与页面：`OFFICIAL_DOCUMENTED`表示官方机制存在；`QSP_CONFIRMED_CHOICE`表示现行产品已选择的订单、费用及保护规则；`ACCOUNT_UNVERIFIED`表示准确账户／环境未核；`IMPLEMENTATION_UNVERIFIED`表示本机实现／依赖／故障尚未验证。本次本地加密与自动解锁的技术选择已由Human明确同意；具体r02技术合同仍DRAFT待独立审核，不把选择批准写成实现验证或P2阶段验收。
+证据分层贯穿API与页面：`OFFICIAL_DOCUMENTED`表示官方机制存在；`QSP_CONFIRMED_CHOICE`表示现行产品已选择的订单、费用及保护规则；`ACCOUNT_UNVERIFIED`表示准确账户／环境未核；`IMPLEMENTATION_UNVERIFIED`表示本机实现／依赖／故障尚未验证。本次本地加密与自动解锁的技术选择已由Human明确同意；具体r02技术合同已按页首准确提交获Human文档PASS，不把文档批准写成实现验证或P2阶段验收。
 
 <a id="interlock"></a>
 ## 4. 原N1门与凭据生效
@@ -201,4 +201,4 @@ Account凭据激活／停用、身份冲突、权限失效、相关证据／限�
 | SEC-11 灾后与身份失效 | 旧备份K1 ACTIVE，缺配套master.key时拒取用，不造替代key覆盖旧存储；配套完整能自动解密也不复活旧停用或未知原单许可。隔离／灾后send=0/cancel=0，可靠事实继续；本人恢复仍缺授权／H／成本则拒，不从余额补造；RD-07／12恢复集成 |
 | SEC-12 会话期限 | GET/SSE每5秒持续12小时不能保持敏感会话无限有效；到期需TTY重新配对，后台原授权／原单不受影响，用户命令不得绕过过期；时钟替身＋浏览器 |
 
-N1-V唯一出口／暂停／HTTP禁重送、N2-V数值／真实DB、N2-C毛额待核、N3-V分页／核清／恢复及N4准确账户能力均保持未验证；RD-07／08／12、IRR-002～005和原SEC-04／04R／05／07／09／10／12责任不减。SEC-V由旧GNOME依赖替换为Java AES-256-GCM／随机nonce／AAD、权限ACL／安全路径、文件及目录持久化、文件与DB非原子接续、自动解锁及备份恢复，并保留配对／浏览器验证。已确认技术选择不代替实测；平台不能满足则准确范围失败关闭，需要改变使用限制或交易行为时交Human。r01历史Human PASS保持，仅r02凭据差异待独立审核；P2-EXIT尚待Human验收。
+N1-V唯一出口／暂停／HTTP禁重送、N2-V数值／真实DB、N2-C毛额待核、N3-V分页／核清／恢复及N4准确账户能力均保持未验证；RD-07／08／12、IRR-002～005和原SEC-04／04R／05／07／09／10／12责任不减。SEC-V由旧GNOME依赖替换为Java AES-256-GCM／随机nonce／AAD、权限ACL／安全路径、文件及目录持久化、文件与DB非原子接续、自动解锁及备份恢复，并保留配对／浏览器验证。已确认技术选择不代替实测；平台不能满足则准确范围失败关闭，需要改变使用限制或交易行为时交Human。r01历史Human PASS保持，r02凭据差异已按页首准确提交获Human文档PASS；P2-EXIT尚待独立阶段审核及Human验收。

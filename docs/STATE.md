@@ -1,5 +1,28 @@
 # QSP 当前状态
 
+记录时间：2026-11-12 10:18:44Z（系统UTC记录时间，不代替用户精确授权时刻）。
+
+## 当前V2凭据r02验收与P2-EXIT接续
+
+- **Human文档验收：**用户《QSP V2｜凭据r02验收记录及P2-EXIT接续——Codex执行指令》明确接受准确提交`e4e9bdd76bdd0fd17736fa58017ff9d4581b9cb5`的独立定向审核`PASS_WITH_NOTES`，批准[SECURITY r02](V2.0/architecture/SECURITY.md)、[ACCOUNT credential-r02](V2.0/modules/ACCOUNT.md)及[API](V2.0/architecture/API.md#p203-api)／[FRONTEND](V2.0/architecture/FRONTEND.md#p203-frontend)／[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p203-model)／[RECOVERY](V2.0/architecture/RECOVERY.md#p203-recovery)的p203-r02凭据范围文档PASS。本端依据用户提供的审核结论记录，不冒称读取另一会话完整报告。AES-256-GCM、同机主密钥、完全自动解锁、96位随机nonce及无永久台账均保持；P1、P2-01／02及P2-03 r01历史验收不撤销。**P2_EXIT_HUMAN_PASS未批准，工程未验证。**
+- **现场与本批授权：**根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；本地HEAD、fetch后跟踪引用及实际远端均为上述验收SHA。起点工作区／暂存区干净，ahead/behind 0/0，仅当前worktree，无未知成果、冲突或进行中Git操作；main及实际远端main只读为`65506f5076deb305ad99a45ed2850a44007681ea`。用户明确授权DOCS_ONLY必要调查、元数据／状态更新、自检、本地提交、正常推送origin/docs/replan及准确远端SHA完整回读，无需重复申请；不强推、reset、clean、stash、rebase、覆盖未知成果或改写历史。
+- **实际写入范围：**上述六份规格只接续CONFIRMED及准确验收元数据，技术正文、原修订号和工程未验证状态保持；另最小更新本STATE、V2 README r16、WORKFLOW r24，共九文。两共同合同、Trading／Portfolio、SYSTEM、P1、planning、DECISIONS、READINESS、HBP与V1等其他文件只读；不新增报告、台账、持久化对象、管理平台、代码、SQL或配置。
+- **复核范围及结论：**主端汇总三路新只读复核，对两共同合同ORDER-ECONOMICS／ACCOUNT-RECONCILIATION、Trading／Portfolio／Account、Security及四份跨层规格共十份P2核心文档重新核一致性；必要对照SYSTEM、HBP §2／4、READINESS RD-06～12／IRR-002～005。不沿用旧复核代替本次检查；未发现必须修改已验收技术正文的安全／资金正确性阻断。这是P2-EXIT准备结果，不代替后续ChatGPT独立阶段审核或Human阶段验收。
+- **发送与授权链：**FileLock／REAL门／原claim／不可恢复Permit／最终H保持唯一；只有原调用明确COMMIT成功形成资格，未知查原身份且不重送、不换ID、不因查无释放。凭据I/O门外、READ_HANDOFF及H按当前引用／依赖复核，停用先拒新交接，已H责任不能撤回或换Key重签；自动解密不恢复本人停止或灾后许可。统一锁序与原操作排他＋新RC在各文一致。
+- **经济与核清链：**原fill／fee与application唯一，精确成本、尾量、批次不变及target−applied保持；C/G分离、页内容／pending同事务，STORED未交可沿原待交恢复。T/P同RR、Account发布与H双检边界／依赖；N2-C毛1100缺费可分配新增0、费10净1090、更正费5只加5，第三资产不虚扣USDT。余额相等不代替费用、覆盖、receipt或外部边界证明；灾后可靠事实可继续，资金／成本／H及授权不按余额重建。
+- **非阻断审核建议：**storeId／installationId优先复用既有非秘密身份元数据；[Security §2.1～2.4](V2.0/architecture/SECURITY.md#secrets)已要求固定保存、普通重启不重建、与可信期望比对并纳入必要身份备份，[Persistence §11](V2.0/architecture/PERSISTENCE.md#p203-model)已有凭据引用／原操作元数据。具体installationId物理落点尚未单列，属于工程映射与初始化／重启／恢复稳定性待验；未发现必须新增对象的实际契约缺口。不把Trading诊断性安装／session字段直接认作秘密存储身份权威，不改现有主责。本批只记录建议，不新增表、身份文件或平台。
+
+| 发现分类 | 本次结果与后续责任 |
+| --- | --- |
+| 可能影响真实交易安全或资金正确性的阻断 | 未发现。未见重复发送／经济应用、未知查无释放、漏页假覆盖、余额相等放行或自动解锁恢复交易授权的合同冲突；不因此声称实现已安全验证 |
+| 影响可用性但不破坏正确性的限制 | 旧JVM持锁暂停时控制须待处理；未知原单可长期占用；外部历史／资产边界、费用／经济顺序／第三资产证据不足可长期限制相关动作；密钥／文件／权限或可靠发布能力未证时拒私有取用，失READ仍保留旧单责任。均为现有明确保护，不新建平台或为可用性放宽正确性 |
+| 后续工程必须验证 | N1-V进程／同inode锁、H前后及HTTP／代理禁重送；N2-V精确成本／批次／闭包差额／逐提交故障、N2-C毛净与pending；N3-V分页C/G／交付receipt／边界／发布竞态和真实PostgreSQL锁／COMMIT未知；SEC-V随机源／认证／权限路径／文件及目录持久化／文件-DB恢复／停用删除／会话与泄漏，含storeId／installationId稳定；N4准确账户UID／权限／实际费用／filters／ONLY_NEW／STP／历史能力。P1工程待验、RD-07／08／12、IRR-002～005全部保留，未创建或运行测试 |
+
+- **文档检查与恢复点：**九文件白名单、360处本地链接／锚点、110处入向引用、70张表格、6张Mermaid实际语法解析及git diff --check均通过；六份规格仅准确验收元数据变化，技术正文／原修订／工程未验保持，其余140份文件blob及旧STATE全文保持。固定SHA回读结果见本批完成回执，不追写本STATE自身SHA或同步自证。实际保存内容才构成本地恢复点。
+- **最终停点：`P2_EXIT_READY_FOR_INDEPENDENT_HUMAN_REVIEW`。** 本次准备复核未发现阻断；完成必要检查、安全提交、正常同步及准确SHA九文件全文回读后停止。交ChatGPT独立P2-EXIT审核，再由Human决定阶段验收，不自行批准P2_EXIT_HUMAN_PASS，不启动P3、代码、SQL、配置或真实账户／密钥／私有API／交易，不操作main。
+
+以下逐字保留上一批及更早记录；其中凭据r02待审状态、当时“当前”标题和停点是历史，现已由本次Human文档验收与P2-EXIT接续替代。旧nonce-use方案继续仅属已被替代的历史，不恢复其要求。
+
 记录时间：2026-11-12 09:30:45Z（系统UTC记录时间，不代替用户精确授权时刻）。
 
 ## 当前V2本地凭据nonce机制精简
