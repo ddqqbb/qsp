@@ -1,6 +1,6 @@
 # QSP V2｜P1 持久化与事务规格
 
-> **分段状态：**原P1 r01及[P2-02增补](#p202-model) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-model)为`p203-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`；不继承前批验收。
+> **分段状态：**原P1 r01及[P2-02增补](#p202-model) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-model)为`p203-r01 / CONFIRMED`；Human另已接受准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核`PASS_WITH_NOTES`并批准文档PASS。各段原技术正文与修订保持；历史待验收／未来安排按原编制时点解释，当前阶段状态见STATE，非工程验证或P2 Human EXIT PASS。
 
 > **文档 ID：V2-PERSISTENCE｜修订：r01｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；依据已获Human验收的`docs/replan@b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy数据库设计，不创建迁移、不执行数据库测试。P2／P3领域表和跨模块事务尚未完成。
@@ -277,7 +277,9 @@ OS排他、claim、不可恢复permit、H和网络各自语义唯一见[Trading 
 <a id="p203-model"></a>
 ## 11. P2-03 Account／Security物理映射
 
-**增补ID：V2-PERSISTENCE-P203｜修订p203-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02正文与锁序保持CONFIRMED。以下为未来V2独立Flyway历史设计，无SQL文件、迁移执行或数据库测试。业务主定义：[Account](../modules/ACCOUNT.md#model)、[Security](SECURITY.md#secrets)。
+**增补ID：V2-PERSISTENCE-P203｜修订p203-r01｜CONFIRMED。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02正文与锁序保持CONFIRMED。以下为未来V2独立Flyway历史设计，无SQL文件、迁移执行或数据库测试。业务主定义：[Account](../modules/ACCOUNT.md#model)、[Security](SECURITY.md#secrets)。
+
+审核接续：本P2-03增补按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`接续Human文档PASS；p203-r01及技术正文逐字保持。原P1／P2-02及本段历史说明保留当时事实，不因旧“待审核／后续”文字降回当前待验收；工程与实际账户事项仍未验证，P2阶段另待独立审核和Human验收。
 
 所有Account关系私有，公开接口由Account自有DTO表达。使用准确exchange/env/accountIdentity复合范围；首次接入candidate和独立账户查询不要求运行scope，引用受管运行／动作才必须完整scope。金额无损NUMERIC，派生ExactRatio沿Portfolio，外部ID文本；不可变revision与当前head分开。跨模块逻辑引用通过owner公开校验及保存固定receipt/hash，不跨schema直接写私表；本模块内部用准确复合FK避免跨账户引用。
 

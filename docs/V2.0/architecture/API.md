@@ -1,6 +1,6 @@
 # QSP V2｜P1 API共同规范
 
-> **分段状态：**原P1 r02及[P2-02增补](#p202-api) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-api)为`p203-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`；不继承前批验收。
+> **分段状态：**原P1 r02及[P2-02增补](#p202-api) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-api)为`p203-r01 / CONFIRMED`；Human另已接受准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核`PASS_WITH_NOTES`并批准文档PASS。各段原技术正文与修订保持；历史待验收／未来安排按原编制时点解释，当前阶段状态见STATE，非工程验证或P2 Human EXIT PASS。
 
 > **文档 ID：V2-API｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；基线为Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。统一P1 Market／Strategy传输与恢复合同；P2订单／资金／账户、P3数据集／模拟业务API未完成。本批无接口实现或实测。
@@ -281,7 +281,9 @@ SSE仍只提示resource/protection变化、scope/revision/statusUrl；fee／更�
 <a id="p203-api"></a>
 ## 11. P2-03 Account／Security接口增补
 
-**增补ID：V2-API-P203｜修订p203-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02正文保持CONFIRMED。主定义为[Account](../modules/ACCOUNT.md#interfaces)及[Security](SECURITY.md#local-api)，本节只落实传输及操作结果。
+**增补ID：V2-API-P203｜修订p203-r01｜CONFIRMED。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02正文保持CONFIRMED。主定义为[Account](../modules/ACCOUNT.md#interfaces)及[Security](SECURITY.md#local-api)，本节只落实传输及操作结果。
+
+审核接续：本P2-03增补按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`接续Human文档PASS；p203-r01及技术正文逐字保持。原P1／P2-02及本段历史说明保留当时事实，不因旧“待审核／后续”文字降回当前待验收；工程与实际账户事项仍未验证，P2阶段另待独立审核和Human验收。
 
 ### 11.1 信封、秘密与账户作用域
 

@@ -1,6 +1,6 @@
 # QSP V2｜P1 恢复与原结果核查规格
 
-> **分段状态：**原P1 r02及[P2-02增补](#p202-recovery) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-recovery)为`p203-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`；不继承前批验收。
+> **分段状态：**原P1 r02及[P2-02增补](#p202-recovery) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-recovery)为`p203-r01 / CONFIRMED`；Human另已接受准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核`PASS_WITH_NOTES`并批准文档PASS。各段原技术正文与修订保持；历史待验收／未来安排按原编制时点解释，当前阶段状态见STATE，非工程验证或P2 Human EXIT PASS。
 
 > **文档 ID：V2-RECOVERY｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；继承Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy恢复及跨层反馈；P2真实账户／经济恢复、P3模拟检查点尚未编制，本批不替代。
@@ -261,7 +261,9 @@ P1 Strategy原轮／原操作恢复、Market源控制、5秒展示及操作观�
 <a id="p203-recovery"></a>
 ## 10. P2-03账户、凭据与核清恢复
 
-**增补ID：V2-RECOVERY-P203｜修订p203-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02原正文保持CONFIRMED。唯一协议见[Account N3](../modules/ACCOUNT.md#coverage)、[核清](../modules/ACCOUNT.md#comparison)、[Security](SECURITY.md#lifecycle)及[事务](PERSISTENCE.md#p203-transactions)。本节不另建恢复扫描器或repair入口。
+**增补ID：V2-RECOVERY-P203｜修订p203-r01｜CONFIRMED。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02原正文保持CONFIRMED。唯一协议见[Account N3](../modules/ACCOUNT.md#coverage)、[核清](../modules/ACCOUNT.md#comparison)、[Security](SECURITY.md#lifecycle)及[事务](PERSISTENCE.md#p203-transactions)。本节不另建恢复扫描器或repair入口。
+
+审核接续：本P2-03增补按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`接续Human文档PASS；p203-r01及技术正文逐字保持。原P1／P2-02及本段历史说明保留当时事实，不因旧“待审核／后续”文字降回当前待验收；工程与实际账户事项仍未验证，P2阶段另待独立审核和Human验收。
 
 ### 10.1 原身份故障矩阵
 

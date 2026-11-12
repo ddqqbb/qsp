@@ -1,6 +1,8 @@
 # Account｜外部观察、覆盖与有界核清
 
-文档ID：`V2-ACCOUNT`　修订：`r01`　状态：`DRAFT / READY_FOR_INDEPENDENT_REVIEW`
+文档ID：`V2-ACCOUNT`　修订：`r01`　状态：`CONFIRMED`
+
+审核接续：Human已明确接受准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核`PASS_WITH_NOTES`并批准文档PASS；本稿r01及技术正文保持。以下原编制／待验收及后续安排保留当时事实，当前状态以本元数据及STATE为准。文档验收不代表工程、实际账户验证或P2 Human EXIT PASS。
 
 P2-03文档设计；来源及审核基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`。Human已接受该提交P2-02独立审核PASS_WITH_NOTES并批准文档PASS；P1 EXIT及P2-01验收保持。本稿落实N3及N2-C账户边界，未做业务实现、数据库测试或实际账户验证，不表示P2-03 Human PASS。
 

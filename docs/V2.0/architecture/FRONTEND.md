@@ -1,6 +1,6 @@
 # QSP V2｜P1 前端技术与交互规格
 
-> **分段状态：**原P1 r02及[P2-02增补](#p202-frontend) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-frontend)为`p203-r01 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`；不继承前批验收。
+> **分段状态：**原P1 r02及[P2-02增补](#p202-frontend) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-frontend)为`p203-r01 / CONFIRMED`；Human另已接受准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核`PASS_WITH_NOTES`并批准文档PASS。各段原技术正文与修订保持；历史待验收／未来安排按原编制时点解释，当前阶段状态见STATE，非工程验证或P2 Human EXIT PASS。
 
 > **文档 ID：V2-FRONTEND｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；继承Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。本次用户另明确确认普通行情／运行展示默认5秒、可配置；后台1s必要输入和默认15s正式评估不变。本稿仅设计P1页面，未创建前端代码或运行浏览器业务测试。
@@ -290,7 +290,9 @@ Portfolio主视图按logicalBuy／持仓，列可周转本金、留存盈利、�
 <a id="p203-frontend"></a>
 ## 10. P2-03账户与秘密交互增补
 
-**增补ID：V2-FRONTEND-P203｜修订p203-r01｜DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02交互保持CONFIRMED。主定义为[Account](../modules/ACCOUNT.md)、[Security](SECURITY.md)，复用账户详情、运行、订单及持仓入口，不建统一READY或审批中心。
+**增补ID：V2-FRONTEND-P203｜修订p203-r01｜CONFIRMED。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02交互保持CONFIRMED。主定义为[Account](../modules/ACCOUNT.md)、[Security](SECURITY.md)，复用账户详情、运行、订单及持仓入口，不建统一READY或审批中心。
+
+审核接续：本P2-03增补按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`接续Human文档PASS；p203-r01及技术正文逐字保持。原P1／P2-02及本段历史说明保留当时事实，不因旧“待审核／后续”文字降回当前待验收；工程与实际账户事项仍未验证，P2阶段另待独立审核和Human验收。
 
 ### 10.1 用户看到的不同事实
 
