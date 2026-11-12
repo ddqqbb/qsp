@@ -1,5 +1,17 @@
 # QSP 当前状态
 
+记录时间：2026-11-12 13:46:26Z（实际系统UTC写入时间，不代替Human精确确认时刻）。
+
+## 当前开发手册逐版本设计路线修订
+
+- **Human正式决定：**已批准[GOV-009/r01](DECISIONS.md#gov-009)的逐版本完整设计、独立交付与持续完善机制。V2为整体技术设计，P3范围保持，P4精简设计整合，P5收口设计基线；V3起按需形成完整、自足、可移动的详细开发手册，未来获认可版本整体复制到main同名版本目录的规则见[HANDBOOK-PLAN r11](V2.0/HANDBOOK-PLAN.md#main)。本批只落实已批准路线，未宣称独立状态审核已完成。
+- **起点与授权：**仓库`/home/pt-asky/ai/qsp`，origin为`git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；本地HEAD、fetch后跟踪引用及GitHub实际HEAD均为`fd40dde84786a663d2de9ba50a382224031dd5f7`。起点工作区／暂存区干净，ahead/behind 0/0，仅当前worktree，无未知提交或进行中Git操作；main及实际远端main只读为`65506f5076deb305ad99a45ed2850a44007681ea`。本次仅授权DECISIONS、HANDBOOK-PLAN、V2 README、本STATE及必要docs/README的规划修订、自检、本地提交、安全正常推送与准确新SHA全文回读，无需二次同步授权；最终实际提交及同步结果以Git和回执为准，不追写自身SHA。
+- **验收与保护：**P0、P1_EXIT_HUMAN_PASS、P2-01／02／03、SECURITY r02、ACCOUNT credential-r02、四文p203-r02凭据范围及P2_EXIT_HUMAN_PASS继续有效，P1/P2规格正文与CONFIRMED状态不变。AES-256-GCM本地凭据、同机密钥、完全自动解锁、96位随机nonce及无永久nonce台账保持。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1工程待验、RD／IRR和补充用例全部开放，未标VERIFIED；原非阻断意见及真实账户安全限制保持。
+- **未启动事项：**P3、P4、P5尚未启动；`V2_DESIGN_BASELINE_CONFIRMED`仅为未来P5通过后的状态语义，本批未通过。V3目录未创建、详细设计未启动；V4+只是按需的后续可能性。WORKFLOW、AGENTS、根README、workspace、V1及全部已验收技术规格只读；不开发代码、创建SQL／测试／配置或操作真实密钥、账户、私有API、交易及main。
+- **检查与最终停点：**本批只核路线一致性、70项能力与RD／IRR保护、历史全文、白名单及受保护Blob、Markdown／链接和Git差异，不重审技术合同或运行工程测试。完成安全提交、同步和准确SHA全文回读后，停于`HANDBOOK_VERSION_ROUTE_RECORDED_READY_FOR_INDEPENDENT_REVIEW`，等待ChatGPT对实际GitHub状态独立只读审核；该停点不表示P3、V3或开发已获启动授权。
+
+以下逐字保留此前STATE全文（除共用文件标题）；原“当前”标题、批次范围、路线和停止点均为当时记录，现行路线及本批授权以本节和GOV-009为准，既有验收及工程待验事实不撤销。
+
 记录时间：2026-11-12 10:53:23Z（实际系统UTC记录时间，不代替Human精确确认时刻）。
 
 ## 当前V2 P2-EXIT Human文档验收记录

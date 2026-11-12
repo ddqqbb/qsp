@@ -1,6 +1,6 @@
 # V2 开发手册编制入口
 
-导航修订：r18。本目录是 `docs/replan` 上的现行 V2 技术规格编制区；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
+导航修订：r19。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
 
 ## 当前阶段总览
 
@@ -9,11 +9,11 @@
 | P0 | 目录、覆盖、技术继承与防返工计划 | 已获 Human 文档验收 |
 | P1 | 通用架构、行情与正式判断合同 | 文档设计已验收，`P1_EXIT_HUMAN_PASS` |
 | P2 | 交易、经济、账户、安全及可靠保存／恢复 | 文档设计已验收，`P2_EXIT_HUMAN_PASS` |
-| P3 | 共同模拟、Backtest、Shadow | 尚未启动 |
-| P4 | 前后端全链、运行维护、安全及验收总装 | 尚未启动 |
-| P5 | 开发实施计划与完整手册验收 | 尚未启动 |
+| P3 | 完整共同模拟、Backtest、Shadow及必要跨层设计 | 尚未启动 |
+| P4 | 必要跨模块、安全及运维／测试设计整合 | 尚未启动 |
+| P5 | V2整体设计基线收口 | 尚未启动 |
 
-**文档验收不等于工程 VERIFIED；工程验证尚未完成，V2 整本开发手册尚未完成。** P1 工程待验及 N1-V／N2-V／N2-C／N3-V／SEC-V／N4 仍开放，具体责任与非阻断意见见 [STATE](../STATE.md#当前v2-p2-exit-human文档验收记录)。
+**文档验收不等于工程 VERIFIED；工程验证尚未完成，V2 整体设计基线尚未完成。** P1 工程待验及 N1-V／N2-V／N2-C／N3-V／SEC-V／N4 仍开放，具体责任与非阻断意见见 [STATE](../STATE.md#当前v2-p2-exit-human文档验收记录)。
 
 ## 按用途查找规格
 
@@ -50,7 +50,7 @@ P3 的 SIMULATION 共同合同、Backtest 与 Shadow 正式规格尚未生成；
 
 ## 编制计划与后续阶段
 
-[HANDBOOK-PLAN r10](HANDBOOK-PLAN.md)保留七模块 70 项计划级能力、目标目录与 P0～P5 依赖路线。页首及 P0 停点是原入库历史，当前状态按 STATE 读取。
+[HANDBOOK-PLAN r11](HANDBOOK-PLAN.md)接续已批准的逐版本路线，保留七模块70项能力、全部RD／IRR及PLAN补充测试责任；原P0入库记录和停点按历史读取，当前授权与状态见STATE。
 
 | 需要了解 | 计划入口 |
 | --- | --- |
@@ -58,11 +58,15 @@ P3 的 SIMULATION 共同合同、Backtest 与 Shadow 正式规格尚未生成；
 | 编制质量与自检要求 | [质量要求](HANDBOOK-PLAN.md#quality) · [自检与执行](HANDBOOK-PLAN.md#gate) |
 | 能力覆盖及未来验收依据 | [覆盖附录](HANDBOOK-PLAN.md#coverage) · [RD／IRR 与补充验收](HANDBOOK-PLAN.md#testing) |
 | 技术来源与防返工经验 | [V1 技术继承](HANDBOOK-PLAN.md#inheritance) · [开发经验](HANDBOOK-PLAN.md#lessons) |
-| P5 后的独立交付与开发组织 | [main 正式交付](HANDBOOK-PLAN.md#main) · [未来有限并行](HANDBOOK-PLAN.md#parallel) |
+| 最终版本的独立交付与未来开发组织 | [main 正式交付](HANDBOOK-PLAN.md#main) · [未来有限并行](HANDBOOK-PLAN.md#parallel) |
 
-后续按 P3 共同模拟与两模块 → P4 全链收口与运维／验收总装 → P5 实施计划与整本手册验收推进，**各阶段编制及工程开发均需要新的明确授权**。规格落盘不自动成为 CONFIRMED；P1 起按需使用 Work，其结果先经普通 ChatGPT 会话独立审核。
+后续按 **P3完整模拟与两模块设计 → P4精简设计整合 → P5整体设计基线收口**推进。P3的API／前端／持久化／恢复和RD-13～15、IRR-006～007不减；P4保留七模块一致性、资金与交易安全、恢复及全部未来验收责任，质量文档可按需合并，不要求运行工程测试；P5固定准确设计基线与有效清单，不提前编写详细编码批次。`V2_DESIGN_BASELINE_CONFIRMED`仅可在未来P5经独立审核、Human批准后使用，本批未通过。
 
-P5 后通过审核的自足正式手册，须另行授权才接入 `main:docs/`；不直接合并整个 `docs/replan`，不把本计划或 planning 设为 main 开发必读依赖。[IMPLEMENTATION-READINESS](../workspace/planning/IMPLEMENTATION-READINESS.md)中的 RD／IRR 是未来验收依据；V1 仅按具体问题定向溯源，不恢复已排除功能或旧业务体系。
+**V3起另行授权开展完整详细开发设计**，覆盖实际功能交付、组件／接口／数据、前端、流程／异常／并发／恢复、测试与开发安排；可有据优化前版，实质变化先交Human。最终验收版本须自足、可移动、可独立开发，不能靠引用V2或planning补齐规则；草稿可分批完成。V3尚未启动，V4+仅为按实际需要继续完善的可能性，不机械重复P0～P5。
+
+最终获Human认可的完整版本，经独立复制／集成授权和安全核验后整体接入main同名版本目录，例如`docs/V3.0/`→`main:docs/V3.0/`，保持内部结构、内容和引用；不拆分V2到main根目录，不合并整个docs/replan。正式开发仅采用这一获认可版本，其他版本保留历史效力；版本通过、复制、main集成及代码开发分别授权，根入口适配不改写版本正文。
+
+各阶段编制仍需明确启动，规格落盘不自动成为CONFIRMED；P1起按需使用Work，其结果先经普通ChatGPT会话独立审核。[IMPLEMENTATION-READINESS](../workspace/planning/IMPLEMENTATION-READINESS.md)中的RD／IRR仍是未来验收依据，V1仅按具体问题溯源，不恢复排除功能。
 
 ## 已确认范围与历史审核
 
@@ -77,6 +81,6 @@ P5 后通过审核的自足正式手册，须另行授权才接入 `main:docs/`�
 | 凭据 r02 | SECURITY r02、ACCOUNT credential-r02 与四文 p203-r02 凭据范围已获 Human 文档 PASS，接续 CONFIRMED；未改范围沿用原验收 |
 | P2-EXIT | Human 已接受阶段完整性独立审核 PASS_WITH_NOTES，正式批准 `P2_EXIT_HUMAN_PASS`，仅限文档设计阶段 |
 
-本页整理不改变技术正文、产品决定或批准范围，也不构成 P3、工程测试、代码开发、真实账户／交易或 main 操作授权。后续授权、未决与停点按 STATE 和 Human 明确指令执行。
+本次只接续GOV-009批准的版本路线，不改变P0～P2验收或技术正文，不构成P3、V3、工程测试、代码开发、真实账户／交易或main操作授权。后续授权、未决与停点按 STATE 和 Human 明确指令执行。
 
 [文档总入口](../README.md) · [当前产品规划](../workspace/planning/README.md) · [工作状态](../STATE.md) · [执行规则](../WORKFLOW.md) · [重要决定](../DECISIONS.md) · [历史讨论与来源](../workspace/README.md)
