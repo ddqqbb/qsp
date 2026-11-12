@@ -1,6 +1,6 @@
 # QSP V2｜P1 恢复与原结果核查规格
 
-> **分段状态：**原P1 r02及[P2-02增补](#p202-recovery) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-recovery)为`p203-r01 / CONFIRMED`；Human另已接受准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核`PASS_WITH_NOTES`并批准文档PASS。各段原技术正文与修订保持；历史待验收／未来安排按原编制时点解释，当前阶段状态见STATE，非工程验证或P2 Human EXIT PASS。
+> **分段状态：**原P1 r02及[P2-02增补](#p202-recovery) `p202-r01`均CONFIRMED；Human接受准确提交`513f43bdf7886c564d78e6cd04cf586591d1cd7f`的P2-02 PASS_WITH_NOTES并批准文档PASS。文末[P2-03增补](#p203-recovery)接续`p203-r02`：仅本地凭据定向差异`DRAFT / READY_FOR_INDEPENDENT_REVIEW`，其余沿用已确认p203-r01。p203-r01在`accbb37e408da87c90f42c2501e1da18b41c59f5`的Human文档PASS历史保持；本次基线`12a73d717b72a5db3a94c35a4bea560fa2842d05`，P1／P2-02正文与修订不变，P2-EXIT尚待Human验收。
 
 > **文档 ID：V2-RECOVERY｜修订：r02｜状态：CONFIRMED（P1-03 Human验收通过）。**
 > P1-03；继承Human已验收的`b7501610d49196d283b8514e52cbd4f2e3b159ca`。本批落实Market／Strategy恢复及跨层反馈；P2真实账户／经济恢复、P3模拟检查点尚未编制，本批不替代。
@@ -261,24 +261,30 @@ P1 Strategy原轮／原操作恢复、Market源控制、5秒展示及操作观�
 <a id="p203-recovery"></a>
 ## 10. P2-03账户、凭据与核清恢复
 
-**增补ID：V2-RECOVERY-P203｜修订p203-r01｜CONFIRMED。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02原正文保持CONFIRMED。唯一协议见[Account N3](../modules/ACCOUNT.md#coverage)、[核清](../modules/ACCOUNT.md#comparison)、[Security](SECURITY.md#lifecycle)及[事务](PERSISTENCE.md#p203-transactions)。本节不另建恢复扫描器或repair入口。
+**增补ID：V2-RECOVERY-P203｜修订p203-r02｜凭据定向差异DRAFT / READY_FOR_INDEPENDENT_REVIEW；其余p203-r01保持CONFIRMED。** 基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；以上P1／P2-02原正文保持CONFIRMED。唯一协议见[Account N3](../modules/ACCOUNT.md#coverage)、[核清](../modules/ACCOUNT.md#comparison)、[Security](SECURITY.md#lifecycle)及[事务](PERSISTENCE.md#p203-transactions)。本节不另建恢复扫描器或repair入口。
 
-审核接续：本P2-03增补按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`接续Human文档PASS；p203-r01及技术正文逐字保持。原P1／P2-02及本段历史说明保留当时事实，不因旧“待审核／后续”文字降回当前待验收；工程与实际账户事项仍未验证，P2阶段另待独立审核和Human验收。
+修订与历史：p203-r01已按准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`获Human文档PASS。此次按Human明确的本地AES-256-GCM／同机主密钥／自动解锁选择，仅同步[Security r02](SECURITY.md#secrets)所需凭据字段、流程、错误与验收；这些p203-r02差异待独立审核，其余原技术合同沿用。旧GNOME／Secret Service技术选择已被本次明确替代；原待审核／后续文字按编制历史解释，工程及P2阶段验收不自动通过。
 
 ### 10.1 原身份故障矩阵
 
-表中PG为未来真实PostgreSQL Testcontainers提交／锁故障，AD为离线接口／provider／调度替身，UI为离线浏览器，OS为真实工程进程／文件锁测试；全部未执行。每行只沿原operation、range/page/acquisition、observationRef、application或原request查结果；GET只是查看，不推进恢复。
+表中PG为未来真实PostgreSQL Testcontainers提交／锁故障，AD为离线接口／本地秘密文件／调度替身，UI为离线浏览器，OS为真实工程进程／文件锁测试；全部未执行。每行只沿原operation、range/page/acquisition、observationRef、application或原request查结果；GET只是查看，不推进恢复。
 
 | 故障／已可靠保存 | 尚未证明与当前限制 | 允许接续／原身份与禁止结果 | 未来层级／应见结果 |
 | --- | --- | --- | --- |
+| 已有密文但master.key缺失／损坏／错配 | 秘密不可取，旧引用／账户责任仍在 | 保留旧文件与历史，不自动生成或覆盖；本人恢复配套来源或按Security重新配置，不重建账目 | OS＋AD：新key生成0，旧文件覆盖0，相关私有交接0 |
+| 密文／nonce／AAD／tag损坏 | 完整认证或期望身份未证 | 完整doFinal和结构核验前不释放明文；相关凭据不可用，其他可靠事实继续，不猜默认Secret | AD：部分明文释放0，新H0 |
+| 权限不足／不可信路径／符号链接替换 | 文件来源及安全边界未证 | 拒保存／取用，修复后重新核原身份；观察故障在原门生效后拒新H，不冒称收回已H | OS＋AD：无明文fallback，非法路径读写0 |
+| temp半写／force／原子发布／目录同步失败或未知 | 候选文件不证可靠，原K1可能仍有效 | 原存储互斥核准确文件／nonce预留，不启用半文件，不truncate覆盖K1；不支持可靠原子发布的平台拒用 | OS＋AD：半文件ACTIVE0，原K1保留，旧nonce不重加密 |
+| nonce-use损坏／旧备份无法证明完整用量 | 同key未来nonce不复用前提缺失 | 禁止该key新加密，不按剩余密文重建用量；旧文件符合读条件才可解密，必要时本人重配新空存储 | AD：新加密0，自动重置用量0，原业务保护不解除 |
+| 正常重启／旧备份自动解密 | 取得Secret不证明交易许可；旧备份可能缺配套key | 正常启动无需密码；缺key维持受限，配套完整也须原运行／灾后及本人恢复条件；不重发旧请求 | PG＋AD＋UI：灾后send0/cancel0，未知单／成本／H保持 |
 | 身份验证请求丢响应；K2已STAGED | UID／环境／能力未证，不可激活 | 原验证operation有限重取；若验证结果保存未知先原锁新RC核，不能READ成功即换绑 | AD＋PG：K2新H0，原K1若仍可信保留 |
-| K2准备provider成功DB未证／切换前崩溃 | item存在不表示ACTIVE | 原stageOperation查精确item及DB receipt；无引用且原操作终结才清孤儿，不换ID多建或自动激活 | AD＋PG：引用／有效头最多1，秘密普通DB0 |
+| K2加密文件可靠保存但DB未证／切换前崩溃 | 文件存在不表示STAGED／ACTIVE，文件与DB非原子 | 原stageOperation查准确ref/revision／nonce预留及DB receipt；DB旧事务先原排他＋新RC，未证无引用且原操作结束不清孤儿，不换ID多建／自动激活 | AD＋PG：引用／有效头最多1，秘密普通DB0，K1不覆盖 |
 | 切换COMMIT成功ACK丢／旧事务未结束 | 新旧生效未明，相关域保护 | 原operation排他后新RC核activeRef及revision；未知不双活、不猜回退；旧锁仍持不以查无结论结束 | PG：成功只复用原结果，原资金历史不重建 |
 | K2验证为U2／错env／TRADE缺证 | 无权继承U1资产／原单 | 拒切并保留K1原可信来源；K1已停用不因失败复活；不试单 | AD＋UI：U2发撤0，U1历史保持 |
 | Q1取K1后H前停用先生效 | 缓存／claim不等于旧Key当前资格 | 门内最后重核拒新H；无需为保密等待未清单，仍显示旧责任 | OS＋AD：恢复旧worker新H0 |
 | K1私有GET准备后停用 | 缓存材料不证当前读取资格 | 原REAL门内READ_HANDOFF逐次核，停用先则拒；读交接先则原响应可回来，STAGED验证不循环要求已有READ证明 | AD＋PG：停用后新读取交接0，迟到可靠事实不丢 |
 | Q1已H后停用／隔离 | 外部写可能尚未完成，不能撤回 | 保留固定原Q1可能已发；不换Key重签、不重发、不称停用已撤单 | OS＋AD：原请求最多1，新增H0 |
-| Secret删除成功ACK丢／删除失败 | DB可能仍显示引用，实际删除待核 | 已证停用保持，查原item／Prompt补结果；不重新启用秘密，历史ref不删 | AD＋PG＋UI：DISABLED，外部吊销未宣称 |
+| 加密文件删除成功ACK丢／删除失败 | DB可能仍显示引用，文件删除／目录持久化待核 | 已证停用保持，按原delete operation核准确路径与文件身份，缺失及迟到路径已证才补结果；历史ref／nonce预留不删，不重建文件或恢复资格 | AD＋PG＋UI：DISABLED，外部吊销未宣称 |
 | 私有流断开／重连 | 连接不证断流区间完整 | 原subscriptionGeneration、断流R／G入同有界工作；Account已存事件待交可继续，Trading直接流事实仍唯一归并 | AD：不以连接清G／用户停止，不开第二扫描器 |
 | 换钥后旧页／旧流响应迟到 | 原credential／binding／身份版与当前不同 | 准确原身份可证则留原来源观察，同账户可靠fill／fee仍建pending沿原链应用；身份未证隔离，不能迁新账户或刷新新Key权限／当前新鲜度 | AD＋PG：旧来源可追溯，新身份不被污染 |
 | R8中间P2失败而P3存妥 | C不连续，G仍P2 | 同原R/参数接续P2，P3及其pending继续；不maxCursor越洞，不从头扫全生涯 | AD＋PG：连续prefix止于P2，后C独立 |

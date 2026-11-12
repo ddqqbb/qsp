@@ -1,8 +1,8 @@
 # Account｜外部观察、覆盖与有界核清
 
-文档ID：`V2-ACCOUNT`　修订：`r01`　状态：`CONFIRMED`
+文档ID：`V2-ACCOUNT`　主基线：`r01 / CONFIRMED`；凭据定向修订：`credential-r02 / DRAFT / READY_FOR_INDEPENDENT_REVIEW`（其余r01范围保持）。
 
-审核接续：Human已明确接受准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核`PASS_WITH_NOTES`并批准文档PASS；本稿r01及技术正文保持。以下原编制／待验收及后续安排保留当时事实，当前状态以本元数据及STATE为准。文档验收不代表工程、实际账户验证或P2 Human EXIT PASS。
+修订与历史：Human已接受`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核PASS_WITH_NOTES并批准r01文档PASS。以`12a73d717b72a5db3a94c35a4bea560fa2842d05`为本次基线，仅CredentialReference及凭据故障说明接续[Security r02](../architecture/SECURITY.md#secrets)的本地加密文件／自动解锁，具体差异待独立审核，不撤销原验收。身份、READ／TRADE、C/G、N2-C及恢复规则保持；原编制／待验收／后续安排按当时事实解释，P2-EXIT仍待Human验收。
 
 P2-03文档设计；来源及审核基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`。Human已接受该提交P2-02独立审核PASS_WITH_NOTES并批准文档PASS；P1 EXIT及P2-01验收保持。本稿落实N3及N2-C账户边界，未做业务实现、数据库测试或实际账户验证，不表示P2-03 Human PASS。
 
@@ -59,7 +59,7 @@ Binance公开账户响应提供`uid`；以无损字符串UID及环境作为主�
 | 对象 | 稳定身份和必要内容 | 状态／修订 |
 | --- | --- | --- |
 | AccountBinding | bindingId、真实scope、exchange/env/UID、identityEvidenceRefs、activeCredentialRef、用途确认、历史关联 | ACTIVE／DISABLED／ARCHIVED／DETACHED；bindingRevision，状态不表示核清 |
-| CredentialReference／Validation | opaque credentialRef、不可复用revision、受保护item引用、身份／READ／TRADE／canTrade／过滤器／费用证据、验证取得时间与失效原因 | STAGED／VALIDATED／ACTIVE／DISABLED，删除结果独立；无Key／Secret明文 |
+| CredentialReference／Validation | opaque credentialRef、不可复用revision、local-aesgcm-v1／storeId／keyId／fileFormatVersion及受控文件引用、stageOperationId、身份／READ／TRADE／canTrade／过滤器／费用证据、验证取得时间与失效原因 | STAGED／VALIDATED／ACTIVE／DISABLED，删除结果独立；无API Key／Secret／master.key明文，不接受任意路径 |
 | ExternalObservation | observationId/revision、account/env、sourceKind、实际asset/symbol/order/fill范围、业务时间／sourceObservedAt／receivedAt、查询参数／订阅代次、取得时credentialRef/revision、bindingRevision及identityEvidenceRevision、实际内容、完整性／冲突、payloadHash、保存receipt、有效性及恢复引用 | 不同取得时间不因内容去重而伪造；不可变正式修订＋当前头 |
 | SourceCoverage／CoverageGap | R、已证完整集合C、缺口G及原因、pageRangeKey/acquisitionId、接口／能力修订、合法下一参数、固定终点 | NOT_READ／PARTIAL／STORED，coverageRevision；不是业务状态 |
 | ReconciliationScope／Result | reconciliationId、子范围、结果revision、comparisonInputHash、依赖元组、比较向量／差异、失效原因、本人操作或自动触发来源 | UNRESOLVED／PARTIALLY_RECONCILED／RECONCILED，历史结论不覆盖当前适用性 |
@@ -233,7 +233,7 @@ Account禁写／身份／凭据生效参与N1门，生效前已H的准确原请�
 | attributableExternalActivity／confirmAttribution | 原activity及准确份额证据、预览hash、当前修订；保存可靠归属结果，交原事实链；异内容／陈旧前提拒绝 |
 | credentialActivate／bindingDeactivate／archive／detach | 凭据来源与binding/control预期修订；按Security及§2合法生效，未知沿原operation查，不删除历史 |
 
-错误包括`IDENTITY_UNPROVEN/CONFLICT`、`ENVIRONMENT_MISMATCH`、`CREDENTIAL_UNAVAILABLE`、`CAPABILITY_UNPROVEN`、`SOURCE_WAIT`、`SOURCE_HISTORY_GAP`、`COVERAGE_INCOMPLETE`、`EXTERNAL_BOUNDARY_UNPROVEN`、`ECONOMIC_PENDING`、`ATTRIBUTION_UNPROVEN`、`STALE_INPUT`、`REVISION_CONFLICT`、`COMMIT_UNKNOWN`及`WRITE_ISOLATED`。分别带受影响范围、原操作／证据引用及下一合法条件；不把HTTP成功包装成整个账户成功，不泄露签名／密钥／原敏感URL。
+错误包括`IDENTITY_UNPROVEN/CONFLICT`、`ENVIRONMENT_MISMATCH`、`CREDENTIAL_UNAVAILABLE`、`CAPABILITY_UNPROVEN`、`SOURCE_WAIT`、`SOURCE_HISTORY_GAP`、`COVERAGE_INCOMPLETE`、`EXTERNAL_BOUNDARY_UNPROVEN`、`ECONOMIC_PENDING`、`ATTRIBUTION_UNPROVEN`、`STALE_INPUT`、`REVISION_CONFLICT`、`COMMIT_UNKNOWN`及`WRITE_ISOLATED`。分别带受影响范围、原操作／证据引用及下一合法条件；不把HTTP成功包装成整个账户成功，不泄露签名／密钥／原敏感URL。 凭据不可用的非秘密reason细分MASTER_KEY_MISSING／MASTER_KEY_INVALID、CIPHERTEXT_INVALID／AUTHENTICATION_FAILED、FILE_PERMISSION_DENIED／UNSAFE_SECRET_PATH、SECRET_STORAGE_UNVERIFIED／SECRET_WRITE_UNKNOWN及NONCE_HISTORY_UNPROVEN。失败只限制依赖的私有取用与动作，历史／可靠事实继续；自动解密不解除原保护，主密钥缺损不自动重建，恢复仅沿Security原凭据身份。
 
 <a id="verification"></a>
 ## 11. 固定故障验收设计

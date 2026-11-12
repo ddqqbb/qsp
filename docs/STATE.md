@@ -1,5 +1,23 @@
 # QSP 当前状态
 
+记录时间：2026-11-12 07:54:10Z（系统UTC记录时间，不代替用户精确授权时刻）。
+
+## 当前V2本地凭据加密定向修订
+
+- **Human明确选择：**用户《QSP V2｜本地凭据加密简化——Codex DOCS_ONLY定向修订指令》决定采用本地AES-256-GCM加密文件＋同机32字节解密密钥＋完全自动解锁，接受密钥与密文同时被取得即可解密的较低隔离强度；取消GNOME Keyring／Secret Service指定实现，不引入主密码、云服务、秘密平台或新业务模块。这是已同意的技术选择，具体新修订仍待独立审核。
+- **验收与范围：**P1 Human EXIT PASS、P2-01／02及P2-03 r01在`accbb37e408da87c90f42c2501e1da18b41c59f5`的历史Human文档PASS不撤销。P2-EXIT Human PASS尚未批准；上一批G1～G5收口事实保留，凭据技术变化后须重新核对阶段结论。本批只改[SECURITY](V2.0/architecture/SECURITY.md)及[ACCOUNT](V2.0/modules/ACCOUNT.md)、[API](V2.0/architecture/API.md#p203-api)、[FRONTEND](V2.0/architecture/FRONTEND.md#p203-frontend)、[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p203-model)、[RECOVERY](V2.0/architecture/RECOVERY.md#p203-recovery)必要凭据内容，另最小更新本STATE、V2 README r14、WORKFLOW r22，共九文。其他路径全部只读，无新独立报告／台账／方案文件。
+- **起点与授权：**根`/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支`docs/replan`；本地HEAD、fetch后跟踪引用及实际远端均为`12a73d717b72a5db3a94c35a4bea560fa2842d05`。起点工作区／暂存区干净，ahead/behind 0/0，只有当前worktree，无未知提交、分叉、冲突或进行中Git操作；main及实际远端main为`65506f5076deb305ad99a45ed2850a44007681ea`，只读核验。本次指令明确允许安全自检、本地提交、正常推送与准确远端SHA回读，不继承旧批次权限；不reset／clean／自动stash／强推／改历史。
+- **修订状态：**SECURITY r02凭据差异为DRAFT / READY_FOR_INDEPENDENT_REVIEW；ACCOUNT保留r01已确认主基线，仅credential-r02凭据差异待审；四份跨层采用p203-r02，仅凭据差异待审，其他p203-r01范围继续沿用。P1／p202正文及修订保持。旧GNOME／collection／Prompt／OS解锁依赖只保留明确替代说明或下方历史记录，不再作为现行运行前提；不是整套P2退回未确认。
+- **具体合同：**[Security §2](V2.0/architecture/SECURITY.md#secrets)唯一主定义AES/GCM/NoPadding、SecureRandom 256位key、每次新96位nonce及128位tag，定义版本化二进制格式／AAD固定身份、完整认证后才释放明文。仓库外受保护数据目录保存master.key、opaque ref密文和一个非秘密nonce-use记录；后者只在单一可写存储内持久预留／查重，不回收删除凭据用过的nonce，不是新密钥或业务账本。新空存储排他初始化，旧引用／密文／未知残留或丢key均不自动生成覆盖。
+- **可靠性及自动解锁：**Linux0700／0600或Windows等效ACL，拒不可信路径、符号链接替换；同目录安全临时文件、文件同步、可证原子发布及目录持久化，未证平台失败关闭。Java API名称不等于目录／断电保障已实测。文件I/O与nonce互斥在REAL门／DB锁外，可靠文件后才STAGED，文件与DB非原子；原operation、ref/revision及提交未知恢复保留。不能证明重输Secret同内容时拒复用原operation，先可靠核定终结再由本人明确新准备，不自动换ID。普通重启自动解密，无密码／OS交互，仍不得恢复本人停止、灾后禁写或未知原单许可。
+- **N1与业务保护：**原FileLock／REAL_WRITE_INTERLOCK／claim／OneShotPermit／最终H和READ_HANDOFF保留；停用先则旧材料不产生新H，H先则固定原请求仍可能迟到，不重签／重发／假撤回。K2不覆盖可信K1，K1已停用不回退；删文件不等于交易所吊销，删除未知保持DISABLED和历史引用。密钥＋密文及nonce历史备份作为同一敏感集合，缺损仅恢复秘密来源，不重建本金／成本／订单／H；C/G、N2-C及唯一经济应用不变。
+- **固定验收设计：**沿原SEC编号覆盖全部14项要求：空存储初始化、正常重启自动解密、密文／tag篡改、缺master不覆盖、权限／链接拒绝、新随机nonce不复用、半写及发布失败、STAGED提交未知、停用H前／后、K2失败保护K1、删除回执丢失、旧备份缺key、明文／master零泄漏、自动解锁不解除灾后和未知订单。nonce另含重复随机值、预留后崩溃、删除后重遇旧值及历史不完整分支。保留原SEC其他安全／会话用例、RD-07／08／12、IRR-002～005；只更新设计，未创建或运行测试。
+- **待验证与边界：**N1-V、N2-V、N2-C、N3-V、N4及P1全部待验继续开放；SEC-V改为Java AES-256-GCM／随机源／AAD、文件权限ACL／安全路径、原子发布／目录持久化、nonce历史、文件与DB恢复、自动解锁和原配对浏览器验证。完整主机／存储自洽回滚及同UID恶意行为不由同机文件保证识别；已知备份恢复不能证明完整nonce历史时禁止该key新加密。未发现必须修改已验收交易／资金核心合同的冲突；若未来需要改变使用限制或业务规则，另交Human，不静默放宽。
+- **自检与保护：**主端唯一写入，三路辅助只读定向复核；九文件白名单、旧机制当前效力、六文一致性、14项夹具、347处本地链接／锚点、110处入向引用、69张表格、标题／围栏、6张Mermaid实际语法解析及git diff --check通过。P1／p202逐字保护，八份只读核心及其余140份文件blob保持；ACCOUNT除元数据、凭据引用／错误段外逐字不变，Security原N1／READ_HANDOFF、Binance适配及本机会话合同保持；下方STATE历史完整保留。实际提交及回读结果见完成回执，文档检查不等于工程验证。
+- **最终停点：`P2_EXIT_CREDENTIAL_REVISION_READY_FOR_INDEPENDENT_REVIEW`。** 按本批授权完成检查、本地提交、重新fetch核无未知变化、正常推送origin/docs/replan并固定准确远端SHA完整回读实际九文后立即停止；STATE不追写自身SHA或自证同步标签。下一步ChatGPT针对新准确提交独立定向审核并重新核对P2-EXIT，再由Human验收。未授权P3、代码、SQL、真实测试、账户／密钥／私有API／发撤单或main操作。
+
+以下逐字保留上一批P2-EXIT及更早记录。旧GNOME技术、当时“当前”标题和停点仅属历史，凭据方案已由本次明确选择替代；现行授权、差异待审及停止位置以上述记录为准。
+
 记录时间：2026-11-12 06:25:18Z（系统UTC记录时间，不代替用户精确授权时刻）。
 
 ## 当前V2 P2-EXIT阶段整体收口

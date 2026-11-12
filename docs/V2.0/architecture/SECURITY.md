@@ -1,8 +1,8 @@
 # Security｜本机秘密与真实操作边界
 
-文档ID：`V2-SECURITY`　修订：`r01`　状态：`CONFIRMED`
+文档ID：`V2-SECURITY`　修订：`r02`　状态：`DRAFT / READY_FOR_INDEPENDENT_REVIEW`（仅本次凭据技术定向差异待审；未改安全合同沿用r01验收）。
 
-审核接续：Human已明确接受准确提交`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核`PASS_WITH_NOTES`并批准文档PASS；本稿r01及技术正文保持。以下原编制／待验收及后续安排保留当时事实，当前状态以本元数据及STATE为准。文档验收不代表工程、实际账户验证或P2 Human EXIT PASS。
+修订与历史：Human已接受`accbb37e408da87c90f42c2501e1da18b41c59f5`的P2-03独立审核PASS_WITH_NOTES并批准r01文档PASS，该事实不撤销。本次以`12a73d717b72a5db3a94c35a4bea560fa2842d05`为基线，按Human明确技术选择，用本地AES-256-GCM文件＋同机解密密钥＋完全自动解锁替代r01的GNOME Keyring／Secret Service、collection／object path／Prompt及OS解锁依赖；只替代相关凭据条款。技术选择已同意，具体r02合同仍待独立审核；旧编制说明按当时事实解释，P2-EXIT尚待Human验收。
 
 P2-03文档设计，准确基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；P2-02 Human文档PASS已接续。只规定个人本机Binance BTCUSDT现货程序所需安全机制，未创建秘密、验证实际账户或运行代码。本稿不是独立业务模块、授权中心或工程VERIFIED声明。
 
@@ -32,7 +32,7 @@ flowchart LR
 | --- | --- |
 | 本人／本机进程 | 防误配置、他站CSRF、误打真实环境、重复提交和普通记录泄密；不能保证root或同UID恶意进程、浏览器恶意扩展、完整主机入侵后的秘密安全 |
 | 浏览器→后端 | 固定loopback、同源、Host／Origin、会话／CSRF及后端原业务校验；前端禁按钮不构成权限，配对不授权运行／下单 |
-| Account→DB／秘密来源 | DB仅引用及验证事实，受保护provider持有secret；失联、锁定、解锁失败或引用冲突拒私有取用，不退明文 |
+| Account→DB／秘密来源 | DB仅引用及验证事实；API Key／Secret保存在本地加密文件，master.key同机保存。权限、完整性或准确引用不可证即拒私有取用，不退普通明文配置 |
 | Trading→交易所 | 既有FileLock＋REAL_WRITE_INTERLOCK＋claim＋OneShotPermit，只有Trading真实适配器可发撤单；Account只读适配不取得写接口 |
 | Market／公开来源 | 不用账户Secret；公开读取权重与私有同IP限额共享，公有行情成功不证明账户许可 |
 | Shadow／Backtest | purpose隔离、不同可变资金／订单域；构造／依赖注入阶段只给模拟接口，无真实credentialRef解析或真实网络出口能力 |
@@ -43,22 +43,45 @@ Security只说明技术设施及必要校验。Account拥有身份、凭据引�
 <a id="secrets"></a>
 ## 2. 一个明确的本机秘密方案
 
-当前推荐实现目标为**Linux用户会话内，已验证版本的GNOME Keyring，经Secret Service访问一个非空密码保护、加密保存的QSP collection**。QSP不另写加密算法、vault或主密钥文件；root key由provider和本人OS解锁机制持有。不是“任何Secret Service都算安全”：规范没有统一强制主密码／at-rest算法／访问控制，实际provider版本、collection配置、锁定行为、JVM绑定依赖及同UID边界必须离线验证，缺证即`SECRET_PROVIDER_UNVERIFIED`，禁止私有使用。[Secret Service规范](https://specifications.freedesktop.org/secret-service/latest-single/)、[GNOME受密码保护keyring](https://help.gnome.org/seahorse/keyring-create.html)、[锁定](https://help.gnome.org/seahorse/keyring-lock.html)／[解锁](https://help.gnome.org/seahorse/keyring-unlock.html)。
+本次Human明确选择**QSP本地AES-256-GCM加密文件＋本地32字节解密密钥＋程序完全自动解锁**。不依赖桌面会话、OS解锁提示或云服务，不设主密码页面、插件式秘密平台或新业务模块。密钥与密文同机：攻击者若取得两者，即可能解密Binance Secret；Human已接受较低隔离强度，文件权限是主要保护之一，不能宣称密钥分离或能抵抗root／同UID恶意进程。以下只细化该选择，尚未工程验证。
 
-不把`Locked=false`当加密／非空密码证明；固定允许provider及配置验证记录，空密码collection、未知实现或缺少实际绑定支持均失败关闭，不临时换明文配置。上述是一套实现推荐，操作系统／依赖未验证均`IMPLEMENTATION_UNVERIFIED`；本批未检查用户现有keyring、更未读取任何秘密。
+### 2.1 单一存储、初始化与文件权限
 
-| 环节 | 实施合同 |
+`qsp-data`是后端选定的独立用户数据目录，必须在Git仓库、源码及Docker镜像之外。逻辑布局为`secrets/master.key`、`secrets/items/<credentialRef>.enc`，另有一个只记已消费随机nonce的`secrets/nonce-use`小型元数据文件；后者不存秘密，不是另一密钥或业务账本。单一活动存储只使用一把master.key，storeId为该存储初始化时固定的不透明UUID，installationId为固定本机安装身份；二者随必要非秘密元数据保存，不能在普通重启时重建。credentialRef是后端生成的不透明稳定UUID，不含API Key；客户端只能提交引用，不能提交任意路径。
+
+Linux目录0700、秘密及辅助文件0600，归当前普通用户；Windows核验等效当前用户ACL和继承结果，不以root／管理员运行。根、祖先目录及目标不得共享可写或不可信，拒绝符号链接／reparse替换、越界路径及非普通文件。创建时即设置权限；使用安全目录句柄、NOFOLLOW及已验证等效方式防止检查后替换，不能仅先检查再随意open。权限／安全路径能力无法可靠建立时，禁止保存或使用私有凭据。
+
+初始化只在既有单机FileLock唯一进程内进行：核明目标storeId及目录是安全新空秘密存储、没有指向该存储的密文／旧凭据引用／未知初始化残留，才用Java SecureRandom生成32字节并按§2.3可靠创建master.key。master及绑定其keyId的空nonce-use均可靠发布并回读核验后才允许首次加密；中间残留按原初始化结果待核，不能当新空目录。并发或重复初始化只查原结果；已存在文件绝不截断覆盖。只允许完整32字节，keyId定义为其SHA-256摘要的64字符小写十六进制串（非秘密关联标识）。已有密文或历史引用而key缺失、错误、不可读或初始化结果未知时，报凭据不可用，保留旧文件／责任，**不自动生成替代密钥**。需要重新输入凭据时沿原准备／确认流程；如原密钥确已无法恢复，须本人明确重新配置一个新的安全空秘密存储，旧目录只保留归档，不覆盖旧master、不自动轮换，不改变资金／订单历史。
+
+### 2.2 密码学、格式和nonce不复用
+
+使用Java标准密码学API：`Cipher.getInstance("AES/GCM/NoPadding")`、32字节SecureRandom密钥、每次实际加密新生成的12字节随机nonce、`GCMParameterSpec(128, nonce)`。准确JDK／密码学provider的AES-256支持及SecureRandom可用性须离线验证；不支持即失败，不降为128位、不用时间戳种子／固定nonce／ECB／自创算法。[Java Cipher](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/javax/crypto/Cipher.html)、[SecureRandom](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/security/SecureRandom.html)、[NIST GCM §8](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf)仅为机制依据，不是本项目验证。
+
+文件格式`qsp-credential-aesgcm-v1`是一个有界二进制记录：8字节ASCII magic `QSPCRED1`；随后按固定顺序保存formatVersion=`1`、algorithm=`AES-256-GCM`、keyId、storeId、installationId、credentialRef、credentialRevision、stageOperationId、exchange、environment；再接12字节nonce、4字节大端无符号ciphertextLength、ciphertext和16字节tag；ciphertextLength等于编码后明文字节数，不含tag，故可在加密前确定AAD。前述文本字段均以4字节大端字节长＋严格UTF-8编码，UUID为小写标准串，revision为无前导零正十进制串；整个文件工程上限64KiB。拒未知版本／算法、非法长度／编码、截断或多余字节。明文仅为同样长度前缀编码的完整API Key及Secret两个字段，无可执行配置。Java输出的ciphertext||tag明确拆出最后16字节保存，不另造校验算法。
+
+AAD为**从magic开始到ciphertextLength结束的完整原头字节**，固定上述顺序，且须先updateAAD再处理密文。取用时把不可变storeId／installationId、credentialRef／revision、stageOperationId、exchange／env与原请求或DB期望逐项比较，并核master的keyId，不能只信文件自报值；尚未知的UID、会推进的bindingRevision及ACTIVE状态不放入不可变AAD。完整`doFinal`认证及载荷结构校验成功前，不向签名器／业务／输出流释放任何明文；tag或任一绑定不符均失败，不返回部分解密结果。
+
+SecureRandom的随机性不等于数学上的零碰撞。为落实同一key/nonce不复用，唯一FileLock owner内用一个**仅凭据文件I/O的进程内互斥**串行处理nonce预留／文件创建／删除；它总在REAL门、limiter和业务DB锁之外，释放后才进入原Account事务，锁内不调用业务／网络，不新增业务锁序。`nonce-use`为不再加密的非秘密记录，固定版本、storeId／installationId、keyId及按预留次序的nonce／原stageOperationId／credentialRef／revision记录，保留全部预留值及长度／记录数／SHA-256完整性摘要，严格拒绝截断或多余字段；摘要只检测意外损坏，不证明防恶意篡改／回滚。主密钥、keyId及准确存储头须一致；每次加密前查重，先按§2.3可靠追加到新文件并原子替换，预留失败或发布结果未知则不进入加密，已知可靠后再使用该nonce一次。重复随机值立即拒绝本次加密，失败或结果未知也消费预留值；原操作重试先查原完整密文，不能拿旧nonce重新加密，确需重新加密须先封闭旧调用并预留新值。删除凭据不删除nonce记录；记录缺失／损坏／回滚或累计预留达到2^32时禁止该key新的加密，不根据当前剩余items重建用量。合法旧文件仍可在全部读权限／认证和业务条件成立时解密。同一master不得复制到另一独立可写存储，原FileLock不能协调克隆目录；只允许一个可信完整的可写nonce历史。已知备份恢复沿原灾后标志判定，不能证明该key完整用量历史时同样禁止新加密，必要时由本人重配新空存储；不声称能检测攻击者回滚完整主机或恶意克隆。此辅助记录只防本机合规写入复用，不形成通用加密框架。
+
+### 2.3 可靠写入与原操作接续
+
+新凭据使用新credentialRef／revision的不可变记录，K2永不原位覆盖有效K1。同目录以CREATE_NEW和正确权限创建随机临时文件，完整写入后`FileChannel.force(true)`，校验全长／格式，再以经验证的原子发布及父目录持久化使目标可靠可见；仅此后报告文件已可靠保存并提交DB STAGED引用。nonce-use替换也用同目录完整新文件、同步、原子替换及目录持久化，禁止退为truncate／copy覆盖。master初始化只向尚不存在的目标发布，若目标出现则查原结果，不能覆盖。
+
+`Files.move(ATOMIC_MOVE)`不等于跨平台已验证的覆盖／断电持久化；`force(true)`也不自动保证父目录持久化。准确OS／文件系统／Java实现必须证明原子发布、已有目标处理、目录同步和无链接替换；不支持或未验证时明确`SECRET_STORAGE_UNVERIFIED`，禁止保存／使用私有凭据。写满磁盘、权限拒绝、半写、同步失败或发布结果未知，保留旧有效版本及候选，不能启用半文件；原操作在存储互斥下核准确目标／临时文件／nonce预留，未知不另造身份。相关Java语义见[Files](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)、[FileChannel](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/FileChannel.html)；本稿没有执行文件测试。
+
+原stageOperationId在nonce预留中关联稳定credentialRef／revision；重试先查原DB回执及该关联，不再次分配身份。敏感POST绕过普通“完整业务payload入库”编码器，API Key和Secret只在受保护body及短生命周期内存中出现；DB只存引用、修订和非秘密语义摘要。相同operation同内容须由受信本地适配器在门外解密准确原记录并在短期内存常数时间比较；不能用前端明文hash作证明或覆盖原文件。文件不存在且原结果未知时，先封闭原调用并核原操作；无法证明重新输入与原敏感内容相同时，不能复用原operation接收新payload。原操作可靠核定终结后，才可由本人明确发起新的准备操作，旧引用及结果保留；未知尚未封闭时不换身份。不能持久缓存明文用于重放。文件与DB不是一个事务：文件已存／DB ACK丢失，按原stageOperation及原DB排他＋新RC核完整STAGED结果；无引用且原操作可靠结束才清孤儿，不得仅因看见文件便自动激活。
+
+### 2.4 自动解锁、明文与备份
+
+程序启动自动读取master.key并解密当前有效引用以核秘密来源，不需要密码、桌面会话或OS提示；启动探测完成即尽力清理临时材料。每次新的私有调用在N1门外重新取准确revision的短期材料，资格仍按§4重验；不无限缓存明文或把解密成功当长期许可。自动取得Secret不恢复本人停止、资金保护、未知原单或灾后禁写，未完成原运行检查不能交接真实动作。
+
+| 环节 | 必须保持的约束 |
 | --- | --- |
-| 输入 | 已配对、同源、CSRF保护的账户页一次POST secret body，密码型输入不回显；浏览器不放URL、localStorage、表单持久恢复或诊断。也可选择既有准确受保护引用，但不允许任意文件路径／shell读取 |
-| 保存 | 完整API key和Secret都在provider的Secret value；label／lookup attributes只含随机installationId、credentialRef、credentialRevision、stageOperationId和环境等非秘密。普通DB只存opaque引用、验证结果和安全摘要，不存原敏感payload／签名／完整API key |
-| 稳定定位 | 在指定collection按上述准确attrs查找，0项视缺失、>1项视冲突，均拒用；object path只当本次句柄，不作为永久身份。创建／解锁／删除的Prompt须等完成或原标记核查，超时不假定未发生 |
-| 解锁与取用 | 本人通过provider原OS界面解锁，QSP不获取或记录主密码；在N1门外取得指定revision短生命周期内存材料。每次新私有调用在门外重新取用准确Secret并检查当前引用资格；新取用遇锁定／失联即拒，观察到的provider失效清理缓存并经原门发布Account当前限制，不靠无限缓存绕解锁 |
-| 进程／文件 | 普通本人UID运行，不以root启动；应用数据目录0700、普通敏感元数据文件0600，provider文件使用已验证的本人权限；拒绝共享可写目录／符号链接替换。关闭含秘密堆转储／core、HTTP wire日志与自动body采样，受控诊断只给脱敏值；JVM内存不能承诺零拷贝或可靠物理擦除 |
-| 内存 | 只在短请求处理对象保留必要字节，尽力清零可变buffer并释放引用；不把签名器／Secret DTO放通用日志、equals/toString、序列化或SSE。不能声称其他同UID恶意进程读不到已解锁keyring |
-| 业务备份 | QSP普通DB／配置备份、导出和Git不含秘密、root key、pairing code、session/CSRF。换机恢复需本人重新提供受保护来源并验证准确身份；独立OS备份若含加密keyring，需其原解锁条件，删除当前item不证明旧备份已擦除 |
-| 故障 | provider锁定／缺项／重复／权限改变／读失败，相关新取用立即拒、应用已观测限制在原门生效后新H拒，公开行情、本地历史及已可靠事实处理继续。删除失败保留DISABLED，不为了查询未完单强制继续使用受损秘密 |
-
-敏感POST绕过普通“完整业务payload入库”编码器：先生成原operation对应的opaque stagedRef，只把引用／修订／非敏感语义hash存幂等记录。相同operation先查原引用／结果，不持久重放敏感内容；确需等值判断时由受信秘密适配器在门外读取准确原item、用短生命周期内存作常数时间比较，Secret Service本身不提供CompareSecret。无法证明同一内容时拒绝重用，不能把第二内容覆盖原item。已保存对象而DB ACK丢失按原stageOperationId查原对象和DB结果，不换身份批量造秘密。
+| 输入与查询 | 同源、已配对、CSRF保护的原账户POST；浏览器不回显、不放URL／localStorage／表单持久恢复。已有ref只指后端管理的准确记录，不接受任意文件路径 |
+| 明文生命周期 | 完整API Key、Secret及master.key只在必要短期内存使用；尽力清零可变buffer并释放引用，禁止通用toString／异常序列化／SSE。关闭含秘密堆转储／core、HTTP wire日志和body采样，不承诺JVM物理零拷贝或可靠擦除 |
+| 普通记录 | Git、Docker镜像、普通配置／业务DB、日志、HTTP追踪、错误、接口响应及诊断导出均不得保存明文Secret或master.key；签名／完整已签URL同样禁止，正式事实只用opaque引用解释 |
+| 敏感备份 | 普通DB备份仅引用／验证历史，不含秘密。本人若保留可自动解锁备份，master.key、对应密文及nonce-use／必要非秘密身份元数据作为同一敏感资产集合保护，不宣称密钥分离；本批不创建备份 |
+| 缺损与恢复 | 缺key、错key、认证失败、权限不足或文件不可证时，新取用拒绝并保留历史；本人重新输入只恢复秘密来源，不重建／清空资金和订单。旧ACTIVE及解密成功不解除灾后只读，备份也不重获旧Permit |
 
 <a id="capabilities"></a>
 ## 3. 身份与最小能力依据
@@ -67,14 +90,14 @@ Account按[身份规则](../modules/ACCOUNT.md#binding)验证env＋UID及准确�
 
 公开API不能可靠显示的Key权限、提现／转账关闭状态或主／子账户归属，由本人在交易所准确账户／Key设置页核验，保存非秘密的来源描述、日期、准确Key引用及确认；不能填一个“已检查”替代可见矛盾。无法证实必要能力则`CAPABILITY_UNPROVEN`；存在多余高危权限提示在交易所收紧后重新验证，不把READ成功当满足最小权限。任何矛盾以更严格当前限制生效，不做真实试单／试撤校验。
 
-证据分层贯穿API与页面：`OFFICIAL_DOCUMENTED`表示官方机制存在；`QSP_CONFIRMED_CHOICE`表示现行产品已选择的订单、费用及保护规则；`ACCOUNT_UNVERIFIED`表示准确账户／环境未核；`IMPLEMENTATION_UNVERIFIED`表示本机实现／依赖／故障尚未验证。新安全技术方案是本稿DRAFT建议，不能冒称已属Human确认产品选择。
+证据分层贯穿API与页面：`OFFICIAL_DOCUMENTED`表示官方机制存在；`QSP_CONFIRMED_CHOICE`表示现行产品已选择的订单、费用及保护规则；`ACCOUNT_UNVERIFIED`表示准确账户／环境未核；`IMPLEMENTATION_UNVERIFIED`表示本机实现／依赖／故障尚未验证。本次本地加密与自动解锁的技术选择已由Human明确同意；具体r02技术合同仍DRAFT待独立审核，不把选择批准写成实现验证或P2阶段验收。
 
 <a id="interlock"></a>
 ## 4. 原N1门与凭据生效
 
 完整N1以[Trading§3](../modules/TRADING.md#dispatch)及[统一锁序](PERSISTENCE.md#p202-locks)为准，正文不改。保留终生同inode OS FileLock、同一公平REAL_WRITE_INTERLOCK、原request唯一持久claim及只在已知原COMMIT成功普通调用栈内生成的不可序列化OneShotPermit；重启／查询claim不产生Permit，既定H不可撤回。
 
-Account凭据激活／停用、身份冲突、权限失效、相关证据／限制变更在同门和既有`operation→必要Strategy scope/catalog→Account→Trading→Portfolio`顺序生效。先收齐锁集合；无需后层时不取，绝不从T/P锁回头新取Account锁；Security不增会反调业务的另一锁层。OS prompt、网络验证和等待均在门外，门内只短本地校验／可靠修改。
+Account凭据激活／停用、身份冲突、权限失效、相关证据／限制变更在同门和既有`operation→必要Strategy scope/catalog→Account→Trading→Portfolio`顺序生效。先收齐锁集合；无需后层时不取，绝不从T/P锁回头新取Account锁；Security不增会反调业务的另一锁层。本地文件I/O／解密、网络验证和等待均在门外，门内只短本地校验／可靠修改。
 
 | 并发时刻 | 必须发生的结果 |
 | --- | --- |
@@ -86,9 +109,9 @@ Account凭据激活／停用、身份冲突、权限失效、相关证据／限�
 
 私有读取同样有短READ_HANDOFF：门外取得秘密／完成必要准备，原REAL门内按既定Account头核当前引用，再在DB锁释放后按REAL→limiter核源约束／扣预算并固定签名GET交给只读适配器，网络等待门外。停用先则新读取交接0，读已交接则原响应仍可回来；不把只读交接称写H或赋予claim／Permit，合法读取重试仍逐次核与计预算。STAGED接入验证检查本人原验证operation、准确引用／revision、预期env及未停用，不要求尚未取得的身份／READ证明；日常读检查已证身份／绑定／READ。所有结果仍按取得时来源归属，准确同账户迟到成交必须交原事实链，不刷新新Key权限。
 
-OS锁定是外部异步动作，不参加REAL门，也不会收回已GetSecret交给JVM的字节；新取用失败即时拒，已观察到的锁定／失联通过Account限制在原门生效后阻新H。不能承诺OS刚锁定便撤回尚未观测的短期材料或已H请求；本人在应用内停用则严格按上表可靠生效边界处理。
+外部文件权限改变、损坏或删除不参加REAL门，也不会收回已交给JVM的字节；新取用失败立即拒，已观察故障通过Account原门发布相关限制后阻新H／READ_HANDOFF。不能承诺外部文件刚变化便撤回尚未观测的短期材料或已H请求；本人在应用内停用仍严格按上表可靠生效边界处理。
 
-取用Secret和provider解锁在门外；H前用已准备的准确revision材料、当前时间证据形成准确原请求的签名／timestamp，最终本地前提核定并跨H。若等待门期间时钟或凭据失效，拒交接，不持锁等网络或OS提示。H后不得因为recvWindow、网络错误或停用而重签重发；原超时未知按Trading原身份查询，Account仅提供读取和事实。
+取用Secret及本地自动解密在门外；H前用已准备的准确revision材料、当前时间证据形成准确原请求的签名／timestamp，最终本地前提核定并跨H。若等待门期间时钟或凭据失效，拒交接，不持锁等网络或文件I/O。H后不得因为recvWindow、网络错误或停用而重签重发；原超时未知按Trading原身份查询，Account仅提供读取和事实。
 
 <a id="adapter"></a>
 ## 5. Binance签名、环境、限流与结果分类
@@ -139,36 +162,41 @@ OS锁定是外部异步动作，不参加REAL门，也不会收回已GetSecret�
 
 | 阶段／原身份 | 正常可靠结果与故障处理 |
 | --- | --- |
-| 准备新Secret K2 | 原stageOperation→provider精确item→DB STAGED引用；对象准备不激活。provider结果未知按原标记查，DB未知按原operation锁核；孤儿item只在可证无引用且原操作已结束时清理，不自动激活 |
+| 准备新Secret K2 | 原stageOperation关联稳定ref/revision→可靠nonce预留及加密文件→DB STAGED引用；文件存在不表示ACTIVE。文件未知按§2.3查原身份，DB未知按原operation锁核；可证无引用且原操作结束才清孤儿，不覆盖K1或自动激活 |
 | 验证K2 | 门外限量只读核env／UID／能力；错误账户／权限不足保留原仍可信K1及其限制，K2不接管资金历史。K1已被本人停用则不因K2失败恢复它 |
 | 生效切换 | 本人确认准确验证摘要及expected revisions；同原N1门及Account头原子切activeRef／credentialRevision／bindingRevision，旧引用不再获新资格。已知COMMIT成功才允许新使用；未知保持受影响域保护，原键核定，不做双活或猜回退 |
 | 原请求接续 | 原request固定账户和当时credential证据，已H的K1准确请求不重签；K2用于其同账户原身份查询及未来独立合格请求，不能重发旧request。K1/K2历史引用长期保留，无秘密副本 |
 | 本人停用K1/K2 | 即使仍有单也允许。先在门内可靠撤新使用资格，外单与已H责任仍显示；本地停用不是交易所吊销或撤单。失去READ则明示无法核查，等待可信同账户来源 |
-| 删除秘密 | 停用已证后门外删准确provider对象；删除失败／ACK丢失维持DISABLED＋DELETE_PENDING/UNKNOWN，查原item／prompt结果。provider缺项且原范围可证可补可靠删除结果；DB有ref秘密缺失只限制，不重新启用 |
+| 删除秘密 | 停用已证后，先封闭该ref旧stage／重试发布路径并等待原文件I/O结束，再在门外存储互斥下删准确受控路径的加密文件，并核父目录持久化；nonce预留及DB历史引用保留。失败／ACK丢失维持DISABLED＋DELETE_PENDING/UNKNOWN，按原删除operation核准确ref/revision、文件身份及迟到路径；已证缺失才能补可靠结果，DISABLED／删除完成ref不得由原stage重放重建，不因查到文件复活资格 |
 | 归档／解除绑定 | 沿Account无未完资金／尾量／未知责任条件；保留原引用、订单、资金、本人授权和解释，归档不是删除账目。秘密删除可独立进行，不被未清账阻挡 |
-| 普通重启／旧备份 | 普通重启仍需当前provider可用及原Account/Trading运行检查；旧DB恢复即使K1 ACTIVE且provider还存在也不得复活许可。灾后只读、当前凭据重新核、原来源补齐与本人恢复条件全部成立后方可恢复对应使用，无法证实旧引用停用历史则不沿用 |
+| 普通重启／旧备份 | 普通重启自动解密但仍核原Account／Trading运行条件；缺损key或密文受限，不生成新key覆盖。旧DB恢复即使K1 ACTIVE且能解密也不复活许可；灾后只读、来源补齐、准确凭据重验和本人恢复条件全部成立才恢复对应使用，停用历史不证不沿用 |
 
-删除成功仅证明当前指定provider对象不可再取，不承诺JVM／SSD／OS备份安全擦除，更不表示交易所吊销。用户应到交易所自行处理外部Key权限和吊销；应用不调用这类外部管理接口。本批没有实施任何真实停用、删除、解锁、Key输入或账户查询。
+文件发布的迟到封闭仅接续原operation与DISABLED事实：删除阶段在同存储互斥内先安装该ref只收紧的禁止发布标记，等待正在执行的文件工作退出后再删；包括已获旧资格但尚未进入I/O的暂停／排队调用，均在临发布时核该标记，不能用早先快照绕过；封闭未证保持DELETE_UNKNOWN，不报告删除成功。标记不授予任何业务权限，进程重启先从可信DB恢复原操作终结／DISABLED及deleteOutcome；DB未知则不启用对应文件发布。DB读取与REAL门都在存储互斥外，不因文件删除倒取业务锁。可靠缺失必须核准确存储根、ref/revision及上述封闭，权限拒绝或错误路径不能当删除成功。
+
+删除成功仅证明当前指定加密文件已不可再取，不承诺JVM／SSD／旧备份安全擦除，更不表示交易所吊销。master.key不因删除单个凭据而更换，nonce预留不回收。用户仍自行在交易所处理外部Key权限和吊销；应用不调用外部管理接口。本批没有生成真实密钥、写秘密文件、实际停用／删除、输入Key或查询账户。
 
 <a id="verification"></a>
 ## 8. 固定验收、证据和后续责任
 
-以下测试设计均未执行。固定离线账户`U1/ENV-T`、binding B1 r1、K1 active／K2 staged、原request Q1及N1原claim；不使用实际Key。真实PostgreSQL Testcontainers用于DB唯一性、锁及COMMIT未知；秘密provider／交易所／浏览器／HTTP均先用离线替身和故障注入，OS行为另在获准工程环境验证。N4实际账户另需明确授权。
+以下测试设计均未执行。固定离线账户`U1/ENV-T`、binding B1 r1、K1 active／K2 staged、原request Q1及N1原claim；不使用实际Key。真实PostgreSQL Testcontainers用于DB唯一性、锁及COMMIT未知；本地秘密文件／交易所／浏览器／HTTP均先用离线替身和故障注入，OS行为另在获准工程环境验证。N4实际账户另需明确授权。
 
 | 编号与固定故障顺序 | 应见结果／禁止结果／测试责任 |
 | --- | --- |
-| SEC-01 provider边界 | 受保护provider可取精确K1；锁定、空密码配置未证、0／2个匹配项、权限变更各分支新秘密取用0；应用已观察限制在原门生效后新H0，另验证OS锁定不撤回此前已交材料；公开行情／本地历史仍读。不生成明文fallback；infra OS替身＋实际provider依赖验证 |
-| SEC-02 准备与切换提交 | K2 item创建前后／DB STAGED前后／验证后／切换COMMIT前后断电；按同stageOperation和原DB锁找唯一结果，K2生效头最多1，未知无K1/K2双活；Account真实DB＋provider Prompt替身 |
-| SEC-03 同账户与错账户 | K2=U1保留原资金／订单各1份；K3=U2或不同env不能切换，原B1不继承U2余额；READ成功但TRADE未知写0，无试单；Account／适配契约 |
+| SEC-01a 初始化／重启 | 安全新空目录初始化产生唯一32字节master；并发／重复／残留不覆盖。正常重启自动解密K1且无需密码／OS提示，临时材料用后释放；文件系统／Java离线验收 |
+| SEC-01b 损坏／缺失 | 分别改密文、tag、nonce、AAD身份、长度及版本，或缺master／错长度／错key；认证失败释放明文0，新key生成0，旧文件覆盖0，历史责任保持；密码学向量及文件故障 |
+| SEC-01c 权限／路径 | 0700／0600或准确用户ACL、安全祖先／句柄均验；共享可写、错误ACL、符号链接／reparse及检查后替换拒保存／取用。来源故障已在原门生效后新H0；未观测外部变化不承诺撤回旧材料；OS验收 |
+| SEC-01d nonce | 注入重复SecureRandom值，重复候选加密次数0；并发／重启／预留后崩溃／原操作重试／删除后再准备均不复用已消费值。nonce-use损坏／历史不全阻新加密，原密文可按读条件核；不能用采样“无重复”声称数学证明；离线密码学／文件故障 |
+| SEC-02 准备与切换提交 | K2 temp半写／force／原子发布／目录同步各点失败，K1有效文件不覆盖，未可靠K2不STAGED；文件已存、STAGED COMMIT未知及切换前后断电均按原stageOperation和DB锁核唯一结果，K2生效头最多1，无双活；Account真实DB＋文件故障替身，含不支持原子替换平台拒用 |
+| SEC-03 同账户与错账户 | K2=U1保留原资金／订单各1份；K3=U2或不同env不能切换，原B1不继承U2余额；READ成功但TRADE未知写0，无试单；K2验证失败不破坏可信K1，已停用K1不自动恢复；Account／适配契约 |
 | SEC-04 停用竞态 | Q1已取K1／claim但暂停在H前，停用先可靠→恢复worker新H=0；另一分支Q1已H再停用→保留可能已发，总原请求最多1，绝不重签／重送或声称撤回；N1线程／进程／HTTP故障实测 |
 | SEC-05 旧锁与门 | 暂停旧JVM仍持FileLock，新JVM不能真实出口；门内故障未完成时停用不能虚报已生效；终止旧进程后新进程只恢复原claim核查，不领旧Permit；N1-V OS测试 |
 | SEC-04R 读取停用竞态 | 日常K1准备GET暂停，停用先则READ_HANDOFF=0；已交接先则迟到原响应可存，U1可靠fill仍交付而不刷新K2权限。STAGED验证无需先有READ证据，但被停用后不能继续交接；AD＋PG并发 |
-| SEC-06 删除未知 | 已停用K1，provider删成功ACK丢失；DB仍引用但读不到secret，查原对象补删除结果，引用历史保留，未完订单不消失；删除失败仍DISABLED，不为查询重启秘密；DB＋provider故障 |
+| SEC-06 删除未知 | 已停用K1，加密文件删除及目录持久化成功但DB回执丢失；查原删除operation／准确路径补结果，历史ref及nonce预留保留，未完订单不消失。删除失败仍DISABLED，不为查询重建秘密；暂停旧stage于发布前→停用／删除→旧stage恢复，文件重建0；DB＋文件故障 |
 | SEC-07 浏览器与CSRF | 恶意Host／null或跨源Origin／缺CSRF／跨域cookie／旧session／模拟带REAL均拒，业务DB效果0、外发0；有效配对只建本机会话，不自动开交易。pairing一次消费、ACK丢失通过TTY新码恢复；离线浏览器集成 |
-| SEC-08 日志与导出 | 注入带假key／secret／signature的请求、异常、provider错误和HTTP重定向，Git候选／DB普通payload／日志／SSE／错误／导出均匹配泄漏数0；正式操作仍可通过opaque refs解释；静态与离线故障检查 |
+| SEC-08 日志与导出 | 注入带假API Key／Secret／master.key／signature的请求、异常、文件错误和HTTP重定向，Git候选／普通配置与DB payload／日志／HTTP追踪／SSE／接口响应／错误／诊断导出泄漏数0；正式操作仍可通过opaque refs解释；静态与离线故障检查 |
 | SEC-09 时间／HTTP | 时钟回拨／校准过期／不确定度>250ms新H=0；过H后recvWindow失效不重签；网络超时／5xx／代理断开后自动发送重试0，原查询不变ID；infra签名向量＋HTTP故障 |
 | SEC-10 来源／能力 | 已持久／可恢复429/418等待跨重启保留；仅内存响应断电不能假称已恢复期限；未知解除不刷新预算，ONLY_NEW失败不变无条件撤，STP未证不静默降级；过滤器／费修订使旧前提失效；适配替身，N4另验 |
-| SEC-11 灾后与身份失效 | 旧备份K1 ACTIVE但当前已停用，恢复不取其旧许可；隔离／灾后send=0/cancel=0，可靠事实处理继续；本人点恢复仍缺授权／H／成本时拒，不从余额补造；RD-12恢复集成 |
+| SEC-11 灾后与身份失效 | 旧备份K1 ACTIVE，缺配套master.key或nonce历史时不造替代key／不新加密；配套完整能自动解密也不复活旧停用或未知原单许可。隔离／灾后send=0/cancel=0，可靠事实继续；本人恢复仍缺授权／H／成本则拒，不从余额补造；RD-07／12恢复集成 |
 | SEC-12 会话期限 | GET/SSE每5秒持续12小时不能保持敏感会话无限有效；到期需TTY重新配对，后台原授权／原单不受影响，用户命令不得绕过过期；时钟替身＋浏览器 |
 
-N1-V唯一出口／暂停／HTTP重送和N2-V数值／真实DB验证仍未完成；本稿将N4权限、身份、费率／BNB设置、过滤器、ONLY_NEW／STP和历史能力分为官方存在、产品选择、准确账户待验及工程待验。Account N3／N2-C按其固定夹具验证，不能因安全机制落文就宣布工程可真实使用。若实际provider或账户能力不满足，依上述范围失败关闭，说明准确来源和影响；需要改变现行使用限制／交易行为时交Human集中裁决。本稿与P2-03增补保持DRAFT，P2-EXIT未启动。
+N1-V唯一出口／暂停／HTTP禁重送、N2-V数值／真实DB、N2-C毛额待核、N3-V分页／核清／恢复及N4准确账户能力均保持未验证；RD-07／08／12、IRR-002～005和原SEC-04／04R／05／07／09／10／12责任不减。SEC-V由旧GNOME依赖替换为Java AES-256-GCM／随机nonce／AAD、权限ACL／安全路径、文件及目录持久化、文件与DB非原子接续、自动解锁及备份恢复，并保留配对／浏览器验证。已确认技术选择不代替实测；平台不能满足则准确范围失败关闭，需要改变使用限制或交易行为时交Human。r01历史Human PASS保持，仅r02凭据差异待独立审核；P2-EXIT尚待Human验收。
