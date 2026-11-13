@@ -1,5 +1,18 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 13:03:48Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
+
+## 当前 V2 P4 Human 文档验收记录
+
+- **正式决定与范围：**Human 已接受准确基线 `docs/replan@27dfd964de023fbedd0f595500406636d40c79c9` 上 P4 精简设计整合独立审核的 `PASS_WITH_NOTES`，正式批准 `P4_EXIT_HUMAN_PASS`。仅限 [OPERATIONS r01](V2.0/architecture/OPERATIONS.md)、[INTEGRATION-ACCEPTANCE r01](V2.0/quality/INTEGRATION-ACCEPTANCE.md)，以及 P4 七模块整链、架构／接口、资金与账户、安全／恢复、本地运维和 RD／IRR／PLAN 及既有固定未来测试的综合验收设计。本端记录 Human 已作出的决定，不重新编制或自称再次完成技术审核。
+- **两项已接受的非阻断 NOTE：**一是本地操作系统／文件系统、PostgreSQL、凭据文件持久化、备份恢复及资源性能尚未工程实测，所有原测试继续待执行；二是 HANDBOOK-PLAN 历史目录的 TEST-STRATEGY、FAILURE-CASES、INTEGRATION-ACCEPTANCE 三类职责已由现行唯一综合验收规格承担，[V2 README r29](V2.0/README.md)接续说明，不撤销测试责任、不补建旧文件。两项 NOTE 均已被 Human 接受，不阻止本阶段文档验收，不构成技术返工授权。
+- **现场与保护：**仓库 `/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用及 GitHub 实际 HEAD 均为上述验收基线。起点工作区／暂存区干净，无未跟踪／未推送成果，ahead/behind 0/0，仅当前 worktree，无进行中 Git 操作。本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`。两份 P4 原稿 Blob 分别保持 `0fc6f1be53b797fe2c9f4c71962006d1e15a3e4d`、`aaeae7aacf8bbd92b846c0b4b00d9f252e72812d`；其中 DRAFT／READY_FOR_INDEPENDENT_REVIEW 是历史编制状态，当前 Human 阶段验收由本段及 V2 README 记录。两稿全部正文、ID、r01、状态文字、测试及其他白名单外文件完整 Blob 不变，本 STATE 历史全文逐字保留。
+- **既有验收与工程待验：**P0、P1_EXIT_HUMAN_PASS、P2_EXIT_HUMAN_PASS、P3_01_HUMAN_PASS、P3_02_HUMAN_PASS、P3_03_HUMAN_PASS、P3_EXIT_HUMAN_PASS 及所有原修订保持。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验、RD-01～15、IRR-001～008、L15-01～03／L16-01～05、原 SIM／BKT／SHD／SEC及全部 P1／P2 固定测试、P4-I01～16、OPS-01～11继续开放，按原规格保持 NOT_EXECUTED／IMPLEMENTATION_UNVERIFIED。真实平台、数据库故障、恢复、资源及外部账户能力仍待证；文档 PASS 不等于工程 VERIFIED。
+- **本批执行与同步边界：**Human 明确授权 DOCS_ONLY / P4-HUMAN-ACCEPTANCE，仅在本 STATE 顶部记录并接续 V2 README r28→r29，无其他文件新增／修改／删除／移动。完成必要 Markdown／Git 静态检查、一次正常提交、安全核验后正常推送 `origin/docs/replan` 及准确新 SHA 两文全文回读，无需重复批准。只显式暂存两文；推送前重新 fetch 核实际远端，未知变化／分叉或推送拒绝时保护现场，不 reset／clean／stash／rebase／amend／强推或改写历史，不操作 main。实际检查、提交、推送和回读结果见 Git 与完成回执，不提前记同步完成，不为追写自身 SHA 再造提交；不运行 Java、SQL／迁移、PostgreSQL、浏览器、模拟引擎、真实行情或账户测试。
+- **最终停点：`P4_EXIT_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`。** P4 阶段文档设计已获 Human PASS；完成本次两文件验收记录、安全同步和全文回读后即停止，等待 ChatGPT 对 GitHub 实际状态独立只读核验，不需 Human 再次批准 P4。P5 未启动，`V2_DESIGN_BASELINE_CONFIRMED` 尚未批准；V3、代码开发、工程测试、真实账户／交易及 main 集成均未启动。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧“当前”、P4 候选待审及停点按历史读取，本次正式验收与执行边界以上节为准。
+
 记录时间：2026-11-13 12:47:13Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
 
 ## 当前 V2 P4 精简设计整合候选与独立审核停点
