@@ -427,3 +427,95 @@ BACKTEST相关写事务先列齐完整原幂等键并按实际映射advisory键�
 input正文可按本人确认删除，目录／manifest／来源／固定条件／全部attempt／正式判断及实际依据／订单成交费用／application与防重身份／控制未决及恢复证据保留。普通日志清理／重启不得影响这些对象；不新增正式结果删除入口。实体依赖的FK和读取查询不能要求已删body才能展示正式事实，不能dataset DELETE CASCADE到run或其他owner。
 
 未来D/I/A按 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 在真实PostgreSQL验证：一对一／复合FK及模拟身份判别、跨run拒绝、同键冲突／重复初始化、每事务提交前／后丢回执与迟到锁、新RC查证、块与manifest发布、引用／删除并发、100项清单完整发布、slot代次旧worker拒写、观察→application→ACK→checkpoint故障、终态与引用释放、删输入后正式证据。新增schema/encoding、约束／索引及读写版本兼容需未来Flyway前向迁移／旧数据兼容验证；不得自动改旧已验收记录或用内存DB代替真实事务结论。R1另执行BKT-T16.a～d的真实／模拟×自动／人工组合、错域／scope／真实引用及原来源冲突约束；R2沿BKT-T14.a～h、T03／T13验证四前提、精确确认、双原键迟到与异常原子终态／限定释放，真实发送／撤单／私有访问／凭据使用全0。全部NOT_EXECUTED。
+
+---
+
+<a id="p303-model"></a>
+## 14. P3-03 Shadow 物理映射与事务
+
+**增补 ID：V2-PERSISTENCE-P303｜修订：p303-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`。此前 P1／P2／P3-02 全部正文、修订与验收元数据逐字保持；本节定义 [SHADOW](../modules/SHADOW.md) 的独立场次，不创建第二账本、成交根、真实发撤资格或通用恢复平台。以下是物理设计，未编写或运行 SQL／迁移／数据库测试。
+
+### 14.1 场次、资格与必要证据
+
+沿原 PostgreSQL、无损 NUMERIC／十进制字符串、原时间单位与微秒、不可变正文／修订及owner私表规则。shadowRunId与businessRunId为同一UUID，只存一个businessRunId主键，API别名不得形成第二标识。`scope=(purpose=SHADOW,businessRunId)`；真实账户列不伪填虚拟账户号。
+
+| 物理对象／所有者 | 主键、字段与必要关系 | 唯一性／检查与读取 |
+| --- | --- | --- |
+| `shadow.operation` | operationId PK、kind/hashRevision/payloadHash、完整payload／expectedRevisions／target、knowledge/controlState、原result／子操作映射、requestedAt、relatedControlOperationIds | 全局原键唯一，同内容查回、异内容冲突；kind限定START/CONTROL/TERMINATE对应API全名；原target不可变。子键预存且UNIQUE，原run FK可延后同事务绑定；按未结状态和完成时间有界读 |
+| `shadow.run` | businessRunId PK、purpose=SHADOW、executionDomain=SIMULATED、startOperationId UNIQUE FK、conditionsRef、strategyScopeId/capitalScopeId各UNIQUE、initializationOperationId UNIQUE、initState、runRevision/controlRevision、autoMode/buyBlocked及原因、runState/availability、executionGeneration、executionAdmissionState、closureRevision/safetyEvidenceRevision、executionClosed、terminalResultRef | start与run双向归属同事务检查；PREPARING可无owner scope，T-INIT完成后两个scope及原初始化回执必须齐全且一对一；ACTIVE须init COMPLETE。终态必须executionClosed＋完整结果／回执，旧终态不可逆，不以UNRESOLVED作领域终态 |
+| `shadow.active_slot` | 固定单行PK `slotKey=LOCAL_SHADOW`、currentRunId UNIQUE FK、slotRevision、generation、原占用／释放operationRef | 数据库CHECK只许该常量，槽空闲currentRunId为null；占用、接管、释放均锁本行并CAS旧修订／归属。另在run对executionClosed=false建常量唯一部分索引，防无槽第二活动run；run非终态与槽一致由同事务约束触发器核验 |
+| `shadow.run_conditions` | businessRunId PK/FK，确认conditionsHash及完整正文、准确strategyId/versionId/versionNo/contentId/contentRevision/contentHash/checkRevision、model/program/component/precision/filterRevision、实际费率／tick／step／feeUnit、scheduleRevision/anchorAtUs/intervalUs、初始USDT／预算／组、inputPolicy／初始化范围／Market原引用 | 确认条件正文不可变；准备期versionId可待固定且绑定唯一fix子操作／原content；只有一次填实际versionId及其hash核验，T-INIT前须齐全。不得更新条件以修复旧场；固定内容长期保留，不只hash |
+| `shadow.control_event` | PK(businessRunId,controlRevision)、operationId FK、action/mode、requestedAt/requestedSeq、acceptedBoundarySeq、effectiveAt/effectiveSeq、前后mode/buyBlocked、完整目标manifest／逐原子操作和未决、resultHash | operation与action目标一致；请求≠生效，逐单结果沿原Trading引用；未核不以完成替代，终态不允许普通旧回执覆盖；按run/revision有界取 |
+| `shadow.processing_boundary` | PK(businessRunId,boundarySeq)、kind=INGRESS/SNAPSHOT/CONTROL/GAP/RECOVERY、executionGeneration、receiverEpoch、acceptedSeq/receivedAt/validatedAt、原处理序及knownThrough、实际区间／质量、Market内容／owner证据引用、roundId或controlRevision（适用时） | 边界序在run锁下单调可靠分配；SNAPSHOT唯一(run,roundId)，同scope复合FK到Strategy原round，控制同runFK；每次实际冻结A及封闭／缺口可核，不仅maxCursor。实际使用内容在原owner永久保留，不建全量行情仓库 |
+| `shadow.executor_epoch` | PK(businessRunId,generation)、原workerSession/process身份、claimOperationId、运行／退出状态、stopEvidence及完整引用、closureRevision、安全核查修订／原事务终结依据 | 与slot/run代次一致；所有写入口核原代次、executionAdmissionState/closureRevision及executionClosed，失效worker不能续租或借当前代次写。心跳／超时／generation单独不证已停 |
+| `shadow.run_result` | PK(businessRunId,resultRevision)、snapshotKind=CURRENT/TERMINAL、实际截止／观察范围／控制时段、conditions引用、Portfolio原快照及估值证据／有效性、Trading责任／Strategy最后可信状态、resultCompleteness/hasUnresolvedFacts/endReason、终止摘要完整正文／manifest | run.terminalResultRef复合FK绑定同run且TERMINAL；终态不可变，其他当前投影以原owner修订读取，不作恢复余额或第二application。摘要大正文分块键(run,resultRevision,ordinal)唯一，manifest/hash／块数完整后才发布 |
+
+slot行在未来迁移可靠创建；缺失、重复／不一致视完整性损坏，不能应用层临时认为空槽。slot与run的约束允许同事务先插run再占slot，在提交时核一致，禁止靠“没有查到行”跳排他；部分索引与槽共同保证双进程／窗口最多一个非封闭场。暂停、停买、停止、准备、恢复待核和终止处理中均executionClosed=false。所有正式证据FK禁止CASCADE删除；不提供删除run／结果入口。
+
+`executionAdmissionState`是独立持久准入状态：OPEN按autoMode／buyBlocked和其他保护处理；正常终止进入DRAINING，禁全部新策略／人工请求但允许已成事实交付及原余量撤核；原终止意图下受控收口可在证旧worker／子操作及原事务结束后原子SEALED、推进closureRevision并保存安全证据，禁止所有观察／A/C／候选／经济交付／控制回调／自动接管。SEALED时executionClosed仍false且占槽，仅允许原结果只读核查和最终准确终态发布；终态事务才设executionClosed=true及释放。常规短断连、资源等待或保存未知不自动SEALED，不能丢弃可恢复场。新普通控制不能逆转SEALED，终态与无效果收口的专用事务按准确原意图核证执行，不以后台换代次绕过。
+
+Strategy原evaluation_attempt/round/evidence/decision/state_change/candidate、Trading原intent/request/order/observation/fill/fee/delivery和Portfolio原经济表仍唯一；run_result只保存原查询快照及引用。control目标和证据依赖用有界manifest／稳定ID读取，不把完整正文藏在临时日志或丢弃后仍报完成。源接收记录为Market证据，原每单模拟观察判定仍在Trading，Shadow边界不维护第二执行判定。
+
+### 14.2 对 P3-02 executionDomain 的合法增量
+
+§13.2“本节SIMULATED必须BACKTEST”描述 P3-02 当批实现范围，既有BACKTEST约束与验收不变。本节从共同物理模型增量加入独立 **SIMULATED＋SHADOW** 分支，替实现层的总判别列出以下完整谓词；不得把旧局部范围硬编码成所有模拟永远只能BACKTEST，也不把SIMULATED放入原sourceKind。
+
+| 合法领域／用途 | 可信运行与身份依据 | 保持／禁止 |
+| --- | --- | --- |
+| REAL＋原真实用途 | 原账户／环境、原策略／真实运行、原交易所事实身份与原N1/N2/N3约束 | 所有P2真实唯一性、外部原生事实分支不变；禁止引用模拟run/capitalScope或以模拟终止解除真实责任 |
+| SIMULATED＋BACKTEST | `backtest.run`原businessRunId及原attempt／scope／capitalScope，沿§13.2 | 原历史钟、fillRoot、sourceKind与原约束完整保留；不强制关联shadow.run／active_slot |
+| SIMULATED＋SHADOW | 本节`shadow.run`原businessRunId、固定条件、Strategy scope／Portfolio capitalScope及准入状态／代次上下文 | 原实际接收／处理businessAt；真实account/credential/clientOrderId/交易所orderId/tradeId均空，无真实claim/permit；禁止关联backtest.run或别场 |
+
+原`trading.intent/request/order`及`portfolio.capital_scope`根实体不可变NOT NULL executionDomain保持；purpose与businessRunId完整非空、合法组合CHECK。为落实按用途FK，为这些根增补可空 `backtestRunId/shadowRunId` 判别关联列，精确定义两条独立外键：`(purpose,backtestRunId) → backtest.run(purpose,businessRunId)`、`(purpose,shadowRunId) → shadow.run(purpose,businessRunId)`，两个目标各有对应UNIQUE键。CHECK要求SIMULATED/BACKTEST时backtestRunId非空且等于businessRunId、shadowRunId为空；SIMULATED/SHADOW时shadowRunId非空且等于businessRunId、backtestRunId为空；REAL时两列均空。外键MATCH SIMPLE只跳过不适用的空分支，适用分支由CHECK强制非空，不能以NULL逃逸或同时归两用途。run与owner scope的初始化循环FK可DEFERRABLE INITIALLY DEFERRED，但S-INIT提交时必须完整配对。新增列及约束为未来前向迁移设计，不在本批修改既有数据库或正文。
+
+request→intent、order→request、simulation_order_detail／simulation_observation→原order，以及reservation/application/share/basis到原capital_scope保持非空完整(scope,executionDomain,id)关系；需要的目标UNIQUE键／复合FK沿§13.2扩充SHADOW用途，不减少REAL原身份唯一性。自动来源仍有准确COMMITTED candidate/round/decision/version，人工仍有manualOperation；两来源互斥与UNIQUE(scope,candidateId)／UNIQUE(scope,manualOperationId)保持，错来源不能因域合法而放行。
+
+fill从原order／observation完整关联取得唯一域及用途，fee/fact_revision/delivery沿原fill继承；经济application仍唯一(scope,fillRoot)，sourceRevision／allocationRevision及target−applied不变。Shadow使用原`trading.simulation_order_detail`与`simulation_observation`；fillRoot仍由(scope,simOrderId,observationId)唯一确定，不另造shadow.fill或shadow.cash表。`businessAt`按用途分支：BACKTEST固定历史生效边界保持，SHADOW存原实际合法处理生效时刻＋processingSeq。不同用途不得互用时钟；重复回读／ACK不改值。
+
+后端从可信入口／owner公开接口核完整domain＋purpose＋run引用，模拟参数拒真实身份／私有凭据和跨scope对象；所有模拟写都经过各自run上下文，不回退真实门。未来兼容性验证须分别插入合法REAL、BACKTEST、SHADOW及自动／人工组合，并负测两个模拟引用同时有值／都空／不等run／错purpose、空值逃逸、跨域FK和旧BACKTEST数据读取；旧REAL／BACKTEST正确记录不能因SHADOW扩展失效，真实发撤／私有调用始终0。
+
+### 14.3 锁序、原子边界与实际顺序
+
+SHADOW生效事务先收齐本次原operation、子操作、候选接纳、原application等完整幂等根，映射并去重后按实际advisory键排序取得；继而 **shadow.active_slot（涉资格时）→shadow.run→原Strategy scope/catalog/version/round→Trading request/order/fill/fee/delivery→Portfolio capitalScope/group/cycle/reservation/share/basis/application/risk**。每层稳定ID排序，只取需要的层；需要较前层锁必须可靠回滚未提交工作后重收集合，禁止持后层锁反取run／slot／原操作。纯P1/P2事务和Backtest原锁序不变，Shadow不取历史worker_slot、数据集或REAL_WRITE_INTERLOCK／真实permit。
+
+全链包含Shadow人工薄入口、控制／取消、原事实交付／ACK、轮A/C、内部恢复：由可信运行入口在owner前取得run序列化／代次／准入状态及closureRevision上下文，owner公开服务消费同事务已验证上下文，不反向依赖Shadow私仓、不REQUIRES_NEW躲过fence。不以无锁布尔proof替代原事务核验。旧执行者纯计算可在锁外，提交必须重核当前generation、executionAdmissionState/closureRevision、executionClosed、原控制和不可变条件；SEALED拒业务效果及接管，DRAINING只许已确认范围收尾。正常终态后只读，异常终态亦禁止自动经济补修；之前所有仍可提交的原事务须在终态前排除。
+
+Market源锁、网络等待和大计算在业务写锁之外；取入的不可变内容按实际接收／核验序进入当前run序列。正式A先在锁外同一REPEATABLE READ只读快照（或等价共同快照令牌）经公开API采集执行／经济／Strategy事实与固定Market内容；再按run→Strategy scope取得写锁，核全部源修订、当前接收／处理边界及控制未变，变化则回滚重采，不能拼新旧视图。核合后同事务固定原A及SNAPSHOT boundary，不持业务写锁取Market源锁、网络或大窗口；锁前快照未经此重核不能直接发布。策略纯B计算不阻长事务，C和候选交接仍核原轮／代次。多个合法旧单沿SIM稳定原订单身份顺序；同边界无法证控制先后固定旧合法观察先、控制后，receivedAt本身不排序授权。
+
+| 事务／步骤 | 同一可靠保存边界 | 未明与限制 |
+| --- | --- | --- |
+| S-REGISTER | 原START操作与完整条件／确认、预存固定与初始化子键、PREPARING run、LOCAL_SHADOW占用及slotRevision | 所有前提锁下重核，竞争另一场409；COMMIT未知先查原operation及槽，不能换run初始化 |
+| S-FIX | 独立Strategy子操作，原operation→catalog/draft锁下固定准确SavedContent／原versionNo并保存回执；run准备只记录返回关联 | 不持catalog回取run；终止收口须先锁核该子操作已结束或可靠无效果封闭。成功版本保留，不解冻、发新号或改原内容 |
+| S-INIT | 原init键→slot/run→Strategy／Portfolio原锁，核准确固定版本／条件／未终止；同事务创建原Strategy scope/currentVersion、Portfolio独立USDT／组／空仓及初始化回执、run同scope关联／init COMPLETE | 没有第二本金；半边视损坏；PREPARING不发布候选，init成功本身不是已激活，父start仍可PROCESSING |
+| S-ACTIVATE／TAKEOVER | slot/run排他核原初始化／活动轮／事实／控制及旧epoch停止／事务封闭；首次ACTIVATE仅PREPARING＋init COMPLETE＋OPEN→ACTIVE并存原start成功回执；普通接管仅ACTIVE＋OPEN保持原mode，登记新epoch／generation／恢复记录；TERMINATING＋DRAINING只接管原终止收尾，保持该状态，SEALED／终态禁接管 | 同场接管不新建run；主动PAUSED／STOPPED／buyBlocked保持。无当前输入可WAITING_INPUT，无资源WAITING_RESOURCE，不能补旧计划点 |
+| S-ORDER | 原候选或人工operation→run→必要Strategy scope/catalog/round→Trading→Portfolio；自动来源经Strategy公开能力同锁核原COMMITTED及当前候选／managementState资格，按SIM共同原子集保存request/order/S/首目标/条件及reservation | 没有可靠建单不撮合；不取真实门或真实身份，当前mode／保护再次核验 |
+| S-OBS | run序列化核接收／核验／边界／控制，原每单观察判定及前后余量、实际businessAt／序；有成交时同存原fill/fee与delivery待交责任 | 观察游标不先行，原目标重复只查原结果；缺失／失效／迟到单独保留，不因恢复补历史成交 |
+| S-ECON／S-ACK | 原run上下文＋Portfolio application及完整经济效果同事务；后续独立run→Trading事务核原application结果hash记ACK | 不在P后层首次回取T锁；APPLIED响应丢失只补原ACK，不产生新delta；终态封闭前核这些原事务 |
+| S-ROUND-A／C | A固定原一致输入＋SNAPSHOT boundary；C沿原完整subject、stateChange、候选及COMMITTED原子集，分别核run代次 | HOLD／UNKNOWN同样有边界；PREPARED无候选，原A不因C失败消失；原未知先核C，禁止二次推进 |
+| S-CONTROL | 原控制、slot（必要时）／run及owner锁下可靠登记实际拦截／前后模式、accepted/effective边界、完整目标manifest与稳定子键 | 接收≠生效；先拦新请求再有界枚举所有旧责任，停止只撤规定范围。逐子结果可多事务，父未完成仍占槽 |
+| S-RESUME | 核原停止／暂停已收口、原轮／事实／固定版本、当前输入及本人准确确认，原子保存恢复效果／回执／控制代次 | 只恢复原场，buyBlocked与其他保护不顺带解除，不重建旧订单／计数／H |
+| S-NORMAL-TERMINAL | 收齐所有相关原操作／子键排他→slot/run→owner；核准备与旧执行路径封闭、全部余量／未明请求／费用与应用ACK收口、未卖仓快照及准确结果完整保存（无有效估值明确受限，不伪造估值）；同事务TERMINATED＋executionClosed＋回执＋本槽CAS释放 | 不强平、不清尾量／组；任未知不发布正常终态。COMMIT未知查完整原子集合；不得只见槽空就报告成功 |
+| S-START-FAIL | 核原固定／初始化子操作及迟到路径，只有可证未初始化经济／策略运行效果，才能同事务FAILED/START_FAILED_NO_EFFECT、原因／回执、executionClosed及本槽释放 | 成功固定制品保留；已初始化或结果未知不走此分支，沿原场正常／受损终止 |
+
+每个生效提交后回执与效果须可对应；跨步骤可持久处理中，不用一个外层长事务覆盖行情获取和全部收尾。COMMIT结果未知时先取与原写相同排他、等待迟到原事务终结，再以**新READ COMMITTED**核原键／效果／回执；锁前SELECT、旧RR或普通404不能证未执行。查无还须可信原处理已经结束和封迟到原路径的可靠无效果终结，才可解除相应限制；仍在合法排队原请求不能被查询超时取消。
+
+<a id="p303-terminal"></a>
+### 14.4 受损异常终态与仅本场资格释放
+
+沿SIMULATION四前提和SHADOW §6.3，在原TERMINATE显式异常模式内完成，不复用backtest业务身份。异常T2及相关普通终止／控制T1、启动／固定／初始化子键必须预先收齐并按原advisory键排序，继而slot→run→必要owner；遗漏前层键先可靠回滚重收。锁后新RC核正常终态、原事务、worker停止、禁止推进与准确影响；旧正常终态不改异常，旧T1仍可迟到提交则保持保护。
+
+停止／封路证据存原epoch及run安全修订，由已登记原终止意图下的普通终止／受控故障收口形成；GET绝不写这些证明。异常提交前须取得真正退出／join或原进程退出及事务终结证明，未具备则423并保留原限制，不以接受不完整代替停止。准备子操作也须终结且封迟到固定／初始化，不能仅关闭主调度器。异常确认前必须已有原run.executionAdmissionState=SEALED和准确closureRevision；所有后续入口拒业务推进／自动接管，仅允许查询与准确终态发布，不从新slot持有人借许可。
+
+完整影响确认绑定target、run/control/slot/generation/closure/safety/owner修订、旧控制集合、已知／未知／损坏对象、完整保留资产和责任、拟释放本槽。PREPARING异常目标另含initState和initializationOperationId；尚未创建或身份未证的scope允许null且附NOT_CREATED_PROVEN／IDENTITY_UNPROVEN与原已知引用，不能伪造FK对象或省未知责任；ACTIVE及可证init COMPLETE仍强制双scope一致。原初始化效果未知不要求先修复经济，但其原事务及迟到路径必须已终结／封闭。后端重算，变化409 IMPACT_CHANGED；本人接受不完整不能代替执行已停或可靠保存。摘要已经变化的拒绝结果可靠保存后，本人才可基于新预览确认新的明确意图并关联原操作；原请求结果仍未知时只核原键，不能自动换键或后台改原确认hash。
+
+满足四前提后，同一事务原子发布：完整终止／未知摘要（分块正文已齐、manifest核合且全部受保护）、固定未卖仓／不完整结果、准确本人确认和原停止／封闭证据、run FAILED/endReason=DAMAGED_ABNORMAL_TERMINATION/executionClosed=true、原T2成功回执、T1等关联结果，以及以currentRunId=本run＋原generation／slotRevision条件释放LOCAL_SHADOW。slotRevision推进，旧generation永久失效；不得释放别场或他用途资源。
+
+T2操作为KNOWN/COMPLETED，结果INCOMPLETE且hasUnresolvedFacts按摘要实际值；T1若未普通完成，记录normalTerminationCompleted=false及T2关联，保原kind/mode/payload／事实。不伪造轮ABORTED、order已撤、application成功或零余额以凑终态。释放只涉及本槽活动资格；Portfolio资金／预占／持仓／成本／尾量／组责任、Trading订单／费用和未核对象原样保留，不转移、不删证据，旧run不自动恢复或补修经济。
+
+COMMIT未知核原T2及整组发布／slot原归属变化，仍未证时展示原资格待核；如果新场已合法取得槽，原T2回读只返回旧release结果，不再对当前槽执行释放。半份摘要、终态缺回执或槽／run不一致均视损坏保护，不补写第二释放。旧执行者迟到、旧控制ACK或原观察投递在任何owner入口都因原run closure被拒，不能影响新场。
+
+### 14.5 留存与工程待验
+
+Shadow原启动／控制、固定版本和模型、正式轮实际输入／决策、观察／成交费／经济应用、原目标与处理边界、未核责任、终态摘要及防重身份可靠保留；两类临时日志、实时缓存和可重建指标不承担恢复权威。输入另存／删除沿Backtest原流程，正式证据不能FK可删正文块后被连带删去；不可重现如实说明。无Shadow正式结果删除、虚拟资金转实盘或新账本入口。
+
+未来D/I/A沿SHD-T01～20验证单行与部分唯一约束、启动全部逐事务失败点、双进程并发、不同用途／来源组合、复合FK空值负例、原businessAt与跨日、每目标一次应用、控制原集合／迟到封闭、四条件缺一／全齐、分块摘要原子发布、原T1/T2竞态、终态旧请求对新槽零影响以及日志清空后的正式恢复；迁移以真实PostgreSQL／Flyway前向兼容验证，禁止用内存DB或文档检查替代。所有 NOT_EXECUTED，原P1/P2/P3-02工程待验继续开放。

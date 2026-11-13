@@ -1,6 +1,6 @@
 # V2 开发手册编制入口
 
-导航修订：r24。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
+导航修订：r25。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
 
 ## 当前阶段总览
 
@@ -9,7 +9,7 @@
 | P0 | 目录、覆盖、技术继承与防返工计划 | 已获 Human 文档验收 |
 | P1 | 通用架构、行情与正式判断合同 | 文档设计已验收，`P1_EXIT_HUMAN_PASS` |
 | P2 | 交易、经济、账户、安全及可靠保存／恢复 | 文档设计已验收，`P2_EXIT_HUMAN_PASS` |
-| P3 | 完整共同模拟、Backtest、Shadow及必要跨层设计 | P3-01 SIMULATION r01 已获 Human 文档验收；P3-02 Backtest r02 及跨层 p302-r02 已获 Human 文档验收，`P3_02_HUMAN_PASS`；P3-03／P3-EXIT 未启动 |
+| P3 | 完整共同模拟、Backtest、Shadow及必要跨层设计 | P3-01 SIMULATION r01 已获 Human 文档验收；P3-02 Backtest r02 及跨层 p302-r02 已获 Human 文档验收，`P3_02_HUMAN_PASS`；P3-03 Shadow r01 及四份 p303-r01 候选已编制，等待独立审核；P3-EXIT 未启动 |
 | P4 | 必要跨模块、安全及运维／测试设计整合 | 尚未启动 |
 | P5 | V2整体设计基线收口 | 尚未启动 |
 
@@ -22,10 +22,10 @@
 | 规格 | 查找内容 |
 | --- | --- |
 | [SYSTEM](architecture/SYSTEM.md#overview) | 七模块、单体运行、通信及故障边界；[依赖与权威](architecture/SYSTEM.md#modules)、[后续交接](architecture/SYSTEM.md#handoff)、[架构验收设计](architecture/SYSTEM.md#acceptance) |
-| [API](architecture/API.md#overview) | REST／SSE、查询与分页；[P2-02 增补](architecture/API.md#p202-api)、[P2-03／凭据增补](architecture/API.md#p203-api)；[P3-02 Backtest 已验收](architecture/API.md#p302-api) |
-| [FRONTEND](architecture/FRONTEND.md#overview) | 页面、表单、状态与反馈；[P2-02 增补](architecture/FRONTEND.md#p202-frontend)、[P2-03／凭据增补](architecture/FRONTEND.md#p203-frontend)；[P3-02 Backtest 已验收](architecture/FRONTEND.md#p302-frontend) |
-| [PERSISTENCE](architecture/PERSISTENCE.md#overview) | 数据模型、唯一约束、事务及锁序；[P2-02 增补](architecture/PERSISTENCE.md#p202-model)、[P2-03／凭据增补](architecture/PERSISTENCE.md#p203-model)；[P3-02 Backtest 已验收](architecture/PERSISTENCE.md#p302-model) |
-| [RECOVERY](architecture/RECOVERY.md#overview) | 来源恢复、原操作核查与故障矩阵；[P2-02 增补](architecture/RECOVERY.md#p202-recovery)、[P2-03／凭据增补](architecture/RECOVERY.md#p203-recovery)；[P3-02 Backtest 已验收](architecture/RECOVERY.md#p302-recovery) |
+| [API](architecture/API.md#overview) | REST／SSE、查询与分页；[P2-02 增补](architecture/API.md#p202-api)、[P2-03／凭据增补](architecture/API.md#p203-api)；[P3-02 Backtest 已验收](architecture/API.md#p302-api)；[P3-03 Shadow 候选](architecture/API.md#p303-api) |
+| [FRONTEND](architecture/FRONTEND.md#overview) | 页面、表单、状态与反馈；[P2-02 增补](architecture/FRONTEND.md#p202-frontend)、[P2-03／凭据增补](architecture/FRONTEND.md#p203-frontend)；[P3-02 Backtest 已验收](architecture/FRONTEND.md#p302-frontend)；[P3-03 Shadow 候选](architecture/FRONTEND.md#p303-frontend) |
+| [PERSISTENCE](architecture/PERSISTENCE.md#overview) | 数据模型、唯一约束、事务及锁序；[P2-02 增补](architecture/PERSISTENCE.md#p202-model)、[P2-03／凭据增补](architecture/PERSISTENCE.md#p203-model)；[P3-02 Backtest 已验收](architecture/PERSISTENCE.md#p302-model)；[P3-03 Shadow 候选](architecture/PERSISTENCE.md#p303-model) |
+| [RECOVERY](architecture/RECOVERY.md#overview) | 来源恢复、原操作核查与故障矩阵；[P2-02 增补](architecture/RECOVERY.md#p202-recovery)、[P2-03／凭据增补](architecture/RECOVERY.md#p203-recovery)；[P3-02 Backtest 已验收](architecture/RECOVERY.md#p302-recovery)；[P3-03 Shadow 候选](architecture/RECOVERY.md#p303-recovery) |
 | [SECURITY r02](architecture/SECURITY.md#secrets) | 本地凭据、自动解锁及安全合同；保留已确认的 AES-256-GCM／同机主密钥、96 位随机 nonce、无永久台账方案 |
 
 ### contracts/：共同合同
@@ -47,8 +47,9 @@
 | [Trading r01](modules/TRADING.md#overview) | 原意图／请求、唯一发送交接、委托、成交费用及持久交付 |
 | [Account r01／credential-r02](modules/ACCOUNT.md#overview) | 身份、外部观察、覆盖、核清、恢复及凭据引用／故障 |
 | [Backtest r02 已验收](modules/BACKTEST.md#overview) | BKT-01～07：[数据集](modules/BACKTEST.md#datasets)、[单次执行](modules/BACKTEST.md#execution)、[结果](modules/BACKTEST.md#results)、[参数](modules/BACKTEST.md#parameters)、[滚动／公平](modules/BACKTEST.md#rolling)、[任务恢复](modules/BACKTEST.md#tasks)、[未来验收](modules/BACKTEST.md#acceptance) |
+| [Shadow r01 候选](modules/SHADOW.md#overview) | SHD-01～06：[启动与唯一资格](modules/SHADOW.md#start)、[实时判断／观察](modules/SHADOW.md#observe)、[模拟经济](modules/SHADOW.md#execution)、[四类控制](modules/SHADOW.md#controls)、[恢复／固定版本](modules/SHADOW.md#recovery)、[异常终止](modules/SHADOW.md#abnormal-termination)、[结果历史](modules/SHADOW.md#results)、[未来验收](modules/SHADOW.md#acceptance) |
 
-P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PASS`：Human 已接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，仅批准文档设计；30 项未来测试设计未执行，尚未工程 VERIFIED。P3-02 首轮独立审核为 REWORK_REQUIRED；[BACKTEST r02](modules/BACKTEST.md) 及四份跨层 p302-r02 已针对 R1 执行领域／意图来源、R2 受损异常终止作定向修订；Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准 `P3_02_HUMAN_PASS`，状态为 `CONFIRMED`，仅限文档技术设计；原 16 组及 R1/R2 补充的 12 个子场景均未执行。P3-03 Shadow 正式模块和 P3-EXIT 整体审核均未启动，Shadow 文件未创建，后续仍须另获明确授权。
+P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PASS`：Human 已接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，仅批准文档设计；30 项未来测试设计未执行，尚未工程 VERIFIED。P3-02 首轮独立审核为 REWORK_REQUIRED；[BACKTEST r02](modules/BACKTEST.md) 及四份跨层 p302-r02 已针对 R1 执行领域／意图来源、R2 受损异常终止作定向修订；Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准 `P3_02_HUMAN_PASS`，状态为 `CONFIRMED`，仅限文档技术设计；原 16 组及 R1/R2 补充的 12 个子场景均未执行。P3-03 [Shadow r01](modules/SHADOW.md) 与四份跨层 p303-r01 已编制为 `DRAFT / READY_FOR_INDEPENDENT_REVIEW`，停于 `P3_03_READY_FOR_INDEPENDENT_REVIEW`，等待准确远端 HEAD 的独立审核，尚未 Human PASS；20组 Shadow 专属未来场景全部 NOT_EXECUTED。P3-EXIT 整体审核、P4／P5、V3、代码开发及工程测试均未启动，后续仍须另获明确授权。
 
 ## 编制计划与后续阶段
 

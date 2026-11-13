@@ -447,3 +447,91 @@ run结果中 initialCapital/principalCash/retainedProfit/realizedPnL/unrealizedC
 新增Backtest目录、候选、窗口、run、结果／证据页默认及上限100条，原operation列表20条；这些只是待测传输初值，不是总对象上限，原owner路径保持原分页约定。返回items/nextCursor/hasMore/snapshotId/resourceRevision/asOfUs，cursor绑定资源、scope、过滤／排序／页长、input/plan/result修订及最后稳定键。候选按ordinal＋ID、窗口按ordinal＋ID、attempt按序号＋ID；固定结果使用高水位，可变列表revision快照失效回首页，不长持DB事务。内容／manifest按有界块，无法满足预算明确RESOURCE_LIMIT，不悄截断完整内容。
 
 SSE沿既有128条／256KiB初值及退避，重连只读校准当前态；普通显示5秒等设置不续原操作观察。原操作只读观察仍最多60秒／5次（即时首查及前次结束后5/10/15/20秒），后台／离页／离线／终态／预算到限停止，遵守Retry-After，不自动续轮。未来验证以 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 的 I/D/E/A 落点覆盖准确DTO、过期预览、未知／副本准备、GET写入与下载为0、有限分页及恢复；全部NOT_EXECUTED。
+
+---
+
+<a id="p303-api"></a>
+## 13. P3-03 Shadow 接口增补
+
+**增补 ID：V2-API-P303｜修订：p303-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 编制基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`。本节之前的 P1／P2／P3-02 正文、元数据及 CONFIRMED 保持；本节仅承接 [SHADOW r01](../modules/SHADOW.md)，不改变实盘或 Backtest 路径。所有设计测试 NOT_EXECUTED。
+
+### 13.1 原命令、固定条件与启动
+
+以下相对路径前缀为 `/api/v2/shadow`。`shadowRunId=businessRunId` 为同一稳定 UUID，服务端解析 `purpose=SHADOW/executionDomain=SIMULATED`、Strategy scopeId、Portfolio capitalScopeId；scope 由可信原运行确定，客户端不能选择 REAL、传真实 accountRef/credentialRef/clientOrderId／交易所身份或跨场对象。入口在访问任何私有适配器前拒绝这些字段；同源本人会话／CSRF 沿原安全合同。
+
+新写信封为 `operationId,operationKind,hashRevision=p303-command-json-r01,payloadHash,expectedRevisions,payload`。规范化字节及 SHA-256 算法沿 §4，投影仍为 operationKind／targetRefs／payload；准确路径目标、mode、源与关键修订、preview／impact、本人确认均入 hash。原操作先查，同键同内容返回原结果，换 kind／target／mode／内容 409 OPERATION_KEY_CONFLICT，不因 expectedRevisions 已过期否认原成功。未知只能查原操作，不换新身份重试；显式新的异常意图另见 §13.3。
+
+| DTO／字段 | 精确内容与合法性 |
+| --- | --- |
+| 通用类型 | ID 为 UUID／不透明字符串；revision／序号／epochMicros 为十进制整数字符串；金额、数量、价格、费率无损十进制字符串，ratio 沿原 exact-ratio-r01；不得用 JS Number 承载经济值 |
+| ShadowStartConditions | strategyRef={strategyId,versionNo,versionId?,draftId?,contentId,contentRevision,contentHash,checkRevision}，FIXED／合法已保存 DRAFT 二选一；purpose 必须 SHADOW，原 managementState 生效，不静默启用；initialCapitalUsdt>0、budgetUsdt>0、targetGroupCount 正整数，交 Portfolio 原合法性检查 |
+| 固定模型／输入／计划 | modelRevision/programRevision/componentRevision、buyFeePercent/sellFeePercent 必填且各0～5、precisionRevision/filterRevision与实际tick/step/feeUnit／适用过滤器；schedule={scheduleRevision,anchorAtUs,intervalUs>0}，仅 interval 默认15000000；inputPolicy含symbol=BTCUSDT、timeframe=15m、source/细粒度能力／初始化起点、已有Market需求引用及修订，不强制UTC相位 |
+| 启动预览 | previewId/impactHash、完整条件hash、源自动固定影响、validationIssues[{path,code,reason,affectedObjects}]、Market能力／覆盖／样本不足、Portfolio条件、activeSlot归属与revision、资源限制及明确零费假设。preview只读，不固定稿／占槽／发本金 |
+| SHADOW_START | 完整conditions、previewId/impactHash、explicitConfirmation=true；expectedRevisions列sourceDraft/strategyCatalog/content/check、slotRevision、inputPolicy及模型／条件依据修订；不存在的runRevision可null，不能省略现存依赖。后端分配原run及固定／初始化子操作ID并持久关联 |
+| 运行摘要 ShadowRunRead | 原start及子operation、runRevision/controlRevision/executionGeneration、executionAdmissionState/closureRevision、slot占用、固定conditions/actualStrategyRef、runState/autoMode/buyBlocked/availability/reasons、knowledgeState、原未决对象、实际边界与状态、terminalResultRef；字段含义沿 SHADOW §2.3 |
+| ShadowControl | action、previewId/impactHash、explicitConfirmation、expectedRevisions（run/control/slot/执行代次、Strategy状态及实际Trading／Portfolio事实修订）；target及准确受影响集合hash，保护性控制的写时边界见下文 |
+| 原操作结果 | operationId/kind/target/payloadHash、knowledgeState、controlState/effectiveAtUs/effectiveSeq、resultRefs／原子操作、pendingObjects/reasons、releasedActiveSlot及其原revision；原操作与经济事实未知分别表达 |
+
+`POST /start-previews` 只读已有内容，缺失当前 Market 数据时给原 Market 准备入口／demandRef，不隐式发网络请求；原有显式准备完成后重新预览。预览可短期缓存完整投影但不占资源，不长持事务；失效 409/410 重看。确认时仍锁下重算影响；同机资源不足，尚未受理可429，已可靠受理则202／GET200＋WAITING_RESOURCE，不能以新键再启动。
+
+内部公开 `StrategyCatalog.fixForShadowStart`，kind=`SHADOW_START_FIX`，只接受可信 SHADOW_START 准备上下文、预存子operationId/hash、准确strategy/draft/content/check及expectedDraftRevision。原operation→catalog/draft锁下核合法SHADOW保存稿、原号及来源；同事务自动固定为原versionNo的Version、释放源DRAFT名额、保存原回执。已固定同来源查回原准确version，异内容冲突；不创建副本、不发新号、不启用档案、不登记pendingApplication，不开放浏览器freeze路径，也不调用BACKTEST_START_FIX。固定步骤独立于初始化，不能持catalog再回取Shadow锁；成功制品保留，原准备即使失败也不解冻。`actualStrategyRef`返回strategyId/versionId/versionNo/contentId/contentRevision/contentHash。
+
+| 方法／路径 | kind或请求 | 可靠结果与禁止行为 |
+| --- | --- | --- |
+| POST `/start-previews` | ShadowStartConditions | 200只读影响／issues／当前占用；不是已通过启动 |
+| POST `/runs` | SHADOW_START＋信封 | 原启动／PREPARING场次／占槽可靠登记才202；固定、初始化与激活可靠完成返回200及原run，可仍WAITING_INPUT；首次不以201暗示已运行。未知503带原operation；同键查原ID |
+| GET `/current` | 无写参数 | 200＋activeRun或null、slotRevision、占用原因／原操作；null不证明未知启动未执行 |
+| GET `/runs`；GET `/runs/{shadowRunId}` | 按status、时间等过滤 | 当前／历史详情、条件、控制、未核及只读异常影响；不恢复、补账或订阅行情 |
+| POST `/runs/{shadowRunId}/control-previews` | action及expectedRevisions | 完整只读影响、保留订单／旧买仍可成、需要撤核对象和恢复限制，不执行控制 |
+| POST `/runs/{shadowRunId}/controls` | SHADOW_CONTROL＋ShadowControl | action限下表；202可靠受理，200原已证结果；成功含义按动作，不统称全部停止 |
+| POST `/runs/{shadowRunId}/termination-previews` | mode=NORMAL或ABNORMAL_TERMINATION、准确目标修订 | 普通全余量收口或异常完整影响；只读，不为生成证明停止执行者 |
+| POST `/runs/{shadowRunId}/terminations` | SHADOW_TERMINATE＋显式mode、准确预览确认／信封 | 202处理中，正常终态／异常终态可靠保存后200；不借 `/backtest/runs/...` 或通用resolve |
+| GET `/operations/{operationId}`；GET `/operations` | 准确原操作／近期过滤 | 只读原结果与稳定关联；进行中／未知持续可查，终态至少30天可发现，幂等身份仍按恢复需要保留 |
+
+### 13.2 控制矩阵、人工与有界查询
+
+| action与合法前态 | 作用及200成功含义 | 明确禁止结果 |
+| --- | --- | --- |
+| STOP_BUY：ACTIVE任意模式 | 本场buyBlocked本人原因可靠生效；不改自动模式 | 自动撤全部买单、宣称旧买不再成交 |
+| RESUME_BUY：ACTIVE且本人停买 | 仅解除所确认本人停买原因，其他保护仍有效 | 顺带恢复暂停／停止、解除未知保护 |
+| PAUSE_EVALUATION：ACTIVE/RUNNING | PAUSED，封新正式判断／自动请求及旧未接纳候选，原轮已按合同核收口 | 取消全部旧单、虚构暂停判断／峰值 |
+| RESUME_EVALUATION：ACTIVE/PAUSED | 核清摘要后RUNNING，原buyBlocked保留 | 补过去轮或改版 |
+| STOP_AND_SETTLE：ACTIVE/RUNNING或PAUSED | 先STOPPED；自动管理正常零成交有效订单撤核及原未知接收核查完成才COMPLETED | 撤所有人工／既有部分有效余量、释放活动资格 |
+| RESUME_RUN：ACTIVE/STOPPED且停止收尾完成 | 原场当前边界恢复RUNNING，保buyBlocked与其他保护 | 重新发本金、重建已撤单、静默恢复买入 |
+| SHADOW_TERMINATE NORMAL：PREPARING／ACTIVE | TERMINATING先封所有新请求，全部余量／已成事实核清且终态／资格释放可靠才COMPLETED | 人工新卖、强平、未核先释放、原终态恢复 |
+
+同键先回原结果。已同态的新控制仅可有证返回ALREADY_EFFECTIVE；新动作违反前态409 INVALID_CONTROL_STATE。TERMINATING原操作继续查询／后台核原结果，其他原未决控制必须关联而非覆盖。保护／恢复依据不满足423，恢复类不能清除独立原因。
+
+保护性停买／暂停／停止／普通终止的预览固定**动作语义和原场**：确认后先在原锁内重核并原子建立拦截边界，再由该边界完整枚举原责任，逐单可靠收口；确认前若相关修订已变且影响不同返回409 IMPACT_CHANGED，不沿旧列表盲撤。已受理后原单正常成交或核出原在途订单属已确认语义，保存更新后的实际结果，不要求逐单再确认，不改变控制为新意图。恢复与人工命令必须严格核最新数量／经济影响；异常终止要求完整摘要修订完全匹配。
+
+人工卖出及原模拟订单控制由Shadow提供四个薄HTTP入口：POST `/api/v2/shadow/runs/{shadowRunId}/manual-settlements/preview`、`/manual-settlements`、`/cancellations/preview`、`/cancellations`（后三者同一run前缀）。复用Trading原公开模拟服务与DTO，携完整SHADOW scope及原share/orderRef、quantity/limitPrice、previewHash／expectedRevisions／本人确认；预览只读，正式人工接纳原链可靠后201、取消可靠受理后202。由Shadow协调先取得run及必要Strategy层，再Trading／Portfolio，消费同事务控制／代次／准入及closureRevision上下文；Trading不反向调用Shadow，不增依赖环。原Trading通用写HTTP对SHADOW返回409 USE_SHADOW_ENTRY，不可绕过；原只读查询仍可按scope访问。原Trading operationKind与p202信封保留，原回执在Trading查询，Shadow evidence给原链接，不另造第二委托／取消操作。低价提醒与必要本人确认保留，免自动盈利门槛但不免数量／费用／未核约束；尚未可靠建单的冲突自动意图沿Trading原人工优先在同资源事务结束资格，交接可证余量；已有有效单本人确认准确撤核后重新预览实际余量，建单未知先查原键；不自动重发或缩量。Trading原original-checks私有外部核查不适用于SHADOW；模拟只核原本地身份，不访问Account。
+
+所有通用入口也核用途：Strategy application／待应用对SHADOW拒绝，Portfolio changes不能为本场改本金／预算／组或转利润，Trading通用控制不得绕过Shadow控制与终止。SEALED即拒业务推进／自动接管，仍占名额且仅许查询和准确终态发布；终态executionClosed拒一切后续业务写，查询保留。后端验证不依赖页面禁用按钮。
+
+| GET路径（仍在`/api/v2/shadow`） | 返回原权威及完整关联 |
+| --- | --- |
+| `/runs/{id}/results`；`/runs/{id}/timeline` | Portfolio当前或固定终态快照／有效性、实际控制与输入时段、固定策略、模式、费用／模型假设、未卖仓与未核；不重算旧终态 |
+| `/runs/{id}/evaluations`；`/runs/{id}/evaluations/{roundId}` | Strategy原round、版本、完整subject／不动作／UNKNOWN原因及原详情链接，沿原scope与完整性，不造新轮 |
+| `/runs/{id}/orders`、`/fills`、`/fees`、`/applications`、`/capital`、`/positions` | 各为Trading／Portfolio公开查询投影，附scope/domain、原ID／修订／单位／known masks；费用不可用给null与原因，禁止第二余额／成交 |
+| `/runs/{id}/orders/{simOrderId}/observations`；`.../observations/{observationId}` | 原目标、Market实际内容／来源、接收／核验／处理序、冻结边界、原判定／前后余量／businessAt及fill/fee/delivery引用 |
+| `/runs/{id}/evidence`；`/runs/{id}/evidence/{evidenceRef}` | owner、原对象／修订、可读正文或有界分块路径及hash；完整内容仍由owner持久保留，不只返回不可解析hash |
+| `/events?shadowRunId=…` | 原resource-changed/protection-changed/resync-required，scope、原revision/statusUrl；SSE只提示，丢事件后GET校准，无写副作用 |
+
+路径中的id始终为shadowRunId，详情引用必须同场；列表／证据默认20、上限100，operation为20／20，owner原限额不变。返回items/nextCursor/hasMore/snapshotId/resourceRevision/asOfUs；cursor绑定scope、过滤、排序、页长、固定修订与最后键。轮按roundSeq＋ID、事件按boundarySeq＋ID、订单／成交按稳定原键／业务时刻；分页显示顺序不能改变经济处理序。可变快照失效重读首页，不跨页混新旧；大正文有界读取，预算不足明确RESOURCE_LIMIT而非少页冒充全部。原SSE 128条／256KiB及观察60秒／5次规则沿原章，皆为待测初值。
+
+### 13.3 受损异常终止的准确确认
+
+`mode`遗漏／未知422；普通mode=NORMAL要求explicitConfirmation与完整普通预览。ABNORMAL_TERMINATION只适用受损隔离Shadow，不自动从普通失败推导；详情／预览返回以下完整影响。
+
+| 字段 | 绑定要求 |
+| --- | --- |
+| target | shadowRunId/businessRunId相等、purpose=SHADOW、executionDomain=SIMULATED、strategyScopeId、capitalScopeId、activeSlotKey=LOCAL_SHADOW；另列initState及initializationOperationId。PREPARING未建或身份未证的scope可null，必须给NOT_CREATED_PROVEN／IDENTITY_UNPROVEN、原已知引用及完整未知摘要；ACTIVE／可证初始化完整须双scope非空且归属一致 |
+| expectedRevisions | runRevision/controlRevision/executionGeneration/slotRevision/closureRevision/safetyEvidenceRevision及准确owner factRevisions、summaryRevision；原未决控制的ID及修订完整集合 |
+| impact | impactHash、damaged/confirmed/unconfirmedObjects、已处理范围／缺口、retainedAssets/retainedResponsibilities、完整未知正文、旧worker/session退出与原事务／禁止推进证据、executionAdmissionState=SEALED；plannedRelease仅本槽归属／generation／revision，不含资金等经济资源 |
+| payload确认 | mode、target、impactHash、上述expectedRevisions、acceptIncompleteResult=true、relatedControlOperationIds；完整影响全部入hash。无绑定confirmed=true不足 |
+
+后端按 [PERSISTENCE](PERSISTENCE.md#p303-terminal) 取得所有原控制键及本槽／run排他、新READ COMMITTED核旧事务与四前提。只有新的明确异常意图可分配新操作并关联未知普通终止；不能自动换键。正常终态已证则409 TERMINAL_ALREADY_KNOWN，摘要变化409 IMPACT_CHANGED；旧普通操作还可能提交则423 EXECUTION_CLOSURE_UNPROVEN。缺明确确认422 CONFIRMATION_REQUIRED，停止／封闭证据不足423，摘要可靠保存未证423 TERMINATION_PERSISTENCE_UNPROVEN，COMMIT未知503 COMMIT_UNKNOWN带原operation。202只证可靠受理，不证释放。
+
+200可靠异常结果返回原terminationOperationId、runState=FAILED、endReason=DAMAGED_ABNORMAL_TERMINATION、executionClosed=true、resultCompleteness=INCOMPLETE、hasUnresolvedFacts按实际；该operation.controlState=COMPLETED/knowledgeState=KNOWN，releasedActiveSlot为准确原槽释放结果，retainedResponsibilities完整保留。旧普通终止若未完成，回执保原payload／mode，normalTerminationCompleted=false并关联异常operation；不假称普通成功。异常终态不可恢复，新的场次另行正常启动。重复查询与同键请求只回原结果，不第二次释放，不删旧账、不解除实盘保护。
+
+通用200只证所返回原结果、202可靠登记、409冲突、422非法条件／确认、423保护、429资源未准入、503未知／不可用、404/410当前不可读／预览失效继续适用；404不证无效果。GET／SSE／预览不登记恢复、推进业务或执行控制。验收沿SHD-T01～20的I/D/E/A，尤其双窗口、未知原键、四控制与异常四条件，全为NOT_EXECUTED。

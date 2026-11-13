@@ -1,5 +1,19 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 10:43:06Z（实际系统 UTC 写入时间，不代替 Human 精确授权时刻）。
+
+## 当前 V2 P3-03 Shadow 候选编制与独立审核停点
+
+- **起点与本批授权：**用户正式转交《QSP V2｜P3-03 Shadow 正式技术规格编制》，明确启动 DOCS_ONLY / P3-03，授权七份白名单内编制、自检、安全正常提交、正常推送 `origin/docs/replan` 及准确新 SHA 全文回读，无需再次申请。本端依该指令接续 P3-01／02 Human PASS 及 P3-02 同步状态独立核查已通过的用户提供事实，不冒称取得另一会话完整报告。仓库 `/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用和 GitHub 实际 HEAD 一致为 `cf124a2b3ca0273f92763251488ffb5d957c4494`。起点工作区／暂存区干净，无未跟踪／未推送成果、ahead/behind 0/0，仅当前 worktree，无进行中 Git 操作。本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`；以上 SHA 只用于核验，不是回退目标。
+- **实际编制范围：**唯一新增 [SHADOW r01](V2.0/modules/SHADOW.md#overview)，覆盖 SHD-01～06 的启动、实时边界、隔离模拟、四控制、同版本恢复／新场和结果历史；[API](V2.0/architecture/API.md#p303-api)、[FRONTEND](V2.0/architecture/FRONTEND.md#p303-frontend)、[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p303-model)、[RECOVERY](V2.0/architecture/RECOVERY.md#p303-recovery) 只在原文后追加 p303-r01；仅接续 [V2 README r25](V2.0/README.md) 与本 STATE 顶部，旧历史全文保留。主端统一写入，辅助仅只读核对；内部自检不冒充独立审核。候选均为 `DRAFT / READY_FOR_INDEPENDENT_REVIEW`，不是 Human PASS。
+- **关键设计与兼容：**按已验收 SIMULATION 复用唯一 Trading 模拟执行和 Portfolio 经济应用；新增 SHADOW 用途、持久单活动资格、固定版本／条件、实际接收与正式快照边界，停买／暂停／停止仍占名额。四控制、正常／受损异常终止、原操作确认与未知、旧执行者和所有推进路径封闭、完整摘要及仅本场资格原子释放已在四层对应。SIMULATED＋SHADOW以合法增量加入共同物理约束，BACKTEST分支与原sourceKind保持；内部自检收紧了条件FK、预终态SEALED仍占槽、初始化受损未知身份和人工入口依赖方向等细节，未发现需改白名单外权威的阻断冲突。
+- **保护与工程待验：**P0、P1_EXIT_HUMAN_PASS、P2_EXIT_HUMAN_PASS、相关子批次及 P3_01_HUMAN_PASS／P3_02_HUMAN_PASS 保持。SIMULATION r01 全文 Blob 保持 `d7d9a2bd76491149d1942227d536baff6a8f6e6e`，BACKTEST r02 全文 Blob 保持 `994757814d745a99de56309f31e702b889b425cf`；四份跨层文件因新增章节整文件 Blob 会变化，但新增之前的全部正文、修订与验收元数据逐字保留。HANDBOOK-PLAN／DECISIONS／WORKFLOW、planning、其余规格、V1、AGENTS、根入口、代码／SQL／迁移／测试／配置全部只读。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验、既有非阻断意见和全部 RD／IRR、L15／L16 继续开放。
+- **未来验收及文档自检：**[SHD-T01～20](V2.0/modules/SHADOW.md#acceptance) 含输入、故障点、预期／禁止结果、未来层级与证据，全部 NOT_EXECUTED；承接 RD-12／13／15、IRR-006／007／008、L15-03／L16-02／L16-05 的 Shadow 相关责任，不改原编号或主责。本批已完成来源与合同交叉核对；七文件／唯一新增白名单、145份白名单外受保护文件、四文旧正文、STATE历史逐字保护、137处本地链接／锚点、26张Markdown表格及Git差异静态检查通过，新增内容无Mermaid；没有 Java、数据库、浏览器、模拟引擎、实际 K 线、账户或真实交易测试，不搭实验环境、不标工程 VERIFIED。
+- **同步与回执边界：**仅显式暂存获准七文，原则上一个正常文档提交；推送前重新 fetch 核实际远端，无未知提交／分叉才正常推送，随后用准确新 SHA 全文回读实际七文件并核保护、main及本地远端关系。未知变化或推送拒绝保留现场，不 reset／clean／stash／rebase／amend／强推或改写历史。实际自检、提交、推送及回读结果见 Git 与完成回执，不提前宣称同步完成，不为追写本文件自身 SHA 另造提交。
+- **最终停点：`P3_03_READY_FOR_INDEPENDENT_REVIEW`。** Shadow r01 与四份 p303-r01 候选完成本批自检、安全同步及回读后立即停止，等待 ChatGPT 对准确远端 HEAD 独立审核；尚未 P3_03_HUMAN_PASS、P3_EXIT_HUMAN_PASS 或 V2_DESIGN_BASELINE_CONFIRMED。P3-EXIT、P4／P5、V3、代码开发、工程实验／实际测试、真实账户和 main 操作均未启动，不自动进入后续阶段。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧“当前”、P3-03未启动和历史停点按当时事实读取，本批授权与最终停点以上节为准。
+
 记录时间：2026-11-13 09:45:53Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
 
 ## 当前 V2 P3-02 Human 文档验收记录

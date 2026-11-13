@@ -373,3 +373,56 @@ API GET原operation/run/checkpoint与SSE只查询现存事实，不能执行恢�
 ### 11.4 未来故障与资源验收
 
 按 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 的固定夹具，将本矩阵每个事务分别注入提交前退出、COMMIT成功回执丢失、原事务仍持锁、新读取旧快照、重复恢复及迟到worker；D验证真实PostgreSQL约束／锁／新RC，I验证owner交付和一次经济效果，E验证准确未知／取消／部分结果，A验证1槽与实时／控制资源优先。特别验证CHECKPOINT落后不回滚经济、恢复可信原历史轮不套实时ABORT、删输入后正式证据仍可读、原新运行明确区分。R2另以BKT-T14.a～h逐项验证本节异常链、T03同集其他引用阻删及T13原事务迟到／COMMIT未知，操作KNOWN和原经济未核分别断言。RD-13～15、IRR-006～008和L15-03／L16-05继续未验；不连接真实账户或运行模拟引擎。全部NOT_EXECUTED。
+
+---
+
+<a id="p303-recovery"></a>
+## 12. P3-03 Shadow 实时恢复与终止矩阵
+
+**增补 ID：V2-RECOVERY-P303｜修订：p303-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`；本节之前的 P1／P2／P3-02 正文、修订及 CONFIRMED 保持。唯一模拟算法见 [SIMULATION](../contracts/SIMULATION.md)，场次控制见 [SHADOW](../modules/SHADOW.md#controls)，物理锁／事务见 [P303模型](PERSISTENCE.md#p303-model)，命令见 [P303 API](API.md#p303-api)。所有未来故障测试 NOT_EXECUTED。
+
+### 12.1 恢复入口与可证边界
+
+Shadow原owner在启动、正常有界未结扫描、写入结果未知后的可信原上下文、数据库恢复／原事务终结等新证据到达时核原场；同原operation至多一内部核查在途。沿既有有界核查初值（每轮最多3次、总60秒、每事务10秒／锁等2秒、间隔5／15秒），到限保待核，只有新增证据再开有限一轮，不靠GET／SSE／心跳无界重试，不建立通用resolve平台。正常数据驱动运行与此故障核查预算分开，所有生效写仍核原场／代次。
+
+原operation／固定或初始化子键／run／控制／round／request／observation／fill／application逐原身份查询。取得与原写相同的排他后以新READ COMMITTED核原结果，等待原事务终结；普通404、锁前读、旧RR、心跳丢失或重启成功不证明无效果。只有可信原路径已结束、原效果和回执查无且迟到路径可靠封闭，才可终结无效果；不能取消仍合法排队的请求。恢复不换版本、run或本金。
+
+所有正式判断／观察／订单／经济／控制写都受原run的generation、executionAdmissionState/closureRevision与executionClosed约束；SEALED仍占槽且禁止所有业务效果／自动接管，仅许原结果查询与准确终态发布；S-ACTIVATE接管先证旧执行者不再推进和原事务终结，再可靠更新代次。未知单仍保预占。程序正常重启可沿可信原模式自动接续，主动停买／暂停／停止保持；真实领域的本人恢复、账户和发送规则不因Shadow放宽。清缓存／恢复行情／查到资产均不代表整体业务恢复。
+
+### 12.2 逐故障矩阵
+
+表内每项均是“原身份→依据→排他／事务→允许→禁止→用户结果”；恢复只调用原owner公开合同，不直接写他模块私表。
+
+| 故障／原身份 | 可证依据 | 排他／事务 | 允许动作 | 明确禁止动作 | 用户可见结果 |
+| --- | --- | --- | --- | --- | --- |
+| 创建／初始化成功回执丢失：start/initOperation、run | 原条件、run与slot、Strategy scope／固定版本、Portfolio原初始化及空仓／组、回执整组 | 原键→slot/run→owner，新RC核S-REGISTER／INIT／ACTIVATE | 查回原ID，准备未完只沿原子步骤核接续；已成不再初始化 | 新start/run再发本金、仅余额证明成功、查无就释放 | 原场准备／已激活／待输入或初始化待核，明确是哪一步 |
+| 双进程同时启动：两个start、LOCAL_SHADOW | 单槽与非封闭run唯一约束、原归属及revision | 同槽排他，S-REGISTER原子 | 唯一胜者占槽；重复同键回原，另一返回已有场 | 内存布尔防重、第二独立初始化、无锁判空 | 已有活动场及占用原因 |
+| 启动中断／旧准备回调：固定子operation、init、epoch | 子操作原回执／固定内容、是否已有owner效果、原路径结束 | 子键先收齐→slot/run；S-FIX原管理锁分步，S-START-FAIL收口 | 原固定成功保留；无初始化效果且封迟到可可靠失败释放；有／未知效果续原场 | 解冻固定稿、换号、半初始化当失败释放 | 准备待核／无效果失败／原场继续核查 |
+| 接管／旧执行者迟到：run/generation | worker协作退出join或原进程退出、原事务终结、原未决清单 | slot/run与原epoch，S-ACTIVATE核旧代次封闭 | 同场受控接管，ACTIVE保持原模式；TERMINATING/DRAINING只续原终止收尾、不改ACTIVE；SEALED禁接管，旧代次写拒绝 | 心跳或租约到期证死亡、旧worker借新代次提交 | 恢复待核或原模式接续，缺口可见 |
+| 实时K线缺行／失效／断连：原order/目标、receiverEpoch | Market完成／覆盖、真实接收质量、原处理边界；与可靠无成交区分 | run→原order，S-OBS记录缺口／受限及原占用 | IOC按SIM受限收口，GTC保责任只向未来；Market受控重连 | 旧close填洞、缺行作零、补发历史根撮合 | 输入缺口／订单观察受限、待核或未来等待 |
+| 目标[16,17)在17.150合法到达、17.200快照：order/observation/round | 实际接收＋核验＋原顺序，控制未先封闭 | run序列：S-OBS→原经济交付→S-ROUND-A | 合法旧单结果进入后一快照；businessAt用原实际生效 | 仅receivedAt放行、未应用伪装可用资金 | 原成交／费／应用及快照依据可查 |
+| 17.250迟到／早收但顺序不证：同原目标／A | 后续实际A已固定或原处理顺序已前进；包括无动作／UNKNOWN A | 原run及边界，核原观察键，不改A | IOC受限，GTC未来；尚未封而仍未明保待核 | 倒插成交、C失败便删除已固定A边界 | 迟到／顺序未证原因和未决范围 |
+| 暂停期间旧单成交：pauseOperation、order/目标 | PAUSED生效、在线合法接收、无新正式A、原保护 | run/控制与order，S-OBS及应用 | 旧单合法全成，必要经济和估值更新；未明目标保留 | 造墙钟快照／固定超时、补正式判断／H | 暂停仍有旧单成交，峰值观察中断 |
+| 停买后旧买成：STOP_BUY、原request/order | 买单在控制前已准入、合法目标，buyBlocked持久 | run→Trading→Portfolio；新接纳核控制 | 原买一次成交，退出继续，新自动买0 | 把停买当撤单、恢复输入自动解停买 | 已停买但原订单产生持仓，原原因保留 |
+| 停止撤核与成交竞争：STOP_AND_SETTLE／子取消 | 自动管理范围／零成交或既有部分事实、人工来源、原未知接收 | S-CONTROL先拦新自动，再原request/order逐项；可证先后或SIM同界顺序 | 核原已成事实，撤规定零成交有效单，保留应留余量／人工责任 | 未知当零撤、整单覆盖成交、停止释放槽 | 收尾中／已停止，保留订单仍可成 |
+| 正常终止仍未明：TERMINATE NORMAL／全部子键 | 所有原请求、订单、余量、成交费／application/ACK、准备子操作与旧worker | 先封新策略／人工，S-NORMAL-TERMINAL前逐原核查 | 只查／接纳原可证事实并撤核已明余量，全部核清后固定未卖仓终态 | 未核明单直接撤、强平、少页当全清、先放槽 | TERMINATING＋具体待核，无假“全部完成” |
+| Portfolio APPLIED、Trading ACK丢：fillRoot/delivery/application | 原application revision/resultHash及完整经济效果 | 原run＋原application排他核查；后续run→Trading S-ACK | 补原ACK，ALREADY_APPLIED无新delta，快照明示待交 | 第二fill／application、再次扣费或加盈利、P后回取T锁 | 应用已成／交付确认待补，各自状态明确 |
+| PREPARED／C提交未知：原scope/round/调度键 | 原A、C回执、完整subjects/stateChange/digest与原事务结局 | 原键→run→Strategy scope，新RC；原§5实时恢复 | 先核C；完整COMMITTED原结果只读；PREPARED按原规则ABORT及逐subject SKIP/INTERRUPTED、封迟到；已证回滚的同进程原C限定例外保持 | 无条件认PREPARED回滚、换scheduledAt重算、旧候选重发、清H | 原轮已成／中断／待核及旧候选失效 |
+| COMMITTED依据缺损／固定版本或必要状态受损：run/version/round/state | 原内容与hash、全部正式依据、计数／激活／H／basis及owner事实 | run＋受影响owner原锁，INTEGRITY_UNPROVEN | 只读核原证据，局部缺证按依赖保护；不可恢复时展示异常终止影响 | 最新稿替代、余额／当前价猜成本、补默认0凑COMMITTED | 受损范围、受限动作和可查部分结果 |
+| 正常全重启且曾主动控制：run/mode/control、epoch | 原固定版本、资金组／订单费／应用、可信计数／H、主动原因 | 原epoch封闭→原轮核查→S-ACTIVATE，可靠推进代次 | 清旧实时／可重建指标缓存，可信RUNNING原模式续；PAUSED／STOPPED／buyBlocked保持待本人恢复 | 重注本金、恢复停机H／旧交易、解除主动保护 | 原场与原模式、重建起点／观察空档 |
+| 异常T2请求未知：T2与相关T1 | 原payload／mode／impact、完整确认、原回执／终态／槽变化 | 同时取全部原键→slot/run，新RC核整个异常原子集 | 成功查回原release结果；未知继续保槽，待新增证据有限核查 | 换键重试T2、经济未核便把已成功T2显示未知、二次释放 | 操作完成或保存待核，与经济未核分列 |
+| 异常四前提缺一：T2/原epoch/summary | 退出／join或进程退出、原事务终结、SEALED／closureRevision、完整正文／manifest、本人准确确认逐项证明；PREPARING可空scope须明确未建／身份未证 | 原相关键＋slot/run；S-ABNORMAL终态核所有关键修订 | 缺证保持保护／423，变更409重新预览；全齐才同事务摘要＋FAILED＋回执＋本槽释放 | 心跳代替退出、只hash无正文、无本人确认、先释放补摘要 | 哪一前提未证及继续占用；成功则不完整终态 |
+| T1普通终止与T2异常竞争：原控制集合 | T1是否已正常终态、是否可能迟到提交；T2准确影响 | 原键排序齐取→slot/run→owner，锁后新RC | 已正常则拒异常；可证T1未正常完且封路后，T2保T1原模式与关联结果 | T2覆盖正常终态、T1迟到覆异常、隐去旧请求 | 原T1未普通完成／由T2结束资格，历史回执保留 |
+| 终态后旧事件／新场抢槽：旧run/epoch与新start | 旧executionClosed／terminalResult、slot当前归属与generation | 新S-REGISTER仍同槽；旧回读按原终态，新写核旧run拒绝；释放CAS只本场 | 新场独立本金／状态；旧只读原结果 | 旧观察／应用／控制补写，旧释放清新槽，继承旧资产 | 新场正常身份，旧异常结果及未核仍可见 |
+| 临时日志已清／另存输入被删：原run/evidence/inputRef | owner正式判断／实际依据、原fill/fee/application、防重及控制／未知；Backtest原删除回执 | 原证据有界只读，恢复仍原键；输入删除仅原Backtest协议 | 日志清空后仍查／恢复可证业务；输入已删标不可复现 | 以日志丢失清责任、删正式证据、Shadow记录冒充完整数据集 | 原结果／未知保留、输入已删除及复现限制 |
+| 同机历史压力／存储不足：run和原资源状态 | 接收／保存可用性、队列／磁盘／延迟证据、原未结结果 | 控制短事务独立于历史长循环，历史原槽在可靠边界等待 | 优先实时必要控制，限制历史负载，无法保障则明确受限／缺口 | 默漏观察／正式记录、跳轮报连续、资源到限自动异常结束 | WAITING_RESOURCE或保护范围、缺口与可继续条件 |
+
+### 12.3 异常终止、资源释放与不可恢复终态
+
+普通终止只在全部余量及已成事实／费用／应用可靠收口后完成，不要求卖完资产；已核未卖仓与准确估值快照固定。受损异常终止仅隔离SHADOW，四前提缺任一不得释放；用现有终止入口准确mode／impactHash／expectedRevisions／acceptIncompleteResult及原控制关联，不新建审批平台。
+
+正常终止先DRAINING禁新请求并收尾，停止／SEALED封路由原终止意图下的受控收口建立，普通短断连／保存未知不自动放弃恢复；不由只读详情／GET触发；尚不能证明停止的异常预览标限制，不能以本人接受损失代替停止证明。最终事务必须核完整已知／未知正文（含PREPARING的initOperation及尚未创建／身份未证scope原因，不捏造ID）、真实终态、原回执和本场slot的归属／代次／修订；分块摘要未完整发布、COMMIT未知、原事务未结束时继续占位。仅本场资格释放，不释放资金／预占／持仓／费用／订单或未知责任。
+
+可靠异常结果FAILED／DAMAGED_ABNORMAL_TERMINATION、INCOMPLETE，操作KNOWN／COMPLETED；经济未核另列。旧场永久封闭观察／正式轮／候选／经济自动应用及控制回调，新场独立；未来若需处理保留受损经济须另行设计授权，不由当前后台自发修补终态。绝不用于真实账户绑定、订单或发送保护解除。终态回读必须同一结果，旧释放只返回原事实，不能CAS新场。
+
+未来按SHD-T01～20在真实PostgreSQL、离线owner链／API／浏览器和真实进程故障测试提交前后、锁等待、迟到旧事务、缺块、四条件缺一／全齐、旧终态与新槽竞争、日志清空、控制和资源压力。RD-12／13／15、IRR-006／007／008、L15-03／L16-02／L16-05在SHADOW验收表保留，原全部工程待验不关闭；本节所有测试NOT_EXECUTED，不声称工程VERIFIED。
