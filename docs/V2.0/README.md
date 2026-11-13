@@ -1,6 +1,6 @@
 # V2 开发手册编制入口
 
-导航修订：r20。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
+导航修订：r21。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
 
 ## 当前阶段总览
 
@@ -9,7 +9,7 @@
 | P0 | 目录、覆盖、技术继承与防返工计划 | 已获 Human 文档验收 |
 | P1 | 通用架构、行情与正式判断合同 | 文档设计已验收，`P1_EXIT_HUMAN_PASS` |
 | P2 | 交易、经济、账户、安全及可靠保存／恢复 | 文档设计已验收，`P2_EXIT_HUMAN_PASS` |
-| P3 | 完整共同模拟、Backtest、Shadow及必要跨层设计 | P3-01 共同合同候选已编制，待独立审核；其余批次未启动 |
+| P3 | 完整共同模拟、Backtest、Shadow及必要跨层设计 | P3-01 SIMULATION r01 已获 Human 文档验收；P3-02／03 未启动，P3-EXIT 尚未执行 |
 | P4 | 必要跨模块、安全及运维／测试设计整合 | 尚未启动 |
 | P5 | V2整体设计基线收口 | 尚未启动 |
 
@@ -35,7 +35,7 @@
 | [MARKET-DECISION](contracts/MARKET-DECISION.md#overview) | 行情时间、固定输入、质量、正式轮及候选可靠交接 |
 | [ORDER-ECONOMICS](contracts/ORDER-ECONOMICS.md#overview) | 稳定身份、预占与发送边界、成交费用及一次经济效果 |
 | [ACCOUNT-RECONCILIATION](contracts/ACCOUNT-RECONCILIATION.md#overview) | 唯一有界核对、可靠读存与业务核清、覆盖差异及灾后边界 |
-| [SIMULATION r01](contracts/SIMULATION.md#overview) | P3-01 共同模拟合同候选；[时间与输入](contracts/SIMULATION.md#input)、[订单／费用](contracts/SIMULATION.md#orders)、[顺序／控制](contracts/SIMULATION.md#sequence)、[保存／恢复](contracts/SIMULATION.md#persistence)、[固定验收设计](contracts/SIMULATION.md#acceptance) |
+| [SIMULATION r01](contracts/SIMULATION.md#overview) | P3-01 共同模拟合同已获 Human 文档 PASS；[时间与输入](contracts/SIMULATION.md#input)、[订单／费用](contracts/SIMULATION.md#orders)、[顺序／控制](contracts/SIMULATION.md#sequence)、[保存／恢复](contracts/SIMULATION.md#persistence)、[固定验收设计](contracts/SIMULATION.md#acceptance) |
 
 ### modules/：已编制模块
 
@@ -47,7 +47,7 @@
 | [Trading r01](modules/TRADING.md#overview) | 原意图／请求、唯一发送交接、委托、成交费用及持久交付 |
 | [Account r01／credential-r02](modules/ACCOUNT.md#overview) | 身份、外部观察、覆盖、核清、恢复及凭据引用／故障 |
 
-P3-01 [SIMULATION](contracts/SIMULATION.md) 为 `DRAFT / READY_FOR_INDEPENDENT_REVIEW`，尚未 Human PASS、尚未工程 VERIFIED。后续按 P3-02 Backtest 正式模块规格 → P3-03 Shadow 正式模块规格 → P3-EXIT 整体独立审核与 Human 验收推进；三批均未启动，Backtest／Shadow 正式模块文件未创建，须另获明确授权。
+P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PASS`：Human 已接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，仅批准文档设计；30 项未来测试设计未执行，尚未工程 VERIFIED。后续按 P3-02 Backtest 正式模块规格 → P3-03 Shadow 正式模块规格 → P3-EXIT 整体独立审核与 Human 验收推进；三批均未启动，Backtest／Shadow 正式模块文件未创建，须另获明确授权。
 
 ## 编制计划与后续阶段
 
@@ -81,7 +81,8 @@ P3-01 [SIMULATION](contracts/SIMULATION.md) 为 `DRAFT / READY_FOR_INDEPENDENT_R
 | P2-03 r01 | ACCOUNT／SECURITY r01 与四文 p203-r01 的历史 Human 文档 PASS 保留；未改范围继续有效 |
 | 凭据 r02 | SECURITY r02、ACCOUNT credential-r02 与四文 p203-r02 凭据范围已获 Human 文档 PASS，接续 CONFIRMED；未改范围沿用原验收 |
 | P2-EXIT | Human 已接受阶段完整性独立审核 PASS_WITH_NOTES，正式批准 `P2_EXIT_HUMAN_PASS`，仅限文档设计阶段 |
+| P3-01 | SIMULATION r01 已获 `P3_01_HUMAN_PASS`；独立审核为 PASS_WITH_NOTES，仅限文档设计，SIM-01～SIM-30 仍未执行 |
 
-本次仅执行获准的 P3-01：新增 SIMULATION 共同合同候选，最小更新本页和 STATE，完成文档自检及本批安全同步；不改变 P0～P2 验收或技术正文。P3-02／03、P3-EXIT、V3、工程测试、代码开发、真实账户／交易及 main 操作未获启动授权。当前停点为 `P3_01_READY_FOR_INDEPENDENT_REVIEW`，具体同步事实以 Git 和完成回执为准，后续授权与未决按 STATE 和 Human 明确指令执行。
+本批仅记录已经批准的 P3-01 Human 文档验收，最小更新 SIMULATION 验收元数据、本页和 STATE，完成文档检查及安全同步；不重新评审或修改技术设计，P0～P2 验收保持。P3-02／03、P3-EXIT、V3、工程测试、代码开发、真实账户／交易及 main 操作未获启动授权。当前停点为 `P3_01_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`，等待对实际 GitHub 状态独立只读核验，不要求 Human 再次批准 P3-01；具体同步事实以 Git 和完成回执为准，后续授权与未决按 STATE 和 Human 明确指令执行。
 
 [文档总入口](../README.md) · [当前产品规划](../workspace/planning/README.md) · [工作状态](../STATE.md) · [执行规则](../WORKFLOW.md) · [重要决定](../DECISIONS.md) · [历史讨论与来源](../workspace/README.md)

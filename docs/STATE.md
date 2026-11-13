@@ -1,5 +1,18 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 06:23:55Z（实际系统 UTC 记录时间，不代替 Human 精确确认时刻）。
+
+## 当前 V2 P3-01 Human 文档验收记录
+
+- **Human 正式决定及范围：**用户《QSP V2｜P3-01 Human PASS 验收记录与安全同步》明确接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，正式批准 `P3_01_HUMAN_PASS`。批准仅限 [SIMULATION](V2.0/contracts/SIMULATION.md) r01 的共同模拟技术合同文档设计、该次 P3-01 交付及已记录的 30 项未来测试设计与未执行状态；本端按用户正式决定记录，不冒称读取另一会话完整审核报告，不再次评审或重新设计。
+- **起点与现场：**仓库 `/home/pt-asky/ai/qsp`，origin 为 `git@github.com:ddqqbb/qsp.git`，分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用及 GitHub 实际远端 HEAD 均为上述准确验收基线。起点工作区／暂存区干净、ahead/behind 0/0，仅当前 worktree，无未跟踪成果、未推送提交、冲突或进行中 Git 操作。本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`；以上均非回退目标。
+- **本批授权与写入：**仅 DOCS_ONLY / P3-01-HUMAN-ACCEPTANCE，更新 SIMULATION 验收元数据及过期状态措辞、[V2 README r21](V2.0/README.md) 导航和本 STATE 顶部。文档 ID、r01 修订、技术正文、接口／经济／时间／异常／恢复规则、SIM-01～SIM-30、RD／IRR 及技术引用均保持；其他全部文件只读，不创建额外文件。用户明确允许本批安全核验、三文最小修改、自检、一次本地正常提交、安全正常推送 `origin/docs/replan` 及准确新 SHA 全文回读，无需二次同步批准，不追写本 STATE 自身最终 SHA。
+- **既有验收与工程待验：**P0、`P1_EXIT_HUMAN_PASS`、`P2_EXIT_HUMAN_PASS`、相关 P1/P2 子批次及凭据 r02 验收保持，已验收规格不变。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验及全部 RD／IRR 继续开放。SIM-01～SIM-30 仍为未来验收设计，未实际运行；本批不运行代码、数据库、模拟引擎、实际 K 线、浏览器、账户或真实交易测试，文档验收不表示工程 VERIFIED。
+- **未启动及未授权范围：**P3-02 Backtest、P3-03 Shadow、P3-EXIT 尚未启动，P3 阶段和 V2 整体设计基线尚未完成；V3 详细设计、main 集成、正式代码开发、测试环境、实际账户／密钥／私有 API 和真实交易均未获授权。本批只核验状态变更及保护，不从 PASS_WITH_NOTES 推导技术返工或新的执行范围。
+- **最终停点：`P3_01_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`。** 完成本次三文状态记录、自检、正常同步及准确 SHA 全文回读后立即停止，等待 ChatGPT 对实际 GitHub 状态独立只读核验。P3-01 已由 Human 批准，无需再次申请同一验收；本停点不启动 P3-02／03、P3-EXIT 或其他后续工作。实际检查、提交和同步结果见本批完成回执。
+
+以下逐字保留此前 STATE 全文（除共用文件标题）；原“待独立审核／尚未 Human PASS”等描述是当时记录，由本次验收接续，不覆盖旧批事实、既有保护或工程待验。
+
 记录时间：2026-11-13 05:55:52Z（实际系统 UTC 写入时间，不代替 Human 精确授权时刻）。
 
 ## 当前 V2 P3-01 共同模拟合同编制
