@@ -1,5 +1,23 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 13:48:42Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
+
+<a id="p5-design-baseline-candidate"></a>
+## 当前 V2 P5 整体设计基线候选与独立审核停点
+
+- **正式执行授权：**Human 以《QSP V2｜P5 整体设计基线一次性收口｜正式执行指令》明确批准本轮 DOCS_ONLY / P5-V2-DESIGN-BASELINE-CLOSURE，授权一次完成全部设计核查、两文件候选记录、必要静态自检、一次正常提交、安全正常推送 `origin/docs/replan` 及准确远端全文回读，无需重复申请相同许可。该授权仅形成候选，不代替 Human 阶段验收或重要技术合同变更决定。
+- **实际起点与保护现场：**仓库 `/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用及 GitHub 实际 HEAD 均为 `46a203dedeff850ff36e50da8af13ebf29dc6396`，也是本轮准确技术审核源。起点工作区／暂存区干净，无未跟踪或未推送成果，ahead/behind 0/0，仅当前 worktree，无进行中 Git 操作；GitHub 完整源文件树与本地一致。本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`；SHA 仅用于核验，绝非回退目标。
+- **实际审核范围：**按 [HANDBOOK-PLAN r11](V2.0/HANDBOOK-PLAN.md#coverage)附录A逐项核对七模块70项：Market 6、Strategy 11、Portfolio 16、Trading 14、Account 10、Backtest 7、Shadow 6。实际分段阅读7份架构、4份共同合同、7份模块和唯一综合质量规格全部正文，包含P2／P3全部现行增补，联读当前规划、相关决定、READINESS及必要历史验收依据；核各项来源／排除、主权威、跨层接口、保存／异常／恢复与未来验收。主端统一整合，辅助仅只读分析，不冒充 ChatGPT 独立审核，不重做 V1 全量审计。
+- **设计核查结论：**未发现 DESIGN_BLOCKER；70项均有实际设计和验收去向，见原模块及[综合验收§7](V2.0/quality/INTEGRATION-ACCEPTANCE.md#coverage)。四共同合同及SYSTEM原15条依赖保持一致，业务事实先后不制造反向代码依赖；API／FRONTEND／PERSISTENCE／RECOVERY／SECURITY／OPERATIONS正常与失败路径按原身份和可靠结果衔接。个人本地BTC/USDT现货、15分钟框架、默认15秒判断／默认5秒普通展示可配置及必要后台1秒输入分离、Strategy r06首版范围、本金周转而盈利不复投均保持。没有新增模块、账本、核对器、模拟引擎或重复技术台账。
+- **高风险合同保持：**N1原请求／预占／claim、跨进程FileLock、OneShotPermit及H保证未知不自动重发；N2原成交／费用／应用根、精确值、前序与更正差额保持一次经济效果，N2-C缺费不当零／毛额不当可分配净额；N3准确身份、C/G有界覆盖、可靠读存与业务核清分开。Security r02继续本地AES-256-GCM、同机32字节master.key、完全自动解锁、每次加密新的96位随机nonce且无永久nonce台账。旧执行者未可靠终止、未知摘要未可靠保存或灾后来源不足不无证释放，受影响只读保护下继续接收可靠事实与核对。Backtest／Shadow共用SIMULATION，运行资金／订单／持仓／状态／时钟及真实权限隔离；固定输入、固定版本、原控制、受损异常终止、资格原子释放与R1／R2及p302-r02／p303-r01均已核对。
+- **验收责任与工程待验：**[综合验收§4～6](V2.0/quality/INTEGRATION-ACCEPTANCE.md#responsibilities)按原条件、责任主规格、必须／禁止结果及证据承接RD-01～15、IRR-001～008、L15-01～03／L16-01～05、P1／P2全部固定测试、SIM-01～30、BKT-T01～16及T14.a～h／T16.a～d共12个R1／R2子场景、SHD-T01～20、SEC原测试、P4-I01～16；[OPS-01～11](V2.0/architecture/OPERATIONS.md#acceptance)保持。IRR-009仍是历史DOC_CLEANUP。所有工程责任继续 `NOT_EXECUTED / IMPLEMENTATION_UNVERIFIED`；N1-V／N2-V／N2-C／N3-V／SEC-V／N4及P1待验开放，实际账户权限／过滤器／费用／ONLY_NEW／STP／外部覆盖不能用公开样本代证，依赖版本、数据库／文件／浏览器／资源／恢复均未实测。
+- **既有验收与非阻断项：**P0、P1_EXIT_HUMAN_PASS、P2_EXIT_HUMAN_PASS、各P1/P2子批次与凭据r02、P3_01_HUMAN_PASS、P3_02_HUMAN_PASS、P3_03_HUMAN_PASS、P3_EXIT_HUMAN_PASS及P4_EXIT_HUMAN_PASS完整保留。P4已接受的两项NOTE继续保留：本机平台／数据库／文件持久化／备份／资源尚未工程验证；历史三类质量职责已合入唯一综合验收规格，旧目录名称按历史读取，不补建同名文件。未新增需改技术合同的非阻断事项；两份P4原稿DRAFT等文字只是历史编制状态，不降级P4验收。旧路线按GOV-009／HBP r11解释，全部原开放项保持。
+- **有效基线与必要依赖：**[V2 README r30](V2.0/README.md)利用原导航固定19份有效规格、主修订及跨阶段增补，均按上述技术源提交复现；不复制70行台账或另一份技术合同。19份完整Blob与Human指令及起点一致，其他白名单外文件保持。未来验证须先证明唯一发送、可靠事实、精度、事务与恢复，再验证完整经济链、外部核对和模拟，最后组合验证跨模块故障、真实环境与资源；这只是验证依赖，不授权实施或编制V3编码批次。
+- **执行、自检与安全同步：**实际写入仅本STATE顶部新增和V2 README r29→r30，历史正文逐字保留；不新增、删除、移动或重命名仓库文件。检查能力计数及正文去向、测试责任、有效修订、Markdown标题／表格／链接／锚点、19份Blob、全仓白名单保护和 `git diff --check`，只显式暂存两文。推送前重新fetch并核实际远端／父节点／累计diff，无未知成果或分叉才正常推送；成功后按准确远端SHA全文回读两文，核全树保护、技术Blob及main。实际检查、提交、推送及回读结果见Git与完成回执，不提前记同步完成，不为追写自身SHA另造提交；不reset／clean／stash／rebase／amend／强推或覆盖未知成果。
+- **最终停点：`P5_READY_FOR_INDEPENDENT_REVIEW`。** 候选收口完成，安全同步和全文回读后交ChatGPT独立GitHub只读技术审核，再由Human单独决定正式验收；本轮未获P5 Human阶段批准，没有工程验证通过声明，也不承诺V2已是V3级自足、可移动或最终编码手册。完成后立即停止，不启动V3、构建／SQL／迁移、数据库／浏览器／模拟／行情／账户测试、后台服务、真实资金或交易、版本复制及main集成。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧“当前”、P5未启动及停点按历史读取，本次正式执行授权、候选范围与最终停点以上节为准。
+
 记录时间：2026-11-13 13:03:48Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
 
 ## 当前 V2 P4 Human 文档验收记录
