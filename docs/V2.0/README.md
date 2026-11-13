@@ -1,6 +1,6 @@
 # V2 开发手册编制入口
 
-导航修订：r27。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
+导航修订：r28。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
 
 ## 当前阶段总览
 
@@ -10,7 +10,7 @@
 | P1 | 通用架构、行情与正式判断合同 | 文档设计已验收，`P1_EXIT_HUMAN_PASS` |
 | P2 | 交易、经济、账户、安全及可靠保存／恢复 | 文档设计已验收，`P2_EXIT_HUMAN_PASS` |
 | P3 | 完整共同模拟、Backtest、Shadow及必要跨层设计 | P3-01 SIMULATION r01 已获 Human 文档验收；P3-02 Backtest r02 及跨层 p302-r02 已获 Human 文档验收，`P3_02_HUMAN_PASS`；P3-03 Shadow r01 及四份 p303-r01 已获 Human 文档验收，`P3_03_HUMAN_PASS`；P3 阶段文档设计已获 `P3_EXIT_HUMAN_PASS` |
-| P4 | 必要跨模块、安全及运维／测试设计整合 | 尚未启动 |
+| P4 | 必要跨模块、安全及运维／测试设计整合 | 一次性候选已编制，`DRAFT / READY_FOR_INDEPENDENT_REVIEW`；未获 Human PASS，全部工程待验 |
 | P5 | V2整体设计基线收口 | 尚未启动 |
 
 **文档验收不等于工程 VERIFIED；工程验证尚未完成，V2 整体设计基线尚未完成。** P1 工程待验及 N1-V／N2-V／N2-C／N3-V／SEC-V／N4 仍开放，具体责任与非阻断意见见 [STATE](../STATE.md#当前v2-p2-exit-human文档验收记录)。
@@ -27,6 +27,15 @@
 | [PERSISTENCE](architecture/PERSISTENCE.md#overview) | 数据模型、唯一约束、事务及锁序；[P2-02 增补](architecture/PERSISTENCE.md#p202-model)、[P2-03／凭据增补](architecture/PERSISTENCE.md#p203-model)；[P3-02 Backtest 已验收](architecture/PERSISTENCE.md#p302-model)；[P3-03 Shadow 已验收](architecture/PERSISTENCE.md#p303-model) |
 | [RECOVERY](architecture/RECOVERY.md#overview) | 来源恢复、原操作核查与故障矩阵；[P2-02 增补](architecture/RECOVERY.md#p202-recovery)、[P2-03／凭据增补](architecture/RECOVERY.md#p203-recovery)；[P3-02 Backtest 已验收](architecture/RECOVERY.md#p302-recovery)；[P3-03 Shadow 已验收](architecture/RECOVERY.md#p303-recovery) |
 | [SECURITY r02](architecture/SECURITY.md#secrets) | 本地凭据、自动解锁及安全合同；保留已确认的 AES-256-GCM／同机主密钥、96 位随机 nonce、无永久台账方案 |
+| [OPERATIONS r01 候选](architecture/OPERATIONS.md#overview) | 本地启动、配置与秘密、健康诊断、一致备份／恢复、资源预算及临时日志；[未来运维验收](architecture/OPERATIONS.md#acceptance) 全部 NOT_EXECUTED |
+
+### quality/：综合质量设计
+
+| 规格 | 查找内容 |
+| --- | --- |
+| [INTEGRATION-ACCEPTANCE r01 候选](quality/INTEGRATION-ACCEPTANCE.md#overview) | 统一承接测试分层、故障覆盖及整链验收；七模块交接、RD／IRR／PLAN 与全部原固定测试的责任及证据，全部 NOT_EXECUTED |
+
+本次按 [GOV-009](../DECISIONS.md#gov-009) 和 Human P4 正式授权，将原 TEST-STRATEGY、FAILURE-CASES、INTEGRATION-ACCEPTANCE 三类职责集中到这一份质量规格；不创建另两份文件。SYSTEM／HBP 等旧阶段目录及“未启动”措辞按其编制时点读取，现行授权和停点见 STATE；原工程责任完整保留。
 
 ### contracts/：共同合同
 
@@ -49,7 +58,7 @@
 | [Backtest r02 已验收](modules/BACKTEST.md#overview) | BKT-01～07：[数据集](modules/BACKTEST.md#datasets)、[单次执行](modules/BACKTEST.md#execution)、[结果](modules/BACKTEST.md#results)、[参数](modules/BACKTEST.md#parameters)、[滚动／公平](modules/BACKTEST.md#rolling)、[任务恢复](modules/BACKTEST.md#tasks)、[未来验收](modules/BACKTEST.md#acceptance) |
 | [Shadow r01 已验收](modules/SHADOW.md#overview) | SHD-01～06：[启动与唯一资格](modules/SHADOW.md#start)、[实时判断／观察](modules/SHADOW.md#observe)、[模拟经济](modules/SHADOW.md#execution)、[四类控制](modules/SHADOW.md#controls)、[恢复／固定版本](modules/SHADOW.md#recovery)、[异常终止](modules/SHADOW.md#abnormal-termination)、[结果历史](modules/SHADOW.md#results)、[未来验收](modules/SHADOW.md#acceptance) |
 
-P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PASS`：Human 已接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，仅批准文档设计；30 项未来测试设计未执行，尚未工程 VERIFIED。P3-02 首轮独立审核为 REWORK_REQUIRED；[BACKTEST r02](modules/BACKTEST.md) 及四份跨层 p302-r02 已针对 R1 执行领域／意图来源、R2 受损异常终止作定向修订；Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准 `P3_02_HUMAN_PASS`，状态为 `CONFIRMED`，仅限文档技术设计；原 16 组及 R1/R2 补充的 12 个子场景均未执行。Human 已接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的 P3-03 独立审核 `PASS_WITH_NOTES`，正式批准 [Shadow r01](modules/SHADOW.md) 与四份跨层 p303-r01 的 `P3_03_HUMAN_PASS`，状态为 `CONFIRMED`，仅限文档技术设计；SHD-T01～20 全部 NOT_EXECUTED，不表示工程 VERIFIED。P3-EXIT 整体设计已获 Human 文档验收，准确依据及范围见 [STATE](../STATE.md#当前-v2-p3-exit-human-文档验收记录)；P4／P5、V3、代码开发及工程测试尚未启动，后续仍须另获明确授权。
+P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PASS`：Human 已接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，仅批准文档设计；30 项未来测试设计未执行，尚未工程 VERIFIED。P3-02 首轮独立审核为 REWORK_REQUIRED；[BACKTEST r02](modules/BACKTEST.md) 及四份跨层 p302-r02 已针对 R1 执行领域／意图来源、R2 受损异常终止作定向修订；Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准 `P3_02_HUMAN_PASS`，状态为 `CONFIRMED`，仅限文档技术设计；原 16 组及 R1/R2 补充的 12 个子场景均未执行。Human 已接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的 P3-03 独立审核 `PASS_WITH_NOTES`，正式批准 [Shadow r01](modules/SHADOW.md) 与四份跨层 p303-r01 的 `P3_03_HUMAN_PASS`，状态为 `CONFIRMED`，仅限文档技术设计；SHD-T01～20 全部 NOT_EXECUTED，不表示工程 VERIFIED。P3-EXIT 整体设计已获 Human 文档验收，准确依据及范围见 [STATE](../STATE.md#当前-v2-p3-exit-human-文档验收记录)；P4 本次已获编制授权并形成待独立审核候选，P5、V3、代码开发及工程测试仍未启动。
 
 ## 编制计划与后续阶段
 
@@ -63,7 +72,7 @@ P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PAS
 | 技术来源与防返工经验 | [V1 技术继承](HANDBOOK-PLAN.md#inheritance) · [开发经验](HANDBOOK-PLAN.md#lessons) |
 | 最终版本的独立交付与未来开发组织 | [main 正式交付](HANDBOOK-PLAN.md#main) · [未来有限并行](HANDBOOK-PLAN.md#parallel) |
 
-P3 完整模拟与两模块文档设计收口已获 Human 验收；后续路线为 **P4精简设计整合 → P5整体设计基线收口**，两阶段均尚未授权启动。P3的API／前端／持久化／恢复和RD-13～15、IRR-006～007不减；P4保留七模块一致性、资金与交易安全、恢复及全部未来验收责任，质量文档可按需合并，不要求运行工程测试；P5固定准确设计基线与有效清单，不提前编写详细编码批次。`V2_DESIGN_BASELINE_CONFIRMED`仅可在未来P5经独立审核、Human批准后使用，本批未通过。
+P3 完整模拟与两模块文档设计收口已获 Human 验收；后续路线为 **P4精简设计整合 → P5整体设计基线收口**，P4 本次已正式授权 DOCS_ONLY 编制，P5 尚未启动。P3的API／前端／持久化／恢复和RD-13～15、IRR-006～007不减；P4保留七模块一致性、资金与交易安全、恢复及全部未来验收责任，质量文档可按需合并，不要求运行工程测试；P5固定准确设计基线与有效清单，不提前编写详细编码批次。`V2_DESIGN_BASELINE_CONFIRMED`仅可在未来P5经独立审核、Human批准后使用，本批未通过。
 
 **V3起另行授权开展完整详细开发设计**，覆盖实际功能交付、组件／接口／数据、前端、流程／异常／并发／恢复、测试与开发安排；可有据优化前版，实质变化先交Human。最终验收版本须自足、可移动、可独立开发，不能靠引用V2或planning补齐规则；草稿可分批完成。V3尚未启动，V4+仅为按实际需要继续完善的可能性，不机械重复P0～P5。
 
@@ -88,6 +97,6 @@ P3 完整模拟与两模块文档设计收口已获 Human 验收；后续路线�
 | P3-03 | SHADOW r01 及四份跨层 p303-r01 已获 `P3_03_HUMAN_PASS`；独立审核为 PASS_WITH_NOTES，仅限文档设计，SHD-T01～20 仍未执行 |
 | P3-EXIT | Human 已接受准确提交 `d16fc5065557791f5f33445f60480698133bf403` 的整体设计独立审核 PASS_WITH_NOTES，正式批准 `P3_EXIT_HUMAN_PASS`；范围与非阻断导航 NOTE 见 [STATE](../STATE.md#当前-v2-p3-exit-human-文档验收记录)，工程待验保持 |
 
-本批仅执行 DOCS_ONLY / P3-EXIT-HUMAN-ACCEPTANCE：在 STATE、本页、docs README 与 HANDBOOK-PLAN 四份现有文件记录 P3 阶段 Human 文档验收，并最小澄清已接受的旧导航 NOTE；HBP 保持 r11，七份技术规格全文及其修订不变，P0～P3-03 既有验收和全部工程待验保持。完成安全同步及准确新 SHA 四文全文回读后，停于 `P3_EXIT_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`，等待 ChatGPT 对 GitHub 实际状态独立只读核验，不需 Human 再次批准 P3-EXIT。P4／P5、V3、工程测试、代码开发、真实账户／交易及 main 集成均未启动，V2 整体设计基线未完成；实际同步结果见 Git 和完成回执，当前授权与未决见 STATE。
+本批仅执行 DOCS_ONLY / P4-LEAN-INTEGRATION：新增 OPERATIONS 与 INTEGRATION-ACCEPTANCE 两份 r01 候选，最小接续本页及 STATE；七模块、四共同合同及六份既有架构规格的已验收正文、修订、状态与 Blob 保持。P0～P3-EXIT 全部 Human 验收保留；P4 内部文档自检不代替 ChatGPT 独立审核或 Human 验收。完成本批安全同步及准确新 SHA 全文回读后，停于 `P4_READY_FOR_INDEPENDENT_REVIEW`。P1 工程待验、N1-V／N2-V／N2-C／N3-V／SEC-V／N4、RD／IRR／L15／L16 及所有原固定测试仍开放，P5、V3、工程测试、代码开发、真实账户／交易和 main 集成未启动，V2 整体设计基线未完成；实际同步结果见 Git 与完成回执，当前授权与未决见 STATE。
 
 [文档总入口](../README.md) · [当前产品规划](../workspace/planning/README.md) · [工作状态](../STATE.md) · [执行规则](../WORKFLOW.md) · [重要决定](../DECISIONS.md) · [历史讨论与来源](../workspace/README.md)
