@@ -1,5 +1,18 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 12:06:54Z（实际系统 UTC 记录时间，不代替 Human 精确确认时刻）。
+
+## 当前 V2 P3-EXIT Human 文档验收记录
+
+- **正式决定与范围：**Human 已接受准确基线 `docs/replan@d16fc5065557791f5f33445f60480698133bf403` 上 P3-EXIT 整体设计独立审核的 `PASS_WITH_NOTES`，正式批准 `P3_EXIT_HUMAN_PASS`。范围为 [SIMULATION r01](V2.0/contracts/SIMULATION.md)、[BACKTEST r02](V2.0/modules/BACKTEST.md)、[SHADOW r01](V2.0/modules/SHADOW.md)，以及 [API](V2.0/architecture/API.md)／[FRONTEND](V2.0/architecture/FRONTEND.md)／[PERSISTENCE](V2.0/architecture/PERSISTENCE.md)／[RECOVERY](V2.0/architecture/RECOVERY.md) 的 p302-r02、p303-r01 已确认增补，共同构成 P3 阶段文档技术设计，包含共同模型、模块能力覆盖、跨层交接及全部未来验收设计。本端依据 Human 提供的正式决定记录，不重评或重写技术合同。
+- **非阻断 NOTE 与最小澄清：**Human 同时接受旧文档入口及 HANDBOOK-PLAN 顶部“P3 未启动”说明过期的导航 NOTE，不影响 P3 技术设计通过。本批仅纠正 [文档入口当前进度](README.md#当前进度)、接续 [V2 README r27](V2.0/README.md)，并在 [HANDBOOK-PLAN r11](V2.0/HANDBOOK-PLAN.md) 顶部更新当前阶段及历史适用说明；原路线、章节、覆盖、图表与测试责任不变，不把历史记录整体改成现行事实。
+- **现场与保护：**仓库 `/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用及 GitHub 实际 HEAD 均为上述验收基线，起点工作区／暂存区干净，无未跟踪／未推送成果，ahead/behind 0/0，仅当前 worktree，无进行中 Git 操作。本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`。七份技术规格的全文件 Blob 及所有白名单外文件按起点保护；本 STATE 历史全文保留，技术修订不升版，HBP 保持 V2-HBP／r11。
+- **既有验收与工程待验：**P0、P1_EXIT_HUMAN_PASS、P2_EXIT_HUMAN_PASS、P3_01_HUMAN_PASS、P3_02_HUMAN_PASS、P3_03_HUMAN_PASS 全部保持。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验、全部 RD／IRR／PLAN 补充测试、技术待证及原非阻断意见继续保留；SIM-01～30、BKT-T01～16、T14.a～h／T16.a～d 共 12 个子场景、SHD-T01～20 全部未执行。P3 文档验收不等于工程 VERIFIED、P4／P5 完成或 V2_DESIGN_BASELINE_CONFIRMED，V2 整体设计基线尚未完成。
+- **本批执行边界：**Human 明确授权 DOCS_ONLY / P3-EXIT-HUMAN-ACCEPTANCE，仅更新本 STATE、V2 README、docs README、HANDBOOK-PLAN 四份现有文件，完成最小静态检查、一次正常提交、安全核验后正常推送 `origin/docs/replan` 及准确新 SHA 四文全文回读，无需重复批准。不新增、删除、移动或重命名文件，不改七份技术规格；不 reset／clean／stash／rebase／amend／强推、覆盖未知成果或操作 main。实际检查、提交、推送及回读结果见 Git 与完成回执，不提前记完成、不追写自身 SHA 另造提交；不运行 Java、数据库、SQL／迁移、模拟引擎、浏览器、实际行情或账户测试。
+- **最终停点：`P3_EXIT_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`。** P3-EXIT Human 文档验收已正式批准；完成本批记录、最小导航澄清、安全同步及准确全文回读后立即停止，等待 ChatGPT 对 GitHub 实际状态独立只读核验，不需 Human 再次批准 P3-EXIT。P4／P5、V3、代码开发、工程实验、真实账户、实际交易及 main 集成均未获本批启动授权。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧“当前”“尚未启动”“等待审核”等表述按写入当时的历史事实理解，本批验收及执行边界以上节为准。
+
 记录时间：2026-11-13 11:07:50Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
 
 ## 当前 V2 P3-03 Human 文档验收记录
