@@ -379,7 +379,9 @@ API GET原operation/run/checkpoint与SSE只查询现存事实，不能执行恢�
 <a id="p303-recovery"></a>
 ## 12. P3-03 Shadow 实时恢复与终止矩阵
 
-**增补 ID：V2-RECOVERY-P303｜修订：p303-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`；本节之前的 P1／P2／P3-02 正文、修订及 CONFIRMED 保持。唯一模拟算法见 [SIMULATION](../contracts/SIMULATION.md)，场次控制见 [SHADOW](../modules/SHADOW.md#controls)，物理锁／事务见 [P303模型](PERSISTENCE.md#p303-model)，命令见 [P303 API](API.md#p303-api)。所有未来故障测试 NOT_EXECUTED。
+**增补 ID：V2-RECOVERY-P303｜修订：p303-r01｜状态：CONFIRMED / P3_03_HUMAN_PASS。** 基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`；本节之前的 P1／P2／P3-02 正文、修订及 CONFIRMED 保持。唯一模拟算法见 [SIMULATION](../contracts/SIMULATION.md)，场次控制见 [SHADOW](../modules/SHADOW.md#controls)，物理锁／事务见 [P303模型](PERSISTENCE.md#p303-model)，命令见 [P303 API](API.md#p303-api)。所有未来故障测试 NOT_EXECUTED。
+
+**验收接续：**Human 已接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的独立审核 `PASS_WITH_NOTES`，正式批准本增补 p303-r01 的 `P3_03_HUMAN_PASS`，仅限文档设计。本次仅更新验收元数据，恢复技术正文与修订不变，全部未来故障测试仍为 NOT_EXECUTED。文档验收不表示工程 VERIFIED，P3-EXIT 尚未启动。
 
 ### 12.1 恢复入口与可证边界
 

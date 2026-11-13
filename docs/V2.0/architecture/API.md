@@ -453,7 +453,9 @@ SSE沿既有128条／256KiB初值及退避，重连只读校准当前态；普�
 <a id="p303-api"></a>
 ## 13. P3-03 Shadow 接口增补
 
-**增补 ID：V2-API-P303｜修订：p303-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 编制基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`。本节之前的 P1／P2／P3-02 正文、元数据及 CONFIRMED 保持；本节仅承接 [SHADOW r01](../modules/SHADOW.md)，不改变实盘或 Backtest 路径。所有设计测试 NOT_EXECUTED。
+**增补 ID：V2-API-P303｜修订：p303-r01｜状态：CONFIRMED / P3_03_HUMAN_PASS。** 编制基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`。本节之前的 P1／P2／P3-02 正文、元数据及 CONFIRMED 保持；本节仅承接 [SHADOW r01](../modules/SHADOW.md)，不改变实盘或 Backtest 路径。所有设计测试 NOT_EXECUTED。
+
+**验收接续：**Human 已接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的独立审核 `PASS_WITH_NOTES`，正式批准本增补 p303-r01 的 `P3_03_HUMAN_PASS`，仅限文档设计。本次仅更新验收元数据，接口技术正文与修订不变，全部工程待验保持。文档验收不表示工程 VERIFIED，P3-EXIT 尚未启动。
 
 ### 13.1 原命令、固定条件与启动
 

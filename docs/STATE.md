@@ -1,5 +1,17 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 11:07:50Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
+
+## 当前 V2 P3-03 Human 文档验收记录
+
+- **正式决定与范围：**Human 已明确接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的独立审核 `PASS_WITH_NOTES`，正式批准 `P3_03_HUMAN_PASS`；仅限 [SHADOW r01](V2.0/modules/SHADOW.md) 及 [API](V2.0/architecture/API.md#p303-api)／[FRONTEND](V2.0/architecture/FRONTEND.md#p303-frontend)／[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p303-model)／[RECOVERY](V2.0/architecture/RECOVERY.md#p303-recovery) 四份 p303-r01 的文档技术设计，包括 SHD-01～06 和 SHD-T01～20 未来验收设计。本端按 Human 提供决定记录，不重新审核或设计，不编造未提供的审核意见，不关闭非阻断意见或工程待验。
+- **现场与保护：**仓库 `/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用及 GitHub 实际 HEAD 均为上述验收基线。起点工作区／暂存区干净，无未跟踪／未推送成果，ahead/behind 0/0，仅当前 worktree，无进行中 Git 操作。本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`。本批仅更新五份技术规格验收元数据及必要过期状态、[V2 README r26](V2.0/README.md) 和本 STATE 顶部；文档 ID、r01／p303-r01、技术正文、测试、四文 P3-03 前原文及原验收元数据逐字保持，STATE 历史全文保留。SIMULATION Blob 为 `d7d9a2bd76491149d1942227d536baff6a8f6e6e`，BACKTEST Blob 为 `994757814d745a99de56309f31e702b889b425cf`，其余白名单外文件只读；上述 SHA 均非回退目标。
+- **既有验收与工程待验：**P0、P1_EXIT_HUMAN_PASS、P2_EXIT_HUMAN_PASS、相关子批次、P3_01_HUMAN_PASS／P3_02_HUMAN_PASS 保持。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验、全部 RD／IRR 及 PLAN 补充验收继续开放；SIM-01～30、BKT-T01～16、R1/R2 的12个子场景和 SHD-T01～20 均未执行。文档验收不表示 Shadow 已实现、工程 VERIFIED、P3-EXIT 通过或 V2 整体设计基线完成。
+- **执行与同步边界：**Human 明确授权本批七份现有文件的最小验收记录、Markdown／Git 静态检查、一次正常本地提交、安全核验后正常推送 `origin/docs/replan` 及准确新 SHA 七文全文回读，无需再次申请；不新增、删除、移动或重命名文件。只显式暂存本批文件，推送前重新 fetch 核实际远端，未知变化／分叉／冲突或推送拒绝时保护现场，不 reset／clean／stash／rebase／amend／强推或改写历史。实际检查、提交、推送及回读结果见 Git 和完成回执，不提前记完成、不追写自身 SHA 另造提交；不搭环境或运行 Java／数据库／迁移／浏览器／模拟引擎／实际行情／账户测试。
+- **最终停点：`P3_03_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`。** P3-03 Human 文档验收已正式批准；本批完成记录、安全同步和准确远端回读后立即停止，等待 ChatGPT 对实际 GitHub 最新状态独立只读核验，不需 Human 再次批准 P3-03。P3-EXIT、P4／P5、V3、代码开发、工程实验、main 集成、真实账户及实际交易均未启动，不自动进入后续阶段。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧“当前”、候选与待审停点按历史读取，本批验收及执行边界以上节为准。
+
 记录时间：2026-11-13 10:43:06Z（实际系统 UTC 写入时间，不代替 Human 精确授权时刻）。
 
 ## 当前 V2 P3-03 Shadow 候选编制与独立审核停点

@@ -433,7 +433,9 @@ input正文可按本人确认删除，目录／manifest／来源／固定条件�
 <a id="p303-model"></a>
 ## 14. P3-03 Shadow 物理映射与事务
 
-**增补 ID：V2-PERSISTENCE-P303｜修订：p303-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`。此前 P1／P2／P3-02 全部正文、修订与验收元数据逐字保持；本节定义 [SHADOW](../modules/SHADOW.md) 的独立场次，不创建第二账本、成交根、真实发撤资格或通用恢复平台。以下是物理设计，未编写或运行 SQL／迁移／数据库测试。
+**增补 ID：V2-PERSISTENCE-P303｜修订：p303-r01｜状态：CONFIRMED / P3_03_HUMAN_PASS。** 基线 `cf124a2b3ca0273f92763251488ffb5d957c4494`。此前 P1／P2／P3-02 全部正文、修订与验收元数据逐字保持；本节定义 [SHADOW](../modules/SHADOW.md) 的独立场次，不创建第二账本、成交根、真实发撤资格或通用恢复平台。以下是物理设计，未编写或运行 SQL／迁移／数据库测试。
+
+**验收接续：**Human 已接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的独立审核 `PASS_WITH_NOTES`，正式批准本增补 p303-r01 的 `P3_03_HUMAN_PASS`，仅限文档设计。本次仅更新验收元数据，物理模型正文与修订不变，SQL／迁移／数据库测试均未执行。文档验收不表示工程 VERIFIED，P3-EXIT 尚未启动。
 
 ### 14.1 场次、资格与必要证据
 

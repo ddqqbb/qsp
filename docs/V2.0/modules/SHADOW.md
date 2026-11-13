@@ -1,7 +1,7 @@
 # QSP V2｜Shadow 实时模拟模块规格
 
-> **文档 ID：V2-SHADOW-P303｜修订：r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。**
-> DOCS_ONLY / P3-03；编制起点 `docs/replan@cf124a2b3ca0273f92763251488ffb5d957c4494`。本稿及四份 p303-r01 是候选，尚未独立审核或 Human PASS；未来测试全部 NOT_EXECUTED。当前授权与停点见 [STATE](../../STATE.md)。
+> **文档 ID：V2-SHADOW-P303｜修订：r01｜状态：CONFIRMED / P3_03_HUMAN_PASS。**
+> DOCS_ONLY / P3-03；编制起点 `docs/replan@cf124a2b3ca0273f92763251488ffb5d957c4494`。Human 已接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的独立审核 `PASS_WITH_NOTES`，正式批准 Shadow r01 及四份 p303-r01 文档技术设计 `P3_03_HUMAN_PASS`。本次仅记录文档设计验收，技术正文和修订不变；工程测试仍未执行，未来测试全部 NOT_EXECUTED，P3-EXIT 尚未启动。当前授权与停点见 [STATE](../../STATE.md)。
 
 [概览](#overview) · [使用与启动](#start) · [判断和观察](#observe) · [模拟经济](#execution) · [四类控制](#controls) · [恢复与固定版本](#recovery) · [异常终止](#abnormal-termination) · [结果历史](#results) · [跨层交接](#handoff) · [未来验收](#acceptance)
 
@@ -222,4 +222,4 @@ Shadow 成交 `businessAt` 为 Trading 在原顺序实际合法处理观察并�
 
 RD-13／IRR-006 的共用执行夹具仍以 SIM-01～14 为权威，本文接入实时编排；RD-12 只承接 Shadow 的控制／重启责任，不替代真实 ONLY_NEW、灾后账户核清。RD-15／IRR-007 的数据集生命周期仍由 Backtest 主责，Shadow 保留来源及正式证据；L16-05 主责仍在 Backtest，共同执行和隔离在 T16 接续。IRR-008 的资源实测、L15-03／L16-02及全部工程待验继续开放，不将文档自检标工程 VERIFIED。
 
-本稿完成后停于 `P3_03_READY_FOR_INDEPENDENT_REVIEW`，等待准确远端 HEAD 的独立审核。P0～P2、P3-01／02 Human 文档验收保持；本批不启动 P3-EXIT、P4／P5、V3、代码／测试环境、实际测试、真实账户或 main。
+本稿 r01 的文档技术设计已获 `P3_03_HUMAN_PASS`，20 项未来测试仍未执行，不表示工程 VERIFIED。本批验收记录、安全同步及准确 SHA 全文回读后停于 `P3_03_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`，等待 ChatGPT 对实际 GitHub 状态独立只读核验，无需 Human 再次批准 P3-03。P0～P2、P3-01／02 Human 文档验收保持；P3-EXIT、P4／P5、V3、代码／测试环境、实际测试、真实账户或 main 均未启动。
