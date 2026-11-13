@@ -313,7 +313,7 @@ RD-07原未知请求查询接Account读存而恢复新增发送0；RD-09原0.01B
 <a id="p302-recovery"></a>
 ## 11. P3-02 Backtest 故障与原运行恢复增补
 
-> **增补 ID：V2-RECOVERY-P302｜修订：p302-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 原P1/P2正文、修订及CONFIRMED保持。主规则见 [BACKTEST](../modules/BACKTEST.md#tasks)，实体／锁／原子集合见 [PERSISTENCE P3-02](PERSISTENCE.md#p302-model)；共同模拟原身份与经济效果以 [SIMULATION §6](../contracts/SIMULATION.md#persistence) 为准。本节不编制Shadow正式接续协议，所有故障验收未执行。
+> **增补 ID：V2-RECOVERY-P302｜修订：p302-r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 原P1/P2正文、修订及CONFIRMED保持。主规则见 [BACKTEST](../modules/BACKTEST.md#tasks)，实体／锁／原子集合见 [PERSISTENCE P3-02](PERSISTENCE.md#p302-model)；共同模拟原身份与经济效果以 [SIMULATION §6](../contracts/SIMULATION.md#persistence) 为准。本节不编制Shadow正式接续协议，所有故障验收未执行。
 
 ### 11.1 恢复入口和可信边界
 
@@ -350,10 +350,25 @@ API GET原operation/run/checkpoint与SSE只查询现存事实，不能执行恢�
 
 正常取消／期末须核清已可靠提交事实并保存责任快照，封旧worker后才释放槽和活动引用；GTC／尾量／持仓仍留原账。取消计划还须列未初始化项与所有未核子项，不能单个run结束就称全部取消。经济收尾资格不等于允许新增历史观察／策略动作。
 
-必要证据不足不能无证正常收口。只有沿SIMULATION隔离模拟异常终止条件，可证旧执行者已停且不能再推进，终止／未知摘要可靠保存，并由本人确认保留不完整／未核限制后，才释放活动资格；不是解除真实账户或未知订单责任的通道。新试验重新固定输入／程序／策略及资金，使用新plan/attempt/run，保source引用和旧结果；原未知责任不删除，不声称修复旧账或精确复现。本人主动取消的终态不能自动恢复。
+必要证据不足不能无证正常收口。受损BACKTEST只能经现有单run cancellations的明确mode=ABNORMAL_TERMINATION与[准确影响确认](API.md#p302-abnormal-cancel)，同时满足SIMULATION四前提；NORMAL取消不会因核查失败、WAITING_CHECK、超时／观察到限、资源等待或关页自动升级，原启动／计划取消确认也不授权异常。GET详情只读返回绑定目标与修订、安全证据、保留责任、准确拟释放及必须保留引用的摘要，不执行停止／修复／释放。
+
+以下原身份恢复使用[PERSISTENCE异常原子边界](PERSISTENCE.md#p302-model)，保留受损账，不要求先修复所有经济事实；证明旧执行者已停、不能再推进、准确确认、完整摘要可靠保存及释放范围仍须全部可证。
+
+| R2故障／原身份 | 核查与允许接续 | 禁止结果／用户可见含义 |
+| --- | --- | --- |
+| 普通C1无法正常核清；异常C2缺确认、旧摘要或错目标 | 普通保持保护；异常核准确plan/attempt/run/BACKTEST scope（现金观察以run/capitalScope及原角色，Strategy scope可空）、原impactHash与expectedRevisions | 缺确认422、摘要／目标变化409，无异常效果；不能后台补确认或把任意WAITING_CHECK判为不可恢复 |
+| C2停止／封闭／保存前提缺失 | 核原worker完成退出／进程退出证明、原run所有入口封闭与代次、原事务确已结束；完整摘要和本人确认按原身份核 | 心跳／租约／按钮／代次独自不证明停止；旧事务可迟到或保存无法证明时423保护／503提交未知，资源不先释放 |
+| C2与原普通C1／旧终结写竞态 | 预收齐两原键并沿原锁序排他后新RC；C1已正常终态则拒C2改写，仍可能迟到提交则保护；C1可证未正常完成且旧路径封闭时，C2同异常事务保存C1未正常完成及C2关联，原mode/payload／事实保留 | 不是换键重试未知；C1不冒称正常成功，任一迟到回执不能覆盖另一已证终态 |
+| C2四前提齐、提交前后退出／回执丢失 | 核确认、停止／永久封闭、完整终止／未知摘要、FAILED及原回执、准确资源收口的完整同提交集合；已提交仅返回原结果，未证先核原键 | 不重做释放、不补半个终态；COMMIT未知页面保持原operation待核，不按槽暂空推成功 |
+| C2已可靠完成但经济仍未核 | run/attempt=FAILED、endReason=DAMAGED_ABNORMAL_TERMINATION、resultCompleteness=INCOMPLETE、hasUnresolvedFacts按摘要实际值；该operation知识KNOWN、cancelState=COMPLETED | 显示“已异常结束，结果不完整／仍有未核事实”（未核提示按实际）；不写经济已核清，也不把完成操作永久显示未知 |
+| C2准确释放与同集其他对象并存 | 只核回摘要列明且本run所有的slot／queue及无执行／在途读／受控续接需求的引用；归属改变需重看影响。他run／READ／未收口PLAN保留，数据删除仍单独确认 | 槽释放非核账、引用释放非删输入；不清本金／预占／持仓／订单及未知责任，不用单run结束宣布整计划完成 |
+
+异常终态封闭后，原“已存事实可继续收尾”不再授权该run自动经济修复、旧轮C／候选交付、接收或历史推进；未核对象原样保留可查，不伪造轮终态或清账。异常结果不得完整排名、成为成功候选或完整现金窗，不解除本窗技术不完整对后续滚动的阻断；其他独立子项按自身事实继续／受限，PLAN仍由原T-PLAN-TERMINAL在全部子项及旧准备／未物化路径封闭后按实际需求收口。
+
+旧终态不能自动恢复，endReason=DAMAGED_ABNORMAL_TERMINATION也不能进入原FAILED技术重试，返回NEW_PLAN_REQUIRED。本人后续试验重新固定输入／程序／策略及资金，使用独立新plan/attempt/run，保source引用和旧结果；不继承、修复或抹掉旧资产／未核责任，不称精确恢复。这不是实盘／Shadow异常终止入口，真实scope或错对象均拒绝，真实发撤／私有访问／凭据使用为0。
 
 数据集正文、正式依据、结果／配置／来源与临时日志分开；清日志不触发业务恢复，不删原操作／防重键／经济或策略事实。数据集原删除使用同库正文块协议，本设计没有权威外部文件，不用“文件看不见”代替删除证明。
 
 ### 11.4 未来故障与资源验收
 
-按 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 的固定夹具，将本矩阵每个事务分别注入提交前退出、COMMIT成功回执丢失、原事务仍持锁、新读取旧快照、重复恢复及迟到worker；D验证真实PostgreSQL约束／锁／新RC，I验证owner交付和一次经济效果，E验证准确未知／取消／部分结果，A验证1槽与实时／控制资源优先。特别验证CHECKPOINT落后不回滚经济、恢复可信原历史轮不套实时ABORT、删输入后正式证据仍可读、原新运行明确区分。RD-13～15、IRR-006～008和L15-03／L16-05继续未验；不连接真实账户或运行模拟引擎。全部NOT_EXECUTED。
+按 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 的固定夹具，将本矩阵每个事务分别注入提交前退出、COMMIT成功回执丢失、原事务仍持锁、新读取旧快照、重复恢复及迟到worker；D验证真实PostgreSQL约束／锁／新RC，I验证owner交付和一次经济效果，E验证准确未知／取消／部分结果，A验证1槽与实时／控制资源优先。特别验证CHECKPOINT落后不回滚经济、恢复可信原历史轮不套实时ABORT、删输入后正式证据仍可读、原新运行明确区分。R2另以BKT-T14.a～h逐项验证本节异常链、T03同集其他引用阻删及T13原事务迟到／COMMIT未知，操作KNOWN和原经济未核分别断言。RD-13～15、IRR-006～008和L15-03／L16-05继续未验；不连接真实账户或运行模拟引擎。全部NOT_EXECUTED。

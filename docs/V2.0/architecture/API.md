@@ -325,7 +325,7 @@ N2-C DTO逐项传grossObserved、knownAppliedComponents、known/final masks、un
 <a id="p302-api"></a>
 ## 12. P3-02 Backtest 接口增补
 
-> **增补 ID：V2-API-P302｜修订：p302-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 本节仅落实 [BACKTEST r01](../modules/BACKTEST.md)，原 P1/P2 正文、修订和 CONFIRMED 验收均不变；共同模拟算法仍以 [SIMULATION r01](../contracts/SIMULATION.md) 为准。本节接口、数据库和浏览器测试均未执行。
+> **增补 ID：V2-API-P302｜修订：p302-r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 本节仅落实 [BACKTEST r02](../modules/BACKTEST.md)，原 P1/P2 正文、修订和 CONFIRMED 验收均不变；共同模拟算法仍以 [SIMULATION r01](../contracts/SIMULATION.md) 为准。本节接口、数据库和浏览器测试均未执行。
 
 ### 12.1 身份、字段与命令
 
@@ -388,7 +388,7 @@ P3-02 明确定义内部 `StrategyCatalog.fixForBacktestStart`：operationKind=`
 | GET `/plans/{planId}/windows`；GET `/plans/{planId}/windows/{windowId}` | 正式planRevision或previewId/hash | 全部选择／验证／初始化半开边界、选择依据、现金／不完整原因、被选／基线runRef、尾段覆盖 |
 | GET `/plans/{planId}/results` | cursor/limit、固定结果修订 | SINGLE结果引用、PARAMETER全部候选、ROLLING逐窗和明确分母汇总；部分完成不冒称整批完成 |
 | POST `/plans/{planId}/cancellations` | expectedControlRevision、确认、信封 | 先封新物化／领取，再收口已运行项；202＋cancelState=PROCESSING，未核子项持续待核，不称全部取消 |
-| POST `/plans/{planId}/attempts` | failedAttemptId、sameConditionsHash、expectedRevision、确认＋信封；descriptor身份由服务端从原attempt解析 | 所有角色（含现金观察）只在核清技术失败后可新attempt/run；重复返回原尝试，原失败保留。重核原candidate/window/stage，条件改变须新计划，已冻结选择不重选 |
+| POST `/plans/{planId}/attempts` | failedAttemptId、sameConditionsHash、expectedRevision、确认＋信封；descriptor身份由服务端从原attempt解析 | 所有角色（含现金观察）只在核清技术失败后可新attempt/run；重复返回原尝试，原失败保留。重核原candidate/window/stage，条件改变须新计划，已冻结选择不重选；endReason=DAMAGED_ABNORMAL_TERMINATION同样返回NEW_PLAN_REQUIRED，不以FAILED绕过异常终态 |
 
 sourcePlanId/sourceRunId 的新计划用于本人明确重跑／改变条件或取消后的新试验；未知原计划不能据此绕过原责任。没有数据集正文覆盖、删除正式结果或自动晋升真实运行的 API。
 
@@ -396,16 +396,37 @@ sourcePlanId/sourceRunId 的新计划用于本人明确重跑／改变条件或�
 
 | 方法与路径 | 返回与约束 |
 | --- | --- |
-| GET `/runs`；GET `/runs/{businessRunId}` | BACKTEST归属、plan/planCandidate/attempt/window、固定条件、status/knowledge/cancel各维度、原因和原操作；错误scope拒绝 |
+| GET `/runs`；GET `/runs/{businessRunId}` | BACKTEST归属、plan/planCandidate/attempt/window、固定条件、status/knowledge/cancel各维度、原因和原操作；详情还只读提供abnormalTerminationImpact及其限制，错误scope拒绝，不因查看摘要执行停止／修复／释放 |
 | GET `/runs/{businessRunId}/progress` | 已核历史位置／阶段、最后可信checkpoint、已处理／总范围、等待原因；机器耗时另列，不按墙钟猜100% |
 | GET `/runs/{businessRunId}/checkpoints/{checkpointId}` | 同run的完整检查点摘要／依赖清单有界分页，沿原高水位；只读查询不核修复、不恢复推进 |
 | GET `/runs/{businessRunId}/results` | 原Portfolio权益／本金／盈利／成本／精确比率／估值时点、Trading未完责任及Strategy正式证据引用；completeness、inputAvailability、reproducible/reasonCodes独立 |
-| POST `/runs/{businessRunId}/cancellations` | expectedRunRevision/expectedControlRevision＋确认＋信封；停止该原run未来推进并核既成效果，取消整个计划须用计划入口 |
+| POST `/runs/{businessRunId}/cancellations` | RUN_CANCEL＋原信封，显式mode=NORMAL或ABNORMAL_TERMINATION；普通模式仍核既成效果，异常模式须下述准确影响确认及四前提。计划取消只按普通协议，不概括授权异常终止 |
 | GET `/runs/{businessRunId}/evidence` | 有界原owner证据索引，沿scope提供round／decisions／intent/request/order/observation/fill/fee/delivery/application的原ID、修订及可访问链接；不是第二事实存储 |
 | GET `/runs/{businessRunId}/orders`、`/fills`、`/applications` | BACKTEST scope只读投影，分别调用Trading、Trading、Portfolio公开查询，字段／身份／修订沿P2；不直JOIN私表、不重算经济 |
 | GET `/runs/{businessRunId}/orders/{simOrderId}/observations`；GET `/runs/{businessRunId}/orders/{simOrderId}/observations/{observationId}` | 经Trading公开Query读取同scope原目标秒、实际可知输入／来源、处理顺序、前后状态／量、判定原因及fill/fee/delivery引用；列表有界分页。fee/delivery明细沿原order/fill详情展开，不另存第二观察 |
 | GET `/operations/{operationId}`；GET `/operations` | 原数据保存／删、计划／准备／初始化／取消／重试结果及未明原因；进行中／未知持续可定位、终态至少30天可发现；绝不触发resolve写入 |
 | GET `/events?planId=…` 或 `businessRunId=…` 或 `datasetId=…` | 沿共同resource-changed/protection-changed/resync-required，携准确resourceType/id/revision/statusUrl；只通知，不是成功证明 |
+
+<a id="p302-abnormal-cancel"></a>
+#### RUN_CANCEL 的受损异常模式（R2）
+
+`mode`为必填枚举NORMAL／ABNORMAL_TERMINATION；遗漏或未知值422，不由核查失败推断异常模式。NORMAL沿原普通取消合同。ABNORMAL_TERMINATION只用于已有损坏／未核依据且不能正常核清的BACKTEST，遵循[BACKTEST §7.2](../modules/BACKTEST.md#abnormal-termination)及SIMULATION四前提；WAITING_CHECK、超时／观察到限或资源等待本身不是该结论。可信入口解析executionDomain=SIMULATED及purpose=BACKTEST，客户端不能改域、借真实或别run对象进入该路径。
+
+| 异常请求／查询字段 | 精确绑定及语义 |
+| --- | --- |
+| GET详情的abnormalTerminationImpact | impactHash、target={planId,attemptId,businessRunId,purpose,capitalScopeId,strategyScopeId?}；现金观察strategyScopeId可空并有原角色依据，不免除BACKTEST及资金scope核验 |
+| revisions与安全证据 | runRevision/controlRevision/executionGeneration/safetyEvidenceRevision及准确referenceRevisions集合及相关owner factRevisions；原worker／session、停止证明、封闭及原事务核查状态。没有证据时显式未知，不能补成true |
+| 保留与释放摘要 | damagedObjects、confirmedObjects、unconfirmedObjects、原已处理范围、retainedResponsibilities及完整未知摘要；plannedRelease列slot归属／generation、queue资格、准确input_reference键／修订；retainedReferences列其他run／读者／未收口PLAN引用，关联原cancellationOperationIds |
+| effects | 明列保留不完整结果／未核持仓订单及原资产，不补账、不清仓、不伪撤清、不删正式证据、不转移资产、不操作真实账户；旧终态不可恢复，后续独立新建。大清单有界分页但hash绑定完整内容，缺页／未完整取得不能当已完整影响 |
+| POST异常payload | mode=ABNORMAL_TERMINATION、target、impactHash、expectedRevisions（上述准确修订集）、acceptIncompleteResult=true、relatedCancellationOperationIds；不是无目标修订的confirmed=true。原operationKind仍RUN_CANCEL，hashRevision及公共规范化算法不变 |
+
+GET只读现存事实并计算摘要，不登记operation、不停止worker、不封代次或释放引用。服务端提交时以可信事实重算并比对影响／关键修订，不相信客户端提供的安全结论；mode、目标、完整确认摘要引用、必要修订及原取消关联进入原payloadHash。同operation同内容返回原结果，换模式／目标／内容409 OPERATION_KEY_CONFLICT。本人从普通取消转为新的明确异常意图时用新operation并保原关联，不是未知自动换键重试：须先按原锁序同时核相关旧取消／终结操作和迟到事务；旧正常终态不改异常，旧取消也不能迟到覆盖异常终态。
+
+缺明确异常确认422 CONFIRMATION_REQUIRED；对象／scope／领域不匹配409 TARGET_MISMATCH（已有作用域访问拒绝规则继续适用）；摘要／关键依据变化409 IMPACT_CHANGED并返回当前只读影响，要求重新查看，不替用户刷新确认。停止／永久封闭或可靠摘要保存条件不具备423 EXECUTION_CLOSURE_UNPROVEN／TERMINATION_PERSISTENCE_UNPROVEN且不释放；持久提交结果未知503 COMMIT_UNKNOWN并带原operation。202只表示该原异常请求已可靠登记处理中，不承诺终态／资源已释放。
+
+可靠完成200返回原terminationOperationId及结果：run/attempt.status=FAILED、endReason=DAMAGED_ABNORMAL_TERMINATION、resultCompleteness=INCOMPLETE、hasUnresolvedFacts按保留摘要实际值，原complete/partial投影为false/true；cancelState=COMPLETED、该operation.knowledgeState=KNOWN，另列准确releasedResources/retainedReferences。经济未核不把已完成终止操作永远置UNRESOLVED；响应丢失只查原operation，读回同结果不再次释放。原普通取消若未正常完成而由该异常意图结束执行资格，其回执保原mode／payload和事实、normalCancellationCompleted=false及异常operation关联，不能冒称普通取消正常成功；已知正常终态不被改写。
+
+该入口只结束一个run，不能顺带释放仍有子项的PLAN或他run／READ引用，不删除数据集或核清旧账；异常结果不参与完整排名／成功候选／现金窗，不解除滚动技术不完整阻断。普通计划取消、旧启动确认、关页或超时均不是异常授权，无通用resolve或批量异常入口。验收沿BKT-T14.a～h，全部未执行。
 
 正式判断正文沿原 `/api/v2/strategy-runs/{scope}/evaluations` 及其 round／subjects 查询，已给出的原 owner 路径和分页限制不变。Backtest evidence索引每项必须携scope、owner、准确原ID和revision及可用详情路径，页面可沿现有Trading／Portfolio详情取得完整原事实；不得只给不可解析hash。过滤／排序不能跨scope，查询实际完整证据有界分页，不截断后称全部。
 

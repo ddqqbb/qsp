@@ -1,7 +1,8 @@
 # QSP V2｜Backtest 历史回测与验证规格
 
-> **文档 ID：V2-BACKTEST-P302｜修订：r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。**
+> **文档 ID：V2-BACKTEST-P302｜修订：r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。**
 > 本文及四份跨层规格的 P3-02 增补为待独立审核的文档设计候选，尚未获 Human PASS，未实施或运行工程测试。编制起点为 `docs/replan@f2b5f9efa7ba098beee5a93f819606498f0959e6`；[SIMULATION r01](../contracts/SIMULATION.md) 继续为 `CONFIRMED / P3_01_HUMAN_PASS`，是唯一共同模拟技术合同。P0／P1／P2 验收保持；当前授权与停点见 [STATE](../../STATE.md)。
+> r02仅针对 `fc078fc57bb12785941c2da11f353cc464ce5509` 首轮独立审核 REWORK_REQUIRED 的 R1执行领域／意图来源歧义与R2受损异常终止衔接作定向修订；主体设计和原验收编号保留，等待独立只读复核。
 > 产品来源：[Backtest r03 §§1～10](../../workspace/planning/qsp-backtest.md)、[产品总览](../../workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../../workspace/planning/COMMON.md)、[Shadow r04 共同边界](../../workspace/planning/qsp-shadow.md)、[PLAN-012](../../DECISIONS.md#plan-012)／[PLAN-013](../../DECISIONS.md#plan-013)／[PLAN-016](../../DECISIONS.md#plan-016) 的现行范围；覆盖依据：[HBP r11 A.6](../HANDBOOK-PLAN.md#coverage)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)。历史候选或审核记录不新增功能。
 
 <a id="overview"></a>
@@ -29,13 +30,13 @@ Backtest 用用户明确选择并固定的历史内容，检验单个方案、�
 | Portfolio | 原资金合法性、独立初始化、预算组／预占、精确成本与一次经济效果、权益与回撤公开结果 |
 | Backtest | 数据集及引用、固定计划、历史时钟、子项编排、运行进度、可复现边界与汇总；不得越过公开服务读写其他模块私表 |
 
-依赖沿 [SYSTEM](../architecture/SYSTEM.md#modules) 的七模块矩阵；不用 Account 私有接入／凭据为前提，无真实 accountRef、真实执行许可或最终 H。每次实际尝试有独立 `purpose=BACKTEST, businessRunId` 和 Strategy／Portfolio scope（现金观察只需独立 Portfolio scope，无虚构策略轮）；只共享不可变规则与固定历史内容。
+依赖沿 [SYSTEM](../architecture/SYSTEM.md#modules) 的七模块矩阵；不用 Account 私有接入／凭据为前提，无真实 accountRef、真实执行许可或最终 H。每次实际尝试有独立 `purpose=BACKTEST, businessRunId` 和 Strategy／Portfolio scope（现金观察只需独立 Portfolio scope，无虚构策略轮）；只共享不可变规则与固定历史内容。 执行领域使用独立executionDomain；P2原sourceKind仍表示自动／人工意图来源，三维关系及约束见[P302物理映射](../architecture/PERSISTENCE.md#p302-model)，不得以模拟标识覆盖原来源或接纳规则。
 
 | 对象 | 主要状态与不可省略的保护 |
 | --- | --- |
 | 数据集 | STAGING → READY；保存可靠失败为 FAILED；READY或原保存已可靠失败且封闭的FAILED，经明确确认且无活动引用 → DELETING → DELETED。状态未知独立标注，不推断为失败或成功 |
 | 计划 | DRAFT 可修改并带检查问题；确认后 PREPARING 固定条件；全部有限清单及准备证明齐全才 FIXED；准备可靠失败为 PREPARATION_FAILED，保留已成功制品。执行进度另列，不把 FIXED 当全部完成 |
-| 执行子项／运行 | PLANNED 描述符 → QUEUED → RUNNING；WAITING_RESOURCE／WAITING_CHECK 保留原位置和原因；最终 COMPLETED／CANCELLED／FAILED。终态不可复活；技术重试是新 attempt |
+| 执行子项／运行 | PLANNED 描述符 → QUEUED → RUNNING；WAITING_RESOURCE／WAITING_CHECK 保留原位置和原因；最终 COMPLETED／CANCELLED／FAILED；受损异常结束复用FAILED并附endReason=DAMAGED_ABNORMAL_TERMINATION、resultCompleteness=INCOMPLETE及独立hasUnresolvedFacts。终态不可复活；该异常分支只能另建新计划，其他技术重试仍按原规则 |
 | 控制／结果知识 | cancelState=NONE／REQUESTED／PROCESSING／COMPLETED／UNRESOLVED；knowledgeState=KNOWN／UNRESOLVED。取消受理不代表已取消，查询未知不改写原业务状态 |
 
 导航：[数据集](#datasets) · [单次执行](#execution) · [结果](#results) · [参数](#parameters) · [滚动与公平](#rolling) · [任务恢复](#tasks) · [跨层交接](#handoff) · [未来验收](#acceptance)。
@@ -80,7 +81,7 @@ READY 表示所选实际内容已完整落盘，真实来源缺口也必须如�
 | 实际删除 | 按原删除 operationId 有界删除输入正文块，保留 manifest／墓碑及正式事实；核全部正文已删后原子发布 DELETED 和成功回执 |
 | 未知与后续查询 | 响应丢失先查原操作，不能凭暂时看不到块认成功；DELETED 内容读为 INPUT_DELETED，目录／原结果和正式证据仍可读，清楚标不可保证精确复现 |
 
-已结束运行的历史引用不再阻删，但不能先释放仍待核运行的活动引用。取消须先可靠封闭历史推进、保存部分结果与未决摘要；若受损无法正常核清，只能按 SIMULATION 的本人确认异常终止条件证明旧执行者已停并保留不完整责任后释放。删除不级联删除 Strategy 正式轮、Trading 事实、Portfolio 成本／应用或其他数据集；查询读取引用也受删除锁保护，读取结束释放，进程退出只有原执行／读者已排他封闭才核退引用。
+已结束运行的历史引用不再阻删，但不能先释放仍待核运行的活动引用。取消须先可靠封闭历史推进、保存部分结果与未决摘要；若受损无法正常核清，只能按[§7.2显式异常终止](#abnormal-termination)满足SIMULATION四项前提后释放准确自有资格／引用；其他run、读者和仍有未收口子项的PLAN引用保持，输入不会因此自动删除。删除不级联删除 Strategy 正式轮、Trading 事实、Portfolio 成本／应用或其他数据集；查询读取引用也受删除锁保护，读取结束释放，进程退出只有原执行／读者已排他封闭才核退引用。
 
 <a id="execution"></a>
 ## 3. 单次历史执行：固定条件与原运行
@@ -211,6 +212,21 @@ READY 表示所选实际内容已完整落盘，真实来源缺口也必须如�
 
 原输入／版本／程序条件或必要证据不足时 WAITING_CHECK，保留已成部分与原因，不无证续跑；可靠判定无法恢复则保留失败／不完整结果，用户另建新计划／运行，重新检查和固定实际条件，不称精确恢复。可靠终态将结果、控制回执、队列／工作槽及引用释放一致收口；未完 GTC 和经济责任留历史快照，不以清空账本换槽位。
 
+<a id="abnormal-termination"></a>
+#### 受损回测的显式异常终止（R2）
+
+普通取消仍停止未来历史推进、核清已成事实并正常收口。只有已有损坏／未核依据且不能正常核清的隔离BACKTEST运行，才可在现有单run取消入口明确选择 `mode=ABNORMAL_TERMINATION`；普通模式为 `NORMAL`。不是所有WAITING_CHECK都不可恢复，普通取消失败、初次启动确认、超时／观察预算耗尽、资源等待或关页均不能自动升级或代表接受不完整结果。原计划取消不授权逐子项异常终止。
+
+沿[SIMULATION §6.3](../contracts/SIMULATION.md#persistence)，必须同时满足：**可证旧执行者已停止；旧运行不能再接收／推进事件；终止及未知摘要已可靠保存；本人明确确认保留不完整／未核限制。** 旧worker完成退出／原进程退出及原事务已终结的证据、所有推进与受控续接路径封闭共同核查；心跳消失、租约到期、按钮点击或单纯增加代次不够。执行封闭、摘要或可靠提交无法证明时继续保护，不以必须修复全部受损经济事实为异常结束前提。
+
+现有GET运行详情只读返回 `abnormalTerminationImpact`，绑定准确plan/attempt/run、BACKTEST用途／资金scope及适用Strategy scope、run/control/执行代次／安全与owner事实修订、原取消关联、损坏与已确认／无法确认对象、停止及禁止推进证据、保留的持仓／订单／未知责任、拟释放slot/queue及具体引用，并列必须保留的他run／READ／PLAN引用。摘要明确不补账、不清仓、不伪造撤清、不删正式依据、不转移旧资产、不操作真实账户，终态不可原地恢复。GET不停止、修复、登记业务操作或释放资源；摘要或停止前提不足只显示限制。
+
+本人须提交准确impactHash、expectedRevisions及明确 `acceptIncompleteResult=true`，不能只给无绑定的confirmed=true；完整字段与错误见[API P3-02](../architecture/API.md#p302-api)。服务端重新核当前事实和摘要，变化拒绝旧确认。模式、目标、摘要、修订、确认及原关联进入原payloadHash，同键同内容查原结果，换模式冲突；普通取消与异常结束为两个明确意图时用新operation并保原关联，先核两原键排他和迟到路径，不以新键重试未知。原正常终态不能被异常覆盖，旧普通取消亦不能迟到覆盖异常终态。
+
+可靠异常收口时，run/attempt为 `FAILED`，`endReason=DAMAGED_ABNORMAL_TERMINATION`，`resultCompleteness=INCOMPLETE`，`hasUnresolvedFacts`按保留摘要实际值；该异常operation的 `knowledgeState=KNOWN`、`cancelState=COMPLETED` 表示终止操作完成，不表示经济核清。确认、停止／封闭证据、完整终止／未知摘要、不完整结果、终态、原回执与准确资源释放在同一可靠提交边界保存。提交未知仍查原operation，不提前宣称释放。
+
+只释放本run不再需要的历史槽／队列资格及已无执行、在途读取、受控接续需求的自有活动引用；不释放他run／读者或仍有未收口子项的PLAN引用，不清本金、预占、持仓、尾量、订单或未知经济责任。槽释放不等于经济核清，引用释放不等于删除输入，后者仍需独立确认。该run不自动恢复、不允许原FAILED技术重试入口绕过、不进完整收益排名／成功候选或完整现金窗；后续须独立新plan/attempt/run，原账保留。异常结束一个run不代表整计划完成，滚动技术不完整的后续阻断保持；其余子项按自身事实执行／受限，计划最终收口仍须封未物化项和旧准备路径。持久化与故障恢复分别由四文P3-02章节承接。
+
 准备失败、全部非法而无可执行项或准备中取消也必须封原准备／物化路径；所有子操作与子项可靠收口、无读者／恢复需求后，原子保存计划终结回执并释放PLAN引用。仍未知则保引用；全部非法是检查未通过，不冒充可技术重试的执行失败。失败保存的部分块在原保存路径已可靠封闭、无引用后可沿原删除流程由本人确认有界清理，保FAILED来源／墓碑，不永久占资源。正式事实、防重身份、必要恢复证据与数据集正文各有生命周期。两类临时日志关闭／重启可清，不删正式依据、未决责任或持久操作；原普通已结束摘要仍按已确认期限，不套用到正式结果。详细实体、锁及逐故障动作分别见 [PERSISTENCE](../architecture/PERSISTENCE.md#p302-model)、[RECOVERY](../architecture/RECOVERY.md#p302-recovery)。
 
 <a id="handoff"></a>
@@ -248,5 +264,22 @@ READY 表示所选实际内容已完整落盘，真实来源缺口也必须如�
 | BKT-T14／IRR-006、007 | 取消与观察提交交错，计划尚有未物化子项；随后损坏输入／版本／检查点证据 | 封新推进，已可靠效果照记，未明保引用／受限；可信原轮续接，损坏保部分结果并明确新跑；禁止取消清仓、自动复活终态或假恢复 | I/D/E；控制顺序、原轮／观察／经济、未执行描述符、终态和异常确认 |
 | BKT-T15／IRR-008 | 大有限清单、64MiB块解压膨胀、慢盘／DB、磁盘低水位、慢页面，同时用受控替身施加实时处理／Shadow／控制负载 | 历史有界等待、必要实时与控制优先，范围／正式记录完整；禁止跳轮删证据或无限内存；无当前实测性能承诺 | A/I/D/E；未来测控制／实时延迟、堆峰值、磁盘／正式记录增长、队列上限／在途数、slot=1；无需真实交易 |
 | BKT-T16／L15-03、L16-05 | 关实时展示／关页／清临时日志／重启；单次、参数、滚动及GET/SSE重连分别触发，以敏感占位串测试拒绝凭据输入／错误日志 | 后台原任务持续或可靠恢复，正式依据和未知责任不丢；共用一次判断／执行／记账链，GET业务写／下载／恢复及真实私有调用全0，日志敏感占位串泄漏0 | I/D/E/A；owner调用和网络计数、原operation、正式行数、有限观察预算 |
+
+以下为既有BKT-T14／T16的R1/R2子场景，不新增主用例或改编号，全部 **NOT_EXECUTED**；T14同时交叉T03的引用／删除与T13的迟到事务检查。
+
+| 所属子场景 | 固定输入、动作／故障 | 预期状态与禁止结果 | 未来层级及证据（未执行） |
+| --- | --- | --- | --- |
+| BKT-T16.a／R1 双维度 | 离线REAL scope R＋虚拟account-A与BACKTEST scope B，各有可信candidate及已确认manualOperation；REAL／SIMULATED各接自动与人工来源 | 四种组合各保原AUTO_BUY／AUTO_EXIT或MANUAL_EXIT及独立executionDomain；同原键只得原intent/request。禁止用执行领域覆盖sourceKind，夹具不进入外部发送 | I/D/A；原字段／scope、全链关联、接纳唯一约束及原回执 |
+| BKT-T16.b／R1 域错配 | REAL配B、SIMULATED配R；B request指R intent，B fill/application指R order／capitalScope | 入口／服务及CHECK／复合FK拒绝，无半条跨域链或原实体覆盖；禁止客户端指定REAL转真实通路 | I/D/A；约束错误、原实体快照、域／scope关联 |
+| BKT-T16.c／R1 真实引用注入 | B携真实accountRef、凭据占位引用、clientOrderId／交易所对象／claim或别run对象 | 拒绝；模拟入口真实发单、撤单、私有访问及凭据使用均0，禁止真实fallback | I/D/A；入口拒绝、owner与出口／凭据调用计数，无真实账户连接 |
+| BKT-T16.d／R1 原来源非法 | candidate/manual引用同时有、全空、AUTO仅manual、MANUAL仅candidate | 原互斥／来源CHECK与服务校验拒绝；领域合法不替代原来源合法，原幂等不丢 | I/D/A；sourceKind、来源集合、约束结果与接纳次数 |
+| BKT-T14.a／普通取消 | 损坏BACKTEST run R1，普通取消C1因应用证据缺失不能正常收口；超时／关页／资源等待 | 保原保护与引用，不自动异常结束，不把所有WAITING_CHECK判不可恢复 | I/D/E；C1原状态、mode、run／ref与页面反馈 |
+| BKT-T14.b／确认绑定 | R1的影响摘要H1；分别缺acceptIncompleteResult、改run／attempt、控制修订已变或用过期H1 | 422确认缺失或409目标／影响冲突，重新查看当前影响，无异常终态／释放；禁止后台替用户更新确认 | I/D/E；请求hash、expectedRevisions、原摘要／当前摘要及写入计数 |
+| BKT-T14.c／四前提逐缺 | R1已明确异常意图C2，分别仅租约超时未证旧worker退出、推进入口未封／原事务仍可能迟到、摘要保存失败、缺本人确认 | 任一缺失均不释放执行资格／受保护引用；423保护、503提交未知或422缺确认按实际返回，禁止部分先释放后补摘要 | I/D/A/E；停止／封路证据、原锁新RC、事务故障、确认和持久资源状态 |
+| BKT-T14.d／准确成功 | R1四条件齐，slot1归R1，原本金／预占／BTC／GTC和未核application在；确认C2 | 原子FAILED＋DAMAGED_ABNORMAL_TERMINATION＋INCOMPLETE，hasUnresolvedFacts照真；C2 KNOWN／COMPLETED，只释放摘要列明自有资格，旧worker不能再写；禁止清账／伪撤清 | I/D/E/A；完整终止摘要／确认、原回执、代次、release集合与原owner事实 |
+| BKT-T14.e／未知与迟到 | d在COMMIT前后断回执，重复C2、同键换mode；C1普通取消迟到或已正常完成 | 原键核回，终态／释放各一次；换mode冲突；原正常终态拒改异常，未正常完成C1保原关联，迟到不覆盖C2。未知提交页面不得先报释放 | I/D/E；双原键锁顺序、新RC、事务结果／关联、页面与持久状态一致 |
+| BKT-T14.f／其他引用 | D同时有RUN-R1、RUN-R2、READ-X、PLAN-P且P有未收口子项；另让slot已归R2后交旧H1 | R1异常只释放准确自有且无读／接续需求的引用；R2／READ／PLAN仍阻删，slot换主则旧摘要冲突，禁止清他人资格或将整计划判完成 | I/D/E；ref主键／修订、slot归属CAS、plan子项、独立删除仍拒绝 |
+| BKT-T14.g／保留终态 | d后重启、请求ATTEMPT_RETRY、排序／滚动汇总、显式创建新试验 | 原终态／旧资产和未知摘要保留；重试返回NEW_PLAN_REQUIRED，新plan/attempt/run独立；不自动恢复、不进完整排名／成功候选／现金窗，不解除滚动阻断 | I/D/E；结果完整性、原账、重试错误、新旧身份及窗口状态 |
+| BKT-T14.h／作用域隔离 | 对REAL scope、另一run或不匹配plan/attempt/capitalScope提交异常模式；另测合法现金观察Strategy scope为空 | 非BACKTEST／错对象拒绝，合法现金观察按其真实run／capitalScope核验；真实发单、撤单、私有访问及凭据使用均0 | I/D/E/A；scope/域核验、关联错误、调用计数与现金观察身份 |
 
 以上覆盖 BKT-01～07、RD-13～15、IRR-006～008 及 L15-03／L16-05；SIM 原验收和其他 RD／IRR 不因此关闭。完成文档自检及安全同步后停在 `P3_02_READY_FOR_INDEPENDENT_REVIEW`，等待独立只读审核，不自行批准 P3-02 或 P3-EXIT。

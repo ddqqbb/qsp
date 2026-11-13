@@ -331,7 +331,7 @@ T-PAGE的证据失效、T-MERGE事实变化、T-ECON经济变更均参加既定�
 <a id="p302-model"></a>
 ## 13. P3-02 Backtest 物理模型与事务增补
 
-> **增补 ID：V2-PERSISTENCE-P302｜修订：p302-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 只新增 [BACKTEST](../modules/BACKTEST.md) 所需设计；旧P1/P2正文、元数据和CONFIRMED保持。PostgreSQL类型、精确NUMERIC／ExactRatio、epoch微秒、模块私有schema及公开同库事务沿原合同。本批不创建SQL、迁移或测试文件，不运行数据库。
+> **增补 ID：V2-PERSISTENCE-P302｜修订：p302-r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 只新增 [BACKTEST](../modules/BACKTEST.md) 所需设计；旧P1/P2正文、元数据和CONFIRMED保持。PostgreSQL类型、精确NUMERIC／ExactRatio、epoch微秒、模块私有schema及公开同库事务沿原合同。本批不创建SQL、迁移或测试文件，不运行数据库。
 
 ### 13.1 数据集、计划与运行的物理映射
 
@@ -357,9 +357,21 @@ T-PAGE的证据失效、T-MERGE事实变化、T-ECON经济变更均参加既定�
 
 三种用途共用run／queue／checkpoint；选择与验证、baseline使用独立attempt/run/scope。窗口自身没有经济scope。现金观察仍有独立run和原本金初始化，不创建Strategy scope／版本或调用策略交易推进，验证完整输入／覆盖后引用Portfolio未交易权益；不以在Backtest表手填一份余额代替资金owner。计划／窗口结果为有版本的查询聚合，依据原run结果和固定选择记录，不另建参数资金账。
 
+R2复用原实体承接异常终止，不新增恢复表：`backtest.operation`的原payload／result保存RUN_CANCEL的mode、准确target、impactHash、expectedRevisions、acceptIncompleteResult、relatedCancellationOperationIds及原普通取消的关联结果；同键换mode仍冲突。`backtest.run`保存terminationOperationId FK、endReason、executionClosed、safetyEvidenceRevision及原worker／停止／封闭证据引用；`attempt`与run同事务记录FAILED及endReason=DAMAGED_ABNORMAL_TERMINATION。`run_result`保存resultCompleteness=INCOMPLETE、按实际摘要取值的hasUnresolvedFacts、完整终止／未知摘要及releasedResources/retainedReferences（实际内容或不可变有界分块正文＋hash，不只有日志或hash）。原完整性投影与这些字段一致；异常operation成功回执knowledgeState=KNOWN、cancelState=COMPLETED，不把保留经济未核改写为请求未知或假核清。
+
 ### 13.2 模拟事实接入原 Trading／Portfolio 权威
 
-本节为现有P2实体增加明确的模拟身份分支，**不改变REAL分支的原账户／交易所身份、唯一约束和规则**：原intent/request/order/fill/fee/delivery及Portfolio reservation/application/asset/share/basis继续为唯一事实。判别字段sourceKind=REAL/SIMULATED，SIMULATED必须带BACKTEST scope及稳定simOrderId/observationId；禁止真实accountRef、credentialRef、exchange orderId/tradeId、clientOrderId、dispatchClaim或OneShotPermit。模拟ID不能填进真实身份列伪造外部事实。
+本节为现有P2实体增加独立的 `executionDomain=REAL|SIMULATED` 执行领域，**不改变REAL分支的原账户／环境／交易所身份和唯一约束**。原intent/request/order/fill/fee/delivery及Portfolio reservation/application/asset/share/basis继续为唯一事实。R1修正仅限本节原错误判别表述，不复用、重命名或重新解释P2 `trading.intent.sourceKind`。
+
+| 独立维度 | 含义与不可替代关系 |
+| --- | --- |
+| executionDomain | 真实执行或隔离模拟；由可信运行及后端入口确定，不由客户端选择真实出口 |
+| scope.purpose/businessRunId | 所属用途及稳定运行身份；本节SIMULATED实现范围为BACKTEST，不能与REAL或另一run混接，不提前编制Shadow |
+| 原sourceKind及来源引用 | 意图来自原AUTO_BUY／AUTO_EXIT候选或MANUAL_EXIT本人确认；原candidate/round/decision/version与manualOperation互斥及接纳幂等保持，executionDomain合法不代表来源合法 |
+
+外部事实origin、账户身份及Account来源字段均保持原含义，不合并成一个“来源类型”。`trading.intent`、`trading.request`、`trading.order`、`portfolio.capital_scope`直接保存不可变且NOT NULL的executionDomain；其余对象由下述不可变完整关联唯一取得领域，不重复发明来源字段。根实体CHECK领域取值及与purpose的一致性：REAL不得指BACKTEST／其他模拟用途；本节SIMULATED必须为BACKTEST、有稳定businessRunId及各自适用的模拟身份，真实accountRef/credentialRef/clientOrderId/交易所orderId或tradeId均为空且不能关联真实claim/permit。后端从可信run、固定入口和owner引用核域，拒绝客户端注入REAL、真实引用或跨run对象，不能fallback真实通路。
+
+request增加(scope,executionDomain,intentId)复合FK到intent对应UNIQUE键，仍保原UNIQUE(intentId)；SIMULATED order必须有原request，以(scope,executionDomain,requestId)复合FK到request对应UNIQUE键。模拟分支关联列须非空，不能利用空值绕过复合FK；REAL的EXTERNAL_ORIGIN等可无request的原有证事实分支不变。原来源两分支CHECK、UNIQUE(scope,candidateId)／UNIQUE(scope,manualOperationId)及有效性检查完整保留，自动／人工来源同时存在、全缺或与sourceKind不符均拒绝。
 
 | 所属物理落点 | 模拟分支与约束 |
 | --- | --- |
@@ -369,13 +381,15 @@ T-PAGE的证据失效、T-MERGE事实变化、T-ECON经济变更均参加既定�
 | `trading.fill/fee_item/economic_delivery` 原实体 | 模拟fillRoot由(scope,simOrderId,observationId)唯一确定；fill/fee与处理观察同事务，businessAt保存原历史生效边界。原delivery唯一(scope,fillRoot,sourceRevision,allocationRevision)；同观察可供别单，各单独立 |
 | `portfolio.capital_scope/application` 及原经济实体 | 初始化原operation唯一；模拟账户以独立capitalScope而非伪造真实账户，原application根UNIQUE(scope,fillRoot)、修订／分配／精确成本／target−applied规则不变，scope复合FK限制订单／份额／组责任 |
 
+fill由其必需的原order完整键取得唯一executionDomain，模拟observation以(scope,simOrderId)复合FK归属该模拟单，fillRoot绑定该单的原observation；fee/fact_revision/delivery经原fill完整键继承领域。reservation/application/share/basis通过同scope的capital_scope及原实体完整关联取得领域，引用需要的(scope,executionDomain,id)唯一键／复合FK不得跨域。跨owner交付携原fillRoot的typed scope/domain，Portfolio公开服务核其与目标capital_scope一致，不跨模块读私表，不改变原application根唯一性或target−applied。真实身份唯一性不被这些补充关联取代，模拟不伪造交易所身份。
+
 simulation_observation不是Account外部observation_receipt，Backtest不创建自己的fill、fee、cash ledger或直接写Portfolio私表。正式判断沿原strategy evaluation_attempt/round/evidence/decision/state_change/candidate与(scope,id)复合FK；完整decision实际输入和模拟观察的实际判定依据由各owner保留，删除dataset正文后仍能解释既有决定／经济效果。
 
 ### 13.3 锁序、事务及可靠发布
 
 BACKTEST相关写事务先列齐完整原幂等键并按实际映射advisory键排序取得，继而 **dataset／input引用（稳定ID）→plan（稳定ID）→rolling_window（稳定ID，涉及时）→worker_slot（涉及时）→run（稳定ID）→原P2 Strategy scope/catalog/version/round → Trading request/order/fill/fee/delivery → Portfolio capitalScope/group/reservation/share/application/risk**。只取本次需要的层，不回取较前层；原纯P1/P2事务及真实门顺序不改，模拟不取REAL_WRITE_INTERLOCK或真实发送资格。Market取固定内容在其独立公开流程完成，不持业务写锁跨网络／源锁。
 
-每个历史生效事务、旧事实收尾及checkpoint写均在原run行排他下核其当前generation／phase；公开owner服务消费已验证的事务上下文／期望代次，不反向导入Backtest或自行REQUIRES_NEW。纯计算和读取准备在锁外，提交前重核。需要前层锁时只能可靠回滚尚未提交事务后重新收集原集合，不倒序回调。COMMIT未知先取原排他并等待迟到原事务终结，再用新READ COMMITTED查询；普通404／旧RR／锁前SELECT不能证无效果。
+每个历史生效事务、旧事实收尾及checkpoint写均在原run行排他下核其当前generation／phase与executionClosed；已异常终态禁止再接收／推进、自动经济修复或候选交付，原未核责任只保留；公开owner服务消费已验证的事务上下文／期望代次，不反向导入Backtest或自行REQUIRES_NEW。纯计算和读取准备在锁外，提交前重核。需要前层锁时只能可靠回滚尚未提交事务后重新收集原集合，不倒序回调。COMMIT未知先取原排他并等待迟到原事务终结，再用新READ COMMITTED查询；普通404／旧RR／锁前SELECT不能证无效果。
 
 | 事务边界 | 必须共同可靠保存／验证 | 未明与故障边界 |
 | --- | --- | --- |
@@ -391,9 +405,19 @@ BACKTEST相关写事务先列齐完整原幂等键并按实际映射advisory键�
 | T-ORDER／T-OBS | 原订单建立及预占沿SIM原子集；观察判定／前后余量、目标、fill/fee/businessAt及economic_delivery同事务 | 未可靠建单不撮合，未可靠观察不消费游标；同目标原键重查，不用新fill补未知 |
 | T-ECON／T-ACK | Portfolio原application完整经济效果同事务；Trading在独立后续事务核原resultHash记ACK | 不能P锁后首次回取T锁；已存事实的收尾可继续，停止未来历史推进不删除pending交付 |
 | T-ROUND／T-CHECKPOINT | Strategy沿A冻结、C完整提交、D一致读；run排他下核边界前全部相关轮、观察／fill/fee、原application及ACK完整，再原子checkpoint＋run指针 | PREPARED不发候选；检查点落后先核原已成事实／原阶段并补交付，不回滚账本重放；缺依赖不发布成功 |
-| T-CANCEL／T-TERMINAL | 先可靠登记控制意图封新物化／领取，在原run一致边界核已可靠事实，保存partial/terminal结果、原控制回执、封旧worker及queue/slot/ref收口 | 同边界顺序沿SIM；单run与整计划分开，计划先封再逐项收口，未明子项保引用。原PREPARED轮先核C：COMMITTED保原结果，证无提交则同scope控制事务保存ABORTED／中断subjects并封迟到C，不为取消计算新候选。既成经济收尾仍允许；不清GTC／预占／尾量伪结清 |
+| T-CANCEL／T-TERMINAL（NORMAL） | 先可靠登记控制意图封新物化／领取，在原run一致边界核已可靠事实，保存partial/terminal结果、原控制回执、封旧worker及queue/slot/ref收口 | 同边界顺序沿SIM；单run与整计划分开，计划先封再逐项收口，未明子项保引用。原PREPARED轮先核C：COMMITTED保原结果，证无提交则同scope控制事务保存ABORTED／中断subjects并封迟到C，不为取消计算新候选。既成经济收尾仍允许；不清GTC／预占／尾量伪结清 |
 
-计划级T-PLAN-TERMINAL在原op→dataset→plan及所需子项锁下封原准备／物化入口，核所有子操作／子项终结且无读取／恢复需要，原子保存计划终结状态／回执并释放PLAN引用；覆盖PREPARATION_FAILED、全部非法无执行项、准备中取消和全部run结束，未知仍保引用。失败STAGING的原保存先可靠终结并封迟到写，随后本人可沿原删除流程清已存块并留失败来源墓碑。
+**T-ABNORMAL-TERMINAL（原RUN_CANCEL的显式异常分支）：**按前述实际advisory键排序一次取得异常operation及仍关联的普通取消／终结operation锁，再沿dataset／引用→plan/window→slot→run及必要owner原锁序核查；不能持run锁后补取旧operation锁，发现遗漏则可靠回滚未提交事务并重收集合。原锁后新READ COMMITTED等待相关原事务结束，核准确target、run/control/安全依据及owner事实修订、完整影响与引用键／修订集合仍与确认相符；摘要变化拒旧确认，不由后台更新。
+
+旧执行者停止证明须为原worker协作退出且已完成／join，或原进程确已退出等可检查依据；结合所有run推进、领取、旧回调／收尾和受控接续入口的持久封闭、代次失效及无可迟到提交的原事务，才能证停止与禁推进。只有心跳丢失、租约到期、发出取消／interrupt或generation递增不够。停止／封路可由已有普通取消或受控内部保护形成，GET不能为生成摘要写这些事实；证明不足继续保护，不释放。停止证明失效、还有在途读取或旧原事务未终结时不能假设可收口。
+
+四前提齐全后，**同一可靠提交**保存准确本人确认、终止原因、完整已知／未知摘要与保留责任、不完整结果、run/attempt异常FAILED、executionClosed及封旧代次、原operation成功回执、准确queue资格／slot／可释放自有引用收口；不要求先修复受损经济事实，不伪造轮ABORTED／撤清／application成功凑终态。摘要若分块须全部正文／manifest先完整受保护并在该提交原子发布与回执关联，缺块或保存不可证不得释放，不能分批先放资源后补摘要。COMMIT未知先按原键核整个原子集合，页面不先显示释放，半份结果视损坏保护，不补第二次释放。
+
+资源更新以原归属与revision/generation作CAS：slot只在currentRunId=本run且代次匹配时释放，queue只封本run资格，自有RUN／后台READ引用只释放摘要明确列出且已无执行、在途读取或受控接续需求的准确键。只读GET持有的共享读锁须确已结束；不能替别的读者释放。其他run、READ及仍有未收口子项的PLAN引用保留；单run异常事务不顺带释放PLAN。资金本金／预占／持仓／尾量／订单／成交费用和未核经济对象不清零、不转移，输入正文不删除；槽释放不是经济核清，输入删除仍沿独立确认协议。
+
+普通取消C1未明时，异常C2即使为新本人意图也须关联C1并在上述原锁新RC下核关系：C1已可靠正常终态则拒C2倒改；C1仍可能迟到提交则保持保护；只有证C1未正常完成且旧路径已封时，C2异常提交可将C1的原结果记录为normalCancellationCompleted=false及由C2结束执行资格的关联，保原mode/payload／事实，不改称C1异常成功。双方迟到写／回执均按原修订、代次及终态关联拒绝覆盖；C2重复同键只回原释放结果。
+
+计划级T-PLAN-TERMINAL在原op→dataset→plan及所需子项锁下封原准备／物化入口，核所有子操作／子项终结且无读取／恢复需要，原子保存计划终结状态／回执并释放PLAN引用；覆盖PREPARATION_FAILED、全部非法无执行项、准备中取消和全部run结束，未知仍保引用。单run异常操作KNOWN不等于整计划完成；其他子项未收口或读取／接续仍需要输入时PLAN引用保持。允许可靠异常终态保留经济未核摘要，不以修复其旧账为释放该run资格前提；但计划最终收口必须封全部未物化项／旧准备路径，滚动不完整阻断不解除。失败STAGING的原保存先可靠终结并封迟到写，随后本人可沿原删除流程清已存块并留失败来源墓碑。
 
 排队描述符／计划引用从确认准备即可靠保护输入，恢复扫描使用未结状态索引、稳定高水位和有界分页，不能每次全库装入。一个工作槽初值、64MiB读取块及100描述符／结果页均待测；内容解码／依赖证据还须有界，不把块压缩大小当内存上限。资源不足在可信边界等待，不跳轮或少存证据。已终态保留的GTC责任快照不占历史执行槽；终态封闭可靠前不得释放。
 
@@ -401,4 +425,4 @@ BACKTEST相关写事务先列齐完整原幂等键并按实际映射advisory键�
 
 input正文可按本人确认删除，目录／manifest／来源／固定条件／全部attempt／正式判断及实际依据／订单成交费用／application与防重身份／控制未决及恢复证据保留。普通日志清理／重启不得影响这些对象；不新增正式结果删除入口。实体依赖的FK和读取查询不能要求已删body才能展示正式事实，不能dataset DELETE CASCADE到run或其他owner。
 
-未来D/I/A按 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 在真实PostgreSQL验证：一对一／复合FK及模拟身份判别、跨run拒绝、同键冲突／重复初始化、每事务提交前／后丢回执与迟到锁、新RC查证、块与manifest发布、引用／删除并发、100项清单完整发布、slot代次旧worker拒写、观察→application→ACK→checkpoint故障、终态与引用释放、删输入后正式证据。新增schema/encoding、约束／索引及读写版本兼容需未来Flyway前向迁移／旧数据兼容验证；不得自动改旧已验收记录或用内存DB代替真实事务结论。全部NOT_EXECUTED。
+未来D/I/A按 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 在真实PostgreSQL验证：一对一／复合FK及模拟身份判别、跨run拒绝、同键冲突／重复初始化、每事务提交前／后丢回执与迟到锁、新RC查证、块与manifest发布、引用／删除并发、100项清单完整发布、slot代次旧worker拒写、观察→application→ACK→checkpoint故障、终态与引用释放、删输入后正式证据。新增schema/encoding、约束／索引及读写版本兼容需未来Flyway前向迁移／旧数据兼容验证；不得自动改旧已验收记录或用内存DB代替真实事务结论。R1另执行BKT-T16.a～d的真实／模拟×自动／人工组合、错域／scope／真实引用及原来源冲突约束；R2沿BKT-T14.a～h、T03／T13验证四前提、精确确认、双原键迟到与异常原子终态／限定释放，真实发送／撤单／私有访问／凭据使用全0。全部NOT_EXECUTED。

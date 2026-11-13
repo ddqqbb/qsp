@@ -1,5 +1,17 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 09:16:16Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
+
+## 当前 V2 P3-02 R1/R2 定向返工与待复核停点
+
+- **依据及现场：**用户提供的 P3-02 首轮独立审核结论为 REWORK_REQUIRED，本批只修 R1 执行领域／原意图来源字段歧义和 R2 受损回测异常终止衔接，不视为 Human 验收。仓库 `/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用及实际 GitHub HEAD 均为返工起点 `fc078fc57bb12785941c2da11f353cc464ce5509`。起点工作区／暂存区干净，无未跟踪／未推送成果，ahead/behind 0/0，仅当前 worktree，无进行中 Git 操作；本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`。保护对照基线 `f2b5f9efa7ba098beee5a93f819606498f0959e6` 仅用于核验，均非回退目标。
+- **实际修订范围：**[BACKTEST r02](V2.0/modules/BACKTEST.md) 与 [API](V2.0/architecture/API.md#p302-api)／[FRONTEND](V2.0/architecture/FRONTEND.md#p302-frontend)／[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p302-model)／[RECOVERY](V2.0/architecture/RECOVERY.md#p302-recovery) 的 p302-r02 仅作 R1/R2、关联验收及候选元数据接续；[README r23](V2.0/README.md) 与本 STATE 顶部同步。executionDomain 独立于原 sourceKind；现有 RUN_CANCEL 增显式异常模式、准确影响确认、原操作关系、可靠终态及限定释放。主体 BKT-01～07、参数／滚动算法、资源初值及原 BKT-T01～16 保留，仅补 T14／T16 子场景并关联 T03／T13；无新增、删除、移动文件或额外恢复平台。
+- **保护及工程待验：**P0／P1／P2／P3-01 Human 文档验收保持。SIMULATION 整体 Blob 仍须为 `d7d9a2bd76491149d1942227d536baff6a8f6e6e`，r01／CONFIRMED／SIM-01～30 全文不变；四份跨层规格的 P1/P2 旧正文、修订及验收元数据逐字保持，整文件因 P3-02 修订会变，不能称其 Blob 不变。其余白名单外文件对照返工起点保护，STATE 原历史全部保留。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验、全部 RD／IRR、L15／L16 及本批子场景继续 NOT_EXECUTED／未验证；只做文档和 Git 静态自检，不搭环境、构建、执行 SQL 或运行模拟／浏览器／账户／真实交易测试。
+- **自检及同步授权：**用户明确授权七份现有白名单的最小返工、静态检查、正常提交、推送前 fetch 与实际远端核验、安全正常推送 `origin/docs/replan` 及准确新 SHA 全文回读，无需再次请求。逐处核对差异属于 R1／R2／关联验收／状态，检查原来源字段、普通与异常模式、确认／幂等／资源范围跨文一致性、受保护 Blob／旧正文、链接／表格和 Git 差异；只显式暂存本批文件，不 amend、reset、clean、stash、rebase、强推或改写历史。实际提交、同步与回读结果以 Git 和完成回执为准，不追写自身 SHA 另造提交。
+- **最终停点：`P3_02_READY_FOR_INDEPENDENT_REVIEW`。** 本次为 R1/R2 定向修订后的 DRAFT / READY_FOR_INDEPENDENT_REVIEW 候选，等待 ChatGPT 独立只读复核，不自行宣称独立审核 PASS 或 P3-02 Human PASS。完成安全同步及回读即停止，P3-03、P3-EXIT、P4／P5、V3、代码开发、测试环境／实际测试、真实账户操作及 main 集成均未启动。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；原“当前”、r01 编制及当时停点均为历史，本批范围和待复核状态以上节为准，既有验收与工程待验事实不改写。
+
 记录时间：2026-11-13 07:23:03Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
 
 ## 当前 V2 P3-02 Backtest 规格候选与独立审核停点
