@@ -313,7 +313,8 @@ RD-07原未知请求查询接Account读存而恢复新增发送0；RD-09原0.01B
 <a id="p302-recovery"></a>
 ## 11. P3-02 Backtest 故障与原运行恢复增补
 
-> **增补 ID：V2-RECOVERY-P302｜修订：p302-r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 原P1/P2正文、修订及CONFIRMED保持。主规则见 [BACKTEST](../modules/BACKTEST.md#tasks)，实体／锁／原子集合见 [PERSISTENCE P3-02](PERSISTENCE.md#p302-model)；共同模拟原身份与经济效果以 [SIMULATION §6](../contracts/SIMULATION.md#persistence) 为准。本节不编制Shadow正式接续协议，所有故障验收未执行。
+> **增补 ID：V2-RECOVERY-P302｜修订：p302-r02｜状态：CONFIRMED / P3_02_HUMAN_PASS。** 原P1/P2正文、修订及CONFIRMED保持。主规则见 [BACKTEST](../modules/BACKTEST.md#tasks)，实体／锁／原子集合见 [PERSISTENCE P3-02](PERSISTENCE.md#p302-model)；共同模拟原身份与经济效果以 [SIMULATION §6](../contracts/SIMULATION.md#persistence) 为准。本节不编制Shadow正式接续协议，所有故障验收未执行。
+> 验收接续：Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准本增补 p302-r02 的 `P3_02_HUMAN_PASS`，仅限文档技术设计；本次只更新验收元数据，技术正文与修订不变，全部工程待验保持，不表示工程 VERIFIED。
 
 ### 11.1 恢复入口和可信边界
 

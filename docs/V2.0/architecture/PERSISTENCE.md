@@ -331,7 +331,8 @@ T-PAGE的证据失效、T-MERGE事实变化、T-ECON经济变更均参加既定�
 <a id="p302-model"></a>
 ## 13. P3-02 Backtest 物理模型与事务增补
 
-> **增补 ID：V2-PERSISTENCE-P302｜修订：p302-r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 只新增 [BACKTEST](../modules/BACKTEST.md) 所需设计；旧P1/P2正文、元数据和CONFIRMED保持。PostgreSQL类型、精确NUMERIC／ExactRatio、epoch微秒、模块私有schema及公开同库事务沿原合同。本批不创建SQL、迁移或测试文件，不运行数据库。
+> **增补 ID：V2-PERSISTENCE-P302｜修订：p302-r02｜状态：CONFIRMED / P3_02_HUMAN_PASS。** 只新增 [BACKTEST](../modules/BACKTEST.md) 所需设计；旧P1/P2正文、元数据和CONFIRMED保持。PostgreSQL类型、精确NUMERIC／ExactRatio、epoch微秒、模块私有schema及公开同库事务沿原合同。本批不创建SQL、迁移或测试文件，不运行数据库。
+> 验收接续：Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准本增补 p302-r02 的 `P3_02_HUMAN_PASS`，仅限文档技术设计；本次只更新验收元数据，技术正文与修订不变，全部工程待验保持，不表示工程 VERIFIED。
 
 ### 13.1 数据集、计划与运行的物理映射
 

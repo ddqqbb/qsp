@@ -1,5 +1,17 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 09:45:53Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
+
+## 当前 V2 P3-02 Human 文档验收记录
+
+- **正式决定与范围：**Human 已明确接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准 `P3_02_HUMAN_PASS`；仅限 [BACKTEST r02](V2.0/modules/BACKTEST.md) 及 [API](V2.0/architecture/API.md#p302-api)／[FRONTEND](V2.0/architecture/FRONTEND.md#p302-frontend)／[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p302-model)／[RECOVERY](V2.0/architecture/RECOVERY.md#p302-recovery) 四份 p302-r02 的文档技术设计，包括既有未来验收设计及其未执行状态。本端按 Human 提供的决定记录，不重新评审或设计，不编造未提供的审核意见，不关闭非阻断意见或工程待验。
+- **本批现场与文档保护：**仓库 `/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用及实际 GitHub HEAD 均为上述验收基线，起点工作区／暂存区干净，无未跟踪／未推送成果，仅当前 worktree，无进行中 Git 操作。本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`。本批只接续五份技术文档的验收状态、[V2 README r24](V2.0/README.md) 与本 STATE 顶部；技术正文、ID、r02／p302-r02、全部测试及 R1/R2 规则保持。四文 P302 之前的原文和元数据逐字保留，并对照 `f2b5f9efa7ba098beee5a93f819606498f0959e6` 核 P1/P2 保护；SIMULATION 全文 Blob 保持 `d7d9a2bd76491149d1942227d536baff6a8f6e6e`，其他白名单外文件只读。上述 SHA 均非回退目标。
+- **既有验收与工程待验：**P0、`P1_EXIT_HUMAN_PASS`、`P2_EXIT_HUMAN_PASS`、相关 P1/P2 子批次及 `P3_01_HUMAN_PASS` 保持。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验、全部 RD／IRR、L15／L16 继续开放；SIM-01～30、BKT-T01～16 及 T14.a～h／T16.a～d 共 12 个 R1/R2 子场景仍未执行／未验证。本次文档验收不表示工程 VERIFIED、P3-EXIT 通过或 V2 整体设计基线完成。
+- **执行与同步边界：**Human 明确授权本批七份现有文件的最小验收记录、文档／Git 静态自检、一次正常提交、安全核验后正常推送 `origin/docs/replan` 及准确新 SHA 全文回读，无需重复批准；不新增、删除、移动或重命名文件。只显式暂存本批文件，推送前重新 fetch 并查询实际远端；未知成果、分叉、冲突或推送拒绝时保护现场并报告，不 reset、clean、stash、rebase、amend、强推或改写历史。实际提交、推送与回读结果见 Git 和完成回执，不提前宣称完成，不为追写自身 SHA 另造提交；不搭环境、构建、执行 SQL 或运行工程／浏览器／模拟／数据库／账户／真实交易测试。
+- **最终停点：`P3_02_HUMAN_PASS_RECORDED_READY_FOR_STATE_VERIFICATION`。** P3-02 Human 文档验收已经批准；本批完成验收记录、安全同步与全文回读后，等待 ChatGPT 对实际 GitHub 状态独立只读核验，不要求 Human 再次批准。P3-03、P3-EXIT、P4／P5、V3、代码开发、main 集成、实际账户及真实交易均未获本批授权；完成后立即停止。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧“当前”、候选、首轮返工与待审停点均按历史读取，本批正式验收与执行边界以上节为准。
+
 记录时间：2026-11-13 09:16:16Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
 
 ## 当前 V2 P3-02 R1/R2 定向返工与待复核停点

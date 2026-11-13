@@ -1,8 +1,8 @@
 # QSP V2｜Backtest 历史回测与验证规格
 
-> **文档 ID：V2-BACKTEST-P302｜修订：r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。**
-> 本文及四份跨层规格的 P3-02 增补为待独立审核的文档设计候选，尚未获 Human PASS，未实施或运行工程测试。编制起点为 `docs/replan@f2b5f9efa7ba098beee5a93f819606498f0959e6`；[SIMULATION r01](../contracts/SIMULATION.md) 继续为 `CONFIRMED / P3_01_HUMAN_PASS`，是唯一共同模拟技术合同。P0／P1／P2 验收保持；当前授权与停点见 [STATE](../../STATE.md)。
-> r02仅针对 `fc078fc57bb12785941c2da11f353cc464ce5509` 首轮独立审核 REWORK_REQUIRED 的 R1执行领域／意图来源歧义与R2受损异常终止衔接作定向修订；主体设计和原验收编号保留，等待独立只读复核。
+> **文档 ID：V2-BACKTEST-P302｜修订：r02｜状态：CONFIRMED / P3_02_HUMAN_PASS。**
+> Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准本文 r02 及四份跨层 p302-r02 的 `P3_02_HUMAN_PASS`，仅限文档技术设计，未实施或运行工程测试，不表示工程 VERIFIED。编制起点为 `docs/replan@f2b5f9efa7ba098beee5a93f819606498f0959e6`；[SIMULATION r01](../contracts/SIMULATION.md) 继续为 `CONFIRMED / P3_01_HUMAN_PASS`，是唯一共同模拟技术合同。P0／P1／P2 验收保持；当前授权与停点见 [STATE](../../STATE.md)。
+> r02仅针对 `fc078fc57bb12785941c2da11f353cc464ce5509` 首轮独立审核 REWORK_REQUIRED 的 R1执行领域／意图来源歧义与R2受损异常终止衔接作定向修订；主体设计和原验收编号保留；本批仅接续上述 Human 文档验收，技术正文与修订不变。
 > 产品来源：[Backtest r03 §§1～10](../../workspace/planning/qsp-backtest.md)、[产品总览](../../workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../../workspace/planning/COMMON.md)、[Shadow r04 共同边界](../../workspace/planning/qsp-shadow.md)、[PLAN-012](../../DECISIONS.md#plan-012)／[PLAN-013](../../DECISIONS.md#plan-013)／[PLAN-016](../../DECISIONS.md#plan-016) 的现行范围；覆盖依据：[HBP r11 A.6](../HANDBOOK-PLAN.md#coverage)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)。历史候选或审核记录不新增功能。
 
 <a id="overview"></a>
@@ -282,4 +282,4 @@ READY 表示所选实际内容已完整落盘，真实来源缺口也必须如�
 | BKT-T14.g／保留终态 | d后重启、请求ATTEMPT_RETRY、排序／滚动汇总、显式创建新试验 | 原终态／旧资产和未知摘要保留；重试返回NEW_PLAN_REQUIRED，新plan/attempt/run独立；不自动恢复、不进完整排名／成功候选／现金窗，不解除滚动阻断 | I/D/E；结果完整性、原账、重试错误、新旧身份及窗口状态 |
 | BKT-T14.h／作用域隔离 | 对REAL scope、另一run或不匹配plan/attempt/capitalScope提交异常模式；另测合法现金观察Strategy scope为空 | 非BACKTEST／错对象拒绝，合法现金观察按其真实run／capitalScope核验；真实发单、撤单、私有访问及凭据使用均0 | I/D/E/A；scope/域核验、关联错误、调用计数与现金观察身份 |
 
-以上覆盖 BKT-01～07、RD-13～15、IRR-006～008 及 L15-03／L16-05；SIM 原验收和其他 RD／IRR 不因此关闭。完成文档自检及安全同步后停在 `P3_02_READY_FOR_INDEPENDENT_REVIEW`，等待独立只读审核，不自行批准 P3-02 或 P3-EXIT。
+以上覆盖 BKT-01～07、RD-13～15、IRR-006～008 及 L15-03／L16-05；SIM 原验收和其他 RD／IRR 不因此关闭。P3-02 已获 Human 文档验收；完成本次验收记录与安全同步后，等待 ChatGPT 对实际 GitHub 状态独立只读核验，当前授权与最终停点见 [STATE](../../STATE.md)。P3-03 与 P3-EXIT 未启动。

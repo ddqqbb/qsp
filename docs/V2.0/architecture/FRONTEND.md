@@ -331,7 +331,8 @@ Portfolio主视图按logicalBuy／持仓，列可周转本金、留存盈利、�
 <a id="p302-frontend"></a>
 ## 11. P3-02 Backtest 页面与交互增补
 
-> **增补 ID：V2-FRONTEND-P302｜修订：p302-r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 本节为 [BACKTEST](../modules/BACKTEST.md) 的页面合同候选；P1/P2 原正文、修订与 CONFIRMED 状态保持。准确动作及返回字段见 [API P3-02](API.md#p302-api)，本批未实现页面或运行浏览器测试。
+> **增补 ID：V2-FRONTEND-P302｜修订：p302-r02｜状态：CONFIRMED / P3_02_HUMAN_PASS。** 本节为 [BACKTEST](../modules/BACKTEST.md) 的已获 Human 文档验收的页面合同；P1/P2 原正文、修订与 CONFIRMED 状态保持。准确动作及返回字段见 [API P3-02](API.md#p302-api)，本批未实现页面或运行浏览器测试。
+> 验收接续：Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准本增补 p302-r02 的 `P3_02_HUMAN_PASS`，仅限文档技术设计；本次只更新验收元数据，技术正文与修订不变，全部工程待验保持，不表示工程 VERIFIED。
 
 ### 11.1 页面与操作主线
 

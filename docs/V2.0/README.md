@@ -1,6 +1,6 @@
 # V2 开发手册编制入口
 
-导航修订：r23。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
+导航修订：r24。本目录是 `docs/replan` 上的现行 V2 整体技术设计编制区，版本机制依据 [GOV-009](../DECISIONS.md#gov-009)；产品规则来源见 [planning](../workspace/planning/README.md#v2编制的有效输入边界)，准确验收证据与当前授权见 [STATE](../STATE.md)。
 
 ## 当前阶段总览
 
@@ -9,7 +9,7 @@
 | P0 | 目录、覆盖、技术继承与防返工计划 | 已获 Human 文档验收 |
 | P1 | 通用架构、行情与正式判断合同 | 文档设计已验收，`P1_EXIT_HUMAN_PASS` |
 | P2 | 交易、经济、账户、安全及可靠保存／恢复 | 文档设计已验收，`P2_EXIT_HUMAN_PASS` |
-| P3 | 完整共同模拟、Backtest、Shadow及必要跨层设计 | P3-01 SIMULATION r01 已获 Human 文档验收；P3-02 Backtest r02 及跨层 p302-r02 已完成 R1/R2 定向修订、待独立复核；P3-03／P3-EXIT 未启动 |
+| P3 | 完整共同模拟、Backtest、Shadow及必要跨层设计 | P3-01 SIMULATION r01 已获 Human 文档验收；P3-02 Backtest r02 及跨层 p302-r02 已获 Human 文档验收，`P3_02_HUMAN_PASS`；P3-03／P3-EXIT 未启动 |
 | P4 | 必要跨模块、安全及运维／测试设计整合 | 尚未启动 |
 | P5 | V2整体设计基线收口 | 尚未启动 |
 
@@ -22,10 +22,10 @@
 | 规格 | 查找内容 |
 | --- | --- |
 | [SYSTEM](architecture/SYSTEM.md#overview) | 七模块、单体运行、通信及故障边界；[依赖与权威](architecture/SYSTEM.md#modules)、[后续交接](architecture/SYSTEM.md#handoff)、[架构验收设计](architecture/SYSTEM.md#acceptance) |
-| [API](architecture/API.md#overview) | REST／SSE、查询与分页；[P2-02 增补](architecture/API.md#p202-api)、[P2-03／凭据增补](architecture/API.md#p203-api)；[P3-02 Backtest 候选](architecture/API.md#p302-api) |
-| [FRONTEND](architecture/FRONTEND.md#overview) | 页面、表单、状态与反馈；[P2-02 增补](architecture/FRONTEND.md#p202-frontend)、[P2-03／凭据增补](architecture/FRONTEND.md#p203-frontend)；[P3-02 Backtest 候选](architecture/FRONTEND.md#p302-frontend) |
-| [PERSISTENCE](architecture/PERSISTENCE.md#overview) | 数据模型、唯一约束、事务及锁序；[P2-02 增补](architecture/PERSISTENCE.md#p202-model)、[P2-03／凭据增补](architecture/PERSISTENCE.md#p203-model)；[P3-02 Backtest 候选](architecture/PERSISTENCE.md#p302-model) |
-| [RECOVERY](architecture/RECOVERY.md#overview) | 来源恢复、原操作核查与故障矩阵；[P2-02 增补](architecture/RECOVERY.md#p202-recovery)、[P2-03／凭据增补](architecture/RECOVERY.md#p203-recovery)；[P3-02 Backtest 候选](architecture/RECOVERY.md#p302-recovery) |
+| [API](architecture/API.md#overview) | REST／SSE、查询与分页；[P2-02 增补](architecture/API.md#p202-api)、[P2-03／凭据增补](architecture/API.md#p203-api)；[P3-02 Backtest 已验收](architecture/API.md#p302-api) |
+| [FRONTEND](architecture/FRONTEND.md#overview) | 页面、表单、状态与反馈；[P2-02 增补](architecture/FRONTEND.md#p202-frontend)、[P2-03／凭据增补](architecture/FRONTEND.md#p203-frontend)；[P3-02 Backtest 已验收](architecture/FRONTEND.md#p302-frontend) |
+| [PERSISTENCE](architecture/PERSISTENCE.md#overview) | 数据模型、唯一约束、事务及锁序；[P2-02 增补](architecture/PERSISTENCE.md#p202-model)、[P2-03／凭据增补](architecture/PERSISTENCE.md#p203-model)；[P3-02 Backtest 已验收](architecture/PERSISTENCE.md#p302-model) |
+| [RECOVERY](architecture/RECOVERY.md#overview) | 来源恢复、原操作核查与故障矩阵；[P2-02 增补](architecture/RECOVERY.md#p202-recovery)、[P2-03／凭据增补](architecture/RECOVERY.md#p203-recovery)；[P3-02 Backtest 已验收](architecture/RECOVERY.md#p302-recovery) |
 | [SECURITY r02](architecture/SECURITY.md#secrets) | 本地凭据、自动解锁及安全合同；保留已确认的 AES-256-GCM／同机主密钥、96 位随机 nonce、无永久台账方案 |
 
 ### contracts/：共同合同
@@ -46,9 +46,9 @@
 | [Portfolio r01](modules/PORTFOLIO.md#overview) | 资金、组与预占、份额成本、精确分配及差额更正 |
 | [Trading r01](modules/TRADING.md#overview) | 原意图／请求、唯一发送交接、委托、成交费用及持久交付 |
 | [Account r01／credential-r02](modules/ACCOUNT.md#overview) | 身份、外部观察、覆盖、核清、恢复及凭据引用／故障 |
-| [Backtest r02 返工后候选](modules/BACKTEST.md#overview) | BKT-01～07：[数据集](modules/BACKTEST.md#datasets)、[单次执行](modules/BACKTEST.md#execution)、[结果](modules/BACKTEST.md#results)、[参数](modules/BACKTEST.md#parameters)、[滚动／公平](modules/BACKTEST.md#rolling)、[任务恢复](modules/BACKTEST.md#tasks)、[未来验收](modules/BACKTEST.md#acceptance) |
+| [Backtest r02 已验收](modules/BACKTEST.md#overview) | BKT-01～07：[数据集](modules/BACKTEST.md#datasets)、[单次执行](modules/BACKTEST.md#execution)、[结果](modules/BACKTEST.md#results)、[参数](modules/BACKTEST.md#parameters)、[滚动／公平](modules/BACKTEST.md#rolling)、[任务恢复](modules/BACKTEST.md#tasks)、[未来验收](modules/BACKTEST.md#acceptance) |
 
-P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PASS`：Human 已接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，仅批准文档设计；30 项未来测试设计未执行，尚未工程 VERIFIED。P3-02 首轮独立审核为 REWORK_REQUIRED；[BACKTEST r02](modules/BACKTEST.md) 及四份跨层 p302-r02 已针对 R1 执行领域／意图来源、R2 受损异常终止作定向修订，等待独立只读复核，状态为 `DRAFT / READY_FOR_INDEPENDENT_REVIEW`，尚未获得 Human PASS；原 16 组及本轮 R1/R2 补充子场景均未执行。P3-03 Shadow 正式模块和 P3-EXIT 整体审核均未启动，Shadow 文件未创建，后续仍须另获明确授权。
+P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PASS`：Human 已接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，仅批准文档设计；30 项未来测试设计未执行，尚未工程 VERIFIED。P3-02 首轮独立审核为 REWORK_REQUIRED；[BACKTEST r02](modules/BACKTEST.md) 及四份跨层 p302-r02 已针对 R1 执行领域／意图来源、R2 受损异常终止作定向修订；Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准 `P3_02_HUMAN_PASS`，状态为 `CONFIRMED`，仅限文档技术设计；原 16 组及 R1/R2 补充的 12 个子场景均未执行。P3-03 Shadow 正式模块和 P3-EXIT 整体审核均未启动，Shadow 文件未创建，后续仍须另获明确授权。
 
 ## 编制计划与后续阶段
 
@@ -83,7 +83,8 @@ P3-01 [SIMULATION](contracts/SIMULATION.md) r01 为 `CONFIRMED / P3_01_HUMAN_PAS
 | 凭据 r02 | SECURITY r02、ACCOUNT credential-r02 与四文 p203-r02 凭据范围已获 Human 文档 PASS，接续 CONFIRMED；未改范围沿用原验收 |
 | P2-EXIT | Human 已接受阶段完整性独立审核 PASS_WITH_NOTES，正式批准 `P2_EXIT_HUMAN_PASS`，仅限文档设计阶段 |
 | P3-01 | SIMULATION r01 已获 `P3_01_HUMAN_PASS`；独立审核为 PASS_WITH_NOTES，仅限文档设计，SIM-01～SIM-30 仍未执行 |
+| P3-02 | BACKTEST r02 及四份跨层 p302-r02 已获 `P3_02_HUMAN_PASS`；独立审核为 PASS_WITH_NOTES，仅限文档设计，BKT-T01～16 及 12 个 R1/R2 子场景仍未执行 |
 
-本批仅执行 DOCS_ONLY / P3-02-R1-R2：定向修订 BACKTEST 及 API／FRONTEND／PERSISTENCE／RECOVERY 的 P3-02 章节，接续本页与 STATE，共七份现有文件，无新增文件；P0／P1／P2／P3-01 验收保持，SIMULATION 及四文旧章节不变。当前停点为 `P3_02_READY_FOR_INDEPENDENT_REVIEW`，等待 ChatGPT 对准确远端 HEAD 独立只读审核，尚未获得 P3-02 Human PASS。P3-03、P3-EXIT、P4／P5、V3、工程测试、代码开发、真实账户／交易及 main 集成均未启动；具体安全同步事实以 Git 和完成回执为准，后续授权与未决按 STATE 和 Human 明确指令执行。
+本批仅执行 DOCS_ONLY / P3-02-HUMAN-ACCEPTANCE：接续 BACKTEST r02 及 API／FRONTEND／PERSISTENCE／RECOVERY 四份 p302-r02 的 Human 文档验收元数据、本页与 STATE，共七份现有文件；技术正文与修订不变，P0／P1／P2／P3-01 验收保持，SIMULATION 及四文旧章节不变。完成安全同步与准确 SHA 全文回读后，等待 ChatGPT 对实际 GitHub 状态独立只读核验；当前授权与最终停点见 STATE，不需 Human 再次批准 P3-02。P3-03、P3-EXIT、P4／P5、V3、工程测试、代码开发、真实账户／交易及 main 集成均未启动；具体安全同步事实以 Git 和完成回执为准，后续授权与未决按 STATE 和 Human 明确指令执行。
 
 [文档总入口](../README.md) · [当前产品规划](../workspace/planning/README.md) · [工作状态](../STATE.md) · [执行规则](../WORKFLOW.md) · [重要决定](../DECISIONS.md) · [历史讨论与来源](../workspace/README.md)

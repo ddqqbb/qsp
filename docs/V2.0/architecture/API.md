@@ -325,7 +325,8 @@ N2-C DTO逐项传grossObserved、knownAppliedComponents、known/final masks、un
 <a id="p302-api"></a>
 ## 12. P3-02 Backtest 接口增补
 
-> **增补 ID：V2-API-P302｜修订：p302-r02｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 本节仅落实 [BACKTEST r02](../modules/BACKTEST.md)，原 P1/P2 正文、修订和 CONFIRMED 验收均不变；共同模拟算法仍以 [SIMULATION r01](../contracts/SIMULATION.md) 为准。本节接口、数据库和浏览器测试均未执行。
+> **增补 ID：V2-API-P302｜修订：p302-r02｜状态：CONFIRMED / P3_02_HUMAN_PASS。** 本节仅落实 [BACKTEST r02](../modules/BACKTEST.md)，原 P1/P2 正文、修订和 CONFIRMED 验收均不变；共同模拟算法仍以 [SIMULATION r01](../contracts/SIMULATION.md) 为准。本节接口、数据库和浏览器测试均未执行。
+> 验收接续：Human 已接受准确提交 `906049703669cd6a5a242eb10dfd697c27da2867` 上的独立审核 `PASS_WITH_NOTES`，正式批准本增补 p302-r02 的 `P3_02_HUMAN_PASS`，仅限文档技术设计；本次只更新验收元数据，技术正文与修订不变，全部工程待验保持，不表示工程 VERIFIED。
 
 ### 12.1 身份、字段与命令
 
