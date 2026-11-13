@@ -1,5 +1,18 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 07:23:03Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
+
+## 当前 V2 P3-02 Backtest 规格候选与独立审核停点
+
+- **起点及授权：**用户《QSP V2｜P3-02 Backtest 正式技术规格编制》明确授权本批 DOCS_ONLY 编制、自检、一次正常提交、安全正常推送及准确新 SHA 全文回读，无需再次申请同步。仓库 `/home/pt-asky/ai/qsp`，origin `git@github.com:ddqqbb/qsp.git`，分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用和实际 GitHub HEAD 均为 `f2b5f9efa7ba098beee5a93f819606498f0959e6`。起点工作区／暂存区干净、无未跟踪及未推送成果、ahead/behind 0/0，仅当前 worktree，无合并／rebase／锁等进行中操作。本地与实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`；这些 SHA 不是回退目标。
+- **本批实际候选范围：**唯一新增 [BACKTEST r01](V2.0/modules/BACKTEST.md#overview)，覆盖 BKT-01～07 的数据集、单次、结果、有限参数、两段滚动、公平汇总及任务／恢复；在 [API](V2.0/architecture/API.md#p302-api)、[FRONTEND](V2.0/architecture/FRONTEND.md#p302-frontend)、[PERSISTENCE](V2.0/architecture/PERSISTENCE.md#p302-model)、[RECOVERY](V2.0/architecture/RECOVERY.md#p302-recovery) 末尾新增 p302-r01 专属章节，仅接续 [V2 README r22](V2.0/README.md) 与本 STATE 顶部。严格七份白名单，不新建报告、台账、计划、代码、SQL、迁移、测试或配置文件。
+- **权威与验收保持：**P0、P1_EXIT_HUMAN_PASS、P2_EXIT_HUMAN_PASS、各 P1/P2 子批次及凭据 r02 验收保持；SIMULATION r01 继续为 CONFIRMED / P3_01_HUMAN_PASS，其验收状态同步已由本次用户指令确认独立审核 PASS。本端据用户提供结论接续，不冒称读取另一会话完整报告。SIMULATION 全文与 SIM-01～30 不变；四跨层规格旧正文、元数据和原修订逐字保留，只有新增 P3-02 章节是 DRAFT。其他已验收技术文件、planning、DECISIONS、WORKFLOW、HBP、V1、AGENTS 及根 README 全部只读。
+- **设计及未来验证：**Backtest 只编排同一历史执行能力，Strategy／Trading／Portfolio 原权威与模拟隔离不变；固定实际输入、独立候选／窗口本金与状态、原操作及一次经济效果、期末不强平、删除后正式证据保留均有定向跨层落点。[16 组未来验收](V2.0/modules/BACKTEST.md#acceptance) 覆盖 RD-13～15、IRR-006～008、L15-03／L16-05，全部 NOT_EXECUTED。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验和所有 RD／IRR 继续开放，未运行工程、数据库、浏览器、模拟引擎、账户或真实交易测试，未标 VERIFIED。
+- **检查与同步边界：**本批核七文件白名单、唯一新增文件、SIMULATION 与其他受保护 Blob、四文旧前缀、STATE 原历史、导航／链接／表格及 Git 差异；仅显式暂存本批文件，推送前重新 fetch 核实际远端，无未知变化／分叉才正常推送，随后准确 SHA 全文回读七文并复核 main。禁止 reset、clean、stash、rebase、强推或覆盖未知成果；实际提交／推送结果见 Git 和完成回执，不为追写自身最终 SHA 另造提交。
+- **最终停点：`P3_02_READY_FOR_INDEPENDENT_REVIEW`。** BACKTEST r01 与四份 p302-r01 是待审候选，等待 ChatGPT 对准确远端 HEAD 独立只读审核，尚未获 P3-02 Human 文档 PASS。完成本批安全同步及回读即停止，不启动 P3-03 Shadow、P3-EXIT、P4／P5、V3、代码开发、测试环境、实际账户／密钥／私有 API／真实交易或 main 集成；P3 阶段及 V2 整体设计基线未完成。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧“当前”标题、P3-02 未启动及旧停点属于当时事实，本批授权与停点以本节为准，既有验收和工程待验不撤销。
+
 记录时间：2026-11-13 06:23:55Z（实际系统 UTC 记录时间，不代替 Human 精确确认时刻）。
 
 ## 当前 V2 P3-01 Human 文档验收记录

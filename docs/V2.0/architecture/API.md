@@ -320,3 +320,108 @@ Account级查询／初次接入无需先有运行；信封固定exchange/environ
 N2-C DTO逐项传grossObserved、knownAppliedComponents、known/final masks、unknownFeeLiability、pendingClassification、netAssetFinal与Portfolio可分配额；净额未证字段显式未知，不能通过空值转换为0。应用回执／覆盖／当前动作证据独立输出，不返回一个“账户已READY”。
 
 未来接口与离线浏览器契约固定：绑定预览后UID改变→409／写0；同operation异内容→409；余额1100但费未知→可分配增量0；STORED未交付→GET返回待交而不修复；GET/SSE的DB业务写及外部查询均0；归属前提变化不应用；K1停用但旧单仍可见；API Key／Secret／master.key在响应／URL／错误／普通payload泄漏0；正常重启自动解密无需密码，缺key不重建、文件错误不启用、解密成功不解除原保护；隔离／灾后发撤0；会话到期不结束后台原单。真实DB原操作未知按Persistence验证，本批未运行测试。
+
+
+<a id="p302-api"></a>
+## 12. P3-02 Backtest 接口增补
+
+> **增补 ID：V2-API-P302｜修订：p302-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 本节仅落实 [BACKTEST r01](../modules/BACKTEST.md)，原 P1/P2 正文、修订和 CONFIRMED 验收均不变；共同模拟算法仍以 [SIMULATION r01](../contracts/SIMULATION.md) 为准。本节接口、数据库和浏览器测试均未执行。
+
+### 12.1 身份、字段与命令
+
+所有以下路径前缀为 `/api/v2/backtest`，沿既有本机会话／来源校验，不增加真实账户、秘密权限或私有下单 API。`datasetId` 为目录、`inputRevisionId` 为一次不可变输入、`planId` 为单次／参数／滚动计划；`planCandidateId` 区分于 Strategy 交易 candidateId；`windowId` 只编排窗口，`attemptId` 对应一次独立 `businessRunId` 和 BACKTEST scope。Market requestId/selectionId、Trading requestId、诊断 traceId 不能代替持久 operationId；scope 由服务端解析并核归属，不接受跨运行或真实 accountRef/credentialRef。
+
+新命令信封为 `operationId, operationKind, hashRevision=p302-command-json-r01, payloadHash, expectedRevisions, payload`；沿 §4 同一规范字节算法，由服务端重算。准确路径目标、源修订、条件、预览／确认均入 hash；新对象尚无目标修订可显式 null，但来源仍须准确。同键先查原结果，同键同内容返回原结果、异内容409；原键保护与业务写／回执同事务。命令kind固定为DATASET_SAVE／DATASET_METADATA_UPDATE／DATASET_DELETE、PLAN_CREATE／PLAN_UPDATE／PLAN_START／PLAN_CANCEL、RUN_CANCEL、ATTEMPT_RETRY，分别绑定下表对应POST／PATCH目标；同键换kind或目标也是异内容。expectedRevisions使用准确datasetMetaRevision、planRevision、controlRevision、runRevision及源contentRevision等命名字段，不把显示时间戳当修订。客户端不自动重送未知命令。读原操作不触发恢复，后台原 owner 在相同排他范围内新 READ COMMITTED 核查才可继续。
+
+| 字段／DTO | 类型、单位、范围与固定要求 |
+| --- | --- |
+| 通用 ID／修订 | UUID 或公开不透明字符串；revision、业务序号、规模 count、epochMicros 均十进制整数字符串；页长及有限 days 为 JSON 整数；金额／价格／量／费率为无损十进制字符串，精确比率沿既有 ratio DTO |
+| DatasetSave | selectionRef={demandId,selectionId,contentRevision,fromUs,toUs}，from<to；name 1～80 Unicode 码点、description≤2000，可重名。纠错另带 sourceDatasetId/sourceInputRevisionId/correctionReason；固定旧输入不得 PATCH |
+| DatasetRead | datasetId/inputRevisionId、metaRevision、lifecycle、source、实际／请求范围、粒度／字段／单位、coverage/gaps/applicability、manifest/hash、活动与历史引用、save/deleteOperationRef、inputAvailability；内容按有界块返回 |
+| PlanDraft | name/description、planKind=SINGLE/PARAMETER/ROLLING；inputRef={datasetId,inputRevisionId}或selectionRef（互斥，后者附拟保存name/description，确认准备时走唯一保存流程）、fromUs/toUs、strategySource={strategyId,contentId,contentRevision,contentHash,versionId?}，合法已保存 BACKTEST 源；initialCapitalUsdt>0、budgetUsdt>0、targetGroupCount 正整数，Portfolio 核原合法性 |
+| 固定执行条件 | schedule={anchorAtUs,intervalUs>0}，默认 intervalUs=15000000，仅间隔默认，anchor明确；buyFeePercent/sellFeePercent 必填且0～5，0标零费假设；modelRevision/programRevision/precisionRevision/filterRevision及实际tick/step/feeUnit等正值；initializationRange/scoreFromUs不得越总输入范围 |
+| 有限候选 | PARAMETER/ROLLING 必有 baselineRef 和有限定义：明确源清单或 Strategy 公开 parameterKey/itemId 的 typed values/range{start,end,step>0}；逐字段单位／整数／合法性沿 Strategy，不接受任意JSON路径。保存可带语义 issues，执行不得带非法候选 |
+| 滚动条件 | selectionDays=28/validationDays=7/stepDays=7为初始模板，均正整数且stepDays≥validationDays；timeZone=Asia/Shanghai、总范围业务日界半开，返回全部完整窗及间隙／未覆盖尾段 |
+| Preview | previewId/previewHash、准确条件及 expectedRevisions、validationIssues[{path,code,reason,affectedRange}]、固定候选／窗口清单hash和数量、资源估计、源稿固定／副本名称数量影响；只读有界计算，不生成业务制品 |
+| Confirm／取消／重试 | start携原previewId/hash、expectedRevisions、explicitConfirmation；delete同样携准确影响摘要；cancel携目标control/run修订及明确确认；技术重试携failedAttemptId、同条件hash、windowId/stage（适用时）及确认，条件改变须新计划 |
+
+preview 可持短期只读结果缓存，分页绑定 previewId/hash；缓存失效或重启不可查返回409/410并重做预览，不把时间届满当授权，不持长期 DB 事务。start 锁下重核源修订、输入引用／适用性、有限清单和影响，不以 preview 成功代替写时检查。selectionRef方案预存唯一save子operationId，确认包含保存影响，PREPARING先取得原固定内容并按同一datasets协议发布READY，再固定run输入；不要求先手动另存，不可读则停止准备，不自动下载替换。
+
+新建副本默认DISABLED；start预览必须列启用副本及取消后保留已启用制品的影响，预存enable子operationId，沿原enable及expectedCatalogRevision可靠成功后才准备齐全。已有直接引用的源／基线DISABLED则预览阻断并引导原enable，ARCHIVED沿原恢复约束，不静默启用或解除原run控制。Strategy 派生准备的准确协议见 [BACKTEST §3.1](../modules/BACKTEST.md#execution)：独立 BACKTEST 档案复制→保存→自动固定，每步预存稳定子 operationId；准确返回 actualStrategyRef={strategyId,versionId,versionNo,contentId,contentRevision,contentHash}。内部公开 Catalog 能力参与其原稿号／名额／回执约束，不新增人工 `/freeze` 入口，不直接制造无来源稿的 FIXED 版本。未知逐原操作核查，不换名／换键或另发本金；成功制品不随计划取消自动删除。
+
+P3-02 明确定义内部 `StrategyCatalog.fixForBacktestStart`：operationKind=`BACKTEST_START_FIX`，参数为预存operationId/hash、准确strategyId/draftId/contentId/contentRevision/contentHash、expectedDraftRevision、原检查依据及已确认start的不可伪造内部调用上下文。只由该启动准备调用，不能从浏览器直接调用。原操作排他→档案／稿锁下先查回执，再核BACKTEST用途、活动源稿及准确检查；同事务把该已保存稿自动固定，继承创建稿时已分配的versionNo、释放活动DRAFT名额、保存Version及原回执，不再发号、不创建额外副本／pendingApplication、不改其他稿。已固定相同来源返回原准确版本；不同内容409，未知查原Strategy操作。此为原自动固定规则的P3调用细化，原copies／PUT保存的HTTP行为不变。
+
+有限网格的 `parameterKey` 是本节公开的类型化地址，不是任意JSON路径。`GET /api/v2/backtest/candidate-parameters?strategyId=…&contentId=…` 只读返回准确源的schemaRevision/contentHash、可用key、selector、类型／单位／约束及原当前值。selector必须指原内容稳定itemId/nodeId（MA另有binding=FIRST/SECOND，权重另有childId）；未知key／不适用模式／不存在selector拒绝。以下为白名单，结构变化、增删项或模式切换使用明确保存的完整Strategy来源候选，不能由网格创造未知字段。
+
+| parameterKey | 原内容字段／定位 | values及range合法范围 |
+| --- | --- | --- |
+| `S01.MA.N`、`S01.MA.TYPE`、`S01.MA.PRICE_FIELD` | S01 itemId＋FIRST/SECOND绑定的N/type/priceField | N正整数；TYPE为EMA/SMA；PRICE_FIELD为OPEN/HIGH/LOW/CLOSE；enum仅values，不对枚举给数值step |
+| `SIGNAL.CLOSED_OFFSET`、`S08.THRESHOLD_PERCENT` | 原已选CLOSED_OFFSET位置的k；S08 itemId的thresholdPercent | k非负整数且仍是原位置类型；阈值十进制0～100%，网格不暗改FORMING／位置类型 |
+| `WEIGHTED.WEIGHT_PERCENT`、`WEIGHTED.THRESHOLD_PERCENT` | 原WEIGHTED nodeId的childId权重w／阈值T | 活动w>0且同父组总和100%；0<T≤100%；组合逐项重检，不自动归一化权重 |
+| `OPPORTUNITY.COOLDOWN_US`、`OPPORTUNITY.BARS` | 对应机会itemId的duration／bars | 冷却正整数微秒（单位准确转换到原duration）；bars≥1整数 |
+| `OPPORTUNITY.PER_BAR_MAX`、`OPPORTUNITY.WINDOW_MINUTES`、`OPPORTUNITY.WINDOW_MAX` | 原每根次数max、滚动次数N/max | max≥1整数，N>0十进制分钟；原左开右闭计数算法不变 |
+| `OPPORTUNITY.MIN_GAP_USDT_PER_BTC`、`OPPORTUNITY.NEAR_RADIUS_USDT_PER_BTC`、`OPPORTUNITY.NEAR_MAX` | 原U、radius、max，定位其机会itemId | U>0，radius≥0，单位USDT/BTC；max≥1整数 |
+| `EXIT.T`、`EXIT.F`、`EXIT.A`、`EXIT.D`、`EXIT.GIVEBACK_PERCENT` | 原退出模式及计量类型的T/F/A/D/r | 金额为原整组USDT，收益率型为原成本基数百分比；保持源计量类型。FIXED需T≥F>0；TRAILING需0<F<A，金额D>0或比例0<r<100%，互斥模式不得混存 |
+
+数值range包含start，按精确step递增到不超过end，start≤end；整数key要求start/end/step整数且step>0，decimal精确展开不用浮点。维度及values顺序固定，全部展开组合仍调用Strategy原合法性检查，资源不足明确等待／拒准入，不偷偷减维度或候选；完整源候选仍可表达所有已确认合法结构。本节不增加Strategy算法、参数默认或产品周期上限。
+
+### 12.2 数据集与计划路径
+
+表内命令全部适用12.1信封；“预览”不需operationId、没有业务写入。所有GET只查询已保存权威，不下载行情、推进回测、恢复写入或删除。
+
+| 方法与路径 | 请求要点 | 返回／效果与限制 |
+| --- | --- | --- |
+| POST `/datasets` | DatasetSave＋信封 | 原操作可靠登记202/STAGING；固定内容和完整manifest可靠发布后200/201及原dataset/inputRevision。保存成功不等于本次可运行 |
+| GET `/datasets`；GET `/datasets/{datasetId}` | 列表可按name/source/range/lifecycle筛选 | 有界DatasetRead；保存／删除原操作可定位；删除后目录墓碑仍200 |
+| PATCH `/datasets/{datasetId}` | name/description、expectedMetaRevision、信封 | 只改目录元数据；不改输入或旧来源，冲突409 |
+| GET `/datasets/{datasetId}/input-revisions/{inputRevisionId}` | 准确归属 | 固定manifest／能力／质量；错误归属拒绝，不拼另一数据集内容 |
+| GET `/datasets/{datasetId}/input-revisions/{inputRevisionId}/candles` | fromUs/toUs、granularity/fields、cursor/limit | 仅固定实际值；有界读取引用保护；删除正文410 INPUT_DELETED，受损423 |
+| POST `/datasets/{datasetId}/deletion-previews` | inputRevisionId、expectedRevision | 活动阻断对象、历史影响、保留证据和复现限制、preview/hash；只读 |
+| POST `/datasets/{datasetId}/deletions` | 原preview/hash＋本人确认＋信封 | 锁下无活动引用才202/DELETING；完整删除可靠回执才完成，未知查原operation，不能先从页面消失 |
+| POST `/plans` | PlanDraft＋信封；可带sourcePlanId/sourceRunId | 创建持久DRAFT和revision，不固定策略或发本金；合法结构但语义非法可存issues，未知schema拒绝 |
+| GET `/plans`；GET `/plans/{planId}` | kind/status/来源等有界过滤 | 条件、准备／控制／执行进度、issues、原操作和准确引用 |
+| PATCH `/plans/{planId}` | 完整DRAFT条件＋expectedRevision＋信封 | 仅DRAFT CAS更新；已确认固定后409 PLAN_FIXED，须新计划保来源 |
+| POST `/plans/{planId}/previews` | 准确草稿revision | 只读检查及全部影响；候选／窗口分页通过下列GET带previewId/hash取得，不能只预览第一页就称完整 |
+| POST `/plans/{planId}/starts` | Confirm＋信封 | 可靠登记202/PREPARING；固定全清单／输入／策略准备齐后FIXED，逐run原初始化再排队；202不是已运行或完成 |
+| GET `/plans/{planId}/candidates` | cursor/limit；可携previewId/hash | 正式planRevision或准确preview的全部原项、ordinal、来源、duplicateOf、issues、actualStrategyRef；非法项仍在 |
+| GET `/plans/{planId}/candidates/{planCandidateId}/attempts` | 可按windowId/stage过滤 | 原失败／取消及全部attempt、retryOf、conditionHash和runRef，不能只给赢家 |
+| GET `/plans/{planId}/windows`；GET `/plans/{planId}/windows/{windowId}` | 正式planRevision或previewId/hash | 全部选择／验证／初始化半开边界、选择依据、现金／不完整原因、被选／基线runRef、尾段覆盖 |
+| GET `/plans/{planId}/results` | cursor/limit、固定结果修订 | SINGLE结果引用、PARAMETER全部候选、ROLLING逐窗和明确分母汇总；部分完成不冒称整批完成 |
+| POST `/plans/{planId}/cancellations` | expectedControlRevision、确认、信封 | 先封新物化／领取，再收口已运行项；202＋cancelState=PROCESSING，未核子项持续待核，不称全部取消 |
+| POST `/plans/{planId}/attempts` | failedAttemptId、sameConditionsHash、expectedRevision、确认＋信封；descriptor身份由服务端从原attempt解析 | 所有角色（含现金观察）只在核清技术失败后可新attempt/run；重复返回原尝试，原失败保留。重核原candidate/window/stage，条件改变须新计划，已冻结选择不重选 |
+
+sourcePlanId/sourceRunId 的新计划用于本人明确重跑／改变条件或取消后的新试验；未知原计划不能据此绕过原责任。没有数据集正文覆盖、删除正式结果或自动晋升真实运行的 API。
+
+### 12.3 运行、结果、证据及错误
+
+| 方法与路径 | 返回与约束 |
+| --- | --- |
+| GET `/runs`；GET `/runs/{businessRunId}` | BACKTEST归属、plan/planCandidate/attempt/window、固定条件、status/knowledge/cancel各维度、原因和原操作；错误scope拒绝 |
+| GET `/runs/{businessRunId}/progress` | 已核历史位置／阶段、最后可信checkpoint、已处理／总范围、等待原因；机器耗时另列，不按墙钟猜100% |
+| GET `/runs/{businessRunId}/checkpoints/{checkpointId}` | 同run的完整检查点摘要／依赖清单有界分页，沿原高水位；只读查询不核修复、不恢复推进 |
+| GET `/runs/{businessRunId}/results` | 原Portfolio权益／本金／盈利／成本／精确比率／估值时点、Trading未完责任及Strategy正式证据引用；completeness、inputAvailability、reproducible/reasonCodes独立 |
+| POST `/runs/{businessRunId}/cancellations` | expectedRunRevision/expectedControlRevision＋确认＋信封；停止该原run未来推进并核既成效果，取消整个计划须用计划入口 |
+| GET `/runs/{businessRunId}/evidence` | 有界原owner证据索引，沿scope提供round／decisions／intent/request/order/observation/fill/fee/delivery/application的原ID、修订及可访问链接；不是第二事实存储 |
+| GET `/runs/{businessRunId}/orders`、`/fills`、`/applications` | BACKTEST scope只读投影，分别调用Trading、Trading、Portfolio公开查询，字段／身份／修订沿P2；不直JOIN私表、不重算经济 |
+| GET `/runs/{businessRunId}/orders/{simOrderId}/observations`；GET `/runs/{businessRunId}/orders/{simOrderId}/observations/{observationId}` | 经Trading公开Query读取同scope原目标秒、实际可知输入／来源、处理顺序、前后状态／量、判定原因及fill/fee/delivery引用；列表有界分页。fee/delivery明细沿原order/fill详情展开，不另存第二观察 |
+| GET `/operations/{operationId}`；GET `/operations` | 原数据保存／删、计划／准备／初始化／取消／重试结果及未明原因；进行中／未知持续可定位、终态至少30天可发现；绝不触发resolve写入 |
+| GET `/events?planId=…` 或 `businessRunId=…` 或 `datasetId=…` | 沿共同resource-changed/protection-changed/resync-required，携准确resourceType/id/revision/statusUrl；只通知，不是成功证明 |
+
+正式判断正文沿原 `/api/v2/strategy-runs/{scope}/evaluations` 及其 round／subjects 查询，已给出的原 owner 路径和分页限制不变。Backtest evidence索引每项必须携scope、owner、准确原ID和revision及可用详情路径，页面可沿现有Trading／Portfolio详情取得完整原事实；不得只给不可解析hash。过滤／排序不能跨scope，查询实际完整证据有界分页，不截断后称全部。
+
+run结果中 initialCapital/principalCash/retainedProfit/realizedPnL/unrealizedChange/equity 单位USDT，数量BTC、成本和预占分别给原owner字段及有效性；预计退出净收益独立给估计值／不可计算原因，不混已实现；未知为null＋原因，不转0。现金观察run的strategyRef/scopeId为空并标CASH_NO_ELIGIBLE，但独立capitalScope与本金回执存在，证据索引不虚构Strategy轮。rolling给planned/completedCount、coveredRanges/uncoveredTail、cash/failed/cancelled计数、sumProfitUsdt/sumIndependentInitialCapitalUsdt/segmentedReturnPercent，被选／基线分别统计及标出有效配对覆盖，不连乘复利。
+
+| HTTP／错误 | 本节准确含义 |
+| --- | --- |
+| 200/201 | 已可靠取得原操作结果；对象存在或返回结果不证明整个计划全部完成 |
+| 202 | 原操作已持久登记、仍准备／排队／执行／取消／删除；只在内存等待不得称已受理 |
+| 409 | OPERATION_KEY_CONFLICT、REVISION_CONFLICT、IMPACT_CHANGED、DATASET_IN_USE、PLAN_FIXED、NEW_PLAN_REQUIRED、REPRODUCIBILITY_CONFLICT；不自动换键 |
+| 422 | INVALID_CONDITIONS、MODEL_NOT_APPLICABLE、INPUT_GAP、INVALID_CANDIDATE；DRAFT语义问题可保存issues，执行检查不能静默修复 |
+| 423 | EVIDENCE_UNPROVEN／INPUT_INTEGRITY_UNPROVEN等保护；解释受影响范围和原核查引用 |
+| 429 | 读取／准入资源预算不足，附notBefore／Retry-After或明确解除条件；已可靠接受的任务用202或GET200＋WAITING_RESOURCE，不诱使重新启动 |
+| 503 | COMMIT_UNKNOWN／CONTENT_WRITE_UNKNOWN或不可用；带原operation及知识状态，先查原结果；不可重建数据集／本金 |
+| 404/410 | 无可读资源／预览过期／正文已删除，均不证明某原操作未执行 |
+
+新增Backtest目录、候选、窗口、run、结果／证据页默认及上限100条，原operation列表20条；这些只是待测传输初值，不是总对象上限，原owner路径保持原分页约定。返回items/nextCursor/hasMore/snapshotId/resourceRevision/asOfUs，cursor绑定资源、scope、过滤／排序／页长、input/plan/result修订及最后稳定键。候选按ordinal＋ID、窗口按ordinal＋ID、attempt按序号＋ID；固定结果使用高水位，可变列表revision快照失效回首页，不长持DB事务。内容／manifest按有界块，无法满足预算明确RESOURCE_LIMIT，不悄截断完整内容。
+
+SSE沿既有128条／256KiB初值及退避，重连只读校准当前态；普通显示5秒等设置不续原操作观察。原操作只读观察仍最多60秒／5次（即时首查及前次结束后5/10/15/20秒），后台／离页／离线／终态／预算到限停止，遵守Retry-After，不自动续轮。未来验证以 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 的 I/D/E/A 落点覆盖准确DTO、过期预览、未知／副本准备、GET写入与下载为0、有限分页及恢复；全部NOT_EXECUTED。

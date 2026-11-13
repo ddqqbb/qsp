@@ -308,3 +308,52 @@ RD-08继续P2-01固定`BINANCE/fixture/account-A/BTCUSDT`、R8、P1/P2/P3以及R
 RD-12保留原授权、持仓、计数和可信H；零成交Z与部分成交P有效。**正常停止→Z查询NEW后部分成交→ONLY_NEW失败→全程序重启**，新自动动作0，P默认保留、Z不得无条件撤；正常重启不重注资金／组／计数／H、不中途补评停机行情。另用缺授权／来源旧备份验证灾后读存／可证应用继续，发单和撤单均0，旧Key或本人恢复按钮不越过缺证。补齐必要来源、核对当前事实并满足本人恢复后，只允许未来新的合格动作，不重送原请求。
 
 RD-07原未知请求查询接Account读存而恢复新增发送0；RD-09原0.01BTC／人工0.008／撤中成交0.004后真实余0.006，旧摘要发单0；RD-11 A1100→1090→1095与B/C原分类差额保持，应用重复delta0。IRR-002为原请求／预占／Account准入，003为费用／成本／一次应用／N2-C，004为身份／权限／ONLY_NEW／STP，005为覆盖／缺口／外部边界／灾后。PLAN-015／L15的临时日志不得承担这些恢复依据，PLAN-016／L16只读比较／订单摘要不隐式重放。上述联合检查是本批设计覆盖，不等于P2-EXIT或工程验收。
+
+
+<a id="p302-recovery"></a>
+## 11. P3-02 Backtest 故障与原运行恢复增补
+
+> **增补 ID：V2-RECOVERY-P302｜修订：p302-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 原P1/P2正文、修订及CONFIRMED保持。主规则见 [BACKTEST](../modules/BACKTEST.md#tasks)，实体／锁／原子集合见 [PERSISTENCE P3-02](PERSISTENCE.md#p302-model)；共同模拟原身份与经济效果以 [SIMULATION §6](../contracts/SIMULATION.md#persistence) 为准。本节不编制Shadow正式接续协议，所有故障验收未执行。
+
+### 11.1 恢复入口和可信边界
+
+API GET原operation/run/checkpoint与SSE只查询现存事实，不能执行恢复写、下载或重新领取。Backtest内部协调者仅按原计划／run推进自己的编排，通过所属公开服务核原Strategy/Trading/Portfolio结果；各owner按自己原幂等根与锁序恢复，不建跨模块通用恢复平台。扫描按未结索引、稳定高水位有界分页，不能重启全量加载所有历史。
+
+恢复先取得原operation／事实根排他并等待原事务结束，再用**新READ COMMITTED**读原结果；锁超时、普通404、旧快照查无、暂时无文件／块都不是未执行证明。原上下文可证且旧路径封闭后，才能原ID继续或可靠终结无效果；查不到必要上下文即WAITING_CHECK，不换ID掩盖未知。重试纯读取不能延长客户端原60秒／5次观察预算，内部工作也受资源限制。
+
+检查点是完整事实边界的证明，不是可回滚余额快照。需同时核固定输入／策略／程序、原历史位置及阶段、逐订单观察、原正式轮和实际依据、fill/fee/delivery/application/ACK、资金组成本／预占及Strategy计数／激活／峰值。恢复原可信PREPARED历史轮可继续原冻结输入，COMMITTED只返回原结果，不套实时ABORT重算。检查点落后时先串接其后的所有已落原事实和原phase，补原交付再前移，不重放已生效秒造新成交。
+
+### 11.2 原身份故障矩阵
+
+| 故障／原身份 | 可证事实 | 排他／事务边界 | 允许接续 | 禁止动作／用户可见结果 |
+| --- | --- | --- | --- | --- |
+| 数据集保存成功回执丢失；saveOperation/inputRevision | 原READY、完整manifest/body及成功回执 | 原op＋dataset锁，新RC | 返回原dataset及固定内容 | 禁新dataset／换selection；显示原数据集已保存 |
+| 保存中断、目录／内容不符；save/input/blockOrdinal | STAGING的完整块集合及原FrozenSelection；READY所声明实际块完整性 | T-BLOCK/PUBLISH原锁，逐块校验 | 原selection仍可证同内容时续缺块并发布；失效保可靠失败及已存部分；原保存已封闭且无引用后可本人确认沿原删除有界清块／保失败墓碑 | 禁最新源补旧内容或默认READY；区分未存完、原选择失效、已存内容损坏，阻使用损坏输入 |
+| 策略副本准备未知；planCandidate及copy/save/fix/enable原子操作 | Strategy原档案／源稿号／SavedContent／固定版本和原回执 | 各原owner操作排他，先核前步 | 只继续预存的同一步原操作，成功制品及已确认启用状态保留 | 禁换名／新版本／直接FIXED、未齐运行；显示准备待核。已明确非法候选留issues不执行，不阻其他已固定合法项 |
+| plan启动／全清单未知；originalStartOperation/plan/descriptor manifest | 原PREPARING或FIXED、确认hash、全有限描述符、输入及策略准备证明 | 原op/dataset/plan锁，新RC；有界准备 | 已FIXED返回原计划；准备中按原清单续并核完整性 | 禁列表少一页便新计划、准备未齐领取；显示准备中／原启动待核／排队 |
+| 删除响应未知或原删除迟到；deleteOperation/inputRevision | DELETING封口、引用结论、剩余body、manifest及原回执 | 原op＋dataset排他，新RC，原T-DELETE各步 | 只沿原删除分批完成并发布DELETED，READY正文或可靠FAILED的部分块均核准确清单 | 禁缺块即成功、换键再次删、恢复READY后放迟到删；显示处理中／待核／已删但原证据可查 |
+| 删除与新引用／排队／恢复竞争；dataset及PLAN/RUN/READ引用 | 活动引用或已seal状态 | 同dataset行锁决定先后；有界读取保护 | ref先则删除拒绝并列对象，seal先则新ref拒绝；未物化项由PLAN引用保护 | 禁无锁count后异步删；前端DATASET_IN_USE或删除中，不假成功 |
+| run创建／本金初始化提交未知；attempt/run/initOperation | run→非现金角色Strategy scope/version→Portfolio原本金／组→init回执／queue完整关联 | 原op/plan/run及owner原锁，新RC | 完整返回原scope；可信原上下文证未提交时才原ID整体继续／终结 | 禁见半边补第二本金、另run当恢复；显示启动待核，半边视损坏 |
+| 重复领取／重启／迟到worker；queue/run/slot/generation | 原slot归属、当前generation、phase/checkpoint、控制状态 | slot/run锁等待原事务终结，封旧generation；每个生效写重核 | slot为空或同run受控接管才登记，不覆盖其他活动run；同run核证后续接，可靠QUEUED仍排队且重核窗口阶段／前窗阻断 | 禁租约到期猜旧执行者死、新建run或复活终态；显示恢复核查／排队 |
+| 建单／观察提交未知；原request、scope/simOrder/target | 原预占／order、原观察判定、前后量、fill/fee/delivery完整原子集合 | run/generation＋原P2锁，新RC | 已提交返回原事实；证原未提交且历史phase合法才原ID继续 | 禁换observation/fillRoot、跳秒、默认零成交或无证解锁；WAITING_CHECK |
+| 模拟成交已存但Portfolio ACK丢；fillRoot/sourceRevision/delivery | 费用完整性、原application/resultHash、PENDING或已应用 | T-ECON原闭包；后续独立T-ACK | 原修订交付或查APPLIED/ALREADY_APPLIED，核原hash补ACK | 禁用余额猜成功、重复费／新根；已存／已应用／已确认交付分别显示 |
+| 经济已应用但检查点落后；application/resultHash/run phase | 原交易、正式轮及其后历史阶段完整可串接 | 原run排他，同库公开一致证据读取 | 补原ACK、核原轮和后续已提交阶段，再发布更后可信checkpoint | 禁回滚余额、再发本金／重算COMMITTED轮；显示核查中的真实已成部分 |
+| 检查点存在但依赖损坏／hash冲突；checkpoint/manifest | input/program、round内容／digest、观察／费用／应用、资金／策略状态逐项核证 | 原run锁和一致公开读取 | 仅更早点之后全部已成事实／阶段可证完整时原ID接续；否则保部分结果及保护 | 禁最后游标绕坏证据、清计数／峰值／资金默认值；显示恢复受限，需明确新运行 |
+| 取消与观察／成交竞争；原cancel/run/控制代次 | 请求／生效顺序、边界前已提交观察、pending经济及partial结果 | 原op/run及P2锁；封新推进，既成事实收尾独立获准 | 沿SIM顺序核原观察与交付，原PREPARED先查C，COMMITTED保原结果，证无提交按scope控制事务ABORTED／中断subjects并封迟到C，随后保存取消终态；计划先封物化再逐项收口 | 禁用点击／ACK时间撤事实、清仓／删GTC／未核即释放；显示取消中、待核或已取消部分结果 |
+| 完成／取消／失败回执丢；原finish/cancel operation与run | 可靠terminal结果、控制回执、队列／slot／ref原收口 | 原op/run锁查原事务结果 | 返回原终态；释放原slot/ref只一次 | 禁新终态／复活已取消／把未卖资产写结清；显示原结果和责任快照 |
+| 输入已删、版本／程序不可用；run及准确input/content/program | 原固定字节／hash／版本可读性、删除墓碑／损坏事实 | 原run受限、核必要依赖 | 可证完全相同才原run；否则保部分结果并明确新条件新run | 禁下载最新覆盖原输入或称精确复现；活动引用期间被删属完整性异常 |
+| 资源不足／DB故障／退出；原plan/run/phase/op | 当前持久边界、原事务结果、必要容量和连接 | 停新增领取／推进，保原未明；正常退出先封接收并尽力收口原检查点 | 资源恢复并核原证据后续；不足WAITING_RESOURCE，结果未明WAITING_CHECK | 禁跳轮／降精度／删正式依据换吞吐；关页不取消，异常退出不丢持久队列 |
+
+滚动窗口选择提交未知按原plan/window选择身份查冻结记录、采用attempt及预设验证槽actualConditionsHash；同原锁新RC证选择／槽位绑定原子完整才初始化后段。已经冻结不重选，前窗不完整则后窗及baseline不领取。准备失败、全部非法无可执行项、准备中取消或全子项结束，均沿T-PLAN-TERMINAL封原准备／物化、核子操作与读取可靠收口、原子终结计划及回执并释放PLAN引用；仍未知不能释放。
+
+### 11.3 终态、受损运行及新试验
+
+正常取消／期末须核清已可靠提交事实并保存责任快照，封旧worker后才释放槽和活动引用；GTC／尾量／持仓仍留原账。取消计划还须列未初始化项与所有未核子项，不能单个run结束就称全部取消。经济收尾资格不等于允许新增历史观察／策略动作。
+
+必要证据不足不能无证正常收口。只有沿SIMULATION隔离模拟异常终止条件，可证旧执行者已停且不能再推进，终止／未知摘要可靠保存，并由本人确认保留不完整／未核限制后，才释放活动资格；不是解除真实账户或未知订单责任的通道。新试验重新固定输入／程序／策略及资金，使用新plan/attempt/run，保source引用和旧结果；原未知责任不删除，不声称修复旧账或精确复现。本人主动取消的终态不能自动恢复。
+
+数据集正文、正式依据、结果／配置／来源与临时日志分开；清日志不触发业务恢复，不删原操作／防重键／经济或策略事实。数据集原删除使用同库正文块协议，本设计没有权威外部文件，不用“文件看不见”代替删除证明。
+
+### 11.4 未来故障与资源验收
+
+按 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 的固定夹具，将本矩阵每个事务分别注入提交前退出、COMMIT成功回执丢失、原事务仍持锁、新读取旧快照、重复恢复及迟到worker；D验证真实PostgreSQL约束／锁／新RC，I验证owner交付和一次经济效果，E验证准确未知／取消／部分结果，A验证1槽与实时／控制资源优先。特别验证CHECKPOINT落后不回滚经济、恢复可信原历史轮不套实时ABORT、删输入后正式证据仍可读、原新运行明确区分。RD-13～15、IRR-006～008和L15-03／L16-05继续未验；不连接真实账户或运行模拟引擎。全部NOT_EXECUTED。

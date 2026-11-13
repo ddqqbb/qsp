@@ -326,3 +326,79 @@ T-PAGE的证据失效、T-MERGE事实变化、T-ECON经济变更均参加既定�
 ### 12.1 未来数据库与隔离验收
 
 真实PostgreSQL Testcontainers分别验证：活动绑定／credential头／work唯一；跨账户FK拒绝；同页未知时旧锁未释不能查无；T-PAGE内容＋C/G＋pending原子；pending索引发现STORED未交页；原receipt重放fill/application数均1；RR固定输入与发布heads竞争；Account较前锁无反向获取；ownReservation正确重算；K1停用／K2切换COMMIT未知和H竞争；外部归属前提变化及detach仍有尾量拒绝；restore旧ACTIVE不复活；新文件已存但STAGED COMMIT未知、半写／发布／目录同步失败、删除成功回执丢失均沿原身份恢复且有效K1不覆盖，秘密普通DB0。Account RD-08的R8/P1/P2/P3及RD-12的Z/P/H逐边界运行，最终精确经济向量等于完整原夹具，不用内存DB或mock成功冒充。本批仅设计，没有SQL、构建、迁移或业务测试。
+
+
+<a id="p302-model"></a>
+## 13. P3-02 Backtest 物理模型与事务增补
+
+> **增补 ID：V2-PERSISTENCE-P302｜修订：p302-r01｜状态：DRAFT / READY_FOR_INDEPENDENT_REVIEW。** 只新增 [BACKTEST](../modules/BACKTEST.md) 所需设计；旧P1/P2正文、元数据和CONFIRMED保持。PostgreSQL类型、精确NUMERIC／ExactRatio、epoch微秒、模块私有schema及公开同库事务沿原合同。本批不创建SQL、迁移或测试文件，不运行数据库。
+
+### 13.1 数据集、计划与运行的物理映射
+
+下表列最少物理落点与约束。ID采用原UUID规则，修订／序号为bigint、时刻为UTC epoch微秒bigint，金额与原字段十进制为无损NUMERIC，派生比率num/den沿P2；JSONB中精确数／时间用规范字符串，禁止double往返。FK所指业务身份不可复用，正式事实RESTRICT，不级联删结果。公开跨模块服务拥有其写入，Backtest表只存typed refs、不可变条件／编排依据和展示快照，不复制经济账本。
+
+| 私有实体 | 必需内容、主外键／唯一性 | 必要索引与约束 |
+| --- | --- | --- |
+| `backtest.operation` | operationId PK，kind/hashRevision/payloadHash、expectedRevisions、target refs、原请求／结果／knowledge、terminalAt；原业务成功与可查回执共同保存 | 原ID同内容幂等、异内容冲突；按未结state/updatedAt/id有界扫描，终态近期查询索引；身份不因30天发现窗口而复用 |
+| `backtest.dataset` | datasetId PK，inputRevisionId UNIQUE FK，name/description/metaRevision、createOperationId UNIQUE FK、lifecycle、save/deleteOperationRef、sourceDatasetId/sourceInputRevisionId及纠错原因 | lifecycle/source/范围／name查询索引；READY只允许元数据改名说明；名称不全局唯一 |
+| `backtest.input_revision` | inputRevisionId PK、datasetId UNIQUE FK；sourceSelection/contentRevision、symbol/granularities/fieldSchema/timeUnit、请求／实际半开范围、coverage/gaps/applicability、schema/encoding、row/block/byteCount、contentHash/manifestHash | input_revision另有UNIQUE(datasetId,inputRevisionId)，dataset以(datasetId,inputRevisionId)复合DEFERRABLE FK指此键，revision.datasetId仍FK dataset；同一登记事务核互相同一配对，不能只靠两个独立UNIQUE；发布后内容元数据不可覆盖。纠错新dataset／revision，原来源FK只指保留元数据 |
+| `backtest.input_block_manifest` | PK(inputRevisionId,blockOrdinal)，FK revision；seriesKind、范围、rowCount/byteCount/hash、编码及行schema | 按revision/seriesKind/rangeStartUs索引，验证顺序、边界、无重复和完整声明；真实来源缺口另存，不与缺块混同 |
+| `backtest.input_block` | 同复合PK/FK manifest，实际body采用带明确schema/encoding版本的bytea；行格式固定字段顺序、UTF-8十进制／整数时间字符串、null与缺行语义，可无损解码 | 不只有hash或路径。READY正文不可改；每块解码值、行数、范围与hash核验；正文可删但manifest长期保留，不跨dataset隐式去重共享删除 |
+| `backtest.input_reference` | PK(inputRevisionId,ownerKind,ownerId)，FK revision；ownerKind=PLAN/RUN/READ，ACTIVE/RELEASED、原acquire/release身份及修订；typed planId/businessRunId/readerOperationId以CHECK恰一且kind一致，PLAN/RUN分别用(inputRevisionId,planId)/(inputRevisionId,businessRunId)复合FK到owner对应UNIQUE键，READ关联原内部operation FK | 按revision/state索引；获得／释放与dataset lifecycle同一行锁串行，不能用无锁count决定删除。PLAN保护未物化的有限子项，RUN保护排队／执行／待核，READ保护有界内容读取 |
+| `backtest.plan` | planId PK、planKind、draftRevision、originalStartOperationId UNIQUE、inputRevisionId FK（选区准备期间可空，保原selectionRef与唯一save子operationId，准备完成必填）、公共条件／程序模型、有限descriptorCount/hash、preview/confirmationHash、preparation/control/status修订 | DRAFT可CAS改；确认后条件固定；分块准备未完整不得发布FIXED。按kind/status/id索引；sourcePlanId/sourceRunId保来源 |
+| `backtest.plan_candidate` | planCandidateId PK、planId FK、UNIQUE(planId,ordinal)；原定义／来源／issues、canonical/duplicateOf、actual strategyId/versionId/contentId/revision/hash | 同plan复合FK约束duplicateOf归属；copy/save/fix/enable子operationId各自预先固定并唯一映射，重复候选指canonical；非法保留行不创建经济run |
+| `backtest.rolling_window` | windowId PK、planId FK、UNIQUE(planId,ordinal)；选择／验证／初始化半开区间、scoreFrom、选择修订、winnerCandidate/attempt、现金或不完整原因、baseline refs | 同plan复合FK限制候选／尝试归属；整有限清单锁下检查验证不重叠，不能以单行CHECK冒充跨行证明 |
+| `backtest.execution_descriptor` | descriptorId PK、planId FK、UNIQUE(planId,ordinal)；candidate/window/role、固定条件hash、初始initOperationId、预分配attemptId/businessRunId；role=SINGLE/PARAMETER/SELECTION/VALIDATION/BASELINE/CASH_OBSERVATION | 显式非空descriptorId避免nullable复合UNIQUE漏重；按plan/ordinal/状态索引分块100读取。后段验证槽位预定，固定选择规则及所有可能候选引用；选择后只填本窗winner或CASH_NO_ELIGIBLE及实际条件hash，不改变清单。现金是该槽的执行模式，不新增描述符 |
+| `backtest.attempt` | attemptId PK、descriptorId FK、UNIQUE(descriptorId,attemptOrdinal)、retryOfAttemptId FK、businessRunId UNIQUE、originalInitOperationId UNIQUE、固定conditionsHash、状态／理由 | plan/candidate/window复合归属核验；attempt另有UNIQUE(attemptId,businessRunId)，run以(attemptId,businessRunId)复合DEFERRABLE FK指此键，attempt.businessRunId仍FK run；原子初始化核同一配对。新技术重试新attempt/run但同原条件，先前尝试永久保留。现金观察描述符保留预设验证槽位与无合格选择依据，不创建虚构策略／成交，由独立Portfolio初始资金结果与无交易完整性形成结果 |
+| `backtest.run` / `backtest.run_queue` | run以businessRunId PK、attemptId UNIQUE FK、purpose=BACKTEST、scopeId/capitalScopeId各UNIQUE、固定引用、phase/history boundary、executionGeneration/controlRevision、latestCheckpointId；queue以run FK/PK、stableQueueOrdinal UNIQUE、state/blockedReason | PLANNED可无经济scope；初始化成功后本金回执与capitalScope必须齐全，非现金角色还须Strategy scope；现金观察scopeId为空并有CASH_NO_ELIGIBLE判别约束，才QUEUED；按queue(state,eligibleAt,ordinal)有界取，按run(plan,status,id)查询，不把半初始化标RUNNING |
+| `backtest.worker_slot` | slotNo PK且当前初值唯一1、currentRunId FK、generation、原领取结果 | 持久唯一占用；没有“租约到期即可续跑旧未知事务”的语义，不是可恢复真实OneShotPermit |
+| `backtest.checkpoint` / `backtest.checkpoint_dependency` | checkpointId PK、businessRunId FK、UNIQUE(run,checkpointSeq)，原条件／输入／程序hash、可靠历史位置与phase、完整性digest；dependency以(run,checkpointId,kind,ordinal)复合PK记录原round/观察/订单/交付/application/状态修订 | 复合FK绑定同run；依赖明细有界读取，不只maxCursor／余额；最新指针与完整checkpoint同事务，不能先发布后补依赖 |
+| `backtest.run_result` | businessRunId PK/FK、resultRevision、complete/partial/valuationCoverage、实际范围、原Portfolio快照及经济修订、Trading未完责任、Strategy最后可信轮、inputAvailability/reproducible及原因 | 只是原权威查询快照／证据引用，不能作为第二application或余额恢复源；原owner正式依据含实际内容，不FK可删除正文块 |
+
+三种用途共用run／queue／checkpoint；选择与验证、baseline使用独立attempt/run/scope。窗口自身没有经济scope。现金观察仍有独立run和原本金初始化，不创建Strategy scope／版本或调用策略交易推进，验证完整输入／覆盖后引用Portfolio未交易权益；不以在Backtest表手填一份余额代替资金owner。计划／窗口结果为有版本的查询聚合，依据原run结果和固定选择记录，不另建参数资金账。
+
+### 13.2 模拟事实接入原 Trading／Portfolio 权威
+
+本节为现有P2实体增加明确的模拟身份分支，**不改变REAL分支的原账户／交易所身份、唯一约束和规则**：原intent/request/order/fill/fee/delivery及Portfolio reservation/application/asset/share/basis继续为唯一事实。判别字段sourceKind=REAL/SIMULATED，SIMULATED必须带BACKTEST scope及稳定simOrderId/observationId；禁止真实accountRef、credentialRef、exchange orderId/tradeId、clientOrderId、dispatchClaim或OneShotPermit。模拟ID不能填进真实身份列伪造外部事实。
+
+| 所属物理落点 | 模拟分支与约束 |
+| --- | --- |
+| `trading.intent/request/order` 原实体 | 模拟分支UNIQUE(scope,intentId)、UNIQUE(scope,requestId)、UNIQUE(scope,simOrderId)，与原candidate／request接纳唯一性一致；同scope复合FK联原请求／预占，不能跨run引用经济对象 |
+| `trading.simulation_order_detail` | 原order一对一扩展，PK/FK(scope,simOrderId)；S、首目标、固定模型／费率／filters、原限价／量与输入依据。状态、余量及责任仍在原order，不建第二订单头 |
+| `trading.simulation_observation` | observationId PK，UNIQUE(scope,simOrderId,targetIntervalStartUs)；合法区间、实际行情内容与修订、可知／控制边界、原处理顺序、前后状态／余量、判定理由 |
+| `trading.fill/fee_item/economic_delivery` 原实体 | 模拟fillRoot由(scope,simOrderId,observationId)唯一确定；fill/fee与处理观察同事务，businessAt保存原历史生效边界。原delivery唯一(scope,fillRoot,sourceRevision,allocationRevision)；同观察可供别单，各单独立 |
+| `portfolio.capital_scope/application` 及原经济实体 | 初始化原operation唯一；模拟账户以独立capitalScope而非伪造真实账户，原application根UNIQUE(scope,fillRoot)、修订／分配／精确成本／target−applied规则不变，scope复合FK限制订单／份额／组责任 |
+
+simulation_observation不是Account外部observation_receipt，Backtest不创建自己的fill、fee、cash ledger或直接写Portfolio私表。正式判断沿原strategy evaluation_attempt/round/evidence/decision/state_change/candidate与(scope,id)复合FK；完整decision实际输入和模拟观察的实际判定依据由各owner保留，删除dataset正文后仍能解释既有决定／经济效果。
+
+### 13.3 锁序、事务及可靠发布
+
+BACKTEST相关写事务先列齐完整原幂等键并按实际映射advisory键排序取得，继而 **dataset／input引用（稳定ID）→plan（稳定ID）→rolling_window（稳定ID，涉及时）→worker_slot（涉及时）→run（稳定ID）→原P2 Strategy scope/catalog/version/round → Trading request/order/fill/fee/delivery → Portfolio capitalScope/group/reservation/share/application/risk**。只取本次需要的层，不回取较前层；原纯P1/P2事务及真实门顺序不改，模拟不取REAL_WRITE_INTERLOCK或真实发送资格。Market取固定内容在其独立公开流程完成，不持业务写锁跨网络／源锁。
+
+每个历史生效事务、旧事实收尾及checkpoint写均在原run行排他下核其当前generation／phase；公开owner服务消费已验证的事务上下文／期望代次，不反向导入Backtest或自行REQUIRES_NEW。纯计算和读取准备在锁外，提交前重核。需要前层锁时只能可靠回滚尚未提交事务后重新收集原集合，不倒序回调。COMMIT未知先取原排他并等待迟到原事务终结，再用新READ COMMITTED查询；普通404／旧RR／锁前SELECT不能证无效果。
+
+| 事务边界 | 必须共同可靠保存／验证 | 未明与故障边界 |
+| --- | --- | --- |
+| T-STAGE／T-BLOCK | 原save操作＋dataset/input元数据；每块以原(operation,inputRevision,ordinal)核hash幂等写manifest/body | 原selection仍可证同内容才续缺块；不换当前源填旧块；不可读则保失败／部分块，未明先核原操作 |
+| T-PUBLISH | 原op/dataset锁下核全部manifest、实际块行数／范围／hash和真实缺口说明，原子READY＋成功回执 | READY缺块是损坏，阻新引用；真实来源缺口不等于尚未存完 |
+| T-REFERENCE | 同dataset锁核READY后登记PLAN/RUN/READ引用；释放核原任务／读者已封闭 | 内容GET只在有界读事务内持保护；无业务写GET的实现可用该dataset共享行锁代替持久READ行，删除需排他锁。持久READ仅后台保存／执行使用；不因页面离开释放后台引用 |
+| T-DELETE-SEAL | 原delete操作＋dataset锁核准确确认hash/revision、活动引用为0；原子DELETING并封新引用；READY或可靠FAILED且保存原路径已封闭才可删，失败部分块也需本人确认 | 未seal不得删；seal后迟到保存／引用拒绝。原操作查无还须封闭迟到路径后可靠证无效果 |
+| T-DELETE-BLOCK／FINAL | 原删除身份有界删body；最终核全部正文消失、元数据／manifest／正式证据仍在，原子DELETED＋回执 | 缺块不能单独证整体成功；历史结果的不可复现标志由不可变结果关联的inputAvailability权威投影，不能先更改结果后未删成功 |
+| T-PLAN-PREPARE／ACCEPT | 原start固定条件及已有输入PLAN引用；若选择Market选区，先持久save子操作并沿T-STAGE/BLOCK/PUBLISH完成原内容固定，再取得PLAN引用；按100项持久完整有限清单及Strategy子操作映射；准确原copy/save/fix/enable完成，新副本启用影响已在确认内，既有源不静默启用，全部清单hash／数量／确认一致才原子FIXED＋准备成功回执 | 非法项保issues不执行；合法项准备未知阻发布；成功Strategy制品保留。后段选择只绑定预设验证槽位，不动态扩清单 |
+| T-WINDOW-SELECT | 原plan/window及必要run锁下核前段全部需要的采用attempt完整可信、原权益／回撤／成交资格和候选序；原子冻结选择记录、winner或CASH、预设验证槽绑定及actualConditionsHash | 只一次冻结，不因后段结果改赢家；缺证／技术失败留窗口不完整，阻后续自动滚动（含baseline） |
+| T-INIT | 原init/plan/run及各owner锁下核计划可执行、未取消、输入READY及本窗阶段／绑定修订、前窗无未完成阻断；非现金验证须已冻结winner，现金须已冻结无合格依据；run关联、非现金角色的Strategy原scope／固定版本、Portfolio原USDT／空仓／组、init回执＋queue可执行同事务 | 可信完整返回原IDs；不能见半边便补第二本金。大批次逐run初始化，不巨事务发全部资金 |
+| T-CLAIM | slot＋queue/run排他核原状态和窗口阶段／前窗阻断；仅slot为空或同一run受控接管可领取，不覆盖另一非终态run；slot/run generation同事务登记；接管须等待原事务结束并封旧generation | 每次后续生效写核代次，迟到计算不能提交；不是靠租约过期猜旧worker死亡，不新建run |
+| T-ORDER／T-OBS | 原订单建立及预占沿SIM原子集；观察判定／前后余量、目标、fill/fee/businessAt及economic_delivery同事务 | 未可靠建单不撮合，未可靠观察不消费游标；同目标原键重查，不用新fill补未知 |
+| T-ECON／T-ACK | Portfolio原application完整经济效果同事务；Trading在独立后续事务核原resultHash记ACK | 不能P锁后首次回取T锁；已存事实的收尾可继续，停止未来历史推进不删除pending交付 |
+| T-ROUND／T-CHECKPOINT | Strategy沿A冻结、C完整提交、D一致读；run排他下核边界前全部相关轮、观察／fill/fee、原application及ACK完整，再原子checkpoint＋run指针 | PREPARED不发候选；检查点落后先核原已成事实／原阶段并补交付，不回滚账本重放；缺依赖不发布成功 |
+| T-CANCEL／T-TERMINAL | 先可靠登记控制意图封新物化／领取，在原run一致边界核已可靠事实，保存partial/terminal结果、原控制回执、封旧worker及queue/slot/ref收口 | 同边界顺序沿SIM；单run与整计划分开，计划先封再逐项收口，未明子项保引用。原PREPARED轮先核C：COMMITTED保原结果，证无提交则同scope控制事务保存ABORTED／中断subjects并封迟到C，不为取消计算新候选。既成经济收尾仍允许；不清GTC／预占／尾量伪结清 |
+
+计划级T-PLAN-TERMINAL在原op→dataset→plan及所需子项锁下封原准备／物化入口，核所有子操作／子项终结且无读取／恢复需要，原子保存计划终结状态／回执并释放PLAN引用；覆盖PREPARATION_FAILED、全部非法无执行项、准备中取消和全部run结束，未知仍保引用。失败STAGING的原保存先可靠终结并封迟到写，随后本人可沿原删除流程清已存块并留失败来源墓碑。
+
+排队描述符／计划引用从确认准备即可靠保护输入，恢复扫描使用未结状态索引、稳定高水位和有界分页，不能每次全库装入。一个工作槽初值、64MiB读取块及100描述符／结果页均待测；内容解码／依赖证据还须有界，不把块压缩大小当内存上限。资源不足在可信边界等待，不跳轮或少存证据。已终态保留的GTC责任快照不占历史执行槽；终态封闭可靠前不得释放。
+
+### 13.4 留存与未来数据库验收
+
+input正文可按本人确认删除，目录／manifest／来源／固定条件／全部attempt／正式判断及实际依据／订单成交费用／application与防重身份／控制未决及恢复证据保留。普通日志清理／重启不得影响这些对象；不新增正式结果删除入口。实体依赖的FK和读取查询不能要求已删body才能展示正式事实，不能dataset DELETE CASCADE到run或其他owner。
+
+未来D/I/A按 [BKT-T01～16](../modules/BACKTEST.md#acceptance) 在真实PostgreSQL验证：一对一／复合FK及模拟身份判别、跨run拒绝、同键冲突／重复初始化、每事务提交前／后丢回执与迟到锁、新RC查证、块与manifest发布、引用／删除并发、100项清单完整发布、slot代次旧worker拒写、观察→application→ACK→checkpoint故障、终态与引用释放、删输入后正式证据。新增schema/encoding、约束／索引及读写版本兼容需未来Flyway前向迁移／旧数据兼容验证；不得自动改旧已验收记录或用内存DB代替真实事务结论。全部NOT_EXECUTED。
