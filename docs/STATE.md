@@ -1,5 +1,19 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 05:55:52Z（实际系统 UTC 写入时间，不代替 Human 精确授权时刻）。
+
+## 当前 V2 P3-01 共同模拟合同编制
+
+- **本批授权：**用户《QSP V2｜P3-01 SIMULATION 共同模拟合同编制》明确仅启动 DOCS_ONLY / P3-01，允许必要只读调查、三份白名单内编制、自检、本地正常提交、安全核验后正常推送 `origin/docs/replan` 及准确新 SHA 全文回读，无需二次同步确认。P3 路线为 P3-01 共同合同 → P3-02 Backtest → P3-03 Shadow → P3-EXIT 独立整体审核及 Human 验收；本次不自动启动后三批。
+- **固定起点与现场：**仓库 `/home/pt-asky/ai/qsp`，origin 为 `git@github.com:ddqqbb/qsp.git`，分支 `docs/replan`；本地 HEAD、fetch 后跟踪引用及 GitHub 实际远端 HEAD 一致为 `2f3f7c636d2d559199907b83befaf1792b0d0f73`。起点工作区／暂存区干净、ahead/behind 0/0，仅当前 worktree，无未跟踪成果、未知提交、冲突或进行中 Git 操作；本地及实际远端 main 只读为 `65506f5076deb305ad99a45ed2850a44007681ea`。这些 SHA 是核验起点，不是回退目标。
+- **实际写入范围与进度：**唯一新增正式规格载体为 [SIMULATION r01](V2.0/contracts/SIMULATION.md)，另仅最小更新 [V2 README r20](V2.0/README.md) 及本 STATE 顶部；历史全文保留。共同合同候选及范围内自检已完成；状态为 `DRAFT / READY_FOR_INDEPENDENT_REVIEW`，尚未 Human PASS、尚未工程 VERIFIED。主端唯一写入，辅助仅只读核对；内部自检不冒充 ChatGPT 独立审核。不新增 BACKTEST／SHADOW、V3、报告、任务包或台账。
+- **依据及保护：**按 Backtest r03／Shadow r04、COMMON／总览、PLAN-013 最终观察规则及 PLAN-016 固定版本规则，交叉核对 HBP r11、READINESS 及已验收 P1/P2 合同；共同规则和固定验收案例仅在 SIMULATION 维护。P0、P1_EXIT_HUMAN_PASS、P2_EXIT_HUMAN_PASS、原模块及凭据 r02 验收保持，既有规格正文／修订／CONFIRMED 状态不改；N1 唯一真实外发／H、N2 精确核算、N3 外部事实核清、AES-256-GCM 凭据、真实部分成交／更正、未知不重发／无证释放及灾后只读规则保持。
+- **工程与后续责任：**RD-13 重要分支及共同隔离／一次效果纳入本合同固定验收设计；RD-14 参数候选及滚动独立状态、RD-15 数据集生命周期的完整编制归 P3-02，IRR-006／007 及 PLAN-015／016 补充验收保持。P3-02／03 尚须完成各自模块和 API／FRONTEND／PERSISTENCE／RECOVERY 所需细化。N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验及全部 RD／IRR 继续开放；未编写或运行 Java、PostgreSQL、实际 K 线、模拟引擎、浏览器或真实交易测试。
+- **自检与同步记录边界：**已完成三路内部只读复核并补齐时间／精度／恢复等表述；未发现需修改白名单外规格或新增 Human 裁决的真实冲突。三文件白名单、唯一新增规格、147 份其余受保护文件 Blob、STATE 历史逐字保留及分支保护检查通过；SIMULATION／V2 README 全文与 STATE 新顶部共 83 处本地链接／锚点、20 张表格及标题经 Markdown 解析检查通过，本批无 Mermaid；Git 差异检查通过。30 项固定验收用例仅为设计，未运行。实际完成情况、提交、远端 HEAD 与准确 SHA 三文全文回读以 Git 和本批回执为准，不追写本 STATE 自身最终 SHA 或为此产生第二提交。发现真正需要改白名单外权威的冲突则保留现场报告，不自行扩权。
+- **最终停点：`P3_01_READY_FOR_INDEPENDENT_REVIEW`。** 本批候选完成自检及安全同步后停止，等待 ChatGPT 独立只读审核，再由 Human 决定本合同文档验收；不标记 P3-01 HUMAN PASS、P3-EXIT PASS 或工程 VERIFIED。P3-02／03、P3-EXIT、后续版本、业务代码／SQL／配置／实验环境、真实账户／密钥／私有 API／交易和 main 集成均未启动。
+
+以下逐字保留此前 STATE 全文（除共用文件标题）；原“当前”标题、批次授权及“P3 未启动”等停点属于当时历史，由本节接续；既有验收、未决保护及工程待验不撤销。
+
 记录时间：2026-11-12 13:46:26Z（实际系统UTC写入时间，不代替Human精确确认时刻）。
 
 ## 当前开发手册逐版本设计路线修订
