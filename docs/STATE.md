@@ -1,5 +1,21 @@
 # QSP 当前状态
 
+记录时间：2026-11-13 14:15:35Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
+
+<a id="p5-human-acceptance"></a>
+## 当前 V2 P5 Human 整体设计基线正式验收记录
+
+- **正式 Human 决定：**Human 已接受准确提交 `docs/replan@98980979e81d667fc30734854b68bc05225aff53` 上的 ChatGPT 独立审核结论 `PASS`，正式批准 `V2_DESIGN_BASELINE_CONFIRMED`。验收范围为现行 V2 七模块70项首版能力、19份有效技术规格、四共同合同、各跨层增补、必要安全与恢复设计、P0～P4原验收及完整未来工程验证责任；仅表示 V2 整体技术设计基线通过 Human 文档验收。本端记录已作出的决定，不重新开展 P5 技术审核，不再次申请 P5 Human PASS。
+- **准确基线与现场：**本轮验收及执行基线为上述已审核候选提交，原技术来源仍为 `46a203dedeff850ff36e50da8af13ebf29dc6396`，两者19份技术规格正文与 Blob 相同。仓库 `/home/pt-asky/ai/qsp`、origin `git@github.com:ddqqbb/qsp.git`、分支 `docs/replan`；起点本地 HEAD、fetch 后跟踪引用及实际 GitHub HEAD 一致，工作区／暂存区干净，无未跟踪／未推送成果，ahead/behind 0/0，仅当前 worktree，无进行中 Git 操作。本地及实际远端 main 保持 `65506f5076deb305ad99a45ed2850a44007681ea`；SHA 仅作核验，不作回退目标。
+- **技术与历史保护：**19份有效技术规格、原修订及 p202／p203／p302／p303 增补以已审核候选提交为准，全部白名单外文件完整 Blob 保持；P0～P4及各子批次、凭据r02的 Human 验收继续有效。本 STATE 旧正文逐字保留；两份 P4 原稿 DRAFT 等编制状态仍按历史读取，不改技术文件。有效导航接续为 [V2 README r31](V2.0/README.md)。
+- **全部工程待验：**N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1工程待验、RD-01～15、IRR-001～008、L15-01～03／L16-01～05、全部原P1/P2测试、SIM／BKT（含12个R1/R2补充子场景）／SHD／SEC、P4-I01～16、OPS-01～11及所有其他原工程责任继续开放，未执行项目保持 `NOT_EXECUTED / IMPLEMENTATION_UNVERIFIED`。实际运行、外部账户能力、数据库／文件／浏览器／资源及恢复尚待验证，Human文档验收不表示工程验证成功。
+- **既有非阻断事项：**P4两项已接受NOTE继续有效：本地系统、数据库、文件持久化、备份与资源尚未工程验证；历史三类质量职责已合入唯一综合质量规格，旧目录名称保留历史含义。无需再审批，不升级为阻断、不关闭工程待验、不补建旧质量文件。
+- **后续授权边界：**V2基线确认不表示已成为完全自足的最终编码手册；V3仍按 [GOV-009](DECISIONS.md#gov-009)和 [HANDBOOK-PLAN r11](V2.0/HANDBOOK-PLAN.md)另行授权。本次不启动或准备V3任务方案，不授权代码开发、工程实验、真实账户／交易、版本复制或main集成。
+- **本批执行与同步：**Human明确授权 `DOCS_ONLY / P5-HUMAN-ACCEPTANCE`，仅在本STATE顶部新增正式记录，并接续V2 README r30→r31；必要Markdown／Git静态检查后，只显式暂存两文，形成一次正常提交。推送前重新fetch并核实际远端、父节点、累计diff与main；安全条件满足后正常推送 `origin/docs/replan`，按准确最终SHA全文回读两文并核历史、19份技术Blob和全部保护对象，无需重复申请许可。未知变化／分叉、拒绝或回读失败时保护现场并如实报告；不reset／clean／stash／rebase／amend／强推，不为写入自身SHA另造提交。实际检查、提交、推送和回读结果见Git与完成回执，本段不提前声明同步完成。
+- **最终停点：`V2_DESIGN_BASELINE_CONFIRMED_RECORDED_READY_FOR_STATE_VERIFICATION`。** 完成本次最小状态同步后立即停止，等待ChatGPT独立核验新GitHub状态；Human已正式批准V2整体设计基线，无需再次请求P5验收。不运行构建、工程／数据库／SQL／迁移／浏览器／模拟／行情／账户或交易测试，不启动后续阶段。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧P5候选待审、等待Human决定及停点按历史读取，当前正式验收、授权与最终停点以上节为准。
+
 记录时间：2026-11-13 13:48:42Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
 
 <a id="p5-design-baseline-candidate"></a>
