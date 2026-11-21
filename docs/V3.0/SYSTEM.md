@@ -15,6 +15,7 @@ flowchart LR
     S --> T[Trading 原请求与执行事实]
     T --> P[Portfolio 唯一经济应用]
     A[Account 外部观察及核对] --> T
+    A -->|无成交资金流来源| P
     T --> X[专属 Binance Spot 子账户]
     X --> A
     BT[Backtest 历史编排] --> SIM[Trading 共用模拟能力]
@@ -30,15 +31,17 @@ flowchart LR
 | --- | --- | --- |
 | Market | 原行情、规范化内容、时间与质量、普通取数/缓存 | 无 |
 | Account | 账户身份/权限、外部观察、覆盖/差异与核清 | 无 |
-| Portfolio | 资产、资金分类、份额/成本、预占、容量、经济应用、NAV | Market |
+| Portfolio | 资产、资金分类、份额/成本、预占、容量、经济应用、NAV | Account、Market |
 | Strategy | 已保存策略/应用快照、正式轮、信号/机会、份额追踪 | Portfolio、Market |
 | Trading | 原意图/请求、Claim/发送 H、订单、Fill/费用及交付 | Strategy、Portfolio、Account、Market |
 | Backtest | 数据集管理、历史任务/队列/运行、比较结果编排 | Strategy、Trading 模拟接口、Portfolio、Market |
 | Shadow | 场次/待启动和实时资格、控制、切版与结果编排 | Strategy、Trading 模拟接口、Portfolio、Market |
 
-Portfolio 不导入 Trading/Account 的私有类型；Trading 把可靠事实转为 Portfolio 自有应用命令，再把可靠应用回执和各 owner 的公开快照交给 Account 核对。Account 不反向改订单或账目。Backtest/Shadow 不导入对方，不接 Account 或真实出口。
+Portfolio 不导入 Trading/Account 的私有类型；Trading 把订单/Fill/fee 转为 Portfolio 自有应用命令，再把原应用回执及公开快照交给 Account 核对。无 Fill 的外部流由 Portfolio 现有经济工作直接消费 Account 的固定公开来源/待交接口，并确认原回执；新增这一条单向依赖仍无环。Account 不调用 Portfolio、不反向改账，Trading 不承担通用注资/划转协调。模拟调用 Portfolio 不触发其 REAL Account 分支；Backtest/Shadow 不导入对方，不接 Account 或真实出口。两类交付的原根、pending、ACK 见[账户合同](contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。
 
 同进程同步类型化接口优先；跨提交待交关系必须与源事实可靠保存，丢通知后仍可扫描原待办。内存事件、SSE、HTTP 成功或日志均不证明经济已应用。模块仓储、SQL、可变对象和生成表只由所属模块访问；同库事务经公开入口参与。基础数值/时间和低层传输支持不拥有业务判断，根装配不放跨表协调。
+
+Trading T-MERGE 同事务经 Portfolio 公开入口登记原根/准确修订的待应用影响，由 Portfolio 更新自身头；这不是第二成交账。Portfolio 自主的资金流/NAV工作只核 Account 公开头及本身已登记的影响，无须反向读 Trading。此登记覆盖直收响应/私有流及 Account 回补，不能只在异步 T-ECON 才通知；完整边界见经济合同§3.2。
 
 工程方向为 Java 25、Spring Boot/Modulith、Maven、PostgreSQL、jOOQ/Flyway，前端 Vue 3/TypeScript、Vite、Pinia、Router、Element Plus/ECharts。JUnit、ArchUnit/Modulith、Testcontainers、Vitest/Playwright 支撑未来验证；版本组合、锁文件及完整组件/API/DTO/SQL 由 V4 定版并构建验证。Redis 不是正确性依赖，不因历史配置存在而自动增加服务。
 
@@ -76,6 +79,8 @@ Candidate 须仍匹配同一 controlGeneration、对应买/卖快照及目标事
 ### 4.2 正式事务与迟到执行
 
 正式判断、接纳/预占、事实归并与待交、经济应用、账户页覆盖、模拟观察/推进分别有明确可靠提交边界；不能笼统合成跨网络大事务。写锁不跨行情下载、账户查询或交易所发撤请求。最终提交重核源修订、控制代次及对象头，过期计算不得晚到覆盖。
+
+具有 REAL 许可影响的提交与发送使用同一短门及[经济合同的共同资源顺序](contracts/ORDER-ECONOMICS.md#resource-order)。各 owner 只推进自己的事实/影响头；资格引用的任一必要头变化，旧结论立即不再适用，不等待异步经济应用。新投影和 ACK 只能证明其实际消费的修订；没有跨 owner 私表写入，也没有一项全局 READY 清掉所有 pending。
 
 `RESULT_UNKNOWN` 表示调用者不知道提交结果，不表示数据库失败。恢复取得相同原操作及受影响资源的排他保护，再以新视图检查原结果；完整已提交可返回原结果。拿不到锁或数据库不可读时继续待核；欲根据查无声明未生效，还须封闭旧执行者迟到路径。普通 SELECT 查无、超时、心跳过期、页面刷新都不能证明无效果。无可靠新状态可保存时先拒绝新增动作，保留已有责任。
 

@@ -1,11 +1,13 @@
 # Trading｜原请求、真实执行与事实交付
 
 > **V3-TRADING · DRAFT / HUMAN_REVIEW_PENDING**
-> 产品语义为 `PRODUCT_CONFIRMED`；真实出口、数据库与交易所适配均为 `IMPLEMENTATION_UNVERIFIED`，准确账户能力为 `ACCOUNT_UNVERIFIED`。B-01、B-04 仍是 P0 `CONTRACT_OPEN`。
+> 产品语义为 `PRODUCT_CONFIRMED`；真实出口、数据库与交易所适配均为 `IMPLEMENTATION_UNVERIFIED`，准确账户能力为 `ACCOUNT_UNVERIFIED`。B-01 的明确 Human 待决及 B-04 已定义语义/待验证责任见 VERIFICATION。
 
 ## 1. 概览
 
 Trading 把有效 Strategy 候选或本人确认变成一个稳定原意图，与 Portfolio 同事务预占，再以唯一真实出口尝试发送；响应、私有流、REST 和 Account 回补均归并到同一订单、Fill 和费用事实，并可靠交给 Portfolio。Trading 不维护第二经济账、不重算 Strategy H、不直接读取 Account 私有仓储。
+
+无Fill外部资金流走 Account→Portfolio 的公开交付，Trading 不建立通用资金流协调接口。订单经济来源与资源资格的共同核验顺序只在[经济合同](../contracts/ORDER-ECONOMICS.md#resource-order)定义，本文 N1 各边界均遵守。
 
 [ORDER-ECONOMICS](../contracts/ORDER-ECONOMICS.md)唯一规定费用、现金与经济成本、P/H、经济应用和 logicalBuy 容量；[ACCOUNT-RECONCILIATION](../contracts/ACCOUNT-RECONCILIATION.md)唯一规定账户覆盖及核清；[MARKET-DATA](../contracts/MARKET-DATA.md)规定价格证据；[SIMULATION](../contracts/SIMULATION.md)规定模拟执行。本文唯一规定 N1 真实发送和真实取消。全局运行、隔离和安全见 [SYSTEM](../SYSTEM.md)。
 
@@ -31,7 +33,7 @@ Trading 把有效 Strategy 候选或本人确认变成一个稳定原意图，�
 
 | 类型 | 准入、参数与后续责任 |
 | --- | --- |
-| AUTO_BUY | LIMIT IOC；逐笔核足额固定预算 B、可周转本金、logicalBuy 容量、启用机会和共同保护。当前有证最优 ask 作上界、价格向下 tick 对齐、数量在完整预算及费用上界内向下 step 对齐，核全部 symbol/account filters。零成交、部分成交均是原结果；预算 1000 仅花 200 不补挂 800、不追价。 |
+| AUTO_BUY | LIMIT IOC；逐笔核足额固定预算 B、可周转本金、logicalBuy 容量、启用机会和共同保护。当前有证最优 ask 作上界、价格向下 tick 对齐、数量按原名义预算合法 step 对齐，另核所有可能费用分支的资产及本金上界。额外USDT费与B的产品边界见经济合同§3.0，未决分支不能靠扣B费用缩量放行。核全部symbol/account filters；零/部分成交均为原结果，预算1000仅花200不补挂800、不追价。 |
 | AUTO_EXIT | LIMIT GTC；准确管理份额全部合法可卖余量、固定该单 sellSnapshot；以共同经济合同的完整预计净利与 Strategy 当前保护求有证最低价，向上 tick 对齐并与有效 bid 取较高者，重核动态 filters。不得主动拆单、挑成本或侵蚀精确保护。GTC 无任意本地到期；普通行情/信号变化、切版和重启不自动撤改。 |
 | MANUAL_EXIT | 本人指定 LIMIT GTC，可部分或全部卖出、允许亏损，免 Strategy 盈利门槛；仍核实际可卖量、外部占用、费用、filters、准确账户和客观禁写。预览不占用，输入不随行情刷新覆盖；确认前提变化须重新预览确认。 |
 
@@ -99,7 +101,7 @@ STOP 停止所有新自动买卖，事实、费用、经济应用及核清继续
 
 ## 5. Fill、逐项费用与可靠交付
 
-所有来源进入唯一 `mergeExecutionFacts`。同复合身份同经济内容复用；来源冲突留原值及双方证据，有证更正才推进 factRevision。receivedAt 不参与经济等价；原退出 A 的迟到成交永远关联 A，不挂到当前退出 B。累计量/均价不用于捏造 Fill。
+所有订单/成交/费用来源进入唯一 `mergeExecutionFacts`。同复合身份同经济内容复用；来源冲突留原值及双方证据，有证更正才推进 factRevision。receivedAt 不参与经济等价；原退出 A 的迟到成交永远关联 A，不挂到当前退出 B。累计量/均价不用于捏造 Fill。
 
 经济先后来自可信业务时刻、来源顺序和原分配证据；同 timestamp 不能证顺序时仅保护依赖顺序分量，不用到达/分页/随机 ID 决定。`firstFillAt` 是可证最早真实业务成交，logicalBuy 只计一次；发现更早 Fill 可修当前统计/机会事实，不改旧正式轮。
 
@@ -107,7 +109,9 @@ STOP 停止所有新自动买卖，事实、费用、经济应用及核清继续
 
 Trading 只交真实资产向量及原关联，Market 提供相应用途历史估值，Portfolio 按 [ORDER-ECONOMICS](../contracts/ORDER-ECONOMICS.md)应用双成本、现金分类、净收益和原根差额。B01-H01=A 的现金盈利和完整交易净收益口径不能混同，BNB 历史估值不产生虚假 USDT 扣款。
 
-T-MERGE 同事务保存事实、原 observation 接纳回执和经济待交；T-ECON 由 Portfolio 原根应用；T-ACK 可独立补回。任何 ACK 丢失按原 `applicationRevision/resultHash` 查回，不能重建 Fill。启动/周期扫描可靠 pending 引用，内存通知只唤醒。Account 已存或 Trading 已归并而 Portfolio 未应用的窗口必须及时使相关新买的资金/容量旧依据失效；不能等异步应用结束才保护（B-04）。迟到真实事实、意外超原预占仍接纳，不为守目标拒收 Fill 或删除已合法新责任。
+T-MERGE 同事务保存事实、原 observation 接纳回执、经济待交及自身影响头，之后才 ACK Account；T-ECON 由 Portfolio 原根应用；T-ACK 可独立补回。准确修订交接不出现两方均无pending的窗口，旧ACK不清新修订。丢回执按原 application/源修订及可靠结果查回，不能重建 Fill。启动/周期扫描持久 pending，内存通知只唤醒；Account已存即使旧资金/容量资格失效，不等异步应用。实际序和失败处理见经济合同§3.2。迟到真实事实、意外超预占仍接纳；3/2不倒推撤销原L3或在其H前再索一格容量，其他自身保护仍须刷新核验。
+
+每次上述归并还须在同一事务调用 Portfolio 公开入口登记其自有原根/准确修订的待应用影响；登记不成则归并事务不成。该登记包含直接响应/私有流，防止独立 Portfolio 流/NAV工作漏过 Trading 已知未应用的费用；没有反向 Portfolio→Trading 依赖，物理表与接口实现留给 V4。
 
 ## 6. 交互与验收
 
