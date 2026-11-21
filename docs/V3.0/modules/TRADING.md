@@ -1,7 +1,7 @@
 # Trading｜原请求、真实执行与事实交付
 
 > **V3-TRADING · DRAFT / HUMAN_REVIEW_PENDING**
-> 产品语义为 `PRODUCT_CONFIRMED`；真实出口、数据库与交易所适配均为 `IMPLEMENTATION_UNVERIFIED`，准确账户能力为 `ACCOUNT_UNVERIFIED`。B-01 的明确 Human 待决及 B-04 已定义语义/待验证责任见 VERIFICATION。
+> 产品语义为 `PRODUCT_CONFIRMED`；真实出口、数据库与交易所适配均为 `IMPLEMENTATION_UNVERIFIED`，准确账户能力为 `ACCOUNT_UNVERIFIED`。B-01/B-04的技术及工程验证责任见 VERIFICATION。
 
 ## 1. 概览
 
@@ -33,8 +33,8 @@ Trading 把有效 Strategy 候选或本人确认变成一个稳定原意图，�
 
 | 类型 | 准入、参数与后续责任 |
 | --- | --- |
-| AUTO_BUY | LIMIT IOC；逐笔核足额固定预算 B、可周转本金、logicalBuy 容量、启用机会和共同保护。当前有证最优 ask 作上界、价格向下 tick 对齐、数量按原名义预算合法 step 对齐，另核所有可能费用分支的资产及本金上界。额外USDT费与B的产品边界见经济合同§3.0，未决分支不能靠扣B费用缩量放行。核全部symbol/account filters；零/部分成交均为原结果，预算1000仅花200不补挂800、不追价。 |
-| AUTO_EXIT | LIMIT GTC；准确管理份额全部合法可卖余量、固定该单 sellSnapshot；以共同经济合同的完整预计净利与 Strategy 当前保护求有证最低价，向上 tick 对齐并与有效 bid 取较高者，重核动态 filters。不得主动拆单、挑成本或侵蚀精确保护。GTC 无任意本地到期；普通行情/信号变化、切版和重启不自动撤改。 |
+| AUTO_BUY | LIMIT IOC；核足额固定名义B、可周转本金、logicalBuy容量、启用机会及共同保护。当前有证最优ask作上界、价格向下tick对齐、数量按原B向下step对齐，核全部symbol/account filters及正常BTC买费/BNB支付依据；不另设常规额外USDT买费预占、不因普通费缩B。模型外收费按经济合同§3.0待核保护。零/部分成交均为原结果，B1000仅花200不补挂800、不追价。 |
+| AUTO_EXIT | LIMIT GTC；固定一个合格完整share的Q、完整剩余economicCost C、原B及sellSnapshot，取其全部合法可卖量，以经济合同完整成本覆盖P及Strategy当前保护求有证最低价，向上tick对齐并与有效bid取较高者，重核动态filters。step尾量保原数量/成本，不虚构回款；不得缩退出量/按比例降C或门槛，不主动拆单/挑成本。实际partial按Fill结转且冻结H，可靠结束后才按剩余完整share再判断。GTC无任意本地到期，普通行情/信号变化、切版、重启不自动撤改。 |
 | MANUAL_EXIT | 本人指定 LIMIT GTC，可部分或全部卖出、允许亏损，免 Strategy 盈利门槛；仍核实际可卖量、外部占用、费用、filters、准确账户和客观禁写。预览不占用，输入不随行情刷新覆盖；确认前提变化须重新预览确认。 |
 
 不提供 MARKET、FOK、cancelReplace、自定义自动卖出信号或自动补单。每份额最多一项未结自动退出，预占、已交接、活动及未知都计入；独立份额只有不重叠可证才可各自退出。反向活动单先核冲突；有证支持时显式使用 `EXPIRE_TAKER`，不依赖默认 STP。能力未证或归属不明不得假设专属子账户消除冲突；STP 阻止数量不记 Fill，原 taker 设置不保证 GTC 日后作为 maker 的全部行为。
@@ -106,6 +106,8 @@ STOP 停止所有新自动买卖，事实、费用、经济应用及核清继续
 经济先后来自可信业务时刻、来源顺序和原分配证据；同 timestamp 不能证顺序时仅保护依赖顺序分量，不用到达/分页/随机 ID 决定。`firstFillAt` 是可证最早真实业务成交，logicalBuy 只计一次；发现更早 Fill 可修当前统计/机会事实，不改旧正式轮。
 
 每个费项保存原根、`feeItemKey/asset/amount/feeKind/sourceRef/sourceRevision/completeness`；总 commission 与分解项不重复相加。UNKNOWN/PARTIAL/KNOWN/CONFLICT 分开，零费也需完整来源。BTC、USDT、BNB 实际费均照来源保存；预计费率不冒充实际费用。同一订单不同 Fill 可用不同费资产。BNB 不足时有证普通费用与保护合格仍可交易，不自动购买 BNB；费率/费资产未知不能猜折扣或零费。
+
+正常收费模型由经济合同§3.0唯一规定。实际返回模型外fee资产或异常数量时仍保原Fill/commission证据及可靠资产分量，标准确来源不一致并限制受影响新动作；不将它改写成正常额外USDT预算规则，也不为配平拒收或伪造费用。
 
 Trading 只交真实资产向量及原关联，Market 提供相应用途历史估值，Portfolio 按 [ORDER-ECONOMICS](../contracts/ORDER-ECONOMICS.md)应用双成本、现金分类、净收益和原根差额。B01-H01=A 的现金盈利和完整交易净收益口径不能混同，BNB 历史估值不产生虚假 USDT 扣款。
 
