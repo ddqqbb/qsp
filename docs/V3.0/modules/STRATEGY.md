@@ -1,6 +1,6 @@
 # QSP V3｜Strategy 策略规格
 
-> **状态：DRAFT / HUMAN_REVIEW_PENDING。** 产品语义为 PRODUCT_CONFIRMED；V3 文档尚待独立审核与 Human 验收。Java、PostgreSQL及故障验证均为 IMPLEMENTATION_UNVERIFIED；准确账户能力为 ACCOUNT_UNVERIFIED，经济来源与实现证据不能因文档完成而关闭。
+> **状态：DESIGN_CONFIRMED / V3_DESIGN_BASELINE_HUMAN_PASS。** 产品语义为 PRODUCT_CONFIRMED；V3 文档已通过最终 Human 整体验收。Java、PostgreSQL及故障验证均为 IMPLEMENTATION_UNVERIFIED；准确账户能力为 ACCOUNT_UNVERIFIED，经济来源与实现证据不能因文档完成而关闭。
 >
 > 本文是策略配置、指标/信号、机会、止盈判据和正式判断的主定义。系统生命周期见 [SYSTEM](../SYSTEM.md)，行情证据见 [MARKET-DATA](../contracts/MARKET-DATA.md)，经济 P/H、成本与容量见 [ORDER-ECONOMICS](../contracts/ORDER-ECONOMICS.md)，模拟执行见 [SIMULATION](../contracts/SIMULATION.md)。
 
@@ -204,4 +204,4 @@ REAL/Shadow 全程序重启关闭旧未 T-ACCEPT Candidate 的新发送资格；
 
 真实 PostgreSQL/Testcontainers 须验证唯一约束、真实锁等待、新 READ COMMITTED 视图、半写回滚、COMMIT 回执丢失、进程中断、持久迟到封闭及候选接纳竞态；H2/mock 不能替代。纵向链须由实际持久 Fill → Portfolio 一次经济应用/份额 → Strategy 固定输入 → 完整正式提交形成，不用手工 DTO 拼装冒充整链。BNB 成本/P/Strategy H 与固定预算、部分退出和迟到费用的联合矩阵由 B-01 完成并验收后才可判定相应执行能力。
 
-本模块不提供九类暂缓指标、十四项参考信号、颜色评分/绿红事件、NOT/反向信号、通用脚本、自动优化/合并/晋升、自动亏损止损、超时亏损退出、自定义卖出树、额外指标预热或第二经济账本。本文完成设计草稿不授权 Java/SQL 实现、真实账户操作或后续编制阶段。
+本模块不提供九类暂缓指标、十四项参考信号、颜色评分/绿红事件、NOT/反向信号、通用脚本、自动优化/合并/晋升、自动亏损止损、超时亏损退出、自定义卖出树、额外指标预热或第二经济账本。本文设计通过 Human 验收不授权 Java/SQL 实现、真实账户操作或后续编制阶段。

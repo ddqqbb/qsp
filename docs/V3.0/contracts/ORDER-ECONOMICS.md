@@ -1,6 +1,6 @@
 # 订单经济共同合同
 
-状态：`DRAFT / HUMAN_REVIEW_PENDING`。B-01、B-04均为P0责任；已确认产品与已定义设计不代替真实来源和工程验证，全部 `IMPLEMENTATION_UNVERIFIED`。
+状态：`DESIGN_CONFIRMED / V3_DESIGN_BASELINE_HUMAN_PASS`。B-01、B-04均为P0责任；已确认产品与已定义设计不代替真实来源和工程验证，全部 `IMPLEMENTATION_UNVERIFIED`。
 
 ## 1. 概览与权威
 

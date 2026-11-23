@@ -1,5 +1,20 @@
 # QSP 当前状态
 
+记录时间：2026-11-23 11:13:34Z（实际系统 UTC 记录时间，不代替 Human 精确确认时刻）。
+
+<a id="v3-design-baseline-human-pass"></a>
+## 当前 V3 产品与系统技术设计 Human 正式验收记录
+
+- **正式 Human 决定：**Human 于 2026-11-23 明确批准 `V3_DESIGN_BASELINE_HUMAN_PASS`，准确分支为 `docs/replan`，固定原批准 SHA 为 `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，验收范围为 [V3 全部14份产品与系统技术设计](V3.0/README.md)。依据为本次用户《QSP V3-FINAL｜Human PASS 正式状态同步与 V4 交接准备》所载正式决定；这是已经生效的整体验收，不是候选、推荐或再次请求批准，不虚构消息 ID 或精确确认时刻。
+- **审核历程与设计保护：**P01～P03完成14份设计，A01完成V2→V3反向继承审计，A02修复十项有效继承缺口，A03精确化止盈收益率及金额阈值，A04补充工程结构与技术栈继承；用户指令确认最终跨模块及精简合理性人工审阅已完成。原批准 SHA 固定不变，本轮仅同步设计状态及必要验收说明，七模块、四合同、SYSTEM实质设计、公式、X-01～X-31、V-01～V-20及原失败边界保持。
+- **版本职责：**V3为当前已批准的产品与系统技术设计主定义；V2保留已验收历史设计、证据及来源价值，不覆盖V3已确认的替代规则。V4承担面向实际Java开发、自足继承V3产品与系统合同的完整工程手册，尚未完成或获准启动；准确替代关系见 [GOV-010](DECISIONS.md#gov-010)。
+- **开放合同与账户责任：**B-01～B-04仍为适用REAL路径的P0责任；B-05重要异常合同与来源待验仍开放。真实账户UID、主子关系、权限、资金流来源及BNB价格／手续费／历史来源适配仍未验证，`CONTRACT_OPEN / ACCOUNT_UNVERIFIED`保持，缺证限制与失败边界不变，详见 [VERIFICATION](V3.0/VERIFICATION.md#open-contracts)。
+- **全部工程待验：**N1/N2/N3及必要精度、原子性、恢复验证，Java、PostgreSQL、前端、安全、故障、备份恢复与资源测试仍未执行，保持 `NOT_EXECUTED / IMPLEMENTATION_UNVERIFIED`。`PRODUCT_CONFIRMED`与设计验收状态分别表达；V3 Human PASS不等于REAL可以启用，不关闭任何V4工程或真实账户验证责任，见 [V4与REAL门槛](V3.0/VERIFICATION.md#v4-gates)。
+- **本批授权与执行边界：**仅执行 `V3-FINAL / DOCS_ONLY / HUMAN_ACCEPTANCE_STATE_SYNC`：14份既有V3 Markdown及本STATE、DECISIONS、docs/README共17份白名单内的最小状态／导航记录、静态检查、一次独立本地提交；无未知变化或分叉时正常快进推送 `origin/docs/replan`，按实际远端新SHA回读全部修改文件并核验。原批准设计非状态正文、旧STATE、旧GOV-009及白名单外文件保持，不新增、删除、移动或重命名文件。实际提交、推送与回读结果由Git历史和完成报告提供，不把本次同步提交SHA反写本STATE，不提前声明同步成功。
+- **当前阶段与最终停点：**V3设计已正式通过Human验收，本次只是验收状态同步。完成后停于 `V3_DESIGN_BASELINE_HUMAN_PASS_RECORDED_READY_FOR_INDEPENDENT_REVIEW`，等待ChatGPT对最新GitHub提交作独立只读审核。V4规划尚未启动，等待下一次明确授权；历史资料整理与main接入另行授权；代码开发、真实账户操作及真实交易未获授权，均不执行，不生成新的交接文件或下一阶段文档。
+
+以下逐字保留此前 STATE 全部正文（共用文件标题除外）；旧“当前”、旧验收候选与停点均按当时历史读取，当前正式状态、授权与最终停点以上节为准。
+
 记录时间：2026-11-13 14:15:35Z（实际系统 UTC 记录时间，不代替 Human 精确授权时刻）。
 
 <a id="p5-human-acceptance"></a>

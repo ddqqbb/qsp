@@ -1,6 +1,6 @@
 # QSP V3｜Shadow 实时模拟
 
-> 状态：`DRAFT / HUMAN_REVIEW_PENDING`。产品行为已确认；实时行情、数据库并发和恢复实现尚未验证。
+> 状态：`DESIGN_CONFIRMED / V3_DESIGN_BASELINE_HUMAN_PASS`。产品行为已确认；实时行情、数据库并发和恢复实现尚未验证。
 
 ## 1. 概览与职责
 

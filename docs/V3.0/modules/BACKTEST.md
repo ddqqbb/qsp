@@ -1,6 +1,6 @@
 # QSP V3｜Backtest 历史回测
 
-> 状态：`DRAFT / HUMAN_REVIEW_PENDING`。本文规定当前已确认的历史回测产品语义；工程实施及故障验证尚未完成。
+> 状态：`DESIGN_CONFIRMED / V3_DESIGN_BASELINE_HUMAN_PASS`。本文规定当前已确认的历史回测产品语义；工程实施及故障验证尚未完成。
 
 ## 1. 概览与使用流程
 

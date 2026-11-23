@@ -1,6 +1,6 @@
 # QSP V3｜共同模拟合同
 
-> 状态：`DRAFT / HUMAN_REVIEW_PENDING`。本合同为Backtest／Shadow模拟时间、订单、费用事实与恢复的唯一主定义；具体产品控制分别由两模块规定，经济公式及容量由ORDER-ECONOMICS主定义。
+> 状态：`DESIGN_CONFIRMED / V3_DESIGN_BASELINE_HUMAN_PASS`。本合同为Backtest／Shadow模拟时间、订单、费用事实与恢复的唯一主定义；具体产品控制分别由两模块规定，经济公式及容量由ORDER-ECONOMICS主定义。
 
 ## 1. 模型与隔离
 
