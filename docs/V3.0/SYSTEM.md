@@ -43,7 +43,78 @@ Portfolio 不导入 Trading/Account 的私有类型；Trading 把订单/Fill/fee
 
 Trading T-MERGE 同事务经 Portfolio 公开入口登记原根/准确修订的待应用影响，由 Portfolio 更新自身头；这不是第二成交账。Portfolio 自主的资金流/NAV工作只核 Account 公开头及本身已登记的影响，无须反向读 Trading。此登记覆盖直收响应/私有流及 Account 回补，不能只在异步 T-ECON 才通知；完整边界见经济合同§3.2。
 
-工程方向为 Java 25、Spring Boot/Modulith、Maven、PostgreSQL、jOOQ/Flyway，前端 Vue 3/TypeScript、Vite、Pinia、Router、Element Plus/ECharts。JUnit、ArchUnit/Modulith、Testcontainers、Vitest/Playwright 支撑未来验证；版本组合、锁文件及完整组件/API/DTO/SQL 由 V4 定版并构建验证。Redis 不是正确性依赖，不因历史配置存在而自动增加服务。
+<a id="engineering-baseline"></a>
+### 2.1 工程结构与技术选型基线
+
+下列是单 Git 仓库的**目标工程组织结构**。当前 `docs/replan` 尚未创建这些前后端工程目录，不表示代码已经完成；V4 在另获实施授权后按实际需要逐步建立，不预建全部空目录、空包或接口。
+
+```text
+qsp/
+├── unm/                         # Vue 3前端
+│   └── src/                     # 按实际页面逐步组织
+├── unx/                         # 单Spring Boot/Modulith应用
+│   └── src/main/java/com/qsp/
+│       ├── market/
+│       ├── strategy/
+│       ├── portfolio/
+│       ├── trading/
+│       ├── account/
+│       ├── backtest/
+│       ├── shadow/
+│       ├── common/
+│       └── infra/
+├── docker/                      # 实际需要的本地依赖及开发验证
+├── docs/
+├── scripts/                     # 可重复检查及构建
+├── AGENTS.md
+├── README.md
+└── .gitignore
+```
+
+后端为单个 Spring Boot 应用，七业务模块不拆成独立项目、进程、服务或数据库。PostgreSQL 是独立本地数据库服务；前端生产优先由后端同源提供静态构建成果，沿§6本机安全边界运行，不要求 Node/Vite 常驻。Vite 开发服务不是第二个业务后端。`docker/` 仅承载确有需要的本地依赖和开发验证，不要求个人生产运行依赖复杂容器平台。
+
+### 2.2 Java 包与公开边界
+
+Java 根包为 `com.qsp`，七业务包固定为 `com.qsp.market`、`com.qsp.strategy`、`com.qsp.portfolio`、`com.qsp.trading`、`com.qsp.account`、`com.qsp.backtest`、`com.qsp.shadow`，各自承接本节矩阵中的唯一权威。V1 的 AI、Research、Evolution、Experiment 等旧独立业务包不恢复，也不保留为未使用的空依赖。
+
+| 技术位置 | 可承载的内容 | 禁止与依赖边界 |
+| --- | --- | --- |
+| `com.qsp.common` | 确有复用必要、稳定且无业务权威的基础类型：无损时间/数值表达、基础标识和值对象的低层支持、极少数无业务含义工具 | 不导入七业务模块或 infra；不放订单/成交权威、资金账本、Strategy正式判断、Account核清、模拟引擎或跨模块业务流程；不能搬入各模块领域对象规避依赖矩阵 |
+| `com.qsp.infra` | 必要跨模块技术配置与装配、数据库/序列化/时钟及低层传输接线、有界资源/限流/观察的基础机制 | 可依赖 common，不导入七业务模块的任何业务类型，即使其位于公开API；不裁定业务准入、订单事实、Portfolio经济、Account核清或恢复策略 |
+| `com.qsp` 根装配 | Spring Boot启动与框架装配 | 不隐藏跨模块业务协调、跨owner私表写入或运行账本，不绕过允许依赖矩阵 |
+
+业务模块可用 common；其内部技术适配可用 infra，纯业务计算不直接依赖 jOOQ、HTTP 客户端或持久化实现。业务专用的 Binance 适配、Trading 订单发送、Market 来源处理留在相应模块内部；infra 的低层能力不取代业务所有者的资格和恢复规则。目标名为 `com.qsp.infra`，`com.qsp.infrastructure` 仅为 V1 历史参考，不表示本版沿用该名或已执行代码重命名。
+
+跨模块优先使用模块根少量、类型明确的公开接口；内部可按需组织 `api/application/domain/internal`，确需导出子包时以 Spring Modulith 命名接口明确允许范围。实现、控制器、仓储及持久化映射留在所属模块私有边界，Java 的 public 修饰符不自动授予跨模块访问。禁止直接调用其他模块私有实现，读写其私有仓储、jOOQ生成表或SQL，共享可变领域对象绕过接口，或形成循环依赖。
+
+业务依赖仍以上方现行V3矩阵为准；Account向Portfolio交付来源事实不改变代码依赖为Portfolio→Account，Account不回调Portfolio。公开接口须保留必要跨owner同事务及可靠待交，不能为形式解耦强制异步化或增加消息总线、微服务及第二经济账本。Modulith即使把common/infra识别为结构单元，它们也不是第八、第九业务模块；架构测试须分别核七业务包集合、技术支撑职责及完整依赖，不能排除技术包而留下检查盲区。
+
+### 2.3 工具链、构建与验证方向
+
+下表是统一工程方向；具体兼容版本、锁文件、组件/API/DTO/SQL及运行命令由V4定版并验证，不将V1已有依赖或旧版号当作当前已验证组合。
+
+| 技术方向 | 用途与边界 |
+| --- | --- |
+| Java 25、Spring Boot、Spring Modulith | Java运行基线、单应用后端及业务模块公开边界 |
+| Maven / Maven Wrapper | 后端可重复构建入口及可追溯依赖 |
+| PostgreSQL、Flyway、jOOQ | PostgreSQL保存正式事实及可靠事务；Flyway为schema迁移权威，jOOQ从经Flyway迁移后的数据库结构生成类型化访问代码 |
+| BigDecimal / NUMERIC | 无损十进制金额/数量表达和数据库存取；派生经济仍沿经济合同ExactRatio精确有理数及适用decimal-r01投影，不改为固定小数近似或显示舍入 |
+| JUnit / Spring Test | 后端单元、契约与集成测试 |
+| Spring Modulith / ArchUnit | 模块依赖、公开边界、禁止访问及技术支撑职责的正反向测试 |
+| Testcontainers | 真实PostgreSQL集成、约束、事务及故障验证，不以H2或Mock替代数据库结论 |
+| Spring Boot Actuator、必要Micrometer | 仅本机必要健康、有限资源及运行观测，受§6安全与秘密保护约束；健康不授交易许可，不建设远程监控平台、管理后台或企业运维系统 |
+| Vue 3、TypeScript严格模式、Vite、Node.js LTS | 页面、类型基础、前端构建及开发环境方向 |
+| Pinia、Vue Router、Element Plus、ECharts | 客户端展示状态、页面路由、UI组件和图表，不重算业务权威 |
+| Vitest、Playwright、ESLint / Prettier | 前端单元、浏览器端到端、静态质量及格式化验证 |
+| REST + SSE | 明确命令、owner权威查询及已有状态通知，读取/错误/重连按§5处理 |
+
+Flyway迁移后的schema、jOOQ生成成果和代码必须形成可重复验证的关系，不能各用未经证明一致的结构；共同迁移/生成不开放跨模块私有表访问。旧V1迁移编号、数据库实体和历史数据不自动成为V4新库基线，升级、保留历史与恢复继续受§7约束。
+
+前端统一管理API调用、错误、状态及重连，按实际页面渐进组织；`api/components/composables/layouts/router/stores/types/views` 可供V4选择性细化，不强制预建，也不堆成无结构的单页巨型实现。浏览器、Pinia、SSE及图表不成为订单、资金、账户核清或真实执行许可权威，不自行重做交易/经济判断。无损数值传输、显示与正式比较仍按经济合同分工。
+
+单仓库构建须覆盖Maven Wrapper及依赖追溯、明确Node/包管理器及依赖锁文件、Flyway/jOOQ一致性、模块架构约束、前后端静态质量与测试。GitHub CI在后续获准实现阶段验证关键构建与测试；准确版本组合、包管理器选择、实际命令及CI YAML由V4依据有效依赖和真实环境定版。本版不锁旧Spring Boot、Modulith、Node、npm或Vite版号，不宣称构建、CI或数据库测试已通过。
+
+Redis不是正确性依赖；正式事实由PostgreSQL及对应可靠文件承担，普通行情缓存、临时观察及可重建状态优先使用进程内机制。将来确有实测需要可另行评估，不因旧Compose存在而要求部署。首版不引入Spring AI、企业RBAC/OIDC身份平台、通用消息总线、服务发现、分布式交易平台或新业务模块。
 
 ## 3. 业务身份与用途隔离
 
