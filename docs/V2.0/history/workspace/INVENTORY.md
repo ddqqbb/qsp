@@ -22,25 +22,25 @@ D00 历史覆盖：原 99 份文件的元数据均已核对；仅旧 INDEX L1–
 
 | 文件 | 总行数 | 本批正文状态／已读区间 | 最早续读位置 | 已核对主题及限制 |
 | --- | ---: | --- | --- | --- |
-| [00](../V1.0/QSP-00-开发总基线-v1.0.md) | 1247 | FULL_READ：L1–1247 | 无全文缺口；关联正文仍待核实 | 全文；目标、核心闭环、非目标、通用约束 |
-| [INDEX](../V1.0/QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md) | 2665 | FULL_READ：L1–2665 | 无全文缺口；关联正文仍待核实 | 全文；仅历史导航，未执行旧命令 |
-| [03E](../V1.0/QSP-03E-Market数据恢复与Readiness-v1.0.md) | 1917 | PARTIAL：L1–124；L214–365 | L125 | 目标／范围／非目标、readiness 与启动恢复；缺口算法和账户区分等后文未读 |
-| [04B](../V1.0/QSP-04B-Indicator可插拔计算框架-v1.0.md) | 2004 | PARTIAL：L1–175；L1842–1895 | L176 | 目标／职责／范围及验收；具体计算公式未读 |
-| [05E](../V1.0/QSP-05E-Paper-Execution-v1.0.md) | 2219 | PARTIAL：L1–217；L326–521；L1359–1543 | L218 | 定位／模式隔离、V1 成交与费用、Session；定价／资金／失败补偿等仍未完整读 |
-| [05F](../V1.0/QSP-05F-PnL与Profit-Exit-v1.0.md) | 3047 | PARTIAL：L1–199；L335–486；L710–826；L1193–1262 | L200 | 目标／范围／归属、部分退出成本、利润条件与退出类型、DEEP_HOLD；三类退出完整规则等未读 |
-| [06B](../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) | 2267 | PARTIAL：L1–292；L576–643 | L293 | 目标／范围／默认模型、FULL_FILL 与未来扩展；完整执行／结算／验收未读 |
-| [07A](../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) | 3397 | PARTIAL：L1–198；L573–610 | L199 | 目标／范围、V1 参数搜索与网格；候选全生命周期未读 |
-| [08A](../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) | 3749 | PARTIAL：L1–232；L387–429 | L233 | 目标／范围／归属、单品种周期；窗口算法与时序细则未读 |
-| [09A](../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) | 6538 | PARTIAL：L1–337 | L338 | 目标／范围、前向时间边界、行情与私有 API 隔离；Admission/执行/生命周期未完整读 |
-| [10A](../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) | 5259 | PARTIAL：L1–173；L370–407；L529–587 | L174 | 目标／范围、Champion 含义、首次晋升及默认 V1 证据链；审批执行全链未读 |
-| [10B](../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) | 5997 | PARTIAL：L1–398 | L399 | 目标／范围、账户职责和专用账户；完整对账/readiness 未读 |
-| [10C](../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) | 5864 | PARTIAL：L1–225；L386–434；L570–598 | L226 | 目标／范围、UNKNOWN 与订单身份、V1 MARKET；§28 仅读到标题及开头，不算该节读完 |
-| [11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) | 6396 | PARTIAL：L1–310；L1844–1888 | L311 | 目标／范围／边界、子工作流预算片段；§119 仅到结果字段开头，不算读完 |
-| [12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) | 5329 | PARTIAL：L22–174；L301–482；L1180–1232 | L1 | 目标／归属、范围／非目标、workspace、OIDC/DEV_STATIC、角色目录；角色／权限全表未读 |
-| [12C](../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) | 6683 | PARTIAL：L25–301 | L1 | 目标／分离／不变量／范围／非目标；备份/恢复实现及验收未读 |
-| [13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) | 5583 | PARTIAL：L39–122；L306–401；L4910–4983 | L1 | 目标、范围／职责、初始验收与扩展；环境/场景/证据完整规则未读 |
-| [14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) | 6030 | PARTIAL：L23–87；L292–518 | L1 | 目标、范围／非目标、角色／导航；各页面/交互/验收未读 |
-| [15A](../V1.0/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md) | 3732 | PARTIAL：L2051–2119；L2219–2241；L2716–2979 | L1 | 安全前移／可观测性／恢复、检查点／优先级／首次 Live 前置；仅历史规划旁证 |
+| [00](../../../V1.0/QSP-00-开发总基线-v1.0.md) | 1247 | FULL_READ：L1–1247 | 无全文缺口；关联正文仍待核实 | 全文；目标、核心闭环、非目标、通用约束 |
+| [INDEX](../../../V1.0/QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md) | 2665 | FULL_READ：L1–2665 | 无全文缺口；关联正文仍待核实 | 全文；仅历史导航，未执行旧命令 |
+| [03E](../../../V1.0/QSP-03E-Market数据恢复与Readiness-v1.0.md) | 1917 | PARTIAL：L1–124；L214–365 | L125 | 目标／范围／非目标、readiness 与启动恢复；缺口算法和账户区分等后文未读 |
+| [04B](../../../V1.0/QSP-04B-Indicator可插拔计算框架-v1.0.md) | 2004 | PARTIAL：L1–175；L1842–1895 | L176 | 目标／职责／范围及验收；具体计算公式未读 |
+| [05E](../../../V1.0/QSP-05E-Paper-Execution-v1.0.md) | 2219 | PARTIAL：L1–217；L326–521；L1359–1543 | L218 | 定位／模式隔离、V1 成交与费用、Session；定价／资金／失败补偿等仍未完整读 |
+| [05F](../../../V1.0/QSP-05F-PnL与Profit-Exit-v1.0.md) | 3047 | PARTIAL：L1–199；L335–486；L710–826；L1193–1262 | L200 | 目标／范围／归属、部分退出成本、利润条件与退出类型、DEEP_HOLD；三类退出完整规则等未读 |
+| [06B](../../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) | 2267 | PARTIAL：L1–292；L576–643 | L293 | 目标／范围／默认模型、FULL_FILL 与未来扩展；完整执行／结算／验收未读 |
+| [07A](../../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) | 3397 | PARTIAL：L1–198；L573–610 | L199 | 目标／范围、V1 参数搜索与网格；候选全生命周期未读 |
+| [08A](../../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) | 3749 | PARTIAL：L1–232；L387–429 | L233 | 目标／范围／归属、单品种周期；窗口算法与时序细则未读 |
+| [09A](../../../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) | 6538 | PARTIAL：L1–337 | L338 | 目标／范围、前向时间边界、行情与私有 API 隔离；Admission/执行/生命周期未完整读 |
+| [10A](../../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) | 5259 | PARTIAL：L1–173；L370–407；L529–587 | L174 | 目标／范围、Champion 含义、首次晋升及默认 V1 证据链；审批执行全链未读 |
+| [10B](../../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) | 5997 | PARTIAL：L1–398 | L399 | 目标／范围、账户职责和专用账户；完整对账/readiness 未读 |
+| [10C](../../../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) | 5864 | PARTIAL：L1–225；L386–434；L570–598 | L226 | 目标／范围、UNKNOWN 与订单身份、V1 MARKET；§28 仅读到标题及开头，不算该节读完 |
+| [11E](../../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) | 6396 | PARTIAL：L1–310；L1844–1888 | L311 | 目标／范围／边界、子工作流预算片段；§119 仅到结果字段开头，不算读完 |
+| [12A](../../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) | 5329 | PARTIAL：L22–174；L301–482；L1180–1232 | L1 | 目标／归属、范围／非目标、workspace、OIDC/DEV_STATIC、角色目录；角色／权限全表未读 |
+| [12C](../../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) | 6683 | PARTIAL：L25–301 | L1 | 目标／分离／不变量／范围／非目标；备份/恢复实现及验收未读 |
+| [13A](../../../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) | 5583 | PARTIAL：L39–122；L306–401；L4910–4983 | L1 | 目标、范围／职责、初始验收与扩展；环境/场景/证据完整规则未读 |
+| [14A](../../../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) | 6030 | PARTIAL：L23–87；L292–518 | L1 | 目标、范围／非目标、角色／导航；各页面/交互/验收未读 |
+| [15A](../../../V1.0/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md) | 3732 | PARTIAL：L2051–2119；L2219–2241；L2716–2979 | L1 | 安全前移／可观测性／恢复、检查点／优先级／首次 Live 前置；仅历史规划旁证 |
 
 合计：2 份 FULL_READ、17 份 PARTIAL、80 份 NOT_READ（正文）；NOT_READ 即下方 99 份原清单排除上表 19 份的其余文件。未读集合包括 QSP-01/02、03A–03D、04A/C/D/E、05A–05D、06A/C/D、07B、08B/C、09B、10D–10F、11A–11D、12B/D–P、13B–13E、14B–14Q、15B–15S。没有 99 份全量审计完成结论，也没有已批准功能去留。
 
@@ -54,9 +54,9 @@ D00 历史覆盖：原 99 份文件的元数据均已核对；仅旧 INDEX L1–
 
 | 文件 | 总行数 | 本轮新增正文区间 | 状态／最早未读位置 | 核对主题与限制 |
 | --- | ---: | --- | --- | --- |
-| [01](../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md) | 2103 | L228–286；L466–647 | PARTIAL / L1 | 11 个业务模块、common/infrastructure、模块关系；其他正文未读 |
-| [11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) | 4865 | L1–310 | PARTIAL / L311 | 目标、范围、边界及 ai/research 职责；未审查全部记忆和权限机制 |
-| [11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) | 5642 | L29–100；L273–330 | PARTIAL / L1 | 目标、模块所有权与变更引擎归属；§7 只读到依赖代码段中间，不视为完整读取 |
+| [01](../../../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md) | 2103 | L228–286；L466–647 | PARTIAL / L1 | 11 个业务模块、common/infrastructure、模块关系；其他正文未读 |
+| [11A](../../../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) | 4865 | L1–310 | PARTIAL / L311 | 目标、范围、边界及 ai/research 职责；未审查全部记忆和权限机制 |
+| [11B](../../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) | 5642 | L29–100；L273–330 | PARTIAL / L1 | 目标、模块所有权与变更引擎归属；§7 只读到依赖代码段中间，不视为完整读取 |
 
 累计：22/99 份正文有读取记录，其中 2 份 FULL_READ、20 份 PARTIAL、77 份 NOT_READ。原第一批 19 份的来源、区间和未读部分继续有效；当前 NOT_READ 集合为原第一批的 80 份剔除本轮 01/11A/11B。本轮对 11C 等的标题定位不计正文覆盖；没有新增整份全文阅读或全量审计完成结论。
 
@@ -172,7 +172,7 @@ D00 检查新入口的路径目标和历史同目录结构；D01 第一批检查
 | QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md | `0b1ea449cd910eac53ccde224c6f150a3b0318b2` | 97276 |
 | QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md | `028567629c4ad65a94e4ffe3d3d055bd13899d19` | 44025 |
 
-[当前状态](../STATE.md) · [归档说明](../V1.0/README.md)
+[当前状态](../STATE.md) · [归档说明](../../../V1.0/README.md)
 
 ## 本轮最终覆盖与检查
 
@@ -188,105 +188,105 @@ D00 检查新入口的路径目标和历史同目录结构；D01 第一批检查
 
 | 原文件 | 本轮正文覆盖 | 主要功能位置 | 材料处理与限制 |
 | --- | --- | --- | --- |
-| [00](../V1.0/QSP-00-开发总基线-v1.0.md) | FULL_READ：L1–1247 | 11模块地图；STR-016–041、POR-011–026、TRD-017–020及共性基础 | 总基线与各专项对应；目录、技术约束和旧任务不另建功能 |
-| [01](../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md) | FULL_READ：L1–2103 | 11模块地图；COM-094/100/101/114/190/192/193/247 | 后端架构支撑；Position早期归属差异留portfolio，类／包不拆功能 |
-| [02](../V1.0/QSP-02-前端架构-v1.0.md) | FULL_READ：L1–2480 | COM-001/002/004/018–024/242–244/247及各工作台 | 前端只投影与发命令；早期未来表述与14系列分阶段来源区分 |
-| [03A](../V1.0/QSP-03A-市场领域模型与模块边界-v1.0.md) | FULL_READ：L1–2164 | market MKT-001–010/017/021 | 行情事实与边界 |
-| [03B](../V1.0/QSP-03B-Binance行情网关-v1.0.md) | FULL_READ：L1–1954 | market MKT-001–004/011/021 | 公开行情网关；多交易所仍是原未来能力 |
-| [03C](../V1.0/QSP-03C-Kline处理与Closed事件-v1.0.md) | FULL_READ：L1–1726 | market MKT-005–007/015/016 | K线状态与Closed通知 |
-| [03D](../V1.0/QSP-03D-Market持久化与数据模型-v1.0.md) | FULL_READ：L1–1883 | market MKT-005/006/008/010/021 | 持久历史／查询；不按表和字段添号 |
-| [03E](../V1.0/QSP-03E-Market数据恢复与Readiness-v1.0.md) | FULL_READ：L1–1917 | market MKT-012–020 | 恢复与行情就绪 |
-| [04A](../V1.0/QSP-04A-Strategy-Runtime核心模型-v1.0.md) | FULL_READ：L1–2191 | strategy STR-016–022 | 共享确定运行 |
-| [04B](../V1.0/QSP-04B-Indicator可插拔计算框架-v1.0.md) | FULL_READ：L1–2004 | strategy STR-023–041 | 指标框架与计算；未来／可选性质分别保留 |
-| [04C](../V1.0/QSP-04C-Signal与Signal-Edge-v1.0.md) | FULL_READ：L1–2250 | strategy STR-042–058 | 信号计算、状态及边缘事件 |
-| [04D](../V1.0/QSP-04D-Strategy-Version与Config-Snapshot-v1.0.md) | FULL_READ：L1–2154 | strategy STR-001–015 | 策略版本／配置；模板与实验物化性质差异留原点 |
-| [04E](../V1.0/QSP-04E-Strategy-Decision与Reason-Code-v1.0.md) | FULL_READ：L1–2070 | strategy STR-059–067 | 决策、动作请求与诊断 |
-| [05A](../V1.0/QSP-05A-Portfolio与资金模型-v1.0.md) | FULL_READ：L1–2192 | portfolio POR-001–010 | 资金分配、预留与快照 |
-| [05B](../V1.0/QSP-05B-独立Position生命周期-v1.0.md) | FULL_READ：L1–2477 | portfolio POR-011–022；strategy STR-010 | 独立仓位、平仓与版本来源 |
-| [05C](../V1.0/QSP-05C-Trade-Eligibility与Trading-Intent-v1.0.md) | FULL_READ：L1–2361 | trading TRD-001–014 | 交易资格与意图 |
-| [05D](../V1.0/QSP-05D-Order-Fill与手续费模型-v1.0.md) | FULL_READ：L1–2468 | trading TRD-015–024 | 订单、成交、费用与真实经济结果 |
-| [05E](../V1.0/QSP-05E-Paper-Execution-v1.0.md) | FULL_READ：L1–2219 | trading TRD-025–038 | Paper隔离会话及公用模拟语义 |
-| [05F](../V1.0/QSP-05F-PnL与Profit-Exit-v1.0.md) | FULL_READ：L1–3047 | portfolio POR-023–027；strategy STR-069–076 | 经济事实与利润退出规则分属主记录 |
-| [06A](../V1.0/QSP-06A-Historical-Dataset与Replay-Clock-v1.0.md) | FULL_READ：L1–2645 | backtest BKT-001–011 | 数据集、质量、冻结及回放时间 |
-| [06B](../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) | FULL_READ：L1–2267 | backtest BKT-012/013；trading TRD-028–033/036/038 | 历史模拟执行；共用经济模型只引用 |
-| [06C](../V1.0/QSP-06C-Backtest-Runner与Determinism-v1.0.md) | FULL_READ：L1–3102 | backtest BKT-014–023；COM-093 | 运行、恢复与重跑；通用Job不替代领域恢复 |
-| [06D](../V1.0/QSP-06D-Backtest-Metrics与Evaluator-v1.0.md) | FULL_READ：L1–2803 | backtest BKT-024–034 | 指标、评价、比较与报告 |
-| [07A](../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) | FULL_READ：L1–3397 | experiment EXP-001–012 | 参数空间与候选物化 |
-| [07B](../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) | FULL_READ：L1–2853 | experiment EXP-013–019；COM-148 | 实验运行、评价与恢复 |
-| [08A](../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) | FULL_READ：L1–3749 | experiment EXP-020–028 | 滚动窗口、时间隔离与计划 |
-| [08B](../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) | FULL_READ：L1–3636 | experiment EXP-029–034 | 窗口执行、候选选择及样本外运行 |
-| [08C](../V1.0/QSP-08C-Walk-Forward-OOS聚合与Robustness-Evaluation-v1.0.md) | FULL_READ：L1–5180 | experiment EXP-035–047 | 样本外聚合、稳定性与稳健性 |
-| [09A](../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) | FULL_READ：L1–6538 | shadow SHD-001–014；MKT-016及TRD共用模拟 | 实时观察与隔离执行；不产生Live订单 |
-| [09B](../V1.0/QSP-09B-Shadow-Metrics与Promotion-Evidence-v1.0.md) | FULL_READ：L1–4431 | shadow SHD-015–024；evolution EVL-001 | 指标、充分性、比较与晋升证据 |
-| [10A](../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) | FULL_READ：L1–5259 | evolution EVL-001–011；STR版本与POR旧仓关联 | 晋升、个人确认、原子切换与回退 |
-| [10B](../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) | FULL_READ：L1–5997 | account ACC-001–013；COM-051/052 | 账户事实、对账与实盘就绪 |
-| [10C](../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) | FULL_READ：L1–5864 | trading TRD-040–048；COM-044–046 | Live执行、私有通道与UNKNOWN恢复 |
-| [10D](../V1.0/QSP-10D-Live-Operations与Kill-Switch-v1.0.md) | FULL_READ：L1–5113 | trading TRD-049–058；COM-047/048 | 运行限制、Kill Switch与个人明确操作 |
-| [10E](../V1.0/QSP-10E-Live-Risk-Limits与Capital-Protection-v1.0.md) | FULL_READ：L1–6136 | portfolio POR-028–040；COM-049/050 | 风险政策、预算、限制与权益保护 |
-| [10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) | FULL_READ：L1–5702 | COM-167–176；TRD-059及POR-030 | 上线验收、阶段cap与观察；不替代12P当前就绪 |
-| [11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) | FULL_READ：L1–4865 | research RSH-001–011；ai AIR-001–010；EVL-012 | 研究上下文、模型记录、记忆与草稿 |
-| [11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) | FULL_READ：L1–5642 | evolution EVL-012–019；RSH-005/011 | 确定性变更计划／应用与候选草稿 |
-| [11C](../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) | FULL_READ：L1–6042 | evolution EVL-020–033；各研究运行主记录 | 候选验证、有界演化循环与证据 |
-| [11D](../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) | FULL_READ：L1–5561 | research RSH-012–024；COM-158/159 | 假设、证据评价与反事实研究 |
-| [11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) | FULL_READ：L1–6396 | research RSH-025–040；ai AIR-011；COM-161–164 | 长期计划、编排、能力预算与个人Gate |
-| [12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) | FULL_READ：L1–5329 | COM-003/047/053/054 | 旧多人治理按DIR-001排除；个人可信入口与真实来源保留待讨论 |
-| [12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) | FULL_READ：L1–5610 | COM-045/053–057/186–188 | 秘密、凭据及网络保护；不自动确定个人部署形式 |
-| [12C](../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) | FULL_READ：L1–6683 | COM-118–125；ACC-014/POR-041 | 备份、隔离还原、灾后事实恢复与切换 |
-| [12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) | FULL_READ：L1–3808 | COM-065–072/077/079–084 | 可靠性目标、告警、事故与后续事项 |
-| [12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) | FULL_READ：L1–6050 | COM-109–117；COM-098/103/105/108 | 发布、迁移、部署与回退；不同回退对象不合并 |
-| [12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) | FULL_READ：L1–6726 | COM-126–140；MKT-010及研究证据保留关联 | 保留、归档、隐私与恢复后重放 |
-| [12G](../V1.0/QSP-12G-System-Configuration与Feature-Flag-Governance-v1.0.md) | FULL_READ：L1–4689 | COM-101–108 | 版本化配置、漂移与功能开关 |
-| [12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) | FULL_READ：L1–6292 | COM-085–093；COM-073–077 | 持久任务、调度、资源准入与恢复 |
-| [12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) | FULL_READ：L1–6799 | COM-192/193；COM-002/018/020/022 | 接口兼容与重复命令保护；UNKNOWN仍按领域恢复 |
-| [12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) | FULL_READ：L1–5884 | COM-094–100；COM-078/087 | 数据库容量、维护与缓存重建 |
-| [12K](../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) | FULL_READ：L1–7323 | COM-227–230及验收证据关联 | 质量政策、测试证据、隔离与例外；不声称已运行 |
-| [12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) | FULL_READ：L1–7839 | COM-231–236；COM-077/078/096/100 | 性能实验、预算、基线与比较；不同于运行SLO |
-| [12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) | FULL_READ：L1–4957 | COM-190/191；COM-058及各域时间关联 | 统一时间、时钟观察与政策；正式WARNING与界面别名分开 |
-| [12N](../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) | FULL_READ：L1–4764 | COM-223–226/237–241 | 依赖、供应链政策、复现与产物身份 |
-| [12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) | FULL_READ：L1–5846 | COM-059–061/141–143；POR-041 | 完整性规则、扫描、异常复核与受控修复 |
-| [12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) | FULL_READ：L1–6948 | COM-177–185；TRD-059/POR-030 | 当前就绪、个人批准、上线执行与完成 |
-| [13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) | FULL_READ：L1–5583 | COM-194–199/201/204/206/207 | 端到端系统验收及场景证据 |
-| [13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) | FULL_READ：L1–5633 | COM-208/209；COM-195/196/198/200/206 | 隔离环境、确定前置及外部模拟 |
-| [13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) | FULL_READ：L1–5103 | COM-194/195/198–201/203/210 | 要求追溯、覆盖与当前适用复核 |
-| [13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) | FULL_READ：L1–5348 | COM-202–205/211–213 | RC验证政策与证据包；阶段／hash自依赖差异保留 |
-| [13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) | FULL_READ：L1–4380 | COM-214–221；COM-117/169 | 候选退出、已知问题、剩余风险与运行准备 |
-| [14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) | FULL_READ：L1–6030 | COM-001–004/018–024/248 | 导航、可信上下文与准确编号定位；搜索可选性差异保留 |
-| [14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) | FULL_READ：L1–6477 | COM-063/064；COM-018–024/048 | 总览及待处理事项只聚合各域权威事实 |
-| [14C](../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) | FULL_READ：L1–6791 | COM-004–024；market关联 | 行情工作台、查询、图表与来源观察 |
-| [14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) | FULL_READ：L1–6928 | COM-032–043；COM-002/015/018/020–023 | 订单、成交、资金、仓位工作台；计算不回前端 |
-| [14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) | FULL_READ：L1–6263 | COM-048–052及ACC/POR/TRD相关点 | 风险、对账与Live安全操作界面 |
-| [14F](../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) | FULL_READ：L1–6318 | COM-025–031；strategy STR-014 | 策略工作台与因果诊断；观察不同于领域计算 |
-| [14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) | FULL_READ：L1–3568 | COM-147–153及BKT/EXP/SHD主记录 | 历史研究、比较、滚动验证与Shadow界面 |
-| [14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) | FULL_READ：L1–5087 | COM-154–165；research/ai/evolution主记录 | AI、研究与演化界面；个人Gate不自动合并 |
-| [14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) | FULL_READ：L1–4626 | COM-065–079 | 运行、告警、事故、任务与容量工作台 |
-| [14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) | FULL_READ：L1–5123 | COM-101–117/169/178/182/184 | 配置、发布、部署及上线界面；权限仍由正式契约约束 |
-| [14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) | FULL_READ：L1–5194 | COM-003/047/053–057/188/189 | 旧多人界面排除；个人凭据、来源与安全发现分别记录 |
-| [14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) | FULL_READ：L1–5631 | COM-059–061/118–146 | 完整性、备份、灾备与数据治理界面；缺后端契约不假设已有 |
-| [14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) | FULL_READ：L1–5539 | COM-194–206；COM-110/169 | 系统验收、追溯、RC与证据界面 |
-| [14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) | FULL_READ：L1–4730 | COM-058/191/222–226 | 时钟、运行诊断与供应链界面；标签映射差异保留 |
-| [14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) | FULL_READ：L1–5721 | COM-242/243；COM-002/004/018–023/053/057/193 | 共用交互、实时状态与命令观察 |
-| [14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) | FULL_READ：L1–5926 | COM-244；COM-005/007/008/019–024/228 | 语义、精度、可访问性与条件性偏好 |
-| [14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) | FULL_READ：L1–6156 | COM-245/246；COM-109/115/192/231/233/236 | 浏览器、旧tab恢复与前端性能／产物；个人支持范围未选 |
-| [15A](../V1.0/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md) | FULL_READ：L1–3732 | 11业务模块与共性组；TRD-036/COM-202差异 | 旧实施次序和依赖；逐节表已对照，不继承里程碑／延期安排 |
-| [15B](../V1.0/QSP-15B-Codex-Task-Batching与Implementation-Execution-Protocol-v1.0.md) | FULL_READ：L1–5900 | 既有COM-002/046/114/192/193/227–230等 | 旧开发批次／模板／验证协议；逐节表已对应，无独立新产品功能，不执行命令 |
-| [15C](../V1.0/QSP-15C-M0-Repository-Bootstrap与Build-Baseline-Execution-Spec-v1.0.md) | FULL_READ：L1–5680 | COM-109/247及构建／质量主记录 | 开发验证环境；不冒充个人实际部署安装器 |
-| [15D](../V1.0/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md) | FULL_READ：L1–7395 | COM-114/190/192/193及技术支撑 | 旧基础架构、事务与持久化实施；LOCAL_ATOMIC适配差异保留 |
-| [15E](../V1.0/QSP-15E-M2-Market-Data-Foundation-Execution-Spec-v1.0.md) | FULL_READ：L1–2174 | market MKT-001–021 | 旧行情实施／验证对照；领域能力不重建 |
-| [15F](../V1.0/QSP-15F-M3-Deterministic-Strategy-Runtime-Execution-Spec-v1.0.md) | FULL_READ：L1–7662 | strategy STR-001–068 | 旧Runtime、指标、信号、决策实施及配置关联 |
-| [15G](../V1.0/QSP-15G-M4-Portfolio-Trading-Core-Execution-Spec-v1.0.md) | FULL_READ：L1–7270 | portfolio POR-001–027；trading TRD-001–024 | 旧金融核心实施；费用、来源和幂等差异回主点 |
-| [15H](../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) | FULL_READ：L1–5945 | trading TRD-025–039；COM-043 | 旧Paper实施；费用／时间／partial性质回主点 |
-| [15I](../V1.0/QSP-15I-M6-Historical-Replay与Backtest-Execution-Spec-v1.0.md) | FULL_READ：L1–6457 | backtest BKT-001–034 | 旧历史回测实施；状态／hash／指标差异已定位 |
-| [15J](../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) | FULL_READ：L1–5893 | experiment EXP-001–047；COM-148/149 | 旧实验与滚动验证实施；字段不拆新功能 |
-| [15K](../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) | FULL_READ：L1–5641 | shadow SHD-001–024；MKT-016/EVL-001 | 旧Shadow实施；实时与恢复投递边界回主点 |
-| [15L](../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) | FULL_READ：L1–5223 | evolution EVL-001–011；STR/POR关联 | 旧晋升治理实施；context／旧仓关系对照 |
-| [15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) | FULL_READ：L1–6746 | account ACC-001–013；POR-028–040；COM-045–061 | 旧Live安全基础实施；身份、凭据、时钟与控制对应 |
-| [15N](../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) | FULL_READ：L1–6761 | trading TRD-040–059；COM-062 | 旧受控执行与恢复实施；测试网验证未实际执行 |
-| [15O](../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) | FULL_READ：L1–7479 | research/ai/evolution及COM-166 | 旧AI研究实施与FakeAI验收对照；不把Fake结果当真实质量 |
-| [15P](../V1.0/QSP-15P-M13-Production-Governance-Foundation-Execution-Spec-v1.0.md) | FULL_READ：L1–4172 | COM-065–146/177–193/222–241 | 旧生产治理实施；构建身份等差异回主点 |
-| [15Q](../V1.0/QSP-15Q-M14-Operator-Console-Core-Execution-Spec-v1.0.md) | FULL_READ：L1–5891 | 各工作台与COM-242–246 | 旧前端实施／验证；2h与4h长会话等差异保留 |
-| [15R](../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) | FULL_READ：L1–5936 | COM-194–221及COM-227–241 | 旧验收／RC实施；Debt、包与exact产物差异回主点 |
-| [15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) | FULL_READ：L1–5824 | COM-167–185；TRD-059/POR-030 | 旧就绪／上线演练实施；预检顺序、cap及退出组合差异保留 |
-| [INDEX](../V1.0/QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md) | FULL_READ：L1–2665 | 全部原文导航；本清单逐节对应表 | 旧索引／任务／报告导航，无独立新功能，不继承开发授权 |
+| [00](../../../V1.0/QSP-00-开发总基线-v1.0.md) | FULL_READ：L1–1247 | 11模块地图；STR-016–041、POR-011–026、TRD-017–020及共性基础 | 总基线与各专项对应；目录、技术约束和旧任务不另建功能 |
+| [01](../../../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md) | FULL_READ：L1–2103 | 11模块地图；COM-094/100/101/114/190/192/193/247 | 后端架构支撑；Position早期归属差异留portfolio，类／包不拆功能 |
+| [02](../../../V1.0/QSP-02-前端架构-v1.0.md) | FULL_READ：L1–2480 | COM-001/002/004/018–024/242–244/247及各工作台 | 前端只投影与发命令；早期未来表述与14系列分阶段来源区分 |
+| [03A](../../../V1.0/QSP-03A-市场领域模型与模块边界-v1.0.md) | FULL_READ：L1–2164 | market MKT-001–010/017/021 | 行情事实与边界 |
+| [03B](../../../V1.0/QSP-03B-Binance行情网关-v1.0.md) | FULL_READ：L1–1954 | market MKT-001–004/011/021 | 公开行情网关；多交易所仍是原未来能力 |
+| [03C](../../../V1.0/QSP-03C-Kline处理与Closed事件-v1.0.md) | FULL_READ：L1–1726 | market MKT-005–007/015/016 | K线状态与Closed通知 |
+| [03D](../../../V1.0/QSP-03D-Market持久化与数据模型-v1.0.md) | FULL_READ：L1–1883 | market MKT-005/006/008/010/021 | 持久历史／查询；不按表和字段添号 |
+| [03E](../../../V1.0/QSP-03E-Market数据恢复与Readiness-v1.0.md) | FULL_READ：L1–1917 | market MKT-012–020 | 恢复与行情就绪 |
+| [04A](../../../V1.0/QSP-04A-Strategy-Runtime核心模型-v1.0.md) | FULL_READ：L1–2191 | strategy STR-016–022 | 共享确定运行 |
+| [04B](../../../V1.0/QSP-04B-Indicator可插拔计算框架-v1.0.md) | FULL_READ：L1–2004 | strategy STR-023–041 | 指标框架与计算；未来／可选性质分别保留 |
+| [04C](../../../V1.0/QSP-04C-Signal与Signal-Edge-v1.0.md) | FULL_READ：L1–2250 | strategy STR-042–058 | 信号计算、状态及边缘事件 |
+| [04D](../../../V1.0/QSP-04D-Strategy-Version与Config-Snapshot-v1.0.md) | FULL_READ：L1–2154 | strategy STR-001–015 | 策略版本／配置；模板与实验物化性质差异留原点 |
+| [04E](../../../V1.0/QSP-04E-Strategy-Decision与Reason-Code-v1.0.md) | FULL_READ：L1–2070 | strategy STR-059–067 | 决策、动作请求与诊断 |
+| [05A](../../../V1.0/QSP-05A-Portfolio与资金模型-v1.0.md) | FULL_READ：L1–2192 | portfolio POR-001–010 | 资金分配、预留与快照 |
+| [05B](../../../V1.0/QSP-05B-独立Position生命周期-v1.0.md) | FULL_READ：L1–2477 | portfolio POR-011–022；strategy STR-010 | 独立仓位、平仓与版本来源 |
+| [05C](../../../V1.0/QSP-05C-Trade-Eligibility与Trading-Intent-v1.0.md) | FULL_READ：L1–2361 | trading TRD-001–014 | 交易资格与意图 |
+| [05D](../../../V1.0/QSP-05D-Order-Fill与手续费模型-v1.0.md) | FULL_READ：L1–2468 | trading TRD-015–024 | 订单、成交、费用与真实经济结果 |
+| [05E](../../../V1.0/QSP-05E-Paper-Execution-v1.0.md) | FULL_READ：L1–2219 | trading TRD-025–038 | Paper隔离会话及公用模拟语义 |
+| [05F](../../../V1.0/QSP-05F-PnL与Profit-Exit-v1.0.md) | FULL_READ：L1–3047 | portfolio POR-023–027；strategy STR-069–076 | 经济事实与利润退出规则分属主记录 |
+| [06A](../../../V1.0/QSP-06A-Historical-Dataset与Replay-Clock-v1.0.md) | FULL_READ：L1–2645 | backtest BKT-001–011 | 数据集、质量、冻结及回放时间 |
+| [06B](../../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) | FULL_READ：L1–2267 | backtest BKT-012/013；trading TRD-028–033/036/038 | 历史模拟执行；共用经济模型只引用 |
+| [06C](../../../V1.0/QSP-06C-Backtest-Runner与Determinism-v1.0.md) | FULL_READ：L1–3102 | backtest BKT-014–023；COM-093 | 运行、恢复与重跑；通用Job不替代领域恢复 |
+| [06D](../../../V1.0/QSP-06D-Backtest-Metrics与Evaluator-v1.0.md) | FULL_READ：L1–2803 | backtest BKT-024–034 | 指标、评价、比较与报告 |
+| [07A](../../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) | FULL_READ：L1–3397 | experiment EXP-001–012 | 参数空间与候选物化 |
+| [07B](../../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) | FULL_READ：L1–2853 | experiment EXP-013–019；COM-148 | 实验运行、评价与恢复 |
+| [08A](../../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) | FULL_READ：L1–3749 | experiment EXP-020–028 | 滚动窗口、时间隔离与计划 |
+| [08B](../../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) | FULL_READ：L1–3636 | experiment EXP-029–034 | 窗口执行、候选选择及样本外运行 |
+| [08C](../../../V1.0/QSP-08C-Walk-Forward-OOS聚合与Robustness-Evaluation-v1.0.md) | FULL_READ：L1–5180 | experiment EXP-035–047 | 样本外聚合、稳定性与稳健性 |
+| [09A](../../../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) | FULL_READ：L1–6538 | shadow SHD-001–014；MKT-016及TRD共用模拟 | 实时观察与隔离执行；不产生Live订单 |
+| [09B](../../../V1.0/QSP-09B-Shadow-Metrics与Promotion-Evidence-v1.0.md) | FULL_READ：L1–4431 | shadow SHD-015–024；evolution EVL-001 | 指标、充分性、比较与晋升证据 |
+| [10A](../../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) | FULL_READ：L1–5259 | evolution EVL-001–011；STR版本与POR旧仓关联 | 晋升、个人确认、原子切换与回退 |
+| [10B](../../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) | FULL_READ：L1–5997 | account ACC-001–013；COM-051/052 | 账户事实、对账与实盘就绪 |
+| [10C](../../../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) | FULL_READ：L1–5864 | trading TRD-040–048；COM-044–046 | Live执行、私有通道与UNKNOWN恢复 |
+| [10D](../../../V1.0/QSP-10D-Live-Operations与Kill-Switch-v1.0.md) | FULL_READ：L1–5113 | trading TRD-049–058；COM-047/048 | 运行限制、Kill Switch与个人明确操作 |
+| [10E](../../../V1.0/QSP-10E-Live-Risk-Limits与Capital-Protection-v1.0.md) | FULL_READ：L1–6136 | portfolio POR-028–040；COM-049/050 | 风险政策、预算、限制与权益保护 |
+| [10F](../../../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) | FULL_READ：L1–5702 | COM-167–176；TRD-059及POR-030 | 上线验收、阶段cap与观察；不替代12P当前就绪 |
+| [11A](../../../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) | FULL_READ：L1–4865 | research RSH-001–011；ai AIR-001–010；EVL-012 | 研究上下文、模型记录、记忆与草稿 |
+| [11B](../../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) | FULL_READ：L1–5642 | evolution EVL-012–019；RSH-005/011 | 确定性变更计划／应用与候选草稿 |
+| [11C](../../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) | FULL_READ：L1–6042 | evolution EVL-020–033；各研究运行主记录 | 候选验证、有界演化循环与证据 |
+| [11D](../../../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) | FULL_READ：L1–5561 | research RSH-012–024；COM-158/159 | 假设、证据评价与反事实研究 |
+| [11E](../../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) | FULL_READ：L1–6396 | research RSH-025–040；ai AIR-011；COM-161–164 | 长期计划、编排、能力预算与个人Gate |
+| [12A](../../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) | FULL_READ：L1–5329 | COM-003/047/053/054 | 旧多人治理按DIR-001排除；个人可信入口与真实来源保留待讨论 |
+| [12B](../../../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) | FULL_READ：L1–5610 | COM-045/053–057/186–188 | 秘密、凭据及网络保护；不自动确定个人部署形式 |
+| [12C](../../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) | FULL_READ：L1–6683 | COM-118–125；ACC-014/POR-041 | 备份、隔离还原、灾后事实恢复与切换 |
+| [12D](../../../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) | FULL_READ：L1–3808 | COM-065–072/077/079–084 | 可靠性目标、告警、事故与后续事项 |
+| [12E](../../../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) | FULL_READ：L1–6050 | COM-109–117；COM-098/103/105/108 | 发布、迁移、部署与回退；不同回退对象不合并 |
+| [12F](../../../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) | FULL_READ：L1–6726 | COM-126–140；MKT-010及研究证据保留关联 | 保留、归档、隐私与恢复后重放 |
+| [12G](../../../V1.0/QSP-12G-System-Configuration与Feature-Flag-Governance-v1.0.md) | FULL_READ：L1–4689 | COM-101–108 | 版本化配置、漂移与功能开关 |
+| [12H](../../../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) | FULL_READ：L1–6292 | COM-085–093；COM-073–077 | 持久任务、调度、资源准入与恢复 |
+| [12I](../../../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) | FULL_READ：L1–6799 | COM-192/193；COM-002/018/020/022 | 接口兼容与重复命令保护；UNKNOWN仍按领域恢复 |
+| [12J](../../../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) | FULL_READ：L1–5884 | COM-094–100；COM-078/087 | 数据库容量、维护与缓存重建 |
+| [12K](../../../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) | FULL_READ：L1–7323 | COM-227–230及验收证据关联 | 质量政策、测试证据、隔离与例外；不声称已运行 |
+| [12L](../../../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) | FULL_READ：L1–7839 | COM-231–236；COM-077/078/096/100 | 性能实验、预算、基线与比较；不同于运行SLO |
+| [12M](../../../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) | FULL_READ：L1–4957 | COM-190/191；COM-058及各域时间关联 | 统一时间、时钟观察与政策；正式WARNING与界面别名分开 |
+| [12N](../../../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) | FULL_READ：L1–4764 | COM-223–226/237–241 | 依赖、供应链政策、复现与产物身份 |
+| [12O](../../../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) | FULL_READ：L1–5846 | COM-059–061/141–143；POR-041 | 完整性规则、扫描、异常复核与受控修复 |
+| [12P](../../../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) | FULL_READ：L1–6948 | COM-177–185；TRD-059/POR-030 | 当前就绪、个人批准、上线执行与完成 |
+| [13A](../../../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) | FULL_READ：L1–5583 | COM-194–199/201/204/206/207 | 端到端系统验收及场景证据 |
+| [13B](../../../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) | FULL_READ：L1–5633 | COM-208/209；COM-195/196/198/200/206 | 隔离环境、确定前置及外部模拟 |
+| [13C](../../../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) | FULL_READ：L1–5103 | COM-194/195/198–201/203/210 | 要求追溯、覆盖与当前适用复核 |
+| [13D](../../../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) | FULL_READ：L1–5348 | COM-202–205/211–213 | RC验证政策与证据包；阶段／hash自依赖差异保留 |
+| [13E](../../../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) | FULL_READ：L1–4380 | COM-214–221；COM-117/169 | 候选退出、已知问题、剩余风险与运行准备 |
+| [14A](../../../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) | FULL_READ：L1–6030 | COM-001–004/018–024/248 | 导航、可信上下文与准确编号定位；搜索可选性差异保留 |
+| [14B](../../../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) | FULL_READ：L1–6477 | COM-063/064；COM-018–024/048 | 总览及待处理事项只聚合各域权威事实 |
+| [14C](../../../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) | FULL_READ：L1–6791 | COM-004–024；market关联 | 行情工作台、查询、图表与来源观察 |
+| [14D](../../../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) | FULL_READ：L1–6928 | COM-032–043；COM-002/015/018/020–023 | 订单、成交、资金、仓位工作台；计算不回前端 |
+| [14E](../../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) | FULL_READ：L1–6263 | COM-048–052及ACC/POR/TRD相关点 | 风险、对账与Live安全操作界面 |
+| [14F](../../../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) | FULL_READ：L1–6318 | COM-025–031；strategy STR-014 | 策略工作台与因果诊断；观察不同于领域计算 |
+| [14G](../../../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) | FULL_READ：L1–3568 | COM-147–153及BKT/EXP/SHD主记录 | 历史研究、比较、滚动验证与Shadow界面 |
+| [14H](../../../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) | FULL_READ：L1–5087 | COM-154–165；research/ai/evolution主记录 | AI、研究与演化界面；个人Gate不自动合并 |
+| [14I](../../../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) | FULL_READ：L1–4626 | COM-065–079 | 运行、告警、事故、任务与容量工作台 |
+| [14J](../../../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) | FULL_READ：L1–5123 | COM-101–117/169/178/182/184 | 配置、发布、部署及上线界面；权限仍由正式契约约束 |
+| [14K](../../../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) | FULL_READ：L1–5194 | COM-003/047/053–057/188/189 | 旧多人界面排除；个人凭据、来源与安全发现分别记录 |
+| [14L](../../../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) | FULL_READ：L1–5631 | COM-059–061/118–146 | 完整性、备份、灾备与数据治理界面；缺后端契约不假设已有 |
+| [14M](../../../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) | FULL_READ：L1–5539 | COM-194–206；COM-110/169 | 系统验收、追溯、RC与证据界面 |
+| [14N](../../../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) | FULL_READ：L1–4730 | COM-058/191/222–226 | 时钟、运行诊断与供应链界面；标签映射差异保留 |
+| [14O](../../../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) | FULL_READ：L1–5721 | COM-242/243；COM-002/004/018–023/053/057/193 | 共用交互、实时状态与命令观察 |
+| [14P](../../../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) | FULL_READ：L1–5926 | COM-244；COM-005/007/008/019–024/228 | 语义、精度、可访问性与条件性偏好 |
+| [14Q](../../../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) | FULL_READ：L1–6156 | COM-245/246；COM-109/115/192/231/233/236 | 浏览器、旧tab恢复与前端性能／产物；个人支持范围未选 |
+| [15A](../../../V1.0/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md) | FULL_READ：L1–3732 | 11业务模块与共性组；TRD-036/COM-202差异 | 旧实施次序和依赖；逐节表已对照，不继承里程碑／延期安排 |
+| [15B](../../../V1.0/QSP-15B-Codex-Task-Batching与Implementation-Execution-Protocol-v1.0.md) | FULL_READ：L1–5900 | 既有COM-002/046/114/192/193/227–230等 | 旧开发批次／模板／验证协议；逐节表已对应，无独立新产品功能，不执行命令 |
+| [15C](../../../V1.0/QSP-15C-M0-Repository-Bootstrap与Build-Baseline-Execution-Spec-v1.0.md) | FULL_READ：L1–5680 | COM-109/247及构建／质量主记录 | 开发验证环境；不冒充个人实际部署安装器 |
+| [15D](../../../V1.0/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md) | FULL_READ：L1–7395 | COM-114/190/192/193及技术支撑 | 旧基础架构、事务与持久化实施；LOCAL_ATOMIC适配差异保留 |
+| [15E](../../../V1.0/QSP-15E-M2-Market-Data-Foundation-Execution-Spec-v1.0.md) | FULL_READ：L1–2174 | market MKT-001–021 | 旧行情实施／验证对照；领域能力不重建 |
+| [15F](../../../V1.0/QSP-15F-M3-Deterministic-Strategy-Runtime-Execution-Spec-v1.0.md) | FULL_READ：L1–7662 | strategy STR-001–068 | 旧Runtime、指标、信号、决策实施及配置关联 |
+| [15G](../../../V1.0/QSP-15G-M4-Portfolio-Trading-Core-Execution-Spec-v1.0.md) | FULL_READ：L1–7270 | portfolio POR-001–027；trading TRD-001–024 | 旧金融核心实施；费用、来源和幂等差异回主点 |
+| [15H](../../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) | FULL_READ：L1–5945 | trading TRD-025–039；COM-043 | 旧Paper实施；费用／时间／partial性质回主点 |
+| [15I](../../../V1.0/QSP-15I-M6-Historical-Replay与Backtest-Execution-Spec-v1.0.md) | FULL_READ：L1–6457 | backtest BKT-001–034 | 旧历史回测实施；状态／hash／指标差异已定位 |
+| [15J](../../../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) | FULL_READ：L1–5893 | experiment EXP-001–047；COM-148/149 | 旧实验与滚动验证实施；字段不拆新功能 |
+| [15K](../../../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) | FULL_READ：L1–5641 | shadow SHD-001–024；MKT-016/EVL-001 | 旧Shadow实施；实时与恢复投递边界回主点 |
+| [15L](../../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) | FULL_READ：L1–5223 | evolution EVL-001–011；STR/POR关联 | 旧晋升治理实施；context／旧仓关系对照 |
+| [15M](../../../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) | FULL_READ：L1–6746 | account ACC-001–013；POR-028–040；COM-045–061 | 旧Live安全基础实施；身份、凭据、时钟与控制对应 |
+| [15N](../../../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) | FULL_READ：L1–6761 | trading TRD-040–059；COM-062 | 旧受控执行与恢复实施；测试网验证未实际执行 |
+| [15O](../../../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) | FULL_READ：L1–7479 | research/ai/evolution及COM-166 | 旧AI研究实施与FakeAI验收对照；不把Fake结果当真实质量 |
+| [15P](../../../V1.0/QSP-15P-M13-Production-Governance-Foundation-Execution-Spec-v1.0.md) | FULL_READ：L1–4172 | COM-065–146/177–193/222–241 | 旧生产治理实施；构建身份等差异回主点 |
+| [15Q](../../../V1.0/QSP-15Q-M14-Operator-Console-Core-Execution-Spec-v1.0.md) | FULL_READ：L1–5891 | 各工作台与COM-242–246 | 旧前端实施／验证；2h与4h长会话等差异保留 |
+| [15R](../../../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) | FULL_READ：L1–5936 | COM-194–221及COM-227–241 | 旧验收／RC实施；Debt、包与exact产物差异回主点 |
+| [15S](../../../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) | FULL_READ：L1–5824 | COM-167–185；TRD-059/POR-030 | 旧就绪／上线演练实施；预检顺序、cap及退出组合差异保留 |
+| [INDEX](../../../V1.0/QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md) | FULL_READ：L1–2665 | 全部原文导航；本清单逐节对应表 | 旧索引／任务／报告导航，无独立新功能，不继承开发授权 |
 
 ### 全局收口
 
@@ -325,25 +325,25 @@ D00 检查新入口的路径目标和历史同目录结构；D01 第一批检查
 
 | 文件 | 本轮正文已读区间 | 功能提取／核验位置 | 仍需补查 |
 | --- | --- | --- | --- |
-| [00](../V1.0/QSP-00-开发总基线-v1.0.md) | L1–260 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [01](../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md) | L220–290；450–655 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [02](../V1.0/QSP-02-前端架构-v1.0.md) | L1–200 | COMMON-REVIEW COM-001–003（已核实上述功能点） | 其余正文及专项关联 |
-| [03A](../V1.0/QSP-03A-市场领域模型与模块边界-v1.0.md) | FULL_READ：L1–2164 | market MKT-001–010/017/021；正文与功能点已自检 | 全项目关联仍待第 4 步 |
-| [04A](../V1.0/QSP-04A-Strategy-Runtime核心模型-v1.0.md) | FULL_READ：L1–2191 | STR-016–022，关联 STR-009/017/020；运行组已提取 | 04C/E 决策与状态衔接、05F 退出细则及全局关联 |
-| [05A](../V1.0/QSP-05A-Portfolio与资金模型-v1.0.md) | FULL_READ：L1–2192 | portfolio POR-001–010；资金组已提取 | 05F、14D、15G 与全局关联 |
-| [05C](../V1.0/QSP-05C-Trade-Eligibility与Trading-Intent-v1.0.md) | FULL_READ：L1–2361 | TRD-001–014；准入组提取并对照 15G | 05D/E、10B/C/D/E、14D 余文及全局关联 |
-| [06A](../V1.0/QSP-06A-Historical-Dataset与Replay-Clock-v1.0.md) | L1–240 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [07A](../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) | L1–240 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [08A](../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) | L1–240 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [09A](../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) | L1–240 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [10A](../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) | L1–290 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [10B](../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) | L1–398 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) | L1–310 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) | L1–140；265–320 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [11C](../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) | L29–110；290–390 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [11D](../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) | L29–100；260–340 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) | L29–90；275–345 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
-| [14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) | L292–518 | COMMON-REVIEW COM-001–003（已核实上述功能点） | 其余正文及专项关联 |
+| [00](../../../V1.0/QSP-00-开发总基线-v1.0.md) | L1–260 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [01](../../../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md) | L220–290；450–655 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [02](../../../V1.0/QSP-02-前端架构-v1.0.md) | L1–200 | COMMON-REVIEW COM-001–003（已核实上述功能点） | 其余正文及专项关联 |
+| [03A](../../../V1.0/QSP-03A-市场领域模型与模块边界-v1.0.md) | FULL_READ：L1–2164 | market MKT-001–010/017/021；正文与功能点已自检 | 全项目关联仍待第 4 步 |
+| [04A](../../../V1.0/QSP-04A-Strategy-Runtime核心模型-v1.0.md) | FULL_READ：L1–2191 | STR-016–022，关联 STR-009/017/020；运行组已提取 | 04C/E 决策与状态衔接、05F 退出细则及全局关联 |
+| [05A](../../../V1.0/QSP-05A-Portfolio与资金模型-v1.0.md) | FULL_READ：L1–2192 | portfolio POR-001–010；资金组已提取 | 05F、14D、15G 与全局关联 |
+| [05C](../../../V1.0/QSP-05C-Trade-Eligibility与Trading-Intent-v1.0.md) | FULL_READ：L1–2361 | TRD-001–014；准入组提取并对照 15G | 05D/E、10B/C/D/E、14D 余文及全局关联 |
+| [06A](../../../V1.0/QSP-06A-Historical-Dataset与Replay-Clock-v1.0.md) | L1–240 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [07A](../../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) | L1–240 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [08A](../../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) | L1–240 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [09A](../../../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) | L1–240 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [10A](../../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) | L1–290 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [10B](../../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) | L1–398 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [11A](../../../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) | L1–310 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [11B](../../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) | L1–140；265–320 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [11C](../../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) | L29–110；290–390 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [11D](../../../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) | L29–100；260–340 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [11E](../../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) | L29–90；275–345 | 顶层地图；逐点提取未完成 | 其余正文及专项关联 |
+| [14A](../../../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) | L292–518 | COMMON-REVIEW COM-001–003（已核实上述功能点） | 其余正文及专项关联 |
 
 其余未列原文件本轮正文未读，不计提取完成。第 4 步需完成全体来源对应，尤其不能以旧实施安排为名忽略其中产品能力。目录检查点 `068a1f29c7243da6b7512a32c1b17838612c0f4e` 已正常提交、推送并抓取远端逐文件回读（含旧稿删除核验），main 仍为原起点。
 
@@ -351,12 +351,12 @@ D00 检查新入口的路径目标和历史同目录结构；D01 第一批检查
 
 | 原文 | 本轮正文读取 | 主要功能位置 | 提取／检查状态 |
 | --- | --- | --- | --- |
-| [03B](../V1.0/QSP-03B-Binance行情网关-v1.0.md) | FULL_READ：L1–1954 | MKT-001–004/011/021 | 本组功能已提取／自检；全项目关联待查 |
-| [03C](../V1.0/QSP-03C-Kline处理与Closed事件-v1.0.md) | FULL_READ：L1–1726 | MKT-005–007/015/016 | 本组功能已提取／自检；全项目关联待查 |
-| [03D](../V1.0/QSP-03D-Market持久化与数据模型-v1.0.md) | FULL_READ：L1–1883 | MKT-005/006/008/010/021 | 本组功能已提取／自检；全项目关联待查 |
-| [03E](../V1.0/QSP-03E-Market数据恢复与Readiness-v1.0.md) | FULL_READ：L1–1917 | MKT-012–020 | 本组功能已提取／自检；全项目关联待查 |
-| [14C](../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) | FULL_READ：L1–6791 | COMMON-REVIEW COM-004–024；MKT-017/018/019 原文衔接 | 本组功能已提取／自检；全项目关联待查 |
-| [15E](../V1.0/QSP-15E-M2-Market-Data-Foundation-Execution-Spec-v1.0.md) | FULL_READ：L1–2174 | market 对照；旧 M2 安排不执行 | 本组功能已提取／自检；全项目关联待查 |
+| [03B](../../../V1.0/QSP-03B-Binance行情网关-v1.0.md) | FULL_READ：L1–1954 | MKT-001–004/011/021 | 本组功能已提取／自检；全项目关联待查 |
+| [03C](../../../V1.0/QSP-03C-Kline处理与Closed事件-v1.0.md) | FULL_READ：L1–1726 | MKT-005–007/015/016 | 本组功能已提取／自检；全项目关联待查 |
+| [03D](../../../V1.0/QSP-03D-Market持久化与数据模型-v1.0.md) | FULL_READ：L1–1883 | MKT-005/006/008/010/021 | 本组功能已提取／自检；全项目关联待查 |
+| [03E](../../../V1.0/QSP-03E-Market数据恢复与Readiness-v1.0.md) | FULL_READ：L1–1917 | MKT-012–020 | 本组功能已提取／自检；全项目关联待查 |
+| [14C](../../../V1.0/QSP-14C-Market-Monitoring与Kline-Workbench-v1.0.md) | FULL_READ：L1–6791 | COMMON-REVIEW COM-004–024；MKT-017/018/019 原文衔接 | 本组功能已提取／自检；全项目关联待查 |
+| [15E](../../../V1.0/QSP-15E-M2-Market-Data-Foundation-Execution-Spec-v1.0.md) | FULL_READ：L1–2174 | market 对照；旧 M2 安排不执行 | 本组功能已提取／自检；全项目关联待查 |
 
 本轮累计 25/99 份正文有读取记录：7 份全文（03A–E、14C、15E），18 份部分；74 份本轮正文未读。各已读文件原先未显示的空行、代码围栏、分隔线被过滤，仅省格式不省正文。03C/03D 合并输出及 15E 曾截断，已补读 03C L1309–1726、03D L1–566、15E L941–1505，补齐实际回显缺口；标题扫描截断不计正文读取。
 
@@ -373,8 +373,8 @@ D00 检查新入口的路径目标和历史同目录结构；D01 第一批检查
 
 | 原文 | 本轮正文读取 | 功能提取／核验位置 | 仍需补查 |
 | --- | --- | --- | --- |
-| [04D](../V1.0/QSP-04D-Strategy-Version与Config-Snapshot-v1.0.md) | FULL_READ：L1–2154 | STR-001–015；版本与配置功能自检 | 实验候选物化、代码修订、仓位关联及全局来源 |
-| [14F](../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) | FULL_READ：L1–6318 | STR-001–015、COM-025–027；先核对版本部分 | 信号／决策／晋升及通用交互虽已读，尚待对应组提取核验 |
+| [04D](../../../V1.0/QSP-04D-Strategy-Version与Config-Snapshot-v1.0.md) | FULL_READ：L1–2154 | STR-001–015；版本与配置功能自检 | 实验候选物化、代码修订、仓位关联及全局来源 |
+| [14F](../../../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) | FULL_READ：L1–6318 | STR-001–015、COM-025–027；先核对版本部分 | 信号／决策／晋升及通用交互虽已读，尚待对应组提取核验 |
 
 本轮累计 27/99 份正文有读取记录：9 份全文，18 份部分；72 份未读。14F 分段读取并补回输出截断的 L5798–5818，仅过滤空行、围栏和分隔线。标题扫描不计正文新增覆盖。
 
@@ -391,8 +391,8 @@ market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已提交、推送�
 
 | 原文 | 功能位置 | 提取／核验情况 |
 | --- | --- | --- |
-| [04A](../V1.0/QSP-04A-Strategy-Runtime核心模型-v1.0.md) | STR-009/016–022；决策细节后续 04E 核对 | 上下文、统一运行、前置条件及多仓判断已提取；退出细则待 05F，不按早期接口伪造冲突 |
-| [04B](../V1.0/QSP-04B-Indicator可插拔计算框架-v1.0.md) | STR-023–041，COM-009 关联 | 11 类初始指标、声明／输入／预热／结果／失败／扩展已提取；类、方法、缓存、测试为工程支撑，公式数值未裁决 |
+| [04A](../../../V1.0/QSP-04A-Strategy-Runtime核心模型-v1.0.md) | STR-009/016–022；决策细节后续 04E 核对 | 上下文、统一运行、前置条件及多仓判断已提取；退出细则待 05F，不按早期接口伪造冲突 |
+| [04B](../../../V1.0/QSP-04B-Indicator可插拔计算框架-v1.0.md) | STR-023–041，COM-009 关联 | 11 类初始指标、声明／输入／预热／结果／失败／扩展已提取；类、方法、缓存、测试为工程支撑，公式数值未裁决 |
 
 本轮累计 28/99 份正文有读取记录：11 份全文，17 份部分；71 份未读。逐点功能仍全部未讨论，已核实的是原文能力。04A/B 的实现任务、测试与验收文字只用于功能对照，不执行其开发命令；同一能力在工程与界面材料中引用主编号。
 
@@ -405,9 +405,9 @@ market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已提交、推送�
 
 | 原文 | 本轮正文读取 | 功能提取／核验位置 | 未完成关联 |
 | --- | --- | --- | --- |
-| [04C](../V1.0/QSP-04C-Signal与Signal-Edge-v1.0.md) | FULL_READ：L1–2250 | STR-042–058；补充 STR-021；COM-010/028/030 | 15F、恢复／验收／研究关联 |
-| [04E](../V1.0/QSP-04E-Strategy-Decision与Reason-Code-v1.0.md) | FULL_READ：L1–2070 | STR-059–067；COM-011/029；补足 STR-017/019/050 | 15F、交易／退出细则及全局关联 |
-| [14F](../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) | 已全文读取，本组未重复计数 | COM-025–031；COM-018/020/022/023 补充共用操作 | 晋升 §139–179/211–214/320–327 等需 evolution 核对；权限按 DIR-001 排除；其他安全、交互与验收共性仍待全局归位 |
+| [04C](../../../V1.0/QSP-04C-Signal与Signal-Edge-v1.0.md) | FULL_READ：L1–2250 | STR-042–058；补充 STR-021；COM-010/028/030 | 15F、恢复／验收／研究关联 |
+| [04E](../../../V1.0/QSP-04E-Strategy-Decision与Reason-Code-v1.0.md) | FULL_READ：L1–2070 | STR-059–067；COM-011/029；补足 STR-017/019/050 | 15F、交易／退出细则及全局关联 |
+| [14F](../../../V1.0/QSP-14F-Strategy-Management与Signal-Decision-Workbench-v1.0.md) | 已全文读取，本组未重复计数 | COM-025–031；COM-018/020/022/023 补充共用操作 | 晋升 §139–179/211–214/320–327 等需 evolution 核对；权限按 DIR-001 排除；其他安全、交互与验收共性仍待全局归位 |
 
 04C 分段 L1–1152、L1153–2250；04E 分段 L1–1050、L1051–2070。无截断，仅过滤格式行。本轮累计 30/99 份正文有读取记录：13 份全文，17 份部分；69 份未读。
 
@@ -420,7 +420,7 @@ market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已提交、推送�
 
 ### strategy 旧实施材料对照与续接
 
-[15F](../V1.0/QSP-15F-M3-Deterministic-Strategy-Runtime-Execution-Spec-v1.0.md) FULL_READ：L1–7662，分段 L1–1500、L1501–3000、L3001–4500、L4501–6000、L6001–6999、L7000–7662，均未截断，仅省格式行。本轮累计 31/99 份正文有记录：14 份全文，17 份部分；68 份未读。历史部分计数保留为当时检查点事实，当前覆盖以此及 STATE 为准。
+[15F](../../../V1.0/QSP-15F-M3-Deterministic-Strategy-Runtime-Execution-Spec-v1.0.md) FULL_READ：L1–7662，分段 L1–1500、L1501–3000、L3001–4500、L4501–6000、L6001–6999、L7000–7662，均未截断，仅省格式行。本轮累计 31/99 份正文有记录：14 份全文，17 份部分；68 份未读。历史部分计数保留为当时检查点事实，当前覆盖以此及 STATE 为准。
 
 | 15F 原文范围 | 对应位置与性质 |
 | --- | --- |
@@ -443,8 +443,8 @@ market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已提交、推送�
 
 | 原文 | 本轮正文读取 | 提取位置 | 未完成关联 |
 | --- | --- | --- | --- |
-| [05A](../V1.0/QSP-05A-Portfolio与资金模型-v1.0.md) | FULL_READ：L1–2192；本次补读 L221–1250、L1251–2192 | POR-001–010；资金隔离、分配、预留、快照、对账边界 | 精确盈亏、交易准入、UI 与全局关联 |
-| [05B](../V1.0/QSP-05B-独立Position生命周期-v1.0.md) | FULL_READ：L1–2477；分段 L1–1250、L1251–2477 | POR-011–022；STR-010/016 旧版本持续管理与上下文关联 | 05F、14D、15G、交易／账户和全局关联 |
+| [05A](../../../V1.0/QSP-05A-Portfolio与资金模型-v1.0.md) | FULL_READ：L1–2192；本次补读 L221–1250、L1251–2192 | POR-001–010；资金隔离、分配、预留、快照、对账边界 | 精确盈亏、交易准入、UI 与全局关联 |
+| [05B](../../../V1.0/QSP-05B-独立Position生命周期-v1.0.md) | FULL_READ：L1–2477；分段 L1–1250、L1251–2477 | POR-011–022；STR-010/016 旧版本持续管理与上下文关联 | 05F、14D、15G、交易／账户和全局关联 |
 
 正文输出仅省空行、围栏和分隔线，无截断；05A L29–220 为新模块归属／资金身份关联必要复核，不重复计数。恢复时一次合并工作稿与标题扫描输出截断，所需入口和工作稿已通过独立回显核实；标题扫描不计正文覆盖。本轮累计 32/99 份正文有记录：16 份全文、16 份部分、67 份未读。
 
@@ -458,8 +458,8 @@ market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已提交、推送�
 
 | 原文 | 本轮正文已读区间 | 功能提取／核验 | 剩余关联 |
 | --- | --- | --- | --- |
-| [05F](../V1.0/QSP-05F-PnL与Profit-Exit-v1.0.md) | FULL_READ：L1–3047，分段 L1–1070、L1071–2120、L2121–3047 | POR-023–027，补充 POR-003/007/013–015/021；STR-069–076，补充 STR-004/020/064 | 05D 手续费、15G、各执行模式与全局关联 |
-| [14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) | PARTIAL：L1–1287；2731–2934；2995–3133；3364–3385；3767–3942；4403–4444；4534–4774；4996–5055；5366–5401；5463–5490；5640–5667；5833–5956；6441–6928 | COM-032–035；补充 COM-014/018/020/022/023；资金／仓位原文关联自检 | 最早未读 L1288；订单／成交／意图／执行请求、恢复、跨实体链路与安全交互专项仍未提取，不能仅凭验收条目宣称完成 |
+| [05F](../../../V1.0/QSP-05F-PnL与Profit-Exit-v1.0.md) | FULL_READ：L1–3047，分段 L1–1070、L1071–2120、L2121–3047 | POR-023–027，补充 POR-003/007/013–015/021；STR-069–076，补充 STR-004/020/064 | 05D 手续费、15G、各执行模式与全局关联 |
+| [14D](../../../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) | PARTIAL：L1–1287；2731–2934；2995–3133；3364–3385；3767–3942；4403–4444；4534–4774；4996–5055；5366–5401；5463–5490；5640–5667；5833–5956；6441–6928 | COM-032–035；补充 COM-014/018/020/022/023；资金／仓位原文关联自检 | 最早未读 L1288；订单／成交／意图／执行请求、恢复、跨实体链路与安全交互专项仍未提取，不能仅凭验收条目宣称完成 |
 
 以上原文输出未截断，仅省格式行。本轮累计 34/99 份正文有记录：17 份全文、17 份部分、65 份未读。05F §6–7/69–72 明确 portfolio 统一经济计算，strategy ExitPolicy 组合估值与信号，交易模块不另算一套；三种正式退出、五种未来策略线索各保留讨论定位，未批准采纳。05F §84–88 已正式替代 05A 利用率候选分母，14D §20–22 一致；不是待用户裁决的原文矛盾。14D 的 TRAILING_PROFIT_PROTECTION 示例须适配 05F 正式 TRAILING_PROFIT，DUST 显示不等于新增状态。
 
@@ -471,7 +471,7 @@ market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已提交、推送�
 
 ### portfolio 的 15G 对照
 
-[15G](../V1.0/QSP-15G-M4-Portfolio-Trading-Core-Execution-Spec-v1.0.md) FULL_READ：L1–7270，分段 L1–1250、L1251–2500、L2501–3850、L3851–5155、L5156–6400、L6401–7270。输出未截断，仅省格式行。本轮累计 35/99 份正文有记录：18 份全文、17 份部分、64 份未读。
+[15G](../../../V1.0/QSP-15G-M4-Portfolio-Trading-Core-Execution-Spec-v1.0.md) FULL_READ：L1–7270，分段 L1–1250、L1251–2500、L2501–3850、L3851–5155、L5156–6400、L6401–7270。输出未截断，仅省格式行。本轮累计 35/99 份正文有记录：18 份全文、17 份部分、64 份未读。
 
 | 15G 范围 | 本次对应与限制 |
 | --- | --- |
@@ -490,7 +490,7 @@ market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已提交、推送�
 
 ### trading 意图与准入组
 
-[05C](../V1.0/QSP-05C-Trade-Eligibility与Trading-Intent-v1.0.md) FULL_READ：L1–2361；本次从 L221–1550、L1551–2361 补读，并为归属／映射复核 L20–221，不重复计数。TRD-001–014 记录意图、准入、规则规范化、原子开平仓、拒绝不补买、稳定请求、通知与查询。[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 新增读取 L1838–2375（§111–157），对应 COM-036–038 的意图／执行请求观察和跨实体因果图／时间线；其余区间沿上表，无重复提取。两份新增正文回显未截断，仅省格式行。
+[05C](../../../V1.0/QSP-05C-Trade-Eligibility与Trading-Intent-v1.0.md) FULL_READ：L1–2361；本次从 L221–1550、L1551–2361 补读，并为归属／映射复核 L20–221，不重复计数。TRD-001–014 记录意图、准入、规则规范化、原子开平仓、拒绝不补买、稳定请求、通知与查询。[14D](../../../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 新增读取 L1838–2375（§111–157），对应 COM-036–038 的意图／执行请求观察和跨实体因果图／时间线；其余区间沿上表，无重复提取。两份新增正文回显未截断，仅省格式行。
 
 15G §91–130/231–249 对照 TRD-001–014，§131–204 的订单／Fill／Fee 已读但仍待 05D 核对后提取。05C 不因资金恢复自动补买被拒绝的旧 BUY，退出恢复不重造 StrategyDecision；Live 默认关闭与非 Live 隔离、退化退出的可信条件分别保留。05C 的 kill switch 未来线索须与 10D 正文核对，未直接判为当前延期；其允许补偿的准入描述与 15G 同事务要求并列，未裁决实现。
 
@@ -502,7 +502,7 @@ market 检查点 `4e321aae79ba3521b3d758a3467eb7ee288994c1` 已提交、推送�
 
 ### trading 订单、成交、费用与精确续读
 
-[05D](../V1.0/QSP-05D-Order-Fill与手续费模型-v1.0.md) FULL_READ：L1–2468，分段 L1–1250、L1251–2468；对应 TRD-015–024 并补核 TRD-012/013 与 portfolio，15G 已读内容一起对照。[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 本次补读 L1288–1837、L2376–2730，对应 COM-039–042；均未截断，仅省格式行。
+[05D](../../../V1.0/QSP-05D-Order-Fill与手续费模型-v1.0.md) FULL_READ：L1–2468，分段 L1–1250、L1251–2468；对应 TRD-015–024 并补核 TRD-012/013 与 portfolio，15G 已读内容一起对照。[14D](../../../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 本次补读 L1288–1837、L2376–2730，对应 COM-039–042；均未截断，仅省格式行。
 
 **14D 累计实际覆盖**：L1–2934；L2995–3133；L3364–3385；L3767–3942；L4403–4444；L4534–4774；L4996–5055；L5366–5401；L5463–5490；L5640–5667；L5833–5956；L6441–6928。最早未读 L2935（§207 Order / Fill / Position Market Context）；其余间隙未读，不能因验收部分已看就宣称全文核验。
 
@@ -521,9 +521,9 @@ trading 准入检查点 `e0fa9e9e3d4f533d5a895121664aad6193808843` 已正常提�
 
 | 原文 | 本次正文读取 | 对应功能与限制 |
 | --- | --- | --- |
-| [05E](../V1.0/QSP-05E-Paper-Execution-v1.0.md) | FULL_READ：L1–2219，分段 L1–1100、L1101–2219；第二段合并标题扫描输出中间截断后补读 L2060–2125 | TRD-025–039；订单、资金、退出与幂等复用既有主编号；COM-043 |
-| [15H](../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) | FULL_READ：L1–5945；分段 L1–1557、L1558–3059、L3060–4542、L4543–5945，无截断 | TRD-025–039、COM-043；明确停止／含费预算、价格、模型与来源；共用金融链不重复造点 |
-| [14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) | 新增 L2935–2994、L3134–3363，无截断 | COM-015/038/043；§228–248 的 Live 安全／风险／恢复关联已读，完整归位仍待 10C/D/E |
+| [05E](../../../V1.0/QSP-05E-Paper-Execution-v1.0.md) | FULL_READ：L1–2219，分段 L1–1100、L1101–2219；第二段合并标题扫描输出中间截断后补读 L2060–2125 | TRD-025–039；订单、资金、退出与幂等复用既有主编号；COM-043 |
+| [15H](../../../V1.0/QSP-15H-M5-Paper-Trading-End-to-End-Execution-Spec-v1.0.md) | FULL_READ：L1–5945；分段 L1–1557、L1558–3059、L3060–4542、L4543–5945，无截断 | TRD-025–039、COM-043；明确停止／含费预算、价格、模型与来源；共用金融链不重复造点 |
+| [14D](../../../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) | 新增 L2935–2994、L3134–3363，无截断 | COM-015/038/043；§228–248 的 Live 安全／风险／恢复关联已读，完整归位仍待 10C/D/E |
 
 仅省空行、围栏和分隔线。14D 累计：L1–3385；L3767–3942；L4403–4444；L4534–4774；L4996–5055；L5366–5401；L5463–5490；L5640–5667；L5833–5956；L6441–6928，最早未读 L3386。累计 38/99 份正文有读取记录：22 全文、16 部分、61 未读；market 21、strategy 76、portfolio 27、trading 39、共性 43，共 206 点，全部只作定位，无新功能批准。
 
@@ -536,7 +536,7 @@ trading 准入检查点 `e0fa9e9e3d4f533d5a895121664aad6193808843` 已正常提�
 
 ### trading Live 下单、私有通道与订单恢复组
 
-[10C](../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) FULL_READ：L1–5864，分段 L1–1200、L1201–2500、L2501–3900、L3901–5864；末段合并输出截断后补读 L5180–5320，完整补齐实际缺口，其余仅省格式行。[10B](../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) 为 UNKNOWN 关联新增 L1707–1825，累计 L1–398；L1707–1825，其余未读。14D 未新增读取，最早未读仍 L3386。
+[10C](../../../V1.0/QSP-10C-Binance-Live-Execution与Order-Recovery-v1.0.md) FULL_READ：L1–5864，分段 L1–1200、L1201–2500、L2501–3900、L3901–5864；末段合并输出截断后补读 L5180–5320，完整补齐实际缺口，其余仅省格式行。[10B](../../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) 为 UNKNOWN 关联新增 L1707–1825，累计 L1–398；L1707–1825，其余未读。14D 未新增读取，最早未读仍 L3386。
 
 10C §1–269/364–374/378 的执行、恢复、时间／凭据／环境、诊断、资源约束已对应 TRD-040–048、COM-044–046 及补核 TRD-007/008/012/016–019/021–024、POR-004/012/013/020/023–026；重复资金／订单规则保留主编号。§270–363/375–377 的测试、任务、验收与报告作已有能力的证据，不执行原命令、不声称测试通过。10C 明确 MARKET 数量政策、一次自动 placement、确认查无仍不自动补单；私有事件先持久且旧事件携带新 Fill 仍应用。10B §94–100 仅补核有界确认／孤儿订单不自动认领，不代表完整账户模块提取。
 
@@ -551,9 +551,9 @@ trading 准入检查点 `e0fa9e9e3d4f533d5a895121664aad6193808843` 已正常提�
 
 ### Live 运行控制与交易工作台余文核对
 
-[10D](../V1.0/QSP-10D-Live-Operations与Kill-Switch-v1.0.md) FULL_READ：L1–5113，分段 L1–1400、L1401–2750、L2751–4050、L4051–5113，无截断。TRD-049–058 提取基础控制、按动作最严格限制、分级紧急停止、自动 trip、事故、显式恢复、维护、启动／故障屏障及受管订单取消计划；个人操作记录与运行观察 COM-047/048，COM-003/031 关联多人排除和 AI 建议边界。
+[10D](../../../V1.0/QSP-10D-Live-Operations与Kill-Switch-v1.0.md) FULL_READ：L1–5113，分段 L1–1400、L1401–2750、L2751–4050、L4051–5113，无截断。TRD-049–058 提取基础控制、按动作最严格限制、分级紧急停止、自动 trip、事故、显式恢复、维护、启动／故障屏障及受管订单取消计划；个人操作记录与运行观察 COM-047/048，COM-003/031 关联多人排除和 AI 建议边界。
 
-[14D](../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 已补齐 FULL_READ：L1–6928；本次只补 L3386–3766、L3943–4402、L4445–4533、L4775–4995、L5056–5365、L5402–5462、L5491–5639、L5668–5832、L5957–6440，均无截断，仅省格式行。结合既有覆盖，交易 UI 主记录 COM-032–043；共用命令、原行情定位、筛选、精度／时间、同步、可访问性、上下文与隐私补核 COM-002/015/018–024/038/039/045/048。10C/D 已补证恢复／取消正式能力；风险／账户／完整性／Job 的语义尚需 10E/10B/12O/12H，不把 FULL_READ 当所有关联已核验。
+[14D](../../../V1.0/QSP-14D-Trading-Operations与Order-Position-Workbench-v1.0.md) 已补齐 FULL_READ：L1–6928；本次只补 L3386–3766、L3943–4402、L4445–4533、L4775–4995、L5056–5365、L5402–5462、L5491–5639、L5668–5832、L5957–6440，均无截断，仅省格式行。结合既有覆盖，交易 UI 主记录 COM-032–043；共用命令、原行情定位、筛选、精度／时间、同步、可访问性、上下文与隐私补核 COM-002/015/018–024/038/039/045/048。10C/D 已补证恢复／取消正式能力；风险／账户／完整性／Job 的语义尚需 10E/10B/12O/12H，不把 FULL_READ 当所有关联已核验。
 
 10D §1–236/327–334/338 对应上述能力及既有 trading／common；§148–153 的 VIEWER/LIVE_OPERATOR/LIVE_ADMIN 按 DIR-001 排除，未连带删除原因、可信来源、密钥保护、个人确认与审计。§237–326/335–337 的测试、任务、验收和报告仅作对应支撑，未执行。14D §1–456 的业务观察与操作对应已有主编号，§457–525 的测试、需求、实施、报告、验收按同组对照，不新增管理文件／私有方法功能。14D 的孤儿／外部活动不自动归当前 Champion、未知 HTTP 结果不重发新键均已补记。10D §179–181 将 PnL 风控留给专项，下一份 10E 必须查，不能据此裁决取消。
 
@@ -568,7 +568,7 @@ trading 准入检查点 `e0fa9e9e3d4f533d5a895121664aad6193808843` 已正常提�
 
 本次接续已核验实际仓库、origin fetch/push、docs/replan 分支、工作区／暂存区、worktree 与 Git 进行中操作；本地 HEAD、跟踪引用和实际远端均为 `79982e6b3be3cc6af7c72d0e98f5dc4b19a37460`，main 为 `65506f5076deb305ad99a45ed2850a44007681ea`。工作区和暂存区干净，未发现未知提交或并发改动。按入口／STATE／GOV-004／DIR-001 与本台账续接 10E L1；仅记录此次实际核对，不新增另一种恢复场景的实测结论，原文来源 SHA 不变。
 
-[10E](../V1.0/QSP-10E-Live-Risk-Limits与Capital-Protection-v1.0.md) FULL_READ：L1–6136，分段 L1–1350、L1351–2750、L2751–4200、L4201–6136；末段输出截断后补读 L5480–5565。格式过滤中单独的公式减号 L1628 已另行回显核实，并收紧后续过滤为只省三字符以上分隔线，未省略公式语义。正文全部补齐，不以标题计覆盖。
+[10E](../../../V1.0/QSP-10E-Live-Risk-Limits与Capital-Protection-v1.0.md) FULL_READ：L1–6136，分段 L1–1350、L1351–2750、L2751–4200、L4201–6136；末段输出截断后补读 L5480–5565。格式过滤中单独的公式减号 L1628 已另行回显核实，并收紧后续过滤为只省三字符以上分隔线，未省略公式语义。正文全部补齐，不以标题计覆盖。
 
 POR-028–040 提取政策草稿／版本、变更激活、整体与品种风险、日活动、风险预留／跨日恢复、日损失、HWM 回撤、可选未实现亏损、快照解释、预警与硬超限保护；COM-049/050 为风险观察和政策预览审阅。TRD-003/004/006/009/042/054/056 补充风险步骤、独立守卫、原子预留、发送前当前政策、启动与 ReArm 关联，已有资金／仓位／订单／退出／运行状态机不另造编号。10E §245–246 原推荐归属 portfolio＋trading，与地图一致，不批准新架构。
 
@@ -583,7 +583,7 @@ POR-028–040 提取政策草稿／版本、变更激活、整体与品种风险
 
 ### account 账户事实、对账与实盘就绪组
 
-[10B](../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) 补齐 FULL_READ：L1–5997；新增分段 L399–1706、L1826–3200、L3201–4450、L4451–5300、L5301–5997，均无截断，仅省空行／围栏／分隔线。为首次建立 account 主稿及核对 UNKNOWN 与 10C 的恢复关系，必要复查 L1–398、L1707–1825，不重复增加覆盖。
+[10B](../../../V1.0/QSP-10B-Live-Readiness与Account-Reconciliation-v1.0.md) 补齐 FULL_READ：L1–5997；新增分段 L399–1706、L1826–3200、L3201–4450、L4451–5300、L5301–5997，均无截断，仅省空行／围栏／分隔线。为首次建立 account 主稿及核对 UNKNOWN 与 10C 的恢复关系，必要复查 L1–398、L1707–1825，不重复增加覆盖。
 
 ACC-001–013 提取真实账户绑定、不可变快照、连接／新鲜度／交易所许可、启用基线、有界对账运行与证据、增量游标、真实事实修复、受管资产覆盖、外部活动、只读查询通道、按动作就绪及启用预检；COM-051/052 为账户／对账观察，COM-048 补预检证据。已建 TRD-006/022/049/056 与 portfolio 补核，订单／Fill／Fee／资金／控制不重复建点。
 
@@ -600,7 +600,7 @@ ACC-001–013 提取真实账户绑定、不可变快照、连接／新鲜度／
 
 ### 15M 身份、凭据、账户、控制与时钟功能组（部分）
 
-[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) **PARTIAL：L1–2910**。本次分段 L1–1500、L1501–2300、L2301–2690、L2691–2910，均无截断；只省格式行。为确定组边界另看 L2690–2725，不增加覆盖；§168 及后续标题扫描不计正文，L2911–6746 仍未读。没有完成全份旧实施、测试／验收关联。
+[15M](../../../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) **PARTIAL：L1–2910**。本次分段 L1–1500、L1501–2300、L2301–2690、L2691–2910，均无截断；只省格式行。为确定组边界另看 L2690–2725，不增加覆盖；§168 及后续标题扫描不计正文，L2911–6746 仍未读。没有完成全份旧实施、测试／验收关联。
 
 | 已读范围 | 本次提取／对应 | 限制与剩余 |
 | --- | --- | --- |
@@ -623,7 +623,7 @@ ACC-001–013 提取真实账户绑定、不可变快照、连接／新鲜度／
 
 本次接续核验实际仓库／origin、docs/replan、工作区／暂存区、worktree、Git 操作状态，本地 HEAD／跟踪引用／实际远端均为 `c48fc1a7f155f86d2f5a1a57df31495f19d22779`；main 仍为 `65506f5076deb305ad99a45ed2850a44007681ea`。无未知改动、未知提交或并发写入迹象。仅记录本次实际核对，不扩大其他恢复场景；固定原文来源仍为 `2d9cdddbf2862c9e9557e5ea0b20d79244a7fab7`。
 
-[15M](../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) 补齐 **FULL_READ：L1–6746**。新增 L2911–4300、L4301–5535、L5536–6100、L6101–6746；第二段输出中部截断，已补读 L5036–5099。末段联合输出只截断其后的共性稿内容，原文至 L6746 完整可见；只省空行／围栏／三字符以上分隔线，公式单独减号保留。为规则语义复核再次读 §209–230、§315，不重复计覆盖。
+[15M](../../../V1.0/QSP-15M-M10-Live-Safety-Foundation-Execution-Spec-v1.0.md) 补齐 **FULL_READ：L1–6746**。新增 L2911–4300、L4301–5535、L5536–6100、L6101–6746；第二段输出中部截断，已补读 L5036–5099。末段联合输出只截断其后的共性稿内容，原文至 L6746 完整可见；只省空行／围栏／三字符以上分隔线，公式单独减号保留。为规则语义复核再次读 §209–230、§315，不重复计覆盖。
 
 | 新读范围 | 提取／对应 | 限制与后续 |
 | --- | --- | --- |
@@ -643,7 +643,7 @@ ACC-001–013 提取真实账户绑定、不可变快照、连接／新鲜度／
 
 ### 15N 受控实盘执行、恢复与测试网证据组
 
-[15N](../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) **FULL_READ：L1–6761**；分段 L1–1000、L1001–2300、L2301–3600、L3601–4900、L4901–6000、L6001–6761，均完整无截断，只省格式行。来源仍为 BASE_SHA，不用本次恢复 HEAD。
+[15N](../../../V1.0/QSP-15N-M11-Controlled-Live-Execution-Spec-v1.0.md) **FULL_READ：L1–6761**；分段 L1–1000、L1001–2300、L2301–3600、L3601–4900、L4901–6000、L6001–6761，均完整无截断，只省格式行。来源仍为 BASE_SHA，不用本次恢复 HEAD。
 
 | 范围 | 本轮对应 | 说明 |
 | --- | --- | --- |
@@ -665,7 +665,7 @@ ACC-001–013 提取真实账户绑定、不可变快照、连接／新鲜度／
 
 ### 14B 跨模块总览与待处理事项组
 
-[14B](../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) **FULL_READ：L1–6477**。分段 L1–1250、L1251–2700、L2701–4000、L4001–5200、L5201–6477 均完整无截断，只省格式行。因总览枚举关联，必要复查已读 04C L580–605、04E L130–213 及 DecisionType L271–280 的定位命中，不增加新正文覆盖；没有重读已完成模块全文。
+[14B](../../../V1.0/QSP-14B-Operator-Dashboard与Global-System-Status-v1.0.md) **FULL_READ：L1–6477**。分段 L1–1250、L1251–2700、L2701–4000、L4001–5200、L5201–6477 均完整无截断，只省格式行。因总览枚举关联，必要复查已读 04C L580–605、04E L130–213 及 DecisionType L271–280 的定位命中，不增加新正文覆盖；没有重读已完成模块全文。
 
 COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事项导航；首页中的各业务摘要不重新建一套资金／订单／风险／对账／控制功能。共用同步、局部失败、精确值、可访问性、状态解释、信号／决定、资金及可选趋势、运行观察、会话失效和敏感内容保护归 COM-018/019/022–024/028–029/032/035/048/053/057。功能点仅定位讨论，没有采用决定。
 
@@ -691,7 +691,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 本次新会话恢复实际核验仓库／origin、docs/replan、工作区／暂存区、worktree 与 Git 操作状态：本地 HEAD／跟踪引用／实际远端均为 `97dbc988fd0140c282f6b6633adb9d26f4eaaa31`，main 仍为 `65506f5076deb305ad99a45ed2850a44007681ea`。现场干净，无未知提交、分叉或并发写入迹象。仅记录本次恢复核对，未验证所有恢复场景；原文来源保持 BASE_SHA。
 
-[14I](../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) **FULL_READ：L1–4626**，分段 L1–1450、L1451–2700、L2701–4626 均无原文截断；只省空行／围栏／三字符以上分隔线，保留单独数学减号。COM-065–079 新增 15 个讨论定位点；字段、DTO、队列／状态枚举、端点与重复交互未逐个拆号。
+[14I](../../../V1.0/QSP-14I-Operations-Observability与Incident-Job-Console-v1.0.md) **FULL_READ：L1–4626**，分段 L1–1450、L1451–2700、L2701–4626 均无原文截断；只省空行／围栏／三字符以上分隔线，保留单独数学减号。COM-065–079 新增 15 个讨论定位点；字段、DTO、队列／状态枚举、端点与重复交互未逐个拆号。
 
 | 范围 | 对应 | 限制／关联 |
 | --- | --- | --- |
@@ -712,7 +712,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### 12D 可靠性目标、告警与事故正式能力组
 
-[12D](../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) **FULL_READ：L1–3808**；分段 L1–1550、L1551–2800、L2801–3808 均无截断，仅省格式行。为状态差异必要复查 10D §42–46 的 L831–885，旧已读覆盖不重复累计；没有机械重读整份交易文档。固定来源仍为 BASE_SHA。
+[12D](../../../V1.0/QSP-12D-Observability-SLO与Incident-Response-v1.0.md) **FULL_READ：L1–3808**；分段 L1–1550、L1551–2800、L2801–3808 均无截断，仅省格式行。为状态差异必要复查 10D §42–46 的 L831–885，旧已读覆盖不重复累计；没有机械重读整份交易文档。固定来源仍为 BASE_SHA。
 
 | 范围 | 提取／对应 | 结论与未决 |
 | --- | --- | --- |
@@ -733,7 +733,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### 12H 持久任务、调度、资源准入与恢复组
 
-[12H](../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) **FULL_READ：L1–6292**；分段 L1–1550、L1551–3150、L3151–4800、L4801–6292 均无截断，仅省格式行。来源固定 BASE_SHA。新增 COM-085–093 共 9 点；任务 schema／字段／索引／方法／异常码／测试场景不逐个拆功能。
+[12H](../../../V1.0/QSP-12H-Scheduler-Job与Background-Worker-Governance-v1.0.md) **FULL_READ：L1–6292**；分段 L1–1550、L1551–3150、L3151–4800、L4801–6292 均无截断，仅省格式行。来源固定 BASE_SHA。新增 COM-085–093 共 9 点；任务 schema／字段／索引／方法／异常码／测试场景不逐个拆功能。
 
 | 范围 | 本轮对应 | 结论与缺口 |
 | --- | --- | --- |
@@ -755,7 +755,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### 12J 数据库性能、容量政策与缓存恢复组
 
-[12J](../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) **FULL_READ：L1–5884**；分段 L1–1550、L1551–3250、L3251–4550、L4551–5884 均无截断，仅省格式行；固定 BASE_SHA 来源。新增 COM-094–100 共 7 点，字段／SQL 参数／锁／索引实现／测试方法不逐个拆功能。
+[12J](../../../V1.0/QSP-12J-Database-Performance与Capacity-Planning-v1.0.md) **FULL_READ：L1–5884**；分段 L1–1550、L1551–3250、L3251–4550、L4551–5884 均无截断，仅省格式行；固定 BASE_SHA 来源。新增 COM-094–100 共 7 点，字段／SQL 参数／锁／索引实现／测试方法不逐个拆功能。
 
 | 范围 | 本轮对应 | 限制与未决 |
 | --- | --- | --- |
@@ -779,7 +779,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 本次新会话实际恢复核对：本地 HEAD、origin/docs/replan 与实际远端均为 `88f54a89c8d31f6cbb53d2392a0f2bfdbd3b9478`；仓库 `/home/pt-asky/ai/qsp`、origin fetch/push `git@github.com:ddqqbb/qsp.git`、分支符合预期，工作区／暂存区干净，无进行中 Git 操作或额外 worktree，main 仍为 `65506f5076deb305ad99a45ed2850a44007681ea`。未发现未知提交、分叉或并发改动；仅记录此次恢复，不扩大为其他场景验证。
 
-[12G](../V1.0/QSP-12G-System-Configuration与Feature-Flag-Governance-v1.0.md) **FULL_READ：L1–4689**；分段 L1–1550、L1551–3100、L3101–4689 均无截断，仅省格式行。必要复查 L3025–3105 的部署变更条件，不重复累计。固定原文来源仍 BASE_SHA；新增 COM-101–108 共 8 点，不按字段、目录键、DTO、校验器和测试方法拆号。
+[12G](../../../V1.0/QSP-12G-System-Configuration与Feature-Flag-Governance-v1.0.md) **FULL_READ：L1–4689**；分段 L1–1550、L1551–3100、L3101–4689 均无截断，仅省格式行。必要复查 L3025–3105 的部署变更条件，不重复累计。固定原文来源仍 BASE_SHA；新增 COM-101–108 共 8 点，不按字段、目录键、DTO、校验器和测试方法拆号。
 
 | 范围 | 本轮对应 | 限制与缺口 |
 | --- | --- | --- |
@@ -800,7 +800,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### 12E 发布、变更、迁移与部署回退组
 
-[12E](../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) **FULL_READ：L1–6050**；分段 L1–1600、L1601–3200、L3201–4700、L4701–6050 均无截断，仅省格式行。固定 BASE_SHA 来源。新增 COM-109–117 共 9 点；配置漂移／激活／目录迁移、数据库维护沿既有点补核，不按字段、步骤类型、锁或测试方法逐个拆号。
+[12E](../../../V1.0/QSP-12E-Release-Deployment与Change-Management-v1.0.md) **FULL_READ：L1–6050**；分段 L1–1600、L1601–3200、L3201–4700、L4701–6050 均无截断，仅省格式行。固定 BASE_SHA 来源。新增 COM-109–117 共 9 点；配置漂移／激活／目录迁移、数据库维护沿既有点补核，不按字段、步骤类型、锁或测试方法逐个拆号。
 
 | 范围 | 本轮对应 | 限制与缺口 |
 | --- | --- | --- |
@@ -822,7 +822,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### 12C 备份、隔离还原与灾后事实恢复组
 
-[12C](../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) **FULL_READ：L1–6683**；分段 L1–1650、L1651–3300、L3301–4950、L4951–6683 均无截断，仅省格式行。固定 BASE_SHA 来源。新增 COM-118–125 共 8 点、ACC-014／POR-041 各 1 点；重复订单恢复、身份、缓存／任务与审计补核旧点，不逐字段／状态／方法拆号。为核对不自动认领，必要复查 10B L1783–1900，旧覆盖不重复计数；既有模块稿首次批量输出截断后按目标点重读完整区间，未把截断部分当新覆盖。
+[12C](../../../V1.0/QSP-12C-Backup-Restore与Disaster-Recovery-v1.0.md) **FULL_READ：L1–6683**；分段 L1–1650、L1651–3300、L3301–4950、L4951–6683 均无截断，仅省格式行。固定 BASE_SHA 来源。新增 COM-118–125 共 8 点、ACC-014／POR-041 各 1 点；重复订单恢复、身份、缓存／任务与审计补核旧点，不逐字段／状态／方法拆号。为核对不自动认领，必要复查 10B L1783–1900，旧覆盖不重复计数；既有模块稿首次批量输出截断后按目标点重读完整区间，未把截断部分当新覆盖。
 
 | 范围 | 本轮对应 | 限制与缺口 |
 | --- | --- | --- |
@@ -848,7 +848,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 本次新会话实际恢复核对：仓库 `/home/pt-asky/ai/qsp`，origin fetch/push 均为 `git@github.com:ddqqbb/qsp.git`，分支 `docs/replan`；本地 HEAD、跟踪引用与实际远端均为 `d80223116f105651f6feda669cdaddc98bca3065`，工作区／暂存区干净，无进行中 Git 操作或额外 worktree，main 仍为 `65506f5076deb305ad99a45ed2850a44007681ea`。未发现未知提交、分叉或并发改动；只记此次结果，不扩大为其他恢复场景通过。
 
-[QSP-12F](../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) **FULL_READ：L1–6726**；分段 L1–1650、L1651–3300、L3301–5000、L5001–6726 无截断，仅省空行／围栏／分隔线。固定 BASE_SHA 来源；新增 COM-126–140 共 15 点，MKT-010 及既有审计／观测／发布／灾备补关联，未按字段、API、持久表和测试方法拆号。既有稿批量输出截断后，目标前言／COM-046/047 和正确的 MKT-010 正文已单独复查，未把截断部分当新读取。
+[QSP-12F](../../../V1.0/QSP-12F-Data-Retention-Archival与Privacy-Governance-v1.0.md) **FULL_READ：L1–6726**；分段 L1–1650、L1651–3300、L3301–5000、L5001–6726 无截断，仅省空行／围栏／分隔线。固定 BASE_SHA 来源；新增 COM-126–140 共 15 点，MKT-010 及既有审计／观测／发布／灾备补关联，未按字段、API、持久表和测试方法拆号。既有稿批量输出截断后，目标前言／COM-046/047 和正确的 MKT-010 正文已单独复查，未把截断部分当新读取。
 
 | 范围 | 本轮对应 | 限制与缺口 |
 | --- | --- | --- |
@@ -871,7 +871,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### 12O 运行数据完整性与受控修复组
 
-[12O](../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) **FULL_READ：L1–5846**；分段 L1–1550、L1551–3100、L3101–4600、L4601–5846 均无截断，仅省格式行。固定 BASE_SHA 来源。先对照 COM-059–061 和 POR-041 既有稿，主要补核旧点，新增 COM-141–143 共 3 点；原 FIN/TRD/RSK 等规则示例不作本树编号，未逐公式／字段／测试拆功能。
+[12O](../../../V1.0/QSP-12O-Operational-Data-Integrity与Consistency-Governance-v1.0.md) **FULL_READ：L1–5846**；分段 L1–1550、L1551–3100、L3101–4600、L4601–5846 均无截断，仅省格式行。固定 BASE_SHA 来源。先对照 COM-059–061 和 POR-041 既有稿，主要补核旧点，新增 COM-141–143 共 3 点；原 FIN/TRD/RSK 等规则示例不作本树编号，未逐公式／字段／测试拆功能。
 
 | 范围 | 本轮对应 | 限制与缺口 |
 | --- | --- | --- |
@@ -893,7 +893,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### 14L 完整性、备份、灾备与生命周期综合界面组
 
-[14L](../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) **FULL_READ：L1–5631**；分段 L1–1500、L1501–3000、L3001–4500、L4501–5631 均无截断，仅省格式行。固定 BASE_SHA 来源。主要补核既有 COM-059–061/118–143 与共用交互，不为每页／字段／DTO／状态／测试建号；新增 COM-144–146 共 3 点，明确只由界面稿提出、后端契约尚缺。为核对差异，必要复查 12C L3106–3167、L3749–3810，12F L1477–1508、L2118–2131；12O accepted exception 与 12C 独立 DR Plan/Run 仅在已读全文中检索定位，不重复累计原文覆盖。
+[14L](../../../V1.0/QSP-14L-Data-Integrity-Backup-DR与Lifecycle-Governance-Console-v1.0.md) **FULL_READ：L1–5631**；分段 L1–1500、L1501–3000、L3001–4500、L4501–5631 均无截断，仅省格式行。固定 BASE_SHA 来源。主要补核既有 COM-059–061/118–143 与共用交互，不为每页／字段／DTO／状态／测试建号；新增 COM-144–146 共 3 点，明确只由界面稿提出、后端契约尚缺。为核对差异，必要复查 12C L3106–3167、L3749–3810，12F L1477–1508、L2118–2131；12O accepted exception 与 12C 独立 DR Plan/Run 仅在已读全文中检索定位，不重复累计原文覆盖。
 
 | 范围 | 本轮对应 | 限制与缺口 |
 | --- | --- | --- |
@@ -918,7 +918,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 本次持续执行目标起点实际核验：仓库 `/home/pt-asky/ai/qsp`，origin fetch/push 均为 `git@github.com:ddqqbb/qsp.git`，分支 `docs/replan`；本地、跟踪引用和实际远端均为 `3faef1aeaf8997ab11717ef01bbfa1a6eac3f10c`。工作区／暂存区干净，无 Git 进行中操作或额外 worktree，main 仍 `65506f5076deb305ad99a45ed2850a44007681ea`；未发现未知提交或并发变化。不把此核对扩写为其他恢复场景实测。用户本次明确持续完成目标，普通检查点后直接继续；无需重新初始化或普通授权，不新增续跑脚本、并行任务或自动化平台。
 
-[06A](../V1.0/QSP-06A-Historical-Dataset与Replay-Clock-v1.0.md) **FULL_READ：L1–2645**；本次新读 L241–1450、L1451–2645，均无截断，仅省格式行。为建立首组功能而必要复查原顶层地图 L1–240 的职责／范围／身份语义，不重复累计覆盖。固定 BASE_SHA 来源。新建有实质内容的 backtest 模块稿 BKT-001–011，共 11 点；已有 5 模块未重建。
+[06A](../../../V1.0/QSP-06A-Historical-Dataset与Replay-Clock-v1.0.md) **FULL_READ：L1–2645**；本次新读 L241–1450、L1451–2645，均无截断，仅省格式行。为建立首组功能而必要复查原顶层地图 L1–240 的职责／范围／身份语义，不重复累计覆盖。固定 BASE_SHA 来源。新建有实质内容的 backtest 模块稿 BKT-001–011，共 11 点；已有 5 模块未重建。
 
 | 范围 | 本轮对应 | 限制与缺口 |
 | --- | --- | --- |
@@ -939,7 +939,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### backtest 06B 执行模拟组
 
-[06B](../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) **FULL_READ：L1–2267**；本次分 L1–1150、L1151–2267 读取，无截断，仅省空行／围栏／分隔。来源仍固定 BASE_SHA；必要对照既有 Paper 模拟功能块，避免逐模式复制公共规则。
+[06B](../../../V1.0/QSP-06B-Backtest-Execution-Simulator-v1.0.md) **FULL_READ：L1–2267**；本次分 L1–1150、L1151–2267 读取，无截断，仅省空行／围栏／分隔。来源仍固定 BASE_SHA；必要对照既有 Paper 模拟功能块，避免逐模式复制公共规则。
 
 | 范围 | 对应 | 覆盖说明 |
 | --- | --- | --- |
@@ -959,7 +959,7 @@ COM-063 提取只读跨模块总览与来源时效，COM-064 提取待处理事�
 
 ### backtest 06C 运行、重跑与完成核验组
 
-[06C](../V1.0/QSP-06C-Backtest-Runner与Determinism-v1.0.md) **FULL_READ：L1–3102**；分 L1–1550、L1551–3102 阅读，无截断，仅省格式行。来源固定 BASE_SHA。新增 BKT-014–023，并回填已核 06A/B 关联、TRD-030 和 COM-093；未另建同义任务恢复规则。
+[06C](../../../V1.0/QSP-06C-Backtest-Runner与Determinism-v1.0.md) **FULL_READ：L1–3102**；分 L1–1550、L1551–3102 阅读，无截断，仅省格式行。来源固定 BASE_SHA。新增 BKT-014–023，并回填已核 06A/B 关联、TRD-030 和 COM-093；未另建同义任务恢复规则。
 
 | 范围 | 对应 | 限制 |
 | --- | --- | --- |
@@ -982,7 +982,7 @@ backtest 23 点，累计 380 点；56/99 份已有正文覆盖：43 全文、13 
 
 ### backtest 06D 指标、评价与报告组
 
-[06D](../V1.0/QSP-06D-Backtest-Metrics与Evaluator-v1.0.md) **FULL_READ：L1–2803**；本次 L1–1400、L1401–2803 阅读，无截断，仅省格式行。固定 BASE_SHA 来源。新增 BKT-024–034，不按每个指标字段拆点；正式计算、完整交易统计、持仓时长、权益回撤、资金占用／无资金时长、评价定义／结果、比较和报告分别可讨论。
+[06D](../../../V1.0/QSP-06D-Backtest-Metrics与Evaluator-v1.0.md) **FULL_READ：L1–2803**；本次 L1–1400、L1401–2803 阅读，无截断，仅省格式行。固定 BASE_SHA 来源。新增 BKT-024–034，不按每个指标字段拆点；正式计算、完整交易统计、持仓时长、权益回撤、资金占用／无资金时长、评价定义／结果、比较和报告分别可讨论。
 
 | 范围 | 对应 | 限制 |
 | --- | --- | --- |
@@ -1004,7 +1004,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### backtest 15I 旧实施与验收关联核对
 
-[15I](../V1.0/QSP-15I-M6-Historical-Replay与Backtest-Execution-Spec-v1.0.md) **FULL_READ：L1–6457**；L1–1400、L1401–2800、L2801–4200、L4201–5600、L5601–6457 分段阅读，无截断，仅省格式行。固定 BASE_SHA；旧 M6 工作安排、AGENTS／状态更新／文档生成／测试／命令均只作为来源，不执行、不覆盖当前 GOV-004 工作流。
+[15I](../../../V1.0/QSP-15I-M6-Historical-Replay与Backtest-Execution-Spec-v1.0.md) **FULL_READ：L1–6457**；L1–1400、L1401–2800、L2801–4200、L4201–5600、L5601–6457 分段阅读，无截断，仅省格式行。固定 BASE_SHA；旧 M6 工作安排、AGENTS／状态更新／文档生成／测试／命令均只作为来源，不执行、不覆盖当前 GOV-004 工作流。
 
 | 范围 | 功能对应 | 核对结果 |
 | --- | --- | --- |
@@ -1030,7 +1030,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 14G 研究工作台与 backtest 界面关联
 
-[14G](../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) **FULL_READ：L1–3568**；本次L1–1400、L1401–2800、L2801–3568分段读取，无截断，仅省格式行。固定 BASE_SHA。新增 COM-147–153，backtest原34点追加证据；07/08/09/10/11仍缺全文业务提取，界面覆盖不冒充模块完成。
+[14G](../../../V1.0/QSP-14G-Research-Workbench与Experiment-Validation-Console-v1.0.md) **FULL_READ：L1–3568**；本次L1–1400、L1401–2800、L2801–3568分段读取，无截断，仅省格式行。固定 BASE_SHA。新增 COM-147–153，backtest原34点追加证据；07/08/09/10/11仍缺全文业务提取，界面覆盖不冒充模块完成。
 
 | 范围 | 对应 | 未决或边界 |
 | --- | --- | --- |
@@ -1052,7 +1052,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### experiment 07A 定义、参数空间与候选物化组
 
-[07A](../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) **FULL_READ：L1–3397**；本次L241–1700、L1701–3397续读并必要复核L1–240（定义范围／状态），正文无截断，仅省空行与格式行。固定BASE_SHA。新建有实质内容的experiment稿 EXP-001–012，保留STR-013与COM-148的主记录并补关联，无编号重建。
+[07A](../../../V1.0/QSP-07A-Experiment领域模型与Parameter-Space-v1.0.md) **FULL_READ：L1–3397**；本次L241–1700、L1701–3397续读并必要复核L1–240（定义范围／状态），正文无截断，仅省空行与格式行。固定BASE_SHA。新建有实质内容的experiment稿 EXP-001–012，保留STR-013与COM-148的主记录并补关联，无编号重建。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1073,7 +1073,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### experiment 07B 运行、评价与恢复组
 
-[07B](../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) **FULL_READ：L1–2853**；本次L1–1450、L1451–2853无截断，省空行／围栏／分隔线。固定BASE_SHA。新增EXP-013–019，补EXP-001/002/008/009/011及COM-148，不重建Backtest或评价器算法。
+[07B](../../../V1.0/QSP-07B-Experiment-Runner与Candidate-Evaluation-v1.0.md) **FULL_READ：L1–2853**；本次L1–1450、L1451–2853无截断，省空行／围栏／分隔线。固定BASE_SHA。新增EXP-013–019，补EXP-001/002/008/009/011及COM-148，不重建Backtest或评价器算法。
 
 | 范围 | 对应 | 证据与边界 |
 | --- | --- | --- |
@@ -1093,7 +1093,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### experiment 08A 滚动窗口、就绪与时间隔离组
 
-[08A](../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) **FULL_READ：L1–3749**；本次L1–1500（含必要复核L1–240）、L1501–2850、L2851–3749分段无截断，省格式行。固定BASE_SHA。新增EXP-020–028，EXP-006/011及COM-149补证据；Walk-Forward仍属experiment，不新增第12模块。
+[08A](../../../V1.0/QSP-08A-Walk-Forward领域模型与Window-Plan-v1.0.md) **FULL_READ：L1–3749**；本次L1–1500（含必要复核L1–240）、L1501–2850、L2851–3749分段无截断，省格式行。固定BASE_SHA。新增EXP-020–028，EXP-006/011及COM-149补证据；Walk-Forward仍属experiment，不新增第12模块。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1114,7 +1114,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### experiment 08B 滚动执行、准入与窗口选择组
 
-[08B](../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) **FULL_READ：L1–3636**；本次L1–1350、L1351–2700、L2701–3636分段无截断，省格式行。固定BASE_SHA。新增EXP-029–034，取消／恢复／查询／隔离沿EXP-018/019/011/023/024补证据，不复制共用规则，COM-149补界面。
+[08B](../../../V1.0/QSP-08B-Walk-Forward-Runner与Phase-Execution-v1.0.md) **FULL_READ：L1–3636**；本次L1–1350、L1351–2700、L2701–3636分段无截断，省格式行。固定BASE_SHA。新增EXP-029–034，取消／恢复／查询／隔离沿EXP-018/019/011/023/024补证据，不复制共用规则，COM-149补界面。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1137,7 +1137,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### experiment 08C 样本外聚合、稳定性与稳健性评价组
 
-[08C](../V1.0/QSP-08C-Walk-Forward-OOS聚合与Robustness-Evaluation-v1.0.md) **FULL_READ：L1–5180**；本次L1–1400、L1401–2800、L2801–4100、L4101–5180分段无截断，省格式行。固定BASE_SHA。新增EXP-035–047、补EXP-011及COM-149；所有具体指标归入有意义功能组，未逐字段编号。
+[08C](../../../V1.0/QSP-08C-Walk-Forward-OOS聚合与Robustness-Evaluation-v1.0.md) **FULL_READ：L1–5180**；本次L1–1400、L1401–2800、L2801–4100、L4101–5180分段无截断，省格式行。固定BASE_SHA。新增EXP-035–047、补EXP-011及COM-149；所有具体指标归入有意义功能组，未逐字段编号。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1161,7 +1161,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### experiment 15J 旧实施与验收关联核对
 
-[15J](../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) **FULL_READ：L1–5893**；本次L1–1400、L1401–2800、L2801–4200、L4201–5400、L5401–5893分段无截断，省格式行。固定BASE_SHA，旧M7工作单／状态／AGENTS／报告／测试命令仅是来源，均未执行；未自称M7验收。全部对应已有EXP-001–047及共性／STR-013，无重复编号。
+[15J](../../../V1.0/QSP-15J-M7-Experiment-Walk-Forward-Execution-Spec-v1.0.md) **FULL_READ：L1–5893**；本次L1–1400、L1401–2800、L2801–4200、L4201–5400、L5401–5893分段无截断，省格式行。固定BASE_SHA，旧M7工作单／状态／AGENTS／报告／测试命令仅是来源，均未执行；未自称M7验收。全部对应已有EXP-001–047及共性／STR-013，无重复编号。
 
 | 范围 | 对应 | 核对结论 |
 | --- | --- | --- |
@@ -1187,7 +1187,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### shadow 09A 活动、公平观察与隔离模拟执行组
 
-[09A](../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) **FULL_READ：L1–6538**；本次L1–1400（含必要复核原L1–240）、L1401–2700、L2701–4000、L4001–5300、L5301–6538。末段回显截断处L6035–6073已以L6025–6078补齐；其余正文无截断，只省格式行。固定BASE_SHA，创建实质shadow稿SHD-001–014，已有模拟能力补TRD-028–033/036/038，不重编号。必要复查03C L426–450、03E L1317–1361以核对恢复边界，不重复计覆盖。
+[09A](../../../V1.0/QSP-09A-Shadow领域模型与Execution-v1.0.md) **FULL_READ：L1–6538**；本次L1–1400（含必要复核原L1–240）、L1401–2700、L2701–4000、L4001–5300、L5301–6538。末段回显截断处L6035–6073已以L6025–6078补齐；其余正文无截断，只省格式行。固定BASE_SHA，创建实质shadow稿SHD-001–014，已有模拟能力补TRD-028–033/036/038，不重编号。必要复查03C L426–450、03E L1317–1361以核对恢复边界，不重复计覆盖。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1212,7 +1212,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### shadow 09B 指标、充分性、评价及晋升证据边界组
 
-[09B](../V1.0/QSP-09B-Shadow-Metrics与Promotion-Evidence-v1.0.md) **FULL_READ：L1–4431**；本次L1–1400、L1401–2800、L2801–3650、L3651–4431无截断，省格式行。固定BASE_SHA。SHD-015–024新增10点，按原文推荐职责把通用证据包保存为有实质依据的evolution EVL-001，不把门槛／替换等未读功能标成已完成；COM-150和SHD-014补已有界面与查询。
+[09B](../../../V1.0/QSP-09B-Shadow-Metrics与Promotion-Evidence-v1.0.md) **FULL_READ：L1–4431**；本次L1–1400、L1401–2800、L2801–3650、L3651–4431无截断，省格式行。固定BASE_SHA。SHD-015–024新增10点，按原文推荐职责把通用证据包保存为有实质依据的evolution EVL-001，不把门槛／替换等未读功能标成已完成；COM-150和SHD-014补已有界面与查询。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1234,7 +1234,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### shadow 15K 旧实施与验收关联核对
 
-[15K](../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) **FULL_READ：L1–5641**；本次L1–1400、L1401–2800、L2801–4200、L4201–5000、L5001–5641无截断，省格式行。固定BASE_SHA。原M8工作批次／AGENTS／队列／文档／测试命令仅作来源，未执行，未自称M8验收。所有业务功能对应已有SHD-001–024、EVL-001及共享TRD/POR/STR/MKT/COM，无新编号。
+[15K](../../../V1.0/QSP-15K-M8-Shadow-Evaluation-Execution-Spec-v1.0.md) **FULL_READ：L1–5641**；本次L1–1400、L1401–2800、L2801–4200、L4201–5000、L5001–5641无截断，省格式行。固定BASE_SHA。原M8工作批次／AGENTS／队列／文档／测试命令仅作来源，未执行，未自称M8验收。所有业务功能对应已有SHD-001–024、EVL-001及共享TRD/POR/STR/MKT/COM，无新编号。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1258,7 +1258,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### evolution 10A 晋升门槛、个人确认与受控切换组
 
-[10A](../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) **FULL_READ：L1–5259**；本次L1–1400（含为定义边界必要复核原L1–290）、L1401–2800、L2801–4100、L4101–5259无截断，仅省格式行。固定BASE_SHA。新增EVL-002–011，既有EVL-001沿用；STR-007/008/009/010/050/052、TRD-004/009、POR-016与COM-026补主规则关联，不重复建立状态／资金／信号点。
+[10A](../../../V1.0/QSP-10A-Promotion-Gate与Champion生命周期-v1.0.md) **FULL_READ：L1–5259**；本次L1–1400（含为定义边界必要复核原L1–290）、L1401–2800、L2801–4100、L4101–5259无截断，仅省格式行。固定BASE_SHA。新增EVL-002–011，既有EVL-001沿用；STR-007/008/009/010/050/052、TRD-004/009、POR-016与COM-026补主规则关联，不重复建立状态／资金／信号点。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1281,7 +1281,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### evolution 15L 晋升治理执行关联组
 
-[15L](../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) **FULL_READ：L1–5223**。分段L1–1400、1401–2800、2801–4100、4101–5223；末段与模块稿合并输出发生截断，L4918–4993已补读，覆盖补齐。固定BASE_SHA。不新增编号，沿EVL-001–011及STR/TRD/POR/COM主点。
+[15L](../../../V1.0/QSP-15L-M9-Promotion-Governance-Execution-Spec-v1.0.md) **FULL_READ：L1–5223**。分段L1–1400、1401–2800、2801–4100、4101–5223；末段与模块稿合并输出发生截断，L4918–4993已补读，覆盖补齐。固定BASE_SHA。不新增编号，沿EVL-001–011及STR/TRD/POR/COM主点。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1304,7 +1304,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 14H AI研究与演化工作台组
 
-[14H](../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) **FULL_READ：L1–5087**，分L1–1300、1301–2700、2701–3950、3951–5087，输出无截断，仅省格式行。固定BASE_SHA。新增COM-154–165共12个界面功能，沿既有共性交互／自动化边界／晋升主点，不按字段、API或测试建号。
+[14H](../../../V1.0/QSP-14H-AI-Research与Evolution-Workbench-v1.0.md) **FULL_READ：L1–5087**，分L1–1300、1301–2700、2701–3950、3951–5087，输出无截断，仅省格式行。固定BASE_SHA。新增COM-154–165共12个界面功能，沿既有共性交互／自动化边界／晋升主点，不按字段、API或测试建号。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1329,7 +1329,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 11A 研究上下文、模型产物与研究记忆组
 
-[11A](../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) **FULL_READ：L1–4865**。本次L1–1300（L1–310为建新模块职责／边界必要复核）、1301–2600、2601–3800、3801–4865无截断，仅省格式行。固定BASE_SHA。新建ai AIR-001–010、research RSH-001–011；evolution补EVL-012（AI策略草稿），共新增22点，不按字段／表／测试拆号。
+[11A](../../../V1.0/QSP-11A-AI-Research-Context与Research-Memory-v1.0.md) **FULL_READ：L1–4865**。本次L1–1300（L1–310为建新模块职责／边界必要复核）、1301–2600、2601–3800、3801–4865无截断，仅省格式行。固定BASE_SHA。新建ai AIR-001–010、research RSH-001–011；evolution补EVL-012（AI策略草稿），共新增22点，不按字段／表／测试拆号。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1356,7 +1356,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 11B 确定性策略变更与草稿物化组
 
-[11B](../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) **FULL_READ：L1–5642**；本次L1–1400（含为候选职责／边界必要复核L1–140、265–320）、1401–2800、2801–4200、4201–5642无截断，仅省格式行。固定BASE_SHA。新增EVL-013–019共7点，EVL-012沿用并补物化／恢复，RSH-005/011、STR-011、EXP-001和COM-160/165补关联。不按操作字段／私有方法／测试另建号。
+[11B](../../../V1.0/QSP-11B-AI-Strategy-Proposal与Mutation-Engine-v1.0.md) **FULL_READ：L1–5642**；本次L1–1400（含为候选职责／边界必要复核L1–140、265–320）、1401–2800、2801–4200、4201–5642无截断，仅省格式行。固定BASE_SHA。新增EVL-013–019共7点，EVL-012沿用并补物化／恢复，RSH-005/011、STR-011、EXP-001和COM-160/165补关联。不按操作字段／私有方法／测试另建号。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1382,7 +1382,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 11C 候选验证与有界演化循环组
 
-[11C](../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) **FULL_READ：L1–6042**。本次L1–1450、1451–2900、2901–4400、4401–6042分段，末段工具汇总截断后已明确补读L5445–6042；此前已见L4401–5444。仅省格式行；原L29–110、290–390为候选冻结／状态定义必要关联复核。固定BASE_SHA。新增EVL-020–033共14点；冻结仍在STR-005、阶段引擎沿BKT/EXP/SHD，不按字段／私有方法／测试拆号。
+[11C](../../../V1.0/QSP-11C-AI-Candidate-Validation与Evolution-Loop-v1.0.md) **FULL_READ：L1–6042**。本次L1–1450、1451–2900、2901–4400、4401–6042分段，末段工具汇总截断后已明确补读L5445–6042；此前已见L4401–5444。仅省格式行；原L29–110、290–390为候选冻结／状态定义必要关联复核。固定BASE_SHA。新增EVL-020–033共14点；冻结仍在STR-005、阶段引擎沿BKT/EXP/SHD，不按字段／私有方法／测试拆号。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1410,7 +1410,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 11D 假设登记、证据评价与反事实研究组
 
-[11D](../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) **FULL_READ：L1–5561**。本次L1–1400、1401–2800、2801–4150、4151–5561无截断，仅省格式行；原L29–100、260–340作假设职责／origin必要复核。固定BASE_SHA。新增RSH-012–024共13点，已有RSH-002假设与RSH-004建议沿用。必要复查11B L793–910、1390–1505（formal operation／Signal约束），14H L1050–1190（重放显示），09A L2354–2388（同模型成本约束），均不算新文件覆盖。
+[11D](../../../V1.0/QSP-11D-AI-Hypothesis与Counterfactual-Research-v1.0.md) **FULL_READ：L1–5561**。本次L1–1400、1401–2800、2801–4150、4151–5561无截断，仅省格式行；原L29–100、260–340作假设职责／origin必要复核。固定BASE_SHA。新增RSH-012–024共13点，已有RSH-002假设与RSH-004建议沿用。必要复查11B L793–910、1390–1505（formal operation／Signal约束），14H L1050–1190（重放显示），09A L2354–2388（同模型成本约束），均不算新文件覆盖。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1437,7 +1437,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 11E 长期研究计划、能力边界与自动编排组
 
-[11E](../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) **FULL_READ：L1–6396**。本次L1–1450、1451–2900、2901–4400、4401–5450、5451–6396无截断，仅省格式行；原L29–90、275–345为职责／边界必要复核。另必要复查11A L2702–2904工具policy，确认只读范围与11E新增研究写／执行能力的差别。固定BASE_SHA。新增RSH-025–040及AIR-011共17点，不按字段／私有方法／测试拆号。
+[11E](../../../V1.0/QSP-11E-AI-Research-Orchestrator与Autonomous-Research-Boundary-v1.0.md) **FULL_READ：L1–6396**。本次L1–1450、1451–2900、2901–4400、4401–5450、5451–6396无截断，仅省格式行；原L29–90、275–345为职责／边界必要复核。另必要复查11A L2702–2904工具policy，确认只读范围与11E新增研究写／执行能力的差别。固定BASE_SHA。新增RSH-025–040及AIR-011共17点，不按字段／私有方法／测试拆号。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1468,7 +1468,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 15O AI／研究／演化实施关联组
 
-[15O](../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) **FULL_READ：L1–7479**。L1–1400已在11E提交期间读，随后L1401–2800、2801–4250、4251–5750、5751–7479；末段工具汇总截断于L6506–6696附近，已显式补读L6490–6708。仅省格式行，固定BASE_SHA。必要复查11B L793–910正式operations及15O L539–710职责／provider，不重复计覆盖。
+[15O](../../../V1.0/QSP-15O-M12-AI-Research与Evolution-Execution-Spec-v1.0.md) **FULL_READ：L1–7479**。L1–1400已在11E提交期间读，随后L1401–2800、2801–4250、4251–5750、5751–7479；末段工具汇总截断于L6506–6696附近，已显式补读L6490–6708。仅省格式行，固定BASE_SHA。必要复查11B L793–910正式operations及15O L539–710职责／provider，不重复计覆盖。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1494,7 +1494,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 10F 上线验收与分阶段启用组
 
-[10F](../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) **FULL_READ：L1–5702**。L1–1400、1401–2800、2801–4250、4251–5702无截断，仅省格式行；固定BASE_SHA。新增COM-167–176共10点，复用发布／配置／迁移／备份／恢复／风险／Guard／Champion主记录，不按单个check或测试再拆号。
+[10F](../../../V1.0/QSP-10F-Live-Launch-Checklist与Production-Acceptance-v1.0.md) **FULL_READ：L1–5702**。L1–1400、1401–2800、2801–4250、4251–5702无截断，仅省格式行；固定BASE_SHA。新增COM-167–176共10点，复用发布／配置／迁移／备份／恢复／风险／Guard／Champion主记录，不按单个check或测试再拆号。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1524,7 +1524,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 14E 风险／对账／Live安全界面关联组
 
-[14E](../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) **FULL_READ：L1–6263**。本次L1–1400、1401–2800、2801–4250、4251–5400、5401–6263无截断，仅省格式行；此前只有标题定位，不算已读。固定BASE_SHA，无新增编号，沿已有功能主记录补界面与关联，不将每个字段／event／测试拆点。
+[14E](../../../V1.0/QSP-14E-Risk-Reconciliation与Live-Safety-Operations-v1.0.md) **FULL_READ：L1–6263**。本次L1–1400、1401–2800、2801–4250、4251–5400、5401–6263无截断，仅省格式行；此前只有标题定位，不算已读。固定BASE_SHA，无新增编号，沿已有功能主记录补界面与关联，不将每个字段／event／测试拆点。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1551,7 +1551,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 12P 当前就绪审查与个人上线治理组
 
-[12P](../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) **FULL_READ：L1–6948**。本次分L1–1400、1401–2800、2801–4250、4251–5600、5601–6948读取，无截断，仅省格式行；固定BASE_SHA。新增COM-177–185九点，已有观察／中止／阶段限额等沿主记录补核，旧实施／测试命令只作来源。
+[12P](../../../V1.0/QSP-12P-Production-Readiness-Review与Go-Live-Governance-v1.0.md) **FULL_READ：L1–6948**。本次分L1–1400、1401–2800、2801–4250、4251–5600、5601–6948读取，无截断，仅省格式行；固定BASE_SHA。新增COM-177–185九点，已有观察／中止／阶段限额等沿主记录补核，旧实施／测试命令只作来源。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1583,7 +1583,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 14J 发布、部署、配置与上线操作界面组
 
-[14J](../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) **FULL_READ：L1–5123**。本次L1–1400、1401–2800、2801–4100、4101–5123无截断，仅省格式行；固定BASE_SHA。必要复查12E L634–748、1800–1855正式candidate／release／deployment状态，不重新计覆盖。无新增功能编号，原开发／测试／文档生成命令未执行。
+[14J](../../../V1.0/QSP-14J-Release-Deployment与Configuration-Governance-Console-v1.0.md) **FULL_READ：L1–5123**。本次L1–1400、1401–2800、2801–4100、4101–5123无截断，仅省格式行；固定BASE_SHA。必要复查12E L634–748、1800–1855正式candidate／release／deployment状态，不重新计覆盖。无新增功能编号，原开发／测试／文档生成命令未执行。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1608,7 +1608,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 12A 个人可信入口、执行来源与审计边界组
 
-[12A](../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) **FULL_READ：L1–5329**。本次L1–1400、1401–2800、2801–4200、4201–5329无截断，仅省格式行；固定BASE_SHA。无新增编号；原角色目录／权限清单／bootstrap不按字段新增产品能力，旧开发／测试命令未执行。
+[12A](../../../V1.0/QSP-12A-Identity-RBAC与Audit-Actor-v1.0.md) **FULL_READ：L1–5329**。本次L1–1400、1401–2800、2801–4200、4201–5329无截断，仅省格式行；固定BASE_SHA。无新增编号；原角色目录／权限清单／bootstrap不按字段新增产品能力，旧开发／测试命令未执行。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1635,7 +1635,7 @@ backtest 34 点，累计 391 点；57/99 份已有正文覆盖：44 全文、13 
 
 ### 12B 秘密来源、凭据操作与网络安全基线组
 
-[12B](../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) **FULL_READ：L1–5610**。本次L1–1400、1401–2800、2801–4200、4201–5610无截断，仅省格式行；固定BASE_SHA。新增COM-186–188三项功能组，秘密来源／轮换／健康／防泄沿既有点，不按provider类型、字段、headers或测试拆号。旧实现／安装／CI／测试命令未执行。
+[12B](../../../V1.0/QSP-12B-Secrets-Credential与Security-Hardening-v1.0.md) **FULL_READ：L1–5610**。本次L1–1400、1401–2800、2801–4200、4201–5610无截断，仅省格式行；固定BASE_SHA。新增COM-186–188三项功能组，秘密来源／轮换／健康／防泄沿既有点，不按provider类型、字段、headers或测试拆号。旧实现／安装／CI／测试命令未执行。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1663,7 +1663,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 14K 身份、凭据、安全发现与审计界面组
 
-[14K](../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) **FULL_READ：L1–5194**。本次L1–1400、1401–2800、2801–4100已无截断读取，4101–5194输出中部截断后补读4471–4760填齐；只省格式行，固定BASE_SHA。新增COM-189一项安全发现跟踪，其他沿既有点补核；旧开发／测试／生成文档指令未执行。
+[14K](../../../V1.0/QSP-14K-Identity-Security与Audit-Governance-Console-v1.0.md) **FULL_READ：L1–5194**。本次L1–1400、1401–2800、2801–4100已无截断读取，4101–5194输出中部截断后补读4471–4760填齐；只省格式行，固定BASE_SHA。新增COM-189一项安全发现跟踪，其他沿既有点补核；旧开发／测试／生成文档指令未执行。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1687,7 +1687,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 12M 统一时间、时钟观察与政策组
 
-[12M](../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) **FULL_READ：L1–4957**。本次L1–1400、1401–2800、2801–4100、4101–4957无截断，仅省格式行；固定BASE_SHA。新增COM-190/191两组，健康观察与业务时间归属沿既有编号补核，不按接口／字段／测试拆新点，旧开发／测试／配置／NTP命令未执行。
+[12M](../../../V1.0/QSP-12M-Time-Synchronization与Clock-Governance-v1.0.md) **FULL_READ：L1–4957**。本次L1–1400、1401–2800、2801–4100、4101–4957无截断，仅省格式行；固定BASE_SHA。新增COM-190/191两组，健康观察与业务时间归属沿既有编号补核，不按接口／字段／测试拆新点，旧开发／测试／配置／NTP命令未执行。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1712,7 +1712,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 12I 接口契约、重复命令与投影同步组
 
-[12I](../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) **FULL_READ：L1–6799**。本次L1–1400、1401–2800、2801–4200、4201–5500、5501–6200、6201–6799无截断，仅省格式行；固定BASE_SHA。新增COM-192/193两点，已有界面命令／SSE／查询／安全等沿原点补核，不逐endpoint、schema、字段或错误码拆号。原开发／CI／测试命令未执行。
+[12I](../../../V1.0/QSP-12I-API-Contract-Versioning与Idempotency-Governance-v1.0.md) **FULL_READ：L1–6799**。本次L1–1400、1401–2800、2801–4200、4201–5500、5501–6200、6201–6799无截断，仅省格式行；固定BASE_SHA。新增COM-192/193两点，已有界面命令／SSE／查询／安全等沿原点补核，不逐endpoint、schema、字段或错误码拆号。原开发／CI／测试命令未执行。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1740,7 +1740,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 14M 系统验收、需求追溯与证据界面组
 
-[14M](../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) **FULL_READ：L1–5539**。本次L1–1400、1401–2800、2801–4200、4201–5539无截断，仅省格式行；固定BASE_SHA。新增COM-194–206十三组，区分系统验收与10F生产验收，正式13A–E核心尚未读，不以view代完整契约；字段、stage、错误与测试不各自拆号。旧开发／测试／运行环境／报告命令未执行。
+[14M](../../../V1.0/QSP-14M-System-Acceptance-Traceability与Evidence-Console-v1.0.md) **FULL_READ：L1–5539**。本次L1–1400、1401–2800、2801–4200、4201–5539无截断，仅省格式行；固定BASE_SHA。新增COM-194–206十三组，区分系统验收与10F生产验收，正式13A–E核心尚未读，不以view代完整契约；字段、stage、错误与测试不各自拆号。旧开发／测试／运行环境／报告命令未执行。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1769,7 +1769,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 13A 系统验收正式核心与跨模块场景组
 
-[13A](../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) **FULL_READ：L1–5583**。本次L1–1400、1401–2800、2801–4200、4201–5583无截断，仅省格式行；固定BASE_SHA。新增COM-207一项政策，沿14M既有点补正式来源。所有验收场景是业务功能的证明要求，不各建重复功能；未启动harness、环境／测试／外部服务或执行旧实施命令。
+[13A](../../../V1.0/QSP-13A-End-to-End-Integration与System-Acceptance-v1.0.md) **FULL_READ：L1–5583**。本次L1–1400、1401–2800、2801–4200、4201–5583无截断，仅省格式行；固定BASE_SHA。新增COM-207一项政策，沿14M既有点补正式来源。所有验收场景是业务功能的证明要求，不各建重复功能；未启动harness、环境／测试／外部服务或执行旧实施命令。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1799,7 +1799,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 13B 验收环境、确定前置与外部模拟组
 
-[13B](../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) **FULL_READ：L1–5633**。四段L1–1400、1401–2800、2801–4200、4201–5633均无截断，仅省格式行；固定BASE_SHA。新增COM-208/209，生命周期细节留已有COM-206，未运行任何fixture、重置／清理命令或测试。
+[13B](../../../V1.0/QSP-13B-Acceptance-Environment与Fixture-Orchestration-v1.0.md) **FULL_READ：L1–5633**。四段L1–1400、1401–2800、2801–4200、4201–5633均无截断，仅省格式行；固定BASE_SHA。新增COM-208/209，生命周期细节留已有COM-206，未运行任何fixture、重置／清理命令或测试。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1827,7 +1827,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 13C 需求与场景追溯、覆盖及回归组
 
-[13C](../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) **FULL_READ：L1–5103**。L1–1400、1401–2800、2801–4100、4101–5103无截断，仅省格式行；固定BASE_SHA。新增COM-210，已有registry／scenario／coverage／impact等沿COM-194–209补核；本轮不是V1 RequirementRegistry发布、CI或产品运行验收。
+[13C](../../../V1.0/QSP-13C-System-Acceptance-Scenario-Catalog与Traceability-v1.0.md) **FULL_READ：L1–5103**。L1–1400、1401–2800、2801–4100、4101–5103无截断，仅省格式行；固定BASE_SHA。新增COM-210，已有registry／scenario／coverage／impact等沿COM-194–209补核；本轮不是V1 RequirementRegistry发布、CI或产品运行验收。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1859,7 +1859,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 13D 发布候选验证、证据复用与正式证据包组
 
-[13D](../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) **FULL_READ：L1–5348**。四段L1–1400、1401–2800、2801–4200、4201–5348均无截断，仅省格式行；固定BASE_SHA。新增COM-211–213，既有执行/证据/失效/复用沿原编号；没有运行任何CI、build、验证stage或发布产品证据包。
+[13D](../../../V1.0/QSP-13D-Release-Candidate-Validation-Pipeline与Evidence-Pack-v1.0.md) **FULL_READ：L1–5348**。四段L1–1400、1401–2800、2801–4200、4201–5348均无截断，仅省格式行；固定BASE_SHA。新增COM-211–213，既有执行/证据/失效/复用沿原编号；没有运行任何CI、build、验证stage或发布产品证据包。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1889,7 +1889,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 13E 候选退出、已知问题与运行准备组
 
-[13E](../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) **FULL_READ：L1–4380**。L1–1400、1401–2800、2801–4380均无截断，仅省格式行；固定BASE_SHA。新增COM-214–221；多岗位OperationalOwnership/signoff/Operations团队接收按DIR-001排除，个人确认必要性／合并尚未决定。并未生成真实部署包、执行release/部署或新增聊天交接文件。
+[13E](../../../V1.0/QSP-13E-Release-Candidate-Exit-Criteria与Production-Handoff-v1.0.md) **FULL_READ：L1–4380**。L1–1400、1401–2800、2801–4380均无截断，仅省格式行；固定BASE_SHA。新增COM-214–221；多岗位OperationalOwnership/signoff/Operations团队接收按DIR-001排除，个人确认必要性／合并尚未决定。并未生成真实部署包、执行release/部署或新增聊天交接文件。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1921,7 +1921,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 14N 时钟、运行诊断与供应链平台界面组
 
-[14N](../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) **FULL_READ：L1–4730**。L1–1400、1401–2800、2801–4100、4101–4730无截断，仅省格式行；固定BASE_SHA。新增COM-222–226，既有时钟／identity／遥测／数据库及共用界面不重复建点；没有执行诊断、构建、扫描、waiver或原文开发任务。
+[14N](../../../V1.0/QSP-14N-Platform-Time-Supply-Chain与Runtime-Diagnostics-Console-v1.0.md) **FULL_READ：L1–4730**。L1–1400、1401–2800、2801–4100、4101–4730无截断，仅省格式行；固定BASE_SHA。新增COM-222–226，既有时钟／identity／遥测／数据库及共用界面不重复建点；没有执行诊断、构建、扫描、waiver或原文开发任务。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1947,7 +1947,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 12K 测试策略与质量门槛组
 
-[12K](../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) **FULL_READ：L1–7323**。L1–1400首轮组合输出开头被截，已补读L1–55；实际可见L56–1400及后续1401–2800、2801–4300、4301–5800、5801–7323均完整，省格式行；固定BASE_SHA。新增COM-227–230，COM-201纳入同一回归缺口下QualityDebt不同对象。未运行mvn/npm/Playwright或创建测试／CI／runbook。
+[12K](../../../V1.0/QSP-12K-Testing-Strategy与Quality-Gates-v1.0.md) **FULL_READ：L1–7323**。L1–1400首轮组合输出开头被截，已补读L1–55；实际可见L56–1400及后续1401–2800、2801–4300、4301–5800、5801–7323均完整，省格式行；固定BASE_SHA。新增COM-227–230，COM-201纳入同一回归缺口下QualityDebt不同对象。未运行mvn/npm/Playwright或创建测试／CI／runbook。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -1990,7 +1990,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 12L 性能、负载与基线证据组
 
-[12L](../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) **FULL_READ：L1–7839**。L1–1500、1501–3000、3001–4600、4601–6200、6201–7839输出完整，仅省格式行；固定BASE_SHA。新增COM-231–236，性能waiver明确沿12K/COM-230，不另建重复能力。没有运行负载、安装Gatling/JMH、执行故障或修改生产参数。
+[12L](../../../V1.0/QSP-12L-Performance-Benchmark与Load-Testing-v1.0.md) **FULL_READ：L1–7839**。L1–1500、1501–3000、3001–4600、4601–6200、6201–7839输出完整，仅省格式行；固定BASE_SHA。新增COM-231–236，性能waiver明确沿12K/COM-230，不另建重复能力。没有运行负载、安装Gatling/JMH、执行故障或修改生产参数。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2029,7 +2029,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 12N 依赖供应链与可重复构建组
 
-[12N](../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) **FULL_READ：L1–4764**。L1–1500、1501–3100、3101–4764完整无截断，仅省格式行；固定BASE_SHA。新增COM-237–241，补既有COM-109/223–226等，未构建/扫描/安装依赖/升版/晋级产物或执行旧任务。
+[12N](../../../V1.0/QSP-12N-Dependency-Supply-Chain与Build-Reproducibility-v1.0.md) **FULL_READ：L1–4764**。L1–1500、1501–3100、3101–4764完整无截断，仅省格式行；固定BASE_SHA。新增COM-237–241，补既有COM-109/223–226等，未构建/扫描/安装依赖/升版/晋级产物或执行旧任务。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2062,7 +2062,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 14O 共用交互状态与实时韧性组
 
-[14O](../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) **FULL_READ：L1–5721**。L1–1400、1401–2800、2801–4250、4251–5721完整，仅省格式行，固定BASE_SHA。新增COM-242/243，其余共用规则并入既有点，没有执行E2E或旧实现任务。
+[14O](../../../V1.0/QSP-14O-Frontend-Interaction-State与Realtime-Resilience-Governance-v1.0.md) **FULL_READ：L1–5721**。L1–1400、1401–2800、2801–4250、4251–5721完整，仅省格式行，固定BASE_SHA。新增COM-242/243，其余共用规则并入既有点，没有执行E2E或旧实现任务。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2091,7 +2091,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 14P 设计系统、可访问性与图表呈现组
 
-[14P](../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) **FULL_READ：L1–5926**。L1–1500、1501–3000、3001–4500、4501–5926完整，仅省格式行，固定BASE_SHA。新增条件性／未来显示偏好COM-244；共用组件、tokens、图表实现和tests不逐项造功能。
+[14P](../../../V1.0/QSP-14P-Frontend-Design-System-Accessibility与Visualization-Governance-v1.0.md) **FULL_READ：L1–5926**。L1–1500、1501–3000、3001–4500、4501–5926完整，仅省格式行，固定BASE_SHA。新增条件性／未来显示偏好COM-244；共用组件、tokens、图表实现和tests不逐项造功能。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2120,7 +2120,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 14Q 前端性能、产物与浏览器兼容组
 
-[14Q](../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) **FULL_READ：L1–6156**。L1–1500、1501–3100、3101–4600、4601–6156完整，仅省格式行，固定BASE_SHA。新增COM-245/246，构建/性能/资源/安全复用既有点；没有运行build、browser或soak测试，没有改CI/配置。
+[14Q](../../../V1.0/QSP-14Q-Frontend-Performance-Bundle与Browser-Compatibility-Governance-v1.0.md) **FULL_READ：L1–6156**。L1–1500、1501–3100、3101–4600、4601–6156完整，仅省格式行，固定BASE_SHA。新增COM-245/246，构建/性能/资源/安全复用既有点；没有运行build、browser或soak测试，没有改CI/配置。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2156,7 +2156,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 15A 实施顺序与里程碑依赖对照组
 
-[15A](../V1.0/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md) **FULL_READ：L1–3732**。L1–1400、1401–2800、2801–3732完整，仅省格式行，固定BASE_SHA。全篇旧实施地图，不取代领域规格、不启动M0–M16、不开并行任务、不创建PROJECT_STATUS/ADR/工作日志、不执行命令。没有新增产品功能点；领域重复与必要差异见下表。
+[15A](../../../V1.0/QSP-15A-Implementation-Sequence与Milestone-Dependency-Plan-v1.0.md) **FULL_READ：L1–3732**。L1–1400、1401–2800、2801–3732完整，仅省格式行，固定BASE_SHA。全篇旧实施地图，不取代领域规格、不启动M0–M16、不开并行任务、不创建PROJECT_STATUS/ADR/工作日志、不执行命令。没有新增产品功能点；领域重复与必要差异见下表。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2186,7 +2186,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 15B 旧开发任务分批与执行协议组
 
-[15B](../V1.0/QSP-15B-Codex-Task-Batching与Implementation-Execution-Protocol-v1.0.md) **FULL_READ：L1–5900**。L1–1500、1501–3000、3001–4500、4501–5900完整，仅省格式行，固定BASE_SHA。该文明确不重定义业务；全篇开发协议／模板／验证约束，未新增独立产品点，也未执行原文命令或维护新工作队列。
+[15B](../../../V1.0/QSP-15B-Codex-Task-Batching与Implementation-Execution-Protocol-v1.0.md) **FULL_READ：L1–5900**。L1–1500、1501–3000、3001–4500、4501–5900完整，仅省格式行，固定BASE_SHA。该文明确不重定义业务；全篇开发协议／模板／验证约束，未新增独立产品点，也未执行原文命令或维护新工作队列。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2215,7 +2215,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 15C 仓库与构建基线组
 
-[15C](../V1.0/QSP-15C-M0-Repository-Bootstrap与Build-Baseline-Execution-Spec-v1.0.md) **FULL_READ：L1–5680**。本次L1–1500、1501–3000、3001–4400、4401–5680完整，仅省格式行，固定BASE_SHA。新增COM-247，其余旧初始化／版本／测试／报告材料及重复能力按下表对应，未创建任何旧实施文件或运行其命令。
+[15C](../../../V1.0/QSP-15C-M0-Repository-Bootstrap与Build-Baseline-Execution-Spec-v1.0.md) **FULL_READ：L1–5680**。本次L1–1500、1501–3000、3001–4400、4401–5680完整，仅省格式行，固定BASE_SHA。新增COM-247，其余旧初始化／版本／测试／报告材料及重复能力按下表对应，未创建任何旧实施文件或运行其命令。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2238,7 +2238,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 15D 共用架构与持久化实施对照组
 
-[15D](../V1.0/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md) **FULL_READ：L1–7395**。L1–1600、1601–3200、3201–4800、4801–6200、6201–7395完整，仅省格式行，固定BASE_SHA。不把package/interface/字段/测试/技术限制拆成新用户功能；HTTP幂等补到COM-193，其余对应既有能力与旧实施约束。
+[15D](../../../V1.0/QSP-15D-M1-Architecture-Persistence与Core-Infrastructure-Execution-Spec-v1.0.md) **FULL_READ：L1–7395**。L1–1600、1601–3200、3201–4800、4801–6200、6201–7395完整，仅省格式行，固定BASE_SHA。不把package/interface/字段/测试/技术限制拆成新用户功能；HTTP幂等补到COM-193，其余对应既有能力与旧实施约束。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2264,7 +2264,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 15P 生产治理实施对照组
 
-[15P](../V1.0/QSP-15P-M13-Production-Governance-Foundation-Execution-Spec-v1.0.md) **FULL_READ：L1–4172**。L1–1500、1501–3000、3001–4172完整，仅省格式行，固定BASE_SHA。全部能力对应既有主记录，无新增编号；15D检查点 `9c4d01141b0863b06be961074ec4ca88d180447a` 已推送回读3文件，干净且main未变。
+[15P](../../../V1.0/QSP-15P-M13-Production-Governance-Foundation-Execution-Spec-v1.0.md) **FULL_READ：L1–4172**。L1–1500、1501–3000、3001–4172完整，仅省格式行，固定BASE_SHA。全部能力对应既有主记录，无新增编号；15D检查点 `9c4d01141b0863b06be961074ec4ca88d180447a` 已推送回读3文件，干净且main未变。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2294,7 +2294,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 15Q 操作界面实施对照组
 
-[15Q](../V1.0/QSP-15Q-M14-Operator-Console-Core-Execution-Spec-v1.0.md) **FULL_READ：L1–5891**。L1–1500、1501–3000、3001–4500、4501–5891完整，仅省格式行，固定BASE_SHA。全部对应已建界面能力，不把组件／Store／路由逐个扩成新点。15P检查点 `e2fd87ff947355dfd124809d319520824fe5cad8` 已推送回读3文件，干净且main未变。
+[15Q](../../../V1.0/QSP-15Q-M14-Operator-Console-Core-Execution-Spec-v1.0.md) **FULL_READ：L1–5891**。L1–1500、1501–3000、3001–4500、4501–5891完整，仅省格式行，固定BASE_SHA。全部对应已建界面能力，不把组件／Store／路由逐个扩成新点。15P检查点 `e2fd87ff947355dfd124809d319520824fe5cad8` 已推送回读3文件，干净且main未变。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2328,7 +2328,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 15R 系统验收与发布证据实施对照组
 
-[15R](../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) **FULL_READ：L1–5936**。L1–1500、1501–3000、3001–4500完整；4501–5936显示中§321开头被截，已单独补读L5168–5201，其余正文可见。固定BASE_SHA。无新增点，COM-197/201/202/204/206补证据与限定缺口。15Q检查点 `7ffef4746f2a70de20192b566de69d133cf8c32d` 已推送回读3文件，干净且main未变。
+[15R](../../../V1.0/QSP-15R-M15-System-Acceptance与Release-Evidence-Execution-Spec-v1.0.md) **FULL_READ：L1–5936**。L1–1500、1501–3000、3001–4500完整；4501–5936显示中§321开头被截，已单独补读L5168–5201，其余正文可见。固定BASE_SHA。无新增点，COM-197/201/202/204/206补证据与限定缺口。15Q检查点 `7ffef4746f2a70de20192b566de69d133cf8c32d` 已推送回读3文件，干净且main未变。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2359,7 +2359,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 15S 生产就绪与上线演练实施对照组
 
-[15S](../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) **FULL_READ：L1–5824**。L1–1500、1501–3000、3001–4400、4401–5824完整，仅省格式行，固定BASE_SHA。无新增编号；COM-079/171/173/175/176/184/185补适用性与明确差异，其余沿既有主记录。15R检查点 `8ab5a8b636df3a4d2faa4f59c75559aff8168ee8` 已推送回读3文件，干净且main未变。
+[15S](../../../V1.0/QSP-15S-M16-Production-Readiness与Go-Live-Drill-Execution-Spec-v1.0.md) **FULL_READ：L1–5824**。L1–1500、1501–3000、3001–4400、4401–5824完整，仅省格式行，固定BASE_SHA。无新增编号；COM-079/171/173/175/176/184/185补适用性与明确差异，其余沿既有主记录。15R检查点 `8ab5a8b636df3a4d2faa4f59c75559aff8168ee8` 已推送回读3文件，干净且main未变。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |
@@ -2391,10 +2391,10 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 固定BASE_SHA；15S检查点 `ab400d32a36d8f516891bc30856161b649056fa9` 已推送并回读3文件，干净且main未变。补读如下，不机械重读已覆盖段落：
 
-- [INDEX](../V1.0/QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md)：**FULL_READ**，L1–1400、1401–2665，本次全文2665行。
-- [00](../V1.0/QSP-00-开发总基线-v1.0.md)：**FULL_READ**，原L1–260，本次L261–1247；输出格式过滤误省单行减号，已专门补读L749/759，未漏公式。
-- [01](../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md)：**FULL_READ**，原L220–290、450–655；本次L1–219、291–449、656–1400、1401–2103。
-- [02](../V1.0/QSP-02-前端架构-v1.0.md)：**FULL_READ**，原L1–200；本次L201–1400、1401–2480。
+- [INDEX](../../../V1.0/QSP-INDEX-开发文档索引与Codex实施导航-v1.0.md)：**FULL_READ**，L1–1400、1401–2665，本次全文2665行。
+- [00](../../../V1.0/QSP-00-开发总基线-v1.0.md)：**FULL_READ**，原L1–260，本次L261–1247；输出格式过滤误省单行减号，已专门补读L749/759，未漏公式。
+- [01](../../../V1.0/QSP-01-后端架构与Spring-Modulith-v1.0.md)：**FULL_READ**，原L220–290、450–655；本次L1–219、291–449、656–1400、1401–2103。
+- [02](../../../V1.0/QSP-02-前端架构-v1.0.md)：**FULL_READ**，原L1–200；本次L201–1400、1401–2480。
 
 | 来源范围 | 对应与处理 |
 | --- | --- |
@@ -2428,7 +2428,7 @@ Secret store厂商实现、自动外部密钥创建／轮换、HSM/KMS/WAF等原
 
 ### 14A 导航与全局上下文补齐组
 
-[14A](../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) **FULL_READ：L1–6030**。原已读L292–518；本次L1–291、519–1700、1701–3200、3201–4600、4601–6030完整，仅省空行/fence/至少三连字符分隔行，单行数学减号保留。固定BASE_SHA。COM-248新增准确编号跨对象定位；其余对应既有主记录，不逐route/component建点。基线检查点 `a594fef7363fd6ed0dae89ff9f59b17cfc20f8e4` 已推送回读5文件，干净且main未变。
+[14A](../../../V1.0/QSP-14A-Operator-Console-Information-Architecture与Navigation-v1.0.md) **FULL_READ：L1–6030**。原已读L292–518；本次L1–291、519–1700、1701–3200、3201–4600、4601–6030完整，仅省空行/fence/至少三连字符分隔行，单行数学减号保留。固定BASE_SHA。COM-248新增准确编号跨对象定位；其余对应既有主记录，不逐route/component建点。基线检查点 `a594fef7363fd6ed0dae89ff9f59b17cfc20f8e4` 已推送回读5文件，干净且main未变。
 
 | 范围 | 对应 | 说明 |
 | --- | --- | --- |

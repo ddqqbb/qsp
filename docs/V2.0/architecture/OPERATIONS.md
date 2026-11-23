@@ -2,9 +2,9 @@
 
 文档 ID：`V2-OPERATIONS-P4`　技术修订：`r01`　状态：`DRAFT / READY_FOR_INDEPENDENT_REVIEW`。
 
-本稿承接 P4 精简设计整合的一次性 DOCS_ONLY 授权，只编制个人本地运行、诊断、备份恢复、资源与未来验收设计。依据为 `docs/replan@e1645b909c213f60c665f6465ae790665864d945` 的已验收规格；P0～P3 合同保持。本文不表示 P4 Human PASS、工程 VERIFIED、真实账户验证或开发授权。当前状态与最终停点见 [STATE](../../STATE.md)；统一测试责任见 [综合验收](../quality/INTEGRATION-ACCEPTANCE.md)。
+本稿承接 P4 精简设计整合的一次性 DOCS_ONLY 授权，只编制个人本地运行、诊断、备份恢复、资源与未来验收设计。依据为 `docs/replan@e1645b909c213f60c665f6465ae790665864d945` 的已验收规格；P0～P3 合同保持。本文不表示 P4 Human PASS、工程 VERIFIED、真实账户验证或开发授权。当前状态与最终停点见 [STATE](../history/STATE.md)；统一测试责任见 [综合验收](../quality/INTEGRATION-ACCEPTANCE.md)。
 
-技术主定义来自 [SYSTEM](SYSTEM.md)、[PERSISTENCE](PERSISTENCE.md)、[RECOVERY](RECOVERY.md)、[SECURITY r02](SECURITY.md)、[API](API.md)、[FRONTEND](FRONTEND.md)及七模块规格。产品来源为 [COMMON](../../workspace/planning/COMMON.md)、[Backtest](../../workspace/planning/qsp-backtest.md)、[Shadow](../../workspace/planning/qsp-shadow.md)、[PLAN-015](../../DECISIONS.md#plan-015)与 [READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)。本文组织既有操作和事实，不重新定义交易、资金、账户核对或模拟算法。
+技术主定义来自 [SYSTEM](SYSTEM.md)、[PERSISTENCE](PERSISTENCE.md)、[RECOVERY](RECOVERY.md)、[SECURITY r02](SECURITY.md)、[API](API.md)、[FRONTEND](FRONTEND.md)及七模块规格。产品来源为 [COMMON](../history/workspace/planning/COMMON.md)、[Backtest](../history/workspace/planning/qsp-backtest.md)、[Shadow](../history/workspace/planning/qsp-shadow.md)、[PLAN-015](../history/DECISIONS.md#plan-015)与 [READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md)。本文组织既有操作和事实，不重新定义交易、资金、账户核对或模拟算法。
 
 [一页概览](#overview) → [本地启动](#startup) → [配置与安全](#configuration) → [健康诊断](#diagnostics) → [备份恢复](#backup) → [资源维护](#resources) → [日志与证据](#evidence) → [未来验收](#acceptance)
 
@@ -201,7 +201,7 @@ Backtest／Shadow 及其人工模拟操作、恢复和异常终止仅持有模�
 <a id="evidence"></a>
 ## 7. 临时日志与正式证据
 
-严格落实 [PLAN-015](../../DECISIONS.md#plan-015)和 [COMMON 轻量日志](../../workspace/planning/COMMON.md#runtime-logs)。
+严格落实 [PLAN-015](../history/DECISIONS.md#plan-015)和 [COMMON 轻量日志](../history/workspace/planning/COMMON.md#runtime-logs)。
 
 实时判断输出默认关闭。关闭时不持续格式化或缓存完整显示文本；开启先绑定输出消费器／必要监听，再 GET 已有最新合法正式轮，按 roundId 去重并按完整评估块展示，最近约 200 行按整块淘汰。单块超预算显示摘要与原轮详情，不截成半条判断；重开不补印关闭期间全文。
 

@@ -1,17 +1,17 @@
 # QSP V2 开发手册目录与覆盖计划
 
-> **文档 ID**：V2-HBP｜**现行修订**：r11｜**路线依据**：[GOV-009/r01](../DECISIONS.md#gov-009)已获Human正式批准，本次路线落实待独立只读审核。
+> **文档 ID**：V2-HBP｜**现行修订**：r11｜**路线依据**：[GOV-009/r01](history/DECISIONS.md#gov-009)已获Human正式批准，本次路线落实待独立只读审核。
 > **当前阶段**：P0、P1及P2文档设计验收保持，P2为`P2_EXIT_HUMAN_PASS`；P3-01／02／03及P3阶段文档设计已获Human验收，P3为`P3_EXIT_HUMAN_PASS`；P4／P5未启动，工程未VERIFIED，V2整体设计基线尚未完成。
-> **现行路线**：V2完成整体技术设计；V3起另行授权形成完整详细开发设计。最终认可版本自足、可移动，未来按第6节整体交付到main同名版本目录；当前授权与停点见[STATE](../STATE.md)。
+> **现行路线**：V2完成整体技术设计；V3起另行授权形成完整详细开发设计。最终认可版本自足、可移动，未来按第6节整体交付到main同名版本目录；当前授权与停点见[STATE](history/STATE.md)。
 
-**历史状态适用说明：**本页“先看这里”、第2节P3阶段原计划及其他r11编制记录中的“未启动”“本批”等状态／授权措辞，均为r11路线编制时的历史事实，不代表当前阶段进度；当前验收、授权与停点以[STATE](../STATE.md)及[V2 README](README.md)为准。本次仅接续P3-EXIT验收导航，保留V2-HBP／r11及原路线、阶段职责、覆盖矩阵、图示和测试责任，不启动P4／P5或后续版本。
+**历史状态适用说明：**本页“先看这里”、第2节P3阶段原计划及其他r11编制记录中的“未启动”“本批”等状态／授权措辞，均为r11路线编制时的历史事实，不代表当前阶段进度；当前验收、授权与停点以[STATE](history/STATE.md)及[V2 README](README.md)为准。本次仅接续P3-EXIT验收导航，保留V2-HBP／r11及原路线、阶段职责、覆盖矩阵、图示和测试责任，不启动P4／P5或后续版本。
 
 **原P0入库记录（历史）**：以下r10状态、固定基线、授权与当时停点原样保留，不代表当前状态；原P5实施计划及拆分迁入main根目录的未来安排已由GOV-009接续。
 
 > **入库路径**：`docs/V2.0/HANDBOOK-PLAN.md`
 > **文档 ID**：V2-HBP｜**修订**：r10（以用户提供的r10为正文基础，仅作核实后的内容、引用及执行状态校正；有限并行、防撞车与统一集成等既定规划保持）｜**状态**：DRAFT／P0已入库，待独立审核
 > **基线**：`ddqqbb/qsp` 的 `docs/replan`；本稿再次核验的远端 HEAD `9c19902600dbb7aa9a675a004b7357069117c362`。V1证据分支 `qsp-v1` 的远端 HEAD 为 `d813604e99ee8dca3e5bb22ba01203cdb81f98b7`。均仅用于溯源，不是回退目标。
-> **本地核验**：入库起点为`/home/pt-asky/ai/qsp`、`docs/replan`，本地HEAD、fetch后跟踪分支及实际远端均为上述基线；工作区／暂存区干净，无未推送成果、分叉或进行中Git操作，仅当前worktree。main仅只读核验为`65506f5076deb305ad99a45ed2850a44007681ea`。本次授权为P0文档入库、自检及本地提交，未授权推送；当前任务、检查结果与独立审核停点见[STATE](../STATE.md)，本地提交以Git及完成回执为准。
+> **本地核验**：入库起点为`/home/pt-asky/ai/qsp`、`docs/replan`，本地HEAD、fetch后跟踪分支及实际远端均为上述基线；工作区／暂存区干净，无未推送成果、分叉或进行中Git操作，仅当前worktree。main仅只读核验为`65506f5076deb305ad99a45ed2850a44007681ea`。本次授权为P0文档入库、自检及本地提交，未授权推送；当前任务、检查结果与独立审核停点见[STATE](history/STATE.md)，本地提交以Git及完成回执为准。
 > **性质**：DOCS_ONLY 的编制计划和覆盖账目；**不是已完成的 V2 开发规格，更不是业务代码或真实账户操作授权**。
 
 <a id="quick"></a>
@@ -48,7 +48,7 @@ flowchart TB
 
 **原P0已统一的三个覆盖面（历史范围）**：原V2手册目标目录与能力追踪、合理继承 V1 已使用的技术架构和工程结构、从 V1 实际代码/数据库/Issue/PR/CI 失败与返工中提炼可验证的防返工条件。全部写在**同一份本计划**，不另建技术报告或经验审计报告。
 
-**版本与分支职责**：V1.0及`qsp-v1`保留历史手册、代码与经验，只按准确效力参考。`docs/replan`保留planning、决定、V2及未来获准版本的编制成果；当前只存在已建目录，不预建V3/V4。V2负责整体技术设计，V3负责完整详细开发设计，V4+仅为实际需要时的后续可能。`main`未来只以Human正式认可的最终版本作为单一开发规范；该版本整体接入同名目录，其他版本保留历史和来源效力，不同时维护冲突规则。本批不操作main，版本复制、集成与开发分别授权，详见[GOV-009](../DECISIONS.md#gov-009)和第6节。
+**版本与分支职责**：V1.0及`qsp-v1`保留历史手册、代码与经验，只按准确效力参考。`docs/replan`保留planning、决定、V2及未来获准版本的编制成果；当前只存在已建目录，不预建V3/V4。V2负责整体技术设计，V3负责完整详细开发设计，V4+仅为实际需要时的后续可能。`main`未来只以Human正式认可的最终版本作为单一开发规范；该版本整体接入同名目录，其他版本保留历史和来源效力，不同时维护冲突规则。本批不操作main，版本复制、集成与开发分别授权，详见[GOV-009](history/DECISIONS.md#gov-009)和第6节。
 
 **后续版本设计边界**：V3须完整覆盖七模块功能与实际交付、后端组件／内部接口／服务协作、API／DTO／数据库及必要迁移、前端页面／交互／状态、全流程／异常／并发／恢复、工程测试／验收／开发批次及编码所需技术选择。可以有依据地优化、重组、拆分、合并或替代V2，后续版本也可继续技术和架构调整，不要求机械重复P0～P5。凡改变已确认产品功能、资金结果、交易安全、关键数据语义或重大架构取舍，先列原方案、替代方案、理由、影响及风险，Human决定后才形成新权威；不能以详细设计名义静默改规则。
 
@@ -60,9 +60,9 @@ flowchart TB
 
 ### 1.1 可直接核对的现行来源索引
 
-- [产品总览](../workspace/planning/PRODUCT-OVERVIEW.md) · [共性规则](../workspace/planning/COMMON.md) · [规划入口/版本与效力](../workspace/planning/README.md)
-- [Market r05](../workspace/planning/qsp-market.md) · [Strategy r06](../workspace/planning/qsp-strategy.md) · [Portfolio r03](../workspace/planning/qsp-portfolio.md) · [Trading r02](../workspace/planning/qsp-trading.md) · [Account r02](../workspace/planning/qsp-account.md) · [Backtest r03](../workspace/planning/qsp-backtest.md) · [Shadow r04](../workspace/planning/qsp-shadow.md)
-- [正式决定（PLAN-015/016及替代）](../DECISIONS.md) · [实施前排查与RD/IRR](../workspace/planning/IMPLEMENTATION-READINESS.md)
+- [产品总览](history/workspace/planning/PRODUCT-OVERVIEW.md) · [共性规则](history/workspace/planning/COMMON.md) · [规划入口/版本与效力](history/workspace/planning/README.md)
+- [Market r05](history/workspace/planning/qsp-market.md) · [Strategy r06](history/workspace/planning/qsp-strategy.md) · [Portfolio r03](history/workspace/planning/qsp-portfolio.md) · [Trading r02](history/workspace/planning/qsp-trading.md) · [Account r02](history/workspace/planning/qsp-account.md) · [Backtest r03](history/workspace/planning/qsp-backtest.md) · [Shadow r04](history/workspace/planning/qsp-shadow.md)
+- [正式决定（PLAN-015/016及替代）](history/DECISIONS.md) · [实施前排查与RD/IRR](history/workspace/planning/IMPLEMENTATION-READINESS.md)
 
 上述现行产品链接使用仓库内相对路径；V1跨分支证据保留准确GitHub链接。入库时验证目标和必要锚点；完整覆盖检查以当时本地/远端实际核验结果为准，不以固定 SHA 覆盖新提交。
 

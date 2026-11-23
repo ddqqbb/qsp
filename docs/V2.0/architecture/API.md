@@ -209,7 +209,7 @@ MarketDemand必填`market=BINANCE_SPOT,symbol=BTCUSDT,granularity,fields,from,to
 | P103-R1-API | 对成功ACK丢失、仍持原锁、原记录查无、数据库不可读各查询一次；重复GET及近期查询 | GET和查询链不写状态、不唤醒终结；成功返回原IDs，其余准确待核；没有独立人工核实REST，内部触发／终结按RECOVERY验收 |
 | P103-R2-API | 当前页3次GET失败后SSE恢复但GET仍失败；另分支SSE不恢复但REST恢复 | 两分支共用FRONTEND探测预算／单在途，前者不假报恢复，后者取得权威快照后自动恢复显示；不查原operation／列表、不发业务命令 |
 
-P1工程阶段验证DTO、前端编码、数据库成功证据、SSE资源与类型精度；P2沿同版本API原则扩订单／资金／账户命令、身份授权、真实未知查询及SECURITY，不把本批公共错误枚举当其完整状态机。P3补Backtest唯一数据集保存、模拟任务与检查点路径，P4做全链、慢浏览器及容量验收。来源：[SYSTEM前后端边界](SYSTEM.md#principles)、[COMMON](../../workspace/planning/COMMON.md)、[HBP阶段](../HANDBOOK-PLAN.md#phase)。具体依赖组合、实际版本兼容及端到端均未验证。
+P1工程阶段验证DTO、前端编码、数据库成功证据、SSE资源与类型精度；P2沿同版本API原则扩订单／资金／账户命令、身份授权、真实未知查询及SECURITY，不把本批公共错误枚举当其完整状态机。P3补Backtest唯一数据集保存、模拟任务与检查点路径，P4做全链、慢浏览器及容量验收。来源：[SYSTEM前后端边界](SYSTEM.md#principles)、[COMMON](../history/workspace/planning/COMMON.md)、[HBP阶段](../HANDBOOK-PLAN.md#phase)。具体依赖组合、实际版本兼容及端到端均未验证。
 
 ---
 

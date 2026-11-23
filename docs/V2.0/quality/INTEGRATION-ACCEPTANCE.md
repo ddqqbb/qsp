@@ -2,12 +2,12 @@
 
 文档 ID：`V2-INTEGRATION-ACCEPTANCE-P4`　技术修订：`r01`　状态：`DRAFT / READY_FOR_INDEPENDENT_REVIEW`。
 
-编制依据：`docs/replan@e1645b909c213f60c665f6465ae790665864d945` 上已验收的 P1／P2／P3 规格、[HANDBOOK-PLAN r11](../HANDBOOK-PLAN.md#testing)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)、[PLAN-015](../../DECISIONS.md#plan-015)／[PLAN-016](../../DECISIONS.md#plan-016)及本次 Human P4 正式授权。当前授权与最终停点见 [STATE](../../STATE.md)。
+编制依据：`docs/replan@e1645b909c213f60c665f6465ae790665864d945` 上已验收的 P1／P2／P3 规格、[HANDBOOK-PLAN r11](../HANDBOOK-PLAN.md#testing)、[READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md)、[PLAN-015](../history/DECISIONS.md#plan-015)／[PLAN-016](../history/DECISIONS.md#plan-016)及本次 Human P4 正式授权。当前授权与最终停点见 [STATE](../history/STATE.md)。
 
 <a id="overview"></a>
 ## 1. 一页概览
 
-本文件同时承接 TEST-STRATEGY 的分层与证据、FAILURE-CASES 的故障覆盖、INTEGRATION-ACCEPTANCE 的整链验收；按 [GOV-009](../../DECISIONS.md#gov-009) 合并载体，不创建另两份质量文件。旧 SYSTEM／HBP 交付表中的三份质量文档名称按此责任映射读取，不撤销任何测试。这里是未来测试规格，不是测试报告；所有工程案例均为 **`NOT_EXECUTED`**，没有工程 VERIFIED 或 P4 Human PASS。
+本文件同时承接 TEST-STRATEGY 的分层与证据、FAILURE-CASES 的故障覆盖、INTEGRATION-ACCEPTANCE 的整链验收；按 [GOV-009](../history/DECISIONS.md#gov-009) 合并载体，不创建另两份质量文件。旧 SYSTEM／HBP 交付表中的三份质量文档名称按此责任映射读取，不撤销任何测试。这里是未来测试规格，不是测试报告；所有工程案例均为 **`NOT_EXECUTED`**，没有工程 VERIFIED 或 P4 Human PASS。
 
 | 阅读目标 | 去向与边界 |
 | --- | --- |
@@ -76,25 +76,25 @@
 
 | 原编号及原文 | 主责规格／关联模块 | 层级 | 故障、必须证明／禁止结果 | 未来专项证据 |
 | --- | --- | --- | --- | --- |
-| [RD-01](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-01) | [Strategy](../modules/STRATEGY.md#verification)、[行情判断](../contracts/MARKET-DECISION.md#verification)；Market／Strategy | U/I/D | 完成10/12/14/16/18、形成20→14、完成及重复；SMA3=16／SMA5=14及原 EMA 向量准确，完成推进一次；禁临时态递推或外借预热 | 实际输入、形成／完成身份、状态前后及正式轮 |
-| [RD-02](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-02) | [Strategy](../modules/STRATEGY.md#verification)、[行情判断](../contracts/MARKET-DECISION.md#verification)；Market／Strategy | U/I/D | 正确前根100，当前101/100/99；删前根只留更早99则 UNKNOWN/MISSING_ADJACENT；禁跨缺口或本根 open 替代 | 相邻区间、来源、三态及原因 |
-| [RD-03](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-03) | [Market](../modules/MARKET.md#verification)、[Strategy](../modules/STRATEGY.md#verification)；两模块及两模拟 | U/I/D | 80/100、10/20得90/120=75%；重复、未来秒、零分母／缺分子；禁平均65%、重复累计或偷未来 | 前缀版本、去重键、可知截止、原值 |
-| [RD-04](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-04) | [Strategy](../modules/STRATEGY.md#verification)；Strategy／Trading／Portfolio | U/I/D | T60 上下界、嵌套必选未知、共同保护未知；三态按原向量；禁未知权重重归一化或 OR 绕共同限制 | 组合树、权重、原因和候选数 |
-| [RD-05](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-05) | [Strategy](../modules/STRATEGY.md#verification)、[正式轮](../contracts/MARKET-DECISION.md#round)；Strategy／Trading／Portfolio | I/D/E | 两旧份额 A/B、轮初1000、轮中新回500、C各写点及 ACK 故障；全体判断原子且最多一 BUY；禁半组、查无重发、同轮新回款复买 | 持久 Fill→Portfolio→Strategy 快照→完整 C→原 candidate 接纳与唯一约束 |
-| [RD-06](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-06) | [Trading](../modules/TRADING.md#verification)、[Portfolio](../modules/PORTFOLIO.md#verification)；Trading／Portfolio／Strategy | U/I/D；实际能力 X | 预算1000、0.002 BTC／quote200／BTC费0.000002；净0.001998、成本200、首次计数1；未用800只释确定责任；禁补买、重复扣费或释放整组 | 原请求、fill／fee／application、资产、成本、计数、余量与组 |
-| [RD-07](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-07) | [Trading RD-07-a～f](../modules/TRADING.md#verification)、[N1](../contracts/ORDER-ECONOMICS.md#dispatch)；Trading／Portfolio／Account | I/D/R；实际能力 X | H前后、旧 worker／控制竞争、claim COMMIT 未知；未发支0、已发支总1且恢复新增0；禁换ID、查无释放或无证重送 | claim／Permit／FileLock／H、传输计数、预占、原查询及锁后新视图 |
-| [RD-08](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-08) | [Account](../modules/ACCOUNT.md#verification)、[账户合同](../contracts/ACCOUNT-RECONCILIATION.md#verification)；Account／Trading／Portfolio | I/D/R | F2→重叠P1→P2失败/P3存→重启补P2→补F1费；各交接故障；C/G与核清分开，最终 V=完整有序 V*、每 fill 一次；禁余额配平或跳页，原例无金额不另造金额替代 | 页原文、C/G、pending、receipt、原根、最终精确向量 |
-| [RD-09](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-09) | [Trading](../modules/TRADING.md#verification)、[Portfolio](../modules/PORTFOLIO.md#verification)；Trading／Portfolio／Account | I/D/E | 0.01全占、预览0.008、撤中成0.004后余0.006；旧发送0、未知占用保留；禁双占、静默缩量或撤请求当撤成 | 原预览／确认、预占、撤单、fill、新 revision 及 API 冲突 |
-| [RD-10](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-10) | [Portfolio](../modules/PORTFOLIO.md#verification)；Portfolio／Trading | U/I/D/E | 两成本500、净550/450，逐条／合批／逆到／重复；P950/L50/R0/cash1000且预算1000拒绝；禁按批次净额重分类或复投 | 原成本分配、经济顺序、应用及准确四量 |
-| [RD-11](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-11) | [Portfolio](../modules/PORTFOLIO.md#verification)、[Account N2-C](../modules/ACCOUNT.md#pending)；Portfolio／Trading／Account | U/I/D/E | 原A/B/C全部补费更正：A净1090→1095差+5；B差P100/L10/R110/cash110；C差P50/L−50/R−50/cash0；重复0；禁换 root 或重放整笔 | 原目标／前序、成本闭包、差额、ACK及旧准入失效 |
-| [RD-12](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-12) | [Account](../modules/ACCOUNT.md#verification)、[恢复](../architecture/RECOVERY.md#p203-recovery)；四真实链 owner | I/D/E/R | Z/P及可信峰值、ONLY_NEW失败、重启、缺授权旧备份；新自动0、P保留、Z不降级，灾后 send/cancel0；禁重初始化、补停机峰值或自动许可 | 原来源、可靠状态、控制／锁、恢复摘要及出口计数 |
-| [RD-13](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-13) | [SIM-01～14、30](../contracts/SIMULATION.md#acceptance)、[Backtest](../modules/BACKTEST.md#acceptance)、[Shadow](../modules/SHADOW.md#acceptance)；Market／Strategy／Trading／Portfolio／Backtest／Shadow | U/I/D/E | 首目标[16,17)、17.150合法与17.250封闭；零成交／缺行／暂停／取消原支全保留；禁真实部分撮合模型、旧价、500ms或迟到倒插 | 固定计划、实际接收核验、观察／控制序、fill业务时刻与日桶 |
-| [RD-14](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-14) | [Backtest T06～11](../modules/BACKTEST.md#acceptance)、[SIM-25](../contracts/SIMULATION.md#acceptance)；Backtest／Strategy／Trading／Portfolio | U/I/D/E/A | 候选／窗口独立、调度不变，900/1050两窗合计−2.5%；失败／无交易保留；禁可变共享、复利或藏失败 | 全候选/attempt、逐轮对照、独立本金、完整性及汇总分母 |
-| [RD-15](../../workspace/planning/IMPLEMENTATION-READINESS.md#rd-15) | [BKT-T01/T03](../modules/BACKTEST.md#acceptance)、[SIM-26](../contracts/SIMULATION.md#acceptance)、[SHD-T19](../modules/SHADOW.md#acceptance)；Backtest／Market及证据 owner | I/D/E/R | 活动引用阻删、删除 ACK 未知；正文删后标不能精确复现、正式证据仍在；禁盲重删、级联删依据或缺输入假恢复 | 原 operation／ref／锁／墓碑与各 owner 正式记录全文 |
+| [RD-01](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-01) | [Strategy](../modules/STRATEGY.md#verification)、[行情判断](../contracts/MARKET-DECISION.md#verification)；Market／Strategy | U/I/D | 完成10/12/14/16/18、形成20→14、完成及重复；SMA3=16／SMA5=14及原 EMA 向量准确，完成推进一次；禁临时态递推或外借预热 | 实际输入、形成／完成身份、状态前后及正式轮 |
+| [RD-02](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-02) | [Strategy](../modules/STRATEGY.md#verification)、[行情判断](../contracts/MARKET-DECISION.md#verification)；Market／Strategy | U/I/D | 正确前根100，当前101/100/99；删前根只留更早99则 UNKNOWN/MISSING_ADJACENT；禁跨缺口或本根 open 替代 | 相邻区间、来源、三态及原因 |
+| [RD-03](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-03) | [Market](../modules/MARKET.md#verification)、[Strategy](../modules/STRATEGY.md#verification)；两模块及两模拟 | U/I/D | 80/100、10/20得90/120=75%；重复、未来秒、零分母／缺分子；禁平均65%、重复累计或偷未来 | 前缀版本、去重键、可知截止、原值 |
+| [RD-04](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-04) | [Strategy](../modules/STRATEGY.md#verification)；Strategy／Trading／Portfolio | U/I/D | T60 上下界、嵌套必选未知、共同保护未知；三态按原向量；禁未知权重重归一化或 OR 绕共同限制 | 组合树、权重、原因和候选数 |
+| [RD-05](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-05) | [Strategy](../modules/STRATEGY.md#verification)、[正式轮](../contracts/MARKET-DECISION.md#round)；Strategy／Trading／Portfolio | I/D/E | 两旧份额 A/B、轮初1000、轮中新回500、C各写点及 ACK 故障；全体判断原子且最多一 BUY；禁半组、查无重发、同轮新回款复买 | 持久 Fill→Portfolio→Strategy 快照→完整 C→原 candidate 接纳与唯一约束 |
+| [RD-06](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-06) | [Trading](../modules/TRADING.md#verification)、[Portfolio](../modules/PORTFOLIO.md#verification)；Trading／Portfolio／Strategy | U/I/D；实际能力 X | 预算1000、0.002 BTC／quote200／BTC费0.000002；净0.001998、成本200、首次计数1；未用800只释确定责任；禁补买、重复扣费或释放整组 | 原请求、fill／fee／application、资产、成本、计数、余量与组 |
+| [RD-07](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-07) | [Trading RD-07-a～f](../modules/TRADING.md#verification)、[N1](../contracts/ORDER-ECONOMICS.md#dispatch)；Trading／Portfolio／Account | I/D/R；实际能力 X | H前后、旧 worker／控制竞争、claim COMMIT 未知；未发支0、已发支总1且恢复新增0；禁换ID、查无释放或无证重送 | claim／Permit／FileLock／H、传输计数、预占、原查询及锁后新视图 |
+| [RD-08](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-08) | [Account](../modules/ACCOUNT.md#verification)、[账户合同](../contracts/ACCOUNT-RECONCILIATION.md#verification)；Account／Trading／Portfolio | I/D/R | F2→重叠P1→P2失败/P3存→重启补P2→补F1费；各交接故障；C/G与核清分开，最终 V=完整有序 V*、每 fill 一次；禁余额配平或跳页，原例无金额不另造金额替代 | 页原文、C/G、pending、receipt、原根、最终精确向量 |
+| [RD-09](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-09) | [Trading](../modules/TRADING.md#verification)、[Portfolio](../modules/PORTFOLIO.md#verification)；Trading／Portfolio／Account | I/D/E | 0.01全占、预览0.008、撤中成0.004后余0.006；旧发送0、未知占用保留；禁双占、静默缩量或撤请求当撤成 | 原预览／确认、预占、撤单、fill、新 revision 及 API 冲突 |
+| [RD-10](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-10) | [Portfolio](../modules/PORTFOLIO.md#verification)；Portfolio／Trading | U/I/D/E | 两成本500、净550/450，逐条／合批／逆到／重复；P950/L50/R0/cash1000且预算1000拒绝；禁按批次净额重分类或复投 | 原成本分配、经济顺序、应用及准确四量 |
+| [RD-11](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-11) | [Portfolio](../modules/PORTFOLIO.md#verification)、[Account N2-C](../modules/ACCOUNT.md#pending)；Portfolio／Trading／Account | U/I/D/E | 原A/B/C全部补费更正：A净1090→1095差+5；B差P100/L10/R110/cash110；C差P50/L−50/R−50/cash0；重复0；禁换 root 或重放整笔 | 原目标／前序、成本闭包、差额、ACK及旧准入失效 |
+| [RD-12](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-12) | [Account](../modules/ACCOUNT.md#verification)、[恢复](../architecture/RECOVERY.md#p203-recovery)；四真实链 owner | I/D/E/R | Z/P及可信峰值、ONLY_NEW失败、重启、缺授权旧备份；新自动0、P保留、Z不降级，灾后 send/cancel0；禁重初始化、补停机峰值或自动许可 | 原来源、可靠状态、控制／锁、恢复摘要及出口计数 |
+| [RD-13](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-13) | [SIM-01～14、30](../contracts/SIMULATION.md#acceptance)、[Backtest](../modules/BACKTEST.md#acceptance)、[Shadow](../modules/SHADOW.md#acceptance)；Market／Strategy／Trading／Portfolio／Backtest／Shadow | U/I/D/E | 首目标[16,17)、17.150合法与17.250封闭；零成交／缺行／暂停／取消原支全保留；禁真实部分撮合模型、旧价、500ms或迟到倒插 | 固定计划、实际接收核验、观察／控制序、fill业务时刻与日桶 |
+| [RD-14](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-14) | [Backtest T06～11](../modules/BACKTEST.md#acceptance)、[SIM-25](../contracts/SIMULATION.md#acceptance)；Backtest／Strategy／Trading／Portfolio | U/I/D/E/A | 候选／窗口独立、调度不变，900/1050两窗合计−2.5%；失败／无交易保留；禁可变共享、复利或藏失败 | 全候选/attempt、逐轮对照、独立本金、完整性及汇总分母 |
+| [RD-15](../history/workspace/planning/IMPLEMENTATION-READINESS.md#rd-15) | [BKT-T01/T03](../modules/BACKTEST.md#acceptance)、[SIM-26](../contracts/SIMULATION.md#acceptance)、[SHD-T19](../modules/SHADOW.md#acceptance)；Backtest／Market及证据 owner | I/D/E/R | 活动引用阻删、删除 ACK 未知；正文删后标不能精确复现、正式证据仍在；禁盲重删、级联删依据或缺输入假恢复 | 原 operation／ref／锁／墓碑与各 owner 正式记录全文 |
 
 ### 4.2 IRR 与 PLAN 补充
 
-每行在原测试上增加交接证据，状态逐项 **NOT_EXECUTED**；原 IRR 定义完整保留于 [READINESS 风险表](../../workspace/planning/IMPLEMENTATION-READINESS.md)与 [HBP 附录B](../HANDBOOK-PLAN.md#testing)。
+每行在原测试上增加交接证据，状态逐项 **NOT_EXECUTED**；原 IRR 定义完整保留于 [READINESS 风险表](../history/workspace/planning/IMPLEMENTATION-READINESS.md)与 [HBP 附录B](../HANDBOOK-PLAN.md#testing)。
 
 | 原编号 | 主责／关联模块、层级 | 故障、必须／禁止与证据 |
 | --- | --- | --- |
@@ -107,7 +107,7 @@
 | IRR-007 | [Backtest](../modules/BACKTEST.md#acceptance)、[Strategy](../modules/STRATEGY.md#persistence)、[持久化](../architecture/PERSISTENCE.md#lifecycle)；各证据owner，I/D/E/R | RD-14/15、共享输入／删除／保存未知；实际内容／引用及正式全文可读；禁缓存指针冒充证据或删输入连删经济事实 |
 | IRR-008 | [运维](../architecture/OPERATIONS.md#resources)、[BKT-T15](../modules/BACKTEST.md#acceptance)、[SHD-T17](../modules/SHADOW.md#acceptance)；Backtest／Market／Trading／Shadow，I/D/E/R | 一历史槽、64MiB块等初值、大任务／慢盘／慢前端；测控制延迟、CPU／内存／I/O／磁盘／队列／证据增长；先限历史负载，禁跳轮／少存假连续，阈值待验 |
 | L15-01 | [Strategy](../modules/STRATEGY.md#verification)、[Frontend](../architecture/FRONTEND.md#verification)、[运维](../architecture/OPERATIONS.md#evidence)；Strategy／前端，I/E/R | 默认关、最新合法轮、约200行完整块、关页释放；订阅／文本内存／正式行数证明，禁重算或漏正式判断 |
-| L15-02 | [PLAN-015](../../DECISIONS.md#plan-015)、[Trading P202-T-P1](../modules/TRADING.md#verification)、[运维](../architecture/OPERATIONS.md#evidence)；关键事件owner／前端，I/E/R | 约8MiB全进程缓存、合并与慢前端；测对象全部开销、分类、积压及关键处理；禁不同订单／fill／经济结果误并或阻塞交易 |
+| L15-02 | [PLAN-015](../history/DECISIONS.md#plan-015)、[Trading P202-T-P1](../modules/TRADING.md#verification)、[运维](../architecture/OPERATIONS.md#evidence)；关键事件owner／前端，I/E/R | 约8MiB全进程缓存、合并与慢前端；测对象全部开销、分类、积压及关键处理；禁不同订单／fill／经济结果误并或阻塞交易 |
 | L15-03 | [SEC-08](../architecture/SECURITY.md#verification)、[持久化](../architecture/PERSISTENCE.md#lifecycle)、[恢复](../architecture/RECOVERY.md#verification)；全部owner，I/D/E/R | 重启清两类临时日志，正式／未决仍在，泄漏0；原普通独立已结束摘要期限及无引用等条件不变，禁统一套新清理周期 |
 | L16-01 | [Strategy](../modules/STRATEGY.md#verification)、[交易经济](../contracts/ORDER-ECONOMICS.md#economics)；Strategy／Trading／Portfolio，U/I/D/E | 固定／浮动二选一，原门槛、峰值、部分份额basis和保护价；原向量／拒绝证据；禁自定义卖出组或缺证缩放 |
 | L16-02 | [SHD-T02/T11/T13/T14](../modules/SHADOW.md#acceptance)、[SIM-22/29](../contracts/SIMULATION.md#acceptance)；Shadow及各模拟owner，I/D/E/R | 暂停／停止／重启仍V1，换场明确新建；四前提异常与旧未知保留；禁热切、继承资金／峰值／计数或旧回调污染 |
@@ -124,7 +124,7 @@
 | N2-C | [Account毛额待核](../modules/ACCOUNT.md#pending)、[API](../architecture/API.md#p203-api)、[Frontend](../architecture/FRONTEND.md#p203-frontend)；Account／Portfolio／Trading，U/I/D/E | grossObserved、knownAppliedComponents、known/final masks、unknownFeeLiability、pendingClassification、netAssetFinal分列；1100待费不增可分配现金；禁未知填0或毛净混同；原DTO／应用／页面证明 |
 | N3-V | [Account](../modules/ACCOUNT.md#verification)、[账户合同](../contracts/ACCOUNT-RECONCILIATION.md#verification)；Account牵头，I/D/R | 1001同桶、C/G、唯一有界work、比较／发布／消费竞态、pending发现与恢复；分页／真实DB证据；禁第二核对器或全账户假READY |
 | SEC-V | [Security r02](../architecture/SECURITY.md#verification)；Account及技术秘密能力，U/I/D/E/R | AES-256-GCM、随机新96位nonce、AAD、权限／可信路径、文件／目录持久化、文件-DB接续、自动解锁／会话／泄漏；平台向量和故障证据；禁旧Keyring依赖、永久nonce台账或解锁等许可 |
-| N4 | [Security能力](../architecture/SECURITY.md#capabilities)、[Account](../modules/ACCOUNT.md#verification)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)；Trading／Account，X | 准确UID／环境／权限、实际费用及第三资产、filters、ONLY_NEW、STP、历史覆盖；精确授权及真实来源证据；私有只读不证明真实交易，本批未执行 |
+| N4 | [Security能力](../architecture/SECURITY.md#capabilities)、[Account](../modules/ACCOUNT.md#verification)、[READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md)；Trading／Account，X | 准确UID／环境／权限、实际费用及第三资产、filters、ONLY_NEW、STP、历史覆盖；精确授权及真实来源证据；私有只读不证明真实交易，本批未执行 |
 | P1工程待验 | [SYSTEM](../architecture/SYSTEM.md#acceptance)、[DB-10](../architecture/PERSISTENCE.md#verification)、[Market](../modules/MARKET.md#verification)、[Frontend](../architecture/FRONTEND.md#verification)；七模块及跨层，A/D/I/E/R | Java／Spring／Modulith／jOOQ／Flyway、Vue／Node兼容与重复构建、Redis必要性、迁移／生成、预算／冷启动／限制未持久断电、SSE／低频恢复／显示；保依赖和真实运行证据，禁文档自检冒充通过 |
 
 以上逐项 **NOT_EXECUTED**。既有非阻断意见仍保留：安装／存储身份优先复用必要非秘密元数据，重启和恢复稳定性待验；外部覆盖、第三资产费用、归属或分类缺证保持原准确范围限制；账户证据新鲜度、核对预算及个人本机环境实际可用性须测量。不能把这些开放责任标为已解决，也不把尚无新证据的能力风险虚构为本批合同阻断。
@@ -335,7 +335,7 @@ P4-I01～16 是本规格内部稳定标签，不占用 RD／IRR。每项均 **NO
 
 ### P4-I13｜本地秘密、临时日志与正式证据
 
-- **输入与夹具：**沿[Security 16行](../architecture/SECURITY.md#verification)、[PLAN-015](../../DECISIONS.md#plan-015)、[SIM-27](../contracts/SIMULATION.md#acceptance)。假Key/Secret/master/signature占位串、K1 active/K2 staged，正式判断、未核订单／费用／应用／恢复证据，实时展示默认关。
+- **输入与夹具：**沿[Security 16行](../architecture/SECURITY.md#verification)、[PLAN-015](../history/DECISIONS.md#plan-015)、[SIM-27](../contracts/SIMULATION.md#acceptance)。假Key/Secret/master/signature占位串、K1 active/K2 staged，正式判断、未核订单／费用／应用／恢复证据，实时展示默认关。
 - **故障点：**密文/tag/nonce/AAD坏、随机源失败、权限／链接替换、半写／发布／目录同步／DB未知、停用与H/READ_HANDOFF竞态；开关／关页、200行整块淘汰、8MiB压力／慢订阅、清临时日志／重启。
 - **预期／禁止：**合法重启自动解密但不恢复许可；每次加密新96位随机nonce；失败不覆盖有效K1；日志／HTTP／SSE／诊断／配置／DB泄漏0。临时缓存按生命周期可清、正式／未知保留，独立普通摘要原期限不变。禁主密码／Keyring／nonce台账、日志作恢复依据、不同经济结果误并、普通重启／查询无故重新加密或自动解保护。
 - **未来层级与证据：**U/I/D/E/A/R；密码学／随机源调用、真实权限／文件故障、凭据operation、门／出口数、对象实际内存、正式行／全文前后、秘密占位串零命中。OS能力不满足则准确受限。状态：NOT_EXECUTED。
@@ -366,7 +366,7 @@ P4-I01～16 是本规格内部稳定标签，不占用 RD／IRR。每项均 **NO
 
 [HBP 附录A](../HANDBOOK-PLAN.md#coverage)仍是70项能力唯一计划对照，不复制70行台账。Market 6项、Strategy 11项、Portfolio 16项、Trading 14项、Account 10项、Backtest 7项、Shadow 6项，分别通过各模块现有覆盖与第5节原验收进入本文；总数70不是已测试数。
 
-重点保留 POR-11～16 的上海业务日、日净亏损／回撤／可选浮亏、资金调整竞争、锁定和后续到账，去向为 P202-P-DAY/NAV/CAPITAL、P4-I05 原风险参数化分支及份额／原组场景；TRD-12～14 的5%提醒、精确逐单批撤及分级禁写，去向为 P202-T-UI、RD-07/09/12与Security门；ACC-08～10 的换钥、外部资产归属、停用／解绑尾量和未知，去向为 SEC-02～06、Account绑定／归属／范围及灾后场景。所有能力关联原产品来源见 [planning 当前七模块](../../workspace/planning/README.md#v2编制的有效输入边界)。本次未发现无测试去向的能力遗漏，不重新建树或恢复排除项。
+重点保留 POR-11～16 的上海业务日、日净亏损／回撤／可选浮亏、资金调整竞争、锁定和后续到账，去向为 P202-P-DAY/NAV/CAPITAL、P4-I05 原风险参数化分支及份额／原组场景；TRD-12～14 的5%提醒、精确逐单批撤及分级禁写，去向为 P202-T-UI、RD-07/09/12与Security门；ACC-08～10 的换钥、外部资产归属、停用／解绑尾量和未知，去向为 SEC-02～06、Account绑定／归属／范围及灾后场景。所有能力关联原产品来源见 [planning 当前七模块](../history/workspace/planning/README.md#v2编制的有效输入边界)。本次未发现无测试去向的能力遗漏，不重新建树或恢复排除项。
 
 未来工程结论须针对原编号及每个故障分支给实际证据；环境不支持、夹具错误、实现缺项、规格冲突、真实账户能力不足分别报告。不通过跳过、降低断言或只留成功样本制造通过；N4仍需准确另授权，公开样本／Mock不能关闭。本文及 [OPS-01～11](../architecture/OPERATIONS.md#acceptance)的全部工程责任继续 **NOT_EXECUTED**。
 

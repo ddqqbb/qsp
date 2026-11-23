@@ -2,11 +2,11 @@
 
 文档ID：`V2-ORDER-ECONOMICS`　修订：`r01`　状态：`CONFIRMED`（P2-01 Human文档验收通过）
 
-**审核状态接续：**Human已接受准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`上的P2-01独立审核`PASS_WITH_NOTES`并批准Human文档PASS；本批P2-02仅更新本段及状态元数据，r01和已验收技术正文逐字保持。N1唯一发送及N2精度／费用／差额由P2-02落实，N3完整Account核对归P2-03，N4实际账户能力仍须后续授权验证。下文P2-01编制及当时未启动后续批次的描述保留历史，当前授权／停点见[STATE](../../STATE.md)；文档验收不是工程验证。
+**审核状态接续：**Human已接受准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`上的P2-01独立审核`PASS_WITH_NOTES`并批准Human文档PASS；本批P2-02仅更新本段及状态元数据，r01和已验收技术正文逐字保持。N1唯一发送及N2精度／费用／差额由P2-02落实，N3完整Account核对归P2-03，N4实际账户能力仍须后续授权验证。下文P2-01编制及当时未启动后续批次的描述保留历史，当前授权／停点见[STATE](../history/STATE.md)；文档验收不是工程验证。
 
 记录时间：2026-11-11 12:49:21Z（系统UTC记录时间）。本批为P2-01 `DOCS_ONLY`；编制授权不等于Human验收。P1文档设计Human EXIT PASS保持，工程验证未完成。本文与[ACCOUNT-RECONCILIATION](ACCOUNT-RECONCILIATION.md)联合审核；不启动P2-02／03、开发或真实账户操作。
 
-依据：[Trading r02](../../workspace/planning/qsp-trading.md)、[Portfolio r03](../../workspace/planning/qsp-portfolio.md)、[Account r02](../../workspace/planning/qsp-account.md)、[总览](../../workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../../workspace/planning/COMMON.md)、[PLAN-009](../../DECISIONS.md#plan-009)／[010](../../DECISIONS.md#plan-010)／[011](../../DECISIONS.md#plan-011)／[015](../../DECISIONS.md#plan-015)／[016](../../DECISIONS.md#plan-016)、[HANDBOOK-PLAN](../HANDBOOK-PLAN.md#phase)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)。来源基线为`0fe6472c540c9fca4519f90d14852a80426ab7ef`，不据此回退资料。
+依据：[Trading r02](../history/workspace/planning/qsp-trading.md)、[Portfolio r03](../history/workspace/planning/qsp-portfolio.md)、[Account r02](../history/workspace/planning/qsp-account.md)、[总览](../history/workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../history/workspace/planning/COMMON.md)、[PLAN-009](../history/DECISIONS.md#plan-009)／[010](../history/DECISIONS.md#plan-010)／[011](../history/DECISIONS.md#plan-011)／[015](../history/DECISIONS.md#plan-015)／[016](../history/DECISIONS.md#plan-016)、[HANDBOOK-PLAN](../HANDBOOK-PLAN.md#phase)、[READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md)。来源基线为`0fe6472c540c9fca4519f90d14852a80426ab7ef`，不据此回退资料。
 
 [概览](#overview) · [身份](#identity) · [预占与发送](#dispatch) · [订单行为](#orders) · [未知与撤单](#uncertainty) · [事实交付](#facts) · [经济应用](#economics) · [并发](#concurrency) · [验收](#verification) · [证据](#evidence) · [交接](#handoff)
 
@@ -216,7 +216,7 @@ Portfolio应用命令的前提是：源身份／内容可核、准确份额及�
 <a id="verification"></a>
 ## 9. RD／IRR联合验收设计（尚未执行）
 
-以下保留[READINESS §4](../../workspace/planning/IMPLEMENTATION-READINESS.md#4-确定性验收案例)原编号、数值与顺序；符号均为离线夹具身份。统一环境`BINANCE/fixture/account-A/BTCUSDT`、scope `REAL/fixture-run`，绝不指真实账户。默认金额无损十进制；故障点必须保留原键和实际已提交记录，不能用测试内存对象替代真实数据库证据。
+以下保留[READINESS §4](../history/workspace/planning/IMPLEMENTATION-READINESS.md#4-确定性验收案例)原编号、数值与顺序；符号均为离线夹具身份。统一环境`BINANCE/fixture/account-A/BTCUSDT`、scope `REAL/fixture-run`，绝不指真实账户。默认金额无损十进制；故障点必须保留原键和实际已提交记录，不能用测试内存对象替代真实数据库证据。
 
 | 案例／风险 | 共同合同固定内容 | 后续落实与验证层级 |
 | --- | --- | --- |
@@ -285,4 +285,4 @@ P2-02后续获准后，Trading／Portfolio主规格落实本合同身份映射�
 
 P2-03后续获准后，Account／Security及API／Frontend／Persistence／Recovery整合落实准确账户身份／权限、凭据保护、分页覆盖、修订一致比较、原操作查询、必要人工确认、禁写与灾后恢复，以及跨模块持久前后失败点。P1技术正文当前保持只读，后续扩充也不得改其既有三态、正式轮或15条依赖。
 
-两批必须证明：未发资源竞争不会双占；任何未知不产生第二外部订单；同fill／更正只应用应有一次差额；账户核清有准确覆盖与应用证据。P4再做完整整链／资源验收，不把这些资金安全前置推迟到P4。本文仅为共同合同草稿；最终停点及授权以[STATE](../../STATE.md)为准，完成P2-01后等待独立只读审核及Human接受，不自动进入下一批。
+两批必须证明：未发资源竞争不会双占；任何未知不产生第二外部订单；同fill／更正只应用应有一次差额；账户核清有准确覆盖与应用证据。P4再做完整整链／资源验收，不把这些资金安全前置推迟到P4。本文仅为共同合同草稿；最终停点及授权以[STATE](../history/STATE.md)为准，完成P2-01后等待独立只读审核及Human接受，不自动进入下一批。

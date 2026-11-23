@@ -1,7 +1,7 @@
 # QSP V2｜Shadow 实时模拟模块规格
 
 > **文档 ID：V2-SHADOW-P303｜修订：r01｜状态：CONFIRMED / P3_03_HUMAN_PASS。**
-> DOCS_ONLY / P3-03；编制起点 `docs/replan@cf124a2b3ca0273f92763251488ffb5d957c4494`。Human 已接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的独立审核 `PASS_WITH_NOTES`，正式批准 Shadow r01 及四份 p303-r01 文档技术设计 `P3_03_HUMAN_PASS`。本次仅记录文档设计验收，技术正文和修订不变；工程测试仍未执行，未来测试全部 NOT_EXECUTED，P3-EXIT 尚未启动。当前授权与停点见 [STATE](../../STATE.md)。
+> DOCS_ONLY / P3-03；编制起点 `docs/replan@cf124a2b3ca0273f92763251488ffb5d957c4494`。Human 已接受准确提交 `cf11e7d9f980bcba1c9c33c2103d6c1c309f197e` 上的独立审核 `PASS_WITH_NOTES`，正式批准 Shadow r01 及四份 p303-r01 文档技术设计 `P3_03_HUMAN_PASS`。本次仅记录文档设计验收，技术正文和修订不变；工程测试仍未执行，未来测试全部 NOT_EXECUTED，P3-EXIT 尚未启动。当前授权与停点见 [STATE](../history/STATE.md)。
 
 [概览](#overview) · [使用与启动](#start) · [判断和观察](#observe) · [模拟经济](#execution) · [四类控制](#controls) · [恢复与固定版本](#recovery) · [异常终止](#abnormal-termination) · [结果历史](#results) · [跨层交接](#handoff) · [未来验收](#acceptance)
 
@@ -23,7 +23,7 @@ Shadow 用实际接收的公开实时行情，观察一份固定策略如何作�
 
 **风险与限制：**执行采用 [SIMULATION r01](../contracts/SIMULATION.md#overview) 的完整后续秒 close 代理及全成／零成近似，不能证明盘口流动性、实盘成交率或盈利；迟到、断连及暂停使本场观察不连续。异常终止可结束执行资格但保留不完整结果和经济未核。旧 Paper 评分平台、Campaign、热切版、容量池／滑点／流动性分次撮合均不进入本稿。
 
-现行产品来源为 [Shadow r04](../../workspace/planning/qsp-shadow.md)、[Backtest r03](../../workspace/planning/qsp-backtest.md)、[COMMON](../../workspace/planning/COMMON.md)、[总览](../../workspace/planning/PRODUCT-OVERVIEW.md)。[PLAN-013](../../DECISIONS.md#plan-013) 固定最终观察规则；[PLAN-016](../../DECISIONS.md#plan-016) 精确替代 PLAN-012／013 的 Shadow 场内切版／暂停待应用部分，其他既有确认保持。[HANDBOOK-PLAN r11](../HANDBOOK-PLAN.md#coverage) A.7 的 SHD-01～06 与 [测试责任](../HANDBOOK-PLAN.md#testing) 在 §9 对应，不重编号 RD。
+现行产品来源为 [Shadow r04](../history/workspace/planning/qsp-shadow.md)、[Backtest r03](../history/workspace/planning/qsp-backtest.md)、[COMMON](../history/workspace/planning/COMMON.md)、[总览](../history/workspace/planning/PRODUCT-OVERVIEW.md)。[PLAN-013](../history/DECISIONS.md#plan-013) 固定最终观察规则；[PLAN-016](../history/DECISIONS.md#plan-016) 精确替代 PLAN-012／013 的 Shadow 场内切版／暂停待应用部分，其他既有确认保持。[HANDBOOK-PLAN r11](../HANDBOOK-PLAN.md#coverage) A.7 的 SHD-01～06 与 [测试责任](../HANDBOOK-PLAN.md#testing) 在 §9 对应，不重编号 RD。
 
 <a id="start"></a>
 ## 2. 使用与可靠启动（SHD-01）

@@ -1,7 +1,7 @@
 # QSP V2｜行情与正式判断合同
 
 > **文档 ID：V2-MARKET-DECISION｜修订：r02｜状态：CONFIRMED（P1-02 Human验收通过）。**
-> P1-02 联合规格；产品与架构基线 `docs/replan@0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`。遵循已获 Human 验收的 [SYSTEM](../architecture/SYSTEM.md)。本文确定跨模块可观察合同，不授权开发或真实操作；当前授权及停点见 [STATE](../../STATE.md)。
+> P1-02 联合规格；产品与架构基线 `docs/replan@0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`。遵循已获 Human 验收的 [SYSTEM](../architecture/SYSTEM.md)。本文确定跨模块可观察合同，不授权开发或真实操作；当前授权及停点见 [STATE](../history/STATE.md)。
 > **审核状态接续：**Human已正式接受准确提交`b7501610d49196d283b8514e52cbd4f2e3b159ca`上的P1-02独立复审结论`PASS_WITH_NOTES`并批准记录Human PASS。本次仅更新状态及验收引用，r02技术正文不变；不代表整个P1完成或实现验证通过。
 
 <a id="overview"></a>
@@ -167,7 +167,7 @@ RD-13 中哪一秒实际参与撮合、IOC/GTC结算及控制排序由 P3 `SIMUL
 <a id="handoff"></a>
 ## 6. 来源、后续归属与完成尺度
 
-来源为 [Market r05](../../workspace/planning/qsp-market.md)、[Strategy r06](../../workspace/planning/qsp-strategy.md)、[COMMON](../../workspace/planning/COMMON.md)、[总览](../../workspace/planning/PRODUCT-OVERVIEW.md)、[READINESS 样本及 RD/IRR](../../workspace/planning/IMPLEMENTATION-READINESS.md)；PLAN-012 由 [PLAN-013](../../DECISIONS.md#plan-013)替代的模拟相位及 [PLAN-016](../../DECISIONS.md#plan-016)替代的 Shadow 场内切版不可恢复。公开样本只证明该次观察，不证明全历史／V2适配已通过。
+来源为 [Market r05](../history/workspace/planning/qsp-market.md)、[Strategy r06](../history/workspace/planning/qsp-strategy.md)、[COMMON](../history/workspace/planning/COMMON.md)、[总览](../history/workspace/planning/PRODUCT-OVERVIEW.md)、[READINESS 样本及 RD/IRR](../history/workspace/planning/IMPLEMENTATION-READINESS.md)；PLAN-012 由 [PLAN-013](../history/DECISIONS.md#plan-013)替代的模拟相位及 [PLAN-016](../history/DECISIONS.md#plan-016)替代的 Shadow 场内切版不可恢复。公开样本只证明该次观察，不证明全历史／V2适配已通过。
 
 | 后续文档 | 本批已定／以后具体补齐 |
 | --- | --- |

@@ -89,7 +89,7 @@ flowchart TD
 
 ### 4.1 只读查询与Strategy内部恢复分开
 
-`GET /api/v2/strategy-operations/{operationId}`及近期操作查询只读。网络失败、404／空列表、页面刷新、观察到限均不能证明原业务未执行，也不触发恢复写入。页面沿原60秒／5次观察，结束只表示停止查询；没有独立人工核实按钮或REST终结入口。此边界继承[现行Strategy保存异常规则](../../workspace/planning/qsp-strategy.md#23-保存异常与版本历史)及[STR-002/r10撤回记录](../../workspace/modules/strategy.md#讨论卡-str-002--r10已登记未知操作的人工核实已撤回未采用历史候选)，不恢复其历史候选功能。
+`GET /api/v2/strategy-operations/{operationId}`及近期操作查询只读。网络失败、404／空列表、页面刷新、观察到限均不能证明原业务未执行，也不触发恢复写入。页面沿原60秒／5次观察，结束只表示停止查询；没有独立人工核实按钮或REST终结入口。此边界继承[现行Strategy保存异常规则](../history/workspace/planning/qsp-strategy.md#23-保存异常与版本历史)及[STR-002/r10撤回记录](../history/workspace/modules/strategy.md#讨论卡-str-002--r10已登记未知操作的人工核实已撤回未采用历史候选)，不恢复其历史候选功能。
 
 **允许的内部触发及范围：**所属Strategy原写处理捕获COMMIT结果未知／异常退出，且已停止本次业务推进时，可把可信原执行上下文交给模块内部核查；数据库由不可用转为已核可访问或原事务终结证据到达，只唤醒此前这类待核原操作。程序重启仅按已有持久operation／application引用有界接续；不能扫描浏览器未知ID，不能以“重启过”证明未登记请求已失败。仍正常执行／排队的有效原请求不因HTTP超时进入无效果终结分支。
 
@@ -201,7 +201,7 @@ R1由RC-06及[PERSISTENCE DB-01/02](PERSISTENCE.md#verification)覆盖名称、�
 
 L15对应RC-11及缓存／日志清理；L16的固定／浮动、份额basis、只读比较、Shadow固定版本和用途隔离分别沿RC-07/10/12及模块原用例，不裁剪原覆盖。未来Testcontainers真实PostgreSQL验证锁等待、回滚、提交ACK丢失、旧请求迟到、迁移不兼容及损坏负例；浏览器测试验证P103-R1只读查询／无人工核查入口及P103-R2低频自动恢复、两类过时、原操作观察不续轮、离页和重要状态即时显示。全部尚未执行。
 
-本批不验证Java／Spring／数据库兼容、不操作真实账户。P1工程阶段验证表／锁／SSE和Market预算适配；P2补真实订单／经济／账户灾后恢复及凭据、执行权和跨模块锁序；P3补Backtest可信检查点和Shadow运行接续；P4补一致备份、恢复演练、资源与整链。来源为[SYSTEM故障边界](SYSTEM.md#failure)、[COMMON](../../workspace/planning/COMMON.md)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)及P1-02已确认合同；无额外治理平台或已确认产品规则变更。
+本批不验证Java／Spring／数据库兼容、不操作真实账户。P1工程阶段验证表／锁／SSE和Market预算适配；P2补真实订单／经济／账户灾后恢复及凭据、执行权和跨模块锁序；P3补Backtest可信检查点和Shadow运行接续；P4补一致备份、恢复演练、资源与整链。来源为[SYSTEM故障边界](SYSTEM.md#failure)、[COMMON](../history/workspace/planning/COMMON.md)、[READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md)及P1-02已确认合同；无额外治理平台或已确认产品规则变更。
 
 ---
 

@@ -1,6 +1,6 @@
 # QSP 新规划区
 
-本目录负责当前产品功能、使用场景与业务规则的主定义，以完整使用流程说明功能、自动行为、异常影响和重要取舍；已验收的整体技术设计及规格导航见 [V2 README r31](../../V2.0/README.md)，产品规划与技术设计各按其职责使用。
+本目录负责当前产品功能、使用场景与业务规则的主定义，以完整使用流程说明功能、自动行为、异常影响和重要取舍；已验收的整体技术设计及规格导航见 [V2 README r31](../../../README.md)，产品规划与技术设计各按其职责使用。
 
 **V2 P0～P5 已完成 Human 文档验收，`V2_DESIGN_BASELINE_CONFIRMED` 已获正式批准。** 工程验证尚未完成，V3 尚未启动；准确验收依据见 [P5 Human 验收记录](../../STATE.md#p5-human-acceptance)，当前阶段、授权、未决与停点见 [STATE](../../STATE.md)。保存规划或技术规格不自动构成批准或开发授权。
 
@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 第一层：当前产品功能主定义 | [PRODUCT-OVERVIEW](PRODUCT-OVERVIEW.md)、[COMMON](COMMON.md)、下表七份qsp模块规划 | 提取现行功能、业务规则、用户操作及模块职责；总览说明整体，共性说明协作，各模块保留所属规则的完整主定义。必要安全摘要可在关联位置保留，但不另定义同一规则 |
 | 第二层：决定、工程证据与验收 | [DECISIONS](../../DECISIONS.md)、[IMPLEMENTATION-READINESS](IMPLEMENTATION-READINESS.md) | DECISIONS核实确认事实及准确替代范围。排查报告提供公开证据、工程风险、15个未来确定性验收案例和实施依赖，不自动产生新产品功能，不证明实现／账户验证通过 |
-| 第三层：历史与辅助材料 | [V1.0](../../V1.0/README.md)、[旧modules](../README.md)、[INVENTORY](../INVENTORY.md)、[COMMON-REVIEW](../COMMON-REVIEW.md)、[INTEGRATION-REVIEW](INTEGRATION-REVIEW.md)、[STATE历史](../../STATE.md) | 仅在核实来源、遗漏、历史决定或具体争议时定向读取；不直接转为当前首版需求、默认值或执行授权 |
+| 第三层：历史与辅助材料 | [V1.0](../../../../V1.0/README.md)、[旧modules](../README.md)、[INVENTORY](../INVENTORY.md)、[COMMON-REVIEW](../COMMON-REVIEW.md)、[INTEGRATION-REVIEW](INTEGRATION-REVIEW.md)、[STATE历史](../../STATE.md) | 仅在核实来源、遗漏、历史决定或具体争议时定向读取；不直接转为当前首版需求、默认值或执行授权 |
 
 现行描述若与更新的正式决定冲突，须核实具体对象、版本和替代范围并修正，**不能凭文件阅读顺序裁决**。不得递归扫描docs后机械合并全部功能，也不禁止为真实疑点读取必要历史。第一层文件中明确标为来源、历史候选或待验证的段落仍按其效力使用；历史保留不等于首版实现。STATE开头管当前任务授权，其历史不作为新增功能来源；WORKFLOW管执行流程，本页管阅读与来源，不另建业务权威。
 
@@ -56,4 +56,4 @@
 
 初始化轮已明确平铺七模块，并将experiment的参数比较与滚动验证并入Backtest，不再确认目录方案、不新建modules子目录或空模块。2026-11-04产品总览与2026-11-03策略交接稿在r01接入时全文读取，原版本、哈希及效力见PRODUCT-OVERVIEW；旧材料中的执行建议不代替当前授权。旧[Backtest](../modules/backtest.md)与[experiment](../modules/experiment.md)保留，不生成qsp-experiment.md；八轮讨论与旧11个容器不改写为七轮／七个历史对象。
 
-旧决定、用户确认和来源证据保持，未被现行规划覆盖的能力按具体疑点判断，不自动删除或全部继承，不双向重写旧稿。当前任务及提交／同步按[STATE](../../STATE.md)、[WORKFLOW](../../WORKFLOW.md)和Human明确指令执行；PLAN-016记录该批七项已确认选择及共用能力约束，PLAN-015及此前决定按准确替代范围保留；历史审计与排查报告原文保持，不新增独立报告、任务包、模块或平台。V2 P0～P5已完成Human文档验收，现行已验收技术规格见[V2 README r31](../../V2.0/README.md)，准确验收依据见[STATE](../../STATE.md#p5-human-acceptance)，版本路线仍按[HANDBOOK-PLAN r11](../../V2.0/HANDBOOK-PLAN.md)；V3及后续版本尚未启动，须独立授权，工程开发和真实账户／交易操作亦须另行明确授权。历史审计、旧讨论稿与只读V1仅按其准确效力参考，不替代现行规划或V2技术规格。
+旧决定、用户确认和来源证据保持，未被现行规划覆盖的能力按具体疑点判断，不自动删除或全部继承，不双向重写旧稿。当前任务及提交／同步按[STATE](../../STATE.md)、[WORKFLOW](../../WORKFLOW.md)和Human明确指令执行；PLAN-016记录该批七项已确认选择及共用能力约束，PLAN-015及此前决定按准确替代范围保留；历史审计与排查报告原文保持，不新增独立报告、任务包、模块或平台。V2 P0～P5已完成Human文档验收，现行已验收技术规格见[V2 README r31](../../../README.md)，准确验收依据见[STATE](../../STATE.md#p5-human-acceptance)，版本路线仍按[HANDBOOK-PLAN r11](../../../HANDBOOK-PLAN.md)；V3及后续版本尚未启动，须独立授权，工程开发和真实账户／交易操作亦须另行明确授权。历史审计、旧讨论稿与只读V1仅按其准确效力参考，不替代现行规划或V2技术规格。

@@ -2,11 +2,11 @@
 
 文档ID：`V2-ACCOUNT-RECONCILIATION`　修订：`r01`　状态：`CONFIRMED`（P2-01 Human文档验收通过）
 
-**审核状态接续：**Human已接受准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`上的P2-01独立审核`PASS_WITH_NOTES`并批准Human文档PASS；本批P2-02仅更新本段及状态元数据，r01和已验收技术正文逐字保持。N1唯一发送及N2精度／费用／差额由P2-02落实，N3完整Account核对归P2-03，N4实际账户能力仍须后续授权验证。下文P2-01编制及当时未启动后续批次的描述保留历史，当前授权／停点见[STATE](../../STATE.md)；文档验收不是工程验证。
+**审核状态接续：**Human已接受准确提交`061b81ba8eefc6eb1e26b244546f79495a3e4424`上的P2-01独立审核`PASS_WITH_NOTES`并批准Human文档PASS；本批P2-02仅更新本段及状态元数据，r01和已验收技术正文逐字保持。N1唯一发送及N2精度／费用／差额由P2-02落实，N3完整Account核对归P2-03，N4实际账户能力仍须后续授权验证。下文P2-01编制及当时未启动后续批次的描述保留历史，当前授权／停点见[STATE](../history/STATE.md)；文档验收不是工程验证。
 
 记录时间：2026-11-11 12:49:21Z（系统UTC记录时间）。P2-01 `DOCS_ONLY`，与[ORDER-ECONOMICS](ORDER-ECONOMICS.md)联合审核；不表示Human PASS或工程VERIFIED。P1文档设计Human EXIT PASS保持；P2-02／03／EXIT尚未启动。
 
-依据：[Account r02](../../workspace/planning/qsp-account.md)、[Trading r02](../../workspace/planning/qsp-trading.md)、[Portfolio r03](../../workspace/planning/qsp-portfolio.md)、[总览](../../workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../../workspace/planning/COMMON.md)、[PLAN-011](../../DECISIONS.md#plan-011)／[015](../../DECISIONS.md#plan-015)／[016](../../DECISIONS.md#plan-016)、[HANDBOOK-PLAN](../HANDBOOK-PLAN.md#phase)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)，基线`0fe6472c540c9fca4519f90d14852a80426ab7ef`。订单／成交／费用／经济身份与状态只在配套合同主定义，本文引用，不另起一套订单或经济状态机。
+依据：[Account r02](../history/workspace/planning/qsp-account.md)、[Trading r02](../history/workspace/planning/qsp-trading.md)、[Portfolio r03](../history/workspace/planning/qsp-portfolio.md)、[总览](../history/workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../history/workspace/planning/COMMON.md)、[PLAN-011](../history/DECISIONS.md#plan-011)／[015](../history/DECISIONS.md#plan-015)／[016](../history/DECISIONS.md#plan-016)、[HANDBOOK-PLAN](../HANDBOOK-PLAN.md#phase)、[READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md)，基线`0fe6472c540c9fca4519f90d14852a80426ab7ef`。订单／成交／费用／经济身份与状态只在配套合同主定义，本文引用，不另起一套订单或经济状态机。
 
 [概览](#overview) · [身份与事实](#identity) · [覆盖与进度](#coverage) · [统一交接](#protocol) · [差异归属](#differences) · [限制与恢复](#recovery) · [验收](#verification) · [交接](#handoff)
 
@@ -221,4 +221,4 @@ P2-03必须逐项证明：页内容与覆盖原子提交、重复读取／原应
 
 官方公开资料、QSP已确认选择、准确账户待验和工程待验四级证据共用[交易经济§10](ORDER-ECONOMICS.md#evidence)。本批只读官方REST、用户流、佣金、过滤器及STP／枚举文档，未访问真实密钥或私有接口；本合同所有用例均为验收设计。能力不足时沿未验证／缺口／限制处理，若真实证据与产品规则有重大冲突再提交准确影响及建议，不擅自改费用、写权限或资金释放规则。
 
-本合同与交易经济合同均保持`DRAFT / READY_FOR_INDEPENDENT_REVIEW`。最终停点只在[STATE](../../STATE.md)维护；完成本批自检、获准提交／推送及准确SHA回读后停止，等待独立只读审核及Human决定，不标Human PASS，不自动进入P2-02／03。
+本合同与交易经济合同均保持`DRAFT / READY_FOR_INDEPENDENT_REVIEW`。最终停点只在[STATE](../history/STATE.md)维护；完成本批自检、获准提交／推送及准确SHA回读后停止，等待独立只读审核及Human决定，不标Human PASS，不自动进入P2-02／03。

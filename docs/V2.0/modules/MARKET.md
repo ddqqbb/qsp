@@ -224,7 +224,7 @@ L15-02/03在本模块只核诊断有界、清临时不清控制／正式依据�
 <a id="handoff"></a>
 ## 8. 来源、排除项与后续工作
 
-主来源：[Market r05](../../workspace/planning/qsp-market.md)、[总览取数规则](../../workspace/planning/PRODUCT-OVERVIEW.md#82-取数与就绪不强制为组件额外预热)、[COMMON](../../workspace/planning/COMMON.md)、[READINESS公开样本及IRR-001](../../workspace/planning/IMPLEMENTATION-READINESS.md)、[HANDBOOK-PLAN](../HANDBOOK-PLAN.md#coverage)。本批只读核对官方 [REST Kline字段](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market)、[WS Kline说明](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/ws-streams/~)、[时间单位及来源限制](https://developers.binance.com/en/docs/products/spot/rest-api)，未请求账户或执行交易；当前官方说明、旧公开样本、未来V2适配验证是三种不同证据。
+主来源：[Market r05](../history/workspace/planning/qsp-market.md)、[总览取数规则](../history/workspace/planning/PRODUCT-OVERVIEW.md#82-取数与就绪不强制为组件额外预热)、[COMMON](../history/workspace/planning/COMMON.md)、[READINESS公开样本及IRR-001](../history/workspace/planning/IMPLEMENTATION-READINESS.md)、[HANDBOOK-PLAN](../HANDBOOK-PLAN.md#coverage)。本批只读核对官方 [REST Kline字段](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market)、[WS Kline说明](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/ws-streams/~)、[时间单位及来源限制](https://developers.binance.com/en/docs/products/spot/rest-api)，未请求账户或执行交易；当前官方说明、旧公开样本、未来V2适配验证是三种不同证据。
 
 不恢复其他品种／交易所、自动故障换源、长期逐笔数据库、完整历史修订工作台、持久下载故障账本或跨重启精确续传。不因1s输入增加策略周期，不用Redis作为既定依赖。
 

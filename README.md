@@ -2,13 +2,14 @@
 
 QSP 面向个人本地实际使用，以方便个人操作为重点。完整考虑产品功能，经文档讨论去除不必要、重复、企业化或过度设计的内容，不按功能不完整的最小版本与延期方式规划。
 
-当前只做已授权文档工作，分支为 `docs/replan`。
+当前只做已明确授权的文档工作，分支为 `docs/replan`。V3 已通过最终 Human 验收，正式状态为 `V3_DESIGN_BASELINE_HUMAN_PASS`；固定设计批准 SHA 为 `d6932fe28e0678db858b5ad14aea20b545ca5d7e`。
 
-- [文档入口](docs/README.md)：资料导航。
-- [V2 技术设计](docs/V2.0/README.md)：现行已验收整体设计基线。
-- [当前状态](docs/STATE.md)：当前任务、授权、检查点和续接位置。
-- [执行入口](AGENTS.md)与[工作流程](docs/WORKFLOW.md)：工作边界和保存方式。
+- [文档总入口](docs/README.md)：三个版本及历史资料导航。
+- [V3 产品与系统技术设计](docs/V3.0/README.md)：当前已批准的设计主定义。
+- [V3 验证与开放责任](docs/V3.0/VERIFICATION.md)：V4 工程及真实账户待验，不表示已实现或可启用交易。
+- [V2 历史技术设计](docs/V2.0/README.md)：已验收的历史设计及资料来源；[历史验收记录](docs/V2.0/history/STATE.md)、[重要决定](docs/V2.0/history/DECISIONS.md)及[讨论资料](docs/V2.0/history/workspace/README.md)保留追溯价值。
+- [执行入口](AGENTS.md)：当前执行边界；[历史工作流程](docs/V2.0/history/WORKFLOW.md)按其适用范围查阅。
 
-V2 P0～P5 整体技术设计已完成 Human 文档验收，Human 已正式批准 `V2_DESIGN_BASELINE_CONFIRMED`。V2 是现行已验收整体设计基线，不表示工程实现或测试验证完成；V3 详细开发手册尚未启动。
+`docs/V2.0/history/` 保存跨版本工作记录，归档不撤销已有决定，也不自动授权未来工作；旧 STATE 停点及 V2 P0～P5 路线不作为下一阶段执行指令。当前任务以用户最新明确授权为准。
 
-V1.0 原文只读，历史开发指令不构成当前授权。后续开发、真实账户验证、实际交易、版本复制与 main 集成仍须分别明确授权。
+V1 原始文档只读，V3 已确认设计及全部开放工程责任保持。V4 规划尚未启动；V4 规划、编制、代码开发、真实账户验证、真实交易、版本复制与 main 集成仍须分别明确授权。

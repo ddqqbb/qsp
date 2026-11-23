@@ -2,7 +2,7 @@
 
 > **文档 ID：V2-SYSTEM｜修订：r01｜状态：CONFIRMED（Human接受独立审核PASS_WITH_NOTES）。**
 > 审核状态接续：Human已明确验收准确提交`0c7b3e6f94f8551b7598a4c6960db75fef9fd60e`上的P1-01。本次仅更新审核状态；技术正文及依赖矩阵不变，后续批次授权见STATE。
-> 本文是 P1-01 的架构规格：确定进程、七模块权威与依赖、通信及运行保护，供后续合同共同遵循；不是整个 P1 的完成声明或业务开发授权。当前授权、Human 验收事实及最终停点只见 [STATE](../../STATE.md)。
+> 本文是 P1-01 的架构规格：确定进程、七模块权威与依赖、通信及运行保护，供后续合同共同遵循；不是整个 P1 的完成声明或业务开发授权。当前授权、Human 验收事实及最终停点只见 [STATE](../history/STATE.md)。
 > 产品输入基线：`docs/replan@4298f159224d4a17b7fc3527fb8c629f2882edc5`；Market r05、Strategy r06、Portfolio r03、Trading r02、Account r02、Backtest r03、Shadow r04。本文不改变产品取舍。编制与分工依据：[HANDBOOK-PLAN r10](../HANDBOOK-PLAN.md#phase)。
 
 <a id="overview"></a>
@@ -21,7 +21,7 @@ QSP 是个人在本机使用的 Binance BTC/USDT 现货交易程序。浏览器�
 | 停止与恢复 | 关页面不等于停止后台；停自动不等于阻断既成成交接收。未知先核原身份，灾后只读不发不撤；实盘重启核清后由本人确认恢复 |
 | 本批完成边界 | 给出可检查的架构约束、责任与后续落点。具体 API、表结构、跨模块事务及恢复算法仍须在所属批次完成，未执行 V2 构建、业务测试或账户操作 |
 
-业务基线保持：15 分钟策略框架，正式评估默认 15 秒可配置；首版 EMA／SMA 与 S01／S03／S08、完整买入组合和六类机会控制；自动卖出固定／浮动止盈二选一。自动买 LIMIT IOC，自动及人工卖 LIMIT GTC；不增加追价、补单、利润复投、自定义卖出组、Shadow 场内热切换或旧 Paper 模型。完整业务规则仍由[现行规划](../../workspace/planning/README.md#v2编制的有效输入边界)定义。
+业务基线保持：15 分钟策略框架，正式评估默认 15 秒可配置；首版 EMA／SMA 与 S01／S03／S08、完整买入组合和六类机会控制；自动卖出固定／浮动止盈二选一。自动买 LIMIT IOC，自动及人工卖 LIMIT GTC；不增加追价、补单、利润复投、自定义卖出组、Shadow 场内热切换或旧 Paper 模型。完整业务规则仍由[现行规划](../history/workspace/planning/README.md#v2编制的有效输入边界)定义。
 
 阅读顺序：[系统关系](#system) → [模块与依赖](#modules) → [技术与运行](#principles) → [故障边界](#failure) → [后续交接](#handoff) → [架构验收](#acceptance)。
 
@@ -61,7 +61,7 @@ flowchart LR
 | PostgreSQL 与本地磁盘 | 各事实所有者可靠保存；迁移、幂等、交付记录及恢复 | 调用返回丢失不等于未提交；文件存在不等于数据集保存完成；备份不等于恢复已验证 |
 | 时钟、网络、操作系统及本机资源 | 注入时钟、接入等待、调度、持久化及运行控制 | 本机时间不能替代外部事件时间；CPU 落后不能补造实时观察或跳过历史检查 |
 
-接口能力及账户权限待验证项沿 [READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md) 的证据等级保留；本批只读既有证据，不连接真实账户或探测交易能力。
+接口能力及账户权限待验证项沿 [READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md) 的证据等级保留；本批只读既有证据，不连接真实账户或探测交易能力。
 
 <a id="modules"></a>
 ## 3. 七模块权威、能力与依赖
@@ -80,7 +80,7 @@ flowchart LR
 | **Backtest** | 数据集身份／保存删除状态／引用、固定历史运行配置与时钟、单次／比较／滚动任务、结果及可复现边界；共用模拟模型的业务定义 | 数据集管理、基础历史执行及其比较／滚动编排、评价与查询 | 不复制 Strategy 算法、Trading 模拟执行或 Portfolio 核算，不把研究结果自动应用实盘；不是独立 Experiment 平台 |
 | **Shadow** | 一场固定策略版本的实时模拟身份、运行模式、观察中断、控制／恢复与结果 | 实时模拟启动、停买／暂停／停止／终止及同版本接续、独立观察和展示 | 不连接真实发撤单入口或借真实资金；不另写模拟模型，不场内切版本、不补造停机判断／成交／峰值 |
 
-逐模块完整产品依据：[Market](../../workspace/planning/qsp-market.md)、[Strategy](../../workspace/planning/qsp-strategy.md)、[Portfolio](../../workspace/planning/qsp-portfolio.md)、[Trading](../../workspace/planning/qsp-trading.md)、[Account](../../workspace/planning/qsp-account.md)、[Backtest](../../workspace/planning/qsp-backtest.md)、[Shadow](../../workspace/planning/qsp-shadow.md)。本文约束实现组织，不覆盖这些规则。
+逐模块完整产品依据：[Market](../history/workspace/planning/qsp-market.md)、[Strategy](../history/workspace/planning/qsp-strategy.md)、[Portfolio](../history/workspace/planning/qsp-portfolio.md)、[Trading](../history/workspace/planning/qsp-trading.md)、[Account](../history/workspace/planning/qsp-account.md)、[Backtest](../history/workspace/planning/qsp-backtest.md)、[Shadow](../history/workspace/planning/qsp-shadow.md)。本文约束实现组织，不覆盖这些规则。
 
 ### 3.2 代码依赖图与允许矩阵
 
@@ -125,7 +125,7 @@ flowchart TB
 | Trading | 调 Strategy 获取／核验正式保存的候选和当前规则；调 Portfolio 预占、经济应用和查询；调 Account 读取身份、覆盖、外部事实和核对结论；调 Market 取得执行所需合法价格及其来源、时间与有效性 |
 | Backtest／Shadow | 各自组织时间与运行控制，分别调用 Market、Strategy、Portfolio 和 Trading 的模拟公开能力；不调用 Trading 的实盘运行／发撤单能力，亦不依赖 Account 私有连接 |
 
-**共用模拟模型不要求 Shadow 导入 Backtest。** [Backtest §3](../../workspace/planning/qsp-backtest.md#model)是当前模型唯一产品主定义，未来由 `SIMULATION` 固定跨模块合同；实际模拟执行实现归 Trading，Backtest／Shadow 调用同一能力。两者自行推进历史／实时可知时钟，Portfolio 仍唯一经济应用，Strategy 仍唯一判断语义。参数比较／滚动只编排基础历史执行，不另造引擎。行情详情或 Shadow 的“另存数据集”由前端路由 Backtest 数据集入口，Backtest 向 Market 取固定内容；无需 Market／Shadow 反向依赖 Backtest，保存也不要求先运行回测。
+**共用模拟模型不要求 Shadow 导入 Backtest。** [Backtest §3](../history/workspace/planning/qsp-backtest.md#model)是当前模型唯一产品主定义，未来由 `SIMULATION` 固定跨模块合同；实际模拟执行实现归 Trading，Backtest／Shadow 调用同一能力。两者自行推进历史／实时可知时钟，Portfolio 仍唯一经济应用，Strategy 仍唯一判断语义。参数比较／滚动只编排基础历史执行，不另造引擎。行情详情或 Shadow 的“另存数据集”由前端路由 Backtest 数据集入口，Backtest 向 Market 取固定内容；无需 Market／Shadow 反向依赖 Backtest，保存也不要求先运行回测。
 
 ### 3.3 Trading／Portfolio／Account 如何协作而不成环
 
@@ -238,7 +238,7 @@ REST 承担命令和权威查询；SSE 用于已有状态及观察通知。客�
 
 前端保持“保存、应用、启动、受理、完成”分离，显示实盘／模拟来源、未知／待核及实际影响；后台仍运行、保留单仍可成交必须明确。普通自动核对和确定性补记不转成逐条人工审批，危险动作沿既有必要本人确认。
 
-沿 [PLAN-015](../../DECISIONS.md#plan-015)与[COMMON 轻量日志](../../workspace/planning/COMMON.md#runtime-logs)：实时判断输出默认关闭，约 200 行按完整评估块淘汰；关键事件摘要使用全进程约 8 MiB 初始有界预算，独立收集，两类均重启清空。不补印关闭期间实时文本，不持续格式化关闭的全文，不新增永久日志库或远程服务。缓冲、索引、单块及积压实际开销须测量；慢页面可丢弃临时观察，但不得拖慢关键处理或丢正式记录。旧普通已结束摘要仅按原已确认条件清理，不把所有正式记录套成 30 天。
+沿 [PLAN-015](../history/DECISIONS.md#plan-015)与[COMMON 轻量日志](../history/workspace/planning/COMMON.md#runtime-logs)：实时判断输出默认关闭，约 200 行按完整评估块淘汰；关键事件摘要使用全进程约 8 MiB 初始有界预算，独立收集，两类均重启清空。不补印关闭期间实时文本，不持续格式化关闭的全文，不新增永久日志库或远程服务。缓冲、索引、单块及积压实际开销须测量；慢页面可丢弃临时观察，但不得拖慢关键处理或丢正式记录。旧普通已结束摘要仅按原已确认条件清理，不把所有正式记录套成 30 天。
 
 <a id="failure"></a>
 ## 5. 故障边界与保守结果
@@ -314,4 +314,4 @@ HBP 的 [V1 经验 E01～E10](../HANDBOOK-PLAN.md#lessons)提供历史依据，�
 | 可读性 | 首页说明用途／主链／限制，两张小图分别表达部署和代码依赖；异常结果邻近责任表，不做巨大综合图 |
 | 可维护性 | 无新增业务模块、通用编排／消息平台、重复账本或模拟引擎；后续变更同时核对依赖表、所有者、合同与验收 |
 
-本批自检的实际范围、链接／Mermaid 检查及本地提交以 [STATE](../../STATE.md)和 Git 记录为准。本文P1-01已获上述Human验收；独立审核、Human PASS、整个 P1 完成和实现验证分别记录，不相互替代。
+本批自检的实际范围、链接／Mermaid 检查及本地提交以 [STATE](../history/STATE.md)和 Git 记录为准。本文P1-01已获上述Human验收；独立审核、Human PASS、整个 P1 完成和实现验证分别记录，不相互替代。

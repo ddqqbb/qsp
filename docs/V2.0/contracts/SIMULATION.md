@@ -2,7 +2,7 @@
 
 > **文档 ID：V2-SIMULATION-P301｜修订：r01｜状态：CONFIRMED / P3_01_HUMAN_PASS。**
 > Human 已接受准确提交 `d9a7810a20ecd841017526d1ce3d74a6fe4faf0f` 上的独立审核 `PASS_WITH_NOTES`，正式批准本规格 r01 的 P3-01 文档设计 `P3_01_HUMAN_PASS`。本次仅记录验收状态，技术正文及 30 项未来测试设计不变；文档验收不表示工程 VERIFIED，测试仍未执行。
-> 编制起点：`docs/replan@2f3f7c636d2d559199907b83befaf1792b0d0f73`。当前授权及最终停点见 [STATE](../../STATE.md)；P3-02、P3-03、P3-EXIT 尚未启动。
+> 编制起点：`docs/replan@2f3f7c636d2d559199907b83befaf1792b0d0f73`。当前授权及最终停点见 [STATE](../history/STATE.md)；P3-02、P3-03、P3-EXIT 尚未启动。
 
 [概览](#overview) · [职责与隔离](#model) · [时间与输入](#input) · [订单与费用](#orders) · [顺序与控制](#sequence) · [保存与恢复](#persistence) · [跨层交接](#handoff) · [固定验收设计](#acceptance)
 
@@ -22,7 +22,7 @@ Backtest 与 Shadow 使用同一套后续完整秒观察模型：先以合法已
 | 可靠性 | 原身份、目标、处理顺序、完整判断、成交／费用及应用结果可核查；保存未知先查原结果，不新建成交或本金掩盖未明 |
 | 本批交付边界 | 定义共同语义、逻辑交接和验收设计；Backtest／Shadow 模块及其具体 API、页面、物理关系和恢复细化归 P3-02／03 |
 
-现行产品依据为 [Backtest r03 §2～§7及§10](../../workspace/planning/qsp-backtest.md#data)、[Shadow r04](../../workspace/planning/qsp-shadow.md)、[COMMON](../../workspace/planning/COMMON.md) 和 [PRODUCT-OVERVIEW](../../workspace/planning/PRODUCT-OVERVIEW.md)。观察规则采用 [PLAN-013](../../DECISIONS.md#plan-013)；Shadow 固定版本采用 [PLAN-016](../../DECISIONS.md#plan-016)。PLAN-012 中未获采用的固定 500ms、强制 UTC 相位、仅按目标结束晚于 S 选秒、无成交秒一律受限等候选不进入本合同；其 Shadow 场内切版／暂停待应用部分也不再适用。其余已采用规则按现行规划承接，不复制历史争论或恢复已退出方案。
+现行产品依据为 [Backtest r03 §2～§7及§10](../history/workspace/planning/qsp-backtest.md#data)、[Shadow r04](../history/workspace/planning/qsp-shadow.md)、[COMMON](../history/workspace/planning/COMMON.md) 和 [PRODUCT-OVERVIEW](../history/workspace/planning/PRODUCT-OVERVIEW.md)。观察规则采用 [PLAN-013](../history/DECISIONS.md#plan-013)；Shadow 固定版本采用 [PLAN-016](../history/DECISIONS.md#plan-016)。PLAN-012 中未获采用的固定 500ms、强制 UTC 相位、仅按目标结束晚于 S 选秒、无成交秒一律受限等候选不进入本合同；其 Shadow 场内切版／暂停待应用部分也不再适用。其余已采用规则按现行规划承接，不复制历史争论或恢复已退出方案。
 
 本文遵守 [SYSTEM](../architecture/SYSTEM.md#modules)、[MARKET-DECISION](MARKET-DECISION.md#overview)、[ORDER-ECONOMICS](ORDER-ECONOMICS.md#overview) 及相应模块权威。模拟分支不能改写 N1 唯一真实外发与 H 交接、N2 精确经济核算、N3 真实外部事实与覆盖核清、凭据安全、真实部分成交／补费／更正、未知不重发和灾后只读规则。本地 AES-256-GCM 凭据设计保持。
 
@@ -237,7 +237,7 @@ Shadow 实时重启在开放候选资格前，沿 [RECOVERY 正式轮恢复](../
 
 ### 6.4 留存与数据删除边界
 
-正式判断及实际依据、订单／成交／费用、经济应用及防重身份、控制／未知责任和必要恢复证据可靠保存，不靠临时日志、进程缓存或单一游标重建。[PLAN-015](../../DECISIONS.md#plan-015) 两类临时日志重启可清空，不改变正式事实留存；原独立普通已结束摘要仍按既有条件处理，不新建日志平台或将摘要清理套到正式证据。
+正式判断及实际依据、订单／成交／费用、经济应用及防重身份、控制／未知责任和必要恢复证据可靠保存，不靠临时日志、进程缓存或单一游标重建。[PLAN-015](../history/DECISIONS.md#plan-015) 两类临时日志重启可清空，不改变正式事实留存；原独立普通已结束摘要仍按既有条件处理，不新建日志平台或将摘要清理套到正式证据。
 
 数据集与正式业务证据分开：活动引用需结束／取消使用后才允许删除；已完成输入经明确确认可删除，保留结果、固定配置、来源及“输入已删除，不能保证精确复现”标记，全部正式判断、成交、费用、成本与结算依据不随之删除。删除结果未知先查原操作，不能根据文件暂时不见宣称成功；输入缺损不能假恢复。数据集物理协调、引用和删除／恢复的完整协议归 P3-02。
 
@@ -264,7 +264,7 @@ N1-V／N2-V／N2-C／N3-V／SEC-V／N4、P1 工程待验及全部 RD／IRR 保�
 <a id="acceptance"></a>
 ## 8. 固定验收设计（全部未执行）
 
-依据 [HANDBOOK-PLAN r11](../HANDBOOK-PLAN.md#testing) 和 [IMPLEMENTATION-READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md) 的 RD-13～15、IRR-006～007。下表是未来可执行夹具的设计，不是测试代码或运行报告。表内 U 为纯规则／时间数值单元，I 为模块契约与回放集成，D 为真实 PostgreSQL 事务／并发／故障注入，E 为 API／前端端到端，A 为架构依赖及禁止出口检测；各级均尚未运行。
+依据 [HANDBOOK-PLAN r11](../HANDBOOK-PLAN.md#testing) 和 [IMPLEMENTATION-READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md) 的 RD-13～15、IRR-006～007。下表是未来可执行夹具的设计，不是测试代码或运行报告。表内 U 为纯规则／时间数值单元，I 为模块契约与回放集成，D 为真实 PostgreSQL 事务／并发／故障注入，E 为 API／前端端到端，A 为架构依赖及禁止出口检测；各级均尚未运行。
 
 ### 8.1 RD-13：完整秒、执行及控制
 

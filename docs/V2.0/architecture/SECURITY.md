@@ -6,7 +6,7 @@
 
 P2-03文档设计，准确基线`513f43bdf7886c564d78e6cd04cf586591d1cd7f`；P2-02 Human文档PASS已接续。只规定个人本机Binance BTCUSDT现货程序所需安全机制，未创建秘密、验证实际账户或运行代码。本稿不是独立业务模块、授权中心或工程VERIFIED声明。
 
-主责依据：[SYSTEM](SYSTEM.md)、[Trading N1](../modules/TRADING.md#dispatch)、[Portfolio](../modules/PORTFOLIO.md)、[Account](../modules/ACCOUNT.md)、[两模块共同合同](../contracts/ACCOUNT-RECONCILIATION.md)、[交易经济合同](../contracts/ORDER-ECONOMICS.md)、[Account产品规则](../../workspace/planning/qsp-account.md)、[COMMON](../../workspace/planning/COMMON.md)、[PLAN-011](../../DECISIONS.md#plan-011)／[015](../../DECISIONS.md#plan-015)／[016](../../DECISIONS.md#plan-016)、[HBP](../HANDBOOK-PLAN.md#inheritance)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)。落点：[API](API.md#p203-api)、[Frontend](FRONTEND.md#p203-frontend)、[Persistence](PERSISTENCE.md#p203-model)、[Recovery](RECOVERY.md#p203-recovery)。
+主责依据：[SYSTEM](SYSTEM.md)、[Trading N1](../modules/TRADING.md#dispatch)、[Portfolio](../modules/PORTFOLIO.md)、[Account](../modules/ACCOUNT.md)、[两模块共同合同](../contracts/ACCOUNT-RECONCILIATION.md)、[交易经济合同](../contracts/ORDER-ECONOMICS.md)、[Account产品规则](../history/workspace/planning/qsp-account.md)、[COMMON](../history/workspace/planning/COMMON.md)、[PLAN-011](../history/DECISIONS.md#plan-011)／[015](../history/DECISIONS.md#plan-015)／[016](../history/DECISIONS.md#plan-016)、[HBP](../HANDBOOK-PLAN.md#inheritance)、[READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md)。落点：[API](API.md#p203-api)、[Frontend](FRONTEND.md#p203-frontend)、[Persistence](PERSISTENCE.md#p203-model)、[Recovery](RECOVERY.md#p203-recovery)。
 
 [概览](#overview) · [秘密持有](#secrets) · [身份与能力](#capabilities) · [N1交接](#interlock) · [接口适配](#adapter) · [本机访问](#local-api) · [生命周期](#lifecycle) · [验收与交接](#verification)
 

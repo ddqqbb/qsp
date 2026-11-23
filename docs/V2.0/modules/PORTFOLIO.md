@@ -6,7 +6,7 @@
 
 P2-02文档设计；来源及审核基线`061b81ba8eefc6eb1e26b244546f79495a3e4424`。P2-01 Human文档PASS已接续；本稿落实N2并参加Trading的N1交接。尚未独立审核、Human批准或实现验证。
 
-依据：[ORDER-ECONOMICS](../contracts/ORDER-ECONOMICS.md)、[ACCOUNT-RECONCILIATION](../contracts/ACCOUNT-RECONCILIATION.md)、[Portfolio r03](../../workspace/planning/qsp-portfolio.md)、[Trading r02](../../workspace/planning/qsp-trading.md)、[总览](../../workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../../workspace/planning/COMMON.md)、[PLAN-009](../../DECISIONS.md#plan-009)／[010](../../DECISIONS.md#plan-010)／[011](../../DECISIONS.md#plan-011)／[015](../../DECISIONS.md#plan-015)／[016](../../DECISIONS.md#plan-016)、[STRATEGY](STRATEGY.md)、[HBP](../HANDBOOK-PLAN.md#coverage)、[READINESS](../../workspace/planning/IMPLEMENTATION-READINESS.md)。
+依据：[ORDER-ECONOMICS](../contracts/ORDER-ECONOMICS.md)、[ACCOUNT-RECONCILIATION](../contracts/ACCOUNT-RECONCILIATION.md)、[Portfolio r03](../history/workspace/planning/qsp-portfolio.md)、[Trading r02](../history/workspace/planning/qsp-trading.md)、[总览](../history/workspace/planning/PRODUCT-OVERVIEW.md)、[COMMON](../history/workspace/planning/COMMON.md)、[PLAN-009](../history/DECISIONS.md#plan-009)／[010](../history/DECISIONS.md#plan-010)／[011](../history/DECISIONS.md#plan-011)／[015](../history/DECISIONS.md#plan-015)／[016](../history/DECISIONS.md#plan-016)、[STRATEGY](STRATEGY.md)、[HBP](../HANDBOOK-PLAN.md#coverage)、[READINESS](../history/workspace/planning/IMPLEMENTATION-READINESS.md)。
 
 [概览](#overview) · [对象](#model) · [资金与预占](#reservation) · [精度与分配N2](#precision) · [唯一应用](#application) · [费用更正](#corrections) · [风险与接续](#risk) · [接口](#interfaces) · [验收](#verification) · [覆盖](#handoff)
 

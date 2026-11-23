@@ -22,7 +22,7 @@
 
 理由：使文档工作可中断恢复，减少用户机械操作，同时保留证据、风险审查和重要决定权。
 
-影响位置：`AGENTS.md`（原记录时写入被拦截，尚未创建）、[流程](WORKFLOW.md)、[状态](STATE.md)、[文档入口](README.md)、[迁移清单](workspace/INVENTORY.md)、两个版本入口和工作区入口。
+影响位置：`AGENTS.md`（原记录时写入被拦截，尚未创建）、[流程](WORKFLOW.md)、[状态](STATE.md)、[文档入口](../../README.md)、[迁移清单](workspace/INVENTORY.md)、两个版本入口和工作区入口。
 
 执行方式披露：本次使用已连接 GitHub 的 Git 对象和引用操作；未挂载或修改用户本地工作区。复用原始 blob 完成路径迁移，不对历史正文重写。根目录 README.md 更新与 AGENTS.md 创建所在工具调用被安全检查拦截；未通过其他工具重试或绕过。仅继续交付不含这两项的 docs 内文档，D00 保留未完成状态。
 
@@ -43,7 +43,7 @@
 
 依据与范围：验收基线的入口、归档完整性、导航和远端核验证据见 `2333d7c672de71d07c26ebe246c4517967d4616a:docs/STATE.md`。本决定不确认产品范围、旧 V1 开发安排或 V2 业务规格；仓库尚无独立新会话恢复实测记录。这里是已交付 D00 的验收记录，不涉及新的方案取舍。
 
-影响位置：[状态](STATE.md)、[文档入口](README.md)和根目录 `AGENTS.md`。不替代 GOV-001 的工作方式与历史执行事实；仅更新其 D00 验收结果。本验收记录自身的提交与远端发布以 Git 和交付回执核验，不把验收基线 SHA 写成记录提交 SHA。
+影响位置：[状态](STATE.md)、[文档入口](../../README.md)和根目录 `AGENTS.md`。不替代 GOV-001 的工作方式与历史执行事实；仅更新其 D00 验收结果。本验收记录自身的提交与远端发布以 Git 和交付回执核验，不把验收基线 SHA 写成记录提交 SHA。
 
 ## GOV-003 / r01：进入 D01，仅执行第一批范围总览
 
@@ -132,7 +132,7 @@
 
 清理范围：检查AGENTS、根README、docs/README、WORKFLOW、STATE、DECISIONS和workspace下全部Markdown，共20份；只删除DECISIONS的5处及market稿的1处日期旁地名附注，旧日期和依据不改。V1.0另有3份来源中的6处业务时区示例，属于保护内容，保持原样；V2.0未命中本次地名检索。未清理Git历史，不声称所有历史版本地点消失。
 
-影响位置：[AGENTS](../AGENTS.md)、[WORKFLOW](WORKFLOW.md)、[STATE](STATE.md)、本文件、[workspace入口](workspace/README.md)、[覆盖清单](workspace/INVENTORY.md)和[market稿](workspace/modules/market.md)。后续普通题遵循最小更新，不重复改这批入口。
+影响位置：[AGENTS](../../../AGENTS.md)、[WORKFLOW](WORKFLOW.md)、[STATE](STATE.md)、本文件、[workspace入口](workspace/README.md)、[覆盖清单](workspace/INVENTORY.md)和[market稿](workspace/modules/market.md)。后续普通题遵循最小更新，不重复改这批入口。
 
 ## GOV-006 / r01：market后续逐点委托采用建议
 
@@ -148,7 +148,7 @@
 
 替代关系：只在market本次后续工作中替代GOV-005“呈现一题后等待答复”及原已选组边界；日常本地优先、显式同步、历史确认、来源证据、时间记录和保护规则继续有效。代价是用户不逐题预审，因此每项委托选择须可追查，并在模块完成报告集中说明主要新选择与未实测限制。
 
-影响位置：[STATE](STATE.md)、[WORKFLOW](WORKFLOW.md)、[market](workspace/modules/market.md)及[AGENTS](../AGENTS.md)。
+影响位置：[STATE](STATE.md)、[WORKFLOW](WORKFLOW.md)、[market](workspace/modules/market.md)及[AGENTS](../../../AGENTS.md)。
 
 执行结果记录时间：2026-10-19 21:56:30Z。GOV-006的market文档委托已完成，21点结论、旧缺口映射和未执行的实施验收见[market E节](workspace/modules/market.md#e-market委托收口当前结论与完成检查)；按约定停止，下一模块等待范围选择并恢复逐点审批。此为实际执行结果记录，不重标旧产品确认时间，不授予开发或新的推送权限。
 
@@ -182,7 +182,7 @@
 
 效力与边界：明确采用仅覆盖实际呈现的批次／编号与修订；部分采用逐项记录，其余继续待定，不借整批答复批准隐藏参数、其他模块、开发或实际业务动作。记录完成后直接在已选范围内接续下一批；本地保存／显式同步、重要产品决定权、单写入端与保护目录规则不变。本次没有同步授权，不另建平台、任务包或交接文件。
 
-影响：[AGENTS](../AGENTS.md)、[WORKFLOW](WORKFLOW.md)、[STATE](STATE.md)及[strategy](workspace/modules/strategy.md)现有稿。DIR-001/r02的个人使用精简方向继续有效；历史确认与来源记录不改写。
+影响：[AGENTS](../../../AGENTS.md)、[WORKFLOW](WORKFLOW.md)、[STATE](STATE.md)及[strategy](workspace/modules/strategy.md)现有稿。DIR-001/r02的个人使用精简方向继续有效；历史确认与来源记录不改写。
 
 ## STR-VERSION-001 / r01：正式版本切换与旧仓运行边界
 
@@ -528,7 +528,7 @@
 
 效力与代价：本次授权覆盖方式调整和当前trading使用方案整理，不取消已完成GOV-007委托结论，不把它延续为采用新候选的权限；新建议仍待整体审阅。减少逐题参与后，Codex承担更多自查责任，不能把审批减少等同于验证完成。复用现有稿、流程和STATE，不重建功能树，不按最小版本默认延期。同步仍需明确操作指令（包括用户直接要求同步GitHub），本次明确不推送；V1.0／V2.0、开发与业务操作边界不变，其他模块未选，market复议保持待定。
 
-影响：[AGENTS](../AGENTS.md)、[WORKFLOW](WORKFLOW.md)、[STATE](STATE.md)和[trading整体使用方案r01](workspace/modules/trading.md#f-trading整体使用方案-r01待审阅)。本轮没有新增TRD功能编号或产品修订、没有批准候选；当前范围与最终停点只在STATE维护。
+影响：[AGENTS](../../../AGENTS.md)、[WORKFLOW](WORKFLOW.md)、[STATE](STATE.md)和[trading整体使用方案r01](workspace/modules/trading.md#f-trading整体使用方案-r01待审阅)。本轮没有新增TRD功能编号或产品修订、没有批准候选；当前范围与最终停点只在STATE维护。
 
 <a id="plan-001"></a>
 
@@ -1156,18 +1156,18 @@ PLAN-015及其留存澄清完全保持：实时输出开关、约200行、关键
 
 **准确替代范围：**对既有未来路线的替代限于“P5编制详细实施计划”及“P5后将V2拆分、映射到main的docs根目录”安排；以P5整体设计基线、未来V3详细设计及获认可版本同名目录整体交付接续。P4调整文档组织与编制工作量，不削减安全和验收责任。旧入库事实和决定保留，不撤销PLAN-001～016业务规则、不重新批准已验收功能。P0、P1_EXIT_HUMAN_PASS、P2-01／02／03、凭据r02及P2_EXIT_HUMAN_PASS全部有效；P1工程待验、N1-V／N2-V／N2-C／N3-V／SEC-V／N4和RD／IRR继续开放，未实测不标VERIFIED。
 
-落实：[HANDBOOK-PLAN r11](V2.0/HANDBOOK-PLAN.md)、[V2入口](V2.0/README.md)、必要[总入口](README.md)与[STATE](STATE.md)。本批仅授权这些文件和本决定的DOCS_ONLY修订、自检、本地提交、安全正常推送及准确远端SHA全文回读；不启动P3、V3、工程测试或main操作，不创建未来版本目录。当前任务与最终停点见STATE。
+落实：[HANDBOOK-PLAN r11](../HANDBOOK-PLAN.md)、[V2入口](../README.md)、必要[总入口](../../README.md)与[STATE](STATE.md)。本批仅授权这些文件和本决定的DOCS_ONLY修订、自检、本地提交、安全正常推送及准确远端SHA全文回读；不启动P3、V3、工程测试或main操作，不创建未来版本目录。当前任务与最终停点见STATE。
 
 <a id="gov-010"></a>
 ## GOV-010 / r01：V3设计基线最终Human确认与V4版本分工
 
-记录时间：2026-11-23 11:13:34Z（实际系统 UTC 记录时间，不代替 Human 精确确认时刻）。状态：**Human已于2026-11-23正式批准 `V3_DESIGN_BASELINE_HUMAN_PASS`。** 固定验收基线为 `docs/replan@d6932fe28e0678db858b5ad14aea20b545ca5d7e`，范围为 [V3全部14份产品与系统技术设计](V3.0/README.md)；依据为本次用户《QSP V3-FINAL｜Human PASS 正式状态同步与 V4 交接准备》所载已经生效的正式决定，不再次请求同一设计批准。准确当前记录见 [STATE](STATE.md#v3-design-baseline-human-pass)。
+记录时间：2026-11-23 11:13:34Z（实际系统 UTC 记录时间，不代替 Human 精确确认时刻）。状态：**Human已于2026-11-23正式批准 `V3_DESIGN_BASELINE_HUMAN_PASS`。** 固定验收基线为 `docs/replan@d6932fe28e0678db858b5ad14aea20b545ca5d7e`，范围为 [V3全部14份产品与系统技术设计](../../V3.0/README.md)；依据为本次用户《QSP V3-FINAL｜Human PASS 正式状态同步与 V4 交接准备》所载已经生效的正式决定，不再次请求同一设计批准。准确当前记录见 [STATE](STATE.md#v3-design-baseline-human-pass)。
 
 **问题、决定与理由：**GOV-009原将V3定位为详细开发手册；后续实际编制及Human确认已调整为：V2保留历史整体技术设计与来源，V3为当前已批准的完整产品与系统技术设计，V4承担面向实际Java开发的自足工程手册。V2的历史设计、证据及可追溯价值保留，不覆盖V3已确认的替代规则；V3不是V4的完整编码手册，设计通过不表示V4已完成。按实际验收成果区分设计与工程手册，避免把设计定版误作编码准备或验证通过；V4仍须完整编制并验收，不能以复制或旧版链接代替缺失工程规范。
 
 **准确替代与保留：**本条仅替代 [GOV-009](#gov-009)中原规定的V3/V4内容职责分工，将面向实际开发的完整编码手册责任接至V4；GOV-009其他仍有效原则继续保留，包括独立交付、自足完整、可追溯、历史留存、已确认业务不静默更改、版本集成及代码开发分别授权。旧GOV-009及其他决定原文、历史批准事实保持，不撤销已确认产品规则，不引入新产品功能或工程路线取舍。
 
-**V4承接与开放责任：**V4应自足继承V3已确认的产品行为、系统关系、共同合同、安全与恢复边界，完整承担实际工程手册职责；V3设计通过不关闭正确性和真实账户开放责任。B-01～B-04适用REAL路径的P0责任、B-05异常及来源合同、N1/N2/N3、精度／原子性／恢复、账户身份／权限／资金流、BNB价格／费用／历史来源及全部工程验证仍待完成，以 [VERIFICATION](V3.0/VERIFICATION.md)为准，不把 `NOT_EXECUTED / IMPLEMENTATION_UNVERIFIED / ACCOUNT_UNVERIFIED / CONTRACT_OPEN`改作通过。
+**V4承接与开放责任：**V4应自足继承V3已确认的产品行为、系统关系、共同合同、安全与恢复边界，完整承担实际工程手册职责；V3设计通过不关闭正确性和真实账户开放责任。B-01～B-04适用REAL路径的P0责任、B-05异常及来源合同、N1/N2/N3、精度／原子性／恢复、账户身份／权限／资金流、BNB价格／费用／历史来源及全部工程验证仍待完成，以 [VERIFICATION](../../V3.0/VERIFICATION.md)为准，不把 `NOT_EXECUTED / IMPLEMENTATION_UNVERIFIED / ACCOUNT_UNVERIFIED / CONTRACT_OPEN`改作通过。
 
 **生效与授权范围：**本次只记录既定Human验收并同步17份白名单文档的状态与必要导航，不改变已批准设计正文。V4规划与正式编制尚未启动；历史整理、版本复制、main接入、代码开发、真实账户操作及实际交易均须另行授权，本次不授予这些权限。当前任务、同步核验及最终停点仅在STATE维护。
 

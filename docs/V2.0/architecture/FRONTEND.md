@@ -224,7 +224,7 @@ Shadow场内固定版本，页面明确FIXED_RUN_VERSION；不能展示一个可
 | P103-R2-07 | t=0成功快照，所示报价validUntil=t=3，后台1s输入继续、正式评估15s；t=5下一显示 | t=3只将所示值标到期／当前未核，不把Market改标DISCONNECTED；新快照若报告STALE_PRICE则显示后端失效，不能因t=5而延长有效期 |
 | P103-R2-08 | 显示改10秒；隐藏后恢复可见／切回同资源，低频预算尚未到期 | 1s／3s／15s和模拟完整后续秒不变；原退避／滑窗保留，到期只一次，不补隐藏期间查询／输出、不续原operation观察 |
 
-P1工程阶段验证实际依赖、无损DTO、订阅／5秒显示性能、迟到与未知交互；P2补真实订单／资金／账户工作台及危险操作保护；P3补完整数据集与模拟任务页面；P4整合全链、可访问性、慢客户端及资源压力。官方浏览器行为参考[EventSource/SSE](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)和[页面可见状态](https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilityState)，不能替代V2测试。来源与产品边界沿[SYSTEM](SYSTEM.md)、[COMMON](../../workspace/planning/COMMON.md)、[Strategy r06](../../workspace/planning/qsp-strategy.md)及[Market r05](../../workspace/planning/qsp-market.md)。
+P1工程阶段验证实际依赖、无损DTO、订阅／5秒显示性能、迟到与未知交互；P2补真实订单／资金／账户工作台及危险操作保护；P3补完整数据集与模拟任务页面；P4整合全链、可访问性、慢客户端及资源压力。官方浏览器行为参考[EventSource/SSE](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)和[页面可见状态](https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilityState)，不能替代V2测试。来源与产品边界沿[SYSTEM](SYSTEM.md)、[COMMON](../history/workspace/planning/COMMON.md)、[Strategy r06](../history/workspace/planning/qsp-strategy.md)及[Market r05](../history/workspace/planning/qsp-market.md)。
 
 ---
 
