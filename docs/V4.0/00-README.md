@@ -6,10 +6,10 @@ QSP 是本人在本机使用的 Binance BTC/USDT 现货自动交易工具。目�
 
 ## 阅读入口
 
-- [INDEX｜总目录与功能导航](INDEX.md)：从实际功能找到当前设计。
-- [SYSTEM｜系统设计](SYSTEM.md)：工程结构、共同协议、安全和恢复。
-- [DATABASE｜数据库设计](DATABASE.md)：核心数据对象及持久化合同。
-- [DEVELOPMENT｜开发指南与验收](DEVELOPMENT.md)：编制路线、开发流程、待验和验收。
+- [INDEX｜总目录与功能导航](01-INDEX.md)：从实际功能找到当前设计。
+- [SYSTEM｜系统设计](02-SYSTEM.md)：工程结构、共同协议、安全和恢复。
+- [DATABASE｜数据库设计](03-DATABASE.md)：核心数据对象及持久化合同。
+- [DEVELOPMENT｜开发指南与验收](04-DEVELOPMENT.md)：编制路线、开发流程、待验和验收。
 
 V3 是当前已批准的产品与系统设计基线，批准 SHA 为 [d6932fe](https://github.com/ddqqbb/qsp/commit/d6932fe28e0678db858b5ad14aea20b545ca5d7e)。R01 交付边界已获 Human 确认，状态见 [V3 §7](../V3.0/VERIFICATION.md#v4-gates)。V4 按阶段继承并展开该设计，未完成范围仍按 V3 批准合同约束，不以本阶段草稿覆盖已批准内容。V4 最终手册须自足，历史资料仅用于核对与追溯。
 
@@ -31,7 +31,7 @@ ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写
 
 ### 代码阶段
 
-完整 V4 经 Human 验收且另获开发授权后，Codex 针对一个有意义的任务先提出具体实施方案；经 Human 审核认可后编码、测试并提交。ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体实施要求见 [DEVELOPMENT](DEVELOPMENT.md#implementation-plan)。
+完整 V4 经 Human 验收且另获开发授权后，Codex 针对一个有意义的任务先提出具体实施方案；经 Human 审核认可后编码、测试并提交。ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体实施要求见 [DEVELOPMENT](04-DEVELOPMENT.md#implementation-plan)。
 
 审核结论使用 PASS / PASS_WITH_NOTES / REWORK_REQUIRED，明确阻断项、非阻断项及证据；没有实际独立审核不得宣称通过。通过一轮审核不等于 Human 验收，也不自动授权下一阶段。
 
@@ -58,7 +58,7 @@ ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写
 7. **最新文稿不等于已批准文稿。** 在编制/审核期间标明有效状态，候选变更不得冒充 Human 决议。未解决合同、未验证责任、已生效的排除约束及必要测试证据不能当作历史清掉。
 8. **实现细节适当后移。** V4 必须定义功能与关键正确性合同；完整 HTTP DTO、物理 DDL、Java 类、Vue 组件、精确依赖版本及脚本可在获准的开发任务实施方案中确定。
 
-现行结构为五份总体资料及七份模块文档，共十二份目标 Markdown；不设独立 contracts、SIMULATION、API、FRONTEND 或历史变更文档。文件数量和章节格式不是永久合同，实际需要时可调整。
+现行结构为五份总体资料及七份模块文档，共十二份目标 Markdown；外层五份资料用 00～04 数字前缀排序，modules/ 内模块文件暂不加数字前缀；编号仅用于展示顺序，不代表开发顺序或依赖；不设独立 contracts、SIMULATION、API、FRONTEND 或历史变更文档。文件数量和章节格式不是永久合同，实际需要时可调整。
 
 <a id="communication"></a>
 
@@ -81,7 +81,7 @@ ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写
 
 可使用以下启动词：
 
-> 继续 QSP V4。先只读核对 ddqqbb/qsp 的 docs/replan 最新实际 HEAD，阅读 docs/V4.0/README.md、INDEX.md 和当前任务相关文档，遵循现行协作章程与最新 Human 指令。核对当前工作状态后继续讨论或审核；未经授权不修改仓库、不启动 Codex、不编码、不操作真实账户。
+> 继续 QSP V4。先只读核对 ddqqbb/qsp 的 docs/replan 最新实际 HEAD，阅读 docs/V4.0/00-README.md、01-INDEX.md 和当前任务相关文档，遵循现行协作章程与最新 Human 指令。核对当前工作状态后继续讨论或审核；未经授权不修改仓库、不启动 Codex、不编码、不操作真实账户。
 
 <a id="current-work"></a>
 

@@ -2,7 +2,7 @@
 
 > P01 共同基础，待独立技术审核及 Human 验收。七模块详细规则在后续阶段展开。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。
 
-[返回总目录](INDEX.md)
+[返回总目录](01-INDEX.md)
 
 ## 1. 系统概览
 
@@ -25,7 +25,7 @@ flowchart LR
 | Java 25、Spring Boot、Spring Modulith | 单体后端、模块公开边界 |
 | Maven / Maven Wrapper | 可重复构建及依赖追溯 |
 | PostgreSQL、Flyway、jOOQ | 持久事实、schema 迁移及类型化访问 |
-| BigDecimal、NUMERIC、ExactRatio | 无损数值与精确经济派生，见 [数据语义](DATABASE.md#data-semantics) |
+| BigDecimal、NUMERIC、ExactRatio | 无损数值与精确经济派生，见 [数据语义](03-DATABASE.md#data-semantics) |
 | Vue 3、TypeScript 严格模式、Vite、Node.js LTS | 前端及构建 |
 | Vue Router、Pinia、Element Plus、ECharts | 页面、展示状态、组件及图表 |
 | REST + SSE | 命令、权威查询及已有状态通知 |
@@ -80,7 +80,7 @@ qsp/
 - common 只放稳定、确需复用且无业务权威的基础类型，不依赖业务包或 infra；infra 可依赖 common，负责技术接线、数据库/时钟/传输等低层能力，不导入任何业务类型（包括公开 API）。
 - 根包仅启动与框架装配，不隐藏跨模块业务协调。业务专用 Binance 适配留在所属模块；纯业务计算不直接依赖 jOOQ、HTTP 客户端或持久化实现。
 - Backtest 与 Shadow 不相互依赖、不接 Account 或真实出口。模拟共用 Portfolio 经济语义，不触发其 REAL Account 分支。
-- Spring Modulith/ArchUnit 同时检查七业务模块、common/infra 职责及全部依赖；不能排除技术包造成盲区。禁止循环依赖和跨 owner 私表访问。详见 [工程验收](DEVELOPMENT.md#engineering-checks)。
+- Spring Modulith/ArchUnit 同时检查七业务模块、common/infra 职责及全部依赖；不能排除技术包造成盲区。禁止循环依赖和跨 owner 私表访问。详见 [工程验收](04-DEVELOPMENT.md#engineering-checks)。
 
 ### 协作方向
 
@@ -104,7 +104,7 @@ flowchart TD
 
 ## 3. 运行隔离与共同生命周期
 
-所有运行可变状态带 scope＝(purpose, businessRunId)。三用途可复用规则代码、不可变输入，不共享资金、预占、持仓、成本、订单、H、机会、控制、恢复资格。具体身份见 [DATABASE](DATABASE.md#data-semantics)。
+所有运行可变状态带 scope＝(purpose, businessRunId)。三用途可复用规则代码、不可变输入，不共享资金、预占、持仓、成本、订单、H、机会、控制、恢复资格。具体身份见 [DATABASE](03-DATABASE.md#data-semantics)。
 
 | 用途 | 运行边界 |
 | --- | --- |
@@ -164,7 +164,7 @@ REAL_WRITE_INTERLOCK 是公平短互斥门，不是业务许可。网络、文�
 
 各 owner 只推进自身事实与影响头；同库事务经公开入口参与。源事实和待交必须可靠保存，通知丢失可扫描原待办。内存事件、日志、HTTP 成功、SSE 或运输 ACK 不证明经济应用。
 
-Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投影尚旧时，依赖旧头的资金、容量、风险和真实许可立即失效，不能出现两个 owner 均无 pending 的空窗。Trading 直收响应/私有流及 Account 回补均经 T-MERGE 同事务通过 Portfolio 公开入口登记其自有原根/修订待应用影响；登记失败，归并不提交。Portfolio 不需要反向查询 Trading 私表。原子提交集合见 [DATABASE](DATABASE.md#transactions)。
+Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投影尚旧时，依赖旧头的资金、容量、风险和真实许可立即失效，不能出现两个 owner 均无 pending 的空窗。Trading 直收响应/私有流及 Account 回补均经 T-MERGE 同事务通过 Portfolio 公开入口登记其自有原根/修订待应用影响；登记失败，归并不提交。Portfolio 不需要反向查询 Trading 私表。原子提交集合见 [DATABASE](03-DATABASE.md#transactions)。
 
 新投影/ACK 只证明准确消费的原修订；旧 ACK 不清新 pending，完成一个根不等于其他根已清。准确回执已证某修订全部应用时，不因运输 ACK 尚在途无条件冻结。唯有可证变化只是本笔预占时，才能用 ownReservationIncluded 派生新适用依据，不忽略其他事实变化。新源/价格保护先可靠生效则后到 T-ACCEPT/H 见新头；H 在先保原责任。外部响应尚未核验保存不能冒称已发布事实。
 
@@ -183,7 +183,7 @@ Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投
 
 ## 5. 时间、通用 HTTP 与页面行为
 
-业务时钟、接收/核验、可知截止及提交时间独立；绝对时间、精度和区间见 [数据语义](DATABASE.md#data-semantics)。业务日固定 Asia/Shanghai。策略框架 15m，默认可配置正式评估 15s、普通展示 5s；必要 1s 输入由实际用途请求。正式轮不重叠，REAL/Shadow 不补漏轮交易或离线 H，Backtest 完整推进历史钟。
+业务时钟、接收/核验、可知截止及提交时间独立；绝对时间、精度和区间见 [数据语义](03-DATABASE.md#data-semantics)。业务日固定 Asia/Shanghai。策略框架 15m，默认可配置正式评估 15s、普通展示 5s；必要 1s 输入由实际用途请求。正式轮不重叠，REAL/Shadow 不补漏轮交易或离线 H，Backtest 完整推进历史钟。
 
 四种用户运行模式、未知责任、风险锁存、账户隔离和灾后禁写各自独立。保存策略不启动交易；预览不预占，应用不恢复，关页不停后台。人工操作确认绑定准确对象、量价、影响及修订；变化须重新预览确认，不沿旧确认自动缩量。合法自动运行不逐笔审批。
 
