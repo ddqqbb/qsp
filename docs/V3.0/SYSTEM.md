@@ -93,7 +93,7 @@ Java 根包为 `com.qsp`，七业务包固定为 `com.qsp.market`、`com.qsp.str
 
 下表是统一工程方向。V4须明确功能、业务规则、关键技术合同、核心数据关系、模块交接、前端行为及验收要求；完整HTTP契约、物理数据库结构、具体Java组件及构建细节可在对应开发任务实施方案中定版，经Human审核认可后才开始相关代码开发，实际验证在获准工程阶段完成。能够准确、低成本确定的技术内容可以在V4提前定义；不将V1已有依赖或旧版号当作当前已验证组合。
 
-本节交付分工调整为`V3-V4-BOUNDARY-R01`候选，尚待ChatGPT独立审核及Human确认，不自动纳入原`V3_DESIGN_BASELINE_HUMAN_PASS`；原批准SHA及业务、安全合同不变。详细分工和既有“由V4定版/落实/验证”措辞的统一解释见[VERIFICATION §7](VERIFICATION.md#v4-gates)。
+本节交付分工`V3-V4-BOUNDARY-R01 / HUMAN_PASS`已获ChatGPT独立审核`PASS_WITH_NOTES`及Human明确确认；原`V3_DESIGN_BASELINE_HUMAN_PASS`批准SHA及业务、安全合同不变。详细分工和既有“由V4定版/落实/验证”措辞的统一解释见[VERIFICATION §7](VERIFICATION.md#v4-gates)。
 
 | 技术方向 | 用途与边界 |
 | --- | --- |

@@ -216,7 +216,7 @@ B-03 的 U/I 价格夹具无需真实账户即可在以后授权的工程阶段�
 <a id="v4-gates"></a>
 ## 7. V4 前置定版与真实启用门槛
 
-本节及SYSTEM §2.3的交付分工调整为`V3-V4-BOUNDARY-R01`候选，尚待ChatGPT独立审核及Human确认；只审本轮新增边界，不重新审批原V3完整设计。§1的原批准SHA和`V3_DESIGN_BASELINE_HUMAN_PASS`保持不变，不表示本候选已获批准；A01～A04成果、七模块与四共同合同、B-01～B-05、X-01～X-31及V-01～V-20继续保留。
+本节及SYSTEM §2.3的交付分工`V3-V4-BOUNDARY-R01 / HUMAN_PASS`已获ChatGPT独立审核`PASS_WITH_NOTES`及Human明确确认（修订提交`f4d713cff76dfc96cba2fe9cb2d800df76105483`之后）。Human接受两项非阻断NOTE：既有其他V3交接措辞按本节新分工解释；集中数据库设计深度与组织在V4-P00规划中明确。§1的原批准SHA和`V3_DESIGN_BASELINE_HUMAN_PASS`保持不变，不重新审批原V3完整设计；A01～A04成果、七模块与四共同合同、B-01～B-05、X-01～X-31及V-01～V-20继续保留。
 
 | 层次 | 必须完成什么 | 不得混同的边界 |
 | --- | --- | --- |
