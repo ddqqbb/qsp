@@ -7,7 +7,8 @@ QSP 是个人本地使用的 Binance BTC/USDT 现货交易系统。
 - 当前已确认的产品与系统技术设计见 [V3 入口](docs/V3.0/README.md)，正式状态为 `V3_DESIGN_BASELINE_HUMAN_PASS`。
 - 工程待验、真实账户能力和启用门槛以 [VERIFICATION](docs/V3.0/VERIFICATION.md) 为准；设计验收或纸面推演不等于工程测试通过。
 - [V1](docs/V1.0/README.md)、[V2](docs/V2.0/README.md) 及 [history](docs/V2.0/history/) 是历史设计、决议与来源证据，不自动覆盖 V3 已确认规则；归档或精简入口不撤销已有 Human 确认。V1 原始文档只读，例外须明确授权。
-- V4 面向 Java 实际开发的工程手册尚未启动；当前 V4 规划、编制与代码开发尚未获授权。
+- V4 面向 Java 实际开发的工程手册已启动 P01 文档编制，尚未整体验收。读取 [V4 README](docs/V4.0/README.md) 了解当前协作、授权及工作状态，通过 [INDEX](docs/V4.0/INDEX.md) 查找设计；未编制范围仍以 V3 批准合同约束。R01 交付分工已获 Human 确认，见 [V3 §7](docs/V3.0/VERIFICATION.md#v4-gates)。
+- V4 文档阶段由 ChatGPT 主笔及获准同步，Codex 默认按明确任务只读独立技术审核，不擅自改写；代码开发须另行授权，先提交实施方案经 Human 认可再编码。具体协作以 V4 README 为准。
 
 ## 执行与授权原则
 

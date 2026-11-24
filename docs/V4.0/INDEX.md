@@ -1,0 +1,43 @@
+# QSP V4｜总目录与功能导航
+
+> P01 编制中：以下为当前存在的文档及拟编制功能范围。未编制模块暂不提供跳转，不代表该功能已取消或已可实施。当前工作状态见 [README](README.md#current-work)。
+
+## 工作指南与总体设计
+
+| 文档 | 简介 |
+| --- | --- |
+| [README｜工作说明与协作章程](README.md) | 三方合作、授权、维护、聊天衔接及当前工作。 |
+| [SYSTEM｜系统设计](SYSTEM.md) | 工程结构、共同协作、通用接口、安全及恢复。 |
+| [DATABASE｜数据库设计](DATABASE.md) | 核心对象、所有权、数据关系及事务约束。 |
+| [DEVELOPMENT｜开发指南与验收](DEVELOPMENT.md) | 手册编制、未来代码路线、实施方案与验证。 |
+
+## 业务功能
+
+七模块详细文档将在 P02～P04 逐步建立；下列为当前计划导航。已存在的系统、数据及验收入口可先查阅。模块正文建立后，用真实功能链接替换相应计划入口，不累计历史目录。
+
+| 模块 / 计划阶段 | 主要功能 | 当前可查资料 |
+| --- | --- | --- |
+| Market / P02 | 当前行情、历史获取、来源与质量、BNB 价格、缓存及重连 | [数据对象](DATABASE.md#market-data) |
+| Strategy / P02 | 策略创建编辑复制比较、归档、应用、指标信号及机会、止盈与正式判断 | [数据对象](DATABASE.md#strategy-data) |
+| Portfolio / P03 | 本金与现金盈利、预算/预占/容量、份额、双成本、N2、NAV 与风险 | [数据对象](DATABASE.md#portfolio-data) |
+| Trading / P03 | 自动买卖、人工卖出、单张取消、订单/Fill/费用、N1、共同模拟执行、STOP 与未知恢复 | [数据对象](DATABASE.md#trading-data) |
+| Account / P03 | 绑定与凭据、账户来源、N3、无 Fill 资金流、可靠交付及核清 | [数据对象](DATABASE.md#account-data) |
+| Backtest / P04 | 数据集、新建回测、队列、执行取消、恢复、结果与比较 | [数据对象](DATABASE.md#backtest-data) |
+| Shadow / P04 | 创建启动、应用策略与人工操作、资金调整、控制终止与恢复 | [数据对象](DATABASE.md#shadow-data) |
+
+## 开发快捷入口
+
+**系统与正确性**
+
+- [模块职责与依赖](SYSTEM.md#module-boundaries) · [共同生命周期](SYSTEM.md#lifecycle) · [资源顺序及未知恢复](SYSTEM.md#coordination)
+- [HTTP 与 SSE](SYSTEM.md#http) · [本机安全](SYSTEM.md#security) · [启动与恢复](SYSTEM.md#recovery)
+- [核心对象关系](DATABASE.md#relationships) · [精确数值与时间](DATABASE.md#data-semantics) · [关键事务](DATABASE.md#transactions)
+
+**开发与验收**
+
+- [V4 编制路线](DEVELOPMENT.md#documentation-roadmap) · [未来代码路线](DEVELOPMENT.md#development-roadmap)
+- [编码前实施方案](DEVELOPMENT.md#implementation-plan) · [验收覆盖](DEVELOPMENT.md#acceptance) · [开放合同与待验](DEVELOPMENT.md#open-items) · [REAL 启用门槛](DEVELOPMENT.md#real-gate)
+
+**协作**
+
+- [三方章程](README.md#cooperation) · [文档维护](README.md#maintenance) · [新会话衔接](README.md#handoff) · [当前工作](README.md#current-work)
