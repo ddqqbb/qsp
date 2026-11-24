@@ -4,6 +4,8 @@
 
 QSP 是本人在本机使用的 Binance BTC/USDT 现货自动交易工具。目标是功能完整、操作方便、正确性可验证，保持单仓库、单后端应用和七个业务模块，不为个人项目引入不必要的企业级系统。
 
+---
+
 ## 阅读入口
 
 - [INDEX｜总目录与功能导航](01-INDEX.md)：从实际功能找到当前设计。
@@ -11,7 +13,11 @@ QSP 是本人在本机使用的 Binance BTC/USDT 现货自动交易工具。目�
 - [DATABASE｜数据库设计](03-DATABASE.md)：核心数据对象及持久化合同。
 - [DEVELOPMENT｜开发指南与验收](04-DEVELOPMENT.md)：编制路线、开发流程、待验和验收。
 
-V3 是当前已批准的产品与系统设计基线，批准 SHA 为 [d6932fe](https://github.com/ddqqbb/qsp/commit/d6932fe28e0678db858b5ad14aea20b545ca5d7e)。R01 交付边界已获 Human 确认，状态见 [V3 §7](../V3.0/VERIFICATION.md#v4-gates)。V4 按阶段继承并展开该设计，未完成范围仍按 V3 批准合同约束，不以本阶段草稿覆盖已批准内容。V4 最终手册须自足，历史资料仅用于核对与追溯。
+V3 是当前已批准的产品与系统设计基线，批准 SHA 为 [d6932fe](https://github.com/ddqqbb/qsp/commit/d6932fe28e0678db858b5ad14aea20b545ca5d7e)。R01 交付边界已获 Human 确认，状态见 [V3 §7](../V3.0/VERIFICATION.md#v4-gates)。
+
+V4 按阶段继承并展开该设计，未完成范围仍按 V3 批准合同约束，不以本阶段草稿覆盖已批准内容。V4 最终手册须自足，历史资料仅用于核对与追溯。
+
+---
 
 <a id="cooperation"></a>
 
@@ -27,13 +33,19 @@ V3 是当前已批准的产品与系统设计基线，批准 SHA 为 [d6932fe](h
 
 Human 与 ChatGPT 讨论 → 明确必要选择及授权 → ChatGPT 编写、自检、提交 → Codex 只读独立审核实际成果 → Human 与 ChatGPT 处理意见 → 获准修订 → Human 验收。
 
-ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写正文，也不因为便于实现而改变产品合同。确需 Codex 代为落库时另获授权，保持文稿内容和格式，核对差异。
+ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写正文，也不因为便于实现而改变产品合同。
+
+确需 Codex 代为落库时另获授权，保持文稿内容和格式，核对差异。
 
 ### 代码阶段
 
-完整 V4 经 Human 验收且另获开发授权后，Codex 针对一个有意义的任务先提出具体实施方案；经 Human 审核认可后编码、测试并提交。ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体实施要求见 [DEVELOPMENT](04-DEVELOPMENT.md#implementation-plan)。
+完整 V4 经 Human 验收且另获开发授权后，Codex 针对一个有意义的任务先提出具体实施方案；经 Human 审核认可后编码、测试并提交。
+
+ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体实施要求见 [DEVELOPMENT](04-DEVELOPMENT.md#implementation-plan)。
 
 审核结论使用 PASS / PASS_WITH_NOTES / REWORK_REQUIRED，明确阻断项、非阻断项及证据；没有实际独立审核不得宣称通过。通过一轮审核不等于 Human 验收，也不自动授权下一阶段。
+
+---
 
 <a id="authorization"></a>
 
@@ -44,6 +56,8 @@ ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写
 - ChatGPT 经授权使用 GitHub 直接提交，正常快进更新，拒绝覆盖意外变化，不强推；提交后以实际远端 HEAD 回读并核对文件、提交范围及受保护分支。没有本地工作区访问时，不宣称本地状态干净或已同步。
 - Codex 使用本地仓库前先核对工作区、暂存区、未推送成果及远端；不清理、重置、自动 stash、rebase 或覆盖未知成果。两方不要同时写同一分支；读取审核可以并行。
 - 任何实质业务、安全、交易、资金、关键 API 或数据不变量的变化，须说明影响并经 Human 明确确认；普通私有方法、Helper、组件组织不逐个审批。
+
+---
 
 <a id="maintenance"></a>
 
@@ -60,6 +74,8 @@ ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写
 
 现行结构为五份总体资料及七份模块文档，共十二份目标 Markdown；外层五份资料用 00～04 数字前缀排序，modules/ 内模块文件暂不加数字前缀；编号仅用于展示顺序，不代表开发顺序或依赖；不设独立 contracts、SIMULATION、API、FRONTEND 或历史变更文档。文件数量和章节格式不是永久合同，实际需要时可调整。
 
+---
+
 <a id="communication"></a>
 
 ## 聊天沟通规范
@@ -73,6 +89,8 @@ ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写
 | 表达 | 清楚、直接、适度详细；主动指出问题，不盲目迎合，不为个人项目过度设计。 |
 | 交付 | 正常使用 GitHub 同步；确需交接包时仅含本次所需最新资料，不混入旧版、缓存及临时脚本。 |
 
+---
+
 <a id="handoff"></a>
 
 ## 新会话衔接
@@ -82,6 +100,8 @@ ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写
 可使用以下启动词：
 
 > 继续 QSP V4。先只读核对 ddqqbb/qsp 的 docs/replan 最新实际 HEAD，阅读 docs/V4.0/00-README.md、01-INDEX.md 和当前任务相关文档，遵循现行协作章程与最新 Human 指令。核对当前工作状态后继续讨论或审核；未经授权不修改仓库、不启动 Codex、不编码、不操作真实账户。
+
+---
 
 <a id="current-work"></a>
 
@@ -94,6 +114,8 @@ ChatGPT 不把自己的自检冒称独立审核；Codex 审核时不擅自改写
 | V4-P01 | 五份基础文档已进入首轮正式编制，待 Codex 独立审核与 Human 验收。 |
 | 当前有效授权 | 本轮 DOCS_ONLY：R01 状态同步、V4 五份基础文档、必要仓库入口状态更新；不含后续阶段或代码开发。 |
 | 后续 | 七模块详细编制、数据库完整展开及 V4 最终整体验收尚未完成；全部工程/真实账户验证仍待执行。 |
+
+---
 
 <a id="notes"></a>
 
