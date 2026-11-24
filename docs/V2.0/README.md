@@ -121,4 +121,4 @@ P3 完整模拟与两模块文档设计收口已获 Human 验收；其后 **P4�
 
 本批仅执行已正式授权的 DOCS_ONLY / P5-HUMAN-ACCEPTANCE：只在 STATE 顶部新增 Human 正式验收记录，并将本页 r30 接续为 r31；19份技术规格及全部白名单外文件的正文、原修订、状态与 Blob 保持，STATE 旧历史逐字保留。P0～P4全部 Human 验收保持，本次不重做 P5 技术审核，没有技术修订或新增质量文件。完成必要静态自检、一次正常提交、安全正常推送及准确远端 SHA 两文全文回读后，停于 `V2_DESIGN_BASELINE_CONFIRMED_RECORDED_READY_FOR_STATE_VERIFICATION`，等待 ChatGPT 独立核验新 GitHub 状态，无需再次请求 P5 Human PASS；实际同步结果见 Git 与完成回执。所有工程待验及已接受 NOTE 保留，不启动或准备 V3 任务方案，不启动工程测试、代码开发、真实账户／交易、版本复制或 main 集成。
 
-[文档总入口](../README.md) · [当前产品规划](history/workspace/planning/README.md) · [工作状态](history/STATE.md) · [执行规则](history/WORKFLOW.md) · [重要决定](history/DECISIONS.md) · [历史讨论与来源](history/workspace/README.md)
+[文档总入口](../../README.md) · [当前产品规划](history/workspace/planning/README.md) · [工作状态](history/STATE.md) · [执行规则](history/WORKFLOW.md) · [重要决定](history/DECISIONS.md) · [历史讨论与来源](history/workspace/README.md)

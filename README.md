@@ -1,16 +1,32 @@
 # QSP
 
-QSP 面向个人本地实际使用，以方便个人操作为重点。完整考虑产品功能，经文档讨论去除不必要、重复、企业化或过度设计的内容，不按功能不完整的最小版本与延期方式规划。
+QSP 是个人本地使用的 Binance BTC/USDT 现货自动交易系统，以实际使用方便、功能完整和交易正确性为目标。不引入不必要的企业级架构，也不以功能不完整的最小版本替代正式产品规划。
 
-当前只做已明确授权的文档工作，分支为 `docs/replan`。V3 已通过最终 Human 验收，正式状态为 `V3_DESIGN_BASELINE_HUMAN_PASS`；固定设计批准 SHA 为 `d6932fe28e0678db858b5ad14aea20b545ca5d7e`。
+## 当前工作
 
-- [文档总入口](docs/README.md)：现行工作、批准设计及历史资料导航。
-- [V4 开发设计手册](docs/V4.0/INDEX.md)：当前 P01 基础编制，尚未整体验收；[协作与工作状态](docs/V4.0/README.md)。
-- [V3 产品与系统技术设计](docs/V3.0/README.md)：当前已批准的设计主定义。
-- [V3 验证与开放责任](docs/V3.0/VERIFICATION.md)：V4 工程及真实账户待验，不表示已实现或可启用交易。
-- [V2 历史技术设计](docs/V2.0/README.md)：已验收的历史设计及资料来源；[历史验收记录](docs/V2.0/history/STATE.md)、[重要决定](docs/V2.0/history/DECISIONS.md)及[讨论资料](docs/V2.0/history/workspace/README.md)保留追溯价值。
-- [执行入口](AGENTS.md)：当前执行边界；[历史工作流程](docs/V2.0/history/WORKFLOW.md)按其适用范围查阅。
+当前在 `docs/replan` 分支编制 V4 开发设计手册。具体工作阶段、协作规范、授权及待办统一见 [V4 README](docs/V4.0/README.md#current-work)。
 
-`docs/V2.0/history/` 保存跨版本工作记录，归档不撤销已有决定，也不自动授权未来工作；旧 STATE 停点及 V2 P0～P5 路线不作为下一阶段执行指令。当前任务以用户最新明确授权为准。
+V3 的 14 份产品与系统技术设计已获 Human 整体验收：`V3_DESIGN_BASELINE_HUMAN_PASS`。固定批准 SHA 为 `d6932fe28e0678db858b5ad14aea20b545ca5d7e`；[正式验收记录](docs/V2.0/history/STATE.md#v3-design-baseline-human-pass)及 [V3→V4 交付边界 R01](docs/V3.0/VERIFICATION.md#v4-gates)保留批准依据。V4 尚未完成整体验收，设计通过不代表工程或真实账户验证通过。
 
-V1 原始文档只读，V3 已确认设计及全部开放工程责任保持。V4 已获授权启动 P01 文档编制，待独立审核及 Human 阶段验收；已批准 V3 的交付分工 R01 已确认。后续编制、代码开发、真实账户验证、真实交易、版本复制与 main 集成仍须分别明确授权。
+## 文档导航
+
+| 版本 | 简介 |
+| --- | --- |
+| [V4.0｜开发设计手册](docs/V4.0/INDEX.md) | 面向 Java 实际开发的手册，当前编制入口。 |
+| [V3.0｜产品与系统设计](docs/V3.0/README.md) | 当前已批准的产品及系统技术设计；[工程待验与开放责任](docs/V3.0/VERIFICATION.md)。 |
+| [V2.0｜历史技术设计](docs/V2.0/README.md) | 已验收的历史技术设计及资料来源，不覆盖 V3 已确认的替代规则。 |
+| [V1.0｜原始历史文档](docs/V1.0/README.md) | 原始开发文档，只读溯源。 |
+
+## 协作与执行
+
+- [V4 工作指南与协作章程](docs/V4.0/README.md)：Human、ChatGPT、Codex 的分工、文档维护及会话衔接。
+- [Codex 执行规则](AGENTS.md)：仓库操作及授权边界。
+- [V4 开发指南与验收](docs/V4.0/DEVELOPMENT.md)：编制路线、实施方案、测试及 REAL 启用条件。
+
+按照已确认的 [版本分工 GOV-010](docs/V2.0/history/DECISIONS.md#gov-010)，V4 最终形成自足的开发设计手册。当前未编制或未批准的范围仍受 V3 已批准合同约束。后续文档编制、代码开发、版本迁移、真实账户验证、真实交易及 main 集成分别授权，以用户最新明确指令为准。
+
+## 历史资料
+
+跨版本历史统一保存在 `docs/V2.0/history/`：[验收与状态](docs/V2.0/history/STATE.md)、[重要决定](docs/V2.0/history/DECISIONS.md)、[历史工作流程](docs/V2.0/history/WORKFLOW.md)、[讨论与来源资料](docs/V2.0/history/workspace/README.md)。
+
+历史归档不撤销已有 Human 确认，也不自动授权后续工作。旧停点及旧开发路线仅按其历史适用范围读取。
