@@ -1,6 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> P01 基础文档已通过 Human 阶段验收，P02 为下一编制阶段：以下为当前存在的文档及拟编制功能范围。未编制模块暂不提供跳转，不代表该功能已取消或已可实施。当前工作状态见 [README](00-README.md#current-work)。
+> P01 基础文档已通过 Human 阶段验收；[PENDING](05-PENDING.md) 记录 V4-R01～R04 已确认待落实规则，在其明确变更范围内暂替代相冲突旧规则。P02 尚未启动：以下为当前存在的文档及拟编制功能范围。未编制模块暂不提供跳转，不代表该功能已取消或已可实施。当前工作状态见 [README](00-README.md#current-work)。
 
 ## 工作指南与总体设计
 
@@ -10,6 +10,7 @@
 | [SYSTEM｜系统设计](02-SYSTEM.md) | 工程结构、共同协作、通用接口、安全及恢复。 |
 | [DATABASE｜数据库设计](03-DATABASE.md) | 核心对象、所有权、数据关系及事务约束。 |
 | [DEVELOPMENT｜开发指南与验收](04-DEVELOPMENT.md) | 手册编制、未来代码路线、实施方案与验证。 |
+| [PENDING｜待落实决议](05-PENDING.md) | 临时事项索引、生效边界、最新已确认待落实规则及技术责任。 |
 
 ## 业务功能
 
@@ -18,12 +19,12 @@
 | 模块 / 计划阶段 | 主要功能 | 当前可查资料 |
 | --- | --- | --- |
 | Market / P02 | 当前行情、历史获取、来源与质量、BNB 价格、缓存及重连 | [数据对象](03-DATABASE.md#market-data) |
-| Strategy / P02 | 策略创建编辑复制比较、归档、应用、指标信号及机会、止盈与正式判断 | [数据对象](03-DATABASE.md#strategy-data) |
-| Portfolio / P03 | 本金与现金盈利、预算/预占/容量、份额、双成本、N2、NAV 与风险 | [数据对象](03-DATABASE.md#portfolio-data) |
-| Trading / P03 | 自动买卖、人工卖出、单张取消、订单/Fill/费用、N1、共同模拟执行、STOP 与未知恢复 | [数据对象](03-DATABASE.md#trading-data) |
-| Account / P03 | 绑定与凭据、账户来源、N3、无 Fill 资金流、可靠交付及核清 | [数据对象](03-DATABASE.md#account-data) |
+| Strategy / P02 | 策略创建编辑复制比较、删除、应用、指标信号组件化、控制及机会、止盈与正式判断 | [数据对象](03-DATABASE.md#strategy-data) · [R02](05-PENDING.md#r02) · [R03](05-PENDING.md#r03) · [R04](05-PENDING.md#r04) |
+| Portfolio / P03 | 实盘周期、资金初始化与摘要、本金与现金盈利、预算/预占/容量、份额、双成本、N2、NAV 与风险 | [数据对象](03-DATABASE.md#portfolio-data) · [R01](05-PENDING.md#r01) |
+| Trading / P03 | 自动买卖、人工卖出、单张取消、订单/Fill/费用、N1、共同模拟执行、控制与未知恢复 | [数据对象](03-DATABASE.md#trading-data) · [R01](05-PENDING.md#r01) · [R03](05-PENDING.md#r03) |
+| Account / P03 | 绑定与凭据、账户来源、周期隔离、N3、无 Fill 资金流、可靠交付及核清 | [数据对象](03-DATABASE.md#account-data) · [R01](05-PENDING.md#r01) |
 | Backtest / P04 | 数据集、新建回测、队列、执行取消、恢复、结果与比较 | [数据对象](03-DATABASE.md#backtest-data) |
-| Shadow / P04 | 创建启动、应用策略与人工操作、资金调整、控制终止与恢复 | [数据对象](03-DATABASE.md#shadow-data) |
+| Shadow / P04 | 创建启动、应用策略与人工操作、资金调整、运行/暂停与双开关、终止与恢复 | [数据对象](03-DATABASE.md#shadow-data) · [R03](05-PENDING.md#r03) |
 
 ## 开发快捷入口
 
