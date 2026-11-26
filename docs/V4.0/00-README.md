@@ -1,6 +1,6 @@
 # QSP V4｜工作说明与协作章程
 
-> V4-P01：`HUMAN_PASS`。Codex 独立技术审核为 `PASS_WITH_NOTES`，Human 已接受审核结论与最小收口方案。V4-R01～R05 已获 Human 确认，见 [PENDING](05-PENDING.md)，尚待按阶段落实。P02 尚未启动，V4 尚未完成整体验收，不是代码开发授权。
+> V4-P01：`HUMAN_PASS`。Codex 独立技术审核为 `PASS_WITH_NOTES`，Human 已接受审核结论与最小收口方案。V4-R01～R06 已获 Human 确认，见 [PENDING](05-PENDING.md)，尚待按阶段落实。P02 尚未启动，V4 尚未完成整体验收，不是代码开发授权。
 
 QSP 是本人在本机使用的 Binance BTC/USDT 现货自动交易工具。目标是功能完整、操作方便、正确性可验证，保持单仓库、单后端应用和七个业务模块，不为个人项目引入不必要的企业级系统。
 
@@ -143,7 +143,7 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 | V3 | V3_DESIGN_BASELINE_HUMAN_PASS；R01 / HUMAN_PASS 已同步，原批准 SHA 保持。 |
 | V4-P00 | Human 已认可十二份文档结构、样版格式及最新正文维护方式；允许后续按实际需要修改。 |
 | V4-P01 | `HUMAN_PASS`。Codex 对 [审核基线 a5dd467](https://github.com/ddqqbb/qsp/commit/a5dd46702ea1b0767b92e5a611bd478c9cd00f67) 给出 PASS_WITH_NOTES；Human 接受，安全范围消歧及排版按获准方案收口，数据库条件字段及原根键在 P03 完善。本次收口自检不冒称新增独立审核。 |
-| V4-R01～R05 | `HUMAN_CONFIRMED`，最新完整决议集中于 [PENDING](05-PENDING.md)，尚未落实至对应正式正文；后续定向审核，技术待验保持。 |
+| V4-R01～R06 | `HUMAN_CONFIRMED`，最新完整决议集中于 [PENDING](05-PENDING.md)，尚未落实至对应正式正文；后续定向审核，技术待验保持。 |
 | 当前有效授权 | 仅限更新 PENDING 及 README/INDEX 的必要状态和导航并同步 DOCS_ONLY；P02 尚未启动，须另获明确授权。无代码、迁移、业务数据删除或真实账户操作授权。 |
 | 后续 | 七模块详细编制、数据库完整展开及 V4 最终整体验收尚未完成；全部工程/真实账户验证仍待执行。 |
 
@@ -159,7 +159,7 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 ### 待落实设计决议
 
-- V4-R01～R05 已获 Human 确认；完整有效规则、原设计调整范围、分阶段落实责任及技术待验统一维护于 [PENDING](05-PENDING.md)。后续新增事项也在该文件记录，README 不再保留重复需求表。正式设计编制前核相关决议，全部适用正文和验收落实并核对后移除对应事项。
+- V4-R01～R06 已获 Human 确认；完整有效规则、原设计调整范围、分阶段落实责任及技术待验统一维护于 [PENDING](05-PENDING.md)。后续新增事项也在该文件记录，README 不再保留重复需求表。正式设计编制前核相关决议，全部适用正文和验收落实并核对后移除对应事项。
 
 ### 编制及其他待办
 
