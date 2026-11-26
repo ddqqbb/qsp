@@ -1,6 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> P01 基础文档已通过 Human 阶段验收；[PENDING](05-PENDING.md) 记录 V4-R01～R06 已确认待落实规则，在其明确变更范围内暂替代相冲突旧规则。P02 尚未启动：以下为当前存在的文档及拟编制功能范围。未编制模块暂不提供跳转，不代表该功能已取消或已可实施。当前工作状态见 [README](00-README.md#current-work)。
+> P01 基础文档已通过 Human 阶段验收；[PENDING](05-PENDING.md) 记录 V4-R01～R07 已确认待落实规则，在其明确变更范围内暂替代相冲突旧规则。P02 已进行只读编制准备，正式正文编制尚未启动：以下为当前存在的文档及拟编制功能范围。未编制模块暂不提供跳转，不代表该功能已取消或已可实施。当前工作状态见 [README](00-README.md#current-work)。
 
 ## 工作指南与总体设计
 
@@ -18,13 +18,13 @@
 
 | 模块 / 计划阶段 | 主要功能 | 当前可查资料 |
 | --- | --- | --- |
-| Market / P02 | 当前行情图表、历史按需获取、来源与质量、BNB 价格、15m 持久化、缓存及重连 | [数据对象](03-DATABASE.md#market-data) · [R06](05-PENDING.md#r06) |
-| Strategy / P02 | 策略创建编辑复制比较、删除、应用、指标信号组件化、控制及机会、止盈、止损与正式判断 | [数据对象](03-DATABASE.md#strategy-data) · [R02](05-PENDING.md#r02) · [R03](05-PENDING.md#r03) · [R04](05-PENDING.md#r04) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) |
-| Portfolio / P03 | 实盘周期、资金初始化与摘要、本金与现金盈利、预算/预占/容量、份额、双成本、止损价格反算、N2、NAV 与风险 | [数据对象](03-DATABASE.md#portfolio-data) · [R01](05-PENDING.md#r01) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) |
-| Trading / P03 | 自动买卖、止损及接管撤核、人工卖出、单张取消、订单/Fill/费用、N1、共同模拟执行、控制与未知恢复 | [数据对象](03-DATABASE.md#trading-data) · [R01](05-PENDING.md#r01) · [R03](05-PENDING.md#r03) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) |
-| Account / P03 | 绑定与凭据、账户来源、周期隔离、N3、无 Fill 资金流、可靠交付及核清 | [数据对象](03-DATABASE.md#account-data) · [R01](05-PENDING.md#r01) · [R06](05-PENDING.md#r06) |
-| Backtest / P04 | 数据集、新建回测、队列、执行取消、恢复、结果与比较 | [数据对象](03-DATABASE.md#backtest-data) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) |
-| Shadow / P04 | 创建启动、应用策略与人工操作、资金调整、运行/暂停与双开关、终止与恢复 | [数据对象](03-DATABASE.md#shadow-data) · [R03](05-PENDING.md#r03) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) |
+| Market / P02 | 当前行情图表、历史按需获取、来源与质量、BNB 价格、15m 持久化、缓存及重连 | [数据对象](03-DATABASE.md#market-data) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) |
+| Strategy / P02 | 策略创建编辑复制比较、删除、应用、指标信号组件化、控制及机会、止盈、止损、正式判断与实时打印 | [数据对象](03-DATABASE.md#strategy-data) · [R02](05-PENDING.md#r02) · [R03](05-PENDING.md#r03) · [R04](05-PENDING.md#r04) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) |
+| Portfolio / P03 | 实盘周期、资金初始化与摘要、本金与现金盈利、预算/预占/容量、份额、双成本、止损价格反算、N2、NAV 与风险 | [数据对象](03-DATABASE.md#portfolio-data) · [R01](05-PENDING.md#r01) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) |
+| Trading / P03 | 自动买卖、止损及接管撤核、人工卖出、单张取消、订单/Fill/费用、N1、共同模拟执行、控制与未知恢复 | [数据对象](03-DATABASE.md#trading-data) · [R01](05-PENDING.md#r01) · [R03](05-PENDING.md#r03) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) |
+| Account / P03 | 绑定与凭据、账户来源、周期隔离、N3、无 Fill 资金流、可靠交付及核清 | [数据对象](03-DATABASE.md#account-data) · [R01](05-PENDING.md#r01) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) |
+| Backtest / P04 | 数据集、新建回测、队列、执行取消、恢复、结果与比较 | [数据对象](03-DATABASE.md#backtest-data) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) |
+| Shadow / P04 | 创建启动、应用策略与人工操作、资金调整、运行/暂停与双开关、实时判断打印、终止与恢复 | [数据对象](03-DATABASE.md#shadow-data) · [R03](05-PENDING.md#r03) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) |
 
 ## 开发快捷入口
 
