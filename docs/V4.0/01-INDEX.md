@@ -1,6 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> P01 原共同基础已通过 Human 阶段验收；[PENDING](05-PENDING.md) 记录 V4-R01～R10 已确认待落实规则，R10 多交易对架构专项已正式承接，R01～R09 已定向更新，在明确变更范围内替代相冲突旧规则。P01 新架构共同基础定向更新尚未启动，须另行授权及独立审核、Human 验收；P02 正式正文继续暂停。下列现有基础及计划导航不代表新架构已正式落实或具备开发资格。未编制模块暂不提供跳转。当前工作状态见 [README](00-README.md#current-work)。
+> P01 原共同基础 HUMAN_PASS 保留；[PENDING](05-PENDING.md) 记录 V4-R01～R10 已确认待落实规则。P01 共同基础定向编制已完成，现有 SYSTEM/DATABASE/DEVELOPMENT 新稿待 Codex 独立审核及 Human 验收；P02 正式正文继续暂停。下列是实际基础文稿及后续功能导航，不代表七模块已落实或具备开发资格。未编制模块暂不提供跳转。当前工作状态见 [README](00-README.md#current-work)。
 
 ## 工作指南与总体设计
 
@@ -32,13 +32,14 @@ P01 共同基础定向更新验收后，七模块详细文档按获准 P02～P04
 **系统与正确性**
 
 - [模块职责与依赖](02-SYSTEM.md#module-boundaries) · [共同生命周期](02-SYSTEM.md#lifecycle) · [资源顺序及未知恢复](02-SYSTEM.md#coordination)
-- [HTTP 与 SSE](02-SYSTEM.md#http) · [本机安全](02-SYSTEM.md#security) · [启动与恢复](02-SYSTEM.md#recovery)
+- [HTTP 与 SSE](02-SYSTEM.md#http) · [公共首页与工作窗口](02-SYSTEM.md#workspaces) · [本机安全](02-SYSTEM.md#security) · [启动与恢复](02-SYSTEM.md#recovery)
+- [REAL 周期](02-SYSTEM.md#real-lifecycle) · [留存](02-SYSTEM.md#retention) · [全程序资源](02-SYSTEM.md#resources) · [遗留订单数据骨架](03-DATABASE.md#legacy-data)
 - [核心对象关系](03-DATABASE.md#relationships) · [精确数值与时间](03-DATABASE.md#data-semantics) · [关键事务](03-DATABASE.md#transactions)
 
 **开发与验收**
 
-- [当前 R10 承接及编制路线](05-PENDING.md#r10) · [V4 原编制路线（待定向更新）](04-DEVELOPMENT.md#documentation-roadmap) · [未来代码路线](04-DEVELOPMENT.md#development-roadmap)
-- [编码前实施方案](04-DEVELOPMENT.md#implementation-plan) · [验收覆盖](04-DEVELOPMENT.md#acceptance) · [开放合同与待验](04-DEVELOPMENT.md#open-items) · [REAL 启用门槛](04-DEVELOPMENT.md#real-gate)
+- [V4 编制路线（本次定向稿）](04-DEVELOPMENT.md#documentation-roadmap) · [未来代码路线](04-DEVELOPMENT.md#development-roadmap) · [R10 完整待落实规则](05-PENDING.md#r10)
+- [编码前实施方案](04-DEVELOPMENT.md#implementation-plan) · [验收覆盖](04-DEVELOPMENT.md#acceptance) · [X 联合覆盖](04-DEVELOPMENT.md#cross-coverage) · [开放合同与待验](04-DEVELOPMENT.md#open-items) · [决议待验责任](04-DEVELOPMENT.md#decision-verification) · [REAL 启用门槛](04-DEVELOPMENT.md#real-gate)
 
 **协作**
 

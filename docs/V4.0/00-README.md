@@ -1,6 +1,6 @@
 # QSP V4｜工作说明与协作章程
 
-> V4-P01 原共同基础 `HUMAN_PASS`，Codex 原独立技术审核 `PASS_WITH_NOTES` 已获 Human 认可。V4-R01～R10 均为 `HUMAN_CONFIRMED`，完整有效规则见 [PENDING](05-PENDING.md)；多交易对专项已正式确认并承接为 [R10](05-PENDING.md#r10)，R01～R09 定向更新。原 P01 验收不覆盖新架构，下一步等待另行授权 P01 共同基础定向更新、独立审核及 Human 验收；P02 前置产品讨论已收口，正式编制继续暂停。V4 尚未完成整体验收，不是代码开发授权。
+> V4-P01 原共同基础 `HUMAN_PASS`，Codex 原独立技术审核 `PASS_WITH_NOTES` 已获 Human 认可。V4-R01～R10 均为 `HUMAN_CONFIRMED`，完整有效规则见 [PENDING](05-PENDING.md)。本次 P01 共同基础按已确认决议完成定向编制，待另行授权 Codex 独立审核及 Human 验收；原 P01 验收不覆盖本次新稿，P02 前置产品讨论已收口，正式编制继续暂停。V4 尚未完成整体验收，不是代码开发授权。
 
 QSP 是本人在本机使用的 Binance 多交易对 USDT 计价现货自动交易工具。目标是功能完整、操作方便、正确性可验证，保持单仓库、单后端应用和七个业务模块，不为个人项目引入不必要的企业级系统。
 
@@ -144,9 +144,9 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 | V3 | V3_DESIGN_BASELINE_HUMAN_PASS；R01 / HUMAN_PASS 已同步，原批准 SHA 保持。 |
 | V4-P00 | Human 已认可十二份文档结构、样版格式及最新正文维护方式；允许后续按实际需要修改。 |
 | V4-P01 | `HUMAN_PASS`。Codex 对 [审核基线 a5dd467](https://github.com/ddqqbb/qsp/commit/a5dd46702ea1b0767b92e5a611bd478c9cd00f67) 给出 PASS_WITH_NOTES；Human 接受，安全范围消歧及排版按获准方案收口，数据库条件字段及原根键在 P03 完善。本次收口自检不冒称新增独立审核。 |
-| V4-R01～R10 | `HUMAN_CONFIRMED`，完整最新决议见 [PENDING](05-PENDING.md)；R10 已承接多交易对专项详细成果，原 R01～R09 定向更新；尚待落实对应正式正文及验收，全部技术待验保持。 |
-| P01 共同基础定向更新 | 尚未启动。原 HUMAN_PASS 保留，R10 涉及的共同基础须另获授权定向更新、Codex 独立审核及 Human 验收；P02 继续暂停。 |
-| 当前有效授权 | 本次 DOCS_ONLY 仅修改 README、INDEX、PENDING，完整承接并清除专项临时文件。保护 SYSTEM/DATABASE/DEVELOPMENT、V3、main 和项目代码；不授权 P01 定向更新、P02、Codex、代码、迁移、业务数据删除或真实账户操作。 |
+| V4-R01～R10 | `HUMAN_CONFIRMED`，完整最新决议见 [PENDING](05-PENDING.md)；共同基础相关文稿已定向更新，待独立审核及 Human 验收，七模块正式正文及对应验收仍待落实；全部技术待验保持。 |
+| P01 共同基础定向更新 | Human 已认可编制前 PASS_WITH_NOTES、六项编制 NOTE 及六文件白名单。本次 DOCS_ONLY 文稿已编制、自检，等待另行授权 Codex 独立审核及 Human 验收；原 HUMAN_PASS 历史保留，不冒称新架构通过验收。P02 继续暂停。 |
+| 当前有效授权 | 本次 DOCS_ONLY 仅更新 00～04 五份基础、05-PENDING 必要状态及落实位置；保护 V3、V1/V2、main、根 README/AGENTS、代码及其他文件。不授权 Codex、P02、代码、迁移、实际业务数据删除或真实账户操作；后续按 Human 最新明确指令另行授权。 |
 | 后续 | 七模块详细编制、数据库完整展开及 V4 最终整体验收尚未完成；全部工程/真实账户验证仍待执行。 |
 
 <p>&nbsp;</p>
@@ -165,8 +165,8 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 ### 编制及其他待办
 
-- 当前停点：R10 正式确认及 DOCS_ONLY 决议承接完成，等待 Human 另行授权 P01 共同基础定向更新。实际路线及待验见 [R10](05-PENDING.md#r10)。
-- P02 暂停：正式正文尚未启动。先完成 P01 五份共同基础定向更新、Codex 独立审核及 Human 验收（原 HUMAN_PASS 保持）；再按原 P02～P06 路线逐阶段获准编制。实际 SYSTEM/DATABASE/DEVELOPMENT 正文尚未修订，详见 [R10](05-PENDING.md#r10)。
+- 当前停点：P01 共同基础定向编制完成，待 Codex 独立审核实际变更及 Human 验收。共同规则见 [SYSTEM](02-SYSTEM.md)，数据骨架见 [DATABASE](03-DATABASE.md)，验收及路线见 [DEVELOPMENT](04-DEVELOPMENT.md)，具体未落实规则及技术待验仍见 [PENDING](05-PENDING.md)。
+- P02 暂停：正式正文尚未启动。完成 P01 定向更新独立审核、必要获准修订及 Human 验收后，按原 P02～P06 路线逐阶段另行授权；原 P01 HUMAN_PASS 历史保持。
 - P03 细化 Portfolio/Trading/Account 时，保留浮动 H 转换进一步轻量化讨论，明确买入快照与原请求字段的条件必填/可空语义，以及一次经济应用的原根业务键和修订分离；责任见 [开发待验](04-DEVELOPMENT.md#p03-data-detail)。
 - P04 保留 Backtest 任务及 Shadow 模拟周期整体历史删除的单独讨论，未获确认前维持原留存。
 - P02 起按模块逐步展开数据及验收；旧四份共同合同按实际 owner 重新编制，保持完整行为及唯一主定义。
