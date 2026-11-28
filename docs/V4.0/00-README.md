@@ -1,6 +1,6 @@
 # QSP V4｜工作说明与协作章程
 
-> V4-P01 原共同基础 `HUMAN_PASS`，Codex 原独立技术审核 `PASS_WITH_NOTES` 已获 Human 认可。V4-R01～R10 均为 `HUMAN_CONFIRMED`，完整有效规则见 [PENDING](05-PENDING.md)。本次 P01 共同基础按已确认决议完成定向编制，待另行授权 Codex 独立审核及 Human 验收；原 P01 验收不覆盖本次新稿，P02 前置产品讨论已收口，正式编制继续暂停。V4 尚未完成整体验收，不是代码开发授权。
+> V4-P01 原共同基础 `HUMAN_PASS` 历史保留；本次按已确认 R01～R10 完成共同基础定向更新，经 Codex 独立审核 `PASS_WITH_NOTES`、N01/N02 最小修订及 ChatGPT 定点复核 PASS，Human 已正式确认本次定向更新 `HUMAN_PASS`。V4-R01～R10 保持 Human 已确认，按 [PENDING](05-PENDING.md#p01-integration) 记录部分落实及剩余责任，全部技术待验保留。下一阶段为 P02 Market + Strategy，前置产品讨论已收口，正式编制待另行授权。V4 尚未完成整体验收，不是代码开发授权。
 
 QSP 是本人在本机使用的 Binance 多交易对 USDT 计价现货自动交易工具。目标是功能完整、操作方便、正确性可验证，保持单仓库、单后端应用和七个业务模块，不为个人项目引入不必要的企业级系统。
 
@@ -143,10 +143,10 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 | --- | --- |
 | V3 | V3_DESIGN_BASELINE_HUMAN_PASS；R01 / HUMAN_PASS 已同步，原批准 SHA 保持。 |
 | V4-P00 | Human 已认可十二份文档结构、样版格式及最新正文维护方式；允许后续按实际需要修改。 |
-| V4-P01 | `HUMAN_PASS`。Codex 对 [审核基线 a5dd467](https://github.com/ddqqbb/qsp/commit/a5dd46702ea1b0767b92e5a611bd478c9cd00f67) 给出 PASS_WITH_NOTES；Human 接受，安全范围消歧及排版按获准方案收口，数据库条件字段及原根键在 P03 完善。本次收口自检不冒称新增独立审核。 |
-| V4-R01～R10 | `HUMAN_CONFIRMED`，完整最新决议见 [PENDING](05-PENDING.md)；共同基础相关文稿已定向更新，待独立审核及 Human 验收，七模块正式正文及对应验收仍待落实；全部技术待验保持。 |
-| P01 共同基础定向更新 | Human 已认可编制前 PASS_WITH_NOTES、六项编制 NOTE 及六文件白名单。本次 DOCS_ONLY 文稿已编制、自检，等待另行授权 Codex 独立审核及 Human 验收；原 HUMAN_PASS 历史保留，不冒称新架构通过验收。P02 继续暂停。 |
-| 当前有效授权 | 本次 DOCS_ONLY 仅更新 00～04 五份基础、05-PENDING 必要状态及落实位置；保护 V3、V1/V2、main、根 README/AGENTS、代码及其他文件。不授权 Codex、P02、代码、迁移、实际业务数据删除或真实账户操作；后续按 Human 最新明确指令另行授权。 |
+| V4-P01 原共同基础（历史验收） | `HUMAN_PASS`。Codex 对 [原审核基线 a5dd467](https://github.com/ddqqbb/qsp/commit/a5dd46702ea1b0767b92e5a611bd478c9cd00f67) 给出 PASS_WITH_NOTES；Human 接受，安全范围消歧及排版按获准方案收口，数据库条件字段及原根键在 P03 完善。原收口自检不冒称新增独立审核；原验收记录不因本次定向更新改写。 |
+| V4-R01～R10 | Human 已确认；现均为 `PARTIALLY_INTEGRATED`，仅共同基础适用部分已编制并获验收，完整规则、正式落实位置及剩余责任见 [PENDING](05-PENDING.md#p01-integration)。七模块正式正文与对应详细数据、接口、页面及验收仍待落实；不删除决议，不关闭技术待验。 |
+| P01 共同基础定向更新 | `HUMAN_PASS`。Human 已认可编制前 PASS_WITH_NOTES、六项编制 NOTE 及六文件白名单；Codex 对 [定向编制审核基线 f3cb086](https://github.com/ddqqbb/qsp/commit/f3cb0860520905f26d0a77762f830cbc47314364) 独立审核 PASS_WITH_NOTES（0 阻断、N01/N02 两项非阻断 NOTE），Human 接受并授权最小收口。[收口提交 f50adc8](https://github.com/ddqqbb/qsp/commit/f50adc8e2d49d82b2b5667c0297a48d91c4aded7) 完成 REAL/Shadow 停机成交消歧及根 README/AGENTS 入口统一，ChatGPT 自检及实际远端定点复核 PASS（非新增 Codex 独立审核）；Human 正式验收本次共同基础定向更新。全部原技术待验保持。 |
+| 当前有效授权 | 本次仅完成 P01 验收状态 DOCS_ONLY 同步：00～05 六份现存 V4 文档的必要状态、导航、验收记录及部分落实位置/剩余责任；保护根 README/AGENTS、V3、V1/V2、main、代码及其他文件。P02 为下一阶段，尚未授权正式编制；不启动 Codex、代码、迁移、业务数据删除或真实账户操作。后续以 Human 最新明确授权为准。 |
 | 后续 | 七模块详细编制、数据库完整展开及 V4 最终整体验收尚未完成；全部工程/真实账户验证仍待执行。 |
 
 <p>&nbsp;</p>
@@ -165,8 +165,8 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 ### 编制及其他待办
 
-- 当前停点：P01 共同基础定向编制完成，待 Codex 独立审核实际变更及 Human 验收。共同规则见 [SYSTEM](02-SYSTEM.md)，数据骨架见 [DATABASE](03-DATABASE.md)，验收及路线见 [DEVELOPMENT](04-DEVELOPMENT.md)，具体未落实规则及技术待验仍见 [PENDING](05-PENDING.md)。
-- P02 暂停：正式正文尚未启动。完成 P01 定向更新独立审核、必要获准修订及 Human 验收后，按原 P02～P06 路线逐阶段另行授权；原 P01 HUMAN_PASS 历史保持。
+- 当前停点：原 P01 HUMAN_PASS 历史保持；本次共同基础定向更新已获 Human 正式验收。共同规则见 [SYSTEM](02-SYSTEM.md)，数据骨架见 [DATABASE](03-DATABASE.md)，验收及路线见 [DEVELOPMENT](04-DEVELOPMENT.md)，各决议已落实位置、剩余责任及技术待验见 [PENDING](05-PENDING.md#p01-integration)。
+- 下一阶段 P02 Market + Strategy：前置产品讨论已收口，正式模块编制尚未启动、待另行授权。按原 P02～P06 路线逐阶段编制、独立审核及 Human 验收，不由 P01 通过自动启动。
 - P03 细化 Portfolio/Trading/Account 时，保留浮动 H 转换进一步轻量化讨论，明确买入快照与原请求字段的条件必填/可空语义，以及一次经济应用的原根业务键和修订分离；责任见 [开发待验](04-DEVELOPMENT.md#p03-data-detail)。
 - P04 保留 Backtest 任务及 Shadow 模拟周期整体历史删除的单独讨论，未获确认前维持原留存。
 - P02 起按模块逐步展开数据及验收；旧四份共同合同按实际 owner 重新编制，保持完整行为及唯一主定义。

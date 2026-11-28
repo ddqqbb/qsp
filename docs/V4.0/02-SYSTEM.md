@@ -1,6 +1,6 @@
 # QSP V4｜系统设计
 
-> 原 P01 共同基础 HUMAN_PASS 保留；本次按已确认 R01～R10 定向更新，文稿待 Codex 独立审核及 Human 验收。七模块详细规则在后续阶段展开。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。尚未验收的模块详细规则见 [PENDING](05-PENDING.md)。
+> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。七模块详细规则在后续获准阶段展开。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。尚未完整落实的模块规则见 [PENDING](05-PENDING.md)。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
 
 [返回总目录](01-INDEX.md)
 

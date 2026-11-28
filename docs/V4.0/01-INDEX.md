@@ -1,6 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> P01 原共同基础 HUMAN_PASS 保留；[PENDING](05-PENDING.md) 记录 V4-R01～R10 已确认待落实规则。P01 共同基础定向编制已完成，现有 SYSTEM/DATABASE/DEVELOPMENT 新稿待 Codex 独立审核及 Human 验收；P02 正式正文继续暂停。下列是实际基础文稿及后续功能导航，不代表七模块已落实或具备开发资格。未编制模块暂不提供跳转。当前工作状态见 [README](00-README.md#current-work)。
+> 原 P01 HUMAN_PASS 历史保留；本次共同基础定向更新已获 Human 正式验收 `HUMAN_PASS`，Codex 独立审核 PASS_WITH_NOTES 及 N01/N02 收口记录见 [README](00-README.md#current-work)。[PENDING](05-PENDING.md#p01-integration) 记录 R01～R10 部分落实及剩余责任，全部技术待验保留。下一阶段 P02 待另行授权，正式模块编制尚未启动。下列是已验收共同基础及后续功能导航，不代表七模块已落实或具备开发资格。未编制模块暂不提供跳转。
 
 ## 工作指南与总体设计
 
@@ -15,7 +15,7 @@
 
 ## 业务功能
 
-P01 共同基础定向更新验收后，七模块详细文档按获准 P02～P04 逐步建立；下列为当前计划导航。已存在的系统、数据及验收入口可先查阅。模块正文建立后，用真实功能链接替换相应计划入口，不累计历史目录。
+P01 共同基础定向更新已验收；七模块详细文档按另行获准的 P02～P04 逐步建立，P02 为下一阶段、尚未授权；下列为当前计划导航。已存在的系统、数据及验收入口可先查阅。模块正文建立后，用真实功能链接替换相应计划入口，不累计历史目录。
 
 | 模块 / 计划阶段 | 主要功能 | 当前可查资料 |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ P01 共同基础定向更新验收后，七模块详细文档按获准 P02～P04
 
 **开发与验收**
 
-- [V4 编制路线（本次定向稿）](04-DEVELOPMENT.md#documentation-roadmap) · [未来代码路线](04-DEVELOPMENT.md#development-roadmap) · [R10 完整待落实规则](05-PENDING.md#r10)
+- [V4 编制路线](04-DEVELOPMENT.md#documentation-roadmap) · [未来代码路线](04-DEVELOPMENT.md#development-roadmap) · [决议部分落实及剩余责任](05-PENDING.md#p01-integration) · [R10 完整待落实规则](05-PENDING.md#r10)
 - [编码前实施方案](04-DEVELOPMENT.md#implementation-plan) · [验收覆盖](04-DEVELOPMENT.md#acceptance) · [X 联合覆盖](04-DEVELOPMENT.md#cross-coverage) · [开放合同与待验](04-DEVELOPMENT.md#open-items) · [决议待验责任](04-DEVELOPMENT.md#decision-verification) · [REAL 启用门槛](04-DEVELOPMENT.md#real-gate)
 
 **协作**
