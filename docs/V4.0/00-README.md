@@ -1,6 +1,6 @@
 # QSP V4｜工作说明与协作章程
 
-> V4-P01：`HUMAN_PASS`。Codex 独立技术审核为 `PASS_WITH_NOTES`，Human 已接受审核结论与最小收口方案。V4-R01～R09 已获 Human 确认，见 [PENDING](05-PENDING.md)，尚待按阶段落实。P02 前置产品讨论已收口，正式正文编制尚未启动，因[多交易对架构专项讨论](06-MULTI-SYMBOL.md)暂停；A～E 组已确认，F01 尚未启动，整体架构尚未正式确认。V4 尚未完成整体验收，不是代码开发授权。
+> V4-P01：`HUMAN_PASS`。Codex 独立技术审核为 `PASS_WITH_NOTES`，Human 已接受审核结论与最小收口方案。V4-R01～R09 已获 Human 确认，见 [PENDING](05-PENDING.md)，尚待按阶段落实。P02 前置产品讨论已收口，正式正文编制尚未启动。 [多交易对架构专项讨论](06-MULTI-SYMBOL.md) A～E、F01～F04 及 A02 界面补充已获 Human 确认，F05/F06 收口 PASS_WITH_NOTES 已获 Human 认可；等待整体架构正式确认及 R10 决议承接授权，P02 继续暂停。V4 尚未完成整体验收，不是代码开发授权。
 
 QSP 是本人在本机使用的 Binance BTC/USDT 现货自动交易工具。目标是功能完整、操作方便、正确性可验证，保持单仓库、单后端应用和七个业务模块，不为个人项目引入不必要的企业级系统。
 
@@ -17,7 +17,7 @@ QSP 是本人在本机使用的 Binance BTC/USDT 现货自动交易工具。目�
 - [DATABASE｜数据库设计](03-DATABASE.md)：核心数据对象及持久化合同。
 - [DEVELOPMENT｜开发指南与验收](04-DEVELOPMENT.md)：编制路线、开发流程、待验和验收。
 - [PENDING｜待落实决议](05-PENDING.md)：当前讨论及已确认但尚未完整进入正式正文的事项；编制、审核先核相关决议。
-- [MULTI-SYMBOL｜多交易对架构专项讨论](06-MULTI-SYMBOL.md)：A～E 已确认子项、F 组待讨论、技术待验；整体架构尚未正式生效，不覆盖 PENDING。
+- [MULTI-SYMBOL｜多交易对架构专项讨论](06-MULTI-SYMBOL.md)：A～E、F01～F04 已确认子项、F05/F06 已认可收口、完整承接路线及技术待验；尚无正式 R10，不覆盖 PENDING。
 
 V3 是当前已批准的产品与系统设计基线，批准 SHA 为 [d6932fe](https://github.com/ddqqbb/qsp/commit/d6932fe28e0678db858b5ad14aea20b545ca5d7e)。R01 交付边界已获 Human 确认，状态见 [V3 §7](../V3.0/VERIFICATION.md#v4-gates)。
 
@@ -145,8 +145,8 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 | V4-P00 | Human 已认可十二份文档结构、样版格式及最新正文维护方式；允许后续按实际需要修改。 |
 | V4-P01 | `HUMAN_PASS`。Codex 对 [审核基线 a5dd467](https://github.com/ddqqbb/qsp/commit/a5dd46702ea1b0767b92e5a611bd478c9cd00f67) 给出 PASS_WITH_NOTES；Human 接受，安全范围消歧及排版按获准方案收口，数据库条件字段及原根键在 P03 完善。本次收口自检不冒称新增独立审核。 |
 | V4-R01～R09 | `HUMAN_CONFIRMED`，最新完整决议集中于 [PENDING](05-PENDING.md)，尚未落实至对应正式正文；后续定向审核，技术待验保持。 |
-| 多交易对架构专项 | [MULTI-SYMBOL](06-MULTI-SYMBOL.md)：A～E 组子项 HUMAN_CONFIRMED，E 组收口 PASS_WITH_NOTES 已获 Human 认可，F01 尚未启动。整体架构未正式确认，尚无正式 R10，不改变现行 R01～R09。 |
-| 当前有效授权 | 本次 DOCS_ONLY 仅同步 MULTI-SYMBOL 及 README/INDEX 必要状态、维护和导航；后续工作按最新 Human 指令另行授权。P02 正式编制暂停；无代码、迁移、业务数据删除或真实账户操作授权。 |
+| 多交易对架构专项 | [MULTI-SYMBOL](06-MULTI-SYMBOL.md)：A～E（含 A02 界面补充）、F01～F04 子项 HUMAN_CONFIRMED；E 组、F05/F06 收口 PASS_WITH_NOTES 已获 Human 认可。产品讨论已收口；整体架构未正式确认，尚无正式 R10，不改变现行 R01～R09。 |
+| 当前有效授权 | 本次 DOCS_ONLY 仅同步完整 MULTI-SYMBOL 及 README/INDEX 必要状态和导航；不改 PENDING 或其他基础正文。R10 正式确认与决议承接、P01 定向更新、P02 等后续工作须另获 Human 授权；无 Codex、代码、迁移、业务数据删除或真实账户操作授权。 |
 | 后续 | 七模块详细编制、数据库完整展开及 V4 最终整体验收尚未完成；全部工程/真实账户验证仍待执行。 |
 
 <p>&nbsp;</p>
@@ -165,8 +165,8 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 ### 编制及其他待办
 
-- 当前停点：多交易对专项 A～E 已收口，下一项 F01（币种独立策略库、R08 调整），等待 Human 新会话指令；MC-02 已撤销，不支持跨币种复制。先整体收口并另获落实授权。
-- P02 暂停：正式正文尚未启动。后续编制 Market + Strategy，按届时正式有效规则落实候选数据库表、ER、接口能力、前端及验收；同步定向修订受影响共同基础，完成后独立审核及 Human 验收。
+- 当前停点：多交易对专项产品讨论及 F06 收口方案均已获认可。下一步等待 Human 正式确认整体架构及 V4-R10、授权无损承接；采用单一 R10、定向更新 R01～R09、承接完整后删除 MULTI-SYMBOL 的已认可路线，见 [F06](06-MULTI-SYMBOL.md#f06)。MC-02 已撤销，不支持跨币种复制。
+- P02 暂停：正式正文尚未启动。R10 正式确认及承接后，另获授权先对 P01 五份共同基础定向更新、独立审核及 Human 验收（原 HUMAN_PASS 记录保持），再恢复 P02 Market + Strategy 至 P06 的原编制路线。详见 [F06](06-MULTI-SYMBOL.md#f06)；实际 DEVELOPMENT 路线正文待获准修订。
 - P03 细化 Portfolio/Trading/Account 时，明确买入快照与原请求字段的条件必填/可空语义，以及一次经济应用的原根业务键和修订分离；责任见 [开发待验](04-DEVELOPMENT.md#p03-data-detail)。
 - P02 起按模块逐步展开数据及验收；旧四份共同合同按实际 owner 重新编制，保持完整行为及唯一主定义。
 - 临时测试分支 test/chatgpt-docs-write-20261124 的文件树已恢复至原基线；如需删除分支另行处理，不影响正式设计。
