@@ -1,6 +1,6 @@
 # QSP V4｜数据库设计
 
-> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02～P04 按实际模块功能逐步展开候选表、字段和 ER；当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
+> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式编制已详细展开 Market、Strategy 候选数据，待 Codex 独立审核及 Human 验收；P03/P04 其他 owner 骨架及原技术责任保持。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
 
 [返回总目录](01-INDEX.md)
 
@@ -34,7 +34,7 @@ PostgreSQL 保存正式业务事实及可靠事务；独立数据集正文、秘
 
 表名、拆分/合并、物理主键、精确字段类型、索引及完整 DDL 尚可在后续设计和编码前实施方案中调整；业务身份、必要唯一性、精度及原子性必须保持。无需为每个对象强制建独立表，不把普通缓存或展示字段全部持久化。候选设计直接维护最新正文，不保留过时结构。
 
-Portfolio 章节保留候选表示例并更新公共与运行经济关系；Market、Strategy、Backtest、Shadow 及遗留订单等补充必要候选骨架。各模块完整候选表、字段、局部 ER 及未定物理关系在相应编制阶段展开，不为每币种复制表或预建无用对象。
+Portfolio 章节保留 P01 候选表示例及公共/运行经济关系；Market、Strategy 在 P02 展开候选表、字段及局部 ER；Backtest、Shadow 及其他 owner 保留必要候选骨架。其他模块在相应阶段展开，不为每币种复制表或预建无用对象。
 
 <p>&nbsp;</p>
 
@@ -122,17 +122,108 @@ flowchart TD
 
 ### Strategy
 
-| 核心对象 | 关键数据及约束 |
-| --- | --- |
-| 已保存源策略（候选 strategy_config） | strategyId、不可变 symbol、name/nameKey、说明、合法完整 config、revision；逻辑唯一 (symbol,nameKey)，不同交易对可同名，不设用途分类、草稿、归档或回收站。普通保存不建快照，永久删除仅限源配置。 |
-| 应用快照 | 不可变 snapshotId、scope/symbol、原来源 ID/当时名称/修订、完整配置及组件/算法版本、实际应用操作及依据；REAL/Shadow 新实际应用效果才生成，无变化/重复操作不新增，X→Y→X 为新应用；不跨运行共享，源删除不破坏。 |
-| 应用及绑定 | scope/symbol、当前应用、份额当前卖出绑定、原 buySnapshotId、修订及确认依据；原买入快照身份固定，旧份额默认保原卖出绑定，仅明确选择且合格才改绑；原候选/请求/订单当时依据不改写，不因源删或切版自动撤改。 |
-| 正式轮及关键判断 | 原轮身份/计划、控制、必要可信状态/进度、实际输入及依赖修订；产生 Candidate 的轮保完整判断及实际依据，其他关键行为保必要事实。普通无动作/UNKNOWN 成功轮保必要状态及可靠封闭证据，不设全量普通判断历史或最新完整普通判断表。 |
-| 自动控制及恢复 | 按 scope/symbol 的运行/暂停、买卖双开关、控制代次、恢复授权、必要修订及回执；方向控制不改原快照/资金或既成事实。 |
-| 止损及止盈配置/状态 | FIXED 仅目标 T，不存独立 F/锁存；TRAILING 保 A/F/D/r/H；止损配置开关/单位/阈值及份额预定 S、有效触发/失效依据、原请求关联。计划/触发不是订单或发送许可，保实际必要依据。 |
-| 指标/机会/追踪 | 按运行/组件及版本、实际参数、合法输入位置/起点/序列及计算代次保存必要状态、firstFill/在途/VWAP 等原事实引用、trackingEpoch、basis、激活及可信 H/峰值依据、必要冻结及兼容转换证据。不为每组件或六机会建立独立事实账本。 |
+本节展开 P02 的候选逻辑组织；功能及算法唯一主定义见 [Strategy](modules/STRATEGY.md)。scope 的运行生命周期仍由相应 owner 管理，以下只存 Strategy 自有控制、配置、判断及状态。候选表拆分/合并、物理 FK/索引、状态编码、JSONB 结构及 SQL 留编码前实施方案，不以改变物理形态降低原身份/精度/原子性。
 
-名称比较、配置合法性、快照应用及复制、信号算法、机会与必要状态由 Strategy 在 P02 展开；H 转换进一步轻量化、共同经济基准及执行保护由 P03 联合落实。策略及固定配置查询/操作按 symbol；后端拒绝跨交易对复制、比较、应用，不以源策略的物理 FK 阻碍合法源删除。见 [R02](05-PENDING.md#r02)、[R04](05-PENDING.md#r04)、[R07](05-PENDING.md#r07)、[R08](05-PENDING.md#r08)。
+#### 候选表清单
+
+| 候选表 | 中文含义 | 用途 |
+| --- | --- | --- |
+| strategy_config | 源策略 | 交易对内独立可编辑完整配置 |
+| strategy_snapshot | 应用快照 | REAL/Shadow 不可变实际应用配置 |
+| strategy_runtime | 策略运行头 | 当前应用、控制、计划、可靠前态/进度及未决轮 |
+| strategy_share_state | 份额策略状态 | 当前卖出绑定、追踪、止损计划及有效触发 |
+| strategy_calc_state | 必要连续计算状态 | 指标实际前态、种子、位置与计算代次 |
+| strategy_key_round | 关键正式轮 | 产生 Candidate 的完整原轮判断及共用实际依据 |
+| strategy_candidate | 正式候选 | 已可靠正式提交的单项交易建议及依据 |
+| strategy_key_event | 关键业务事件 | 必要激活/冻结/转换、计划/触发、控制、恢复及实质限制变化 |
+| strategy_operation | 业务操作回执 | 保存/删除/应用/控制等必要原操作身份和结果（可复用共同回执组织） |
+
+不设置独立普通全量轮、最新普通判断、机会事实、单指标专表、FIXED 目标锁存或打印持久表。实际共享证据可规范化为可靠关联对象，不只存 hash；普通已可靠封闭轮不要求永久一轮一回执。持仓、原订单、firstFill/在途、VWAP、经济与来源权威仍归原 owner。
+
+#### strategy_config / strategy_snapshot — 源配置及快照
+
+| 候选字段 | 建议类型 | 业务含义 |
+| --- | --- | --- |
+| strategy_id | ID | 源策略稳定唯一身份；删除后不复用 |
+| symbol | VARCHAR | 创建时固定准确规范化交易对，不可变 |
+| name / name_key | TEXT | 原显示名及确定性 trim/ASCII 折叠比较键 |
+| description | TEXT，可空 | 说明，按合法性限制 |
+| config / format_version | JSONB / VARCHAR | 完整已保存合法结构、信号 itemId/树/机会、参数及单位、组件算法版本；不存运行状态 |
+| revision | BIGINT 或稳定修订 | 当前源修订；保存/改名/删除竞争核准确预期修订 |
+| snapshot_id | ID | 独立不可变应用身份，REAL/Shadow 实际新应用才生成 |
+| purpose / business_run_id / symbol | VARCHAR / ID / VARCHAR | 快照固定准确运行与交易对；Backtest 不建应用快照 |
+| source_strategy_id / source_name / source_revision | ID / TEXT / 修订 | 原来源身份及当时名称/修订，即使源已删仍保存，不强制物理 FK 阻删 |
+| fixed_config / format_version / algorithm_versions | JSONB / VARCHAR / JSONB | 实际完整不可变配置及计算语义，不能回读最新源配置替代 |
+| apply_operation_id / applied_at / applied_basis | ID / UTC 微秒 / 结构化依据 | 可靠应用事实、适用范围及原回执引用 |
+
+逻辑键：源 strategy_id 唯一，(symbol,name_key) 原子唯一；快照 (scope,snapshot_id) 唯一且 symbol 匹配，实际新应用与准确原 operation 关联唯一，无变化/重复或只改绑至已有快照不造新 ID。源删除/同名重建不改快照、原订单、Backtest 固定配置；历史源身份不作为当前源存在条件。固定配置合法版本与状态存储格式分离。配置 JSONB 可按实际需要调整，精确小数以无损表示，不能经 JavaScript Number 回流正式依据。名称比较口径见 [策略库](modules/STRATEGY.md#strategy-library)。
+
+#### strategy_runtime / strategy_calc_state — 控制、可信进度及连续状态
+
+| 候选字段 | 建议类型 | 业务含义 |
+| --- | --- | --- |
+| purpose / business_run_id / symbol | VARCHAR / ID / VARCHAR | 运行逻辑键 scope，固定准确 symbol |
+| current_snapshot_id | ID，可空 | REAL/Shadow 实际当前应用；未建立或 Backtest 不伪造应用快照 |
+| fixed_config_ref | ID/结构化引用，可空 | Backtest 指向原子运行固定配置的真实依据，不复制一份配置权威 |
+| main_control / buy_enabled / sell_enabled | ENUM / BOOLEAN | REAL/Shadow 原主控制及方向开关；Backtest 不赋运行中双开关 |
+| control_generation / application_revision / execution_epoch | 修订/ID | 控制、应用、执行代次，拦旧计算及旧候选 |
+| schedule_anchor / schedule_interval / schedule_revision | UTC 微秒 / 时长 / 修订 | 原计划，不以实际接收时间替代计划身份 |
+| trusted_progress / closed_boundary / pending_round | 结构化字段或关联 | 已证推进、原轮键、必要提交结局、未完阶段、可证封闭栅栏及恢复引用；未知未封闭不得被后续轮覆盖 |
+| realtime_fence / accepted_epoch_seq | 结构化证据，可空 | 实际固定/控制/处理边界及输入接纳顺序；Shadow 不能仅最大墙钟/轮次冒充已封闭 |
+| recovery_basis / revision | 结构化依据 / 修订 | 原恢复授权、当前限制及实际依赖；逐运行独立 |
+| component_id / algorithm_version / state_format | VARCHAR | 连续状态组件及实际算法、存储格式版本 |
+| parameter_identity / input_sequence / allowed_from | 固定内容身份 / 结构化引用 / UTC 微秒 | 实际完整参数、字段/序列/合法起点，不能仅名称和 N 判同 |
+| calculation_epoch / completed_position / input_revision | ID / UTC 微秒或根键 / 修订 | 计算代次、可靠完成态位置/内容身份，重复完成不推进 |
+| seed_state / completed_state / evidence_ref | 结构化精确值/引用 | 实际种子、样本及前态、必要来源/投影；临时形成值不污染完成态 |
+
+运行头逻辑键 (purpose,business_run_id)，symbol 必须与原运行一致。组件连续状态键为 scope、symbol、实际 component/algorithmVersion、完整参数、输入序列/字段、合法起点和 calculationEpoch；必要当前态可只维护一份可信值，不能靠最大时间推断旧未知全部成功。临时同轮去重另核评估位置、FORMING/CLOSED_OFFSET、可知截止、内容修订和前态。状态与正式轮提交原子一致；普通无动作/UNKNOWN 成功仍保存必要进度及封闭证据。Backtest 队列/历史槽/检查点编排及 Shadow 周期资格在 P04 主定义；本节字段只表达 Strategy 实际依赖的状态及引用，不另建编排权威。
+
+#### strategy_share_state — 份额绑定、H 及止损计划
+
+| 候选字段 | 建议类型 | 业务含义 |
+| --- | --- | --- |
+| purpose / business_run_id / symbol / share_id | VARCHAR / ID / VARCHAR / ID | 精确所属运行与份额身份；Portfolio 拥有真实份额 |
+| sell_snapshot_id / binding_revision | ID / 修订，可按用途区分 | REAL/Shadow 唯一当前卖出绑定；Backtest 使用本子运行固定配置，不造应用快照 |
+| tracking_epoch / activated | ID / BOOLEAN，可空 | TRAILING 追踪阶段及实际激活；FIXED 不造独立激活/H |
+| peak_h / peak_basis / peak_observation_ref | ExactRatio/无损 decimal-r01 / 依据 / 引用，可空 | 实际 USDT 峰值及原投影、经济 basis、合法观察和当前证据 |
+| activation_basis / freeze_reasons / conversion_basis | 结构化引用 | 激活事实、独立冻结原因、一次兼容转换及回执；不得以 H 空值清除责任 |
+| stop_plan_id / stop_plan_revision | ID / 修订，可空 | 已建立适用止损价格计划身份，未建立/关闭不虚造 |
+| stop_price_s / effective_loss_l / stop_basis | NUMERIC / ExactRatio / 结构化证据，可空 | 固定 S、实际 L 及准确 B/C/Q/q/W、收费情景、价格规则、快照及来源/经济修订 |
+| trigger_id / trigger_round_ref / trigger_basis | ID / 引用 / 结构化依据，可空 | 可靠有效触发、实际行情 R、计划及授权、失效边界和原请求关系 |
+| revision / state_reason | 修订 / VARCHAR 或依据 | 当前可信策略状态、真实受限及原状态变更 |
+
+逻辑键 (scope,share_id)，symbol 一致；一个当前卖出绑定，原买入快照/订单当时依据不可改写。计划/触发历史及 H 转换证据按实际关键责任可靠保存，不要求每次普通 H 观察永久留档。已选不合格改绑整体拒绝；锁中合格改绑不清人工锁。触发不是 Candidate 或订单，不重复预占；失效不可复活。买入快照的条件必填/可空、经济根键及实际 partial/费用更正后 H 转换仍按 P03 责任细化，不在此处给没有 QSP 请求的已证事实虚造快照。实际份额/成本、锁定、占用、订单状态均经 owner 公开事实取得。
+
+#### strategy_key_round / strategy_candidate / strategy_key_event / strategy_operation
+
+| 对象/候选字段 | 建议类型 | 业务含义及约束 |
+| --- | --- | --- |
+| key_round: round_id / scope / symbol / schedule_revision / scheduled_at | ID / 运行键 / VARCHAR / 修订 / UTC 微秒 | 原正式轮身份；(scope,scheduleRevision,scheduledAt) 原逻辑键唯一，完整正式输入与前态固定 |
+| key_round: evaluation_at / known_through / input_epoch_seq / control_generation | 时间/序/修订 | 实际可知截止、发布高水位、控制代次，不能以后来缓存替换 |
+| key_round: subjects / fixed_input / decisions / state_basis | 结构化实际内容或可靠引用 | 产生 Candidate 时完整 BUY_SLOT、各 EXIT、原快照、指标/信号/机会、经济/执行依据和状态；同轮依据允许一份多引用 |
+| candidate: candidate_id / round_id / scope / symbol / subject | ID/引用/运行键/VARCHAR/对象键 | 唯一原候选及完整可靠轮，准确买入或份额；每轮至多一项新买，同份额互斥退出 |
+| candidate: kind / snapshot_or_fixed_ref / basis / expiry / control_revision | 枚举/引用/精确依据/适用计划边界/修订 | 实际判断、原量价/目标/止损计划等候选所需依据；不是订单、预占或已成交，Trading 唯一接纳 |
+| key_event: event_id / scope / symbol / subject / kind / basis | ID/运行键/VARCHAR/对象/枚举/实际依据 | 激活、冻结、转换、计划/触发、重要限制建立/变化/解除、应用/控制/恢复等必要关键事实；可关联原轮或原操作；不强制复制无关整轮 |
+| operation: operation_id / target / symbol / scope / expected_revision / content_identity / receipt | ID/对象/VARCHAR/适用运行/修订/实际依据/结果 | 稳定原业务键、固定内容及可查询可靠回执；源策略操作不强制有 scope，结果未知查原键，不用新键绕过 |
+
+关键轮由实际产生 Candidate 的条件决定，不为普通 HOLD/SKIP/重复 UNKNOWN 写完整判断。普通轮成功以可靠运行头/封闭进度、实际必要状态、未完责任及关键事实证明；历史详情已不保留时只返回可证原结论，不凭最大轮号宣称所有旧轮成功。原未决 Candidate/原操作/模拟观察及恢复引用必须保留，不能因普通判断释放丢失。原子提交与未知核查见 [关键原子集合](#transactions)、[正式轮](modules/STRATEGY.md#evaluation)。
+
+#### Strategy 局部逻辑 ER
+
+```mermaid
+erDiagram
+    strategy_config o|--o{ strategy_snapshot : historical_source
+    strategy_runtime ||--o{ strategy_snapshot : same_run
+    strategy_runtime ||--o{ strategy_calc_state : trusted_state
+    strategy_runtime ||--o{ strategy_share_state : share_strategy_state
+    strategy_runtime ||--o{ strategy_key_round : key_rounds
+    strategy_key_round ||--|{ strategy_candidate : produces
+    strategy_runtime ||--o{ strategy_key_event : key_events
+    strategy_snapshot o|--o{ strategy_share_state : current_sell_binding
+    strategy_key_round o|--o{ strategy_key_event : actual_round
+```
+
+图为候选逻辑关系，不预设强制物理 FK。源删除后快照仍独立，Backtest 固定配置来自 backtest_run，原操作及 owner 实际证据引用未全部绘出；Strategy 运行头及份额状态的生命周期依实际运行和安全清理，不可因旧周期明细删而破坏公共、其他运行或仍需引用。完整原买入/订单及经济关系由 P03/P04 展开。
 
 <p>&nbsp;</p>
 
@@ -311,14 +402,59 @@ Trading 持有必要原订单/未知请求责任；Portfolio 仍唯一维护实�
 
 ### Market
 
-| 对象 | 关键数据及约束 |
-| --- | --- |
-| 来源需求及控制 | 稳定需求/获取身份、消费者及用途、symbol/来源语义/粒度/字段、范围、allowedFrom、knownThrough、evaluationAt、acceptedSeq/epoch 与政策修订；共享原来源预算及等待/主动暂停必要持久状态，不按 symbol 拆预算。 |
-| 15m 完成根（候选 market_kline_15m） | 准确来源/语义、symbol、粒度、根区间及内容/修订身份；无损 open_at、OHLC、实际 base/quote volume、taker buy base/quote、trade_count，完成证明、来源/覆盖/质量及冲突、更正依据。正常取得的可信完成根长期保存；非覆盖写、不按裸时间戳跨来源去重。 |
-| 临时行情及缓存 | 按实际 symbol/用途需求的最近 30×24h 普通内存窗口、形成根/1s/报价及在用引用有界管理；普通形成更新、1s、报价与展示指标不建长期普通表。无需求允许释放，不改已固定正式证据。 |
-| 固定交付及价格证据 | 实际值、来源身份、原时间/精度、目标及用途、能力/政策版本、覆盖/顺序/有效性；被正式引用的真实内容随相应业务 owner 可靠保存。 |
+本节详细展开普通完成根、来源控制及必要质量证据；语义见 [Market](modules/MARKET.md)，无其他业务 owner 依赖。
 
-普通行情可重建，失效/冲突须保存必要依据并限制真实依赖；异常退出不能凭旧缓存恢复可信标记。Market 固定内容身份不是 datasetId；Backtest 保存独立数据集正文。不能在普通缓存淘汰后以新价格替换旧正式依据。B-03 来源精度及覆盖能力待证。
+#### 候选表清单
+
+| 候选表 | 中文含义 | 用途 |
+| --- | --- | --- |
+| market_kline_15m | 15m 完成根及可信修订 | 普通长期可信完成行情、准确根与内容身份 |
+| market_source_control | 来源控制 | 按真实限流作用域持久等待/暂停及必要证据 |
+| market_quality_issue | 必要质量/更正依据 | 有实际依赖的冲突、失效、覆盖/更正与恢复证明；可并入核心根或轻量关联对象 |
+
+普通需求、在途获取、连接、1s、形成根、实时成交/报价、当前 BNB 值、展示 MA 为有界临时对象；不建普通长期细行情/逐 GET 任务/下载进度/WS 会话表。被业务正式引用的实际价格和固定行情由消费 owner 按其留存合同可靠保存，普通缓存失效不破坏该内容。Backtest 独立数据集正文和管理信息由 Backtest 保存。
+
+#### market_kline_15m — 可信完成根
+
+| 候选字段 | 建议类型 | 业务含义 |
+| --- | --- | --- |
+| source_market / source_semantic / boundary_policy | VARCHAR | 准确市场、来源语义及根区间政策 |
+| symbol / granularity | VARCHAR | 规范化交易对，粒度为15m，不混其他源或1s |
+| open_at / end_exclusive | BIGINT | 无损 UTC 微秒半开根，15m=900000000μs |
+| open_price / high_price / low_price / close_price | NUMERIC | 原无损 OHLC 正值及字段合法性 |
+| base_volume / quote_volume | NUMERIC | 实际基础资产成交量、USDT 成交额 |
+| taker_buy_base / taker_buy_quote | NUMERIC | 实际主动买入量额，分子分母同根同版 |
+| trade_count | BIGINT 或无损整数 | 实际成交笔数非负，真实零成交需完整证明 |
+| source_adapter_revision / source_time_unit / source_precision | VARCHAR/结构化证据 | 原协议/归档格式、时间单位、实际精度/原边界，不能按位数猜 |
+| content_id / content_revision / source_revision | ID/修订 | 实际内容身份、准确修订及来源后继证据 |
+| completion_basis / coverage_basis / content_through | 结构化依据 / UTC 微秒 | 有证完成、覆盖/接缝及真实可知范围，不能仅靠closeTime或本机过界 |
+| accepted_at / accepted_epoch_seq | UTC 微秒 / 结构化序 | 可靠核验发布边界；接收/事件时点和源原精度按实际必要依据保存 |
+| quality / current_revision / issue_ref | 枚举/修订/可空引用 | 当前可信头、冲突/失效及更正关系；不靠最大修订或最后到达选择赢家 |
+
+逻辑根键 (source_market,source_semantic,symbol,granularity,open_at,boundary_policy)，endExclusive 须匹配；内容/修订身份另区分。根内同内容重复复用，异内容不得末写覆盖；有证后继才发布新可靠修订，必要旧值、冲突/影响及实际正式依据保留。候选结构可为根头+修订或一表分行，须能保证准确当前头、原身份唯一及质量失效可靠；不要求永久保留无依赖普通旧修订。形成根不写入完成根表。按准确源字段合法性验证；缺必要字段不能以0冒充完整行。普通历史保存允许有界批量，不为每根建独立持久业务操作；结果未知按原根和内容核查。
+
+#### market_source_control / market_quality_issue — 来源控制与质量
+
+| 候选字段 | 建议类型 | 业务含义 |
+| --- | --- | --- |
+| source_key / revision | VARCHAR / 修订 | 真实来源/限流作用域稳定键，不按 symbol、Key、页面分拆 |
+| active_restrictions | 结构化集合 | 生效等待、证据、期限/notBefore 或期限未知、主动暂停及实际解除依据；多限制取交集 |
+| control_basis / updated_at | 结构化证据 / UTC 微秒 | 原限制来源、时钟可信依据、排他/CAS 合并及必要保存/未知核查 |
+| issue_id / affected_scope | ID / 结构化范围 | 实际 symbol、来源、字段、根/区间/用途影响与原身份 |
+| old_new_content / source_revision / evidence | 可靠实际值或引用/修订/证据 | 冲突与有证更正、原完成/覆盖/时序，缺证不猜后继 |
+| invalidity / resolution / recovery_basis | 结构化状态与证据 | 失效及真实解除、异常重启后无法确认失效范围的保护；不让旧正常标志恢复许可 |
+
+来源控制按 sourceKey 唯一可靠合并，乱序不能缩短等待；数据库不可读、COMMIT 未知保本进程限制。普通额度不持久，冷启动各窗口从零可用预算恢复；网络接收与持久化非原子，断电丢限制证据窗口不伪称已证明期限。质量保护发现即隔离，持久化失败不继续用旧可信标志；异常退出按实际可能范围重核必要内容。候选 quality_issue 仅保存实际必要依据，不是普通根完整审计/永久逐包日志。
+
+#### Market 局部逻辑 ER
+
+```mermaid
+erDiagram
+    market_kline_15m o|--o{ market_quality_issue : root_or_range_issue
+    market_source_control o|--o{ market_quality_issue : applicable_source
+```
+
+图表示候选关系，质量可覆盖多根/字段/范围，未必有根行或强制 FK。普通缓存按 source/symbol/粒度/根/内容修订保不可变值、引用与全程序资源上界。实际需求、固定交付、PriceEvidence 的原始值、目标用途/时点、源能力、原精度/可能区间、覆盖/顺序、核验发布、有效性及 policyRevision 通过 [公开能力](modules/MARKET.md#capabilities) 返回；正式 owner 保存实际值及证据，不创建永久 Market 缓存锁或将 datasetId 等同固定内容 ID。B-03 来源能力及工程仍待证。
 
 <p>&nbsp;</p>
 
@@ -334,8 +470,10 @@ Trading 持有必要原订单/未知请求责任；Portfolio 仍唯一维护实�
 | --- | --- |
 | REAL 初始化与首次启动 | 初始化：原操作、准确周期及 symbol 唯一活动资格、公共实际来源认领、独立初始经济/必要固定依据与回执可靠一致；不重复初始化公共 BNB。首次启动独立重核资格/修订及保护，仅推进同一周期。 |
 | 源策略保存/删除与固定配置 | 同 symbol 名称唯一、准确源身份/修订、普通保存或永久删除与应用/复制/任务及周期创建竞争；先可靠固定的依据不被源删破坏，删除后迟到保存不得复活旧身份；原回执。 |
-| Strategy 正式轮 | 原轮身份/实际依据、必要可信状态、关键行为、Candidate、可信进度及未完阶段；完整对象集合/固定一致输入、控制及修订复核。产生 Candidate 保存完整判断；普通轮只保存必要状态与可靠封闭，不减原原子性。 |
-| 策略应用 | 必要新快照、当前应用指针、所选合格份额绑定和必要兼容状态、原回执。 |
+| Strategy 正式轮 | 原轮身份/实际依据、必要可信状态、关键行为、Candidate、可信进度及未完阶段；完整 expectedSubjects/固定一致输入、控制/应用/经济/执行/行情/前态修订复核，必要状态与进度同提交。产生 Candidate 保存完整判断；普通轮只保存必要状态与可靠封闭，不减原原子性；未知先核原排他与新 RC 视图，封闭旧迟到路径后才可续进。 |
+| 策略应用 | 必要新不可变快照、当前应用指针、全部明确所选合格份额绑定和必要兼容状态、原回执；预览变化重确认，不合格选中整体拒绝，原买入/已固定订单依据不改写。 |
+| Strategy 控制/恢复 | 准确运行控制、方向及适用代次、恢复授权与必要失效/封闭依据、原回执；暂停/关卖等止损触发失效不丢原已生效责任。 |
+| Market 完成根及来源控制 | 同根/内容重复复用、冲突/有证更正及必要质量证据按准确根及修订保存；sourceKey 原限制、证据及有效控制可靠合并。普通批量写与网络在短门外，未知核原根/源键；真实动作依赖失效须先隔离，短门内只发布自身不可变价格/质量头。 |
 | T-ACCEPT | 原意图/请求，Portfolio 足额预算或准确份额的一份原预占、新买 logicalBuy/容量及回执；原键唯一。REAL 同时核运行与公共资金/来源/占用及适用执行资格；真实发送前依 SYSTEM 重核，不重复预占。 |
 | T-CLAIM | 唯一 REAL 原 request/cancel Claim；仅明确知道该次 COMMIT 成功的原调用可生成一次 Permit。 |
 | T-PAGE | Account 原观察、C 增量/G、pendingDelivery、来源/影响头及原获取回执。 |
