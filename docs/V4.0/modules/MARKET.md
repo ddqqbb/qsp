@@ -1,6 +1,6 @@
 # QSP V4｜Market 公开行情与价格证据
 
-> P02 正式编制稿，待 Codex 独立审核及 Human 验收；产品规则继承已确认决议，工程及真实来源验证均未执行。P01 已验收共同基础继续有效，未完成的 P03/P04 责任保持。
+> P02-RW01 技术设计重构稿，待 Codex 独立审核及 Human 验收；产品规则继承已确认决议，工程及真实来源验证均未执行。P01 已验收共同基础继续有效，未完成的 P03/P04 责任保持。
 
 [返回总目录](../01-INDEX.md)
 
@@ -18,7 +18,46 @@ Market 是唯一公开行情及价格证据 owner，无其他业务模块依赖�
 
 使用 Java 原生有界集合及并发工具、既有 PostgreSQL，不引入 Redis、Caffeine、独立时序库或全市场行情监控。普通行情、正式业务证据与独立 Backtest 数据集分别管理。Market 不计算正式指标、信号、订单许可、成本、NAV 或模拟成交；固定值和质量由公开接口供消费者使用，不共享可变运行状态。已有真实事实的经济应用由其原 owner 处理；价格有效不等于交易资格。
 
-**功能入口：** [时间](#time) · [质量](#quality) · [需求](#demands) · [来源](#sources) · [存储](#storage) · [固定输入](#fixed-input) · [价格](#prices) · [图表](#chart) · [故障](#failures) · [公开能力](#capabilities) · [验收](#verification)。
+| 功能 | 设计与接口 | 数据 / 验收 |
+| --- | --- | --- |
+| 行情标准化 | [时间](#time) · [质量](#quality) | [完成根](../03-DATABASE.md#table-market-kline-15m) · [测试](../04-DEVELOPMENT.md#verify-market-input) |
+| 需求与来源 | [准备](#api-market-prepare) · [来源控制](#api-market-source) | [来源表](../03-DATABASE.md#table-market-source-control) · [测试](../04-DEVELOPMENT.md#verify-market-source) |
+| 持久化与缓存 | [存储](#storage) · [恢复](#failures) | [质量依据](../03-DATABASE.md#table-market-quality-issue) · [测试](../04-DEVELOPMENT.md#verify-market-storage) |
+| 正式固定交付/数据集 | [固定输入](#fixed-input) · [Java](#java-market-input) | [测试](../04-DEVELOPMENT.md#verify-market-input) |
+| 当前价格、盘口、BNB | [价格](#prices) · [BNB](#bnb-prices) · [Java](#java-market-price) | [测试](../04-DEVELOPMENT.md#verify-market-price) |
+| 图表及状态 | [图表](#chart) · [REST](#api-market-chart) · [SSE](#sse-market-chart) | [测试](../04-DEVELOPMENT.md#verify-market-chart) |
+
+[接口速查](#capabilities) · [待验](#verification) · [总目录](../01-INDEX.md)
+
+### 内部组件
+
+```mermaid
+flowchart LR
+    UI["Vue / REST / SSE"] --> D["Demand / Prepare"]
+    API["业务公开 API"] --> D
+    API --> F["Fixed Input / Price Evidence"]
+    UI --> F
+    D --> G["Source Control / Budget"]
+    G --> A["Public Adapter"]
+    A --> N["Normalize / Validate"]
+    N --> C["Immutable Content Store"]
+    C --> F
+    C --> DB["Market repository"]
+    G --> DB
+    C --> UI
+```
+
+| 能力 | 职责 |
+| --- | --- |
+| Demand / Prepare | 临时实际需求及共享有界工作 |
+| Source Control / Budget | 真实来源作用域、旧连接封闭、出站预算 |
+| Public Adapter | 源协议、时间、分页、完成证明；不计算正式指标 |
+| Normalize / Validate | 纯校验、排序、去重、覆盖、聚合 |
+| Content Store | 不可变发布头、普通完成根、必要质量及引用保护 |
+| Fixed Input / Price Evidence | 固定值与用途资格，不授交易许可 |
+| REST/SSE adapter | 校验页面请求、只读及显式准备、已有状态通知 |
+
+以上为普通 Java 组件职责，不要求额外服务或一能力一类。
 
 系统共同安全、资源及恢复遵循 [SYSTEM](../02-SYSTEM.md)；候选表及原子集合见 [DATABASE](../03-DATABASE.md#market-data)。仅 Backtest 提供新数据集创建入口；本模块无独立历史查询页或直接另存数据集功能。
 
@@ -81,13 +120,46 @@ Backtest按固定历史可知钟使用endExclusive已到达的完整细根；没
 
 零成交承接价在连续来源关系可证时可作为该位置规范化CARRIED_CLOSE；关系不能证时只限价格，不把已证零量／覆盖改成缺口，也不向合法起点前额外取价。承接价不是新的真实成交，不能满足模拟执行的新价条件；S08总quote为0仍UNKNOWN。
 
-15m直接累计更新替换同根前缀，不能把每条累计quote/taker金额叠加。采用1s合成时，只取同桶起点至截止的完整、连续、互不重叠合法细根，去重后分别求各量额和成交数之和。存在成交时，open取第一个真实成交秒的open、close取最后真实成交秒的close，high/low取有成交秒极值；前导零秒承接价不得成为新成交open。完全无成交前缀只有承接关系可证才有CARRIED_CLOSE，否则没有价格。直接15m和细根聚合是替代证据路径，同轮不混加或混用不同更新的分子分母。
+### 归一、聚合与更新算法
+
+```text
+normalize(raw, capability):
+    require 已验证原市场/交易对/粒度/字段/单位/边界
+    root = 无损归一开时与闭时; 校验半开长度和网格
+    value = 无损解析 OHLC/四项量额/tradeCount、原时间和更新身份
+    validate fields + completion proof + coverage
+    return immutable value 或准确 field/range issue
+aggregate(bucket, legalCut, completeSeconds):
+    require 从桶首至截止完整连续、互不重叠合法 1s
+    require allowedFrom/knownThrough/acceptedSeq 及可知性
+    unique = 以根及内容修订去重; 冲突返回 UNKNOWN
+    sums = 各量额和成交数分别求和
+    traded = unique 中实际成交秒，按有证顺序
+    if traded 非空:
+        O=first.open; C=last.close; H=max(high); L=min(low)
+    else:
+        仅有证承接关系时给 CARRIED_CLOSE，非新执行价
+        否则价格不可用，已证零量/覆盖仍保留
+    return 实际聚合区间、值、原引用及质量
+```
+
+直接15m累计更新替换而非相加；直接根与细根聚合是替代路径，不混加或混用不同更新的分子分母。前导零秒承接价不作新成交open。
 
 例如两个合法秒takerQuote/quote为80/100、10/20，Market交90/120，Strategy据此得75%，不能平均65%。重复第二秒或插入未可知秒都不改变原前缀。FORMING缺桶首前缀、内部缺根或字段冲突不能冒充完整CLOSED；不能用更早根替代CLOSED_OFFSET(k)指向的准确位置。
 
 ### 更新顺序和历史固定
 
-同根／更新身份同规范化内容为重复，不刷新真实成交时刻。形成更新按可信事件／更新范围和接收事实判后继，累计量倒退、同更新身份异值或无法证明先后即受限；不用线程／最后到达顺序覆盖。CLOSED后旧FORMING不降级，不同CLOSED终值为冲突，已交付正式内容保留。网格逐expected openAt核缺失、重叠、越界和跨文件接缝，非连续成功页不拼完整区间。
+| 原头 / 新输入 | 处理 |
+| --- | --- |
+| 同根同更新同内容 | 重复，复用原值，不刷新真实成交时刻 |
+| FORMING / 有证累计后继 | 替换前缀，不相加 |
+| FORMING / 倒退、同身份异值或先后未知 | 隔离实际影响、保必要依据 |
+| FORMING / 合格完成证明 | 固定 CLOSED，持久化见 [存储](#storage) |
+| CLOSED / 迟到 FORMING | 不降级 |
+| CLOSED / 异终值 | 冲突；有证后继更正才发布新修订 |
+| 已交付正式值 | 不覆盖原内容或原身份 |
+
+逐 expected openAt 核缺失、重叠、越界与接缝；非连续成功页不拼完整区间，不按线程/最后到达顺序判后继。
 
 正式证据按 [固定交付](#fixed-input) 和 [Strategy 留存](STRATEGY.md#history) 保存；普通完成根更正与历史正式引用分离。
 
@@ -134,6 +206,56 @@ REAL/Shadow 无自动接续对象时从 Asia/Shanghai 业务日当日起准备�
 
 不增加独立订阅管理平台、永久普通下载任务账本或新的全局交易 READY 状态。
 
+<a id="api-market-prepare"></a>
+
+### 需求与历史准备接口
+
+路径相对 `/api/market/{symbol}`；只管理当前工作窗口图表需求，内部 REAL/Shadow/Backtest/经济需求不得由客户端伪造。共同类型、错误及安全见 [SYSTEM](../02-SYSTEM.md#http-contract)。
+
+| Method / 路径 | 请求 | 结果 |
+| --- | --- | --- |
+| POST /chart/prepare | PrepareChart | PrepareView；实际需求、本地覆盖优先 |
+| GET /chart/works/{workId} | demandId | PrepareView；只读原工作 |
+| POST /chart/works/{workId}/cancel | demandId, requestId | PrepareView；仅取消本消费者，其他需求继续 |
+| POST /chart/works/{workId}/retry | demandId, requestId, expectedWorkRevision | PrepareView；核原剩余预算、退避及限制 |
+| POST /chart/demands/{demandId}/release | requestId | {demandId,released}；重复安全 |
+
+| DTO | 字段及约束 |
+| --- | --- |
+| PrepareChart | demandId:Id?（首次服务端分配）, requestId:Id, mode:RECENT/RANGE, from/to:TimeUs（RANGE 必填）；RECENT 固定1000完成位置及形成根；RANGE 半开15m网格、含前置样本≤1000 |
+| PrepareView | demandId, workId, workRevision, state:WAITING/RUNNING/COMPLETE/PARTIAL/FAILED/CANCELLED, requested:Range, covered:Range[], gaps:Gap[], reason:Reason?, notBefore:TimeUs?；无出站时也返回有界完成结果 |
+
+```json
+{"requestId":"rq-12","mode":"RECENT"}
+```
+```json
+{"demandId":"d-1","workId":"w-1","workRevision":"3","state":"WAITING","requested":{"from":"1795154400000000","to":"1796054400000000"},"covered":[],"gaps":[{"from":"1795154400000000","to":"1796054400000000","reason":{"code":"SOURCE_WAIT"}}],"reason":{"code":"SOURCE_WAIT"},"notBefore":"1796054460000000"}
+```
+
+临时 requestId 同键同内容复用、异内容冲突；不建永久下载回执。超时/工作已淘汰时核实际覆盖及原共享工作，不能用新键绕过限制。正常离开显式释放，异常消失按实际活动证据及有界临时寿命回收（寿命待实测）；GET/SSE 重挂不创建历史准备。
+
+```mermaid
+sequenceDiagram
+    participant U as 页面/合法调用者
+    participant D as Demand
+    participant C as 本地内容
+    participant A as 公开来源
+    U->>D: 实际需求与有限范围
+    D->>C: 核已有覆盖
+    alt 已覆盖
+        D-->>U: COMPLETE
+    else 缺段且预算允许
+        D->>A: 有界缺段获取/兼容实时缓冲
+        A-->>D: 原响应
+        D->>C: 校验/合并/必要保存
+        D-->>U: 实际覆盖与状态
+    else 等待或受限
+        D-->>U: 原因及缺段
+    end
+```
+
+[数据](../03-DATABASE.md#table-market-kline-15m) · [验收](../04-DEVELOPMENT.md#verify-market-source)。
+
 <p>&nbsp;</p>
 
 ---
@@ -155,6 +277,22 @@ REAL/Shadow 无自动接续对象时从 Asia/Shanghai 业务日当日起准备�
 实时与历史相同终值冲突不能用“最新覆盖旧值”吞掉；缓冲溢出必须显式 GAP／RESOURCE_LIMIT，不能丢包后宣称连续。独立可信子范围可供用，未覆盖部分不可报完整。持续运行不每 15s 扫全历史，准备大范围可以流式遍历；资源不足等待或受限，不悄悄缩短用户范围。
 
 ### 来源控制、重试与重启
+
+#### 来源内部组件合同
+
+```java
+interface MarketSourceAdapter {
+    SourceCapabilities capabilities(SourceKey key);
+    SourcePage fetchPage(SourcePageRequest request, BudgetPermit permit);
+    SourceStream openStream(StreamRequest request, BudgetPermit permit);
+    CloseProof close(SourceStream stream, CloseDeadline deadline);
+}
+interface MarketNormalizer {
+    NormalizedBatch normalize(SourceEvidence evidence, NormalizationPolicy policy);
+}
+```
+
+SourceCapabilities 描述已验证来源、时间单位/精度、页/文件界限、限额作用域、合法字段、完成及覆盖证明能力；SourcePageRequest 绑定来源、symbol/interval、固定半开目标、原工作/页身份和剩余预算；SourcePage 返回原响应身份、实际字节/边界、源证据、限制及终止原因。StreamRequest 核唯一兼容流、代次、订阅范围及连接预算，CloseProof 必须证旧任务、连接及回调封闭。BudgetPermit 仅为该次公开访问占用已验证预算，不是交易许可；未知响应不退额。NormalizedBatch 含规范根/成交/报价、可证覆盖、冲突及原证据引用，不从归一化自行扩大覆盖。组件名为设计逻辑合同，不要求独立服务、通用插件或额外持久账本；来源端点和精度映射仍待真实验证。
 
 #### 分离状态与预算
 
@@ -187,6 +325,46 @@ REAL/Shadow 无自动接续对象时从 Asia/Shanghai 业务日当日起准备�
 确证限制一经接收先停止该来源新增访问，再以 sourceKey 排他／CAS 合并可靠控制。写失败或 COMMIT 未知时，本进程继续禁新增并查原键，不能用旧正常行放行；数据库控制不可读也不出站。重启因普通额度不持久，各适用预算窗口从零可用额度起，等待完整窗口后才恢复保守额度，且仍须所有持久限制允许。
 
 若限制响应只到内存、未持久便断电，必须承认丢失 Retry-After 的保证窗口；冷启动预算不能证明已恢复该限制或原期限已到。可恢复证据按原控制保存，缺失则按冷启动保护及当前需求受控取数，遇新限制立即停存。不得用逐 GET 永久未决账掩盖网络接收与数据库非原子性。
+
+<a id="api-market-source"></a>
+
+### 来源控制、状态与事务
+
+| Method / 路径（相对 /api/market/{symbol}） | 请求 | 响应 |
+| --- | --- | --- |
+| GET /sources | 当前窗口 | SourceView[]，仅实际相关来源 |
+| POST /sources/{sourceKey}/control | operationId, expectedRevision, action:PAUSE/RESUME, 本人确认的共享影响依据 | SourceView + OperationView |
+| GET /sources/{sourceKey}/operations/{operationId} | 原身份 | OperationView；只读 |
+
+SourceView = {sourceKey,revision,connection,activeRestrictions:[{kind,evidenceRef,notBefore?,reason}],budgetState,actualScope,lastVerifiedAt?,persistenceState}。PAUSE/RESUME 为原来源控制，显示同一真实来源的共享影响，不是全局交易控制；RESUME 只解除本人主动暂停，不清有效来源等待、未知限制或其他保护。未启用不自动取数。
+
+| 转换 | 条件 |
+| --- | --- |
+| WAITING→RUNNING | 实际需求及来源/资源/预算许可 |
+| RUNNING→COMPLETE/PARTIAL/FAILED | 准确完整覆盖/可用子范围/失败 |
+| WAITING/RUNNING→CANCELLED | 无其余合法消费者；已取得内容按原用途保留 |
+| CONNECTING→CONNECTED→BACKOFF | 有证连接/断开，非交易资格 |
+| BACKOFF→CONNECTING | 旧 transport/回调/重连任务已封闭且许可 |
+| 任意→PAUSED/STOPPED | 主动暂停或无需求；旧 transport 结束可证，否则 FAULTED |
+| SOURCE_WAIT / WAIT_UNCERTAIN | 有证限制/期限未知；仅准确证据解除相应项 |
+| BUDGET_WAIT | 本地窗口不足，非来源禁令 |
+
+```text
+fetchPage(work, sourceKey):
+    while actualDemand and attempts < 3 and elapsed < 45s:
+        require 原预算/取消/来源/资源允许
+        reserve budget before send; unknown not refunded
+        call adapter (timeout <= 12s)
+        if explicit 429/418/restriction:
+            stop outbound immediately
+            persist intersection by original sourceKey
+            return actual wait/partial
+        if validated page: merge coverage; return
+        wait >= 1s/2s within original deadline
+    return PARTIAL or FAILED with exact gaps
+```
+
+原 sourceKey 排他合并控制，本人控制命令必要回执与控制修订同提交（可复用该 owner 既有轻量控制组织，不建普通下载账本）；未知保持禁出站并核原结果。网络、等待、批量写在短门外。数据：[来源表](../03-DATABASE.md#table-market-source-control)；[验收](../04-DEVELOPMENT.md#verify-market-source)。
 
 <p>&nbsp;</p>
 
@@ -245,6 +423,28 @@ REAL/Shadow 无自动接续对象时从 Asia/Shanghai 业务日当日起准备�
 
 普通固定内容临时引用保护在用块，消费者已取得独立实际依据后释放临时引用，不把长期历史引用变成永久缓存锁。超预算等待或受限；普通获取游标、WS 会话及下载进度不建永久任务账本。
 
+### 写入与缓存算法
+
+```text
+onClosed(root, value, proof):
+    compare exact root/content against verified head
+    if same: reuse
+    if conflict without proven correction:
+        isolate immediately; retain necessary issue/evidence
+        publish invalid quality head; return CONFLICT
+    publish immutable verified content/quality as applicable
+    persist trusted closed root in bounded transaction
+    # write failure: keep trustworthy bounded memory, mark DB failure
+    # dependent formal evidence saved by consumer, not cache pointer
+    boundary = floor(trustedNowUs / 900000000)*900000000
+    evict ordinary positions before boundary - 30*24h
+    protect active fixed references under total budget
+```
+
+根头、实际必要修订及质量依据按原键可靠一致保存；普通批量写及网络不占 REAL 门。发现失效先隔离，保存失败不复用已失效旧头。缓存不以存有条数凑窗口；无可信时间不推进边界。
+
+[完成根表](../03-DATABASE.md#table-market-kline-15m) · [质量依据](../03-DATABASE.md#table-market-quality-issue) · [验收](../04-DEVELOPMENT.md#verify-market-storage)。
+
 <p>&nbsp;</p>
 
 ---
@@ -255,7 +455,7 @@ REAL/Shadow 无自动接续对象时从 Asia/Shanghai 业务日当日起准备�
 
 ## 7. 固定交付、正式证据及用途隔离
 
-以下为必须保留的含义，不把字段名当已定版Java DTO或表设计。
+以下为必须实现的逻辑 DTO 合同；最终 Java 组织允许兼容调整。
 
 | 对象 | 必须说明 |
 | --- | --- |
@@ -266,7 +466,7 @@ REAL/Shadow 无自动接续对象时从 Asia/Shanghai 业务日当日起准备�
 | PriceEvidence | symbol／单位、priceKind、真实成交或承接证据、成交时刻或已知区间、目标用途／时刻、接收／核验与来源修订、有效性／原因、政策修订 |
 | InputAvailability | AVAILABLE／INSUFFICIENT_RANGE／UNKNOWN／NOT_APPLICABLE及准确reason、affectedPaths和范围；附带旧值可诊断，不可用它执行 |
 
-价格、数量和金额保无损十进制，不按订单tick／step或展示位数截断。Candle基本约束为OHLC正、low≤open/close≤high，量额非负、takerBuyQuote≤quoteVolume、takerBuyBase≤baseVolume、成交数非负整数；缺字段不补0，异常不按价格容差吞掉。
+CandleValue 校验统一见 [质量](#quality)。
 
 - 同一可信原行情内容可以被多个兼容用途共享，但各消费者独立核准确 symbol、allowedFrom、knownThrough、evaluationAt、acceptedSeq/epoch、实际范围、来源能力、内容修订、覆盖、质量及可知性。非整桶合法起点不补起点前前缀。
 - 最近30天常驻缓存、1000根近期准备和浏览器展示窗口不改变任何运行的合法计算起点。
@@ -293,6 +493,60 @@ Backtest 继续采用独立1s历史数据集、数据库管理信息及本地固
 - 不改变原模拟成交模型、历史时钟或禁止使用未来数据的规则。
 
 具体数据集物理文件格式、压缩及分块方式继续留相应详细设计和实施方案确定。
+
+<a id="java-market-input"></a>
+
+### Java 公开接口及 DTO
+
+```java
+interface MarketInputApi {
+    DemandView register(MarketDemand demand);
+    PrepareView prepare(PrepareRequest request);
+    PrepareView readWork(DemandKey demand, WorkId id);
+    void release(DemandKey demand);
+    MarketSnapshot freeze(FixedInputRequest request);
+    CandlePage readFixedPage(DemandKey demand, FixedContentId id, FixedPageRequest page);
+    void releaseFixed(DemandKey demand, FixedContentId id);
+}
+interface MarketDatasetInputApi {
+    PrepareView prepareNewDataset(DatasetInputRequest request);
+    CandlePage readAcquiredPage(ConsumerId consumer, AcquisitionId id, FixedPageRequest page);
+    void releaseAcquisition(AcquisitionId id, ConsumerId consumer);
+}
+```
+
+| DTO | 字段与类型（? 为按用途可空） |
+| --- | --- |
+| MarketDemand | demandId:Id, consumerId:Id, scope:RunScope?, symbol, purpose, granularity:15m/1s/TRADE/QUOTE, fields:Set, range:Range?, allowedFrom:TimeUs?, knownThrough:TimeUs?, mode:LIVE/HISTORY, policyRevision；运行固定输入须明确合法起止 |
+| PrepareRequest / DemandView | demand:DemandKey, requestId, range, sourcePolicy, originalWorkId? / demand, sourceRefs, coverage?, availability |
+| FixedInputRequest | demand, requested:Range, fields, evaluationAt, knownThrough, allowedFrom, inputEpoch?, acceptedSeq?, granularity, requiredCapability, policyRevision；LIVE 的实际高水位由 Market 固定/校验 |
+| MarketSnapshot | fixedContentId, schemaRevision, adapterRevision, sourceRefs, cutoff:{evaluationAt,knownThrough,inputEpoch?,acceptedSeq?}, coverage, availability, actualValues 或 protectedBlocks；实际不可变 |
+| CandleValue | rootKey:{market,sourceSemantic,symbol,interval,openAt,boundaryPolicy}, endExclusive, contentId, contentRevision, completion:FORMING/CLOSED, completionBasis?, contentThrough, sourceEventAt?, receivedAt?, acceptedAt?, acceptedEpochSeq?, open/high/low/close:Decimal?, baseVolume/quoteVolume/takerBuyBase/takerBuyQuote:Decimal?, tradeCount:IntegerText?, fieldQuality, priceKind |
+| Coverage | requested:Range, covered:Range[], gaps:Gap[], conflicts:Gap[], insufficientBeforeStart:Boolean, path:DIRECT/AGGREGATED, actualSourceEvidence |
+| InputAvailability | status:AVAILABLE/INSUFFICIENT_RANGE/UNKNOWN/NOT_APPLICABLE, reasons:Reason[], affectedPaths, actualRange |
+| FixedPageRequest / CandlePage | bounded limit, fixed cursor? / fixedContentId, actualValues, nextCursor?, coverage |
+| DatasetInputRequest | acquisitionId, consumerId, symbol, range, granularity=1s, fields, sourcePolicy, resourceBudget；Backtest 自管 datasetId/READY |
+
+TimeUs/Decimal/Id 按 [SYSTEM](../02-SYSTEM.md#http-contract)。HISTORY 用固定数据/获取结果按历史钟截取，不造实时 epoch/seq。固定输入读取/释放均核原需求消费者、scope/symbol、固定内容及游标，获取页也核原消费者。freeze/readFixedPage 不隐式取数；缺证显式受限，CONTENT_GONE 不回退新缓存。新数据集明确新获取，不以普通缓存替代。
+
+| 调用方 | 业务用途 |
+| --- | --- |
+| Strategy | 固定合法 15m/必要1s、价格，纯组件不调用 |
+| Portfolio | 独立经济、实际估值 |
+| Trading | 原执行报价、模拟观察依据 |
+| Backtest | 新1s获取、读取块、自己保存固定文件 |
+| Shadow | 合法公开输入、实际实时栅栏 |
+
+```text
+freeze(request):
+    fix actual legal demand, allowed range, capability, cutoff
+    read immutable published head / fixed blocks
+    validate each root/field, coverage, time, revision, purpose
+    return actual values and accurate missing evidence
+    consumer saves required real evidence then releases reference
+```
+
+[固定输入验收](../04-DEVELOPMENT.md#verify-market-input)。
 
 <p>&nbsp;</p>
 
@@ -389,6 +643,47 @@ BNBUSDT 内部 tradeId 的有证顺序不证明它与其他 symbol 的 Fill 或�
 T-ACCEPT 和发送 H 都核原授权、适用当前价格修订/年龄、资金/经济/风险与所有影响头。更新先于 T-ACCEPT，则接纳不能用旧依据；接纳后、H前更新则原请求保留但不能沿旧风险越H；H先合法发生则保原发送责任，后续只约束未来动作。具体顺序共用 [SYSTEM](../02-SYSTEM.md#coordination)，不建立第二发送门。若要复用计算，必须证明本动作全部依赖和数值结论仍成立并发布新适用依据，不以“价格还是正数”跳过新修订。
 
 当前价自然过期也在最后检查失败，无需等待额外修订通知。当前价失效不抹已证历史 fee 价；历史价更正只失效其依赖根。恢复价格不解除 NAV 锁存或本人自动恢复门。保证仅覆盖本机已知、核验和发布的先后，不宣称与未观察外部变化原子同步。真实源能力、并发、时钟及崩溃实现仍未验。
+
+<a id="java-market-price"></a>
+
+### 价格接口与判定算法
+
+```java
+interface MarketPriceApi {
+    PriceResult readPrice(PriceRequest request);
+    PrepareView preparePriceEvidence(PriceEvidenceDemand demand);
+    PriceHead readHead(PriceDependency dependency);
+}
+```
+
+| DTO | 字段与约束 |
+| --- | --- |
+| PriceRequest | symbol, purpose:PricePurpose, kind:TRADE/BEST_ASK/BEST_BID, target:TimeInterval, knownThrough, policyRevision, demandId?；历史 fee/flow 必有原事实身份和精度；LIVE 核实际接纳截止 |
+| PriceEvidenceDemand | 原 demandId/requestId、symbol、用途、事实身份、目标区间、政策、有限预算；明确准备，不在 readPrice 隐式联网 |
+| PriceResult | availability, evidence?, priceHead?, diagnosticValue?:Decimal（不可用旧值仅诊断） |
+| PriceEvidence | evidenceId, symbol, unit, kind, price:Decimal, source/capability/policyRevision, sourceIdentity, sourceValue, eventInterval:{earliest,latest,precision}, target, orderProof, coverageProof, receivedAt?, acceptedAt?, epochSeq?, ageUpperUs?, validUntil?（可证时）, valueStatus, reason? |
+| PriceHead | symbol/purpose/kind, priceRevision, qualityRevision, currentEvidenceRef?, reason?, applicableTimePolicy |
+
+PricePurpose 区分 CURRENT_TRADE、EXECUTION_ASK、EXECUTION_BID、SIMULATION_REFERENCE、PUBLIC_BNB_CURRENT、REAL_BNB_EXIT_FEE_CURRENT、REAL_BNB_FEE_HISTORY、REAL_BNB_FLOW_HISTORY、实际其他估值。报价证据能力未证不得套成交年龄代替。
+
+```text
+selectPrice(request, fixedEvidence):
+    require correct symbol/purpose, verified source capability, nonfuture
+    if live:
+        require necessary tail coverage, no unresolved conflict
+        ageUpper = targetLatest - sourceEarliest + clockUncertainty
+        require original purpose policy; no carried price as new trade
+        return actual trade/quote evidence
+    if historical BNB fee/flow:
+        require full left-to-target coverage and same-time boundary
+        candidates = all feasible latest predecessors
+        if any order lacks candidate or age > 60s: reject
+        if distinct exact prices > 1: ORDER_UNPROVEN
+        return unique or VALUE_UNIQUE_ORDER_UNPROVEN proof
+    return corresponding legal historical reference
+```
+
+T-ACCEPT/发送H前只读已发布不可变头并重算时间有效性，不调用 prepare/网络。历史价格修订由消费 owner 沿原根处理。详见 [验收](../04-DEVELOPMENT.md#verify-market-price)。
 
 <p>&nbsp;</p>
 
@@ -527,6 +822,82 @@ Vol(USDT) 必须直接使用实际成交额，不使用 baseVolume×close 估算
 
 图表允许使用其合法展示范围内较早的15m历史计算均线，但不得将这些数据用于原正式策略的额外预热。显示数值、舍入和浏览器数值类型不回流正式经济或策略计算。
 
+<a id="api-market-chart"></a>
+
+### 图表 REST 及前端映射
+
+路径相对 `/api/market/{symbol}`，只读不隐式获取。
+
+| Method / 路径 | 请求 | 响应 |
+| --- | --- | --- |
+| GET /status | 无 | MarketStatus |
+| GET /chart | mode:RECENT/RANGE, RANGE from,to:TimeUs, limit:1..1000（默认1000）, cursor? | ChartPage |
+| GET /price | kind=TRADE | PriceDisplay（显示价非执行资格） |
+| GET /events | cursor? / Last-Event-ID | [SSE](#sse-market-chart) |
+
+ChartPage={symbol,interval:"15m",requested:Range,covered:Range[],gaps:Gap[],snapshotRevision,streamCursor,candles:ChartCandle[],forming?,nextCursor?}。RECENT 固定最近1000完成位置含前置样本，形成根独立；RANGE ≤1000位置；limit 仅约束单页返回，不缩原请求范围，游标固定原范围与内容修订，失效重读。ChartCandle={openAt,endExclusive,contentRevision,completion,open?,high?,low?,close?,baseVolume?,quoteVolume?,takerBuyBase?,takerBuyQuote?,tradeCount?,priceKind,fieldQuality}，Decimal/TimeUs/整数无损字符串。MarketStatus={symbol,revision,items:[{kind,sourceKey?,quality,connection?,lastAcceptedAt?,reason?,affectedRange?,persistenceState?}]}；PriceDisplay={symbol,price?,observedInterval?,priceKind,asOf?,quality,reason?}。
+
+```json
+{"symbol":"BTCUSDT","interval":"15m","requested":{"from":"1796054400000000","to":"1796055300000000"},"covered":[{"from":"1796054400000000","to":"1796055300000000"}],"gaps":[],"snapshotRevision":"1082","streamCursor":"epoch-A:12","candles":[{"openAt":"1796054400000000","endExclusive":"1796055300000000","contentRevision":"5","completion":"CLOSED","open":"95000","high":"95200","low":"94900","close":"95100","baseVolume":"12.52","quoteVolume":"1191020","takerBuyBase":"6.83","takerBuyQuote":"650000","tradeCount":"132","priceKind":"TRADE","fieldQuality":{"status":"AVAILABLE"}}],"forming":null}
+```
+
+页面区域自上而下为 symbol/15m/当前价格与状态、主图（OHLC、MA7/25/99、光标）、对齐的 baseVolume 副图（MA5/10、实际 Vol(USDT)、主动买入成交额占比信息）、共享时间轴及返回最新；来源状态和限制以轻量折叠区显示。无独立 USDT 副图或额外行情请求。
+
+| 页面动作 | 接口与行为 |
+| --- | --- |
+| 实际进入 | GET status/chart 先展示已有；POST prepare RECENT 登记实际需求及缺段 |
+| 拖动/缩放 | 浏览器→GET RANGE（内存→DB）→仅实际缺段 POST RANGE；一次有界工作 |
+| 返回最新 | GET RECENT，普通读取不再下载 |
+| 状态折叠/刷新 | GET status，未启用不创建需求 |
+| 来源控制 | 原 sourceKey 命令，说明共享影响 |
+| 离开/取消 | release/cancel；不影响其他消费者 |
+| 失败/重连 | 保最后可信画面及时间，按有界读取与 SSE 恢复 |
+
+```text
+displaySeries(window):
+    for each exact 15m position:
+        MA_N = sum(last N consecutive valid closes)/N or null
+        VolMA_N = sum(last N consecutive valid baseVolume)/N or null
+        ratio = 100*takerBuyQuote/quoteVolume only same version and >0
+        change = 100*(close-open)/open; amplitude = 100*(high-low)/open
+        color = compare(close,open) # up green/down red/equal neutral
+    # forming uses current value, no extra samples; gaps not skipped
+    # correction recompute affected N-window; never feed display to Strategy
+```
+
+<a id="sse-market-chart"></a>
+
+### SSE 事件及接缝
+
+复用 [共同 SSE](../02-SYSTEM.md#sse-contract)。仅当前 symbol；eventId 含 epoch/sequence，业务修订独立，初始 cursor 来自固定 ChartPage。
+
+| event type | payload | 前端 |
+| --- | --- | --- |
+| market.candle.forming | rootKey, contentRevision, ChartCandle | 按已证后继合并，不累加 |
+| market.candle.closed | rootKey, contentRevision, ChartCandle | 准确完成根，去重；缺根重读 |
+| market.quality.changed | affectedRange/fields, qualityRevision, reason | 限制显示，必要范围重读 |
+| market.status.changed | sourceKey?, statusRevision, changedKinds | 有界 GET status |
+| market.work.changed | demandId,workId,workRevision,state | 当前消费者查询原工作，不续取更早 |
+| resetRequired | reason,currentCursor? | 重新 GET 权威窗口 |
+
+```mermaid
+sequenceDiagram
+    participant V as Vue
+    participant M as Market
+    V->>M: GET chart
+    M-->>V: fixed page + cursor
+    V->>M: GET events(cursor)
+    alt 可证连续
+        M-->>V: 已发布增量
+        V->>V: 按根/修订合并
+    else 缺完成/更正或 epoch 变化
+        M-->>V: resetRequired
+        V->>M: 有界 GET chart/status
+    end
+```
+
+不持久化 SSE 日志；慢客户端只合并可替代形成值，关键缺失重读。事件不证 DB 成功，不推进正式轮。[图表验收](../04-DEVELOPMENT.md#verify-market-chart)。
+
 <p>&nbsp;</p>
 
 ---
@@ -564,6 +935,23 @@ Vol(USDT) 必须直接使用实际成交额，不使用 baseVolume×close 估算
 
 质量缺失给出准确 symbol、用途、字段、范围、原因、最后可信时点及受影响路径；不以一个全局 READY 代表所有消费者。当前成交/报价过期不否定已证历史；BNB 历史价缺证仅影响实际依赖的成本/P/H 等，不否认已证原币扣费；BNB 当前价缺证不直接影响运行 NAV。已有原事实照存，恢复价格不解除独立风险、恢复授权或灾后禁写。用户关闭页面仅释放展示需求，正常退出及重启按 [SYSTEM](../02-SYSTEM.md#recovery) 恢复原需求，不补旧轮、离线 H 或模拟成交。
 
+### 恢复流程
+
+```mermaid
+flowchart TD
+    A["启动或故障"] --> B["读取必要来源控制和质量"]
+    B --> C{"可信范围/控制可证?"}
+    C -->|否| D["限制相关输入/新增出站"]
+    C -->|是| E["只恢复实际需求"]
+    D --> F["有界重核原范围"]
+    F --> E
+    E --> G["旧连接封闭，重建合法证据"]
+    G --> H["发布实际质量/价格头"]
+    H --> I["消费者独立重核，不自动恢复"]
+```
+
+[存储验收](../04-DEVELOPMENT.md#verify-market-storage)。
+
 <p>&nbsp;</p>
 
 ---
@@ -572,20 +960,19 @@ Vol(USDT) 必须直接使用实际成交额，不使用 baseVolume×close 估算
 
 <a id="capabilities"></a>
 
-## 11. 公开能力、接口及数据组织
+## 11. 接口速查
 
-以下为业务能力而非最终 Java/HTTP 签名；所有查询/命令按当前工作窗口及真实用途核准确 symbol、scope（适用时）、身份、来源/内容修订、有限范围与权限。GET/HEAD/SSE 只读；准备/取消/明确重试经受保护命令；拖动触发实际准备不要求逐批确认。命令回执与数据发布状态分别查询，同在途键同内容复用，异内容冲突。
-
-| 能力 | 输入及结果 |
+| 边界 | 主定义 |
 | --- | --- |
-| 需求登记/释放 | 消费者、用途、symbol、粒度、字段、区间及起点；返回实际需求、共享引用、质量及限制；释放只影响该消费者 |
-| 历史准备/取消/重试 | 有限范围、来源、预算及原工作身份；返回 WAITING/RUNNING/COMPLETE/PARTIAL/FAILED/CANCELLED、缺段、notBefore；重试不得绕原剩余预算/有效等待 |
-| 固定内容取得/分页/释放 | 请求范围、用途、evaluationAt、knownThrough、epoch/acceptedSeq；返回固定实际内容、覆盖、版本/质量、可保护引用；失效明确 CONTENT_GONE |
-| 价格证据查询 | symbol、用途、目标业务时点/精度、政策；返回实际价格/报价、来源、可能时间区间、覆盖及到期原因；不返回无条件交易许可 |
-| 图表准备/查询/通知 | 当前 symbol 的实际历史范围、快照/增量修订；普通查询只读，本地缺段用准备命令；慢 SSE 按 [图表](#chart) 恢复 |
-| 来源控制 | 按真实 sourceKey 查询等待、暂停及控制修订；主动暂停/解除按原受保护命令、可靠期限或来源解除证据；数据库不可读不新增出站 |
+| REST 历史准备/查询/取消/重试/释放 | [准备](#api-market-prepare) |
+| REST 来源状态/控制 | [来源](#api-market-source) |
+| REST 图表/价格/状态 | [图表](#api-market-chart) |
+| SSE | [事件](#sse-market-chart) |
+| Java 需求/准备/固定交付/新数据集 | [MarketInputApi](#java-market-input) |
+| Java 价格证据 | [MarketPriceApi](#java-market-price) |
+| 共同协议与错误 | [SYSTEM](../02-SYSTEM.md#http-contract) |
 
-数据库候选表、字段、业务键及 ER 集中见 [Market 数据](../03-DATABASE.md#market-data)；普通 1s、形成根、报价、展示 MA 不建长期普通表。来源控制及必要完成根/质量更正按各自原身份可靠存取；短门只发布不可变证据头，普通历史批量写与网络均在门外。正式引用的数据不依赖普通缓存存活。
+实际 reason 含准确范围/字段及来源修订；业务受限不等于 HTTP 失败。普通工作不设永久交易式请求账本。
 
 <p>&nbsp;</p>
 
@@ -597,19 +984,16 @@ Vol(USDT) 必须直接使用实际成交额，不使用 baseVolume×close 估算
 
 ## 12. 验收与技术待验
 
-验收入口：[DEVELOPMENT](../04-DEVELOPMENT.md#p02-market-verification)，V-02/04/12/13/19/20、X-07/10/22/23/26 及适用联合责任；以下均 NOT_EXECUTED。
+验收主定义在 [DEVELOPMENT](../04-DEVELOPMENT.md#p02-market-verification)，全部 NOT_EXECUTED。
 
-| 场景 | 必须/禁止结果 |
+| 功能组 | 验收 |
 | --- | --- |
-| ms/us 同根、旧 REST 形成响应、归档格式变化 | 半开区间精确；不因本机过界追认为完成，不猜单位；checksum 不代替字段验证 |
-| 真实零成交、缺根、首零秒、80/100+10/20 | 真实零量与缺口分开，首真实成交决定 open；累计 90/120，重复/未来秒不进入前缀 |
-| 图表首次准备、拖动、刷新与其他消费者 | 仅实际有限缺段获取，1000/3000/2880 预算与前置样本；刷新不下载，关页不停止其他需求；不向正式输入额外预热 |
-| 同根重复/乱序/更正、普通持久化失败 | 不末写覆盖或降级 CLOSED；内存仍可信可观察；失效保存失败也须隔离，异常重启重核实际范围 |
-| 来源共享、历史重试耗尽、429/418、旧连接未封闭 | 不按 symbol 拆预算，不退款、不无限重试；控制未知限制；断电丢等待保证窗口如实表达；不并发开旧新连接 |
-| 1s/15m 流陈旧与当前成交自然到期 | 原 3s/6s 与当前成交严格小于3s按独立政策；重复/承接/心跳不更新实际年龄，历史可信完成根不因年代远而失效 |
-| BNB 当前4999/5000ms，历史60000/60001ms | 分别可/拒、可/拒；同桶候选不同/缺候选拒，覆盖完整且所有可行最近价同值合龄才 VALUE_UNIQUE_ORDER_UNPROVEN，不证明跨源顺序 |
-| 价格/质量先于接纳或发送 H 失效 | 旧依赖失效，H 在先保原责任；估计费不扣资产，不用当前价补历史；原价更正沿原根差额 |
-| MA、量额及光标、SSE 接缝、慢客户端 | 无缺根跳样或估算 quote；同根同版占比、零分母不可用；展示不回流 S08，不漏完成根、不阻塞业务 |
-| 多交易对与模拟输入/资源竞争 | 共用兼容不可变内容，不串 scope；无未来、无补旧观察；历史负载不跳秒/漏轮、不降精度；资源总量实测 |
+| 时间、质量、固定输入/数据集 | [输入](../04-DEVELOPMENT.md#verify-market-input) |
+| 需求、来源、重连 | [来源](../04-DEVELOPMENT.md#verify-market-source) |
+| 持久化、缓存、恢复 | [存储](../04-DEVELOPMENT.md#verify-market-storage) |
+| 当前价、BNB | [价格](../04-DEVELOPMENT.md#verify-market-price) |
+| 图表、REST/SSE | [图表](../04-DEVELOPMENT.md#verify-market-chart) |
 
 必须保留 R06、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 及全部适用 V/X 的原技术待验（[PENDING](../05-PENDING.md#r10-verification)）。来源映射尤其实际端点时间单位、精度、同桶排序、分页/覆盖及最近性尚 CONTRACT_OPEN；需后续准确来源验证及真实资源、数据库、故障和短门竞态测试。政策初值不是 Binance 保证或实测性能。当前文档编制不启动工程或真实账户验证。
+
+[本模块目录](#overview) · [总目录](../01-INDEX.md)

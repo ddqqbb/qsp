@@ -1,14 +1,26 @@
 # QSP V4｜系统设计
 
-> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02 [Market](modules/MARKET.md) 与 [Strategy](modules/STRATEGY.md) 详细规则已编制，待独立审核及 Human 验收；其余模块在后续获准阶段展开。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。尚未完整落实的模块规则见 [PENDING](05-PENDING.md)。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
+> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02-RW01 [Market](modules/MARKET.md) 与 [Strategy](modules/STRATEGY.md) 已按 Human 认可的技术设计标准重构，待独立审核及 Human 验收；其余模块后续按同一标准展开。本次补充共同技术表达及导航，不重新选择 P01 已验收业务/安全合同。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。尚未完整落实的模块规则见 [PENDING](05-PENDING.md)。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
 
 [返回总目录](01-INDEX.md)
+
+| 系统技术专题 | 主定义 |
+| --- | --- |
+| 架构与技术栈 | [系统概览](#system-overview) · [模块边界](#module-boundaries) |
+| 运行及共同资格 | [生命周期](#lifecycle) · [REAL](#real-lifecycle) |
+| 并发及未知 | [资源全序](#coordination) · [原操作核查](#operation-recovery) |
+| API / SSE / 页面 | [HTTP](#http-contract) · [SSE](#sse-contract) · [工作窗口](#workspaces) |
+| 安全、恢复及资源 | [本机安全](#security) · [恢复](#recovery) · [留存](#retention) · [资源](#resources) |
+
+详细接口在所属模块功能章节；[Market](modules/MARKET.md#overview) · [Strategy](modules/STRATEGY.md#overview) · [数据库](03-DATABASE.md#table-design) · [开发与验收](04-DEVELOPMENT.md#acceptance)。
 
 <p>&nbsp;</p>
 
 ---
 
 <p>&nbsp;</p>
+
+<a id="system-overview"></a>
 
 ## 1. 系统概览
 
@@ -224,6 +236,8 @@ Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投
 
 跨周期交接、遗留核对及清理同样按准确原根及已应用分量处理。Account 可靠新观察、Trading 归并、Portfolio 公共/运行经济影响的依赖修订均须及时失效，不能通过转为公共归属或删除明细重立经济根或丢来源授权。非订单公共差异沿原 Account/Portfolio；不虚造遗留订单。有关事务骨架见 [DATABASE](03-DATABASE.md#transactions)，具体来源覆盖与最小安全保留信息由 P03 及实际验证证明。
 
+<a id="operation-recovery"></a>
+
 ### 提交结果未知
 
 同一逻辑键同内容复用原结果，异内容冲突，不用新 UUID、接收时间或进程号代替原身份。RESULT_UNKNOWN 是调用方不知道结果，不等于失败。
@@ -241,6 +255,33 @@ Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投
 
 <p>&nbsp;</p>
 
+<a id="source-application-order"></a>
+
+### 策略源及固定应用的资源组织
+
+此处只将已确认源保存/永久删除与固定配置/应用竞争映射到原资源全序，不增加跨 owner 协调服务或新交易门。运行相关应用按既有 REAL 或模拟顺序取原操作、scope/control 及实际需要的 Account/Trading/Portfolio 公开影响资源，准确源配置、应用及份额资源放在末端实际业务资源集合内稳定排序；源-only 创建/保存/删除操作在原操作保护后只取必要源/名称资源，不持源锁再申请前序运行资源。多源固定（Backtest）按稳定源身份排序；原固定调用者在其同一事务内使用 Strategy 公开入口，源修改/删除与固定配置同一源身份竞争。预览不跨用户确认持锁，确认重新取得必要集合、重核实际版本；如果资源集合变化先释放再重取。不在短门内取行情、等待用户、大量计算或文件 I/O。详见 [应用](modules/STRATEGY.md#api-strategy-application)、[源配置](modules/STRATEGY.md#api-strategy-library)。
+
+```mermaid
+sequenceDiagram
+    participant C as 调用者
+    participant O as 原 owner
+    participant D as PostgreSQL
+    C->>O: 原 operationId / 相同内容
+    O->>D: 等原排他及实际资源，原事务结束
+    O->>D: 新 READ COMMITTED 视图核原结果
+    alt 可靠成功/拒绝
+        D-->>O: 原可靠回执
+        O-->>C: 原结果
+    else 查无且旧路径可证封闭
+        O->>D: 可靠封闭迟到路径
+        O-->>C: 仅报告已证未生效
+    else 未知
+        O-->>C: RESULT_UNKNOWN，保持实际限制
+    end
+```
+
+普通 GET 仅查询已知结果，不执行上图的业务写核查；原 owner 的合法有界核查/已授权操作恢复才走此流程。原操作查询 404 不表示封闭或未执行。
+
 <a id="http"></a>
 
 ## 5. 时间、通用 HTTP 与页面行为
@@ -256,6 +297,70 @@ Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投
 | SSE | 通知已有状态；丢通知后重读 owner 权威快照并按身份/修订去重，慢客户端不阻塞正式处理 |
 | 结果展示 | 分开明确业务拒绝、处理中、提交未知、读取失败及后端受限，不以显示状态代替许可 |
 | 数值传输 | 无损十进制及必要精确依据，不从显示舍入或 JavaScript Number 反推正式结果 |
+
+<a id="http-contract"></a>
+
+### 共同 HTTP 设计合同
+
+以下为 V4 统一设计级表示，保持原 [浏览器与会话](#security)、只读语义、精确数值及原操作保护。正式模块给出实际候选 Method/URL、字段、错误和调用时序；最终 Java/TS DTO/序列化实现可兼容细化，不再把重要接口语义推给编码阶段。当前已展开 P02，后续 owner 按同口径编制；未编制的接口不视作已存在。
+
+| 类型/约定 | 传输及业务含义 |
+| --- | --- |
+| API 路径 | 同源 /api/{module}/...；交易对窗口路径显式 symbol，运行路径含 /runs/{purpose}/{businessRunId}；公共 Account 等真实非运行资源按自身身份，不强造 scope |
+| Symbol | 规范化准确交易对字符串，服务端核实际归属；不能只信前端窗口或 URL |
+| RunScope | {purpose:REAL/BACKTEST/SHADOW,businessRunId:Id}；symbol 独立且必须一致；不接受裸运行ID跨用途 |
+| Id / Revision / Cursor | 无损不透明字符串；服务端按准确身份/修订比较；cursor 绑定查询条件、资源/范围与实际读修订，失效要求重读，不跨 scope |
+| TimeUs / IntegerText | 十进制整数字符串（绝对 UTC Unix 微秒/无损整数）；Range={from:TimeUs,to:TimeUs} 半开，TimeInterval={earliest:TimeUs,latest:TimeUs,precision:原精度描述} 为可能发生边界，不伪造精度 |
+| Decimal / ExactRatio | 无损十进制字符串；ExactRatio={num:IntegerText,den:IntegerText} 正分母约分；百分比输入明确人类百分数或原规范化单位，适用算法只转换一次；禁止 JS Number 回流 |
+| Reason / Gap | Reason={code,message?,fieldPath?,affectedRange?,affectedPaths?,evidenceRef?,revision?}；Gap={from,to,reason}，实际缺口，不填0；避免泄漏无权对象/秘密 |
+| Page<T> | {items:T[],nextCursor?,revision?}；通常 limit 默认/上限100（原资源初值，未实测）；Market 根批按模块1000位置特例；所有读取有界 |
+| 空值与状态 | ? 表示按用途可空/省略，实际字段缺失必须给必要原因；unknown 与零/false/未发生区别；不擅用一个 READY 覆盖其他限制 |
+
+正常成功查询直接返回该功能 DTO（列表用 Page）。命令结果采用 OperationView={operationId,symbol,scope?,target,status,data?,reasons[],revision?,resultKnown}；模块表中 “OperationView + X” 表示 data:X，不重复设计第二封装。status 设计值 APPLIED/NO_CHANGE/REJECTED/PENDING/RESULT_UNKNOWN，前两者只在可靠生效/无变化确认后给出，REJECTED 仅已证未生效/明确拒绝，PENDING/RESULT_UNKNOWN 不表示失败或成功；resultKnown 在可靠确定原结果时 true，未定时 false。必要原内容、目标、预期修订和本人确认依据绑定原 operationId，原回执与业务提交一致；先核原可靠结果再检查后来已删除/已变化目标。同键异内容冲突。普通临时 Market/打印工作有自己的有界 requestId/workId 与工作状态，不借 OperationView 强制建立永久任务。
+
+| HTTP 结果 | 语义 / 调用方行为 |
+| --- | --- |
+| 200 | 已核正常读取，或已证 APPLIED/NO_CHANGE；原操作查询可返回真实已知拒绝/未知等状态 |
+| 202 | 已明确处理中或结果待核（OperationView 显式状态），不能显示已成功或无责任 |
+| 400 | 请求结构/类型/范围格式错误；不执行 |
+| 401 / 403 | 会话缺失/失效或安全/权限拒绝；不触发业务写，恢复会话不重提未知 |
+| 404 | 有权范围内当前对象/保留详情不可取得；仅表示查询结果，不证明原操作未生效 |
+| 409 | 原键内容、当前修订/预览、对象竞争或准确身份冲突；重新读取/预览，未知查原键 |
+| 422 | 合法结构但参数/联合业务约束/本次准入明确拒绝；原因精确到实际依赖 |
+| 429 / 503 | 本地/实际来源或资源暂限、读取/存储不可用，提供可证 notBefore/原因；不能凭传输状态断言业务未生效 |
+| 5xx/网络超时 | 调用方未知，按原操作或临时工作合同核查，禁止换键盲提交 |
+
+错误体 {code,message?,reasons:Reason[],operationId?,outcome?:OperationView,notBefore?:TimeUs}；明确拒绝与未知独立。HTTP 成功不是业务许可；交易原请求另由其 owner 核。对于读到真实数据不完整，正常响应可携带 accurate availability/gaps/restrictions，而非统一 HTTP 错误。原源限制未知不编造期限。候选技术状态名称可在实施方案有证兼容调整，不得改变判定边界。
+
+POST（含只读业务预览/校验）采用既有 JSON/精确 Host 与 Origin、有效 session、CSRF 保护；GET/HEAD/SSE 仍只读且按 P01 规则允许正常同源 Origin 缺失。预览仅固定影响依据，可采用有界临时引用或等价完整可验证摘要，确认必须重核原事实与版本，不生成持久草稿/额外资金授权；过期/丢失重新预览。UI 保最后可信状态、真实读取时间与未保存输入；错误和未知显示不同，不在用户刷新、SSE、重挂或会话重配时自动执行业务命令。
+
+<a id="sse-contract"></a>
+
+### 共同 SSE 及权威读取接缝
+
+```mermaid
+sequenceDiagram
+    participant V as Vue
+    participant O as owner
+    V->>O: GET 权威视图
+    O-->>V: actual revision + stream cursor
+    V->>O: GET events(cursor)
+    alt 有证接续
+        O-->>V: 可靠已发布事实或有界展示增量
+        V->>V: 校验 scope/symbol/修订及去重
+    else gap/epoch 变化/慢客户端
+        O-->>V: resetRequired 或断开
+        V->>O: 有界重读权威视图
+    end
+```
+
+SSE 事件线协议使用 event:<type>、id:<opaque cursor>、data:JSON，数据为 {symbol?,scope?,revision?,payload}；公共资源无运行身份，交易对/运行事件必须匹配其准确范围。eventId/cursor 包含发布 epoch 及实际流序/筛选范围，不能用其他 scope 的序号推断丢消息，不能将到达时间当业务先后；业务 revision 独立。GET 权威视图固定可接续 cursor（适用时），Last-Event-ID 或明确 cursor 只用于原范围重连。heartbeat/重连不改变业务 revision、价格年龄、会话授权或正式状态。resetRequired={reason,currentCursor?} 仅提示重读；不保证永久重放、逐条 ACK 或可靠消息日志。
+
+事件类别及 payload 在所属模块定义：[Market](modules/MARKET.md#sse-market-chart)、[Strategy](modules/STRATEGY.md#sse-strategy)。SSE 不创建数据准备、打印或运行需求；显式受保护命令管理实际临时需求，关页/会话失效仅释放临时展示资源。默认有界连接/队列，原每连接≤128条且≤256KiB 待验初值、全程序总资源保护保持。慢客户端可合并可替代中间显示更新；丢完成根、必要更正或实际权威修订须重读，不阻塞正式保存。普通读/重连共享原有界预算，禁止自动触发新业务操作。
+
+### 页面路由与模块实现组织
+
+以下为设计级页面路由/组件归属，保留原公共首页与固定交易对窗口的实际菜单。候选 Vue 路由 /workspaces/{symbol}/market、/workspaces/{symbol}/strategy；Portfolio/Shadow 运行页经自己的实际 scope 打开 Strategy 应用/控制/份额视图，不增加独立应用管理模块。公共首页不建立七模块跨币种全局菜单，工作窗口不切 symbol。按模块组织页面、组件、类型化 API client 和本地 UI store（显示态非业务权威），共用会话、HTTP/SSE、无损数值及基础表单控件，不共享可变运行授权。后端模块内部以公开 api、业务 application/domain、必要 adapter/persistence 分工，可按实际简单程度合并目录；不强制预建每层空包，不引入通用领域平台。Controller 只做传输/准入，业务规则及事务由所属 owner 实施，公开类型不输出 jOOQ/私有实体。
 
 <a id="workspaces"></a>
 
