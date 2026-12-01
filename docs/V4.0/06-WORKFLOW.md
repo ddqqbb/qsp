@@ -116,7 +116,7 @@ A/B 项只暂停实际依赖未决选择的功能；独立部分继续编制。�
 | M01 | [INPUT.md](_draft/market/INPUT.md) | MK-13 行情归一/校验；14 去重/1s 聚合；15 15m 完成根持久化/缓存；16 固定正式输入；17 Backtest 独立数据集获取。 |
 | M02 | [SOURCE.md](_draft/market/SOURCE.md) | MK-07 行情状态；08 来源暂停/恢复；09 原来源操作结果；10 按需订阅/释放；11 有限历史获取；12 限流、重连与恢复。 |
 | M03 | [PRICE.md](_draft/market/PRICE.md) | MK-18 当前真实成交价；19 执行买卖报价；20 公共 BNB 当前估值及预计费；21 BNB 历史费及适用外部流；22 价格失效/可靠更正。 |
-| M04 | README.md 及 Market 整体收口 | 模块功能接口目录、四文件依赖、数据表引用、完整性及验收核查；有实际新依赖后调整 CHART 连接，不再整体重写参考样版。 |
+| M04 | [Market README](_draft/market/README.md) 及整体收口 | 已完成临时收口、自检；22功能、9个HTTP/SSE、103项原用例；三公开Java接口统一，正式迁移/独立审核/Human 验收尚未启动。 |
 
 INPUT 先于 SOURCE：行情身份、质量、存储是来源处理及价格证据的基础。
 
@@ -184,51 +184,52 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01。这是正式设计重编的固定素材基线，不是当前远端 HEAD；新会话须读取实际 HEAD。本次 M03 同步的父提交为 `3b53dd3c451f6d9c1a897ec5a154af22e281d34e`。 |
+| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。本次 M04 同步父提交为 `3936b4a2e114d1ae2c84932251664516e6533574`。 |
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
-| 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED，保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验。 |
-| P02-RW01 | 原正式稿已提交、尚未独立审核/Human 验收；因阅读与组织方式需接口驱动重编，作为迁移素材，实质保护不废弃。不启动 RW01 的独立审核。 |
-| 最新 Human 确认 | 采用精简优化版 CHART.md；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作与分批方式；取消反复 ZIP 交接，建立 WORKFLOW + _draft + 分批同步机制。界面驱动版不采用。 |
-| 本次授权及完成范围 | M03 编制前核查，核 CHART/INPUT/SOURCE 与原价格、BNB三用途及经济保护合同，按 A/B/C/D 原规则编制 MK-18～22、自检、仅 DOCS_ONLY 同步 `_draft/market/PRICE.md` 和本文件并回读。未发现需新增 Human 确认的 A/B 阻断项；未改变已确认产品规则。保护原正式设计及其他分支；不启动 M04、Strategy、Codex 或 P03，不编码/迁移/删业务数据/操作真实账户。 |
-| 下一步 | **M04 Market 整体收口及模块 README。四份功能稿已编制、自检，M04 尚未启动，等待 Human 明确授权。** |
+| 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
+| P02-RW01 | 原正式稿已提交、尚未独立审核/Human 验收；按接口驱动重编，仅作迁移素材，实质保护不废弃，不启动 RW01 独立审核。 |
+| 最新 Human 确认 | 精简优化版 CHART.md 为组织样版；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作、WORKFLOW + _draft + 分批同步。界面驱动版不采用。 |
+| 本次授权及完成范围 | M04 Market 整体收口、编制模块 README、定向统一四份功能稿及更新本文件，DOCS_ONLY；原决议、原正式设计、其他分支不改。无新增需 Human 确认的 A/B 取舍；未启动正式迁移、Strategy、Codex、P03、代码开发或工程/真实账户执行。 |
+| 当前停点 | **M04 临时编制收口完成，自检 PASS_WITH_NOTES；等待后续授权，非独立审核、非 Human 验收、非 P02 完成。** |
+| 下一步 | **S01 CONFIG.md 编制前核查及 ST-01～10 功能编制，尚未启动，等待 Human 明确授权。** |
 
-### 已有临时成果
+### 已有临时成果（M04 最新稿）
 
-| 文件 | 状态及内容 |
+| 文件 | 功能 / 用例 | Git Blob（本次稿） |
+| --- | --- | --- |
+| [README.md](_draft/market/README.md) | 模块目录、唯一合同入口、数据关系及联合核查 | `772d831189ded2a2c764b40cf86327c9a86cb3c4` |
+| [CHART.md](_draft/market/CHART.md) | MK-01～06 / 24 | `0b18d59e8ddb7484f877c238ed34c06a79bb0bad` |
+| [SOURCE.md](_draft/market/SOURCE.md) | MK-07～12 / 27 | `04016fbbfd1cf1a5eb6c0d08d34229e00b5c7a73` |
+| [INPUT.md](_draft/market/INPUT.md) | MK-13～17 / 25 | `bfadd7210e0c995eccecb37055578109f5b5074c` |
+| [PRICE.md](_draft/market/PRICE.md) | MK-18～22 / 27 | `ce0f1c85d615dc2e11a4bfda2a5fb566a43b5536` |
+| Strategy 八功能文件及 README | 尚未编制 | — |
+
+CHART 原选定样版仍可从 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`（原 SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`）追溯；M04 已获授权定向调整其接口、链接及状态说明，不改变选定组织方式。四份功能稿的103项原用例行逐字保留，全部 NOT_EXECUTED。原 RW01 Market 验收实际详细表27行（输入7、来源7、存储3、价格6、图表4；标题原21项及后加夹具），见 [联合映射](_draft/market/README.md#verification)。旧正式素材链接保持可追溯，临时稿间改用实际相对链接。
+
+### M04 收口合同与保留责任
+
+| 合同 | 最新处理 |
 | --- | --- |
-| [CHART.md](_draft/market/CHART.md) | 已选定精简优化版，原始 34,634 字节、427 行、MK-01～06、24 项验收用例；原 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`，SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`。按原字节同步，不改正文。 |
-| [INPUT.md](_draft/market/INPUT.md) | M01 已完成临时编制及静态自检，MK-13～17、25 项验收用例，449 行、52,909 字节，Git Blob `9e8fc1ee12ef73cfafd0f7807be8cc7c338d0aeb`。继承 RW01 原输入7项与存储3项验收场景的语义；全部用例 NOT_EXECUTED，尚未独立审核或 Human 验收。 |
-| [SOURCE.md](_draft/market/SOURCE.md) | M02 已完成临时编制及静态自检，MK-07～12、27 项验收用例，493 行、55,740 字节，Git Blob `b92334e2e1b009fb730c397c512f9a963b5663e4`。原 RW01 7 项来源验收语义已逐项映射；全部用例 NOT_EXECUTED，未独立审核或 Human 验收。 |
-| [PRICE.md](_draft/market/PRICE.md) | M03 已完成临时编制及静态自检，MK-18～22、27 项验收用例，402 行、50,131 字节，Git Blob `5ad01974146b73f6103749a8da5f0b9a3e4533b9`。原 RW01 6 项价格验收语义已逐项映射；全部用例 NOT_EXECUTED，未独立审核或 Human 验收。 |
-| Market README | 尚未编制。 |
-| Strategy 八功能文件及 README | 尚未编制。 |
-
-CHART 页首的“待 Human 确认”和末尾“本次不改 GitHub”是原试编稿当时的状态文字；本次 Human 已明确选定其组织标准并授权将原稿同步到临时区，仍不是 P02 整体验收、正式生效或工程验证。不要因此重新询问样版选择，也不要自行改原文件。原 24 项用例均 NOT_EXECUTED。CHART/INPUT/SOURCE 暂引固定基线真实章节，原稿中后续功能尚未试编是当时的状态；以本节最新进度为准，本批不回写 CHART/INPUT/SOURCE。正式迁移及 M04 接口收口时统一核实相关链接、状态说明与方法清单。
+| Java / HTTP | 22功能、9个HTTP/SSE；[INPUT](_draft/market/INPUT.md#input-api) 唯一定义完整 MarketInputApi（含 cancelWork）、MarketDatasetInputApi；[PRICE](_draft/market/PRICE.md#price-api) 定义 MarketPriceApi，共14个公开方法。SOURCE 统一需求/工作DTO，CHART 复用HTTP投影；不另增重试、预览或价格查询HTTP。 |
+| 需求/共享 | [SOURCE](_draft/market/SOURCE.md#demand-contract) 统一 ConsumerContext、DemandKey、MarketDemand；证据symbol与consumerSymbol及消费scope分别核。完全同范围兼容工作共享身份，重叠范围仅复用底层段；原消费者视图、修订、终态独立；取消工作不等于释放需求，失效临时键不复活。 |
+| 固定内容/质量 | [INPUT](_draft/market/INPUT.md#freeze) 固定实际内容及同轮LiveCutoff；无成交覆盖与承接价有效性分开；原需求释放不删除尚需固定引用；Backtest 本次新获取、分块复制/释放及临时聚合不得冒充旧缓存或污染共享普通头。 |
+| 控制/价格 | 真实控制效果及原回执同事务，必要限制/质量保护发布未证不能报控制完成；源封口与 REAL 共同门按实际边界顺序执行，不增加第二交易门。PriceDisplay 与 PriceEvidence 分离；价格用途、目标、精度、来源及实际依赖独立核。 |
+| 经济保护 | 保留公共BNB三用途、原币/历史估值差额、独立NAV、R05固定S及有效触发保留、R09完整经济、T-ACCEPT/发送H及原冻结成绩；不把已确认业务规则改成新的A/B取舍。 |
+| 数据 | 现有三个候选表及其实际权威不变，不增永久任务/价格/订阅/指标表；需持久保存的实际正式依据由原owner负责。最终正式迁移及 P03/P04 对应 owner 合同未提前完成。 |
 
 ### 当前待确定事项与保留责任
 
 | 事项 | 当前处理 |
 | --- | --- |
-| 正式评估间隔默认 15s 可配置 | REAL/Shadow 配置入口、归属、运行中调整是否允许与生效边界仍需核原文；Backtest 原固定运行条件已有要求。到 CONTROL/EVALUATION 核清，确需产品取舍按 A/B 询问，不直接新增动态修改 API；不阻断 INPUT。 |
+| 正式评估间隔默认 15s 可配置 | REAL/Shadow 配置入口、归属、运行中调整是否允许与生效边界仍需核原文；Backtest 原固定运行条件已有要求。到 CONTROL/EVALUATION 核清，确需产品取舍按 A/B 询问，不直接新增动态修改 API。 |
 | 浮动 H 兼容转换、经济及订单责任 | 进一步轻量化讨论、买入快照/原请求条件必填或可空、经济原根业务键与修订分离、完整 P/T/S/H、费用、N1/N2/N3、来源及遗留责任由 P03 承接，不提前关闭。 |
 | Backtest/Shadow | 整体历史删除单独讨论、固定配置、可信恢复、共同模拟及留存由 P04 承接。 |
-| 技术待验 | 原 B-03 来源能力、真实 PostgreSQL 并发/事务、精度、崩溃恢复、全程序资源及实际性能、全部适用 V/X/NOTE/B/N 原责任保持。文档编制自检及静态示例不是实际执行证据。 |
+| Market D 类 | R06 全部技术待验、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 P0 CONTRACT_OPEN；真实端点能力/单位/精度/分页/覆盖、最近性/同时间证明；独立真实盘口时效及连续性政策未证，不套成交3秒，不用K线替代。源控制、限额、回执/保护发布并发、未知提交/崩溃恢复、连接封闭、固定引用寿命、全程序资源与性能、备份均待实际工程证据。保留原全部 B/N、V/X、NOTE、B-05 等责任。 |
+| 验收 | 本批仅内容与结构自检，未执行Java、PostgreSQL、真实Binance能力、Mermaid渲染或故障测试；未独立审核、未Human验收。 |
 
-### M01 自检结论及待承接
+### S01 下一批核查重点（未启动）
 
-本次无新增 A/B 类产品/重要安全取舍。C 类细化见 [INPUT 自检及迁移](_draft/market/INPUT.md#verification)：统一 rootKey 语义，区分原内容身份/发布代次/持久状态，冻结与已有内容分页保持只读；补足固定历史实际分块输入，复用原 demand/work 和固定块释放能力，明确 Backtest 本次新获取与数据集可靠保存责任的区别，不新增 HTTP/长期表或反向模块依赖。精简版 CHART 原24项用例和正文不变。原始 RW01 7项输入及3项存储验收语义已逐项映射；静态核对25项用例、24张表、15个锚点、28个不同链接及代表性算例（ms/us边界、2880位置、90/120=75%），不是实际工程执行证据。源端点/单位/精度/覆盖、真实PostgreSQL并发/未知提交、崩溃后失效隔离与可靠恢复、固定内容和数据集读取、总资源及性能保持 D 类待验。R06、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 及原有全部待验、V/X/NOTE 不关闭。未新增 R11。
-
-### M02 自检结论及待承接
-
-本次无新增 A/B 类产品/重要安全取舍。C 类细化见 [SOURCE 自检及迁移](_draft/market/SOURCE.md#verification)：MK-07 合并已有价格与来源状态、用只读可验证共享影响依据承接原确认要求（不新增预览接口、不泄露其他币种业务详情）；MK-11 补足候选 Java `cancelWork(DemandKey, WorkId, RequestId)`，重试复用 prepare。CHART 的六个 HTTP/SSE 入口及 INPUT 固定交付语义不变，INPUT 旧接口清单尚未列 cancelWork，M04 统一；保持消费者取消和整需求释放不同、实际新数据集获取和旧缓存不同、共享工作与真实限额作用域不同。来源封口与 REAL 共同门内价格/质量头发布按真实边界区分，不新增交易门。原7项来源验收已映射；静态核对27项用例、26张表、15个锚点、25个不同链接、2个JSON示例及重试预算算例（3×12+1+2=39≤45、剩余5秒限制超时）。全部仍 NOT_EXECUTED；实际端点能力、控制及预算并发、共享影响核查、冷启动、未知提交/未存限制、旧资源封闭、接缝及全程序资源继续 D 类待验。原 R06、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 与全部原 V/X/NOTE/B/N 保留，不新增 R11。
-
-### M03 自检结论及待承接
-
-本次无新增 A/B 类产品/重要安全取舍。C 类细化见 [PRICE 自检及迁移](_draft/market/PRICE.md#verification)：保留 MarketPriceApi 三入口 readPrice/preparePriceEvidence/readHead；复用 SOURCE 需求/获取/预算、INPUT 固定内容及质量，公共BNB共享实际不可变成交证据，各价格用途/目标独立核；统一时间/精度/年龄、有限历史候选证明和共同短门复核，不新增HTTP/永久价格仓库/通用排序平台/第二发送门。证据品种（如BNBUSDT）与实际消费scope/symbol分别核对，不改变策略交易对隔离；现有 DemandKey/MarketDemand 及 PriceRequest.ownerContext、PriceDependency 和 PrepareView 的具体统一字段留M04。保留 3/6秒流陈旧、当前真实成交<3秒、BNB当前<5秒/历史≤60秒、同桶全部可行最近候选及无前序失败、B-05经济先后独立、R05固定S与触发保留、R09完整经济、公共BNB不直接进运行NAV、原币及经济差额、冻结旧成绩和T-ACCEPT/发送H顺序。独立真实盘口报价时效及连续性能力原文未给已证通用阈值，不套成交3秒、不用K线替代；必要政策/能力未证限制实际依赖，D类保持开放，改变实质规则另需Human确认。其他资产估值亦须实际用途/能力，不能自动套BNB政策。原6项价格验收已映射；静态核对27项用例、19张表、15个锚点、34个不同链接及整数算例（2999/3000ms、4999/5000ms、60000/60001ms、0.01BNB价300→400费值3→4、人工低价提醒95.01/95/94.99）。实际工程用例全部 NOT_EXECUTED；B-03 P0 CONTRACT_OPEN、B-05及原有工程/真实账户/并发/恢复、V/X/NOTE/B/N全部责任保留，不新增R11。
-
-### M04 下一批核查重点
-
-按实际 HEAD 读取四份已完成稿 [CHART](_draft/market/CHART.md)、[SOURCE](_draft/market/SOURCE.md)、[INPUT](_draft/market/INPUT.md)、[PRICE](_draft/market/PRICE.md)，对照完整 [MARKET.md](modules/MARKET.md)、[R06](05-PENDING.md#r06)、R04/R05/R09/R10、[SYSTEM](02-SYSTEM.md)、[DATABASE Market 表](03-DATABASE.md#market-data)、[Market 原验收](04-DEVELOPMENT.md#p02-market-verification) 及适用固定V3。逐项核22功能、9个HTTP入口（含SSE）、103项本地验收（CHART 24、INPUT 25、SOURCE 27、PRICE 27）及其与原验收、数据表和共同合同的映射；以实际文件统计为准。核 cancelWork 与原Java接口清单、DemandKey/MarketDemand中证据品种和消费scope、PriceRequest/PriceDependency/PriceHead、PriceDisplay、PrepareView/固定分页/释放、来源控制与共享状态、质量/修订/失效、数据集与历史费证据保存。检查四文件的功能闭环、唯一主定义、精确链接、原决议及技术待验，实质A/B问题另提Human。可在明确授权范围内编制 `_draft/market/README.md` 并定向统一四稿及本文件；不为减少篇幅删除必要保护，不重写已选CHART的组织方式，不修改正式基础/PENDING/原模块、其他分支或提前正式迁移。M04 尚未启动；不启动Strategy、Codex、P03。
+按实际 HEAD 读 WORKFLOW、[Market README](_draft/market/README.md) 及原 [STRATEGY.md](modules/STRATEGY.md)，按实际相关条款核 R02/R04/R08/R10、SYSTEM/DB/DEVELOPMENT、固定V3及已批准共同合同。按精简CHART样版和功能闭环，核 ST-01～10、策略库及配置管理、统一校验/组件定义、同symbol名称与复制、原配置删除及影响预览、原操作结果；实际问题按 A/B/C/D 分级，必要A/B先提交Human。仅获明确授权后编制 `_draft/strategy/CONFIG.md` 与本文件，自检同步；不自行启动S02、正式迁移、Codex、P03，不改 Market 原收口稿或正式设计。
 
 <p>&nbsp;</p>
 

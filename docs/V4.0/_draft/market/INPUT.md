@@ -1,6 +1,6 @@
 # Market / INPUT — 行情处理与固定输入
 
-> M01 功能级重编稿 · 未开发、未独立审核/验收。基线：`de3a2f7ee9c051ad3e567a36e07fd18842c25577`；正式设计素材：`201a8e8773e10e83506f9b994025412e6e71b888`。继承 P01、R04/R06/R10 及固定批准 V3 的适用合同。本稿不改变产品决议。
+> M04 收口稿 · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
 
 <a id="functions"></a>
 ## 功能目录
@@ -15,7 +15,7 @@
 
 ### 共用约定
 
-五项功能均为 Market 后端能力，**不新增 HTTP 接口**；内部方法名为设计级入口，不要求一方法一类。图表使用 [CHART](CHART.md#functions) 六个实际接口；真实获取、来源控制、需求生命周期的主定义由 M02 SOURCE 承接（暂见[原来源设计][source]），价格用途由 M03 PRICE 承接（暂见[原价格设计][price]）。
+五项功能均为 Market 后端能力，**不新增 HTTP 接口**；内部方法名为设计级入口，不要求一方法一类。图表使用 [CHART](CHART.md#functions) 六个实际接口；真实获取、来源控制、需求生命周期见 [SOURCE][source]，价格用途及有效性见 [PRICE][price]。
 
 | 项目 | 约束 |
 | --- | --- |
@@ -53,15 +53,15 @@
 | endExclusive, contentThrough | TimeUs；根结束与实际有证内容覆盖截止分别保存。 |
 | sourceUpdateIdentity, sourceRevision? | 原更新身份、可证后继/更正修订；源缺修订不以到达时间伪造。 |
 | contentId, contentRevision | 实际发布不可变内容身份/修订（候选待 MK-14/15 合法归并时分配或复用）；不能直接取来源最大ID作权威头。 |
-| completion, completionBasis? | FORMING/CLOSED，CLOSED 有实际完成证明；根时间到达不是证明。 |
+| completion, completionBasis? | FORMING/CLOSED，CLOSED 有实际完成证明；根时间到达不是证明。完成和字段质量分别表达：有证零成交根可完成且价格不可用，不得将无证明的根报CLOSED。 |
 | sourceEventAt?, receivedAt?, acceptedAt?, acceptedEpochSeq? | 原来源发生、实际本机接收、核验发布时点及含 epoch 的接纳序；源缺就缺，发布字段仅在实际发布后填写。历史不伪造实时接收/序。 |
 | open/high/low/close | Decimal?；实际有证价格。 |
 | baseVolume, quoteVolume, takerBuyBase, takerBuyQuote | Decimal?；四项独立实际量额，同根同版本。 |
 | tradeCount | IntegerText?；有证非负整数。 |
-| priceKind, fieldQuality | TRADE/CARRIED_CLOSE 或明确缺证；{status:AVAILABLE/PARTIAL/UNKNOWN,reasons:Reason[]}，Reason 指向实际字段/范围。承接价不是新成交。 |
+| priceKind, fieldQuality | TRADE/CARRIED_CLOSE 或明确缺证；{status:AVAILABLE/PARTIAL/UNKNOWN,reasons:Reason[]}，Reason 指向实际字段/范围。承接价不是新成交。质量头独立 qualityRevision（发布视图带适用修订，不因质量变动覆盖已固定 CandleValue）。 |
 | evidence | 原来源语义、适配/边界政策、时间单位/精度/可能区间、实际内容与完成/覆盖/顺序证据。保留足以核查原值的内容或仍可靠实际引用。 |
 
-ChartCandle 只是以上合法值的展示投影（[MK-01](CHART.md#chart-candle)），不是新的权威数据模型。显示格式与正式输入精度独立。
+ChartCandle 只是以上合法值的展示投影（[MK-01](CHART.md#chart-candle)），不是新的权威数据模型。覆盖与字段质量独立：时间区间完整有证但独立字段缺证时保已证覆盖及实际可用字段；所需字段或完成证据不齐不得报该能力 AVAILABLE。冲突按受影响字段/区间隔离，无整根可信覆盖时列缺口；无价有证零量仍不是缺行。显示格式与正式输入精度独立。
 
 ### 处理顺序
 
@@ -167,7 +167,7 @@ aggregate15m(B, cutoff, fixedSeconds, policy):
 
 实际正式起点12:07时，12:00桶缺前7分钟；不可用缓存中的12:00～12:07补前缀，不移动起点，不用早一个完成根替换准确 CLOSED_OFFSET(k)；第一不完整桶对应能力明确受限。图表独立合法数据不因此被删除。
 
-**数据操作：** 归并/聚合计算本身不写库；候选合法15m完成根和必要质量交 MK-15。普通1s、形成值及正式临时聚合不建独立长期表；同轮固定实际值及必要聚合/种子证据由消费者可靠保存，不由 Market 永久保存每次计算。
+**数据操作：** 归并/聚合计算本身不写库；普通 Market 真实来源实际取得且合格的15m完成根与必要质量交 MK-15。由正式消费者的固定1s输入产生的临时聚合（包括 Backtest 固定数据集和历史钟）不是普通实时/历史库更新，不向共享普通行情头写入或触发交易。普通1s、形成值及正式临时聚合不建独立长期表；同轮固定实际值及必要聚合/种子证据由消费者可靠保存。
 
 ### 验收
 
@@ -191,7 +191,7 @@ aggregate15m(B, cutoff, fixedSeconds, policy):
 
 | 入口 | 必要输入 / 结果 |
 | --- | --- |
-| publish | 已核归并/质量变化、期望原头、实际证据 → 实际发布修订、可用范围及持久化状态（独立于内容有效性）。旧回调代次不得发布。 |
+| publish | 已核归并/质量变化、期望原头、实际证据 → 实际发布修订、可用范围及持久化状态（独立于内容有效性）。旧封闭回调代次不得发布当前头；已授权在途普通历史收尾仅在原代次/范围仍可证且不破坏当前质量时保存合格内容，不能复活工作或当前资格。 |
 | readRange | 准确symbol、兼容来源、粒度、范围、字段/能力、必要固定读边界 → 实际不可变值/有证临时块、覆盖、原因；只读，不建新需求/出站。 |
 | acquireWindow / releaseWindow | 已登记实际需求身份；建立/释放兼容普通窗口的实际使用关系（SOURCE 持有需求生命周期）；无需求可回收，固定在用引用仍保护。 |
 
@@ -209,8 +209,8 @@ aggregate15m(B, cutoff, fixedSeconds, policy):
 | 顺序 | 处理及数据操作 |
 | --- | --- |
 | 1. 准备 | 在短门外完成 MK-13/14 归一、比较、必要更正依据和有界批次；核原连接/工作代次、范围及合法需求或原已授权在途合法收尾范围，不让已封闭回调复活。 |
-| 2. 发布 | 比较实际当前头与期望修订，原值或有证后继才发布不可变头；发现失效先隔离实际范围。依赖真实执行的价格/质量新头只在共同 REAL_WRITE_INTERLOCK 短门内发布，先取共同门再取必要 Market 自有短资源，不持后序资源或调用下游；普通历史批量IO和大计算留门外。 |
-| 3. 写完成根 | 正常实时单根、有界历史批量，以 [完成根表][kline] 的准确逻辑根/内容修订唯一约束和实际持久原头/质量的CAS或排他核查。在短数据库事务内写合法完成内容、必要头及质量/更正依据；同内容复用不增，异终值不覆盖；原期望头不再成立则退出重核。 |
+| 2. 发布 | 比较实际当前头与期望修订，原值或有证后继才发布不可变头；发现失效先隔离实际范围。影响REAL实际执行的价格/质量新头按 [MK-22 共同短门](PRICE.md#price-interlock) 发布；普通历史批量IO和大计算留门外。 |
+| 3. 写完成根 | 正常实时单根、有界历史批量，以 [完成根表][kline] 的准确逻辑根/内容修订唯一约束和实际持久原头/质量的CAS或排他核查。在短数据库事务内写合法完成内容、必要头及质量/更正依据；同内容复用不增，异终值不覆盖；原期望持久头不再成立则退出重核。内存发布与数据库写的可见先后不得恢复已隔离内容；只读查询从实际适用内存/持久质量头合取，不因当前DB写入成功清较新的内存限制。 |
 | 4. 持久状态 | 原根及实际内容/修订核实可靠提交后才报已保存；失败保实际可信有界内存并显示持久化受限。提交未知按原根、内容及必要质量证据重查，不能凭存在一行认定该写成功。原失效限制不因失败/旧DB行解除。 |
 | 5. 通知与回收 | 仅已实际发布状态通知 [MK-06](CHART.md#mk-06)，不把SSE/HTTP成功当DB回执。保在用固定引用，释放不再需要的普通值/修订；历史正式依据由原owner保存。 |
 
@@ -249,7 +249,7 @@ residentRange = [E - 30*24*3600*1000000, E)
 | 已证正式依据保存失败 / 旧库旧备份受损 | 按实际消费者正式合同限制动作、灾后禁写；普通库可重建不解除保护。 |
 | 资源不足 | 精确实际影响，释放无需求缓存或有界等待/拒绝；不自动删正式证据、不要求每次重启重下载全部历史。 |
 
-质量修订按实际symbol、字段、用途及范围传播；共享来源/公共 BNB 故障按真实依赖传播。T-ACCEPT/发送H前核适用最新头及自然到期；H已合法发生保原责任，市场恢复不解除风险、恢复门或灾后禁写。未观察/核验/发布的外部变化不声称同步。具体价格/有效期政策见 [PRICE 原合同][price]。
+质量修订按实际symbol、字段、用途及范围传播；共享来源/公共 BNB 故障按真实依赖传播。T-ACCEPT/发送H前核适用最新头及自然到期；H已合法发生保原责任，市场恢复不解除风险、恢复门或灾后禁写。未观察/核验/发布的外部变化不声称同步。具体价格/有效期政策见 [PRICE][price]。
 
 ### 验收
 
@@ -269,6 +269,7 @@ residentRange = [E - 30*24*3600*1000000, E)
 
 **MarketInputApi** — 各业务 owner 通过公开类型化能力取得实际合法行情；Market 不读下游运行私表猜范围或决定候选/模拟成交。
 
+<a id="input-api"></a>
 ### Java 合同
 
 ```java
@@ -276,6 +277,7 @@ interface MarketInputApi {
     DemandView register(MarketDemand demand);
     PrepareView prepare(PrepareRequest request);
     PrepareView readWork(DemandKey demand, WorkId id);
+    PrepareView cancelWork(DemandKey demand, WorkId id, RequestId requestId);
     void release(DemandKey demand);
     MarketSnapshot freeze(FixedInputRequest request);
     CandlePage readFixedPage(DemandKey demand, FixedContentId id, FixedPageRequest page);
@@ -283,16 +285,15 @@ interface MarketInputApi {
 }
 ```
 
-前四个入口由 SOURCE 定义登记、明确准备、原工作查询、取消/重试及释放的完整语义；保留原公开能力，不把 freeze 变成隐式 prepare。这里给出与固定交付直接相关的对象及约束。
+前五个入口分别由 [SOURCE MK-10](SOURCE.md#demand-contract) 和 [MK-11](SOURCE.md#work-contract) 主定义登记/释放、明确准备/重试、原工作查询及取消。cancelWork 仅取消单次获取，release 关闭需求。此处唯一列出完整 MarketInputApi 签名，freeze 不变成隐式 prepare。
 
 | 对象 | 必须字段与约束 |
 | --- | --- |
-| DemandKey | demandId, consumerId, symbol, 实际用途, scope?；唯一原需求，运行必须有准确 RunScope={purpose,businessRunId}，独立图表/数据集/原价补证不伪造运行。原需求身份与数据/工作/运行身份不互代。 |
-| MarketDemand | DemandKey, granularity:15m/1s/TRADE/QUOTE, fields:Set, range:Range（实际历史有限范围；纯当前价需求按用途）, allowedFrom/knownThrough（按用途，运行固定输入必有）, mode:LIVE/HISTORY, sourcePolicy/policyRevision。范围和用途由实际调用 owner 提供，服务端核精确身份及适用能力。 |
-| PrepareRequest / DemandView | 原 demand、requestId、实际有限 range、sourcePolicy、originalWorkId? / 原需求、sourceRefs、coverage?、availability；SOURCE 补齐明确重试/取消和共享工作字段。 |
-| FixedInputRequest | demand, requested:Range, fields, evaluationAt, knownThrough, allowedFrom, inputEpoch?/acceptedSeq?（LIVE 由 Market 固定或核有证原截取）, granularity, requiredCapability, policyRevision；HISTORY 另含 HistoryInput，使用准确固定历史输入的实际内容身份及边界。 |
+| 需求/工作 DTO | ConsumerContext、DemandKey、MarketDemand、DemandView 见 [SOURCE 需求合同](SOURCE.md#demand-contract)；PrepareRequest/PrepareView 见 [SOURCE 工作合同](SOURCE.md#work-contract)。普通K线固定输入证据symbol必须与实际consumerSymbol一致；BNB等独立价格依赖由PRICE核。 |
+| LiveCutoff | {evaluationAt,knownThrough,capturedAt,inputEpoch,acceptedSeq}；Market 实际核证的不可变发布边界；同一正式轮复用，旧截取只在能证明原值/头时使用。 |
+| FixedInputRequest | demand, requested:Range, fields, evaluationAt, knownThrough, allowedFrom, cutoff:LiveCutoff?（LIVE初次截取可空，复用旧截取须给完整有证边界且 evaluationAt/knownThrough 一致）, granularity, requiredCapability, policyRevision；HISTORY 另含 HistoryInput，使用准确固定历史输入的实际内容身份及边界。 |
 | HistoryInput | 原固定历史内容身份（Backtest实际datasetId及固定正文/块身份）、symbol、原合法范围、适用schema/来源修订、经owner核证的实际不可变1s值/有界块及其manifest/覆盖/质量证明；按本次固定历史钟截取，不接受前端随意输入或可变缓存句柄。 |
-| MarketSnapshot | fixedContentId, schemaRevision, 实际 adapterRevision/sourceRefs, demand/symbol, cutoff:{allowedFrom,evaluationAt,knownThrough,capturedAt?,inputEpoch?,acceptedSeq?}（LIVE实际capturedAt与接纳高水位必有；HISTORY不伪造实时序）, coverage, availability, actualValues 或 protectedBlocks；原值和实际版本固定，附能力及实际证据。 |
+| MarketSnapshot | fixedContentId, schemaRevision, 实际 adapterRevision/sourceRefs, demand/symbol, allowedFrom, cutoff（LIVE 为 LiveCutoff；HISTORY 为实际 evaluationAt/knownThrough，不伪造实时序）, coverage, availability, actualValues 或 protectedBlocks、qualityBasis（对应各值/块的实际适用质量修订及范围）；原值和实际版本固定，附能力及实际证据。 |
 | FixedPageRequest | limit:正整数（≤实际固定读取政策的单页上界，按块/资源约束；最终容量待验）、cursor?；仅原固定身份、原范围及读位置，不能借游标扩大范围或改版本。 |
 | CandlePage | fixedContentId, actualValues, pageRange, coverage, nextCursor?, availability；pageRange 是本页检查范围，未读后页不是缺口；原分块证据和内容修订随值。acquisition 路径见 MK-17。 |
 | Coverage | requested, covered:Range[], gaps:Gap[], conflicts:Gap[], insufficientBeforeStart:Boolean, path:DIRECT/AGGREGATED, actualSourceEvidence；按实际字段/能力/范围说明，不以条数证覆盖。 |
@@ -323,11 +324,11 @@ Account 不反向调用 Market；沿现有允许方向由实际 owner 转交必�
 ### 冻结、读取及释放
 
 1. 核原需求、symbol、scope/用途、粒度、字段、来源能力/政策、明确请求范围。REAL/Shadow 无自动接续对象从 Asia/Shanghai 业务日当日起准备；有仍需接续对象按最早真实必要日期，已结束对象及仅锁定持仓不独立扩大范围。实际合法起点由原 owner 提供并核准；新REAL周期不继承旧计算状态。Backtest 按所选正式区间，不套当日起点或额外60天总上限，不增加指标预热。
-2. 固定实际输入边界：LIVE 由 Market 捕获/校验有证发布 epoch+acceptedSeq 高水位、实际截取及 knownThrough/evaluationAt；数据源发生/内容范围必须合规，且在实际截取前已收到、核验、发布。不得让后来内容、源时间早但接收/核验迟到的值进入旧截取；不根据 receivedAt 单独决定先后。一个正式轮共用同一固定证据边界及一致业务修订；跨模块的实际经济/控制核对与最终提交由消费者编排。
+2. 固定实际输入边界：LIVE 由 Market 捕获/校验有证发布 epoch+acceptedSeq 高水位、实际截取及 knownThrough/evaluationAt；数据源发生/内容范围必须合规，且在实际截取前已收到、核验、发布。不得让后来内容、源时间早但接收/核验迟到的值进入旧截取；不根据 receivedAt 单独决定先后。一个正式轮共用同一 LiveCutoff 及一致业务修订：首次 Market freeze 或合法 readPrice 实际固定并返回该边界，后续同轮读取须核原完整截取及实际对应版本（无法再取得时返回缺证，不切到最新头）；不同品种的必要BNB价格也按同一实际可知边界读取其自身证据。跨模块实际经济/控制核对与最终提交由消费者编排。
 3. HISTORY 从准确固定历史内容按合法历史钟取已经完成的细根（endExclusive 到达），没有历史真实接收证据标 HISTORICAL_AVAILABLE_AT_CLOSE，不伪造网络延迟或实时序。Backtest owner 核数据集身份、正文/manifest及实际固定分块后，将相应不可变值和证据经公开类型交 Market 纯处理/固定能力；不反向访问 Backtest 私表、目录或读取最新普通行情代替。具体文件格式和历史推进由 P04 完成。
 4. 读取 MK-15 兼容不可变头/有证固定块或上述合法固定历史值；根、字段、完成/前缀、覆盖、可知、质量、修订及路径逐项核对。FORMING 仅用当时已证前缀，需1s聚合按 MK-14，直接15m与聚合不混加；起点前不读、不补前缀、不延后正式起点、不拿更早根替代缺失准确位置。已有15m完成根不能倒推当时FORMING/模拟盘中秒。正式读取不能仅用页面K线/显示价证明当前真实成交有效。
-5. 返回实际不可变值或按原边界受保护的分块引用。范围可大，使用有界分块和总资源约束；全部实际所需输入无法固定时按真实范围返回受限/等待，不暗缩请求、降低精度或宣称完整。大范围覆盖/实际引用按有界块表达，不因元数据截断误报完整。已固定值与后来头更新/更正分离；需要重新判断资格时读当前适用质量/价格头并按原owner复核，不改原证据。
-6. readFixedPage 核需求/消费者、scope/symbol、固定内容及原游标，沿原固定块读取，不延长许可、不触发外部准备、不切换最新内容。原引用失效 CONTENT_GONE；有证仍在的独立固定值可读，不能将丢失块用新版本补齐。releaseFixed 仅解除本需求持有的相应固定引用，重复安全；不得释放其他消费者或已由业务 owner 持久保存的实际证据。
+5. 返回实际不可变值或按原边界受保护的分块引用。范围可大，使用有界分块和总资源约束；全部实际所需输入无法固定时按真实范围返回受限/等待，不暗缩请求、降低精度或宣称完整。大范围覆盖/实际引用按有界块表达，不因元数据截断误报完整。已固定值与后来头更新/更正分离；本轮固定结果含实际适用质量/内容修订，不能以截取后写入或更正的DB当前头回填旧截取；既有持久历史根也须有证可供用及其原版本。需要重新判断资格时读当前适用质量/价格头并按原owner复核，不改原证据。
+6. readFixedPage 核需求/消费者、scope/symbol、固定内容及原游标，沿原固定块读取，不延长许可、不触发外部准备、不切换最新内容。原引用失效 CONTENT_GONE；有证仍在的独立固定值可读，不能将丢失块用新版本补齐。需求释放封新 freeze/prepare，不使仍需的准确固定引用失去原身份；仅实际原owner可读/解除其引用，已封闭业务不得借此复活。releaseFixed 仅解除本需求持有的相应固定引用，重复安全；不得释放其他消费者或已由业务 owner 持久保存的实际证据。
 
 **正式证据交接：** Strategy 保存实际原输入、来源/质量/版本、必要聚合、指标前态/结果/种子与样本数、正式连续状态及关键依据；按 R07 不强制保存普通逐轮完整明细，但保原轮防重复、可信进度及未完阶段。Trading 保存实际模拟观察依据，Portfolio 保存经济价格证据及实际使用修订。同轮共享实际依据可一份多引用，不能只保存 hash、snapshotId 或缓存地址。消费者在自身可靠保存必要证据后释放临时引用，不引入永久 Market freeze/ACK 账本。普通读取失败、引用失效或正式保存未知沿实际 owner 原恢复保护，不由 Market 补发正式轮。
 
@@ -365,8 +366,8 @@ interface MarketDatasetInputApi {
 
 | 对象 | 字段及边界 |
 | --- | --- |
-| DatasetInputRequest | acquisitionId（本次明确新获取稳定身份）, consumerId（Backtest实际创建/保存责任）, symbol, range（有限半开实际1s区间）, granularity=1s, fields（共同模拟所需字段）, sourcePolicy, resourceBudget（实际有限计划、页/文件/字节、分块及时间/重试预算）。不强造 businessRunId。 |
-| PrepareView | 原 acquisitionId 所属 demand/workId、实际 workRevision、状态 WAITING/RUNNING/COMPLETE/PARTIAL/FAILED/CANCELLED、requested/实际覆盖/缺口、Reason、可证 notBefore?；绑定原内容及消费者。原状态查询复用 MK-16/SOURCE 的 readWork(demand,workId)，不另建HTTP。COMPLETE 仅表示获取覆盖合格，不是数据集已保存。 |
+| DatasetInputRequest | acquisitionId（本次明确新获取稳定身份）, consumerId（Backtest实际创建/保存责任，服务端核 ConsumerContext 无运行scope）, symbol（同时为consumerSymbol及证据品种）, range（有限半开实际1s区间）, granularity=1s, fields（共同模拟所需字段）, sourcePolicy, resourceBudget（实际有限计划、页/文件/字节、分块及时间/重试预算）。不强造 businessRunId。 |
+| 获取响应 | PrepareView 复用 [SOURCE 工作合同](SOURCE.md#work-contract)，含准确 demand:DemandKey 与 acquisitionId。原状态查询 readWork(demand,workId)，不另建HTTP。COMPLETE 仅表示原获取覆盖合格，不是数据集已保存；已获覆盖与当前保留块独立。 |
 | readAcquiredPage | 原 consumer/acquisition、固定页游标及有界 limit → CandlePage（本次已核验不可变1s值、原固定内容ID、实际来源/覆盖/质量及 nextCursor）；不得返回其他 acquisition 或普通缓存中的值。未取得下一块明确 WAITING/受限，已失效且不可证 CONTENT_GONE，不用新内容充原块。 |
 
 原 acquisition 同键同内容复用原关联及可证进度，异内容拒绝；新数据集有独立新获取身份，不用旧已完成工作、旧缓存或图表数据冒充。本次获取内允许兼容分块/重叠去重；真实共享在途来源须满足各自本次新获取证据及原预算，不把已有旧内容当本次取得；物理共享及明确重试细节由 SOURCE 核原语义。数据集身份与 Market 固定内容/获取身份不同。
@@ -377,7 +378,7 @@ interface MarketDatasetInputApi {
 | --- | --- |
 | 1. 明确准备 | Backtest 数据集管理入口提出实际新获取及固定范围；核调用者、准确symbol/1s/字段/来源政策、资源预算，独立于运行存在。没有活动REAL/Shadow、凭据、真实本金或历史推进槽也可准备；禁止浏览器直接构造此内部需求。 |
 | 2. 有界获取 | 由 SOURCE 执行固定有限页/文件、解码、时间及原重试预算；按实际源能力算分页，不以单页上限当总范围上限，不设额外60天总范围上限，不用Key或其他symbol绕限流。逐页 MK-13 校验、MK-14 去重/冲突、核实际网格与接缝；仅完整已证部分计覆盖。普通15m或已有1s缓存不替代本次新获取。 |
-| 3. 逐块交付 | 本次已证1s内容按原获取/实际内容修订固定，有界分块读取，不要求整份数据集装内存。readAcquiredPage 只读已准备块；未就绪观察原状态，不因读取启动新获取。消费者可靠复制本固定块全部实际正文/清单证据后（同一块分页时须复制完整块），可用 MK-16 releaseFixed(原获取关联的DemandKey, fixedContentId) 释放本块临时引用（设计级复用，不另建永久ACK）；原获取工作按实际剩余预算和空出的容量继续已授权计划，不能因重复查询扩展范围。每个已交付块的实际身份、范围和覆盖可核，nextCursor 绑定原获取及下一准确块/位置，继续读取不要求已合法释放的前块仍驻内存；不因释放前块而重取新值或重置预算。缺段不拼成完整；无资源等待或受限。 |
+| 3. 逐块交付 | 本次已证1s内容按原获取/实际内容修订固定，有界分块读取，不要求整份数据集装内存。readAcquiredPage 只读已准备块；未就绪观察原状态，不因读取启动新获取。消费者可靠复制本固定块全部实际正文/清单证据后（同一块分页时须复制完整块），可用 MK-16 releaseFixed(原获取关联的DemandKey, fixedContentId) 释放本块临时引用（设计级复用，不另建永久ACK）；原获取工作按实际剩余预算和空出的容量继续已授权计划，不能因重复查询扩展范围。每个已交付块的实际身份、范围和覆盖可核，nextCursor 绑定原获取及下一准确块/位置；后续计划尚未完成，即使下一块暂未准备也保原续读位置（按实际等待原因读取，不能报完整末页），继续读取不要求已合法释放的前块仍驻内存；不因释放前块而重取新值或重置预算。缺段不拼成完整；无资源等待或受限。 |
 | 4. 保存责任 | Backtest 自行保存固定正文、来源/格式/原精度、请求与实际范围、内容身份、完成/覆盖、缺口/质量及校验清单；只有正文、块边界、manifest及管理信息可靠一致才由其发布 READY（准确保存，不保证任意策略/区间适用）。Market COMPLETE/返回hash/HTTP成功不证明可靠保存，不建数据集目录或第二份持久回执。 |
 | 5. 释放与失败 | releaseAcquisition 仅释放准确获取自有临时需求/工作/块引用，原已消耗来源预算不退，其他合法消费者/独立数据集及正式证据不受影响；旧任务/回调按 SOURCE 原封闭规则处理。若部分缺段或获取失败，返回实际范围及原因，原范围内有限补取，耗尽 PARTIAL/FAILED；不自动换键循环下载。 |
 
@@ -387,7 +388,7 @@ interface MarketDatasetInputApi {
 
 | 情况 | 处理 |
 | --- | --- |
-| 来源等待/429/418、原页预算耗尽、缺页/冲突、字段不适用 | 保有证子范围、具体缺口及来源限制，遵循 SOURCE 原有限预算（每页3次含首试、12s单次、退避至少1/2s、45s总预算待验初值）；不以换键重试或短页证明完整。 |
+| 来源等待/429/418、原页预算耗尽、缺页/冲突、字段不适用 | 保有证子范围、具体缺口及来源限制，遵循 [SOURCE 原有限预算](SOURCE.md#page-retry)；不以换键重试或短页证明完整。 |
 | 原获取引用丢失、源内容已变化或保存中断 | 原内容可证才按原 Backtest 保存 operation 续存；不可证或原来源失效，明确 CONTENT_GONE/实际失败，由 Backtest 可靠记录保存失败及部分正文，不能重新下载当前版本冒充原内容。 |
 | 保存提交/响应未知，或已存正文损坏 | Backtest 查原保存 operation/实际可靠内容及清单，不由 Market 代判失败或READY；未完成、来源失效、正文损坏分开。 |
 | 后续改名/更正/换区间/删除 | 名称说明由 Backtest 管；保存后的正文/身份固定，纠错或补来源新建数据集，不建修订链。活动引用保护、失败部分安全清理、墓碑及可靠回执留 P04；历史任务的正式依据不随正文删除，原结果不能被新内容重写。 |
@@ -422,11 +423,11 @@ interface MarketDatasetInputApi {
 | 第6项：新数据集/Shadow晚到、缓存淘汰/多symbol及资源/备份 | MK-15-T05、MK-16-T05～06、MK-17-T01/T03～05 |
 | 第7项：跨用途freeze、固定游标/失效、新获取 | MK-16-T01/T04～05、MK-17-T01/T04 |
 | verify-market-storage 3项：窗口、正常/冲突/失败恢复、真实PG并发 | MK-15-T01～05 |
-| 其余来源/价格/图表及联合覆盖 | 原 [Market验收][verify] 保留；SOURCE/PRICE/Market收口继续迁移，CHART原24用例不变。 |
+| 其余来源/价格/图表及联合覆盖 | [Market README](README.md#verification) 汇总原 [Market验收][verify] 映射；原全部用例行保留。 |
 
 D 类开放事项：R06 全部技术待验、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、R04实际组件输入/状态隔离、原 B-03 来源能力及全部适用 V/X、NOTE、B/N 继续保留（[待验原文][notes]）。重点真实来源端点/单位/精度/格式切换/完成与覆盖、PostgreSQL并发及ACK丢失、失效持久失败/崩溃后保守重核、全程序内存/引用/解压/历史负载和真实门竞态、正式证据及固定数据集恢复。所有工程用例 NOT_EXECUTED；静态示例不证明 Binance 实际能力、吞吐、可靠恢复或模拟成交率。
 
-M02 SOURCE 须承接登记/取消/明确重试/释放、共享工作及预算、源能力/页链、主动暂停/冷启动/重连/旧回调封闭、实际历史与实时接缝，并与 CHART/MK-16/17 的原身份、进度、分块释放及读取只读语义一致。M03 PRICE 承接精确价格用途、当前性/尾部、BNB三用途及最终门复核。P03/P04 原责任保持，禁止提前完成验收或增加运行中配置功能。正式迁移时统一替换固定基线链接、核跨文件数据/接口/验收，旧正文和原 PENDING 此批不修改。
+M04 已统一需求/工作、固定截取、cancelWork 和实际证据品种/消费scope 合同；[SOURCE][source] 主定义获取、[PRICE][price] 主定义价格及共同门内发布/复核。P03/P04 原责任保持；正式迁移才统一正式文档入口/外部锚点。旧正文及 PENDING 不改。
 
 [返回功能目录](#functions) · [CHART](CHART.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
@@ -437,8 +438,8 @@ M02 SOURCE 须承接登记/取消/明确重试/释放、共享工作及预算、
 [resources]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#resources
 [http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
 [quality]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/MARKET.md#quality
-[source]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/MARKET.md#sources
-[price]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/MARKET.md#prices
+[source]: SOURCE.md#mk-11
+[price]: PRICE.md#price-api
 [history]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#history
 [r06]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r06
 [r07]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r07

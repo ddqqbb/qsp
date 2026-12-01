@@ -1,6 +1,6 @@
 # Market / PRICE — 当前价格、执行报价与估值证据
 
-> M03 功能级重编稿 · 未开发、未独立审核/验收。基线：`3b53dd3c451f6d9c1a897ec5a154af22e281d34e`；正式设计素材：`201a8e8773e10e83506f9b994025412e6e71b888`。继承 P01、R05/R06/R09/R10、固定批准 V3 及 B-03 原价格政策。本稿不改变产品决议。
+> M04 收口稿 · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
 
 <a id="functions"></a>
 ## 功能目录
@@ -35,20 +35,20 @@ interface MarketPriceApi {
 <a id="price-dto"></a>
 | 对象 | 字段 / 约束 |
 | --- | --- |
-| PriceRequest | symbol:Symbol（**证据品种**）, purpose:PricePurpose, kind:TRADE/BEST_ASK/BEST_BID, target:TimeInterval, knownThrough:TimeUs, policyRevision:Revision, demandId?, ownerContext（准确消费者/适用RunScope及其固定symbol）, factRef?（历史fee/flow必有）, cutoff?（LIVE实际截取）, fixedEvidence?（已有owner保存的实际证据）。 |
-| PriceEvidenceDemand | 原 demandId/requestId、symbol、purpose/kind、ownerContext、原事实身份及目标可能区间、实际来源政策/修订、有限获取范围/预算；历史按MK-21推导范围，当前仅实际必要流或明确有限准备。普通复用实际允许的已证工作；原事实补证不要求先造运行或数据集。 |
-| PriceResult | availability:InputAvailability, evidence:PriceEvidence?, priceHead:PriceHead?, diagnosticValue?:Decimal；复用 [INPUT](INPUT.md#availability) 状态。缺价≠0；诊断旧值不能用于执行；可能有价而业务先后不明，见MK-21。 |
-| PriceEvidence | evidenceId, symbol, unit, purpose, kind, price:Decimal, source/capability/policyRevision, sourceIdentity, sourceValue, eventInterval:{earliest,latest,precision}, target（原事实/用途/目标）, orderProof, coverageProof, receivedAt?, acceptedAt?, epochSeq?, cutoff?, ageUpperUs?, validUntil?（可证时）, valueStatus, reason?, sourceRevision?；实际值/证据不可变。 |
-| PriceDependency | 证据symbol、purpose/kind、policyRevision、准确适用ownerContext及必要 evidenceId / 原事实/目标范围、原所核priceRevision/qualityRevision；历史需关联原依据及其实际影响范围，不能只用symbol查最新价。 |
-| PriceHead | symbol/purpose/kind、priceRevision、qualityRevision、currentEvidenceRef?（实际可用内容/可靠引用）、reason?、applicableTimePolicy、必要实际接纳边界及失效/更正范围。当前行情头可共享实际内容，历史依赖不能拿当前头替代原证据。 |
+| PriceRequest | symbol:Symbol（**证据品种**）, purpose:PricePurpose, kind:TRADE/BEST_ASK/BEST_BID, target:TimeInterval, knownThrough:TimeUs, policyRevision:Revision, demandId?, ownerContext:ConsumerContext（见SOURCE）, factRef?（历史fee/flow必有）, cutoff:LiveCutoff?（LIVE初次可空、复用同轮须完整）, fixedEvidence?（有证 HistoryInput 或原实际 PriceEvidence；由实际owner提供，核准确用途、原固定内容、目标及质量）。 |
+| PriceEvidenceDemand | demandId:Id, requestId:Id, symbol, purpose:PricePurpose, kind, ownerContext:ConsumerContext, factRef?（历史必有）, target:TimeInterval, sourcePolicy, policyRevision, range?, resourceBudget；历史按MK-21推导范围，当前仅实际必要流或明确有限准备。普通复用实际允许的已证工作；原事实补证不要求先造运行或数据集。 |
+| PriceResult | availability:InputAvailability, evidence:PriceEvidence?, priceHead:PriceHead?, dependency:PriceDependency?（依赖当前头的正式可用值必有；纯固定历史依据沿原固定内容/质量合同）, cutoff:LiveCutoff?（LIVE实际截取，与evidence.cutoff一致）, diagnosticValue?:Decimal；复用 [INPUT](INPUT.md#availability) 状态。缺价≠0；诊断旧值不能用于执行；可能有价而业务先后不明，见MK-21。 |
+| PriceEvidence | evidenceId, symbol, unit, purpose, kind, price:Decimal, source/capability/policyRevision, sourceIdentity, sourceValue, eventInterval:{earliest,latest,precision}, ownerContext, factRef?, target:TimeInterval, orderProof, coverageProof, receivedAt?, acceptedAt?, epochSeq?, cutoff?, ageUpperUs?, validUntil?（可证时）, valueStatus, reason?, sourceRevision?；实际值/证据不可变。 |
+| PriceDependency | symbol（证据品种）, purpose, kind, policyRevision, ownerContext:ConsumerContext, evidenceId, factRef?, target:TimeInterval, affectedRange（实际最近性/尾部及其他必要覆盖）, priceRevision, qualityRevision；绑定本次实际证据及其头，历史不得只查symbol最新价。 |
+| PriceHead | symbol, purpose, kind, policyRevision, priceRevision, qualityRevision, currentEvidenceRef?（适用原头的实际内容/可靠引用）, availability:InputAvailability, applicableTimePolicy（足以精确复核年龄/有效期的实际原时点、区间/时钟及版本依据）, actualCutoff?, affectedRange, reason?。与所查依赖身份一致；当前内容可共享，历史按原证据/目标及适用质量头，不能换当前价。 |
 
 PricePurpose：CURRENT_TRADE、EXECUTION_ASK、EXECUTION_BID、SIMULATION_REFERENCE、PUBLIC_BNB_CURRENT、REAL_BNB_EXIT_FEE_CURRENT、REAL_BNB_FEE_HISTORY、REAL_BNB_FLOW_HISTORY 及实际其他估值用途（明确政策及原目标，不用任意字符串绕验证）。CURRENT_TRADE、SIMULATION_REFERENCE 与BNB四个用途均配TRADE；EXECUTION_ASK/BID 只配BEST_ASK/BEST_BID。错配直接拒绝，不自动降级到另一用途。历史原事实身份含原owner提供的准确资产/数量事实归属、原业务时点、来源及修订；Market 不从余额推断时点、不读取私表。target 必须是该用途实际估值/观察/原事实目标，不允许调用者以伪造旧时点规避当前价到期。LIVE 无可证真实截取不得声称已知；HISTORY 补证必须在实际本次证据获取/核验截止内使用合法内容。
 
-正常策略行情证据symbol与运行symbol一致；公共 BNB/其他必要估值是明确的依赖资产取价，证据品种可为 BNBUSDT 等而消费运行仍为其准确交易对。必须分开核原需求/来源品种与消费scope（公共估值无运行scope）；禁止借此允许跨币种策略、订单或资金使用。沿 [INPUT 需求身份](INPUT.md#mk-16)、[SOURCE 需求](SOURCE.md#mk-10) 表达，M04统一字段口径，不新增公共运行身份或单独BNB缓存模块。
+统一 [SOURCE 需求身份](SOURCE.md#demand-contract)：PriceRequest/PriceEvidenceDemand/PriceDependency 的 symbol 是实际证据品种，ownerContext=ConsumerContext 含消费scope及固定 consumerSymbol；有 demandId 时须核准确 DemandKey 的原消费者/用途/证据品种。公共BNB/其他必要估值是原明确用途例外，不能借此跨币种策略/订单/资金；独立公共估值或原事实补证不造运行。无已有需求时只读已有合法证据，仍核原实际用途及事实归属，不建立新需求。
 
-LIVE 截取沿 [INPUT freeze](INPUT.md#freeze)：固定实际 evaluationAt/knownThrough、capturedAt、inputEpoch/acceptedSeq；源事件、实际接收/核验发布、内容截止独立；数据须在真实截取前已知，不能把后来到达的同时间数据带回旧观察。HISTORY 区别原目标发生时刻与后来获取/核验证据时刻，允许合法补证历史价值，不冒称当时已知。固定历史模拟输入沿 INPUT 的 HistoryInput，不虚造真实接收序。
+LIVE 截取复用 [INPUT LiveCutoff](INPUT.md#input-api)：首次合法 readPrice 或 freeze 固定并返回一个实际截取；同轮后续读取须核同一完整边界及该时点实际内容/质量修订，不能拿后来当前头当当时头。源事件、实际接收/核验发布、内容截止独立，后到同时间数据不带回旧观察。HISTORY 区别原目标发生时刻与后来获取/核验证据时刻，允许合法补证历史价值，不冒称当时已知。固定历史模拟输入沿 INPUT 的 HistoryInput 或由owner交付的准确原固定细根及证明，不反向访问Backtest文件/私表、不虚造真实接收序。
 
-preparePriceEvidence 对接 [SOURCE MK-11](SOURCE.md#mk-11) 及 [PrepareView](CHART.md#prepare-view)，实际原工作身份、requested/covered/gaps、state、reason/notBefore 复用；需要取消/释放或明确重试沿原需求/工作能力。若某个价格目标需要同时间桶或邻近后继证明，实际半开请求/页链须保存其准确包含边界，不将一般 K 线网格当成交分页规则。COMPLETE 仅说明本次实际证据准备所需范围达到条件，不表示估值、交易或经济应用成功；读时仍核目标和最新适用性。
+preparePriceEvidence 以原 demandId 明确登记/复用对应 TRADE/QUOTE 需求（准确 use、ownerContext、目标/事实及政策），再由 [SOURCE 工作合同](SOURCE.md#work-contract) 准备，返回同一 PrepareView（Java含准确 demand:DemandKey）。同原键固定原目标，异内容拒；取消/重试/释放沿原工作入口。readPrice 按原 demandId/ownerContext/目标读取本次已固定且仍可证的候选，或复核调用方交付的原实际证据；不能用别的准备结果充原目标。已返回实际不可变 PriceEvidence 可由原owner独立可靠保存；release(demand) 封新工作并释放不再需的临时价格依据，不删除消费者实际保存值。明确历史重试仍固定原事实、目标、政策和实际所需证明范围，不修改原工作参数；若某个价格目标需要同时间桶或邻近后继证明，实际半开请求/页链须保存其准确包含边界，不将一般 K 线网格当成交分页规则。COMPLETE 仅说明本次准备所需证据范围达到条件（可有完整覆盖而没有合法成交价），不表示估值、交易或经济应用成功；读时仍核目标和最新适用性。
 
 <a id="time-proof"></a>
 ### 时间、精度与共同有效性
@@ -86,7 +86,7 @@ preparePriceEvidence 对接 [SOURCE MK-11](SOURCE.md#mk-11) 及 [PrepareView](CH
 
 1. 核准确symbol、用途、需求、原时间/精度、当前截取及 policyRevision；读取已有实际发布成交头/有证1s输入，缺证可由owner另走明确 preparePriceEvidence，查询本身不取数。
 2. 从已证明顺序及完整尾部中的真实成交取得最近合法值；来源有可信逐笔成交，或有成交的合法已知完整1s close（保实际末笔可能区间）。后续有证真实成交可作新依据；不能仅凭15m旧close、形成根close、bookTicker或未证次序推断末笔成交。
-3. 若使用完整1s，事件区间为该秒内实际可能发生范围，末笔不必发生在闭时；最坏年龄按该秒openAt及实际不确定度计算。Kline eventAt/closedTime/receivedAt不作精确末笔时间。实时还核适用1s流及尾部至本次实际截取的连续性。零成交只有 INPUT 已证明完成/四量额/笔数及承接关系时才是有效覆盖，不产生新真实成交；缺行不是零成交。
+3. 若使用完整1s，事件区间为该秒内实际可能发生范围，末笔不必发生在闭时；最坏年龄按该秒openAt及实际不确定度计算。Kline eventAt/closedTime/receivedAt不作精确末笔时间。实时还核适用1s流及尾部至本次实际截取的连续性。零成交沿 [INPUT](INPUT.md#zero-trade)：完成、四量额/笔数及实际来源语义证明零成交即可保已证覆盖，不要求承接价关系；关系缺证只限制价格，不能制造新真实成交。缺行不是零成交。
 4. 按 current-price-r01 先核非未来、实际可知和来源质量，再核年龄上界<3000000μs。无足够细成交证据 CURRENT_PRICE_UNPROVEN，达到边界 STALE_PRICE。低流动性交易对不放宽时效；合法历史信号/独立已证字段仍可用。
 5. 返回 PriceEvidence、实际当前头、证据年龄及原因。重复成交/heartbeat、读缓存、重连或页面刷新不刷新真实成交时点；无新消息亦会自然过期。最终执行/经济使用时由原owner按 MK-22 重核适用头和到期，不把原观察价当发送资格。
 
@@ -102,7 +102,7 @@ readCurrentTrade(request, actualFixedEvidence):
     return immutable actual evidence + applicable head
 ```
 
-图表顶部可显示已有15m合法最后价、承接或诊断值并标实际语义及时间（MK-07 PriceDisplay），不新增无关成交/盘口需求，不把显示价当正式可用成交。Strategy 的正式评估默认15秒可配置，不随此接口、逐秒消息或图表更新新增正式轮。R05 用合法当前真实成交 R 判断止损，不能用high/low/后补历史补触发；H/止损的推进、冻结及保留由 Strategy 负责。
+图表 [PriceDisplay](SOURCE.md#price-display) 是展示投影，不是正式 PriceEvidence。Strategy 的正式评估默认15秒可配置，不随此接口、逐秒消息或图表更新新增正式轮。R05 用合法当前真实成交 R 判断止损，不能用high/low/后补历史补触发；H/止损的推进、冻结及保留由 Strategy 负责。
 
 ### SIMULATION_REFERENCE
 
@@ -253,7 +253,7 @@ selectHistorical(target, provedTradeRange):
            + complete actual candidate set and coverage/order proof
 ```
 
-若完整范围内有候选但超龄，返回 HISTORICAL_PRICE_TOO_OLD；如果某个可能分支超龄/无前序而另一个有合格值，不能选有利分支。年龄仍按最坏时距及可靠不确定度核验；不以可行顺序排除无证分支来缩年龄。VALUE_UNIQUE_ORDER_UNPROVEN 表示**仅价格值**可用（availability 对价用途可AVAILABLE，valueStatus明示顺序未证），不是唯一成交身份、精确成交时间或流/费经济顺序已证。PriceEvidence.sourceIdentity/sourceValue 在此情形保存完整实际候选集合/其可靠实际引用，不强造唯一tradeId。仍需准确顺序的消费者继续受限（B-05，原流前E/U/v独立核）。不得平均、取最大/最小值或按收到先后选择。
+若完整范围内有候选但超龄，返回 HISTORICAL_PRICE_TOO_OLD；如果某个可能分支超龄/无前序而另一个有合格值，不能选有利分支。年龄仍按最坏时距及可靠不确定度核验；不以可行顺序排除无证分支来缩年龄。VALUE_UNIQUE_ORDER_UNPROVEN 表示**仅价格值**可用（availability 对价用途可AVAILABLE，valueStatus明示顺序未证），不是唯一成交身份、精确成交时间或流/费经济顺序已证。PriceEvidence.sourceIdentity/sourceValue 在此情形保存完整实际候选集合/其可靠实际引用；eventInterval 仅为各可能区间的有证外包络，保各候选原区间/精度及最坏年龄证明，不强造唯一tradeId或精确成交时点。仍需准确顺序的消费者继续受限（B-05，原流前E/U/v独立核）。不得平均、取最大/最小值或按收到先后选择。
 
 | 证据情形（合成） | 结果 |
 | --- | --- |
@@ -312,12 +312,12 @@ Market 仅临时持有实际需求、固定价格/候选及必要质量头，复
 | 历史可靠更正 | 准确原成交/内容及旧新值、实际有证源修订、覆盖/影响范围。先限制实际依赖旧修订的结论，保原值及原已发生事实；新值按 MK-21 原目标重新核，不能改写已固定旧依据或只凭政策版本重估。 |
 | 恢复 | 新合格价/覆盖/时钟及来源控制可证后才解除对应价格/质量限制；不解除其他风险锁存、未知责任、资金/账户/恢复授权或灾后禁写。 |
 
-当前头只对实际需要的品种/来源/用途维护，兼容消费者共享不可变真实内容，各自目标/政策/依赖独立。readHead 不将历史值的年龄对照当前墙钟；历史证据以原目标/历史政策判断，另核其当前适用修订及质量。历史不建一份永久Market per-fee头：持久必要冲突/更正及原范围证据在 [INPUT质量表][issue]，正式owner保存实际历史证据。实际依赖的有限在用引用/适用质量头需能在最终短操作中可靠核查；引用已淘汰、质量核查不全或适用修订不明时先在门外重核原证据/范围再固定头，门内不可证则退出受限，不读当前价替代、不建永久缓存锁。已固定实际依据与后来失效/更正分开。实际owner按原留存及保护处理依赖范围，P03 联合证明无失效空窗。
+当前头只对实际需要的品种/来源/用途维护，兼容消费者共享不可变真实内容，各自目标/政策/依赖独立。readHead 不将历史值的年龄对照当前墙钟；历史证据以原目标/历史政策判断，另核其当前适用修订及质量。在用依赖若缺少原适用头的可核证版本，readHead 返回 UNKNOWN（不隐式重建或取数）；重核实际证据的准备在门外。历史不建一份永久Market per-fee头：持久必要冲突/更正及原范围证据在 [INPUT质量表][issue]，正式owner保存实际历史证据。实际依赖的有限在用引用/适用质量头需能在最终短操作中可靠核查；引用已淘汰、质量核查不全或适用修订不明时先在门外重核原证据/范围再固定头，门内不可证则退出受限，不读当前价替代、不建永久缓存锁。已固定实际依据与后来失效/更正分开。实际owner按原留存及保护处理依赖范围，P03 联合证明无失效空窗。
 
 <a id="price-interlock"></a>
 ### 发布及最终检查
 
-沿 [SYSTEM 共同短门][coordination]，只在全程序 REAL_WRITE_INTERLOCK 内发布 Market 自有已准备不可变价格/质量头；网络、解码、来源证据核验、分页、历史证明、较大计算及批量DB均在门外。不能持下游私锁或已持后序源资源反取共同门；门内重核实际当前头/控制代次，按门→必要自有短资源顺序发布。与 [SOURCE](SOURCE.md#mk-08) 源出站封口边界一致：先禁止受限新增公开请求，释放后序锁；已证必要失效及时经共同门发布，不等待普通批量保存。失败或未知不能复用已知失效的旧正常标志，按 INPUT 的失效恢复及真实依赖保护处理。
+沿 [SYSTEM 共同短门][coordination]，影响REAL执行的必要 Market 自有不可变价格/质量头在全程序 REAL_WRITE_INTERLOCK 内发布；独立非REAL值按实际原owner适用的本地有界发布保护，不让模拟调用真实门或真实出口。网络、解码、来源证据核验、分页、历史证明、较大计算及批量DB均在门外。不能持下游私锁或已持后序源资源反取共同门；门内重核实际当前头/控制代次，按门→必要自有短资源顺序发布。与 [SOURCE](SOURCE.md#mk-08) 源出站封口边界一致：先禁止受限新增公开请求，释放后序锁；已证必要失效或控制待核产生的实际限制及时经共同门发布，不等待普通批量保存或控制保存成功。原保护未核清不得放行；旧正常更新在门内核当前实际控制/质量代次，不覆盖已生效限制。控制命令可靠结果与必要保护发布均有证才对外报完成（MK-09），不把控制保存或浏览器ACK当发布证明。失败或未知按 [INPUT 恢复](INPUT.md#storage-recovery)，不复用已知失效的旧正常标志。
 
 ```text
 prepareOutsideGate:
@@ -341,7 +341,7 @@ underExistingRealInterlockAtAcceptOrH:
 | H先合法发生 | 保留原可能已发责任，后续变化仅限制未来适用动作；不撤回H、不重领Claim或换键重发，不声称与未观察外部变化原子同步。 |
 | 仅本笔预占造成有证变化 | 原共同 ownReservationIncluded 例外由owner证明全部适用依据仍成立；不忽略新Market/费/flow变化。若复用计算须证明全部依赖及数值结论仍成立并发布新的适用依据。 |
 
-实际需要预计BNB卖费的动作，其有效当前BNB价和可靠费用依据都进入适用依赖。R05 固定S/有效触发的H01/H02语义保持：普通价格及原已覆盖费变化不令固定计划自动改价，不单以超过原L否定固定S；触发保留/失效由Strategy原规则，实际本次发送仍核必要支付、来源、filters、控制及其他独立保护。不能把全部历史/当前价格修订一律当作所有动作必需依赖。已可靠发送的原单普通波动、切版、短暂失效或重启不自动撤改；仅可靠经济更正确证原保护失效时沿原Trading安全撤核授权处理。
+实际需要预计BNB卖费的动作，其有效当前BNB价和可靠费用依据都进入适用依赖。R05 固定S/有效触发继续按 [MK-20](#mk-20) 及 R05 原H01/H02核，不把普通估值变化或超L等同触发失效；必要支付、来源、filters、控制及独立保护仍核。不能把全部历史/当前价格修订一律当作所有动作必需依赖。已可靠发送的原单普通波动、切版、短暂失效或重启不自动撤改；仅可靠经济更正确证原保护失效时沿原Trading安全撤核授权处理。
 
 <a id="price-recovery"></a>
 ### 异常与留存
@@ -349,7 +349,7 @@ underExistingRealInterlockAtAcceptOrH:
 | 问题 | 处理 |
 | --- | --- |
 | 普通存储故障 | 独立可信内存仍可观察，正式依据另由实际owner可靠保存；存储失败不单独全局禁止。 |
-| 质量/更正保存失败或未知 | 已发现失效先隔离，按原根/修订及实际质量证据查核，旧正常行不能恢复资格。异常退出后保守限制可能范围并按实际需求重核；无法证实只作明确未核观察（INPUT MK-15）。 |
+| 质量/更正保存失败或未知 | 沿 [INPUT MK-15](INPUT.md#storage-recovery) 隔离及原修订核查；旧正常行不能恢复资格，异常重启重核实际可能范围。 |
 | 正式经济/价格依据保存未知 | 不把SSE/通知、Market返回或旧快照当经济应用成功；沿实际owner原事实/应用/回执、未知及N2/N3合同保未清影响；不重复扣费或改写真实事实。 |
 | 进程恢复 | 恢复实际需求、来源控制及可信当前证据；原真实订单、Fill/fee等由其owner继续可靠处理，不补旧正式轮、停机H/止损或离线模拟成交。保独立本人恢复门、灾后禁写及正式证据。 |
 
@@ -384,7 +384,7 @@ Market保存范围限既有必要质量/更正依据；正式价格值随实际�
 
 D 类继续开放：B-03 P0 CONTRACT_OPEN 的实际公开端点/时间单位/精度、真实最近性、同桶顺序/等价候选及分页能力；独立必需盘口报价适用时效/覆盖政策（没有已验证通用秒数，不套成交年龄），其他资产按实际必要估值能力；真实时钟/到期、短门并发、可靠更正/失效保存与崩溃重核、正式经济/流锚闭包及全程序资源性能。B-01～04 P0、B-05重要异常、N1/N2/N3、R06全部技术待验、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02 与全部原V/X/NOTE/B/N继续保留（[原待验][notes]、[工程验证][verify]）。不得以本稿、算例或公开字段说明冒称工程/真实账户验证完成；所有用例 NOT_EXECUTED。
 
-M04 Market整体收口：核四文件22功能、9 HTTP及真实Java合同，统一 cancelWork、PriceEvidence与实际需求的证据品种/消费scope字段、共享状态/PriceHead和固定内容接口，消除已完成文件间重复或旧基线链接；原材料及正式DATABASE/DEVELOPMENT责任、原用例、P03/P04 owner依赖及全部技术待验不丢。只在另获授权后编制模块README及定向收口，不启动Strategy/P03/Codex或正式迁移。此稿保留CHART/INPUT/SOURCE原文不动。
+M04 已统一 ConsumerContext、LiveCutoff、需求/工作及价格头依赖合同，明确零成交覆盖与承接价独立；[Market README](README.md#verification) 汇总跨文件核查。原验收、DATABASE/DEVELOPMENT及P03/P04责任不丢，正式迁移仍另获授权；不启动Strategy/P03/Codex。
 
 [返回功能目录](#functions) · [CHART](CHART.md#functions) · [INPUT](INPUT.md#functions) · [SOURCE](SOURCE.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
