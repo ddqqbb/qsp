@@ -124,7 +124,7 @@ INPUT 先于 SOURCE：行情身份、质量、存储是来源处理及价格证�
 
 | 批次 | 文件 | 功能范围 |
 | --- | --- | --- |
-| S01 | CONFIG.md | ST-01～10：列表、详情、创建、保存、删除预览/确认、组件定义、原操作结果、复制、并排比较；统一配置合法性及已确认 IND/SIG 组件描述与标识。 |
+| S01 | [CONFIG.md](_draft/strategy/CONFIG.md) | ST-01～10 已完成临时编制、自检；8个HTTP入口、35项验收用例、统一配置及 IND/SIG 注册描述。 |
 | S02 | APPLICATION.md | ST-11～17：当前应用、预览、确认改绑、快照列表/详情、固定配置复制、固定源配置。 |
 | S03 | CONTROL.md | ST-18～24：运行/份额状态、暂停、恢复预览/确认、买卖开关、运行原操作。 |
 | S04 | BUY.md | ST-25～37：IND-01 EMA、IND-02 SMA、SIG-01 双均线多头、SIG-02 前收盘价比较、SIG-03 主动买入成交额占比、两层组合、冷却、K线间隔、当前桶次数、滚动次数、最小价差、附近数量、完整买入判断；继承原算法及验收。 |
@@ -184,16 +184,16 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。最近 M04 收口提交为 `a6c998bb3cf153fbe831e8bb33e6f03174028d43`；信号命名确认提交为 `332229a9848670d443a88d6740e5d5afc5c0c4b0`，本次指标命名确认同步以该提交为父基线。 |
+| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。最近 M04 收口提交为 `a6c998bb3cf153fbe831e8bb33e6f03174028d43`；指标与信号命名最终确认提交为 `eac0f34a763c8aab607a249aaa88f871f7f1ec44`；本次 S01 同步以该提交为父基线。 |
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 原正式稿已提交、尚未独立审核/Human 验收；按接口驱动重编，仅作迁移素材，实质保护不废弃，不启动 RW01 独立审核。 |
 | 最新 Human 确认 | 精简优化版 CHART.md 为组织样版；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作、WORKFLOW + _draft + 分批同步。界面驱动版不采用。指标与买入信号分别采用固定 IND/SIG 编号、中文名称、稳定技术标识及独立算法版本，共用原轻量注册描述，见本节组件命名确认。 |
-| 本次授权及完成范围 | M04 已完成临时收口；本次仅同步 Human 确认的指标命名细化，统一 WORKFLOW 中 IND/SIG 命名合同及 S01 CONFIG、S04 BUY 编制要求，DOCS_ONLY。不改 Market 收口稿、PENDING 或原正式设计，不启动 S01 实际编制、正式迁移、Codex、P03、代码开发或工程/真实账户执行。 |
-| 当前停点 | **M04 临时编制收口完成，自检 PASS_WITH_NOTES；等待后续授权，非独立审核、非 Human 验收、非 P02 完成。** |
-| 下一步 | **S01 CONFIG.md 编制前核查及 ST-01～10 功能编制，尚未启动，等待 Human 明确授权。** |
+| 本次授权及完成范围 | S01 编制前核查，继承 IND/SIG 命名、组件描述与算法版本规则，完成 ST-01～10、统一配置校验、策略库及组件注册、自检；仅 DOCS_ONLY 同步 `_draft/strategy/CONFIG.md` 和本文件并回读。无新增需 Human 确认的 A/B 阻断项。保护 Market 收口稿、PENDING、原正式设计及其他分支；不启动 S02、正式迁移、Codex、P03、代码开发或工程/真实账户执行。 |
+| 当前停点 | **Market M04 已收口；Strategy S01 临时编制、自检 PASS_WITH_NOTES，尚未独立审核、Human 验收或正式迁移。** |
+| 下一步 | **S02 APPLICATION.md 编制前核查及 ST-11～17 七项功能，尚未启动，等待 Human 明确授权。** |
 
-### 已有临时成果（M04 最新稿）
+### 已有临时成果（Market M04、Strategy S01）
 
 | 文件 | 功能 / 用例 | Git Blob（本次稿） |
 | --- | --- | --- |
@@ -202,7 +202,8 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | [SOURCE.md](_draft/market/SOURCE.md) | MK-07～12 / 27 | `04016fbbfd1cf1a5eb6c0d08d34229e00b5c7a73` |
 | [INPUT.md](_draft/market/INPUT.md) | MK-13～17 / 25 | `bfadd7210e0c995eccecb37055578109f5b5074c` |
 | [PRICE.md](_draft/market/PRICE.md) | MK-18～22 / 27 | `ce0f1c85d615dc2e11a4bfda2a5fb566a43b5536` |
-| Strategy 八功能文件及 README | 尚未编制 | — |
+| [CONFIG.md](_draft/strategy/CONFIG.md) | ST-01～10 / 35（569行、64,011字节，S01自检完成） | `6aecbbca2507763448337dbb68ed565a673495c1` |
+| Strategy 其余七功能文件及 README | 尚未编制 | — |
 
 CHART 原选定样版仍可从 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`（原 SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`）追溯；M04 已获授权定向调整其接口、链接及状态说明，不改变选定组织方式。四份功能稿的103项原用例行逐字保留，全部 NOT_EXECUTED。原 RW01 Market 验收实际详细表27行（输入7、来源7、存储3、价格6、图表4；标题原21项及后加夹具），见 [联合映射](_draft/market/README.md#verification)。旧正式素材链接保持可追溯，临时稿间改用实际相对链接。
 
@@ -234,7 +235,7 @@ HUMAN_CONFIRMED / 待正式落实。指标及信号命名均已确认，作为 R
 - 原轻量内部注册维护 code/componentId 一一对应，完整编号（含 IND/SIG 前缀）唯一，所有同一组件算法版本共享固定编号；(componentId,algorithmVersion) 唯一查找实际实现，冲突拒绝。IND 对应 kind=INDICATOR，SIG 对应 kind=SIGNAL。两类共用原 ComponentDescriptor，包含 code、kind、componentId、displayName、algorithmVersion 及原参数描述、输入能力、兼容性等必要字段。指标仍须表达实际参数、输入/依赖、具名输出（允许单值/多值）、必要初始化/前态/递推及验收；不为未来未确认指标预先设计算法或通用表单平台。中文 displayName 是展示名称，可作不改变算法含义的说明优化；不另建名称身份。界面可显示“SIG-01 · 双均线多头”，在信号内部指标选择中显示“IND-01 · EMA”“IND-02 · SMA”；指标参数继续嵌入信号实例，不新增独立指标管理页或全局可变指标配置。用户自定义完整策略名称及 R08 同symbol唯一规则不变。
 - 业务配置及固定快照仍使用 componentId+algorithmVersion 和独立 itemId、参数、位置、启用、权重等原必要依据；不将 code/displayName 再作为重复业务主键或可编辑参数，不新增编号表/配置平台/插件平台。指标及信号实质算法变更用新算法版本，新增不同业务含义组件才分配新组件标识及其类别编号；禁止静默升级旧快照，沿 R04 原兼容规则。不得仅为 V4 未开发的旧试编编号建立运行时兼容别名或迁移平台；若实际发现既有数据兼容责任，先核证据并按 R04 处理。
 - IND-01/02 继续使用原 EMA/SMA 公式、周期及价格字段参数、合法连续样本、种子、形成值临时计算、完成态仅推进一次、精度 decimal-r01、缺根/冲突保护及原独立状态身份；不因新增展示编号而改变算法版本、状态格式或合法起点，不增加额外预热。指标纯计算不自行取数、提交状态或交易，仍由 Strategy 统一固定输入及可靠提交。
-- S01 CONFIG 落实 IND/SIG 注册与描述、信号新 componentId/algorithmVersion、原 EMA/SMA 技术标识/版本及配置校验（原 MAConfig.kind=EMA/SMA 语义保持，具体 DTO 组织按 C 类统一）；S04 BUY 落实 IND-01/02、SIG-01～03 原公式、参数、输入/输出、状态、精度、版本及验收映射。后续各功能及验收一致使用已确认标识，编号和描述不作为重复业务主键。原 MARKET/STRATEGY、PENDING、SYSTEM/DATABASE/DEVELOPMENT 和 Market 收口稿中的旧编号在获准 P02 正式迁移时按准确映射统一；严禁按数字相同直接替换（旧 S03 对应 SIG-02，而非 SIG-03）。旧编号只用于追溯原材料，原 V3 和历史批准记录不重写。现阶段不新增 RSI/MACD 或其他组件。
+- [S01 CONFIG](_draft/strategy/CONFIG.md#component-registry) 已落实 IND/SIG 注册与描述、信号新 componentId/algorithmVersion、原 EMA/SMA 技术标识/版本及配置校验（保 MAConfig.kind=EMA/SMA）；S04 BUY 仍须落实 IND-01/02、SIG-01～03 原公式、参数、输入/输出、状态、精度、版本及验收映射。后续各功能及验收一致使用已确认标识，编号和描述不作为重复业务主键。原 MARKET/STRATEGY、PENDING、SYSTEM/DATABASE/DEVELOPMENT 和 Market 收口稿中的旧编号在获准 P02 正式迁移时按准确映射统一；严禁按数字相同直接替换（旧 S03 对应 SIG-02，而非 SIG-03）。旧编号只用于追溯原材料，原 V3 和历史批准记录不重写。现阶段不新增 RSI/MACD 或其他组件。
 - 验收须覆盖 IND/SIG 各自编号顺延、完整 code 与 kind/componentId 映射唯一、同组件多版本共享编号、重复注册拒绝、同版本快照完整、展示编号/名称不影响算法、EMA/SMA 原精确值/种子/形成及完成态、缺数保护、旧版不兼容明确提示、后续新组件不改既有算法及原真实执行合同。全部实际技术待验保留，未执行工程测试。
 
 ### 当前待确定事项与保留责任
@@ -247,9 +248,17 @@ HUMAN_CONFIRMED / 待正式落实。指标及信号命名均已确认，作为 R
 | Market D 类 | R06 全部技术待验、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 P0 CONTRACT_OPEN；真实端点能力/单位/精度/分页/覆盖、最近性/同时间证明；独立真实盘口时效及连续性政策未证，不套成交3秒，不用K线替代。源控制、限额、回执/保护发布并发、未知提交/崩溃恢复、连接封闭、固定引用寿命、全程序资源与性能、备份均待实际工程证据。保留原全部 B/N、V/X、NOTE、B-05 等责任。 |
 | 验收 | 本批仅内容与结构自检，未执行Java、PostgreSQL、真实Binance能力、Mermaid渲染或故障测试；未独立审核、未Human验收。 |
 
-### S01 下一批核查重点（未启动）
+### S01 自检结论及保留责任
 
-按实际 HEAD 读 WORKFLOW、[Market README](_draft/market/README.md) 及原 [STRATEGY.md](modules/STRATEGY.md)，按实际相关条款核 R02/R04/R08/R10、SYSTEM/DB/DEVELOPMENT、固定V3及已批准共同合同。按精简CHART样版和功能闭环，核 ST-01～10、策略库及配置管理、统一校验/组件定义、同symbol名称与复制、原配置删除及影响预览、原操作结果；必须继承本节已确认的 IND/SIG 独立编号、统一 ComponentDescriptor、现有五个组件映射和 R04 原算法/版本兼容规则；S01 完成注册/描述/配置合同，S04 保留原指标及信号算法、状态、精度与验收，不再要求 Human 重选名称；实际问题按 A/B/C/D 分级，必要A/B先提交Human。仅获明确授权后编制 `_draft/strategy/CONFIG.md` 与本文件，自检同步；不自行启动S02、正式迁移、Codex、P03，不改 Market 原收口稿或正式设计。
+[CONFIG](_draft/strategy/CONFIG.md#functions) 完成十项功能、八个HTTP入口（GET configs/详情/components/operations；POST create/save/delete-preview/delete），复制及并排比较复用原详情/创建，不设独立 copy/compare/validate HTTP。统一 [StrategyConfig](_draft/strategy/CONFIG.md#strategy-config)、[配置合法性](_draft/strategy/CONFIG.md#validation)、[组件注册](_draft/strategy/CONFIG.md#component-registry) 与 [StrategyConfigApi](_draft/strategy/CONFIG.md#config-api)。四个公开 Java 方法保留 readConfig、validate、fixSavedConfig、descriptors；fixSavedConfig 实际确认事务由 S02/ST-17 承接，不将预览当已固定。
+
+C 类细化：名称先拒原多行再按准确Unicode White_Space trim、码点计数/ASCII折叠；同symbol原子唯一；源/固定配置版本对按实际组件+算法版本集合保存，不用单值map覆盖旧版本。ConfigWriteResult 保原可靠结果及准确ID/修订，旧详情不可取时显式原因，不建永久历史源版本库；实际引用/快照计数按原关系与真实证据，未知不报0、不新增引用平台。保存完整合法配置、元数据实际变更推进源修订、同值NO_CHANGE；不自动生成应用快照或改变运行。活动/未知引用不独立禁删，保一次影响预览确认、源/原操作排他与同事务回执、准确旧路径封闭；不反向访问其他owner私表。关闭止损可不含阈值或保留原已填合法阈值，始终不生成计划；非活动组不参加活动权重/非空限制但结构、实际参数及组件版本仍校验；FIXED 只含 T，TRAILING 及六机会原规则保持。上述均不新增产品决议/R11、数据库表或运行授权。只要配置合法，不以行情/资金/账户不就绪拒存。
+
+静态自检 PASS_WITH_NOTES：[验收映射](_draft/strategy/CONFIG.md#verification) 覆盖 RW01 实际4条策略库详细场景、原组件/组合配置及相关联合验收；35项用例、30张表、27个锚点、39个不同链接、1个JSON示例结构核对通过，名称trim/ASCII/Unicode正规化差异/码点边界、精确权重、量额比例和时间换算代表性静态算例通过。全部工程用例 NOT_EXECUTED；真实Unicode/SQL、PostgreSQL唯一与原操作/源固定竞争、删除及未知提交、原回执留存和迟到路径封闭、跨owner真实引用/未知、组件版本/精度、前端及实际资源仍待工程验证。R02/R04/R05/R08/R09/R10全部适用待验、R08 NOTE-01～04、R09 NOTE-04、F05-N07/N08、P02-PRE-N01/N04/N06及原B/N/V/X/NOTE全部保留。
+
+### S02 下一批核查重点（未启动）
+
+按实际 HEAD 读 WORKFLOW、[CONFIG](_draft/strategy/CONFIG.md)、[Market README](_draft/market/README.md)、原 [STRATEGY.md 快照合同](modules/STRATEGY.md#snapshots)、[R02](05-PENDING.md#r02)、[R03](05-PENDING.md#r03)、[R08](05-PENDING.md#r08)、R01/R04/R05/R07/R09/R10、[SYSTEM源与应用顺序](02-SYSTEM.md#source-application-order)、[DATABASE快照表](03-DATABASE.md#table-strategy-snapshot)、[原应用验收](04-DEVELOPMENT.md#verify-strategy-application)及适用固定批准V3。编制 ST-11～17：当前应用、应用影响预览、确认应用/旧份额改绑、按源/运行快照列表及详情、固定配置复制、fixSavedConfig 同事务固定实际源。继承 CONFIG 的真实身份、完整配置、IND/SIG/算法版本对、旧版本不兼容、源修改/删除与固定创建同源排他。重点核暂停及无活动正式轮、应用新快照/无变化/仅改绑/X→Y→X、原买入快照终身固定、当前卖出绑定、旧订单/迟到成交/未知责任、H兼容状态及原操作回执。仅名称/说明变更产生新源revision，但是否构成新的实际应用效果仍须按 R08 原快照与应用语义核清；确需A/B取舍才提交Human，不由S01提前决定。P03完整经济及H转换证明、P04固定任务/模拟及清理责任保持。按 A/B/C/D 分级；无阻断才完成独立功能闭环及自检。仅获明确授权后同步 `_draft/strategy/APPLICATION.md` 与本文件，不回写 CONFIG 或 Market，接口衔接NOTE留 S09 或另行授权处理；不启动 S03、正式迁移、Codex 或 P03。
 
 <p>&nbsp;</p>
 
