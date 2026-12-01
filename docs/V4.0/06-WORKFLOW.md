@@ -113,7 +113,7 @@ A/B 项只暂停实际依赖未决选择的功能；独立部分继续编制。�
 | 批次 | 文件 | 功能范围 |
 | --- | --- | --- |
 | 参考 | [CHART.md](_draft/market/CHART.md) | MK-01 图表查询；02 历史准备/重试；03 准备进度；04 取消本次获取；05 释放需求；06 SSE。 |
-| M01（下一批） | INPUT.md | MK-13 行情归一/校验；14 去重/1s 聚合；15 15m 完成根持久化/缓存；16 固定正式输入；17 Backtest 独立数据集获取。 |
+| M01 | [INPUT.md](_draft/market/INPUT.md) | MK-13 行情归一/校验；14 去重/1s 聚合；15 15m 完成根持久化/缓存；16 固定正式输入；17 Backtest 独立数据集获取。 |
 | M02 | SOURCE.md | MK-07 行情状态；08 来源暂停/恢复；09 原来源操作结果；10 按需订阅/释放；11 有限历史获取；12 限流、重连与恢复。 |
 | M03 | PRICE.md | MK-18 当前真实成交价；19 执行买卖报价；20 公共 BNB 当前估值及预计费；21 BNB 历史费及适用外部流；22 价格失效/可靠更正。 |
 | M04 | README.md 及 Market 整体收口 | 模块功能接口目录、四文件依赖、数据表引用、完整性及验收核查；有实际新依赖后调整 CHART 连接，不再整体重写参考样版。 |
@@ -184,23 +184,24 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01。它是本轮新增工作文件的父基线，不是之后永远不变的远端 HEAD；新会话须读取实际 HEAD。 |
+| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01。这是正式设计重编的固定素材基线，不是当前远端 HEAD；新会话须读取实际 HEAD。本次 M01 同步的父提交为 `de3a2f7ee9c051ad3e567a36e07fd18842c25577`。 |
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED，保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验。 |
 | P02-RW01 | 原正式稿已提交、尚未独立审核/Human 验收；因阅读与组织方式需接口驱动重编，作为迁移素材，实质保护不废弃。不启动 RW01 的独立审核。 |
 | 最新 Human 确认 | 采用精简优化版 CHART.md；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作与分批方式；取消反复 ZIP 交接，建立 WORKFLOW + _draft + 分批同步机制。界面驱动版不采用。 |
-| 本次授权 | 仅 DOCS_ONLY 新增本文件和选定 `_draft/market/CHART.md`，核对实际远端、单次提交及回读；不改任何现有文件，不启动 INPUT.md、Codex 或 P03，不编码/迁移/删业务数据/操作真实账户。 |
-| 下一步 | **M01 INPUT.md 编制前核查及五项功能试编。尚未启动，等待 Human 本轮明确指令。** |
+| 本次授权及完成范围 | M01 编制前核查，按 A/B/C/D 原规则完整编制 MK-13～17、自检、仅 DOCS_ONLY 同步 `_draft/market/INPUT.md` 和本文件并回读。未发现需新增 Human 确认的 A/B 阻断项；未改变已确认产品规则。保护全部原正式设计及其他分支；不启动 M02/M03、Codex 或 P03，不编码/迁移/删业务数据/操作真实账户。 |
+| 下一步 | **M02 SOURCE.md 编制前核查及 MK-07～12 六项功能。M01 临时编制、自检完成；M02 尚未启动，等待 Human 明确授权。** |
 
 ### 已有临时成果
 
 | 文件 | 状态及内容 |
 | --- | --- |
 | [CHART.md](_draft/market/CHART.md) | 已选定精简优化版，原始 34,634 字节、427 行、MK-01～06、24 项验收用例；原 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`，SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`。按原字节同步，不改正文。 |
-| INPUT / SOURCE / PRICE / Market README | 尚未编制。 |
+| [INPUT.md](_draft/market/INPUT.md) | M01 已完成临时编制及静态自检，MK-13～17、25 项验收用例，449 行、52,909 字节，Git Blob `9e8fc1ee12ef73cfafd0f7807be8cc7c338d0aeb`。继承 RW01 原输入7项与存储3项验收场景的语义；全部用例 NOT_EXECUTED，尚未独立审核或 Human 验收。 |
+| SOURCE / PRICE / Market README | 尚未编制。 |
 | Strategy 八功能文件及 README | 尚未编制。 |
 
-CHART 页首的“待 Human 确认”和末尾“本次不改 GitHub”是原试编稿当时的状态文字；本次 Human 已明确选定其组织标准并授权将原稿同步到临时区，仍不是 P02 整体验收、正式生效或工程验证。不要因此重新询问样版选择，也不要自行改原文件。原 24 项用例均 NOT_EXECUTED。CHART 暂引固定基线真实章节，正式迁移时统一调整。
+CHART 页首的“待 Human 确认”和末尾“本次不改 GitHub”是原试编稿当时的状态文字；本次 Human 已明确选定其组织标准并授权将原稿同步到临时区，仍不是 P02 整体验收、正式生效或工程验证。不要因此重新询问样版选择，也不要自行改原文件。原 24 项用例均 NOT_EXECUTED。CHART 暂引固定基线真实章节，原稿中“INPUT 尚未试编”是当时的状态；以本节最新进度为准，不回写 CHART。正式迁移时统一调整。
 
 ### 当前待确定事项与保留责任
 
@@ -211,11 +212,13 @@ CHART 页首的“待 Human 确认”和末尾“本次不改 GitHub”是原试
 | Backtest/Shadow | 整体历史删除单独讨论、固定配置、可信恢复、共同模拟及留存由 P04 承接。 |
 | 技术待验 | 原 B-03 来源能力、真实 PostgreSQL 并发/事务、精度、崩溃恢复、全程序资源及实际性能、全部适用 V/X/NOTE/B/N 原责任保持。文档编制自检及静态示例不是实际执行证据。 |
 
-### M01 下一批核查重点
+### M01 自检结论及待承接
 
-按当前实际仓库读取 [MARKET.md](modules/MARKET.md) 的时间、质量、需求、存储、固定输入、故障章节，[R06](05-PENDING.md#r06)、R04/R10 的 F02 相关条款、[SYSTEM](02-SYSTEM.md)、[DATABASE Market 表](03-DATABASE.md#market-data)、[Market 验收](04-DEVELOPMENT.md#p02-market-verification) 与选定 CHART；必要时核对固定批准 V3。准确继承 15m/1s、半开无损 UTC 微秒、真实来源/完成证明/可知性、真实零成交、非整桶起点及无额外预热、去重/更正、30天按真实时间窗口最多2880位置、普通缓存与正式证据/独立数据集分离、用途隔离及全程序资源上界。按 A/B/C/D 审查实际待确定项，未决只影响实际依赖功能；不得把临时图表数据用于扩大正式起点或替代共同模拟合同。
+本次无新增 A/B 类产品/重要安全取舍。C 类细化见 [INPUT 自检及迁移](_draft/market/INPUT.md#verification)：统一 rootKey 语义，区分原内容身份/发布代次/持久状态，冻结与已有内容分页保持只读；补足固定历史实际分块输入，复用原 demand/work 和固定块释放能力，明确 Backtest 本次新获取与数据集可靠保存责任的区别，不新增 HTTP/长期表或反向模块依赖。精简版 CHART 原24项用例和正文不变。原始 RW01 7项输入及3项存储验收语义已逐项映射；静态核对25项用例、24张表、15个锚点、28个不同链接及代表性算例（ms/us边界、2880位置、90/120=75%），不是实际工程执行证据。源端点/单位/精度/覆盖、真实PostgreSQL并发/未知提交、崩溃后失效隔离与可靠恢复、固定内容和数据集读取、总资源及性能保持 D 类待验。R06、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 及原有全部待验、V/X/NOTE 不关闭。未新增 R11。
 
-本次不编写 M01。下一批获明确授权后，使用本标准完成 INPUT.md 五项功能、自检及获准的临时同步，再更新本节。不得从当前文件的“下一步”自动推定启动权。
+### M02 下一批核查重点
+
+按实际 HEAD 读取本文件、[CHART](_draft/market/CHART.md)、[INPUT](_draft/market/INPUT.md)、[MARKET.md](modules/MARKET.md#sources)（需求/来源/控制/恢复）、[R06](05-PENDING.md#r06)、R10/F02、[SYSTEM](02-SYSTEM.md)、[DATABASE Market 表](03-DATABASE.md#market-data)、[Market 来源验收](04-DEVELOPMENT.md#verify-market-source) 及适用固定批准 V3。完成 MK-07～12：状态合并、暂停/恢复与原操作结果、实际需求订阅/取消/释放、有限历史获取、来源限流及重连。核对共享来源真实作用域、历史实时接缝、原工作/需求身份、CHART retry 复用、MK-16/17 register/prepare/readWork/release 与固定分块释放的合同、取消/明确重试/剩余预算和新数据集确属本次新获取的边界；保留持久来源限制、冷启动、旧连接/回调封闭、429/418等待、真实错误及失效范围。不得重新定义 INPUT 已明确的内容归一、存储、固定交付及正式权限；若出现实际 A/B 冲突，只暂停依赖项并提交 Human，C 类直接设计、D 类保留待验。仅在下一批获明确授权后编制及同步 `_draft/market/SOURCE.md` 与本文件；不启动其他批次或正式迁移。
 
 <p>&nbsp;</p>
 
