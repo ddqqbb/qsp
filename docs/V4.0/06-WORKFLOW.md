@@ -125,7 +125,7 @@ INPUT 先于 SOURCE：行情身份、质量、存储是来源处理及价格证�
 | 批次 | 文件 | 功能范围 |
 | --- | --- | --- |
 | S01 | [CONFIG.md](_draft/strategy/CONFIG.md) | ST-01～10 已完成临时编制、自检；8个HTTP入口、35项验收用例、统一配置及 IND/SIG 注册描述。 |
-| S02 | APPLICATION.md | ST-11～17：当前应用、预览、确认改绑、快照列表/详情、固定配置复制、固定源配置。 |
+| S02 | [APPLICATION.md](_draft/strategy/APPLICATION.md) | 部分收口：ST-11/14/15/16/17及ST-12/13不依赖A-01的分支已编制、自检；同源同完整业务配置但源revision不同的再次应用效果待Human。5个HTTP、30项用例（2条含待确认分支）。 |
 | S03 | CONTROL.md | ST-18～24：运行/份额状态、暂停、恢复预览/确认、买卖开关、运行原操作。 |
 | S04 | BUY.md | ST-25～37：IND-01 EMA、IND-02 SMA、SIG-01 双均线多头、SIG-02 前收盘价比较、SIG-03 主动买入成交额占比、两层组合、冷却、K线间隔、当前桶次数、滚动次数、最小价差、附近数量、完整买入判断；继承原算法及验收。 |
 | S05 | TAKE-PROFIT.md | ST-38～41：FIXED、TRAILING、H 推进/冻结、兼容转换。 |
@@ -184,16 +184,16 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。最近 M04 收口提交为 `a6c998bb3cf153fbe831e8bb33e6f03174028d43`；指标与信号命名最终确认提交为 `eac0f34a763c8aab607a249aaa88f871f7f1ec44`；本次 S01 同步以该提交为父基线。 |
+| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。最近 M04 收口提交为 `a6c998bb3cf153fbe831e8bb33e6f03174028d43`；指标与信号命名最终确认提交为 `eac0f34a763c8aab607a249aaa88f871f7f1ec44`；S01 编制提交为 `f070413387b3ce150bde7c69f079f992f78092f1`；本次 S02 部分编制同步以该提交为父基线。 |
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 原正式稿已提交、尚未独立审核/Human 验收；按接口驱动重编，仅作迁移素材，实质保护不废弃，不启动 RW01 独立审核。 |
 | 最新 Human 确认 | 精简优化版 CHART.md 为组织样版；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作、WORKFLOW + _draft + 分批同步。界面驱动版不采用。指标与买入信号分别采用固定 IND/SIG 编号、中文名称、稳定技术标识及独立算法版本，共用原轻量注册描述，见本节组件命名确认。 |
-| 本次授权及完成范围 | S01 编制前核查，继承 IND/SIG 命名、组件描述与算法版本规则，完成 ST-01～10、统一配置校验、策略库及组件注册、自检；仅 DOCS_ONLY 同步 `_draft/strategy/CONFIG.md` 和本文件并回读。无新增需 Human 确认的 A/B 阻断项。保护 Market 收口稿、PENDING、原正式设计及其他分支；不启动 S02、正式迁移、Codex、P03、代码开发或工程/真实账户执行。 |
-| 当前停点 | **Market M04 已收口；Strategy S01 临时编制、自检 PASS_WITH_NOTES，尚未独立审核、Human 验收或正式迁移。** |
-| 下一步 | **S02 APPLICATION.md 编制前核查及 ST-11～17 七项功能，尚未启动，等待 Human 明确授权。** |
+| 本次授权及完成范围 | S02 前置核查，核对 CONFIG 与原快照/改绑/订单/固定配置合同；按 A/B/C/D 仅暂停 A-01 依赖分支，完成其余独立设计及静态自检。本批仅 DOCS_ONLY 同步 `_draft/strategy/APPLICATION.md` 部分稿及本文件并回读，不替 Human 选择 A-01、不宣称 S02 完整收口。保护 CONFIG、Market、PENDING、原正式设计及其他分支；不启动 S03、正式迁移、Codex、P03、代码开发或工程/真实账户执行。 |
+| 当前停点 | **Market M04、Strategy S01 临时编制完成；S02 部分编制完成，静态结构核查通过，A-01 待 Human 确认，ST-12/13 对应分支未定稿；S02 未整体收口。** |
+| 下一步 | **先确认 S02 A-01：同一源ID、完整业务配置/格式/算法版本相同，但源revision变化时再次明确应用，是否生成快照。选择后按授权定向收口 APPLICATION.md 与 WORKFLOW；不自动启动 S03。** |
 
-### 已有临时成果（Market M04、Strategy S01）
+### 已有临时成果（Market M04、Strategy S01、S02 部分稿）
 
 | 文件 | 功能 / 用例 | Git Blob（本次稿） |
 | --- | --- | --- |
@@ -203,7 +203,8 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | [INPUT.md](_draft/market/INPUT.md) | MK-13～17 / 25 | `bfadd7210e0c995eccecb37055578109f5b5074c` |
 | [PRICE.md](_draft/market/PRICE.md) | MK-18～22 / 27 | `ce0f1c85d615dc2e11a4bfda2a5fb566a43b5536` |
 | [CONFIG.md](_draft/strategy/CONFIG.md) | ST-01～10 / 35（569行、64,011字节，S01自检完成） | `6aecbbca2507763448337dbb68ed565a673495c1` |
-| Strategy 其余七功能文件及 README | 尚未编制 | — |
+| [APPLICATION.md](_draft/strategy/APPLICATION.md) | ST-11～17 七章节 / 30（474行、60,260字节；五功能已编制、ST-12/13有A-01待定分支，2条用例含待确认内容；未整体收口） | `6c79a9d4d278b3dbb04bfb8927a716a77ba00d00` |
+| Strategy 其余六功能文件及 README | 尚未编制 | — |
 
 CHART 原选定样版仍可从 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`（原 SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`）追溯；M04 已获授权定向调整其接口、链接及状态说明，不改变选定组织方式。四份功能稿的103项原用例行逐字保留，全部 NOT_EXECUTED。原 RW01 Market 验收实际详细表27行（输入7、来源7、存储3、价格6、图表4；标题原21项及后加夹具），见 [联合映射](_draft/market/README.md#verification)。旧正式素材链接保持可追溯，临时稿间改用实际相对链接。
 
@@ -242,6 +243,7 @@ HUMAN_CONFIRMED / 待正式落实。指标及信号命名均已确认，作为 R
 
 | 事项 | 当前处理 |
 | --- | --- |
+| S02 A-01（当前 A 类待确认） | [元数据/源修订变化的再次应用](_draft/strategy/APPLICATION.md#a01-application-effect)。仅阻断 ST-12/13 对应目标快照判定、改绑目的及2条验收分支；推荐A但未获确认，不替Human选择。 |
 | 正式评估间隔默认 15s 可配置 | REAL/Shadow 配置入口、归属、运行中调整是否允许与生效边界仍需核原文；Backtest 原固定运行条件已有要求。到 CONTROL/EVALUATION 核清，确需产品取舍按 A/B 询问，不直接新增动态修改 API。 |
 | 浮动 H 兼容转换、经济及订单责任 | 进一步轻量化讨论、买入快照/原请求条件必填或可空、经济原根业务键与修订分离、完整 P/T/S/H、费用、N1/N2/N3、来源及遗留责任由 P03 承接，不提前关闭。 |
 | Backtest/Shadow | 整体历史删除单独讨论、固定配置、可信恢复、共同模拟及留存由 P04 承接。 |
@@ -256,9 +258,19 @@ C 类细化：名称先拒原多行再按准确Unicode White_Space trim、码点
 
 静态自检 PASS_WITH_NOTES：[验收映射](_draft/strategy/CONFIG.md#verification) 覆盖 RW01 实际4条策略库详细场景、原组件/组合配置及相关联合验收；35项用例、30张表、27个锚点、39个不同链接、1个JSON示例结构核对通过，名称trim/ASCII/Unicode正规化差异/码点边界、精确权重、量额比例和时间换算代表性静态算例通过。全部工程用例 NOT_EXECUTED；真实Unicode/SQL、PostgreSQL唯一与原操作/源固定竞争、删除及未知提交、原回执留存和迟到路径封闭、跨owner真实引用/未知、组件版本/精度、前端及实际资源仍待工程验证。R02/R04/R05/R08/R09/R10全部适用待验、R08 NOTE-01～04、R09 NOTE-04、F05-N07/N08、P02-PRE-N01/N04/N06及原B/N/V/X/NOTE全部保留。
 
-### S02 下一批核查重点（未启动）
+### S02 部分编制、自检及 A-01 待确认
 
-按实际 HEAD 读 WORKFLOW、[CONFIG](_draft/strategy/CONFIG.md)、[Market README](_draft/market/README.md)、原 [STRATEGY.md 快照合同](modules/STRATEGY.md#snapshots)、[R02](05-PENDING.md#r02)、[R03](05-PENDING.md#r03)、[R08](05-PENDING.md#r08)、R01/R04/R05/R07/R09/R10、[SYSTEM源与应用顺序](02-SYSTEM.md#source-application-order)、[DATABASE快照表](03-DATABASE.md#table-strategy-snapshot)、[原应用验收](04-DEVELOPMENT.md#verify-strategy-application)及适用固定批准V3。编制 ST-11～17：当前应用、应用影响预览、确认应用/旧份额改绑、按源/运行快照列表及详情、固定配置复制、fixSavedConfig 同事务固定实际源。继承 CONFIG 的真实身份、完整配置、IND/SIG/算法版本对、旧版本不兼容、源修改/删除与固定创建同源排他。重点核暂停及无活动正式轮、应用新快照/无变化/仅改绑/X→Y→X、原买入快照终身固定、当前卖出绑定、旧订单/迟到成交/未知责任、H兼容状态及原操作回执。仅名称/说明变更产生新源revision，但是否构成新的实际应用效果仍须按 R08 原快照与应用语义核清；确需A/B取舍才提交Human，不由S01提前决定。P03完整经济及H转换证明、P04固定任务/模拟及清理责任保持。按 A/B/C/D 分级；无阻断才完成独立功能闭环及自检。仅获明确授权后同步 `_draft/strategy/APPLICATION.md` 与本文件，不回写 CONFIG 或 Market，接口衔接NOTE留 S09 或另行授权处理；不启动 S03、正式迁移、Codex 或 P03。
+[APPLICATION](_draft/strategy/APPLICATION.md#functions) 已编制 ST-11 当前应用、ST-14 快照列表、ST-15 详情、ST-16 固定配置复制、ST-17 确认事务内固定源，以及 ST-12/13 不依赖 A-01 的预览/确认分支。5个HTTP：GET application、POST application/preview、POST application/confirm、GET snapshots（源路径）、GET snapshots/{snapshotId}（准确运行）；原应用/控制回执共用后续 ST-24 的运行 GET operations/{operationId}，不新增独立应用回执、快照直接应用/独立删除或复制入口。
+
+**A-01（S02 局部待确认，非 R10-A01）：** 原 R08 实际新应用才生成快照、完全无变化不造空快照，但未明确同一源ID、完整业务配置/格式/算法版本相同，源revision不同（仅名称/说明变化，或未应用的中间编辑已恢复原配置）时，本人再次明确应用是否是新应用效果。候选 A（推荐）：复用现行快照，源新revision仅核预览/确认并发；无实际改绑为NO_CHANGE，明确合格旧份额改绑则复用实际现行快照，原sourceName/sourceRevision保持历史值；当前源名称如需显示另标。候选 B：明确应用时实际新源revision生成新快照，记录新来源名称/修订，更新应用指针；无算法参数变化不自动重建指标/H，未选旧份额照旧。两者均保持保存不应用、不同源ID同参数仍新快照、真实 X→Y→X 新应用历史、原快照不可变、原订单/旧仓保护。**尚未确认，不新增R11，不把A或B记作有效规则。** 只暂停此分支；当前部分稿不是新增运行时待决状态。待确认用例 ST-12-T04、ST-13-T02 中相关分支。
+
+其余 C 类细化及原保护：复用 CONFIG FixedConfig、完整实际组件/版本对及源排他；快照稳定ID作为不可变复制依据，真实来源/引用及快照计数不建独立累计平台。明确空选中集合=不改旧份额，任一选中不合格/未清买卖/费用/占用则整体拒，锁中其余资格可信可改绑而人工锁保持。应用必须遵循已START先暂停及无未完正式轮原边界，预览不预占、不发撤、不提前生成快照/H/止损。确认仅实际新快照/指针、选中真实绑定/必要状态、关键事件及原回执同事务；未证成功不发布，未知原排他、新READ COMMITTED、封迟到路径，GET只读。原买入快照终身固定，迟到实际买入初始卖出快照仍原买入依据；已建trackingEpoch（含未激活）或已卖出后必要到账独立新份额，不继承H、不重复首次次数/容量；不人为拆仓、不自动补切。TRAILING兼容及必要转换保原共同正仿射/全部观察/精度证据，缺证不强制切换或清H；独立可信受控FIXED路径保持。真实卖出快照切换失效旧未完止损触发，按新合法计划处理，不改变原已发送订单；普通BNB价格变化不追S。ST-17 同原owner确认事务核固定源，多源稳定顺序，BT确认时固定而非队列领取，不造REAL/Shadow快照；实际生命周期/原经济/交易/模拟由P03/P04承接。
+
+静态核查：7个功能章节（五项完成编制、两项部分）、5个HTTP、30项验收用例（2条含A-01待定分支）、29张表、24个锚点、47个不同链接、1个JSON示例、5个原StrategyApplicationApi方法语义（readOperation 与ST-24共享）；原RW01实际6条应用详细验收已逐项映射。余量0.05−0.02=0.03及条件性H转换16→8、20→18算例仅静态核数，不证明经济兼容。全部用例 NOT_EXECUTED；本批静态结构及已确定范围自检通过，不作S02整体PASS。原R01/R02/R03/R04/R05/R07/R08/R09/R10全部适用技术待验、R08 NOTE-01～04、R07 H证据NOTE、R09 NOTE-03/04、F05-N07/N08、P02-PRE-N03/N04/N05/N06、B/N/V/X/NOTE 保留。真实PG、短门/锁序、可靠轮封口、原订单/份额/费用及H证明、快照/清理竞争、跨owner公开锁核、真实恢复与资源均待工程验证。
+
+### S02 下一步（A-01 确认后定向收口）
+
+先读实际HEAD、本文件、[A-01 候选](_draft/strategy/APPLICATION.md#a01-application-effect)、[应用效果](_draft/strategy/APPLICATION.md#application-effect)、[事务](_draft/strategy/APPLICATION.md#application-transaction)、[CONFIG](_draft/strategy/CONFIG.md)、原 [R08](05-PENDING.md#r08) 与 [快照合同](modules/STRATEGY.md#snapshots)。Human明确选择后，按该选择落实目标快照判定、源修订与历史来源展示、改绑及原结果，补齐 ST-12-T04、ST-13-T02 的待定预期；核无实际变化/同键重复/不同源/真实X→Y→X及全部原保护。只在获准范围内同步 APPLICATION.md、WORKFLOW，保护 CONFIG、Market、原正式正文及PENDING，保原全部待验。不自动启动S03、Codex、正式迁移或P03。S02 完整收口后才另获明确授权进入 S03 CONTROL（ST-18～24；含共享运行回执、暂停/封旧轮、恢复/方向及原未决15s配置边界），不提前编制。
 
 <p>&nbsp;</p>
 
