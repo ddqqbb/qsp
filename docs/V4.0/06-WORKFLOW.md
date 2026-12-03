@@ -136,7 +136,8 @@ INPUT 先于 SOURCE：行情身份、质量、存储是来源处理及价格证�
 | S04-3 | 同一 [BUY.md](_draft/strategy/BUY.md#st-35) | ST-35～37 完成临时编制及S04整体收口：最小价格间隔、附近数量、完整买入判断；新增25项用例，累计13功能/78用例，0个新增HTTP。 |
 | S05-1 | [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md) | ST-38～39 完成临时编制、自检：统一完整经济输入/有效阈值/原保护价合同、FIXED及TRAILING；22项原验收保留。 |
 | S05-2 | 同一 [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md#st-40) | ST-40～41 完成临时编制、自检及S05整体收口：H推进/冻结、兼容转换；新增23项、累计4功能/45项验收，0个新增HTTP。 |
-| S06 | STOP-LOSS.md | ST-42～45：计划、正式触发、触发保留/失效、原止盈责任接管。 |
+| S06-1 | [STOP-LOSS.md](_draft/strategy/STOP-LOSS.md)（部分） | ST-42～44 完成临时编制、自检：固定止损计划、正式触发及H01/H02有效触发状态；29项验收，0个新增HTTP。 |
+| S06-2 | 同一 STOP-LOSS.md（未启动） | ST-45：原止盈责任接管及S06整体收口；待授权。 |
 | S07 | EVALUATION.md | ST-46～51：调度、固定输入/经济事实、完整正式轮、原子提交、Candidate 查询/复核、原轮未知恢复。 |
 | S08 | HISTORY.md | ST-52～59：关键历史、轮详情、事件、候选、打印登记/释放/读取、SSE。 |
 | S09 | README.md 及 Strategy 整体收口 | 功能目录、接口/owner 依赖、原规则及测试覆盖、导航。 |
@@ -191,16 +192,16 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。最近 M04 收口提交为 `a6c998bb3cf153fbe831e8bb33e6f03174028d43`；指标与信号命名最终确认提交为 `eac0f34a763c8aab607a249aaa88f871f7f1ec44`；S01 编制提交为 `f070413387b3ce150bde7c69f079f992f78092f1`；S02 部分编制提交为 `20ae25b3e96504ec6cfabb4e1a107ea60565b716`；S02 A-01 及收口提交为 `4cc69dafd139034c366316eb658d634c827251a1`；S03 收口提交为 `d59e4111ee097c18f7f4ab4e035c9216720a7830`；S04-1 部分编制提交为 `512cf5da60ff733b5cf8abc12346beb91fccda24`；S04-2 部分编制提交为 `91ebb6ef02572e62b42b3c7f7b9f035b6e853b90`；S04整体收口提交为 `ca1d46c48ca9751bb870f847b905325aa22fc719`；S05-1 部分编制提交为 `c82b0739a446557cb08b34ccf320a23a3546d3b6`；本次 S05-2 编制及收口以该提交为父基线。 |
+| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。最近 M04 收口提交为 `a6c998bb3cf153fbe831e8bb33e6f03174028d43`；指标与信号命名最终确认提交为 `eac0f34a763c8aab607a249aaa88f871f7f1ec44`；S01 编制提交为 `f070413387b3ce150bde7c69f079f992f78092f1`；S02 部分编制提交为 `20ae25b3e96504ec6cfabb4e1a107ea60565b716`；S02 A-01 及收口提交为 `4cc69dafd139034c366316eb658d634c827251a1`；S03 收口提交为 `d59e4111ee097c18f7f4ab4e035c9216720a7830`；S04-1 部分编制提交为 `512cf5da60ff733b5cf8abc12346beb91fccda24`；S04-2 部分编制提交为 `91ebb6ef02572e62b42b3c7f7b9f035b6e853b90`；S04整体收口提交为 `ca1d46c48ca9751bb870f847b905325aa22fc719`；S05-1 部分编制提交为 `c82b0739a446557cb08b34ccf320a23a3546d3b6`；S05整体收口提交为 `b0b250ef7a49d4a49de80410869285a672b3cbca`；本次 S06-1 编制以该提交为父基线。 |
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 原正式稿已提交、尚未独立审核/Human 验收；按接口驱动重编，仅作迁移素材，实质保护不废弃，不启动 RW01 独立审核。 |
-| 最新 Human 确认 | 精简优化版 CHART.md 为组织样版；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作、WORKFLOW + _draft + 分批同步。界面驱动版不采用。指标与买入信号分别采用固定 IND/SIG 编号、中文名称、稳定技术标识及独立算法版本，共用原轻量注册描述。S02 A-01 方案 A 已明确确认：同源同完整业务配置/格式/算法版本复用现行快照，源修订仅作为实际并发确认依据；见本节 S02 收口。S03 A-01 方案 A 已明确确认：REAL 初始化时配置正式评估间隔（默认15s），各运行独立、周期内固定；Shadow/Backtest 原固定计划及全部保护保持，联合核查 PASS_WITH_NOTES、三项 NOTE 已接受，见 S03 收口。Human 已认可 S04 编制前完整核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组编制安排；无新增 A/B 类阻断。Human 已认可 S04-1/2 及S04整体收口、自检 PASS_WITH_NOTES 和远端同步；认可S05编制前完整核查 PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排，无新增A/B类阻断；Human已认可S05-1编制、自检PASS_WITH_NOTES及远端同步；H转换进一步轻量化仍留P03。会话交互保持按钮/讨论优先，见协作规则。 |
-| 本次授权及完成范围 | Human明确授权S05-2：按最新WORKFLOW完成TAKE-PROFIT.md ST-40～41、H推进/冻结及兼容转换、S05整体收口、轻量化及批次自检；保留原兼容规则和P03进一步简化专项，不新增H重置入口。仅DOCS_ONLY同步 `_draft/strategy/TAKE-PROFIT.md` 与本文件并回读，保S05-1原算法及22项用例。保护CONFIG/APPLICATION/CONTROL/BUY、Market、PENDING、原正式正文及其他文件/分支；保全部原技术待验。不自动启动S06、Codex、正式迁移、P03/P04、代码开发或工程/真实账户执行。 |
-| 当前停点 | **Market M04、Strategy S01～S05 临时编制完成；S05 ST-38～41 整体收口、自检 PASS_WITH_NOTES。无新增A/B阻断，尚未独立审核、Human整体设计验收或正式迁移。** |
-| 下一步 | **S06 STOP-LOSS.md 编制前核查及 ST-42～45（预定止损计划、正式触发、有效触发保留/失效、原止盈责任接管）；尚未启动，等待Human明确授权。** |
+| 最新 Human 确认 | 精简优化版 CHART.md 为组织样版；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作、WORKFLOW + _draft + 分批同步。界面驱动版不采用。指标与买入信号分别采用固定 IND/SIG 编号、中文名称、稳定技术标识及独立算法版本，共用原轻量注册描述。S02 A-01 方案 A 已明确确认：同源同完整业务配置/格式/算法版本复用现行快照，源修订仅作为实际并发确认依据；见本节 S02 收口。S03 A-01 方案 A 已明确确认：REAL 初始化时配置正式评估间隔（默认15s），各运行独立、周期内固定；Shadow/Backtest 原固定计划及全部保护保持，联合核查 PASS_WITH_NOTES、三项 NOTE 已接受，见 S03 收口。Human 已认可 S04 编制前完整核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组编制安排；无新增 A/B 类阻断。Human 已认可 S04-1/2 及S04整体收口、自检 PASS_WITH_NOTES 和远端同步；认可S05编制前完整核查 PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排，无新增A/B类阻断；Human已认可S05-1编制、自检PASS_WITH_NOTES及远端同步；H转换进一步轻量化仍留P03。Human已认可S05整体收口、自检PASS_WITH_NOTES及远端同步；认可S06编制前完整核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组编制安排，继承R05/H01/H02，无新增A/B阻断。会话交互保持按钮/讨论优先，见协作规则。 |
+| 本次授权及完成范围 | Human明确授权S06-1：按最新WORKFLOW完成STOP-LOSS.md ST-42～44、固定止损计划、正式触发、H01/H02及原状态合同、轻量化及批次自检。仅DOCS_ONLY同步 `_draft/strategy/STOP-LOSS.md` 实际部分与本文件并回读；保护CONFIG/APPLICATION/CONTROL/BUY/TAKE-PROFIT、Market、PENDING、原正式正文及其他文件/分支，保全部原技术待验。不自动启动S06-2、S07、Codex、正式迁移、P03/P04、代码开发或工程/真实账户执行。 |
+| 当前停点 | **Market M04、Strategy S01～S05 临时编制完成；S06-1 ST-42～44 部分稿编制、自检 PASS_WITH_NOTES；S06未整体收口。无新增A/B阻断，未独立审核、Human整体设计验收或正式迁移。** |
+| 下一步 | **S06-2 STOP-LOSS.md：ST-45原止盈责任接管及S06整体收口；尚未启动，等待Human明确授权。** |
 
-### 已有临时成果（Market M04、Strategy S01～S05）
+### 已有临时成果（Market M04、Strategy S01～S05、S06-1 部分稿）
 
 | 文件 | 功能 / 用例 | Git Blob（本次稿） |
 | --- | --- | --- |
@@ -214,7 +215,8 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | [CONTROL.md](_draft/strategy/CONTROL.md) | ST-18～24 / 43（526行、58,762字节；A-01 已确认并落实，S03 编制收口） | `5c9e5c8a65b2d1686f6a22c228f77a700f7b41f0` |
 | [BUY.md](_draft/strategy/BUY.md) | ST-25～37 / 78（910行、111,014字节；S04-1/2/3 全部完成，S04整体收口） | `80864eaa6745f4224ca5b26fd763d1825dc1c9ca` |
 | [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md) | ST-38～41 / 45（523行、75,782字节；S05-1/2全部完成、S05整体收口） | `19701d8519c14df3e5272713758e877e9e4413ed` |
-| Strategy 其余三功能文件及 README | 尚未编制 | — |
+| [STOP-LOSS.md](_draft/strategy/STOP-LOSS.md)（部分） | ST-42～44 / 29（324行、44,846字节；S06-1完成、ST-45未编制） | `0301759c30edfa9c1922d7389b9feb7990dd9bca` |
+| Strategy 其余两功能文件及 README | 尚未编制 | — |
 
 CHART 原选定样版仍可从 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`（原 SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`）追溯；M04 已获授权定向调整其接口、链接及状态说明，不改变选定组织方式。四份功能稿的103项原用例行逐字保留，全部 NOT_EXECUTED。原 RW01 Market 验收实际详细表27行（输入7、来源7、存储3、价格6、图表4；标题原21项及后加夹具），见 [联合映射](_draft/market/README.md#verification)。旧正式素材链接保持可追溯，临时稿间改用实际相对链接。
 
@@ -347,9 +349,25 @@ Human已认可S05-1编制、自检PASS_WITH_NOTES及远端同步，明确授权�
 
 静态整体自检PASS_WITH_NOTES：[覆盖映射](_draft/strategy/TAKE-PROFIT.md#coverage-map)原止盈8条全部映射、应用6/控制3/止损5/正式轮5条按S05适用部分承接（各原完整联合验收保持）；[交叉收口](_draft/strategy/TAKE-PROFIT.md#s05-closure)核CONFIG/APPLICATION/CONTROL/BUY、Market及R03/R05/R06/R07/R08/R09/R10与固定批准V3经济/Trading适用规则，无需改变原合同。4功能、45项用例（原22逐字保留、新增11/12）、24张表、26个锚点、60个不同直接链接/引用定义、15个实际外部文件目标已核；52项静态精确算术/逻辑夹具通过（13项映射/成本/原B、3项34位舍入/并列、6项追踪序列、16种观察冻结/方向组合、7项恢复及激活边界、7项原转换回执逻辑）。这些不是实际经济证明或事务测试；全部功能验收NOT_EXECUTED。Human接受三项编制注意事项及全部原R01～R10适用技术待验、R07/R08/R09 NOTE-01～04、S02/S03 A-01及S03/S04原三项注意事项、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F05-N04/N07/N08、P02-PRE-N01～06、Market D类、S06/S07/S08/P03/P04原责任全保留，特别保真实H转换及精度/原激活证明、原保护对应关系、实际来源/费用/盘口/经济闭包、原锁/事实待交无空窗及PG并发/故障/资源实测。无新增A/B阻断；H进一步简化仍待P03，不提前改变规则。未独立审核、Human整体设计验收或正式迁移。
 
-### S06 下一批核查重点（未启动）
+### S06-1 部分编制、自检及固定计划/有效触发合同
 
-先核实际HEAD、本文件、已完成[CONFIG](_draft/strategy/CONFIG.md)、[APPLICATION](_draft/strategy/APPLICATION.md)、[CONTROL](_draft/strategy/CONTROL.md)、[BUY](_draft/strategy/BUY.md)、[TAKE-PROFIT](_draft/strategy/TAKE-PROFIT.md)、Market PRICE/INPUT/SOURCE、[R05](05-PENDING.md#r05)、R03/R07/R08/R09/R10、[原止损合同](modules/STRATEGY.md#stop-loss)、[份额状态](03-DATABASE.md#table-strategy-share-state)、[原止损验收](04-DEVELOPMENT.md#verify-strategy-stop)及固定批准V3经济/Trading/模拟适用条款（R05替代V3原无自动止损，不能机械继承）。核ST-42～45：默认关闭的独立止损配置、完整Q/C/原B/份额自身实际买入W及L换算、最低tick合法预定S且0<S<W、静态filters不为minNotional抬S、首次合法轮建计划及真实basis实变重核；合法成交R触发、固定S执行不套止盈T/F或bid取高、不用high/low或停机补触发；有效触发跨轮保留及H01/H02实际失效边界；同share止损优先及原止盈请求/有效单接管、替换可行性先核、真实原责任与撤核未知/partial及新合法轮，独立安全撤核与客观禁写保持。复用TAKE-PROFIT完整经济接口及原状态、控制/应用/原正式轮保护，主动审查轻量化、确有A/B才讨论，保P03精确求解及原订单/事实/经济、P04模拟、S07/S08后续责任和全部原待验。仅获明确授权后开始S06编制前核查；正文/同步另依授权范围，不自动启动S06/S07、Codex、正式迁移、P03或代码开发。
+Human已认可S05整体收口及S06前置核查PASS_WITH_NOTES、三项非阻断编制注意事项与两组安排；R05已确认H01固定价格优先/H02按明确失效边界保留，不重新选择产品规则、不新增R11。S06-1 ST-42～44、S06-2 ST-45及整体收口维护同一[STOP-LOSS.md](_draft/strategy/STOP-LOSS.md)，本次仅第一组。完成[ST-42](_draft/strategy/STOP-LOSS.md#st-42)、[ST-43](_draft/strategy/STOP-LOSS.md#st-43)、[ST-44](_draft/strategy/STOP-LOSS.md#st-44)，29项验收、0新增HTTP。ST-45仅必要前置依赖/接口边界，不编取消流程，不预建空章节；S06未整体收口。
+
+[共用经济及行情](_draft/strategy/STOP-LOSS.md#economic-input)复用TAKE-PROFIT原完整经济/P及五项PortfolioDecisionInput、实际份额和真实W（当前share自身买入来源的毛成交量加权均价，非logicalBuy全部成交、委托价或含费成本均价）。原B冻结、完整剩余C及Q、全部合法step量q，尾量及成本保留，金额L=原loss×C/B、百分比一次除100×C；原参数默认关闭、启用正值、百分比0<loss<100。完整P=min全部适用可靠收费情景(q×p−u−V−C)，原双成本、BNB历史费/当前估值及支付、费用量化与来源闭包保持，不另建亏损账本或费用服务；真实亏损仅回实际本金，不从留存盈利补足。REAL新触发R为合法真实当前成交（<3s及原尾部/覆盖等证明），模拟用此前合法已知完成1s参考及各自固定/实际时钟；图表high/low、承接价、未来或补历史不是新观察。执行不套止盈bid取高/盈利T/F；实际必要动态filters、费用、账户/资源/权限及时效仍核，不新增盘口TTL。R05仅替代固定V3原不支持自动亏损止损及对应定价限制，其他经济、Trading/模拟适用合同保持。
+
+[计划算法](_draft/strategy/STOP-LOSS.md#plan-algorithm)在首次具备可靠输入的合法正式轮按真实B/C/Q/q/W/配置/费用/精度及原状态求最低tick价S，P(S)≥−L且0<S<W、0<L<C，精确复核；先经济/价格精度最低价、再其他静态filters，不为minNotional抬S，不缩量/C/拆单或扩大亏损；不能证最小性/合法全量则受限，P03验证真实求解及精度、费用量化/非单调情景。已有适用计划保固定S和实际建立证明；原身份/适用性或原闭包未证先限制，不当作缺失计划重算。原历史证明的即时年龄不被后轮时间重新解释，当前新动作独立核必要证据。[H01生命周期](_draft/strategy/STOP-LOSS.md#plan-lifecycle)：普通价格/BNB或已覆盖收费变化不重算S、不单凭当前P(S)<−L阻原价；实际费用来源/支付及共同保护不能绕过。真实数量/成本/费用归属/来源/规则/绑定实变按实际影响失效重核，新合法计划；不逐Fill改原请求量价。原止盈零成交可靠撤清且basis/授权不变保S和有效触发，实变按新余basis重建并新判断、全退出结束；未知保责任。已生效旧单仅有证原保护失效沿独立安全撤核，非普通波动、正常partial或UNKNOWN；真实保护对应关系P03，H转换进一步简化专项仍保留。
+
+[正式触发](_draft/strategy/STOP-LOSS.md#trigger-algorithm)在原统一正式轮按R≤S且R<W，等值/跳空均可，无穿越、反向信号或H激活要求；首次计划轮原旧份额可同时触发、不卖当轮新仓、不补漏轮。RUN关卖/双关可合法观察但不登记可执行新触发，暂停无新轮，锁/恢复门限制；独立H缺证或买入信号缺证不连带可信止损，原卖占用可观察完整basis但不推进冻结H或再次预占。有效止损优先于同份额新止盈，每EXIT一Candidate；实际新触发、当前候选、订单资格分别核。[固定执行](_draft/strategy/STOP-LOSS.md#fixed-execution)全量q LIMIT GTC以原S，不追价、不套T/F或bid取高；可能长期无法成交，L非最大亏损保证。模拟建单后合法完成1s close≥S且保护齐按S成交、原全成/零成，不用触发秒/未来/high/low或补停机秒；P04负责实际时序。原止盈接管仅同share准确自动止盈责任且先证替换可行，未知核原身份，不重叠占用/不cancelReplace，详细ST-45另编；人工/外部/其他份额/已有止损及原买不属接管。
+
+[H02有效边界](_draft/strategy/STOP-LOSS.md#trigger-validity)：普通行情跌/升、关买、Candidate到期、等待原止盈撤核、临时执行限制及H01普通估值均按原适用性保触发；缺证限制新动作、不猜有效true，原观察自然到期不消灭历史真实触发，不再要求R≤S/R<W才能继续原有效决定。暂停/关卖、相关人工锁、真实sellSnapshot变化、实质basis/plan变化、REAL/Shadow全程序重启、周期结束封旧新资格，可靠止损订单建立/拒绝/结束转原责任或结束原触发；BT可信历史接续不套实时重启。原触发/原责任状态未知不当作无有效触发建立新记录，实际历史更正按原证据影响核，不补造历史。关买可能令旧Candidate代次过时但不单独失效触发；新合法正式轮/current Candidate才可新接纳，REAL/Shadow最迟下一计划点前有效，漏轮不延长，BT历史钟。同一原触发保实际triggerId/原R和计划，不重复记录；区分普通Candidate暂拒与原订单可靠拒绝，原失败原因及有界预算重核后才新判断。已接纳/可能发送/取消未知查原身份，确证未交接且封迟到才释放确定未用，不换键、不重领Claim/Permit。失效先成立阻新发送，已越发送H继续原事实；旧触发失效不倒推未发/自动撤单，人工仅撤止损未关卖/锁时新轮仍可能触发，页面明确提示。
+
+[最小状态](_draft/strategy/STOP-LOSS.md#stop-state)复用strategy_share_state原planId/revision/S/L/basis/triggerId/roundRef/basis/stateReason；关键事件及原Candidate引用保必要真实依据，不增计划/触发/接管表、服务、独立线程、手工触发或编辑S/重置入口。计划、有效触发、候选当前性、原请求及实际订单事实分别核。[可靠事务](_draft/strategy/STOP-LOSS.md#round-commit)按原共同全序门外准备、最终核真实状态/影响头，原轮plan/trigger/H/必要状态/进度及Candidate同可靠提交；实际控制/应用失效同所属命令/回执，实际原责任保护先生效不得等异步通知；原COMMIT未知查原身份、新RC及封迟到，不先发布/换键。无Candidate的触发关键事件也保实际R及原计划/授权，Candidate轮完整依据，普通不存全轨迹；GET/SSE只读原真实状态，不补算/触发/发单。S07主定义完整原轮，P03/P04验证实际原事实/订单/事务及来源，S08展示/历史。
+
+静态自检PASS_WITH_NOTES：[验收映射](_draft/strategy/STOP-LOSS.md#verification)原5条止损场景中计划/触发/H01/H02及适用事务/查询完成编制映射，第4条实际接管流程留ST-45；3功能/29项用例（9/9/11）、14张表、15锚点、40个不同直接链接及引用定义、16个实际外部文件目标已核。58项代表性静态算术/规则夹具通过（完整L/S、tick/尾量/费用边界、真实触发比较、计划缺证分支、H02事件分类、原触发准入及模拟限价条件）；静态规则核对不等实际状态机、订单、来源或事务测试。全部验收NOT_EXECUTED。保三项已接受编制注意事项：①固定S与真实basis变化，零成交可靠撤清不任意重算；②触发/候选/请求及订单责任分离；③复用原订单取消能力、不建第二接管状态机，ST-45及P03/P04实际替换/闭包待验。原R05全部技术待验、R01～R10、S02/S03 A-01、S03/S04/S05原注意事项、R07/R08/R09 NOTE-01～04、P03 H进一步简化、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类及S07/S08/P03/P04原责任完整保持。尚未整体收口、独立审核、Human整体设计验收或正式迁移。
+
+### S06-2 下一批核查重点（未启动）
+
+先核实际HEAD、[STOP-LOSS部分稿](_draft/strategy/STOP-LOSS.md)、[H01](_draft/strategy/STOP-LOSS.md#plan-lifecycle)、[H02](_draft/strategy/STOP-LOSS.md#trigger-validity)、[固定执行](_draft/strategy/STOP-LOSS.md#fixed-execution)、CONTROL原订单边界、TAKE-PROFIT及原经济/状态、R05/R03/R07/R08/R09/R10、[原止损合同](modules/STRATEGY.md#stop-loss)、SYSTEM资源全序、DATABASE原请求/取消/候选、[原止损验收](04-DEVELOPMENT.md#verify-strategy-stop)及固定V3 Trading/ORDER-ECONOMICS/SIMULATION适用条款。ST-45聚焦同share原自动止盈责任、替换可行性先核、未交接封旧路径/可能发送查原身份/有效订单准确单张撤核、取消与新止损各自原身份及控制/发送先后、撤中真实Fill/费/经济及可靠闭包，原无变化保S/trigger、实变新计划及合法新判断、全部退出结束、未知不重撤/重叠占用/换键；独立安全撤核、人工/外部订单和客观禁写不混用。复用现有owner和公开事实，不建接管状态机或任务表，P03真实执行/原责任/经济闭包及P04模拟待验。整体核ST-42～45及5条原止损场景和其他联合验收，保护前批算法/29用例，保全部原待验；确有A/B才讨论。仅明确授权后完成ST-45、整体收口并同步STOP-LOSS.md与本文件；不自动启动S07、Codex、正式迁移、P03或代码开发。
 
 <p>&nbsp;</p>
 
