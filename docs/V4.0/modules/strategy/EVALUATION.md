@@ -1,6 +1,6 @@
 # Strategy / EVALUATION — 统一正式评估
 
-> S07 临时编制收口稿 · ST-46～51全部完成，静态自检PASS_WITH_NOTES；未独立审核、Human整体设计验收或正式迁移。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S07-1父基线 73cd037dd09561854d76818aa62b19338084f6d3；S07-2父基线 e940398b1cbfba8ab77cf866dc334d41a5ffeb82；S07-3父基线 02fbd3e67076249c65a9f7d857bd0a5eb452f53e；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[Market目录](../market/README.md)。Human已认可S06整体收口、自检及远端同步，认可S07前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；继承S03 A-01及R01～R10适用规则。Human已认可S07-1/2编制、自检及远端同步，授权第三组及S07整体收口；无新增A/B决议，未开发。
+> P02 正式迁移稿（S07 收口） · ST-46～51全部完成，静态自检PASS_WITH_NOTES；已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S07-1父基线 73cd037dd09561854d76818aa62b19338084f6d3；S07-2父基线 e940398b1cbfba8ab77cf866dc334d41a5ffeb82；S07-3父基线 02fbd3e67076249c65a9f7d857bd0a5eb452f53e；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[Market目录](../market/README.md)。Human已认可S06整体收口、自检及远端同步，认可S07前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；继承S03 A-01及R01～R10适用规则。Human已认可S07-1/2编制、自检及远端同步，授权第三组及S07整体收口；无新增A/B决议，未开发。
 
 <a id="functions"></a>
 ## 功能目录
@@ -718,40 +718,40 @@ readOutcome(RoundKey key)先核准确scope、固定symbol及原计划点/归属�
 
 保Human已接受三项编制注意事项：①真实时间/调度、原候选期限、固定可知边界与迟到；②完整对象、局部UNKNOWN与整体缺证区分、必要状态及候选同原子提交，不为R07精简减计算；③最小可靠恢复、原运行头/未决/可信封闭不冒称历史全成功，跨owner影响及真实迟到封闭待验。原[R03][r03]、[R04][r04]、[R05][r05]、[R06][r06]、[R07][r07]、[R08][r08]、[R09][r09]、[R10][r10]及全部R01～R10适用技术待验、S02/S03 A-01、S03-A01-NOTE-01～03、S04/S05/S06原注意事项、R07/R08/R09 NOTE-01～04、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类、P03 H进一步简化专项及[原工程待验][notes]完整保留。重点真实时间/锚/支持范围/容量/延迟、实际固定来源/公开事实/精确对象及原状态/精度、真实PG完整原子集合/锁序/实际线性化/原键并发/逐写故障/COMMIT未知/冷启动及旧执行者栅栏、原候选/本笔真实复核/唯一接纳/真实发送与取消、原待交影响闭包、BT历史槽/检查点及Shadow实际处理栅栏、真实R07资源及留存收益均待证。全部功能验收NOT_EXECUTED；静态规则/独立夹具不是实际Java、SQL、行情、真实经济/交易或模拟测试，不能用手拼DTO替代原持久Fill→Portfolio→Strategy→Trading纵向链。
 
-本批仅完成S07整体临时收口及WORKFLOW，不回写其他文件。下批S08 HISTORY ST-52～59编制前完整核查需另获明确授权；不自动启动S08、S09、Codex、正式迁移、P03/P04或代码开发。
+原批次已收口并迁入正式目录；相关后续功能已完成，见 [HISTORY](HISTORY.md) 与 [Strategy README](README.md)。P03/P04、独立审核及Human验收另获授权，原工程待验保持。
 
 [返回功能目录](#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [固定V3 Strategy][v3-strategy] · [Backtest][v3-bt] · [Shadow][v3-shadow] · [共同模拟][v3-sim]
 
-[evaluation-api]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#java-strategy-round
-[runtime]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-runtime
-[data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#data-semantics
-[system]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#module-boundaries
-[coordination]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#coordination
-[verify-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#open-items
+[evaluation-api]: EVALUATION.md#evaluation-api-contract
+[runtime]: ../../03-DATABASE.md#table-strategy-runtime
+[data]: ../../03-DATABASE.md#data-semantics
+[system]: ../../02-SYSTEM.md#module-boundaries
+[coordination]: ../../02-SYSTEM.md#coordination
+[verify-round]: ../../04-DEVELOPMENT.md#verify-strategy-round
+[notes]: ../../04-DEVELOPMENT.md#open-items
 [v3-strategy]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/STRATEGY.md#L136
 [v3-bt]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/BACKTEST.md#L43
 [v3-shadow]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md#L18
 [v3-sim]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md
-[r03]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r03
-[r04]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r04
-[r05]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r05
-[r06]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r06
-[r07]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r07
-[r08]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r08
-[r09]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r09
-[r10]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10
-[transactions]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#transactions
-[recovery]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#operation-recovery
-[calc-state]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-calc-state
-[share-state]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-share-state
-[key-event]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-event
-[key-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-round
-[candidate-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-candidate
-[verify-control]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-control
-[verify-signals]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals
-[verify-opportunity]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-opportunity
-[verify-profit]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit
-[verify-stop]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-stop
-[verify-application]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application
-[verify-history]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-history
+[r03]: ../../05-PENDING.md#r03
+[r04]: ../../05-PENDING.md#r04
+[r05]: ../../05-PENDING.md#r05
+[r06]: ../../05-PENDING.md#r06
+[r07]: ../../05-PENDING.md#r07
+[r08]: ../../05-PENDING.md#r08
+[r09]: ../../05-PENDING.md#r09
+[r10]: ../../05-PENDING.md#r10
+[transactions]: ../../03-DATABASE.md#transactions
+[recovery]: ../../02-SYSTEM.md#operation-recovery
+[calc-state]: ../../03-DATABASE.md#table-strategy-calc-state
+[share-state]: ../../03-DATABASE.md#table-strategy-share-state
+[key-event]: ../../03-DATABASE.md#table-strategy-key-event
+[key-round]: ../../03-DATABASE.md#table-strategy-key-round
+[candidate-table]: ../../03-DATABASE.md#table-strategy-candidate
+[verify-control]: ../../04-DEVELOPMENT.md#verify-strategy-control
+[verify-signals]: ../../04-DEVELOPMENT.md#verify-strategy-signals
+[verify-opportunity]: ../../04-DEVELOPMENT.md#verify-strategy-opportunity
+[verify-profit]: ../../04-DEVELOPMENT.md#verify-strategy-profit
+[verify-stop]: ../../04-DEVELOPMENT.md#verify-strategy-stop
+[verify-application]: ../../04-DEVELOPMENT.md#verify-strategy-application
+[verify-history]: ../../04-DEVELOPMENT.md#verify-strategy-history

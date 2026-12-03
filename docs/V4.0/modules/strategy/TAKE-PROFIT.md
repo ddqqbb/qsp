@@ -1,6 +1,6 @@
 # Strategy / TAKE-PROFIT — 完整经济止盈
 
-> S05 临时编制收口稿 · ST-38～41 全部完成；静态编制自检 PASS_WITH_NOTES，未独立审核、Human整体设计验收或正式迁移。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S05-1 父基线 ca1d46c48ca9751bb870f847b905325aa22fc719；S05-2 父基线 c82b0739a446557cb08b34ccf320a23a3546d3b6；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简CHART标准，继承 [CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)。Human 已认可S04收口、自检及远端同步，并认可S05前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组编制安排。Human已认可S05-1编制、自检及远端同步。本批无新增A/B决议；未开发。
+> P02 正式迁移稿（S05 收口） · ST-38～41 全部完成；静态编制自检 PASS_WITH_NOTES，已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S05-1 父基线 ca1d46c48ca9751bb870f847b905325aa22fc719；S05-2 父基线 c82b0739a446557cb08b34ccf320a23a3546d3b6；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简CHART标准，继承 [CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)。Human 已认可S04收口、自检及远端同步，并认可S05前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组编制安排。Human已认可S05-1编制、自检及远端同步。本批无新增A/B决议；未开发。
 
 <a id="functions"></a>
 ## 功能目录
@@ -23,7 +23,7 @@
 | 运行条件 | 原 [CONTROL](CONTROL.md#control-semantics)、[固定计划](CONTROL.md#evaluation-plan)：REAL/SHADOW各运行独立，默认15s且初始化时配置固定；BT固定任务条件/历史钟。不因1s行情、图表、打印、GET/SSE或观察价格变化另触发正式轮；原运行恢复门与客观限制保持。 |
 | 配置 | [CONFIG 止盈配置](CONFIG.md#exit-config) 唯一定义合法ProfitConfig；原用户Decimal及单位无损，运行仅按实际完整basis换算。R09覆盖固定V3旧双参数FIXED；不静默批改历史配置/快照/订单，不用当前版本冒充不兼容的旧依据。 |
 | Owner | Strategy负责固定/浮动收益条件、必要H状态及正式候选；Portfolio负责完整经济推导、真实数量/双成本及精确保护价求解；Trading负责接纳、实际订单量价、最终精确保护、原订单责任；Market提供合法价格证据。只走允许方向的公开接口，不访问其他owner私表。 |
-| 独立保护 | 买入信号缺证不连带禁止可信卖出。仅H缺证不能阻断有证独立FIXED（按原合法绑定）、R05止损或人工操作；真实共同经济/执行/客观保护仍核。止损优先及原责任接管留S06，不用本稿新增自动止损模式。 |
+| 独立保护 | 买入信号缺证不连带禁止可信卖出。仅H缺证不能阻断有证独立FIXED（按原合法绑定）、R05止损或人工操作；真实共同经济/执行/客观保护仍核。止损优先及原责任接管见 [STOP-LOSS](STOP-LOSS.md#st-45)，不用本稿新增自动止损模式。 |
 | 数据与异常 | 无损Decimal/IntegerText/TimeUs、原Reason及实际限制，未知不补0。原正式轮、原子事务、原操作/候选恢复及安全留存沿SYSTEM/DATABASE、S02/S03及后续S07；不以组件计算或预览、读接口结果当作已提交状态/订单许可。 |
 
 所有功能验收 `NOT_EXECUTED`。以下为设计合同，非实际来源/代码/数据库/订单验证。
@@ -257,7 +257,7 @@ RUNNING下关闭任一/两个方向仍保持合格合法观察及激活/峰值�
 
 未可靠结束原卖单期间保原可信H及basis，不逐Fill反复转换；核清后只做必要一次有证转换或原basis直接接续。共同正仿射P_new=a×P_old+b（a>0）、原观察/激活与精度证据均成立方可转换，不能机械按成本比例缩放、从当前P重置、补算停机/历史最高价。证据不足保原诊断及限制，不能因普通历史已删就宣布无影响。R07不恢复完整逐轮P/H曲线。具体冻结、恢复、转换及原唯一回执见 [ST-40](#st-40)/[ST-41](#st-41)，P03保实际经济证明及进一步轻量化讨论；不增H重置入口或改变已确认产品选择。合法改绑沿 [APPLICATION](APPLICATION.md#tracking-switch)，原买入依据、旧订单和人工锁不改。源保存或A-01无实际应用/改绑不重置；兼容改A不取消激活，实际新参数可能即时退出须原预览确认。FIXED→TRAILING新epoch由生效后的合法观察激活，TRAILING→FIXED结束原阶段且保必要历史，不在本节另设模式切换API。
 
-next仅在统一正式轮原子提交后成为可信状态。当前峰值/激活及必要观察/冻结/转换、被实际Candidate/原订单/未知责任依赖的旧证据须保存；普通H更新不生成永久峰值曲线，不逐轮保存完整P/H。原提交未知查原键，不能让临时next污染下一轮或生成第二个候选；具体状态推进/冻结及兼容见 [ST-40](#st-40)/[ST-41](#st-41)，完整正式轮事务留S07。UI仅展示实际可信H、激活、有效阈值及冻结/受限原因；未激活/未知分开，FIXED不显示虚构H，普通读不推进。
+next仅在统一正式轮原子提交后成为可信状态。当前峰值/激活及必要观察/冻结/转换、被实际Candidate/原订单/未知责任依赖的旧证据须保存；普通H更新不生成永久峰值曲线，不逐轮保存完整P/H。原提交未知查原键，不能让临时next污染下一轮或生成第二个候选；具体状态推进/冻结及兼容见 [ST-40](#st-40)/[ST-41](#st-41)，完整正式轮事务见 [EVALUATION](EVALUATION.md#atomic-set)。UI仅展示实际可信H、激活、有效阈值及冻结/受限原因；未激活/未知分开，FIXED不显示虚构H，普通读不推进。
 
 实际退出使用 [共用价格保护](#execution-protection) 的F_eff，line只决定当时收益回吐条件；不要求以line成交、不降低F、不把H当成交/收益保证。原候选失效后只由新的合法正式轮判断，已发生原单继续。
 
@@ -492,32 +492,32 @@ H_new = a * H_old + b
 
 三项已接受非阻断编制注意事项继续开放：①完整经济、预计P与实际盈利严格分离、共用求解；②H合法观察/卖出资格/独立冻结/兼容分别表达；③不恢复全历史或复杂证明平台，P03实际转换及原保护对应与进一步简化专项仍未关闭。R07 NOTE-01～04、R09 NOTE-01～04、R08 NOTE-01～04、R03/R05/R06/R10及全部原R01～R10适用技术待验、S02/S03 A-01、S03及S04原三项注意事项、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F05-N04/N07/N08、P02-PRE-N01～06、Market D类及 [原工程待验][notes] 完整保留。重点是实际完整经济/收费情景、历史及当前价格/独立盘口时效、ExactRatio/decimal-r01适用精度、保护价最小性/filters，真实部分成交及原保护对应、H实际共同映射与激活/投影证明、待交影响无空窗、并发/未知提交/恢复、资源及模拟/真实隔离。P03进一步简化H转换不提前决定，也不因算例结果宣布真实转换可用；全部功能验收 NOT_EXECUTED，未测试实际Java、PG、真实行情、账户、订单、费用或并发恢复。
 
-本批仅完成S05整体临时收口及WORKFLOW，不回写已完成CONFIG/APPLICATION/CONTROL/BUY、Market、PENDING或其他正式文件。下批S06 STOP-LOSS ST-42～45 编制前核查需另获明确授权；不启动S06、Codex、正式迁移、P03/P04或代码开发。S07完整评估、S08历史及S09整体收口仍按WORKFLOW。
+原批次已收口并迁入正式目录；相关后续功能已完成，见 [STOP-LOSS](STOP-LOSS.md)、[EVALUATION](EVALUATION.md)、[HISTORY](HISTORY.md) 与 [Strategy README](README.md)。P03/P04、独立审核及Human验收另获授权，原工程待验保持。
 
 [返回功能目录](#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[economics]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#economics
-[economic-input]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#java-strategy-economic-input
-[data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#data-semantics
-[share-state]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-share-state
-[coordination]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#coordination
-[recovery]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#operation-recovery
-[r03]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r03
-[r05]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r05
-[r07]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r07
-[r08]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r08
-[r09]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r09
-[r10]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10
-[r10-bnb]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10-bnb
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#open-items
+[economics]: TAKE-PROFIT.md#economic-basis
+[economic-input]: TAKE-PROFIT.md#economic-api
+[data]: ../../03-DATABASE.md#data-semantics
+[share-state]: ../../03-DATABASE.md#table-strategy-share-state
+[coordination]: ../../02-SYSTEM.md#coordination
+[recovery]: ../../02-SYSTEM.md#operation-recovery
+[r03]: ../../05-PENDING.md#r03
+[r05]: ../../05-PENDING.md#r05
+[r07]: ../../05-PENDING.md#r07
+[r08]: ../../05-PENDING.md#r08
+[r09]: ../../05-PENDING.md#r09
+[r10]: ../../05-PENDING.md#r10
+[r10-bnb]: ../../05-PENDING.md#r10-bnb
+[notes]: ../../04-DEVELOPMENT.md#open-items
 [v3-economics]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis
 [v3-trading]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md
 [v3-safety-cancel]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md#L52
 [v3-simulation]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md
-[trailing]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#trailing-profit
-[transactions]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#transactions
-[verify-profit]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit
-[verify-application]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application
-[verify-control]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-control
-[verify-stop]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-stop
-[verify-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round
+[trailing]: TAKE-PROFIT.md#st-39
+[transactions]: ../../03-DATABASE.md#transactions
+[verify-profit]: ../../04-DEVELOPMENT.md#verify-strategy-profit
+[verify-application]: ../../04-DEVELOPMENT.md#verify-strategy-application
+[verify-control]: ../../04-DEVELOPMENT.md#verify-strategy-control
+[verify-stop]: ../../04-DEVELOPMENT.md#verify-strategy-stop
+[verify-round]: ../../04-DEVELOPMENT.md#verify-strategy-round

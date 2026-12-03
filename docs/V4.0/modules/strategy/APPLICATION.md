@@ -1,6 +1,6 @@
 # Strategy / APPLICATION — 应用快照、旧份额改绑与固定配置
 
-> S02 收口稿 · A-01 方案 A 已获 Human 确认并落实；ST-11～17 编制完成，待独立审核/Human 验收，未开发。正式素材：`201a8e8773e10e83506f9b994025412e6e71b888`；本次收口基线：`20ae25b3e96504ec6cfabb4e1a107ea60565b716`。继承 [CONFIG](CONFIG.md#functions)、R01～R10 相关规则及 P01。
+> P02 正式迁移稿（S02 收口） · A-01 方案 A 已获 Human 确认并落实；ST-11～17 编制完成，待独立审核/Human 验收，未开发。正式素材：`201a8e8773e10e83506f9b994025412e6e71b888`；本次收口基线：`20ae25b3e96504ec6cfabb4e1a107ea60565b716`。继承 [CONFIG](CONFIG.md#functions)、R01～R10 相关规则及 P01。
 
 <a id="functions"></a>
 ## 功能目录
@@ -462,28 +462,28 @@ interface StrategyApplicationApi {
 
 [原应用验收][verify-application] 六条映射均保留，30项验收用例完整保留编号，仅 ST-12-T04/ST-13-T02 定向补齐已确认预期。R01/R02/R03/R04/R05/R07/R08/R09/R10 及 P01 原全部适用技术待验保持；R08 NOTE-01～04、R07相关H及必要证据NOTE、R09 NOTE-03/04、F05-N07/N08、P02-PRE-N03/N04/N05/N06、B/N/V/X/NOTE 原责任不关闭（[原待验][notes]）。实际PG事务/共同资源顺序、真实无活动轮封闭、源固定/删除/清理并发、H共同映射及精度证据、实际份额/晚到/费用及原订单依据、实际owner公开保护及未知恢复、跨scope及会话安全、快照分页及资源性能仍须工程验证。所有用例 NOT_EXECUTED。
 
-本次完成 A-01 确认后的 S02 临时编制收口；后续 S03 需另获明确授权。不自动改 CONFIG、Market、PENDING、正式原正文，不启动 S03、Codex 或 P03。后续 S03 保运行控制/暂停封口/恢复/双开关和原运行回执，S05/S06展开实际H/止损算法，S07/S08承接原轮、关键事实及留存，P03/P04保持相应owner责任。正式迁移才统一旧编号与正式相对链接。
+S02 原批次已完成，A-01 规则保持。后续已完成的控制见 [CONTROL](CONTROL.md)、H/止损见 [TAKE-PROFIT](TAKE-PROFIT.md)/[STOP-LOSS](STOP-LOSS.md)、正式轮及历史见 [EVALUATION](EVALUATION.md)/[HISTORY](HISTORY.md)。P03/P04 原owner责任、独立审核及Human验收仍待授权。
 
 [返回功能目录](#functions) · [CONFIG](CONFIG.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
-[source-order]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#source-application-order
-[operation-recovery]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#operation-recovery
-[strategy-data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#strategy-data
-[config-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-config
-[snapshot]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-snapshot
-[runtime]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-runtime
-[share]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-share-state
-[calc-state]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-calc-state
-[key-event]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-event
-[operation-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-operation
-[bt-data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#backtest-data
-[control]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#api-strategy-control
-[economic-input]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#java-strategy-economic-input
-[trailing]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#trailing-profit
-[stop]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#stop-loss
-[r05]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r05
-[r07]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r07
-[real-end]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10-real-end
-[verify-application]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10-verification
+[http]: ../../02-SYSTEM.md#http-contract
+[source-order]: ../../02-SYSTEM.md#source-application-order
+[operation-recovery]: ../../02-SYSTEM.md#operation-recovery
+[strategy-data]: ../../03-DATABASE.md#strategy-data
+[config-table]: ../../03-DATABASE.md#table-strategy-config
+[snapshot]: ../../03-DATABASE.md#table-strategy-snapshot
+[runtime]: ../../03-DATABASE.md#table-strategy-runtime
+[share]: ../../03-DATABASE.md#table-strategy-share-state
+[calc-state]: ../../03-DATABASE.md#table-strategy-calc-state
+[key-event]: ../../03-DATABASE.md#table-strategy-key-event
+[operation-table]: ../../03-DATABASE.md#table-strategy-operation
+[bt-data]: ../../03-DATABASE.md#backtest-data
+[control]: CONTROL.md#control-api
+[economic-input]: TAKE-PROFIT.md#economic-api
+[trailing]: TAKE-PROFIT.md#st-39
+[stop]: STOP-LOSS.md#st-42
+[r05]: ../../05-PENDING.md#r05
+[r07]: ../../05-PENDING.md#r07
+[real-end]: ../../05-PENDING.md#r10-real-end
+[verify-application]: ../../04-DEVELOPMENT.md#verify-strategy-application
+[notes]: ../../05-PENDING.md#r10-verification

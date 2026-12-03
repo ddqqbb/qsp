@@ -1,6 +1,6 @@
 # Strategy｜功能与接口目录
 
-> S09 模块收口稿 · DOCS_ONLY / PASS_WITH_NOTES；待独立审核及 Human 整体验收，所有工程用例 NOT_EXECUTED。收口父基线 `83a78c060b22e82126d99c046d42e655b677bed3`。依据已验收 P01、R01～R10、固定批准 V3（d6932fe28e0678db858b5ad14aea20b545ca5d7e）及实际八份临时正文；继承 [WORKFLOW 最新优化](../../06-WORKFLOW.md#s08-opt)。不是正式迁移或开发授权。
+> P02 正式迁移稿（S09 收口） · DOCS_ONLY / PASS_WITH_NOTES；待独立审核及 Human 整体验收，所有工程用例 NOT_EXECUTED。收口父基线 `83a78c060b22e82126d99c046d42e655b677bed3`。依据已验收 P01、R01～R10、固定批准 V3（d6932fe28e0678db858b5ad14aea20b545ca5d7e）及实际八份正式功能正文；继承 [WORKFLOW 最新优化](../../06-WORKFLOW.md#s08-opt)。已获Human授权迁入正式目录，待独立审核及Human验收；不是开发授权。
 
 Strategy 是每交易对源策略、独立运行固定配置、正式判断及自动控制的唯一 owner。REAL/SHADOW/BACKTEST 独立 scope，算法共用，业务事实和许可不共享。Strategy 依赖 Market、Portfolio 的公开能力；Trading、Backtest、Shadow 合法调用 Strategy，不反向调用 Trading/Account，不读取其他 owner 私表。实际订单、资金、经济及模拟编排仍归其原 owner。
 
@@ -126,7 +126,7 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | Trading（P03） | 原Candidate接纳/复核、唯一请求/Claim/Permit、真实H出口、原订单/Fill/费用/取消及交付；建议非许可。未交接/可能发/已发、撤中partial及未知各按原责任，实际纵向链待验。 |
 | Account（P03，经合法依赖） | 实际来源/覆盖、真实账户及公共BNB、遗留核对和灾后禁写；Strategy不反向访问Account/私表，实际缺证限制其真实依赖。 |
 | Backtest/Shadow（P04） | 原固定内容、独立历史/实时钟、原初始化/START/终结及共同模拟；BT检查点不得领先真实完整事实，不重撮合，Shadow不补过去，模拟私有/密钥/发撤0。整体历史删除另议，不套REAL安全清理。 |
-| [SYSTEM](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md) / [DATABASE](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#strategy-data) | 共同安全、无损数值、实际资源全序/短门、事务及恢复；现有9张Strategy候选表，不增状态/打印/工作流表。正式迁移统一实际相对链接及旧冲突。 |
+| [SYSTEM](../../02-SYSTEM.md) / [DATABASE](../../03-DATABASE.md#strategy-data) | 共同安全、无损数值、实际资源全序/短门、事务及恢复；现有9张Strategy候选表，不增状态/打印/工作流表。本次正式迁移统一实际相对链接及已确认的旧冲突。 |
 
 现有候选表权威入口：strategy_config（CONFIG）、strategy_snapshot（APPLICATION）、strategy_runtime（CONTROL/EVALUATION）、strategy_calc_state（BUY/EVALUATION）、strategy_share_state（APPLICATION/CONTROL/止盈/止损/EVALUATION）、strategy_key_round / strategy_candidate / strategy_key_event（EVALUATION可靠写、HISTORY只读）、strategy_operation（CONFIG/APPLICATION/CONTROL原回执）。物理DDL/索引/实际锁序待真实工程；原安全清理只删除可删明细，未决及活动引用独立保护。
 
@@ -151,52 +151,52 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 <a id="verification"></a>
 ## 原42项详细场景逐项覆盖
 
-原 [DEVELOPMENT](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md) 九组共42行（4+6+3+5+3+8+5+5+3），与八份正文原验收映射对应；旧compare/validate/control入口按已认可合并规则，原约200行改120条完整块，OPT-01/02按最新合同，旧编号按明确映射。下表为导航，不复制436条详细测试，不能代替真实工程执行。原跨模块及V/X完整联合验收保留。
+原 [DEVELOPMENT](../../04-DEVELOPMENT.md) 九组共42行（4+6+3+5+3+8+5+5+3），与八份正文原验收映射对应；旧compare/validate/control入口按已认可合并规则，原约200行改120条完整块，OPT-01/02按最新合同，旧编号按明确映射。下表为导航，不复制436条详细测试，不能代替真实工程执行。原跨模块及V/X完整联合验收保留。
 
 | 原场景（组内序号） | 功能验收及责任 |
 | --- | --- |
-| [library 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-library) 名称、Unicode、唯一并发、跨symbol | ST-03-T01/T02、ST-04-T02、ST-09-T01、ST-10-T02 |
-| [library 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-library) 保存合法性与运行适用性、原不兼容 | ST-02-T02、ST-03-T03～08、ST-04-T04、ST-07-T03 |
-| [library 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-library) 活动源修改删除、并发及未知、固定配置独立 | ST-04-T01/T03、ST-05-T01、ST-06-T01～04、ST-09-T02/T03、ST-08-T03 |
-| [library 4](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-library) 查询/创建/保存/验证/删除预览/确认、原operation及引用 | ST-01-T01～03、ST-02-T01、ST-03-T07、ST-05-T01/T02、ST-06-T02/T03、ST-08-T01～03、ST-10-T01/T02 |
-| [application 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application) 保存/重复/无变化/X→Y→X/仅改绑 | ST-12-T03/T04、ST-13-T01/T02；A-01 同源同配置复用、源修订并发复核及原历史保留均已纳入。 |
-| [application 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application) v1/v2/v3、未清、预览事实变化、晚到买入、H/计数 | ST-12-T02/T05/T06、ST-13-T03～06。 |
-| [application 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application) 计数/删源/复制、BT排队、REAL清理 | ST-14-T01～03、ST-15-T01/T02、ST-16-T01～03、ST-17-T02。 |
-| [application 4](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application) RUN暂停、整体拒绝、影响重核、CURRENT、原锁 | ST-11-T02、ST-12-T01/T02/T05/T06、ST-13-T02/T03/T05/T06/T09。 |
-| [application 5](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application) 原子写入及ACK丢、原键、源后删 | ST-13-T07/T08、ST-17-T01/T03。 |
-| [application 6](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-application) 快照筛选、源已删/同名重建、准确详情及固定复制 | ST-14-T01/T02、ST-15-T01/T02、ST-16-T01～03。 |
-| [control 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-control) V-09/10 / X-05/18：RUN双开/单开/双关、PAUSE、恢复、新旧控制；关卖TRAILING | ST-18-T02、ST-19-T02/T03、ST-20-T01/T08、ST-22-T01/T06、ST-23-T01/T02/T07 |
-| [control 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-control) V-05/09 / X-03/05：控制/应用先后、下一计划点/漏轮、BT历史钟、H前后、关页 | ST-18-T03/T05、ST-20-T02～05/T08、ST-22-T03/T04、ST-23-T03/T05/T06；固定计划共同合同及下列 A-01 验收；原应用 ST-12/13、S07 正式轮继续承接 |
-| [control 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-control) V-09/18 / X-05：同代次pause/directions、迟到resume、重启、GET/SSE | ST-20-T06/T07、ST-21-T03/T04、ST-22-T02～05、ST-23-T02/T04～06、ST-24-T01～05 |
-| [signals 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals) V-02 / X-07/10：完成/形成/种子/重复/缺根/版本 | ST-25-T01～08、ST-26-T01～05；可信状态/原子提交由S07联合验证。 |
-| [signals 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals) V-02 / X-07：旧S01/S03/S08三信号边界 | ST-27-T01～05、ST-28-T01～04、ST-29-T01～05，准确新编号映射。 |
-| [signals 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals) V-02/04：N/k、位置、状态隔离/复用、迟到 | 共用输入/复用/状态、ST-25-T04～08、ST-26-T03～05、ST-27-T03/T05、ST-28-T02、ST-29-T03/T05、ST-30-T06、ST-37-T06/T08；S07最终复核保持。 |
-| [signals 4](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals) V-03 / X-06：AND/OR/WEIGHTED、未知权重及层数 | ST-30-T01～07、ST-37-T01；原CONFIG结构校验及机会/共同保护不被OR绕过。 |
-| [signals 5](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals) V-01/02/04：无损配置、版本、第三层/权重、纯计算与状态保存故障 | ST-25-T06～08、ST-26-T05、ST-27-T02/T05、ST-29-T02/T04/T05、ST-30-T04/T05/T07、ST-37-T08/T12；S07真实原子提交继续。 |
-| [opportunity 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-opportunity) V-03 / X-06：首成交/冷却/partial/他pending/跨桶 | ST-31-T01～05、ST-32-T01～04；真实业务时钟及冷却关闭不造隐藏门槛。 |
-| [opportunity 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-opportunity) V-03 / X-06：当前桶/滚动/真实VWAP/在途/附近及本笔 | ST-33-T01～05、ST-34-T01～05、ST-35-T01～05、ST-36-T01～05及共用原事实/ownKey；原价例105/120/122与gap10、同logicalBuy附近去重完整承接。 |
-| [opportunity 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-opportunity) V-03/05 / X-06：公开真实事实、映射、部分成交、覆盖缺证及执行复核 | [机会事实](BUY.md#opportunity-facts)、[本笔身份](BUY.md#opportunity-own-key)、[复核边界](BUY.md#opportunity-recheck)，ST-31-T02/T03、ST-33-T02/T03/T05、ST-34-T03/T05、ST-35-T02/T04～07、ST-36-T03～06、ST-37-T03/T09；P03/P04真实纵向链、S07事务待验。 |
-| [profit 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit) V-10：FIXED有效T、等值与精度 | ST-38-T01/T05/T06；R09 NOTE-01实际精度/反算一致性P03。 |
-| [profit 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit) V-10：两模式参数合法及规范化 | ST-38-T02、ST-39-T01、原CONFIG，旧固定版本保护。 |
-| [profit 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit) V-10 / X-24：完整P、费用及尾量 | 共用经济及ST-38-T03/T04/T06；P03/P04真实经济、收费情景/量化/来源。 |
-| [profit 4](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit) V-10：激活/回吐及最低F | ST-39-T02～04、ST-40-T02；实际合法推进/完整提交S07。 |
-| [profit 5](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit) V-10：C/B部分成本及比例r | ST-39-T05、ST-41-T02/T03/T06；真实partial与原B/余量/转换一致性。 |
-| [profit 6](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit) V-10：必要依据、非法及显示舍入 | ST-38-T05、ST-39-T06、ST-40-T02/T10/T11、ST-41-T05/T11；保原exact/适用投影及真实缺证。 |
-| [profit 7](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit) V-07/10 / X-04/30：冻结/partial/费用/H8或18 | ST-38-T09、ST-39-T08/T09、ST-40-T05～08/T10、ST-41-T01～06/T10/T11；共同映射/原实际观察/精度及原单保护P03真实证明。 |
-| [profit 8](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit) V-10 / X-24/30：固定精简、浮动互斥/关卖及兼容缺证 | ST-38-T02/T07、ST-39-T01/T07～09/T11、ST-40-T03/T06/T09、ST-41-T04/T05/T07～12；原配置/冻结/转换及留存保持。 |
-| [stop 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：L、完整C/q/W、最低合法S及filters | ST-42-T01～06、ST-45-T02/T03/T12；P03实际完整费用及精确求解、真实W/余量与资源/精度。 |
-| [stop 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：R=S/跌破、固定S、漏轮、无成交、普通BNB | ST-42-T06、ST-43-T01～06/T08、ST-44-T01/T02、ST-45-T03/T11/T16；P04真实模拟时序。 |
-| [stop 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-stop) V-09/10 / X-04：回升、跨轮、候选到期、临时缺证及失效 | ST-44-T01～07/T09/T10、ST-45-T07/T08/T11/T14/T16；原应用/控制、原取消及BT可信接续。 |
-| [stop 4](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：原止盈接管、实际替换可行性、未知、撤中partial及隔离 | ST-43-T07、ST-44-T07～09、ST-45-T01～17；接管原流程、原权限及事实闭包完整设计覆盖，P03/P04真实实施/纵向验证。 |
-| [stop 5](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：配置、原子计划/触发、读取及无手工触发 | ST-42-T01/T08/T09、ST-43-T03/T09、ST-44-T10/T11、ST-45-T17；S07/S08实际轮/事务/显示及原历史继续。 |
-| [round 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round) V-04/05 / X-01/03：2EXIT+BUY、轮初1000/后来500、精确集合/迟到 | ST-46-T04/T05、ST-47-T01～04/T13、ST-48-T01/T02/T11、ST-49-T01～04、ST-50-T08/T15、ST-51-T04/T10；完整旧后新及原子集合。 |
-| [round 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round) V-04/19 / X-01/08：普通轮、逐写失败、未知、并发/封闭 | ST-46-T07/T11、ST-47-T11/T14、ST-48-T09/T10、ST-49-T05/T06/T08～11/T16、ST-51-T01～12/T15/T16/T18；真实原键/原子效果及封闭、详情未留存。 |
-| [round 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round) V-04/19 / X-08/22：候选过期/未成单、多候选、H及关键证据 | ST-46-T04/T05、ST-47-T08/T14、ST-48-T03/T13、ST-49-T05～07/T13、ST-50-T02～06/T11/T12、ST-51-T01/T15/T16；完整关键轮与原状态、查询非许可。 |
-| [round 4](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round) V-18/19：局部缺证/独立卖出、错scope、普通读失败 | ST-46-T12、ST-47-T02/T11/T12/T16、ST-48-T04/T05/T07/T12/T15、ST-49-T14、ST-50-T01/T04/T07/T08/T14、ST-51-T14/T15；独立可信路径及查询写0。 |
-| [round 5](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round) V-04/05/19 / X-01/03/08：真实evaluate、2EXIT+BUY、逐写故障/并发 | ST-46-T01/T04/T07、ST-47-T01/T02/T13/T14、ST-48-T01/T09～12、ST-49-T01～03/T08～12/T15/T16、ST-50-T03/T13/T15、ST-51-T02～08/T11/T12/T18；真实工程验收待执行。 |
-| [history 1](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-history) V-04/19 / X-08：打印开关、原约200行整块（Human最新调整为最多120条完整日志）/超大块、慢客户端、重启、BT无打印 | ST-52-T02/T10、ST-54-T05、ST-55-T07保真实历史与展示隔离；ST-56-T01/06/07、ST-57-T01/04、ST-58-T01～11、ST-59-T05/06/08覆盖完整打印及资源。 |
-| [history 2](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-history) V-12/13/14/15/18：三用途scope、固定配置、BT检查点、Shadow栅栏及REAL旧路径 | ST-52-T01/T09、ST-53-T02/T06、ST-54-T07、ST-55-T06；ST-56-T03、ST-57-T04/06、ST-58-T06/08、ST-59-T08/09；S07原控制/提交/未知及P03/P04实际生命周期/隔离继续保持。 |
-| [history 3](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-history) V-04/18/19 / X-08/22：GET各历史、POST打印登记/释放、SSE跨scope/gap及只读 | ST-52-T01～10、ST-53-T01～08、ST-54-T01～07、ST-55-T01～07；历史四GET及ST-56～59全部编制，原联合验收仍待真实执行。 ST-56～59各项验收，尤其ST-52-T06～08、ST-59-T01～06/T10；最新OPT-01/02为准。 |
+| [library 1](../../04-DEVELOPMENT.md#verify-strategy-library) 名称、Unicode、唯一并发、跨symbol | ST-03-T01/T02、ST-04-T02、ST-09-T01、ST-10-T02 |
+| [library 2](../../04-DEVELOPMENT.md#verify-strategy-library) 保存合法性与运行适用性、原不兼容 | ST-02-T02、ST-03-T03～08、ST-04-T04、ST-07-T03 |
+| [library 3](../../04-DEVELOPMENT.md#verify-strategy-library) 活动源修改删除、并发及未知、固定配置独立 | ST-04-T01/T03、ST-05-T01、ST-06-T01～04、ST-09-T02/T03、ST-08-T03 |
+| [library 4](../../04-DEVELOPMENT.md#verify-strategy-library) 查询/创建/保存/验证/删除预览/确认、原operation及引用 | ST-01-T01～03、ST-02-T01、ST-03-T07、ST-05-T01/T02、ST-06-T02/T03、ST-08-T01～03、ST-10-T01/T02 |
+| [application 1](../../04-DEVELOPMENT.md#verify-strategy-application) 保存/重复/无变化/X→Y→X/仅改绑 | ST-12-T03/T04、ST-13-T01/T02；A-01 同源同配置复用、源修订并发复核及原历史保留均已纳入。 |
+| [application 2](../../04-DEVELOPMENT.md#verify-strategy-application) v1/v2/v3、未清、预览事实变化、晚到买入、H/计数 | ST-12-T02/T05/T06、ST-13-T03～06。 |
+| [application 3](../../04-DEVELOPMENT.md#verify-strategy-application) 计数/删源/复制、BT排队、REAL清理 | ST-14-T01～03、ST-15-T01/T02、ST-16-T01～03、ST-17-T02。 |
+| [application 4](../../04-DEVELOPMENT.md#verify-strategy-application) RUN暂停、整体拒绝、影响重核、CURRENT、原锁 | ST-11-T02、ST-12-T01/T02/T05/T06、ST-13-T02/T03/T05/T06/T09。 |
+| [application 5](../../04-DEVELOPMENT.md#verify-strategy-application) 原子写入及ACK丢、原键、源后删 | ST-13-T07/T08、ST-17-T01/T03。 |
+| [application 6](../../04-DEVELOPMENT.md#verify-strategy-application) 快照筛选、源已删/同名重建、准确详情及固定复制 | ST-14-T01/T02、ST-15-T01/T02、ST-16-T01～03。 |
+| [control 1](../../04-DEVELOPMENT.md#verify-strategy-control) V-09/10 / X-05/18：RUN双开/单开/双关、PAUSE、恢复、新旧控制；关卖TRAILING | ST-18-T02、ST-19-T02/T03、ST-20-T01/T08、ST-22-T01/T06、ST-23-T01/T02/T07 |
+| [control 2](../../04-DEVELOPMENT.md#verify-strategy-control) V-05/09 / X-03/05：控制/应用先后、下一计划点/漏轮、BT历史钟、H前后、关页 | ST-18-T03/T05、ST-20-T02～05/T08、ST-22-T03/T04、ST-23-T03/T05/T06；固定计划共同合同及下列 A-01 验收；原应用 ST-12/13、S07 正式轮继续承接 |
+| [control 3](../../04-DEVELOPMENT.md#verify-strategy-control) V-09/18 / X-05：同代次pause/directions、迟到resume、重启、GET/SSE | ST-20-T06/T07、ST-21-T03/T04、ST-22-T02～05、ST-23-T02/T04～06、ST-24-T01～05 |
+| [signals 1](../../04-DEVELOPMENT.md#verify-strategy-signals) V-02 / X-07/10：完成/形成/种子/重复/缺根/版本 | ST-25-T01～08、ST-26-T01～05；可信状态/原子提交由S07联合验证。 |
+| [signals 2](../../04-DEVELOPMENT.md#verify-strategy-signals) V-02 / X-07：旧S01/S03/S08三信号边界 | ST-27-T01～05、ST-28-T01～04、ST-29-T01～05，准确新编号映射。 |
+| [signals 3](../../04-DEVELOPMENT.md#verify-strategy-signals) V-02/04：N/k、位置、状态隔离/复用、迟到 | 共用输入/复用/状态、ST-25-T04～08、ST-26-T03～05、ST-27-T03/T05、ST-28-T02、ST-29-T03/T05、ST-30-T06、ST-37-T06/T08；S07最终复核保持。 |
+| [signals 4](../../04-DEVELOPMENT.md#verify-strategy-signals) V-03 / X-06：AND/OR/WEIGHTED、未知权重及层数 | ST-30-T01～07、ST-37-T01；原CONFIG结构校验及机会/共同保护不被OR绕过。 |
+| [signals 5](../../04-DEVELOPMENT.md#verify-strategy-signals) V-01/02/04：无损配置、版本、第三层/权重、纯计算与状态保存故障 | ST-25-T06～08、ST-26-T05、ST-27-T02/T05、ST-29-T02/T04/T05、ST-30-T04/T05/T07、ST-37-T08/T12；S07真实原子提交继续。 |
+| [opportunity 1](../../04-DEVELOPMENT.md#verify-strategy-opportunity) V-03 / X-06：首成交/冷却/partial/他pending/跨桶 | ST-31-T01～05、ST-32-T01～04；真实业务时钟及冷却关闭不造隐藏门槛。 |
+| [opportunity 2](../../04-DEVELOPMENT.md#verify-strategy-opportunity) V-03 / X-06：当前桶/滚动/真实VWAP/在途/附近及本笔 | ST-33-T01～05、ST-34-T01～05、ST-35-T01～05、ST-36-T01～05及共用原事实/ownKey；原价例105/120/122与gap10、同logicalBuy附近去重完整承接。 |
+| [opportunity 3](../../04-DEVELOPMENT.md#verify-strategy-opportunity) V-03/05 / X-06：公开真实事实、映射、部分成交、覆盖缺证及执行复核 | [机会事实](BUY.md#opportunity-facts)、[本笔身份](BUY.md#opportunity-own-key)、[复核边界](BUY.md#opportunity-recheck)，ST-31-T02/T03、ST-33-T02/T03/T05、ST-34-T03/T05、ST-35-T02/T04～07、ST-36-T03～06、ST-37-T03/T09；P03/P04真实纵向链、S07事务待验。 |
+| [profit 1](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：FIXED有效T、等值与精度 | ST-38-T01/T05/T06；R09 NOTE-01实际精度/反算一致性P03。 |
+| [profit 2](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：两模式参数合法及规范化 | ST-38-T02、ST-39-T01、原CONFIG，旧固定版本保护。 |
+| [profit 3](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10 / X-24：完整P、费用及尾量 | 共用经济及ST-38-T03/T04/T06；P03/P04真实经济、收费情景/量化/来源。 |
+| [profit 4](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：激活/回吐及最低F | ST-39-T02～04、ST-40-T02；实际合法推进/完整提交S07。 |
+| [profit 5](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：C/B部分成本及比例r | ST-39-T05、ST-41-T02/T03/T06；真实partial与原B/余量/转换一致性。 |
+| [profit 6](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：必要依据、非法及显示舍入 | ST-38-T05、ST-39-T06、ST-40-T02/T10/T11、ST-41-T05/T11；保原exact/适用投影及真实缺证。 |
+| [profit 7](../../04-DEVELOPMENT.md#verify-strategy-profit) V-07/10 / X-04/30：冻结/partial/费用/H8或18 | ST-38-T09、ST-39-T08/T09、ST-40-T05～08/T10、ST-41-T01～06/T10/T11；共同映射/原实际观察/精度及原单保护P03真实证明。 |
+| [profit 8](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10 / X-24/30：固定精简、浮动互斥/关卖及兼容缺证 | ST-38-T02/T07、ST-39-T01/T07～09/T11、ST-40-T03/T06/T09、ST-41-T04/T05/T07～12；原配置/冻结/转换及留存保持。 |
+| [stop 1](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：L、完整C/q/W、最低合法S及filters | ST-42-T01～06、ST-45-T02/T03/T12；P03实际完整费用及精确求解、真实W/余量与资源/精度。 |
+| [stop 2](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：R=S/跌破、固定S、漏轮、无成交、普通BNB | ST-42-T06、ST-43-T01～06/T08、ST-44-T01/T02、ST-45-T03/T11/T16；P04真实模拟时序。 |
+| [stop 3](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10 / X-04：回升、跨轮、候选到期、临时缺证及失效 | ST-44-T01～07/T09/T10、ST-45-T07/T08/T11/T14/T16；原应用/控制、原取消及BT可信接续。 |
+| [stop 4](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：原止盈接管、实际替换可行性、未知、撤中partial及隔离 | ST-43-T07、ST-44-T07～09、ST-45-T01～17；接管原流程、原权限及事实闭包完整设计覆盖，P03/P04真实实施/纵向验证。 |
+| [stop 5](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：配置、原子计划/触发、读取及无手工触发 | ST-42-T01/T08/T09、ST-43-T03/T09、ST-44-T10/T11、ST-45-T17；S07/S08实际轮/事务/显示及原历史继续。 |
+| [round 1](../../04-DEVELOPMENT.md#verify-strategy-round) V-04/05 / X-01/03：2EXIT+BUY、轮初1000/后来500、精确集合/迟到 | ST-46-T04/T05、ST-47-T01～04/T13、ST-48-T01/T02/T11、ST-49-T01～04、ST-50-T08/T15、ST-51-T04/T10；完整旧后新及原子集合。 |
+| [round 2](../../04-DEVELOPMENT.md#verify-strategy-round) V-04/19 / X-01/08：普通轮、逐写失败、未知、并发/封闭 | ST-46-T07/T11、ST-47-T11/T14、ST-48-T09/T10、ST-49-T05/T06/T08～11/T16、ST-51-T01～12/T15/T16/T18；真实原键/原子效果及封闭、详情未留存。 |
+| [round 3](../../04-DEVELOPMENT.md#verify-strategy-round) V-04/19 / X-08/22：候选过期/未成单、多候选、H及关键证据 | ST-46-T04/T05、ST-47-T08/T14、ST-48-T03/T13、ST-49-T05～07/T13、ST-50-T02～06/T11/T12、ST-51-T01/T15/T16；完整关键轮与原状态、查询非许可。 |
+| [round 4](../../04-DEVELOPMENT.md#verify-strategy-round) V-18/19：局部缺证/独立卖出、错scope、普通读失败 | ST-46-T12、ST-47-T02/T11/T12/T16、ST-48-T04/T05/T07/T12/T15、ST-49-T14、ST-50-T01/T04/T07/T08/T14、ST-51-T14/T15；独立可信路径及查询写0。 |
+| [round 5](../../04-DEVELOPMENT.md#verify-strategy-round) V-04/05/19 / X-01/03/08：真实evaluate、2EXIT+BUY、逐写故障/并发 | ST-46-T01/T04/T07、ST-47-T01/T02/T13/T14、ST-48-T01/T09～12、ST-49-T01～03/T08～12/T15/T16、ST-50-T03/T13/T15、ST-51-T02～08/T11/T12/T18；真实工程验收待执行。 |
+| [history 1](../../04-DEVELOPMENT.md#verify-strategy-history) V-04/19 / X-08：打印开关、原约200行整块（Human最新调整为最多120条完整日志）/超大块、慢客户端、重启、BT无打印 | ST-52-T02/T10、ST-54-T05、ST-55-T07保真实历史与展示隔离；ST-56-T01/06/07、ST-57-T01/04、ST-58-T01～11、ST-59-T05/06/08覆盖完整打印及资源。 |
+| [history 2](../../04-DEVELOPMENT.md#verify-strategy-history) V-12/13/14/15/18：三用途scope、固定配置、BT检查点、Shadow栅栏及REAL旧路径 | ST-52-T01/T09、ST-53-T02/T06、ST-54-T07、ST-55-T06；ST-56-T03、ST-57-T04/06、ST-58-T06/08、ST-59-T08/09；S07原控制/提交/未知及P03/P04实际生命周期/隔离继续保持。 |
+| [history 3](../../04-DEVELOPMENT.md#verify-strategy-history) V-04/18/19 / X-08/22：GET各历史、POST打印登记/释放、SSE跨scope/gap及只读 | ST-52-T01～10、ST-53-T01～08、ST-54-T01～07、ST-55-T01～07；历史四GET及ST-56～59全部编制，原联合验收仍待真实执行。 ST-56～59各项验收，尤其ST-52-T06～08、ST-59-T01～06/T10；最新OPT-01/02为准。 |
 
 各功能验收主定义：[CONFIG](CONFIG.md#verification) · [APPLICATION](APPLICATION.md#verification) · [CONTROL](CONTROL.md#verification) · [BUY](BUY.md#verification) · [TAKE-PROFIT](TAKE-PROFIT.md#verification) · [STOP-LOSS](STOP-LOSS.md#verification) · [EVALUATION](EVALUATION.md#verification) · [HISTORY](HISTORY.md#verification)。原42项Strategy与Market27项合计69项详细场景；81功能/37HTTP含SSE/539项功能验收（Strategy436、Market103），全为NOT_EXECUTED。
 
@@ -208,9 +208,9 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | 收口注意事项 | 必须保留及验证 |
 | --- | --- |
 | S09-N01 接口及主定义 | 五组23方法，源/运行前缀、共享回执、实际owner调用，旧正式稿四接口及旧HTTP/信号标识在获准迁移时统一，不能把旧稿当第二有效合同。 |
-| S09-N02 决议及覆盖 | 原42+27详细场景、436+103用例、V-01～20/X-01～31、52 NOTE、R01～R10、S02/S03 A-01与S03-A01-NOTE-01～03、S04～S08原三项注意事项及R07/R08/R09 NOTE-01～04全保留；120条、OPT-01/02及有效最新确认优先，正式迁移统一PENDING/SYSTEM/DEVELOPMENT等。 |
+| S09-N02 决议及覆盖 | 原42+27详细场景、436+103用例、V-01～20/X-01～31、52 NOTE、R01～R10、S02/S03 A-01与S03-A01-NOTE-01～03、S04～S08原三项注意事项及R07/R08/R09 NOTE-01～04全保留；120条、OPT-01/02及有效最新确认优先，本次正式迁移统一PENDING/SYSTEM/DEVELOPMENT等，原技术待验继续开放。 |
 | S09-N03 工程接缝 | B-01～05（B-01～04 P0）、N1/N2/N3、原N/SEC/N4及灾后、F02-N01～05、F05-N04/N07/N08及其他40专项、P02-PRE-N01～06、Market D类及原全部待验；真实来源/价格/独立盘口时效、账户、精度、资源、PG锁/原子性/ACK未知/冷启动栅栏、实际经济待交、接纳/发送/撤核、BT检查点/Shadow栅栏及实际历史清理/备份。P03 H进一步简化及P04历史删除不提前决定。 |
 
-实际持久Fill→Portfolio经济/份额/原事实→Strategy完整正式轮→Trading接纳/发送及原责任须真实纵向验证，不用手拼DTO替代。所有原待验以 [PENDING](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md)、[DEVELOPMENT开放项](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#open-items)、[Market待验](../market/README.md#verification)、八份功能验收和[WORKFLOW](../../06-WORKFLOW.md#checkpoint)为准；不以静态收口关闭。独立审核、Human整体验收及正式迁移尚未启动；仅另获明确授权推进，不自动启动P03/P04、Codex或代码。
+实际持久Fill→Portfolio经济/份额/原事实→Strategy完整正式轮→Trading接纳/发送及原责任须真实纵向验证，不用手拼DTO替代。所有原待验以 [PENDING](../../05-PENDING.md)、[DEVELOPMENT开放项](../../04-DEVELOPMENT.md#open-items)、[Market待验](../market/README.md#verification)、八份功能验收和[WORKFLOW](../../06-WORKFLOW.md#checkpoint)为准；不以静态收口关闭。已迁入正式目录；独立审核、Human整体验收尚未启动；仅另获明确授权推进，不自动启动P03/P04、Codex或代码。
 
 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [Market](../market/README.md) · [原Strategy素材](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md)

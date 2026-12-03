@@ -24,15 +24,15 @@
 | --- | --- |
 | P00 总体规划 | 文档组织、样版、设计深度、维护及协作方式。 |
 | P01 共同基础（HUMAN_PASS） | 原共同基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新五份基础及必要 PENDING 状态，涵盖多运行、公共资本/资源、窗口/安全、核心数据及验收；Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收完成，全部技术待验保持。 |
-| P02 Market + Strategy（RW01 已重构，待独立审核与 Human 验收） | [Market](modules/MARKET.md) / [Strategy](modules/STRATEGY.md)：功能级规则、REST/SSE、Java公开及组件合同、算法/状态/流程、数据操作与页面映射；候选逐表字段/约束/索引/ER、功能验收及精确导航；待 Codex 独立审核。 |
+| P02 Market + Strategy（已正式迁移，待独立审核与 Human 验收） | [Market](modules/market/README.md) / [Strategy](modules/strategy/README.md)：功能级规则、REST/SSE、Java公开及组件合同、算法/状态/流程、数据操作与页面映射；候选逐表字段/约束/索引/ER、功能验收及精确导航；待 Codex 独立审核。 |
 | P03 Portfolio + Trading + Account | 联合收口公共实际资产/授权、独立运行经济及 NAV、完整 P/T/S/H、费用、N1/N2/N3、来源/原子交付、REAL 结束/冻结摘要/遗留订单及安全清理；完成 Trading 共同模拟模型。 |
 | P04 Backtest + Shadow | 同交易对数据集/任务/固定配置、全程序单历史槽、每交易对单活动模拟周期、独立虚拟资金、双时钟/恢复/结果；核共同模拟闭环，整体历史删除留单独讨论。 |
 | P05 全系统收口 | 复核七模块及五份基础功能、数据、接口、页面、来源、跨模块合同、全部适用验收及待验；按 PENDING 规则移除已完整落实且验收的决议。 |
 | P06 最终设计验收 | 独立审核与 Human 整体认可，形成自足开发设计基线。 |
 
-P01 定向更新不重做原 P01、不新设阶段编号；本次共同基础定向更新已通过独立审核及 Human 验收，P02 原稿因技术设计深度不足经 ChatGPT 自评需重构，Human 已认可新技术设计标准并授权 P02-RW01 联合重构；本次重构待独立审核及 Human 验收，不是重新选择产品决议。各阶段独立授权；P02 继承原 B/C/P/H、R05 固定 S、R09 单 T 及浮动止盈和公共费用/独立 NAV 的准确经济接口与身份约束；不能提前发明经济规则，依赖合同与 P03 联合收口。Trading、Portfolio、Account 不各自封闭后再拼接。P04 检查共同模拟模型没有真实私有出口或第二资金账本。编制顺序可按依赖调整，不将编号变成审批平台。
+P01 定向更新不重做原 P01、不新设阶段编号；本次共同基础定向更新已通过独立审核及 Human 验收，P02 原稿因技术设计深度不足经 ChatGPT 自评需重构，Human 已认可新技术设计标准并授权 P02-RW01 联合重构；本次正式迁移待独立审核及 Human 验收，不是重新选择产品决议。各阶段独立授权；P02 继承原 B/C/P/H、R05 固定 S、R09 单 T 及浮动止盈和公共费用/独立 NAV 的准确经济接口与身份约束；不能提前发明经济规则，依赖合同与 P03 联合收口。Trading、Portfolio、Account 不各自封闭后再拼接。P04 检查共同模拟模型没有真实私有出口或第二资金账本。编制顺序可按依赖调整，不将编号变成审批平台。
 
-本阶段不创建未编制模块空文件，不提前删除 R01～R10 或关闭技术待验；完整共同基础编制与后续模块正式落实分别维护。最终五份基础加七模块共十二份正式文档，不另建共同合同/接口/前端或审核档案。旧四份共同合同的去向如下；实际编写按功能展开，不机械复制原文件。
+本阶段不创建未编制模块空文件，不提前删除 R01～R10 或关闭技术待验；完整共同基础编制与后续模块正式落实分别维护。最终五份基础及七模块按功能目录组织，不限定总文件数，WORKFLOW长期保留，不另建共同合同/接口/前端或审核档案。旧四份共同合同的去向如下；实际编写按功能展开，不机械复制原文件。
 
 | 原主题 | V4 主维护位置 |
 | --- | --- |
@@ -63,7 +63,7 @@ Human 已认可功能级技术设计标准。每个已编制模块在进入 Code
 | 前端 | 页面区域、操作及状态、API映射；错误、未知、受限、重读和本人确认；不重复建设展示/业务权威 |
 | 导航 | INDEX 从功能直达模块、数据表和验收；模块顶部/各重要功能、表清单/逐表、验收组反向链接；相对路径及显式语义锚点真实存在且唯一 |
 | 规则继承 | P01 已验收实质合同、R01～R10、适用原V/X、B/N及全部技术待验保留；不以压缩文字删安全或经济责任 |
-| 轻量与边界 | 无新模块/文件、无重复主定义、无无用通用平台；P03/P04完整经济/执行/模拟仍各owner详细编制，P02明确依赖不伪造实现 |
+| 轻量与边界 | 无未授权新模块/文件、无重复主定义、无无用通用平台；P03/P04完整经济/执行/模拟仍各owner详细编制，P02明确依赖不伪造实现 |
 | 状态与证据 | 自检、独立审核、Human验收、工程实际执行分开；未验源能力/性能/并发不标通过 |
 
 导航自检：从 INDEX 任选一个功能（如策略应用），依次到准确功能/API、表结构及专项验收，再返回总目录；检查全部内部相对链接、显式锚点唯一性、表格列及 Mermaid/代码围栏。结构检查不能代替内容核对或独立审核。尚未编制模块只链接真实骨架/决议入口，不造空文件或未来锚点。V4最终自足，不要求开发者从已落实的PENDING/V3拼出正式接口。
@@ -195,7 +195,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 | X-30 | logicalBuy 锁、锁中切版、旧单、费用 H 转换 | V-01/10 |
 | X-31 | REAL 运行 USDT/基础资产和公共 BNB 与模拟虚拟经济隔离、SH 流及零锚 | V-11/16/18 |
 
-多交易对补充场景以 V-01～V-20 对应实际责任承接，不强行新增编号：源归属/跨币种拒绝、真实订单复合身份及公共/运行资金竞争、公共 BNB 原币与完整经济、独立 NAV、REAL 结束/E05/冻结与安全删除、多窗口隔离、共享资源及备份。P02-RW01 适用功能级验收见下文，P03/P04 各 owner 继续补完整输入、预期与禁止结果，P05 联合核对；保留 V/X 稳定验证入口。
+多交易对补充场景以 V-01～V-20 对应实际责任承接，不强行新增编号：源归属/跨币种拒绝、真实订单复合身份及公共/运行资金竞争、公共 BNB 原币与完整经济、独立 NAV、REAL 结束/E05/冻结与安全删除、多窗口隔离、共享资源及备份。P02 适用功能级验收见下文，P03/P04 各 owner 继续补完整输入、预期与禁止结果，P05 联合核对；保留 V/X 稳定验证入口。
 
 ### 关键合同的验收格式
 
@@ -240,13 +240,13 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 ### P02 Market 功能级验收（全部 NOT_EXECUTED）
 
-规范：[Market](modules/MARKET.md#overview)，数据：[Market](03-DATABASE.md#market-data)。原21项详细场景保留并按功能分组，新增接口/事务夹具；源适配必须保存实际端点、版本、单位、页链、覆盖和真实响应证据，不能以静态样例替代 B-03。
+规范：[Market](modules/market/README.md)，数据：[Market](03-DATABASE.md#market-data)。实际27项详细场景（原21项及后加夹具）完整保留并按功能分组；源适配必须保存实际端点、版本、单位、页链、覆盖和真实响应证据，不能以静态样例替代 B-03。
 
 <a id="verify-market-input"></a>
 
 #### 时间、根质量、固定输入及用途隔离
 
-[设计](modules/MARKET.md#quality) · [固定值/Java](modules/MARKET.md#java-market-input) · [数据](03-DATABASE.md#table-market-kline-15m)
+[设计](modules/market/INPUT.md#mk-13) · [固定值/Java](modules/market/INPUT.md#input-api) · [数据](03-DATABASE.md#table-market-kline-15m)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -264,7 +264,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 需求、历史准备、来源控制与重连
 
-[准备 API](modules/MARKET.md#api-market-prepare) · [来源状态](modules/MARKET.md#api-market-source) · [来源表](03-DATABASE.md#table-market-source-control)
+[准备 API](modules/market/CHART.md#mk-02) · [来源状态](modules/market/SOURCE.md#mk-08) · [来源表](03-DATABASE.md#table-market-source-control)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -282,7 +282,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 普通持久化、缓存及失效恢复
 
-[存储](modules/MARKET.md#storage) · [恢复](modules/MARKET.md#failures) · [完成根](03-DATABASE.md#table-market-kline-15m) · [质量](03-DATABASE.md#table-market-quality-issue)
+[存储](modules/market/INPUT.md#mk-15) · [恢复](modules/market/SOURCE.md#mk-12) · [完成根](03-DATABASE.md#table-market-kline-15m) · [质量](03-DATABASE.md#table-market-quality-issue)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -296,7 +296,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 当前成交、执行报价、BNB 证据
 
-[价格设计](modules/MARKET.md#prices) · [价格Java](modules/MARKET.md#java-market-price) · [共同短门](02-SYSTEM.md#coordination)
+[价格设计](modules/market/PRICE.md#mk-18) · [价格Java](modules/market/PRICE.md#price-api) · [共同短门](02-SYSTEM.md#coordination)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -313,12 +313,12 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 图表页面、REST 与 SSE
 
-[图表](modules/MARKET.md#chart) · [REST](modules/MARKET.md#api-market-chart) · [SSE](modules/MARKET.md#sse-market-chart)
+[图表](modules/market/CHART.md#functions) · [REST](modules/market/CHART.md#functions) · [SSE](modules/market/CHART.md#mk-06)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
 | V-19 | 历史拖动、快速重挂、窗口超约3000位置、首次1000内MA99前置样本 | 单批≤1000位置，前置样本计预算；无真实新增需求不循环加载；每资源一个有界在途工作；释放远离可见位置，返回最新；不每次确认、不绕同源受保护准备 |
-| V-02/19 | MA7/25/99、成交量MA5/10、Vol/quoteVolume、光标与形成更新 | 仅连续合法样本，展示按本根open/close颜色；quote为实际成交额，takerBuyQuote/quoteVolume 同根同版，零/缺分母不可用；涨跌幅/振幅正确，显示舍入不回流 S03/S08 或正式经济 |
+| V-02/19 | MA7/25/99、成交量MA5/10、Vol/quoteVolume、光标与形成更新 | 仅连续合法样本，展示按本根open/close颜色；quote为实际成交额，takerBuyQuote/quoteVolume 同根同版，零/缺分母不可用；涨跌幅/振幅正确，显示舍入不回流 SIG-02/SIG-03 或正式经济 |
 | V-18/19 | REST/SSE 快照接缝、漏完成根、慢客户端、历史查看时更新 | 不重复/遗漏合法完成根；丢形成中间更新可合并，缺关键修订重读；保历史查看位置；不阻塞正式保存；GET/HEAD/SSE 不隐式下载，普通页面读恢复不授业务许可 |
 | V-18/19 | GET chart RECENT/RANGE、错范围/游标/symbol，Decimal/TimeUs精度；快照后推forming、closed、quality更正、断线 | 已有范围准确返回及缺口；读接口Binance新增请求0；不丢必要完成/更正；原cursor范围失效重读；重复/乱序不覆盖；JS显示不回流正式计算。 |
 
@@ -328,20 +328,20 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 ### P02 Strategy 功能级验收（全部 NOT_EXECUTED）
 
-规范：[Strategy](modules/STRATEGY.md#overview)，数据：[Strategy](03-DATABASE.md#strategy-data)。原31项详细场景保留并按功能分组，新增接口、事务及事件场景；真实 PostgreSQL 与模块公开调用证明并发/原子性。P03/P04仍补实际资金/执行/模拟整链，旧经济用例未替代部分继续有效。
+规范：[Strategy](modules/strategy/README.md)，数据：[Strategy](03-DATABASE.md#strategy-data)。原31项详细场景保留并按功能分组，新增接口、事务及事件场景；真实 PostgreSQL 与模块公开调用证明并发/原子性。P03/P04仍补实际资金/执行/模拟整链，旧经济用例未替代部分继续有效。
 
 <a id="verify-strategy-library"></a>
 
 #### 策略库、合法性、名称与源删除
 
-[设计/REST](modules/STRATEGY.md#api-strategy-library) · [配置DTO](modules/STRATEGY.md#strategy-config-contract) · [配置表](03-DATABASE.md#table-strategy-config)
+[设计/REST](modules/strategy/CONFIG.md#functions) · [配置DTO](modules/strategy/CONFIG.md#strategy-config) · [配置表](03-DATABASE.md#table-strategy-config)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
 | V-01 / X-13 | 名称trim后1/80/81码点、说明2000/2001、空白/多行；同 symbol Alpha 与 alpha、Ä/ä、不同Unicode正规化、内部空格；两个symbol同名 | 合法边界可存，非法拒存定位原因且保未保存输入及旧配置；仅确定性trim/ASCII折叠比较，同币种原子拒冲突不加后缀；跨币种同名允许但复制/应用/比较拒 |
 | V-01 / X-13 | 非法组件/配置保存、行情/资金/账户未就绪、原合法旧算法不支持 | 非法拒；合法配置不因运行不就绪拒存；不兼容准确标记，不静默换版本，允许修正/删除 |
 | V-01/13/15 / X-02/13 | 活动源编辑、改名、永久删除与应用/复制/任务/周期创建并发、删除提交未知 | 保存无快照、不改运行；先固定的依据独立，删除先行则未成立新操作拒、旧预览失效；迟到保存不复活；删除不撤单/停运，原结果按键查；同名新ID不混 |
-| V-01/18 / X-13 | GET configs/compare, POST create/save/validate/delete-preview/delete；同名并发、同原operation同/异内容、已删源原回执 | 精确symbol和版本；非法拒存保表单；同键同内容返回原结果，即使后来源被删；异内容冲突；源删除与新固定同资源竞争；实际已知引用/未知准确；快照新增0，真实发撤0。 |
+| V-01/18 / X-13 | GET configs/详情（比较复用两详情）, POST create/save（权威校验）/delete-preview/delete；同名并发、同原operation同/异内容、已删源原回执 | 精确symbol和版本；非法拒存保表单；同键同内容返回原结果，即使后来源被删；异内容冲突；源删除与新固定同资源竞争；实际已知引用/未知准确；快照新增0，真实发撤0。 |
 
 [功能验收目录](#acceptance) · [返回总目录](01-INDEX.md)
 
@@ -349,7 +349,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 应用、份额改绑、快照及固定配置
 
-[应用/REST/Java](modules/STRATEGY.md#api-strategy-application) · [快照表](03-DATABASE.md#table-strategy-snapshot) · [份额状态](03-DATABASE.md#table-strategy-share-state)
+[应用/REST/Java](modules/strategy/APPLICATION.md#functions) · [快照表](03-DATABASE.md#table-strategy-snapshot) · [份额状态](03-DATABASE.md#table-strategy-share-state)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -366,7 +366,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 运行、暂停、方向及独立恢复
 
-[控制 REST/Java](modules/STRATEGY.md#api-strategy-control) · [运行头](03-DATABASE.md#table-strategy-runtime)
+[控制 REST/Java](modules/strategy/CONTROL.md#functions) · [运行头](03-DATABASE.md#table-strategy-runtime)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -380,12 +380,12 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 组件、指标、三态信号及两层组合
 
-[组件DTO/Java](modules/STRATEGY.md#strategy-config-contract) · [算法](modules/STRATEGY.md#algorithms) · [组合](modules/STRATEGY.md#signal-groups) · [计算状态](03-DATABASE.md#table-strategy-calc-state)
+[组件DTO/Java](modules/strategy/CONFIG.md#strategy-config) · [算法](modules/strategy/BUY.md#component-api) · [组合](modules/strategy/BUY.md#group-algorithm) · [计算状态](03-DATABASE.md#table-strategy-calc-state)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
 | V-02 / X-07/10 | 完成10/12/14/16/18，N3/N5；形成20→14→完成→重复；形成临时种子、内部缺根、算法版本不兼容 | EMA/SMA完成态16/14；EMA临时18/16→15/14，不递推上次形成值，完成只推进一次；样本不足/缺口分开，原起点/序列/epoch/版本不串 |
-| V-02 / X-07 | S01 short>long/等于/不足；S03前根100现101/100/99及缺相邻；S08累计80/100+10/20、阈值75、分母0 | S01严格比较、等于FALSE、缺UNKNOWN；S03真/假/假、缺准确前根UNKNOWN；S08得75%等于阈值真、不均比65%、零分母UNKNOWN；图表颜色不构成信号 |
+| V-02 / X-07 | SIG-01 short>long/等于/不足；SIG-02前根100现101/100/99及缺相邻；SIG-03累计80/100+10/20、阈值75、分母0 | SIG-01严格比较、等于FALSE、缺UNKNOWN；SIG-02真/假/假、缺准确前根UNKNOWN；SIG-03得75%等于阈值真、不均比65%、零分母UNKNOWN；图表颜色不构成信号 |
 | V-02/04 | N/k合法大值、FORMING/CLOSED_OFFSET、相同组件不同参数/序列/起点、同轮重复计算、旧结果晚到 | 无任意产品上限；资源不足受限不暗减；仅准确同输入/前态/版本可复用，同轮共享不可变结果不共享配置；未证提交状态不污染后轮 |
 | V-03 / X-06 | AND/OR混合三态，weighted T60，L/UNKNOWN 70/30、40/30、40/20、40/10、60/20；第三层、空活动组、非法权重 | TRUE/UNKNOWN/UNKNOWN/FALSE/TRUE；U=T未知，未知不重归一化；子组先三态再贡献父权重；第三层/空组/活动权重非法拒；OR不绕六机会及共同保护 |
 | V-01/02/04 | JSON百分比/Decimal、未知组件版本、配置第三层及非法组权重；指标代码单元输入纯固定对象；故障注入下一状态保存失败 | DTO无损、只转换一次，非法后端拒；纯组件外部I/O/私表/发单0；临时形成结果不推进完成态，未证状态不供下一轮；实际算法和组件版本对应。 |
@@ -396,7 +396,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 六机会及原事实复用
 
-[机会算法](modules/STRATEGY.md#opportunities) · [经济输入](modules/STRATEGY.md#java-strategy-economic-input)
+[机会算法](modules/strategy/BUY.md#opportunity-contract) · [经济输入](modules/strategy/TAKE-PROFIT.md#economic-api)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -410,7 +410,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 完整经济、FIXED、TRAILING 及 H
 
-[经济合同](modules/STRATEGY.md#economics) · [FIXED](modules/STRATEGY.md#fixed-profit) · [TRAILING](modules/STRATEGY.md#trailing-profit) · [份额表](03-DATABASE.md#table-strategy-share-state)
+[经济合同](modules/strategy/TAKE-PROFIT.md#economic-basis) · [FIXED](modules/strategy/TAKE-PROFIT.md#st-38) · [TRAILING](modules/strategy/TAKE-PROFIT.md#st-39) · [份额表](03-DATABASE.md#table-strategy-share-state)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -429,7 +429,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 固定止损计划、触发及接管
 
-[止损算法/接管](modules/STRATEGY.md#stop-loss) · [份额表](03-DATABASE.md#table-strategy-share-state)
+[止损算法/接管](modules/strategy/STOP-LOSS.md#st-42) · [份额表](03-DATABASE.md#table-strategy-share-state)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -445,7 +445,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 正式轮、Candidate、可靠状态及防重
 
-[正式轮Java](modules/STRATEGY.md#java-strategy-round) · [运行头](03-DATABASE.md#table-strategy-runtime) · [关键轮](03-DATABASE.md#table-strategy-key-round) · [候选](03-DATABASE.md#table-strategy-candidate)
+[正式轮Java](modules/strategy/EVALUATION.md#evaluation-api-contract) · [运行头](03-DATABASE.md#table-strategy-runtime) · [关键轮](03-DATABASE.md#table-strategy-key-round) · [候选](03-DATABASE.md#table-strategy-candidate)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -461,13 +461,13 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 #### 关键历史、临时打印及模拟恢复
 
-[留存/REST](modules/STRATEGY.md#api-strategy-history) · [SSE](modules/STRATEGY.md#sse-strategy) · [关键事件](03-DATABASE.md#table-strategy-key-event)
+[留存/REST](modules/strategy/HISTORY.md#functions) · [SSE](modules/strategy/HISTORY.md#st-59) · [关键事件](03-DATABASE.md#table-strategy-key-event)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
-| V-04/19 / X-08 | 实时打印关/开、约200行完整块、超大块、慢客户端/断连、重启，Backtest推进 | 只展示实际已证事实，候选/订单/Fill不同标签；不持续格式化无需求普通文本；有界全程序关键事件缓存，淘汰不影响业务；重启不补印，Backtest文本/缓存/专属通知0 |
+| V-04/19 / X-08 | 实时打印关/开、最多120条完整PrintBlock（121进入淘汰1）、超大块、慢客户端/断连、重启，Backtest推进 | 只展示实际已证事实，候选/订单/Fill不同标签；不持续格式化无需求普通文本；有界全程序关键事件缓存，淘汰不影响业务；重启不补印，Backtest文本/缓存/专属通知0 |
 | V-12/13/14/15/18 | 同裸ID不同scope/symbol，BT固定配置和历史检查点、Shadow真实接收/核验/处理顺序及栅栏、REAL结束旧路径 | 不串状态/授权/打印/快照；BT不跳未完责任、不重撮合，Shadow不补过去；控制/原轮封闭实际顺序；所有模拟真实私有/密钥/发撤0；REAL旧周期隔离其他运行 |
-| V-04/18/19 / X-08/22 | GET state/history/round/event/candidate/print，POST显式打印登记/释放；SSE跨scope、gap、慢客户端、退出重配 | 普通历史缺详情诚实表达；候选历史非许可；Backtest打印文本/缓存/专属事件0；未启用GET/SSE不生成普通打印；事件按实际scope/修订，缺口只读权威/临时剩余，不重复正式轮。 |
+| V-04/18/19 / X-08/22 | GET state/history/round/event/candidate/print，POST显式打印登记/释放；SSE跨scope、gap、慢客户端、退出重配 | 普通历史缺详情诚实表达；候选历史非许可；Backtest打印文本/缓存/专属事件0；未启用GET/SSE不生成普通打印；事件按实际scope/修订，缺口优先简单有证接续或有界权威重读/临时剩余，不重复正式轮；动态keyset允许跨页正常变化及迟到遗漏，刷新重读；单页准确、真实详情及范围保护保持。 |
 
 [功能验收目录](#acceptance) · [返回总目录](01-INDEX.md)
 
@@ -480,6 +480,8 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 ---
 
 <p>&nbsp;</p>
+
+P02 统一验收入口：[Market](modules/market/README.md#verification) 22功能/103项/27原场景；[Strategy](modules/strategy/README.md#verification) 59功能/436项/42原场景。全部539项NOT_EXECUTED，原69项详细场景及V/X保留。S02 A-01、S03 A-01、IND/SIG、120条、OPT-01/02最新规则见 [PENDING](05-PENDING.md#p02-current-confirmations)；原五组Strategy Java/23方法、Market三组/14方法保留。工程联测OPT-03必要变化及可信进度同事务（含证据变化）、OPT-04等价复用与调用数、OPT-05共享调度/固定计划及资源、OPT-07单一权威及轻量实现；不得以性能改善推断安全通过。实际PG故障、真实来源/经济及SSE重读收敛仍待验。
 
 <a id="engineering-checks"></a>
 
@@ -566,4 +568,4 @@ P01 候选表示例不是物理 DDL。P03 联合编制 Portfolio、Trading、Acc
 
 只读账户验证不包含试单/试撤，实际测试另获授权。缺证不凭文档通过、模拟收益或本人点击强行变成可靠；未通过的独立范围保持可解释限制。main 集成、真实操作及版本迁移均另行授权。
 
-原 P01 已完成 Human 阶段验收，历史批准及原审核基线保留；本次定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小修订及 ChatGPT 定点复核后获 Human 正式验收 HUMAN_PASS（见 [README](00-README.md#current-work)），不以原 PASS 覆盖新设计，也不将收口自检冒称新增独立审核。验收范围为 R01～R10 适用共同合同、清晰导航、数据骨架、实际冲突消除、原安全成果和全部待验责任；不要求七模块提前完成，不关闭技术待验。P02-RW01 已获 Human 授权完成技术设计重构，待另行授权 Codex 独立技术审核及 Human 验收；不得据此启动 P03。P06 才验 V4 完整、自足、无失效链接及覆盖责任。
+原 P01 已完成 Human 阶段验收，历史批准及原审核基线保留；本次定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小修订及 ChatGPT 定点复核后获 Human 正式验收 HUMAN_PASS（见 [README](00-README.md#current-work)），不以原 PASS 覆盖新设计，也不将收口自检冒称新增独立审核。验收范围为 R01～R10 适用共同合同、清晰导航、数据骨架、实际冲突消除、原安全成果和全部待验责任；不要求七模块提前完成，不关闭技术待验。P02 已获 Human 授权完成技术设计重编及正式迁移，待另行授权 Codex 独立技术审核及 Human 验收；不得据此启动 P03。P06 才验 V4 完整、自足、无失效链接及覆盖责任。

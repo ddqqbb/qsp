@@ -1,6 +1,6 @@
 # Market / INPUT — 行情处理与固定输入
 
-> M04 收口稿 · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
+> P02 正式迁移稿（M04 收口） · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
 
 <a id="functions"></a>
 ## 功能目录
@@ -427,24 +427,24 @@ interface MarketDatasetInputApi {
 
 D 类开放事项：R06 全部技术待验、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、R04实际组件输入/状态隔离、原 B-03 来源能力及全部适用 V/X、NOTE、B/N 继续保留（[待验原文][notes]）。重点真实来源端点/单位/精度/格式切换/完成与覆盖、PostgreSQL并发及ACK丢失、失效持久失败/崩溃后保守重核、全程序内存/引用/解压/历史负载和真实门竞态、正式证据及固定数据集恢复。所有工程用例 NOT_EXECUTED；静态示例不证明 Binance 实际能力、吞吐、可靠恢复或模拟成交率。
 
-M04 已统一需求/工作、固定截取、cancelWork 和实际证据品种/消费scope 合同；[SOURCE][source] 主定义获取、[PRICE][price] 主定义价格及共同门内发布/复核。P03/P04 原责任保持；正式迁移才统一正式文档入口/外部锚点。旧正文及 PENDING 不改。
+M04 已统一需求/工作、固定截取、cancelWork 和实际证据品种/消费scope 合同；[SOURCE][source] 主定义获取、[PRICE][price] 主定义价格及共同门内发布/复核。P03/P04 原责任保持；本次正式迁移已统一正式文档入口/外部锚点，PENDING 有效决议及原待验保持。
 
 [返回功能目录](#functions) · [CHART](CHART.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#data-semantics
-[db-market]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#market-data
-[kline]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-kline-15m
-[issue]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-quality-issue
-[resources]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#resources
-[http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
-[quality]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/MARKET.md#quality
+[data]: ../../03-DATABASE.md#data-semantics
+[db-market]: ../../03-DATABASE.md#market-data
+[kline]: ../../03-DATABASE.md#table-market-kline-15m
+[issue]: ../../03-DATABASE.md#table-market-quality-issue
+[resources]: ../../02-SYSTEM.md#resources
+[http]: ../../02-SYSTEM.md#http-contract
+[quality]: INPUT.md#mk-13
 [source]: SOURCE.md#mk-11
 [price]: PRICE.md#price-api
-[history]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#history
-[r06]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r06
-[r07]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r07
-[r10]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10
-[bt]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#f03
+[history]: ../strategy/HISTORY.md#retention-contract
+[r06]: ../../05-PENDING.md#r06
+[r07]: ../../05-PENDING.md#r07
+[r10]: ../../05-PENDING.md#r10
+[bt]: ../../05-PENDING.md#f03
 [bt-v3]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/BACKTEST.md
-[verify]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#p02-market-verification
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10-verification
+[verify]: ../../04-DEVELOPMENT.md#p02-market-verification
+[notes]: ../../05-PENDING.md#r10-verification

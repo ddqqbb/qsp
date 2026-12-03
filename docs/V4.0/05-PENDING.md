@@ -1,23 +1,23 @@
 # QSP V4｜待落实决议
 
-> **HUMAN_CONFIRMED / PARTIALLY_INTEGRATED**：Human 已正式确认 V4-R01～R10，含 R10 多交易对独立运行与公共账户架构及 R01～R09 定向调整。本次 P01 共同基础定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收 `HUMAN_PASS`；原批准及验收记录保持。共同基础已验收部分及剩余责任见 [落实位置](#p01-integration)，未落实部分仍按本文件已确认条款，仅在准确变更范围内替代相冲突旧规则。全部技术待验保留；P02-RW01 已获 Human 授权完成技术设计级重构，待独立审核及 Human 验收，详见 [P02 编制位置](#p02-integration)。在 P02 验收前不扩大已验收的部分落实权威。本文件不构成代码开发、业务数据删除或真实账户操作授权。
+> **HUMAN_CONFIRMED / PARTIALLY_INTEGRATED**：Human 已正式确认 V4-R01～R10，含 R10 多交易对独立运行与公共账户架构及 R01～R09 定向调整。本次 P01 共同基础定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收 `HUMAN_PASS`；原批准及验收记录保持。共同基础已验收部分及剩余责任见 [落实位置](#p01-integration)，未落实部分仍按本文件已确认条款，仅在准确变更范围内替代相冲突旧规则。全部技术待验保留；P02 已获 Human 授权完成技术设计重编及正式迁移，待独立审核及 Human 验收，详见 [P02 编制位置](#p02-integration)。在 P02 验收前不扩大已验收的部分落实权威。本文件不构成代码开发、业务数据删除或真实账户操作授权。
 
-本文件是 V4 编制期间的临时工作文件，用于集中保存正在讨论、待确认或已经确认但尚未完整落实到正式设计正文的事项。只维护每项最新有效内容，不保存聊天记录、废弃选项、历史版本或完整审核日志。正式设计仍以现有五份基础文档和七份模块文档为组织目标。
+本文件是 V4 编制期间的临时工作文件，用于集中保存正在讨论、待确认或已经确认但尚未完整落实到正式设计正文的事项。只维护每项最新有效内容，不保存聊天记录、废弃选项、历史版本或完整审核日志。正式设计采用五份基础文档与七模块功能目录，WORKFLOW长期保留，不限制文件总数。
 
 ## 1. 当前事项索引
 
 | 编号 | 主题 | 状态 | 主要落实阶段 |
 | --- | --- | --- | --- |
-| [R01](#r01) | 独立实盘运行周期 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 边界 / P03 主体 / P05 联合收口 |
-| [R02](#r02) | 策略配置删除 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 / P04 复核 |
-| [R03](#r03) | 主运行控制与买卖双开关 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 / P03 / P04 |
-| [R04](#r04) | 指标与信号组件化 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 / P04 复核 |
-| [R05](#r05) | 预定价格触发式止损 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 / P03 / P04 / P05 联合收口 |
-| [R06](#r06) | Market 轻量行情管理与图表设计 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 主体 / P03 / P04 复核 / P05～P06 联合收口 |
-| [R07](#r07) | 正式判断历史与实时打印轻量化设计 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 主体 / P03 / P04 / P05～P06 联合收口 |
-| [R08](#r08) | 统一策略库与独立运行配置管理 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 主体 / P03 / P04 / P05～P06 联合收口 |
-| [R09](#r09) | 固定止盈单参数化 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02 主体 / P03 / P04 / P05～P06 联合收口 |
-| [R10](#r10) | 多交易对独立运行与公共账户架构 | PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 已重构待审） | P02～P06 |
+| [R01](#r01) | 独立实盘运行周期 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 边界 / P03 主体 / P05 联合收口 |
+| [R02](#r02) | 策略配置删除 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 / P04 复核 |
+| [R03](#r03) | 主运行控制与买卖双开关 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 / P03 / P04 |
+| [R04](#r04) | 指标与信号组件化 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 / P04 复核 |
+| [R05](#r05) | 预定价格触发式止损 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 / P03 / P04 / P05 联合收口 |
+| [R06](#r06) | Market 轻量行情管理与图表设计 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 主体 / P03 / P04 复核 / P05～P06 联合收口 |
+| [R07](#r07) | 正式判断历史与实时打印轻量化设计 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 主体 / P03 / P04 / P05～P06 联合收口 |
+| [R08](#r08) | 统一策略库与独立运行配置管理 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 主体 / P03 / P04 / P05～P06 联合收口 |
+| [R09](#r09) | 固定止盈单参数化 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02 主体 / P03 / P04 / P05～P06 联合收口 |
+| [R10](#r10) | 多交易对独立运行与公共账户架构 | PARTIALLY_INTEGRATED（P01 已验收；P02 已正式迁移待审） | P02～P06 |
 
 R01～R10 是当前有效决议整体，R01～R09 直接修订冲突正文；R10 不构成第二套覆盖层。共同基础定向更新已获 Human 验收；各项已验收部分仍仅指 P01 共同基础；[P02 编制位置](#p02-integration) 明确新正文与详细数据、验收的待审状态及后续责任。P02 验收前仍以已确认规则核对编制稿，不提前删除或扩大已验收范围。已确认变更之外仍继承原批准规则。编号为 V4-Rxx 的简写，仅用于定位本轮 V4 变更，不代表模块、实施顺序或优先级；与既有 V3→V4 交付边界 R01 不是同一决议。未来事项顺序增加 R11、R12 等，不因移除已落实事项而重新编号或复用旧编号。
 
@@ -213,7 +213,7 @@ Strategy 维护唯一自动控制权威，REAL/Shadow 按 scope 独立；Portfol
 
 #### 当前交付及扩展原则
 
-当前仅交付 EMA、SMA、S01、S03、S08，原两层 AND/OR/WEIGHTED 组合、六项机会和固定/浮动止盈不变。六项机会为冷却、K 线间隔、当前桶次数、滚动时间次数、最小价格间隔、附近数量；按运行复用 logicalBuy、firstFill、有效在途、真实 VWAP、必要计数和计算，不建立六套独立事实账本/状态机。价格间隔单位为 USDT/当前基础资产，不自动换算跨币种参数。原 P02 前置收口技术待验见 [R10](#r10-verification)。未来增加使用现有输入、状态及信号语义的组件，原则上增加独立算法、参数/依赖定义、注册、前端描述、测试和文档即可，不改既有算法或 Trading 主流程；如果需要新行情能力或新业务语义，应明确扩展对应合同。RSI/MACD 等不在本次交付范围。
+当前仅交付 EMA、SMA、SIG-01、SIG-02、SIG-03，原两层 AND/OR/WEIGHTED 组合、六项机会和固定/浮动止盈不变。六项机会为冷却、K 线间隔、当前桶次数、滚动时间次数、最小价格间隔、附近数量；按运行复用 logicalBuy、firstFill、有效在途、真实 VWAP、必要计数和计算，不建立六套独立事实账本/状态机。价格间隔单位为 USDT/当前基础资产，不自动换算跨币种参数。原 P02 前置收口技术待验见 [R10](#r10-verification)。未来增加使用现有输入、状态及信号语义的组件，原则上增加独立算法、参数/依赖定义、注册、前端描述、测试和文档即可，不改既有算法或 Trading 主流程；如果需要新行情能力或新业务语义，应明确扩展对应合同。RSI/MACD 等不在本次交付范围。
 
 ### 2. 原设计调整范围
 
@@ -237,7 +237,7 @@ Market + Strategy（P02）定义组件输入输出、标准能力、版本、按
 
 ## R05｜预定价格触发式止损
 
-> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 适用正文已重构待审，其他 owner 责任保持）。Human 已正式确认完整候选正文及最终自检补充规则，包括 H01 固定价格优先、H02 按明确失效边界保留有效止损触发；全部技术待验保持。
+> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02 适用正文已正式迁移待审，其他 owner 责任保持）。Human 已正式确认完整候选正文及最终自检补充规则，包括 H01 固定价格优先、H02 按明确失效边界保留有效止损触发；全部技术待验保持。
 
 ### 1. 已确认规则
 
@@ -523,7 +523,7 @@ R01～R04 已确认规则整体保持，仅补充 R05 对实际自动卖出控�
 
 ## R06｜Market 轻量行情管理与图表设计
 
-> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 适用正文已重构待审，其他 owner 责任保持）。Human 已正式确认完整候选正文及最终自检补充规则，并确认增加主动买入成交额占比展示。采用轻量本地行情管理、按需 30 天内存窗口、15m 完成根持久化、有限历史准备及 Binance 式行情图表。联合设计自检 PASS_WITH_NOTES，不是 Codex 独立技术审核；全部技术待验保持。
+> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02 适用正文已正式迁移待审，其他 owner 责任保持）。Human 已正式确认完整候选正文及最终自检补充规则，并确认增加主动买入成交额占比展示。采用轻量本地行情管理、按需 30 天内存窗口、15m 完成根持久化、有限历史准备及 Binance 式行情图表。联合设计自检 PASS_WITH_NOTES，不是 Codex 独立技术审核；全部技术待验保持。
 
 ### 1. 已确认规则
 
@@ -730,11 +730,11 @@ Market 实时图表采用行情驱动的增量更新，不采用普通页面固�
 
 K 线颜色根据本根 close 与 open 比较：上涨绿色、下跌红色、相等采用中性表现。成交量柱与对应K线颜色一致。
 
-上述颜色定义仅用于图表展示，不替代 S03 对相邻前一根完成收盘价的原比较规则，也不构成红绿事件交易信号。
+上述颜色定义仅用于图表展示，不替代 SIG-02 对相邻前一根完成收盘价的原比较规则，也不构成红绿事件交易信号。
 
 Vol(USDT) 必须直接使用实际成交额，不使用 baseVolume×close 估算。不增加 USDT 成交量独立副图或成交量单位切换器。
 
-主动买入成交额占比在成交量副图信息栏轻量展示，默认显示最新K线（包括当前形成根）的实际合法占比，十字光标选中历史K线时显示该根对应占比。可用轻量比例条辅助观察，剩余占比为 100% 减去主动买入占比；不新增独立副图。复用已有 takerBuyQuote、quoteVolume 字段在前端计算，不增加数据库字段、行情接口或额外获取需求。两字段须同根、同版本且质量合格，分母为零、必要字段缺失或不可信时显示不可用，不填0、不估算或使用其他根的值。该比例与 S08 使用相同原始行情量额口径，但仅供人工观察；不读取策略阈值、不展示为正式信号判断结果，前端舍入值不得回流正式 S08 判断。
+主动买入成交额占比在成交量副图信息栏轻量展示，默认显示最新K线（包括当前形成根）的实际合法占比，十字光标选中历史K线时显示该根对应占比。可用轻量比例条辅助观察，剩余占比为 100% 减去主动买入占比；不新增独立副图。复用已有 takerBuyQuote、quoteVolume 字段在前端计算，不增加数据库字段、行情接口或额外获取需求。两字段须同根、同版本且质量合格，分母为零、必要字段缺失或不可信时显示不可用，不填0、不估算或使用其他根的值。该比例与 SIG-03 使用相同原始行情量额口径，但仅供人工观察；不读取策略阈值、不展示为正式信号判断结果，前端舍入值不得回流正式 SIG-03 判断。
 
 当前形成根使用其实际合法当前值计算相应临时展示指标。实时形成更新只改变受影响结果；完成根追加、历史补充或可靠更正时按相应必要范围重新计算。
 
@@ -861,7 +861,7 @@ R01～R05 已确认决议整体保持，只补充公共行情保留、用途隔�
 - 普通保存失败、冲突状态保存失败、异常退出、旧缓存重载及灾后恢复时的可信范围隔离。
 - 同一兼容订阅和历史请求共享、消费者关闭及释放、来源等待、429/418、冷启动及有限重试。
 - 图表首次加载、自适应显示、缩放、拖动、有限历史补取、重复需求合并、浏览器窗口释放及返回最新。
-- MA7/25/99、成交量MA5/10、Vol(当前基础资产)、Vol(USDT)、主动买入成交额占比、涨跌幅、振幅、形成根更新及缺失样本表现；验证占比使用同根同版本真实量额、最新及历史光标切换、分母为零或字段缺失/不可信时不可用，不增加行情获取或持久字段，展示结果不进入正式 S08 判断。
+- MA7/25/99、成交量MA5/10、Vol(当前基础资产)、Vol(USDT)、主动买入成交额占比、涨跌幅、振幅、形成根更新及缺失样本表现；验证占比使用同根同版本真实量额、最新及历史光标切换、分母为零或字段缺失/不可信时不可用，不增加行情获取或持久字段，展示结果不进入正式 SIG-03 判断。
 - REST/SSE 初始化接缝、内容修订、慢客户端、中间更新合并、漏完成根、断线及有界恢复读取。
 - 图表补取与正式 allowedFrom/knownThrough 隔离、禁止额外预热、禁止补旧正式轮、H 或止损。
 - 正式价格年龄、BNB三用途、T-ACCEPT/发送H复核、固定止损价格及其他原执行保护不因普通缓存变化被放宽。
@@ -884,13 +884,13 @@ R01～R05 已确认决议整体保持，只补充公共行情保留、用途隔�
 
 ## R07｜正式判断历史与实时打印轻量化设计
 
-> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 适用正文已重构待审，其他 owner 责任保持）。Human 已正式确认完整正文及联合自检补充规则，取消最新完整普通判断的数据库持久化，普通判断仅作临时展示，关键业务行为、必要运行状态及恢复证据可靠保存；REAL 和 Shadow 提供有界彩色滚动打印，Backtest 不生成判断打印。联合设计自检 PASS_WITH_NOTES，Human 接受四项非阻断 NOTE；历史查询能力损失及 H 转换缺证处理已获确认，全部技术待验保留。本次自检不是 Codex 独立技术审核。
+> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02 适用正文已正式迁移待审，其他 owner 责任保持）。Human 已正式确认完整正文及联合自检补充规则，取消最新完整普通判断的数据库持久化，普通判断仅作临时展示，关键业务行为、必要运行状态及恢复证据可靠保存；REAL 和 Shadow 提供有界彩色滚动打印，Backtest 不生成判断打印。联合设计自检 PASS_WITH_NOTES，Human 接受四项非阻断 NOTE；历史查询能力损失及 H 转换缺证处理已获确认，全部技术待验保留。本次自检不是 Codex 独立技术审核。
 
 ### 1. 已确认规则
 
 #### 总体原则
 
-- REAL、Backtest、Shadow 继续按照各自合法时钟、固定运行条件及原正式评估节奏完整执行策略判断，默认评估间隔15秒且可配置。
+- REAL、Backtest、Shadow 继续按照各自合法时钟、固定运行条件及原正式评估节奏完整执行策略判断，REAL新初始化默认评估间隔15秒，可在初始化前配置，可靠初始化后固定；Shadow初始化及Backtest任务确认固定各自原计划，运行/任务内不改，缺失旧真实计划不填默认。
 - 原指标、信号、组合、六项机会、固定止盈、浮动止盈、止损、资金及交易保护算法保持。
 - 区分完整正式评估、必要可靠提交、关键业务历史及临时判断展示。减少历史留存和打印负担不等于减少必要计算、跳过评估点或降低交易正确性。
 - 普通正式判断不建立完整持久化历史，也不再要求在数据库中保留每个运行最后一次完整普通判断。
@@ -1120,7 +1120,7 @@ R04 连续计算状态及 R06 正式行情与展示行情隔离保持。已保�
 
 采用 Java 原生有界内存机制及项目现有 REST＋SSE 技术方向，不增加专用日志服务、Redis、消息平台或独立打印数据库。
 
-打印区域工程初值约200行，按完整判断块或事件块有界管理，并设必要内容大小及在途资源限制。
+打印区域工程初值最多120条完整PrintBlock，按完整判断块或事件块有界管理，并设必要内容大小及在途资源限制。
 
 新内容追加后，超过容量的旧内容从较早端淘汰。普通判断与关键彩色事件均可从临时打印区淘汰；关键业务实际记录仍按相应合同可靠保存。
 
@@ -1287,7 +1287,7 @@ R01～R06 已确认规则整体保持，仅在明确适用范围内补充本次�
 - 关键业务事件可靠保存，重复普通 UNKNOWN 不形成无界历史，重要受限建立及解除准确。
 - REAL／Shadow 普通判断、醒目关键事件、实际业务阶段和独立运行身份的准确展示。
 - 未可靠提交结果不打印为成功，提交未知及失败展示真实，打印不成为业务许可。
-- 约200行窗口、完整块淘汰、超大块摘要、查看旧内容及返回最新。
+- 最多120条完整PrintBlock窗口、完整块淘汰、超大块摘要、查看旧内容及返回最新。
 - 打印关闭、无展示需求、断连、慢客户端、队列溢出、重复消息、跨周期切换及重启清空。
 - 打印丢失、页面关闭、SSE失败不影响正式评估、真实事实保存及合法执行。
 - Backtest 不构造打印文本、缓存或专用打印消息，所有合法历史评估仍完整执行。
@@ -1327,7 +1327,7 @@ B-01～B-05、N1/N2/N3 及全部适用工程和真实账户验证保持待验。
 
 ## R08｜统一策略库与独立运行配置管理
 
-> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 适用正文已重构待审，其他 owner 责任保持）。Human 已正式确认完整正文及联合自检补充规则，包括统一策略库、运行中源配置编辑、独立应用快照、轻量快照查看及复制、源配置删除、运行归属生命周期和 Backtest 固定配置管理，并同意调整 R02 相冲突的活动引用删除限制及名称唯一性规则。联合设计自检 PASS_WITH_NOTES，Human 接受四项非阻断 NOTE，全部技术待验保留。本次自检不是 Codex 独立技术审核。
+> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02 适用正文已正式迁移待审，其他 owner 责任保持）。Human 已正式确认完整正文及联合自检补充规则，包括统一策略库、运行中源配置编辑、独立应用快照、轻量快照查看及复制、源配置删除、运行归属生命周期和 Backtest 固定配置管理，并同意调整 R02 相冲突的活动引用删除限制及名称唯一性规则。联合设计自检 PASS_WITH_NOTES，Human 接受四项非阻断 NOTE，全部技术待验保留。本次自检不是 Codex 独立技术审核。
 
 ### 1. 已确认规则
 
@@ -1397,7 +1397,7 @@ REAL 按独立实盘周期管理应用快照；Shadow 按独立模拟周期管�
 
 每次真正产生新应用效果并可靠成功时，按原合同生成不可变应用快照。
 
-创建或保存源策略不生成快照。重复提交同一原应用操作不重复生成快照。完全相同现行应用状态且无实际变化时不生成空快照。
+创建或保存源策略不生成快照。重复提交同一原应用操作不重复生成快照。完全相同现行应用状态且无实际变化时不生成空快照。S02 A-01 的具体同源同配置/版本复用及历史字段保护按[最新有效确认](#p02-current-confirmations)与[APPLICATION](modules/strategy/APPLICATION.md#a01-application-effect)。
 
 仅将合格旧份额绑定至已经存在的现行快照时，直接引用该快照。
 
@@ -1687,7 +1687,7 @@ B-01～B-05、N1/N2/N3 及全部适用工程和真实账户验证继续保留。
 
 ## R09｜固定止盈单参数化
 
-> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 适用正文已重构待审，其他 owner 责任保持）。Human 已正式确认完整正文及联合自检补充规则：固定止盈只保留目标净盈利 T，取消独立最低净盈利 F，T 同时作为触发及预计净盈利价格保护门槛。保留浮动止盈全部原参数、金额与百分比配置及 R05 独立止损。联合设计自检 PASS_WITH_NOTES，Human 已接受四项非阻断 NOTE，全部技术待验保持。本次自检不是 Codex 独立技术审核。
+> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02 适用正文已正式迁移待审，其他 owner 责任保持）。Human 已正式确认完整正文及联合自检补充规则：固定止盈只保留目标净盈利 T，取消独立最低净盈利 F，T 同时作为触发及预计净盈利价格保护门槛。保留浮动止盈全部原参数、金额与百分比配置及 R05 独立止损。联合设计自检 PASS_WITH_NOTES，Human 已接受四项非阻断 NOTE，全部技术待验保持。本次自检不是 Codex 独立技术审核。
 
 ### 1. 已确认规则
 
@@ -2027,7 +2027,7 @@ B-01～B-05、N1/N2/N3、V-01～V-20、X-01～X-31 及其他适用工程和真�
 
 ## R10｜多交易对独立运行与公共账户架构
 
-> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02-RW01 适用正文已重构待审，其他 owner 责任保持）。Human 正式确认完整专项成果及 F06 路线；E 组、F05/F06 自检 PASS_WITH_NOTES 已获认可，保留 E 组五项落实边界、F05 八项 NOTE 及承接前 PASS_WITH_NOTES 的六项承接检查条件。R01～R09 已按准确冲突范围定向衔接；全部技术待验保持。五份 P01 共同基础定向更新已获 Human 验收 HUMAN_PASS（见 [README](00-README.md#current-work)）；P02-RW01 两模块及适用基础文档已获授权完成技术设计重构，待 Codex 独立审核及 Human 验收；其余五模块仍待逐阶段落实。本次无 Codex、P03、代码、实际业务数据删除或真实账户操作授权。
+> 状态：HUMAN_CONFIRMED / PARTIALLY_INTEGRATED（P01 已验收；P02 适用正文已正式迁移待审，其他 owner 责任保持）。Human 正式确认完整专项成果及 F06 路线；E 组、F05/F06 自检 PASS_WITH_NOTES 已获认可，保留 E 组五项落实边界、F05 八项 NOTE 及承接前 PASS_WITH_NOTES 的六项承接检查条件。R01～R09 已按准确冲突范围定向衔接；全部技术待验保持。五份 P01 共同基础定向更新已获 Human 验收 HUMAN_PASS（见 [README](00-README.md#current-work)）；P02 两模块及适用基础文档已获授权完成正式迁移，待 Codex 独立审核及 Human 验收；其余五模块仍待逐阶段落实。本次无 Codex、P03、代码、实际业务数据删除或真实账户操作授权。
 
 ### 1. 已确认规则
 
@@ -2327,7 +2327,7 @@ E 组自检 PASS_WITH_NOTES 已获 Human 认可；以下五项落实边界保持
 
 - 按 R06 共享同 symbol 兼容公开行情，但每周期独立核合法起点、可知截止、接收/核验/实际处理序、控制及合法观察。新周期的合法需求继承原 Market/Shadow 业务起点规则，不额外向前预热。实际 1s 观察不额外推进正式轮/H/指标，不以缓存、后来取得的历史或墙钟边界伪造过去已知事实。原 firstFill/businessAt 及固定观察/取消顺序、IOC 原目标不可移动、GTC 仅未来合法秒保持。
 - 不采用 Backtest 式历史排队补跑；资源不足限制实际受影响的新准入、记录真实缺口/受限，不补停机或断线时的旧成交、判断、H。全程序有界，按实际依赖处理资源和故障；不设置人为币种数量上限。
-- R07 实时判断打印默认关闭，仅实际展示需求生成文本，约 200 行完整块、有界大小/在途资源及全程序总预算，关页释放展示需求；重启清空普通临时打印，不补印。保关键事实、真实模拟观察、订单/成交/费用、可信状态及时序栅栏；无动作成功轮封闭责任不丢。各运行不混用打印。
+- R07 实时判断打印默认关闭，仅实际展示需求生成文本，最多120条完整PrintBlock、有界大小/在途资源及全程序总预算，关页释放展示需求；重启清空普通临时打印，不补印。保关键事实、真实模拟观察、订单/成交/费用、可信状态及时序栅栏；无动作成功轮封闭责任不丢。各运行不混用打印。
 - 重启保留原控制、资金、订单、快照、可信状态和单活动资格。新自动判断与候选接纳须每周期本人确认；已核旧有效单按原独立观察许可处理重启后新接收合法秒，人工卖/撤按原独立条件办理。短断线合法恢复不每次审批，不复活失效候选、不补过去、不自动解除风险。无全局恢复按钮。
 - 正常结束：未启动仅核初始化及迟到启动封闭；已启动先禁新自动及人工请求，可靠收尾全部未结模拟订单及原请求、已成事实、费用和应用，不强平。可靠固定终态结果、剩余资产、成本、可信估值/未知及原回执后释放准确活动资格；不套用 REAL E05 公共遗留责任或资产交还机制。
 - 受损异常结束继承四前提（旧执行者及事务可靠停止、所有推进/恢复/观察/经济交付及迟到路径永久封闭、完整已知及未知影响可靠保存、Human 明确接受准确不完整结果）。原正常结束未知先核原操作，不覆盖已成功正常终态。原异常结束未知不提前放资格；不抹经济责任、不清资金或复活旧周期，不释放其他周期或用途资格。
@@ -2360,7 +2360,7 @@ R10 仅在明确改变的架构、公共账户/资金、独立运行身份、周
 | R01 | 每交易对唯一活动 REAL、独立新周期；R10 主定义公共 BNB、结束/清理分离、冻结摘要与 E05 |
 | R02/R08 | 同交易对独立策略库、源删除与固定配置独立、名称/复制/比较、不可变归属及快照 |
 | R03 | 按运行控制及恢复、取消 STOP、不增全局控制 |
-| R04 | 原 EMA/SMA、S01/S03/S08、两层组合、六机会及独立状态 |
+| R04 | 原 EMA/SMA、SIG-01/SIG-02/SIG-03、两层组合、六机会及独立状态 |
 | R05 | 基础资产及费用泛化，固定 S、有效触发、接管及原保护 |
 | R06 | 按需缓存、图表 1000 根、15m 完成根及合法固定证据 |
 | R07 | 独立判断/打印、必要状态/关键证据及全程序有界 |
@@ -2376,15 +2376,15 @@ R10 仅在明确改变的架构、公共账户/资金、独立运行身份、周
 | --- | --- |
 | R10 正式确认与决议承接 | HUMAN_CONFIRMED；完成决议承接，不等于 P01 新架构验收 |
 | P01 共同基础定向更新 | HUMAN_PASS；完成原五份基础定向更新、Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小收口与 Human 验收；身份/生命周期、公共资本及资源、窗口/安全、数据库骨架和验收已落实共同基础适用范围，不锁完整物理结构；原 HUMAN_PASS 历史及全部技术待验保留 |
-| P02-RW01 Market + Strategy（已重构待审） | [Market](modules/MARKET.md)、[Strategy](modules/STRATEGY.md) 及相应逐表数据、接口/页面、状态/算法/流程、验收和导航已经获授权重构，详见 [落实位置](#p02-integration)；待独立审核及 Human 验收，P03/P04 经济、执行及模拟详细责任保持 |
+| P02 Market + Strategy（已正式迁移待审） | [Market](modules/market/README.md)、[Strategy](modules/strategy/README.md) 及相应逐表数据、接口/页面、状态/算法/流程、验收和导航已经获授权重构，详见 [落实位置](#p02-integration)；待独立审核及 Human 验收，P03/P04 经济、执行及模拟详细责任保持 |
 | P03 Portfolio + Trading + Account | 三模块联合，公共归属/本金、费用/P/T/S/H、NAV、N1/N2/N3、遗留订单及原根安全清理；H 转换轻量化、条件字段/经济根及真实来源为重点 |
 | P04 Backtest + Shadow | 两模块联合，继承唯一共同模拟模型、单历史槽及单活动模拟周期；另行研究整体历史删除，当前保持原留存 |
 | P05 全系统联合收口 | 七模块及五份共同基础的功能/接口/数据/页面/来源/验收完整覆盖，按 PENDING 部分落实规则定向移除已全覆盖并验收的决议 |
-| P06 最终设计验收 | 完整自足的十二份正式文档，经 Codex 独立审核及 Human 整体验收；无悬空临时决议或依赖 V3/聊天补正文 |
+| P06 最终设计验收 | 完整自足的正式功能目录及基础文档，经 Codex 独立审核及 Human 整体验收；无悬空临时决议或依赖 V3/聊天补正文 |
 
 每阶段独立授权与审核，实际 DEVELOPMENT/SYSTEM/DATABASE 已按获准 P01 定向编制并获 Human 验收，后续模块详细规则仍按阶段另行授权修改。未来 D01～D08 路线保持，按最终身份/经济/来源/模拟/并发要求调整内容及测试：工程基础→行情/策略→共同核心交易经济→Backtest→Shadow→真实账户/交易与遗留责任→整合→REAL 启用。D03 不建立临时模拟账本；D05 用单周期而非双资格。代码开发、真实账户读取、试单/试撤、REAL 启用、main 集成分别授权，不由本文件推定。
 
-十二份正式文档目标保持：00-README、01-INDEX、02-SYSTEM、03-DATABASE、04-DEVELOPMENT 及 modules/ 下 MARKET、STRATEGY、PORTFOLIO、TRADING、ACCOUNT、BACKTEST、SHADOW。05-PENDING 仅在有待落实事项时保留，专项讨论文件完成承接后不再保留；不恢复独立 contracts/API/FRONTEND/SIMULATION 或历史变更文件。
+正式设计为五份基础文档与七模块功能目录，Market/Strategy已正式迁移，其他模块按授权逐阶段编制。05-PENDING仅在有待落实事项时保留，06-WORKFLOW长期保留；不恢复独立contracts/API/FRONTEND/SIMULATION或历史变更文件。
 
 P03 原待讨论：浮动 H 在 partial、费用更正和经济 basis 变化后的转换进一步轻量化；完整 P/T/S、费用及原订单保护；条件字段 buy_snapshot_id/request_id 及一次经济应用原根业务键。P04 原待讨论：是否允许整体删除可靠结束的 Shadow 模拟周期、Backtest 任务，尚未确认，保原留存。没有为 REAL 清理自动扩展模拟删除规则。
 
@@ -2418,7 +2418,7 @@ P03 原待讨论：浮动 H 在 partial、费用更正和经济 basis 变化后�
 
 ##### 原 P02 前置设计收口
 
-原 P02 前置设计整体自检 PASS_WITH_NOTES 获 Human 认可，前置产品讨论收口；P01 定向更新验收已完成；Human 认可 P02 编制前范围审核 PASS_WITH_NOTES 及四项非阻断注意事项后，原编制经深度复核需重构；Human 认可功能级技术设计标准、基础文档分工、导航及策略应用样版，已授权完成 P02-RW01 技术设计级重构，待独立审核及 Human 验收。EMA/SMA、S01/S03/S08、两层 AND/OR/WEIGHTED 组合及六机会、事实复用以 R04 为主定义；不为指标及机会另增决议。以下 40 项专项和前置 NOTE 全部保留。
+原 P02 前置设计整体自检 PASS_WITH_NOTES 获 Human 认可，前置产品讨论收口；P01 定向更新验收已完成；Human 认可 P02 编制前范围审核 PASS_WITH_NOTES 及四项非阻断注意事项后，原编制经深度复核需重构；Human 认可功能级技术设计标准、基础文档分工、导航及策略应用样版，已授权完成 P02-RW01 技术设计级重构，待独立审核及 Human 验收。EMA/SMA、SIG-01/SIG-02/SIG-03、两层 AND/OR/WEIGHTED 组合及六机会、事实复用以 R04 为主定义；不为指标及机会另增决议。以下 40 项专项和前置 NOTE 全部保留。
 
 ##### E05 技术待验
 
@@ -2521,28 +2521,46 @@ Human 接受的承接检查条件：旧冲突正文直接替换；资金来源�
 
 <a id="p01-integration"></a>
 
-### P01 已验收、P02-RW01 重构位置及剩余责任
+### P01 已验收、P02 正式迁移位置及剩余责任
 
-本次 P01 共同基础定向更新 HUMAN_PASS，具体审核、收口及批准记录见 [README](00-README.md#current-work)。R01～R10 的共同基础适用范围已进入经核对的正式正文；仅下表 P01 列出的共同合同、数据骨架与共同验收责任按 PARTIALLY_INTEGRATED 规则以已验收正文为主；P02-RW01 列为已重构待审，不冒称验收或扩大已验收权威。完整业务细则、详细公式/算例、后续模块规范及未完成的技术责任仍按各决议和未明确替代的原批准规则；不删除决议或以文档验收关闭技术待验。各决议共用 [共同验收覆盖](04-DEVELOPMENT.md#acceptance)、[联合覆盖](04-DEVELOPMENT.md#cross-coverage) 和 [待验责任](04-DEVELOPMENT.md#decision-verification)，P02-RW01 功能级测试设计已重构，全部工程与真实账户验证仍未执行。
+本次 P01 共同基础定向更新 HUMAN_PASS，具体审核、收口及批准记录见 [README](00-README.md#current-work)。R01～R10 的共同基础适用范围已进入经核对的正式正文；仅下表 P01 列出的共同合同、数据骨架与共同验收责任按 PARTIALLY_INTEGRATED 规则以已验收正文为主；P02 列为已正式迁移待审，不冒称验收或扩大已验收权威。完整业务细则、详细公式/算例、后续模块规范及未完成的技术责任仍按各决议和未明确替代的原批准规则；不删除决议或以文档验收关闭技术待验。各决议共用 [共同验收覆盖](04-DEVELOPMENT.md#acceptance)、[联合覆盖](04-DEVELOPMENT.md#cross-coverage) 和 [待验责任](04-DEVELOPMENT.md#decision-verification)，P02 功能级测试设计已正式迁移，全部工程与真实账户验证仍未执行。
+
+<a id="p02-current-confirmations"></a>
+
+### P02 最新 Human 确认与正式落点
+
+下列为已确认规则在P02正式迁移的准确承接范围，待独立审核及Human验收；R01～R10仍为PARTIALLY_INTEGRATED，原P01已验收范围不变。未明确替代的原批准规则及全部技术待验保持，不新增R11。
+
+| 确认 | 最新有效范围及正式落点 |
+| --- | --- |
+| R04 IND/SIG | IND-01 EMA/ema-r01、IND-02 SMA/sma-r01；SIG-01 MA_ABOVE/ma-above-r01、SIG-02 PRICE_ABOVE_PREV_CLOSE/price-above-prev-close-r01、SIG-03 TAKER_BUY_QUOTE_RATIO/taker-buy-quote-ratio-r01。旧S01/S03/S08依次映射SIG-01/02/03，非按数字替换；算法、版本及稳定身份详见[CONFIG](modules/strategy/CONFIG.md#component-registry)、[BUY](modules/strategy/BUY.md#functions)。 |
+| R08 S02 A-01 | 同源身份及完整业务配置/格式/算法版本相同复用现行快照；源名称/说明/未应用编辑的revision变化不独立生成快照；无实际改绑NO_CHANGE，合格旧份额实际改绑复用现行，原快照历史值不变；不同源或真实X→Y→X仍新建。见[APPLICATION](modules/strategy/APPLICATION.md#a01-application-effect)。 |
+| R03 S03 A-01 | REAL初始化前配置间隔默认15s、可靠初始化后固定；Shadow初始化、BT任务确认固定各自合法计划；不动态改频或默补旧计划。见[CONTROL](modules/strategy/CONTROL.md#a01-evaluation-interval)、[EVALUATION](modules/strategy/EVALUATION.md#schedule-contract)，三项S03-A01-NOTE保持。 |
+| R07 打印 | 最多120条完整PrintBlock（一条可多行），后台及浏览器FIFO整块淘汰，121进入淘汰1；字节/总量可使实际更少；原8MiB全进程待验初值、单连接128条且256KiB待验、BT零打印保持。见[HISTORY](modules/strategy/HISTORY.md#print-cache)。 |
+| OPT-01/02 | 动态keyset默认100条，不保证跨页固定快照或完整遍历，允许迟到遗漏、刷新重读；单页/详情真实、作用域/留存不变。REST权威、SSE变化提示与临时打印，简单有证接续或有界重读，不追逐条补偿；必要完成根/更正/质量及安全、缺口/旧响应/资源保护保持。见[HISTORY分页](modules/strategy/HISTORY.md#history-pagination)、[SSE](modules/strategy/HISTORY.md#stream-seam)。 |
+| OPT-03～05/07 | 必要变化（含证据/修订/进度）可靠原子提交、同轮实际兼容输入及计算复用、共享有界调度资源且独立运行状态、实际职责组织普通类及纯函数，禁止通用平台。实际收益及安全待工程验证。 |
+| OPT-06/08/09 | 五组Strategy Java接口23方法保持，不合并；功能目录及WORKFLOW精简；H进一步简化只留P03讨论，未选择方案，不改原H共同正仿射、冻结/恢复/缺证限制。见[WORKFLOW](06-WORKFLOW.md#s08-opt)。 |
+
+原69详细场景、52 NOTE、V/X、B/N及所有后续owner技术待验仍保持。正式目录不是Human验收或工程通过。
 
 <a id="p02-integration"></a>
 
 P02 已编制的共同数据及验收位置：[Market 数据](03-DATABASE.md#market-data)、[Strategy 数据](03-DATABASE.md#strategy-data)、[原子集合](03-DATABASE.md#transactions)、[Market 验收](04-DEVELOPMENT.md#p02-market-verification)、[Strategy 验收](04-DEVELOPMENT.md#p02-strategy-verification)。全部 R01～R10 维持 Human 确认 / PARTIALLY_INTEGRATED；P02 全部适用位置尚待 Codex 独立审核及 Human 验收，后续各 owner 详细责任不提前删除。
 
-| 决议 | P01 已验收共同基础的位置及范围 | P02-RW01 重构位置（待审/待验收） | P03～P06 保留责任 |
+| 决议 | P01 已验收共同基础的位置及范围 | P02 正式迁移位置（待审/待验收） | P03～P06 保留责任 |
 | --- | --- | --- | --- |
-| [R01](#r01) | [SYSTEM 生命周期](02-SYSTEM.md#real-lifecycle)、[留存](02-SYSTEM.md#retention)；[Portfolio 数据](03-DATABASE.md#portfolio-data)、[原子集合](03-DATABASE.md#transactions)：每交易对活动资格、初始化/启动、结束交接及安全清理的共同边界、周期及冻结摘要骨架 | [Market 合法起点](modules/MARKET.md#demands) / [固定交付](modules/MARKET.md#fixed-input)、[Strategy 快照](modules/STRATEGY.md#snapshots) / [正式轮](modules/STRATEGY.md#evaluation) / [历史](modules/STRATEGY.md#history) | P03 完整周期、交接、公共资产、摘要、遗留及安全删除合同；P04 隔离复核；P05 联合收口 |
-| [R02](#r02) | [Strategy 数据](03-DATABASE.md#strategy-data)、[原子集合](03-DATABASE.md#transactions)：源配置永久删除、固定快照独立及源删除/应用竞争的骨架 | [Strategy 源策略](modules/STRATEGY.md#strategy-library) / [快照](modules/STRATEGY.md#snapshots) / [接口](modules/STRATEGY.md#capabilities) | P03/P04 原订单、经济、快照及任务引用独立复核 |
-| [R03](#r03) | [SYSTEM 生命周期](02-SYSTEM.md#lifecycle)、[恢复](02-SYSTEM.md#recovery)；[Strategy 数据](03-DATABASE.md#strategy-data)：运行/暂停、双开关、逐运行控制及恢复、旧责任/人工/独立安全撤核边界 | [Strategy 控制](modules/STRATEGY.md#control) / [浮动止盈](modules/STRATEGY.md#trailing-profit) / [正式轮](modules/STRATEGY.md#evaluation) | P03 接纳/发送及原订单、人工/撤核；P04 模拟控制与恢复 |
-| [R04](#r04) | [Strategy 数据](03-DATABASE.md#strategy-data)、[验收](04-DEVELOPMENT.md#acceptance)：独立计算状态、原事实引用及组件/组合/机会共同验收责任 | [Strategy 组件](modules/STRATEGY.md#components) / [算法](modules/STRATEGY.md#algorithms) / [组合](modules/STRATEGY.md#signal-groups) / [机会](modules/STRATEGY.md#opportunities)；[Market 固定输入](modules/MARKET.md#fixed-input) | P03 经济事实复核；P04 模拟复用 |
-| [R05](#r05) | [SYSTEM 生命周期](02-SYSTEM.md#lifecycle)；[Strategy 数据](03-DATABASE.md#strategy-data)、[Trading 数据](03-DATABASE.md#trading-data)、[验收](04-DEVELOPMENT.md#acceptance)：固定 S、有效触发与发送/接管保护共同边界、必要数据和验收责任 | [Strategy 经济输入](modules/STRATEGY.md#economics) / [止损](modules/STRATEGY.md#stop-loss)；[Market 价格](modules/MARKET.md#prices) | P03 价格反算、费用及实际撤核/执行保护；P04 共同模拟；P05 联合收口 |
+| [R01](#r01) | [SYSTEM 生命周期](02-SYSTEM.md#real-lifecycle)、[留存](02-SYSTEM.md#retention)；[Portfolio 数据](03-DATABASE.md#portfolio-data)、[原子集合](03-DATABASE.md#transactions)：每交易对活动资格、初始化/启动、结束交接及安全清理的共同边界、周期及冻结摘要骨架 | [Market 合法起点](modules/market/SOURCE.md#demand-contract) / [固定交付](modules/market/INPUT.md#mk-16)、[Strategy 快照](modules/strategy/APPLICATION.md#snapshot-contract) / [正式轮](modules/strategy/EVALUATION.md#st-48) / [历史](modules/strategy/HISTORY.md#retention-contract) | P03 完整周期、交接、公共资产、摘要、遗留及安全删除合同；P04 隔离复核；P05 联合收口 |
+| [R02](#r02) | [Strategy 数据](03-DATABASE.md#strategy-data)、[原子集合](03-DATABASE.md#transactions)：源配置永久删除、固定快照独立及源删除/应用竞争的骨架 | [Strategy 源策略](modules/strategy/CONFIG.md#functions) / [快照](modules/strategy/APPLICATION.md#snapshot-contract) / [接口](modules/strategy/README.md#functions) | P03/P04 原订单、经济、快照及任务引用独立复核 |
+| [R03](#r03) | [SYSTEM 生命周期](02-SYSTEM.md#lifecycle)、[恢复](02-SYSTEM.md#recovery)；[Strategy 数据](03-DATABASE.md#strategy-data)：运行/暂停、双开关、逐运行控制及恢复、旧责任/人工/独立安全撤核边界 | [Strategy 控制](modules/strategy/CONTROL.md#control-semantics) / [浮动止盈](modules/strategy/TAKE-PROFIT.md#st-39) / [正式轮](modules/strategy/EVALUATION.md#st-48) | P03 接纳/发送及原订单、人工/撤核；P04 模拟控制与恢复 |
+| [R04](#r04) | [Strategy 数据](03-DATABASE.md#strategy-data)、[验收](04-DEVELOPMENT.md#acceptance)：独立计算状态、原事实引用及组件/组合/机会共同验收责任 | [Strategy 组件](modules/strategy/CONFIG.md#component-registry) / [算法](modules/strategy/BUY.md#component-api) / [组合](modules/strategy/BUY.md#group-algorithm) / [机会](modules/strategy/BUY.md#opportunity-contract)；[Market 固定输入](modules/market/INPUT.md#mk-16) | P03 经济事实复核；P04 模拟复用 |
+| [R05](#r05) | [SYSTEM 生命周期](02-SYSTEM.md#lifecycle)；[Strategy 数据](03-DATABASE.md#strategy-data)、[Trading 数据](03-DATABASE.md#trading-data)、[验收](04-DEVELOPMENT.md#acceptance)：固定 S、有效触发与发送/接管保护共同边界、必要数据和验收责任 | [Strategy 经济输入](modules/strategy/TAKE-PROFIT.md#economic-basis) / [止损](modules/strategy/STOP-LOSS.md#st-42)；[Market 价格](modules/market/PRICE.md#mk-18) | P03 价格反算、费用及实际撤核/执行保护；P04 共同模拟；P05 联合收口 |
 | [R06](#r06) | [SYSTEM HTTP](02-SYSTEM.md#http)、[资源](02-SYSTEM.md#resources)；[Market 数据](03-DATABASE.md#market-data)：按交易对及用途需求、图表准备与合法输入隔离、完成根/缓存/来源数据及资源共同边界 | [Market 功能设计](01-INDEX.md#market-functions)（时间、质量、需求、来源、存储、固定交付、价格、图表、故障与接口） | P03/P04 各用途与费用估值复核；P05～P06 联合收口 |
-| [R07](#r07) | [SYSTEM 留存](02-SYSTEM.md#retention)；[Strategy 数据](03-DATABASE.md#strategy-data)、[原子集合](03-DATABASE.md#transactions)：普通判断精简、关键判断、必要状态及防重、按需打印、正式提交骨架 | [Strategy 正式轮](modules/STRATEGY.md#evaluation) / [历史与打印](modules/STRATEGY.md#history) / [浮动止盈](modules/STRATEGY.md#trailing-profit)；[Market 固定交付](modules/MARKET.md#fixed-input) | P03 经济 basis/H 转换、候选及订单依据；P04 检查点/实时栅栏及模拟留存；P05～P06 联合收口 |
-| [R08](#r08) | [共同身份](03-DATABASE.md#data-semantics)、[Strategy 数据](03-DATABASE.md#strategy-data)、[Backtest 数据](03-DATABASE.md#backtest-data)、[Shadow 数据](03-DATABASE.md#shadow-data)：同币种源策略、名称空间、不可变归属、独立快照及固定回测配置骨架 | [Strategy 源策略](modules/STRATEGY.md#strategy-library) / [快照及固定配置](modules/STRATEGY.md#snapshots) / [接口](modules/STRATEGY.md#capabilities) | P03 原经济及订单关联；P04 固定配置与模拟应用；P05～P06 联合收口 |
-| [R09](#r09) | [SYSTEM 生命周期](02-SYSTEM.md#lifecycle)、[Strategy 数据](03-DATABASE.md#strategy-data)、[验收](04-DEVELOPMENT.md#acceptance)：FIXED 单 T、TRAILING 原参数、完整经济及执行保护共同边界、代表性阈值验收 | [Strategy 完整经济输入](modules/STRATEGY.md#economics) / [FIXED](modules/STRATEGY.md#fixed-profit) / [TRAILING](modules/STRATEGY.md#trailing-profit) / [止损](modules/STRATEGY.md#stop-loss) | P03 完整 P/T/S/H、费用、partial、更正及原订单保护；P04 共同模拟；P05～P06 联合收口 |
+| [R07](#r07) | [SYSTEM 留存](02-SYSTEM.md#retention)；[Strategy 数据](03-DATABASE.md#strategy-data)、[原子集合](03-DATABASE.md#transactions)：普通判断精简、关键判断、必要状态及防重、按需打印、正式提交骨架 | [Strategy 正式轮](modules/strategy/EVALUATION.md#st-48) / [历史与打印](modules/strategy/HISTORY.md#retention-contract) / [浮动止盈](modules/strategy/TAKE-PROFIT.md#st-39)；[Market 固定交付](modules/market/INPUT.md#mk-16) | P03 经济 basis/H 转换、候选及订单依据；P04 检查点/实时栅栏及模拟留存；P05～P06 联合收口 |
+| [R08](#r08) | [共同身份](03-DATABASE.md#data-semantics)、[Strategy 数据](03-DATABASE.md#strategy-data)、[Backtest 数据](03-DATABASE.md#backtest-data)、[Shadow 数据](03-DATABASE.md#shadow-data)：同币种源策略、名称空间、不可变归属、独立快照及固定回测配置骨架 | [Strategy 源策略](modules/strategy/CONFIG.md#functions) / [快照及固定配置](modules/strategy/APPLICATION.md#snapshot-contract) / [接口](modules/strategy/README.md#functions) | P03 原经济及订单关联；P04 固定配置与模拟应用；P05～P06 联合收口 |
+| [R09](#r09) | [SYSTEM 生命周期](02-SYSTEM.md#lifecycle)、[Strategy 数据](03-DATABASE.md#strategy-data)、[验收](04-DEVELOPMENT.md#acceptance)：FIXED 单 T、TRAILING 原参数、完整经济及执行保护共同边界、代表性阈值验收 | [Strategy 完整经济输入](modules/strategy/TAKE-PROFIT.md#economic-basis) / [FIXED](modules/strategy/TAKE-PROFIT.md#st-38) / [TRAILING](modules/strategy/TAKE-PROFIT.md#st-39) / [止损](modules/strategy/STOP-LOSS.md#st-42) | P03 完整 P/T/S/H、费用、partial、更正及原订单保护；P04 共同模拟；P05～P06 联合收口 |
 | [R10](#r10) | [SYSTEM 模块](02-SYSTEM.md#module-boundaries)、[生命周期](02-SYSTEM.md#lifecycle)、[协调](02-SYSTEM.md#coordination)、[工作窗口](02-SYSTEM.md#workspaces)、[安全](02-SYSTEM.md#security)、[恢复](02-SYSTEM.md#recovery)、[资源](02-SYSTEM.md#resources)；[DATABASE 核心关系](03-DATABASE.md#relationships)、[Portfolio 数据](03-DATABASE.md#portfolio-data)、[遗留数据](03-DATABASE.md#legacy-data)、[原子集合](03-DATABASE.md#transactions)：多交易对及公共账户、统一资源、公共资本/BNB、独立 NAV、结束及遗留责任、模拟资格和候选骨架 | [Market 功能设计](01-INDEX.md#market-functions)、[Strategy 功能设计](01-INDEX.md#strategy-functions)（交易对隔离、需求、配置、价格、控制及独立运行状态） | P03 公共归属与授权、费用与独立 NAV、N1/N2/N3、结束/遗留/清理及条件字段/原根/锁序；P04 固定数据集/单历史槽、单活动模拟周期；P05～P06 全系统覆盖和自足验收 |
 
-以下联合检查仍按各阶段另行授权执行；表中历史阶段责任及各决议原待落实范围应结合本表读取，不把 P01 已验收的共同基础重复列为未完成项；P02-RW01 已重构待审范围仍需独立审核及 Human 验收。
+以下联合检查仍按各阶段另行授权执行；表中历史阶段责任及各决议原待落实范围应结合本表读取，不把 P01 已验收的共同基础重复列为未完成项；P02 已正式迁移待审范围仍需独立审核及 Human 验收。
 
 | 阶段 | 联合检查重点 |
 | --- | --- |

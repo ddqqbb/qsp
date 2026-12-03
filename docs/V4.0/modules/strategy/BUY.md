@@ -1,6 +1,6 @@
 # Strategy / BUY — 买入指标、信号及机会
 
-> S04 临时编制收口稿 · ST-25～37 全部完成；静态编制自检 PASS_WITH_NOTES，未独立审核、Human 整体设计验收或正式迁移。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S04-1 父基线 d59e4111ee097c18f7f4ab4e035c9216720a7830；S04-2 父基线 512cf5da60ff733b5cf8abc12346beb91fccda24；S04-3 父基线 91ebb6ef02572e62b42b3c7f7b9f035b6e853b90；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简 CHART 标准，继承 R04/R06/R07/R08/R09/R10、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)。Human 已认可 S04 前置核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；本批未新增 A/B 决议。仅静态设计自检，未开发、未独立审核或 Human 整体验收。
+> P02 正式迁移稿（S04 收口） · ST-25～37 全部完成；静态编制自检 PASS_WITH_NOTES，已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S04-1 父基线 d59e4111ee097c18f7f4ab4e035c9216720a7830；S04-2 父基线 512cf5da60ff733b5cf8abc12346beb91fccda24；S04-3 父基线 91ebb6ef02572e62b42b3c7f7b9f035b6e853b90；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简 CHART 标准，继承 R04/R06/R07/R08/R09/R10、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)。Human 已认可 S04 前置核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；本批未新增 A/B 决议。仅静态设计自检，未开发、未独立审核或 Human 整体验收。
 
 <a id="functions"></a>
 ## 功能目录
@@ -874,37 +874,37 @@ BuyCondition = SignalGroupResult
 
 本次核对未发现需要改变已确认产品/安全合同的阻断事项。Human已接受三项非阻断编制注意事项继续开放：①真实状态/偏移/同轮复用身份及等价性；②六机会原事实、精确比较、本笔去重、P03真实公开事实及纵向验证；③大N/k、固定内容/资源、精度及可靠提交工程证据。所有功能用例 NOT_EXECUTED；静态夹具不代表真实Java/PG/行情/订单或故障验证。实际源码、前端无损、decimal-r01及精确比值、源时钟/报价/覆盖、真实原事实/待交影响、同轮复用、并发/原子性/ACK丢/旧轮封闭、共享资源及真实多运行承载均待验证。P03须验证真实Fill→Portfolio经济应用/原事实→Strategy→Trading接纳/发送及其原责任，不得用手拼DTO代替；P04须验证原固定输入/时钟/观察/恢复。S07须按全部应评估对象、可靠提交及候选/恢复合同验证。原 [R04][r04]、[R06][r06]、[R07][r07]、[R08][r08]、[R09][r09]、[R10][r10] 及全部适用R01～R10、S02/S03 A-01、S03三项NOTE、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类及 [原待验][notes] 全保留，不提前关闭独立盘口时效或任何B类原开放合同。
 
-本批只完成 BUY 临时整体收口及WORKFLOW，保护CONFIG/APPLICATION/CONTROL/Market、PENDING及原正式正文。下批 S05 TAKE-PROFIT ST-38～41 编制前核查需另获明确授权；不启动S05、Codex、正式迁移、P03/P04或代码开发。后续S06止损、S07正式评估、S08历史、S09整体收口仍按WORKFLOW。
+原批次已收口并迁入正式目录；相关后续功能已完成，见 [TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[EVALUATION](EVALUATION.md)、[HISTORY](HISTORY.md) 与 [Strategy README](README.md)。P03/P04、独立审核及Human验收另获授权，原工程待验保持。
 
 [返回功能目录](#functions) · [CONFIG](CONFIG.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[old-components]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#strategy-config-contract
-[evaluation]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#evaluation
-[data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#data-semantics
-[calc-state]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-calc-state
-[transactions]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#transactions
-[coordination]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#coordination
-[recovery]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#operation-recovery
-[r04]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r04
-[r06]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r06
-[r07]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r07
-[r08]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r08
-[r09]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r09
-[r10]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10
-[verify-opportunity]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-opportunity
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#open-items
+[old-components]: CONFIG.md#strategy-config
+[evaluation]: EVALUATION.md#st-48
+[data]: ../../03-DATABASE.md#data-semantics
+[calc-state]: ../../03-DATABASE.md#table-strategy-calc-state
+[transactions]: ../../03-DATABASE.md#transactions
+[coordination]: ../../02-SYSTEM.md#coordination
+[recovery]: ../../02-SYSTEM.md#operation-recovery
+[r04]: ../../05-PENDING.md#r04
+[r06]: ../../05-PENDING.md#r06
+[r07]: ../../05-PENDING.md#r07
+[r08]: ../../05-PENDING.md#r08
+[r09]: ../../05-PENDING.md#r09
+[r10]: ../../05-PENDING.md#r10
+[verify-opportunity]: ../../04-DEVELOPMENT.md#verify-strategy-opportunity
+[notes]: ../../04-DEVELOPMENT.md#open-items
 [v3-market]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/MARKET.md
 [v3-strategy]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/STRATEGY.md#L65
-[old-opportunities]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#opportunities
-[economic-input]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#java-strategy-economic-input
-[portfolio-data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#portfolio-data
-[verify-signals]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals
+[old-opportunities]: BUY.md#opportunity-contract
+[economic-input]: TAKE-PROFIT.md#economic-api
+[portfolio-data]: ../../03-DATABASE.md#portfolio-data
+[verify-signals]: ../../04-DEVELOPMENT.md#verify-strategy-signals
 [v3-simulation]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md
 [v3-first-fill]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md#L122
-[evaluation-api]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#java-strategy-round
-[candidate-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-candidate
-[key-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-round
-[runtime]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-runtime
-[verify-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round
+[evaluation-api]: EVALUATION.md#evaluation-api-contract
+[candidate-table]: ../../03-DATABASE.md#table-strategy-candidate
+[key-round]: ../../03-DATABASE.md#table-strategy-key-round
+[runtime]: ../../03-DATABASE.md#table-strategy-runtime
+[verify-round]: ../../04-DEVELOPMENT.md#verify-strategy-round
 [v3-trading]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md
 [v3-economics]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md

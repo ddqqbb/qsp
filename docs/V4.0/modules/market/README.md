@@ -1,6 +1,6 @@
 # Market｜功能与接口目录
 
-> M04 模块收口稿 · 待独立审核及 Human 验收，未开发/未执行工程验收。依据 R01～R10 中实际适用条款、已验收 P01、[RW01 素材][old] 及固定批准 V3。收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。临时编制区，不替代正式 INDEX 或原批准记录；最终迁移另获授权。
+> P02 正式迁移稿（M04 模块收口） · 待独立审核及 Human 验收，未开发/未执行工程验收。依据 R01～R10 中实际适用条款、已验收 P01、[RW01 素材][old] 及固定批准 V3。收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。已获Human授权迁入正式目录，待独立审核及Human验收，不替代原P01验收记录。
 
 Market 是七模块唯一公开行情/价格证据 owner，无其他业务模块依赖。按真实交易对、实际需求及来源能力供给行情；不读业务私表、不取私有账户或凭据、不计算正式指标/订单/资金/NAV，不建立额外运行授权。一个模块共享兼容公开来源、不可变内容及有界资源；各运行独立计算、经济、订单和恢复状态。公共 BNB 仅实际估值/费用证据。无全市场监控、独立历史研究页或另存 Backtest 数据集入口。
 
@@ -91,17 +91,17 @@ D 类继续开放：[R06][r06] 全部技术待验、F02-N01～N05、F05-N04/N07/
 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [正式素材][old] · [原验收][v-input]
 
 [old]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/MARKET.md
-[system]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md
-[http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
-[security]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#security
-[data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#data-semantics
-[kline]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-kline-15m
-[source-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-source-control
-[issue]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-quality-issue
-[v-input]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-market-input
-[v-source]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-market-source
-[v-storage]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-market-storage
-[v-price]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-market-price
-[v-chart]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-market-chart
-[r06]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r06
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10-verification
+[system]: ../../02-SYSTEM.md
+[http]: ../../02-SYSTEM.md#http-contract
+[security]: ../../02-SYSTEM.md#security
+[data]: ../../03-DATABASE.md#data-semantics
+[kline]: ../../03-DATABASE.md#table-market-kline-15m
+[source-table]: ../../03-DATABASE.md#table-market-source-control
+[issue]: ../../03-DATABASE.md#table-market-quality-issue
+[v-input]: ../../04-DEVELOPMENT.md#verify-market-input
+[v-source]: ../../04-DEVELOPMENT.md#verify-market-source
+[v-storage]: ../../04-DEVELOPMENT.md#verify-market-storage
+[v-price]: ../../04-DEVELOPMENT.md#verify-market-price
+[v-chart]: ../../04-DEVELOPMENT.md#verify-market-chart
+[r06]: ../../05-PENDING.md#r06
+[notes]: ../../05-PENDING.md#r10-verification

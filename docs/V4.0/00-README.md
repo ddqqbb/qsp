@@ -1,6 +1,6 @@
 # QSP V4｜工作说明与协作章程
 
-> V4-P01 原共同基础 `HUMAN_PASS` 历史保留；本次按已确认 R01～R10 完成共同基础定向更新，经 Codex 独立审核 `PASS_WITH_NOTES`、N01/N02 最小修订及 ChatGPT 定点复核 PASS，Human 已正式确认本次定向更新 `HUMAN_PASS`。V4-R01～R10 保持 Human 已确认，按 [PENDING](05-PENDING.md#p01-integration) 记录部分落实及剩余责任，全部技术待验保留。P02 Market + Strategy 原编制经深度复核需重构；Human 已认可功能级技术设计标准、五份基础文档分工、导航及策略应用样版，授权 P02-RW01 重构。当前重构正文待另行授权 Codex 独立审核及 Human 验收。V4 尚未完成整体验收，不是代码开发授权。
+> V4-P01 原共同基础 `HUMAN_PASS` 历史保留；本次按已确认 R01～R10 完成共同基础定向更新，经 Codex 独立审核 `PASS_WITH_NOTES`、N01/N02 最小修订及 ChatGPT 定点复核 PASS，Human 已正式确认本次定向更新 `HUMAN_PASS`。V4-R01～R10 保持 Human 已确认，按 [PENDING](05-PENDING.md#p01-integration) 记录部分落实及剩余责任，全部技术待验保留。P02 Market + Strategy 接口驱动式功能重编已完成并获Human授权迁入正式目录；待另行授权Codex独立审核及Human验收。V4 尚未完成整体验收，不是代码开发授权。
 
 QSP 是本人在本机使用的 Binance 多交易对 USDT 计价现货自动交易工具。目标是功能完整、操作方便、正确性可验证，保持单仓库、单后端应用和七个业务模块，不为个人项目引入不必要的企业级系统。
 
@@ -22,18 +22,19 @@ QSP 是本人在本机使用的 Binance 多交易对 USDT 计价现货自动交�
 | 开发任务与验收 | [设计门槛](04-DEVELOPMENT.md#design-gate) · [验收覆盖](04-DEVELOPMENT.md#acceptance) |
 | 未编制 owner 和剩余责任 | [后续模块](01-INDEX.md#planned-modules) · [PENDING 落实位置](05-PENDING.md#p02-integration) |
 
+- [WORKFLOW｜协作规则与当前停点](06-WORKFLOW.md#checkpoint)：最新有效确认、授权及衔接。
 - [INDEX｜总目录与功能导航](01-INDEX.md)：从实际功能找到当前设计。
 - [SYSTEM｜系统设计](02-SYSTEM.md)：工程结构、共同协议、安全和恢复。
 - [DATABASE｜数据库设计](03-DATABASE.md)：核心数据对象及持久化合同。
 - [DEVELOPMENT｜开发指南与验收](04-DEVELOPMENT.md)：编制路线、开发流程、待验和验收。
 - [PENDING｜待落实决议](05-PENDING.md)：当前讨论及已确认但尚未完整进入正式正文的事项；编制、审核先核相关决议。
-- [MARKET｜公开行情与价格证据](modules/MARKET.md)：需求、来源、缓存、固定输入及图表。
-- [STRATEGY｜策略、正式判断与控制](modules/STRATEGY.md)：源策略库、应用快照、计算、机会、止盈止损及关键历史。
+- [MARKET｜公开行情与价格证据](modules/market/README.md)：需求、来源、缓存、固定输入及图表。
+- [STRATEGY｜策略、正式判断与控制](modules/strategy/README.md)：源策略库、应用快照、计算、机会、止盈止损及关键历史。
 - [R10｜多交易对独立运行与公共账户架构](05-PENDING.md#r10)：总体架构、公共资金与 BNB、独立 NAV、周期结束与遗留责任、模拟及技术待验。
 
 V3 是当前已批准的产品与系统设计基线，批准 SHA 为 [d6932fe](https://github.com/ddqqbb/qsp/commit/d6932fe28e0678db858b5ad14aea20b545ca5d7e)。R01 交付边界已获 Human 确认，状态见 [V3 §7](../V3.0/VERIFICATION.md#v4-gates)。
 
-V4 按阶段继承并展开该设计，未完成范围仍按 V3 批准合同约束。例外仅为 [PENDING](05-PENDING.md) 中 Human 已明确确认且尚未落实的准确变更范围，其相冲突旧规则暂由对应已确认条款替代；DISCUSSING/CANDIDATE 不覆盖已批准内容，部分落实事项按该文件标明的正式位置和剩余范围读取。P02-RW01 重构正文为正式编制成果而非已验收新规范，待独立审核及 Human 验收；过渡期仍保留 PENDING 的已确认规则及其有效性。V4 最终手册须自足，历史资料仅用于核对与追溯。
+V4 按阶段继承并展开该设计，未完成范围仍按 V3 批准合同约束。例外仅为 [PENDING](05-PENDING.md) 中 Human 已明确确认且尚未落实的准确变更范围，其相冲突旧规则暂由对应已确认条款替代；DISCUSSING/CANDIDATE 不覆盖已批准内容，部分落实事项按该文件标明的正式位置和剩余范围读取。P02 正式迁移正文为编制成果而非已验收新规范，待独立审核及 Human 验收；过渡期仍保留 PENDING 的已确认规则及其有效性。V4 最终手册须自足，历史资料仅用于核对与追溯。
 
 <p>&nbsp;</p>
 
@@ -96,7 +97,7 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 1. **最新有效正文即完整设计。** 新增、修改、删除直接作用于正文；不追加修订条款，不保留废弃方案、聊天记录或变更历史供开发者拼接。Git 保存版本演变。
 2. **功能集中。** 模块正文以可独立实现的功能为单元，将业务规则、输入输出、REST/SSE/Java 合同、状态、算法、流程、数据操作、页面行为、异常与验收链接置于该功能；SYSTEM 定义共同规范，DATABASE 是核心表及持久化约束的主定义，DEVELOPMENT 是测试/验收主定义。INDEX 只导航。
 3. **唯一主定义。** 跨模块只引用真正需要的公开合同；不复制公式、字段、协议或完整状态表，不增加独立追踪平台。业务关联必须保留，但不人为增加文档耦合。
-4. **精确导航。** INDEX 按功能列出设计、具体接口、相关表及验收入口。模块目录和正文使用稳定语义锚点；核心表具有独立锚点，测试按功能分组。未编制范围只链接真实存在的骨架及待落实决议，不预建空文档或无效锚点。
+4. **精确导航。** INDEX 负责模块及共同技术导航，模块README负责功能、接口、数据及验收入口。模块目录和正文使用稳定语义锚点；核心表具有独立锚点，测试按功能分组。未编制范围只链接真实存在的骨架及待落实决议，不预建空文档或无效锚点。
 5. **按可开发性与风险确定深度。** 简单功能不套空模板；每项可操作功能应有明确接口和页面动作，核心计算须有输入、输出、伪代码、边界及算例，高风险操作必须有准入、状态转换、身份/幂等、原子事务、失败与恢复。用字段表、决策表、流程/时序图直接表达可执行逻辑，不以长段业务说明代替技术合同。各大章节、独立功能组之间采用水平分隔线及明显留白，目标为常见 GitHub 阅读尺寸下约 3 厘米的视觉间距；普通小节不强制增加大间隔。
 6. **控制修改范围。** 只更新实际受影响的正文、导航及验收引用；检查链接和真实业务影响，不以减少文件数为由留下矛盾。
 7. **最新文稿不等于已批准文稿。** 在编制/审核期间标明有效状态，候选变更不得冒充 Human 决议。未解决合同、未验证责任、已生效的排除约束及必要测试证据不能当作历史清掉。
@@ -104,7 +105,7 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 9. **临时决议集中管理。** 新需求、候选规则和已确认待落实事项统一进入 [PENDING](05-PENDING.md)，采用稳定 V4-Rxx 编号、状态索引和独立章节；同一事项维护最新内容，实质变更须重新确认。未确认事项只阻断实际依赖范围。按阶段纳入所属正式正文，更新冲突规则、数据及验收，经覆盖核对及相应验收后移除该项；没有待落实事项时可删除临时文件及导航，未来需要时再建立。具体生效及维护规则以 PENDING 为准，不在 README 重复业务决议。多交易对架构现统一按 PENDING 的 R10 及定向更新的 R01～R09 读取，不另设第二套有效设计。
 
-现行结构为五份总体资料及七份模块文档，共十二份目标 Markdown；外层五份正式资料用 00～04 数字前缀排序，另按需设置临时 05-PENDING.md（不计入十二份正式目标文档）；modules/ 内模块文件暂不加数字前缀；编号仅用于展示顺序，不代表开发顺序或依赖；不设独立 contracts、SIMULATION、API、FRONTEND 或历史变更文档。文件数量和章节格式不是永久合同，实际需要时可调整。
+现行结构为五份基础文档、按需维护的05-PENDING及长期06-WORKFLOW；七模块在 modules/{module}/ 内按功能组织 Markdown，不限定总文件数。Market/Strategy 已迁入各自目录，其余五模块尚未编制，不预建空文件。不另设 contracts、SIMULATION、API、FRONTEND 或历史变更文档。
 
 <p>&nbsp;</p>
 
@@ -135,11 +136,11 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 ## 新会话衔接
 
-新会话先只读核对仓库、目标分支及实际 HEAD，再读本文件、INDEX、PENDING（若存在）及当前任务涉及的正文，核对当前状态和待办。不要假设聊天记忆已完整继承。尚未落库的明确决议由 Human 在新会话补充；遇到冲突先说明，未经授权不自行同步。
+新会话先只读核对仓库、目标分支及实际 HEAD，再读 [WORKFLOW](06-WORKFLOW.md#checkpoint)、本文件、INDEX、PENDING（若存在）及当前任务涉及的正文，核对当前状态和待办。不要假设聊天记忆已完整继承。尚未落库的明确决议由 Human 在新会话补充；遇到冲突先说明，未经授权不自行同步。
 
 可使用以下启动词：
 
-> 继续 QSP V4。先只读核对 ddqqbb/qsp 的 docs/replan 最新实际 HEAD，阅读 docs/V4.0/00-README.md、01-INDEX.md、05-PENDING.md（若存在）和当前任务相关文档，遵循现行协作章程与最新 Human 指令。核对当前工作状态后继续讨论或审核；未经授权不修改仓库、不启动 Codex、不编码、不操作真实账户。
+> 继续 QSP V4。先只读核对 ddqqbb/qsp 的 docs/replan 最新实际 HEAD，阅读 docs/V4.0/06-WORKFLOW.md、00-README.md、01-INDEX.md、05-PENDING.md（若存在）和当前任务相关文档，遵循现行协作章程与最新 Human 指令。核对当前工作状态后继续讨论或审核；未经授权不修改仓库、不启动 Codex、不编码、不操作真实账户。
 
 <p>&nbsp;</p>
 
@@ -156,10 +157,10 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 | V3 | V3_DESIGN_BASELINE_HUMAN_PASS；R01 / HUMAN_PASS 已同步，原批准 SHA 保持。 |
 | V4-P00 | Human 已认可十二份文档结构、样版格式及最新正文维护方式；允许后续按实际需要修改。 |
 | V4-P01 原共同基础（历史验收） | `HUMAN_PASS`。Codex 对 [原审核基线 a5dd467](https://github.com/ddqqbb/qsp/commit/a5dd46702ea1b0767b92e5a611bd478c9cd00f67) 给出 PASS_WITH_NOTES；Human 接受，安全范围消歧及排版按获准方案收口，数据库条件字段及原根键在 P03 完善。原收口自检不冒称新增独立审核；原验收记录不因本次定向更新改写。 |
-| V4-R01～R10 | Human 已确认；现均为 `PARTIALLY_INTEGRATED`，仅共同基础适用部分已编制并获验收，完整规则、正式落实位置及剩余责任见 [PENDING](05-PENDING.md#p01-integration)。P02-RW01 两模块及适用基础设计已重构、待独立审核及 Human 验收；尚不改变已验收部分的权威范围。P03/P04 其他模块及 P05/P06 联合责任保持；不删除决议，不关闭技术待验。 |
+| V4-R01～R10 | Human 已确认；现均为 `PARTIALLY_INTEGRATED`，仅共同基础适用部分已编制并获验收，完整规则、正式落实位置及剩余责任见 [PENDING](05-PENDING.md#p01-integration)。P02 两模块及适用基础设计已正式迁移、待独立审核及 Human 验收；尚不改变已验收部分的权威范围。P03/P04 其他模块及 P05/P06 联合责任保持；不删除决议，不关闭技术待验。 |
 | P01 共同基础定向更新 | `HUMAN_PASS`。Human 已认可编制前 PASS_WITH_NOTES、六项编制 NOTE 及六文件白名单；Codex 对 [定向编制审核基线 f3cb086](https://github.com/ddqqbb/qsp/commit/f3cb0860520905f26d0a77762f830cbc47314364) 独立审核 PASS_WITH_NOTES（0 阻断、N01/N02 两项非阻断 NOTE），Human 接受并授权最小收口。[收口提交 f50adc8](https://github.com/ddqqbb/qsp/commit/f50adc8e2d49d82b2b5667c0297a48d91c4aded7) 完成 REAL/Shadow 停机成交消歧及根 README/AGENTS 入口统一，ChatGPT 自检及实际远端定点复核 PASS（非新增 Codex 独立审核）；Human 正式验收本次共同基础定向更新。全部原技术待验保持。 |
-| P02-RW01 Market + Strategy | Human 已认可功能级技术设计标准、基础文档分工、功能级导航及策略应用样版，以 [818f455](https://github.com/ddqqbb/qsp/commit/818f45542033c71b74905ec19d3df6ff2cfd80d1) 为重构父基线，原编制深度不足需重构（ChatGPT 自评，非独立审核）。本次重构八份现有 V4 文档，待 Codex 独立审核及 Human 验收。原决议、P01 实质合同、全部技术待验及后续 owner 责任保持。 |
-| 当前有效授权 | 仅 P02-RW01 DOCS_ONLY：现有八份 V4 文档完整技术设计级重构、自检、导航核查、单次提交及实际远端回读；不新增文件。保护 P01 已验收实质合同、R01～R10、全部技术待验、P03/P04 后续责任、V3、main、HTML 演示及其他分支、根文件和代码。完成后停止；Codex、P03、代码、迁移及真实账户操作均未授权。 |
+| P02 Market + Strategy | M04/S09临时收口经Human认可，P02正式迁移已获授权并编制完成；81功能、37HTTP/SSE、8组Java37方法、539项验收，待独立审核及Human验收。原P01实质合同及全部后续责任保持。 |
+| 当前有效授权 | 仅本次P02正式设计DOCS_ONLY迁移、自检及同步，37路径白名单；完成后停止。最新授权及停点统一见 [WORKFLOW](06-WORKFLOW.md#checkpoint)，不自动启动Codex、P03/P04、代码或真实账户操作。 |
 | 后续 | P02 独立审核及 Human 验收；再经明确授权推进 P03～P06。其余五模块详细编制、完整联合设计及 V4 整体验收尚未完成；全部工程/真实账户验证仍待执行。 |
 
 <p>&nbsp;</p>
@@ -178,10 +179,10 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 ### 编制及其他待办
 
-- 当前停点：P01 原历史及定向更新 HUMAN_PASS 保持；P02 [Market](modules/MARKET.md) / [Strategy](modules/STRATEGY.md) 已按 RW01 重构待审，共同合同见 [SYSTEM](02-SYSTEM.md)，详细数据及其余 owner 骨架见 [DATABASE](03-DATABASE.md)，验收及路线见 [DEVELOPMENT](04-DEVELOPMENT.md)，P01 已验收及 P02 已编制位置、剩余责任及技术待验见 [PENDING](05-PENDING.md#p02-integration)。
-- 下一工作：另行授权 Codex 以 P02-RW01 实际远端提交独立只读审核，按审核结果处理收口及 Human 验收；不自动启动 P03。
+- 当前停点：P01 原历史及定向更新 HUMAN_PASS 保持；P02 [Market](modules/market/README.md) / [Strategy](modules/strategy/README.md) 已按接口驱动功能设计迁入正式目录待审，共同合同见 [SYSTEM](02-SYSTEM.md)，详细数据及其余 owner 骨架见 [DATABASE](03-DATABASE.md)，验收及路线见 [DEVELOPMENT](04-DEVELOPMENT.md)，P01 已验收及 P02 已编制位置、剩余责任及技术待验见 [PENDING](05-PENDING.md#p02-integration)。
+- 下一工作：另行授权 Codex 以 P02 正式迁移实际远端提交独立只读审核，按审核结果处理收口及 Human 验收；不自动启动 P03。
 - P03 细化 Portfolio/Trading/Account 时，保留浮动 H 转换进一步轻量化讨论，明确买入快照与原请求字段的条件必填/可空语义，以及一次经济应用的原根业务键和修订分离；责任见 [开发待验](04-DEVELOPMENT.md#p03-data-detail)。
 - P04 保留 Backtest 任务及 Shadow 模拟周期整体历史删除的单独讨论，未获确认前维持原留存。
-- P02-RW01 已展开 Market、Strategy 功能级技术设计、逐表数据设计及验收；P03/P04 继续按实际 owner 承接剩余共同合同，保持完整行为及唯一主定义。
+- P02 已展开 Market、Strategy 功能级技术设计、逐表数据设计及验收；P03/P04 继续按实际 owner 承接剩余共同合同，保持完整行为及唯一主定义。
 
 备忘仅保存当前有效信息；处理完直接清理，形成正式设计即归入所属正文。不要将本文件变成任务日志或第二套业务规范。

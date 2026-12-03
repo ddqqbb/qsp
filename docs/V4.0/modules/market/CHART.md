@@ -1,6 +1,6 @@
 # Market / CHART — 行情图表
 
-> M04 收口稿 · 保持 Human 已选定的精简优化版组织；待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
+> P02 正式迁移稿（M04 收口） · 保持 Human 已选定的精简优化版组织；待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
 
 <a id="functions"></a>
 ## 功能目录
@@ -127,7 +127,7 @@ Vue + ECharts：参考 Binance 的布局与交互，不复刻平台；固定 sym
 | 颜色 / 光标 | close>open 绿，< 红，= 中性；主副图同步 OHLC、量额、比例、指标和时间 |
 | 价格标线 / 顶部状态 | 图表取实际合法值；MK-07 已有价格/来源视图提供顶部状态，未启用准确提示。承接或图表最后价不冒充新成交或盘口 |
 
-展示指标由前端计算，不注册为正式Strategy组件、不增加指标或占比持久字段、行情请求，不读取策略阈值或展示正式S08判断。缺根/缺样本/字段不可信仅使依赖显示不可用（—），不补0、不跳根；独立可信值继续显示。历史补充、合法更正及形成更新重算受影响窗口。原值无损、渲染舍入仅展示，不进入 S03/S08、P/H 或执行保护。
+展示指标由前端计算，不注册为正式Strategy组件、不增加指标或占比持久字段、行情请求，不读取策略阈值或展示正式SIG-03判断。缺根/缺样本/字段不可信仅使依赖显示不可用（—），不补0、不跳根；独立可信值继续显示。历史补充、合法更正及形成更新重算受影响窗口。原值无损、渲染舍入仅展示，不进入 SIG-02/SIG-03、P/H 或执行保护。
 
 ### 验收
 
@@ -371,7 +371,7 @@ sequenceDiagram
 | 初次 / 重连 | 无需求时先读已有值；首次实际准备后要收工作事件，按同 demandId 重读 MK-01 再建/复用流。重连已有需求不发 MK-02，GET/SSE 不启动行情源。 |
 | 形成 / 完成 / 更正 | INPUT 核验后发布不可变值，MK-02 的原根持久化合同保持；形成仅内存，通知不证 DB ACK。同根同内容去重、合法后继替换，不按字符串大小判源修订。丢必要完成/更正、epoch/范围变化及不可证接缝必须有界重读；分页只合并有证同快照或合法后继，旧响应不覆盖新视图。 |
 | 慢客户端 / 历史浏览 | 仅合并可替代中间形成值；每连接≤128条且≤256KiB（待验初值）及全程序总资源限制。必要变化不可保留则 resetRequired/断开；保历史查看位置、必要最新状态，不全量推窗口。无需客户端ACK，不阻塞正式保存/业务，不建持久SSE日志或永久重放。 |
-| 时间与质量 | 预期约2s行情驱动增量，非2s轮询、5s全量读或固定延迟保证；不为每次形成更新查库/重传整窗。流陈旧按 [PRICE][price-rules]；心跳/重复/重连不刷新真实价格年龄。普通读恢复≠来源或执行资格恢复；来源、价格有效性依 [SOURCE][source-rules]、[PRICE][price-rules]。正式15s可配置、普通页面默认5s、模拟1s观察各自独立。 |
+| 时间与质量 | 预期约2s行情驱动增量，非2s轮询、5s全量读或固定延迟保证；不为每次形成更新查库/重传整窗。OPT-02优先简单有证接续或有界权威重读，不为中间通知建立额外重放；必要完成根、更正及质量变化保持。流陈旧按 [PRICE][price-rules]；心跳/重复/重连不刷新真实价格年龄。普通读恢复≠来源或执行资格恢复；来源、价格有效性依 [SOURCE][source-rules]、[PRICE][price-rules]。正式15s可配置、普通页面默认5s、模拟1s观察各自独立。 |
 
 **数据：** 仅临时订阅/队列及已有发布头，外部获取和业务写0。无会话401/越范围403；失效游标 resetRequired 或断开后重读，释放走 MK-05。异常恢复只读，不补旧正式轮、H、止损或模拟成交。
 
@@ -394,22 +394,22 @@ sequenceDiagram
 
 - 六个功能保留原24项验收，覆盖 [RW01 Market 验收][market-verification] 中图表及适用来源、存储、隔离场景。全量重构才迁移原69项验收其余责任，20项V、31项X、52项编号NOTE 不删；F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 及原工程待验仍开放。正式固定输入、价格/BNB 三用途、T-ACCEPT/发送H、Backtest 数据集、Shadow 观察在实际 owner 完整展开，非本文件独立验收范围。
 - 已认可的候选技术细化：合并 retry；pageRange/reasons/rootKey/fieldQuality、contentThrough/qualityRevision；GET/SSE demandId 与同范围游标；消费者视角的取消及 Last-Event-ID。M04 保留六个HTTP入口，未新增数据表；具体字段/错误语义仍待独立审核，分页引用寿命、来源能力、资源、真实事务并发/恢复待实测。
-- M04 已统一工作DTO、内容/质量修订及实际依赖链接；24项用例原行不变。联合覆盖、余留技术待验及正式迁移边界见 [Market README](README.md#verification)，正式正文暂不修改。
+- M04 已统一工作DTO、内容/质量修订及实际依赖链接；24项用例原行不变。联合覆盖、余留技术待验及正式目录导航见 [Market README](README.md#verification)。
 
 [确认规则 R06][r06] · [RW01 图表][old-chart] · [共同资源][resources] · [原验收覆盖][coverage] · [返回功能目录](#functions)
 
-[http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
-[sse]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#sse-contract
-[security]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#security
-[coordination]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#coordination
-[resources]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#resources
-[kline]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-kline-15m
-[quality-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-quality-issue
-[source-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-source-control
+[http]: ../../02-SYSTEM.md#http-contract
+[sse]: ../../02-SYSTEM.md#sse-contract
+[security]: ../../02-SYSTEM.md#security
+[coordination]: ../../02-SYSTEM.md#coordination
+[resources]: ../../02-SYSTEM.md#resources
+[kline]: ../../03-DATABASE.md#table-market-kline-15m
+[quality-table]: ../../03-DATABASE.md#table-market-quality-issue
+[source-table]: ../../03-DATABASE.md#table-market-source-control
 [input-quality]: INPUT.md#mk-13
 [source-rules]: SOURCE.md#mk-11
 [price-rules]: PRICE.md#time-proof
 [old-chart]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/MARKET.md#chart
-[market-verification]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#p02-market-verification
-[coverage]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#acceptance
-[r06]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r06
+[market-verification]: ../../04-DEVELOPMENT.md#p02-market-verification
+[coverage]: ../../04-DEVELOPMENT.md#acceptance
+[r06]: ../../05-PENDING.md#r06

@@ -1,6 +1,6 @@
 # Market / SOURCE — 行情来源、实际需求与获取控制
 
-> M04 收口稿 · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
+> P02 正式迁移稿（M04 收口） · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
 
 <a id="functions"></a>
 ## 功能目录
@@ -480,11 +480,11 @@ D 类开放：真实来源端点/能力、时间单位/精度、真实限额及�
 
 [返回功能目录](#functions) · [CHART](CHART.md#functions) · [INPUT](INPUT.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[security]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#security
-[http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
-[coordination]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#coordination
-[resources]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#resources
-[source-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-source-control
-[issue-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-quality-issue
+[security]: ../../02-SYSTEM.md#security
+[http]: ../../02-SYSTEM.md#http-contract
+[coordination]: ../../02-SYSTEM.md#coordination
+[resources]: ../../02-SYSTEM.md#resources
+[source-table]: ../../03-DATABASE.md#table-market-source-control
+[issue-table]: ../../03-DATABASE.md#table-market-quality-issue
 [price]: PRICE.md#price-api
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10-verification
+[notes]: ../../05-PENDING.md#r10-verification

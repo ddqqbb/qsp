@@ -1,6 +1,6 @@
 # Strategy / HISTORY — 关键历史及临时观察
 
-> S08 临时编制收口稿 · ST-52～59完成；Human已认可S08-1，授权S08-2及整体收口。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S08-1父基线 2d18e8fc7973da6486f6970e8e3a0d69ce6ae492；S08-2父基线 b2a75005319480611f7ce57bb4137f3d0c21c073；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[EVALUATION](EVALUATION.md)与[Market](../market/README.md)。Human已认可S07整体收口、自检及远端同步，认可S08编制前核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排。继承[R07][r07] HUMAN_CONFIRMED，保原R01/R10安全清理及全部原技术待验。S08-OPT：Human已确认OPT-01/02展示取舍，定向替代原分页/通知要求，其他合同保持；未开发、未独立审核或Human整体设计验收。
+> P02 正式迁移稿（S08 收口） · ST-52～59完成；Human已认可S08-1，授权S08-2及整体收口。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S08-1父基线 2d18e8fc7973da6486f6970e8e3a0d69ce6ae492；S08-2父基线 b2a75005319480611f7ce57bb4137f3d0c21c073；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[EVALUATION](EVALUATION.md)与[Market](../market/README.md)。Human已认可S07整体收口、自检及远端同步，认可S08编制前核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排。继承[R07][r07] HUMAN_CONFIRMED，保原R01/R10安全清理及全部原技术待验。S08-OPT：Human已确认OPT-01/02展示取舍，定向替代原分页/通知要求，其他合同保持；未开发、未独立审核或Human整体设计验收。
 
 <a id="functions"></a>
 ## 功能目录
@@ -436,7 +436,7 @@ GET/HEAD业务写0、评估0、外部获取0、恢复0、预占/发撤0；仅临
 <a id="s08-closure"></a>
 ## S08 整体收口
 
-八功能、八HTTP/SSE入口（5个普通GET、2个POST、1个SSE GET），保前批四GET及32项原验收，新增长35项（7/6/11/11），共67项，均NOT_EXECUTED。无新增公开Java方法、持久打印表、独立日志或消息平台。R07打印及关键历史适用合同已编制；不是正式迁移、工程验证或Human整体设计验收。
+八功能、八HTTP/SSE入口（5个普通GET、2个POST、1个SSE GET），保前批四GET及32项原验收，新增长35项（7/6/11/11），共67项，均NOT_EXECUTED。无新增公开Java方法、持久打印表、独立日志或消息平台。R07打印及关键历史适用合同已编制并迁入正式目录；不是工程验证或Human整体设计验收。
 
 | 交叉合同 | 收口边界 |
 | --- | --- |
@@ -464,29 +464,29 @@ ST-52～55四项功能完成，原四GET入口，复用原Strategy可靠三表�
 
 静态自检PASS_WITH_NOTES：S08-2当时原ST-52～55正文逐字保留、32项验收逐行一致；新增35项用例；后续120条修订及S08-OPT按Human授权定向调整，见下，8功能/67项，内部锚点唯一且所有本文锚点链接可解析，原待验条款保留。仅文档结构与合同核对，未执行真实工程验收、独立审核或资源压力测试。C类细化：原临时键寿命/范围、共享整块缓存、混合流不同切面不可证时重读、双队列限制及纯文本渲染；没有新增A/B决议。
 
-此前Human定向确认：调整打印窗口容量及计数单位，最多120条完整PrintBlock，后端与浏览器均执行FIFO淘汰；资源不足可更少。当时ST-58-T03/T04定向更新，其他65项原验收不变。原R07、SYSTEM及DEVELOPMENT正式素材中的约200行表述在获准正式迁移时统一更新，当前不改正式素材，不新增R11，原技术待验全部保持。
+此前Human定向确认：调整打印窗口容量及计数单位，最多120条完整PrintBlock，后端与浏览器均执行FIFO淘汰；资源不足可更少。当时ST-58-T03/T04定向更新，其他65项原验收不变。本次正式迁移已将R07、SYSTEM及DEVELOPMENT有效口径统一为最多120条完整日志，不新增R11，原技术待验全部保持。
 
 S08-OPT（Human已确认）：OPT-01/02按ST-52/59最新规则落实；只放宽展示跨页完整性与中间通知恢复，不减少真实历史、单页准确性、必要权威读取、交易或恢复保护。OPT-03～05/07/08及OPT-06保留、OPT-09留P03见[WORKFLOW](../../06-WORKFLOW.md#s08-opt)。本轮静态自检PASS_WITH_NOTES：67项用例ID及8功能锚点保持、ST-53～58正文逐字一致、内部锚点链接通过；定向修订ST-52-T06～08、ST-59-T01～03/T06，其他60项验收及所有功能入口不变；原技术待验全部保留，实际单页读取、动态分页、通知合并/接缝/重读收敛及资源工程待验。正式迁移统一原SYSTEM/DEVELOPMENT/PENDING适用文字；Market MK-06已支持有证接续或重读，原必要完成根/更正/质量合同不变。
 
-下一批仅获明确授权后启动S09 Strategy整体收口，当前不启动S09、Codex、正式迁移、P03/P04或代码开发，不回写其他文件。
+S09已完成并迁入正式目录，见[Strategy README](README.md)；独立审核、Human验收、P03/P04或代码开发均需另获明确授权。
 
 [返回功能目录](#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[r07]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r07
-[r01]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r01
-[r10]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10
-[history]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#history
-[history-api]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#api-strategy-history
-[http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
-[security]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#security
-[sse]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#sse-contract
-[resources]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#resources
-[lifecycle]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#real-lifecycle
-[retention]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#retention
-[data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#data-semantics
-[key-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-round
-[key-event]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-event
-[candidate]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-candidate
-[verify-history]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-history
-[verify-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#open-items
+[r07]: ../../05-PENDING.md#r07
+[r01]: ../../05-PENDING.md#r01
+[r10]: ../../05-PENDING.md#r10
+[history]: HISTORY.md#retention-contract
+[history-api]: HISTORY.md#functions
+[http]: ../../02-SYSTEM.md#http-contract
+[security]: ../../02-SYSTEM.md#security
+[sse]: ../../02-SYSTEM.md#sse-contract
+[resources]: ../../02-SYSTEM.md#resources
+[lifecycle]: ../../02-SYSTEM.md#real-lifecycle
+[retention]: ../../02-SYSTEM.md#retention
+[data]: ../../03-DATABASE.md#data-semantics
+[key-round]: ../../03-DATABASE.md#table-strategy-key-round
+[key-event]: ../../03-DATABASE.md#table-strategy-key-event
+[candidate]: ../../03-DATABASE.md#table-strategy-candidate
+[verify-history]: ../../04-DEVELOPMENT.md#verify-strategy-history
+[verify-round]: ../../04-DEVELOPMENT.md#verify-strategy-round
+[notes]: ../../04-DEVELOPMENT.md#open-items

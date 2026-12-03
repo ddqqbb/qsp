@@ -1,6 +1,6 @@
 # Market / PRICE — 当前价格、执行报价与估值证据
 
-> M04 收口稿 · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
+> P02 正式迁移稿（M04 收口） · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
 
 <a id="functions"></a>
 ## 功能目录
@@ -384,19 +384,19 @@ Market保存范围限既有必要质量/更正依据；正式价格值随实际�
 
 D 类继续开放：B-03 P0 CONTRACT_OPEN 的实际公开端点/时间单位/精度、真实最近性、同桶顺序/等价候选及分页能力；独立必需盘口报价适用时效/覆盖政策（没有已验证通用秒数，不套成交年龄），其他资产按实际必要估值能力；真实时钟/到期、短门并发、可靠更正/失效保存与崩溃重核、正式经济/流锚闭包及全程序资源性能。B-01～04 P0、B-05重要异常、N1/N2/N3、R06全部技术待验、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02 与全部原V/X/NOTE/B/N继续保留（[原待验][notes]、[工程验证][verify]）。不得以本稿、算例或公开字段说明冒称工程/真实账户验证完成；所有用例 NOT_EXECUTED。
 
-M04 已统一 ConsumerContext、LiveCutoff、需求/工作及价格头依赖合同，明确零成交覆盖与承接价独立；[Market README](README.md#verification) 汇总跨文件核查。原验收、DATABASE/DEVELOPMENT及P03/P04责任不丢，正式迁移仍另获授权；不启动Strategy/P03/Codex。
+M04 已统一 ConsumerContext、LiveCutoff、需求/工作及价格头依赖合同，明确零成交覆盖与承接价独立；[Market README](README.md#verification) 汇总跨文件核查。原验收、DATABASE/DEVELOPMENT及P03/P04责任保持；本次已迁入正式目录，独立审核及Human验收另获授权，不自动启动P03/Codex。
 
 [返回功能目录](#functions) · [CHART](CHART.md#functions) · [INPUT](INPUT.md#functions) · [SOURCE](SOURCE.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[data]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#data-semantics
-[http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
-[coordination]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#coordination
-[issue]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-market-quality-issue
-[r05]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r05
-[r09]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r09
-[r10-bnb]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10-bnb
+[data]: ../../03-DATABASE.md#data-semantics
+[http]: ../../02-SYSTEM.md#http-contract
+[coordination]: ../../02-SYSTEM.md#coordination
+[issue]: ../../03-DATABASE.md#table-market-quality-issue
+[r05]: ../../05-PENDING.md#r05
+[r09]: ../../05-PENDING.md#r09
+[r10-bnb]: ../../05-PENDING.md#r10-bnb
 [trading]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md
 [economics]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md
 [sim]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10-verification
-[verify]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-market-price
+[notes]: ../../05-PENDING.md#r10-verification
+[verify]: ../../04-DEVELOPMENT.md#verify-market-price

@@ -1,6 +1,6 @@
 # Strategy / CONTROL — 运行控制、可信状态与恢复
 
-> S03 临时编制稿 · ST-18～24；编制自检不等于独立审核或 Human 整体验收，未开发。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；本批父基线 4cc69dafd139034c366316eb658d634c827251a1；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。继承 [WORKFLOW](../../06-WORKFLOW.md#checkpoint)、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md) 及已确认 R01～R10。A-01 方案 A 已由 Human 正式确认，三项非阻断 NOTE 已接受；不新增 R11。本稿为当前临时唯一控制定义，正式迁移另获授权。
+> P02 正式迁移稿（S03 收口） · ST-18～24；编制自检不等于独立审核或 Human 整体验收，未开发。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；本批父基线 4cc69dafd139034c366316eb658d634c827251a1；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。继承 [WORKFLOW](../../06-WORKFLOW.md#checkpoint)、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md) 及已确认 R01～R10。A-01 方案 A 已由 Human 正式确认，三项非阻断 NOTE 已接受；不新增 R11。本稿为正式目录唯一控制定义，待独立审核及Human验收。
 
 <a id="functions"></a>
 ## 功能目录
@@ -75,7 +75,7 @@ H 为 USDT 完整经济净利润峰值，不是百分比、K 线 high 或发送 
 | Shadow | 原模拟周期初始化固定评估计划，默认15s 可配置，anchor/interval 不得周期内修改；待启动若需改变原固定参数沿原结束重建；P04 承接。 |
 | Backtest | 任务配置/确认时固定公共实际评估 anchor/interval，默认15s 可配置；各独立子运行复用准确固定条件，按原历史位置与检查点推进；不在领取、重试、恢复时改；新任务可另选；P04 承接。 |
 
-实际计划每运行独立，普通暂停、恢复、方向、应用、重启及普通配置重载不改变已固定 interval，不重置原经济、H 或机会。默认仅在新初始化配置取值，不在已存在计划缺失时填15s。不得通过运行中设置 API、直接编辑普通配置、伪造 scheduleRevision、换 roundKey 或改 wall clock 取得新计划/重做旧轮。原合法固定计划可一份多引用（BT 公共条件），Strategy 不建第二权威。已确认 A-01 的正式落点为 Strategy 控制/评估、SYSTEM、DATABASE、DEVELOPMENT 和 P03/P04 运行初始化/任务 owner，正式迁移统一；本批不回写已验收正文/PENDING。
+实际计划每运行独立，普通暂停、恢复、方向、应用、重启及普通配置重载不改变已固定 interval，不重置原经济、H 或机会。默认仅在新初始化配置取值，不在已存在计划缺失时填15s。不得通过运行中设置 API、直接编辑普通配置、伪造 scheduleRevision、换 roundKey 或改 wall clock 取得新计划/重做旧轮。原合法固定计划可一份多引用（BT 公共条件），Strategy 不建第二权威。已确认 A-01 的正式落点为 Strategy 控制/评估、SYSTEM、DATABASE、DEVELOPMENT 和 P03/P04 运行初始化/任务 owner，本次正式迁移已统一适用共同合同，保原P01已验收范围及PENDING未落实责任。
 
 | ScheduleView 字段 | 规则 |
 | --- | --- |
@@ -509,18 +509,18 @@ read 及 readState 中 ControlView 复用同一真实投影；ControlBasis 供�
 
 [返回功能目录](#functions) · [CONFIG](CONFIG.md#functions) · [APPLICATION](APPLICATION.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[http]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#http-contract
-[boundaries]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#module-boundaries
-[coordination]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#coordination
-[runtime]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-runtime
-[share]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-share-state
-[operation-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-operation
-[transactions]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#transactions
-[profit]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#trailing-profit
-[stop]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#stop-loss
-[evaluation]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#evaluation
-[r07]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r07
-[pending]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md
-[notes]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#open-items
+[http]: ../../02-SYSTEM.md#http-contract
+[boundaries]: ../../02-SYSTEM.md#module-boundaries
+[coordination]: ../../02-SYSTEM.md#coordination
+[runtime]: ../../03-DATABASE.md#table-strategy-runtime
+[share]: ../../03-DATABASE.md#table-strategy-share-state
+[operation-table]: ../../03-DATABASE.md#table-strategy-operation
+[transactions]: ../../03-DATABASE.md#transactions
+[profit]: TAKE-PROFIT.md#st-39
+[stop]: STOP-LOSS.md#st-42
+[evaluation]: EVALUATION.md#st-48
+[r07]: ../../05-PENDING.md#r07
+[pending]: ../../05-PENDING.md
+[notes]: ../../04-DEVELOPMENT.md#open-items
 [v3-shadow]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md#L19
 [v3-bt]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/BACKTEST.md#L43

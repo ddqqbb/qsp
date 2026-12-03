@@ -1,6 +1,6 @@
 # QSP V4｜数据库设计
 
-> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02-RW01 已按获准技术设计标准重构 Market、Strategy 逐表候选设计，待 Codex 独立审核及 Human 验收；P03/P04 其他 owner 骨架及原技术责任保持。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
+> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式迁移已按获准技术设计标准对齐 Market、Strategy 逐表候选设计，待 Codex 独立审核及 Human 验收；P03/P04 其他 owner 骨架及原技术责任保持。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
 
 [返回总目录](01-INDEX.md)
 
@@ -44,7 +44,7 @@ PostgreSQL 保存正式业务事实及可靠事务；独立数据集正文、秘
 
 表名、拆分/合并、物理主键、精确字段类型、索引及完整 DDL 尚可在后续设计和编码前实施方案中调整；业务身份、必要唯一性、精度及原子性必须保持。无需为每个对象强制建独立表，不把普通缓存或展示字段全部持久化。候选设计直接维护最新正文，不保留过时结构。
 
-Portfolio 章节保留 P01 候选表示例及公共/运行经济关系；Market、Strategy 在 P02-RW01 展开独立表级字段、约束、索引、生命周期及局部 ER；Backtest、Shadow 及其他 owner 保留必要候选骨架。其他模块在相应阶段展开，不为每币种复制表或预建无用对象。
+Portfolio 章节保留 P01 候选表示例及公共/运行经济关系；Market、Strategy 在 P02 展开独立表级字段、约束、索引、生命周期及局部 ER；Backtest、Shadow 及其他 owner 保留必要候选骨架。其他模块在相应阶段展开，不为每币种复制表或预建无用对象。
 
 <p>&nbsp;</p>
 
@@ -132,7 +132,7 @@ flowchart TD
 
 ### Strategy
 
-本节展开 P02 的候选逻辑组织；功能及算法唯一主定义见 [Strategy](modules/STRATEGY.md)。scope 的运行生命周期仍由相应 owner 管理，以下只存 Strategy 自有控制、配置、判断及状态。以下给出逐表候选类型、约束、索引及生命周期；物理拆分/合并、最终SQL/Flyway仍在实施方案核实，不以改变物理形态降低原身份/精度/原子性。
+本节展开 P02 的候选逻辑组织；功能及算法唯一主定义见 [Strategy](modules/strategy/README.md)。scope 的运行生命周期仍由相应 owner 管理，以下只存 Strategy 自有控制、配置、判断及状态。以下给出逐表候选类型、约束、索引及生命周期；物理拆分/合并、最终SQL/Flyway仍在实施方案核实，不以改变物理形态降低原身份/精度/原子性。
 
 #### 候选表清单
 
@@ -171,7 +171,7 @@ flowchart TD
 | 关系与必要索引 | (symbol,name_key)唯一索引同时支持列表；按(symbol,strategy_id)核实际源；name_key 使用可证确定性比较而非默认字符等价；实际实现用正反例核查。 |
 | 创建、更新及清理 | create/save/delete 在原操作及准确源资源保护下可靠提交，回执同事务；删除不级联快照/固定回测配置/订单/历史。源不维护草稿或回收站。 |
 
-[配置 REST/Java](modules/STRATEGY.md#api-strategy-library) · [配置 JSON 合同](modules/STRATEGY.md#strategy-config-contract) · [验收](04-DEVELOPMENT.md#verify-strategy-library)
+[配置 REST/Java](modules/strategy/CONFIG.md#functions) · [配置 JSON 合同](modules/strategy/CONFIG.md#strategy-config) · [验收](04-DEVELOPMENT.md#verify-strategy-library)
 
 
 <a id="table-strategy-snapshot"></a>
@@ -198,9 +198,9 @@ flowchart TD
 | --- | --- |
 | 主键及唯一性 | snapshot_id；UNIQUE(scope,snapshot_id)，同scope/apply_operation_id 对真正新应用至多一快照；symbol一致；不按JSON相等跨身份去重。 |
 | 关系与必要索引 | (purpose,business_run_id,applied_at,snapshot_id) 查询运行历史；(symbol,source_strategy_id) 统计现存快照；原source无强制FK阻删；真实所属运行/引用核一致。 |
-| 创建、更新及清理 | 仅真实新应用及实际初始固定创建；保存/同键重送/无变化/仅改绑现行不新建。随所属运行保留，当前运行即使无交易也不独删；REAL安全清理及模拟原历史规则保留。 |
+| 创建、更新及清理 | 仅真实新应用及实际初始固定创建；S02 A-01同源同完整业务配置/格式/算法版本复用现行，源名称/说明或未应用编辑导致修订变化不单独新建，原快照名称/来源修订保持；不同源或真实X→Y→X新建。保存/同键重送/无变化/仅改绑现行不新建。随所属运行保留，当前运行即使无交易也不独删；REAL安全清理及模拟原历史规则保留。 |
 
-[应用及快照接口](modules/STRATEGY.md#api-strategy-application) · [生命周期](modules/STRATEGY.md#snapshots) · [验收](04-DEVELOPMENT.md#verify-strategy-application)
+[应用及快照接口](modules/strategy/APPLICATION.md#functions) · [生命周期](modules/strategy/APPLICATION.md#snapshot-contract) · [验收](04-DEVELOPMENT.md#verify-strategy-application)
 
 
 <a id="table-strategy-runtime"></a>
@@ -221,7 +221,7 @@ flowchart TD
 | application_revision | BIGINT（本地修订） | 按用途必有 | 当前应用/固定依据修订 |
 | execution_epoch | UUID（内部稳定ID候选） | NOT NULL（实际执行代次） | 重启/可靠封闭的准确代次 |
 | schedule_anchor | BIGINT（UTC微秒） | 按计划必有 | 真实调度锚，不以接收时间代替 |
-| schedule_interval | BIGINT（微秒时长） | 正；默认15s可配置 | 原计划间隔 |
+| schedule_interval | BIGINT（微秒时长） | 正；新初始化默认15s，实际合法配置固定 | 原计划间隔；REAL初始化可靠成立时固定，Shadow/BT按原初始化/任务确认固定；运行内不改，缺旧真实计划不填默认 |
 | schedule_revision | BIGINT（本地修订） | NOT NULL（有计划） | 计划修订 |
 | trusted_progress | JSONB（无损实际依据/可靠引用） | 按已发生责任保存 | 准确原轮身份、实际结局及可信推进 |
 | closed_boundary | JSONB（无损实际依据/可靠引用） | 可空；有封闭责任必有 | 可靠旧路径栅栏，非最大轮号证明所有成功 |
@@ -235,9 +235,9 @@ flowchart TD
 | --- | --- |
 | 主键及唯一性 | PK(purpose,business_run_id)；symbol与原运行一致；当前应用必须属于同scope；Backtest固定配置不造应用快照。 |
 | 关系与必要索引 | 按精确scope主键；必要(symbol,purpose,business_run_id)查询索引；pending_round为实际恢复引用，不建普通轮全量表。 |
-| 创建、更新及清理 | 实际初始化建立；控制/应用/正式轮与必要状态/原回执同事务推进。未知保原未决，不被后轮覆盖；结束按所属owner可靠清理，不改变其他运行。 |
+| 创建、更新及清理 | 实际初始化建立；控制/应用/正式轮与必要状态/原回执同事务推进。仅写真实必要变化（含完成位置/证据/修订），可信进度及原子集合仍同事务；未知保原未决，不被后轮覆盖，pending_round为空、最大轮号或旧线程结束均不证明无未知；冷启动按ST-51核原键/实际可能范围及封闭。结束按所属owner可靠清理，不改变其他运行。 |
 
-[控制](modules/STRATEGY.md#api-strategy-control) · [正式轮](modules/STRATEGY.md#java-strategy-round) · [验收](04-DEVELOPMENT.md#verify-strategy-control) · [验收](04-DEVELOPMENT.md#verify-strategy-round)
+[控制](modules/strategy/CONTROL.md#functions) · [正式轮](modules/strategy/EVALUATION.md#evaluation-api-contract) · [验收](04-DEVELOPMENT.md#verify-strategy-control) · [验收](04-DEVELOPMENT.md#verify-strategy-round)
 
 
 <a id="table-strategy-calc-state"></a>
@@ -257,7 +257,7 @@ flowchart TD
 | input_sequence | JSONB（无损实际依据/可靠引用） | NOT NULL | 字段/序列及真实内容身份 |
 | allowed_from | BIGINT（UTC微秒） | NOT NULL | 合法历史起点 |
 | calculation_epoch | UUID（内部稳定ID候选） | NOT NULL | 合法计算代次 |
-| completed_position | BIGINT（UTC微秒） | 可空（尚未有完成态） | 准确完成位置 |
+| completed_position | BIGINT（UTC微秒） | 仅尚无任何有证完成样本进度时可空 | 准确已处理完成位置；未形成指标种子仍可已有完成样本进度 |
 | input_revision | TEXT | 按实际前态必有 | 已完成值实际内容修订 |
 | seed_state | JSONB（无损实际依据/可靠引用） | 未种子/需要接续时必有 | 样本、精确种子及前态 |
 | completed_state | JSONB（无损实际依据/可靠引用） | 有可信完成态时必有 | 实际SMA/EMA必要状态、精确投影及最近可信前态 |
@@ -270,7 +270,7 @@ flowchart TD
 | 关系与必要索引 | (purpose,business_run_id,component_id,algorithm_version)及实际状态键；不为每指标专表。临时同轮复用另核位置/内容/可知截止/前态，不持久化普通形成缓存。 |
 | 创建、更新及清理 | 仅可靠轮提交更新必要完成态/seed；重复完成不推进；缺口不重新种子；合法新epoch/兼容重建按原依据；无依赖旧状态随运行安全清理。 |
 
-[指标算法](modules/STRATEGY.md#algorithms) · [组件接口](modules/STRATEGY.md#strategy-config-contract) · [验收](04-DEVELOPMENT.md#verify-strategy-signals)
+[指标算法](modules/strategy/BUY.md#component-api) · [组件接口](modules/strategy/CONFIG.md#strategy-config) · [验收](04-DEVELOPMENT.md#verify-strategy-signals)
 
 
 <a id="table-strategy-share-state"></a>
@@ -310,7 +310,7 @@ flowchart TD
 | 关系与必要索引 | (scope,sell_snapshot_id) 查看实际绑定；(scope,share_id)原事务锁核；计划/触发按实际身份引用，必要关键历史见 key_event。Portfolio/Trading原份额/占用/订单不复制。 |
 | 创建、更新及清理 | 份额合法产生/归并时按原买入依据建立，晚到独立新份额不继承H；改绑及正式轮原子更新；冻结/转换/失效保必要证据，不保存普通H全轨迹。REAL结束安全清理、模拟留存分别处理。 |
 
-[改绑](modules/STRATEGY.md#api-strategy-application) · [H](modules/STRATEGY.md#trailing-profit) · [止损](modules/STRATEGY.md#stop-loss) · [验收](04-DEVELOPMENT.md#verify-strategy-profit) · [验收](04-DEVELOPMENT.md#verify-strategy-stop)
+[改绑](modules/strategy/APPLICATION.md#functions) · [H](modules/strategy/TAKE-PROFIT.md#st-39) · [止损](modules/strategy/STOP-LOSS.md#st-42) · [验收](04-DEVELOPMENT.md#verify-strategy-profit) · [验收](04-DEVELOPMENT.md#verify-strategy-stop)
 
 
 <a id="table-strategy-key-round"></a>
@@ -337,10 +337,10 @@ flowchart TD
 | 设计项 | 定义 |
 | --- | --- |
 | 主键及唯一性 | round_id；UNIQUE(scope,schedule_revision,scheduled_at)（原轮逻辑键）；实际只在产生Candidate时保存完整轮。 |
-| 关系与必要索引 | (scope,scheduled_at,round_id)历史分页，准确候选关联；不以查询不到普通轮记录证明失败。 |
+| 关系与必要索引 | (scope,evaluation_at,round_id)实际业务时间历史分页；保原计划键及实际必要scheduled_at索引，准确候选关联；不以查询不到普通轮记录证明失败。 |
 | 创建、更新及清理 | 完整实际依据与Candidate、必要状态/进度同事务；即使Candidate失效/未成订单也保留；普通轮不建完整/最新副本。按实际所属运行留存及未决保护清理。 |
 
-[正式提交](modules/STRATEGY.md#java-strategy-round) · [关键留存](modules/STRATEGY.md#history) · [验收](04-DEVELOPMENT.md#verify-strategy-round)
+[正式提交](modules/strategy/EVALUATION.md#evaluation-api-contract) · [关键留存](modules/strategy/HISTORY.md#retention-contract) · [验收](04-DEVELOPMENT.md#verify-strategy-round)
 
 
 <a id="table-strategy-candidate"></a>
@@ -367,7 +367,7 @@ flowchart TD
 | 关系与必要索引 | (scope,round_id)及(scope,实际候选身份)；历史/有效期查询按实际需要索引，资格由原事实/控制复核而非索引结果。 |
 | 创建、更新及清理 | 仅可靠轮产生；不可变原依据；到期/失效不复活，不删除尚需实际依据；未成订单也保原关键轮，安全清理遵原合同。 |
 
-[候选公开接口](modules/STRATEGY.md#java-strategy-round) · [验收](04-DEVELOPMENT.md#verify-strategy-round)
+[候选公开接口](modules/strategy/EVALUATION.md#evaluation-api-contract) · [验收](04-DEVELOPMENT.md#verify-strategy-round)
 
 
 <a id="table-strategy-key-event"></a>
@@ -393,7 +393,7 @@ flowchart TD
 | 关系与必要索引 | (scope,business_at,event_id)分页；(scope,subject,kind)按需要；关联原round/operation不要求所有事件都有整轮。 |
 | 创建、更新及清理 | 仅必要实际关键事实或实质限制变化；普通重复UNKNOWN/H推进不逐轮写；不能用打印缓存替代，安全留存按用途及责任。 |
 
-[留存及打印](modules/STRATEGY.md#history) · [历史 API](modules/STRATEGY.md#api-strategy-history) · [验收](04-DEVELOPMENT.md#verify-strategy-history)
+[留存及打印](modules/strategy/HISTORY.md#retention-contract) · [历史 API](modules/strategy/HISTORY.md#functions) · [验收](04-DEVELOPMENT.md#verify-strategy-history)
 
 
 <a id="table-strategy-operation"></a>
@@ -417,7 +417,7 @@ flowchart TD
 | 关系与必要索引 | operation_id唯一及适用(scope,target)核查；源策略删除不级联原必要回执。可复用既有轻量原操作组织，不另建全局协调服务。 |
 | 创建、更新及清理 | 业务效果/必要回执同事务；结果未知按共同核查原键；仅在符合原留存及封闭要求后释放无必要历史，不为普通正式轮、普通打印/下载建立永久回执。 |
 
-[源操作](modules/STRATEGY.md#api-strategy-library) · [应用](modules/STRATEGY.md#api-strategy-application) · [控制](modules/STRATEGY.md#api-strategy-control) · [共同未知](02-SYSTEM.md#operation-recovery)
+[源操作](modules/strategy/CONFIG.md#functions) · [应用](modules/strategy/APPLICATION.md#functions) · [控制](modules/strategy/CONTROL.md#functions) · [共同未知](02-SYSTEM.md#operation-recovery)
 #### Strategy 局部逻辑 ER
 
 ```mermaid
@@ -612,7 +612,7 @@ Trading 持有必要原订单/未知请求责任；Portfolio 仍唯一维护实�
 
 ### Market
 
-本节详细展开普通完成根、来源控制及必要质量证据；语义见 [Market](modules/MARKET.md)，无其他业务 owner 依赖。
+本节详细展开普通完成根、来源控制及必要质量证据；语义见 [Market](modules/market/README.md)，无其他业务 owner 依赖。
 
 #### 候选表清单
 
@@ -669,7 +669,7 @@ Trading 持有必要原订单/未知请求责任；Portfolio 仍唯一维护实�
 | 关系与必要索引 | 按(symbol,source_market,source_semantic,open_at)范围及实际兼容政策索引；必要根内容ID/修订索引；质量关系按原实际范围，不强制无根issue FK。 |
 | 创建、更新及清理 | 正常可信完成根单根/有限批量长期保存；同内容复用，异值冲突，有证更正才更新权威头并保实际依赖；无必要旧修订可释放，形成/普通1s不入表；不随REAL结束删除共享数据。 |
 
-[质量算法](modules/MARKET.md#quality) · [存储](modules/MARKET.md#storage) · [验收](04-DEVELOPMENT.md#verify-market-storage)
+[质量算法](modules/market/INPUT.md#mk-13) · [存储](modules/market/INPUT.md#mk-15) · [验收](04-DEVELOPMENT.md#verify-market-storage)
 
 
 <a id="table-market-source-control"></a>
@@ -691,7 +691,7 @@ Trading 持有必要原订单/未知请求责任；Portfolio 仍唯一维护实�
 | 关系与必要索引 | 按真实sourceKey读取；必要原控制操作身份唯一核查；不按symbol拆出独立预算池。 |
 | 创建、更新及清理 | 新限制接收先禁出站再保存；时钟/证据未明不缩等待；本人暂停跨重启；普通额度/GET游标/WS会话不持久。COMMIT未知保持限制；冷启动恢复原预算，不证明未存Retry-After。 |
 
-[来源控制 API及状态](modules/MARKET.md#api-market-source) · [验收](04-DEVELOPMENT.md#verify-market-source)
+[来源控制 API及状态](modules/market/SOURCE.md#mk-08) · [验收](04-DEVELOPMENT.md#verify-market-source)
 
 
 <a id="table-market-quality-issue"></a>
@@ -715,7 +715,7 @@ Trading 持有必要原订单/未知请求责任；Portfolio 仍唯一维护实�
 | 关系与必要索引 | 实际(source/symbol/range/field)影响查询，准确原根引用可空；必要查询索引按实际范围，能与同根可靠头核查。 |
 | 创建、更新及清理 | 发现失效即隔离；必要持久化与真实头一致，写失败不继续用旧可信标志；异常启动重核可能范围；仅保实际必要依据，不永久逐包审计；可并入完成根/轻量关系。 |
 
-[失效恢复](modules/MARKET.md#failures) · [质量](modules/MARKET.md#quality) · [验收](04-DEVELOPMENT.md#verify-market-storage)
+[失效恢复](modules/market/SOURCE.md#mk-12) · [质量](modules/market/INPUT.md#mk-13) · [验收](04-DEVELOPMENT.md#verify-market-storage)
 #### Market 局部逻辑 ER
 
 ```mermaid
@@ -724,7 +724,7 @@ erDiagram
     market_source_control o|--o{ market_quality_issue : applicable_source
 ```
 
-图表示候选关系，质量可覆盖多根/字段/范围，未必有根行或强制 FK。普通缓存按 source/symbol/粒度/根/内容修订保不可变值、引用与全程序资源上界。实际需求、固定交付、PriceEvidence 的原始值、目标用途/时点、源能力、原精度/可能区间、覆盖/顺序、核验发布、有效性及 policyRevision 通过 [公开能力](modules/MARKET.md#capabilities) 返回；正式 owner 保存实际值及证据，不创建永久 Market 缓存锁或将 datasetId 等同固定内容 ID。B-03 来源能力及工程仍待证。
+图表示候选关系，质量可覆盖多根/字段/范围，未必有根行或强制 FK。普通缓存按 source/symbol/粒度/根/内容修订保不可变值、引用与全程序资源上界。实际需求、固定交付、PriceEvidence 的原始值、目标用途/时点、源能力、原精度/可能区间、覆盖/顺序、核验发布、有效性及 policyRevision 通过 [公开能力](modules/market/README.md#functions) 返回；正式 owner 保存实际值及证据，不创建永久 Market 缓存锁或将 datasetId 等同固定内容 ID。B-03 来源能力及工程仍待证。
 
 <p>&nbsp;</p>
 
@@ -763,12 +763,12 @@ erDiagram
 
 | 业务功能 | 读取/锁核 | 可靠写入集合 | 具体流程 |
 | --- | --- | --- | --- |
-| 源保存/删除 | 准确源、名称唯一及原操作 | 源配置和原回执；不改固定依据 | [源策略](modules/STRATEGY.md#api-strategy-library) |
-| 应用/改绑 | 原源/现行快照、运行头、选中份额、Portfolio公开实际影响 | 必要新快照、当前指针、绑定/兼容状态、必要事件与回执 | [应用](modules/STRATEGY.md#api-strategy-application) |
-| 控制 | 原运行/控制及授权、受影响旧路径 | 真实控制代次、必要触发失效/封闭、回执 | [控制](modules/STRATEGY.md#api-strategy-control) |
-| 正式轮 | 原键、完整subject、全部依赖头、前态 | 运行进度及必要计算/份额状态、关键事件；有候选才关键轮+Candidate | [正式轮](modules/STRATEGY.md#java-strategy-round) |
-| Market普通根/质量 | 准确根/内容/修订与来源证据 | 有界根批次及必要质量/更正；失效先隔离 | [存储](modules/MARKET.md#storage) |
-| Market来源控制 | 原sourceKey/限制/操作 | 原限制交集、修订、必要本人控制回执 | [来源](modules/MARKET.md#api-market-source) |
+| 源保存/删除 | 准确源、名称唯一及原操作 | 源配置和原回执；不改固定依据 | [源策略](modules/strategy/CONFIG.md#functions) |
+| 应用/改绑 | 原源/现行快照、运行头、选中份额、Portfolio公开实际影响 | 必要新快照、当前指针、绑定/兼容状态、必要事件与回执 | [应用](modules/strategy/APPLICATION.md#functions) |
+| 控制 | 原运行/控制及授权、受影响旧路径 | 真实控制代次、必要触发失效/封闭、回执 | [控制](modules/strategy/CONTROL.md#functions) |
+| 正式轮 | 原键、完整subject、全部依赖头、前态 | 运行进度及必要计算/份额状态、关键事件；有候选才关键轮+Candidate | [正式轮](modules/strategy/EVALUATION.md#evaluation-api-contract) |
+| Market普通根/质量 | 准确根/内容/修订与来源证据 | 有界根批次及必要质量/更正；失效先隔离 | [存储](modules/market/INPUT.md#mk-15) |
+| Market来源控制 | 原sourceKey/限制/操作 | 原限制交集、修订、必要本人控制回执 | [来源](modules/market/SOURCE.md#mk-08) |
 
 各模块各自的业务事务主定义见以上链接；本表仅定位数据操作。未知沿 [共同原操作核查](02-SYSTEM.md#operation-recovery)，同库公开入口参与，不跨owner私表读写。
 

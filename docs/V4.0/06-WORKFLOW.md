@@ -8,10 +8,10 @@
 
 - 仓库：`ddqqbb/qsp`；正式设计主线：`docs/replan`。
 - [当前工作停点](#checkpoint) 是本轮衔接入口；[协作规则](#collaboration)、[编制标准](#writing-standard)、[编制路线](#plan)、[同步规则](#sync) 必须继承。
-- 新会话先只读取得 `docs/replan` **实际远端 HEAD**，按该提交读取本文件、实际已完成临时成果及相关正式设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
+- 新会话先只读取得 `docs/replan` **实际远端 HEAD**，按该提交读取本文件、实际已完成正式成果及相关设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
 - 正式资料：[00-README](00-README.md)、[01-INDEX](01-INDEX.md)、[SYSTEM](02-SYSTEM.md)、[DATABASE](03-DATABASE.md)、[DEVELOPMENT](04-DEVELOPMENT.md)、[PENDING](05-PENDING.md)。先读当前任务相关内容，不要求每轮机械通读整个仓库。
-- 当前处于 P02 接口驱动式重编期；`_draft/` 是获准同步的临时编制区，不是已验收设计。不要把草稿当作正式技术合同、已实现接口、真实验证证据或新的执行授权。
-- 若旧 README/DEVELOPMENT 仍描述 RW01 或十二份文档结构，按本文件记录的最新 Human 确认执行重编组织与协作；原正式实质业务、安全及经济合同继续有效。最终迁移时统一消除组织冲突，当前不得顺手改旧正式正文。
+- 当前P02已按Human授权迁入正式目录，待独立审核及Human验收。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
+- 正式目录以实际模块README及功能正文为唯一当前编制主定义，P01已验收实质合同及PENDING有效决议保持；历史材料仅追溯，不并列生效。
 
 <p>&nbsp;</p>
 
@@ -71,7 +71,7 @@ A/B 项只暂停实际依赖未决选择的功能；独立部分继续编制。�
 
 ## 3. 选定编制标准：接口优先、功能闭环、轻量表达
 
-唯一参考：[已选定精简优化版 CHART.md](_draft/market/CHART.md)。采用 API First + Feature First，不采用旧试编稿、界面驱动版或单模块超长正文组织方式。
+唯一参考：[已选定精简优化版 CHART.md](modules/market/CHART.md)。采用 API First + Feature First，不采用旧试编稿、界面驱动版或单模块超长正文组织方式。
 
 | 项目 | 规则 |
 | --- | --- |
@@ -116,11 +116,11 @@ A/B 项只暂停实际依赖未决选择的功能；独立部分继续编制。�
 
 | 批次 | 文件 | 功能范围 |
 | --- | --- | --- |
-| 参考 | [CHART.md](_draft/market/CHART.md) | MK-01 图表查询；02 历史准备/重试；03 准备进度；04 取消本次获取；05 释放需求；06 SSE。 |
-| M01 | [INPUT.md](_draft/market/INPUT.md) | MK-13 行情归一/校验；14 去重/1s 聚合；15 15m 完成根持久化/缓存；16 固定正式输入；17 Backtest 独立数据集获取。 |
-| M02 | [SOURCE.md](_draft/market/SOURCE.md) | MK-07 行情状态；08 来源暂停/恢复；09 原来源操作结果；10 按需订阅/释放；11 有限历史获取；12 限流、重连与恢复。 |
-| M03 | [PRICE.md](_draft/market/PRICE.md) | MK-18 当前真实成交价；19 执行买卖报价；20 公共 BNB 当前估值及预计费；21 BNB 历史费及适用外部流；22 价格失效/可靠更正。 |
-| M04 | [Market README](_draft/market/README.md) 及整体收口 | 已完成临时收口、自检；22功能、9个HTTP/SSE、103项原用例；三公开Java接口统一，正式迁移/独立审核/Human 验收尚未启动。 |
+| 参考 | [CHART.md](modules/market/CHART.md) | MK-01 图表查询；02 历史准备/重试；03 准备进度；04 取消本次获取；05 释放需求；06 SSE。 |
+| M01 | [INPUT.md](modules/market/INPUT.md) | MK-13 行情归一/校验；14 去重/1s 聚合；15 15m 完成根持久化/缓存；16 固定正式输入；17 Backtest 独立数据集获取。 |
+| M02 | [SOURCE.md](modules/market/SOURCE.md) | MK-07 行情状态；08 来源暂停/恢复；09 原来源操作结果；10 按需订阅/释放；11 有限历史获取；12 限流、重连与恢复。 |
+| M03 | [PRICE.md](modules/market/PRICE.md) | MK-18 当前真实成交价；19 执行买卖报价；20 公共 BNB 当前估值及预计费；21 BNB 历史费及适用外部流；22 价格失效/可靠更正。 |
+| M04 | [Market README](modules/market/README.md) 及整体收口 | 已完成临时收口、自检；22功能、9个HTTP/SSE、103项原用例；三公开Java接口统一，正式迁移完成，独立审核/Human验收待授权。 |
 
 INPUT 先于 SOURCE：行情身份、质量、存储是来源处理及价格证据的基础。
 
@@ -128,23 +128,23 @@ INPUT 先于 SOURCE：行情身份、质量、存储是来源处理及价格证�
 
 | 批次 | 文件 | 功能范围 |
 | --- | --- | --- |
-| S01 | [CONFIG.md](_draft/strategy/CONFIG.md) | ST-01～10 已完成临时编制、自检；8个HTTP入口、35项验收用例、统一配置及 IND/SIG 注册描述。 |
-| S02 | [APPLICATION.md](_draft/strategy/APPLICATION.md) | ST-11～17 完成编制及自检；A-01 方案 A 已确认并落实；5个HTTP、30项用例。 |
-| S03 | [CONTROL.md](_draft/strategy/CONTROL.md) | ST-18～24 已完成临时编制、自检；7个HTTP、43项用例；A-01 固定运行评估间隔已确认并落实。 |
-| S04-1 | [BUY.md](_draft/strategy/BUY.md) | ST-25～29 完成临时编制及自检：IND-01 EMA、IND-02 SMA、SIG-01 双均线多头、SIG-02 前收盘价比较、SIG-03 主动买入成交额占比；27项原用例保留。 |
-| S04-2 | 同一 [BUY.md](_draft/strategy/BUY.md#st-30) | ST-30～34 完成临时编制及自检：两层组合、统一OpportunityFacts、冷却/K线间隔/当前桶次数/滚动次数；26项原用例保留。 |
-| S04-3 | 同一 [BUY.md](_draft/strategy/BUY.md#st-35) | ST-35～37 完成临时编制及S04整体收口：最小价格间隔、附近数量、完整买入判断；新增25项用例，累计13功能/78用例，0个新增HTTP。 |
-| S05-1 | [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md) | ST-38～39 完成临时编制、自检：统一完整经济输入/有效阈值/原保护价合同、FIXED及TRAILING；22项原验收保留。 |
-| S05-2 | 同一 [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md#st-40) | ST-40～41 完成临时编制、自检及S05整体收口：H推进/冻结、兼容转换；新增23项、累计4功能/45项验收，0个新增HTTP。 |
-| S06-1 | [STOP-LOSS.md](_draft/strategy/STOP-LOSS.md) | ST-42～44 完成临时编制、自检：固定止损计划、正式触发及H01/H02有效触发状态；29项原验收保留。 |
-| S06-2 | 同一 [STOP-LOSS.md](_draft/strategy/STOP-LOSS.md#st-45) | ST-45 原止盈责任接管及S06整体收口完成；新增17项、累计4功能/46项验收，0个新增HTTP。 |
-| S07-1 | [EVALUATION.md](_draft/strategy/EVALUATION.md) | ST-46～47完成临时编制及自检：固定调度、行情/经济事实及完整对象；28项原验收保留。 |
-| S07-2 | 同一 [EVALUATION.md](_draft/strategy/EVALUATION.md#st-48) | ST-48～49完成临时编制及自检：完整正式轮、统一编排、原子提交；31项原验收保留。 |
-| S07-3 | 同一 [EVALUATION.md](_draft/strategy/EVALUATION.md#st-50) | ST-50～51完成Candidate查询/复核、原轮未知恢复及S07整体收口；新增33项，累计6功能/92项验收，0新增HTTP。 |
-| S08-1 | [HISTORY.md](_draft/strategy/HISTORY.md)（部分） | ST-52～55完成临时编制及自检：关键历史列表、正式轮/事件/候选详情，统一留存及只读；4个HTTP、32项验收。 |
-| S08-2 | 同一 [HISTORY.md](_draft/strategy/HISTORY.md#st-56) | ST-56～59及S08整体编制收口，自检PASS_WITH_NOTES；新增35项，累计8功能/8HTTP含SSE/67项验收。 |
-| S08-OPT | [HISTORY.md](_draft/strategy/HISTORY.md#st-52)及本文件 | OPT-01/02定向落实、全部优化确认，67项验收责任保持；静态自检PASS_WITH_NOTES。 |
-| S09 | [Strategy README](_draft/strategy/README.md)及整体收口 | 已完成59功能/28HTTP含SSE/5组Java23方法/436项验收及42原场景映射；OPT-08精简、自检PASS_WITH_NOTES。 |
+| S01 | [CONFIG.md](modules/strategy/CONFIG.md) | ST-01～10 已完成临时编制、自检；8个HTTP入口、35项验收用例、统一配置及 IND/SIG 注册描述。 |
+| S02 | [APPLICATION.md](modules/strategy/APPLICATION.md) | ST-11～17 完成编制及自检；A-01 方案 A 已确认并落实；5个HTTP、30项用例。 |
+| S03 | [CONTROL.md](modules/strategy/CONTROL.md) | ST-18～24 已完成临时编制、自检；7个HTTP、43项用例；A-01 固定运行评估间隔已确认并落实。 |
+| S04-1 | [BUY.md](modules/strategy/BUY.md) | ST-25～29 完成临时编制及自检：IND-01 EMA、IND-02 SMA、SIG-01 双均线多头、SIG-02 前收盘价比较、SIG-03 主动买入成交额占比；27项原用例保留。 |
+| S04-2 | 同一 [BUY.md](modules/strategy/BUY.md#st-30) | ST-30～34 完成临时编制及自检：两层组合、统一OpportunityFacts、冷却/K线间隔/当前桶次数/滚动次数；26项原用例保留。 |
+| S04-3 | 同一 [BUY.md](modules/strategy/BUY.md#st-35) | ST-35～37 完成临时编制及S04整体收口：最小价格间隔、附近数量、完整买入判断；新增25项用例，累计13功能/78用例，0个新增HTTP。 |
+| S05-1 | [TAKE-PROFIT.md](modules/strategy/TAKE-PROFIT.md) | ST-38～39 完成临时编制、自检：统一完整经济输入/有效阈值/原保护价合同、FIXED及TRAILING；22项原验收保留。 |
+| S05-2 | 同一 [TAKE-PROFIT.md](modules/strategy/TAKE-PROFIT.md#st-40) | ST-40～41 完成临时编制、自检及S05整体收口：H推进/冻结、兼容转换；新增23项、累计4功能/45项验收，0个新增HTTP。 |
+| S06-1 | [STOP-LOSS.md](modules/strategy/STOP-LOSS.md) | ST-42～44 完成临时编制、自检：固定止损计划、正式触发及H01/H02有效触发状态；29项原验收保留。 |
+| S06-2 | 同一 [STOP-LOSS.md](modules/strategy/STOP-LOSS.md#st-45) | ST-45 原止盈责任接管及S06整体收口完成；新增17项、累计4功能/46项验收，0个新增HTTP。 |
+| S07-1 | [EVALUATION.md](modules/strategy/EVALUATION.md) | ST-46～47完成临时编制及自检：固定调度、行情/经济事实及完整对象；28项原验收保留。 |
+| S07-2 | 同一 [EVALUATION.md](modules/strategy/EVALUATION.md#st-48) | ST-48～49完成临时编制及自检：完整正式轮、统一编排、原子提交；31项原验收保留。 |
+| S07-3 | 同一 [EVALUATION.md](modules/strategy/EVALUATION.md#st-50) | ST-50～51完成Candidate查询/复核、原轮未知恢复及S07整体收口；新增33项，累计6功能/92项验收，0新增HTTP。 |
+| S08-1 | [HISTORY.md](modules/strategy/HISTORY.md)（部分） | ST-52～55完成临时编制及自检：关键历史列表、正式轮/事件/候选详情，统一留存及只读；4个HTTP、32项验收。 |
+| S08-2 | 同一 [HISTORY.md](modules/strategy/HISTORY.md#st-56) | ST-56～59及S08整体编制收口，自检PASS_WITH_NOTES；新增35项，累计8功能/8HTTP含SSE/67项验收。 |
+| S08-OPT | [HISTORY.md](modules/strategy/HISTORY.md#st-52)及本文件 | OPT-01/02定向落实、全部优化确认，67项验收责任保持；静态自检PASS_WITH_NOTES。 |
+| S09 | [Strategy README](modules/strategy/README.md)及整体收口 | 已完成59功能/28HTTP含SSE/5组Java23方法/436项验收及42原场景映射；OPT-08精简、自检PASS_WITH_NOTES。 |
 
 P03 Portfolio/Trading/Account、P04 Backtest/Shadow 仍按后续独立授权编制，不提前创建五个模块的空目录或正文。
 
@@ -169,7 +169,7 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 ### 分批同步
 
-- 既有正式设计主线是 `docs/replan`，临时稿与正式正文明确隔离。当前阶段普通获准编制成果放入 `_draft/`；正式 INDEX 不将草稿列为有效技术设计，不改原模块正文或已验收合同。
+- 既有正式设计主线是 `docs/replan`，临时稿与正式正文明确隔离。后续阶段普通获准编制成果放入 `_draft/`；正式 INDEX 不将草稿列为有效技术设计，不改原模块正文或已验收合同。
 - 每完成一个有意义的已授权编制批次，同时同步实际 Markdown 和本文件动态区（当前停点、已完成、重要确认、未决项及依赖、待验、下一步）。重要决议确认或准备切换窗口时也在获准范围内同步，不等会话自动关闭；没有有效变化不用制造空提交。
 - Human 最新指令优先。启动下一批、重要产品/安全变化、正式目录迁移、P03/P04、Codex、代码、真实账户读写各按授权边界执行。常规临时同步为本协作机制的一部分，在当前获准批次及相应白名单内执行；明确“暂不修改 GitHub”时先保留本地成果，不因本文件自行写入。不得用同步机制推定新的任务或正式正文修改权限。
 - 每次 Git 写入前核实际 HEAD、文件白名单、父提交和相关保护；仅有实际必要改动，正常快进、不强推，意外远端变化先核清，不能自动覆盖。完成后回读实际远端 HEAD、父提交、变更文件及正文；没有本地工作区证据不宣称本地干净或同步。保存最新准确停点，当前提交自身的 SHA 不硬填到同一提交的正文；新窗口读取实际 HEAD 并核文件。
@@ -196,39 +196,28 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 正式设计素材基线 | P02-RW01 `201a8e8773e10e83506f9b994025412e6e71b888`；S09父基线（S08-OPT） `83a78c060b22e82126d99c046d42e655b677bed3`；M04及各批历史可由Git追溯，不累计逐次SHA。 |
+| 正式设计素材基线 | P02-RW01 `201a8e8773e10e83506f9b994025412e6e71b888`；P02正式迁移父基线 `efa250a330d133ae5da6be3c63409bbbfaf3a831`；实际HEAD每次只读核查。原各批由Git追溯。 |
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
-| P02-RW01 | 原正式稿已提交、尚未独立审核/Human 验收；按接口驱动重编，仅作迁移素材，实质保护不废弃，不启动 RW01 独立审核。 |
-| 最新 Human 确认 | 选定精简CHART/API First + Feature First、A/B/C/D及双线隔离；IND/SIG命名、S02/S03 A-01、120条完整日志及OPT-01～09见本节有效确认；Human已认可S08-OPT同步、自检PASS_WITH_NOTES及远端回读，授权S09。原各批认可与非阻断注意事项见实际功能正文及原停点Git历史。 |
-| 本次授权及完成范围 | S09：仅DOCS_ONLY新增Strategy README并精简本文件，59功能/28HTTP含SSE/5组Java23方法/42原场景/436项验收及跨合同核查；继承全部有效确认和待验。不修改其他文件/分支，不自动启动正式迁移、Codex、P03/P04、代码或真实账户执行。 |
-| 当前停点 | **Market M04、Strategy S01～S09临时编制整体收口、自检PASS_WITH_NOTES；P02临时编制完成。81功能/37HTTP含SSE/539项验收，全部NOT_EXECUTED。未正式迁移、独立审核或Human整体设计验收。** |
-| 下一步 | **等待Human认可S09及明确授权P02正式迁移前核查/迁移；不自动迁移或启动Codex/P03。** |
+| P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
+| 最新 Human 确认 | Human认可S09及P02迁移前核查PASS_WITH_NOTES、MIG-N01～03、37路径白名单，授权正式迁移；IND/SIG、S02/S03 A-01、120条及OPT-01～09保持，见[PENDING最新确认](05-PENDING.md#p02-current-confirmations)。 |
+| 本次授权及完成范围 | P02 DOCS_ONLY正式迁移，14新增正式路径、7更新、16旧路径删除，完整候选树核查、单次快进及回读。保护原P01、R01～R10、全部技术待验、V1/V2/V3、main、根文件、其他分支、代码和HTML演示线。 |
+| 当前停点 | **P02 Market + Strategy正式设计迁移完成，81功能/37HTTP含SSE/8组Java37方法/539验收，均NOT_EXECUTED；待独立审核及Human验收。** |
+| 下一步 | **等待Human明确授权Codex独立只读审核实际正式迁移HEAD；不自动启动P03/P04、代码或真实数据库迁移。** |
 
-### 已有临时成果（Market M04、Strategy S01～S09）
+### 正式成果入口
 
-| 文件 | 功能 / 用例 | Git Blob（本次稿） |
-| --- | --- | --- |
-| [README.md](_draft/market/README.md) | 模块目录、唯一合同入口、数据关系及联合核查 | `772d831189ded2a2c764b40cf86327c9a86cb3c4` |
-| [CHART.md](_draft/market/CHART.md) | MK-01～06 / 24 | `0b18d59e8ddb7484f877c238ed34c06a79bb0bad` |
-| [SOURCE.md](_draft/market/SOURCE.md) | MK-07～12 / 27 | `04016fbbfd1cf1a5eb6c0d08d34229e00b5c7a73` |
-| [INPUT.md](_draft/market/INPUT.md) | MK-13～17 / 25 | `bfadd7210e0c995eccecb37055578109f5b5074c` |
-| [PRICE.md](_draft/market/PRICE.md) | MK-18～22 / 27 | `ce0f1c85d615dc2e11a4bfda2a5fb566a43b5536` |
-| [CONFIG.md](_draft/strategy/CONFIG.md) | ST-01～10 / 35（569行、64,011字节，S01自检完成） | `6aecbbca2507763448337dbb68ed565a673495c1` |
-| [APPLICATION.md](_draft/strategy/APPLICATION.md) | ST-11～17 / 30（489行、62,490字节；A-01 已确认并落实，S02编制收口） | `670edbd2848fb1cd5a091f5e10195ccd113b4858` |
-| [CONTROL.md](_draft/strategy/CONTROL.md) | ST-18～24 / 43（526行、58,762字节；A-01 已确认并落实，S03 编制收口） | `5c9e5c8a65b2d1686f6a22c228f77a700f7b41f0` |
-| [BUY.md](_draft/strategy/BUY.md) | ST-25～37 / 78（910行、111,014字节；S04-1/2/3 全部完成，S04整体收口） | `80864eaa6745f4224ca5b26fd763d1825dc1c9ca` |
-| [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md) | ST-38～41 / 45（523行、75,782字节；S05-1/2全部完成、S05整体收口） | `19701d8519c14df3e5272713758e877e9e4413ed` |
-| [STOP-LOSS.md](_draft/strategy/STOP-LOSS.md) | ST-42～45 / 46（468行、72,634字节；S06-1/2全部完成，S06整体收口） | `8895f17c29553aa819e30e68b0f134eb7c1d7678` |
-| [EVALUATION.md](_draft/strategy/EVALUATION.md) | ST-46～51 / 92（757行、119,775字节；S07-1/2/3全部完成，S07整体收口） | `ca8d3a8e83c90d2381d3bb5d22160a5d4dff9ce0` |
-| [HISTORY.md](_draft/strategy/HISTORY.md) | ST-52～59 / 67（S08整体编制收口） | `0163baa88f9506540fbb2bf682efc656f34f92bc` |
-| [Strategy README](_draft/strategy/README.md) | S09模块入口/59功能/28HTTP/5组Java23方法/42场景/436验收 | `4eda970117858b316eab97236ba29e64244f54ea` |
+| 模块 | 实际成果 |
+| --- | --- |
+| [Market](modules/market/README.md) | 5份正式文件，22功能/9HTTP含SSE/14Java方法/103验收/27原场景 |
+| [Strategy](modules/strategy/README.md) | 9份正式文件，59功能/28HTTP含SSE/23Java方法/436验收/42原场景 |
+| 原临时稿完整基线 | [迁移父提交](https://github.com/ddqqbb/qsp/commit/efa250a330d133ae5da6be3c63409bbbfaf3a831)，不再保留重复有效正文。 |
 
-CHART 原选定样版仍可从 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`（原 SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`）追溯；M04 已获授权定向调整其接口、链接及状态说明，不改变选定组织方式。四份功能稿的103项原用例行逐字保留，全部 NOT_EXECUTED。原 RW01 Market 验收实际详细表27行（输入7、来源7、存储3、价格6、图表4；标题原21项及后加夹具），见 [联合映射](_draft/market/README.md#verification)。旧正式素材链接保持可追溯，临时稿间改用实际相对链接。
+CHART 原选定样版仍可从 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`（原 SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`）追溯；M04 已获授权定向调整其接口、链接及状态说明，不改变选定组织方式。四份功能稿的103项原用例行逐字保留，全部 NOT_EXECUTED。原 RW01 Market 验收实际详细表27行（输入7、来源7、存储3、价格6、图表4；标题原21项及后加夹具），见 [联合映射](modules/market/README.md#verification)。旧正式素材链接保持可追溯，临时稿间改用实际相对链接。
 
 ### 模块收口与唯一导航
 
-Market [README](_draft/market/README.md#verification) 已收口22功能/9HTTP含SSE/14公开Java方法/103项验收及27原场景；Strategy [README](_draft/strategy/README.md#closure) 已收口59功能/28HTTP含SSE/23公开Java方法/436项验收及42原场景。各批正文、实际决议、验收、注意事项及原待验按README导航回读；原详细批次回顾由Git保留（[S08-OPT前完整停点](https://github.com/ddqqbb/qsp/blob/83a78c060b22e82126d99c046d42e655b677bed3/docs/V4.0/06-WORKFLOW.md)），不再重复作为第二业务正文。S09不改八份正文及Market，原有效合同保持。
+Market [README](modules/market/README.md#verification) 已收口22功能/9HTTP含SSE/14公开Java方法/103项验收及27原场景；Strategy [README](modules/strategy/README.md#closure) 已收口59功能/28HTTP含SSE/23公开Java方法/436项验收及42原场景。各批正文、实际决议、验收、注意事项及原待验按README导航回读；原详细批次回顾由Git保留（[S08-OPT前完整停点](https://github.com/ddqqbb/qsp/blob/83a78c060b22e82126d99c046d42e655b677bed3/docs/V4.0/06-WORKFLOW.md)），不再重复作为第二业务正文。S09不改八份正文及Market，原有效合同保持。
 
 ### 已确认：指标与买入信号命名（S01 编制前补充）
 
@@ -247,14 +236,14 @@ HUMAN_CONFIRMED / 待正式落实。指标及信号命名均已确认，作为 R
 - 原轻量内部注册维护 code/componentId 一一对应，完整编号（含 IND/SIG 前缀）唯一，所有同一组件算法版本共享固定编号；(componentId,algorithmVersion) 唯一查找实际实现，冲突拒绝。IND 对应 kind=INDICATOR，SIG 对应 kind=SIGNAL。两类共用原 ComponentDescriptor，包含 code、kind、componentId、displayName、algorithmVersion 及原参数描述、输入能力、兼容性等必要字段。指标仍须表达实际参数、输入/依赖、具名输出（允许单值/多值）、必要初始化/前态/递推及验收；不为未来未确认指标预先设计算法或通用表单平台。中文 displayName 是展示名称，可作不改变算法含义的说明优化；不另建名称身份。界面可显示“SIG-01 · 双均线多头”，在信号内部指标选择中显示“IND-01 · EMA”“IND-02 · SMA”；指标参数继续嵌入信号实例，不新增独立指标管理页或全局可变指标配置。用户自定义完整策略名称及 R08 同symbol唯一规则不变。
 - 业务配置及固定快照仍使用 componentId+algorithmVersion 和独立 itemId、参数、位置、启用、权重等原必要依据；不将 code/displayName 再作为重复业务主键或可编辑参数，不新增编号表/配置平台/插件平台。指标及信号实质算法变更用新算法版本，新增不同业务含义组件才分配新组件标识及其类别编号；禁止静默升级旧快照，沿 R04 原兼容规则。不得仅为 V4 未开发的旧试编编号建立运行时兼容别名或迁移平台；若实际发现既有数据兼容责任，先核证据并按 R04 处理。
 - IND-01/02 继续使用原 EMA/SMA 公式、周期及价格字段参数、合法连续样本、种子、形成值临时计算、完成态仅推进一次、精度 decimal-r01、缺根/冲突保护及原独立状态身份；不因新增展示编号而改变算法版本、状态格式或合法起点，不增加额外预热。指标纯计算不自行取数、提交状态或交易，仍由 Strategy 统一固定输入及可靠提交。
-- [S01 CONFIG](_draft/strategy/CONFIG.md#component-registry) 已落实 IND/SIG 注册与描述、信号新 componentId/algorithmVersion、原 EMA/SMA 技术标识/版本及配置校验（保 MAConfig.kind=EMA/SMA）；S04 BUY 已落实 IND-01/02、SIG-01～03 原公式、参数、输入/输出、状态、精度、版本及验收映射。后续各功能及验收一致使用已确认标识，编号和描述不作为重复业务主键。原 MARKET/STRATEGY、PENDING、SYSTEM/DATABASE/DEVELOPMENT 和 Market 收口稿中的旧编号在获准 P02 正式迁移时按准确映射统一；严禁按数字相同直接替换（旧 S03 对应 SIG-02，而非 SIG-03）。旧编号只用于追溯原材料，原 V3 和历史批准记录不重写。现阶段不新增 RSI/MACD 或其他组件。
+- [S01 CONFIG](modules/strategy/CONFIG.md#component-registry) 已落实 IND/SIG 注册与描述、信号新 componentId/algorithmVersion、原 EMA/SMA 技术标识/版本及配置校验（保 MAConfig.kind=EMA/SMA）；S04 BUY 已落实 IND-01/02、SIG-01～03 原公式、参数、输入/输出、状态、精度、版本及验收映射。后续各功能及验收一致使用已确认标识，编号和描述不作为重复业务主键。本次P02正式迁移已按准确映射统一正式模块及共同文档中的旧编号；严禁按数字相同直接替换（旧 S03 对应 SIG-02，而非 SIG-03）。旧编号只用于追溯原材料，原 V3 和历史批准记录不重写。现阶段不新增 RSI/MACD 或其他组件。
 - 验收须覆盖 IND/SIG 各自编号顺延、完整 code 与 kind/componentId 映射唯一、同组件多版本共享编号、重复注册拒绝、同版本快照完整、展示编号/名称不影响算法、EMA/SMA 原精确值/种子/形成及完成态、缺数保护、旧版不兼容明确提示、后续新组件不改既有算法及原真实执行合同。全部实际技术待验保留，未执行工程测试。
 
 ### 当前待确定事项与保留责任
 
 | 事项 | 当前处理 |
 | --- | --- |
-| 正式评估间隔默认 15s 可配置 | [S03 A-01 已确认](_draft/strategy/CONTROL.md#a01-evaluation-interval)，无待定产品选择；各运行固定，REAL 初始化、Shadow 初始化、BT任务确认。S07 展开正式计划/实际锚点及轮，P03/P04 落实初始化/任务 owner；三项 NOTE 继续 D 类待验。 |
+| 正式评估间隔默认 15s 可配置 | [S03 A-01 已确认](modules/strategy/CONTROL.md#a01-evaluation-interval)，无待定产品选择；各运行固定，REAL 初始化、Shadow 初始化、BT任务确认。S07 展开正式计划/实际锚点及轮，P03/P04 落实初始化/任务 owner；三项 NOTE 继续 D 类待验。 |
 | 浮动 H 兼容转换、经济及订单责任 | 进一步轻量化讨论、买入快照/原请求条件必填或可空、经济原根业务键与修订分离、完整 P/T/S/H、费用、N1/N2/N3、来源及遗留责任由 P03 承接，不提前关闭。 |
 | Backtest/Shadow | 整体历史删除单独讨论、固定配置、可信恢复、共同模拟及留存由 P04 承接。 |
 | Market D 类 | R06 全部技术待验、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 P0 CONTRACT_OPEN；真实端点能力/单位/精度/分页/覆盖、最近性/同时间证明；独立真实盘口时效及连续性政策未证，不套成交3秒，不用K线替代。源控制、限额、回执/保护发布并发、未知提交/崩溃恢复、连接封闭、固定引用寿命、全程序资源与性能、备份均待实际工程证据。保留原全部 B/N、V/X、NOTE、B-05 等责任。 |
@@ -262,16 +251,16 @@ HUMAN_CONFIRMED / 待正式落实。指标及信号命名均已确认，作为 R
 
 ### S02/S03 已确认补充（原完整规则保留）
 
-**A-01（S02，非 R10-A01）：HUMAN_CONFIRMED / 方案 A，已落实临时稿。** 作为 R08 应用效果补充，不新增 R11，正式迁移时统一正式落点；原已批准 PENDING 及 CONFIG 本批不改。[唯一应用效果判定](_draft/strategy/APPLICATION.md#application-effect) 及 [A-01 已确认规则](_draft/strategy/APPLICATION.md#a01-application-effect)：同一源策略身份、完整业务配置、配置格式及算法版本均相同，即使名称、说明或未实际应用的中间编辑导致源revision变化，再次明确应用仍复用现行快照。无实际改绑则NO_CHANGE，仅保存必要原回执，不推进应用/绑定/执行代次或重建指标/H/止损；明确合格旧份额实际改绑为APPLIED、复用现行。原快照的snapshotId、sourceName/sourceRevision、实际应用时间/操作/依据、固定配置及快照计数保持历史事实。不同源ID同参数、实际配置/格式/版本变化以及真实X→Y→X仍产生新快照；普通源保存不生成快照。比较只用准确现行同scope实际完整配置及版本对，不扫描旧快照去重、不仅凭名称/hash/所谓数学等价。SOURCE 即使预计复用也须锁核当前实际源身份、存在性、expectedSourceRevision/完整内容和全部实际影响；预览后源变化仍重预览或准确拒绝。target.fixed保拟实际使用的历史固定依据，另保本次selectedSourceRevision及实际选源名称/确认依据；页面区分当前源和原快照名称/修订，不改写历史。CURRENT 仅现行快照，无源依赖；可靠同键重送优先返回原结果。选中任一不合格仍整体拒，未选及原订单/追踪/止损/其他独立保护保持。已补齐 ST-12-T04、ST-13-T02，原其余28项用例逐字不变。废弃候选不再维护，由Git历史追溯。
+**A-01（S02，非 R10-A01）：HUMAN_CONFIRMED / 方案 A，已落实正式功能正文。** 作为 R08 应用效果补充，不新增 R11，正式落点已统一，保原已批准P01范围。[唯一应用效果判定](modules/strategy/APPLICATION.md#application-effect) 及 [A-01 已确认规则](modules/strategy/APPLICATION.md#a01-application-effect)：同一源策略身份、完整业务配置、配置格式及算法版本均相同，即使名称、说明或未实际应用的中间编辑导致源revision变化，再次明确应用仍复用现行快照。无实际改绑则NO_CHANGE，仅保存必要原回执，不推进应用/绑定/执行代次或重建指标/H/止损；明确合格旧份额实际改绑为APPLIED、复用现行。原快照的snapshotId、sourceName/sourceRevision、实际应用时间/操作/依据、固定配置及快照计数保持历史事实。不同源ID同参数、实际配置/格式/版本变化以及真实X→Y→X仍产生新快照；普通源保存不生成快照。比较只用准确现行同scope实际完整配置及版本对，不扫描旧快照去重、不仅凭名称/hash/所谓数学等价。SOURCE 即使预计复用也须锁核当前实际源身份、存在性、expectedSourceRevision/完整内容和全部实际影响；预览后源变化仍重预览或准确拒绝。target.fixed保拟实际使用的历史固定依据，另保本次selectedSourceRevision及实际选源名称/确认依据；页面区分当前源和原快照名称/修订，不改写历史。CURRENT 仅现行快照，无源依赖；可靠同键重送优先返回原结果。选中任一不合格仍整体拒，未选及原订单/追踪/止损/其他独立保护保持。已补齐 ST-12-T04、ST-13-T02，原其余28项用例逐字不变。废弃候选不再维护，由Git历史追溯。
 
-**A-01（S03，非 S02 A-01 或 R10-A01）：HUMAN_CONFIRMED / 方案 A，已落实临时稿。** [正式评估计划](_draft/strategy/CONTROL.md#a01-evaluation-interval)：REAL 各准确运行在初始化前配置正式评估间隔，默认15s，原初始化可靠成功时固定；待启动、运行、暂停、切版、重启及普通配置重载均不改，需改变须依原生命周期建立新周期。首次 START 独立确认，不凭初始化自动评估；实际合法锚点及原计划调度由 S07 展开。Shadow 原初始化固定计划（anchor/interval），Backtest 原任务确认固定公共实际计划，均不改变原条件，P04 负责。每运行实际计划独立，归运行头/原固定条件，不混入 StrategyConfig、快照、算法版本或普通展示。新初始化默认15s，缺失旧计划不填默认。统一正式轮保持买入、FIXED、TRAILING/H、止损；15m/5s展示/1s模拟观察/行情通知各自独立，原事实与安全保护及时处理。无动态自适应、行情驱动额外轮、独立高频止盈/止损线程或新修改API。复用 schedule_anchor/interval/revision、原稳定 roundKey、真实控制/执行代次；REAL/Shadow 不重叠、不补漏轮、候选不延长原下一计划点，BT 完整历史钟。统一轻量调度/初始合法错峰为 C 类技术方向，不为错峰修改固定计划或增加每币种线程池，不声称性能已测。此项为既有 R03/R07/R10 计划边界补充，不新增 R11；正式迁移落实 Strategy 控制/评估、SYSTEM/DATABASE/DEVELOPMENT、P03/P04 原 owner，PENDING 本批不改。废弃候选不继续维护。
+**A-01（S03，非 S02 A-01 或 R10-A01）：HUMAN_CONFIRMED / 方案 A，已落实正式功能正文。** [正式评估计划](modules/strategy/CONTROL.md#a01-evaluation-interval)：REAL 各准确运行在初始化前配置正式评估间隔，默认15s，原初始化可靠成功时固定；待启动、运行、暂停、切版、重启及普通配置重载均不改，需改变须依原生命周期建立新周期。首次 START 独立确认，不凭初始化自动评估；实际合法锚点及原计划调度见[EVALUATION](modules/strategy/EVALUATION.md#schedule-contract)。Shadow 原初始化固定计划（anchor/interval），Backtest 原任务确认固定公共实际计划，均不改变原条件，P04 负责。每运行实际计划独立，归运行头/原固定条件，不混入 StrategyConfig、快照、算法版本或普通展示。新初始化默认15s，缺失旧计划不填默认。统一正式轮保持买入、FIXED、TRAILING/H、止损；15m/5s展示/1s模拟观察/行情通知各自独立，原事实与安全保护及时处理。无动态自适应、行情驱动额外轮、独立高频止盈/止损线程或新修改API。复用 schedule_anchor/interval/revision、原稳定 roundKey、真实控制/执行代次；REAL/Shadow 不重叠、不补漏轮、候选不延长原下一计划点，BT 完整历史钟。统一轻量调度/初始合法错峰为 C 类技术方向，不为错峰修改固定计划或增加每币种线程池，不声称性能已测。此项为既有 R03/R07/R10 计划边界补充，不新增 R11；正式迁移落实 Strategy 控制/评估、SYSTEM/DATABASE/DEVELOPMENT、P03/P04 原 owner，PENDING 本批不改。废弃候选不继续维护。
 
 ### 当前有效开放责任与迁移注意事项
 
-- 原各批自检PASS_WITH_NOTES不是工程证据，所有验收NOT_EXECUTED。原R01～R10、52 NOTE、69详细场景、V-01～20/X-01～31、B-01～05/N1/N2/N3及全部原技术待验、S03-A01-NOTE-01～03、S04～S08已接受编制注意事项、R07/R08/R09 NOTE-01～04、F02-N01～05、F05-N04/N07/N08、全部40专项及P02-PRE-N01～06保持，见 [DEVELOPMENT](04-DEVELOPMENT.md#open-items)、[PENDING](05-PENDING.md)、[Market](_draft/market/README.md#verification) 与 [Strategy](_draft/strategy/README.md#closure) 和各功能实际验收。真实Unicode/SQL、精度、来源、独立盘口时效、真实账户、PG原子性/锁序/未知/旧执行者封闭、原事实与经济待交、原接纳/发送/撤核、时钟/调度/共享资源、分页/SSE/打印、备份及灾后均待工程证据。
+- 原各批自检PASS_WITH_NOTES不是工程证据，所有验收NOT_EXECUTED。原R01～R10、52 NOTE、69详细场景、V-01～20/X-01～31、B-01～05/N1/N2/N3及全部原技术待验、S03-A01-NOTE-01～03、S04～S08已接受编制注意事项、R07/R08/R09 NOTE-01～04、F02-N01～05、F05-N04/N07/N08、全部40专项及P02-PRE-N01～06保持，见 [DEVELOPMENT](04-DEVELOPMENT.md#open-items)、[PENDING](05-PENDING.md)、[Market](modules/market/README.md#verification) 与 [Strategy](modules/strategy/README.md#closure) 和各功能实际验收。真实Unicode/SQL、精度、来源、独立盘口时效、真实账户、PG原子性/锁序/未知/旧执行者封闭、原事实与经济待交、原接纳/发送/撤核、时钟/调度/共享资源、分页/SSE/打印、备份及灾后均待工程证据。
 - P03保真实经济/费用、原根与修订、买入快照/原请求条件可空、公共及运行资本锁序、遗留/清理/原责任、完整P/T/S/H、H兼容进一步轻量化专项（不预选方案）；P04保固定配置/数据集/历史槽/检查点/Shadow栅栏、模拟执行/恢复及整体历史删除另议。不提前完成。真实持久Fill→Portfolio→Strategy→Trading纵向验证，不用手拼DTO。
-- 最新120条完整PrintBlock（不是120行），后台及浏览器FIFO，资源不足可少于120，原8MiB全进程关键临时事件及单连接128条且256KiB待验；BT零打印。OPT-01/02优先于旧分页/通知描述。正式迁移另获授权后统一旧正式SYSTEM/DATABASE/DEVELOPMENT/PENDING及模块素材中的旧接口、旧编号、A-01、120条、OPT规则，保原V3和已验收记录，不提前清PENDING。
-- S09-N01～03保接口/唯一主定义、原决议与验收迁移、跨owner工程接缝；[S09整体自检](_draft/strategy/README.md#closure)。完整原批次内容可按上方固定Git历史追溯；不关闭任何未落实决议或待验。
+- 最新120条完整PrintBlock（不是120行），后台及浏览器FIFO，资源不足可少于120，原8MiB全进程关键临时事件及单连接128条且256KiB待验；BT零打印。OPT-01/02优先于旧分页/通知描述。本次正式迁移统一SYSTEM/DATABASE/DEVELOPMENT/PENDING及模块正文中的旧接口、旧编号、A-01、120条、OPT规则，保原V3和已验收记录，不提前清PENDING。
+- S09-N01～03保接口/唯一主定义、原决议与验收迁移、跨owner工程接缝；[S09整体自检](modules/strategy/README.md#closure)。完整原批次内容可按上方固定Git历史追溯；不关闭任何未落实决议或待验。
 
 <a id="s08-opt"></a>
 
@@ -281,8 +270,8 @@ Human正式认可联合收口PASS_WITH_NOTES。OPT-01～05、07～08 HUMAN_CONFI
 
 | 优化 | 已确认最新有效合同及实际取舍 | 责任/正式落点 |
 | --- | --- | --- |
-| OPT-01 | [ST-52](_draft/strategy/HISTORY.md#history-pagination)默认最近100条，普通动态keyset，真实排序键/范围及单页准确性保持；正常并发新增/删除不要求游标失效，允许本次遗漏迟到记录，刷新重新读，身份去重；放弃固定跨页快照/完整遍历保证，不减真实历史留存、详情、安全清理及错误区分。 | 本次HISTORY已落实；S09导航，正式迁移核SYSTEM/DEVELOPMENT/PENDING适用旧表述。 |
-| OPT-02 | [ST-59](_draft/strategy/HISTORY.md#stream-seam)REST权威、SSE变化提示和临时打印；可合并可替代中间通知，简单有证接续或建立通知接收边界后有界读，读中变化保待重读，不能证明接续不追逐条补偿。缺口/安全/真实范围/epoch/旧响应/资源保护保持；120条完整日志FIFO及BT零打印保持。 | 本次HISTORY已落实；Market MK-06已有有证接续或重读，必要完成根/更正/质量不删；正式迁移统一SYSTEM共同表述。 |
+| OPT-01 | [ST-52](modules/strategy/HISTORY.md#history-pagination)默认最近100条，普通动态keyset，真实排序键/范围及单页准确性保持；正常并发新增/删除不要求游标失效，允许本次遗漏迟到记录，刷新重新读，身份去重；放弃固定跨页快照/完整遍历保证，不减真实历史留存、详情、安全清理及错误区分。 | 本次HISTORY已落实；S09导航及本次SYSTEM/DEVELOPMENT/PENDING对齐。 |
+| OPT-02 | [ST-59](modules/strategy/HISTORY.md#stream-seam)REST权威、SSE变化提示和临时打印；可合并可替代中间通知，简单有证接续或建立通知接收边界后有界读，读中变化保待重读，不能证明接续不追逐条补偿。缺口/安全/真实范围/epoch/旧响应/资源保护保持；120条完整日志FIFO及BT零打印保持。 | 本次HISTORY已落实；Market MK-06已有有证接续或重读，必要完成根/更正/质量不删；本次迁移已统一SYSTEM共同表述。 |
 | OPT-03 | 仅写实际必要变化（含真实证据/完成位置/修订，不仅显示数值），普通轮可信进度仍可靠，同一必要原子集合不变，不延迟跨轮批量提交；减少重复写不减少实际证据。 | EVALUATION/BUY/TAKE-PROFIT/STOP-LOSS原合同已支持，S09强化导航，实施及DEVELOPMENT验证真实写入与原子性/故障。 |
 | OPT-04 | 同轮兼容行情、算法参数/版本/起点/可信前态、六机会原事实及适用经济/价格证据复用；EMA/SMA可信增量，普通有界映射，不建通用缓存，不共享跨运行可变状态/权限。 | BUY/EVALUATION及Market INPUT/SOURCE/PRICE原合同支持；S09强化，实际调用次数/等价性/资源待验。 |
 | OPT-05 | 程序级共享有界调度/执行/连接及兼容行情订阅，独立运行状态；初始化可错峰，已固定计划不移动；真实资源竞争按原必要业务优先，不降精度/偷跳轮/自动暂停他运行。 | CONTROL/EVALUATION/Market原合同支持；S09及实施验证。 |
@@ -291,7 +280,7 @@ Human正式认可联合收口PASS_WITH_NOTES。OPT-01～05、07～08 HUMAN_CONFI
 | OPT-08 | WORKFLOW保最新规则/授权/停点/未落实确认及全部待验或准确引用；已被主定义完整承接的重复回顾压缩，历史由Git保存，不设强制行数。 | S09已建立可靠README导航并压缩重复批次回顾；保有效确认、待验及固定Git历史。 |
 | OPT-09 | 仅留P03结合真实经济、partial、费用及原保护对应关系讨论H简化；保持原全部可证转换及缺证限制，不提前选方案。 | P03专项，S09保责任。 |
 
-此前S08-OPT只改HISTORY与WORKFLOW。静态自检PASS_WITH_NOTES：ST-52-T06～08、ST-59-T01～03/T06共7项定向调整，其他60项验收不变；ST-53～58正文逐字保留、8功能/8HTTP含SSE/67项验收ID及本文内部锚点保持。Market 22功能/9HTTP含SSE/103项、Strategy 59功能/28HTTP含SSE/436项，合计81功能/37HTTP含SSE/539项责任不删，全部NOT_EXECUTED。原三项编制注意事项、原R01～R10及52 NOTE、69详细场景、V/X、B-01～05/N1/N2/N3、全部S02/S03 A-01及各阶段注意事项、P03/P04与其他原技术待验完整保持（见上文及原PENDING/DEVELOPMENT）。实际单页SQL、动态分页、SSE连接读取竞态/合并/资源、真实写入/调用次数/共享调度及原事务故障均待工程证据。未独立审核、未正式迁移。S09已另获授权完成临时收口；正式迁移仍待授权。
+此前S08-OPT只改HISTORY与WORKFLOW。静态自检PASS_WITH_NOTES：ST-52-T06～08、ST-59-T01～03/T06共7项定向调整，其他60项验收不变；ST-53～58正文逐字保留、8功能/8HTTP含SSE/67项验收ID及本文内部锚点保持。Market 22功能/9HTTP含SSE/103项、Strategy 59功能/28HTTP含SSE/436项，合计81功能/37HTTP含SSE/539项责任不删，全部NOT_EXECUTED。原三项编制注意事项、原R01～R10及52 NOTE、69详细场景、V/X、B-01～05/N1/N2/N3、全部S02/S03 A-01及各阶段注意事项、P03/P04与其他原技术待验完整保持（见上文及原PENDING/DEVELOPMENT）。实际单页SQL、动态分页、SSE连接读取竞态/合并/资源、真实写入/调用次数/共享调度及原事务故障均待工程证据。当时未独立审核、未正式迁移。S09已另获授权完成临时收口；本次正式迁移已获授权完成，独立审核及Human验收待授权。
 
 <p>&nbsp;</p>
 
