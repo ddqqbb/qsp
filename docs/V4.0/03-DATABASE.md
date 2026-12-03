@@ -1,6 +1,6 @@
 # QSP V4｜数据库设计
 
-> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式迁移已按获准技术设计标准对齐 Market、Strategy 逐表候选设计，待 Codex 独立审核及 Human 验收；P03/P04 其他 owner 骨架及原技术责任保持。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
+> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式迁移已按获准技术设计标准对齐 Market、Strategy 逐表候选设计，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03/P04 其他 owner 骨架及原技术责任保持。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
 
 [返回总目录](01-INDEX.md)
 

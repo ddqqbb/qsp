@@ -24,13 +24,13 @@
 | --- | --- |
 | P00 总体规划 | 文档组织、样版、设计深度、维护及协作方式。 |
 | P01 共同基础（HUMAN_PASS） | 原共同基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新五份基础及必要 PENDING 状态，涵盖多运行、公共资本/资源、窗口/安全、核心数据及验收；Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收完成，全部技术待验保持。 |
-| P02 Market + Strategy（已正式迁移，待独立审核与 Human 验收） | [Market](modules/market/README.md) / [Strategy](modules/strategy/README.md)：功能级规则、REST/SSE、Java公开及组件合同、算法/状态/流程、数据操作与页面映射；候选逐表字段/约束/索引/ER、功能验收及精确导航；待 Codex 独立审核。 |
+| P02 Market + Strategy（设计阶段 HUMAN_PASS） | [Market](modules/market/README.md) / [Strategy](modules/strategy/README.md)：功能级规则、REST/SSE、Java公开及组件合同、算法/状态/流程、数据操作与页面映射；候选逐表字段/约束/索引/ER、功能验收及精确导航；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS。 |
 | P03 Portfolio + Trading + Account | 联合收口公共实际资产/授权、独立运行经济及 NAV、完整 P/T/S/H、费用、N1/N2/N3、来源/原子交付、REAL 结束/冻结摘要/遗留订单及安全清理；完成 Trading 共同模拟模型。 |
 | P04 Backtest + Shadow | 同交易对数据集/任务/固定配置、全程序单历史槽、每交易对单活动模拟周期、独立虚拟资金、双时钟/恢复/结果；核共同模拟闭环，整体历史删除留单独讨论。 |
 | P05 全系统收口 | 复核七模块及五份基础功能、数据、接口、页面、来源、跨模块合同、全部适用验收及待验；按 PENDING 规则移除已完整落实且验收的决议。 |
 | P06 最终设计验收 | 独立审核与 Human 整体认可，形成自足开发设计基线。 |
 
-P01 定向更新不重做原 P01、不新设阶段编号；本次共同基础定向更新已通过独立审核及 Human 验收，P02 原稿因技术设计深度不足经 ChatGPT 自评需重构，Human 已认可新技术设计标准并授权 P02-RW01 联合重构；本次正式迁移待独立审核及 Human 验收，不是重新选择产品决议。各阶段独立授权；P02 继承原 B/C/P/H、R05 固定 S、R09 单 T 及浮动止盈和公共费用/独立 NAV 的准确经济接口与身份约束；不能提前发明经济规则，依赖合同与 P03 联合收口。Trading、Portfolio、Account 不各自封闭后再拼接。P04 检查共同模拟模型没有真实私有出口或第二资金账本。编制顺序可按依赖调整，不将编号变成审批平台。
+P01 定向更新不重做原 P01、不新设阶段编号；本次共同基础定向更新已通过独立审核及 Human 验收，P02 原稿因技术设计深度不足经 ChatGPT 自评需重构，Human 已认可新技术设计标准并授权 P02-RW01 联合重构；本次正式迁移Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，不是重新选择产品决议。各阶段独立授权；P02 继承原 B/C/P/H、R05 固定 S、R09 单 T 及浮动止盈和公共费用/独立 NAV 的准确经济接口与身份约束；不能提前发明经济规则，依赖合同与 P03 联合收口。Trading、Portfolio、Account 不各自封闭后再拼接。P04 检查共同模拟模型没有真实私有出口或第二资金账本。编制顺序可按依赖调整，不将编号变成审批平台。
 
 本阶段不创建未编制模块空文件，不提前删除 R01～R10 或关闭技术待验；完整共同基础编制与后续模块正式落实分别维护。最终五份基础及七模块按功能目录组织，不限定总文件数，WORKFLOW长期保留，不另建共同合同/接口/前端或审核档案。旧四份共同合同的去向如下；实际编写按功能展开，不机械复制原文件。
 
@@ -523,7 +523,7 @@ P02 统一验收入口：[Market](modules/market/README.md#verification) 22功�
 
 ### 已确认决议的技术待验承接
 
-已验收共同合同与已编制模块按正式正文核对；[PENDING](05-PENDING.md) R01～R10 保留完整已确认规则、P02 编制位置及待验责任，尚未 Human 验收的本次模块内容不得提前改变决议落实权威。本轮不关闭或删减任何项。R10 中 [40 项专项及 P02 前置 NOTE](05-PENDING.md#r10-verification) 保持原编号、内容和技术状态，以下仅定位验证责任，不复制一套 NOTE 账本。
+已验收共同合同与已编制模块按正式正文核对；[PENDING](05-PENDING.md) R01～R10 保留完整已确认规则、P02 编制位置及待验责任，P02已验收适用部分以正式正文为主，未完成的后续owner范围及原技术待验仍保留。本轮不关闭或删减任何项。R10 中 [40 项专项及 P02 前置 NOTE](05-PENDING.md#r10-verification) 保持原编号、内容和技术状态，以下仅定位验证责任，不复制一套 NOTE 账本。
 
 | 责任来源 | 主要验收入口及后续责任 |
 | --- | --- |
@@ -568,4 +568,4 @@ P01 候选表示例不是物理 DDL。P03 联合编制 Portfolio、Trading、Acc
 
 只读账户验证不包含试单/试撤，实际测试另获授权。缺证不凭文档通过、模拟收益或本人点击强行变成可靠；未通过的独立范围保持可解释限制。main 集成、真实操作及版本迁移均另行授权。
 
-原 P01 已完成 Human 阶段验收，历史批准及原审核基线保留；本次定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小修订及 ChatGPT 定点复核后获 Human 正式验收 HUMAN_PASS（见 [README](00-README.md#current-work)），不以原 PASS 覆盖新设计，也不将收口自检冒称新增独立审核。验收范围为 R01～R10 适用共同合同、清晰导航、数据骨架、实际冲突消除、原安全成果和全部待验责任；不要求七模块提前完成，不关闭技术待验。P02 已获 Human 授权完成技术设计重编及正式迁移，待另行授权 Codex 独立技术审核及 Human 验收；不得据此启动 P03。P06 才验 V4 完整、自足、无失效链接及覆盖责任。
+原 P01 已完成 Human 阶段验收，历史批准及原审核基线保留；本次定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小修订及 ChatGPT 定点复核后获 Human 正式验收 HUMAN_PASS（见 [README](00-README.md#current-work)），不以原 PASS 覆盖新设计，也不将收口自检冒称新增独立审核。验收范围为 R01～R10 适用共同合同、清晰导航、数据骨架、实际冲突消除、原安全成果和全部待验责任；不要求七模块提前完成，不关闭技术待验。P02 已获 Human 授权完成技术设计重编及正式迁移，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，专项审查PASS_WITH_NOTES获认可，后续注意事项见 [WORKFLOW](06-WORKFLOW.md#p02-preacceptance-notes)；不得据此启动P03或关闭技术待验。P06 才验 V4 完整、自足、无失效链接及覆盖责任。

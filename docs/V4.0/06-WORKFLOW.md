@@ -10,7 +10,7 @@
 - [当前工作停点](#checkpoint) 是本轮衔接入口；[协作规则](#collaboration)、[编制标准](#writing-standard)、[编制路线](#plan)、[同步规则](#sync) 必须继承。
 - 新会话先只读取得 `docs/replan` **实际远端 HEAD**，按该提交读取本文件、实际已完成正式成果及相关设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
 - 正式资料：[00-README](00-README.md)、[01-INDEX](01-INDEX.md)、[SYSTEM](02-SYSTEM.md)、[DATABASE](03-DATABASE.md)、[DEVELOPMENT](04-DEVELOPMENT.md)、[PENDING](05-PENDING.md)。先读当前任务相关内容，不要求每轮机械通读整个仓库。
-- 当前P02已按Human授权迁入正式目录，待独立审核及Human验收。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
+- 当前P02已正式迁移并获Human验收HUMAN_PASS。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
 - 正式目录以实际模块README及功能正文为唯一当前编制主定义，P01已验收实质合同及PENDING有效决议保持；历史材料仅追溯，不并列生效。
 
 <p>&nbsp;</p>
@@ -200,10 +200,10 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
-| 最新 Human 确认 | Human已认可P02正式迁移、Codex独立审核PASS_WITH_NOTES、ChatGPT三项NOTE定点复核、P02-N01～03及恢复的MIG-N01～03原始要求；授权八文件最小收口。IND/SIG、S02/S03 A-01、120条及OPT-01～09保持，见[PENDING最新确认](05-PENDING.md#p02-current-confirmations)。 |
-| 本次授权及完成范围 | P02-N01～03 DOCS_ONLY最小收口，仅CHART、SOURCE、INPUT、CONFIG、CONTROL、EVALUATION、06-WORKFLOW、00-README八份现有文件；静态自检、单次快进及实际远端回读。保护原P01、R01～R10、全部技术待验、V1/V2/V3、main、根文件、其他分支、代码和HTML演示线。 |
-| 当前停点 | **P02 正式迁移已完成；Codex独立审核PASS_WITH_NOTES（0项新增P0/P1、3项P2），Human已认可审核结论及最小收口；三项P2已作最小文字修订及证据补充，待修订后定点复核与Human正式验收。81功能/37HTTP含SSE/8组Java37方法/539验收，均NOT_EXECUTED。** |
-| 下一步 | **最小修订同步后停止，等待Human授权/确认定点复核及P02正式验收；不自动启动Codex、P03/P04、代码或真实数据库迁移。** |
+| 最新 Human 确认 | Human正式确认P02设计阶段HUMAN_PASS；认可Codex独立审核PASS_WITH_NOTES、P02-N01～03收口、ChatGPT最终定点复核PASS、专项审查PASS_WITH_NOTES及UX-01～04/PERF-01～03/SEAM-01～07后续注意事项；不新增R11、不改变P02合同或预选P03经济/H方案。 |
+| 本次授权及完成范围 | 仅P02 HUMAN_PASS DOCS_ONLY状态同步：00～06及Market/Strategy两份README，共九文件；单次快进、静态自检及实际远端回读。保护全部功能正文及其他文件、分支、技术待验。 |
+| 当前停点 | **P02 Market + Strategy设计阶段HUMAN_PASS，验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`；Codex原独立审核PASS_WITH_NOTES，三项P2已收口，ChatGPT最终定点复核PASS，专项审查PASS_WITH_NOTES获认可。81功能/37HTTP含SSE/8组Java37方法/539验收，均NOT_EXECUTED。** |
+| 下一步 | **验收状态同步后停止，等待Human另行授权P03编制前核查；不自动启动P03/P04、Codex、代码或真实数据库/账户操作。** |
 
 ### 正式成果入口
 
@@ -280,7 +280,7 @@ Human正式认可联合收口PASS_WITH_NOTES。OPT-01～05、07～08 HUMAN_CONFI
 | OPT-08 | WORKFLOW保最新规则/授权/停点/未落实确认及全部待验或准确引用；已被主定义完整承接的重复回顾压缩，历史由Git保存，不设强制行数。 | S09已建立可靠README导航并压缩重复批次回顾；保有效确认、待验及固定Git历史。 |
 | OPT-09 | 仅留P03结合真实经济、partial、费用及原保护对应关系讨论H简化；保持原全部可证转换及缺证限制，不提前选方案。 | P03专项，S09保责任。 |
 
-此前S08-OPT只改HISTORY与WORKFLOW。静态自检PASS_WITH_NOTES：ST-52-T06～08、ST-59-T01～03/T06共7项定向调整，其他60项验收不变；ST-53～58正文逐字保留、8功能/8HTTP含SSE/67项验收ID及本文内部锚点保持。Market 22功能/9HTTP含SSE/103项、Strategy 59功能/28HTTP含SSE/436项，合计81功能/37HTTP含SSE/539项责任不删，全部NOT_EXECUTED。原三项编制注意事项、原R01～R10及52 NOTE、69详细场景、V/X、B-01～05/N1/N2/N3、全部S02/S03 A-01及各阶段注意事项、P03/P04与其他原技术待验完整保持（见上文及原PENDING/DEVELOPMENT）。实际单页SQL、动态分页、SSE连接读取竞态/合并/资源、真实写入/调用次数/共享调度及原事务故障均待工程证据。当时未独立审核、未正式迁移。S09已另获授权完成临时收口；本次正式迁移已获授权完成，独立审核及Human验收待授权。
+此前S08-OPT只改HISTORY与WORKFLOW。静态自检PASS_WITH_NOTES：ST-52-T06～08、ST-59-T01～03/T06共7项定向调整，其他60项验收不变；ST-53～58正文逐字保留、8功能/8HTTP含SSE/67项验收ID及本文内部锚点保持。Market 22功能/9HTTP含SSE/103项、Strategy 59功能/28HTTP含SSE/436项，合计81功能/37HTTP含SSE/539项责任不删，全部NOT_EXECUTED。原三项编制注意事项、原R01～R10及52 NOTE、69详细场景、V/X、B-01～05/N1/N2/N3、全部S02/S03 A-01及各阶段注意事项、P03/P04与其他原技术待验完整保持（见上文及原PENDING/DEVELOPMENT）。实际单页SQL、动态分页、SSE连接读取竞态/合并/资源、真实写入/调用次数/共享调度及原事务故障均待工程证据。当时未独立审核、未正式迁移。S09已另获授权完成临时收口；本次正式迁移、独立审核、最小收口及Human设计验收均已完成。
 
 <p>&nbsp;</p>
 
@@ -293,7 +293,7 @@ Human正式认可联合收口PASS_WITH_NOTES。OPT-01～05、07～08 HUMAN_CONFI
 ### P02 独立审核与三项 P2 最小收口
 
 - Codex 独立只读审核基线：[4da718d1b81a381b3cbb4b51abc53fad3bea3eb6](https://github.com/ddqqbb/qsp/commit/4da718d1b81a381b3cbb4b51abc53fad3bea3eb6)；报告结论 **PASS_WITH_NOTES**，未发现可确认的新增P0/P1设计阻断，3项P2。报告称完整读取AGENTS及21份V4文件，1643次本地链接核查通过；24项买入数学检查、720次三态组合核对及40项经济断言与正文一致。上述为Codex报告所述静态证据，不是工程验收；其本地旧工作区未用于替代固定远端正文。
-- Human 已认可独立审核、ChatGPT 定点复核和三项P2，授权最小修订，不是P02 HUMAN_PASS。ChatGPT 已核实际远端原文与四项DATABASE落点；不冒称重新执行Codex数学夹具或读取其本机临时报告。
+- Human 当时认可独立审核、ChatGPT 定点复核和三项P2并授权最小修订；该次授权本身不是P02 HUMAN_PASS，后续正式验收另行确认。ChatGPT 已核实际远端原文与四项DATABASE落点；不冒称重新执行Codex数学夹具或读取其本机临时报告。
 - P02-N01：修订CONFIG中S02 A-01旧待核表述、CONTROL旧S04授权停点、EVALUATION的ST-52～59未编制表述、CHART/SOURCE旧迁移时态及紧邻过时状态；当前权威以实际功能及WORKFLOW停点为准，不修改业务合同或验收行。
 - P02-N02：INPUT原L90/L166三个旧S08信号称谓改为SIG-03；零分母UNKNOWN、90/120=75%、算法版本及Market不执行信号均不变。
 - P02-N03：以下补录本会话《P02 迁移前补充核查报告》中MIG-N01～03原始要求，Human已明确认可恢复原文及最小收口。原始报告来自本会话，不伪造Git历史来源；正式迁移证据为上列固定提交及独立审核报告。
@@ -304,7 +304,32 @@ Human正式认可联合收口PASS_WITH_NOTES。OPT-01～05、07～08 HUMAN_CONFI
 | MIG-N02 | 落实四项 DATABASE 字段及索引语义对齐，不增加无必要数据表 | [DATABASE 运行表](03-DATABASE.md#table-strategy-runtime)：固定schedule_interval、必要可信进度及未知恢复；[计算状态表](03-DATABASE.md#table-strategy-calc-state)：种子前completed_position；[关键轮表](03-DATABASE.md#table-strategy-key-round)：evaluation_at分页。DB-MIG-01～04已定点核实；Market三表/Strategy九表不变，真实DDL、索引及PG证据待验。 |
 | MIG-N03 | 迁移前后实际比较69项详细场景、539项验收、52项NOTE及所有原技术待验，不仅比较数量 | 正式迁移539项验收行保护、69原场景64逐行一致/5项获准定向修订；52 NOTE、V20/X31/B5逐行一致。Codex报告实际逐项审核验收语义、原场景承接、原NOTE及技术责任；[DEVELOPMENT](04-DEVELOPMENT.md#open-items)、[PENDING](05-PENDING.md#r10-verification)及各模块责任保持。全部工程验收NOT_EXECUTED。 |
 
-本次仅八份现有文档，原539项验收行、69场景、52 NOTE、V/X、B/N、P01历史、R01～R10、120条打印、OPT及所有技术待验不变。P02-N01～03修订后定点复核尚待确认；不得改写Codex原结论为PASS，不得提前HUMAN_PASS或自动启动Codex、P03/P04、代码、真实数据库/账户操作。
+原三项P2最小收口仅八份现有文档，原539项验收行、69场景、52 NOTE、V/X、B/N、P01历史、R01～R10、120条打印、OPT及所有技术待验不变。P02-N01～03修订后最终定点复核PASS；Human已另行正式确认HUMAN_PASS，不得改写Codex原结论为PASS，不得自动启动Codex、P03/P04、代码、真实数据库/账户操作。
+
+<a id="p02-preacceptance-notes"></a>
+
+### P02 正式验收及后续编制注意事项
+
+Human正式确认P02设计阶段 **HUMAN_PASS**，验收基线 [0aef202a692f9a393ef09852b6b11569278c1f09](https://github.com/ddqqbb/qsp/commit/0aef202a692f9a393ef09852b6b11569278c1f09)。保留原独立审核PASS_WITH_NOTES、三项P2最小收口、ChatGPT最终定点复核PASS；验收前产品体验、轻量化及P03衔接专项审查PASS_WITH_NOTES获认可（无新增验收阻断、无须立即修改P02业务合同或新增产品决议）。专项审查为实际正文阅读及假设成本推演，未执行浏览器/HTML联测、Java/PG/性能测试。以下仅为后续编制及实施注意事项，不新增R11、不预选经济或H方案，不新增API/表/模块或安全许可。
+
+| 编号 | 后续注意事项及边界 |
+| --- | --- |
+| UX-01 | 前端在同一运行页面集中暂停、选择源、预览应用/改绑、确认及恢复；保独立原命令与确认，不自动恢复。P03初始化已可靠固定初始策略时不重复要求独立应用；首次START仍独立确认。 |
+| UX-02 | 默认运行/买卖方向、实际受限范围/主要原因、是否需本人处理；技术详情按需展开，不把RUNNING当许可或掩盖真实限制。 |
+| UX-03 | 展示自动处理中、部分受限、需本人处理三层；保真实Reason及现有合法入口，不增后端状态枚举/待办平台，不盲重发未知操作。 |
+| UX-04 | P03公共首页集中显示待恢复运行及进入对应恢复流程；保逐运行本人确认，不增全局启动、批量恢复授权或自动恢复。 |
+| PERF-01 | 实施时同一窗口共用同资源权威GET结果；5s展示、SSE补读、手动刷新共预算/退避及待更新状态，每资源至多一GET在途，隐藏详情按需读。 |
+| PERF-02 | P03 readRoundBasis等优先有界集合读取，避免逐份额N+1查询；保完整对象、精确修订、证据及原子复核，不强求一SQL/无限集合或第二账本。 |
+| PERF-03 | P03 quoteExit/solvePrice等仅在真实完整经济basis、费用情景、价格、目标及规则有证等价时复用，保最终当前性及原保护，不跨份额/运行共享可变经济。 |
+| SEAM-01 | P03真实Fill/费用/更正一次经济应用、原根与修订分离。 |
+| SEAM-02 | P03公共及运行资金、独立归属与共享资本竞争。 |
+| SEAM-03 | P03完整P、B/C/Q/q、尾量、混合费及精确保护。 |
+| SEAM-04 | P03正式轮完整经济输入、对象集合、有界读取及当前性复核。 |
+| SEAM-05 | P03 Candidate与实际订单、接纳/Claim/Permit/发送/撤核。 |
+| SEAM-06 | P03初始化、首次START、结束及遗留责任。 |
+| SEAM-07 | P03结合真实经济讨论H兼容进一步简化，仅讨论，不改现行正仿射映射、激活/冻结/恢复/缺证保护。 |
+
+P03先联合核真实事实、完整经济、资金与执行接缝，不分别封闭三owner后拼接；实际未决事项按A/B/C/D及另行授权处理。P04原固定数据集、模拟、检查点、Shadow栅栏及整体历史删除专项保持。R01～R10仍PARTIALLY_INTEGRATED，P01及P02已验收适用正文为主，后续owner和全部技术待验不关闭。全部539验收NOT_EXECUTED；不以设计验收推定真实账户资格或工程正确性。
 
 <a id="new-chat"></a>
 

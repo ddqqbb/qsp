@@ -1,6 +1,6 @@
 # Strategy｜功能与接口目录
 
-> P02 正式迁移稿（S09 收口） · DOCS_ONLY / PASS_WITH_NOTES；待独立审核及 Human 整体验收，所有工程用例 NOT_EXECUTED。收口父基线 `83a78c060b22e82126d99c046d42e655b677bed3`。依据已验收 P01、R01～R10、固定批准 V3（d6932fe28e0678db858b5ad14aea20b545ca5d7e）及实际八份正式功能正文；继承 [WORKFLOW 最新优化](../../06-WORKFLOW.md#s08-opt)。已获Human授权迁入正式目录，待独立审核及Human验收；不是开发授权。
+> P02 正式迁移稿（S09 收口） · DOCS_ONLY / PASS_WITH_NOTES；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，所有工程用例 NOT_EXECUTED。收口父基线 `83a78c060b22e82126d99c046d42e655b677bed3`。依据已验收 P01、R01～R10、固定批准 V3（d6932fe28e0678db858b5ad14aea20b545ca5d7e）及实际八份正式功能正文；继承 [WORKFLOW 最新优化](../../06-WORKFLOW.md#s08-opt)。Human正式验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，三项P2收口、最终定点复核PASS及专项审查见 [WORKFLOW](../../06-WORKFLOW.md#p02-preacceptance-notes)；不是开发授权。
 
 Strategy 是每交易对源策略、独立运行固定配置、正式判断及自动控制的唯一 owner。REAL/SHADOW/BACKTEST 独立 scope，算法共用，业务事实和许可不共享。Strategy 依赖 Market、Portfolio 的公开能力；Trading、Backtest、Shadow 合法调用 Strategy，不反向调用 Trading/Account，不读取其他 owner 私表。实际订单、资金、经济及模拟编排仍归其原 owner。
 
@@ -211,6 +211,6 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | S09-N02 决议及覆盖 | 原42+27详细场景、436+103用例、V-01～20/X-01～31、52 NOTE、R01～R10、S02/S03 A-01与S03-A01-NOTE-01～03、S04～S08原三项注意事项及R07/R08/R09 NOTE-01～04全保留；120条、OPT-01/02及有效最新确认优先，本次正式迁移统一PENDING/SYSTEM/DEVELOPMENT等，原技术待验继续开放。 |
 | S09-N03 工程接缝 | B-01～05（B-01～04 P0）、N1/N2/N3、原N/SEC/N4及灾后、F02-N01～05、F05-N04/N07/N08及其他40专项、P02-PRE-N01～06、Market D类及原全部待验；真实来源/价格/独立盘口时效、账户、精度、资源、PG锁/原子性/ACK未知/冷启动栅栏、实际经济待交、接纳/发送/撤核、BT检查点/Shadow栅栏及实际历史清理/备份。P03 H进一步简化及P04历史删除不提前决定。 |
 
-实际持久Fill→Portfolio经济/份额/原事实→Strategy完整正式轮→Trading接纳/发送及原责任须真实纵向验证，不用手拼DTO替代。所有原待验以 [PENDING](../../05-PENDING.md)、[DEVELOPMENT开放项](../../04-DEVELOPMENT.md#open-items)、[Market待验](../market/README.md#verification)、八份功能验收和[WORKFLOW](../../06-WORKFLOW.md#checkpoint)为准；不以静态收口关闭。已迁入正式目录；独立审核、Human整体验收尚未启动；仅另获明确授权推进，不自动启动P03/P04、Codex或代码。
+实际持久Fill→Portfolio经济/份额/原事实→Strategy完整正式轮→Trading接纳/发送及原责任须真实纵向验证，不用手拼DTO替代。所有原待验以 [PENDING](../../05-PENDING.md)、[DEVELOPMENT开放项](../../04-DEVELOPMENT.md#open-items)、[Market待验](../market/README.md#verification)、八份功能验收和[WORKFLOW](../../06-WORKFLOW.md#checkpoint)为准；不以静态收口关闭。已迁入正式目录并获P02 Human设计验收HUMAN_PASS；仅另获明确授权推进，不自动启动P03/P04、Codex或代码。
 
 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [Market](../market/README.md) · [原Strategy素材](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md)
