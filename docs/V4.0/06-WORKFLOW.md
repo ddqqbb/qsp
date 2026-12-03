@@ -200,10 +200,10 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
-| 最新 Human 确认 | Human认可S09及P02迁移前核查PASS_WITH_NOTES、MIG-N01～03、37路径白名单，授权正式迁移；IND/SIG、S02/S03 A-01、120条及OPT-01～09保持，见[PENDING最新确认](05-PENDING.md#p02-current-confirmations)。 |
-| 本次授权及完成范围 | P02 DOCS_ONLY正式迁移，14新增正式路径、7更新、16旧路径删除，完整候选树核查、单次快进及回读。保护原P01、R01～R10、全部技术待验、V1/V2/V3、main、根文件、其他分支、代码和HTML演示线。 |
-| 当前停点 | **P02 Market + Strategy正式设计迁移完成，81功能/37HTTP含SSE/8组Java37方法/539验收，均NOT_EXECUTED；待独立审核及Human验收。** |
-| 下一步 | **等待Human明确授权Codex独立只读审核实际正式迁移HEAD；不自动启动P03/P04、代码或真实数据库迁移。** |
+| 最新 Human 确认 | Human已认可P02正式迁移、Codex独立审核PASS_WITH_NOTES、ChatGPT三项NOTE定点复核、P02-N01～03及恢复的MIG-N01～03原始要求；授权八文件最小收口。IND/SIG、S02/S03 A-01、120条及OPT-01～09保持，见[PENDING最新确认](05-PENDING.md#p02-current-confirmations)。 |
+| 本次授权及完成范围 | P02-N01～03 DOCS_ONLY最小收口，仅CHART、SOURCE、INPUT、CONFIG、CONTROL、EVALUATION、06-WORKFLOW、00-README八份现有文件；静态自检、单次快进及实际远端回读。保护原P01、R01～R10、全部技术待验、V1/V2/V3、main、根文件、其他分支、代码和HTML演示线。 |
+| 当前停点 | **P02 正式迁移已完成；Codex独立审核PASS_WITH_NOTES（0项新增P0/P1、3项P2），Human已认可审核结论及最小收口；三项P2已作最小文字修订及证据补充，待修订后定点复核与Human正式验收。81功能/37HTTP含SSE/8组Java37方法/539验收，均NOT_EXECUTED。** |
+| 下一步 | **最小修订同步后停止，等待Human授权/确认定点复核及P02正式验收；不自动启动Codex、P03/P04、代码或真实数据库迁移。** |
 
 ### 正式成果入口
 
@@ -287,6 +287,24 @@ Human正式认可联合收口PASS_WITH_NOTES。OPT-01～05、07～08 HUMAN_CONFI
 ---
 
 <p>&nbsp;</p>
+
+<a id="p02-review-closeout"></a>
+
+### P02 独立审核与三项 P2 最小收口
+
+- Codex 独立只读审核基线：[4da718d1b81a381b3cbb4b51abc53fad3bea3eb6](https://github.com/ddqqbb/qsp/commit/4da718d1b81a381b3cbb4b51abc53fad3bea3eb6)；报告结论 **PASS_WITH_NOTES**，未发现可确认的新增P0/P1设计阻断，3项P2。报告称完整读取AGENTS及21份V4文件，1643次本地链接核查通过；24项买入数学检查、720次三态组合核对及40项经济断言与正文一致。上述为Codex报告所述静态证据，不是工程验收；其本地旧工作区未用于替代固定远端正文。
+- Human 已认可独立审核、ChatGPT 定点复核和三项P2，授权最小修订，不是P02 HUMAN_PASS。ChatGPT 已核实际远端原文与四项DATABASE落点；不冒称重新执行Codex数学夹具或读取其本机临时报告。
+- P02-N01：修订CONFIG中S02 A-01旧待核表述、CONTROL旧S04授权停点、EVALUATION的ST-52～59未编制表述、CHART/SOURCE旧迁移时态及紧邻过时状态；当前权威以实际功能及WORKFLOW停点为准，不修改业务合同或验收行。
+- P02-N02：INPUT原L90/L166三个旧S08信号称谓改为SIG-03；零分母UNKNOWN、90/120=75%、算法版本及Market不执行信号均不变。
+- P02-N03：以下补录本会话《P02 迁移前补充核查报告》中MIG-N01～03原始要求，Human已明确认可恢复原文及最小收口。原始报告来自本会话，不伪造Git历史来源；正式迁移证据为上列固定提交及独立审核报告。
+
+| 原编号 | 原始要求（原文） | 实际承接及剩余验证 |
+| --- | --- | --- |
+| MIG-N01 | 迁移时逐个重定向有效链接，保留固定历史追溯链接；候选树生成后完成实际链接验证 | 14份正式模块文件、7份基础及协作文档已迁移，旧16路径移除；正式迁移静态路径/锚点核查及Codex报告1643次本地链接核查通过。固定历史材料保留追溯用途；历史外部链接未穷举审核。 |
+| MIG-N02 | 落实四项 DATABASE 字段及索引语义对齐，不增加无必要数据表 | [DATABASE 运行表](03-DATABASE.md#table-strategy-runtime)：固定schedule_interval、必要可信进度及未知恢复；[计算状态表](03-DATABASE.md#table-strategy-calc-state)：种子前completed_position；[关键轮表](03-DATABASE.md#table-strategy-key-round)：evaluation_at分页。DB-MIG-01～04已定点核实；Market三表/Strategy九表不变，真实DDL、索引及PG证据待验。 |
+| MIG-N03 | 迁移前后实际比较69项详细场景、539项验收、52项NOTE及所有原技术待验，不仅比较数量 | 正式迁移539项验收行保护、69原场景64逐行一致/5项获准定向修订；52 NOTE、V20/X31/B5逐行一致。Codex报告实际逐项审核验收语义、原场景承接、原NOTE及技术责任；[DEVELOPMENT](04-DEVELOPMENT.md#open-items)、[PENDING](05-PENDING.md#r10-verification)及各模块责任保持。全部工程验收NOT_EXECUTED。 |
+
+本次仅八份现有文档，原539项验收行、69场景、52 NOTE、V/X、B/N、P01历史、R01～R10、120条打印、OPT及所有技术待验不变。P02-N01～03修订后定点复核尚待确认；不得改写Codex原结论为PASS，不得提前HUMAN_PASS或自动启动Codex、P03/P04、代码、真实数据库/账户操作。
 
 <a id="new-chat"></a>
 

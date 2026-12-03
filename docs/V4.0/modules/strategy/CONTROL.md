@@ -505,7 +505,7 @@ read 及 readState 中 ControlView 复用同一真实投影；ControlBasis 供�
 - S03-A01-NOTE-02：共享轻量调度、初始错峰、并发、资源上界及执行延迟待实测；不因负载改固定计划，不跳 BT 历史秒/点，不自动停其他运行。
 - S03-A01-NOTE-03：真实 PostgreSQL 原子性、正式轮/原请求迟到封闭、防重、重启及固定计划恢复待验证。
 
-[R01～R10][pending]、P01 已验收共同基础及原全部适用 B/N/V/X/52 NOTE/69 详细验收场景保持；R03 原控制竞态、R05 触发/接管、R07 H及可信普通轮/未知证据、R08 NOTE-01～04、R09 NOTE-03/04、F05-N07/N08、P02-PRE-N02～N06、原 Market D 类及 [DEVELOPMENT 待验][notes] 不提前关闭。真实 PG/Java 资源全序、短门/实际保护发布、旧路径栅栏和原请求责任、跨owner公开锁核、真实资金/费用/H兼容、来源时效、故障恢复、同源多窗口、分页及资源性能未执行；所有用例 NOT_EXECUTED。S05/S06/S07/S08 依次负责 H/止损/正式轮/历史细化，P03 Trading/Portfolio/Account 负责真实 T-ACCEPT/Claim/发送 H、原费用/经济/原单、人工及安全撤核、REAL 初始化与结束，P04 负责 BT/Shadow 固定运行、旧合法观察、共同模拟及可信恢复。实际运行不承诺已开发或通过。下批 S04 BUY 需另授权；不启动正式迁移、Codex、P03。
+[R01～R10][pending]、P01 已验收共同基础及原全部适用 B/N/V/X/52 NOTE/69 详细验收场景保持；R03 原控制竞态、R05 触发/接管、R07 H及可信普通轮/未知证据、R08 NOTE-01～04、R09 NOTE-03/04、F05-N07/N08、P02-PRE-N02～N06、原 Market D 类及 [DEVELOPMENT 待验][notes] 不提前关闭。真实 PG/Java 资源全序、短门/实际保护发布、旧路径栅栏和原请求责任、跨owner公开锁核、真实资金/费用/H兼容、来源时效、故障恢复、同源多窗口、分页及资源性能未执行；所有用例 NOT_EXECUTED。H/止损/正式轮/历史细化分别见 [TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[EVALUATION](EVALUATION.md)、[HISTORY](HISTORY.md)，P03 Trading/Portfolio/Account 负责真实 T-ACCEPT/Claim/发送 H、原费用/经济/原单、人工及安全撤核、REAL 初始化与结束，P04 负责 BT/Shadow 固定运行、旧合法观察、共同模拟及可信恢复。实际运行不承诺已开发或通过。S04 BUY 及 P02 正式迁移已完成；后续授权与停点见 [WORKFLOW](../../06-WORKFLOW.md#checkpoint)。
 
 [返回功能目录](#functions) · [CONFIG](CONFIG.md#functions) · [APPLICATION](APPLICATION.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 

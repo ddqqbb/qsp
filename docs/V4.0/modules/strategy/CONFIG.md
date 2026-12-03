@@ -278,7 +278,7 @@ validateConfig(raw):
 | 请求 | strategyId 路径；operationId、expectedRevision、name、config 必填；description?（省略为空说明）；完整替换不是PATCH。copySource不用于保存。 |
 | 响应 | [ConfigWriteResult](#write-result) 经 OperationView；APPLIED 可靠变更或 NO_CHANGE 同值且原身份/修订有效，未知202。 |
 
-处理复用 ST-03 名称与配置校验、ST-08 原操作保护。先核原可靠回执，再在门外校验新提交；原操作及准确源/名称资源排他下，以新 READ COMMITTED 核真实存在、symbol、expectedRevision 与实际合法性/注册版本。只 UPDATE 原ID+symbol+revision，零更新行需核真实冲突/删除，不用 upsert；同名并发检查用唯一约束。规范化后的实际名称/说明/完整配置相同才可靠 NO_CHANGE，不产生新revision；任一实际保存字段改变（含名称、说明）推进源 revision（C类技术口径，不改变运行内容）。配置语义比较用精确类型/值及实际树结构，不能因hash碰撞或名称相同误判；不擅改用户节点顺序。源 revision 是保存并发依据，算法版本不是它；仅名称/说明变化是否构成后续应用效果由 S02 按 R08 原应用语义核定，不由 save 自动生成快照。
+处理复用 ST-03 名称与配置校验、ST-08 原操作保护。先核原可靠回执，再在门外校验新提交；原操作及准确源/名称资源排他下，以新 READ COMMITTED 核真实存在、symbol、expectedRevision 与实际合法性/注册版本。只 UPDATE 原ID+symbol+revision，零更新行需核真实冲突/删除，不用 upsert；同名并发检查用唯一约束。规范化后的实际名称/说明/完整配置相同才可靠 NO_CHANGE，不产生新revision；任一实际保存字段改变（含名称、说明）推进源 revision（C类技术口径，不改变运行内容）。配置语义比较用精确类型/值及实际树结构，不能因hash碰撞或名称相同误判；不擅改用户节点顺序。源 revision 是保存并发依据，算法版本不是它；仅名称/说明变化的后续应用效果已由 [S02 A-01](APPLICATION.md#a01-application-effect) 确认；save 不自动生成快照。
 
 同事务写 `strategy_config` 的 name/name_key/description/config/format_version/revision 与原 `strategy_operation` 必要可靠结果，NO_CHANGE 也须核原可靠结果。失败保原已保存行与未保存输入；旧修订409，非法422，准确源不存在拒；响应丢失不使用新键盲提交。已保存旧不兼容配置按 ST-03 处理，不绕过校验做部分保存。
 
@@ -533,7 +533,7 @@ sourceCommand(command):
 <a id="verification"></a>
 ## 迁移与待验（S01 自检入口）
 
-本稿 ST-01～10，八个HTTP入口。复用详情/创建实现复制和并排比较，取消独立 validate/compare HTTP；原必要预览、确认、回执及防重不减。无新 A/B 决议；C 类细化：统一确定性列表检索、名称码点/键实现、实际引用完整性、ConfigWriteResult 与原详情留存分离、原源修订随实际保存字段变化、统一完整配置校验、非活动组与已提供参数校验、关闭止损时可保合法原阈值、IND/SIG 共用注册、组件版本对不被单值map覆盖。无新组件、业务表、运行授权或反向依赖。原未确定的仅名称/说明变化是否构成新应用效果到 S02 按实际 R08 语义核定，不由本批扩大应用规则。
+本稿 ST-01～10，八个HTTP入口。复用详情/创建实现复制和并排比较，取消独立 validate/compare HTTP；原必要预览、确认、回执及防重不减。无新 A/B 决议；C 类细化：统一确定性列表检索、名称码点/键实现、实际引用完整性、ConfigWriteResult 与原详情留存分离、原源修订随实际保存字段变化、统一完整配置校验、非活动组与已提供参数校验、关闭止损时可保合法原阈值、IND/SIG 共用注册、组件版本对不被单值map覆盖。无新组件、业务表、运行授权或反向依赖。原仅名称/说明变化的应用效果已由 [S02 A-01](APPLICATION.md#a01-application-effect) 确认；本稿不另定义应用规则。
 
 | 原 RW01 验收场景 | 本稿对应 |
 | --- | --- |
@@ -546,7 +546,7 @@ sourceCommand(command):
 
 D 类保留：R02/R04/R05/R08/R09/R10 全部适用技术待验；R08 NOTE-01～04、R09 NOTE-04、F05-N07/N08、P02-PRE-N01/N04/N06、原 B/N/V/X/NOTE 等。[原待验][notes]、[原联合验收][verify-library] 继续有效。重点 Unicode/SQL确定性比较、真实PG原子唯一与原操作/源固定竞争、删除事务ACK丢失/迟到路径、原回执留存和不复活、源独立及跨owner真实引用/未知提示、组件注册/版本/精度及实际参数校验、UI无损传输/资源限制。新配置数据格式、算法、状态及真实兼容实现尚未验证；所有用例 NOT_EXECUTED。
 
-S02 APPLICATION 必须使用 [StrategyConfig](#strategy-config)、[StrategyConfigApi](#config-api) 及原版本对；固定源的准确同事务竞争、实际新应用/无变化、原 sourceName/revision、可选份额、快照查询及复制按原 R08/R03/R07。核名称/说明变化与实际应用效果的边界，保持源删除允许活动引用、原固定内容独立及没有反向依赖。S04 BUY 只实现五组件实际算法/参数、状态、精度、输入及验收，不重复定义配置结构或改已确认编号。P03/P04承接实际经济/订单引用和Backtest固定配置详情、创建/恢复及跨owner复制，未完成接口不作已存在。本次正式迁移统一旧信号引用及真实相对链接；原S01批次当时不改 Market、旧正式正文、PENDING。
+S02 APPLICATION 必须使用 [StrategyConfig](#strategy-config)、[StrategyConfigApi](#config-api) 及原版本对；固定源的准确同事务竞争、实际新应用/无变化、原 sourceName/revision、可选份额、快照查询及复制按原 R08/R03/R07。名称/说明变化与实际应用效果的边界见 [S02 A-01](APPLICATION.md#a01-application-effect)，保持源删除允许活动引用、原固定内容独立及没有反向依赖。S04 BUY 只实现五组件实际算法/参数、状态、精度、输入及验收，不重复定义配置结构或改已确认编号。P03/P04承接实际经济/订单引用和Backtest固定配置详情、创建/恢复及跨owner复制，未完成接口不作已存在。本次正式迁移统一旧信号引用及真实相对链接；原S01批次当时不改 Market、旧正式正文、PENDING。
 
 [返回功能目录](#functions) · [WORKFLOW] · [Market README](../market/README.md)
 

@@ -700,7 +700,7 @@ readOutcome(RoundKey key)先核准确scope、固定symbol及原计划点/归属�
 | [TAKE-PROFIT](TAKE-PROFIT.md#tracking-commit)、[止盈验收][verify-profit] | ST-48-T03/T04/T07/T10、ST-49-T05/T06/T08/T11、ST-50-T11、ST-51-T01/T06/T13；原H及必要状态/冻结、兼容与一次转换；P03实际证明及进一步轻量化保持。 |
 | [STOP-LOSS](STOP-LOSS.md#round-commit)、[止损验收][verify-stop] | ST-48-T03～07/T10、ST-49-T06/T08/T11/T12、ST-50-T11/T12、ST-51-T13/T14；固定S、H01/H02、真实接管与原责任，P03/P04实际取消/替换。 |
 | Market、SYSTEM、原经济及模拟 | ST-46/47、ST-48-T14、ST-49-T02～04/T12～15、ST-50-T08/T15、ST-51-T07/T11～14/T17/T18；真实来源/影响/公开owner事务、固定时钟及模拟后序与历史槽。 |
-| [历史及打印][verify-history] | ST-47-T14/T16、ST-48-T13/T15、ST-49-T13/T14、ST-50-T02/T14、ST-51-T05/T12/T15/T16；原R07真实关键历史、普通详情缺失、查询写0、BT无打印等边界已落实，S08完整ST-52～59仍未编制。 |
+| [历史及打印][verify-history] | ST-47-T14/T16、ST-48-T13/T15、ST-49-T13/T14、ST-50-T02/T14、ST-51-T05/T12/T15/T16；原R07真实关键历史、普通详情缺失、查询写0、BT无打印等边界已落实，ST-52～59 已编制并正式迁移，见 [HISTORY](HISTORY.md)。 |
 
 原正式轮5条全部映射，其他联合场景仅S07适用部分；原69详细场景、52 NOTE、V/X、B/N不删减。
 

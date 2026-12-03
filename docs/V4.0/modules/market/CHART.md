@@ -1,6 +1,6 @@
 # Market / CHART — 行情图表
 
-> P02 正式迁移稿（M04 收口） · 保持 Human 已选定的精简优化版组织；待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
+> P02 正式迁移稿（M04 收口） · 保持 Human 已选定的精简优化版组织；独立审核 PASS_WITH_NOTES（见 [WORKFLOW](../../06-WORKFLOW.md#p02-review-closeout)），待 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
 
 <a id="functions"></a>
 ## 功能目录
@@ -392,7 +392,7 @@ sequenceDiagram
 <a id="verification"></a>
 ## 迁移与待验
 
-- 六个功能保留原24项验收，覆盖 [RW01 Market 验收][market-verification] 中图表及适用来源、存储、隔离场景。全量重构才迁移原69项验收其余责任，20项V、31项X、52项编号NOTE 不删；F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 及原工程待验仍开放。正式固定输入、价格/BNB 三用途、T-ACCEPT/发送H、Backtest 数据集、Shadow 观察在实际 owner 完整展开，非本文件独立验收范围。
+- 六个功能保留原24项验收，覆盖 [RW01 Market 验收][market-verification] 中图表及适用来源、存储、隔离场景。P02 已完成正式迁移，原69项详细场景的联合覆盖见 [DEVELOPMENT](../../04-DEVELOPMENT.md#cross-coverage)，20项V、31项X、52项编号NOTE 不删；F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02、B-03 及原工程待验仍开放。正式固定输入、价格/BNB 三用途、T-ACCEPT/发送H、Backtest 数据集、Shadow 观察在实际 owner 完整展开，非本文件独立验收范围。
 - 已认可的候选技术细化：合并 retry；pageRange/reasons/rootKey/fieldQuality、contentThrough/qualityRevision；GET/SSE demandId 与同范围游标；消费者视角的取消及 Last-Event-ID。M04 保留六个HTTP入口，未新增数据表；具体字段/错误语义仍待独立审核，分页引用寿命、来源能力、资源、真实事务并发/恢复待实测。
 - M04 已统一工作DTO、内容/质量修订及实际依赖链接；24项用例原行不变。联合覆盖、余留技术待验及正式目录导航见 [Market README](README.md#verification)。
 
