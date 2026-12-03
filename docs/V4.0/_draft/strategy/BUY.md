@@ -1,6 +1,6 @@
 # Strategy / BUY — 买入指标、信号及机会
 
-> S04-1/S04-2 部分临时编制稿 · ST-25～34 完成，ST-35～37 尚未编制；S04 未整体收口。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S04-1 父基线 d59e4111ee097c18f7f4ab4e035c9216720a7830；S04-2 父基线 512cf5da60ff733b5cf8abc12346beb91fccda24；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简 CHART 标准，继承 R04/R06/R07/R08/R09/R10、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)。Human 已认可 S04 前置核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；本批未新增 A/B 决议。仅静态设计自检，未开发、未独立审核或 Human 整体验收。
+> S04 临时编制收口稿 · ST-25～37 全部完成；静态编制自检 PASS_WITH_NOTES，未独立审核、Human 整体设计验收或正式迁移。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S04-1 父基线 d59e4111ee097c18f7f4ab4e035c9216720a7830；S04-2 父基线 512cf5da60ff733b5cf8abc12346beb91fccda24；S04-3 父基线 91ebb6ef02572e62b42b3c7f7b9f035b6e853b90；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简 CHART 标准，继承 R04/R06/R07/R08/R09/R10、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)。Human 已认可 S04 前置核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；本批未新增 A/B 决议。仅静态设计自检，未开发、未独立审核或 Human 整体验收。
 
 <a id="functions"></a>
 ## 功能目录
@@ -19,8 +19,11 @@
 | [ST-32 K线间隔](#st-32) | OpportunityRuleAlgorithm.evaluate，BAR_INTERVAL |
 | [ST-33 当前桶次数](#st-33) | OpportunityRuleAlgorithm.evaluate，CURRENT_BUCKET_MAX |
 | [ST-34 滚动时间次数](#st-34) | OpportunityRuleAlgorithm.evaluate，ROLLING_MAX |
+| [ST-35 最小价格间隔](#st-35) | OpportunityRuleAlgorithm.evaluate，MIN_PRICE_GAP |
+| [ST-36 附近数量](#st-36) | OpportunityRuleAlgorithm.evaluate，NEARBY_MAX |
+| [ST-37 完整买入判断](#st-37) | evaluateBuySlot（内部） |
 
-已完成 S04-1/2；[机会共用合同](#opportunity-contract) 定义统一原事实/输入及复核语义。后续 S04-3 为 ST-35～37 最小价差/附近数量/完整买入判断及整体收口，尚未编制，不预建空章节或假链接。
+全部13项功能已临时编制；[机会共用合同](#opportunity-contract) 定义统一原事实/输入及复核语义，完整正式轮、卖出算法、实际执行及模拟由后续相应批次主定义。
 
 <a id="common"></a>
 ### 组件功能共用约定
@@ -411,7 +414,7 @@ evaluateGroup(group, fixedActualResults):
 <a id="opportunity-contract"></a>
 ## 六项买入机会共用合同
 
-本批统一 OpportunityFacts、OpportunityInput/Result 及时间/次数事实消费；ST-35/36 的真实价格比较算法、ST-37 完整买入编排及联合验收留 S04-3。继承 [原机会设计][old-opportunities]、[固定V3 Strategy][v3-strategy]、[经济输入][economic-input] 与 [CONFIG 六机会](CONFIG.md#opportunity-config)。每类最多一项、平铺独立启用，全部启用项 AND；空启用集合仅表示无额外机会门槛（TRUE），所有共同保护保持。不得将未实现/未编制规则当作关闭或通过。此处为部分设计，不是允许运行只支持四项的程序。已配置但停用仍按原字段规则校验。
+统一 OpportunityFacts、OpportunityInput/Result、时间/次数及价格事实消费；[ST-35](#st-35)/[ST-36](#st-36) 定义真实价格比较，[ST-37](#st-37) 定义完整买入判断。继承 [原机会设计][old-opportunities]、[固定V3 Strategy][v3-strategy]、[经济输入][economic-input] 与 [CONFIG 六机会](CONFIG.md#opportunity-config)。每类最多一项、平铺独立启用，全部启用项 AND；空启用集合仅表示无额外机会门槛（TRUE），所有共同保护保持。不得将实际不支持或未可靠计算的启用规则当作关闭或通过。已配置但停用仍按原字段规则校验。
 
 <a id="opportunity-api"></a>
 ### 调用与数据对象
@@ -429,7 +432,7 @@ interface OpportunityRuleAlgorithm {
 | 对象 | 必须内容 |
 | --- | --- |
 | OpportunityDemand | scope/symbol、准确原动作及固定配置引用、所需事实种类、原 now/适用区间、必要本笔身份映射；实际启用项合并查询需求，不直接访问私表。此为原DecisionDemand的适用部分，不新设Portfolio公开入口。 |
-| OpportunitySetInput | {scope,symbol,fixedConfigRef,opportunities:OpportunityRule[],ownKey,now,clockBasis,facts:OpportunityFacts,referencePrice?:PriceEvidence}；初检随原RoundInput，复核绑定原可靠Candidate及当前真实依赖/映射。价格仅按实际启用价格规则及原交易要求提供，ST-35/36细化，非四时间规则前提。 |
+| OpportunitySetInput | {scope,symbol,fixedConfigRef,opportunities:OpportunityRule[],ownKey,now,clockBasis,facts:OpportunityFacts,referencePrice?:PriceEvidence}；初检随原RoundInput，复核绑定原可靠Candidate及当前真实依赖/映射。价格仅按实际启用价格规则及原交易要求提供，见 [共用价格参考](#price-reference)，非四时间规则前提。 |
 | OpportunityInput | 上述不可变共用输入及单条实际已启用OpportunityRule；可复用一次已核的实际集合视图、时间及必要公共派生量。不能任由组件自行读取更新后的事实。 |
 | OpportunityResult | {kind,triState,reasons[],actualBasis}；记录实际参数、now、适用事实修订/覆盖、原本笔映射、实际比较值及必要身份集合或可证聚合依据；缺值/缺覆盖明确原因，不猜结果。 |
 | OpportunitySetResult | {scope,symbol,ownKey,now,results:OpportunityResult[],triState,factRevision,actualBasis,reasons[]}；全部启用项 AND，任一可证FALSE→FALSE、全TRUE或空启用集合→TRUE、其余UNKNOWN。输出原实际证据，不修改原Candidate，不是接纳/发送许可；部分实现不可伪造全通过。 |
@@ -443,7 +446,7 @@ OpportunityFacts 为 Portfolio 的原经济/责任公开事实投影，由既有
 | coverage | 分实际依赖的覆盖、原范围及截止、可证完整性/未知/冲突、原来源/待交影响与必要修订；至少可区分最新首成交证据、指定历史区间首成交、有效未首成交集合、实际持仓/有效在途价格引用等。已证空集合与不可取分开。 |
 | firstFills | 实际 {logicalBuyId,firstFillAt,actualBasis} 按原身份去重；仅需实际启用范围，可包含可证最近firstFill的独立摘要或原等价有证聚合。首成交时间和覆盖真实可证。 |
 | pendingLogicalBuyIds | 有效未首成交原逻辑买入集合；包含实际已T-ACCEPT且未首成交、仍有新发送/可能到账等原责任的适用身份，不以交易所可见订单为唯一条件。不能因超时/查无/页面关闭猜无在途。无法证明首成交/原责任有效性时标相应UNKNOWN。 |
-| activeRefs | 按原逻辑买入提供 {logicalBuyId,remainingQty?,actualBuyVwap?,pendingQuote?,hasEffectivePending,firstFillAt?,actualBasis} 及各字段可信性；适用真实持仓或有效在途，部分成交仍保VWAP和未成交报价两类实际参考。多实际适用引用不丢弃，精确价/数量/来源证据由原owner提供。此处仅固定原字段契约，ST-35/36定义具体比较。 |
+| activeRefs | 按原逻辑买入提供 {logicalBuyId,remainingQty?,actualBuyVwap?,pendingQuote?,hasEffectivePending,firstFillAt?,actualBasis} 及各字段可信性；适用真实持仓或有效在途，部分成交仍保VWAP和未成交报价两类实际参考。多实际适用引用不丢弃，精确价/数量/来源证据由原owner提供。具体适用集合、真实VWAP及无损比较见 [共用价格参考](#price-reference)。 |
 | affectedReasons | 真实未知/受限原因及作用范围，含尚未应用的事实/经济影响；缺证的分量不能用空列表、0、false或最后正常投影当当前已知。 |
 
 所有对象/值只代表当时实际原scope/symbol 及固定证据，不为任一币种建立第二份资产、订单或成交账本。不同 REAL 周期、不同 Shadow、Backtest 子运行及不同symbol不混入；旧周期遗留/外部订单/公共账户影响仍按原共同保护核，不虚构为本周期 logicalBuy 或把它们漏作资金安全无影响。实际原买入来源必须可靠，外部事实不伪造 QSP Candidate/Request/firstFill。数据权威为 [Portfolio原事实][portfolio-data]、Trading原成交/请求及 [SYSTEM共同交接][coordination]；Strategy 不根据余额、打印或快照数倒推出历史。
@@ -487,12 +490,12 @@ firstFillAt 是准确原 logicalBuy 的**最早可证实际成交业务时点**�
 ### 共享读取、复核及持久化边界
 
 1. Strategy 正式轮从准确固定买入配置取实际启用机会需求，组合相关时间范围/字段；按既有 PortfolioDecisionInput.readRoundBasis 固定原 OpportunityFacts、必要事实/经济/影响修订及真实范围，和本轮实际时钟、原Market固定值及控制/应用一致。空机会不产生额外机会查询；不因此停止原必要事实归并、经济及保护。
-2. 门外按纯函数使用同一固定事实，生成逐项结果及实际比较依据；本笔初检仅逻辑身份，最多一个新买由S04-3/S07落实。不得在机会内查询最新DB、更新计数、预占、发单或重新触发正式评估。必要时间/集合只计算一次并共享；各实际规则参数及结果仍独立。
+2. 门外按纯函数使用同一固定事实，生成逐项结果及实际比较依据；本笔初检仅逻辑身份，最多一个新买由 [ST-37](#st-37) 与 S07 原统一正式轮落实。不得在机会内查询最新DB、更新计数、预占、发单或重新触发正式评估。必要时间/集合只计算一次并共享；各实际规则参数及结果仍独立。
 3. 正式轮最终在原必要资源保护下核实际scope、控制/应用/执行/事实/经济/影响修订及原真实截止；真实事实已发布待交而本地投影未消费时，不能使用旧正常投影放行。变更影响实际依赖则退出旧资格，按原合法新轮处理；不修改已固定历史证据。R07普通轮仅保必要状态/进度，Candidate轮保实际完整判断及必要机会依据；不为每次计数或冷却状态建立永久日志。
 4. Trading 原 T-ACCEPT、后续原真实发送或可靠模拟建单的适用边界，通过同一语义 recheckOpportunities 用原已固定配置、准确候选/本笔映射、当前实际原事实/合法时钟及适用报价复核；新事实/时间/报价变化时不得仅复用旧布尔值。必要完整依据在门外准备，最后核当前修订/时效及可证结果，遵守 [SYSTEM 全序][coordination]、[CONTROL 原订单边界](CONTROL.md#order-boundary)、[V3 Trading][v3-first-fill] 的短门/原身份。门内不得联网、长查询、分页或大计算；所需资源集合变化退出重取，P03落实实际事务/当前性与同原占用核查。机会复核不改原Candidate/固定请求量价、不延长时效、不取得新Claim或重发、不假设资金/容量已核。模拟复核只使用自身合法历史/实时处理钟及模拟事实，不取真实门/账户。
 5. 原事实/计数/首次成交统计由 Portfolio/Trading 可靠维护，使用可证等价查询/必要派生状态即可，不新增 Strategy 机会专表、独立冷却计时器、计数缓存权威或第二经济应用。原未知/提交恢复及旧原请求责任沿各 owner；GET、SSE、普通显示/打印不推进机会。结束及清理按所属周期原责任及留存规则，不能删去仍需证明真实资格/防重的事实。
 
-本批仅定义共用消费合同和四项时间次数计算；真实公开字段来源映射、交易所/费用/资金、原事实投影原子性、精确当前报价及价格规则、完整正式 Candidate 提交与模拟恢复由 S04-3/S07/P03/P04 对应阶段承接，不声称这些工程能力已实现。所有规则仍按 [R04][r04]/[R07][r07] 及固定V3 原算法，不新增 A/B 决议。
+本稿定义共用消费合同、全部六机会及完整买入判断；真实公开字段来源映射、交易所/费用/资金、原事实投影原子性、真实报价能力、完整正式 Candidate 提交与模拟恢复由 S07/P03/P04 对应阶段承接，不声称这些工程能力已实现。所有规则仍按 [R04][r04]/[R07][r07] 及固定V3 原算法，不新增 A/B 决议。
 
 ---
 
@@ -637,30 +640,241 @@ else: UNKNOWN
 
 ---
 
-<a id="verification"></a>
-## S04-1/2 批次自检与未完成范围
+<a id="st-35"></a>
+## ST-35 最小价格间隔（MIN_PRICE_GAP）
 
-本稿完成 ST-25～34 十项功能（0个新增HTTP）；S04-1 原五个算法章节及27项验收逐字保留，S04-2 新增两层组合、统一OpportunityFacts及四项时间次数机会。两原指标/信号接口八方法语义保持，新增原OpportunityRuleAlgorithm.evaluate语义及内部组合入口；复用原StrategyEvaluationApi.recheckOpportunities公开能力，不新建服务。配置/固定快照/控制/Market/原owner事实及原精度均保持。C类细化：沿原真实活动节点三态组合/完整依据、按需共享原事实及覆盖、真实首成交/时间网格、原本笔去重及当前事实复核；无独立机会计数器/计时任务/状态表。未新增 A/B 阻断，不提前编制 ST-35～37，不是 S04 整体收口。
+**OpportunityRuleAlgorithm.evaluate** — 对本次拟买参考与所有适用他笔真实买入参考分别核最小绝对价差；复用 [OpportunityFacts](#opportunity-facts)、[本笔映射](#opportunity-own-key) 及 [复核边界](#opportunity-recheck)。不按价格方向、利润率、成本均价或成交次数替代。
+
+### 输入 / 输出
+
+| 字段 | 合同 |
+| --- | --- |
+| params | gap:Decimal>0；单位USDT/当前基础资产。保原数值，不跨币种自动换算、不套百分比或tick整数倍限制。 |
+| referencePrice | 本次实际合法拟买参考p>0，PriceEvidence含scope/symbol适用性、原实际值、用途/时间/内容/质量/政策修订及有效性。REAL为有证best ask，Shadow/BT为此前合法已知且适用的已完成1s提交参考。 |
+| facts.activeRefs | 准确原 logicalBuy 的实际余量、真实买入VWAP及有效未成交报价（按实际适用）、各原依据及覆盖/影响修订；排除仅有证同一ownKey。缺少必需身份、量、价、覆盖/原修订或实际时效不能伪造通过。 |
+| 结果 | OpportunityResult，实际p/gap、每一适用参考的原身份、类型、精确价格/差值或缺证原因、原比较结果及必要覆盖。可以共享原事实/精确差值而不合并不同逻辑买入。 |
+
+<a id="price-reference"></a>
+### 两个价格机会共用参考及精确比较
+
+p 的唯一原来源为 [MK-19 REAL 执行报价](../market/PRICE.md#mk-19) 或 [MK-18 模拟参考](../market/PRICE.md#mk-18)。与本轮实际固定输入及可知边界一致，复核时取该原动作合法当前依据；不能用最新图表close、无真实成交的承接价、未结束目标秒、未来值、其他币种或由订单成交均价反推当前ask。报价独立时效/接缝政策尚未工程核证，不擅设3s、5s或正式间隔作为盘口TTL。价格规则未启用不额外准备其特有VWAP/附近事实；真实买入自身仍须有合法执行参考。不能因无其他持仓而把无证p判作合法价格机会。
+
+| 原逻辑买入实际状态 | 应使用的参考集合（按原事实证明） |
+| --- | --- |
+| 仍有真实剩余持仓 | 原logicalBuy实际买入VWAP；包含实际受管尾量，不以可立即卖出、未锁定或free数量替代实际持仓。 |
+| 仍有有效未成交买入部分/可能继续原合法责任 | 各实际适用原固定未成交部分报价；包括已可靠接纳且仍承担相应未清责任的原请求，不要求交易所已显示订单。不是当前ask，也不是预计可能重挂的价格。 |
+| 部分成交且仍有实际持仓及有效未成交部分 | VWAP与全部适用在途报价均须保留，两个不同价格不是两个logicalBuy。 |
+| 已无剩余持仓但买单仍有效在途 | 不丢该原责任及报价；已无持仓的VWAP不凭历史成本虚构为现持仓参考。 |
+| 已证无持仓且无适用有效买入在途 | 不纳入价格参考；仅因已有历史firstFill、费用待核或原记录存在不造价格参考。实际其他未清经济/订单保护仍由原owner负责。 |
+| 余量、有效性、归属、价格、可能到账或完整性未证 | 依影响范围保必要UNKNOWN；不能按显示零、终态字样、查无或取消请求已提交判定无参考。可独立证明不满足者按共用规则返回FALSE并保缺证原因。 |
+
+真实VWAP=Σ(price_i×qty_i)/Σqty_i；仅原logicalBuy已证实际买入Fill，按原复合身份/实际可靠更正去重，使用成交毛基础资产数量及真实成交价，分母>0。不是经济成本除剩余净数量、预算B/净收到量、含手续费成本均价、卖出价、订单申报价、首次成交价或按Fill条数求平均。部分卖出不改原买入VWAP；后来实际买入Fill或可靠更正可改变当前VWAP，不能回改旧正式轮或从交易所累计值捏造Fill。实际原事实与归属由Portfolio/Trading证明；Strategy只消费公开的真实无损价及必要精确依据，不自行建Fill仓库或重算经济。activeRefs中适用的pendingQuote可由实际原请求引用集合承载；多个适用报价不能为了节省字段只取最新/最近/任选一个。
+
+对原有限十进制p、gap/radius、实际参考v使用无损精确比较。VWAP若非有限小数，原精确比值或可证明等价的分子/分母依据必须可用：v=A/Q（Q>0）时比较 abs(p×Q−A) 与 gap×Q 或 radius×Q；有限报价直接比较abs(p−v)。沿 [共同数据语义][data]、原经济ExactRatio及 [精度](#precision)，不以显示舍入或近似VWAP改变边界；decimal-r01继续用于原适用指标/经济投影，不将其误用成截断真实价格参考的规则。保原实际值/比值及适用投影依据；无证精确比较或实际资源/表示不足则限制依赖，不降精度放行。此为原无损算法的C类实现细化，不增另一经济精度模型或配置项。
+
+<a id="price-opportunity-algorithm"></a>
+### 最小间隔计算
+
+```text
+verify exact scope/symbol, fixed config, ownKey and legal proposed p
+refs = applicable actual reference prices of OTHER logical buys
+for each proven applicable v in refs:
+    delta = exact absolute difference(p, v)
+    if delta < gap: proven violation
+if proven violation: FALSE with actual basis and remaining uncertainty
+else if required references / coverage / identity / p unproven: UNKNOWN
+else TRUE
+```
+
+gap等于边界通过（≥），高于/低于原价均按绝对差判断。已证明无他笔适用参考且p合法时全称条件成立；缺证不等于空。例：p=122，某他笔VWAP105、有效余单报价120、gap10，两差分别17及2，后者不足，最终FALSE。不能只比较离得最远/最近的已知一价而忽略未知适用报价；若有证一价已违反则无须猜其他价即可得FALSE。复核同一原已接纳本笔排除自己的原请求报价，不排除同价他笔。价格事实/差值可与ST-36共用，规则参数及判定独立。
+
+### 处理及数据
+
+沿 [机会复核](#opportunity-recheck) 使用同轮不可变事实，实际原价格参考、有效性/余量、事实修订及本笔映射在对应接纳/执行边界重核；已固定原请求的价格/数量不因新行情偷偷修改，Trading的原定价和最终当前性在P03主定义。Strategy不做订单tick/step对齐、VWAP原事实写入、撤单或预占；原适用p语义不改成固定订单成本或新增第二个价格保护门槛。实际市场能力、费用/来源闭包、报价时效及真实逐Fill覆盖仍待工程核证。无独立价格间隔历史或指标表。
+
+### 验收
+
+| 用例（原覆盖） | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| ST-35-T01 · V-03 / X-06 | p122、同笔VWAP105/在途120，gap10；独立相差10、低于参考10 | 17与2分别检查，FALSE；绝对差等于10通过，双向同规则，不仅看VWAP。 |
+| ST-35-T02 · V-03/06 / X-06 | 原真实买入价100数量2、110数量1；后续卖出、扣费、后来买入Fill | VWAP310/3，卖出及费不改；后来买入按真实原Fill更新；不使用经济成本或净余量作分母。 |
+| ST-35-T03 · V-03 / X-06 | VWAP1/3型非有限价、临界gap与精确比值比较；显示值恰相等但实际差不足 | 无损交叉比较得真实边界，不经double/显示舍入或任意tick量化；精确依据缺证限制。 |
+| ST-35-T04 · V-03/05 / X-06 | 实际余量尾量、部分成交、零余量仍在途、已无持仓及无在途、多个实际报价 | 只按适用真实集合，两类参考分别核；零余量不丢在途，已证无适用参考才空，不忽略实际责任。 |
+| ST-35-T05 · V-03/05 / X-06 | 初检/接纳后本笔同价、他笔同价、映射未知、未知余单报价/覆盖；已证违例 | 有证同一ownKey排自身不排他笔；未知不能TRUE，确证违例FALSE；不猜未发、未成交或解除预占。 |
+| ST-35-T06 · V-02/03/20 / X-06/26 | REAL ask缺证/到期、图表close、模拟此前合法1s与未来目标/零成交承接 | 只合法真实用途参考；价格规则UNKNOWN不替代其他保护；不读未来、不套未经证盘口阈值。 |
+| ST-35-T07 · V-03/05 / X-03/06 | 原事实更正/余量/报价/方向在计算和接纳间变化；跨scope、关闭规则 | 原当前性重核，旧候选不因新价复活或改量价；关闭不新增该门槛，其他保护及原事实继续。 |
+
+---
+
+<a id="st-36"></a>
+## ST-36 附近数量（NEARBY_MAX）
+
+**OpportunityRuleAlgorithm.evaluate** — 使用与ST-35相同的真实适用参考及原本笔身份，按逻辑买入笔数限制附近数量，不按份额、原订单张数、成交数或价格引用数计算。
+
+| 输入 / 输出 | 合同 |
+| --- | --- |
+| params | radius:Decimal≥0（USDT/当前基础资产），max:IntegerText≥1。0合法，不改成最小tick或相对百分比。 |
+| facts / p | [共用参考](#price-reference)，本笔准确ownKey、真实持仓/有效在途的他笔参考全集及各原事实/覆盖、实际拟买合法价格。 |
+| 结果 | OpportunityResult，实际p/radius/max、每逻辑身份的适用参考/必要依据、附近去重集合/有证等价基数、本笔身份及缺证范围。 |
+
+```text
+verify exact scope/symbol, ownKey and legal proposed p
+Near = set of OTHER logicalBuyIds with at least one
+       proven applicable ref v satisfying abs(p - v) <= radius
+A = distinct union(Near, Own)
+if proven count(A) > max: FALSE
+else if necessary references / coverage / identity / p unproven: UNKNOWN
+else TRUE
+```
+
+任一实际适用价在半径内则该 logicalBuy 计入一次，边界等于radius包含；半径0时相同精确价格才属于附近。两种参考同时在内仍只算一；一笔已证在内不因其另一未知参考重复增加一笔；不得因此掩盖仍影响其他规则或原身份全集的缺证。本笔始终恰计1，max=1即在此范围内不能另有其他适用逻辑买入。未知参考可能改变归类/基数且尚未证实结论时UNKNOWN；若依完整有证不同身份的下界已超上限则FALSE，保相关未知原因。不得使用截断列表、可卖量、图表标记或固定槽数代替计数。已证完整空他笔集合且p合法时count=1。
+
+轻量实现：同一固定事实遍历可共享ST-35/36精确差值和各logicalBuy引用；ST-35对每个适用价全称比较，ST-36对同一logicalBuy任一价命中后去重，不能将两项合并成同一布尔值。复用原真实价格事实和 [OpportunitySetResult](#opportunity-api)，不新增价格区间数据库、网格买入组、永久附近计数或自动移位/补单。原参数与机会的独立启用保持；真实价格/身份/事实变化沿原复核，不改变已生效订单。
+
+### 验收
+
+| 用例（原覆盖） | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| ST-36-T01 · V-03 / X-06 | p122，radius20，同一logicalBuy的VWAP105及在途120，max1/2 | 两参考均附近但他笔计1，加本笔2，FALSE/TRUE；不按两个引用计3。 |
+| ST-36-T02 · V-03 / X-06 | p100，v90/110/89.999/110.001，radius10；radius0与精确同价 | 等于半径包含，超出排除；0仅精确同价，不显示舍入或隐含最小半径。 |
+| ST-36-T03 · V-03/05 / X-06 | 已接纳本笔与他笔同价；两个独立logicalBuy同时间同价、多share/报价 | 本笔恰1、他笔身份分别计，不能按价格/时间合并或把本笔算2；映射未知不猜。 |
+| ST-36-T04 · V-03/06 / X-06 | 余量/报价适用性变化、已卖空仍在途、真正无适用参考、已知在内另价未知 | 保真实在途；已知一笔只计一；缺证若影响必要集合/判定则UNKNOWN，不伪造空。 |
+| ST-36-T05 · V-03/04/05 / X-06 | 部分覆盖、可证不同身份下界超max、精确等于max、资源不足 | 有证超限FALSE；完整等于max通过；不足覆盖且无确证结论UNKNOWN，不缩参数或漏笔。 |
+| ST-36-T06 · V-03/05/20 / X-03/06/26 | 与ST-35共用同一事实，单开/双开、其中一项FALSE，复核新报价/Fill | 独立比较及AND，不额外读无关事实，不以附近通过代间隔通过；原状态及候选不改。 |
+
+---
+
+<a id="st-37"></a>
+## ST-37 完整买入判断（BUY_SLOT）
+
+**evaluateBuySlot** — Strategy 统一正式轮内的唯一新逻辑买入判断对象，复用 ST-25～36。输出 Decision 及至多一个拟提交的新买 Candidate 内容；组件自身不执行数据库事务、接纳、预占或发单。不增加REST/SSE、手动买入或独立策略轮入口。整体正式编排与真实事务唯一由 [原 EvaluationApi][evaluation-api]、后续S07承接，P03/P04落实原执行及模拟。
+
+### 输入 / 输出
+
+| 对象 | 实际合同 |
+| --- | --- |
+| BuySlotInput | 复用原 RoundInput 的 BUY_SLOT 实际子集：CalculationContext、原roundKey/expectedSubjects及当前买入固定配置、实际启用叶/组合输入及前态、OpportunitySetInput、RoundEconomicBasis（轮初资金、适用原预算B、容量、事实/经济/影响修订）、原适用控制/生命周期/恢复及共同保护依据。真实scope/symbol一致；BT使用原固定配置，无REAL开关/账户。 |
+| BUY_SLOT Decision | 原 Decision={subject:BUY_SLOT,snapshotOrFixedRef,outcome:BUY/HOLD/SKIP/UNKNOWN,actual signal/group/opportunity/protection data,reasons[],nextState?}；BUY只表示本轮拟候选，HOLD为可证条件未满足，SKIP为原合法控制/准入跳过，UNKNOWN为必要依据不明等；共同完整轮对象及最终错误/失败分支由S07主定义。保所有实际原因，不用单一状态掩盖缺证。 |
+| 拟提交 Candidate | 原CandidateView适用字段：scope/symbol、稳定candidateId、roundKey、subject:BUY_SLOT、kind:BUY、实际固定配置/版本、适用原名义B及轮初资金/容量/事实basis、原合法参考与必要量价依据、完整判断引用、控制/应用/执行/事实/经济/行情修订及原时效。只有完整可靠轮提交后可读作Candidate；尚未接纳无实际订单/预占/logicalBuy成立。 |
+| 下一状态 | 原必要计算状态及合法推进依据，沿 [连续状态](#state-contract)。不因无买Candidate而丢本应可靠推进的合法状态，不将普通完整判断强制持久化。 |
+
+RoundEconomicBasis 使用既有 [经济公开输入][economic-input]，不另建买入资金表或Strategy私有账本。Strategy仅核原业务保护、实际已证输入及其当前性，不计算账户/费用账本、最终交易所量价或直接查询Trading/Account私表。具体B及容量/风险/原事实/费用、filters、真实来源的公开字段和实际owner事务由P03定版；模拟条件由P04。上述为已有DTO的适用投影和内部结果组织，不强制新公开类型/类数。
+
+<a id="buy-protections"></a>
+### 三个条件域及共同保护
+
+```text
+BuyCondition = SignalGroupResult
+               AND enabled OpportunitySetResult
+               AND CommonProtection
+```
+
+使用实际固定合法树的三态组结果，不要求所有叶都TRUE（OR或WEIGHTED可能合法TRUE且其他叶UNKNOWN）。真实未知原因仍记录，不能借该组TRUE放宽独立必要保护。六机会逐项独立，全部启用项AND；空集合TRUE只表示无附加机会门槛。已关闭/未配置项不参与，不额外读取其特有事实；原参数/结构校验仍保持。不把组合/机会/共同保护计入信号树层数或权重。只有三个域均可证TRUE且原完整性满足才拟BUY Candidate；确证FALSE/禁止无新候选、必要UNKNOWN不放行，不将未知当正常未触发或整体假就绪。合法独立判断可继续，不能因为买入缺证而停止无关旧仓退出、止损、人工或真实事实处理。
+
+| CommonProtection 实际依赖 | BUY_SLOT 应核内容 / 后续 owner |
+| --- | --- |
+| 生命周期、控制与固定依据 | 准确已START有效运行及正式轮资格、适用 RUNNING、买入方向、恢复门、实际控制/应用/执行代次、原固定合法配置/算法及有效轮；BT仅自身固定运行与历史资格，不伪造买卖开关。PAUSED无新正式轮，RUN关买仍合法观察及必要状态，不能产生新买Candidate。 |
+| 轮初资金及原预算B | 可信轮初可周转本金覆盖足额正B；本轮后来的回款不可增加本轮资格。资本分类、原预占并集、未清负担、资金来源及实际公共余额独立核，不能用Account free、利润、浮盈、预计回款、BNB或待分类毛款补本金。B与目标容量独立，不要求本金覆盖B×目标容量，不因不足缩B。 |
+| 原逻辑容量与独立保护 | 原实际未清logicalBuy责任/尾量/未知等可信占用、目标及实际准入，拟新买须有一项新容量；Candidate不占，T-ACCEPT才唯一可靠建立。降低目标不撤旧单，不以目标上限拒真实迟到事实；已接纳本笔不重新申请一格。保原NAV风险/适用客观限制，不恢复已删除每日次数/金额、日已实现亏损或总浮亏四项隐藏准入门槛。 |
+| 行情及执行参考 | [正式位置](#input-position) 和实际合法固定输入；真实买入须有适用合法best ask，模拟此前合法已知1s参考；无关图表/买入组件质量不变成全局禁令。必要交易对/价格/时间有效性按Market原合同，盘口独立政策未证不得假设可用。 |
+| 事实、账户、费用及交易规则 | 实际适用原账户/环境/来源与公共/运行资金、订单/事实待交、遗留/外单影响、费用及支付能力、交易对/filters/反向单/STP和原执行限制；Strategy仅依据原公开权威/可信basis核其实际需要部分，Trading独立最终复核，缺必要证据不放行。模拟使用本运行固定规则/费率及独立资产，不取真实Account或公共BNB。 |
+
+费用及资金继承 [V3 订单经济][v3-economics] 与 R10：普通买费扣收到的基础资产，或实际公共BNB付费；不另设日常额外USDT买费预占或用普通手续费缩B，不自动补BNB；BNB不足本身不一概拒绝有证普通路径，真实适用收费情景/有限上界、支付能力及模型外实际费用保护由P03。模型外费项照实保存及限制受影响动作，不猜零费、不改B、不丢真实Fill。模拟买费扣基础资产、卖费扣USDT，原固定费率/模型，不使用真实或虚拟BNB。资格不是一个持久全局READY；实际公共限制按真实依赖传播，各运行隔离。
+
+<a id="buy-flow"></a>
+### 正式编排中的调用顺序
+
+1. 核原运行、计划及轮身份，沿 [CONTROL](CONTROL.md#evaluation-plan) 与 [正式轮][evaluation]，先处理合法旧事实及必要经济前序（模拟先合法旧订单观察/已证经济）。准确固定全部原应评估旧份额与唯一BUY_SLOT、各旧份额自身卖出依据、当前买入固定依据、同轮Market实际内容/可知截止、可信前态、轮初可周转本金/原预算及必要经济/控制修订。BUY_SLOT不能自行重新开始一轮或取后来的最新配置/资金。
+2. 门外先处理旧份额判断，再处理唯一BUY_SLOT。按实际启用组件收集并固定需求、合法计算 ST-25～29、ST-30根组及ST-31～36机会，复用必要事实和计算，保实际缺证及完整必要判断依据。无关行情不足不连带禁止可信旧仓退出；不能为了短路、减少日志或已有卖出候选省去应评估对象或伪造未计算结果。
+3. 只使用轮初可信资金（不消费轮中新回款，不将本轮新买份额加入旧仓退出对象）。核上述共同保护并按原合取输出Decision；只有条件完整可证才为该BUY_SLOT准备最多一项稳定原Candidate内容及本笔身份。不为每个TRUE信号/子组/机会分别造候选或预占，不要求先FALSE后TRUE，不按显示评分择机。
+4. 统一正式轮收齐准确 expectedSubjects（无缺、多、重）、所有真实决定及实际必要下一状态，在 [SYSTEM 全序][coordination] 及原共同短门内最终核原键、实际计划/控制/执行/应用、事实/经济/影响、Market当前性/到期及实际前态修订；锁外大计算/读取，必要依赖变化不沿旧资格提交。实际需要且有证独立范围可继续，不能用买入判断替代整轮原子集合。S07定义具体提交/失败/未知及原轮恢复。
+5. R07必要计算状态、H/止损等实际变化（其他批定义）、关键行为、可信进度/原轮防重及实际候选同一次可靠原子提交；凡实际产生任一Candidate的轮保完整判断及实际必要依据，包括BUY_SLOT真实无动作/缺证原因。普通轮不恢复普通全量/最新完整副本，必要状态/原轮证据仍可靠。未证COMMIT/ACK不发布候选/状态，沿原操作排他、新READ COMMITTED、实际迟到封闭核原结果；不重做成功轮、不换键。
+6. 仅可靠成功后发布原Candidate供Trading准确读取；实际原candidateId/roundKey/subject固定，不由Strategy复制消费/成交状态。S08显示及历史只读可靠结果，不由前端状态驱动正式轮。REAL/Shadow最迟下一计划评估点前有效，漏轮不延长；关闭对应方向/暂停/应用/相关事实保护可提前失效，重启不复活。BT按固定历史钟/检查点，不套墙钟TTL；恢复仅新合法推进，旧已生效原单责任保持。
+
+<a id="buy-acceptance-boundary"></a>
+### Candidate 到真实订单的边界
+
+| 边界 | 已确认责任 |
+| --- | --- |
+| 正式轮可靠 Candidate | Strategy建议，尚未占本金、容量或形成真实原请求；同(scope,candidateId)及(round,subject)唯一，实际完整依据不可变。 |
+| 原 T-ACCEPT | Trading核准确候选/控制/配置/时效/原当前性，复用 [recheckOpportunities](#opportunity-recheck) 和原 recheckStrategyBasis 语义，核当前真实资金/容量/事实/行情/费用及实际交易规则；原意图/请求、原预算与预占、唯一logicalBuy及回执同一可靠事务。不得只相信旧布尔值。 |
+| 定价/数量 | REAL原AUTO_BUY为LIMIT IOC，当前合法ask作上界，价格按tick向下、数量按原B向下step对齐；模拟使用此前合法已知参考及原固定规则。实际P03/P04核合法全额预算、价格/数量/filters等，不能因资金不足自动缩B、追价或补挂，Strategy不新增另一套计算/订单权限。 |
+| 原接纳后至发送 H | 固定原请求量价、快照、预占及原责任；必要当前性及机会按原适用边界复核，原本笔有证映射使本笔计一次，不重复扣原占用/申请容量。不得凭控制重开或新候选复活原失效请求；证据不齐查原身份。Claim/Permit原唯一性及最后执行保护由Trading/P03。 |
+| 已越发送 H、实际订单/Fill | 保原真实责任，信号/机会变化不倒推未发送、不自动撤改/重发、不按旧预期拒收实际事实。IOC零或部分成交的未用责任仅在有证收口后释放，不将未成交余额自动补买。 |
+| 模拟可靠建单/旧观察 | 按固定历史/实际合法处理时钟及原共同模拟合同，原LIMIT IOC目标唯一、真实合法后续观察及原限价模型；不读未来目标、不生成真实Claim/Permit/H或私有账户操作。P04落实。 |
+
+原 [V3 Trading][v3-trading]、[V3 经济][v3-economics]、[SIMULATION][v3-simulation]、R03/R10及 [CONTROL 原订单](CONTROL.md#order-boundary) 共同适用。只有实际原owner通过共同资源全序和必要当前性才能允许接纳/发送/建单；复核原时效不延长、固定量价不重写，失败按原尝试收口/待核。不得以更新后的机会或新身份重复发送原未知请求。后续合法新轮可重新判断，不为失败候选设计自动重试平台。
+
+### 数据、页面与异常
+
+复用 [strategy_candidate][candidate-table]、[strategy_calc_state][calc-state]、[strategy_key_round][key-round]、[strategy_runtime][runtime] 及原关键事件/事务，不增buy_decision、opportunity_history、重复候选消费状态或预占表；实际计算状态和原可靠证据沿R07。一个正式轮一个BUY_SLOT原唯一约束，候选非订单、非成交、非容量预占。Candidate未成订单也保原完整关键轮。原待核/迟到事实、经济/控制保护按owner，清理不删除尚需原证据。UI仅在原合法状态/历史/打印显示实际信号、机会、受限原因和可靠候选，不能把TRUE/BUY直接标成买入成交；真实订单/Fill/收益从其原owner查询，GET/SSE不计算、写或授交易许可。P03真实执行及S07正式原子性仍待工程证据。
+
+### 验收
+
+| 用例（原覆盖） | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| ST-37-T01 · V-03/04 / X-01/06 | 根组OR/WEIGHTED真、独立UNKNOWN叶；六机会全真/任假/必要未知/全关，共同保护真/假/未知 | 仅三个域均可证TRUE才拟BUY；合法组真不要求每叶真，未知不绕共同保护；空机会不解除保护。 |
+| ST-37-T02 · V-04/05 / X-01/03 | 两旧EXIT各自快照+BUY_SLOT，轮初1000、轮中回款500，B1200/B1000，多个TRUE信号 | 先旧后新，B1200不因新增回款通过，B1000仍核其他保护；最多1新买，本轮新仓不在旧对象内。 |
+| ST-37-T03 · V-03/05/06 / X-03/06 | 可周转本金不足但余额/盈利/BNB充足、目标容量满/降低、真实迟到责任3/2、已接纳本笔 | 不借利润/缩B/复投、不新占满容量；真实责任照存，已接纳不重复占位；原独立安全保护继续。 |
+| ST-37-T04 · V-02/03/20 / X-06/26 | REAL合法ask、缺证盘口、模拟合法1s/未来秒，BNB不足普通收费可证/费不明/模型外 | 按真实用途参考及原费保护，不套成交价阈值，不猜费或缩B；模拟固定费及独立状态，真实来源未证受限。 |
+| ST-37-T05 · V-09/10/15/18 | RUN双关/关买、PAUSED、重启恢复门、无关买入UNKNOWN、同币种其他用途/旧周期 | 无新买但适用合法观察/原事实继续，暂停不新轮；独立可信卖出/止损/人工不连带阻断，准确scope隔离。 |
+| ST-37-T06 · V-04/05 / X-01/03 | expectedSubjects缺/多/重、原控制/配置/经济/影响/行情修订变化、计算晚到 | 统一最终当前性核，原完整原子集合、不沿旧资格放行；不在门内大计算或省略对象。 |
+| ST-37-T07 · V-04/19 / X-01/08/22 | 普通无动作/UNKNOWN、任一EXIT Candidate而BUY不满足、新BUY过期/拒绝或未下单 | 普通必要状态及进度可靠、无完整普通副本；有Candidate轮保全部真实判断，未成单不丢原依据、不抑制合法候选减记录。 |
+| ST-37-T08 · V-04/05/19 / X-01/03/08 | 完成态/关键轮/Candidate/进度逐写点故障、COMMIT ACK丢、同键并发、暂停应用重启后迟到 | 全成或全无、未证不发布/供后轮；查原排他新RC及实际封口，成功原轮不重做、不凭最大轮号认全部成功。 |
+| ST-37-T09 · V-03/05/06 / X-03/06 | 原Candidate→T-ACCEPT并发、原本笔映射、事实待交/资金/报价变化，原接纳结果未知 | 复核原固定配置、同一机会语义/真实当前性，唯一原请求/预占；本笔不重复；未知原身份核、不换键、不改固定量价。 |
+| ST-37-T10 · V-04/05/12/15 / X-03/11 | REAL/Shadow下一计划点、漏轮、关闭再开、全重启；BT历史点，原请求已越H | 旧资格不延长/复活，BT不跳历史、不套墙钟；H后保原责任，不自动撤改、补发或重领。 |
+| ST-37-T11 · V-05/06/12 / X-03/06 | B1000、合法IOC仅成交200或零成交，未清费用/余单、模拟目标秒未到或缺失 | 原固定B/量价及原请求；只有证释放未用，不追价补800、不换目标秒、不将预期当成交。 |
+| ST-37-T12 · V-18/19 | GET/SSE/打印重挂、显示TRUE/BUY、旧scope及读取失败 | 业务写/计算/发单0；只显示真实原状态/候选，订单成交经济由owner，旧窗口不操作新周期。 |
+
+---
+
+<a id="verification"></a>
+## S04 整体编制收口与自检
+
+13/13功能 ST-25～37 已完成（0个新增HTTP）。S04-1/2 十个功能章节及原53项验收行逐字保留；本批只更新必要目录/共用机会合同交叉引用/完成状态及验收映射，并新增ST-35～37。原指标/信号两接口八方法、机会纯函数及原公开 recheckOpportunities 语义完整，组合与BUY_SLOT采用普通内部调用；不新增算法REST、服务、独立事实/机会/组合表、计数器、网格状态机、全量普通历史或新交易模式。已确认五组件名称/版本、两层组合/六机会及R03固定控制、S02/S03 A-01全部保持。C类细化：价格引用集合、无损VWAP差值比较、同一原身份去重及BUY_SLOT实际输入输出/统一提交边界；不改变原公式/适用范围、资金及交易保护。无新增A/B阻断。本轮结论 PASS_WITH_NOTES，仅S04临时编制整体收口，非Codex审核、Human整体正式验收或工程通过。
+
+<a id="coverage-map"></a>
+### 原详细验收完整映射
 
 | 原 RW01 verify-strategy-signals 实际详细场景 | 本稿落实与后续责任 |
 | --- | --- |
-| 第1项 V-02 / X-07/10：完成/形成/种子/重复/缺根/版本 | ST-25-T01～08、ST-26-T01～05，可信状态/原子提交由S07联合验证。 |
+| 第1项 V-02 / X-07/10：完成/形成/种子/重复/缺根/版本 | ST-25-T01～08、ST-26-T01～05；可信状态/原子提交由S07联合验证。 |
 | 第2项 V-02 / X-07：旧S01/S03/S08三信号边界 | ST-27-T01～05、ST-28-T01～04、ST-29-T01～05，准确新编号映射。 |
-| 第3项 V-02/04：N/k、位置、状态隔离/复用、迟到 | 共用输入/复用/状态、ST-25-T04～08、ST-26-T03～05、ST-27-T03/T05、ST-28-T02、ST-29-T03/T05、ST-30-T06；S07最终复核保持。 |
-| 第4项 V-03 / X-06：AND/OR/WEIGHTED、未知权重及层数 | ST-30-T01～07，原CONFIG结构校验及实际组合均承接；机会/共同保护及完整BUY_SLOT仍由ST-37收口。 |
-| 第5项 V-01/02/04：无损配置、版本、第三层/权重、纯计算与状态保存故障 | ST-25-T06～08、ST-26-T05、ST-27-T02/T05、ST-29-T02/T04/T05、ST-30-T04/T05/T07及共用合同；S07真实原子提交继续。 |
+| 第3项 V-02/04：N/k、位置、状态隔离/复用、迟到 | 共用输入/复用/状态、ST-25-T04～08、ST-26-T03～05、ST-27-T03/T05、ST-28-T02、ST-29-T03/T05、ST-30-T06、ST-37-T06/T08；S07最终复核保持。 |
+| 第4项 V-03 / X-06：AND/OR/WEIGHTED、未知权重及层数 | ST-30-T01～07、ST-37-T01；原CONFIG结构校验及机会/共同保护不被OR绕过。 |
+| 第5项 V-01/02/04：无损配置、版本、第三层/权重、纯计算与状态保存故障 | ST-25-T06～08、ST-26-T05、ST-27-T02/T05、ST-29-T02/T04/T05、ST-30-T04/T05/T07、ST-37-T08/T12；S07真实原子提交继续。 |
 
 | 原 RW01 verify-strategy-opportunity 实际详细场景 | 本稿落实与后续责任 |
 | --- | --- |
-| 第1项 V-03 / X-06：首成交/冷却/partial/他pending/跨桶 | ST-31-T01～05、ST-32-T01～04；真实业务时钟、冷却关闭不造隐藏门槛。 |
-| 第2项 V-03 / X-06：当前桶/滚动/真实VWAP/在途/附近及本笔 | ST-33-T01～05、ST-34-T01～05及共用原事实/ownKey；实际价格间隔/附近算法及其验收待ST-35/36，原价例105/120/122与U10及同logicalBuy附近去重不丢。 |
-| 第3项 V-03/05 / X-06：公开真实事实、映射、部分成交、覆盖缺证及执行复核 | [机会事实](#opportunity-facts)、[本笔身份](#opportunity-own-key)、[复核边界](#opportunity-recheck)，ST-31-T02/T03、ST-33-T02/T03/T05、ST-34-T03/T05；ST-35～37继续落实真实价/完整保护，P03/P04实际纵向链及S07事务待验。 |
+| 第1项 V-03 / X-06：首成交/冷却/partial/他pending/跨桶 | ST-31-T01～05、ST-32-T01～04；真实业务时钟及冷却关闭不造隐藏门槛。 |
+| 第2项 V-03 / X-06：当前桶/滚动/真实VWAP/在途/附近及本笔 | ST-33-T01～05、ST-34-T01～05、ST-35-T01～05、ST-36-T01～05及共用原事实/ownKey；原价例105/120/122与gap10、同logicalBuy附近去重完整承接。 |
+| 第3项 V-03/05 / X-06：公开真实事实、映射、部分成交、覆盖缺证及执行复核 | [机会事实](#opportunity-facts)、[本笔身份](#opportunity-own-key)、[复核边界](#opportunity-recheck)，ST-31-T02/T03、ST-33-T02/T03/T05、ST-34-T03/T05、ST-35-T02/T04～07、ST-36-T03～06、ST-37-T03/T09；P03/P04真实纵向链、S07事务待验。 |
 
-[原信号验收][verify-signals] 5条均已映射；[原六机会验收][verify-opportunity] 3条中时间次数及共用部分已落实，价格和完整判断未收口。原正式轮5条适用场景仍由ST-37/S07、P03/P04继续承接。所有功能用例 NOT_EXECUTED，静态算例/结构自检不证明实际Java、PG、来源、锁/原事务或经济纵向链。
+| 原 RW01 verify-strategy-round 实际详细场景 | BUY 适用覆盖；S07保完整轮验收 |
+| --- | --- |
+| 第1项 V-04/05 / X-01/03：2EXIT+BUY、轮初1000/轮中新回款500、对象集合及迟到 | ST-37-T02/T06；S07保全对象及原事务、S05/06保旧仓算法。 |
+| 第2项 V-04/19 / X-01/08：普通轮、逐写点失败、COMMIT未知、迟到及防重 | ST-37-T07/T08，ST-25-T08、ST-26-T05；S07完整原子集合/原键及恢复。 |
+| 第3项 V-04/19 / X-08/22：候选过期/拒绝/未成单、多个候选、H及关键事件 | ST-37-T07/T10、ST-30-T07；S05 H与S07/S08关键留存继续。 |
+| 第4项 V-18/19：无关买入UNKNOWN、仅H缺证、错scope及只读恢复 | ST-27-T05、ST-37-T05/T12；S05/06独立H/止损、S07/S08实际编排/显示。 |
+| 第5项 V-04/05/19 / X-01/03/08：真实evaluate、2EXIT+BUY、逐写点故障、原键并发 | ST-37-T06/T08/T09；S07完整真实入口、S05/06状态、P03接纳和P04模拟仍待验。 |
 
-保留 Human 已接受的三项非阻断编制注意事项：①实际指标状态/偏移/同轮复用身份及等价性，②六机会原事实、精确比较、本笔去重及 P03公开事实/纵向验证（本批定义共用事实与时间次数，价格比较和完整买入仍待编制），③大N/k、资源、固定内容、实际精度与可靠提交工程证据。原 [R04][r04]、[R06][r06]、[R07][r07]、[R08][r08]、[R09][r09]、[R10][r10] 及全部适用 R01～R10、S02/S03 A-01、S03三项NOTE、B-01～05/N1/N2/N3、V/X、52项NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类及 [原待验][notes] 保持。实际decimal-r01/前端无损、同轮复用等价、连续种子/更正/偏移/资源、真实时间/来源、PG原子性/并发/ACK丢/旧轮封闭、OpportunityFacts真实覆盖/原首成交/在途及映射、防重与真实源待交影响、P03经济/执行及P04历史/模拟状态隔离均待实测。不得用手拼DTO或静态算例替代真实Fill→Portfolio经济应用→Strategy→Trading接纳的纵向工程验证。不提前关闭真实报价时效B-03或其他合同。
+[原信号验收][verify-signals] 5条、[原六机会验收][verify-opportunity] 3条均完整落实相应功能映射；[原正式轮验收][verify-round] 5条为BUY适用覆盖，不提前宣称完成S07或跨owner联合验收。原69条详细场景、V/X及所有其他责任不删减。
 
-下批仅另获授权后继续S04-3 ST-35～37及整体收口；不回写 CONFIG/APPLICATION/CONTROL/Market、原正式正文或PENDING，不启动S05、Codex、正式迁移、P03或代码开发。
+<a id="s04-closure"></a>
+### 交叉收口及保留待验
+
+| 已完成合同 / 原责任 | S04 收口结果 |
+| --- | --- |
+| CONFIG / R04 | 唯一参数/注册/配置校验，IND/SIG新标识与原算法版本一致；不新增配置字段、隐藏阈值或额外产品上限。 |
+| APPLICATION / R08 / S02 A-01 | 使用实际固定快照/BT固定配置，原源保存、删源及NO_CHANGE不重建状态；真实切版仅兼容证据复用/合法重建，不回改原订单。 |
+| CONTROL / R03 / S03 A-01 | 固定评估间隔、方向、恢复门、原轮封闭/候选失效；双关仍合法观察，关买无新买，暂停不新轮，不以轮间H/止损补触发。 |
+| Market / R06 / R10 | 复用INPUT/SOURCE/PRICE合法固定内容、实际可知截止、无额外预热、原独立执行报价/模拟参考，不把图表或零成交承接价当真实执行价。 |
+| R07 / DATABASE / SYSTEM | 保必要指标前态/可信进度及实际完整Candidate轮，普通判断不全量持久化；原可靠轮唯一、短门/资源全序、事实待交及未知封闭保留。 |
+| P03 / P04 / R05 / R09 | 保完整经济/费用、独立旧仓退出/止损、原firstFill/VWAP/在途、资金/容量/订单/真实执行、固定历史/模拟时钟等实际owner责任，不提前定义H、止损算法或实际账户/交易实施。 |
+
+本次核对未发现需要改变已确认产品/安全合同的阻断事项。Human已接受三项非阻断编制注意事项继续开放：①真实状态/偏移/同轮复用身份及等价性；②六机会原事实、精确比较、本笔去重、P03真实公开事实及纵向验证；③大N/k、固定内容/资源、精度及可靠提交工程证据。所有功能用例 NOT_EXECUTED；静态夹具不代表真实Java/PG/行情/订单或故障验证。实际源码、前端无损、decimal-r01及精确比值、源时钟/报价/覆盖、真实原事实/待交影响、同轮复用、并发/原子性/ACK丢/旧轮封闭、共享资源及真实多运行承载均待验证。P03须验证真实Fill→Portfolio经济应用/原事实→Strategy→Trading接纳/发送及其原责任，不得用手拼DTO代替；P04须验证原固定输入/时钟/观察/恢复。S07须按全部应评估对象、可靠提交及候选/恢复合同验证。原 [R04][r04]、[R06][r06]、[R07][r07]、[R08][r08]、[R09][r09]、[R10][r10] 及全部适用R01～R10、S02/S03 A-01、S03三项NOTE、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类及 [原待验][notes] 全保留，不提前关闭独立盘口时效或任何B类原开放合同。
+
+本批只完成 BUY 临时整体收口及WORKFLOW，保护CONFIG/APPLICATION/CONTROL/Market、PENDING及原正式正文。下批 S05 TAKE-PROFIT ST-38～41 编制前核查需另获明确授权；不启动S05、Codex、正式迁移、P03/P04或代码开发。后续S06止损、S07正式评估、S08历史、S09整体收口仍按WORKFLOW。
 
 [返回功能目录](#functions) · [CONFIG](CONFIG.md#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
@@ -687,3 +901,10 @@ else: UNKNOWN
 [verify-signals]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals
 [v3-simulation]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md
 [v3-first-fill]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md#L122
+[evaluation-api]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#java-strategy-round
+[candidate-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-candidate
+[key-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-round
+[runtime]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-runtime
+[verify-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-round
+[v3-trading]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md
+[v3-economics]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md
