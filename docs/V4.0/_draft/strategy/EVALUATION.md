@@ -1,6 +1,6 @@
 # Strategy / EVALUATION — 统一正式评估
 
-> S07-1 部分临时编制稿 · ST-46～47完成，ST-48～51尚未编制；S07未整体收口。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；本批父基线 73cd037dd09561854d76818aa62b19338084f6d3；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[Market目录](../market/README.md)。Human已认可S06整体收口、自检及远端同步，认可S07前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；继承S03 A-01及R01～R10适用规则。无新增A/B决议，未开发、未独立审核或Human整体设计验收。
+> S07-1/2 部分临时编制稿 · ST-46～49完成，ST-50～51尚未编制；S07未整体收口。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S07-1父基线 73cd037dd09561854d76818aa62b19338084f6d3；S07-2父基线 e940398b1cbfba8ab77cf866dc334d41a5ffeb82；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[Market目录](../market/README.md)。Human已认可S06整体收口、自检及远端同步，认可S07前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；继承S03 A-01及R01～R10适用规则。Human已认可S07-1编制、自检及远端同步，无新增A/B决议，未开发、未独立审核或Human整体设计验收。
 
 <a id="functions"></a>
 ## 功能目录
@@ -9,8 +9,10 @@
 | --- | --- |
 | [ST-46 正式评估调度](#st-46) | 原后端 StrategyEvaluationApi.evaluate(RoundTrigger) 的调度准入 |
 | [ST-47 固定行情及经济事实](#st-47) | prepareRoundInput（evaluate内部，复用原owner公开能力） |
+| [ST-48 完整正式轮与统一编排](#st-48) | StrategyEvaluationApi.evaluate（完整后端执行） |
+| [ST-49 原子提交](#st-49) | commitRound（evaluate内部） |
 
-本批仅定义调度及固定实际输入。ST-48完整正式轮、ST-49原子提交由S07-2，ST-50 Candidate查询/复核、ST-51原轮未知恢复及整体收口由S07-3另获授权。不预建空章节或假链接。原[StrategyEvaluationApi六项能力][evaluation-api]保持，本批定义evaluate输入/准入及RoundInput，保后续原可靠结果、候选及恢复边界，不增HTTP、SSE、手工评估、动态调度或发单入口。
+已完成调度、固定输入、完整正式轮及原子提交。ST-50 Candidate查询/复核、ST-51原轮未知恢复及整体收口由S07-3另获授权。不预建空章节或假链接。原[StrategyEvaluationApi六项能力][evaluation-api]保持，不增HTTP、SSE、手工评估、动态调度或发单入口。
 
 <a id="common"></a>
 ### 共用约定
@@ -31,7 +33,7 @@
 <a id="st-46"></a>
 ## ST-46 固定正式评估调度
 
-**StrategyEvaluationApi.evaluate(RoundTrigger trigger) → RoundOutcome** — 仅供后端合法编排；REAL由Strategy自有调度，Shadow/Backtest由各自owner按原时钟调用。统一正式轮的完整执行及提交留ST-48/49，候选/原未知留ST-50/51。浏览器、SSE、GET、打印、配置预览、行情回调、各指标均不得独立触发evaluate。原初始化、首次START、恢复及结束仍归原owner/CONTROL。
+**StrategyEvaluationApi.evaluate(RoundTrigger trigger) → RoundOutcome** — 仅供后端合法编排；REAL由Strategy自有调度，Shadow/Backtest由各自owner按原时钟调用。统一正式轮完整执行及提交见[ST-48](#st-48)/[ST-49](#st-49)，候选/原未知留ST-50/51。浏览器、SSE、GET、打印、配置预览、行情回调、各指标均不得独立触发evaluate。原初始化、首次START、恢复及结束仍归原owner/CONTROL。
 
 <a id="schedule-contract"></a>
 ### 请求 / 响应及计划字段
@@ -84,7 +86,7 @@ liveCurrentPoint(t) = A + floorDiv(t-A, I) * I, when t >= A
 <a id="schedule-protection"></a>
 ### 控制、恢复及必要数据
 
-复用[strategy_runtime][runtime]原schedule_anchor/interval/revision、execution_epoch、control_generation、application_revision、trusted_progress、closed_boundary、pending_round、realtime_fence、recovery_basis及revision。不新建每点job、永久attempt或独立定时器权威；不要求普通PREPARED行不等于只靠内存mutex承担恢复。原必要进度及实际未决责任必须可靠一致，何时保存原待核、封旧执行者及安全覆盖可信头留ST-49/51，不提前规定第二写入阶段。
+复用[strategy_runtime][runtime]原schedule_anchor/interval/revision、execution_epoch、control_generation、application_revision、trusted_progress、closed_boundary、pending_round、realtime_fence、recovery_basis及revision。不新建每点job、永久attempt或独立定时器权威；不要求普通PREPARED行不等于只靠内存mutex承担恢复。原必要进度及实际未决责任必须可靠一致，[ST-49](#st-49)定义原提交集合，何时保存原待核、封旧执行者及安全覆盖可信头留ST-51，不提前规定第二写入阶段。
 
 - 暂停/改绑/方向及实际保护的先后沿[CONTROL原轮封闭](CONTROL.md#round-closure)及SYSTEM全序；旧计算不得越原控制/执行代次发布。PAUSED不等于所有原轮/原请求闭合，应用和恢复分别核真实无未完轮及自身准入；关买不单独清H02触发，候选仍核原当前性。
 - 全程序重启REAL/Shadow保原责任，旧未接纳候选/原未完成自动止损触发失去新资格，逐运行本人恢复；不补轮/H/止损/Shadow旧成交。普通同进程未知有界核查，不解除全重启恢复门。BT只在旧路径、固定条件、历史位置及未完阶段可证时续，不重置本金、重撮合或释放未知槽。
@@ -171,7 +173,7 @@ liveCurrentPoint(t) = A + floorDiv(t-A, I) * I, when t >= A
 <a id="input-currentness"></a>
 ### 原固定证据、最终当前性及释放
 
-RoundInput固定后不变；新头只用于判断旧依据实际适用性，不回填旧观察。门外准备及纯计算后由ST-49统一最终短事务核原scope、计划/时效、精确对象、绑定、前态、实际经济/事实/影响、Market必要依赖及保护。沿[MK-22](../market/PRICE.md#price-interlock) readHead与Portfolio.verifyCurrent等既有能力，按[SYSTEM全序][coordination]仅核预备头及必要资源，门内不联网、文件I/O、历史分页或大计算/求解；集合变化退出重取。REAL用原共同门，模拟自身scope顺序不取REAL门。不以最大revision、时间、hash或全局READY代证明。
+RoundInput固定后不变；新头只用于判断旧依据实际适用性，不回填旧观察。门外准备及纯计算后由[ST-49](#st-49)统一最终短事务核原scope、计划/时效、精确对象、绑定、前态、实际经济/事实/影响、Market必要依赖及保护。沿[MK-22](../market/PRICE.md#price-interlock) readHead与Portfolio.verifyCurrent等既有能力，按[SYSTEM全序][coordination]仅核预备头及必要资源，门内不联网、文件I/O、历史分页或大计算/求解；集合变化退出重取。REAL用原共同门，模拟自身scope顺序不取REAL门。不以最大revision、时间、hash或全局READY代证明。
 
 | 实际变化 | 边界 |
 | --- | --- |
@@ -181,7 +183,7 @@ RoundInput固定后不变；新头只用于判断旧依据实际适用性，不�
 | 局部明确缺证 | 原完整对象及共同前提可信时，固定真实缺证及范围；ST-48仍须生成全应评估对象的真实Decision及适用必要状态，独立可证路径继续，不把未计算冒充已执行UNKNOWN。 |
 | 原整体身份/对象/原子性/必要资源未证 | 不发布伪完整输入/成功轮或部分候选；保原身份/限制/恢复依据，核原封闭。 |
 
-原计算及结果仍需的Market固定引用保留。有Candidate的完整轮保存实际共用输入一份多引用及各真实对象依据；普通轮保必要完成态、H/计划/触发、关键事件及进度所需证据，不保存完整普通输入副本。必要实际值/来源/质量/版本/前态不能只留hash或可丢缓存。证据可靠保存或原路径可靠封闭、已证无未清依赖后，原owner才releaseFixed相应引用（重复安全）；准备失败、超时、关页或提交未知不提前销毁唯一证据，不释放他消费者或业务已保存值，不建永久freeze/ACK账本。持续需求释放与固定引用释放分别沿SOURCE。ST-48～51主定义正式执行/提交/恢复/复核；S08真实历史及打印，本节无新HTTP或读时计算。
+原计算及结果仍需的Market固定引用保留。有Candidate的完整轮保存实际共用输入一份多引用及各真实对象依据；普通轮保必要完成态、H/计划/触发、关键事件及进度所需证据，不保存完整普通输入副本。必要实际值/来源/质量/版本/前态不能只留hash或可丢缓存。证据可靠保存或原路径可靠封闭、已证无未清依赖后，原owner才releaseFixed相应引用（重复安全）；准备失败、超时、关页或提交未知不提前销毁唯一证据，不释放他消费者或业务已保存值，不建永久freeze/ACK账本。持续需求释放与固定引用释放分别沿SOURCE。[ST-48](#st-48)/[ST-49](#st-49)主定义正式执行/提交，S07-3主定义恢复/复核；S08真实历史及打印，本节无新HTTP或读时计算。
 
 ### 验收
 
@@ -206,22 +208,278 @@ RoundInput固定后不变；新头只用于判断旧依据实际适用性，不�
 
 ---
 
-<a id="verification"></a>
-## S07-1 批次自检及未完成范围
+<a id="st-48"></a>
+## ST-48 完整正式轮与统一算法编排
 
-ST-46/47完成，0新增HTTP。复用原StrategyEvaluationApi、CONTROL固定计划、Market公开能力、Portfolio原经济接口及S04～06状态/输入，不增加服务、表、每点任务或第二状态权威。C类细化：REAL首次有证START业务锚、当前合法窗口及有界共享调度、原RoundKey与时间分离、经济及对象一致截面、RoundInput及实际依赖/固定引用组织。原固定计划、实时不补、BT完整历史、S03三项NOTE及[R07][r07]必要原子集合保持。无新增A/B阻断，S07未整体收口，未编制ST-48～51完整执行、事务、候选查询及未知恢复。
+**StrategyEvaluationApi.evaluate(RoundTrigger trigger) → RoundOutcome** — 原唯一后端正式执行入口，调度及固定输入沿[ST-46](#st-46)/[ST-47](#st-47)，一次最终可靠提交沿[ST-49](#st-49)。不增公开evaluateExit/evaluateBuy、单份额手工评估、止损触发、自动重试HTTP或第二正式轮。复用[原六项Java能力][evaluation-api]，本批只主定义evaluate的完整执行和提交；readOutcome/readCandidate/readEligibleCandidates/recheckStrategyBasis/recheckOpportunities的详细公开读取/复核和原轮恢复由S07-3。
 
-| 原RW01 verify-strategy-round 5条详细场景 | 本批实际适用覆盖及后续责任 |
+<a id="round-result"></a>
+### 请求、完整判断及临时下一状态
+
+| 对象 | 合同 |
 | --- | --- |
-| 第1项 V-04/05 / X-01/03：2EXIT+BUY、轮初1000/后来500、精确集合/迟到 | ST-46-T04/T05、ST-47-T01～04/T13；ST-48/49完整旧后新及原子集合。 |
-| 第2项 V-04/19 / X-01/08：普通轮、逐写失败、未知、并发/封闭 | ST-46-T07/T11、ST-47-T11/T14；本批准入/证据边界，ST-49/51实际原子写/新RC/封闭。 |
-| 第3项 V-04/19 / X-08/22：候选过期/未成单、多候选、H及关键证据 | ST-46-T04/T05、ST-47-T08/T14；ST-49/50完整关键轮/候选复核，S08只读历史。 |
-| 第4项 V-18/19：局部缺证/独立卖出、错scope、普通读失败 | ST-46-T12、ST-47-T02/T11/T12/T16；ST-48全对象Decision、ST-50/S08读取。 |
-| 第5项 V-04/05/19 / X-01/03/08：真实evaluate、2EXIT+BUY、逐写故障/并发 | ST-46-T01/T04/T07、ST-47-T01/T02/T13/T14；ST-48～51实际入口/事务/恢复联合验收，非本批工程通过。 |
+| RoundTrigger / RoundInput | 复用[原调度](#schedule-contract)和[固定输入](#round-input)，准确原RoundKey、scope/symbol、实际计划/观察/可知边界、完整expectedSubjects、各自固定配置、真实经济/行情/前态及适用原修订。固定后不变。 |
+| Decision | 原{subject,snapshotOrFixedRef,outcome:BUY/EXIT/HOLD/SKIP/UNKNOWN,actual signal/group/opportunity/protection/exit data as applicable,reasons[],nextState?}；每个准确subject恰一项真实决定，所有实际适用路径、实际缺证及原因保留。EXIT可含止盈/止损/接管条件与选择依据，不为每个退出算法造独立subject。 |
+| 内部RoundCalculation | {roundKey,actualInput,decisions,necessaryNextStates,keyEvents,proposedCandidates,dependencyBasis}；本批C类临时聚合名，逻辑字段/引用，非新公开对象、表或持久attempt。nextState/keyEvent/candidate均未生效；返回实际原算法结果及完整必要依据，不能以最后一次组件返回覆盖其他必要变化。 |
+| CandidateView | 原scope/symbol、稳定candidateId、roundKey/实际roundId关联、subject、kind:BUY/FIXED/TRAILING/STOP_LOSS、真实固定配置/版本、量/价参考、完整经济/条件/保护/计划/触发及实际依赖、控制/应用/执行及原事实修订、REAL/Shadow expiresBeforeScheduledAt或BT实际历史位置。STOP_LOSS可附准确同份额接管依据（不另设CANCEL或TAKEOVER种类）。仅可靠提交后可作为原公开Candidate。 |
+| RoundOutcome | 原状态、roundKey、实际可靠candidateIds（适用且保留）、revision及reasons/phase；普通轮详情可未保留。COMMITTED只代表准确整轮可靠成功，非交易成功；REJECTED只在原有证拒绝/未生效语义下返回；未知RESULT_UNKNOWN；旧封闭但详情不支持更精确结果CLOSED_DETAIL_NOT_RETAINED。ST-51完整恢复语义仍保留。 |
 
-[原正式轮验收][verify-round]5条已映射本批适用部分，原S03固定计划/控制、Market MK-16/PRICE/SOURCE、BUY/止盈/止损各自验收不删，S07-2/3完成联合映射。保Human接受三项编制注意事项：①真实时间/调度、原候选期限、固定可知边界与迟到；②完整对象、局部UNKNOWN与整体缺证区分、必要状态及候选同原子提交，不为R07减计算；③最小可靠恢复、原运行头/未决/可信封闭不冒称历史全成功，跨owner影响及迟到封闭待验。原[R03][r03]、[R04][r04]、[R05][r05]、[R06][r06]、[R07][r07]、[R08][r08]、[R09][r09]、[R10][r10]及全部R01～R10适用技术待验、S02/S03 A-01、S03-A01-NOTE-01～03、S04/S05/S06原注意事项、R07/R08/R09 NOTE-01～04、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类、P03 H进一步简化专项及[原工程待验][notes]完整保留。实际时钟/锚/interval支持、资源及非重叠、真实LIVE接纳/固定历史/覆盖、经济影响/必要对象全集、精度/复用、PG原子性/原键/执行者封闭、BT检查点/Shadow栅栏、真实候选到接纳/发送/模拟链均待证。静态夹具及手拼DTO非真实工程测试，所有验收NOT_EXECUTED。
+Decision.outcome为原共同结果，并非所有实际子判断都必须同一三态。BUY/EXIT表示本轮拟产生相应唯一候选（EXIT也可为同份额STOP_LOSS原接管建议）；HOLD表示本次有证不满足或继续持有，SKIP表示原合法控制/不适用/已证保护限制导致不执行相应动作，UNKNOWN表示必要判断依据未证。保真实细粒度条件和原因，不以HOLD或SKIP掩盖必要未知，不把所有UNKNOWN等价FALSE。已证禁止即使另一依赖未知，也应保实际两种原因而非声称全部已知；原完整合法组三态等价保持。
 
-下一批仅获明确授权后编制ST-48～49及原子提交，保ST-50/51所需原身份/回执/恢复边界；不自动启动S07-2、S08、Codex、正式迁移、P03/P04或代码开发，不回写其他文件。
+<a id="round-flow"></a>
+### 统一执行顺序
+
+```text
+evaluate(trigger):
+    verify backend caller, exact scope/symbol and legal schedule
+    resolve original key / predecessor and single-round qualification
+    if original success: return original reliable result, no replay
+    if unresolved or logical point finally closed: preserve protection, no new effects
+    # BT proven no-effect with prior attempt sealed may continue same historical key
+    owner prelude: reliable existing facts, required economic order
+                   (simulation old observations + actual economics first)
+    input = prepareRoundInput(trigger)   # one immutable consistent basis
+    require proven exact subject set and original round structure
+    outside short gate:
+        for each old EXIT in fixed set:
+            produce actual decision and legal proposed state
+            select at most one exit/stop-takeover advice
+        evaluate sole BUY_SLOT using frozen initial capital
+        reconcile compatible proposed state/evidence, verify complete results
+        prepare one RoundCalculation with necessary commit set
+    final verify + atomic commit per ST-49
+    only reliable success: expose committed candidates, optional read-only print
+    unknown/no-effect: retain protection, follow original identity and closure
+```
+
+上述顺序只组织原owner调用，既成事实处理不在本轮Strategy事务里重新写一遍；不以正式轮失败回滚此前真实Fill或经济。P03/P04仍主定义实际原事实前序、执行及模拟检查点。调度准入、原完整输入/实际状态、门外计算、最后可靠提交缺一不可。一次evaluate不循环调用自己补漏点/补观察，也不在不同份额各自启动正式轮。旧份额遍历可采用稳定shareId顺序便于可重现结果，不引入先后资金分配或新的跨份额优先规则；原共同事实/共享资产最终保护不依赖集合遍历次序。
+
+<a id="exit-orchestration"></a>
+### 每旧份额：止盈观察、止损及原接管
+
+| 步骤 | 实际调用及约束 |
+| --- | --- |
+| 1. 原份额及真实资格 | 使用其自身不可变sell快照/BT固定配置、原买入依据、完整C/Q/q/适用B/W/费用和原责任、锁、实际控制/历史位置，复用[完整经济](TAKE-PROFIT.md#economic-basis)、[H冻结](TAKE-PROFIT.md#freeze-recovery)、[止损状态](STOP-LOSS.md#stop-state)。不从现行买入快照或当前free猜退出量。 |
+| 2. 必要H状态及收益判断 | FIXED沿[ST-38](TAKE-PROFIT.md#st-38)无H；TRAILING沿[ST-39](TAKE-PROFIT.md#trailing-algorithm)、[ST-40](TAKE-PROFIT.md#tracking-lifecycle)、[ST-41](TAKE-PROFIT.md#compatibility-algorithm)核实际阶段、合法兼容/冻结、激活与峰值，先实际合法观察再回吐。已有实际止盈占用/人工锁冻结不推进；关卖不自动冻结合格观察。兼容转换只走原有证合法路径、同原回执不重复转换；不得以本轮重新建立旧阶段。 |
+| 3. 止损计划及有效触发 | 独立[ST-42](STOP-LOSS.md#st-42)、[ST-43](STOP-LOSS.md#trigger-algorithm)、[ST-44](STOP-LOSS.md#trigger-validity)。按实际启用及原状态保S、H01、H02；仅合法新观察及自动授权可登记新触发，原有效触发可跨轮不要求再次跌破，不因关买/候选过期清除。真实失效、未知及原未结责任按原规则。 |
+| 4. 优先与接管 | 同份额合法有效止损优先；准确原自动止盈责任满足[ST-45](STOP-LOSS.md#takeover-feasibility)的条件性替换及[原责任分支](STOP-LOSS.md#takeover-flow)时只拟STOP_LOSS接管候选，不先取消/预占/释放或另造第二退出候选。有效触发但替换受限/实际原责任未知时保真实触发与限制，不绕优先用止盈发重叠单。 |
+| 5. 唯一EXIT结果 | 没有合法优先止损时按本份额实际FIXED或TRAILING资格；无关未启用/缺证止损不一概阻断独立可信止盈，但不能把可能影响该动作的原责任/触发未知当作无。保实际H/止损next及每项必要依据；每EXIT最多一候选，收益触发不等于实际全量卖出资格。 |
+
+表中第2、3项在同一固定份额输入上组织纯计算，不要求两次不同时间观察。止损优先只决定新自动退出候选选择，不抹原合法止盈观察、状态、必要证据或既成事实；当原H观察受限按原ST-40，不为止损额外解冻。计算不得因先发现合法止损而把其余实际应评估输入/状态伪成已完成或跳过。控制/人工锁/已有责任等确实不允许观察/动作时按原实际原因表达，不强行计算非法观察。原止盈收益条件可以可证满足但因优先止损或卖出占用不形成新候选；Decision应明确区别收益、触发、保护和最终选择。
+
+| 典型同份额组合 | 真实结果 |
+| --- | --- |
+| 合法TRAILING观察提高H，同时独立有效止损及全部资格可证 | 保实际合法H更新及必要止损状态，仅STOP_LOSS候选；若旧占用已使H冻结则不得更新。 |
+| H不兼容，但独立止损可信 | 原H限制/证据保留，合法STOP_LOSS不被无关H阻断。 |
+| 已有效止损、价格回升、原止盈未结束且替换不明 | 原触发按H02保留，原责任不释放，不拟不合法替换或另一退出单。 |
+| 未启用止损或仅止损特有依赖缺证、无影响独立止盈的优先/责任限制 | 依原实际FIXED/TRAILING保护判断；未启用不取其独有W/行情，缺证不猜止损已触发。 |
+| RUN关卖、合法观察仍可信 | 允许原合格H及必要计划状态处理，不产生新自动卖出候选/可执行新触发；原H02实际失效已按所属控制事务处理。 |
+| 原人工锁/已接纳卖出/未知责任 | 分别核真实冻结、触发、原事实及独立许可；旧真实事实继续，不重叠接纳，不由Strategy生成取消请求。 |
+
+<a id="buy-orchestration"></a>
+### 唯一BUY_SLOT、同轮复用及局部缺证
+
+旧EXIT全部形成实际结果后才组织唯一BUY_SLOT。复用[BUY完整判断](BUY.md#st-37)、[两层组合](BUY.md#group-algorithm)、[六机会原事实](BUY.md#opportunity-facts)及[原复用身份](BUY.md#reuse-identity)，不再定义第二种买入算法。实际启用IND/SIG依赖可共享相同不可变输入及等价结果，但独立itemId、权重、position、实际版本/参数、连续状态身份及各自依据不合并。关闭买入只禁止新买资格，保依法应执行的正式观察及必要连续状态，不能因关买或已有EXIT候选而跳必要计算；实际停用节点不求值。整轮保真实已执行结果/合法不执行原因；OR/WEIGHTED允许真实局部UNKNOWN且组可证TRUE，不因其他无关输入异常虚假否决。六机会全启用项AND、共同保护及足额B均独立核，未启用机会不加额外门槛。轮初1000、B1200、轮中真实回款500仍不够资格；若B1000则只是资金条件通过，其他保护继续核。候选不占资金/容量，不使用本轮未来卖出回款、不卖本轮新仓、不按同轮多个候选预估利润或动态缩B。
+
+状态合并在门外完成，不对每次组件返回即时写可信状态：
+
+| 类型 | 合并及真实性 |
+| --- | --- |
+| 指标StateKey | 按[BUY连续状态](BUY.md#state-contract)精确键及原前态revision，只合并有证同一连续序列的相容推进，保最远合法完成位置及证明；形成临时值/历史偏移不推进或回退完成头，不任意跨缺口重种子。不同实际状态键独立。 |
+| 同一share的追踪/计划/触发 | 以同一原share revision及实际绑定为基础合并合法H/兼容及止损字段变化，冻结/失效按真实原因，不以一份整行旧副本覆盖另一字段；同一实际激活/转换/trigger只一次。绑定更新由原应用/事实owner负责，不借计算改绑。 |
+| 关键事件 | 原scope、实际subject、状态变化/原操作/轮及适用修订唯一；同一实际事件多引用不重复写，不用显示时间作原键；必要状态未发生则不生成虚假关键事件。 |
+| Candidate | 与唯一Decision对应，kind与subject一致：BUY_SLOT只BUY，EXIT只FIXED/TRAILING/STOP_LOSS；同轮每subject最多一项。保实际原固定依据、保护/量价及原身份，不产生独立取消候选。 |
+| 计算冲突 | 相同状态键/原效果提出矛盾next、前态不一致、重复或错对象无法证实完整性时，拒绝不可信集合，不选择最后完成者；仅当能在原固定输入下合法解决并形成完整实际计算及真实限制才继续，不能在最终门内临时删改结果。 |
+
+已知局部缺证与整轮结构/计算执行故障不同。业务定义内真实样本不足、质量/费用缺证、原不兼容等可以形成对应UNKNOWN或原合法受限Decision，并保该路径应有的可证必要状态/实际原因；其他独立可信对象仍计算。组件合法返回CALCULATION_ERROR等明确缺证须按原S04～06语义，不能捏造0/空H或有效S。未执行、意外异常导致无法证明真实结果/完整集合、共享前态冲突、整体身份/时钟/输入结构未证时，不以统一catch生成一组UNKNOWN冒充成功完整轮。异常只记录实际可证范围；若无法按原合同形成可信完整集合，进入原失败/未知处理。整体共用前提未证不以局部可用值拼出可交易Candidate。
+
+<a id="round-completeness"></a>
+### 完整性、自身输出及交付边界
+
+在提交前准备并最终核：Decision subject集合与expectedSubjects逐身份精确相等（两边均无重），每项实际配置/输入/作用域/版本/依赖对应；所有必要实际路径和可证状态合并完整，候选与其真实Decision/实际优先及固定依据一致。只比数量、最大revision、hash、一个READY或BUY条件通过均不足。准备实际数据/必要序列化及原证据可靠引用在门外；最终事务不重新执行整个算法。无动作与有候选都由同一个完整正式入口处理，不能根据是否有打印订阅、是否即将到期或想节约历史写入抑制本来合法的Candidate或省略必要计算。实际到期/控制变化导致原轮不能合法提交则按ST-49封闭，不把原本的候选轮事后降格成一个成功普通无动作轮。
+
+REAL/Shadow保原真实候选期限、BT原历史位置；Candidate只是可靠建议，不直接调用Trading发单或取消。原T-ACCEPT、真实发送H、模拟可靠建单、接管取消及原订单经济各自按原权限/事务，P03/P04及ST-50的适用复核仍独立。普通打印在可靠提交后才由实际结果生成，REAL/Shadow有界且不反压必要业务，Backtest不生成打印文本/缓存；S08主定义读/历史/打印。准备结果、临时状态、未提交建议及失败计算不是正式历史，GET/SSE/打印不改变任何实际资格。
+
+### 验收
+
+| 用例（原覆盖） | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| ST-48-T01 · V-04/05 / X-01/03 | 调真实后端evaluate，两个旧EXIT使用不同快照、BUY_SLOT使用现行快照 | 同一RoundInput、先旧后新、三真实Decision、原固定版本准确，不调用每份额独立正式轮。 |
+| ST-48-T02 · V-03/04/05 / X-01/03/06 | 轮初1000/B1200或1000、轮中回款500、多个信号TRUE/旧仓候选 | 后回款不增加资格，足额B及共同保护，最多一BUY，不消费预期回款、不卖本轮新仓。 |
+| ST-48-T03 · V-09/10 / X-24/30 | 合法TRAILING观察与同份额合法止损优先，或实际旧卖占用已冻结H | 原合格H更新仍保，冻结不推进；仅一个STOP_LOSS或原接管建议，非双卖/额外正式轮。 |
+| ST-48-T04 · V-09/10/18 | 仅H不兼容、无关买入指标UNKNOWN、独立止损/旧仓可信 | 保真实局部限制，独立退出继续；不一概阻断或把未知当0。 |
+| ST-48-T05 · V-09/10 / X-04 | 已有效H02、价格回升、原止盈未清/替换缺证、其他原卖出责任 | 不再要求触价，真实触发及原占用保留，不绕止损优先发另一单，未证接管不取消。 |
+| ST-48-T06 · V-05/09/10 | 原同share止盈替换可证、其他份额/人工/外单/已有止损 | 仅准确STOP_LOSS附原接管依据，无独立CANCEL候选/预占/发撤，非目标不接管。 |
+| ST-48-T07 · V-09/10/15 / X-05/18 | RUN关买/关卖/双关、PAUSED、人工锁及真实恢复门 | 按原实际合法观察/必要状态及动作开关；关卖不造新触发，暂停不新轮，不伪造资格或复活候选。 |
+| ST-48-T08 · V-02/03/04 / X-06/07/10 | OR/WEIGHTED真实未知、停用叶/机会、等价指标多itemId及权重 | 原三态及独立必要保护；按需复用，不跳实际应算依赖/合并节点，停用不取独有输入。 |
+| ST-48-T09 · V-02/04 / X-07/10 | 同StateKey相容next不同位置、形成/历史偏移、同位置重复及冲突 | 原精确键/前态及证据，必要完成态只推进一次，冲突不最后写赢、不回退或用临时值。 |
+| ST-48-T10 · V-04/10 / X-01/30 | 同share H/计划/trigger均有真实变化，原兼容转换回执重复、绑定revision变化 | 一份合并合法下一状态，不整行互相覆盖/重复转换；前态冲突限制原轮，不偷改绑定。 |
+| ST-48-T11 · V-04/05 / X-01/03 | Decision缺多重/同数错share、错快照或候选kind与subject不符、重复EXIT候选 | 真实精确集合及对应关系核，拒绝伪完整集合，不能只数个数/过滤掉冲突结果。 |
+| ST-48-T12 · V-04/18/19 | 有证缺样本/费用、组件合法CALCULATION_ERROR、未执行组件/意外中断、共同结构缺证 | 局部真实UNKNOWN保原因及独立路径；无法证明完整计算不造一组UNKNOWN成功轮，不发布半轮。 |
+| ST-48-T13 · V-04/19 / X-08/22 | 有任一候选的轮无打印、多个合法候选、普通轮无动作、候选未成单 | 完整实际评估保持，不抑制候选减记录；交ST-49原子留存，普通轮仍保存必要状态。 |
+| ST-48-T14 · V-12/13/15 / X-11/22 | BT固定历史/Shadow实际栅栏、旧订单观察及经济先成、本轮新买 | 原owner合法前序及历史位置，Strategy不重复事实/跳秒/同轮循环，模拟无真实门/账户/Claim。 |
+| ST-48-T15 · V-18/19 | 错scope/symbol、GET/SSE/打印重挂、原调用失败或未知 | 后端拒错误目标，读不触发评估/写/外部请求；未证结果不作为成功交付。 |
+
+---
+
+<a id="st-49"></a>
+## ST-49 正式轮最终当前性与一次可靠原子提交
+
+**commitRound（evaluate内部）** — 使用ST-48的完整临时结果、准确原RoundKey及ST-47原固定输入，执行唯一必要短事务；保[原SYSTEM全序][coordination]、[DATABASE关键原子集合][transactions]、[R07][r07]及[CONTROL原轮封闭](CONTROL.md#round-closure)。不另设公开commit、部分对象提交、自动重试、持久PREPARED/EvaluationAttempt、通用事务平台或订单接纳入口。
+
+<a id="commit-input"></a>
+### 提交输入、实际身份及前置准备
+
+| 输入 | 合同 |
+| --- | --- |
+| RoundCalculation | 准确原roundKey、实际完整固定输入和expectedSubjects、完整Decision、合并必要next、关键事件及proposedCandidates、全部实际依赖、合法时钟/前态及原资源集合；对应ST-48原真实结果，不接受调用者任意patch。 |
+| 原身份/防重 | 原(scope,scheduleRevision,scheduledAt)、准确symbol及原executionEpoch/controlGeneration/applicationRevision、状态/运行头revision、原待核与封闭依据。关键轮实际roundId及原candidateId在本次准备确定并与原键/subject及实际内容关联，重复查原身份而非按新UUID造第二原轮。 |
+| 原可靠结果 | COMMITTED仅实际完整必要集合可靠提交；可证无效果/拒绝及RESULT_UNKNOWN沿原结局；旧封闭可证而详情不足不冒称成功。输出不承诺T-ACCEPT、订单或资金释放。 |
+
+在门外完成大指标/经济求解、完整对象/结果/合并检验、必要实际证据组织及预备资源集合。普通候选准备不产生预占。必要持久值/不可变证据引用须已可可靠交接，不能靠之后补写文件/外部请求使已提交候选才有依据；必要数据随原事务保存或引用已可靠存在且受保护的真实值。门外临时缓存不可作为下一轮可信前态。禁止网络、文件I/O、长分页、重新扫描全历史/大计算进入共同短门；实际必要有界写、索引/锁及序列化成本D类验证，不预先声称大N/多份额吞吐已证。
+
+<a id="commit-currentness"></a>
+### 最终锁核、原线性化及真实限制
+
+按[SYSTEM资源全序][coordination]在REAL共同公平短门内获得该动作必要集合：
+
+```text
+REAL_WRITE_INTERLOCK
+  -> original operation / round exclusion
+  -> scope / control
+  -> Account source / impact resources (applicable evidence)
+  -> Trading request / fact resources (applicable evidence)
+  -> Portfolio public and run capital resources
+  -> logicalBuy / share / application / flow resources
+```
+
+各owner经允许方向的既有公开事实/事务能力参与；Strategy核自身数据库及公开依赖头，不直接持有或查询他owner私表；实际执行/事实影响沿Portfolio自身待应用合同与原发布栅栏，不为此创建Strategy→Trading反向依赖。资源层内稳定身份全序，只取真实需要；新增/变化集合退出再准备，不能持后序锁补前序锁。模拟不取REAL门、不读Account，按自身scope的原操作、控制、Trading、Portfolio同向顺序及固定历史/实际处理边界满足等价本地原子性。实际公开事务参与、同库锁/影响头由P03/P04证明；不把所有模块或所有运行锁在一个长事务中。
+
+| 最终核查 | 必须结果 |
+| --- | --- |
+| 原身份与在途 | 准确scope/symbol、原RoundKey、合法计划/执行者及原当前性；检查原可信进度/封闭/未决及已可靠原结果。成功原键不重做；未知不由后轮覆盖；旧封闭不取得新资格。 |
+| 时间与控制 | 实际合法LIVE窗口及下一计划点、原时钟及真实生效先后；BT原固定历史位置/阶段。核controlGeneration、executionEpoch、applicationRevision、实际方向/恢复、原快照/绑定及必要前态，旧路径不可跨实际生效栅栏。 |
+| 完整对象与输出 | 在原固定集合及公开当前完整性证据下核expectedSubjects与Decision准确同集、无缺多重；逐对象关联原固定配置、候选kind/唯一性、状态合并及真实证据。不得只数对象、比较hash或以实际取到的部分份额冒充全体。 |
+| 经济/执行及事实 | 用原Portfolio.verifyCurrent/原实际公开头核准确经济/事实/来源/影响、账户/原占用/公共与运行资本及容量、原实际责任等所需分量。待交先行阻旧投影；真实已应用但运输ACK晚不一概冻结，旧ACK不清新pending。既成事实不等待本轮。 |
+| Market | 按[原固定与当前性](#input-currentness)、[MK-22](../market/PRICE.md#price-interlock)核实际原值/内容/适用质量及价格头、真实用途及年龄/到期；无新消息仍可自然到期。普通合法新行情不回填旧观察；有证无关变化或仍适用的实际依据可继续，不机械全局比较最大revision。 |
+| 必要状态/引用 | 核实际当前StateKey/绑定/状态格式及原前态revision，所有待写变化与实际原可用依赖及有效引用匹配。状态已更新、旧转换已被执行或原经济实变时不把旧next覆盖新可信状态。 |
+
+最终只确认准备好的完整集合仍合法；若原共同结构、实际前态或依赖结果失去可信适用性，退出本次提交，不能在短门内重做大计算、换最新输入、删Candidate、把已计算结果改成HOLD/UNKNOWN或挑出剩余一部分写入并宣称原轮成功。真正独立且有证不受变更影响的依赖按原实际范围不误伤；若某局部缺证在计算时已合法表达且最终该原结果仍适用，可以随完整轮提交其他独立可信结果。需要新计算/资源集合时先退出，遵原稳定身份/实际窗口及可靠封闭，不借重新准备改变历史观察、回放已错过的实时点或重做已成功轮。此处C类选择是保持一个已算完整集合的短事务，不建“门内自动降格/局部重算”引擎。
+
+原控制/应用/实际保护生效与原轮提交须有确定真实先后。原轮先在合法边界可靠成立则原状态/关键历史及候选照存，后来的关方向/到期只限制新执行；保护先成立则旧计算不能提交新状态/候选。最终时间核不以开始事务时的墙钟假设整个提交仍有资格；真实短门/时效及实际提交先后如何证明、锁获取/等待及COMMIT耗时边界D类待验。不能证明原合法线性化或原未生效时保持未知/实际限制并核原身份，不以超时断言已回滚或事后更改成功事实。
+
+<a id="atomic-set"></a>
+### 原子写入集合及必要约束
+
+在同一次原短事务内可靠保存所有实际必要变更及依据；数据库实际写入顺序可按原FK/约束实现，但任何中间写入不得被发布为可信新状态。下列是逻辑原子集合，不是每行各自提交：
+
+| 已有表/实际写入 | 本轮必须一致的内容 |
+| --- | --- |
+| [strategy_calc_state][calc-state] | 仅合法必要StateKey、真实种子/完成态、位置/格式/版本、序列/allowedFrom/epoch、证据及revision。相容next只推进一次；普通形成缓存不持久，历史读取不回退；实际受限状态按原合同。 |
+| [strategy_share_state][share-state] | 准确share及原绑定、同前态revision的合法H激活/峰值/冻结/兼容、止损plan/S/L/trigger及实际失效/必要原因；保原买入和固定订单依据，不因候选自动冻结或释放真实占用。原控制/应用/经济owner实际变化按其原事务。 |
+| [strategy_key_event][key-event] | 本轮真实激活/必要冻结变化/有证转换、止损计划建立或实变、触发建立/失效/结束、重要实际限制及必要证据等按原合同；原事件身份/原轮或原操作引用及实际修订防重。普通重复UNKNOWN/普通峰值提高不逐轮造历史。 |
+| [strategy_key_round][key-round] | 若实际候选非空，保存完整真实expectedSubjects、固定实际输入、所有Decision（含其他HOLD/SKIP/UNKNOWN）、必要实际算法/保护/状态/提交依据及真实时间/可知边界；共用真实输入一份多引用，不只保存触发者或hash。UNIQUE(scope,schedule_revision,scheduled_at)。无Candidate不建完整关键轮/最新普通副本。 |
+| [strategy_candidate][candidate-table] | 只为本轮实际合法proposedCandidates逐项保存不可变原身份/真实内容、scope/symbol、round_id、准确subject/kind、固定配置、实际经济/量价/保护/计划/触发/接管依据及原时效/控制修订；UNIQUE(scope,candidate_id)与UNIQUE(round_id,subject)，同scope完整关键轮关联。 |
+| [strategy_runtime][runtime] | 原可靠轮身份及实际提交结局、必要trusted_progress、实际状态/依赖修订、closed_boundary/realtime_fence/accepted_epoch_seq、pending_round实际阶段/未完引用及必要恢复依据；与上述必要状态同提交，原未决不丢。已无未完阶段才按原证明解除相关pending，不把正常成功写成无依据的全历史成功。 |
+
+未发生的字段/事件不造虚假变化，合法必要状态无变化也必须可靠推进原轮进度/原结局及防重。候选表只存实际建议，不占B、资产或逻辑容量，不修改Trading消费、订单/Fill、Portfolio账本或原取消；真实T-ACCEPT及后序独立提交。不得把普通轮强制持久化成新strategy_operation回执表或把所有关键事件都强制关联完整关键轮；普通触发无候选可用原RoundKey及实际证据独立可靠保留必要事件。旧关键轮/候选/状态依据在仍需实际原责任、经济/更正、模拟后序及恢复时不可释放。物理约束、SQL、真实事务传播/锁、数据库隔离与故障D类待验。
+
+<a id="retention-matrix"></a>
+### R07实际写入与留存矩阵
+
+| 完整可靠轮的实际结果 | 保存内容 |
+| --- | --- |
+| 普通HOLD/SKIP/未触发或重复UNKNOWN，无必要状态变化 | 真实原轮结局、可信进度及必要防重/封闭，不写完整普通判断或最后一次完整副本。 |
+| 合法种子/完成态或普通H提高，无候选 | 必要可信状态及实际证据、可信进度；不增加普通P/H轨迹/指标全历史。 |
+| 激活、必要冻结/转换、止损计划/触发等实际关键行为，无候选 | 相关必要状态、实际关键事件及其真实依据（含当时实际观察/配置/原轮引用），可信进度；不为此写完整轮。 |
+| 任一实际Candidate（一个或多个） | 整轮全部真实Decision/实际输入及必要依据、所有真实候选、必要状态/关键行为、可信进度同提交；即使后来过期、被拒、从未接纳或未成单仍保原关键轮。 |
+| 失败/未知或重要异常 | 按实际可证原结局与必要恢复/保护证据处理，不造成功无动作或完整伪轮；原事务成功未证不发布。重要真实异常按原必要事件保存，不为每个漏点/失败尝试写完整记录。 |
+
+R07已替代固定V3共同模拟中成功轮完整长期留存的旧规定，三用途均适用本矩阵；Backtest完整历史推进不等于完整普通判断历史。其他原模拟、经济与执行合同保持。不因历史精简跳应评估对象、不抑制合法Candidate、不以打印或普通缓存承担原状态/恢复权威。共用输入可以用已可靠保留的实际不可变内容及引用，仍须能够核实际值/版本/原事实/前态而非仅凭hash；删除历史不能丢当前可信状态、必要原订单和未完恢复依赖。S08负责历史查询/打印留存及实际展示，P03/P04负责实际订单/经济/运行结束清理边界。
+
+<a id="commit-outcome"></a>
+### 提交结局、发布及原待核边界
+
+```text
+under original exclusion and required resource protection:
+    read actual original identity / progress and relevant revisions
+    if proven prior success or final closure of this logical point: no new effects
+    if pending outcome not resolved: restrict, no successor overwrite
+    # BT proven no-effect and sealed prior attempt is not final closure of history point
+    require exact complete calculation + final currentness
+    one transaction:
+        persist necessary compatible state changes and key events
+        if proposedCandidates nonempty:
+            persist complete key round and unique candidates
+        persist consistent trusted progress / outcome and necessary fences
+    commit
+if reliable committed:
+    expose original result, publish only reliable candidates
+    optional bounded print from actual result for REAL/Shadow
+else if no effect proven:
+    seal original late paths before purpose-specific continuation
+else:
+    keep actual dependent restrictions, reconcile same original identity
+```
+
+| 实际原结局 | 处理边界 |
+| --- | --- |
+| 已可靠成功 | 只发布原实际结果及Candidate（仍须ST-50及Trading独立当前性/接纳复核），必要可信状态供合法后轮。原普通详情可未留存；返回可证结果而非重算打印。重复调用同原键查原结果，不第二次推进H/计划/指标/进度。 |
+| 确证未生效 | 原可信状态不变，任何临时next/候选不发布；先可靠封闭原迟到写/发布路径，按ST-46实时新合法点或BT已证原历史接续规则处理。诊断不伪造成功历史。 |
+| COMMIT、ACK、原写/封闭或实际结果不确定 | RESULT_UNKNOWN限制真实依赖，保持原键、必要未决阶段/可能效果、原状态及证据；不把临时结果供后轮，后轮不能覆盖唯一未决。不根据最大轮号、查无普通轮、超时、日志、页面/SSE或进程退出猜结果。 |
+| 原键已有可信封闭证据而完整普通详情未保留 | 不执行原轮；仅返回实际可证结论，不能从closed_boundary宣称每个较早点均成功/无动作。详细查询及区分CLOSED_DETAIL_NOT_RETAINED由ST-51。 |
+
+未知保最小真实原身份及必要恢复引用，复用runtime.pending_round/trusted_progress/closed_boundary及原实际排他；不要求每个计划点预写一行PREPARED，也不将“正常未写attempt行”当作已证无效果。原操作排他等待旧事务结束后用新READ COMMITTED视图核原完整原子效果；确证未生效还须有证封全部原迟到路径，才能按原用途继续；锁不可得/数据库不可读/证据不足保待核。需要独立可靠记录保护/核查时按实际原责任，不能把该保护记录伪装为一次成功正式轮或用它替代原必要原子集合；实际最小恢复字段、原查证及异常路径由ST-51完整编制。若数据库无法可靠保存限制，仍阻断实际依赖新动作、不假称已可靠写入。独立真实事实/无关scope照原保护继续。
+
+发布不是第二笔成功事务：可读Candidate的权威是实际可靠完整数据库集合与原身份确认，通知/内存返回/打印只为消费提示；通知丢失可按原合法只读查询获取已证结果，不以查询启动正式轮/写恢复或补候选。COMMIT未知时相关可执行读取需保持实际保护，不能仅因查询见某行即跳过原待核及完整性证明。ST-50主定义readOutcome、readCandidate、readEligibleCandidates与recheckStrategyBasis/recheckOpportunities的实际查询/复核，ST-51定义最小可靠原恢复。S08打印失败/订阅关闭/资源不足不回滚已可靠轮、不重做原轮；BT无打印。原固定引用沿ST-47，可靠保必要实际证据或原路径可靠封闭且无未清依赖后才释放；未证不丢恢复依据。P03/P04原接纳、发送/模拟建单及真实订单责任保持独立，不在本事务取得Claim/Permit或做真实撤单。
+
+### 验收
+
+| 用例（原覆盖） | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| ST-49-T01 · V-04/05 / X-01/03 | 完整两EXIT+BUY及各自固定依据；缺/多/重/同数错subject、输出错kind或scope | 最终真实精确集合及关联核查，整体拒不可信集合，不以数量/hash证明。 |
+| ST-49-T02 · V-04/05 / X-01/03 | 计算门外、实际资源集合变化、共享公共资产、模拟scope | 原全序及有界短事务；变化退出重取，无逆序、网络/文件/分页/大计算；模拟不取REAL门/账户。 |
+| ST-49-T03 · V-04/05/19 / X-01/03/08 | 原控制/应用/执行、状态前态revision、真实经济/影响/行情头变化及无关变更 | 有证实际适用性才提交完整集合；必要变化不沿旧next、不门内改Decision/删候选，无关不扩大限制。 |
+| ST-49-T04 · V-04/05/20 / X-01/03/26 | LIVE下一点前/相等、等待短门、价格自然到期、晚ACK、真实保护先后 | 核实际时间/线性化，过期不获新资格；先可靠成功保历史，未知查原结局，不事后重写成功。 |
+| ST-49-T05 · V-04/19 / X-01/08 | 普通无动作/UNKNOWN，无状态变化或合法种子/完成态/H提高 | 完整计算后必要可信进度/原结局与实际状态同事务，不写完整普通/最新副本或每次H历史。 |
+| ST-49-T06 · V-04/10/19 / X-01/08/30 | 无Candidate但真实激活/转换/计划建立/有效触发，重复同观察/转换 | 保存必要状态、实际事件及其自身证据、原进度；同一原效果一次，不强制完整关键轮，不重复套转换。 |
+| ST-49-T07 · V-04/19 / X-08/22 | 仅一个BUY或EXIT候选、多个不同subject候选；其他对象HOLD/UNKNOWN | 任一候选保存完整实际全轮及共用实际依据；每subject至多一候选，不能只保存触发对象。 |
+| ST-49-T08 · V-04/05/19 / X-01/03/08 | 分别在calc_state、share_state、key_event、key_round、candidate、runtime各实际写点及COMMIT前失败 | 真实PG原子集合全有或全无，原状态/进度不提前推进，未证Candidate/打印不可发布；实际故障注入待验。 |
+| ST-49-T09 · V-04/05/19 / X-01/03/08 | COMMIT成功但ACK丢、已证失败或锁不可得；成功结果未有完整普通历史 | 原身份及排他、新RC核原完整结果，成功不重复，未证保护，确证未生效且封旧路径才续；不凭查无或超时猜失败。 |
+| ST-49-T10 · V-04/05 / X-01/03 | 同原RoundKey双调用、候选/状态写入冲突、成功后重送、不同真实内容同键 | 原唯一性、状态revision及可信进度防重，原可靠结果优先；不换键、不重复H/转换/Candidate、异内容不覆盖。 |
+| ST-49-T11 · V-04/09/15 / X-05/18 | 暂停/改绑/重启与原轮锁外计算/提交竞争，线程迟到、原未知被后轮尝试覆盖 | 真实先后、实际栅栏与原未决保护；旧路径不可越过，未证不推进、不重领Claim或释放原责任。 |
+| ST-49-T12 · V-04/05/07 / X-01/03/04 | T-MERGE发布待交、Portfolio旧头、已证准确应用而ACK晚、旧ACK/新pending | 受影响资格即时失效，无空窗；真实应用不因运输ACK一概冻结；真实P03公开事务/头及纵向链待验。 |
+| ST-49-T13 · V-04/19 / X-08/22 | Candidate过期/拒绝/未成单、普通观察释放、真实旧订单/恢复依赖、固定缓存淘汰 | 保完整关键轮及必要依赖；不抑制合法候选减记录，不丢原必要证据；releaseFixed按实际保护。 |
+| ST-49-T14 · V-04/18/19 | 提交未知时读候选、通知丢、普通打印失败、BT打印请求/旧页面错scope | 未证不交付，可靠查询不写/不补轮；打印失败不回滚，BT无文本缓存，后端隔离。 |
+| ST-49-T15 · V-12/13/15 / X-11/22 | 模拟旧观察/经济已成、原Strategy事务失败、BT检查点落后/未证、Shadow重启 | 原既成事实不回滚/重做；未证不越历史槽/阶段，BT依法原历史接续、实时不补轮；P04真实全链待验。 |
+| ST-49-T16 · V-04/05/19 / X-01/03/08 | 已证无效果但未封迟到、原普通轮详情已删、最大轮号跳点、后轮成功 | 封闭不等全部成功，缺原封闭不放行；最小进度/待核证据保留，ST-51完整查证，非全量attempt历史。 |
+
+---
+
+<a id="verification"></a>
+## S07-1/2 批次自检及未完成范围
+
+ST-46～49四项功能完成，0新增HTTP。前批28项验收行及原调度算法逐字保留，仅更新必要状态、目录及前批四处正文交叉引用。ST-48/49复用原六项Java能力、CONTROL、Market/Portfolio原事实及S04～06实际算法/状态；C类细化完整Decision与临时RoundCalculation、同share/StateKey相容next合并、止损优先与独立合法H观察、原完整集合最终短门核查、原六表必要原子写及R07留存矩阵；不增表/服务/第二正式轮/订单预占或完整attempt。未知保原身份和必要证据，ST-50/51仍未编制。无新增A/B阻断，S07未整体收口。
+
+| 原RW01 verify-strategy-round 5条详细场景 | 本稿覆盖及后续责任 |
+| --- | --- |
+| 第1项 V-04/05 / X-01/03：2EXIT+BUY、轮初1000/后来500、精确集合/迟到 | ST-46-T04/T05、ST-47-T01～04/T13、ST-48-T01/T02/T11、ST-49-T01～04；完整旧后新及原子集合主定义。 |
+| 第2项 V-04/19 / X-01/08：普通轮、逐写失败、未知、并发/封闭 | ST-46-T07/T11、ST-47-T11/T14、ST-48-T09/T10、ST-49-T05/T06/T08～11/T16；ST-51完整实际原查证、封闭/查询后续。 |
+| 第3项 V-04/19 / X-08/22：候选过期/未成单、多候选、H及关键证据 | ST-46-T04/T05、ST-47-T08/T14、ST-48-T03/T13、ST-49-T05～07/T13；ST-50完整复核，S08只读历史。 |
+| 第4项 V-18/19：局部缺证/独立卖出、错scope、普通读失败 | ST-46-T12、ST-47-T02/T11/T12/T16、ST-48-T04/T05/T07/T12/T15、ST-49-T14；ST-50/S08完整读取。 |
+| 第5项 V-04/05/19 / X-01/03/08：真实evaluate、2EXIT+BUY、逐写故障/并发 | ST-46-T01/T04/T07、ST-47-T01/T02/T13/T14、ST-48-T01/T09～12、ST-49-T01～03/T08～12/T15/T16；S07-3完整候选/恢复联合验收，真实Java/PG待验。 |
+
+| 其他原合同及验收（不替代原完整验收） | S07-2适用覆盖 |
+| --- | --- |
+| [CONTROL](CONTROL.md#round-closure)、[原控制验收][verify-control] | 原计划/方向/暂停、真实原轮与控制竞争、未决及只读；ST-46、ST-48-T07、ST-49-T04/T11。 |
+| [BUY](BUY.md#buy-flow)、[原信号][verify-signals]及[机会][verify-opportunity]验收 | 原精确算法/状态键及组合/六机会/轮初资金，旧后新、完整对象/候选及提交；ST-47、ST-48-T01/T02/T08～12、ST-49-T01/T05/T07/T08。 |
+| [TAKE-PROFIT](TAKE-PROFIT.md#tracking-commit)、[原止盈验收][verify-profit] | 原完整经济、H观察/冻结/转换及必要状态，实际止损优先不丢合法H；ST-48-T03/T04/T07/T10、ST-49-T05/T06/T08/T11。 |
+| [STOP-LOSS](STOP-LOSS.md#round-commit)、[原止损验收][verify-stop] | 固定S、H01/H02及实际独立接管依据，旧单责任独立、原触发/候选/当前性；ST-48-T03～07/T10、ST-49-T06/T08/T11/T12。 |
+| 原Market/经济/模拟合同 | ST-47固定证据、ST-48-T14及ST-49-T02～04/T12～15；实际数据/公开owner事务、接纳发送与模拟检查点由P03/P04，全部原验收/待验保持。 |
+
+保Human接受三项编制注意事项：①真实时间/调度、原候选期限、固定可知边界与迟到；②完整对象、局部UNKNOWN与整体缺证区分、必要状态及候选同原子提交，不为R07精简减计算；③最小可靠恢复、原运行头/未决/可信封闭不冒称历史全成功，跨owner影响及真实迟到封闭待验。原[R03][r03]、[R04][r04]、[R05][r05]、[R06][r06]、[R07][r07]、[R08][r08]、[R09][r09]、[R10][r10]及全部R01～R10适用技术待验、S02/S03 A-01、S03-A01-NOTE-01～03、S04/S05/S06原注意事项、R07/R08/R09 NOTE-01～04、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类、P03 H进一步简化专项及[原工程待验][notes]完整保留。重点实际时钟/锚/interval支持/资源、固定输入/实际对象/公开事实及影响头、精确状态合并/兼容证明、真实PG原子性/锁序/线性化时效、原键并发/逐写点故障/COMMIT未知/原迟到封闭、Candidate唯一接纳与P03真实纵向链、BT检查点/Shadow栅栏及模拟实际执行。所有功能验收NOT_EXECUTED；静态规则/算术或独立原子集合夹具不证明实际Java、SQL、来源、真实订单/经济/模拟工程通过。
+
+下一批仅获明确授权后编制ST-50～51（原候选查询/复核及原轮未知恢复）并S07整体收口；不自动启动S07-3、S08、Codex、正式迁移、P03/P04或代码开发，不回写其他文件。
 
 [返回功能目录](#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [固定V3 Strategy][v3-strategy] · [Backtest][v3-bt] · [Shadow][v3-shadow] · [共同模拟][v3-sim]
 
@@ -244,3 +502,15 @@ ST-46/47完成，0新增HTTP。复用原StrategyEvaluationApi、CONTROL固定计
 [r08]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r08
 [r09]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r09
 [r10]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/05-PENDING.md#r10
+[transactions]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#transactions
+[recovery]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/02-SYSTEM.md#operation-recovery
+[calc-state]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-calc-state
+[share-state]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-share-state
+[key-event]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-event
+[key-round]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-key-round
+[candidate-table]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/03-DATABASE.md#table-strategy-candidate
+[verify-control]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-control
+[verify-signals]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-signals
+[verify-opportunity]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-opportunity
+[verify-profit]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-profit
+[verify-stop]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/04-DEVELOPMENT.md#verify-strategy-stop
