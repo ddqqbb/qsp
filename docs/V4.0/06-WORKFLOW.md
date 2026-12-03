@@ -134,8 +134,8 @@ INPUT 先于 SOURCE：行情身份、质量、存储是来源处理及价格证�
 | S04-1 | [BUY.md](_draft/strategy/BUY.md) | ST-25～29 完成临时编制及自检：IND-01 EMA、IND-02 SMA、SIG-01 双均线多头、SIG-02 前收盘价比较、SIG-03 主动买入成交额占比；27项原用例保留。 |
 | S04-2 | 同一 [BUY.md](_draft/strategy/BUY.md#st-30) | ST-30～34 完成临时编制及自检：两层组合、统一OpportunityFacts、冷却/K线间隔/当前桶次数/滚动次数；26项原用例保留。 |
 | S04-3 | 同一 [BUY.md](_draft/strategy/BUY.md#st-35) | ST-35～37 完成临时编制及S04整体收口：最小价格间隔、附近数量、完整买入判断；新增25项用例，累计13功能/78用例，0个新增HTTP。 |
-| S05-1 | [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md)（部分） | ST-38～39 完成临时编制、自检：统一完整经济输入/有效阈值/原保护价合同、FIXED及TRAILING；22项验收，0个新增HTTP。 |
-| S05-2 | 同一 TAKE-PROFIT.md（未启动） | ST-40～41：H推进/冻结、兼容转换及S05整体收口；待授权。 |
+| S05-1 | [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md) | ST-38～39 完成临时编制、自检：统一完整经济输入/有效阈值/原保护价合同、FIXED及TRAILING；22项原验收保留。 |
+| S05-2 | 同一 [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md#st-40) | ST-40～41 完成临时编制、自检及S05整体收口：H推进/冻结、兼容转换；新增23项、累计4功能/45项验收，0个新增HTTP。 |
 | S06 | STOP-LOSS.md | ST-42～45：计划、正式触发、触发保留/失效、原止盈责任接管。 |
 | S07 | EVALUATION.md | ST-46～51：调度、固定输入/经济事实、完整正式轮、原子提交、Candidate 查询/复核、原轮未知恢复。 |
 | S08 | HISTORY.md | ST-52～59：关键历史、轮详情、事件、候选、打印登记/释放/读取、SSE。 |
@@ -191,16 +191,16 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。最近 M04 收口提交为 `a6c998bb3cf153fbe831e8bb33e6f03174028d43`；指标与信号命名最终确认提交为 `eac0f34a763c8aab607a249aaa88f871f7f1ec44`；S01 编制提交为 `f070413387b3ce150bde7c69f079f992f78092f1`；S02 部分编制提交为 `20ae25b3e96504ec6cfabb4e1a107ea60565b716`；S02 A-01 及收口提交为 `4cc69dafd139034c366316eb658d634c827251a1`；S03 收口提交为 `d59e4111ee097c18f7f4ab4e035c9216720a7830`；S04-1 部分编制提交为 `512cf5da60ff733b5cf8abc12346beb91fccda24`；S04-2 部分编制提交为 `91ebb6ef02572e62b42b3c7f7b9f035b6e853b90`；S04整体收口提交为 `ca1d46c48ca9751bb870f847b905325aa22fc719`；本次 S05-1 编制以该提交为父基线。 |
+| 正式设计素材基线 | [201a8e8](https://github.com/ddqqbb/qsp/commit/201a8e8773e10e83506f9b994025412e6e71b888)，完整 SHA `201a8e8773e10e83506f9b994025412e6e71b888`，P02-RW01；不是当前远端 HEAD。新会话读取实际 HEAD。最近 M04 收口提交为 `a6c998bb3cf153fbe831e8bb33e6f03174028d43`；指标与信号命名最终确认提交为 `eac0f34a763c8aab607a249aaa88f871f7f1ec44`；S01 编制提交为 `f070413387b3ce150bde7c69f079f992f78092f1`；S02 部分编制提交为 `20ae25b3e96504ec6cfabb4e1a107ea60565b716`；S02 A-01 及收口提交为 `4cc69dafd139034c366316eb658d634c827251a1`；S03 收口提交为 `d59e4111ee097c18f7f4ab4e035c9216720a7830`；S04-1 部分编制提交为 `512cf5da60ff733b5cf8abc12346beb91fccda24`；S04-2 部分编制提交为 `91ebb6ef02572e62b42b3c7f7b9f035b6e853b90`；S04整体收口提交为 `ca1d46c48ca9751bb870f847b905325aa22fc719`；S05-1 部分编制提交为 `c82b0739a446557cb08b34ccf320a23a3546d3b6`；本次 S05-2 编制及收口以该提交为父基线。 |
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 原正式稿已提交、尚未独立审核/Human 验收；按接口驱动重编，仅作迁移素材，实质保护不废弃，不启动 RW01 独立审核。 |
-| 最新 Human 确认 | 精简优化版 CHART.md 为组织样版；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作、WORKFLOW + _draft + 分批同步。界面驱动版不采用。指标与买入信号分别采用固定 IND/SIG 编号、中文名称、稳定技术标识及独立算法版本，共用原轻量注册描述。S02 A-01 方案 A 已明确确认：同源同完整业务配置/格式/算法版本复用现行快照，源修订仅作为实际并发确认依据；见本节 S02 收口。S03 A-01 方案 A 已明确确认：REAL 初始化时配置正式评估间隔（默认15s），各运行独立、周期内固定；Shadow/Backtest 原固定计划及全部保护保持，联合核查 PASS_WITH_NOTES、三项 NOTE 已接受，见 S03 收口。Human 已认可 S04 编制前完整核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组编制安排；无新增 A/B 类阻断。Human 已认可 S04-1/2 及S04整体收口、自检 PASS_WITH_NOTES 和远端同步；认可S05编制前完整核查 PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排，无新增A/B类阻断；H转换进一步轻量化仍留P03。会话交互保持按钮/讨论优先，见协作规则。 |
-| 本次授权及完成范围 | Human明确授权S05-1：按最新WORKFLOW完成TAKE-PROFIT.md ST-38～39、完整经济输入及固定/浮动止盈合同、轻量化及批次自检；仅DOCS_ONLY同步 `_draft/strategy/TAKE-PROFIT.md` 实际部分与本文件并回读。保护CONFIG/APPLICATION/CONTROL/BUY、Market、PENDING、原正式正文及其他文件/分支；保全部原技术待验及P03 H进一步简化责任。不自动启动S05-2、S06、Codex、正式迁移、P03/P04、代码开发或工程/真实账户执行。 |
-| 当前停点 | **Market M04、Strategy S01～S04 临时编制完成；S05-1 ST-38～39 部分稿编制、自检 PASS_WITH_NOTES；S05未整体收口。无新增A/B阻断，未独立审核、Human整体设计验收或正式迁移。** |
-| 下一步 | **S05-2 TAKE-PROFIT.md：ST-40～41（H推进/冻结、兼容转换）及S05整体收口；尚未启动，等待Human明确授权。** |
+| 最新 Human 确认 | 精简优化版 CHART.md 为组织样版；接口驱动式功能闭环、按复杂度编制；A/B/C/D 协作、WORKFLOW + _draft + 分批同步。界面驱动版不采用。指标与买入信号分别采用固定 IND/SIG 编号、中文名称、稳定技术标识及独立算法版本，共用原轻量注册描述。S02 A-01 方案 A 已明确确认：同源同完整业务配置/格式/算法版本复用现行快照，源修订仅作为实际并发确认依据；见本节 S02 收口。S03 A-01 方案 A 已明确确认：REAL 初始化时配置正式评估间隔（默认15s），各运行独立、周期内固定；Shadow/Backtest 原固定计划及全部保护保持，联合核查 PASS_WITH_NOTES、三项 NOTE 已接受，见 S03 收口。Human 已认可 S04 编制前完整核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组编制安排；无新增 A/B 类阻断。Human 已认可 S04-1/2 及S04整体收口、自检 PASS_WITH_NOTES 和远端同步；认可S05编制前完整核查 PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排，无新增A/B类阻断；Human已认可S05-1编制、自检PASS_WITH_NOTES及远端同步；H转换进一步轻量化仍留P03。会话交互保持按钮/讨论优先，见协作规则。 |
+| 本次授权及完成范围 | Human明确授权S05-2：按最新WORKFLOW完成TAKE-PROFIT.md ST-40～41、H推进/冻结及兼容转换、S05整体收口、轻量化及批次自检；保留原兼容规则和P03进一步简化专项，不新增H重置入口。仅DOCS_ONLY同步 `_draft/strategy/TAKE-PROFIT.md` 与本文件并回读，保S05-1原算法及22项用例。保护CONFIG/APPLICATION/CONTROL/BUY、Market、PENDING、原正式正文及其他文件/分支；保全部原技术待验。不自动启动S06、Codex、正式迁移、P03/P04、代码开发或工程/真实账户执行。 |
+| 当前停点 | **Market M04、Strategy S01～S05 临时编制完成；S05 ST-38～41 整体收口、自检 PASS_WITH_NOTES。无新增A/B阻断，尚未独立审核、Human整体设计验收或正式迁移。** |
+| 下一步 | **S06 STOP-LOSS.md 编制前核查及 ST-42～45（预定止损计划、正式触发、有效触发保留/失效、原止盈责任接管）；尚未启动，等待Human明确授权。** |
 
-### 已有临时成果（Market M04、Strategy S01～S04、S05-1 部分稿）
+### 已有临时成果（Market M04、Strategy S01～S05）
 
 | 文件 | 功能 / 用例 | Git Blob（本次稿） |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | [APPLICATION.md](_draft/strategy/APPLICATION.md) | ST-11～17 / 30（489行、62,490字节；A-01 已确认并落实，S02编制收口） | `670edbd2848fb1cd5a091f5e10195ccd113b4858` |
 | [CONTROL.md](_draft/strategy/CONTROL.md) | ST-18～24 / 43（526行、58,762字节；A-01 已确认并落实，S03 编制收口） | `5c9e5c8a65b2d1686f6a22c228f77a700f7b41f0` |
 | [BUY.md](_draft/strategy/BUY.md) | ST-25～37 / 78（910行、111,014字节；S04-1/2/3 全部完成，S04整体收口） | `80864eaa6745f4224ca5b26fd763d1825dc1c9ca` |
-| [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md)（部分） | ST-38～39 / 22（320行、40,718字节；S05-1完成，ST-40～41未编制） | `040b9867cb1b088a89d51bcba9e076604ed8e698` |
+| [TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md) | ST-38～41 / 45（523行、75,782字节；S05-1/2全部完成、S05整体收口） | `19701d8519c14df3e5272713758e877e9e4413ed` |
 | Strategy 其余三功能文件及 README | 尚未编制 | — |
 
 CHART 原选定样版仍可从 Git Blob `62043d9f068d944b26f604fbff046625dae271e3`（原 SHA-256 `deec1268dfa32247752a5ccf13bc2cf1f16f4bec2a7954b754f09928c42041eb`）追溯；M04 已获授权定向调整其接口、链接及状态说明，不改变选定组织方式。四份功能稿的103项原用例行逐字保留，全部 NOT_EXECUTED。原 RW01 Market 验收实际详细表27行（输入7、来源7、存储3、价格6、图表4；标题原21项及后加夹具），见 [联合映射](_draft/market/README.md#verification)。旧正式素材链接保持可追溯，临时稿间改用实际相对链接。
@@ -333,9 +333,23 @@ Human已认可S04整体收口及S05前置核查PASS_WITH_NOTES、三项非阻断
 
 静态自检PASS_WITH_NOTES：2个功能/22项用例（10/12）、13张表、14锚点、45个不同直接链接/引用定义、15个实际外部文件目标已核；[原8条止盈验收映射](_draft/strategy/TAKE-PROFIT.md#verification)中前6条算法/经济内容已落实，第7/8条H状态及转换部分保S05-2；原应用/控制/止损/正式轮联合责任保留。48项代表性静态精确算术/逻辑夹具通过（净Q/BNB及情景缺证/尾量/真实成本结转、T/C/B及百分比/显示边界、合法激活H及回吐、部分basis及r、关卖观察/冻结/缺证、tick取高及条件转换算术）。算例序列明确前候选未T-ACCEPT，不绕真实冻结；条件转换算术不证明实际共同映射。所有功能验收NOT_EXECUTED，无真实Java/PG/行情/费用/订单测试。保Human接受的三项编制注意事项：①完整经济/预计/实际盈利区别及共用求解；②H观察、卖出许可、独立冻结和兼容分别表达；③不恢复全历史/复杂证明平台，P03实际转换及原保护对应关系和进一步轻量化未关闭。原R01～R10全部适用技术待验、R07/R09/R08 NOTE-01～04、S02/S03 A-01及S03/S04原三项注意事项、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F05-N04/N07/N08、P02-PRE-N01～06、Market D类及S06/S07/S08/P03/P04责任保留；实际精度/费用/报价/经济闭包/原状态并发及未知/资源等仍待工程证据。未整体收口、独立审核或Human整体验收。
 
-### S05-2 下一批核查重点（未启动）
+### S05-2 编制收口、自检及可信H合同
 
-先核实际HEAD、本文件、[TAKE-PROFIT部分稿](_draft/strategy/TAKE-PROFIT.md)、[继承H边界](_draft/strategy/TAKE-PROFIT.md#tracking-boundary)、CONFIG/APPLICATION/CONTROL/BUY、Market PRICE/INPUT、[原TRAILING](modules/STRATEGY.md#trailing-profit)、[R07](05-PENDING.md#r07)、R03/R05/R08/R09/R10、[份额状态](03-DATABASE.md#table-strategy-share-state)、[原止盈验收](04-DEVELOPMENT.md#verify-strategy-profit)及固定批准V3经济/Trading适用条款。ST-40实际最小追踪状态、激活/峰值必要证据、独立冻结/解除、已证原轮及旧订单责任；ST-41真实partial核清/经济更正/合法改绑的兼容及一次转换、原阶段/新阶段、旧H不兼容处理、原回执与精度证据。只在原合同内轻量组织，不增H仓库/完整历史/重置入口或擅减可转换能力；P03进一步轻量化专项及实际数学/原单保护证明继续保留，不提前决定。整体核4项功能、8条原止盈验收及应用/控制/止损/正式轮适用覆盖和全部原技术待验；确有A/B才单独讨论。仅明确授权后编制ST-40/41、整体收口并同步TAKE-PROFIT.md与本文件；不自动启动S06、Codex、正式迁移、P03或代码开发。
+Human已认可S05-1编制、自检PASS_WITH_NOTES及远端同步，明确授权第二组与S05整体收口。保持同一[TAKE-PROFIT.md](_draft/strategy/TAKE-PROFIT.md)，前批算法/API四段代码块及22项验收行逐字保留；原经济/精度/价格保护与算法不改，只调整必要目录/完成状态及7处原正文交叉引用。完成[ST-40](_draft/strategy/TAKE-PROFIT.md#st-40)及[ST-41](_draft/strategy/TAKE-PROFIT.md#st-41)，4/4功能、累计45项用例。无新增A/B决议，不新增R11、HTTP、H重置入口、数据库表或独立服务。
+
+[最小可信追踪状态](_draft/strategy/TAKE-PROFIT.md#tracking-state)复用strategy_share_state：真实scope/symbol/share/绑定、trackingEpoch/activated/peakH及完整exact/适用投影和basis、实际原激活/峰值观察、独立冻结/状态原因、转换依据及唯一回执、原revision/必要最近观察与中断证据。FIXED无当前H/epoch；未激活无H、缺证不猜未激活或填0；H为USDT净利润峰值，非收益率/价格/发送H/H_nav。阶段存在与激活分开，原买入快照固定，晚到新份额在原已追踪或已开始卖出时独立，不继承H、不重计容量/首次成交；不人为拆合份额。仅同阶段合法正式观察按ST-39先激活/提高H再计算回吐，不重复计算；相等不伪造新峰值时间，真实必要并列/精度依据保留；P下降不取消激活，不补停机/轮间峰值。C类内部调用及状态投影不新增权威。S03固定评估计划、R07历史精简和实际完整轮保持。
+
+[冻结及恢复](_draft/strategy/TAKE-PROFIT.md#freeze-recovery)：卖出T-ACCEPT可靠占用即冻结整受影响share、不等订单号；未接纳Candidate不冻结；人工logicalBuy锁（现有/后续份额）与占用、经济/历史H不兼容、必要输入缺证等实际原因独立，分别解除且兼容可证才继续；关卖/双关不冻结合格观察，独立bid/发送资格缺证不自动否定可证P，必要P/观察缺证不推进。PAUSED、断线、重启门、终止按原控制及真实历史钟，不补轮/复活旧候选。实际原锁/占用/待交影响先成立即限制依赖，不能等异步状态/UI；旧计算最终核真实owner修订，原轮先成立保原事实，后续保护阻新路径，P03落实跨owner真实事务及无空窗，不反向依赖私表。未结partial/fee继续经济/NAV/原责任，保冻结H/basis不逐Fill转换；原可靠结束、实际余量及经济核清后才核同basis/一次转换，实际全退出结束，人工锁仍独立。R05止损不借接管推进H、不与止盈重叠。原普通轮必要状态及进度同提交、Candidate轮完整实际依据，关键行为和必要旧H证据保留；普通峰值/重复UNKNOWN不建永久事件/曲线，缓存淘汰不丢必要真实证据，旧普通记录已删不证明更正无影响。原GET/SSE只读、未知原身份新RC及实际封闭，S07主定义完整轮事务。
+
+[兼容算法](_draft/strategy/TAKE-PROFIT.md#compatibility-algorithm)组织为直接接续/有证一次转换/未证受限三路径：原实际语义/basis及状态可信且未实变或有证兼容则保阶段及激活/H；实际经济变化仅全部相关原合法观察共同P_new=a×P_old+b(a>0)、原激活语义、实际观察及精度投影均可证才H_new=a×H_old+b。仅成本比/单点峰值/当前P不足，二次舍入不等于一次投影，旧投影并列缺exact而无法证明新峰值唯一则受限；不机械缩放、强制清零或自动重新追踪，不把正仿射条件缩成两个例子的白名单。有证真实同比C400/H16→C200/H8、固定成本差额1003→1005/H20→18（仅真实余量分配成本差额），若旧16/15→新8/9则共同正映射不成立。普通行情/BNB估值在原兼容定义下为新观察输入，不按每价转换；实际经济/历史更正按影响判断。转换后的H仍关联原实际观察及转换依据，不造新峰值观察；实际可用证明、转换频率及进一步轻量化留P03专项讨论，不建通用证明平台/完整P历史。R07 NOTE-01真实可用性取舍保留。
+
+[改绑边界](_draft/strategy/TAKE-PROFIT.md#transition-boundaries)、[转换回执](_draft/strategy/TAKE-PROFIT.md#conversion-receipt)继承APPLICATION准确合法选择/已START暂停及原轮封闭、预览/确认、原事实/订单闭包，真实FIXED→TRAILING新阶段未激活无H，兼容TRAILING→TRAILING保原激活/H及必要转换，改A不取消激活，F/D/r改变可即时退出须提示；不兼容选中整体拒/重预览，TRAILING→FIXED合法结束保历史，其他依据可信可受控固定/人工或独立止损路径。源保存/删源、S02 A-01 NO_CHANGE、未选不改，锁中改绑不清锁。一次转换以原轮/应用operation或实际经济变化身份、share/epoch、实际前态/旧新basis与修订、冻结边界及原证明核唯一内容；门外准备、共同全序最终核，原状态/必要事件/回执同所属原事务，经济事实独立不丢。可靠同键查回原结果、异内容冲突、后来真实新变化按新前态；未知查原排他新READ COMMITTED及封迟到，不据数值相同/查无猜已转或重套a/b，不先发布H_new。只复用strategy_share_state.conversion_basis、key_event、原轮进度/应用回执；不新增转换表/原操作查询。转换成功不自动恢复或修改原订单/保护；真实旧单保护对应及安全撤核仍Trading/P03。
+
+静态整体自检PASS_WITH_NOTES：[覆盖映射](_draft/strategy/TAKE-PROFIT.md#coverage-map)原止盈8条全部映射、应用6/控制3/止损5/正式轮5条按S05适用部分承接（各原完整联合验收保持）；[交叉收口](_draft/strategy/TAKE-PROFIT.md#s05-closure)核CONFIG/APPLICATION/CONTROL/BUY、Market及R03/R05/R06/R07/R08/R09/R10与固定批准V3经济/Trading适用规则，无需改变原合同。4功能、45项用例（原22逐字保留、新增11/12）、24张表、26个锚点、60个不同直接链接/引用定义、15个实际外部文件目标已核；52项静态精确算术/逻辑夹具通过（13项映射/成本/原B、3项34位舍入/并列、6项追踪序列、16种观察冻结/方向组合、7项恢复及激活边界、7项原转换回执逻辑）。这些不是实际经济证明或事务测试；全部功能验收NOT_EXECUTED。Human接受三项编制注意事项及全部原R01～R10适用技术待验、R07/R08/R09 NOTE-01～04、S02/S03 A-01及S03/S04原三项注意事项、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F05-N04/N07/N08、P02-PRE-N01～06、Market D类、S06/S07/S08/P03/P04原责任全保留，特别保真实H转换及精度/原激活证明、原保护对应关系、实际来源/费用/盘口/经济闭包、原锁/事实待交无空窗及PG并发/故障/资源实测。无新增A/B阻断；H进一步简化仍待P03，不提前改变规则。未独立审核、Human整体设计验收或正式迁移。
+
+### S06 下一批核查重点（未启动）
+
+先核实际HEAD、本文件、已完成[CONFIG](_draft/strategy/CONFIG.md)、[APPLICATION](_draft/strategy/APPLICATION.md)、[CONTROL](_draft/strategy/CONTROL.md)、[BUY](_draft/strategy/BUY.md)、[TAKE-PROFIT](_draft/strategy/TAKE-PROFIT.md)、Market PRICE/INPUT/SOURCE、[R05](05-PENDING.md#r05)、R03/R07/R08/R09/R10、[原止损合同](modules/STRATEGY.md#stop-loss)、[份额状态](03-DATABASE.md#table-strategy-share-state)、[原止损验收](04-DEVELOPMENT.md#verify-strategy-stop)及固定批准V3经济/Trading/模拟适用条款（R05替代V3原无自动止损，不能机械继承）。核ST-42～45：默认关闭的独立止损配置、完整Q/C/原B/份额自身实际买入W及L换算、最低tick合法预定S且0<S<W、静态filters不为minNotional抬S、首次合法轮建计划及真实basis实变重核；合法成交R触发、固定S执行不套止盈T/F或bid取高、不用high/low或停机补触发；有效触发跨轮保留及H01/H02实际失效边界；同share止损优先及原止盈请求/有效单接管、替换可行性先核、真实原责任与撤核未知/partial及新合法轮，独立安全撤核与客观禁写保持。复用TAKE-PROFIT完整经济接口及原状态、控制/应用/原正式轮保护，主动审查轻量化、确有A/B才讨论，保P03精确求解及原订单/事实/经济、P04模拟、S07/S08后续责任和全部原待验。仅获明确授权后开始S06编制前核查；正文/同步另依授权范围，不自动启动S06/S07、Codex、正式迁移、P03或代码开发。
 
 <p>&nbsp;</p>
 
