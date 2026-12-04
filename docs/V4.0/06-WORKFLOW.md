@@ -10,7 +10,7 @@
 - [当前工作停点](#checkpoint) 是本轮衔接入口；[协作规则](#collaboration)、[编制标准](#writing-standard)、[编制路线](#plan)、[同步规则](#sync) 必须继承。
 - 新会话先只读取得 `docs/replan` **实际远端 HEAD**，按该提交读取本文件、实际已完成正式成果及相关设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
 - 正式资料：[00-README](00-README.md)、[01-INDEX](01-INDEX.md)、[SYSTEM](02-SYSTEM.md)、[DATABASE](03-DATABASE.md)、[DEVELOPMENT](04-DEVELOPMENT.md)、[PENDING](05-PENDING.md)。先读当前任务相关内容，不要求每轮机械通读整个仓库。
-- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01整体已获Human认可，J02整体已获Human认可，J03整体已获Human认可，J04专项临时编制完成。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
+- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01整体已获Human认可，J02整体已获Human认可，J03整体已获Human认可，J04专项已获Human整体认可，J05-1临时编制完成。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
 - 正式目录以实际模块README及功能正文为唯一当前编制主定义，P01已验收实质合同及PENDING有效决议保持；历史材料仅追溯，不并列生效。
 
 <p>&nbsp;</p>
@@ -200,10 +200,10 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
-| 最新 Human 确认 | Human正式认可J03-5、J03整体联合收口PASS_WITH_NOTES及实际同步，接受J03-5-N01～03；J03-5 A-01方案A保持。J04 A-01方案B HUMAN_CONFIRMED；Human正式认可J04编制前PASS_WITH_NOTES、J04-PRE-N01～03、两文件白名单及正式定向衔接路线，授权一次性专项编制/映射/静态自检及同步。保target=0及全部技术待验，不新增R11。 |
-| 本次授权及完成范围 | J04 DOCS_ONLY：仅新增[_draft/strategy/H-TRACKING.md](_draft/strategy/H-TRACKING.md)及更新本文件，父基线 `ca52465f1c24255974e6407f2d6e2d9837705e65`。已完成唯一临时合同、原验收定向映射、轻量化及静态自检PASS_WITH_NOTES；0新增功能/HTTP/Java方法/表，P03仍37功能431验收/14候选HTTP/2组7候选公开Java方法，既有P02五项经济输入留J05，均NOT_EXECUTED。原正式正文、六份P03临时稿及PENDING不改。 |
-| 当前停点 | **P03 J01/J02/J03整体已获Human认可；J04 A-01方案B已确认，唯一专项临时合同及验收映射完成，静态自检PASS_WITH_NOTES，待Human认可本批成果。原PF-32保护、target=0及全部工程待验保持。P02 HUMAN_PASS及原验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09` 保持，539验收NOT_EXECUTED。** |
-| 下一步 | **等待Human认可J04临时编制、自检及实际同步；另行授权J05 Portfolio公开经济输入及当前性编制前核查。不得自动启动J05、正式迁移、Codex、P04或代码/真实账户操作。** |
+| 最新 Human 确认 | Human正式认可J04 H进一步轻量化临时合同、验收映射、静态自检PASS_WITH_NOTES及实际远端同步（d82be9a4794087828092edffd1e2792a6090439d），接受J04-N01～03；J04 A-01方案B及J03-5 A-01方案A保持。正式认可J05编制前PASS_WITH_NOTES、J05-PRE-N01～06及三批路线；授权J05-1 PF-33～34两方法完整编制/验收/自检及两文件同步。全部原技术待验及target=0开放，不新增R11。 |
+| 本次授权及完成范围 | J05-1 DOCS_ONLY：仅新增[_draft/portfolio/DECISION-INPUT.md](_draft/portfolio/DECISION-INPUT.md)实际PF-33～34部分及更新本文件，父基线 d82be9a4794087828092edffd1e2792a6090439d。2功能35验收（20+15），原一组五项PortfolioDecisionInput本批完成2方法，余3方法待J05-2/3；P03累计39功能466验收/14候选HTTP/3组9已编制候选Java方法，工程验收均NOT_EXECUTED。无新增HTTP/表/第六方法；原正式正文及七份P03既有临时稿、PENDING不改。 |
+| 当前停点 | **J01/J02/J03/J04整体已获Human认可；J05前置及三批路线已认可；J05-1 PF-33～34完整临时编制、自检PASS_WITH_NOTES，待Human认可本批及远端同步。J04方案B、PF-32及R05独立保护、targetCapacity=0核对和全部工程待验保持。P01/P02 HUMAN_PASS及P02原验收基线 0aef202a692f9a393ef09852b6b11569278c1f09 保持，原539验收NOT_EXECUTED。** |
+| 下一步 | **等待Human认可J05-1成果/自检/实际同步及J05-1-N01～03；另行授权J05-2 PF-35～36（quoteExit/solvePrice公开纯计算合同）。不得自动启动J05-2/3、J06、Codex、正式迁移、P04、代码或真实账户操作。** |
 
 ### P03 联合编制路线与 J01 成果
 
@@ -214,8 +214,8 @@ Human正式认可J00 PASS_WITH_NOTES（核心原合同核查及实际迁移前�
 | J01 | 原事实、经济身份及可靠交付；J01-1～3及J01整体收口均已获Human认可 |
 | J02 | 公共资金、独立运行经济、份额、容量及NAV |
 | J03 | 完整经济、精确价格及原保护对应 |
-| J04 | H进一步轻量化专项：A-01方案B已确认，临时合同及映射完成，待本批Human认可 |
-| J05 | Portfolio公开经济输入及当前性 |
+| J04 | H进一步轻量化专项：A-01方案B、临时合同及映射、静态自检与同步已获Human整体认可；全部技术待验保持 |
+| J05 | Portfolio公开经济输入及当前性；前置已认可，J05-1 PF-33～34完成待本批认可，J05-2/3另行授权 |
 | J06 | Trading接纳及真实执行 |
 | J07 | 止损接管与共同模拟模型 |
 | J08 | Account来源、核清与安全 |
@@ -353,7 +353,32 @@ J03整体联合静态自检PASS_WITH_NOTES：PF-20～32完整覆盖实际费用/
 
 Human正式认可J04前置PASS_WITH_NOTES及J04-PRE-N01（真实实变/无实变/UNKNOWN）、N02（阶段恰一次及独立冻结/跨owner保护）、N03（定向替换及历史/证据保护）、两文件白名单及正式定向衔接路线。前置实际取得27份V4 Markdown文本并重点核H相关内容，不等于逐项重审970验收。
 
-本次实际完成[唯一临时合同与数据/事务](_draft/strategy/H-TRACKING.md#reliable-stage)、[ST-41十二项逐项及关联验收映射](_draft/strategy/H-TRACKING.md#verification)、[后续正式落点](_draft/strategy/H-TRACKING.md#migration)。保既有state/原事务/关键事件/原回执及跨owner唯一权威，未激活epoch亦有可证阶段basis，实际迁移评估移除专用conversion_basis（必要历史先保）。无独立新接口、表、功能或验收计数；原正式539项及P03 431项原行和六份P03既有稿保持。静态自检PASS_WITH_NOTES：ST-41十二项完整映射，50个显式原验收ID实际核存在，关联范围/原V/X、NOTE/场景责任保留；未执行工程。J04-N01～03为非阻断待验（真实basis/影响/精度、PG/恰一次/跨owner/未知、正式迁移与留存/资源/三用途），详见[本批开放责任](_draft/strategy/H-TRACKING.md#closure)，待Human认可，不关闭B/N、R07 NOTE-01剩余责任或R09 NOTE-02等。J05核原公开经济输入/当前性、J06～10及P04各保原责任，targetCapacity=0仍开放；不自动启动。
+本次实际完成[唯一临时合同与数据/事务](_draft/strategy/H-TRACKING.md#reliable-stage)、[ST-41十二项逐项及关联验收映射](_draft/strategy/H-TRACKING.md#verification)、[后续正式落点](_draft/strategy/H-TRACKING.md#migration)。保既有state/原事务/关键事件/原回执及跨owner唯一权威，未激活epoch亦有可证阶段basis，实际迁移评估移除专用conversion_basis（必要历史先保）。无独立新接口、表、功能或验收计数；原正式539项及P03 431项原行和六份P03既有稿保持。静态自检PASS_WITH_NOTES：ST-41十二项完整映射，50个显式原验收ID实际核存在，关联范围/原V/X、NOTE/场景责任保留；未执行工程。J04-N01～03为非阻断待验（真实basis/影响/精度、PG/恰一次/跨owner/未知、正式迁移与留存/资源/三用途），详见[本批开放责任](_draft/strategy/H-TRACKING.md#closure)，Human已正式认可（实际同步基线 d82be9a4794087828092edffd1e2792a6090439d），不关闭B/N、R07 NOTE-01剩余责任或R09 NOTE-02等。J05核原公开经济输入/当前性、J06～10及P04各保原责任，targetCapacity=0仍开放；不自动启动。
+
+<a id="j05-decision-input"></a>
+
+### J05 Portfolio 公开经济输入及当前性
+
+Human正式认可J05编制前完整核查PASS_WITH_NOTES及以下六项编制注意事项、三个实际批次安排；前置核对原五方法与J01～J04合同、跨owner当前性及实际计数，非工程或全部原验收独立复核。不新增A/B已确认项、R11或第六个经济输入方法。
+
+| 注意事项 | 本轮认可范围 |
+| --- | --- |
+| J05-PRE-N01 | 原五方法职责/唯一权威、真实scope/条件字段及完整对象、已证空集合与UNKNOWN区别 |
+| J05-PRE-N02 | 轮初本金、完整旧份额、机会事实、容量及两层资格，按需、有界一致读取，不截断 |
+| J05-PRE-N03 | 原责任/份额管理证据、T-PAGE/T-MERGE/T-ECON无空窗、允许依赖方向 |
+| J05-PRE-N04 | 复用PF-26～31纯计算，完整费用、精确保护、真实观察/假设价格及资源边界 |
+| J05-PRE-N05 | J04新阶段、PF-32原整单及R05 H01/H02，普通波动/缺证不错误重置或撤核 |
+| J05-PRE-N06 | 当前性、原本笔预占例外、资源全序及未知恢复；J06/07/08实际调用及工程待验不关闭 |
+
+| 批次 | 完整编制范围 | 状态 |
+| --- | --- | --- |
+| J05-1 | PF-33～34 readRoundBasis/readApplicationBasis；共用经济事实、原责任、J04证据、完整对象及有界一致读取 | 已编制/静态自检待Human认可 |
+| J05-2 | PF-35～36 quoteExit/solvePrice；复用PF-26～31，精确公开输入输出与用途/保护/资源 | 待另行授权 |
+| J05-3 | PF-37 verifyCurrent；实际依赖/原本笔例外/事务与J05整体联合收口 | 待另行授权 |
+
+J05-1实际成果：[共用读取合同](_draft/portfolio/DECISION-INPUT.md#read-contract)、[原责任证据](_draft/portfolio/DECISION-INPUT.md#responsibility-basis)、[J04与PF-32接缝](_draft/portfolio/DECISION-INPUT.md#tracking-evidence)、[PF-33](_draft/portfolio/DECISION-INPUT.md#pf-33)、[PF-34](_draft/portfolio/DECISION-INPUT.md#pf-34)。正式轮全成员含受限对象，按实际需求分量；既有方法内成员预读/补读同可证截面，批量读取候选128键/批非持仓上限；真实空/部分/UNKNOWN/整体不可证区分。资金/机会/容量及本笔映射复用原定义，按原责任/实际范围读，普通读业务写/联网/预占/恢复/发撤0。原应用仅准确选择，基础签名不新增目标参数，确需独有字段沿同一readRoundBasis实际应用补充分量及Market固定证据，不扫未选份额。Trading原责任由既有接纳、交付及Portfolio自有影响/经济投影可靠衔接，PF-14原管理证据由允许方向提供；Portfolio不读S/T私表或维护第二H/订单状态。J04阶段由Strategy判断；PF-32原保护与新份额P分开，实际公开纯计算及verifyCurrent后续编制，实际接纳/执行/撤核/来源仍J06～08承担。
+
+本批仅两文件，2功能35验收（PF-33 20项、PF-34 15项），P03累计39功能466验收/14候选HTTP/3组9已编制候选Java方法；原一组五方法中本批实际展开2项，余3项不冒称已编制。自检PASS_WITH_NOTES，详见[本批开放责任](_draft/portfolio/DECISION-INPUT.md#closure)：J05-1-N01真实一致截面/覆盖/批读/聚合/资源，N02原责任投影、影响无空窗、管理证据/初始绑定与阶段事务，N03 PF-32原保护调用、R05条件性替换、实际价格/费用来源及后续方法/执行接缝。以上为非阻断工程及后续编制待验，待Human认可；原B/N、R09 NOTE-02、J04-N01～03等全部保持，targetCapacity=0原规则核对继续开放。本批不自动启动J05-2/3、J06、Codex、正式迁移、P04或代码。
 
 ### 正式成果入口
 

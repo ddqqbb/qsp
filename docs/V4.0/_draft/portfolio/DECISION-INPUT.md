@@ -1,0 +1,278 @@
+# Portfolio｜公开经济输入与当前性
+
+> P03 J05-1 DOCS_ONLY：PF-33～34 完整读取合同；父基线 [d82be9a4](https://github.com/ddqqbb/qsp/commit/d82be9a4794087828092edffd1e2792a6090439d)。Human已正式认可J04整体、J04-N01～03、J05编制前PASS_WITH_NOTES、J05-PRE-N01～06及三批路线。本批只编制已授权部分，不提前完成后续三个方法或实际交易执行；非正式迁移、独立审核或工程通过。
+
+<a id="functions"></a>
+
+## 功能目录
+
+| 编号 | 公开Java方法 | 目的 |
+| --- | --- | --- |
+| [PF-33](#pf-33) | readRoundBasis(RunScope, DecisionDemand) → RoundEconomicBasis | 完整正式轮经济截面及实际动作所需事实投影 |
+| [PF-34](#pf-34) | readApplicationBasis(RunScope, Set&lt;ShareId&gt;) → ShareApplicationBasis | 准确选中份额的经济、原责任及阶段影响依据 |
+
+原 [PortfolioDecisionInput](../../modules/strategy/TAKE-PROFIT.md#economic-api) 一组五项方法保持；quoteExit/solvePrice、verifyCurrent分别留J05-2、J05-3。本批仅展开前两个原公开方法，不新增第六方法、REST/SSE、写入口、独立表或通用经济服务。共用数据形状为设计级逻辑合同，不强制每对象一类/一表。经济公式唯一主定义仍为 [ECONOMICS PF-01～04](ECONOMICS.md#pf-01)、[PF-20～32](ECONOMICS.md#pf-20)；[CAPITAL](CAPITAL.md#pf-05)、[POSITION](POSITION.md#pf-11)、[RISK](RISK.md#pf-17) 分别拥有资金/占用、份额/容量、NAV/风险。Strategy消费事实，不复制经济账；Trading负责接纳、原请求、实际执行及事实，Account/Market各守唯一权威。
+
+<p>&nbsp;</p>
+
+---
+
+<p>&nbsp;</p>
+
+<a id="read-contract"></a>
+
+## 共用只读输入合同
+
+### 调用及作用域
+
+```java
+// 既有 PortfolioDecisionInput 的本批两个方法；其余原三项不变、后续编制。
+RoundEconomicBasis readRoundBasis(RunScope scope, DecisionDemand demand);
+ShareApplicationBasis readApplicationBasis(RunScope scope, Set<ShareId> shares);
+```
+
+Strategy为正式轮、受控应用的实际调用者；Trading为接纳/执行、原责任相关经济事实读取的实际调用者；合法模拟调用沿自身scope及固定条件，Portfolio内部可复用事实投影。此处无前端直接调用、调用者身份/作用域绕过、真实账户新读写许可。普通查询可复用内部投影但不借此触发正式轮、恢复、取数、求解、补账或发撤单。沿 [SYSTEM模块依赖](../../02-SYSTEM.md#module-boundaries)、[资源顺序](../../02-SYSTEM.md#coordination)、[共同未知](../../02-SYSTEM.md#operation-recovery)；Portfolio依赖Account/Market，不依赖Strategy/Trading。公开返回为Portfolio自有事实类型或允许依赖的共用/Market类型，不把Account/Trading/Strategy私有类型、实体/仓储或可变对象暴露给调用方；Account证据用Portfolio侧准确引用及语义投影，不迫使Strategy导入Account。
+
+| 共用逻辑类型 | 字段与约束 |
+| --- | --- |
+| ScopeIdentity | scope=(purpose,businessRunId)、symbol、适用生命周期/归属证据；REAL另有exchange/environment/stableAccountIdentity；BT为实际子运行固定配置身份，非父任务或REAL快照。已结束REAL不作为新动作scope。 |
+| ReadBoundary | 实际业务时点/时间区间（TimeUs）、可知截止、已可靠应用的经济截面、实际采集边界及必要时钟/栅栏证据；LIVE经济边界与Market LiveCutoff分别固定，不假定同一序列；BT固定历史钟，Shadow实际处理栅栏。 |
+| FactPart&lt;T&gt; | value或真实已知部分、实际覆盖范围/截止、可信性、精确证据/依赖、reasons；可证0/false/空集合才返回该值为可信；未请求/不适用与UNKNOWN分别表达，非新增持久状态机。必要值缺证不填默认值，诊断旧值明确非当前可信。 |
+| EconomicReadEvidence | basisRef（本次不可变值/可靠原引用的身份）、ReadBoundary、准确资源/事实根/实际范围、各适用修订与原证据、原待交/未解影响及已证消费范围；真实值或可读可靠引用不可缺，hash仅辅助。 |
+| DecisionDependency（本批读取输出部分） | 准确scope/symbol、subject/action及原身份、所核对象/资源集合与完整性、原资本/容量/经济/归属/影响/消费修订、适用Account来源/覆盖与Market价格/质量依赖、时效及实际必要原因；原控制/绑定/Trading前态由实际owner组合核查。不是全局版本或新授权头；最终核查合同留J05-3。 |
+| ResultDisposition | AVAILABLE（实际所需分量已证）、PARTIAL（集合/结构可证且部分分量真实缺证）、UNAVAILABLE（必要整体不可证）、REJECTED（非法调用/身份等），为候选逻辑结果，不要求新增DB枚举。每项实际依赖仍有FactPart；STALE_INPUT、RESOURCE_LIMIT、SCOPE_MISMATCH等沿共用Reason表达。无结果不等于无事实。 |
+
+数值沿[DATABASE无损语义](../../03-DATABASE.md#data-semantics)及PF-26/28：原Decimal、精确派生ExactRatio及适用decimal-r01投影/版本，时间UTC微秒、外部身份无损；不以展示舍入或double替代。诊断值不参与正向资格，可信局部结论也不能掩盖实际未解影响。所有返回均为固定不可变输入，后续新事实只影响其当前适用性，不能回填原轮。读取无业务写、预占、独立提交、行情/账户网络请求、恢复或状态推进；不为读取建立永久快照库。
+
+<a id="share-basis"></a>
+
+### 共用 ShareEconomicBasis
+
+PF-33、PF-34及后续原纯计算复用同一个经济事实对象；不复制P02公式，使用PF-26/27主定义。字段标明实际适用性，必要缺失保真实原因。
+
+| 字段 | 类型 / 实际必要性与含义 |
+| --- | --- |
+| identity | ScopeIdentity + ShareId + LogicalBuyId；必有准确份额和归属，原buySnapshotRef（REAL/SHADOW正常原买）或BT fixedConfigRef；原经济身份不随当前卖出绑定变化。未知关联不伪造。 |
+| shareRevision / basisRef | Revision / EconomicReadEvidence引用；必有实际可证版本或明确UNKNOWN，含原数量/分配/成本及必要定义修订，不只留最新数字。 |
+| B | FactPart&lt;ExactRatio&gt;；原logicalBuy冻结名义预算，实际适用金额换算需正值；非futureBudget或实际quote。 |
+| C / cashCost | 两独立FactPart&lt;ExactRatio&gt;；C为完整剩余economicCost（含已证历史BNB买费价值），cashCost只在实际需要现金分类/相关经济证据时提供，不代C；未证分量不猜0。 |
+| Q / q / tail | 各FactPart&lt;ExactRatio&gt;；Q为完整实际净量含尾量，q为按真实step对齐全量候选，tail=Q−q；合法性/可用性另核，不以free/未占用量缩Q/q、不自动拆单或核销尾量。q=0不造自动退出P。 |
+| W | FactPart&lt;ExactRatio&gt;；实际止损需要时为该share真实毛量加权买入价（PF-15），非logicalBuy VWAP或经济成本均价。无关功能不强求。 |
+| rules | FactPart：实际step/tick、适用filters及修订、必要价格域/单位；仅已证适用规则可消费，动态执行约束独立。 |
+| feeCoverage | FactPart：PF-27原FeeCoverageBasis/FeeScenario/BoundEvidence、完整覆盖、实际适用价格域及支付证据、原规则/来源/时效；预计费与实际feeItem及历史价值分开。 |
+| allocations / remainingLiability | 实际原买入/分配/退出及成本来源、未清原责任、占用和影响引用；必要实际值或有证等价摘要；详见下方原责任合同。 |
+| economicChangeEvidence | 可证旧新经济定义/实际量成本/真实变化根与修订、影响/闭包及相应证据；按实际追踪/计划/原责任需求读取，不做历史H转换。 |
+| restrictions / dependencies | 分经济可计算、合法观察所需经济、资源/执行、相关原责任闭包及当前性缺证；本结果不判Strategy的H/控制或Trading最终许可。 |
+
+同一份额基础事实可多处引用，缺费/价格/支付、归属或量化条件按实际依赖限制。已证P所需经济不自动表示有合法全量单；独立bid缺失不必阻止本轮合法观察，若必要q/P或合法观察证据不足仍受限。真实原事实先应用，模型外收费照存。当前BNB估值只在适用预计卖费/公共估值使用，历史费值按原费项时点；模拟只固定模型、不取真实Account/BNB/门。PF-27真实全部情景及精确上界不因复用而缩减。
+
+<a id="responsibility-basis"></a>
+
+### 原责任与跨owner事实接缝
+
+复用 [PF-02/03](ECONOMICS.md#pf-02)、[PF-10](CAPITAL.md#pf-10)、[PF-12～16](POSITION.md#pf-12)、[TR-03/04](../trading/FACTS.md#tr-03) 及 [AC-01](../account/SOURCE.md#ac-01)。只读原实际责任投影，不是第二订单账或原事实状态机。
+
+| 原责任事实 | 必须提供/核实的必要字段 |
+| --- | --- |
+| OriginalResponsibilityRef | 实际scope/symbol、原logicalBuy/share或原责任范围、candidateId（适用）、intent/requestId（有证正常原QSP必有）、订单身份（有证成立才有）、原side/exitKind及固定买卖依据、原固定量价、原reservationRef；历史/外单及未知关联如实表达，不造QSP身份。 |
+| ResponsibilityEvidence | 原动作/发送知识与实际责任范围、准确名义已成/未成或可能余量、实际资产消耗/费用、仍可能发生责任、取消原身份与结果（适用）、原关闭/封闭证据、实际fact/impact/consumedRevision、覆盖和可信性；区分原固定授权、当前责任及终态字样。 |
+| ResourceBasis | PF-10原reservation及实际total/free/locked、L/R/I/D实际占用并集的可证值或界限、运行/公共两层独立资格、来源及实际负担、本笔原映射/已消费/未清量；不重复占用或释放。 |
+| ClosureEvidence | 准确相关原请求/事实/费用/经济/占用、未知原结果及可靠结局；已证关闭与仅查无/ACK/订单终态区分，未知范围保守。完整性仅对实际范围成立。 |
+
+Trading在既有T-ACCEPT同事务向Portfolio原预占/经济作用提供真实原请求固定身份/必要授权及资源事实（J06定实际写调用）；其后相关原请求/订单/费用/取消/可能责任变更须按TR-03/PF-02同事务可靠登记影响，T-ECON按实际原根/责任消费准确证据，并以现有原预占/经济投影、可靠回执及必要引用提供上述所需事实。不得先有Trading新责任而Portfolio显示可靠无责任；未处理或未定位范围保UNKNOWN，不能由Portfolio私下查询Trading或等待SSE。无Fill但影响责任的原变化同样适用原交接；有证不影响经济的普通重复无需虚构应用。原单完整正文仍由Trading保存，Portfolio只保必要经济责任/授权关联及可核证据；不复制订单轨迹。原数据具体字段、J06写入、J07撤核及J08来源能力仍待落实，缺证时不能承诺可交易。
+
+REAL Account已存待交的来源/缺口及影响通过现有readImpact按准确资源读取；Portfolio自有PF-02影响头承接Trading事实，已证精确消费及未解分量区分。T-PAGE后、T-MERGE后及T-ECON前各窗口即时限制实际依赖；已可靠应用且运输ACK晚可凭准确回执核已清分量，旧ACK不清新pending或其他根。直接响应/流归并失败/未知的原可能责任与客观保护沿TR-03，不从未可靠落库的无记录推断已清；不能可靠保护时停依赖新增动作。准确作用范围包含相关公共共享资产/跨运行/遗留责任，不按symbol天然隔离；独立有证无关事实不被全局冻结。
+
+PF-14原份额管理证据由Trading经既有StrategyStateQueryApi.readShareState及真实原历史/原请求，按原合法依赖和资源保护提供给原经济应用；Portfolio只消费准确证据，不反向读Strategy或存第二H/绑定。曾建立epoch（含未激活、已经结束）、曾开始卖出为实际历史管理边界；缺当前行不证明从未追踪。真实新share先由T-ECON可靠成立，原经济回执/原买入依据证明是实际新管理对象后，Strategy沿ST-13/ST-40原合法状态路径建立/核实初始绑定及阶段；未证衔接限制该对象，不能从任意缺行补状态。阶段、绑定和原管理历史的当前性由原owner核；J06实际参与/PG竞态待验，不新增Strategy写入口。迟到原事实照存，不因管理证据不全拒收。
+
+<a id="tracking-evidence"></a>
+
+### J04经济证据与PF-32保护区分
+
+[已获Human认可的J04合同](../strategy/H-TRACKING.md#j04-a01) 唯一取代原历史H转换。Portfolio仅提供当前可信经济定义/原经济值、可靠更正身份、实际变化范围及必要闭包证据；Strategy以自身原阶段保存的basis/激活/峰值依据比较，作KEEP / NEW_STAGE / END / RESTRICTED决定。实际所需证据为原根/分量/前后定义及可信实际影响（可复用PF-25原更正闭包及原关键依据），不是旧H数值、a/b、历史P曲线或每个旧观察的变换证明。
+
+| 实际证据 | 允许结论 |
+| --- | --- |
+| 已证无实变 | 原定义及必要影响不变可接续；普通行情/当前BNB、等价修订、兼容A/F/D/r不构成重置依据。 |
+| 已证实变且相关责任及新basis核清 | Strategy沿J04原合法路径结束旧阶段，有余TRAILING建立未激活且无H的新阶段；原B/份额/logicalBuy/容量不变。 |
+| 仅缺证、影响或责任不明 | 保旧证据/真实限制；不能因现在能计算P或当前状态缺行就重新追踪。 |
+| 卖单未结、多partial或费用继续到达 | 原H冻结，真实经济照实应用；提供最终实际闭包前不得解除；阶段效果不自动清人工锁或控制。 |
+
+历史更正只核实际受影响范围及原有必要引用；若无法证明无实变或确证影响，不凭最新revision、同C或旧记录丢失取肯定结论。不为未来可能更正建立永久经济版本库；真实引用/证据须按原责任保留，缺证如实受限。J04阶段可靠提交、同一轮不播种H、后续合法观察、精度及原独立冻结完整保持。
+
+PF-32另需原订单保护数据，不能使用普通ShareEconomicBasis冒充原保护范围。原责任复核需求可读取同一原单准确经济事实：原固定M0/p0/q0及对应原授权/分配身份由Trading真实提供；Portfolio提供该原单实际已实现净收益R_done（PF-23～25）、原保护范围未结转完整Cr含尾量、真实更正闭包与可比收费依据；真实未成交名义qr由Trading实际事实证明，不能从Q/step或free反推。若缺原范围、原固定授权、实际责任、费用或可比归因则UNKNOWN。PF-32内核独立保原整体比较及数量保护，不由普通quoteExit替代、不为旧单另solvePrice、不由新阶段重设M0或原量价；本批只定必要读取/关联字段，实际整单保护调用及取消边界由J06/J07闭合。不新增第六个方法；若后续实际调用合同不足须报告明确依赖与风险，不强行把原订单评估伪装成份额报价。R05 H01/H02及E05原独立保护保持。
+
+<p>&nbsp;</p>
+
+---
+
+<p>&nbsp;</p>
+
+<a id="pf-33"></a>
+
+## PF-33 完整正式轮与实际动作经济事实读取
+
+**readRoundBasis(RunScope scope, DecisionDemand demand) → RoundEconomicBasis** — 同一可证经济截面读取实际对象、资金/容量、份额经济、机会事实及必要原责任，供 [ST-47](../../modules/strategy/EVALUATION.md#st-47)、[ST-50](../../modules/strategy/EVALUATION.md#st-50)、[BUY机会事实](../../modules/strategy/BUY.md#opportunity-facts)、[ST-45](../../modules/strategy/STOP-LOSS.md#st-45) 等实际路径。非统一授权接口，不修改经济或策略。
+
+### 1. 请求与响应
+
+| DecisionDemand字段 | 类型 / 必要性 |
+| --- | --- |
+| symbol / use | Symbol、实际用途；必填。FORMAL_ROUND（实际正式轮）、ACTION_RECHECK（原候选/接纳/发送/接管及原责任实际事实复核）、APPLICATION_IMPACT（PF-34之外仅实际选中份额所需补充分量）为逻辑用途，精确原动作与身份必核，非新业务状态。 |
+| boundary / originalRef | ReadBoundary请求的真实业务时点/可知边界；正式轮必有原roundKey及合法计划/clockBasis，复核必有原Candidate/request/order/取消等适用原身份及实际动作时点；预览补读绑定原选择/预览上下文。不可任意伪造旧时点或延长候选。 |
+| subjectDemand | 正式轮固定实际旧份额全集（不得由调用方筛选），初次可仅需要完整对象与原事实头；补充读取带expectedSubjectIds及原截面依赖；其他用途必须带准确原subject或选中share/原责任范围，不强制扫全运行。 |
+| buyDemand | 仅实际需要时：原未来B配置引用/真实新买或已接纳本笔身份、所需资金/容量/风险与OpportunityDemand；正式轮实际轮初本金及必要共同保护仍固定，即使关买仍保BUY_SLOT实际原因。 |
+| shareDemands | 按真实旧份额固定卖出配置/原动作的必要量价/成本/规则/费用/W/原责任/变化证据需求；准确shareId、固定依据引用、必要原basisRef（J04实际比较）；调用方状态仅作为受核需求，不作为Portfolio权威。 |
+| opportunityDemand | 已启用实际规则所需事实类别、合法now、各准确历史区间/最近值需求、原本笔ownKey/映射；无独立机会需求不读取独有历史/价格事实。 |
+| responsibilityDemand | 实际原请求/订单/接管/保护范围及必要真实授权、原映射引用；原订单PF-32仅由实际Trading按原身份读取相应事实，不以当前share自动对应原单。 |
+| fixedEvidence / expectedReadEvidence | 已有实际PriceEvidence/PriceDependency、固定输入边界及原截面/成员依赖（后续批次需一致性）；仅适用用途。Market价格准备独立，读取不隐式联网。无前一截面时首次读取核实际边界。 |
+
+| RoundEconomicBasis字段 | 类型 / 实际返回 |
+| --- | --- |
+| identity / boundary / readEvidence | 共用ScopeIdentity、ReadBoundary、EconomicReadEvidence；准确用途、原动作/范围与原截面。 |
+| objectSet | FactPart&lt;Set&lt;ShareId&gt;&gt; + 真实归属/管理范围、原集合修订/覆盖；FORMAL_ROUND必须有完整旧份额集合，其他用途返回准确所需对象且不冒充全轮。 |
+| buyFacts | 原轮初可周转本金及分类/原占用/来源证据、实际未来B或原已固定B、容量目标/实际占用及原责任、两层资源资格、适用NAV风险及原因；各自FactPart，不以单一READY/账户free替代。 |
+| shares | Map&lt;ShareId, ShareEconomicBasis&gt;，实际请求分量及独立可信性/原因；正式完整读取逐一对应全部objectSet（包括锁/占用/局部UNKNOWN），不因方向或利润条件删对象。 |
+| opportunityFacts | 原OpportunityFacts投影（下节），真实需求时提供；实际无需求明确不适用，不伪造全TRUE结果。 |
+| responsibilityFacts | 按准确原责任范围的共用ResponsibilityEvidence、ResourceBasis、ClosureEvidence及适用PF-32事实，不保存第二账；源/影响缺证显式。 |
+| dependency / availability / reasons | 共用读取证据与实际必要修订、限制范围及局部/整体可用性；只读证明，不授Candidate、接纳或发送。 |
+
+FORMAL_ROUND的对象预读可返回已证完整成员和截面证据，未读取的业务分量标未请求，不能作为完整RoundInput。Strategy依据实际成员批量固定自身每share卖出绑定/状态和当前买入配置，再用同一既有方法补齐实际需求；无需为获得完整集合而先猜所有旧份额当前配置。若预读与补读的实际截面/成员/必要依赖不再一致，重取本次准备；不固定任意历史SQL快照跨轮长期持有，不拼不同截面的分页。Strategy保自身前态、控制和每个对象固定依据，最终构造{BUY_SLOT, EXIT(shareId)...}；Portfolio只返回真实经济对象，绝不替Strategy造Decision或H。
+
+<a id="opportunity-input"></a>
+
+### 2. 真实机会、资金及容量
+
+[PF-15](POSITION.md#pf-15)为事实主定义，[BUY](../../modules/strategy/BUY.md#opportunity-facts)为六机会算法主定义。
+
+| OpportunityFacts分量 | 读取规则 |
+| --- | --- |
+| firstFills / latestFirstFill | 实际logicalBuyId、最早可证正成交业务时点及证据；COOLDOWN/BAR_INTERVAL核最近性（有证无历史才空），CURRENT_BUCKET_MAX含15m桶起点至now，ROLLING_MAX为(now−duration,now]；真实闭合的本运行历史仍计入，不只扫当前持仓。 |
+| pendingLogicalBuyIds | 真实已接纳未首成交且仍可能承担有效责任的完整集合；按需包括所有仍有效责任而非只查当前时间窗或交易所可见单。 |
+| activeRefs | 每logicalBuy真实余量、适用毛量VWAP、全部有效在途原固定报价及原责任/可信性；partial同时保VWAP与报价，尾量属于真实持仓，多个价格参考按原logicalBuy计笔。 |
+| coverage / ownKey / affectedReasons | 各时间/数量/价格集合范围、实际原根/事实/影响、当前合法now、原本笔准确映射与未知原因；最近值/计数可有证等价聚合，但须足以证明集合基数、去重/原本笔及实际边界。 |
+
+首成交时点与业务日、原接纳、ACK及应用时点分离；迟到更早Fill可修正当前真实事实，不能重写旧轮。已证他笔违例等真实独立事实可支持FALSE，否则必要证据不足UNKNOWN，由Strategy计算；不把不可读集合当空。Candidate阶段无实际占位，已接纳本笔仅按有证同一原request/logicalBuy映射排除自己，不能排除同价他笔、把首成交后余在途丢失或重申请容量；最终原本笔例外沿PF-10及J05-3，不由读时自动取得。
+
+轮初资金取本次真实固定边界的已核清可周转本金（PF-08/10），不是总现金/free、盈利、待分类、未来回款或本轮新买后的值。固定后真实回款/新事实立即处理及影响旧依据，不回填轮初本金或让本轮买使用后来回款。新买完整固定B、运行/公共两层资格、来源类别及实际占用并集核；目标容量与真实占用、已接纳本笔、迟到责任独立，保3/2的真实责任，不据容量满撤已合法接纳L3。targetCapacity=0原规则核对仍开放，正整数仅原候选，不改取值。PF-19风险锁存/非正及未知按原实际范围限制，不恢复已删日统计/浮亏四项门槛；独立可信卖出不被无关买入限制连带。
+
+<a id="bounded-read"></a>
+
+### 3. 有界一致截面读取（PF-33/34共用）
+
+1. 核调用上下文、实际scope/symbol、原合法时钟/生命周期及实际需求形状；错误身份拒绝，不从裸ID或当前活动周期猜原归属。已发生事实及原合法前序按所属owner处理；本只读调用不自行执行T-ECON或等待所有无关外部来源。REAL、Shadow、BT分别按原边界；模拟已发生合法旧单观察及经济先于正式轮，实际P04细化。
+2. 门外准备实际对象和资源集合、必要原证据、已发布Account readImpact（REAL）、Portfolio经济/待交头及适用Market固定证据。只读现有证据，未证范围记录真实原因；不要求网络成功，不能读到Account之后再用不一致的最新Portfolio页面。不同owner逻辑截面与Market时间不伪称全球原子快照。
+3. 单次本地有界一致只读视图（候选：同库短寿命read-only一致快照；或分次准确头/对象/覆盖校验的等价实现），批量取成员、原经济、原分配/责任、占用、资金/容量及所需机会事实。稳定原键分批，建议128个对象键/批为实施初值，按实际参数/内存预算调整，不是持仓上限。可用原有证聚合或同一事实一份多引用，不能以最大revision、最新页、分页末页或SQL返回成功证明全集。无业务写、长持共同门或跨网络事务；不建立永久读取快照或强制一巨型SQL。
+4. 分次读取携带同一实际成员/边界及相关修订和覆盖证据；若必要集合或头变化/截面不一致，退出本次准备并有界重取（不得忙循环）。可证无关变化不扩大限制；如果整体对象未知/不可完整读取，返回UNAVAILABLE，不给正式轮部分EXIT；如果对象完整但单分量缺证，保该成员/明确PARTIAL及真实局部限制。分批大小只控制查询，不截断真实业务对象，整体超资源或时间预算如实受限。合法轮初/旧对象固定后新到账不插入旧轮，不延长原候选时效。
+5. 读取结果保真实不可变内容/可核引用和依赖集合；不让旧缓存或读中最新值覆盖已固定值。每次新动作重新取得其适用事实（时点、用途、价格/源与原责任）；有证相同不可变内容可在本次工作共享，禁止跨scope共享可变经济，不能用读取时刻替原业务时点。
+6. 最终ST-49、ST-13、T-ACCEPT/发送前等按原全序核准备好的实际依赖/完整资源/原时效；读时有证不等于最终适用性。Account/Trading前序资源由实际允许方向取得，Portfolio只核自身及允许依赖，不持后序锁反查。REAL共同短门只读必要头/短核，不重新分页、联网、求解或长历史扫描；集合变化退出重取。J05-3完成verifyCurrent具体结果/例外/锁核合同，J06实际执行；未知提交沿原排他、新READ COMMITTED及封迟到核原结果，普通读无权恢复、释放或改账。
+
+数据操作：读原候选portfolio_capital、logical_buy、share、reservation、application、nav及原可靠影响/证据与实际必要来源，不增表。可按scope/share、logicalBuy/原责任、实际首成交时间/覆盖及原根引用组织有界查询；物理索引、事务隔离及计划执行留实施和DATABASE正式迁移，须用实际PG证据验证，不声称N+1已实测消除。普通GET/SSE不取得REAL发送门或调用外部数据准备；原固定引用的释放按实际消费者及未清责任，不提前销毁唯一证据。
+
+### 4. 验收（全部 NOT_EXECUTED）
+
+| 编号及原覆盖 | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| PF-33-T01 · V-01/04/18 X-01/02 | REAL/SHADOW/BT错scope/symbol、同裸ID、已结束REAL、新周期、模拟调用真实Account | 准确隔离，错误拒绝；模拟真实私有调用0，无虚构原归属或真实快照 |
+| PF-33-T02 · V-04/10 X-01 | 两旧EXIT不同绑定、新BUY固定配置；锁/占用/关方向 | 全部实际旧对象仍返回，Strategy唯一BUY_SLOT，绑定由自身权威组合，不删受限对象 |
+| PF-33-T03 · V-04/18/19 X-01/08 | 已证空全集、缺页、归属/集合未知、读取失败 | 仅已证空可无EXIT；不把部分/失败作完整或空，整体受限 |
+| PF-33-T04 · V-04/08/10 X-01/27 | 对象预读后批量补读；中间新增share/更正、同值不同依赖 | 同一真实截面才组合；变化重取，不拼页或插入旧轮，不以最大号证明一致 |
+| PF-33-T05 · V-04/06/08 X-01/27 | 轮初本金1000、后到回款500；盈利/待分类与本金 | 旧轮本金仍1000，真实后到处理及当前性影响，不借未来回款、free或盈利 |
+| PF-33-T06 · V-06/08 X-27 | 目标2、迟到3/2、已接纳L3、本笔/他笔、target=0待核 | 保原容量责任与准确映射、不重占或仅因满撤L3；不擅定target=0 |
+| PF-33-T07 · V-06/08/11 X-27 | 公共与运行资金、同资产外单/遗留、L/R有证部分重叠、来源未知 | PF-10两层分别核、并集不双扣/漏扣，未知不猜资格、无关运行不连带 |
+| PF-33-T08 · V-03/06 X-06 | firstFill 12:00:10，partial 12:00:25，30s冷却、真实更早迟到、已关闭原历史 | 精确原时点及覆盖，12:00:40才满30s；partial不重启、迟到不重写旧轮 |
+| PF-33-T09 · V-03/06 X-06 | 桶起点/滚动左界、相同时间不同逻辑身份、旧窗外仍有效pending | 按准确窗口/身份去重，pending不被历史窗删，不用业务日替机会窗 |
+| PF-33-T10 · V-03/06/10 X-06/24 | 同logicalBuy两买2@100/1@110，后笔独立share，部分退出且余买有效 | VWAP=310/3，W分别100/110，持仓及全部在途报价保留，非按价数计笔 |
+| PF-33-T11 · V-03/05/06 X-03/06 | ownKey未接纳、已接纳有证映射、同价他笔、未知原结局 | 本笔计一次，无提前预占，不排他笔或猜未知；当前性另核 |
+| PF-33-T12 · V-07/10/20 X-24/26 | Q含tail、C历史费缺证、q=0/仅bid缺、未启用止损/价格机会 | 全量成本/尾量保持，缺证不填0；独立观察/执行区分，按需W/VWAP/BNB |
+| PF-33-T13 · V-08/11/20 X-27 | T-PAGE后、T-MERGE后待经济、T-ECON后ACK晚、旧ACK晚于新根 | 实际依赖无放行空窗；精确已应用分量独立，不清新pending/其他根 |
+| PF-33-T14 · V-05/08/19 X-03/27 | 直收响应归并失败/未知、原状态/限制无法可靠发布、无记录 | 保原可能责任/相关禁写，不把查无/通知当已清；原事实继续处理 |
+| PF-33-T15 · V-07/09/10 X-04/30 | 卖T-ACCEPT/可能发送/撤中多Fill、人工锁、终态仍未清费 | 准确原责任与闭包独立，H仍冻；终态/取消ACK不证结清，不重复预占 |
+| PF-33-T16 · V-07/10 X-04/24/30 | 可靠成本更正、普通BNB/修订、影响未知、曾建epoch及迟到买 | 提供实际变化/旧新依据，Strategy按J04分类，新epoch不恢复归并，不由P写H |
+| PF-33-T17 · V-05/07/10 X-04/24 | PF-32同原订单已实现、准确qr、原Cr/尾量与其他订单收益、H01 | 只返回准确原保护经济事实，不用新share quote代原单，不重定价或授权撤核；缺归因UNKNOWN |
+| PF-33-T18 · V-06/10/11/18 X-24/27 | DD锁存、缺NAV、旧原单、独立可信卖/人工/R05 | 实际风险限制新买，独立可信退出保持；不恢复四项已删门槛，不全局READY |
+| PF-33-T19 · V-04/18/19 X-01/08/22 | 200旧对象分批、启用需求不同时、共享固定值、整体资源不足 | 完整一致集合优先批读，避免逐份额N+1，不强制巨型SQL；预算不足不截断报完整；实测仍待验 |
+| PF-33-T20 · V-04/05/08/19/20 X-01/03/26/27 | 固定输入后新影响/自然到期，读接口、门内再次分页/求解尝试 | 旧依据不得越最终边界；门外准备、短核实际头，不重复大读；读取业务写/外部请求/发撤0 |
+
+<p>&nbsp;</p>
+
+---
+
+<p>&nbsp;</p>
+
+<a id="pf-34"></a>
+
+## PF-34 选中份额应用经济依据读取
+
+**readApplicationBasis(RunScope scope, Set&lt;ShareId&gt; shares) → ShareApplicationBasis** — 复用PF-33共同经济事实和有界一致读取，支持[ST-12/13](../../modules/strategy/APPLICATION.md#application-basis)原应用预览/确认所需准确所选份额；不读取所有旧仓、不重复定义Strategy应用、阶段或止损合同。
+
+### 1. 请求与响应
+
+| 参数 | 类型 / 约束 |
+| --- | --- |
+| scope | RunScope必填；解析实际固定symbol/归属及原运行身份，与调用者真实上下文核对。BT固定配置不提供运行中改绑，不借此开新应用入口。 |
+| shares | Set&lt;ShareId&gt;必填，允许真实空集；准确原本人选中集合，不接受null代空、不以当前页面/所有持仓/同logicalBuy自动扩展；原请求层拒不合法/重复输入，读取按稳定唯一集合。 |
+
+| ShareApplicationBasis字段 | 类型 / 实际语义 |
+| --- | --- |
+| identity / selectedShareIds / boundary | ScopeIdentity、原选中集合、实际读取边界与EconomicReadEvidence；结果与真实选择一致，空集只核必要运行/选择结构及实际适用共同限制，不扫全仓。 |
+| selectedFacts | Map&lt;ShareId, SelectedShareFact&gt;；每个选中ID恰有一项明确有证事实、确证不存在/不适用或UNKNOWN结果，缺证不得静默剔除。无权/错scope拒，不能泄露外部scope资产。 |
+| SelectedShareFact | 原身份及买入固定依据、真实存续/余量/归属、shareRevision、共用ShareEconomicBasis实际适用基础分量、原未清买/卖/费用/归属及占用/未知责任、人工logicalBuy锁、ClosureEvidence、必要真实变化/依赖及原因。 |
+| actualResponsibilityEvidence | 相关原请求、可靠结局、实际占用/源及待交影响范围；即使原买单可能晚到同logicalBuy也核实际相关范围，不扫无关未选仓；原可靠无责任需完整证据。 |
+| economicChangeEvidence / dependency | 当前经济定义及实际变化/闭包依据、适用修订/原证据与真实限制；供Strategy以自身旧阶段/绑定判断J04，P不返回当前或拟新H、不生成epoch。 |
+| availability / reasons | 完整选择与每个实际经济分量的可用性/限制，整次是否可确认由Strategy按原应用准入决定，非Portfolio直接授权。 |
+
+原方法签名不带目标策略或价格需求。基础读取仅取选中份额原经济/责任、实际归属/管理及已可靠存在的必要经济定义/证据；不假设所有目标需要W、BNB价格或全套求解。若实际目标需独有量价/规则/变化证据，Strategy在门外按原目标配置和实际所选集合确定需求，复用PF-33同一方法APPLICATION_IMPACT及已有Market合法固定证据补充分量，明确原选中范围及expectedReadEvidence，核同一可证截面；已返回足够证据不额外查询。不得隐式依赖线程局部目标、默认新H、任意第三个参数/重载或第六方法。已存在的原可核W/经济证据可复用；未请求与未证区分，目标实际必要缺证才受限。
+
+### 2. 处理顺序与原应用边界
+
+1. 原应用调用者先按ST-12/13核实际运行/源、PAUSED及可靠原轮封闭、适用恢复和控制；Portfolio只核自身真实身份、份额/经济/原责任，不反向读取Strategy状态或以读取成功证明应用准入。空选无自动旧份额改绑；仍核原新应用自身真实需要，不能将空选冒充全部资产/经济已核清。
+2. 批量查准确选中ID的原实际份额/买入依据及相关原责任、费用、原占用及影响头，采用PF-33有界一致读取；相关同logicalBuy/共享资产的未清影响按真实必要范围取得（不是其他无关份额全量读取）。已确证全退出/不可管理、错身份、未清买入/卖出、未知发送/取消、费用/归属/占用不合格如实表达；缺证不猜无。人工锁独立表达，若其他原条件可信允许原合格锁中改绑，不解除锁。
+3. 返回完整选择及各自真实经济/变化证据。Strategy自己读取原sellSnapshot、bindingRevision、H/激活/epoch/计划/trigger及控制，按[J04](../strategy/H-TRACKING.md#application)核兼容保留、确证实变新阶段、结束或受限；缺旧状态、损坏、影响不明不得借此清H，普通参数切换保原激活。FIXED↔TRAILING合法阶段切换原规则保持；目标FIXED独立可信路径仍可用，不能因无关H缺证一概拒绝。
+4. 原预览组合准确真实源/目的及完整选择、原状态及经济/原责任、当前性及必要Market证据，保持S02 A-01同源同完整配置复用与NO_CHANGE，无实际改绑不重建H/计划或推进代次；不生成实际epoch、转换H、正式止损S、预占或订单。价格/费用需要仅按原真实影响取，不将图表价或当前P冒充历史。新合法阶段成立时后续观察才激活，预览无权播种。
+5. 确认前依原预览内容重读/核实际相关依赖；变化、过期或选中任一不合格/UNKNOWN须原整体拒或重预览，不半切、不暗剔除。按原资源全序最终短核原选择、经济/事实/源/影响、实际控制/绑定及必要时效；真正写入由Strategy原ST-13事务（快照、指针、选中绑定、必要阶段/计划失效及原回执）统一提交，Portfolio读取不另起事务。J05-3负责当前性方法细化；COMMIT未知按原应用身份排他/查回执，不因只读重复而重建新阶段。
+6. 实际sellSnapshot变化仍独立执行R05 H02适用触发失效/计划核查，原固定S、已生效订单量价及PF-32原目标不变；普通BNB不重算S，J04阶段变化不自动授取消、解锁或交易许可。原买快照/原B、实际成本、原容量及曾管理历史保持；新epoch不恢复旧份额归并资格。未选份额默认不切换、不因新应用覆盖其旧绑定或原请求。普通GET/SSE及预览均业务写0。
+
+### 3. 验收（全部 NOT_EXECUTED）
+
+| 编号及原覆盖 | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| PF-34-T01 · V-01/18 X-02 | 空选择、null、真实选中子集、错scope/symbol、BT | 空选择有证不扫全仓；非法拒；不泄他scope，BT无运行中改绑入口 |
+| PF-34-T02 · V-01/04/10 X-02/30 | 混选正常、已退出、未知身份、读取缺页 | 每个选择真实结果，整体拒/重预览，不静默剔除、用空或0冒充 |
+| PF-34-T03 · V-01/10 X-02/30 | 原买单仍可能到账、费用未知、同logicalBuy相关与独立份额 | 相关原责任限制选中份额；有证无关不扩大，未清不猜可改绑 |
+| PF-34-T04 · V-05/07/10 X-03/04/30 | 已接纳卖、发送/取消未知、终态但余责/费用未清 | 不释放/自动撤改单、不切可用子量；原可靠闭包必核 |
+| PF-34-T05 · V-01/09/10 X-05/30 | 人工锁且其他条件可信、暂停/恢复待核 | 锁独立保留、合格锁中改绑原路径；实际PAUSED/原轮封闭由Strategy核 |
+| PF-34-T06 · V-01/10 X-02/30 | FIXED↔TRAILING、兼容A/F/D/r、旧H损坏、仅普通revision/BNB | 实际阶段按J04，兼容保H；合法新阶段无H；缺证不清零，不以普通变化重置 |
+| PF-34-T07 · V-07/10 X-04/30 | C400/H16卖半且可靠闭包；C1003→1005更正确证影响；仅影响未知对照 | P提供真实经济/闭包，S有证新阶段无H而非8/18，未知受限；不丢旧证据 |
+| PF-34-T08 · V-01/10 X-02/30 | 旧epoch结束/新阶段、卖出后原买迟到、原状态缺行 | 曾管理历史仍约束归并，缺行不猜从未追踪，新份额绑定沿原合法路径 |
+| PF-34-T09 · V-01/04/10 X-02 | S02同源同业务/版本、名称改、NO_CHANGE、明确合格旧份额改绑 | 准确原选择与经济，NO_CHANGE不写H/代次，真正改绑依原快照及回执 |
+| PF-34-T10 · V-01/04/10/20 X-02/26/30 | 无目标参数的基础读取，目标需要独有W/价格证据；另选份额不需要 | 仅实际所选基础及必要补读，原截面一致；无关缺值不阻，必要缺证受限，不新增方法 |
+| PF-34-T11 · V-04/08/10 X-01/02/27 | 预览后源/绑定、费用/实际责任、经济影响/价格到期 | 实际影响变化重预览/整体拒，已证无关不强求全局头相等，原固定历史不改 |
+| PF-34-T12 · V-04/05/19 X-01/02/03 | 确认逐写故障、COMMIT未知、同键重送、原状态变更竞争 | 原应用事务全有全无，查原回执与封迟到，不由读另建epoch或提前发布 |
+| PF-34-T13 · V-09/10/20 X-04/26/30 | 真绑定变化、无变化、H01普通BNB、H02有效/失效触发、已有原订单 | 原R05独立语义、原固定S/量价/PF-32保持，未选不动，不借阶段撤核 |
+| PF-34-T14 · V-04/18/19 X-02/08/22 | 多选分批、资源上限、同一原选择重读、前台GET/SSE | 一致完整选择或受限，业务写/网络/状态推进0，不持锁等确认、不建预览表 |
+| PF-34-T15 · V-08/10/12/13/15 X-04/27/30 | T-ECON先于绑定衔接、原管理证据不足、Shadow/BT固定条件 | 真实资产不丢，未证不发新候选；原owner允许方向、模拟不取REAL门/Account/BNB，BT不造改绑 |
+
+<p>&nbsp;</p>
+
+---
+
+<p>&nbsp;</p>
+
+<a id="closure"></a>
+
+## 本批自检与开放责任
+
+PF-33/34完成两个原公开方法详细合同，共35项候选功能验收（20+15），原P03 37功能431验收保留，累计39功能466验收/14候选HTTP/3组9已编制候选公开Java方法（本批1组2方法为P02已提出能力，非新增产品接口；同组其余3方法留J05-2/3）。无新增HTTP/SSE/表/独立经济账、后台线程、协调器或公开写入口。原J04不另计功能或验收；原P02 539验收与历史HUMAN_PASS保持，所有工程验收NOT_EXECUTED。
+
+按J05-PRE-N01～06承接原五方法、实际作用域/覆盖、完整对象、两层资金/机会及有界读取、原责任/无空窗、J04与PF-32/R05以及真实当前性；PF-26～31纯计算及最终verifyCurrent不提前完成。无新增A/B已确认或待选事项；技术证据仍开放。
+
+| 非阻断注意事项 | 实际后续责任 |
+| --- | --- |
+| J05-1-N01 | 真实一致截面/集合完整性、覆盖及按需分量、批量PG查询/聚合的等价性及资源实际验证；128键仅C类实施初值，不是业务上限或实测。PERF-02/SEAM-04保留。 |
+| J05-1-N02 | 原T-ACCEPT责任事实/原T-MERGE与P影响、T-ECON准确投影/回执、源影响及未知无空窗；PF-14管理证据、初始绑定/曾管理历史与J04阶段必须在实际J06调用、J05-3及工程验证。禁止反向依赖或第二状态权威。 |
+| J05-1-N03 | PF-32准确原保护读取/计算调用、R05实际条件性替换与独立价格/费用来源仍由J05-2/3、J06/07/08及工程闭合；普通quoteExit不能代整单，不提前关闭B-01/B-03/N1/N2/N3或R09 NOTE-02。 |
+
+本批静态自检PASS_WITH_NOTES，非Codex独立审核。R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、J01～J04全部成果、原431项验收、V/X/B/N/SEC、E05/F05、UX/PERF/SEAM、OPT、S03～S09/MIG及全部原技术待验保持；targetCapacity=0原规则核对开放。未执行Java、PG、真实Binance/账户、故障、性能或模拟测试。不自动启动J05-2、J05-3、Codex、正式迁移、P04、代码或真实账户操作。
+
+[返回功能目录](#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
