@@ -10,7 +10,7 @@
 - [当前工作停点](#checkpoint) 是本轮衔接入口；[协作规则](#collaboration)、[编制标准](#writing-standard)、[编制路线](#plan)、[同步规则](#sync) 必须继承。
 - 新会话先只读取得 `docs/replan` **实际远端 HEAD**，按该提交读取本文件、实际已完成正式成果及相关设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
 - 正式资料：[00-README](00-README.md)、[01-INDEX](01-INDEX.md)、[SYSTEM](02-SYSTEM.md)、[DATABASE](03-DATABASE.md)、[DEVELOPMENT](04-DEVELOPMENT.md)、[PENDING](05-PENDING.md)。先读当前任务相关内容，不要求每轮机械通读整个仓库。
-- 当前P02已正式迁移并获Human验收HUMAN_PASS。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
+- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01-1临时编制完成。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
 - 正式目录以实际模块README及功能正文为唯一当前编制主定义，P01已验收实质合同及PENDING有效决议保持；历史材料仅追溯，不并列生效。
 
 <p>&nbsp;</p>
@@ -200,10 +200,42 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
-| 最新 Human 确认 | Human正式确认P02设计阶段HUMAN_PASS；认可Codex独立审核PASS_WITH_NOTES、P02-N01～03收口、ChatGPT最终定点复核PASS、专项审查PASS_WITH_NOTES及UX-01～04/PERF-01～03/SEAM-01～07后续注意事项；不新增R11、不改变P02合同或预选P03经济/H方案。 |
-| 本次授权及完成范围 | 仅P02 HUMAN_PASS DOCS_ONLY状态同步：00～06及Market/Strategy两份README，共九文件；单次快进、静态自检及实际远端回读。保护全部功能正文及其他文件、分支、技术待验。 |
-| 当前停点 | **P02 Market + Strategy设计阶段HUMAN_PASS，验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`；Codex原独立审核PASS_WITH_NOTES，三项P2已收口，ChatGPT最终定点复核PASS，专项审查PASS_WITH_NOTES获认可。81功能/37HTTP含SSE/8组Java37方法/539验收，均NOT_EXECUTED。** |
-| 下一步 | **验收状态同步后停止，等待Human另行授权P03编制前核查；不自动启动P03/P04、Codex、代码或真实数据库/账户操作。** |
+| 最新 Human 确认 | P02 HUMAN_PASS历史保持；Human正式认可P03 J00联合编制前PASS_WITH_NOTES、P03-N01～08及J01～J10路线；仅授权J01-1原事实与经济身份编制及白名单同步，不新增R11、不预选H。 |
+| 本次授权及完成范围 | J01-1 DOCS_ONLY：[_draft/trading/FACTS.md](_draft/trading/FACTS.md)、[_draft/portfolio/ECONOMICS.md](_draft/portfolio/ECONOMICS.md)及本文件；基线 `5f0bc4eab7251afc53e46d565def2dce924376b8`，TR-01/02、PF-01三功能，28项候选验收全部NOT_EXECUTED；批次静态自检PASS_WITH_NOTES，正式迁移/独立审核/Human验收未启动。 |
+| 当前停点 | **P03 J01-1原事实与经济身份临时编制完成，待Human认可。P02设计HUMAN_PASS及原验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09` 保持，539验收NOT_EXECUTED。** |
+| 下一步 | **等待Human另行授权J01-2可靠事实归并及待交（T-PAGE/T-MERGE、Portfolio影响登记）；不自动启动J01-2/3、H专项、正式迁移、Codex、P04或代码/真实账户操作。** |
+
+### P03 联合编制路线与 J01-1 成果
+
+Human正式认可J00 PASS_WITH_NOTES（核心原合同核查及实际迁移前后539验收行、52 NOTE逐行一致，69场景64一致/5定向修订；R01～R09待验仅两处已确认命名/打印更新；P03接缝关键词初筛118项并重点语义核对，非539项独立设计证明；V类本次差集匹配11行，原V20责任映射保持）。无已确认新增设计阻断；不关闭任何工程待验。
+
+| 组 | 联合范围 |
+| --- | --- |
+| J01 | 原事实、经济身份及可靠交付；J01-1完成，J01-2待授权，J01-3一次经济应用及ACK后续 |
+| J02 | 公共资金、独立运行经济、份额、容量及NAV |
+| J03 | 完整经济、精确价格及原保护对应 |
+| J04 | H进一步轻量化专项，另行Human确认，不预选 |
+| J05 | Portfolio公开经济输入及当前性 |
+| J06 | Trading接纳及真实执行 |
+| J07 | 止损接管与共同模拟模型 |
+| J08 | Account来源、核清与安全 |
+| J09 | REAL生命周期及遗留责任 |
+| J10 | 查询、页面及三模块联合收口 |
+
+| 已接受注意事项 | 实际保护 |
+| --- | --- |
+| P03-N01 | 唯一owner、准确依赖及私表隔离 |
+| P03-N02 | 原根/修订/条件字段及无待交空窗 |
+| P03-N03 | 完整经济、资金来源、精度、尾量及迟到责任 |
+| P03-N04 | N1、人工许可、原保护及R05接管 |
+| P03-N05 | R/C/G、有限预算、安全及恢复 |
+| P03-N06 | 冻结摘要、遗留交接及安全删除 |
+| P03-N07 | 共同模拟模型、实际观察及三用途隔离 |
+| P03-N08 | H专项、公开经济能力、有界集合读取及全部待验 |
+
+J01-1实际完成[TR-01/02](_draft/trading/FACTS.md#tr-01)与[PF-01](_draft/portfolio/ECONOMICS.md#pf-01)：真实成交根按稳定账户/环境/symbol/tradeId并核orderId，模拟按scope/原订单/合法观察；真实经济根跨归属不重立，来源/事实/经济目标/消费修订分离；正常原QSP请求与买入依据条件必填，BT保固定子运行配置不造应用快照，确证外部事实可无QSP关联，疑似漏单待核。逐项费用总/分项覆盖、未知/冲突/可靠后继及原币/历史估值区分。三内部功能、28项候选验收；0新增HTTP/SSE或公开Java组，不新增表、不单独发布事实或经济效果。J01-2必须定版T-PAGE/T-MERGE及同事务Portfolio待应用影响；J01-3定版T-ECON/ACK及原根差额；其余经济公式、H、N1、来源覆盖、结束及删除后续展开。
+
+静态自检PASS_WITH_NOTES：三功能编号与28验收ID唯一、互引及原批准依据、正常/异常条件关系和原根保护核对；未运行Java/PG/真实来源/账户或故障测试。实际来源身份及费用覆盖、条件字段物理约束、跨周期安全删除及原子性仍D类。无新增A/B选择，原P03 H专项保持；P01/P02及R01～R10、原52 NOTE/69场景/539验收、V/X/B/N/SEC及UX/PERF/SEAM全留。J01-1尚非Human验收或独立审核。
 
 ### 正式成果入口
 
