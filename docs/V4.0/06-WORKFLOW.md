@@ -10,7 +10,7 @@
 - [当前工作停点](#checkpoint) 是本轮衔接入口；[协作规则](#collaboration)、[编制标准](#writing-standard)、[编制路线](#plan)、[同步规则](#sync) 必须继承。
 - 新会话先只读取得 `docs/replan` **实际远端 HEAD**，按该提交读取本文件、实际已完成正式成果及相关设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
 - 正式资料：[00-README](00-README.md)、[01-INDEX](01-INDEX.md)、[SYSTEM](02-SYSTEM.md)、[DATABASE](03-DATABASE.md)、[DEVELOPMENT](04-DEVELOPMENT.md)、[PENDING](05-PENDING.md)。先读当前任务相关内容，不要求每轮机械通读整个仓库。
-- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01整体已获Human认可，J02整体已获Human认可，J03整体已获Human认可，J04专项及J05整体已获Human认可，J06-1临时编制完成。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
+- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01整体已获Human认可，J02整体已获Human认可，J03整体已获Human认可，J04专项及J05整体、J06-1已获Human认可，J06-2临时编制完成。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
 - 正式目录以实际模块README及功能正文为唯一当前编制主定义，P01已验收实质合同及PENDING有效决议保持；历史材料仅追溯，不并列生效。
 
 <p>&nbsp;</p>
@@ -200,10 +200,10 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
-| 最新 Human 确认 | Human正式认可J05-3 PF-37及J05整体联合收口PASS_WITH_NOTES、实际远端同步（296bdac21ef0915069b969e614610e76953937d2），接受J05-3-N01～03；继承J01～J05全部成果。正式认可J06编制前PASS_WITH_NOTES、J06-PRE-N01～08及五批路线，授权J06-1 TR-05/PF-38原接纳/最小公开事务参与/验收/静态自检及三文件同步。J04 A-01方案B及J03-5 A-01方案A保持；全部原技术待验及targetCapacity=0开放，不新增R11。 |
-| 本次授权及完成范围 | J06-1 DOCS_ONLY：仅新增[_draft/trading/EXECUTION.md](_draft/trading/EXECUTION.md) TR-05、定向更新[_draft/portfolio/CAPITAL.md](_draft/portfolio/CAPITAL.md#pf-38) PF-38及本文件，父基线 296bdac21ef0915069b969e614610e76953937d2。新增2功能38验收（20+18），P03累计44功能566验收/14候选HTTP/4组13已编制候选公开Java方法，新增PortfolioOrderAcceptanceApi一组一方法仅参加原T-ACCEPT；原五项经济输入不变、原CAPITAL PF-05～10正文及67验收逐字保留。全部工程NOT_EXECUTED；无独立预占HTTP/第二预占/表/R11，其他七份既有P03稿、PENDING及正式正文不改。 |
-| 当前停点 | **J01～J05整体已获Human认可，J06前置及五批路线已获认可；J06-1 TR-05/PF-38完整临时编制及自检PASS_WITH_NOTES，待Human认可本批及实际同步。原T-ACCEPT同库原子及唯一预占/容量、原五方法、实际N1/量价/来源/执行工程责任保持。J04方案B、PF-32/R05独立保护、targetCapacity=0及全部工程待验保持；P01/P02 HUMAN_PASS及P02原验收基线 0aef202a692f9a393ef09852b6b11569278c1f09 保持，原539验收NOT_EXECUTED。** |
-| 下一步 | **等待Human认可J06-1成果、自检及实际同步、J06-1-N01～03；另行授权J06-2 TR-06～07自动订单实际量价，复用原PF-26～31/PF-33～38、实际买IOC及自动退出/固定S保护；不得自动启动J06-2/3/4/5、J07、Codex、正式迁移、P04、代码或真实账户操作。** |
+| 最新 Human 确认 | Human正式认可J06-1 TR-05/PF-38完整编制、静态自检PASS_WITH_NOTES及实际远端同步（7b324f9bd74b407036d134c4cc9f226bf4dca819），接受J06-1-N01～03；继承J01～J05、J06前置PASS_WITH_NOTES及J06-PRE-N01～08/五批路线。授权J06-2 TR-06～07自动订单实际量价/保护/验收/轻量化自检及两文件同步。J04 A-01方案B及J03-5 A-01方案A保持；全部原技术待验及targetCapacity=0开放，不新增R11。 |
+| 本次授权及完成范围 | J06-2 DOCS_ONLY：仅更新[_draft/trading/EXECUTION.md](_draft/trading/EXECUTION.md)实际TR-06～07及共用导航/收口和本文件，父基线 7b324f9bd74b407036d134c4cc9f226bf4dca819。新增2功能42验收（18+24），P03累计46功能608验收/14候选HTTP/4组13已编制候选公开Java方法；原TR-05正文及20验收逐字保持，原PF-38及全部其他稿不变，原五项经济输入不变；工程均NOT_EXECUTED，无新增公开接口/表/R11。 |
+| 当前停点 | **J01～J05整体、J06前置及J06-1已获Human认可；J06-2 TR-06～07完整临时编制及静态自检PASS_WITH_NOTES，待Human认可本批及实际同步。原足额B/IOC、全量q/T/F精确保护、固定S/H01/H02及PF-32独立保护保持；实际N1/来源/执行及工程待验保持，targetCapacity=0原规则核对开放。P01/P02 HUMAN_PASS及P02原验收基线 0aef202a692f9a393ef09852b6b11569278c1f09 保持，原539验收NOT_EXECUTED。** |
+| 下一步 | **等待Human认可J06-2成果、自检及实际同步、J06-2-N01～03；另行授权J06-3 TR-08～09 N1唯一真实出口、终生OS排他/统一短门/唯一Claim/一次Permit/发送H及真实适配与T-RECEIPT。不得自动启动J06-3/4/5、J07、Codex、正式迁移、P04、代码或真实账户操作。** |
 
 ### P03 联合编制路线与 J01 成果
 
@@ -216,7 +216,7 @@ Human正式认可J00 PASS_WITH_NOTES（核心原合同核查及实际迁移前�
 | J03 | 完整经济、精确价格及原保护对应 |
 | J04 | H进一步轻量化专项：A-01方案B、临时合同及映射、静态自检与同步已获Human整体认可；全部技术待验保持 |
 | J05 | Portfolio公开经济输入及当前性；J05-1/2/3及整体五方法/97验收、自检及同步已获Human认可，原工程待验保持 |
-| J06 | Trading接纳及真实执行；前置及五批路线已认可，J06-1 TR-05/PF-38完成待Human认可，余批另行授权 |
+| J06 | Trading接纳及真实执行；前置及J06-1已获认可，J06-2 TR-06～07完成待Human认可，余批另行授权 |
 | J07 | 止损接管与共同模拟模型 |
 | J08 | Account来源、核清与安全 |
 | J09 | REAL生命周期及遗留责任 |
@@ -407,15 +407,19 @@ Human正式认可J06编制前完整核查PASS_WITH_NOTES、八项注意事项及
 
 | 批次 | 完整编制范围 | 状态 |
 | --- | --- | --- |
-| J06-1 | TR-05原意图/原请求/T-ACCEPT及PF-38 Portfolio最小事务参与 | 已编制/静态自检待Human认可 |
-| J06-2 | TR-06～07 自动买入及自动退出实际量价/固定S | 待另行授权 |
+| J06-1 | TR-05原意图/原请求/T-ACCEPT及PF-38 Portfolio最小事务参与 | 已获Human认可 |
+| J06-2 | TR-06～07 自动买入及自动退出实际量价/固定S | 已编制/静态自检待Human认可 |
 | J06-3 | TR-08～09 N1唯一真实出口、OS锁/Claim/Permit/H、适配与T-RECEIPT | 待另行授权 |
 | J06-4 | TR-10～11 人工卖出、准确单张取消、独立安全撤核/PF-32及共用取消 | 待另行授权 |
 | J06-5 | TR-12 原责任关闭、确定未用释放、原请求核查/未知恢复及J06联合收口 | 待另行授权 |
 
-J06-1实际完成[TR-05](_draft/trading/EXECUTION.md#tr-05)原身份/固定原业务正文及回执、[各owner调用](_draft/trading/EXECUTION.md#acceptance-owners)、[T-ACCEPT原事务](_draft/trading/EXECUTION.md#acceptance-transaction)、[原接纳未知](_draft/trading/EXECUTION.md#acceptance-recovery)，以及CAPITAL[PF-38](_draft/portfolio/CAPITAL.md#pf-38)最小公开写参与。原AcceptanceKey按scope及原Candidate或本人原操作恰一，真实原来源同内容查原可靠结果；并发临时拟价不造第二意图，已固定请求不得改价/换ID。原clientOrderId不可复用、原业务正文及签名材料分离，物理分配/外部格式/安全清理待验。Trading组织外层T-ACCEPT、核Strategy/Account/Market/自身真实资格并用原PF-33～37；PortfolioOrderAcceptanceApi.reserveForAcceptance一组一方法只参加同库原事务，PF-38复用PF-10/12/13，真实外层/前序资源必证、不独立提交或REQUIRES_NEW。原intent/request、唯一预占、适用logicalBuy/冻结B/容量、P真实责任/影响、原回执全成全败；PF-38暂定结果不发布成功或授发送，卖占用可靠即限制旧H依据，不P写Strategy状态。真实两层资格、轮初B、原机会/容量、原本笔及3/2保护保持；相关变化退出重取；未知查原排他、新RC及封迟到，重启不补发，不建任意releaseReservation。原真实N1/量价/人工/取消及关闭细节仍后续批，实际交易、模拟及工程不提前执行。
+J06-1已获Human认可（实际同步 7b324f9bd74b407036d134c4cc9f226bf4dca819），实际完成[TR-05](_draft/trading/EXECUTION.md#tr-05)原身份/固定原业务正文及回执、[各owner调用](_draft/trading/EXECUTION.md#acceptance-owners)、[T-ACCEPT原事务](_draft/trading/EXECUTION.md#acceptance-transaction)、[原接纳未知](_draft/trading/EXECUTION.md#acceptance-recovery)，以及CAPITAL[PF-38](_draft/portfolio/CAPITAL.md#pf-38)最小公开写参与。原AcceptanceKey按scope及原Candidate或本人原操作恰一，真实原来源同内容查原可靠结果；并发临时拟价不造第二意图，已固定请求不得改价/换ID。原clientOrderId不可复用、原业务正文及签名材料分离，物理分配/外部格式/安全清理待验。Trading组织外层T-ACCEPT、核Strategy/Account/Market/自身真实资格并用原PF-33～37；PortfolioOrderAcceptanceApi.reserveForAcceptance一组一方法只参加同库原事务，PF-38复用PF-10/12/13，真实外层/前序资源必证、不独立提交或REQUIRES_NEW。原intent/request、唯一预占、适用logicalBuy/冻结B/容量、P真实责任/影响、原回执全成全败；PF-38暂定结果不发布成功或授发送，卖占用可靠即限制旧H依据，不P写Strategy状态。真实两层资格、轮初B、原机会/容量、原本笔及3/2保护保持；相关变化退出重取；未知查原排他、新RC及封迟到，重启不补发，不建任意releaseReservation。原真实N1/量价/人工/取消及关闭细节仍后续批，实际交易、模拟及工程不提前执行。
 
-J06-1本次三文件，2功能38验收（TR-05 20项、PF-38 18项），P03累计44功能566验收/14候选HTTP/4组13已编制候选公开Java方法；新增一组一方法是原T-ACCEPT写参与而非第六经济输入，原PF-05～10完整正文及67验收逐字保持，原528验收不改，全部NOT_EXECUTED。静态自检PASS_WITH_NOTES，34处本批相对链接/192次V/X编号范围/原占用并集、释放及剩余量算例实际核对，非工程通过。新[J06-1-N01～03](_draft/trading/EXECUTION.md#closure)分别保原身份/物理不可复用/事务与未知、PF-38真实事务/资源/两层/容量及即时影响、实际量价/来源/人工/取消/N1及后续闭包；待Human认可。原J01～J05及R01～R10、52NOTE/69场景/P02 539验收、B/N/V/X/SEC、E05/F05、UX/PERF/SEAM/OPT及全部技术待验保持；targetCapacity=0继续开放。不自动启动J06-2、Codex、正式迁移、P04或代码。
+J06-1当批三文件，2功能38验收（TR-05 20项、PF-38 18项），P03累计44功能566验收/14候选HTTP/4组13已编制候选公开Java方法；新增一组一方法是原T-ACCEPT写参与而非第六经济输入，原PF-05～10完整正文及67验收逐字保持，原528验收不改，全部NOT_EXECUTED。静态自检PASS_WITH_NOTES，34处本批相对链接/192次V/X编号范围/原占用并集、释放及剩余量算例实际核对，非工程通过。新[J06-1-N01～03](_draft/trading/EXECUTION.md#closure)分别保原身份/物理不可复用/事务与未知、PF-38真实事务/资源/两层/容量及即时影响、实际量价/来源/人工/取消/N1及后续闭包；Human已正式认可J06-1整体、自检PASS_WITH_NOTES、实际同步及J06-1-N01～03。原J01～J05及R01～R10、52NOTE/69场景/P02 539验收、B/N/V/X/SEC、E05/F05、UX/PERF/SEAM/OPT及全部技术待验保持；targetCapacity=0继续开放。
+
+J06-2实际完成[共用自动订单实际保护](_draft/trading/EXECUTION.md#execution-basis)、[TR-06](_draft/trading/EXECUTION.md#tr-06)及[TR-07](_draft/trading/EXECUTION.md#tr-07)，只组织实际量价、授权及依赖，不重写PF-26～31/PF-33～37或Strategy六机会/H/止损算法。原买IOC按实际ask向下tick、毛数量按B/p向下step，名义N≤B而T-ACCEPT仍完整预占B，实际买入价格机会仍真实ask而非对齐后p；不为filters改价/缩量，不另设USDT常规买费或BNB硬预占。自动止盈按原完整q/完整C含尾量、T_eff或F_eff及原最低价，与真实bid取高再ceilGrid，PF-35固定价全情景精确重核，不因价高假定保护通过；STOP_LOSS原固定S/全量q，不取bid、不因普通估值超L重价/单独拒绝，H02适用触发与Candidate时效分开。实际费用/原币支付、静态动态filters、账户/反向单/STP及两层资源须各自有证；有证支持EXPIRE_TAKER不担保未来maker行为，不试单/试撤。TR-05/PF-38唯一接纳/预占后原量价及授权不改，只核当前必需证据、原本笔/容量、固定价保护；门外准备、门内原全序短核，N1出口仍J06-3。原生效GTC不因普通变价/partial/切版/候选过期自动撤改；PF-32原整单、R05接管、本人单撤及原关闭保持独立后续责任。
+
+J06-2本次两文件，2功能42验收（TR-06 18项、TR-07 24项），P03累计46功能608验收/14候选HTTP/4组13已编制候选公开Java方法，原TR-05完整正文及20验收逐字保护，原566验收不改，全部NOT_EXECUTED。静态自检PASS_WITH_NOTES：43处EXECUTION相对链接、196次本批V/X编号范围，精确整数算例核买入B1000/ask100.037/tick0.01/step0.001得p100.03、n9.997、N999.99991仍预占完整B；PF-29非单调最低100、100.01失败；PF-31固定S98.10、minNotional990不抬S，非工程通过。新[J06-2-N01～03](_draft/trading/EXECUTION.md#closure)分别保真实报价/网格/filters/STP/账户及机会、完整费用/精确保护/固定S与阶段、原接纳/N1/原本笔/未知及实际取消与关闭；待Human认可。J06-1-N01～03已获认可仍全部待验，原全部R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景/539验收、J01～J05及UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05技术责任保持；targetCapacity=0仍开放。不修改PENDING、不新增R11或表、不自动启动J06-3、J07、Codex、正式迁移、P04或代码。
 
 ### 正式成果入口
 
