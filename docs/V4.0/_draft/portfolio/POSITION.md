@@ -1,6 +1,6 @@
 # Portfolio｜固定预算、逻辑买入及持仓责任
 
-> P03 J02-3 临时功能稿，DOCS_ONLY；未独立审核、未P03正式Human验收，工程NOT_EXECUTED。本批PF-11～13定义未来预算/容量配置、原logicalBuy占用及可靠关闭/迟到恢复；share数量/归并、firstFill/VWAP/W、人工锁详细功能留J02-4。
+> P03 J02-3/4 临时功能稿，DOCS_ONLY；未独立审核、未P03正式Human验收，工程NOT_EXECUTED。PF-11～16定义未来预算/容量、原logicalBuy、可靠关闭、实际份额、机会/止损原事实及人工锁；完整双成本与保护留J03，H专项留J04。
 
 ## 功能目录
 
@@ -9,8 +9,11 @@
 | [PF-11 未来买入预算及目标容量配置](#pf-11) | GET /api/portfolio/runs/{purpose}/{businessRunId}/buy-settings；POST 同路径 /preview；POST 同路径 |
 | [PF-12 原逻辑买入及预算冻结](#pf-12) | Portfolio内部 prepareLogicalBuy / establishLogicalBuy，参加原T-ACCEPT |
 | [PF-13 容量可靠关闭及迟到责任恢复](#pf-13) | Portfolio内部 resolveCapacityResponsibility，参加原T-ECON及必要原责任处理事务 |
+| [PF-14 实际份额建立及归并](#pf-14) | Portfolio内部 prepareShareAllocation / applyShareTarget |
+| [PF-15 firstFill/VWAP/W及在途事实](#pf-15) | Portfolio内部 projectBuyFacts / prepareOpportunityFacts |
+| [PF-16 logicalBuy人工锁](#pf-16) | POST /api/portfolio/runs/{purpose}/{businessRunId}/logical-buys/{logicalBuyId}/manual-lock/preview；POST 同路径 /manual-lock |
 
-PF-11三个候选HTTP供本人查看、预览/确认；J10核实际查询组合，不新增独立容量预占、关闭或恢复HTTP。PF-12/13不新增公开Java组；J05以既有PortfolioDecisionInput提供原事实，J06定版Trading实际接纳调用。唯一经济权威及原根复用[ECONOMICS PF-01～04](ECONOMICS.md#pf-01)、[CAPITAL PF-08～10](CAPITAL.md#pf-08)。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[R01](../../05-PENDING.md#r01)、[R10](../../05-PENDING.md#r10)、[BUY](../../modules/strategy/BUY.md#opportunity-facts)、[EVALUATION](../../modules/strategy/EVALUATION.md)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[原容量合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#capacity)。
+PF-11三个候选HTTP供本人查看、预览/确认；J10核实际查询组合，不新增独立容量预占、关闭或恢复HTTP。PF-14/15复用实际经济与查询，PF-16仅本人预览/确认；PF-12～16不新增公开Java组；J05以既有PortfolioDecisionInput提供原事实，J06定版Trading实际接纳调用。唯一经济权威及原根复用[ECONOMICS PF-01～04](ECONOMICS.md#pf-01)、[CAPITAL PF-08～10](CAPITAL.md#pf-08)。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[R01](../../05-PENDING.md#r01)、[R10](../../05-PENDING.md#r10)、[BUY](../../modules/strategy/BUY.md#opportunity-facts)、[EVALUATION](../../modules/strategy/EVALUATION.md)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[原容量合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#capacity)。
 
 ## 共同范围
 
@@ -83,7 +86,7 @@ futureBudget为正的无损USDT名义金额；targetCapacity为精确整数，�
 2. 按SYSTEM REAL短门、原操作排他、scope/control、Account、Trading、Portfolio公共/运行资本、原logicalBuy/share/application/flow的实际必要集合顺序锁核，公共与运行资本同层稳定顺序；模拟自身scope等价，不取REAL门/Account。Portfolio仅参加该事务，不反向查询Trading私表。新RC视图核准确原接纳键与完整原结果、实际当前配置/候选/事实/影响及原本笔映射；集合变化退出重取。
 3. 相同原接纳已可靠成功则返回原映射，不再冻结B或占容量；原内容冲突、结果未知、候选失效或实际必要依据缺证保原身份/限制，不换键接纳。对真正新接纳核完整当前容量与两层资金资格，满足才同一次可靠T-ACCEPT保存原intent/request、原logicalBuy及冻结B/固定依据、唯一原预占/容量实际责任、必要影响头及原回执。候选消费及原接纳身份同原可靠结果衔接；不得先预占后单独建立logicalBuy或先占位后生成请求。
 4. 原接纳后的发送/模拟建单复核已证本笔，不再申请新容量；即使其他真实迟到责任导致3/2，原合法接纳不因容量已满单独撤销，不保证必然发送，仍须通过原控制、资金、费用、当前性、原机会及全部自身保护。仅有证唯一变化为本笔预占时适用ownReservationIncluded；不得排除他笔或忽略新事实。发送H/Claim/Permit完整规则留J06；恢复不补发原请求。
-5. actualQuote按可靠原Fill事实应用，正常不得超过原B；实际超预占/模型外真实费照存及限制，不能因超目标/预算丢事实。PF-10释放有证未用部分不等于关闭logicalBuy。原首次成交、多个share、剩余真实尾量及后续退出按实际原身份保责任；详细份额及机会投影留J02-4。
+5. actualQuote按可靠原Fill事实应用，正常不得超过原B；实际超预占/模型外真实费照存及限制，不能因超目标/预算丢事实。PF-10释放有证未用部分不等于关闭logicalBuy。原首次成交、多个share、剩余真实尾量及后续退出按实际原身份保责任；详细份额及机会投影见PF-14/15。
 
 ### 3. 数据、查询与验收
 
@@ -153,6 +156,175 @@ futureBudget为正的无损USDT名义金额；targetCapacity为精确整数，�
 | PF-13-T11 · V-17/20 | 结束周期旧单/旧Fill迟到、新同symbol周期 | 公共原责任/真实影响，旧成绩不改，新周期不继承容量 |
 | PF-13-T12 · V-08/18/19 | 源缺证、GET/SSE、模拟异常结束 | 不用查询/显示释放；用途隔离及原异常前提保持 |
 
+
+<a id="pf-14"></a>
+
+## PF-14 实际份额建立、归并及剩余数量
+
+### 1. 实际入口与身份
+
+Portfolio内部prepareShareAllocation / applyShareTarget，参加[PF-03](ECONOMICS.md#pf-03)原T-ECON；不另建持仓写入HTTP、手工拆合仓、现价认领或独立应用事务。输入为可靠原买/卖Fill、实际feeItem及修订、原logicalBuy/request、实际分配关系及原管理阶段证据；输出为实际原share关联、已证数量/双成本目标引用、未解归属/影响、准确修订及原经济回执。Trading只提供实际原事实及合法关联，Portfolio确定实际经济分配，Strategy唯一维护当前卖出绑定、追踪及止损状态。
+
+| 数据 | 必要语义 |
+| --- | --- |
+| ShareKey | scope+shareId，固定logicalBuyId、symbol；稳定身份不随当前配置/费用/订单改变 |
+| BuyAllocation | 原FillRoot、实际分配子身份/ordinal及原可靠分配，毛数量/成交价、实际quote、原买入依据、费用及修订 |
+| Share | 原买入来源集合或可证等价引用、实际剩余净基础资产Q、cashCost/economicCost及其证据、原buySnapshot或BT固定依据、实际经济/数量/归属修订 |
+| ManagementEvidence | 原业务先后、适用原share及当前/历史卖出绑定、是否曾建立trackingEpoch（含未激活）、是否已开始卖出、实际管理边界及可信状态/修订；不复制Strategy状态权威 |
+| ShareAllocationResult | 已证原根分配/新增或归并、实际数量目标、独立可靠资产分量、未证归属/成本及影响、准确原回执；不代表新交易资格 |
+
+原买入快照随logicalBuy固定，卖出当前绑定和历史卖出请求依据分开；BT只用原固定子运行配置，不造REAL/SHADOW应用快照。正常原QSP事实须有原请求/买入依据，外部人工资产不造策略share或成本；疑似原QSP漏单先核原关联。不同logicalBuy、scope、symbol不可混摊；新建shareId与原实际分配关系可靠固定，重送原Fill不新造share。
+
+### 2. 买入到账与归并
+
+沿[APPLICATION迟到规则](../../modules/strategy/APPLICATION.md#late-fill)、[ST-40](../../modules/strategy/TAKE-PROFIT.md#st-40)及原批准经济合同§5：
+
+| 实际管理证据 | 结果 |
+| --- | --- |
+| 同logicalBuy首次实际有证净到账 | 建立原实际share；初始卖出依据取原买入快照/BT固定配置，不取当前应用 |
+| 同原logicalBuy已有合法归并目标，未曾建立trackingEpoch且未开始卖出，真实先后、买入来源、管理/绑定兼容均可证 | 可归并实际到账及原双成本目标；不因单纯省行改变原管理依据 |
+| 已建立trackingEpoch（含未激活或后来结束的旧阶段）、已开始卖出后新到账 | 独立新share/basis，原买入依据固定，初始卖出依据取原买入；不继承旧H、不改旧share W |
+| 新到账若归并会改变既有卖出绑定或历史管理边界 | 保原绑定及原实际到账初始依据，不以归并覆盖原授权；已证不相容则独立份额 |
+| 管理状态、先后、归属、净数量或原分配缺证 | 保独立已证资产及原未解影响，不猜可归并/任意拆仓，不发布虚构完整share或退出资格 |
+
+已开始卖出包含原卖出接纳形成实际责任的边界；不能因未首Fill或后来可靠零成交撤单就抹除曾开始的事实。原卖出Candidate未接纳本身不是实际卖出责任。迟到真实事实按原时点管理证据及可证经济前序确定原分配；如果已证原归属且需修正旧basis，走原经济更正闭包，不以当前管理状态强行把历史事实分到另一share。不能为了复用H人工拆合仓。真实净到账异常或未证时保原数量、费及实际影响，不能把毛量当净可卖量或强造一个零份额。
+
+Portfolio不读取Strategy私表或反向调用Strategy。原实际管理证据由合法调用者沿已批准依赖提供：Trading使用现有StrategyStateQueryApi.readShareState及实际原绑定/状态证据，在实际共同资源保护下核原阶段/修订，Portfolio只消费有证输入；当前状态行不能单独证明全部历史先后，缺行不等于从未追踪。必要原历史/原请求与绑定依据仍须可证。新份额的真实经济身份先由T-ECON可靠成立；Strategy依ST-13/ST-40以原买入依据建立/核实实际初始绑定及适用追踪阶段，须保证原share、绑定/阶段及合法观察依赖一致，未可靠衔接不得发新Candidate或执行。具体实际跨owner参与、真实版本锁核和批量读取/绑定建立路径留J05/J06及工程证明；不假造已存在的新增Strategy写方法、不增加P→S依赖、不在Portfolio维护第二套epoch/H或绑定表。新TRAILING阶段按原规则未激活且无H，FIXED不造epoch；不能以缺状态猜未激活。人工锁按PF-16从原logicalBuy继承有效保护。
+
+### 3. 实际净数量及退出
+
+- 正常买入实际毛基础资产数量扣真实基础资产买费后为净到账；USDT/BNB费不减少该基础资产数量。毛成交、净到账与实际成本分开；原币费只扣一次。卖出实际减少量包括实际名义成交及有证额外基础资产费（模型外事实照存/保护）；USDT或BNB卖费不虚减基础资产。未知费资产/数量不得猜0；可证独立分量先应用，净量未证不授可卖资格。
+- 在原share中按真实原分配及有证顺序应用数量目标差额，普通partial只更新实际余量及对应成本目标，不重定义原B/原买入来源。完整退出仅在实际全部数量及相应依据有证时形成零余量；费用/负担/预占、容量关闭仍独立核PF-10/PF-13。真实超过剩余量、净到账≤0、分配冲突或精度不足照存真实事实/有符号差额并限制，不裁剪、不凭非负约束丢事实。
+- 多share订单仅沿实际原固定分配集合及子身份/ordinal，不以消息顺序或便宜成本选择，不按当前持仓比例猜分配。J03统一定义精确双成本结转、实际fee离散单位/分配及尾量经济保护；本节只保实际分配与数量合同，不复制成本算法。
+- Q是真实完整剩余量，包含不可交易尾量；可卖量、原占用、实际未清责任分别表达。正常自动退出使用完整合法范围（J03），不因step、占用、filters或费用不足自行缩为任意部分，不自动核销尾量。合法人工partial依独立确认和原责任，实际经济应用不等于新增自动部分卖出模式。
+
+### 4. 事务与验收
+
+门外准备原分配及管理证据，按SYSTEM全序在原T-ECON最终核原事实/影响、实际资金、logicalBuy/share及适用管理依据；资源或修订变化退出重取，不反向补锁。实际share建立/归并、可靠数量/成本分量、原分配关联、原经济应用/未解影响、必要容量变化及回执同事务。提交未知沿PF-03原根/原键查完整结果，不能重分配或新造share；有证实际资产先行时须保未解归属保护，不让旧正常投影放行。查询复用现有Strategy/后续Portfolio有界查询，不由GET建立份额、状态或H。
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止结果 |
+| --- | --- | --- |
+| PF-14-T01 · V-06/07 | 买入毛0.010、基础资产费0.00001；BNB费对照 | 净0.00999或0.010，原费一次，毛量非可卖量 |
+| PF-14-T02 · V-06/08 | 同logicalBuy同Fill多源重送/可靠补费 | 原分配及share身份保持，同根差额，无第二份额 |
+| PF-14-T03 · V-01/10 X-30 | 未曾追踪/未开始卖出且兼容的原份额后续到账 | 有证归并，不重计容量/首次成交 |
+| PF-14-T04 · V-01/10 X-30 | 未激活epoch、曾追踪、卖出接纳后到账 | 新独立share/basis，不继承H或改旧W |
+| PF-14-T05 · V-01/10 | v1买入、当前应用v2，原买迟到/旧share已改绑 | 初始卖出依据v1，不覆盖旧绑定，不按当前应用认领 |
+| PF-14-T06 · V-07/08/10 | 管理证据缺行/冲突、历史原时点晚到 | 不猜归并或阶段，保实际资产/未解影响，按证据原分配 |
+| PF-14-T07 · V-07/10 | 原卖partial、实际基础资产额外费、超剩余 | 真实减少/异常照存，不截断，原B与原来源保持 |
+| PF-14-T08 · V-06/07 | Q有真实step尾量、显示零或占用 | 尾量及对应成本不消失，不放容量或缩任意自动卖量 |
+| PF-14-T09 · V-07/08 | 多share固定分配与重复/乱序消息 | 原集合/子身份保持，不按成本/到达顺序重选 |
+| PF-14-T10 · V-08/10 X-27 | T-ECON/管理依据变化、绑定尚未可靠衔接 | 同原事务与当前性保护，无旧资格空窗、不猜H |
+| PF-14-T11 · V-08/18 | 有证外部资产、疑似QSP漏单、错scope/BT | 不造B/share/快照或真实调用；原已证事实照存 |
+| PF-14-T12 · V-17/20 | 结束旧周期迟到原买卖/费用 | 仅当前公共实际影响，不重建旧share或新周期持仓 |
+
+全部NOT_EXECUTED。
+
+<a id="pf-15"></a>
+
+## PF-15 firstFill、logicalBuy VWAP、share W及有效在途事实
+
+### 1. 内部事实投影
+
+内部 projectBuyFacts / prepareOpportunityFacts，从PF-12原logicalBuy、PF-14原买入分配、TR-03可靠事实及PF-03应用/影响头派生。J05沿P02既有PortfolioDecisionInput.readRoundBasis与readApplicationBasis组织完整一致集合，复用[BUY OpportunityFacts](../../modules/strategy/BUY.md#opportunity-facts)及[STOP-LOSS](../../modules/strategy/STOP-LOSS.md)输入，不新增公开接口组、机会专表或第二计数权威。本节只定义事实，不复制六机会算法、正式轮或止损价算法。
+
+| 事实 | 真实含义 |
+| --- | --- |
+| firstFillAt | 原logicalBuy最早可证真实正成交业务时点；原身份、覆盖、原业务顺序及修订 |
+| firstFills | 按原logicalBuy去重的适用窗口内首成交及可靠依据，含已可靠关闭的本运行原历史 |
+| pendingLogicalBuyIds | 已接纳、尚未首成交且仍有有效新发送/可能到账等原责任；准确原映射/覆盖 |
+| actualBuyVwap | 原logicalBuy全部已证实际买入毛数量加权成交均价（适用有实际剩余持仓时） |
+| W | 对应share实际原买入来源的毛数量加权成交均价，独立于logicalBuy其他share |
+| activeRefs | 真实持仓余量（含尾量）、适用VWAP及全部有效未成交原固定报价集合；每项可信性/原责任与修订 |
+| coverage / affectedReasons | 最新首成交、实际窗口、有效未首成交全集、适用价参考等分别有证范围/截止及缺证原因；非单一READY |
+
+### 2. 时间与均价
+
+firstFillAt不是接纳、下单、ACK、经济应用、接收或最后成交时间。REAL沿原Fill businessAt；BT用合法历史目标观察生效边界；Shadow用Trading实际合法处理并形成事实的业务时点。真实首成交后同原partial/多share不重复计数或重启冷却；零成交不计。已证更早迟到Fill可修正当前firstFill及归属统计，保原业务时间/证据、旧正式轮不改，不补历史交易。时间缺证、未来冲突或顺序不明按实际需要UNKNOWN，不能钳制到now；实际已知最早候选不自动证明全范围最早，可靠覆盖须支持实际结论。
+
+均价用同一无损加权算法，取不同准确原集合：V=Σ(p_i×g_i)/Σg_i，其中g_i为真实毛基础资产成交数量（share采用其有证买入分配毛数量），p_i为实际成交价，分母>0。真实买入根/子分配去重，保精确分子/分母及原修订，使用ExactRatio/原有证等价比较；不使用经济成本/净余量、原B、委托价、卖价或Fill条数平均。费用不混入均价，实际买入数量/价格或分配可靠更正才修其对应均价；普通卖出不改变买入来源。
+
+例：原logicalBuy先买毛量2、价100，后买毛量1、价110，VWAP=310/3。若后笔按PF-14独立share，则旧share W=100、新share W=110；普通部分卖出及手续费不改这三个均价。若原有证合并，则对应合并share W=310/3。原P02间隔精确比较使用abs(p×Q_g−A)与gap×Q_g，Q_g为实际毛量和、A为加权分子；显示舍入不回流。J03固定S及完整P计算消费真实W/实际Q/C/B，不用logicalBuy VWAP或净量成本均价替代W。
+
+### 3. 实际在途及窗口
+
+- 已接纳尚未首成且仍有有效原责任的logicalBuy进入pendingLogicalBuyIds，包括交易所尚未显示但可能继续发送/到账者；原映射或结果未知不当无。首成交成立后退出未首成交集合，但原余买责任、固定未成交报价及容量继续独立保留。不能因时间窗、跨日或首成交迁移而短暂无占位或双计。
+- 有实际剩余持仓含尾量时提供logicalBuy VWAP；有有效未成交/可能继续原责任时提供其全部适用原固定报价。部分成交同时具备两类参考；已无真实持仓但仍有效在途只保报价；已证明无两类适用参考才可空。单纯费用待核或历史firstFill不虚构价格参考；仍保实际经济限制。报价非当前ask或计划重挂价，不因终态字样/查无/超时猜无在途。
+- P02六机会窗口原算法不变：COOLDOWN/BAR_INTERVAL用可信最近firstFill；CURRENT_BUCKET_MAX含15m桶起点至now；ROLLING_MAX为(now−duration,now]；所需未首成交集合覆盖所有仍有效责任，不限历史窗。只按真实启用需求取必要范围/字段，可复用等价聚合；无价格机会不强取其独有VWAP，但共同保护保持。已可靠关闭历史仍供本运行真实firstFill统计，新的周期不继承旧机会。
+- ownKey按PF-12原候选→可靠原logicalBuy/request映射，仅排除有证同一自己，不能排除同价他笔或全部pending；候选阶段不产生真实占位。价格参考多值按原logicalBuy去重计笔而非按价数计笔；实际六机会判断及时间/间隔/次数边界在BUY ST-31～37主定义，Portfolio不再写一套算法。实际已证违例可独立支持FALSE，其余缺证按原UNKNOWN，不以缺价/空页默认TRUE。
+
+### 4. 数据、当前性及验收
+
+优先从原经济分配及原逻辑买入必要事实派生；若需持久最近值、精确加权和或聚合，必须与实际原根、原分配/容量及影响头同事务维护并可证重建，不另立机会账、独立计时器或全历史快照。Trade事实先可靠而Portfolio未应用时按PF-02即时限制旧依赖，修订/覆盖实际一致；有证无关字段不阻独立可信时间/数量结论。J05负责有界完整集合读取、实际公开字段及最终锁核，不能把单页或最大revision当全覆盖。历史安全清理须保当前事实及防重所需依据。
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止结果 |
+| --- | --- | --- |
+| PF-15-T01 · V-03/06 X-06 | 多partial/多share/零成交、重复Fill | 原firstFill一次，零成不计 |
+| PF-15-T02 · V-03/08 | 晚到更早业务时点、接收时点及未来冲突 | 当前真实首时修正或待核，旧轮不改 |
+| PF-15-T03 · V-03/12/13/18 | REAL/BT/SH实际合法时钟 | 各自时点准确，无墙钟/未来代替 |
+| PF-15-T04 · V-03/06/10 | 价100量2、价110量1，独立/归并share | VWAP310/3，W按实际份额，费/卖出不改 |
+| PF-15-T05 · V-03/10 X-06 | 非有限均价及间隔边界、显示舍入 | 精确比值可用，不近似改变条件 |
+| PF-15-T06 · V-03/06 | 后续买入/价格或分配更正 | 只对应原集合修订，不改无关旧W |
+| PF-15-T07 · V-03/05 | 已接纳未首成、可能已发查无、随后partial | 未首成交迁移正确，余单/容量不丢 |
+| PF-15-T08 · V-03/06 | 持仓尾量+多有效报价、零余量仍在途、已证空 | 保全部适用参考；不按价格重复计笔 |
+| PF-15-T09 · V-03 X-06 | 桶边界/滚动窗/跨窗pending、已关闭firstFill | 原窗口/覆盖准确，不跨日重置或漏历史 |
+| PF-15-T10 · V-03/05/06 | 本笔有证映射、他笔同价、映射未知 | 仅排有证自身，不猜空集合 |
+| PF-15-T11 · V-03/04/08 | T-MERGE待交、分页缺证、仅局部违例 | 旧依据不可放行；有证FALSE/UNKNOWN真实表达 |
+| PF-15-T12 · V-17/18/19 | 新周期、原历史清理、GET及关闭价格规则 | 不继承旧机会，不删除必要证据，不做业务写/无关读取 |
+
+全部NOT_EXECUTED。
+
+<a id="pf-16"></a>
+
+## PF-16 logicalBuy人工锁及后续到账继承
+
+### 1. 接口及原命令
+
+仅REAL/SHADOW准确可管理已START活动周期的本人操作，BACKTEST固定执行条件不提供人工锁命令；待START不存在正常可管理份额，不提前授真实操作。候选HTTP统一前缀 /api/portfolio/runs/{purpose}/{businessRunId}/logical-buys/{logicalBuyId}/manual-lock：POST /preview及POST确认。读取当前锁随实际logicalBuy/份额及ST-19状态查询，不新增独立锁GET。预览不写、不自动暂停、不持锁等待本人。
+
+ManualLockPreviewRequest：symbol、targetLocked（明确目标true/false，不采用toggle）、expectedLockRevision及准确对象。ManualLockPreview：原实际锁/修订、当前及可能后续份额范围、原已接纳/已发及未清责任摘要、实际自动动作/H/止损影响及未解原因、原依赖和确认摘要。ManualLockCommand：原operationId、准确scope/symbol/logicalBuyId、targetLocked、原确认/expectedDependencies。ManualLockReceipt：实际前后锁、修订、影响范围及原回执，APPLIED/NO_CHANGE/ALREADY_APPLIED/REJECTED/STALE_INPUT/CONFLICT/RESULT_UNKNOWN。不得通过单share锁、新建状态机或任意原ID扩大范围。
+
+### 2. 唯一锁权威及实际影响
+
+人工锁是Portfolio原logicalBuy上的事实，保目标值、可靠生效修订/边界及原操作回执；需有证当前值，缺行不当解锁。所有当前/后续真实归属的share依据同一原锁及修订，不能复制为各share可独立修改的锁。新logicalBuy不继承旧锁；原迟到恢复仍保原锁事实。Strategy只消费实际锁保护及其自身冻结/触发状态，Trading按实际当前性核执行。
+
+| 实际操作/责任 | 原保护 |
+| --- | --- |
+| 本人锁定原logicalBuy | 限制该原逻辑买入相关新自动动作、新行情H及新止损触发；原未完成触发按R05/ST-44失效 |
+| 锁生效前已可靠接纳/可能已发/实际订单 | 不自动撤销、不释放或改写原请求；未越发送H者仍核自身当前资格，只有原合法封闭/可靠未用才解除 |
+| 锁中后续到账/实际Fill/费用/更正 | 继续原事实及经济应用，新share继承有效原锁；不阻真实NAV |
+| 锁中合格改绑、合法人工卖出/单张取消 | 独立真实资格及本人确认；锁不解除、不绕实际数量/费用/客观禁写 |
+| 解锁 | 只解除准确本人工锁原因，不清卖单占用/恢复门/经济不兼容/其他控制或风险，不复活失效触发、旧候选或请求 |
+| H已冻结或经济basis变化 | 保原H、epoch、冻结边界和必要旧新依据；仅ST-40/41原可证转换/接续，不能解锁重置或补历史峰值 |
+
+### 3. 处理及当前性
+
+1. 门外读取实际原logicalBuy、当前锁、实际已有/可能责任及适用控制、份额/影响；本人选择目标并确认。相关事实缺证不能假称无订单；保护性锁定不以无关经济/行情或NAV缺证否定，须能证明准确原身份及实际命令可靠性；解锁仍不授交易许可、不清独立未知。准确原作用范围或当前锁不可证则待核。非活动/结束中不可通过本入口复活。
+2. 按SYSTEM全序在同一实际原操作、scope/control、必要前序来源及Portfolio资本/原logicalBuy/share关联资源锁核原当前值与必要依赖；不反向读Strategy/Trading私表，实际关联变化影响确认则重预览。新RC核原操作，同键同内容复用，异内容冲突。NO_CHANGE保原结果，不虚造新锁代次或重置任何状态。
+3. 实际锁变更、可靠生效边界、原影响/执行依赖修订及原回执同事务保存。锁成立即限制旧相关资格，不等Strategy异步收到通知或逐share写freeze_reasons。Strategy正式轮/Trading T-ACCEPT、发送及取消接管最终核准确锁/修订；锁先可靠成立则旧依赖不可通过，原轮先成立保其历史，H发送在先保原实际责任。解锁后旧轮/触发仍须按实际锁生效及变更证据判失效，不能只看当前locked=false恢复旧许可。Strategy按ST-40/44在实际合法状态事务落实冻结/失效及必要关键事件，不复制锁权威。实际跨owner资格核查/原生效修订承接留J05/J06及工程验证，不新增Strategy接口组或私表反读。
+4. 新份额T-ECON归属核原logicalBuy当前锁/修订；无需遍历写每个share的人工锁。旧阶段冻结/解除与原经济应用各自可靠衔接，未证状态不推进H；卖单占用及其他原因仍在时不恢复新观察。正常重启加载原锁及修订，沿原恢复门逐运行确认，不自动解锁。COMMIT未知保原操作及影响，原排他/新RC查完整结果，查无须封旧迟到路径；不换键或猜解除。
+5. 前端展示原锁状态、作用范围和“已有订单不会自动撤销”；本人明确确认。未知显示待核并只查原回执（共用原操作恢复入口），不盲重发。普通GET/SSE不锁/解锁、不交易。结束后不恢复旧周期/旧锁作为新运行资格。
+
+### 4. 数据与验收
+
+复用portfolio_logical_buy原锁/修订及原操作回执、现有Strategy状态与关键依据；不建锁表、批量锁队列或第二冻结账。物理字段/真实事务、合法公开状态衔接及故障待证。
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止结果 |
+| --- | --- | --- |
+| PF-16-T01 · V-09/10 X-04/30 | 锁L1含多个share及后续到账、新L2 | L1同一锁保护，新L2不继承 |
+| PF-16-T02 · V-05/09/10 | 锁与轮/接纳/发送H竞争 | 锁先旧资格拒绝；先发生原责任保持，不自动撤单 |
+| PF-16-T03 · V-07/10 | 锁中卖单partial/费用更正及NAV | 实际经济/NAV继续，旧H不推进或逐Fill重置 |
+| PF-16-T04 · V-10 | 人工锁+卖单占用，先解除任一 | 独立原因保持，不能单因解除恢复H |
+| PF-16-T05 · V-01/10 X-30 | 锁中合格改绑、人工partial/取消 | 独立资格，原锁仍在，不改旧请求 |
+| PF-16-T06 · V-09/10 | 原有效止损触发锁定→解锁 | 原未完成触发失效，解锁不复活，须新合法判断 |
+| PF-16-T07 · V-09/10/15 | 停机/重启、缺历史H、解锁 | 保旧依据及恢复门，不补峰值/重置H |
+| PF-16-T08 · V-08/09/10 | 同键重送、异内容、NO_CHANGE、COMMIT未知 | 原结果或冲突/待核，无重复锁变更/解锁 |
+| PF-16-T09 · V-09/18/19 | 跨scope、BT、错原ID、GET/旧预览 | 拒越界/重核，GET业务写0，无真实私有调用 |
+| PF-16-T10 · V-04/05/09/10 | 锁可靠发布但Strategy投影延迟、锁后又解锁 | 旧资格不越边界、不因当前false复活；工程纵向验证待验 |
+| PF-16-T11 · V-09/17 | 原L关闭后迟到恢复/旧周期结束与新周期 | 活动原锁仍属原L，结束旧责任不复活、不传新运行 |
+
+全部NOT_EXECUTED。
+
+
 ## 本批边界与开放责任
 
-PF-11～13实际完成未来B/容量配置、原logicalBuy建立及可靠关闭/迟到责任合同；PF-08～10继续为实际资金/预占唯一主定义，本稿不修改其正文。J02-4完整定义share原数量、归并、firstFill/VWAP/W及人工锁，J02-5独立NAV/统计，J03完整双成本/费用与保护，J04 H专项，J05公开经济输入及实际集合当前性，J06真实接纳/发送，J09结束/清理，J10查询整合。保R01～R10、P01/P02 HUMAN_PASS、J01及J02已确认合同、原52NOTE/69场景/539验收、V/X/B/N/SEC、E05/F05、UX/PERF/SEAM及全部技术待验。真实PG唯一约束、原接纳/关闭/迟到原子性、真实来源终态/费用覆盖、精确资源计数、旧根安全保留、纵向真实Fill→Portfolio→Strategy→Trading及故障均NOT_EXECUTED。不得据本稿启用REAL或自动启动下一批。
+PF-11～16实际完成未来B/容量配置、原logicalBuy建立及可靠关闭/迟到责任、share数量/归并、firstFill/VWAP/W及人工锁；PF-08～10继续为实际资金/预占唯一主定义，本稿不修改其正文。J02-5独立NAV/统计，J03完整双成本/费用与保护，J04 H专项，J05公开经济输入及实际集合当前性，J06真实接纳/发送，J09结束/清理，J10查询整合。保R01～R10、P01/P02 HUMAN_PASS、J01及J02已确认合同、原52NOTE/69场景/539验收、V/X/B/N/SEC、E05/F05、UX/PERF/SEAM及全部技术待验。真实PG唯一约束、原接纳/关闭/迟到原子性、真实来源终态/费用覆盖、精确资源计数、旧根安全保留、纵向真实Fill→Portfolio→Strategy→Trading及故障均NOT_EXECUTED。不得据本稿启用REAL或自动启动下一批。
