@@ -1,6 +1,6 @@
 # Trading｜原执行事实与身份
 
-> P03 J01-1 临时功能稿；DOCS_ONLY，未独立审核、未Human验收、工程NOT_EXECUTED。仅定义原事实身份、归一及修订契约；可靠归并/交付事务由J01-2展开，不能据此启用真实出口。
+> P03 J01-1/2 临时功能稿；DOCS_ONLY，未独立审核、未P03正式Human验收，工程NOT_EXECUTED。TR-01/02定义原事实身份及修订，TR-03定义可靠归并及待交；完整T-ECON及经济ACK留J01-3，不据此启用真实出口。
 
 ## 功能目录
 
@@ -8,8 +8,9 @@
 | --- | --- |
 | [TR-01 原订单与成交身份归一](#tr-01) | Trading内部 normalizeExecutionFacts |
 | [TR-02 逐项费用与原事实修订](#tr-02) | Trading内部 normalizeFees / classifyFactRevision |
+| [TR-03 统一事实归并及经济待交](#tr-03) | Trading内部 mergeExecutionFacts |
 
-入口为内部职责名称，不是新增跨模块API或实际Java实现。后续原 mergeExecutionFacts 统一归并入口由J01-2定版。无新增REST/SSE；页面只经后续权威查询展示事实与完整性，不由GET触发核对。
+入口为内部职责名称，不是新增跨模块API或实际Java实现。原 mergeExecutionFacts 统一归并入口见TR-03。无新增REST/SSE；页面只经后续权威查询展示事实与完整性，不由GET触发核对。
 
 依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[R10](../../05-PENDING.md#r10)、[E05](../../05-PENDING.md#e05)、[V3 Trading固定批准原文](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[V3账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[V3模拟合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md)。旧STOP/ONLY_NEW、固定T/F、单BTCUSDT、全量普通轮留存按最新决议替换。
 
@@ -71,7 +72,7 @@ REAL与SIMULATED使用可区分的根类型，不比较裸ID。真实订单/成�
 
 ### 4. 数据操作、边界与展示
 
-本功能门外纯归一及比较准备，不单独持久提交或发出经济命令；原事实保存、修订推进、待交及Portfolio影响登记必须进入J01-2的同一可靠T-MERGE，不允许本批内部入口成为绕过它的第二写入口。现有候选OriginalRequest、ExchangeOrder、SimOrder/Observation、Fill/fee及EconomicDelivery足够组织，不预设新表。真实原根定位需在后续原事务内重新核准确事实头与必要资源；集合变化退出重取。网络/分页/大计算不入共同短门。GET/SSE仅展示已知阶段、真实原因及可用详情；未知不冒充未成交或已完成。
+本功能门外纯归一及比较准备，不单独持久提交或发出经济命令；原事实保存、修订推进、待交及Portfolio影响登记必须进入TR-03的同一可靠T-MERGE，不允许本批内部入口成为绕过它的第二写入口。现有候选OriginalRequest、ExchangeOrder、SimOrder/Observation、Fill/fee及EconomicDelivery足够组织，不预设新表。真实原根定位需在后续原事务内重新核准确事实头与必要资源；集合变化退出重取。网络/分页/大计算不入共同短门。GET/SSE仅展示已知阶段、真实原因及可用详情；未知不冒充未成交或已完成。
 
 ### 5. 验收（全部 NOT_EXECUTED）
 
@@ -128,7 +129,7 @@ sourceRevision属于准确来源，factRevision属于Trading原事实，二者�
 
 先按原FillRoot识别费用，再核每项来源、语义键及总/分项覆盖；保原币分量和证据，按实际可证关系计算归一集合，不把未知类别分到最方便的资产。仅历史BNB等值缺证与费币/数量缺证分开；前者不否认已证原币事实。后者按真实可能资产及运行/公共范围保护。预计费率、BNB现价、账户差额不是实际费项。历史费用价格证据按[Market PRICE](../../modules/market/PRICE.md)；不在Trading实现费用历史估值主定义。
 
-实际写入仍仅通过J01-2统一归并事务，费用/事实修订、必要待交及Portfolio影响同一可靠提交，不能先发布新费用头再异步补保护。原归并未知查原身份，不能靠新revision或重取来源制造第二根。本批不定义完整经济差额事务或实际发送资格。
+实际写入仍仅通过TR-03统一归并事务，费用/事实修订、必要待交及Portfolio影响同一可靠提交，不能先发布新费用头再异步补保护。原归并未知查原身份，不能靠新revision或重取来源制造第二根。本批不定义完整经济差额事务或实际发送资格。
 
 ### 4. 验收（全部 NOT_EXECUTED）
 
@@ -143,6 +144,55 @@ sourceRevision属于准确来源，factRevision属于Trading原事实，二者�
 | TR-02-T07 · V-08 X-27 | 新事实归并但影响登记失败 | 不允许部分发布；实际T-MERGE/故障待J01-2 |
 | TR-02-T08 · V-17/20 | 原周期清理后旧费再次到达、原费项身份未证 | 不能按当前周期或新根再次扣；保必要依据/限制 |
 
+
+<a id="tr-03"></a>
+
+## TR-03 统一事实归并及经济待交
+
+### 1. 调用与公开交接
+
+唯一内部入口 mergeExecutionFacts；接受原发撤响应、合法私有流、Account已存观察及模拟原合法观察，复用TR-01/02。Account不调用Trading；Trading工作通过[AC-01](../account/SOURCE.md#ac-01)读取自身目标。模拟不读Account，不取REAL门或真实凭据。无Fill外部流不经Trading。无新增HTTP/SSE；原请求核查等功能后续独立编制。
+
+| 输入/结果 | 必要语义 |
+| --- | --- |
+| MergeCommand | 原输入身份、执行域、原scope/稳定账户及symbol（未知关联如实）、实际固定原内容/引用、来源修订及合法上下文；Account来源另含deliveryKey及完整接收范围 |
+| MergeReceipt | 原输入身份、可靠归并结果/事实修订集合、实际已接收范围、原经济待交关联及未决原因；MERGED/ALREADY_MERGED/CONFLICT/PENDING_EVIDENCE/RESULT_UNKNOWN不等于经济完成 |
+| EconomicDelivery | 原事实根或原责任影响身份、准确factRevision、Portfolio自有影响登记回执、实际原内容/可读依据、适用范围、待交/准确消费回执 |
+
+Trading负责后续经济工作主动调用Portfolio公开入口；Portfolio不反向拉Trading。J01-2定版登记入口见[PF-02](../portfolio/ECONOMICS.md#pf-02)，J01-3才定版完整应用及经济ACK方法。当前可靠待交可扫描；不新增第二对外公开接口组或事件总线。
+
+### 2. T-MERGE 处理
+
+1. 门外准备TR-01/02归一结果，确定原观察/请求/事实、已有修订、实际影响及所需资源。原输入身份固定；直接响应/流使用原请求或来源原观察上下文及有证内容身份，不用接收时间或随机ID创造经济根。尚不能定位Fill时以准确原请求/观察责任身份登记可能影响，后续有证关联原根，不能当作虚构Fill。
+2. REAL短门按SYSTEM全序取得原操作、实际scope/control、适用Account来源/影响、Trading原请求/事实、Portfolio公共及运行资本、末端原根等必要资源；仅模拟自身scope等价顺序。核固定输入及实际当前头，集合变更退出重取；网络/分页/大计算门外。Account来源即使历史修订已过期也不能丢真实迟到事实，当前性只决定实际新资格及证据适用性。
+3. 同一原操作排他下以新RC视图查原接收结果；同键同内容复用原结果，异内容保冲突证据及影响。按TR-01/02识别真实根、补全、后继、冲突及旧祖先；不因订单终态、超预占或旧周期结束拒收真实已发生事实。纯重复无新经济效果，新的真实完整性/归属/责任变化仍是必要影响。
+4. 在**同一PostgreSQL事务**内保存Trading原观察接收范围、原订单/Fill/fee及必要事实修订、经济待交、Trading自身事实/影响头与原回执；经Portfolio公开registerPendingImpact在此事务内登记其自有原根/准确修订/可能影响及头。包括直接响应/私有流、Account回补及模拟适用事实；不仅Fill，原订单状态/可能余量/未知责任改变若影响资金、容量或经济资格也须登记准确责任影响。登记失败或不完整整体不提交；不得先提交Trading再异步补Portfolio保护。无真实经济/责任变化的重复输入只可靠记录必要接收证据，不造第二经济待交。
+5. T-MERGE可靠后释放事务及业务锁，Account来源按AC-01准确接收范围ACK；直接/模拟来源无Account ACK。Portfolio经济应用由后续有界工作消费原EconomicDelivery，当前不宣称T-ECON已完成。旧运输ACK不释放资金、容量或订单；真实原事实始终可读。
+
+### 3. 未知及直接来源的失败保护
+
+T-MERGE提交未知保原输入、原待交、可能责任及受影响范围；取得原操作与资源排他、等待旧事务结束、新RC核完整接收/事实/待交及登记回执。已可靠成功返回原结果，未证不ACK；查无仅在旧迟到路径封闭后可认未生效。原输入仍可重交原身份，不重发交易请求。Account已存来源由其pending及影响头持续保护；直接响应/流若归并未可靠保存，必须保持原请求/事实可能责任与适用保护，不把失败当无事实；不能可靠登记该限制时停止依赖新增动作，恢复先核原来源/缺口和持久责任，不凭丢失内存输入放行。实际故障证据待验，不宣称网络接收与数据库原子。
+
+### 4. 数据及读取
+
+复用原候选ExchangeOrder、Fill/fee、EconomicDelivery及原操作回执；必要原输入接收唯一、根/修订、实际来源范围、登记回执及未清影响可追溯；不复制Portfolio成本、资金或NAV。原事实头变化只由Trading发布；Portfolio自有影响头在同事务由Portfolio更新。原经济待交未可靠应用前不得删除必要事实；已可靠应用但运输ACK晚可用准确Portfolio回执证明该修订完成，不能以旧回执清新待交。具体T-ECON、经济消费回执和ACK完整协议留J01-3。页面只显示已证归并/经济/核清阶段，不将MERGED冒充已成交或可用资金。
+
+### 5. 验收（全部 NOT_EXECUTED）
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止结果 |
+| --- | --- | --- |
+| TR-03-T01 · V-07/08 X-24 | 同Fill直接响应/流/Account回补 | 唯一根、同有证内容不重复经济待交 |
+| TR-03-T02 · V-08 X-27 | T-MERGE各写点、Portfolio登记失败 | Trading事实/待交/头与P影响全成或全败 |
+| TR-03-T03 · V-08/11 | 直接收到费用归并后无Fill流/NAV竞争 | P自有影响可见，旧资格失效，无P→T私表依赖 |
+| TR-03-T04 · V-05/08 | COMMIT未知、ACK丢失、旧worker迟到 | 原身份核结果，不新根、不重发、不提前ACK |
+| TR-03-T05 · V-08 | 一页多原事实部分接收、重复来源 | 未证完整范围不ACK，已证原接收可重查 |
+| TR-03-T06 · V-06/07/17 | 迟到Fill、模型外费、旧周期原责任 | 真实事实照存，原归属及影响保持，不归新周期 |
+| TR-03-T07 · V-08/10 | 同数值新证据、冲突、可证旧祖先 | 必要影响更新，冲突不覆盖，旧祖先不回退 |
+| TR-03-T08 · V-05/08 | 新事实发布与H先后；集合变化 | 发布先则旧资格拒绝，H先保原责任；不逆序补锁 |
+| TR-03-T09 · V-12/18 X-31 | 模拟合法观察与REAL同裸ID | 原模拟根独立，真实门/Account/凭据调用0 |
+| TR-03-T10 · V-08/19 | 直接响应保存失败、DB不可用或重启 | 保原可能责任及缺口，不能证明安全则限依赖，不以失败作零事实 |
+| TR-03-T11 · V-08 | 已可靠应用原修订但ACK晚，另有新pending | 仅准确原项可证完成，新项保持；不全局冻结或全清 |
+
 ## 本批边界与开放责任
 
-本批TR-01/02仅建立事实身份及归一功能，不新增公开Java组/HTTP、表或业务状态权威；J01-2展开Account T-PAGE、Trading T-MERGE、Portfolio待应用影响；J01-3展开T-ECON及ACK。保N1/N2/N3、B-01～05、V/X、52 NOTE、69原场景、539项验收、F05-N01/04/05/06、E05-N02/04、SEAM-01/05/06及P03-N01～08全部适用责任。真实端点ID范围、费用项/覆盖、精度、来源顺序、PG约束/故障及清理后去重均待验。不得以本稿关闭任何工程门槛。
+J01-1 TR-01/02原事实身份保持；J01-2 TR-03已展开统一T-MERGE及经济待交，AC-01/PF-02定版来源交付及影响登记；J01-3展开T-ECON及经济ACK。保N1/N2/N3、B-01～05、V/X、52 NOTE、69原场景、539项验收、F05-N01/04/05/06、E05-N02/04、SEAM-01/05/06及P03-N01～08全部适用责任。真实端点ID范围、费用项/覆盖、精度、来源顺序、PG约束/故障及清理后去重均待验。不得以本稿关闭任何工程门槛。

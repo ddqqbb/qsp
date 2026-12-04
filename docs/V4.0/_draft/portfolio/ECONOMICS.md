@@ -1,14 +1,15 @@
 # Portfolio｜原经济根与应用身份
 
-> P03 J01-1 临时功能稿；DOCS_ONLY，未独立审核、未Human验收、工程NOT_EXECUTED。本批仅PF-01原根与关联；完整经济公式、T-ECON、资金、NAV、H及价格求解后续展开。
+> P03 J01-1/2 临时功能稿；DOCS_ONLY，未独立审核、未P03正式Human验收，工程NOT_EXECUTED。PF-01定义原根与关联，PF-02定义同事务待应用影响；完整T-ECON、经济公式、资金、NAV、H及价格求解后续展开。
 
 ## 功能目录
 
 | 功能 | 实际调用入口 |
 | --- | --- |
-| [PF-01 原经济根及应用身份](#pf-01) | Portfolio内部 resolveEconomicRoot（后续原事实影响登记及经济应用的共同前置） |
+| [PF-01 原经济根及应用身份](#pf-01) | Portfolio内部 resolveEconomicRoot（原事实影响登记及经济应用的共同前置） |
+| [PF-02 原根待应用影响登记](#pf-02) | PortfolioEconomicDeliveryApi.registerPendingImpact |
 
-不新增REST/SSE或独立公开Java接口组。Trading通过后续Portfolio公开命令参与原事务，传Portfolio自有类型，不传Trading私有表/实体。Account无Fill来源由Portfolio直接消费原公开证据，不经Trading中转。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[P03数据责任](../../04-DEVELOPMENT.md#p03-data-detail)、[R10资金](../../05-PENDING.md#r10-funds)、[E05](../../05-PENDING.md#e05)、[TR-01/02](../trading/FACTS.md#tr-01)、[V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[V3账户流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。
+不新增REST/SSE；PF-02定义候选公开经济交付接口组。Trading通过Portfolio公开命令参与原事务，传Portfolio自有类型，不传Trading私有表/实体。Account无Fill来源由Portfolio直接消费原公开证据，不经Trading中转。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[P03数据责任](../../04-DEVELOPMENT.md#p03-data-detail)、[R10资金](../../05-PENDING.md#r10-funds)、[E05](../../05-PENDING.md#e05)、[TR-01/02](../trading/FACTS.md#tr-01)、[V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[V3账户流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。
 
 <a id="pf-01"></a>
 
@@ -24,7 +25,7 @@
 | ownershipContext | 原scope、公共归属或待核范围及必要证据；未知不任选归属 |
 | applicationContext | 原应用身份、已证目标/消费修订、既有已应用分量及回执（首次可无） |
 
-输出为原经济根定位、适用原应用及关联、事实修订和目标依赖、可证分量及未决范围；仅为后续影响登记/经济应用准备，不是APPLIED回执，不释放资金或容量。首次定位不独立提交；具体写入由J01-2/3原事务负责。
+输出为原经济根定位、适用原应用及关联、事实修订和目标依赖、可证分量及未决范围；仅为后续影响登记/经济应用准备，不是APPLIED回执，不释放资金或容量。首次定位不独立提交；具体写入由PF-02及J01-3原事务负责。
 
 ### 2. 原根与适用范围
 
@@ -73,7 +74,7 @@ logicalBuy原预算B仅来自实际原买入责任，外部事实不能捏造B/�
 2. 查原根及既有归属/应用关联；未知原身份先保待核，不新立根。首次/重复/有证后继按原身份区分；hash只辅助比较，实际内容及证据可读。
 3. 固定适用来源、原分配、当前责任与已应用分量。根不随sourceRevision、fee补充、历史估值或批次变化；同值真实证据变动仍可影响当前资格。
 4. 已应用目标与新可信目标的差额语义保持；缺证不以0替代旧目标，不以运输ACK证明经济已应用。具体掩码、精确差额、完整更正闭包及结果回执由J01-3/J03展开，不在本批另定算法。
-5. 原根影响登记与实际Trading归并同事务（J01-2）；实际经济应用及准确消费回执同事务（J01-3）。本功能不另建独立提交、永久原根平台或通用事件账本。
+5. 原根影响登记与实际Trading归并同事务（PF-02）；实际经济应用及准确消费回执同事务（J01-3）。本功能不另建独立提交、永久原根平台或通用事件账本。
 
 ### 5. 跨周期及删除保护
 
@@ -100,6 +101,66 @@ logicalBuy原预算B仅来自实际原买入责任，外部事实不能捏造B/�
 | PF-01-T09 · V-17/19 X-08 | 删除旧明细后来源重放、原授权类别或去重证据缺失 | 缺证保必要原记录/暂缓清理；不以hash或时间戳冒充证明 |
 | PF-01-T10 · V-04/05/08 | 定位后原归属/事实修订变化、归并提交未知 | 重新核原身份；定位不是应用/发送许可，不释放占用 |
 
+
+<a id="pf-02"></a>
+
+## PF-02 原根待应用影响登记
+
+### 1. 公开Java合同
+
+Portfolio提供候选公开接口组PortfolioEconomicDeliveryApi，本批仅定版registerPendingImpact(PendingImpactCommand) → ImpactReceipt。后续T-ECON应用方法及消费回执J01-3补齐，不新增第二组。Trading为实际调用者，必须参与原T-MERGE同库事务；无Fill流由Portfolio内部消费Account原公开来源并使用同一影响语义，不经Trading、不反向依赖。无HTTP/SSE，不向前端开放登记。模拟只在自身scope等价本地事务调用，不读取Account或取REAL门。
+
+| 类型/字段 | 必要语义 |
+| --- | --- |
+| impactKey | PF-01原经济根或准确原责任影响身份 + 原事实修订及来源域；未定位真实根时保原请求/观察影响身份，非虚构Fill |
+| sourceDependency | 准确来源/事实修订及原证据引用、实际原接收身份；不以最大号替代 |
+| affectedResources | 实际公共账户/asset、运行scope、资本/容量/份额/风险等相关资源；未知范围保守覆盖可能依赖 |
+| impactKind | 经济待应用、原订单责任变化、来源/归属/费用/其他必要证据未解等实际影响；可组合，不新增全局状态机 |
+| expectedContext | 固定原归属及实际资本/影响头；最终核实际范围，不允许调用方任意缩小保护 |
+| ImpactReceipt | 准确impactKey、登记结果及自有影响修订、实际范围和原登记回执；REGISTERED/ALREADY_REGISTERED/CONFLICT/STALE_INPUT/RESULT_UNKNOWN |
+
+登记返回值仅为外层事务内结果；只有外层T-MERGE可靠提交后回执才可作为已成立证据。禁止独立提交、REQUIRES_NEW式分离或异步补登记；实际Spring事务传播方式留实施验证。
+
+### 2. 处理及可靠集合
+
+1. 根据PF-01准确原根/原责任身份，核输入执行域、原关联、实际可能影响及当前自身资源。Trading须先取得共同全序前序资源，Portfolio仅按同层稳定身份及末端顺序取得自身必要集合；不持后序锁反查Trading/Account。需要补前序或集合变化，退出整体事务重新准备。
+2. 同impactKey同有证内容及范围复用原登记；同键异内容不能覆盖，保可证冲突与实际影响，无法可靠成立则外层失败。已证新修订保准确依赖；不清原仍未解分量/其他根。旧祖先不回退；已处理原修订重送不重新扣款或无理由复活已解除责任。未定位根的原责任影响在有证关联后按实际原责任转接，原保护与新根影响可靠衔接，不产生两次经济应用或零pending空窗。
+3. 同事务保存Portfolio自有待应用影响、准确原依赖/范围/回执及必要影响头；不保存第二套订单/Fill账、不计算完整经济目标或应用资产。登记不消费本金、容量、不释放预占、不改变NAV或H。真实已知新影响使引用旧头的相关经济资格失效。
+4. 该事务可靠提交之前不发布成功；失败/未知沿外层T-MERGE原键查完整结果。登记与Trading事实不得一边成功一边失败。无Fill流直接消费时在自身私锁前固定/锁核Account证据，并保原源影响直至可靠接收及适用自身责任成立；ACK在释放锁后独立执行，完整T-ECON留J01-3。
+
+### 3. 当前资格与无空窗
+
+Portfolio独立资金/NAV/流工作通过Account公开readImpact及自身影响头核当前依赖，不读取Trading私表。Strategy通过后续既有五项经济公开能力取得实际原经济头及未清影响投影；Trading最终核自身事实头、Account和Portfolio适用头。此处不新增第六个Strategy经济输入方法。
+
+| 可靠阶段 | 必须存在的保护 |
+| --- | --- |
+| Account T-PAGE后、T-MERGE前 | Account来源影响/待交已可靠，旧依赖失效 |
+| Trading T-MERGE后、Account ACK前 | Trading待交及Portfolio自有影响均已可靠，Account仍可能待交 |
+| Account ACK后、T-ECON前 | Portfolio待应用影响及Trading经济待交仍保，运输ACK不清业务责任 |
+| T-ECON可靠后、经济ACK晚 | 仅准确已处理修订及分量可凭可靠回执证明；未解/更新/其他根保持 |
+| 任一提交未知 | 保原可能影响与原操作，不以查无或内存状态放行 |
+
+必要依赖头变动、自然到期或未解影响使旧资格不可用；只限制实际依赖，有证无关继续。未知范围不能缩小则保守限制相关公共或运行资源，不修改用户开关。ownReservationIncluded只在有证唯一变化为本笔预占时适用，不覆盖任何新事实/影响。最终接纳、发送及正式轮仍遵循原当前性复核；不在本批授予资格。具体已应用分量、目标差额、消费修订及解除影响条件由J01-3完整定义；本批不建立通用clearPending接口。
+
+### 4. 数据及验收
+
+沿DATABASE候选待应用影响头与原经济应用、公共/运行资本及回执组织，不新增永久事件账。必要逻辑唯一键、原依赖和范围、当前影响修订、准确已处理依据可追溯；物理表/索引/实际PG故障后续验证。普通GET/SSE不执行登记或清理。
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止结果 |
+| --- | --- | --- |
+| PF-02-T01 · V-08 X-27 | Trading直收事实与P登记同事务 | 原事实与影响全成或全败，旧头即时失效 |
+| PF-02-T02 · V-08/11 | Account已存、T-MERGE、ACK、T-ECON前各窗口 | 无零pending空窗，流/NAV不漏未应用费用 |
+| PF-02-T03 · V-07/08 | 同impactKey重复、同键异内容、后继与旧祖先 | 原登记幂等，冲突不覆盖，新影响不被旧修订清除 |
+| PF-02-T04 · V-06/08/17 | 未定位原请求后证真实根、旧周期交公共 | 原保护可靠转接，不造Fill/新经济根或重复冻结 |
+| PF-02-T05 · V-08/20 | 局部有证无关、未知共享资产影响 | 精确范围保护；未知保守，不全局READY |
+| PF-02-T06 · V-04/05/08 | P登记后外层回滚/COMMIT未知 | 不单独提交或发布成功，不释放责任 |
+| PF-02-T07 · V-03/05/06 | 仅本笔预占与另有新费用对照 | 仅前者有证适用ownReservationIncluded |
+| PF-02-T08 · V-08 | 原修订已可靠应用但ACK晚、另一根/更新修订未解 | 准确原项可证完成，其他pending仍在 |
+| PF-02-T09 · V-18 X-31 | 模拟同scope等价事务、真实Account调用尝试 | 模拟隔离，真实私有调用0 |
+| PF-02-T10 · V-04/08 X-01/27 | 真实持久Fill→影响登记→旧Strategy输入/T-ACCEPT | 旧依赖拒绝，实际公开调用纵向验证待工程，不手拼DTO |
+
+全部验收NOT_EXECUTED。N2/N3、B-01～05、ST-49-T12、F05-N03/05/06、SEAM-01/02/04/05及原全部待验保持。
+
 ## 本批开放责任
 
-保R01～R10、P01/P02 HUMAN_PASS、两个A-01、OPT-01～09、UX/PERF/SEAM、P03-N01～08；原52 NOTE、69场景、539验收、V/X、B-01～05、N1/N2/N3及安全/备份全部待验。重点F05-N01～06、E05-N01～05、P02-PRE-N05及原P01 NOTE-02。实际来源稳定身份、费项语义、原根/条件字段DDL、实际PG原子性与故障、跨周期安全清理及纵向真实Fill→Portfolio→Strategy→Trading仍待证。J01-2/3、J02～J10未授权自动启动；不预选H方案。
+保R01～R10、P01/P02 HUMAN_PASS、两个A-01、OPT-01～09、UX/PERF/SEAM、P03-N01～08；原52 NOTE、69场景、539验收、V/X、B-01～05、N1/N2/N3及安全/备份全部待验。重点F05-N01～06、E05-N01～05、P02-PRE-N05及原P01 NOTE-02。实际来源稳定身份、费项语义、原根/条件字段DDL、实际PG原子性与故障、跨周期安全清理及纵向真实Fill→Portfolio→Strategy→Trading仍待证。J01-2 PF-02已编制；J01-3、J02～J10未授权自动启动；不预选H方案。
