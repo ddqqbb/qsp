@@ -1,6 +1,6 @@
 # Trading｜原执行事实与身份
 
-> P03 J01-1/2 临时功能稿；DOCS_ONLY，未独立审核、未P03正式Human验收，工程NOT_EXECUTED。TR-01/02定义原事实身份及修订，TR-03定义可靠归并及待交；完整T-ECON及经济ACK留J01-3，不据此启用真实出口。
+> P03 J01-1～3 临时功能稿；DOCS_ONLY，未独立审核、未P03正式Human验收，工程NOT_EXECUTED。TR-01～04定义原事实身份、修订、可靠归并及经济待交/ACK；不据此启用真实出口。
 
 ## 功能目录
 
@@ -9,6 +9,7 @@
 | [TR-01 原订单与成交身份归一](#tr-01) | Trading内部 normalizeExecutionFacts |
 | [TR-02 逐项费用与原事实修订](#tr-02) | Trading内部 normalizeFees / classifyFactRevision |
 | [TR-03 统一事实归并及经济待交](#tr-03) | Trading内部 mergeExecutionFacts |
+| [TR-04 经济待交及ACK恢复](#tr-04) | Trading内部 deliverEconomicFacts / recoverEconomicDelivery |
 
 入口为内部职责名称，不是新增跨模块API或实际Java实现。原 mergeExecutionFacts 统一归并入口见TR-03。无新增REST/SSE；页面只经后续权威查询展示事实与完整性，不由GET触发核对。
 
@@ -159,7 +160,7 @@ sourceRevision属于准确来源，factRevision属于Trading原事实，二者�
 | MergeReceipt | 原输入身份、可靠归并结果/事实修订集合、实际已接收范围、原经济待交关联及未决原因；MERGED/ALREADY_MERGED/CONFLICT/PENDING_EVIDENCE/RESULT_UNKNOWN不等于经济完成 |
 | EconomicDelivery | 原事实根或原责任影响身份、准确factRevision、Portfolio自有影响登记回执、实际原内容/可读依据、适用范围、待交/准确消费回执 |
 
-Trading负责后续经济工作主动调用Portfolio公开入口；Portfolio不反向拉Trading。J01-2定版登记入口见[PF-02](../portfolio/ECONOMICS.md#pf-02)，J01-3才定版完整应用及经济ACK方法。当前可靠待交可扫描；不新增第二对外公开接口组或事件总线。
+Trading负责后续经济工作主动调用Portfolio公开入口；Portfolio不反向拉Trading。J01-2定版登记入口见[PF-02](../portfolio/ECONOMICS.md#pf-02)，完整应用及经济ACK见PF-03/TR-04。当前可靠待交可扫描；不新增第二对外公开接口组或事件总线。
 
 ### 2. T-MERGE 处理
 
@@ -175,7 +176,7 @@ T-MERGE提交未知保原输入、原待交、可能责任及受影响范围；�
 
 ### 4. 数据及读取
 
-复用原候选ExchangeOrder、Fill/fee、EconomicDelivery及原操作回执；必要原输入接收唯一、根/修订、实际来源范围、登记回执及未清影响可追溯；不复制Portfolio成本、资金或NAV。原事实头变化只由Trading发布；Portfolio自有影响头在同事务由Portfolio更新。原经济待交未可靠应用前不得删除必要事实；已可靠应用但运输ACK晚可用准确Portfolio回执证明该修订完成，不能以旧回执清新待交。具体T-ECON、经济消费回执和ACK完整协议留J01-3。页面只显示已证归并/经济/核清阶段，不将MERGED冒充已成交或可用资金。
+复用原候选ExchangeOrder、Fill/fee、EconomicDelivery及原操作回执；必要原输入接收唯一、根/修订、实际来源范围、登记回执及未清影响可追溯；不复制Portfolio成本、资金或NAV。原事实头变化只由Trading发布；Portfolio自有影响头在同事务由Portfolio更新。原经济待交未可靠应用前不得删除必要事实；已可靠应用但运输ACK晚可用准确Portfolio回执证明该修订完成，不能以旧回执清新待交。T-ECON、经济消费回执和ACK完整协议见PF-03/TR-04。页面只显示已证归并/经济/核清阶段，不将MERGED冒充已成交或可用资金。
 
 ### 5. 验收（全部 NOT_EXECUTED）
 
@@ -193,6 +194,39 @@ T-MERGE提交未知保原输入、原待交、可能责任及受影响范围；�
 | TR-03-T10 · V-08/19 | 直接响应保存失败、DB不可用或重启 | 保原可能责任及缺口，不能证明安全则限依赖，不以失败作零事实 |
 | TR-03-T11 · V-08 | 已可靠应用原修订但ACK晚，另有新pending | 仅准确原项可证完成，新项保持；不全局冻结或全清 |
 
+
+<a id="tr-04"></a>
+
+## TR-04 经济待交、应用回执及ACK恢复
+
+### 1. 内部调用
+
+Trading内部 deliverEconomicFacts / recoverEconomicDelivery；通过PortfolioEconomicDeliveryApi的[PF-03](../portfolio/ECONOMICS.md#pf-03) applyEconomicFacts/readEconomicReceipt主动交付及查回，不新增Trading公开接口组或HTTP。输入为TR-03可靠EconomicDelivery原键、准确事实修订、PF-02影响回执、实际事实/证据及原scope/account关联；输出为原交付准确可靠接收/应用/未解结果及运输ACK状态。Trading不计算经济目标或清Portfolio业务pending。
+
+### 2. 可靠交付及ACK
+
+1. 启动/普通有界经济工作扫描原持久待交；通知只唤醒。稳定游标用于遍历，不永久跳过早期未清项；不重取网络才能交已存事实。不另建消息代理、租约或每币种线程。固定原交付及实际事实版本，按PF-03准备调用，不能用最新事实覆盖旧原输入。
+2. 调用PF-03经济应用；真实与模拟入口严格分开。应用返回之前不结束待交。只读查回执不触发应用；准确可靠回执丢失可按原交付/依赖组合查回。PENDING_EVIDENCE或可靠CONFLICT须看实际已接收范围与P自身未解影响承接，不仅凭状态或回执ID清待交。
+3. 若对应交付的全部必要事实已可靠接收/记录且未解责任由Portfolio可靠持有，可结束该准确运输待交；实际已应用分量及未解范围仍分别保存/展示。若部分接收、无法证明影响承接、STALE_INPUT或RESULT_UNKNOWN则保对应待交。不能用APPLIED笼统清其他根或更新修订。
+4. 经济ACK（Trading自身短事务）核原交付键、准确事实依赖及Portfolio可靠回执，保存已接收/应用范围、原回执引用及运输结果并仅终结该对应待交；同键同回执幂等，异内容待核。按共同资源顺序，不持Portfolio私锁反取Trading；ACK在T-ECON事务释放后独立完成。不修改Portfolio经济、原订单、实际预占或容量，不替Account核清。
+5. ACK丢失/提交未知沿原ACK身份及共同排他查可靠结果，必要时重复原确认，不再执行经济增量。应用未知先查原T-ECON结果；查无须原操作排他、等待旧事务、封闭迟到路径后才能判未生效，再由原键合法续办；不新建Fill/经济根，不重发交易请求。已证实际应用但ACK晚，按准确原回执识别已完成分量，未解影响及新修订仍保护。
+6. 原事实、必要交付与回执在实际恢复/防重/遗留责任仍依赖时不得删除；安全清理按PF-01/E05及J09。普通GET/SSE不恢复、不重提，不显示运输ACK为交易成功或净收益已核清。
+
+### 3. 数据与验收
+
+沿TR-03 EconomicDelivery及原回执组织准确运输结束、已可靠接收/应用范围和未解状态，不建立第二套经济账或永久ACK历史平台；必要原身份及防重依据按实际责任保留。以下全部NOT_EXECUTED：
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止结果 |
+| --- | --- | --- |
+| TR-04-T01 · V-07/08 | 通知丢失、重启、重复交原事实 | 扫原待交，不重下网络，不重复经济 |
+| TR-04-T02 · V-08 | T-ECON成功回执丢失 | 查原可靠回执，准确原分量差额0 |
+| TR-04-T03 · V-08 | 部分接收与完整接收但仍待证对照 | 仅后者在P可靠承接时可结束运输，经济pending保持 |
+| TR-04-T04 · V-08 | 旧经济ACK晚于新事实修订/另一根 | 仅原交付结束，新项不清 |
+| TR-04-T05 · V-08/19 | ACK写点失败/COMMIT未知、旧worker迟到 | 查原身份，不提前释放或另造根 |
+| TR-04-T06 · V-05/08 | 应用未知、普通查询查无 | 不猜未生效，不重发原交易；原排他/封闭后才续办 |
+| TR-04-T07 · V-08/10 | 可靠应用但ACK延迟、尚有未解费用 | 精确分量独立可证，不全局冻结或放行 |
+| TR-04-T08 · V-17/18 | 旧周期清理及模拟原交付恢复 | 必要证据不丢、真实私有调用0 |
+
 ## 本批边界与开放责任
 
-J01-1 TR-01/02原事实身份保持；J01-2 TR-03已展开统一T-MERGE及经济待交，AC-01/PF-02定版来源交付及影响登记；J01-3展开T-ECON及经济ACK。保N1/N2/N3、B-01～05、V/X、52 NOTE、69原场景、539项验收、F05-N01/04/05/06、E05-N02/04、SEAM-01/05/06及P03-N01～08全部适用责任。真实端点ID范围、费用项/覆盖、精度、来源顺序、PG约束/故障及清理后去重均待验。不得以本稿关闭任何工程门槛。
+J01-1 TR-01/02原事实身份保持；J01-2 TR-03已展开统一T-MERGE及经济待交，AC-01/PF-02定版来源交付及影响登记；J01-3 TR-04/PF-03/04已展开T-ECON及经济ACK。保N1/N2/N3、B-01～05、V/X、52 NOTE、69原场景、539项验收、F05-N01/04/05/06、E05-N02/04、SEAM-01/05/06及P03-N01～08全部适用责任。真实端点ID范围、费用项/覆盖、精度、来源顺序、PG约束/故障及清理后去重均待验。不得以本稿关闭任何工程门槛。

@@ -56,7 +56,7 @@ Account只保存实际外部观察、覆盖、来源及影响权威，不认定T
 
 readPending按稳定原身份/游标有界读取；重复读取、崩溃及通知丢失可扫描原持久待交，无须重新访问Binance。游标只用于遍历，不表示此前全部处理；扫描不能永久跳过更早未清项。无需独立消息代理、租约平台或每来源线程。readObservation仅返回合法目标及准确修订；不存在/不可读/冲突明确表达，不能据404判无责任。
 
-Trading可靠T-MERGE覆盖全部该delivery所需接收范围后，或Portfolio无Fill来源可靠接收/应用原流并保存自身未决影响后，释放原事务锁，再调用acknowledge。ACK核原目标、原观察修订及可靠接收回执；只结束该准确交付，不清更新修订、其他目标、G、未解归属/核清原因。旧ACK不得推进新源头为已核清。相同ACK重送返回原结果；异内容冲突；结果未知查原ACK身份。接收证明不足保pending。Account不跨owner读私表，接收回执由合法目标公开契约提供，不能由浏览器伪造。运输ACK不代表T-ECON或RECONCILED。
+Trading可靠T-MERGE覆盖全部该delivery所需接收范围后，或Portfolio按[PF-04](../portfolio/ECONOMICS.md#pf-04)无Fill来源可靠接收/应用原流并保存自身未决影响后，释放原事务锁，再调用acknowledge。ACK核原目标、原观察修订及可靠接收回执；只结束该准确交付，不清更新修订、其他目标、G、未解归属/核清原因。旧ACK不得推进新源头为已核清。相同ACK重送返回原结果；异内容冲突；结果未知查原ACK身份。接收证明不足保pending。Account不跨owner读私表，接收回执由合法目标公开契约提供，不能由浏览器伪造。运输ACK不代表T-ECON或RECONCILED。Portfolio来源ACK须有PF-04准确可靠接收回执及完整交付范围；已可靠接收但经济未齐时自身未决影响持续，部分接收不ACK整项。T-ECON结果未知不ACK，ACK未知按原确认身份核查，不再次应用原流。
 
 ### 5. 数据及保护
 
