@@ -10,7 +10,7 @@
 - [当前工作停点](#checkpoint) 是本轮衔接入口；[协作规则](#collaboration)、[编制标准](#writing-standard)、[编制路线](#plan)、[同步规则](#sync) 必须继承。
 - 新会话先只读取得 `docs/replan` **实际远端 HEAD**，按该提交读取本文件、实际已完成正式成果及相关设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
 - 正式资料：[00-README](00-README.md)、[01-INDEX](01-INDEX.md)、[SYSTEM](02-SYSTEM.md)、[DATABASE](03-DATABASE.md)、[DEVELOPMENT](04-DEVELOPMENT.md)、[PENDING](05-PENDING.md)。先读当前任务相关内容，不要求每轮机械通读整个仓库。
-- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01整体已获Human认可，J02整体已获Human认可，J03整体已获Human认可，J04专项已获Human整体认可，J05-1临时编制完成。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
+- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01整体已获Human认可，J02整体已获Human认可，J03整体已获Human认可，J04专项及J05-1已获Human认可，J05-2临时编制完成。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
 - 正式目录以实际模块README及功能正文为唯一当前编制主定义，P01已验收实质合同及PENDING有效决议保持；历史材料仅追溯，不并列生效。
 
 <p>&nbsp;</p>
@@ -200,10 +200,10 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
-| 最新 Human 确认 | Human正式认可J04 H进一步轻量化临时合同、验收映射、静态自检PASS_WITH_NOTES及实际远端同步（d82be9a4794087828092edffd1e2792a6090439d），接受J04-N01～03；J04 A-01方案B及J03-5 A-01方案A保持。正式认可J05编制前PASS_WITH_NOTES、J05-PRE-N01～06及三批路线；授权J05-1 PF-33～34两方法完整编制/验收/自检及两文件同步。全部原技术待验及target=0开放，不新增R11。 |
-| 本次授权及完成范围 | J05-1 DOCS_ONLY：仅新增[_draft/portfolio/DECISION-INPUT.md](_draft/portfolio/DECISION-INPUT.md)实际PF-33～34部分及更新本文件，父基线 d82be9a4794087828092edffd1e2792a6090439d。2功能35验收（20+15），原一组五项PortfolioDecisionInput本批完成2方法，余3方法待J05-2/3；P03累计39功能466验收/14候选HTTP/3组9已编制候选Java方法，工程验收均NOT_EXECUTED。无新增HTTP/表/第六方法；原正式正文及七份P03既有临时稿、PENDING不改。 |
-| 当前停点 | **J01/J02/J03/J04整体已获Human认可；J05前置及三批路线已认可；J05-1 PF-33～34完整临时编制、自检PASS_WITH_NOTES，待Human认可本批及远端同步。J04方案B、PF-32及R05独立保护、targetCapacity=0核对和全部工程待验保持。P01/P02 HUMAN_PASS及P02原验收基线 0aef202a692f9a393ef09852b6b11569278c1f09 保持，原539验收NOT_EXECUTED。** |
-| 下一步 | **等待Human认可J05-1成果/自检/实际同步及J05-1-N01～03；另行授权J05-2 PF-35～36（quoteExit/solvePrice公开纯计算合同）。不得自动启动J05-2/3、J06、Codex、正式迁移、P04、代码或真实账户操作。** |
+| 最新 Human 确认 | Human正式认可J05-1 PF-33～34完整编制、静态自检PASS_WITH_NOTES及实际远端同步（b305fe3d11b7c2469ea1987a8856fa4118af7f72），接受J05-1-N01～03；继承J04整体认可及J05-PRE-N01～06/三批路线。授权J05-2 PF-35～36完整公开纯计算合同/验收/轻量化自检及两文件同步；J04 A-01方案B及J03-5 A-01方案A保持，全部原技术待验及targetCapacity=0开放，不新增R11。 |
+| 本次授权及完成范围 | J05-2 DOCS_ONLY：仅更新[_draft/portfolio/DECISION-INPUT.md](_draft/portfolio/DECISION-INPUT.md)实际PF-35～36部分及共用导航/收口和本文件，父基线 b305fe3d11b7c2469ea1987a8856fa4118af7f72。新增2功能34验收（16+18），原PF-33/34正文及35验收逐字保留，累计41功能500验收/14候选HTTP/3组11已编制候选公开Java方法；原五方法仅verifyCurrent待J05-3，工程验收均NOT_EXECUTED。无新增HTTP/表/第六方法；原正式正文、其他七份P03既有稿及PENDING不改。 |
+| 当前停点 | **J01/J02/J03/J04整体、J05前置及J05-1已获Human认可；J05-2 PF-35～36完整临时编制、自检PASS_WITH_NOTES，待Human认可本批及实际同步。J04方案B、PF-32/R05独立保护、targetCapacity=0原规则核对及全部工程待验保持。P01/P02 HUMAN_PASS及P02原验收基线 0aef202a692f9a393ef09852b6b11569278c1f09 保持，原539验收NOT_EXECUTED。** |
+| 下一步 | **等待Human认可J05-2成果/自检/实际同步及J05-2-N01～03；另行授权J05-3 PF-37 verifyCurrent及J05整体联合收口。不得自动启动J05-3、J06、Codex、正式迁移、P04、代码或真实账户操作。** |
 
 ### P03 联合编制路线与 J01 成果
 
@@ -215,7 +215,7 @@ Human正式认可J00 PASS_WITH_NOTES（核心原合同核查及实际迁移前�
 | J02 | 公共资金、独立运行经济、份额、容量及NAV |
 | J03 | 完整经济、精确价格及原保护对应 |
 | J04 | H进一步轻量化专项：A-01方案B、临时合同及映射、静态自检与同步已获Human整体认可；全部技术待验保持 |
-| J05 | Portfolio公开经济输入及当前性；前置已认可，J05-1 PF-33～34完成待本批认可，J05-2/3另行授权 |
+| J05 | Portfolio公开经济输入及当前性；前置及J05-1已获认可，J05-2 PF-35～36完成待本批认可，J05-3另行授权 |
 | J06 | Trading接纳及真实执行 |
 | J07 | 止损接管与共同模拟模型 |
 | J08 | Account来源、核清与安全 |
@@ -372,13 +372,17 @@ Human正式认可J05编制前完整核查PASS_WITH_NOTES及以下六项编制注
 
 | 批次 | 完整编制范围 | 状态 |
 | --- | --- | --- |
-| J05-1 | PF-33～34 readRoundBasis/readApplicationBasis；共用经济事实、原责任、J04证据、完整对象及有界一致读取 | 已编制/静态自检待Human认可 |
-| J05-2 | PF-35～36 quoteExit/solvePrice；复用PF-26～31，精确公开输入输出与用途/保护/资源 | 待另行授权 |
+| J05-1 | PF-33～34 readRoundBasis/readApplicationBasis；共用经济事实、原责任、J04证据、完整对象及有界一致读取 | 已获Human认可 |
+| J05-2 | PF-35～36 quoteExit/solvePrice；复用PF-26～31，精确公开输入输出与用途/保护/资源 | 已编制/静态自检待Human认可 |
 | J05-3 | PF-37 verifyCurrent；实际依赖/原本笔例外/事务与J05整体联合收口 | 待另行授权 |
 
-J05-1实际成果：[共用读取合同](_draft/portfolio/DECISION-INPUT.md#read-contract)、[原责任证据](_draft/portfolio/DECISION-INPUT.md#responsibility-basis)、[J04与PF-32接缝](_draft/portfolio/DECISION-INPUT.md#tracking-evidence)、[PF-33](_draft/portfolio/DECISION-INPUT.md#pf-33)、[PF-34](_draft/portfolio/DECISION-INPUT.md#pf-34)。正式轮全成员含受限对象，按实际需求分量；既有方法内成员预读/补读同可证截面，批量读取候选128键/批非持仓上限；真实空/部分/UNKNOWN/整体不可证区分。资金/机会/容量及本笔映射复用原定义，按原责任/实际范围读，普通读业务写/联网/预占/恢复/发撤0。原应用仅准确选择，基础签名不新增目标参数，确需独有字段沿同一readRoundBasis实际应用补充分量及Market固定证据，不扫未选份额。Trading原责任由既有接纳、交付及Portfolio自有影响/经济投影可靠衔接，PF-14原管理证据由允许方向提供；Portfolio不读S/T私表或维护第二H/订单状态。J04阶段由Strategy判断；PF-32原保护与新份额P分开，实际公开纯计算及verifyCurrent后续编制，实际接纳/执行/撤核/来源仍J06～08承担。
+J05-1已获Human认可（实际同步 b305fe3d11b7c2469ea1987a8856fa4118af7f72），实际成果：[共用读取合同](_draft/portfolio/DECISION-INPUT.md#read-contract)、[原责任证据](_draft/portfolio/DECISION-INPUT.md#responsibility-basis)、[J04与PF-32接缝](_draft/portfolio/DECISION-INPUT.md#tracking-evidence)、[PF-33](_draft/portfolio/DECISION-INPUT.md#pf-33)、[PF-34](_draft/portfolio/DECISION-INPUT.md#pf-34)。正式轮全成员含受限对象，按实际需求分量；既有方法内成员预读/补读同可证截面，批量读取候选128键/批非持仓上限；真实空/部分/UNKNOWN/整体不可证区分。资金/机会/容量及本笔映射复用原定义，按原责任/实际范围读，普通读业务写/联网/预占/恢复/发撤0。原应用仅准确选择，基础签名不新增目标参数，确需独有字段沿同一readRoundBasis实际应用补充分量及Market固定证据，不扫未选份额。Trading原责任由既有接纳、交付及Portfolio自有影响/经济投影可靠衔接，PF-14原管理证据由允许方向提供；Portfolio不读S/T私表或维护第二H/订单状态。J04阶段由Strategy判断；PF-32原保护与新份额P分开，实际公开纯计算见下方J05-2，verifyCurrent待J05-3，实际接纳/执行/撤核/来源仍J06～08承担。
 
-本批仅两文件，2功能35验收（PF-33 20项、PF-34 15项），P03累计39功能466验收/14候选HTTP/3组9已编制候选Java方法；原一组五方法中本批实际展开2项，余3项不冒称已编制。自检PASS_WITH_NOTES，详见[本批开放责任](_draft/portfolio/DECISION-INPUT.md#closure)：J05-1-N01真实一致截面/覆盖/批读/聚合/资源，N02原责任投影、影响无空窗、管理证据/初始绑定与阶段事务，N03 PF-32原保护调用、R05条件性替换、实际价格/费用来源及后续方法/执行接缝。以上为非阻断工程及后续编制待验，待Human认可；原B/N、R09 NOTE-02、J04-N01～03等全部保持，targetCapacity=0原规则核对继续开放。本批不自动启动J05-2/3、J06、Codex、正式迁移、P04或代码。
+J05-1当批仅两文件，2功能35验收（PF-33 20项、PF-34 15项），P03累计39功能466验收/14候选HTTP/3组9已编制候选Java方法；原一组五方法中本批实际展开2项，余3项不冒称已编制。自检PASS_WITH_NOTES，详见[本批开放责任](_draft/portfolio/DECISION-INPUT.md#closure)：J05-1-N01真实一致截面/覆盖/批读/聚合/资源，N02原责任投影、影响无空窗、管理证据/初始绑定与阶段事务，N03 PF-32原保护调用、R05条件性替换、实际价格/费用来源及后续方法/执行接缝。以上为非阻断工程及后续编制待验，Human已正式认可J05-1整体、自检PASS_WITH_NOTES、实际远端同步及J05-1-N01～03；原B/N、R09 NOTE-02、J04-N01～03等全部保持，targetCapacity=0原规则核对继续开放。
+
+J05-2实际完成[共用纯计算合同](_draft/portfolio/DECISION-INPUT.md#pure-calculation)、[PF-35](_draft/portfolio/DECISION-INPUT.md#pf-35)、[PF-36](_draft/portfolio/DECISION-INPUT.md#pf-36)。直接复用PF-26～31、PF-28有效目标精确派生及PF-29原最低性算法，无第二经济内核。原签名内区分实际FORMAL_OBSERVATION/EXECUTION_REFERENCE、真实固定价FIXED_PRICE_CHECK及内部SOLVER_EVALUATION；有证固定价且不依赖独立行情参考的数学路径条件空reference，必保准确固定价来源/原身份/推导，不伪造Market PriceEvidence，不减少实际时效或执行保护。PF-28唯一派生逻辑候选复用Portfolio导出不可变值类型（C类代码组织，实际依赖待验）；不新增第六方法。原B/C/Q/q、尾量、全部费用情景、精确值/投影及实际量价独立；PROFIT_FLOOR合法静态域与STOP_PLAN经济最低价后验静态检查区别，取高后精确复核、固定S/H01/H02及PF-32原整单/独立数量保护均保持。PF-29原4096工作单位初值及真实资源预算不绕过，门外纯计算、门内实际短核。verifyCurrent及最终锁核、真实执行/取消、PF-32实际公开调用与来源仍由J05-3/J06～08闭合。
+
+J05-2仅两文件，2功能34验收（PF-35 16项、PF-36 18项），原PF-33～34完整正文及35验收逐字一致；P03累计41功能500验收/14候选HTTP/3组11已编制候选公开Java方法，原五方法余verifyCurrent一项。静态自检PASS_WITH_NOTES，47处本稿相对链接及174（J05-1历史）/147（J05-2本批）次V/X引用编号范围核查无异常；非单调最低100、100.01不满足和固定S98.10/静态minNotional990反例以精确算术静态核对，非工程通过。新[J05-2-N01～03](_draft/portfolio/DECISION-INPUT.md#closure)分别保真实价格类型/固定价来源/精确派生与Java边界、真实收费/价格域/最低性/资源、固定S/原整单保护及实际纵向调用和最终当前性等技术待验，待Human认可。原J05-1及全部原技术待验保持，targetCapacity=0仍开放。未自动启动J05-3、J06、Codex、正式迁移、P04或代码。
 
 ### 正式成果入口
 

@@ -1,6 +1,6 @@
 # Portfolio｜公开经济输入与当前性
 
-> P03 J05-1 DOCS_ONLY：PF-33～34 完整读取合同；父基线 [d82be9a4](https://github.com/ddqqbb/qsp/commit/d82be9a4794087828092edffd1e2792a6090439d)。Human已正式认可J04整体、J04-N01～03、J05编制前PASS_WITH_NOTES、J05-PRE-N01～06及三批路线。本批只编制已授权部分，不提前完成后续三个方法或实际交易执行；非正式迁移、独立审核或工程通过。
+> P03 J05-2 DOCS_ONLY：PF-33～34已获Human认可；本批PF-35～36公开纯计算合同，父基线 [b305fe3d](https://github.com/ddqqbb/qsp/commit/b305fe3d11b7c2469ea1987a8856fa4118af7f72)。继承J04整体及J04-N01～03、J05前置PASS_WITH_NOTES、J05-PRE-N01～06、三批路线及J05-1-N01～03。本批不提前编制verifyCurrent或实际执行；非正式迁移、独立审核或工程通过。
 
 <a id="functions"></a>
 
@@ -10,8 +10,10 @@
 | --- | --- | --- |
 | [PF-33](#pf-33) | readRoundBasis(RunScope, DecisionDemand) → RoundEconomicBasis | 完整正式轮经济截面及实际动作所需事实投影 |
 | [PF-34](#pf-34) | readApplicationBasis(RunScope, Set&lt;ShareId&gt;) → ShareApplicationBasis | 准确选中份额的经济、原责任及阶段影响依据 |
+| [PF-35](#pf-35) | quoteExit(ShareEconomicBasis, PriceEvidence) → ExitQuote | 固定完整经济及实际价格用途下的精确预计利润 |
+| [PF-36](#pf-36) | solvePrice(ShareEconomicBasis, ProtectionTarget) → ProtectionPrice | 固定目标及实际用途域的有证最低保护价 |
 
-原 [PortfolioDecisionInput](../../modules/strategy/TAKE-PROFIT.md#economic-api) 一组五项方法保持；quoteExit/solvePrice、verifyCurrent分别留J05-2、J05-3。本批仅展开前两个原公开方法，不新增第六方法、REST/SSE、写入口、独立表或通用经济服务。共用数据形状为设计级逻辑合同，不强制每对象一类/一表。经济公式唯一主定义仍为 [ECONOMICS PF-01～04](ECONOMICS.md#pf-01)、[PF-20～32](ECONOMICS.md#pf-20)；[CAPITAL](CAPITAL.md#pf-05)、[POSITION](POSITION.md#pf-11)、[RISK](RISK.md#pf-17) 分别拥有资金/占用、份额/容量、NAV/风险。Strategy消费事实，不复制经济账；Trading负责接纳、原请求、实际执行及事实，Account/Market各守唯一权威。
+原 [PortfolioDecisionInput](../../modules/strategy/TAKE-PROFIT.md#economic-api) 一组五项方法保持；PF-33～36已展开原四项方法，verifyCurrent留J05-3。本批只新增原两个纯计算合同，不新增第六方法、REST/SSE、写入口、独立表或通用经济服务。共用数据形状为设计级逻辑合同，不强制每对象一类/一表。经济公式唯一主定义仍为 [ECONOMICS PF-01～04](ECONOMICS.md#pf-01)、[PF-20～32](ECONOMICS.md#pf-20)；[CAPITAL](CAPITAL.md#pf-05)、[POSITION](POSITION.md#pf-11)、[RISK](RISK.md#pf-17) 分别拥有资金/占用、份额/容量、NAV/风险。Strategy消费事实，不复制经济账；Trading负责接纳、原请求、实际执行及事实，Account/Market各守唯一权威。
 
 <p>&nbsp;</p>
 
@@ -26,7 +28,7 @@
 ### 调用及作用域
 
 ```java
-// 既有 PortfolioDecisionInput 的本批两个方法；其余原三项不变、后续编制。
+// 既有 PortfolioDecisionInput 的两个读取方法；纯计算见PF-35/36。
 RoundEconomicBasis readRoundBasis(RunScope scope, DecisionDemand demand);
 ShareApplicationBasis readApplicationBasis(RunScope scope, Set<ShareId> shares);
 ```
@@ -259,20 +261,202 @@ FORMAL_ROUND的对象预读可返回已证完整成员和截面证据，未读�
 
 <p>&nbsp;</p>
 
+<a id="pure-calculation"></a>
+
+## 共用纯计算约定（PF-35/36）
+
+沿[原五方法](../../modules/strategy/TAKE-PROFIT.md#economic-api)及[PF-26～28](ECONOMICS.md#pf-26)、[PF-29～31](ECONOMICS.md#pf-29)。本节仅定版实际公开类型及调用闭环，公式/求解主定义不搬迁、不重写为第二套。两方法均为同进程纯计算，不读库、网络、当前时钟、可变缓存或其他owner；只消费调用者固定的原事实、实际业务边界、合法价格/收费证据与参数。真实资源预算可限制计算完成，但不改变精确数学结论。调用者门外准备readRoundBasis/readApplicationBasis、Market固定证据及真实原身份；既有可靠原依据仍需最终verifyCurrent等原owner合取检查，不提前授予交易许可。
+
+```java
+ExitQuote quoteExit(ShareEconomicBasis basis, PriceEvidence reference);
+ProtectionPrice solvePrice(ShareEconomicBasis basis, ProtectionTarget target);
+```
+
+### 实际价格用途与条件字段
+
+不新增Market价格用途、不伪造PriceEvidence，不把假设价变成市场成交证据。沿[PRICE实际类型](../../modules/market/PRICE.md#price-dto)、[时间证明](../../modules/market/PRICE.md#time-proof)、[ST-47](../../modules/strategy/EVALUATION.md#st-47)和PF-26/30/31。ShareEconomicBasis复用原固定经济成员；在纯计算调用时以同basisRef关联本次实际动作及不可变计算上下文（逻辑附加字段，不另立第二份经济权威）。
+
+| 计算用途（内部逻辑标签） | 本次价格及必要证据 |
+| --- | --- |
+| FORMAL_OBSERVATION | REAL严格CURRENT_TRADE真实R、年龄上界小于3s及原合法截取、尾部和质量；Shadow/BT仅合法SIMULATION_REFERENCE、此前已知已完成1s及原栅栏/固定历史钟。reference必有真实适用证据，p=reference.price。不是盘口、K线high/承接close、后来补证或计算假设。 |
+| EXECUTION_REFERENCE | REAL适用EXECUTION_BID、模拟合法SIMULATION_REFERENCE；reference必有实际证据，p为该真实参考价。仅预计经济参考，不当正式观察或已固定订单价；实际盘口时效独立待验。 |
+| FIXED_PRICE_CHECK | p为准确原拟固定/已固定限价、原固定S或实际有证求解候选，不是市场成交。上下文必有exactPrice、priceOrigin（原动作/计划/请求或实际保护求解及有证网格推导）、准确scope/share及原依据/版本；若本动作依赖真实参考（如PF-30取高），reference必有并核原推导；若原固定价格本身已可靠成立且此项数学评价不需要新的市场参考，则reference条件可空，由真实固定价格证明代其数学输入，不得用null猜价。 |
+| SOLVER_EVALUATION | solvePrice内部对实际域中精确tick调用同PF-26/27经济内核；不创建Market PriceEvidence或逐tick调用公开接口/读库。全部实际价格域与收费覆盖必须由固定证据证明。 |
+
+上述是原签名内的C类类型组织：quoteExit的PriceEvidence仅在有真实固定价格来源且无需独立参考的路径允许条件空；ShareEconomicBasis计算上下文绑定真实价格来源与原身份，缺少必要价格证据仍UNKNOWN/REJECTED。reference为空不解除费用/市场/当前性或执行保护，不将假设价包装成CURRENT_TRADE；普通调用者不得任填p冒充有证原动作。实际最终固定请求价由Trading拥有，原S及计划由Strategy拥有；Portfolio只核提供的准确原依据，不能反读私表或自行改价。数学参考可在固定历史证据下重算原值作诊断，不代表现在可交易。若实际调用缺可靠价格来源，不虚构证明，受限并保原责任。
+
+### 共用精确计算、收费及有效金额
+
+复用[PF-26](ECONOMICS.md#pf-26)完整Q/C/q与尾量及[PF-27](ECONOMICS.md#pf-27)真实可达收费族；同一普通原内核输出完整非空覆盖、各情景u_s/V_s及P_s、最不利P、ratio。源价格/数量/费规则和实际推导为无损十进制及ExactRatio，比较、tick/step整数及量化沿[DATABASE](../../03-DATABASE.md#data-semantics)；仅在指定Strategy投影边界decimal-r01（34有效位HALF_EVEN）一次投影，保exact与版本，不反复舍入、不用展示值授保护。模拟独立固定费率及计费单位/版本，真实收费不猜成模拟模型。
+
+PF-28原有效金额规则唯一：由实际固定卖出配置与完整B/C形成T_eff、A_eff/F_eff、D_eff或r、有效L。C类代码组织建议在Portfolio导出的不可变经济值类型内共用PF-28唯一纯派生逻辑（构造/派生值语义，不新增公开服务方法、网络或业务写入口）；Strategy提供原参数、单位、规范化/算法及固定依据引用，取得有效值后作自身判断及构造ProtectionTarget；Portfolio核目标同basis及有证派生内容。不得由调用者随意传低目标或通过第二套独立舍入公式选择目标。common仅提供无业务权威的精确数值/单位基础类型，不放经济公式；Portfolio不引用Strategy配置类。具体Java组织及ArchUnit验证留实施，不新增第六个经济输入方法。
+
+| 实际分支 | 精确规则与保护 |
+| --- | --- |
+| FIXED | 原单T；金额T×C/B或规范化收益率T×C；M=T_eff>0。不强取F/A/H/W或限制合法高收益率。 |
+| TRAILING | 同单位0<F<A，A/F金额按C/B或收益率按C；D金额始终按C/B，比例r一次规范化直接作用于USDT H。M=F_eff>0，不把A、line或H传为订单最低目标；原激活/回吐由Strategy唯一处理。 |
+| STOP_PLAN | 独立启用的L，金额按C/B或净亏损比例按C，需实际B/C/Q/q/W可信且正、0<L<C；M=−L，不套T/F。 |
+| 人工及原订单 | 人工依法原确认量价及独立保护，不强制自动盈利门槛；已生效原单用PF-32，不以当前新C下的M替代原M0。 |
+
+每个人类百分数仅一次除100；原合法固定依据/版本、单位、规范化值及实际计算输入须可核。只有实际需C/B的换算需要数值B作除数；比例路径不为该换算读取无关B，原身份及止损完整B条件不减。未启用分支不求独有数据。原实质basis变化沿[J04](../strategy/H-TRACKING.md#j04-a01)核阶段，不将阈值或P计算结果作为重置/激活/恢复许可。
+
+### 资源、复用和原证据
+
+两方法只读固定输入；数学结果与读时可证性、当前性、执行资格及可靠业务提交分别表达。复用仅当实际scope/symbol/share、用途、B/C/Q/q、经济依据及精度、真实规则/价格网格、全部收费情景/价格域、实际价格/目标及原依赖证明均有证等价；同一运行内共享兼容不可变收费/Market证明不代表跨份额共享利润/保护价。可按原实际轮或原动作使用临时局部引用，无全局结果缓存、跨轮可变对象或第二计算账。不为独立无关字段变化重算，但最终核实际必要依赖及自然到期。
+
+PF-29既有单次4096情景求值/区间证明工作单位为C类待验初值，包含最终候选重核、真实每情景/域/分段证明；quoteExit及其被求解复用的内核共享该实际工作计量，另受原动作/计划截止和全程序CPU/内存/精确数值长度预算。不是固定产品价格上限、可持有数量或实测性能；重复调用、分段或嵌套quote不得重置同一次工作预算。可用更小额度，实际不足时RESOURCE_LIMIT，保已证诊断，不截断情景、采样tick、降精度或假报无解；不另起后台长搜索。计算以固定业务时点核证据用途/可知性，真实当前性及自然到期由调用者最终锁核；两纯方法不读取墙钟/新头伪更新原输入。原共同短门内只做必要短核/精确比较，不在门内求解、重做大计算或读取分页。R07随原关键轮、Candidate、计划/请求及必要原回执保存实际值/可复核依据；普通轮不保存完整P/每tick轨迹，不新增保护价或计算结果表。
+
+<p>&nbsp;</p>
+
+---
+
+<p>&nbsp;</p>
+
+<a id="pf-35"></a>
+
+## PF-35 给定实际价格的公开经济纯计算
+
+**quoteExit(ShareEconomicBasis basis, PriceEvidence reference) → ExitQuote** — [PF-26～28](ECONOMICS.md#pf-26) 的公开调用合同。计算完整份额预计经济，不是实际结算、卖出许可、H状态或旧单整单保护核查。
+
+### 1. 输入/输出
+
+| 输入 | 条件及真实含义 |
+| --- | --- |
+| basis | 必填原[ShareEconomicBasis](#share-basis)，含准确scope/symbol/share/logicalBuy、实际ReadBoundary、C>0、Q/q及真实step、尾量、必要适用规则、完整收费覆盖/上界及原依赖；B/W等按实际用途需要。q=0/完整成本未证不得造有意义自动退出P。 |
+| reference | 按[实际价格用途](#pure-calculation)真实PriceEvidence或FIXED_PRICE_CHECK条件空；实际计算价p、原用途/来源及依赖明确，核非未来、适用时点/覆盖、必要有效性；BNB当前/历史及其它估值不能替代基础资产观察价。 |
+| fixed calculation context | 实际原动作、价格用途/来源、固定经济/规则/费用的真实内容和依赖、必要固定价格推导；不接受调用者随意变C/q或任选费分支。实际支付与经济价值依赖独立。 |
+
+| ExitQuote字段 | 类型 / 必要语义 |
+| --- | --- |
+| identity / basisRef / calculationUse | 原scope/share、实际basis及用途，原动作与可知边界；真实输入对应关系及原依赖。 |
+| actualPrice / priceOrigin | 实际精确p（必有才计算）、真实用途/原PriceEvidence或固定价依据及原推导/版本；固定价非Market观察。 |
+| quantity / fullBasis | 实际完整Q、全量候选q、tail、完整C的精确值或原可靠引用；B按实际需求；不得将q缩成free或扣减C尾量。 |
+| gross / scenarioValues | G=q×p，逐实际ScenarioValue：u_s、BNB原币上界及可信V_s、同情景经济上界、覆盖/适用域/证明及独立支付状态；实际非空完整集合才有完整P。 |
+| exactP / ratio / projection | FactPart&lt;ExactRatio&gt;，P为全部适用情景P_s最小值、ratio=P/C；指定Strategy场合才有适用decimal-r01投影（值及版本），保exact。不可用不填0，已知小计不冒完整P。 |
+| availability / reasons / restrictions | 共用ResultDisposition及实际范围；分经济可计算、观察相关经济依据及独立执行限制，不判H、Candidate或Trading许可。完整覆盖UNKNOWN/CONFLICT、非法作用域、RESOURCE_LIMIT等真实原因，诊断部分明确标记。 |
+| dependency | 精确经济、价格/质量、原收费规则/来源及覆盖、真实原依据、适用期与实际影响引用；后续verifyCurrent核实际依赖，非已获得最终许可。 |
+
+### 2. 实际计算及失败
+
+1. 核固定输入身份、原完整C/Q/q及证据，按真实价格用途解析p，不将缺费/成本/净量/step填0、不将q=0或缩量制造P。数学调用无权重新读原配置、修改原费用、求解器隐式刷新价格或构建H。正式合法观察与独立执行限制分离。
+2. PF-27验证覆盖所有实际可达普通、BNB、混合及真实量化/额外费，按真实同情景联合上界计算，不枚举无界Fill组合或拼互斥最差项。估值需适用MK-20 REAL_BNB_EXIT_FEE_CURRENT，年龄上界小于5s，原历史实际费按MK-21原时点；已证无BNB依赖不强取BNB。缺可靠有限上界/计费价格域时整项P未知；P可算但支付能力缺证分别表达，不能以正常回退无证担保支付。
+3. 用PF-26同纯内核计算P_s=q×p−u_s−V_s−C，P=min_s P_s及ratio；全量q不能形成合法单的真实限制保留，不为了盈利缩C或尾量。当前预计不写实际Fill/费/现金/NAV，不宣称真实盈利或成交保证。实际结算仍PF-20～25。
+4. 返回精确值及实际可证性；复用原PF-28有效金额、适用投影与最终精确比较。调用者按原用途消费，不从可算P自动推出本轮有效H观察、触发或提交。FIXED单T及TRAILING原激活/回吐由Strategy，独立R05合法条件不因无关H/买入缺证阻断。
+5. PF-30在有证p_min与合法bid/模拟提交参考取高、向上tick后，以FIXED_PRICE_CHECK重新核该准确p_order完整费用和精确M；若失败不退低价、追更高价、重选目标或缩量。已可靠固定原请求只核原价/量及最新实际适用保护，不重复取高、改价或重领Claim。真实动态filters/支付/原责任、来源、权限、STP及当前性由原执行路径完成。
+6. 固定S已建立的H01普通估值变化，可用原S作真实固定价诊断，但P(S)<−L不单独禁止原S执行；不要求为止损取bid或历史建计划价格现在仍满足当前时效。实际新动作必要费用/支付及其它保护仍核。旧订单真实更正按PF-32独立保护，不能用本方法的当前完整份额P作为旧单整单值。
+
+### 3. 功能验收（全部NOT_EXECUTED）
+
+原PF-26～28、30/31算法验收完整继承，以下仅核公开输入/结果、实际跨功能使用及保护边界。
+
+| 编号及原覆盖 | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| PF-35-T01 · V-02/10/18 X-07/24 | REAL真实R、错scope/用途、旧close或bid冒R | 合法输入才有正式观察所需P，非法/缺证不冒观察，准确归属 |
+| PF-35-T02 · V-02/05/10/20 X-03/26 | 合法R、bid缺证或过期；参考与固定推导价不同 | 经济观察与执行分离；p_order核真实推导，不以R替bid或套统一TTL |
+| PF-35-T03 · V-09/10 X-24/30 | 固定S/原request价、无独立参考，缺真实价格来源或任填价 | 有证FIXED_PRICE_CHECK条件空合法数学输入；缺依据不猜价、不造PriceEvidence或H观察 |
+| PF-35-T04 · V-07/10 X-24 | PF-26尾量例、现金成本代C、free缩q、q=0 | 复用完整B/C/Q/q及真实尾量；不造P或缩量；实际结算不同 |
+| PF-35-T05 · V-07/10/20 X-24/26 | 普通/BNB/合法混合，互斥上界、零费及UNKNOWN | 原完整非空覆盖、同情景取最不利；不漏/叠互斥、不猜0 |
+| PF-35-T06 · V-07/10/20 X-24/26 | BNB当前达到5s、旧历史价冒当前、已证无BNB依赖 | 适用费用估值与原事实分离，必要缺证限制，无关不强取 |
+| PF-35-T07 · V-06/07/10 X-24/27 | P可证但支付/实际占用缺证、BNB为0 | 预计P与执行限制各自表达，普通有证路径不因余额0自动禁止 |
+| PF-35-T08 · V-05/10 X-24 | PF-28投影并列/显示相等、ExactRatio边界 | 保exact与一次适用投影，最终精确不满足不得放行 |
+| PF-35-T09 · V-01/10 X-02/24 | 原T/A/F/D/r/L单位、百分比一次、原B与futureBudget | 共用PF-28精确派生，合法高T不拒，不造隐藏F或重复百分比 |
+| PF-35-T10 · V-09/10 X-04/30 | 兼容参数切换、真实成本更正及仅缺证，原H状态 | 只返回经济证据，不写H/重置/激活，J04由Strategy原路径 |
+| PF-35-T11 · V-05/10 X-03/24 | PF-29非单调例p_min100、bid100.01 | 实际p_order全情景P0.81低于0.9，限制新接纳，不退价/追价 |
+| PF-35-T12 · V-05/08/10 X-03/27 | 已固定请求后bid变、费更正、新头或到期 | 原价量不变，实际当前性另核，旧结果不作新许可 |
+| PF-35-T13 · V-09/10/20 X-04/26 | H01原S普通估值超L，当前支付缺证 | 诊断不重价/不单凭超L否决；必要当前保护缺证限制 |
+| PF-35-T14 · V-07/09/10 X-04/24 | 同原单R_done/qr/Cr、旧M0与新完整C/P | PF-32独立，普通quote不得冒整单保护或授撤核，原事实/数量保持 |
+| PF-35-T15 · V-12/13/18/19 X-07/24 | Shadow/BT固定单位/费率，目标未来秒、真实BNB/盘口 | 固定模拟模型及历史钟，拒错用途/未来，真实调用0 |
+| PF-35-T16 · V-04/05/19 X-01/03/08/22 | 同依据复用/错share或fee域、预算耗尽、GET及原关键轮 | 有证等价才复用；缺证/资源不足不截情景；纯计算业务写/网络0，原必要证据保留 |
+
+<p>&nbsp;</p>
+
+---
+
+<p>&nbsp;</p>
+
+<a id="pf-36"></a>
+
+## PF-36 精确最低保护价的公开纯计算
+
+**solvePrice(ShareEconomicBasis basis, ProtectionTarget target) → ProtectionPrice** — 直接复用[PF-29](ECONOMICS.md#pf-29)原有证求解算法，沿[PF-30](ECONOMICS.md#pf-30)止盈执行保护及[PF-31](ECONOMICS.md#pf-31)固定止损S。非定价服务/实际订单接口，不从市场自动找价。
+
+### 1. 输入/输出
+
+| 输入 | 必要性及语义 |
+| --- | --- |
+| basis | PF-35同完整经济基础，必有准确C/Q/q、实际价格网格/tick/step、原费用完整覆盖与在准确求解域适用的有证函数/上界、实际规则/精度/依赖；STOP_PLAN额外必有可信正B及真实share W，原固定配置/计划实际引用由Strategy提供，不查私表。 |
+| ProtectionTarget.kind | PROFIT_FLOOR或STOP_PLAN；前者须真实原FIXED/TRAILING保护来源，后者独立原止损配置，非任意模式/人工/已生效原单重价。 |
+| exactThreshold / basisRef | 精确M及同一实际经济basis引用；FIXED=T_eff、TRAILING=F_eff且M>0，STOP_PLAN=−L且0<L<C。 |
+| target provenance | 实际固定卖出配置身份及版本、真实参数/单位/规范化与有效值派生证据、适用原动作/候选或原计划建立依据；禁止用line/A/H、新配置覆盖原固定目标或只传显示值。 |
+| PriceDomain | 复用PF-29：实际网格原点o、tick t>0、真实域的开闭/正价边界及适用静态规则、完整价格/费用适用域；已证有限域或有证可行候选提供的有限前缀。域证据不足明确原因，不以任意工作上限当市场域。 |
+
+| ProtectionPrice字段 | 类型 / 实际语义 |
+| --- | --- |
+| identity / basisRef / target | 原scope/share、实际固定经济和目标来源/精确值及用途，保原依赖。 |
+| lowestProvenTickPrice / actualQ | 精确有证最低价及原完整q；仅在最小性、实际用途及需满足的静态条件均可靠时作为可用保护价。STOP_PLAN经济最低S已证但后验静态失败，可保诊断经济最低价与明确受限原因，不给可执行价。 |
+| domain / minimalityProof | 实际域、网格及开闭、固定费用函数/情景和精确目标，实际采用的PF-29证明路径、已证必要下界、域内更低候选完整排除（精确公式/区间/有界枚举依据等）、最后候选完整证明；不保存永久逐tick日志。 |
+| allApplicableScenariosProof | 最终实际价格及q的全情景PF-35精确P_s、费用覆盖及同一域证明；逐一满足原目标（建S时−L），不是对以后普通价格变化或交易支付的保证。 |
+| result / restrictions / reasons | 区分PROVEN_MINIMUM、NO_FEASIBLE_PRICE（固定完整实际域确证全无）、STATIC_RESTRICTED（STOP_PLAN后验等实际静态失败）、UNPROVEN（未知、范围未证、RESOURCE_LIMIT、最低未证）、REJECTED（非法输入）。为内部逻辑结果，复用原可用性/Reason，不新增持久状态机；未证无可执行猜价。独立执行/支付/动态限制另表达。 |
+| dependency / resourceEvidence | 实际经济、规则、收费、价格域/来源/精度与必要时效，实际证明所消耗工作范围及是否完整；后续原动作最终当前性核，不提供新许可或计算令牌平台。 |
+
+### 2. 有证求解步骤（算法唯一主定义PF-29）
+
+1. 固定原实际basis与同basis目标，核真实份额、原全量q、合法目标、网格与适用域，固定完整收费函数/上界。缺必要证据则UNPROVEN，非法调用REJECTED；不能把未知谓词当FALSE、不能在求解中换有利收费模型。
+2. 选择PF-29已经定义的精确路径：有证必要下界与区间排除、完整仿射/分段等价约束、已证单调连续整数域二分、否则真实有限域/已证可行前缀的精确低价顺序检查。只有实际证明适用才能走快路径；严格区间失败才可跳过，等号/UNKNOWN不能跳。前tick失败本身不能证明非单调域全局最小。不重复编写PF-29数学算法；保同一准确网格和精确不等式、价格域、全部情景。无完整有限域且未得已证可行前缀，不宣称无解。
+3. 最终核最低候选准确tick及实际全量q的全部情景/精确目标、最低前缀排除证明与适用静态条件。PROFIT_FLOOR可把有证价格相关静态规则组织进实际域，保持q/M，实际动态限制留原执行；STOP_PLAN先在真实网格、0<S<W域内求经济最低价，再对该准确S/q核其他静态filters，不为minNotional、价格范围等额外条件向上选另一个S。W等号排除，原Q/C/B及0<L<C保持。若经济最低S=98.10且q=10、minNotional990，名义981不合格，STATIC_RESTRICTED而非S99；不将有证诊断价当计划。
+4. 预算按[共用资源](#pure-calculation)实际4096候选初值及全程序资源/时间限制，快路径及最终检查同计量。无完整证明时UNPROVEN/RESOURCE_LIMIT，区别全域确证无价；不以资源截断当最低、不降低精度/缩量、不重复调用绕过限额。返回真实输入/域/方法/最小性及最终全情景证明，原owner按实际业务保必要证据。
+5. PF-30止盈由Trading在原实际Candidate/接纳路径取有证p_min与真实有效bid/模拟提交参考较高值并向上tick，按PF-35再次精确核最终价格所有情景和实际保护；更高价可能失败，失败不回低价、不搜索另高价。原T-ACCEPT后固定原量价、实际授权及原请求继续核，发送未知沿原键，求解结果不自动发单。
+6. PF-31 STOP_PLAN只在Strategy原合法正式轮、确认适用止损开启且原计划确证不存在/实质失效并满足原条件时求解；结果由原ST-49事务建立计划/必要事件，不由solvePrice写planId、触发、H、候选或占用。已存在可信固定S不为每次价格/费用普通变化重新调用；需实质失效、真实依赖与原责任可靠核清才按原规则建新计划，旧H02触发适用性独立核。H01保原S/历史建立证明，实际当前支付/规则等仍核，不用新P(S)的普通估值超L作为单独否决。原固定S不得与bid取高或改市价。
+7. 旧订单保护及替换分开：R05仅同share准确原自动止盈、有效触发及真实条件性替换可行性，按原固定S/全量q，仅假设有证同一原责任可靠解除，不再占位；未知/不可行不为此盲撤。PF-32原订单整体保护以原M0/p0/q0、同一原单R_done、准确qr及原范围Cr、可比收费与独立数量核查，既不是此求解域，也不为已生效原单另求价。Portfolio实际PF-32内部内核复用PF-26/27的精确算术；J06/J07须明确实际调用/原事务衔接，若现有公开合同不足须报告实质缺口，不伪造第六方法或借普通quote/solve授取消。E05旧周期原禁止新增出口保持。
+
+### 3. 功能验收（全部NOT_EXECUTED）
+
+原PF-29～31及ST-42/45等验收保持，下列只核公开调用、结果与接缝，不重复引入第二求解规则。
+
+| 编号及原覆盖 | 输入 / 操作 | 必须结果 / 禁止 |
+| --- | --- | --- |
+| PF-36-T01 · V-01/10 X-02/24 | FIXED/TRAILING目标同basis、错配置/目标、传A/line或M≤0 | 只T/F精确有效值，真实目标来源可核；不悄悄修目标 |
+| PF-36-T02 · V-09/10 X-24 | STOP_PLAN真实W、B/C/Q/q、L0/L≥C、W取logicalBuy均价 | 完整真实依据及0<L<C，非法/缺证受限，W不替换 |
+| PF-36-T03 · V-10 X-24 | 网格原点、tick0.01、恰整tick、开闭边界及S=W | 精确整数网格及边界，不多加tick，S严格低于W |
+| PF-36-T04 · V-10 X-24 | 多仿射/分段情景及斜率不同、覆盖未证 | 原PF-29有证等价路径，完整交集，不能盲用单比例或略边界 |
+| PF-36-T05 · V-10 X-24 | 可证单调连续域与未证单调 | 二分须实际证明，未知不强行二分/用前tick |
+| PF-36-T06 · V-10 X-24 | 非单调100.00通过、100.01失败、100.10通过 | 最低100.00，不能凭100.10前tick失败声称最小 |
+| PF-36-T07 · V-10 X-24 | 区间排除严格失败/等号、低价未知高价已通过 | 仅可靠失败可排除；未知前缀保UNPROVEN，不换有利模型 |
+| PF-36-T08 · V-10/19 X-24 | 有证必要界及有限前缀、全域无价、无完整上界或资源耗尽 | 最低与确证无价/未证明区分，不用工作上限代价格域 |
+| PF-36-T09 · V-10/19 X-24/22 | 4096候选预算、嵌套/重试、精确长度及最终复核超预算 | 实际共享预算含全部工作；不足RESOURCE_LIMIT，不绕预算/降精度/猜价 |
+| PF-36-T10 · V-09/10 X-24 | PROFIT静态域与STOP经济域，S98.10、minNotional990 | 止盈原合法静态域；STOP后验静态失败，不抬S99 |
+| PF-36-T11 · V-09/10 X-24 | PF-31合成980/9.99，S98.10，前tick98.09 | 最低及全情景精确P−19.981/−20.0809证明返回；非执行许可 |
+| PF-36-T12 · V-05/10 X-03/24 | p_min100、bid100.01、实际情景非单调或支付/动态不合格 | 原取高后精确重核失败则受限，不另找价、缩量或预占 |
+| PF-36-T13 · V-09/10/20 X-04/26 | 已建S普通BNB估值超L、历史建计划证据、当前支付未知 | 原S不求新价，H01普通超L不单独否决；真实必要当前保护核 |
+| PF-36-T14 · V-04/09/10 X-01/04/30 | 计划实质失效、原状态未知、有效H02、正式轮COMMIT未知 | 原合法阶段与事务，读/求解不建立计划/触发或播种H，未知查原键 |
+| PF-36-T15 · V-07/09/10 X-04/30 | 原止盈同share接管、假设解除/撤中partial、S替换不可行 | 真实条件性替换，未证不盲撤；原可靠结清后新合法轮 |
+| PF-36-T16 · V-05/07/09/10 X-03/04/24 | PF-32原M0、真实更正、部分成交、独立数量、E05旧周期 | 原整单及独立撤核保护，不调用solvePrice重价/新增许可，不重发旧单 |
+| PF-36-T17 · V-05/08/10/20 X-03/26/27 | 源/收费/规则头新变、自然到期、原依赖不同，门内求解 | 结果固定非最终资格；原最终短核，必要变更门外重取，不改原请求 |
+| PF-36-T18 · V-12/13/18/19 X-07/08/22 | 模拟固定费率/量化与历史钟、错真实门/Account、普通GET/SSE | 纯计算及用途隔离、无网络/写/预占/发撤，保必要原证据不建逐tick账 |
+
+<p>&nbsp;</p>
+
+---
+
+<p>&nbsp;</p>
+
 <a id="closure"></a>
 
 ## 本批自检与开放责任
 
-PF-33/34完成两个原公开方法详细合同，共35项候选功能验收（20+15），原P03 37功能431验收保留，累计39功能466验收/14候选HTTP/3组9已编制候选公开Java方法（本批1组2方法为P02已提出能力，非新增产品接口；同组其余3方法留J05-2/3）。无新增HTTP/SSE/表/独立经济账、后台线程、协调器或公开写入口。原J04不另计功能或验收；原P02 539验收与历史HUMAN_PASS保持，所有工程验收NOT_EXECUTED。
+J05-1 PF-33/34完成两个原公开读取方法，35项候选验收（20+15），累计39功能466验收/14候选HTTP/3组9已编制候选公开Java方法，已获Human认可（实际远端b305fe3d11b7c2469ea1987a8856fa4118af7f72）。J05-2 PF-35/36新增两个原公开纯计算合同、34项候选验收（16+18）；累计41功能500验收/14候选HTTP/3组11已编制候选公开Java方法，同组仅verifyCurrent留J05-3。原431及J05-1全部35项验收不改；为P02已提出能力，非新增产品接口。无新增HTTP/SSE/表/独立经济账、后台线程、协调器或公开写入口。原J04不另计功能或验收；原P02 539验收与历史HUMAN_PASS保持，所有工程验收NOT_EXECUTED。
 
-按J05-PRE-N01～06承接原五方法、实际作用域/覆盖、完整对象、两层资金/机会及有界读取、原责任/无空窗、J04与PF-32/R05以及真实当前性；PF-26～31纯计算及最终verifyCurrent不提前完成。无新增A/B已确认或待选事项；技术证据仍开放。
+按J05-PRE-N01～06承接原五方法、实际作用域/覆盖、完整对象、有界读取、原责任/无空窗、J04/PF-32/R05及当前性。J05-2已定版原PF-26～31纯计算公开输入输出、价格用途、原有效目标、完整费用/精度/最低性、共享资源及原保护接缝；最终verifyCurrent和实际执行不提前完成。无新增A/B已确认或待选事项；技术证据仍开放。
 
 | 非阻断注意事项 | 实际后续责任 |
 | --- | --- |
 | J05-1-N01 | 真实一致截面/集合完整性、覆盖及按需分量、批量PG查询/聚合的等价性及资源实际验证；128键仅C类实施初值，不是业务上限或实测。PERF-02/SEAM-04保留。 |
 | J05-1-N02 | 原T-ACCEPT责任事实/原T-MERGE与P影响、T-ECON准确投影/回执、源影响及未知无空窗；PF-14管理证据、初始绑定/曾管理历史与J04阶段必须在实际J06调用、J05-3及工程验证。禁止反向依赖或第二状态权威。 |
 | J05-1-N03 | PF-32准确原保护读取/计算调用、R05实际条件性替换与独立价格/费用来源仍由J05-2/3、J06/07/08及工程闭合；普通quoteExit不能代整单，不提前关闭B-01/B-03/N1/N2/N3或R09 NOTE-02。 |
+| J05-2-N01 | 真实PriceEvidence/固定价推导、条件空签名内语义、原有效目标值类型唯一纯派生/Java依赖及Decimal精确纵向证据仍待J05-3/J06与工程核验；不得伪造市场价或新增第六方法。 |
+| J05-2-N02 | 全部实际收费情景/价格域、真实费率/时间/量化、精确最低性、非单调及资源计量待B-01/B-03、J08与实际实现/资源验证；4096非实测。 |
+| J05-2-N03 | 原固定S/H01/H02、最终p_order精确复核、PF-32原整单/独立数量和实际计算调用、原当前性/取消与未知边界仍待J05-3/J06/07/08、P04及工程；不以公开纯计算结果授真实许可。 |
 
-本批静态自检PASS_WITH_NOTES，非Codex独立审核。R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、J01～J04全部成果、原431项验收、V/X/B/N/SEC、E05/F05、UX/PERF/SEAM、OPT、S03～S09/MIG及全部原技术待验保持；targetCapacity=0原规则核对开放。未执行Java、PG、真实Binance/账户、故障、性能或模拟测试。不自动启动J05-2、J05-3、Codex、正式迁移、P04、代码或真实账户操作。
+J05-1-N01～03均已获Human认可，保持全部待验；J05-2静态自检PASS_WITH_NOTES及J05-2-N01～03待Human认可，非Codex独立审核。R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、J01～J04全部成果、原431项验收、V/X/B/N/SEC、E05/F05、UX/PERF/SEAM、OPT、S03～S09/MIG及全部原技术待验保持；targetCapacity=0原规则核对开放。未执行Java、PG、真实Binance/账户、故障、性能或模拟测试。不自动启动J05-3、J06、Codex、正式迁移、P04、代码或真实账户操作。
 
 [返回功能目录](#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
