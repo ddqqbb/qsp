@@ -1,0 +1,7 @@
+# Preserve the LF byte representation of the standalone-demo sources and output.
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf

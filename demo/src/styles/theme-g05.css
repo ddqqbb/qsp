@@ -1,0 +1,142 @@
+/* R02-G01 — Obsidian Glass. Visual tokens only, shared by public home and six workspaces. */
+.glass{border-color:rgba(198,203,213,.41);box-shadow:0 0 0 1px rgba(226,230,239,.12),inset 0 2px 1px rgba(255,255,255,.19),inset 0 -1px 1px rgba(235,239,247,.16),inset 2px 0 6px rgba(255,255,255,.05),inset -2px 0 6px rgba(255,255,255,.035),0 28px 100px #000;}
+.glass:before{border-color:rgba(236,239,246,.105);box-shadow:inset 0 2px 2px rgba(255,255,255,.10),inset 1px 0 1px rgba(255,255,255,.06),inset -2px -2px 4px rgba(235,239,247,.055)}
+.glass:after{background:linear-gradient(132deg,rgba(255,255,255,.91) 0%,rgba(239,242,249,.49) 8%,rgba(214,219,230,.14) 21%,transparent 38%,transparent 68%,rgba(226,231,240,.25) 86%,rgba(255,255,255,.7) 100%);opacity:.91}
+.btn.primary{background:linear-gradient(180deg,#f9fafc 0%,#e9ebef 43%,#c8cbd2 100%);border-color:#eceef3;color:#17181c;box-shadow:inset 0 1px 1px #fff,0 3px 16px #ffffff0d}
+.btn.primary:hover{background:linear-gradient(180deg,#fff,#e0e3e9);border-color:#fff;color:#141519}
+.good{color:var(--positive)!important}
+.pill.good{color:var(--positive);border-color:#60cda035;background:#60cda00a}
+.btn.on{color:var(--positive);border-color:#60cda04d;background:#60cda00f}
+.switch[aria-pressed=true]{color:var(--positive);border-color:#60cda033}
+.switch[aria-pressed=true] i{background:#3c8164}
+.switch[aria-pressed=true] i:after{background:#e1faed}
+.coin.sol{color:#d1d4db;background:radial-gradient(circle at 25% 10%,#3a3c43,#1a1b20);border-color:#9297a366}
+.coin.other{color:#ced1d7;background:#24262a;border-color:#8f949f66}
+.progress i{background:linear-gradient(90deg,#a6abb5,#e0e3e9)}
+.nav-item.active .nav-icon{border-color:#f0f2f54d;background:linear-gradient(140deg,#f7f8fb24,#ffffff06);box-shadow:inset 0 1px #ffffff24,0 0 20px #ffffff09}
+.nav-item.active:after{background:#e4e7ed;box-shadow:0 0 10px #e4e7ed40}
+dialog{background:radial-gradient(ellipse at top left,#ffffff06,transparent 60%),linear-gradient(142deg,#1b1c1f,#0b0c0e 70%);border-color:#aeb3bd80;box-shadow:inset 0 1px 1px #ffffff19,0 25px 100px #000b}
+/* Keep the existing footer footprint; only the boundary entry is normally visible. */
+.statusbar{justify-content:flex-end;border-top-color:transparent}
+.statusbar .boundary-entry{display:inline-flex;align-items:center;gap:9px;color:#aeb1b9;white-space:nowrap;padding:4px 0}
+.statusbar .boundary-entry:hover{color:#f1f2f5}
+.statusbar .boundary-entry .demo-mark{color:#858891;font-weight:400}
+.statusbar #saveStatus:not([hidden]){margin-right:auto;color:var(--amber);font-weight:400}
+.statusbar #saveStatus[hidden]{display:none}
+
+/* R02-G05 · Soft Rounded Optical Shoulder / Bottom Lift
+   Shared optical material: main shells, native HTML dialog surfaces and notifications.
+   A soft raised glass face with continuous rounded contours and asymmetric transmitted light.
+   Decorative layers are non-interactive. No content or business-state changes. */
+body{
+  background-color:#000;
+  background-image:
+    radial-gradient(ellipse 30% 22% at 10% 1%,rgba(238,240,245,.085),transparent 85%),
+    radial-gradient(ellipse 18% 45% at 100% 42%,rgba(223,226,232,.045),transparent 88%),
+    radial-gradient(ellipse 37% 21% at 90% 100%,rgba(227,230,235,.072),transparent 86%),
+    radial-gradient(ellipse 12% 32% at 0% 74%,rgba(235,237,242,.040),transparent 90%);
+  background-attachment:fixed;
+}
+/* The same transparent optical profile is used by the window and every in-app dialog.
+   Increase modal opacity a little because its backdrop contains text and chart data. */
+.glass,dialog,#toast{
+  --lens-radius:31px;
+  --lens-depth:31px;
+  --lens-plane:rgba(5,5,6,.83);
+  --lens-top:rgba(15,15,17,.73);
+  --lens-bottom:rgba(14,14,16,.77);
+  --lens-glint:rgba(255,255,255,.14);
+  border-radius:var(--lens-radius);
+  border:1px solid rgba(237,240,247,.085);
+  background:
+    radial-gradient(ellipse 76% 49% at 0% 0%,rgba(255,255,255,.057),transparent 73%),
+    radial-gradient(ellipse 58% 49% at 100% 100%,rgba(244,246,252,.031),transparent 78%),
+    linear-gradient(138deg,var(--lens-top),var(--lens-plane) 34%,var(--lens-plane) 68%,var(--lens-bottom));
+  -webkit-backdrop-filter:blur(19px) saturate(.50);
+  backdrop-filter:blur(19px) saturate(.50);
+  /* Separation from the backdrop plus a broad, continuously rounded inner shoulder. */
+  box-shadow:
+    0 5px 8px -4px rgba(236,240,248,.16),
+    0 11px 19px -10px rgba(218,225,237,.115),
+    0 26px 72px -18px rgba(0,0,0,.90),
+    0 8px 21px -6px rgba(0,0,0,.74),
+    0 1px 5px rgba(0,0,0,.60),
+    inset 0 0 1px 1px rgba(255,255,255,.035);
+  isolation:isolate;
+}
+.home-h02>.glass{--lens-radius:27px;border-radius:var(--lens-radius)}
+/* The lens shoulder follows one continuous rounded rectangle. The inner caustic is
+   built from concentric rounded inset shadows, not intersecting linear side strips.
+   Each profile scales with the shell depth so smaller dialogs and notices keep their arcs. */
+.glass:before,.home-h02>.glass:before,dialog:before,#toast:before{
+  content:'';position:absolute;inset:0;border:0;border-radius:inherit;
+  padding:0;box-sizing:border-box;pointer-events:none;z-index:5;
+  background:
+    radial-gradient(ellipse 139px 113px at -2% -3%,rgba(255,255,255,.055),rgba(242,244,249,.020) 33%,transparent 76%),
+    radial-gradient(ellipse 123px 105px at 101% -2%,rgba(255,255,255,.040),rgba(243,245,250,.014) 35%,transparent 80%),
+    radial-gradient(ellipse 136px 116px at 102% 102%,rgba(255,255,255,.050),rgba(241,243,248,.018) 36%,transparent 79%),
+    radial-gradient(ellipse 121px 108px at -1% 102%,rgba(255,255,255,.033),rgba(241,244,249,.012) 36%,transparent 80%);
+  box-shadow:
+    inset 0 0 2px 1px rgba(255,255,255,.055),
+    inset 0 0 calc(var(--lens-depth) * .1613) calc(var(--lens-depth) * .1290) rgba(0,0,0,.55),
+    inset 0 0 calc(var(--lens-depth) * .3871) calc(var(--lens-depth) * .3226) rgba(255,255,255,.047),
+    inset 0 0 calc(var(--lens-depth) * .5806) calc(var(--lens-depth) * .3871) rgba(255,255,255,.014);
+  -webkit-mask:none;mask:none;opacity:1;
+}
+/* The thin optical caustic is intentionally discontinuous and mostly transparent. */
+.glass:after,dialog:after,#toast:after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;
+  box-sizing:border-box;pointer-events:none;z-index:6;
+  background:
+    radial-gradient(ellipse 175px 116px at 0% 0%,rgba(255,255,255,.47),rgba(246,249,255,.15) 34%,transparent 84%),
+    radial-gradient(ellipse 145px 104px at 100% 0%,rgba(255,255,255,.32),rgba(248,250,255,.09) 36%,transparent 85%),
+    radial-gradient(ellipse 159px 111px at 100% 100%,rgba(255,255,255,.405),rgba(248,250,255,.135) 35%,transparent 87%),
+    radial-gradient(ellipse 142px 110px at 0% 100%,rgba(255,255,255,.295),rgba(248,250,255,.095) 36%,transparent 87%),
+    linear-gradient(115deg,rgba(255,255,255,.05),rgba(255,255,255,.008) 30%,transparent 47%,rgba(255,255,255,.018) 73%,rgba(255,255,255,.043));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;opacity:.87;
+}
+/* All custom confirmations, detail viewers, editors and boundary information share #modal.
+   Keep the existing dialog sizes, header, buttons and form structure. The body alone scrolls
+   so that the material remains attached to the shell when the content is long. */
+dialog{
+  --lens-radius:23px;
+  --lens-depth:23px;
+  --lens-plane:rgba(11,11,12,.90);
+  --lens-top:rgba(21,21,23,.88);
+  --lens-bottom:rgba(14,14,16,.89);
+  -webkit-backdrop-filter:blur(24px) saturate(.50);
+  backdrop-filter:blur(24px) saturate(.50);
+  box-shadow:
+    0 5px 8px -4px rgba(236,240,248,.16),
+    0 11px 19px -10px rgba(218,225,237,.115),
+    0 35px 100px -12px rgba(0,0,0,.90),
+    0 13px 32px -9px rgba(0,0,0,.86),
+    0 2px 7px rgba(0,0,0,.63),
+    inset 0 0 1px 1px rgba(255,255,255,.035);
+  overflow:hidden;
+}
+dialog[open]{display:flex;flex-direction:column;}
+dialog .modalhead{flex:none;border-bottom-color:rgba(255,255,255,.090)}
+dialog .modalbody{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;}
+dialog::backdrop{
+  background:rgba(0,0,0,.61);
+  -webkit-backdrop-filter:blur(8px) saturate(.68);
+  backdrop-filter:blur(8px) saturate(.68);
+}
+/* Keep warning semantics, but use a clear raised neutral glass notification. */
+#toast{
+  --lens-radius:13px;--lens-depth:13px;
+  --lens-plane:rgba(15,15,16,.92);--lens-top:rgba(26,26,28,.90);--lens-bottom:rgba(16,16,18,.91);
+  box-shadow:0 4px 7px -4px rgba(236,240,248,.13),0 15px 45px -7px #000c,inset 0 0 1px 1px rgba(255,255,255,.035);
+  overflow:hidden;
+}
+#toast.error{background:linear-gradient(135deg,rgba(48,25,27,.94),rgba(27,14,16,.94));border-color:#ee9b9e42;color:#f5c0c0}
+@media(max-width:700px){.glass{--lens-radius:18px;--lens-depth:21px}dialog{--lens-radius:18px;--lens-depth:17px}}
+@media(max-width:560px){.home-h02>.glass{--lens-radius:18px;--lens-depth:21px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{background-color:#080809}dialog,#toast{background-color:#101012}
+}
+
