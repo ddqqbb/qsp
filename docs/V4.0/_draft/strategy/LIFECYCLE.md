@@ -41,3 +41,39 @@ Strategy仍仅依赖Portfolio/Market；不导入Account/Trading类型、不直�
 5. 普通暂停/方向、应用、风险/混用恢复不改固定interval/anchor；可靠START原回执优先且不复活后来失效原轮；结束A-02单向封闭在J09-2～3落实，本稿不新增撤回/结束或清理方法。原正式CONTROL与APPLICATION/EVALUATION及原H/止损全部保护。
 
 联合验收编号见[PF-39/40](../portfolio/LIFECYCLE.md#pf-39)及[TR-18/19](../trading/LIFECYCLE.md#tr-18)，不重复计S功能及验收。实际S早序与末端锁、P/S/T同库传播、源删除竞争、原anchor真实时钟/持久化、实际共享调度和旧路径、ArchUnit、正式迁移及P04适配均NOT_EXECUTED。
+
+
+<a id="real-end-runtime-participation"></a>
+
+## J09-2 结束进入及Strategy实际封闭专项
+
+> 父基线 [181999e0](https://github.com/ddqqbb/qsp/commit/181999e0343bb0fd593bcc8d09c5adfaf687fab5)。Human已认可J09-1及本批前置/四文件授权、A-02单向结束。原CREATE/START专项全文及正式P02不改。以下仅扩展实际结束进入/本地封闭证据，不编制最终结束/交接/清理。原[ST-20](../../modules/strategy/CONTROL.md#control-transaction)、[ST-49](../../modules/strategy/EVALUATION.md#st-49)/[ST-51](../../modules/strategy/EVALUATION.md#st-51)、[H02](../../modules/strategy/STOP-LOSS.md#st-44)、[J04](H-TRACKING.md)及[原恢复专项](CONTROL-RECOVERY.md#st-21-22-mixing-recovery)保持。联合验收在[PF-41](../portfolio/LIFECYCLE.md#pf-41)、[TR-20/21](../trading/LIFECYCLE.md#tr-20)，不另计ST功能/验收。
+
+### 1. StrategyRealLifecycleApi原组增2方法及既有锁核扩展
+
+S仍只依赖P/Market；T组织原本人结束命令，P持久生命周期权威；S不修改P/T私表、不取A/T前序、不授交易许可或最终结束。以下同库事务只接受真实后端上下文，前端不传持锁/封闭凭证。
+
+| 实际入口 | 本批语义 |
+| --- | --- |
+| lockRealLifecycleControl | RealLifecycleControlCheck增END_ENTRY及END_CLOSURE_CHECK，精确scope、原endEntryOperationId/本次实际原核查身份、P已锁准确生命周期及稳定活动键证据、原S控制/执行/应用/计划/未决实际头；在scope/control位置锁核实际S早序资源。END_ENTRY核真实可执行禁止及原必要实际前态，允许既有未完/未知原轮须保留；不要求先证明所有远端事实。END_CLOSURE_CHECK只对准确原结束/未知续核，不能使已失效执行代次再次合法。旧CREATE/FIRST_START不变。 |
+| sealRealRuntimeForEnd(RealEndSealCommand) → RealEndSealReceipt | 仅T本人END_ENTRY同一新RC，原P/S早序及实际A/T/P必要保护已核，持原S所需资源，在正确末端资源位置写一次准确结束栅栏/旧资格失效、必要S原回执/实际事件和原未清引用；不另COMMIT、不执行pause命令、不建新轮。成功仅证明禁止新推进的实际S效果，不假称旧轮结局全清。 |
+| readRealEndClosure(RealEndClosureDemand) → RealEndClosureBasis | T按准确scope/原endEntryOperationId读取实际S旧路径禁止、原可信状态/计划/未决原键与封闭证据；初步预览可读拟结束的准确原S头（原结束键未有则明示），可靠进入后固定同一原结束身份。在同一实际RR只读固定实际内容/引用；需要最终短核时在已持原S scope/control保护下读真实当前分量。无外部获取、状态恢复或封闭写；不能把读取布尔值当最终资格。 |
+
+| 类型 | 必须表达 |
+| --- | --- |
+| RealEndSealCommand / Receipt | 原Locked实际事务/资源、准确REAL scope/symbol、原P拟进入且已保护的生命周期、原本人确认引用、真实旧控制/执行代次及原计划/应用、实际受影响原路径/未完原轮/必要原状态与真实旧保护；返回实际前后栅栏/修订、真实失效范围、未决原键/实际闭包缺口及原S分量回执。实际同事务内暂定，不用它宣布P已结束。 |
+| RealEndClosureDemand / Basis | 准确原scope/operation、实际用途（初步影响、已进入结束的本地续核/最终影响），真实读取事务/边界、原需要的控制/计划/计算/发布及未完阶段；实际S控制/执行代次/栅栏、原计划/当前snapshot及可信进度、实际旧可能原轮范围/各原结果、未清实际影响/恢复引用、可核原迟到路径是否封闭及缺证。禁止仅凭最大轮号、pending_round为空或新代次证明完整。 |
+
+### 2. 进入结束的真实S效果
+
+1. T门外只读原S实际头/作用范围，不调用pause/evaluate、应用、恢复或源fix；门内先按PF-41稳定活动键、原S scope/control及共同全序核本人实际结束确认/真实原前态，原A/T/P必要资源已按实际顺序取得后才调用sealRealRuntimeForEnd。原结束意图确认前S不写，未知不报已经可靠封闭。S真实头缺失/控制或旧路径身份不可证时不得制造空runtime、新anchor或假回执；若无法可靠取得实际所需栅栏，保P/T实际可能依赖新动作禁用而原进入结果待核。
+2. 写原strategy_runtime实际控制/执行防迟到栅栏、controlGeneration及必要executionEpoch、原可信进度/未完引用与原operation回执，记录实际END_ENTRY失效原因。P真实ENDING与S栅栏及T所有出口禁止同一事务可靠成立；S可保原最后主控制/方向作为原历史配置（不另造第三主控制值），UI及执行优先用P生命周期表达结束中，不显示为仍在运行或可恢复。结束禁止不靠改开关为false、伪造PAUSED或删除全部candidate行。新旧候选、未完自动止损触发及其新执行资格均受准确scope的不可复活栅栏；原H02适用真实终止边界，不复活旧trigger，保原固定S/原实际触发与既成取消/接纳/订单证据；不逐share建立额外状态/任务。已有独立人工锁、原占用冻结及J04原责任不清除；保原H/激活/指标/应用和固定interval/anchor/原RoundKey（待START anchor原未建立，不填值）。
+3. 仅在实际保护可以证明所有新轮、旧门外计算、候选发布、状态/控制/应用/恢复/旧写路径的最终保护均核原P生命周期及S栅栏时，才能认定新增推进禁止可靠生效。原轮先可靠提交保实际原历史/状态及可能已接纳责任，之后不得再新接纳；结束先可靠生效则后到计算不能写H/指标/计划/状态或发布可执行候选。普通读可展示原合法历史，不能被当前候选查询重新授资格。真实旧调用已在门内且未知须等待原事务、可靠封闭实际后继入口，不按超时夺门；在原门外有界等候及原排他下核，禁止在共同门内等旧线程或全扫历史。通知、scheduler cancel、Future.cancel、页关闭、心跳/单独代次推进均不足。
+4. 本地封闭证明与禁止未来效果独立。ST-51在实际原键/原排他和新RC内核真实已提交/未提交、已封闭结果与必要原影响，保未决原键/实际可能效果及全部已发生事实；不能覆盖pending_round或按结束意图将未知轮改成功/失败。可由原实际S恢复/核查路径继续完成准确本地封闭，只推进相应可靠结果/引用/封闭证据，不恢复自动评估或生成新Candidate；T只调用readRealEndClosure取得已有证据，不反向要求S查T订单；必要原交易结果由T独立核。由原S合法内部有界责任发现已可靠进入结束或其实际保护/原未决，沿ST-51原身份续核（原已可靠进入不可回退），实际待核S分量由真实原权威发布；不再调用seal重做进入，不建新对外写方法或S恢复任务平台。未证旧路径/必要本地效果不得向TR-21报告可最终交接。若旧未决仍有实际安全可保全引用但不能证明影响范围完整，仍待核。
+5. 已真实发生的交易/经济事实不属于被禁止的新正式判断；结束中经济事实仍按真实原身份归并应用，必要原证据及真实经济责任/追踪冻结原因如实处理，不为结束补H观察、重置或建立可交易的新追踪阶段。仅原真正经济责任/已成状态的必要事实性续接允许依原J04，不把它解释为新正式轮、重算S或恢复退出资格；最终原旧阶段终止与E04冻结留J09-3。原实际正式轮输入/历史及必要证据在责任未清时保留；已证无未完依赖才按MK-10释放本scope不再需要的策略计算需求及临时固定引用，保经济估值/原事实所需行情及其他消费者共享；不关闭整个共享source、释放未知原引用或改变原价格政策。原历史查询/打印仅合法已有内容，不启动旧判断。
+
+### 3. 原未知、重启及最终预览接缝
+
+同一可靠END_ENTRY原S回执只返回历史结果，不重复推进代次；实质原写失败/未知依SYSTEM原排他、旧事务/执行路径真实封闭和新RC核P/S/T原子集合。实际已成但必要发布未证先限制新动作，查原结果及真实保护；不据原S单行成功或查无断P/T。普通重启恢复已可靠ENDING为仅继续原结束责任，普通ST-21/22、J08-5混用恢复、应用、方向、人工锁及START不能恢复旧运行；初次进入未知先查原操作，不以普通重启本人恢复消去它。无真实必要证据不得假恢复或新建周期。
+
+readRealEndClosure的真实本地完整性与T发送闭包、P资本/责任保持及A实际未解影响共同组成TR-21最终预览。S不对外部H是否发生、订单终态、经济归属或实际可交接性作替代判定；可证旧S路径封闭与已可靠原结果是该真实分量，最终新RC需重核实际当前栅栏/成员/原未决及发布。全部工程NOT_EXECUTED，原ST-20～24/46～51、J04及正式P02所有原验收不改；J09-3需在授权内实际完成最终结束事务，不从本附属方法推导已交接。
