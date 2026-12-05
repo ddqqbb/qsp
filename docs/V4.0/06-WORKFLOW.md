@@ -10,7 +10,7 @@
 - [当前工作停点](#checkpoint) 是本轮衔接入口；[协作规则](#collaboration)、[编制标准](#writing-standard)、[编制路线](#plan)、[同步规则](#sync) 必须继承。
 - 新会话先只读取得 `docs/replan` **实际远端 HEAD**，按该提交读取本文件、实际已完成正式成果及相关设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
 - 正式资料：[00-README](00-README.md)、[01-INDEX](01-INDEX.md)、[SYSTEM](02-SYSTEM.md)、[DATABASE](03-DATABASE.md)、[DEVELOPMENT](04-DEVELOPMENT.md)、[PENDING](05-PENDING.md)。先读当前任务相关内容，不要求每轮机械通读整个仓库。
-- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01整体已获Human认可，J02整体已获Human认可，J03整体已获Human认可，J04专项及J05/J06整体已获Human认可，J07前置、J07-1～4、J07-2专项复核及J07整体联合收口已获Human认可；J08前置PASS_WITH_NOTES、J08-PRE-N01～08及五批路线已获Human认可，J08-1 AC-02～03已获Human认可，J08-2 AC-04～05及J08-3定点前置已获Human认可，J08-3 AC-06～07及必要跨owner合同已获Human认可，J08-4 AC-08～09及NOTE已获Human认可，J08-5 A-01方案A及四文件白名单已确认；AC-10/11与Account整体临时编制、自检PASS_WITH_NOTES完成待Human认可。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
+- 当前P02已正式迁移并获Human验收HUMAN_PASS；P03 J00已获Human认可，J01整体已获Human认可，J02整体已获Human认可，J03整体已获Human认可，J04专项及J05/J06整体已获Human认可，J07前置、J07-1～4、J07-2专项复核及J07整体联合收口已获Human认可；J08前置PASS_WITH_NOTES、J08-PRE-N01～08及五批路线已获Human认可，J08-1 AC-02～03已获Human认可，J08-2 AC-04～05及J08-3定点前置已获Human认可，J08-3 AC-06～07及必要跨owner合同已获Human认可，J08-4 AC-08～09及NOTE已获Human认可，J08-5 A-01方案A及四文件白名单已确认；AC-10/11、A-01实际接缝与Account全部11功能362验收整体收口、自检及同步已获Human认可；J09前置PASS_WITH_NOTES/J09-PRE-N01～08、五批路线、P周期权威/T编排及J09 A-01～03已获Human认可，J09-1 CREATE/START及必要接缝已编制、自检PASS_WITH_NOTES待Human认可。后续阶段获准编制仍先用 `_draft/` 临时区，不将草稿当作已验收合同或新授权。
 - 正式目录以实际模块README及功能正文为唯一当前编制主定义，P01已验收实质合同及PENDING有效决议保持；历史材料仅追溯，不并列生效。
 
 <p>&nbsp;</p>
@@ -200,10 +200,10 @@ Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一�
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代。 |
 | 决议状态 | R01～R10 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；保留 [PENDING](05-PENDING.md#p01-integration) 及 [P02 位置](05-PENDING.md#p02-integration) 原权威和技术待验，不新增 R11。 |
 | P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
-| 最新 Human 确认 | Human已正式认可J07-4 TR-17及J07整体5功能172验收联合收口PASS_WITH_NOTES、实际同步（71b78261ab3a31db47e484b09f82ba18d59e9121）及J07-4-N01～03，继承J07前置、J07-1～3及J07-2完整专项复核补充责任和原NOTE。正式认可J08编制前完整核查PASS_WITH_NOTES、J08-PRE-N01～08及五批路线；正式认可J08-1 AC-02～03稳定账户、真实执行依据及TR-09短期材料完整编制、自检PASS_WITH_NOTES、实际远端同步（df1ae751eadcf7626586047ba6d8bcab4659d8eb）及J08-1-N01～03；正式认可J08-2 AC-04～05完整编制、自检PASS_WITH_NOTES、实际同步（733075b557300ef2a051cbfdc9838161b50bf995）及J08-2-N01～03；正式认可J08-3编制前定点核查PASS_WITH_NOTES、J08-3-PRE-N01～06、跨owner最小组织及四文件白名单。正式认可J08-3 AC-06～07及P/T必要接缝完整编制、自检PASS_WITH_NOTES、实际同步（3054a60e5086b7b8a2a7b2356a77b26f0c7ec63d）及J08-3-N01～03；按005完整标准授权J08-4 AC-08～09本地秘密与绑定生命周期完整编制、自检和同步，仅SECURITY.md新增AC-08/09及必要导航、本文件，原AC-02/03全部正文/56验收及原AC-01/04～07、P/T原合同保护，全部原合同/验收/技术待验及targetCapacity=0保持。普通批次准确范围授权卡片/短句确认，A/B独立确认。 正式认可J08-4 AC-08～09完整编制、自检PASS_WITH_NOTES及实际远端同步（7809738ee775d722f2f467eb5abbe93d923fab38）和J08-4-N01～03；认可008只读衔接及效率优化；授权J08-5 AC-10/11及Account整体收口。**J08-5 A-01 HUMAN_CONFIRMED 方案A**：已RUNNING但存在准确持续混用原因的运行，原四条件齐备通过原ST-21/22明确确认，无需暂停；混用解除不改变原模式、方向或其他独立保护。认可最小跨owner事务及四文件白名单（RECONCILIATION.md、本文件、CAPITAL.md仅追加、临时CONTROL-RECOVERY.md新建），原正式CONTROL/P02 HUMAN_PASS及全部原验收保护；无R11。 |
-| 本次授权及完成范围 | J08-5 DOCS_ONLY：[_draft/account/RECONCILIATION.md](_draft/account/RECONCILIATION.md#ac-10)新增AC-10/11及[Account整体收口](_draft/account/RECONCILIATION.md#j08-5-closure)、本文件、[_draft/portfolio/CAPITAL.md](_draft/portfolio/CAPITAL.md#mixing-recovery-participation)仅追加P窄恢复事务参与、新建[_draft/strategy/CONTROL-RECOVERY.md](_draft/strategy/CONTROL-RECOVERY.md#st-21-22-mixing-recovery)落实A-01；父基线 7809738ee775d722f2f467eb5abbe93d923fab38。新增2功能74验收（36+38）、原AccountReconciliationApi增2候选方法、P独立窄组2方法，P03累计66功能1262验收/18候选HTTP/10组42候选公开Java方法；Account11功能362验收/四组22方法。原AC-06/07完整正文/76验收、P CAPITAL完整正文/85验收、原AC-01～05/08/09、T EXECUTION及正式S CONTROL等原文件保持，P02原539验收保持，全部NOT_EXECUTED。无新HTTP/SSE、无第六PortfolioDecisionInput方法、不增T公开组/第二恢复平台/真实出口/R11。 |
-| 当前停点 | **J01～J07整体、J07-2专项、J08前置八项NOTE/五批路线、J08-1～4成果及各NOTE、J08-3-PRE-N01～06及P/T附属接缝均已获Human认可；J08-5 A-01方案A及四文件范围已获Human确认。AC-10/11持续混用/分层恢复、必要P/S实际接缝及Account全部11功能整体临时编制、自检PASS_WITH_NOTES，待Human认可本批及J08-5-N01～03与实际同步。正式CONTROL不改，P01/P02 HUMAN_PASS及P02原验收基线 0aef202a692f9a393ef09852b6b11569278c1f09 保持；Account/P03尚未最终Human验收或Codex独立审核，全部工程NOT_EXECUTED。SECRET_STORAGE_UNVERIFIED、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、J06-5-N02真实工程、targetCapacity=0及全部原技术待验保持。J09/J10未启动。** |
-| 下一步 | **等待Human认可J08-5 AC-10/11、A-01必要接缝、Account整体11功能362验收联合收口、自检PASS_WITH_NOTES、实际远端同步及J08-5-N01～03。仅在另获准确授权后启动J09 REAL生命周期及遗留责任编制前完整只读核查，核R10/E05/F05、活动资格/CREATE/START/结束及未知、实际公共/运行资产与来源授权、原请求/Claim/H/取消/预占/经济交接、遗留本人核对与处理完成/责任解除及安全删除、冻结成绩、AC-09/10/11及P/T/S真实公开接缝；先定批次和白名单，不直接编制或修改GitHub。A-01正式CONTROL定向迁移待授权，保P02及全部原验收、J08全部NOTE、R01～R10和工程待验。不得自动启动J09、J10、Codex、正式迁移、P04、代码或真实账户操作。** |
+| 最新 Human 确认 | Human已正式认可J07-4 TR-17及J07整体5功能172验收联合收口PASS_WITH_NOTES、实际同步（71b78261ab3a31db47e484b09f82ba18d59e9121）及J07-4-N01～03，继承J07前置、J07-1～3及J07-2完整专项复核补充责任和原NOTE。正式认可J08编制前完整核查PASS_WITH_NOTES、J08-PRE-N01～08及五批路线；正式认可J08-1 AC-02～03稳定账户、真实执行依据及TR-09短期材料完整编制、自检PASS_WITH_NOTES、实际远端同步（df1ae751eadcf7626586047ba6d8bcab4659d8eb）及J08-1-N01～03；正式认可J08-2 AC-04～05完整编制、自检PASS_WITH_NOTES、实际同步（733075b557300ef2a051cbfdc9838161b50bf995）及J08-2-N01～03；正式认可J08-3编制前定点核查PASS_WITH_NOTES、J08-3-PRE-N01～06、跨owner最小组织及四文件白名单。正式认可J08-3 AC-06～07及P/T必要接缝完整编制、自检PASS_WITH_NOTES、实际同步（3054a60e5086b7b8a2a7b2356a77b26f0c7ec63d）及J08-3-N01～03；按005完整标准授权J08-4 AC-08～09本地秘密与绑定生命周期完整编制、自检和同步，仅SECURITY.md新增AC-08/09及必要导航、本文件，原AC-02/03全部正文/56验收及原AC-01/04～07、P/T原合同保护，全部原合同/验收/技术待验及targetCapacity=0保持。普通批次准确范围授权卡片/短句确认，A/B独立确认。 正式认可J08-4 AC-08～09完整编制、自检PASS_WITH_NOTES及实际远端同步（7809738ee775d722f2f467eb5abbe93d923fab38）和J08-4-N01～03；认可008只读衔接及效率优化；授权J08-5 AC-10/11及Account整体收口。**J08-5 A-01 HUMAN_CONFIRMED 方案A**：已RUNNING但存在准确持续混用原因的运行，原四条件齐备通过原ST-21/22明确确认，无需暂停；混用解除不改变原模式、方向或其他独立保护。认可最小跨owner事务及四文件白名单（RECONCILIATION.md、本文件、CAPITAL.md仅追加、临时CONTROL-RECOVERY.md新建），原正式CONTROL/P02 HUMAN_PASS及全部原验收保护；无R11。 正式认可J08-5 AC-10/11、A-01实际跨owner接缝、Account11功能362验收整体联合收口、自检PASS_WITH_NOTES、实际远端同步（8765517a3181b5fadc6baebd0bddbda960c8fcec）及J08-5-N01～03。正式认可J09编制前完整只读核查PASS_WITH_NOTES、J09-PRE-N01～08、五批路线及Portfolio唯一REAL周期权威/Trading跨owner编排。J09 A-01/02/03均HUMAN_CONFIRMED方案A（准确结论见[J09](#j09-real-lifecycle)）；按005完整标准与008效率优化正式授权J09-1 CREATE/START完整编制、自检及实际同步，六文件白名单：P/T/S三份_draft LIFECYCLE.md、新增POSITION/RISK的必要A-01/A-03定向增补、本文件；原正文及验收保护，A/B独立确认，超范围先获授权；不自动启动后批。 |
+| 本次授权及完成范围 | J09-1 DOCS_ONLY：父基线8765517a3181b5fadc6baebd0bddbda960c8fcec。实际新建[P LIFECYCLE](_draft/portfolio/LIFECYCLE.md#pf-39) PF-39/40周期权威与初始经济、[T LIFECYCLE](_draft/trading/LIFECYCLE.md#tr-18) TR-18/19 CREATE/START、[S LIFECYCLE](_draft/strategy/LIFECYCLE.md#real-runtime-participation)初始快照/控制/固定计划/首次anchor真实参与；[POSITION](_draft/portfolio/POSITION.md#j09-a01-capacity)及[RISK](_draft/portfolio/RISK.md#j09-a03-drawdown)仅A-01/A-03增补，本文件。新增4功能74验收（P34/T40）、6候选HTTP、2组8候选公开Java方法；P03累计70功能1336验收/24候选HTTP/12组50方法（P40功能533验收、T19功能441验收、A11功能362验收）。原POSITION/RISK原正文及69/36验收可逐字重构，P02正式正文/539验收及J01～J08其余合同保持；Account四组22方法、PortfolioDecisionInput五方法、原T真实出口、原S控制保持；不增新SSE/Account或Trading公开Java组/全局协调平台/R11，全部工程NOT_EXECUTED。 |
+| 当前停点 | **J01～J08整体及原前置/各批NOTE、J08-5 N01～03均已获Human认可；J09前置PASS_WITH_NOTES/J09-PRE-N01～08、五批路线及P周期权威/T编排、J09 A-01～03方案A已获Human确认。J09-1 PF-39/40、TR-18/19及S实际初始/START接缝、A-01/A-03实际参数增补、完整编制及静态自检PASS_WITH_NOTES，待Human认可本批、J09-1-N01～03及实际同步。targetCapacity=0原取值选择由A-01确认正整数最小1，仅收口该取值未决；原实际表示、历史值、容量/本笔/迟到及真实工程待验保持，未授权文件中原待核文字为当批历史，正式迁移准确更新。A-02结束单向已确认，J09-2～5尚未编制，J10未启动；P01/P02 HUMAN_PASS及P02原验收基线0aef202a692f9a393ef09852b6b11569278c1f09保持，全部NOT_EXECUTED，J06-5-N02、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED及全部原技术待验开放。** |
+| 下一步 | **等待Human认可J09-1 PF-39/40、TR-18/19、S真实初始化/START参与、A-01/A-03定向增补、自检PASS_WITH_NOTES、实际同步及J09-1-N01～03。另获授权后先定点核J09-2结束进入/旧路径封闭/有限核对及最终预览实际依赖、原R01/R10 E02/E05、J09 A-02、PF-39/40及TR-18/19、S初始/控制/正式轮/J04、TR-08/11/12/AC-05/06/11真实接缝，确定本批实际功能/白名单（预计仅P/T/S LIFECYCLE与本文件，未授权前不编制）。严格单向结束、首次确认前可取消、可靠进入结束后仅继续原责任，不自动最终确认；全部本地封闭、真实可能责任与未知、原活动资格保持。J09-3才完成最终冻结/公共交接/资格释放，J09-4 E05核对，J09-5安全清理。不可自动启动后批/J10/Codex/正式迁移/P04/代码/真实账户操作。** |
 
 ### P03 联合编制路线与 J01 成果
 
@@ -218,8 +218,8 @@ Human正式认可J00 PASS_WITH_NOTES（核心原合同核查及实际迁移前�
 | J05 | Portfolio公开经济输入及当前性；J05-1/2/3及整体五方法/97验收、自检及同步已获Human认可，原工程待验保持 |
 | J06 | Trading接纳及真实执行；J06-1～5及整体9功能210验收、自检及同步已获Human认可，工程及J08实际获取接缝保持 |
 | J07 | 止损接管与共同模拟模型；前置/J07-1～4及J07-2专项复核、整体5功能172验收联合收口均已获Human认可 |
-| J08 | Account来源、核清与安全；前置8NOTE及五批路线、J08-1～4各成果及NOTE已获Human认可，J08-5 A-01方案A及四文件白名单已确认；AC-10/11及Account11功能362验收整体临时编制、自检PASS_WITH_NOTES，待Human认可 |
-| J09 | REAL生命周期及遗留责任 |
+| J08 | Account来源、核清与安全；前置8NOTE及五批路线、J08-1～5各成果及NOTE、J08-5 A-01实际接缝、Account11功能362验收整体临时收口及实际同步均已获Human认可 |
+| J09 | REAL生命周期及遗留责任；编制前PASS_WITH_NOTES及8NOTE、P周期权威/T跨owner编排、五批路线、A-01～03方案A已获Human认可；J09-1 PF-39/40、TR-18/19及S实际接缝完整编制、自检PASS_WITH_NOTES待Human认可 |
 | J10 | 查询、页面及三模块联合收口 |
 
 | 已接受注意事项 | 实际保护 |
@@ -568,6 +568,44 @@ AC-11分层：原获取/READ_HANDOFF/T-PAGE未知、已存未交、T-MERGE/P登�
 
 J08-5静态自检PASS_WITH_NOTES：原9功能288验收重新统计、AC-10/11新增36+38共74项连续唯一及74行V/X编号范围核查，合并11功能362项、四组22候选公开方法均有唯一实际定义；全P/T原功能重新统计38/17、499/401，P03合计66功能1262验收/18候选HTTP/10组42方法（接口总数按不变原9组38方法及本批4方法差量）。Account三份主文件及本批P/S附属共138处相对链接/17实际目标文件、65显式锚点无重号；459个显式完整验收编号均可定位实际主定义（含自身与跨owner完整引用，不展开缩写范围）；实际原AC-06/07正文/76验收可逐字重构、原CAPITAL全文/85验收为完整前缀，原CONTROL Blob及43项与P02保持；四条件及准确scope/原因代次23个合成夹具通过，非真实工程。新[J08-5-N01～03](_draft/account/RECONCILIATION.md#j08-5-closure)保实际持续/停止来源与共享范围、直收/N3/P影响及当前性，A-01实际跨owner事务/本人确认/作用域/原回执/故障与P02定向迁移，分层恢复/真实平台/灾后/公共遗留与J09/J10/P04/P05工程。所有原52NOTE/69场景、UX/PERF/SEAM/OPT/B/N/V/X/SEC、J08-PRE-N01～08、J08-3-PRE-N01～06及J08-1/2/3/4各NOTE继承，R01～R10、P01/P02 HUMAN_PASS、J01～J07保持，J06-5-N02真实工程、targetCapacity=0、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED不关闭；全部NOT_EXECUTED。无新增A/B未决；未启动J09/J10/Codex/正式迁移/P04/代码或真实账户操作。Account整体临时编制完成不等于最终Human验收。
 
+
+
+<a id="j09-real-lifecycle"></a>
+
+### J09 编制前核查、Human确认与五批路线
+
+J08-5 Account整体及实际同步8765517a3181b5fadc6baebd0bddbda960c8fcec已获Human正式认可，J08-5-N01～03全部接受、不关闭工程。J09前置完整只读核查PASS_WITH_NOTES已获认可：按实际正式设计基线读取相关V4、固定V3批准合同及现有V2历史追溯（V3固定提交中的V2部分路径不可取，不用V2替换有效V3/V4规则）；确定P周期/活动资格/经济唯一权威，T组织真实跨owner事务，S拥有快照/控制/计划/正式轮，A拥有来源/权限/核清。保持SYSTEM允许依赖及同库公开事务参与，不增业务owner。原P/T/A66功能1262验收、P02 539验收、全部原NOTE保留。五批路线及下列前置NOTE均获Human认可；普通批次仅独立准确授权，不提前扩写或修改正式P02。
+
+| 编号 | J09实际前置承接 |
+| --- | --- |
+| J09-PRE-N01 | CREATE准确活动资格、真实本金/初始经济、初始应用快照及原回执原子性；无半套初始化。 |
+| J09-PRE-N02 | START独立当前资格、固定计划/实际anchor、账户客观保护及旧周期影响。 |
+| J09-PRE-N03 | 周期级可靠封闭、原请求/Claim/H、迟到真实事实、结束未知及原活动资格。 |
+| J09-PRE-N04 | 可靠冻结截止及交还前经济、未知分量、可信估值与不可变结束摘要。 |
+| J09-PRE-N05 | 公共资产/同一原占用、实际来源授权及责任交接；无重复认领/第二预占。 |
+| J09-PRE-N06 | E05准确遗留责任、固定额度、真实公共影响、本人核清确认及可靠解除/待办删除未知。 |
+| J09-PRE-N07 | 安全清理、原必要防重/身份不可复用/迟到范围及共享证据保护，缺证保必要原记录。 |
+| J09-PRE-N08 | P/T/S/A实际公开接缝、真实共同锁序/事务/资源及J10/P04/P05和实际工程。 |
+
+**J09 A-01 HUMAN_CONFIRMED 方案A**：REAL、SHADOW、BACKTEST目标容量为正整数最小1；不另设零容量/排空模式或固定产品最大值。容量低于实际占用合法，不自动撤销原接纳/预占/订单、强卖或释放；已接纳本笔原固定内容及实际保护继续。停止新增自动买入用原R03方向开关，关断先生效则尚未H的原请求失去新发送资格；重新开启不复活，已越H保实际责任，容量降低不是方向关断。不静默改写旧历史值。原targetCapacity=0取值待核由此收口，实际精度/支持范围及原B/容量/本笔/迟到/工程保持。实际定向落点[POSITION](_draft/portfolio/POSITION.md#j09-a01-capacity)，J09-1 CREATE落实；P04承接两个模拟用途，正式迁移更新原各待核文字，不删改原验收保护，不新增R11。
+
+**J09 A-02 HUMAN_CONFIRMED 方案A**：单向结束流程。初次进入结束确认前只读影响预览可取消，不改变后台；本人明确确认且可靠进入结束中后不提供撤回或恢复原周期。保有限核对及独立最终确认，未确认不自动完成，关闭页面/退出会话/重启仍按原结束操作继续，不恢复交易或释放活动资格。结束失败/未知保原活动资格及所有真实事实/原责任/客观保护和E05；不自动清仓、撤单或划转。本批仅记录已确认边界，不提前写J09-2～5实际结束功能。
+
+**J09 A-03 HUMAN_CONFIRMED 方案A**：REAL CREATE初始总NAV回撤阈值须本人明确填写，0%＜阈值≤100%，无默认或禁用开关；实际DD按原精确公式如实保留，可≥100%，非正NAV独立，达到阈值锁存及当前可靠合格/本人恢复规则保持。仅定初始参数范围，不扩大运行中编辑权限。实际定向落点[RISK](_draft/portfolio/RISK.md#j09-a03-drawdown)，P04按原实际适用风险合同承接，不提前增加模拟风险功能。全部技术待验开放。
+
+| 批次 | 实际候选路线及状态 |
+| --- | --- |
+| J09-1 | CREATE/START、真实初始经济及活动资格、S实际固定/启动；[PF-39/40](_draft/portfolio/LIFECYCLE.md#pf-39)/[TR-18/19](_draft/trading/LIFECYCLE.md#tr-18)、[S专项](_draft/strategy/LIFECYCLE.md#real-runtime-participation)、POSITION/RISK定向及本文件；已编制/待Human认可。 |
+| J09-2 | 结束进入、原旧轮/请求/Claim/H封闭、有限核对、实际最终影响确认；候选P/T/S LIFECYCLE及本文件，需另授权定点核实际接缝；未启动。 |
+| J09-3 | 最终可靠截止/冻结、资产及同一原占用与必要遗留待办交公共、活动资格释放及回执；候选P/T LIFECYCLE、必要S附属及LEGACY、本文件；未启动。 |
+| J09-4 | E05原身份/待办、固定额度、本人按需核对/完成确认、实际经济影响/责任解除及待办删除；候选T LEGACY/P必要附属、本文件；未启动。 |
+| J09-5 | 旧明细及独立摘要安全清理、原身份/迟到/防重、联合收口；候选实际P/T/S LIFECYCLE/LEGACY及必要所属owner附属、本文件；超范围先独立授权；未启动。 |
+
+J09-1实际编制：P唯一稳定账户/environment/symbol活动键及有证空闲边界、准确原scope/初始化/首启权威，创建中/未知及结束中不提前放资格。P五方法readRealCycleBasis、lockRealCycleScope、lockRealCycleCapital、commitRealCreate、commitRealStart；S三方法lockRealLifecycleControl、initializeRealRuntime、startRealRuntime；原ST-17 fixSavedConfig实际末端同源保存/删除排他；T本人生效命令/原操作回执、原共同门→原操作→准确scope/control（P/S）→A→T→P资本→末端源/应用/flow，真实同库新RC全成全败，P/S内部回执非独立提交，不反查私表。显式evidence命令复用AC-05合法原公共/启动必要核对、同work及计量，预览/GET不隐式取证；无实际拟订单时不伪造AC-03 ExecutionDemand/DispatchKey，使用AC-07原真实分量与AC-01/实际来源/影响锁核、T/P原完整成员及当前性，必要真实证据不足保UNKNOWN。未建run只允许MK-10原合法非运行证据用途，不为拟配置新建持续行情；实际待START/活动scope才按真实用途登记共享需求。Account基线独立先可靠PF-05/01、一次新run INITIAL_BASELINE/来源认领及完整初始E0>0/U=E0/v=H_nav=1，初始受管base=0，公共BNB不进运行NAV；不把待核/旧持仓/历史费用/估值当本金，不重复初始流，不绕新周期专用来源。P初始/后续值区分、实际期初Spot观察摘要和原来源/原回执完整。
+
+S初始快照与原固定interval/初始控制同CREATE可靠成立；待START独立生命周期隔离新正式轮和全部新增真实发撤，候选内部main_control初值PAUSED仅表示尚未自动推进，非页面已启动暂停；初次本人START可靠成立才RUNNING，原待START合法方向/配置保持，默认双开仅初始。START当前资格及初始/现有实际经济、来源/控制/应用/权限/客观保护/行情，必要缺证不生效；独立限制不因START自动解除，不要求每个拟订单全部可成交、样本不足走原合法缺证，不造旧轮。真实首启业务时点一次固定anchor、同原P/S/T原子集合，非ACK/客户端/重启时点，不改变interval/既有初始经济，不发撤、不取Claim/Permit/秘密材料，不补待START或漏轮，实际可靠头后原共享调度；重启未START仍待启动、已START按原本人恢复、未知查原键。A-02原后续结束保护保持。初始内部控制表示、候选HTTP路径、窄公开方法及显式准备的具体组织为C类落地，不扩大原授权。
+
+J09-1静态自检PASS_WITH_NOTES：实际PF-39/40 12+22，TR-18/19 20+20，共4功能74项连续唯一、74行V/X编号范围核查；P/S8个实际唯一候选方法及调用，6候选HTTP/不增SSE；原POSITION69、RISK36验收与原全文可逐字重构（仅准确导航说明及定向增补），其余原功能按不变Blob继承。五份本批功能/参数文档89处相对链接/23实际目标，28显式锚点无重复，181个显式完整验收编号（含自身及原引用）可定位；检查目标存在及实际显式锚点。48组合成静态夹具（容量8、回撤配置10、回撤边界5、CREATE准入7、START准入9、原资金占用/守恒4、计划网格5）通过，非工程测试。实际修正有证空闲资格边界、绑定完整成员、末端资源顺序、MK-10合法需求及AC原work/登记结果的真实边界；不增独立数据/任务/控制/协调平台。P03累计70功能1336验收/24候选HTTP/12组50方法，原P02 539验收保持；接口与累计数量按实际本批差量及不变历史基线。新[J09-1-N01～03](_draft/trading/LIFECYCLE.md#j09-1-closure)保实际唯一键/事务/锁序/故障、A实际来源权限和真实初始经济/当前性、真实参数/历史值及anchor/调度/后续责任。全原J09-PRE-N01～08、J08全部NOTE及J01～J07、R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景、UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED保持；targetCapacity=0仅原取值选择已定，工程及兼容责任保持。全部NOT_EXECUTED；未启动J09-2～5/J10/Codex/正式迁移/P04/代码或真实账户操作。待Human认可本批及实际同步，后批独立授权。
 
 ### 正式成果入口
 

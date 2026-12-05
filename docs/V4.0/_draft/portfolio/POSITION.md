@@ -23,6 +23,8 @@ PF-11三个候选HTTP供本人查看、预览/确认；J10核实际查询组合�
 
 ## PF-11 未来买入预算B及目标容量配置
 
+> J09-1 生效取值增补：Human已确认J09 A-01方案A，原target=0待核结论见[实际定向合同](#j09-a01-capacity)。以下原正文/验收保持以便继承，涉及未确定0取值的历史表述由已确认增补准确收口；其它实质合同不变。
+
 ### 1. 接口与数据
 
 统一前缀 /api/portfolio/runs/{purpose}/{businessRunId}/buy-settings，symbol必填且核原scope。GET返回BuySettingsView；POST /preview预览；POST确认。三个候选HTTP，复用CAPITAL的原确认、未知结果核查和刷新规则，预览不预占、不改账、不锁资源跨用户交互、不外部获取。
@@ -328,3 +330,15 @@ ManualLockPreviewRequest：symbol、targetLocked（明确目标true/false，不�
 ## 本批边界与开放责任
 
 PF-11～16实际完成未来B/容量配置、原logicalBuy建立及可靠关闭/迟到责任、share数量/归并、firstFill/VWAP/W及人工锁；PF-08～10继续为实际资金/预占唯一主定义，本稿不修改其正文。J02-5独立NAV/统计，J03完整双成本/费用与保护，J04 H专项，J05公开经济输入及实际集合当前性，J06真实接纳/发送，J09结束/清理，J10查询整合。保R01～R10、P01/P02 HUMAN_PASS、J01及J02已确认合同、原52NOTE/69场景/539验收、V/X/B/N/SEC、E05/F05、UX/PERF/SEAM及全部技术待验。真实PG唯一约束、原接纳/关闭/迟到原子性、真实来源终态/费用覆盖、精确资源计数、旧根安全保留、纵向真实Fill→Portfolio→Strategy→Trading及故障均NOT_EXECUTED。不得据本稿启用REAL或自动启动下一批。
+
+
+<a id="j09-a01-capacity"></a>
+
+## J09-1 定向增补｜A-01目标容量正整数
+
+**HUMAN_CONFIRMED / 方案A。** 原J02/J05/J06/J07/J08保留的targetCapacity=0取值核对事项经固定V3经济/Portfolio、V4 R01～R10及现存V2历史追溯，未取得明确0下限旧批准；Human本次明确选择REAL、SHADOW、BACKTEST三个用途统一正整数，最小1。下述确定原待核取值，不改原PF-11/12/13、PF-33/37、TR-06或正式Strategy控制及全部原验收的实质保护。原历史文字/编号照存；后续正式迁移准确消除已收口待核文字，P04落实实际创建/任务确认及合法调整时同口径。
+
+- CREATE、Backtest任务确认、Shadow CREATE及原PF-11合法未来配置修改：targetCapacity必为可精确表示的正整数（最小1），拒0、负、非整数、溢出/实际表示不支持；不截断、不把0改1或用UI默认值代本人确认。当前已有原历史值缺证/不兼容按真实原依据/原保护，保实际历史；不静默改写旧值或以本次新规则回写历史。实际位宽/资源上界待验，不另增产品固定最大容量。
+- count(A)<targetCapacity仍唯一新接纳条件，真实A去重logicalBuy原责任；允许当前占用0（不是目标0）、也允许真实占用大于目标；降低目标不强平、不撤单、不释放原责任、不重申请本笔容量。已可靠T-ACCEPT的原固定B、原请求、容量及预占继续按PF-12/37/N1/原本笔及实际全部保护，不因降低target单独撤销，也不放行无关失效。实际可信新事实与迟到责任照存。不得以occupied<=target物理约束拒真实事实。
+- 停止新增自动买入使用原R03/正式ST-23方向开关；实际关闭先于H则原关闭方向的已接纳未发请求失去新发送资格，可靠未用闭包后才释放，已越H责任保留，重新开启不复活。容量降低与方向关闭不是等价执行动作；不新增零容量/排空模式或停止买入的另一开关。Backtest原固定条件无运行中开关，不为构造无交易对照引入0；正常正容量仍可能真实零交易。
+- 原初始值、后续当前值、待START合法配置、SHADOW已START才准入调整与BT固定条件保持，A-01仅定值域。PF-11-T02中“0待核”以本决议实际预期收口；PF-11-T01/03～09、PF-12/13、PF-33-T06、PF-37-T17及TR实际容量/原本笔责任全部保持；联合新验收[TR-18-T08](../trading/LIFECYCLE.md#tr-18)、[PF-40-T07](LIFECYCLE.md#pf-40)。新CREATE主定义[PF-39/40](LIFECYCLE.md#pf-39)。本增补不重复计PF功能/原验收，全部NOT_EXECUTED。实际原参数验证/兼容/后续P04/正式迁移待证。
