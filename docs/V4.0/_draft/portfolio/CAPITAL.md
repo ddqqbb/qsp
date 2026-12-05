@@ -413,3 +413,50 @@ J06-1候选组PortfolioOrderAcceptanceApi一方法，原PF-10/12/13公式、原�
 ## 本批边界与开放责任
 
 PF-05～10已定义公共/运行资金、来源资格、BNB、资金调整及原占用并集合同；实际代码未执行，容量/份额见[POSITION](POSITION.md#pf-11)，NAV/风险见[RISK](RISK.md#pf-17)，H专项后续。J03费用及完整保护，J05经济公开输入，J09生命周期，J10查询组合。保R01～R10、J01及P01/P02已认可合同、52NOTE/69场景/539验收、V/X/B/N/SEC、E05/F05、UX/PERF/SEAM及全部技术待验。B-01～05、真实来源/实际资产归属、来源认领/占用并集、精度、共享竞争、PG原子性、旧责任安全保留及真实纵向验证均未执行。
+
+<a id="n3-public-basis"></a>
+
+## J08-3 附属合同｜N3公共账户一致经济截面及当前性
+
+> 经Human四文件授权增补；只补[AC-06/07](../account/RECONCILIATION.md#ac-06)真实跨owner接缝，原PF-05～10/38及85验收逐字保持。PF-05展示分页与PF-33/37实际动作经济接口不变。联合验收唯一编号在Account本批，不另造PF功能编号/重复用例。
+
+### 1. 实际公开入口
+
+| 方法 | 调用及性质 |
+| --- | --- |
+| readAccountReconciliationBasis(PublicReconciliationDemand) → PublicReconciliationBasis | PortfolioAccountReconciliationApi，Trading在同一实际只读RR事务内调用；P独立无Fill/确认内部复用实际读取。准确PUBLIC_ACCOUNT或实际scope/相关asset/责任，完整必要本地经济截面；无网络/解密/业务写/恢复，不将公共展示分页冒充一致全集。 |
+| verifyAccountReconciliationBasis(PublicReconciliationRecheck) → PublicReconciliationCheck | 同组，Trading原新RC短事务中在Account/T前序后、P实际资源位置取得必要P资源并核原准备截面/当前实际依赖；P独立路径沿原共同顺序内部复用。不反向补锁，不算全套P或NAV、不授许可。 |
+
+接口逻辑类型归Portfolio（可引用允许的Account公开稳定身份等），不导入Trading类型/私表，不给Strategy/模拟/浏览器通用核清调用。Trading映射本组输出为Account AC-06中立不可变证据。实际读取事务必须参加caller原事务，不另开事务、异步访问或用事务外缓存补页；实际PG传播及资源待验。
+
+| PublicReconciliationDemand | 必要范围 |
+| --- | --- |
+| identity / original | 准确REAL稳定账户/环境、PUBLIC_ACCOUNT或有证相关scope/symbol、原work/attempt/实际动作及对应原责任或真实归属确认操作；不存在活动run合法，不创建虚拟scope。 |
+| requiredParts / members | 实际公共asset及相关运行/来源/原根/原预占/遗留责任需求、T已有证原责任及A真实范围引用（仅需求/证据，不是P权威）、必要时间/原经济边界和完整性判据；未知集合显式，不由caller任意排除。 |
+| transactionContext | 实际受保护后端同库read-only RR上下文；核实际事务/调用、范围及资源预算，不信参数自报。 |
+
+| PublicReconciliationBasis | 必须实际内容 |
+| --- | --- |
+| identity / coverage | 准确账户及作用范围、实际完整成员集合/可靠等价完整性证明、实际本地截面/经济边界及可读依据、原公共/运行/来源/成员/影响头，缺证范围；非单一READY。 |
+| assetParts | P独立已应用实际原币量及必要真实经济分量（不是从A最新余额复制）；公共未分配、公共BNB、各运行实际所属及未解归属区分，同asset数量不重复累计；原真实来源/时点及分量状态。另列已存外部观察引用供对比，非经济目标。 |
+| ownership / funding | 实际来源根/认领/释放/剩余资格类别及修订，真实运行所属现金分类、必要份额实际Q及未反映负担，原初始基线/旧交接证据；未分配不等可授权，本金与资产余额不同。 |
+| reservations / liability | 原唯一reservation/准确原请求及资产分量、所属范围、已消费/未解除/可能余量、对应实际锁定证据及未证映射、独立未反映负担、原E05公共占用；不新建一份公共预占或BNB硬预占。实际外单/未知通过原已登记影响及T/A公开证据核，不把未见T记录当无外单。 |
+| applications / pending | 实际原根/准确source/fact/target/consumed依赖、known/final/applied分量、P原可靠应用/接收回执、实际前序及未清影响；必要NAV/容量/风险证据仅实际动作所需，不在本接口重算全历史。 |
+| dependency / availability | 原实际所需资源/成员/范围证明、准确各分量修订/原证据、已知/未知原因，实际必要可读内容/不可变引用。已证空与未知区分，不用最大revision或截断页面证明完整。 |
+
+读取从原DATABASE公共归属/运行资本、资金来源、唯一reservation、原application/flow及影响对象和实际需要的份额/容量/NAV依据批量固定；实际原T事实由T读取，P不反查。可使用真实等价聚合及同一不可变证据多引用；必须保实际值、原责任对应及可追溯实际消费。无活动运行仍取公共及全部必要遗留/外单影响；清理后未清安全信息继续可核，不能从冻结摘要还原当前投资成本。只影响旧历史成绩的缺证不强制补齐；当前公共/活动依赖仍保。与PF-05页面输出隔离：批量原键分批在同一读事务内，有界资源，若实际全集超本次时限/容量返回未证范围，不跨RR拼页，不长期持数据库视图。没有新增表、缓存平台、第二经济账或独立资金计算内核。
+
+### 2. 最终短核与独立P动作
+
+PublicReconciliationRecheck含实际固定PublicReconciliationBasis/完整成员及实际所需分量/原操作、预期公共/运行/来源/原应用及影响头、准确资源集合、真实同一RC事务及实际前序保护。PublicReconciliationCheck返回实际成员/依赖、CURRENT/STALE_INPUT/UNKNOWN/REJECTED及确切未证范围与实际保护内的证据，不是发送/资金许可。原PF-37仍用于既有动作经济依赖，不扩大到公共虚拟scope。
+
+1. 门外准备全部实际资源及必要比较值；最终REAL门→原操作→scope/control→Account→适用Trading→P公共/运行资本→末端资源。P在实际资源位置取P自身必要保护并以新RC核完整成员、原/当前精确修订、原接收/应用及影响范围、实际资源/归属；集合变化退出重取。不持P锁后取A/T，不在门内联网/分页/大计算；交易前后头的连续保护、实际成员插入/删除/清理可证性及资源上界待验。A/P/T结果仅同一受保护实际事务内有证；原可靠发布外层COMMIT后生效。
+2. 原PF-10一份预占及实际占用并集为唯一算法：O=L+R−I+D，I须同实际责任真实重合且D独立未反映。公共、运行是同一事实的不同投影；P提供原分量和可证映射，Account比较返回真实外部关系/差异，不接管P计算或写余额。不得从free重复扣locked、把原已反映Fee再扣、把历史成本/本金/盈利当第二资产、猜重合或把旧遗留固定额度当真实locked。例total2000/L500/R700/I300/D50→O950，上界1050；仍须独立来源资格。有证初次公共基线沿原PF-05/01，不以余额重复初始化，R10新周期受管base0、公共BNB独立。
+3. 对PF-09新资金操作、PF-04/03独立无Fill事实与经济及PF-17～19实际风险/NAV，门外读取Account AC-07真实适用结果及必要源证据，最终在A资源位置先核A当前性、P自有成员/资本/原根/影响及真实前锚在P资源位置核。独立P只用原AC-01/readReconciliationResult和P自有可靠影响/消费证明来核必要T相关分量；原TR-03/PF-02、TR-08真实可能责任、T-ACCEPT及关闭/交接的实际经济影响登记必须及时可靠覆盖。实际P所需事实若不能通过该映射证实，保UNKNOWN/限制相关新操作，不反向读T或把旧核清当许可。已发生有证独立事实仍应用，未证流前锚/非正及零规模依原规则，不强制新全账户对账才保存真实分量。原PF-33/37用于既有Strategy/T动作时复用准确A公开证据与P影响，Strategy不增加对A/T依赖。
+4. 原本笔唯一变化的实际例外仍由PF-10/PF-37证明，核准确已接纳原request/reservation、未消费足额及全部其他依赖；N3不得无条件加回B、重占容量或混入T-CLAIM自身保护变化。其他新费/流/占用/归属/能力变则按实际范围重核。旧ACK只清准确运输，P准确回执可证相应已应用分量，不能清未解/新修订。
+
+### 3. 无Fill归属修正实际参与
+
+AC-07的无Fill流修正目标owner为Portfolio；内部职责resolveExternalFlowAttribution复用原本人合法操作或真实唯一证据。门外准备真实原sourceFlowRef/观察、原差异及实际证据允许候选、真实原认领/未解责任及修订；不提供任意改账/指定来源类别或原授权。实际最终按原共同门→原操作→必要scope/control→Account lockComparisonForPublish(ATTRIBUTION)→P必要资源及末端原根核准确原候选/影响/归属/前序与P自有依赖，只有允许方向真实证明足够才调用AC-07 resolveAttribution并可靠提交Account证据/原待交/影响；不跨用户持锁、不跨owner私表、不要求T参与无Fill流协调。该确认不直接写P余额/本金。随后PF-04按原ObservationRef/sourceRevision及可靠解释证据直接消费准确目标（原始流数量/hash相同不表示新的归属解释无实际影响），经PF-03/25原流根差额、原消费/实际未解分量及原回执，释放原锁后AC-01 ACK。旧原流不新立根，不凭确认造历史授权/成本、重置H/NAV；资金新授权仍PF-09/J09原操作。P实际必要T相关信息未证则保原限制，不能让用户选择覆盖。原直接事实及经济故障/未知按各owner原键核，原操作可重读不重做。
+
+本附属合同不改变原公开PortfolioDecisionInput五方法、原T-ACCEPT/原经济接口或PF-05～10/38实际业务；联合验收见[AC-06](../account/RECONCILIATION.md#ac-06)/[AC-07](../account/RECONCILIATION.md#ac-07)，真实D类事务/集合/锁序/故障与B/N/E05全部待验。

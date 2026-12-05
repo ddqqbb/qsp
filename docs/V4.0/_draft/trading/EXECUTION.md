@@ -1113,3 +1113,44 @@ J06-1已完成TR-05及[PF-38](../portfolio/CAPITAL.md#pf-38)，2功能38项验�
 J06-PRE-N01～08、J06-1～5及J06整体和各批N01～03均已获Human认可，J07前置PASS_WITH_NOTES、J07-PRE-N01～08及四批路线已获Human认可；全部技术待验保留。J07-1静态自检PASS_WITH_NOTES、J07-1-N01～03待Human认可，非独立审核。未执行Java/PG/真实账户/订单/故障/性能/模拟测试。全部R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景、J01～J05、UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05及原技术待验保持。无新增A/B事项、R11或表；不自动启动J07-2、Codex、正式迁移、P04、代码或真实账户操作。
 
 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [返回功能目录](#functions)
+
+<a id="n3-local-orchestration"></a>
+
+## J08-3 附属合同｜N3跨owner本地截面及可靠发布编排
+
+> 经Human四文件授权定向增补；原TR-05～13及224验收、N1/原请求及取消/关闭合同保持。本节实际内部职责不新增TR功能编号、Trading公开Java组或HTTP。Account AC-06/07及Portfolio公共投影见[主合同](../account/RECONCILIATION.md#ac-06)、[公共经济](../portfolio/CAPITAL.md#n3-public-basis)。TR-12/J06-5-N02旧文中的获取未编制是历史停点，实际AC-05已编制同组requestAcquisition/readAcquisition；原真实工程未关闭。
+
+### 1. 实际入口和范围
+
+内部 reconcileAccountWork / readLocalReconciliationCut / publishAccountComparison（职责名）承接固定V3 N3。Trading是跨owner编排者，Account唯一真实核清权威，P唯一经济权威；不创建额外协调模块/核对调度器。触发为原AC-05合法work的必要比较、实际原责任查核、日常/首次/本人合法核对/重连/恢复，原Account内部产生work可用AC-06 readComparisonWork只读发现；不等Trading先发新demand才有工作。必要新增外部读取先依TR-12已有事实与原回执，证据不足才原requestAcquisition；不持T/P私锁调用请求/同步等待网络。Account不回调T；复用原共享有界后端、按稳定work键公平发现，不新增每订单/遗留单线程或专属轮询。普通GET/HEAD/SSE、结果查询无任何执行/取网/修复/恢复副作用。仅准确REAL稳定账户/环境，PUBLIC_ACCOUNT无活动运行亦合法；模拟真实Account/门/凭据/Claim/Permit/H为0。
+
+### 2. 一致本地截面实际组织
+
+| TradingLocalPart | 必须固定 |
+| --- | --- |
+| identity / coverage | 准确原账户/环境、实际公共及相关scope/symbol/asset/原责任范围、原真实成员及完整性证明、事实/影响/原结果头；未知集合显式。 |
+| requests / claims | 所有相关原intent/request、固定clientOrderId、Claim及原调用/实际可能H、真实未交接/未受理/已受理知识及原回执；无orderId未知发送也保，不只按活动运行/近期创建时间取。 |
+| orders / fills / fees / cancels | 原复合orderId与原关联、已证状态/实际数量/余量/真实逐费项及必要覆盖、所有相关未决取消与准确原目标、外单/原外部锁定证据、原事实版本、已证与未证字段。已证终态不等经济已清，疑似QSP未知请求不改标外部。 |
+| delivery / closure / legacy | 原T-MERGE/直接输入/未存影响、原经济待交及可靠消费回执、真实未清责任/旧路径封闭、E05原遗留身份/必要安全留存及同一原预占关联。保清理后仍需的实际责任，非订单差异不造遗留单，不用已结束摘要当当前事实。 |
+| dependency | 全部实际所需成员/原根/证据范围及准确原事实/影响头、原准备边界和实际非DB在途/未存限制的可证栅栏；缺证/未知不当空。 |
+
+1. 通过AccountReconciliationApi.readComparisonWork或原已登记work确定实际合法范围，先beginComparisonAttempt可靠消耗原work/slice次数；同键重读非重领，不额外新开slice/重置预算。原真实外部读取/覆盖沿AC-05；比较不联网。必要新取证/变化导致旧attempt不能继续，保真实失败原因和已耗。
+2. 组织同一个真实read-only REPEATABLE READ事务（隔离级别在首查询前定，实际同库同事务传播，非各owner独立事务）：自身批量读取TradingLocalPart，经PortfolioAccountReconciliationApi.readAccountReconciliationBasis读取实际P公共截面，经AccountReconciliationApi.readComparisonBasis固定实际A已存来源/头/影响/覆盖及原工作；三个实际内容及原消费回执/完整成员/必要资源证据固定，不能以事务外缓存替换。Account公开类型仅其自己的中立DTO；T将T/P实际内容/修订转换为A LocalReconciliationCut，保实际原引用，不传私有实体或自报true。资源集合按原动作/共享资产实际依赖确定，完整性包括零成员、无活动运行及必要遗留/未知；一个局部分页/最大revision不证明全集。
+3. 本地批量读使用原稳定索引/实际键集及原有界资源，候选100责任键/128对象键分批仅事务内遍历，不作业务最大量。实际时限/资源不足保范围未证，结束读事务，不能跨用户、网络等待或跨多个RR拼页，不在共同短门长持读。固定内容或可靠不可变引用及实际完整性证据后关闭读取事务。实际非DB未存响应/在途责任等必须通过原真实保护/栅栏可证，数据库快照不能抹掉未存风险。
+4. 调Account evaluateComparison在锁外纯计算并返回PreparedComparison；真实边界/差异/可选归属主定义归A，T/P各自权威不变。仅准确原请求/取消及真实相关责任可核，不能把比较结果当未受理证明或P释放命令。已可靠事实补证仍原T-MERGE/PF-03/04，N3编排不代替原接收。
+
+### 3. 最终可靠发布及动作复核
+
+门外固定原attempt及实际PreparedComparison、完整必要依赖及资源集合；新READ COMMITTED外层短事务先REAL_WRITE_INTERLOCK→原操作排他→scope/control→Account lockComparisonForPublish(COMPARISON)取得并保持实际A资源及原结果/工作保护→T实际原请求/事实资源→P verifyAccountReconciliationBasis及其实际公共/运行资本→必要末端资源。新成员、头变、原时间/覆盖/边界/影响缺证或集合改变即退出；不能持后序锁再取得A或在门内重跑RR/分页/联网/大计算。核真实当前性和原共同门连续性，明确所有有关写者及成员变化的保护。固定T自己的实际核准分量及P公开核准结果，转A拥有的实际证据类型（实际同一事务/调用及原保护上下文，非浏览器可伪造布尔），调用A publishComparison，不再次倒取前序资源；同一外层可靠提交原结论/差异/影响/原attempt计量及回执后才返回成功。仅自己结果修订推进的真实后继须保实际关联，不能掩盖新影响。失败退出释放资源，按AC-07 FAILURE_ONLY原尝试短提交保实际原因/未完/消耗，不让旧失败覆盖更新核清；两次耗尽保原work续接。COMMIT未知按原排他、新RC和旧迟到路径封闭核完整结果，不重领旧attempt/新发撤。
+
+T-ACCEPT/H及实际原取消仍按原TR-05～11各自原前提，从AC-03 readExecutionBasis、AC-07 readReconciliationResult/AC-01 readImpact读取适用N3分量及真实期限，最终在A资源位置核A侧，在T/P资源位置核实际自身及P所需依赖（现有PF-37及本批P真实公共投影的实际头证据）。N3是实际动作必要证据之一，不能用旧RECONCILED、原全账户比较标签或一次余额相等绕原许可。只本笔预占例外PF-10/37仍核真实同原映射/未消费足额/唯一变化；Claim自己的实际影响后继独立按TR-08核，不混为ownReservationIncluded。相关T事实/原责任变化及直接未存输入必须按原TR-03/T-RECEIPT、T-ACCEPT、T-CLAIM、原关闭/后续E05交接和PF-02/PF-38保证P经济实际影响及时且同事务可靠覆盖；无关T-only防重不机械影响P，但若实际P依赖无法证明充分映射则相关P动作受限。实际保护不能可靠保存时停依赖新增动作。P独立动作只走A/P，不允许反向T查询。实际H仍原唯一出口、最终时间/权限/实际传输保护；本编排不产生或恢复Claim/Permit/H。
+
+### 4. 订单及费用归属修正实际接缝
+
+内部 resolveExecutionAttribution 只处理真实订单/Fill/fee及疑似原QSP责任，依AC-07准确唯一证据或原本人合法候选确认。门外固定原观察/实际直接输入、原请求/订单/Fill/费用稳定根、原来源/事实/已应用分量及候选/修订、实际影响及所需资源；准确新RC原共同门→原操作→scope/control→A lockComparisonForPublish(ATTRIBUTION)→T→P→原末端资源短核全部必要当前证据与原选择。本人不能任填归属成本/强制释放；未知QSP原关联未证不改标外部，候选变化重预览/待核。调用A resolveAttribution：
+
+- 对已有Account原观察：可靠保存同原ObservationRef有证解释后继、原固定目标待交及影响；后续经原AC-01读取准确sourceRevision、TR-03/T-MERGE原事实/修订及P自有影响登记、TR-04/PF-03经济应用及ACK，保持原事实身份和原物理证据不变；解释修订虽可能与原始数量/hash相同，仍须核有证后继关联、原消费范围及实际影响，不按纯运输重复忽略。非真实经济变化不造第二根。
+- 对直接T原事实且无A观察：原Account解释与原TR-03/T-RECEIPT现有归并入口在本次外层事务可靠保存准确原实际证据/后继关联、原事实/经济待交/头及PF-02原P影响；不得伪造A观察/ACK，A确认若T归并/登记失败整体不提交。预先固定并锁核实际集合；原TR-03参加同一实际事务，不另开事务、不跨外层提交返回可靠成功；只有同事务确证接纳才能结束该准确归属选择未决原因，真实经济/责任待交仍由T/P原可靠保护，不能留下依赖虚构A ACK的第二待交。若实际原归并不能可靠承接该证据则保原限制/报告技术缺口，不新增任意写表或第二经济入口。
+- 无Fill来源仍由P直接消费A，不经T修正中转；任何实际消费按原根/真实后继及已应用分量差额，未知原确认/归并/应用/ACK分别查原键，不把运输/证据确认当经济结束。
+
+结束冻结摘要不改，E05原遗留人工处理完成/可靠解除/删除的实际操作仍J09，不由本比较自动完成、不增旧周期真实出口。原J04阶段、固定S/H01/H02、原保护及真实迟到经济责任保持。本节验收并入[AC-06/07](../account/RECONCILIATION.md#ac-06)，实际事务传播/成员/共同门/时效、真实端点和故障全部NOT_EXECUTED。
