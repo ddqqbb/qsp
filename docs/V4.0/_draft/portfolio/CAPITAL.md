@@ -460,3 +460,30 @@ PublicReconciliationRecheck含实际固定PublicReconciliationBasis/完整成员
 AC-07的无Fill流修正目标owner为Portfolio；内部职责resolveExternalFlowAttribution复用原本人合法操作或真实唯一证据。门外准备真实原sourceFlowRef/观察、原差异及实际证据允许候选、真实原认领/未解责任及修订；不提供任意改账/指定来源类别或原授权。实际最终按原共同门→原操作→必要scope/control→Account lockComparisonForPublish(ATTRIBUTION)→P必要资源及末端原根核准确原候选/影响/归属/前序与P自有依赖，只有允许方向真实证明足够才调用AC-07 resolveAttribution并可靠提交Account证据/原待交/影响；不跨用户持锁、不跨owner私表、不要求T参与无Fill流协调。该确认不直接写P余额/本金。随后PF-04按原ObservationRef/sourceRevision及可靠解释证据直接消费准确目标（原始流数量/hash相同不表示新的归属解释无实际影响），经PF-03/25原流根差额、原消费/实际未解分量及原回执，释放原锁后AC-01 ACK。旧原流不新立根，不凭确认造历史授权/成本、重置H/NAV；资金新授权仍PF-09/J09原操作。P实际必要T相关信息未证则保原限制，不能让用户选择覆盖。原直接事实及经济故障/未知按各owner原键核，原操作可重读不重做。
 
 本附属合同不改变原公开PortfolioDecisionInput五方法、原T-ACCEPT/原经济接口或PF-05～10/38实际业务；联合验收见[AC-06](../account/RECONCILIATION.md#ac-06)/[AC-07](../account/RECONCILIATION.md#ac-07)，真实D类事务/集合/锁序/故障与B/N/E05全部待验。
+
+
+<a id="mixing-recovery-participation"></a>
+
+## J08-5 附属合同｜原恢复流程的最小Portfolio事务参与
+
+> Human已确认J08-5 A-01方案A和四文件白名单；原PF-05～10/38完整正文、85验收及J08-3附属截面保持。此处是[AC-10](../account/RECONCILIATION.md#ac-10)和[ST-21/22临时专项](../strategy/CONTROL-RECOVERY.md#st-21-22-mixing-recovery)唯一P侧写入接缝，不新增PF功能号/HTTP、第二恢复权威或PortfolioDecisionInput第六方法。P仍仅依赖Account/Market；不导入S/T类型、不读S/T私表。
+
+### 1. 实际公开入口及逻辑类型
+
+| PortfolioControlRecoveryApi（候选Java） | 实际调用/返回 |
+| --- | --- |
+| readMixingRecoveryBasis(MixingRecoveryDemand) → MixingRecoveryBasis | Strategy原ST-21/22门外读取准确运行的实际已存混用原因/范围、停止及N3当前性、P原经济/影响/消费及可证T责任映射，返回P自有不可变事实及真实缺证；无联网/解密/业务写/预占/恢复。普通状态读可复用原投影但不触发确认。 |
+| participateMixingRecovery(MixingRecoveryParticipation) → MixingRecoveryParticipationResult | 仅Strategy实际本人ST-22外层同一新RC，在已持REAL门、原操作、scope/control保护后、尚未取得P私锁前调用；内部先A lockMixingRelease、再P实际必要资源锁核、最后A releaseMixing（使用原已持A前序保护，不再取得新A资源）。同一外层事务可靠提交后才生效；非通用写服务。 |
+
+| P自有逻辑类型 | 必须语义 |
+| --- | --- |
+| MixingRecoveryDemand/Basis | 准确REAL scope/symbol及稳定账户/environment真实映射；实际原因集合/代次/修订、受影响范围/成员及公共共享影响、停止依据及当前核清、P实际资产/原经济/来源及唯一占用/责任、原应用/影响/消费、必要T事实完整性与原证据映射、A/P实际头/时效/原引用、实际可解除候选及真实缺证。不得将候选当许可，不把Account私有类型或DTO向Strategy暴露。 |
+| MixingRecoveryParticipation | 原实际scope/operationId/固定本人确认内容引用与实际原控制核验依据（原预览/本人会话授权及预期代次、实际普通恢复独立效果、适用其他保护）、原P固定basis及原因集合/代次/修订、精确实际必要资源集合、当前实际事务上下文；不能由前端伪造已锁/确认true，非任意资金命令。 |
+| MixingRecoveryParticipationResult | 同一事务实际A解除分量回执及前后影响修订、准确解除/保持原因、P已核的实际证据/范围及失败原因；SUCCESS/STALE_INPUT/UNKNOWN/REJECTED/CONFLICT等原语义，内部成功暂定至外层COMMIT及头发布可靠。不是新授权、不是P额外恢复账。 |
+
+### 2. 同一事务实际参加及依赖证明
+
+1. 门外用AC-07 readReconciliationResult、AC-01 readImpact及P自身事实，固定实际原因、公共/运行范围、原相关真实资产/锁定/订单/费/无Fill流、实际根及消费、原经济/风险与必要当前性；实际N3仍需外部完整边界与真实时效。依据只读现存；如需新获取，由原AC-05明确合法操作/后台另行进行，预览不启动它。不从展示分页/无pending/旧摘要猜全成员。
+2. Strategy实际本人原ST-22已核原操作、准确scope/control与预期确认，按共同资源全序调用participateMixingRecovery；P通过A先锁核相应真实原因/停止/当前性/完整成员/原影响及实际适用原操作，再在P资源位置核实际公共/运行集合、资本/容量/风险等该解除所需分量、原事实/消费及可靠影响。P独立只用A公开证据与P自有真实投影；必要T部分必须通过已有TR-03/PF-02同事务登记、T-ACCEPT及原可能责任/关闭交接的实际影响/消费及原可核截面证明覆盖，原T所有可能相关变化必须实际受共同门保护且及时反映。不能证明相关T成员/头、未存可能责任及当前性时返回UNKNOWN，不反向查询或代造T证据。P核不到实际完整集合退出重取，预览实质变化交S重新确认，不在短门取网络/文件/做长算。
+3. 四项原前提独立核：Account实际停止证据、相关A/T/P核清及可靠经济闭包、Strategy原合法用户模式/必要保护及实际本人确认。P只核自身事实及A/T可证依赖，S仍是控制权威。根据原已核实际S确认和本事务P证据调用A releaseMixing，A仅使用已取得的前序保护写原因解除/影响与原分量回执；发现需补A资源必须退出，不持P锁逆序补取。P不直接改A私表，不为此生成经济应用/新授权/预占或独立回执账。外层原ST-22控制效果（如独立明确确认且实际合法）和原操作回执、A准确解除及影响全成或全败。提交/发布未知按原S operation及同事务A分量查证，保实际新买限制，旧执行路径可靠封闭前不判未生效、不换键。
+4. 原PF-33/37通过已有readImpact及P自有影响/消费依赖表达实际混用原因/准确运行解除的可知性与当前性，不改其五个签名、纯核查性质或新建第六方法。受影响新买必须同时满足AC-10实际原因未限制、本次真实经济及其他全部原许可；当前性CURRENT不等正向允许。A原因/解除修订与后续实质新证据按原影响头即时失效，直接T输入通过原PF-02影响及实际N3合取，不以旧N3/旧已解除回执放行。独立有证退出、合法经济及原责任仍按自身合同；客观禁写发撤0。本附属验收唯一编号在AC-10-T25～36，实际事务传播/PG、跨owner原影响覆盖、真实故障和性能保持NOT_EXECUTED。
