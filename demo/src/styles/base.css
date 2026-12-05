@@ -8,3 +8,21 @@
 @media(max-width:700px){.workspace{padding:7px 8px 7px 2px;grid-template-columns:58px minmax(0,1fr);gap:6px;height:100dvh}.rail{gap:14px;padding-top:12px}.rail nav{gap:4px}.rail-logo{font-size:27px}.nav-item{gap:3px;padding:4px 0}.nav-icon{width:34px;height:34px;border-radius:11px}.nav-icon svg{width:19px;height:19px}.nav-label{font-size:9px;letter-spacing:0}.nav-item.active:after{top:15px;width:2px;height:12px}.rail-link{font-size:9px}.glass{border-radius:18px}.glass:before{inset:2px;border-radius:16px}.topbar{height:auto;min-height:52px;padding:10px 14px;flex-wrap:wrap;gap:4px}.wordmark{font-size:15px;gap:9px}.wordmark span{font-size:10px;padding-left:9px}.top-actions{gap:6px}.clock{display:none}.statusbar{padding:0 12px;height:38px;font-size:9px}.statusbar .footer-mid{display:none}main{padding:16px 14px}.page-heading h1{font-size:25px}.metrics{gap:10px;padding:13px 0}.metric-value{font-size:22px}.metric-note{font-size:10px}.formgrid,.rule-grid{grid-template-columns:1fr}.tabs{gap:13px}.btn{padding:7px 9px;font-size:11px}.mkt-plot{min-height:150px}.mkt-quote>strong{font-size:36px}.mkt-source{font-size:10px}.overview button{font-size:10px;padding:0 6px}.overview button small{font-size:9px}.mkt-ohlc{font-size:9px}.mkt-toolbar{gap:6px}.mkt-legend{font-size:9px;gap:7px}.chartbox{overflow:auto}.data-table{min-width:590px}.section-title h2{font-size:14px}.hero-account .big{font-size:39px}.info-strip{gap:10px;padding:10px}.modalbody,.modalhead{padding-left:15px;padding-right:15px}dialog{max-height:90vh}.tree.child{margin-left:6px}.tree-fields{grid-template-columns:1fr 1fr}.panel{padding:12px}.console{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+/* UX01-B: common modal layout only. Keep G05 optical material untouched. */
+#modal[open]{max-height:min(88vh,calc(100dvh - 24px));overflow:hidden;}
+#modal.compact-confirm{width:min(500px,94vw);}
+#modal>.modalhead{flex:none;min-width:0;}
+#modal>.modalhead h2{min-width:0;overflow-wrap:anywhere;}
+#modal>.modalhead .btn{flex:none;}
+#modal>.modalbody{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px;}
+#modal>.modalfoot{flex:none;flex-wrap:wrap;gap:9px;padding:13px 23px 17px;border-top:1px solid var(--line);}
+#modal>.modalfoot .btn{flex:none;}
+#modal>.dialog-feedback{flex:none;max-height:24vh;overflow:auto;margin:0;padding:9px 23px 10px;border-top:1px solid rgba(238,155,158,.18);overflow-wrap:anywhere;background:rgba(238,155,158,.035);}
+#modal>.dialog-feedback[hidden]{display:none;}
+@media(max-width:700px){#modal>.modalfoot{padding:10px 15px 13px;gap:7px}#modal>.dialog-feedback{padding:8px 15px}#modal>.modalfoot .hint{flex:1 0 100%}#modal>.modalhead{padding-top:13px;padding-bottom:13px}}
+
+/* UX01-C: quiet update notice, separate from error feedback; preserve the shared dialog layout. */
+#modal>.dialog-sync{flex:none;padding:7px 23px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere;}
+#modal>.dialog-sync[hidden]{display:none;}
+@media(max-width:700px){#modal>.dialog-sync{padding:6px 15px;} .statusbar #saveStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}

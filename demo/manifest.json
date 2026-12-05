@@ -16,7 +16,8 @@
     "src/styles/theme-g05.css",
     "src/styles/market.css",
     "src/styles/strategy.css",
-    "src/styles/run-seam.css"
+    "src/styles/run-seam.css",
+    "src/styles/scenarios.css"
   ],
   "javascript": [
     "src/core/prelude.js",
@@ -40,8 +41,13 @@
     "src/core/forms.js",
     "src/modules/strategy/legacy-editor.js",
     "src/core/shell.js",
+    "mock/fixtures/v4-start.js",
+    "mock/generators/trade-history.js",
+    "mock/fixtures/rich-trading.js",
+    "mock/scenarios/catalog.js",
     "src/core/state.js",
     "src/modules/market/layout.js",
+    "src/core/scenario-ui.js",
     "src/core/runtime.js",
     "src/modules/strategy/host-bridge.js",
     "src/modules/shared-run/details.js",

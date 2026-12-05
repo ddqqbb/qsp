@@ -31,10 +31,22 @@ python check.py --browser
 python check.py --browser --windows --report ../check-result.json
 ```
 
-`--browser` 对实际 HTML 内容加载进行导航、渲染、图表鼠标、策略和应用等代表性 UI 检查；不等于真实 HTTP / file:// 打开或独立窗口测试。
+`--browser` 分段运行 core、ux01a、ux01b、ux01c 、UX02-A lifecycle / storage 及 UX02-B rich scenario，检查实际 HTML 内容加载、导航、渲染、图表鼠标、策略应用、情景选择及生命周期。新增情景检查采用隔离存储桩、窗口参数桩及合成事件，不等于真实 HTTP / file:// 打开、独立窗口或刷新持久化测试。
+
+各阶段也可单独运行（可选 `--report ../report.json`）：
+
+```sh
+python tests/browser-regression.py --suite core
+python tests/browser-regression.py --suite ux01a
+python tests/browser-regression.py --suite ux01b
+python tests/browser-regression.py --suite ux01c
+python tests/scenario-regression.py --suite lifecycle
+python tests/scenario-regression.py --suite storage
+python tests/rich-regression.py
+```
 `--windows` 在临时 127.0.0.1 静态服务及全新浏览器上下文中测试真实导航、弹窗、保存、原生 storage 事件、刷新和交易对隔离；不用实际用户的浏览器数据。若运行环境禁止导航，则标记 BLOCKED。没有绕过浏览器策略，不把未执行的检查视为通过。
 
-统一入口 `check.py` 只读当前产品输出，负向构建用临时副本，报告指定到 demo/ 外。退出码：0 表示已请求检查通过（未请求浏览器项显式 NOT_EXECUTED，汇总 PASS_WITH_NOTES）；1 表示实际失败或未能运行请求的检查；2 表示已识别的 HTTP 环境阻塞且没有其他失败。SRC05 的 16 项构建、19 项模型、25 项 Chromium 内容检查通过；HTTP 窗口项被管理员策略阻断，0 项执行通过。仍需在允许独立导航的环境中验证真实窗口与存储；所有正式工程、经济、执行及未覆盖异常分支保持待验。
+统一入口 `check.py` 只读当前产品输出，负向构建用临时副本，报告指定到 demo/ 外。退出码：0 表示已请求检查通过（未请求浏览器项显式 NOT_EXECUTED，汇总 PASS_WITH_NOTES）；1 表示实际失败或未能运行请求的检查；2 表示已识别的 HTTP 环境阻塞且没有其他失败。UX02-B 已认可候选正常构建模式的 15 项构建、40 项模型/语法、197 项 Chromium 内容及操作检查分组通过（含原 165 项及新增丰富交易 32 项）；HTTP 窗口项被管理员策略阻断，0 项执行通过。原无损迁移额外的历史基线检查仅适用于原字节不变的 SRC06，不强制用于新 UI。仍需在允许独立导航的环境中验证真实窗口与存储；所有正式工程、经济、执行及未覆盖异常分支保持待验。
 
 ## 构建保护边界
 

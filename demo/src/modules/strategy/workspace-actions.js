@@ -2,7 +2,7 @@ let sourceSeq=200,deleteBasis=null;
 function refreshLibraryResults(){const node=$('#strategyResults');if(node)node.innerHTML=strategyTable(pair);const clear=$('.clear-search');if(clear)clear.hidden=!view.strategyQuery;}
 document.addEventListener('input',e=>{if(view.page!=='strategy'||!p())return;bind();let el=e.target;if(el.id==='strategySearch'){view.strategyQuery=el.value;view.strategyPage=0;refreshLibraryResults();return;}if(el.id==='snapName'){view.snapName=el.value;view.snapPage=0;refreshSnapshotResults();return;}if(el.id==='snapPurpose'){view.snapPurpose=el.value;view.snapRun='';view.snapPage=0;draw(false);return;}if(el.id==='snapRun'){view.snapRun=el.value;view.snapPage=0;refreshSnapshotResults();return;}if(view.editor&&el.dataset.bind){try{changeEditor(el.dataset.bind,el.value);if(el.tagName==='SELECT')draw(true);else{if($('#editorError'))$('#editorError').textContent='';el.removeAttribute('aria-invalid');el.closest('.ed-field')?.classList.remove('invalid');updateEditorWeights();}}catch(err){showEditorError(err);}}});
 function strategyAction(act,id){switch(act){
- case 'tab':if(view.editor&&!confirm('放弃未保存编辑？'))return true;view.tab=id;resetSnapshotFilters(view);view.editor=null;draw(false);return true;
+ case 'tab':discardEditor(()=>{view.tab=id;resetSnapshotFilters(view);view.editor=null;draw(false)});return true;
  case 'strategyPage':view.strategyPage=Math.max(0,Number(id)||0);refreshLibraryResults();return true;
  case 'clearSearch':view.strategyQuery='';view.strategyPage=0;if($('#strategySearch')){$('#strategySearch').value='';refreshLibraryResults();$('#strategySearch').focus();}return true;
  case 'newStrategy':editStart();return true;
@@ -33,7 +33,7 @@ function strategyAction(act,id){switch(act){
  case 'profitMode':{let c=view.editor.config,t=c.takeProfit;if(t.mode!==id){c.takeProfit=id==='FIXED'?{mode:id,unit:t.unit,target:''}:{mode:id,unit:t.unit,activation:'',floor:'',drawdown:{kind:'RATE',value:''}};view.editor.error=null;draw(true);}return true;}
  case 'stopClear':need(!view.editor.config.stopLoss.enabled,'先关闭止损');view.editor.config.stopLoss={enabled:false};view.editor.error=null;draw(true);return true;
  case 'saveEditor':case 'confirmRecompile':try{saveEditor(act==='confirmRecompile')}catch(e){if(modal.open)modal.close();showEditorError(e);}return true;
- case 'exitEditor':if(confirm('放弃未保存编辑？')){view.editor=null;draw(false)}return true;
+ case 'exitEditor':discardEditor(()=>{view.editor=null;draw(false)});return true;
  default:return false;
  }}
 

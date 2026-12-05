@@ -1,0 +1,8 @@
+/* UX02-A: only the scenario entry and selector; no global material or component changes. */
+.statusbar .scenario-entry{display:inline-flex;align-items:center;gap:5px;color:var(--muted);padding:4px 0;white-space:nowrap;flex:none;}
+.statusbar .scenario-entry:hover{color:var(--ink)}.scenario-dot{width:6px;height:6px;border:1px solid currentColor;border-radius:50%;opacity:.7}.scenario-dot.active{background:#c8cbd2;color:#e1e3e7;opacity:1}
+.scenario-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0;}.scenario-card{border:1px solid var(--line);border-radius:15px;padding:17px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#ffffff03}.scenario-card.current{border-color:#e1e3e64a;background:#ffffff06}.scenario-card-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:space-between}.scenario-card-top b{font-size:16px;letter-spacing:-.025em}.scenario-state,.scenario-current{font-size:11px;color:var(--muted)}.scenario-card p{font-size:12px;line-height:1.8;color:var(--ink)}.scenario-card small{line-height:1.7}.scenario-card .actions{margin-top:auto;justify-content:flex-end}.scenario-current{padding:6px 0;}.scenario-entry:focus-visible{outline-offset:3px}
+@media(max-width:700px){.scenario-cards{grid-template-columns:1fr;gap:8px;margin:10px 0}.scenario-card{padding:12px;gap:6px}.scenario-card-top b{font-size:14px}.statusbar .scenario-entry{font-size:9px;gap:4px}.statusbar .boundary-entry{gap:4px}.statusbar #saveStatus:not([hidden]){font-size:9px}}
+
+/* UX02-B: third card fits the existing selector without changing material. */
+@media(min-width:701px){.scenario-cards>.scenario-card:nth-child(3):last-child{grid-column:1 / -1}}

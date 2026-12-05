@@ -99,6 +99,22 @@ try:
         eth=eth_popup.value
         eth.locator('#candles').wait_for(timeout=5000)
         check('Independent ETH window, no cross-symbol strategy insertion',eth.evaluate("view.sym==='ETH'&&!state.pairs.ETH.strategies.some(s=>s.name==='QSP 窗口隔离回归')") and btc.evaluate("view.sym==='BTC'"))
+        # UX02-A: new isolated scenario in the same origin. Original windows keep default scope.
+        default_key=home.evaluate('KEY');default_raw=home.evaluate('localStorage.getItem(KEY)')
+        home.locator('.scenario-entry').click();home.locator('dialog [data-action="scenarioChoose"][data-id="v4-start"]').click();home.locator('#confirmDialogYes').click()
+        home.wait_for_function("scenarioId==='v4-start'&&stored")
+        check('Native switch changes scenario URL while old windows retain default key',home.evaluate("new URLSearchParams(location.search).get('scenario')==='v4-start'") and btc.evaluate('KEY')==default_key and eth.evaluate('KEY')==default_key)
+        with home.expect_popup(timeout=5000) as v4_popup:
+            home.locator('[data-action="openPair"][data-id="BTC"]').first.click()
+        v4=v4_popup.value;v4.locator('#candles').wait_for(timeout=5000)
+        check('Native V4 BTC popup is separate from default BTC window',v4 is not btc and v4.evaluate("scenarioId==='v4-start'&&view.sym==='BTC'&&KEY!==DEFAULT_STORAGE_KEY&&state.demoScenario==='v4-start'"))
+        v4.locator('.nav-item[data-id="strategy"]').click();v4.locator('[data-action="newStrategy"]').click();v4.locator('[data-bind="name"]').fill('V4 窗口回归策略');v4.locator('[data-action="saveEditor"]').click();v4.locator('#strategyResults').wait_for(timeout=5000)
+        home.wait_for_function("state.pairs.BTC.strategies.some(s=>s.name==='V4 窗口回归策略')")
+        check('Native same-scenario storage synchronization with default isolation',home.evaluate('localStorage.getItem(DEFAULT_STORAGE_KEY)')==default_raw and btc.evaluate("!state.pairs.BTC.strategies.some(s=>s.name==='V4 窗口回归策略')"))
+        v4.reload(wait_until='load',timeout=6000);v4.locator('#candles').wait_for(timeout=5000)
+        check('Native reload restores explicit V4 scenario and its saved progress',v4.evaluate("scenarioId==='v4-start'&&state.pairs.BTC.strategies.some(s=>s.name==='V4 窗口回归策略')"))
+        v4_raw=v4.evaluate('localStorage.getItem(KEY)');home.locator('.scenario-entry').click();home.locator('dialog [data-action="scenarioChoose"][data-id="default"]').click();home.locator('#confirmDialogYes').click()
+        check('Native switch back restores default without rewriting V4',home.evaluate("scenarioId==='default'&&JSON.stringify(state)===localStorage.getItem(KEY)") and home.evaluate('localStorage.getItem(KEY)')==default_raw and v4.evaluate('localStorage.getItem(KEY)')==v4_raw)
         check('No script errors or external HTTP requests',not errors and not external)
         context.close();browser.close()
 finally:

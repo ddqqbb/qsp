@@ -1,5 +1,6 @@
 function exactKey(id){if(id.startsWith('[')){exactSnapshot(pair,id);return id;}const k=runPurpose(),r=pair[k];need(r,'缺少原运行身份');const x=runSnapshot(pair,k,r,id);need(x,'原快照不可取');return snapshotKey(pair,x);}
 function cancelDraft(){deleteBasis=null;applyDraft=applyBasis=controlBasis=null;}
+function resetScenarioScope(){cancelDraft();initBasis=btBasis=null;sourceSeq=200;runSeq=300;bind();}
 const stratActions=new Set(['strategyPage','clearSearch','newStrategy','editStrategy','copyStrategy','sourceUse','compatibility','libraryHelp','snapshotFilter','snapshotDetail','snapshotUse','snapHelp','clearSnapFilters','clearSnapSource','clearSnapName','snapPage','deleteStrategy','confirmDelete','compareStrategy','editorSection','edExpand','edToggle','treeAddLeaf','treeAddGroup','treeRemove','oppAdd','oppRemove','profitMode','stopClear','saveEditor','confirmRecompile','exitEditor','copySnapshot']);
 function route(act,id){
  if(act==='close'){modal.close();cancelDraft();return true;}
@@ -27,6 +28,6 @@ function route(act,id){
  persist();return ok;
  }catch(e){if(!tx.committed&&JSON.stringify(state)!==tx.before){state=backup;bind();}throw e;}finally{tx=null;}
 }
-return {renderStrategy:(p0,v)=>{pair=p0;return renderStrategy(p0,v)},route,cancelDraft,safeFixedSummary,validateV4,defaultV4,fixedInterval,scheduleLabel,scheduleReady,sourceCompatibility,validatedSource,runSnapshot,tryRunSnapshot,fixedMode,applicationGate,buildApplication,controlAllowed,snapshotKey,sourceRows,sourceUse};
-})(draw,icons);
+return {renderStrategy:(p0,v)=>{pair=p0;return renderStrategy(p0,v)},route,cancelDraft,resetScenarioScope,safeFixedSummary,validateV4,defaultV4,fixedInterval,scheduleLabel,scheduleReady,sourceCompatibility,validatedSource,runSnapshot,tryRunSnapshot,fixedMode,applicationGate,buildApplication,controlAllowed,snapshotKey,sourceRows,sourceUse};
+})(draw,icons,show);
 

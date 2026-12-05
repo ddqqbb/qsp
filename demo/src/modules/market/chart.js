@@ -46,7 +46,7 @@ function paintChart(now){chartFrame=0;const canvas=chartSurface;if(!canvas?.isCo
  const latest=all.at(-1);if(view.offset<.0001&&latest&&!latest.gap&&Number.isFinite(latest.b)&&latest.b>=lo&&latest.b<=hi){const yy=y(latest.b),color=candleColor(latest);ctx.save();ctx.globalAlpha=.65;line(L,yy,R,yy,color,1,[4,4]);ctx.restore();priceTag(latest.b,yy,color,'#111416');}
  if(hasCross){const xx=x(hoverIndex);line(xx,top,xx,volBottom,'rgba(215,218,224,.75)',.8,[4,4]);timeTag(timeBounds);if(hover.y<=mainBottom){const yy=clamp(hover.y,top,mainBottom-4),price=hi-(yy-top)/(mainBottom-top-4)*(hi-lo);line(L,yy,R,yy,'rgba(215,218,224,.75)',.8,[4,4]);priceTag(price,yy,'#30333a','#f2f3f5');}}
  updateChartStats(win);const hk=seriesKey+'|'+selected?.j;if(hk!==hoverKey){hoverKey=hk;const el=$('#ohlc');if(el)el.innerHTML=ohlcText(selected,marketPair());updateVolumeInfo(selected);updateMAInfo(selected);}
- if(animating)scheduleChart();
+ if(animating)scheduleChart();else if(pendingViewRefresh&&!drag&&!zoomMotion)flushPassiveRefresh();
 }
 function refreshChart(resetScale=false){if(resetScale)chartScale=null;statsKey='';hoverKey='';scheduleChart();}
 const nonnegative=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;

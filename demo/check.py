@@ -76,8 +76,15 @@ if ok:
     node=shutil.which('node')
     if node:stage('model and JS syntax',[node,'tests/mock-regression.js'],parse=True)
     else:report['stages']['model and JS syntax']={'status':'FAIL','diagnostic':'Node.js is not installed; no model/syntax PASS claimed.'}
-    if args.browser:stage('browser content',[sys.executable,'tests/browser-regression.py'],parse=True)
-    else:skipped('browser content','Run with --browser and installed Playwright/Chromium')
+    if args.browser:
+        for suite in ('core','ux01a','ux01b','ux01c'):
+            stage('browser '+suite,[sys.executable,'tests/browser-regression.py','--suite',suite],parse=True)
+        for suite in ('lifecycle','storage'):
+            stage('scenario '+suite,[sys.executable,'tests/scenario-regression.py','--suite',suite],parse=True)
+        stage('rich scenario',[sys.executable,'tests/rich-regression.py'],parse=True)
+    else:
+        skipped('browser content','Run with --browser and installed Playwright/Chromium')
+        skipped('scenario UI','Run with --browser and installed Playwright/Chromium')
     if args.windows:stage('HTTP windows',[sys.executable,'tests/window-regression.py'],parse=True,timeout=60)
     else:skipped('HTTP windows','Run with --windows in a browser environment supporting loopback HTTP and popups')
 else:

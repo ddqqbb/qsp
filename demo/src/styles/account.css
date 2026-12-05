@@ -159,3 +159,6 @@
 @media(max-width:560px){.workspace.home-h02{padding:7px;height:100dvh}.home-h02>.glass{border-radius:18px}.home-h02>.glass:before{border-radius:15px}.home-h02 .topbar{height:auto;min-height:57px;padding:9px 15px;gap:7px}.home-brand,.home-brand-button{gap:8px}.home-brand-q{font-size:25px}.home-brand-word{font-size:14px}.home-brand-caption{font-size:10px;padding-left:8px}.home-h02 .top-actions{gap:7px}.home-h02 .mode{font-size:9px}.home-h02 .home-top-settings{width:34px;height:34px;min-height:34px;flex-basis:34px;padding:0}.home-h02 #main{padding:23px 17px}.home-h02 .statusbar{padding:0 14px;height:34px}.home-h02 .home-summary .hero-account .big{font-size:42px}.home-h02 .home-summary .metric-value{font-size:19px}.home-h02 .home-summary .metric-value em{display:block;margin:2px 0 0}.home-h02 .home-summary .metric-label{font-size:10px}.home-h02 .home-affair{gap:8px}.home-h02 .home-affair strong{font-size:12px}.home-h02 .home-affair .affair-icon{width:26px;height:26px;flex-basis:26px}.home-h02 .home-window-title{gap:5px}.home-h02 .home-section-header h2{font-size:15px}}
 
 
+
+/* Current synthetic valuation unavailable: keep the existing H04 geometry. */
+.home-h02 .valuation-warn{color:var(--amber);}

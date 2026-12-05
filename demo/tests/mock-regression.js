@@ -16,7 +16,7 @@ const element = {addEventListener(){}};
 const documentStub = {querySelector(){return element},addEventListener(){}};
 const storageStub = {getItem(){return null},setItem(){}};
 const api = new Function('document','window','location','localStorage',script.slice(0,cut)+`
-return {fixture,transition,STR,candleSeries,curve,quoteRatio,ratioValues,available,sellReserved,capacity,slot,HISTORY_SIZE};
+return {fixture,transition,STR,candleSeries,curve,quoteRatio,ratioValues,available,sellReserved,capacity,slot,HISTORY_SIZE,scenarioFixture,scenarioKey,scenarioFromSearch,scenarioStateMatches,scenarioWindowName,scenarioSearch};
 `)(documentStub,{}, {search:''},storageStub);
 const {fixture,transition,STR,candleSeries,curve,quoteRatio,ratioValues,available,sellReserved,slot,HISTORY_SIZE}=api;
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -158,5 +158,93 @@ check('Backtest progression holds one global slot and releases on completion',()
   t=change(t,'advanceTask',{id:first});assert.equal(t.pairs.BTC.tasks.find(x=>x.id===first).children[0].progress,50);
   t=change(t,'advanceTask',{id:first});assert.equal(t.pairs.BTC.tasks.find(x=>x.id===first).children[0].status,'已完成');assert(!slot(t));
   t=change(t,'advanceTask',{id:second});assert(slot(t));assert.deepEqual(t.account,s.account);assert.deepEqual(t.pairs.BTC.real,s.pairs.BTC.real);
+});
+// UX02-A: data-only scenario checks, in addition to the original 19 checks.
+check('Default scenario retains original identity, key and exact fixture',()=>{
+  assert.equal(api.scenarioFromSearch(''),'default');assert.equal(api.scenarioKey('default'),'qsp-ui-demo-str05b-preview-v1');
+  assert.deepEqual(api.scenarioFixture('default'),fixture());assert(api.scenarioStateMatches('default',fixture()));
+});
+check('V4 start has deterministic, independent valid source configurations',()=>{
+  const a=api.scenarioFixture('v4-start'),b=api.scenarioFixture('v4-start');assert.deepEqual(a,b);assert.equal(a.demoScenario,'v4-start');assert.equal(a.account.cash,15000);assert.equal(a.account.legacy.length,0);assert.deepEqual(a.account.assets,{});assert.equal(a.account.newOnly,0);
+  for(const p of Object.values(a.pairs)){assert.equal(p.real,null);assert.equal(p.shadow,null);for(const k of ['snapshots','history','simHistory','datasets','tasks'])assert.deepEqual(p[k],[]);assert.equal(p.strategies.length,1);const z=p.strategies[0];assert.equal(z.revision,'1');assert.deepEqual(STR.validateV4(z.config),STR.validateV4(STR.defaultV4(p.symbol+'-V4START')));assert.equal(STR.sourceCompatibility(z).state,'ok');}
+  a.pairs.BTC.strategies[0].config.takeProfit.target='11';assert.equal(b.pairs.BTC.strategies[0].config.takeProfit.target,'10');assert.equal(a.pairs.ETH.strategies[0].config.takeProfit.target,'10');assert.equal(fixture().pairs.BTC.strategies[0].config.formatVersion,undefined);
+});
+check('Scenario keys, URL and popup names preserve default and isolate new workspace',()=>{
+  assert.notEqual(api.scenarioKey('default'),api.scenarioKey('v4-start'));assert.equal(api.scenarioFromSearch('?scenario=v4-start&symbol=BTC'),'v4-start');assert.equal(api.scenarioFromSearch('?scenario=../../other'),null);assert.throws(()=>api.scenarioKey('toString'));
+  assert.equal(api.scenarioWindowName('BTC','default'),'qsp_r02_BTC');assert.notEqual(api.scenarioWindowName('BTC','default'),api.scenarioWindowName('BTC','v4-start'));assert.equal(api.scenarioSearch('BTC','portfolio','v4-start'),'symbol=BTC&entry=portfolio&scenario=v4-start');
+});
+check('Stored data must match scenario marker and structural identity',()=>{
+  const s=api.scenarioFixture('v4-start');assert(api.scenarioStateMatches('v4-start',s));assert(!api.scenarioStateMatches('default',s));assert(!api.scenarioStateMatches('v4-start',fixture()));assert(!api.scenarioStateMatches('v4-start',{...s,pairs:{BTC:{}}}));assert(!api.scenarioStateMatches('default',{...fixture(),rev:-1}));
+});
+check('V4 fixture initialization uses original transitions and distinct purposes',()=>{
+  const s=api.scenarioFixture('v4-start'),a={strategy:'BTC-V4-ST-01',capital:'5000',budget:'1000',target:'5',interval:'15'};
+  const t=change(s,'init',a),r=t.pairs.BTC.real;assert.equal(t.demoScenario,'v4-start');assert.equal(t.account.cash,10000);assert.equal(r.phase,'待启动');assert.equal(r.started,null);assert.equal(r.schedule.anchorAt,null);assert.equal(r.schedule.intervalUs,'15000000');assert.deepEqual(r.orders,[]);assert.equal(t.pairs.BTC.snapshots[0].sourceRevision,'1');
+  const u=change(t,'init',{...a,buyFee:'.08',sellFee:'.08'},'BTC','shadow');assert.deepEqual(u.account,t.account);assert.deepEqual(u.pairs.BTC.real,r);assert(u.pairs.BTC.shadow.schedule.anchorAt);assert.equal(u.pairs.BTC.snapshots.length,2);
+});
+check('New V4 observation identifies fixed snapshot without invented signal outcomes',()=>{
+  const s=api.scenarioFixture('v4-start'),a={strategy:'BTC-V4-ST-01',capital:'5000',budget:'1000',target:'5',interval:'15'};const t=change(s,'init',a);const r=t.pairs.BTC.real;r.started='2026-12-05';r.phase='运行中';r.schedule.anchorAt='2026-12-05T00:00:00.000Z';
+  const u=change(t,'print');const e=u.pairs.BTC.real.events.at(-1);assert(e.msg.includes(r.snapshot)&&e.msg.includes('正式信号结果未执行'));assert(!/S01 TRUE|S03 FALSE|S08 TRUE|SIG-0[123] (TRUE|FALSE)/.test(e.msg));assert.deepEqual(u.pairs.BTC.real.orders,r.orders);assert.deepEqual(u.account,t.account);assert.deepEqual(u.pairs.BTC.real.records,r.records);
+});
+// Exercise real initialization with explicit URL and existing records, without native browser IO.
+function bootScenario(search,initial={},fail=false){
+ const data=new Map(Object.entries(initial)),writes=[];const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('quota');writes.push(k);data.set(k,String(v));}};
+ const a=new Function('document','window','location','localStorage',script.slice(0,cut)+`\nreturn {scenarioId,KEY,state,view,stored,storageProblem,scenarioRouteWarning,write};`)(documentStub,{}, {search},storage);
+ return {...a,data,writes};
+}
+check('Boot with saved legacy default never rewrites old state',()=>{
+ const key=api.scenarioKey('default'),s=fixture();s.rev=12;s.pairs.BTC.tick=2;const raw=JSON.stringify(s),a=bootScenario('?symbol=BTC',{[key]:raw});assert.equal(a.scenarioId,'default');assert.equal(a.view.sym,'BTC');assert.deepEqual(a.state,s);assert.deepEqual(a.writes,[]);assert.equal(a.data.get(key),raw);
+});
+check('Explicit scenario URL loads only its existing saved record',()=>{
+ const k=api.scenarioKey('v4-start'),d=api.scenarioKey('default'),s=api.scenarioFixture('v4-start');s.rev=9;s.pairs.BTC.price=68000;const old=JSON.stringify(fixture());const a=bootScenario('?symbol=BTC&entry=portfolio&scenario=v4-start',{[k]:JSON.stringify(s),[d]:old});assert.equal(a.scenarioId,'v4-start');assert.equal(a.KEY,k);assert.equal(a.view.sym,'BTC');assert.equal(a.view.page,'portfolio');assert.deepEqual(a.state,s);assert.deepEqual(a.writes,[]);assert.equal(a.data.get(d),old);
+});
+check('Mismatched scope or invalid saved JSON stays intact during boot',()=>{
+ const k=api.scenarioKey('v4-start'),wrong=JSON.stringify(fixture());for(const raw of [wrong,'{broken']){const a=bootScenario('?scenario=v4-start',{[k]:raw});assert.equal(a.state.demoScenario,'v4-start');assert(!a.stored);assert(a.storageProblem.includes('未覆盖'));assert.equal(a.data.get(k),raw);assert.deepEqual(a.writes,[]);a.write();assert.equal(a.data.get(k),raw);}
+});
+check('Unknown URL parameters do not create arbitrary storage keys',()=>{
+ const a=bootScenario('?scenario=unrecognized');assert.equal(a.scenarioId,'default');assert(a.scenarioRouteWarning.includes('未知情景'));assert.deepEqual(a.writes,[]);
+});
+// UX02-B: independent reconstruction from generated fill facts. No reuse of generator arithmetic.
+const near=(a,b,message)=>assert(Math.abs(a-b)<1e-7,message||`${a} != ${b}`);
+const rich=()=>api.scenarioFixture('rich-trading');
+const richRuns=s=>Object.values(s.pairs).flatMap(p=>['real','shadow'].filter(k=>p[k]).map(k=>({p,k,r:p[k]})));
+check('Rich fixture is reproducible, bounded and isolated from original and V4 start',()=>{
+ const a=rich(),b=rich(),d=fixture(),v=api.scenarioFixture('v4-start');assert.deepEqual(a,b);assert.equal(a.demoScenario,'rich-trading');assert.equal(a.account.identity,'SPOT · QSP-DEMO-RICH');assert.equal(a.account.legacy.length,0);assert.equal(a.pairs.SOL.real,null);assert.equal(a.pairs.SOL.shadow,null);assert.equal(a.pairs.ETH.shadow,null);assert.equal(richRuns(a).length,3);assert.equal(a.pairs.BTC.real.orders.length,246);assert.equal(a.pairs.ETH.real.orders.length,47);assert.equal(a.pairs.BTC.shadow.orders.length,58);
+ a.pairs.BTC.real.orders[0].status='changed';assert.notEqual(a.pairs.BTC.real.orders[0].status,b.pairs.BTC.real.orders[0].status);assert.deepEqual(fixture(),d);assert.deepEqual(api.scenarioFixture('v4-start'),v);assert(JSON.stringify(b).length<700000);
+});
+check('Three scenario storage and window names remain distinct; rich bootstrap restores only its own bytes',()=>{
+ const ids=['default','v4-start','rich-trading'],keys=ids.map(api.scenarioKey);assert.equal(new Set(keys).size,3);assert.equal(new Set(ids.map(x=>api.scenarioWindowName('BTC',x))).size,3);assert.equal(api.scenarioSearch('BTC','portfolio','rich-trading'),'symbol=BTC&entry=portfolio&scenario=rich-trading');
+ const s=rich(),base=JSON.stringify(fixture()),v4=JSON.stringify(api.scenarioFixture('v4-start'));s.rev=8;const raw=JSON.stringify(s),a=bootScenario('?scenario=rich-trading&symbol=BTC&entry=portfolio',{[keys[0]]:base,[keys[1]]:v4,[keys[2]]:raw});assert.equal(a.scenarioId,'rich-trading');assert.equal(a.KEY,keys[2]);assert.equal(a.view.page,'portfolio');assert.deepEqual(a.state,s);assert.deepEqual(a.writes,[]);assert.equal(a.data.get(keys[0]),base);assert.equal(a.data.get(keys[1]),v4);
+ assert(api.scenarioStateMatches('rich-trading',s));assert(!api.scenarioStateMatches('default',s));assert(!api.scenarioStateMatches('v4-start',s));const bad=bootScenario('?scenario=rich-trading',{[keys[2]]:v4});assert(!bad.stored);bad.write();assert.equal(bad.data.get(keys[2]),v4);
+});
+check('All rich sources and fixed snapshots are valid V4 and scoped to the correct run',()=>{
+ const s=rich();for(const p of Object.values(s.pairs)){assert.equal(p.strategies.length,2);for(const z of p.strategies)assert.equal(STR.sourceCompatibility(z).state,'ok');}
+ for(const {p,k,r} of richRuns(s)){assert(STR.scheduleReady(r));const snaps=p.snapshots.filter(x=>x.purpose===k&&x.run===r.id);assert.equal(snaps.length,2);for(const x of snaps){assert.deepEqual(STR.validateV4(x.config),x.config);assert.equal(x.sourceRevision,'1');assert.deepEqual(x.config,p.strategies.find(z=>z.id===x.source).config);}assert.equal(r.snapshot,snaps[1].id);assert.notEqual(snaps[0].id,snaps[1].id);for(const o of r.orders){assert.equal(STR.runSnapshot(p,k,r,o.snap).id,o.snap);}for(const q of r.positions){assert(STR.runSnapshot(p,k,r,q.buySnap));assert(STR.runSnapshot(p,k,r,q.sellSnap));}}
+});
+check('Every seeded order and Fill has a unique immutable sample identity, exact aggregate, scope and chronology',()=>{
+ const seen=new Set(),s=rich();for(const {p,k,r} of richRuns(s))for(const o of r.orders){assert(!seen.has(o.id));seen.add(o.id);assert(o.qty>0&&o.filled>=0&&o.filled<=o.qty);const fills=o.demoFills;assert(Array.isArray(fills));near(fills.reduce((n,f)=>n+f.qty,0),o.filled);let fees=0;for(const f of fills){assert(!seen.has(f.id));seen.add(f.id);assert.equal(f.orderId,o.id);assert.equal(f.symbol,p.symbol);assert.equal(f.purpose,k);assert.equal(f.runId,r.id);assert.equal(f.position,o.position);assert.equal(f.snapshot,o.snap);assert.equal(f.side,o.side);assert(f.qty>0&&f.at>=o.at);assert.equal(f.price,o.price);near(f.quote,f.qty*f.price);assert.equal(f.feeAsset,k==='real'?'BNB':'USDT');near(f.feeValue,f.feeQty*(k==='real'?600:1));fees+=f.feeQty;}if(fills.length){near(Number(o.fee.split(' ')[0]),fees);assert.equal(o.fee.split(' ')[1],k==='real'?'BNB':'USDT');}else assert.equal(o.fee,'待成交');assert(o.at>=r.started);if(o.position)assert.equal(r.positions.filter(q=>q.id===o.position).length,1);}
+});
+check('Rich status distribution includes both open and terminal orders, with correct remaining reserves',()=>{
+ const s=rich();for(const {p,k,r} of richRuns(s)){const states=new Set(r.orders.map(o=>o.status));for(const x of ['未成交','部分成交','结果未知','已成交','已取消','部分成交 · 余量取消'])assert(states.has(x),x);let buyReserve=0;for(const o of r.orders){const active=['未成交','部分成交','结果未知'].includes(o.status);if(!active){assert.equal(o.reserve,0);continue;}const remain=o.qty-o.filled;assert(remain>0);const expected=o.side==='卖出'?remain:remain*o.price*(k==='real'?1:1.001);near(o.reserve,expected);if(o.side==='买入')buyReserve+=o.reserve;}near(reservedAmount(r),buyReserve);assert(available(r)>0);assert(api.capacity(r)<=r.target);for(const q of r.positions)assert(sellReserved(r,q.id)<=q.qty+1e-9);}
+});
+function reservedAmount(r){return r.cash-available(r);}
+check('Independently reconstruct each remaining share quantity, cash cost and full economic cost from Fills',()=>{
+ const s=rich();for(const {p,k,r} of richRuns(s)){for(const q of r.positions){const orders=r.orders.filter(o=>o.position===q.id),buy=orders.filter(o=>o.side==='买入').flatMap(o=>o.demoFills),sell=orders.filter(o=>o.side==='卖出').flatMap(o=>o.demoFills);assert.equal(orders.filter(o=>o.side==='买入').length,1);const bq=buy.reduce((n,f)=>n+f.qty,0),sq=sell.reduce((n,f)=>n+f.qty,0),bval=buy.reduce((n,f)=>n+f.quote,0),fee=buy.reduce((n,f)=>n+f.feeValue,0);assert(bq>0&&sq<=bq+1e-9);near(q.qty,bq-sq);near(q.vwap,bval/bq);near(q.cashCost,(bval+(k==='real'?0:fee))*(q.qty/bq));near(q.econ,(bval+fee)*(q.qty/bq));assert.equal(q.budget,1000);assert(q.cashCost>=0&&q.econ>=q.cashCost);if(q.qty===0)assert.equal(sellReserved(r,q.id),0);}}
+});
+check('Reconstruct run principal, retained cash profit and realized full net profit; only REAL consumes public BNB',()=>{
+ const s=rich();let allBnb=0,allocated=0;for(const {p,k,r} of richRuns(s)){let cash=0,net=0,bnb=0,feeValue=0;for(const q of r.positions){const os=r.orders.filter(o=>o.position===q.id),b=os.filter(o=>o.side==='买入').flatMap(o=>o.demoFills),x=os.filter(o=>o.side==='卖出').flatMap(o=>o.demoFills);const qty=b.reduce((n,f)=>n+f.qty,0),sold=x.reduce((n,f)=>n+f.qty,0),bv=b.reduce((n,f)=>n+f.quote,0),bf=b.reduce((n,f)=>n+f.feeValue,0),sv=x.reduce((n,f)=>n+f.quote,0),sf=x.reduce((n,f)=>n+f.feeValue,0);cash+=sv-(k==='real'?0:sf)-(bv+(k==='real'?0:bf))*sold/qty;net+=sv-sf-(bv+bf)*sold/qty;}
+ const fills=r.orders.flatMap(o=>o.demoFills);if(k==='real'){bnb=fills.reduce((n,f)=>n+f.feeQty,0);feeValue=fills.reduce((n,f)=>n+f.feeValue,0);allBnb+=bnb;allocated+=r.capital;}near(r.bnb,bnb);near(r.bnbValue,feeValue);near(r.cash,r.capital-r.positions.reduce((n,q)=>n+q.cashCost,0));near(r.profit,cash);near(r.pnl,net);assert(r.profit>=r.pnl-1e-8);assert(r.high>=1);}
+ near(s.account.cash,50000-allocated);near(s.account.bnb,5-allBnb);assert.deepEqual(s.account.assets,{});assert.equal(s.account.newOnly,0);
+});
+check('Rich partial cancellation preserves prior Fill, costs, fee and every unrelated order',()=>{
+ const s=rich(),r=s.pairs.BTC.real,o=r.orders.find(x=>x.side==='卖出'&&x.status==='部分成交'),t=change(s,'cancel',{id:o.id}),n=t.pairs.BTC.real,z=n.orders.find(x=>x.id===o.id);assert.equal(z.status,'部分成交 · 余量取消');assert.equal(z.reserve,0);assert.equal(z.filled,o.filled);assert.deepEqual(z.demoFills,o.demoFills);assert.equal(z.fee,o.fee);assert.deepEqual(n.positions,r.positions);assert.equal(n.cash,r.cash);assert.deepEqual(n.orders.filter(x=>x.id!==o.id),r.orders.filter(x=>x.id!==o.id));assert.deepEqual(t.account,s.account);assert.deepEqual(t.pairs.BTC.shadow,s.pairs.BTC.shadow);
+});
+check('Unknown order retains reserve and Fill evidence; original lookup is required before cancellation',()=>{
+ const s=rich(),r=s.pairs.BTC.real,o=r.orders.find(x=>x.status==='结果未知'&&x.filled>0);assert(o);reject(s,'cancel',{id:o.id});const t=change(s,'orderCheck',{id:o.id}),n=t.pairs.BTC.real.orders.find(x=>x.id===o.id);assert.equal(n.status,'部分成交');assert.equal(n.reserve,o.reserve);assert.deepEqual(n.demoFills,o.demoFills);near(available(t.pairs.BTC.real),available(r));assert.deepEqual(t.pairs.BTC.real.positions,r.positions);assert.deepEqual(t.account,s.account);
+});
+check('Rich manual order is not a new Fill; over-reserve attempt is rejected and Shadow stays isolated',()=>{
+ const s=rich(),r=s.pairs.BTC.shadow,q=r.positions.find(x=>x.qty>0&&!x.locked&&sellReserved(r,x.id)===0);const a={id:q.id,qty:q.qty/2,price:s.pairs.BTC.price};const t=change(s,'sell',a,'BTC','shadow'),o=t.pairs.BTC.shadow.orders[0];assert.equal(o.status,'未成交');assert.equal(o.filled,0);assert.equal(o.demoFills,undefined);assert.equal(o.reserve,a.qty);assert.deepEqual(t.pairs.BTC.shadow.positions,r.positions);assert.deepEqual(t.pairs.BTC.real,s.pairs.BTC.real);assert.deepEqual(t.account,s.account);reject(s,'sell',{...a,qty:q.qty+1},'BTC','shadow');
+});
+check('Rich fixed configuration observation never creates a formal signal or Fill; no automatic proof for rebind',()=>{
+ const s=rich(),t=change(s,'print'),r=s.pairs.BTC.real;assert.deepEqual(t.pairs.BTC.real.orders,r.orders);assert(t.pairs.BTC.real.events.at(-1).msg.includes('正式信号结果未执行'));assert.deepEqual(t.account,s.account);const p=s.pairs.BTC;r.phase='已暂停';r.roundFence='CLOSED';const q=r.positions.find(x=>x.qty>0&&!r.orders.some(o=>o.position===x.id&&['未成交','部分成交','结果未知'].includes(o.status)));assert(q);assert.throws(()=>STR.buildApplication(p,'real',JSON.stringify([p.symbol,'real',r.id]),{type:'SOURCE',sourceId:p.strategies[0].id,expectedRevision:'1',selected:[q.id]}),/待核|未取得完整原经济|未知订单/);
 });
 console.log(JSON.stringify({status:'PASS',count:checks.length,checks,limitations:['Node model harness with DOM/storage stubs; no browser or real cross-window persistence verification','Asserts original synthetic prototype behavior only; not formal V4 execution or economic validation','New regression inputs are test-only; default UI fixture unchanged']},null,2));
