@@ -11,7 +11,7 @@
 | [PF-41 结束中生命周期及经济责任保持](#pf-41) | 同组 commitRealEndEntry / readRealEndBasis；原生命周期读取及锁核定向扩展 |
 | [PF-42 交还前经济及不可变结束摘要](#pf-42) | 同组 prepareRealEndHandover / commitRealEnd；END_FINALIZE实际锁核 |
 | [PF-43 公共资产、原来源及同一责任交接](#pf-43) | 同一commitRealEnd原子集合；原PF-01/03/06/10及E05 |
-| [PF-44 公共遗留固定保留调整、解除及原来源资格](#pf-44) | 同组 prepareLegacyResolution / commitLegacyResolution；TR-25本人确认同一事务 |
+| [PF-44 公共遗留固定保留调整、解除及原来源资格](#pf-44) | 同组 prepareLegacyResolution / commitLegacyResolution；TR-25本人确认同一事务；[J10-2当前遗留原保护批量只读](#legacy-protection-read) |
 | [PF-45 旧经济明细及冻结摘要安全清理](#pf-45) | 同组 readRealCleanupBasis / lockRealCleanupEvidence / commitRealCleanup；原scope/capital锁核定向扩展 |
 
 本人入口与完整跨owner事务见[TR-18/19](../trading/LIFECYCLE.md#tr-18)，Strategy固定依据见[专项实际合同](../strategy/LIFECYCLE.md#real-runtime-participation)。依据：[R01](../../05-PENDING.md#r01)、[R10资金](../../05-PENDING.md#r10-funds)、[独立NAV](../../05-PENDING.md#r10-nav)、[结束/遗留](../../05-PENDING.md#r10-real-end)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[资源全序](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)/[原子集合](../../03-DATABASE.md#transactions)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[固定V3资金及NAV](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[固定V3初始流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。旧V3单活动REAL、已有BTC成本认领及BNB入运行权益被R01/R10准确替代；其余原经济、真实责任、未知及安全保留不降级。
@@ -632,3 +632,35 @@ P在同一实际RR读取准确scope及真实共享依赖；T提供本次实际�
 | PF-45-T28 · V-17/18/19 X-08/22 | GET/preview、30×24h期限或普通磁盘压力 | 不自动删REAL历史/取证/重建，不丢必要安全记录。 |
 
 PF-45共28项验收。原PF-39～44及128项验收全部保持。本批P只做实际安全删除/保留及独立摘要；实际最小安全证据、真实源覆盖/迟到、DDL/FK、事务并发/故障及性能、灾后验证均NOT_EXECUTED，联合收口见[TR-26/27](../trading/LIFECYCLE.md#j09-5-closure)。
+
+<a id="legacy-protection-read"></a>
+
+## J10-2附属合同｜PF-44当前遗留原保护批量只读
+
+> 本次Human三文件授权仅追加本只读接缝及目录导航。原PF-39～45及156项验收、原14个PortfolioRealLifecycleApi方法完整保留；PF-44原prepareLegacyResolution/commitLegacyResolution及ADJUST/COMPLETE合同不改。实际联合HTTP及新增验收见[TR-31](../trading/QUERY.md#tr-31)；本节不新增PF功能号或验收号、HTTP、表、服务或接口组，全部工程NOT_EXECUTED。
+
+### 1. 真实公开入口及调用方向
+
+```java
+// 原 PortfolioRealLifecycleApi 追加一个候选只读方法（14 → 15）
+LegacyProtectionPage readLegacyProtectionViews(LegacyProtectionRead input);
+```
+
+仅Trading在TR-31公共当前遗留列表/单项详情合法读取时调用。P以自身PF-43/44、PF-10及原已保存公共经济、来源、影响与消费为权威，T保真实待办/订单及原关联。输入/输出为Portfolio自有中立不可变类型，不引用Trading私有实体、仓储、锁或回调，不引入P→T/S、A→T/P反向依赖。实际T已校本人及稳定原身份、真实后端调用上下文；P还须校实际公共范围、自身原引用及真实保护对应。不是前端任意账户/任意reservation读取服务，也不是E05原确认预览、取证或核清的替代入口。
+
+| 逻辑类型 | 字段、必要性及实际语义 |
+| --- | --- |
+| LegacyProtectionRead | 准确REAL交易所/environment/StableAccountKey及PUBLIC_ACCOUNT；实际同一read-only RR上下文（由真实连接/事务及调用链证明，不信参数自报）；subjects为当前T实际有权本页/单项的准确有界去重主体（正数、最多100，受实际字节/关系及总资源约束），不是自由全账户过滤、原操作号、确认模式或完整核清work。 |
+| LegacyProtectionSubject | legacyId及实际当次责任revision（T原读取关联用）、准确原scope/symbol及稳定原责任身份（原request/clientOrderId/真实复合orderId的实际可证组合；无相应项时明确不适用/缺证）、原结束交接/真实后继必要证据引用、实际P原reservationId/component或真实原公共负担/影响引用。非当前活动运行/原新占用申请；无原reservation亦可有实际P保护。T不得提供应保留/释放金额、应锁集合、目标余额或来源类别断言。 |
+| LegacyProtectionPage | 本次实际稳定账户/公共范围、实际readAt/同库读取边界及P实际头/覆盖、items（按实际请求主体准确映射；每个成功/未知/冲突/不可用主体明确结果或整次实际读取失败）、实际Reason；不强制全账户完整性、无nextCursor（T已经固定本次有界页面主体，P不做第二分页或全量遍历）。 |
+| LegacyProtectionView | echo准确原责任与T当次关联、P独立已证的原scope/实际公共归属/原引用及映射证据、P实际分量修订/可知时点、实际当前固定保留分量（资产、原用途/component、固定R或已证无固定保留/UNKNOWN）、实际已消费与已可靠解除分量分别表达，独立尚未反映负担D及必要待核影响。只有实际已存外部L及对应同责I可有证准确归此责任时才给相应值/原时点与证据，否则仅真实共享范围引用/UNKNOWN；不按比例切公共locked/余额。另列实际原应用/消费回执及准确修订、原来源及剩余资格的必要真实证据/限制引用（不推新授权金额）。各分量沿原FactPart/Reason，完整性、当前源时效、真实缺证和已证零分别表达。 |
+
+当真实P原责任无固定保留时可返回已证NONE；若存在固定R且实际值确证为0才返回该值，缺原映射或仍可能责任一律不以0或NONE替代。历史交接金额、真实订单名义剩余、实际外部locked、固定R、实际已消费/已解除和独立D各有原权威与证据。实际共享影响若涉及多个主体只表达可证对应及共享引用，不复制分摊或在T求和成另一份占用。实际R依原可靠本人调整/完成或原真实必要保护规则，不由本读改变；后继新影响与旧R分别保真。
+
+### 2. 实际处理与数据边界
+
+1. T按TR-31先在真实同库短read-only RR中取得准确本页实际成员、归属及必要原关系，P参加caller同一连接及读取截面；无REQUIRES_NEW、异步或跨事务缓存拼成同一截面，不持REAL_WRITE_INTERLOCK、不获写排他/不等待网络。P核调用范围、真实同一稳定账户/环境/PUBLIC_ACCOUNT、原scope来源、实际原责任/原引用及原交接或真正后继的有证关系。原业务安全必须依真实原映射；legacyId/T当次revision为对应当前T主体的上下文，P不新建/反向读取T当次状态或要求P额外永久保存该T字段。只有有证原P映射才返回实际权威值；实际引用冲突或必要原归属/成员/源证据不全，返回实际UNKNOWN/CONFLICT及范围，不猜匹配。跨账户、跨域或不合法调用拒绝，无权不披露。
+2. P用固定准确主体原键一次有界批量读自身原reservation/component、原公共归属/真实负担/影响、原来源/应用和实际消费/解除所需必要分量；复用PF-44原经济读取内部事实组织，不调用prepareLegacyResolution/commitLegacyResolution或对每笔发起readAccountReconciliationBasis完整核清截面，不构造ADJUST/COMPLETE、假operation/work/预览、空虚拟scope或新的源需求。现有安全引用足以证明的分量直接读；没有安全对应证明时标未知，不能以新增永久映射表/第二reservation解决。必要的固定R与消耗等直接读取原可靠保存权威，普通GET不重新跑PF-03/PF-25/PF-44目标算法、不重新估计真实余量/释放/可授权上界或组合全账户资源。
+3. 按每一主体实际匹配范围返回真实分量、P实际修订和独立证据/覆盖；P当前保留读与T交接时金额分开。原R、L、I、D的PF-10/PF-44实际并集算法与资格主定义保持；此批不计算单笔可释放量、新拟目标、整个账户可用余额或confirmable，不把共享影响按行重复累加，不将P查询分量用作本人最终确认或任何新交易/资金许可。原应用/消费可靠证据与运输ACK分开，不以本次读替代实际核清。真实引用无法读但确有独立已知P分量时仅表达其有证范围，不用旧回执/交接额/账户余额补未知。
+4. 固定单次有界集合、实际必要分量及真实相同RR。T空页不调用本方法；相同真实主体及当次修订/原P引用才可去重，输入若含重复主体或互相冲突引用须按实际冲突/非法输入拒绝或保受影响UNKNOWN/CONFLICT，不能静默选一金额、把不同原责任合并或多次累计同一P分量。无法证明同一截面、连接中断、实际预算不足或必要关联不可取时诚实返回实际失败/部分未证；若事务已失败则退出，不在失败事务继续拼页。T只有独立真实已读数据可作PARTIAL单独截面，不能称T/P一致。P输出实际readAt/原各头/映射证据；已有外部观察保原真实时点及AC-03/07适用时效，不能因本次P读取而更新源当前性。不建立全局revision或跨HTTP快照；原T当次责任及P实际保护修订独立，T/P后续变化由真实权威重读。无P写、无A/T反向调用、无外部获取、无经济应用/核清/恢复/释放/清理。
+5. 数据复用原公共归属、原reservation/实际影响、PF-43真实交接及PF-44原回执/消费、原来源及必要安全关联；候选批量索引按稳定账户/公共归属及实际原责任/原引用、component键，限制真实查询总量及返回字段。无新增表/镜像/逐责任缓存、无每单完整预览或独立后台任务。P原经济读内部复用、实际SQL/RR/事务传播、真实成员/原关系映射、并发调整/完成/清理及真实后继、资源和精确性均D类待验；原E05-N04及全部实际保留/防重责任不关闭。本节验收唯一映射见[TR-31](../trading/QUERY.md#tr-31)的联合验收；所有工程NOT_EXECUTED。
