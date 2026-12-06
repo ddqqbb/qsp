@@ -1,5 +1,7 @@
 # Strategy｜功能与接口目录
 
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)记录，P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED。
+
 > P02 正式迁移稿（S09 收口） · DOCS_ONLY / PASS_WITH_NOTES；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，所有工程用例 NOT_EXECUTED。收口父基线 `83a78c060b22e82126d99c046d42e655b677bed3`。依据已验收 P01、R01～R10、固定批准 V3（d6932fe28e0678db858b5ad14aea20b545ca5d7e）及实际八份正式功能正文；继承 [WORKFLOW 最新优化](../../06-WORKFLOW.md#s08-opt)。Human正式验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，三项P2收口、最终定点复核PASS及专项审查见 [WORKFLOW](../../06-WORKFLOW.md#p02-preacceptance-notes)；不是开发授权。
 
 Strategy 是每交易对源策略、独立运行固定配置、正式判断及自动控制的唯一 owner。REAL/SHADOW/BACKTEST 独立 scope，算法共用，业务事实和许可不共享。Strategy 依赖 Market、Portfolio 的公开能力；Trading、Backtest、Shadow 合法调用 Strategy，不反向调用 Trading/Account，不读取其他 owner 私表。实际订单、资金、经济及模拟编排仍归其原 owner。
@@ -51,7 +53,7 @@ S = `/api/strategy/{symbol}`（源/交易对）；R = `/api/strategy/{symbol}/ru
 | [ST-38 FIXED 固定止盈](TAKE-PROFIT.md#st-38) | evaluateFixed（Strategy内部） |
 | [ST-39 TRAILING 浮动止盈](TAKE-PROFIT.md#st-39) | evaluateTrailing（Strategy内部） |
 | [ST-40 H 推进、独立冻结及恢复](TAKE-PROFIT.md#st-40) | advanceTracking / readTrackingBasis（内部） |
-| [ST-41 经济basis兼容与一次转换](TAKE-PROFIT.md#st-41) | checkTrackingCompatibility / prepareTrackingTransition（内部） |
+| [ST-41 真实经济变化与追踪阶段处理](TAKE-PROFIT.md#st-41) | prepareTrackingTransition / checkTrackingBasis（内部） |
 | [ST-42 预定止损价格计划](STOP-LOSS.md#st-42) | prepareStopPlan（Strategy内部） |
 | [ST-43 正式止损触发](STOP-LOSS.md#st-43) | evaluateStop（统一正式轮内部） |
 | [ST-44 有效触发保留与失效](STOP-LOSS.md#st-44) | checkStopTrigger / applyStopEffect（原轮及原合法状态变更路径） |
@@ -88,7 +90,7 @@ S = `/api/strategy/{symbol}`（源/交易对）；R = `/api/strategy/{symbol}/ru
 <a id="java-api"></a>
 ## 公开 Java 合同
 
-五组23方法（OPT-06不合并）。以下仅列方法名，完整签名及语义见实际主定义，不复制DTO或另设状态权威。算法内部接口不计入公开模块合同。
+五组23方法（OPT-06不合并）。以下仅列方法名，完整签名及语义见实际主定义，不复制DTO或另设状态权威。算法内部接口不计入公开模块合同。 P02原五组23方法独立保护；P03既有附属StrategyRealLifecycleApi一组10方法另计，S六组33方法，不增加ST号或HTTP。
 
 | 接口及主定义 | 方法（原名） | 数量 |
 | --- | --- | ---: |
@@ -97,7 +99,9 @@ S = `/api/strategy/{symbol}`（源/交易对）；R = `/api/strategy/{symbol}/ru
 | [StrategyControlApi](CONTROL.md#control-api) | read、pause、previewResume、resume、changeDirections、readBasis | 6 |
 | [StrategyStateQueryApi](CONTROL.md#control-api) | readState、readShareState | 2 |
 | [StrategyEvaluationApi](EVALUATION.md#evaluation-api-contract) | evaluate、readOutcome、readCandidate、readEligibleCandidates、recheckStrategyBasis、recheckOpportunities | 6 |
-| 合计 | | 23 |
+| P02原合计 | | 23 |
+| [StrategyRealLifecycleApi](CONTROL.md#real-runtime-participation)（P03附属） | lockRealLifecycleControl、initializeRealRuntime、startRealRuntime、sealRealRuntimeForEnd、readRealEndClosure、finalizeRealRuntimeEnd、readRealRuntimeCleanupBasis、lockRealRuntimeCleanupEvidence、commitRealRuntimeCleanup、readRealRecoveryClosure | 10 |
+| P02原23＋P03附属10 | | 33 |
 
 CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION readOperation供ST-24共用，CONTROL read/readBasis及StateQuery共用真实控制投影，不建立独立查询服务。EVALUATION evaluate唯一后端正式入口，readOutcome/readCandidate等只读；当前性及机会复核不构成执行授权。内部 IndicatorAlgorithm/SignalAlgorithm、OpportunityRuleAlgorithm、止盈/止损及编排见 [BUY](BUY.md#component-api)、[TAKE-PROFIT](TAKE-PROFIT.md#profit-decision)、[STOP-LOSS](STOP-LOSS.md#stop-state)、[EVALUATION](EVALUATION.md#round-flow)，不作新增公开模块入口。
 
@@ -108,9 +112,9 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | --- | --- |
 | 源配置、组件、精度及版本 | [CONFIG](CONFIG.md#strategy-config)、[注册](CONFIG.md#component-registry)、[校验](CONFIG.md#validation)、[BUY精度](BUY.md#precision)。完整合法配置、同symbol名称唯一、原版本固定；保存/删除不改原运行；无静默升级。 |
 | 固定配置、应用及原份额 | [APPLICATION](APPLICATION.md#snapshot-contract)、[A-01](APPLICATION.md#a01-application-effect)、[事务](APPLICATION.md#application-transaction)、[晚到成交](APPLICATION.md#late-fill)。同源同完整配置/格式/算法版本复用现行；原快照名称/来源修订保持；真实X→Y→X/不同源生成新快照，旧订单/买入依据独立。 |
-| 控制及调度 | [CONTROL](CONTROL.md#control-semantics)、[A-01](CONTROL.md#a01-evaluation-interval)、[封闭](CONTROL.md#round-closure)、[EVALUATION计划](EVALUATION.md#schedule-contract)。初始化固定间隔默认15s，运行内不改；暂停/方向/恢复门分开，实际旧责任不凭页面或通知结束。 |
+| 控制及调度 | [CONTROL](CONTROL.md#control-semantics)、[A-01](CONTROL.md#a01-evaluation-interval)、[封闭](CONTROL.md#round-closure)、[EVALUATION计划](EVALUATION.md#schedule-contract)。初始化固定间隔默认15s，运行内不改；暂停/方向/恢复门分开，实际旧责任不凭页面或通知结束。 [REAL生命周期](CONTROL.md#real-runtime-participation)、[混用恢复](CONTROL.md#st-21-22-mixing-recovery)、[控制摘要](CONTROL.md#st-18-control-summary)复用原P/T/A/S职责，不新增HTTP或第二权威。 |
 | 组件与六机会 | [BUY固定输入](BUY.md#input-position)、[复用](BUY.md#reuse-identity)、[连续状态](BUY.md#state-contract)、[组合](BUY.md#group-algorithm)、[机会事实](BUY.md#opportunity-facts)、[本笔](BUY.md#opportunity-own-key)、[复核](EVALUATION.md#opportunity-recheck)。两层组合三态、六机会合取、真实首成交/在途/VWAP及本笔恰一次；不同合法起点/前态不可混用。 |
-| 完整经济、止盈及H | [TAKE-PROFIT经济](TAKE-PROFIT.md#economic-basis)、[阈值](TAKE-PROFIT.md#thresholds)、[执行保护](TAKE-PROFIT.md#execution-protection)、[H](TAKE-PROFIT.md#tracking-state)、[兼容](TAKE-PROFIT.md#compatibility-algorithm)。FIXED单T，TRAILING原A/F/D或r、独立冻结及共同正仿射转换保持；OPT-09仅P03讨论。 |
+| 完整经济、止盈及H | [TAKE-PROFIT经济](TAKE-PROFIT.md#economic-basis)、[阈值](TAKE-PROFIT.md#thresholds)、[执行保护](TAKE-PROFIT.md#execution-protection)、[H](TAKE-PROFIT.md#tracking-state)、[兼容](TAKE-PROFIT.md#compatibility-algorithm)。FIXED单T，TRAILING原A/F/D或r、独立冻结及[J04方案B](TAKE-PROFIT.md#st-41)真实阶段处理；取消历史正仿射转换，OPT-09已确认。 |
 | 固定止损及接管 | [STOP-LOSS计划](STOP-LOSS.md#plan-lifecycle)、[触发](STOP-LOSS.md#trigger-validity)、[接管](STOP-LOSS.md#takeover-flow)、[闭包](STOP-LOSS.md#takeover-closure)。固定S/有效触发与实际原请求责任区分，先证替换可行，不重叠占用、不盲撤/重发；H01/H02保持。 |
 | 正式轮与原子性 | [EVALUATION输入](EVALUATION.md#round-input)、[对象集合](EVALUATION.md#subject-set)、[固定行情](EVALUATION.md#market-freeze)、[完整性](EVALUATION.md#round-completeness)、[原子集合](EVALUATION.md#atomic-set)、[留存](EVALUATION.md#retention-matrix)。先旧仓后唯一BUY_SLOT，轮初资金、门外纯计算/最终短门复核，必要变化及可信进度同可靠提交。 |
 | 候选与未知恢复 | [EVALUATION当前性](EVALUATION.md#candidate-currentness)、[执行边界](EVALUATION.md#candidate-execution-boundary)、[恢复](EVALUATION.md#recovery-evidence)、[封闭](EVALUATION.md#closure-proof)、[原结局](EVALUATION.md#round-status)。原键/实际结果/封闭独立证明，不凭查无、最大轮号、超时、日志或重启宣称原效果；不重复执行、接纳、发撤。 |
@@ -122,7 +126,7 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | owner / 共用入口 | 实际接缝及剩余责任 |
 | --- | --- |
 | [Market](../market/README.md#contracts) | SOURCE需求与工作、INPUT固定内容/LiveCutoff及合法起点、PRICE用途/实际价格头；共享兼容只读证据不共享交易状态；最终核真实依赖和时效。MK-06必要完成根/更正/质量不因OPT-02减少。 |
-| Portfolio（P03） | 提供真实轮初资金、份额、成本B/C/Q/q、完整经济P、原逻辑买入/firstFill/pending/VWAP及容量/费用事实，唯一预占及经济原根；Strategy不复制账本。真实公开DTO、待交影响、同事务保护、H兼容与固定S/原保护对应待验。 |
+| Portfolio（P03） | 提供真实轮初资金、份额、成本B/C/Q/q、完整经济P、原逻辑买入/firstFill/pending/VWAP及容量/费用事实，唯一预占及经济原根；Strategy不复制账本。[PF-33～37](../portfolio/DECISION-INPUT.md#functions)五方法、[PF-32](../portfolio/ECONOMICS.md#pf-32)整单保护、[P窄展示](../portfolio/QUERY.md#real-control-display)、[P恢复参与](../portfolio/CAPITAL.md#mixing-recovery-participation)已定候选合同；实际事务、原阶段/固定S及原保护对应待验。 |
 | Trading（P03） | 原Candidate接纳/复核、唯一请求/Claim/Permit、真实H出口、原订单/Fill/费用/取消及交付；建议非许可。未交接/可能发/已发、撤中partial及未知各按原责任，实际纵向链待验。 |
 | Account（P03，经合法依赖） | 实际来源/覆盖、真实账户及公共BNB、遗留核对和灾后禁写；Strategy不反向访问Account/私表，实际缺证限制其真实依赖。 |
 | Backtest/Shadow（P04） | 原固定内容、独立历史/实时钟、原初始化/START/终结及共同模拟；BT检查点不得领先真实完整事实，不重撮合，Shadow不补过去，模拟私有/密钥/发撤0。整体历史删除另议，不套REAL安全清理。 |
@@ -146,7 +150,7 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | R09 | TAKE-PROFIT单T及完整经济/精度；P03保原费用、原保护与H专项。 |
 | R10 | 全部文件准确symbol/scope及公共BNB/独立资金责任，SYSTEM/原owner及安全清理。 |
 
-最新 [OPT-01～09](../../06-WORKFLOW.md#s08-opt) 为有效确认：01/02已定向落实；03必要变化写及可信进度同事务、04同轮兼容复用/可信增量、05共享有界资源/固定计划、07普通类和纯函数/单一权威、不建设通用平台；06保原五接口23方法；08本次压缩重复WORKFLOW；09仅留P03讨论。不新增业务表/模块/HTTP/算法、不关闭任何原技术待验。实际收益须测真实数据库写入、调用数、等价性、资源及故障。
+最新 [OPT-01～09](../../06-WORKFLOW.md#s08-opt) 为有效确认：01/02已定向落实；03必要变化写及可信进度同事务、04同轮兼容复用/可信增量、05共享有界资源/固定计划、07普通类和纯函数/单一权威、不建设通用平台；06保原五接口23方法；08本次压缩重复WORKFLOW；09已由J04 A-01方案B确认取消历史转换，保日常H及精度/保护/留存。不新增业务表/模块/HTTP/算法、不关闭任何原技术待验。实际收益须测真实数据库写入、调用数、等价性、资源及故障。
 
 <a id="verification"></a>
 ## 原42项详细场景逐项覆盖
@@ -180,10 +184,10 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | [profit 2](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：两模式参数合法及规范化 | ST-38-T02、ST-39-T01、原CONFIG，旧固定版本保护。 |
 | [profit 3](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10 / X-24：完整P、费用及尾量 | 共用经济及ST-38-T03/T04/T06；P03/P04真实经济、收费情景/量化/来源。 |
 | [profit 4](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：激活/回吐及最低F | ST-39-T02～04、ST-40-T02；实际合法推进/完整提交S07。 |
-| [profit 5](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：C/B部分成本及比例r | ST-39-T05、ST-41-T02/T03/T06；真实partial与原B/余量/转换一致性。 |
+| [profit 5](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：C/B部分成本及比例r | ST-39-T05、ST-41-T02/T03/T06；真实partial与原B/真实余量/阶段依据一致性。 |
 | [profit 6](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10：必要依据、非法及显示舍入 | ST-38-T05、ST-39-T06、ST-40-T02/T10/T11、ST-41-T05/T11；保原exact/适用投影及真实缺证。 |
-| [profit 7](../../04-DEVELOPMENT.md#verify-strategy-profit) V-07/10 / X-04/30：冻结/partial/费用/H8或18 | ST-38-T09、ST-39-T08/T09、ST-40-T05～08/T10、ST-41-T01～06/T10/T11；共同映射/原实际观察/精度及原单保护P03真实证明。 |
-| [profit 8](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10 / X-24/30：固定精简、浮动互斥/关卖及兼容缺证 | ST-38-T02/T07、ST-39-T01/T07～09/T11、ST-40-T03/T06/T09、ST-41-T04/T05/T07～12；原配置/冻结/转换及留存保持。 |
+| [profit 7](../../04-DEVELOPMENT.md#verify-strategy-profit) V-07/10 / X-04/30：冻结/partial/费用及真实阶段 | ST-38-T09、ST-39-T08/T09、ST-40-T05～08/T10、ST-41-T01～06/T10/T11；保原算例，实变且闭包可信新阶段无H、无实变接续、缺证受限；不算H8/H18，原精度及整单保护保持。 |
+| [profit 8](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10 / X-24/30：固定精简、浮动互斥/关卖及兼容缺证 | ST-38-T02/T07、ST-39-T01/T07～09/T11、ST-40-T03/T06/T09、ST-41-T04/T05/T07～12；原配置/冻结/阶段效果及留存保持。 |
 | [stop 1](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：L、完整C/q/W、最低合法S及filters | ST-42-T01～06、ST-45-T02/T03/T12；P03实际完整费用及精确求解、真实W/余量与资源/精度。 |
 | [stop 2](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：R=S/跌破、固定S、漏轮、无成交、普通BNB | ST-42-T06、ST-43-T01～06/T08、ST-44-T01/T02、ST-45-T03/T11/T16；P04真实模拟时序。 |
 | [stop 3](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10 / X-04：回升、跨轮、候选到期、临时缺证及失效 | ST-44-T01～07/T09/T10、ST-45-T07/T08/T11/T14/T16；原应用/控制、原取消及BT可信接续。 |
@@ -203,7 +207,7 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 <a id="closure"></a>
 ## 整体自检及开放责任
 
-静态核对：实际59连续功能、28个完整前缀区分的HTTP/SSE（无重复）、5组23方法、436个唯一验收ID、九组42场景及原映射所引测试编号/区间存在；八份功能稿及Market未改。核对上述主定义与实际控制、配置、完整对象、输入/状态、原子集合、候选、历史及SSE接缝；无新增A/B阻断。此为文档目录/映射与合同审查，不是逐字段独立审核、真实实现或工程测试。
+静态核对：实际59连续功能、28个完整前缀区分的HTTP/SSE（无重复）、5组23方法、436个唯一验收ID、九组42场景及原映射所引测试编号/区间存在；八份功能稿及Market未改。核对上述主定义与实际控制、配置、完整对象、输入/状态、原子集合、候选、历史及SSE接缝；无新增A/B阻断。此为文档目录/映射与合同审查，不是逐字段独立审核、真实实现或工程测试。 以上为原P02历史静态核对；P03定向合入保持原59功能/436验收/28HTTP/5组23方法，另列既有附属1组10方法，不重计功能或验收。J04/J08～J10专项联合验收见原P/T/A主定义，全部NOT_EXECUTED。
 
 | 收口注意事项 | 必须保留及验证 |
 | --- | --- |

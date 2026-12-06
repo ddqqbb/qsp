@@ -1,5 +1,7 @@
 # Trading｜实际订单、原执行责任及遗留权威查询
 
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > P03 J10-2 临时功能正文，DOCS_ONLY。继承[协作停点及J10前置](../../06-WORKFLOW.md#j10-query)、J10-1及[J10-2定点核查](../../06-WORKFLOW.md#j10-2)。所有验收NOT_EXECUTED。候选HTTP/Java逻辑类型为编制合同，不代表真实实现。原执行、事实归并、经济、核清、确认及清理合同不变。
 
 ## 功能目录
@@ -19,7 +21,7 @@
 
 ## 共同读取合同
 
-依据[SYSTEM HTTP](../../02-SYSTEM.md#http-contract)、[安全](../../02-SYSTEM.md#security)、[窗口](../../02-SYSTEM.md#workspaces)、[提交未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE数据语义](../../03-DATABASE.md#data-semantics)/[Trading数据](../../03-DATABASE.md#trading-data)、[ST-52动态分页](../../modules/strategy/HISTORY.md#history-pagination)/[ST-59](../../modules/strategy/HISTORY.md#stream-seam)、[PF-46～49共同读](../portfolio/QUERY.md#query-common)、[R05](../../05-PENDING.md#r05)、[R07](../../05-PENDING.md#r07)、[R10 E02/E04/E05](../../05-PENDING.md#r10-real-end)。固定批准V3为d6932fe28e0678db858b5ad14aea20b545ca5d7e，原已确认替代范围之外的合同保持。
+依据[SYSTEM HTTP](../../02-SYSTEM.md#http-contract)、[安全](../../02-SYSTEM.md#security)、[窗口](../../02-SYSTEM.md#workspaces)、[提交未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE数据语义](../../03-DATABASE.md#data-semantics)/[Trading数据](../../03-DATABASE.md#trading-data)、[ST-52动态分页](../strategy/HISTORY.md#history-pagination)/[ST-59](../strategy/HISTORY.md#stream-seam)、[PF-46～49共同读](../portfolio/QUERY.md#query-common)、[R05](../../05-PENDING.md#r05)、[R07](../../05-PENDING.md#r07)、[R10 E02/E04/E05](../../05-PENDING.md#r10-real-end)。固定批准V3为d6932fe28e0678db858b5ad14aea20b545ca5d7e，原已确认替代范围之外的合同保持。
 
 ### 1. 准确目标、身份和范围
 
@@ -82,7 +84,7 @@ view为读取条件而非新状态。OPEN_RESPONSIBILITY仅实际已证订单仍
 | OrderDetail | 上述实际字段和独立证据/修订、原requestRef、真实Fill详情入口、必要原分配关系/缺口、实际PF-32原整单保护及独立数量保护结论（已有证据才显示）与安全撤核/接管引用；当前P/C/H/止损计划或快照详情由P/S原owner读取。当前预计P仅可展示原owner实际已保存且适用依据及观察时间，不在订单GET求解或重跑策略。 |
 | CancelView | 原cancelOperationId、准确目标orderRef、真实授权类别、实际固定范围/原授权证据及必要修订、原登记/结果知识、独立发送知识及当前目标事实引用、已证关闭或真实未解；安全字段不含原密钥、签名或可重放内容。每张订单可有多次历史取消，不假定每次均发出或成交/已撤；count/当前责任仅有证时给。 |
 
-主定义：[TR-01/02](FACTS.md#tr-01)、[TR-05](EXECUTION.md#tr-05)、[TR-09](EXECUTION.md#send-knowledge)、[TR-11～13](EXECUTION.md#tr-11)、[PF-32](../portfolio/ECONOMICS.md#pf-32)、[ST-19](../../modules/strategy/CONTROL.md#st-19)。响应只使用实际原存储的完整性及关系，不要求新增永久订单详情快照。
+主定义：[TR-01/02](FACTS.md#tr-01)、[TR-05](EXECUTION.md#tr-05)、[TR-09](EXECUTION.md#send-knowledge)、[TR-11～13](EXECUTION.md#tr-11)、[PF-32](../portfolio/ECONOMICS.md#pf-32)、[ST-19](../strategy/CONTROL.md#st-19)。响应只使用实际原存储的完整性及关系，不要求新增永久订单详情快照。
 
 ### 2. 读取顺序与异常
 

@@ -1,5 +1,7 @@
 # QSP V4｜工作说明与协作章程
 
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线，本次P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED，实际停点见[WORKFLOW](06-WORKFLOW.md#p03-mig-5)。
+
 > V4-P01 原共同基础 `HUMAN_PASS` 历史保留；本次按已确认 R01～R10 完成共同基础定向更新，经 Codex 独立审核 `PASS_WITH_NOTES`、N01/N02 最小修订及 ChatGPT 定点复核 PASS，Human 已正式确认本次定向更新 `HUMAN_PASS`。V4-R01～R10 保持 Human 已确认，按 [PENDING](05-PENDING.md#p01-integration) 记录部分落实及剩余责任，全部技术待验保留。P02 Market + Strategy 接口驱动式功能重编已完成并获Human授权迁入正式目录；Codex 对正式迁移基线独立审核 PASS_WITH_NOTES（0项新增P0/P1、3项P2）；三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，详见 [WORKFLOW](06-WORKFLOW.md#p02-review-closeout)。V4 尚未完成整体验收，不是代码开发授权。
 
 QSP 是本人在本机使用的 Binance 多交易对 USDT 计价现货自动交易工具。目标是功能完整、操作方便、正确性可验证，保持单仓库、单后端应用和七个业务模块，不为个人项目引入不必要的企业级系统。
@@ -160,8 +162,9 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 | V4-R01～R10 | Human 已确认；现均为 `PARTIALLY_INTEGRATED`，P01共同基础及P02适用部分已编制并获验收，完整规则、正式落实位置及剩余责任见 [PENDING](05-PENDING.md#p01-integration)。P02 两模块及适用基础设计已正式迁移并获Human验收 HUMAN_PASS，独立审核原结论 PASS_WITH_NOTES；不扩大至未编制owner及未执行工程验证。P03/P04 其他模块及 P05/P06 联合责任保持；不删除决议，不关闭技术待验。 |
 | P01 共同基础定向更新 | `HUMAN_PASS`。Human 已认可编制前 PASS_WITH_NOTES、六项编制 NOTE 及六文件白名单；Codex 对 [定向编制审核基线 f3cb086](https://github.com/ddqqbb/qsp/commit/f3cb0860520905f26d0a77762f830cbc47314364) 独立审核 PASS_WITH_NOTES（0 阻断、N01/N02 两项非阻断 NOTE），Human 接受并授权最小收口。[收口提交 f50adc8](https://github.com/ddqqbb/qsp/commit/f50adc8e2d49d82b2b5667c0297a48d91c4aded7) 完成 REAL/Shadow 停机成交消歧及根 README/AGENTS 入口统一，ChatGPT 自检及实际远端定点复核 PASS（非新增 Codex 独立审核）；Human 正式验收本次共同基础定向更新。全部原技术待验保持。 |
 | P02 Market + Strategy | M04/S09临时收口经Human认可，P02正式迁移已获授权并编制完成；81功能、37HTTP/SSE、8组Java37方法、539项验收；Codex 独立审核 PASS_WITH_NOTES，三项P2最小收口、最终定点复核PASS，专项审查PASS_WITH_NOTES获认可；Human正式验收 HUMAN_PASS，验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`。原P01实质合同及全部后续责任保持。 |
-| 当前有效授权 | 仅本次 P02 HUMAN_PASS DOCS_ONLY验收状态同步，九文件白名单；完成后停止。最新授权及停点统一见 [WORKFLOW](06-WORKFLOW.md#checkpoint)，不自动启动Codex、P03/P04、代码或真实账户操作。 |
-| 后续 | P02 HUMAN_PASS；P03编制前核查需另获明确授权，再按阶段推进P03～P06。其余五模块详细编制、完整联合设计及 V4 整体验收尚未完成；全部工程/真实账户验证仍待执行。 |
+| P03 Portfolio / Trading / Account | MIG-1～4 已获Human认可；MIG-5 正式迁入20份模块文件、P02专项及唯一DATABASE；109功能2194验收84HTTP/SSE及12组71方法（含Strategy附属10）。三owner详细候选65表1118字段，原P02十二表保持。正式迁移成果待Human认可；Codex独立审核及P03正式设计验收尚未进行，全部工程NOT_EXECUTED。 |
+| 当前有效授权及停点 | 唯一权威见[WORKFLOW](06-WORKFLOW.md#checkpoint)，不得从README历史状态推授权。P03正式迁移后仍须独立审核、问题收口及Human设计验收；全部工程NOT_EXECUTED，不自动启动P04/代码/真实账户。 |
+| 后续 | P01/P02历史HUMAN_PASS保持；P03三模块正式业务及详细数据与P02专项已合入，按WORKFLOW另行授权独立审核/认可；P04 Backtest/Shadow详细设计、P05/06整体及工程另授权。 |
 
 <p>&nbsp;</p>
 
@@ -179,10 +182,9 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 ### 编制及其他待办
 
-- 当前停点：P01 原历史及定向更新 HUMAN_PASS 保持；P02 [Market](modules/market/README.md) / [Strategy](modules/strategy/README.md) 已按接口驱动功能设计迁入正式目录，独立审核 PASS_WITH_NOTES，三项P2收口及最终定点复核PASS，Human正式验收HUMAN_PASS，共同合同见 [SYSTEM](02-SYSTEM.md)，详细数据及其余 owner 骨架见 [DATABASE](03-DATABASE.md)，验收及路线见 [DEVELOPMENT](04-DEVELOPMENT.md)，P01 已验收及 P02 已编制位置、剩余责任及技术待验见 [PENDING](05-PENDING.md#p02-integration)。
-- 下一工作：P02 HUMAN_PASS 已确认；另行授权 P03 编制前核查，专项注意事项见 [WORKFLOW](06-WORKFLOW.md#p02-preacceptance-notes)；不自动启动 P03。
-- P03 细化 Portfolio/Trading/Account 时，保留浮动 H 转换进一步轻量化讨论，明确买入快照与原请求字段的条件必填/可空语义，以及一次经济应用的原根业务键和修订分离；责任见 [开发待验](04-DEVELOPMENT.md#p03-data-detail)。
+- 当前停点及实际授权以[WORKFLOW](06-WORKFLOW.md#checkpoint)为准；原P01/P02 HUMAN_PASS及独立审核记录继续保留。P03真实业务、逐表数据及联合接缝见[总目录](01-INDEX.md)、[DATABASE](03-DATABASE.md)和各owner正式主定义；不从本行授予后批或代码权限。
+- J04 A-01方案B已确认取消历史H转换；原五类经济根、真实无Fill责任效果、request/买入依据条件字段及原精确保护见[开发待验](04-DEVELOPMENT.md#p03-data-detail)。P03独立审核、Human正式设计验收及全部工程验证仍独立。
 - P04 保留 Backtest 任务及 Shadow 模拟周期整体历史删除的单独讨论，未获确认前维持原留存。
-- P02 已展开 Market、Strategy 功能级技术设计、逐表数据设计及验收；P03/P04 继续按实际 owner 承接剩余共同合同，保持完整行为及唯一主定义。
+- P02 Market、Strategy 原HUMAN_PASS保留；P03 Account、Portfolio、Trading已迁入正式模块，共同与详细表设计统一在DATABASE。P04仅原Backtest/Shadow骨架及已确定共同接缝，须另行授权完整编制。
 
 备忘仅保存当前有效信息；处理完直接清理，形成正式设计即归入所属正文。不要将本文件变成任务日志或第二套业务规范。

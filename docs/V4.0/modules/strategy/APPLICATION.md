@@ -1,5 +1,7 @@
 # Strategy / APPLICATION — 应用快照、旧份额改绑与固定配置
 
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)记录，P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED。
+
 > P02 正式迁移稿（S02 收口） · A-01 方案 A 已获 Human 确认并落实；ST-11～17 编制完成，待独立审核/Human 验收，未开发。正式素材：`201a8e8773e10e83506f9b994025412e6e71b888`；本次收口基线：`20ae25b3e96504ec6cfabb4e1a107ea60565b716`。继承 [CONFIG](CONFIG.md#functions)、R01～R10 相关规则及 P01。
 
 <a id="functions"></a>
@@ -112,7 +114,7 @@ CURRENT 仅表示本次预览读取的**实际现行**快照；没有当前快�
 | effects | {rebindShareIds,unchangedShareCount?:IntegerText,unchangedShareCountReason?,trackingEffects:TrackingEffect[],stopEffects:StopEffect[],cancelOrders:false,resumeAutomatically:false}；未选保留，已同绑定的合法选中项不重复更新；数量未知明示。 |
 | restrictions | Reason[]；逐对象/作用域/目标实际原因；必要即时退出提示为预览信息而非订单。effects.rebindShareIds 是实际需要变更绑定的选中子集；必须另核请求中每个明确选中身份，不能以只包含可切子集规避整体拒绝。 |
 
-TrackingEffect={shareId,kind,oldTrackingEpoch?,oldH?,nextH?,basisRef?,reason?,mayExitOnNextLegalRound?}；kind 为本节实际阶段处理（保留/合法转换/新阶段/结束/受限），不建第二状态机。StopEffect={shareId,kind,oldPlanId?,oldTriggerId?,reason?}，表达保留/原计划需重核或失效/关闭及触发失效；预览不分配实际新计划/触发。无证 nextH 不填0，预览阶段不可用的当前价格影响只作准确未知；不得冒称下一轮必退出。
+TrackingEffect={shareId,kind,oldTrackingEpoch?,oldH?,stageEffect?,basisRef?,reason?,mayExitOnNextLegalRound?}；kind 为本节实际阶段处理（保留/合法转换/新阶段/结束/受限），不建第二状态机。StopEffect={shareId,kind,oldPlanId?,oldTriggerId?,reason?}，表达保留/原计划需重核或失效/关闭及触发失效；预览不分配实际新计划/触发。无证 nextH 不填0，预览阶段不可用的当前价格影响只作准确未知；不得冒称下一轮必退出。 预览的stageEffect按ST-41 KEEP/NEW_STAGE/END/RESTRICTED；旧H仅有证当前或历史诊断，NEW_STAGE不预测H、不分配epoch；原具体兼容DTO等价组织不增方法。
 
 <a id="application-effect"></a>
 ### 实际新应用与无变化
@@ -182,9 +184,9 @@ chooseTarget(current, validatedSource, targetType):
 | --- | --- |
 | ShareApplicationBasis | 准确scope/symbol、实际 selectedShareIds（完整集合），各shareId/logicalBuyId、原买入依据、实际剩余量、份额修订、未清买/卖/费用/归属/占用、人工锁及必要资格原因。事实缺失不是无责任；空选择不查询全份额经济以假造影响。 |
 | 依赖及当前性 | 适用实际Account/Trading待交与Portfolio事实/经济/影响头、相关原请求及可靠结局证据/占用实际范围、所选份额原binding/状态修订、实际控制/应用/恢复代次；由允许方向公开能力提供可核依据，不反向查私表。 |
-| 兼容/计划依据 | 实际ShareEconomicBasis（B/C/Q/q/W、来源/数量/费用/规则及原修订等）、旧新经济定义、原H/激活/峰值/冻结/转换证据；需要价格时固定实际用途及相关price/qualityRevision、到期。不把图表值、当前P或新源配置当旧证据。 |
+| 兼容/计划依据 | 实际ShareEconomicBasis（B/C/Q/q/W、来源/数量/费用/规则及原修订等）、旧新经济定义、原H/激活/峰值/冻结、实际阶段及原责任闭包证据；需要价格时固定实际用途及相关price/qualityRevision、到期。不把图表值、当前P或新源配置当旧证据。 |
 
-P03 负责实际公开保护/锁核、原事实及费用闭包、H转换数学证明；P04负责模拟各自控制/处理栅栏及固定费用模型。S02 只定义所需合同及失败边界。确认需要的是本操作实际影响依据，不要求每个无关行情头或其他symbol状态保持不变；若无法证明变化无关，重新预览或限制。模拟只读自身固定条件及原事实，不取真实账户、私有费率或公共BNB。
+Portfolio PF-33/34/37及Trading原事实/订单保护提供实际公开保护/锁核、原事实/费用闭包与真实阶段影响依据，S判断阶段；P04负责模拟各自控制/处理栅栏及固定费用模型。S02 只定义所需合同及失败边界。确认需要的是本操作实际影响依据，不要求每个无关行情头或其他symbol状态保持不变；若无法证明变化无关，重新预览或限制。模拟只读自身固定条件及原事实，不取真实账户、私有费率或公共BNB。
 
 <a id="tracking-switch"></a>
 ### 改绑的追踪及止损影响
@@ -195,11 +197,11 @@ P03 负责实际公开保护/锁核、原事实及费用闭包、H转换数学�
 | --- | --- |
 | FIXED → FIXED | 无H/activation或trackingEpoch；仅实际绑定/规则变更，原历史保留。 |
 | FIXED → TRAILING | 实际合格改绑后新 trackingEpoch，未激活，尚无H；仅生效后的新合法正式观察可激活，不用预览P、旧利润或停机峰值作种子。 |
-| TRAILING → 兼容 TRAILING | 在数量、经济定义、原状态及必要兼容证明均可证时保实际追踪阶段、可信激活/H；改A不取消已激活，改变F/D/r等可使下一合法轮立即退出，提示实际影响。必要合法转换只做一次并保原依据。未激活旧状态不可伪装已激活或抹掉真实激活。 |
+| TRAILING → 兼容 TRAILING | 已证无实质经济变化且原状态可信，保原epoch/激活/H；改A不取消激活，F/D/r改变可使下一合法轮退出；未激活仍未激活。确证真实实变且原改绑准入、新basis和相关责任可靠时才NEW_STAGE未激活无H；影响/状态未证整体拒或重预览。 |
 | TRAILING → TRAILING，兼容未证 | 不为切换清H/补历史/按成本比例机械缩放；保原证据及限制，不能以缺证目标强制变成可执行追踪。 |
 | TRAILING → FIXED | 合格受控切换结束原追踪阶段，保原激活/H/必要历史；即使旧H不可恢复，数量、订单、成本及其他实际必要依据均可信时允许此独立合法路径；不自动清人工锁、风险或其他责任。 |
 
-同一追踪阶段必要转换沿原共同正仿射 P_new=a×P_old+b（a>0）：全部相关原正式观察、原激活语义、真实经济映射和精度投影均可证才允许 H_new=a×H_old+b；保原实际 exact/projection、旧新basis、冻结边界、原唯一转换回执。已完成的可靠转换不得在应用/恢复重复应用；仅真实相同basis或有证兼容才可沿用旧H，不以新的快照名称或源revision作为经济转换证明。当前峰值或两个C数字不足以证明关系；舍入并列/旧证据丢失无法证明则不兼容。R07 不为了所有可能转换重新存完整逐轮P/H轨迹。具体可用映射及进一步轻量化仍留 P03，不在此改变原决议。
+真实阶段依据与处理沿[ST-41](TAKE-PROFIT.md#st-41)。预览只显示实际KEEP/NEW_STAGE/END/RESTRICTED、实际影响、旧H诊断与新阶段未激活，不预测转换H，不分配epoch。取消历史正仿射映射、a/b及H_new，普通参数修改不能重置。实际实变须真实原经济、原前态、相关责任及新basis可信，必要依赖变化重预览；所有所选份额全有全无。原S02 A-01 NO_CHANGE、真实旧买/固定卖出授权、原人工锁、R05 H02实际sellSnapshotId变化及原计划/触发失效保持，不能借新阶段授发撤许可。原exact/适用投影、真实峰值观察、原阶段及必要旧证据安全保留，不为未来转换存完整轨迹。
 
 止损在真实 sellSnapshotId 变化时按 R05 H02 可靠失效原未完成触发，保原实际依据和责任；旧计划对新绑定的适用性失效/需重核，启用时按新实际剩余经济及新快照在后续合法正式轮建立适用计划，关闭则不生成计划。预览不正式建S或触发。未发生实际绑定变化不因应用请求或源名称编辑失效原计划/触发；暂停本身的H02原规则独立。普通BNB市价/已覆盖收费情景变化不改变原固定S，不将H01变成重新定价入口。原已可靠订单仍保原S及原授权。
 
@@ -219,7 +221,7 @@ P03 负责实际公开保护/锁核、原事实及费用闭包、H转换数学�
 | ST-12-T02 · V-01/10 / X-02/30 | S1合格、S2未清，选两者、仅选S1、空选择；手工锁 | 两者整体不可确认，独立选择/空集合不连带，锁中合格可提示改绑且锁保留；不缩量/暗删选中。 |
 | ST-12-T03 · V-01/10 / X-02/30 | 同源同revision/配置、不同源同参数、X→Y→X、CURRENT无现行/源已删 | 已确定分支准确决定新快照/复用/拒绝，旧历史不作为任意目标；预览新增快照0。 |
 | ST-12-T04 · V-01/10 / X-30 | 同源同完整业务配置/格式/版本，名称或说明改变，或未应用的中间编辑恢复使revision不同；预览后再改名/恢复；另测不同源同参数、格式/版本改变 | A-01：前者createSnapshot=false，target.fixed/snapshotId为现行原历史依据，selectedSourceRevision为本次实际源修订；明确区分名称，预览不写；确认前源修订变化仍旧预览失效。不同源或实际格式/版本变化仍新应用。 |
-| ST-12-T05 · V-10 / X-04/30 | FIXED→TRAILING、TRAILING→FIXED、兼容TRAILING改A/F、原锁、H缺证 | 实际阶段/保留/可能即时退出与缺证原因准确；不预先激活、清H、解锁、强制不兼容转换；独立可信固定路径保持。 |
+| ST-12-T05 · V-10 / X-04/30 | FIXED→TRAILING、TRAILING→FIXED、兼容TRAILING改A/F、原锁、H缺证 | 实际阶段/保留/可能即时退出与缺证原因准确；不预先激活、预测H或分配epoch、不解锁；实变须原准入/闭包可信、缺证整体拒或重预览；独立可信固定路径保持。 |
 | ST-12-T06 · V-01/04/10 / X-02/30 | 预览过期/丢失、源修订/份额/订单/费用/控制变化、错会话或篡改selectedShareIds | 确认必须重核完整实际依据；不凭摘要hash放行，不建立持久预览表或跨用户锁。 |
 | ST-12-T07 · V-10/20 / X-03/26/30 | 需要BNB/报价/历史费等证据，价格/质量到期，独立未选份额缺证 | 只核实际依赖；未证兼容/影响不猜值、不套图表价、不过期；不全局阻断独立可证目标。 |
 
@@ -271,9 +273,9 @@ P03 负责实际公开保护/锁核、原事实及费用闭包、H转换数学�
 | [strategy_config][config-table] | 仅SOURCE锁核准确ID/symbol/revision，读取固定内容，不改源。 |
 | [strategy_snapshot][snapshot] | 实际新应用才插入 snapshot_id/purpose/business_run_id/symbol/source_strategy_id/source_name/source_revision/fixed_config/format_version/algorithm_versions/apply_operation_id/applied_at/applied_basis；同scope原应用操作至多一次实际新快照，不按JSON与历史去重。 |
 | [strategy_runtime][runtime] | 核原scope/current_snapshot_id/control_generation/application_revision/execution_epoch/可信进度及pending_round/closed_boundary等；实际新应用更新指针，实际应用/改绑推进相应 application_revision 及必要旧资格栅栏、可信revision。NO_CHANGE 不推进应用、绑定或执行代次；不改主控制/双开关、调度频率或恢复资格，不凭切版关闭原未知。 |
-| [strategy_share_state][share] | 只锁核并更新实际选中需切换share的 sell_snapshot_id、binding_revision、revision、必要tracking_epoch/activated/peak_h/peak_basis/observation/activation/freeze_reasons/conversion_basis/stop_plan及trigger相关字段和state_reason。真实旧值及转换依据留存；当前绑定单值，不建数组/拆分份额；原buySnapshot不改。 |
+| [strategy_share_state][share] | 只锁核并更新实际选中需切换share的 sell_snapshot_id、binding_revision、revision、必要tracking_epoch/activated/peak_h/peak_basis/observation/activation/freeze_reasons/实际阶段basis及生效边界/stop_plan及trigger相关字段和state_reason。真实旧值及必要原阶段/原回执依据留存；当前绑定单值，不建数组/拆分份额；原buySnapshot不改。 |
 | [strategy_calc_state][calc-state] | 不因应用一律清空或复用旧递推；新配置只使用原R04准确兼容状态，实际不兼容的按真实输入序列/版本/合法起点/计算代次限制或合法重建。正式计算及可靠提交由BUY/EVALUATION定义，不在应用预览补算或启动正式轮。 |
-| [strategy_key_event][key-event] | 仅必要真实应用/改绑、兼容转换、追踪阶段结束及止损失效等关键变化的实际依据；保旧新身份、实际原因/证明及原操作，不保存普通无动作轮或全部历史P/H。 |
+| [strategy_key_event][key-event] | 仅必要真实应用/改绑、真实阶段建立/结束及止损失效等关键变化的实际依据；保旧新身份、实际原因/证明及原操作，不保存普通无动作轮或全部历史P/H。 |
 | [strategy_operation][operation-table] | operation_id、symbol、scope、target、expected_revision（准确源/控制/应用及必要确认修订）、content_identity及原可靠 receipt；与真实效果同事务；NO_CHANGE保存必要原回执，不造空快照/空绑定。 |
 | Portfolio/Trading原事实 | 经公开能力锁核实际依赖，不直接写数量/成本、订单/Fill/费用、预占或资金；既成事实及原经济应用继续。 |
 
@@ -308,7 +310,7 @@ P03 负责实际公开保护/锁核、原事实及费用闭包、H转换数学�
 | ST-13-T02 · V-01/10 / X-02/30 | CURRENT仅改绑S1，S2未选；同源同完整业务配置/格式/版本但源revision因名称/说明或未应用编辑恢复而变化：分别空选、选已同绑定、选需改绑的合格S1、混选不合格S2；同键重送及源预览后变更 | CURRENT及SOURCE同配置分支均复用现行。空选/合格已同绑定无实际改绑为NO_CHANGE，仅原回执，快照/应用代次/H/止损变更0；需改绑的合格S1才APPLIED，原目的快照、历史名称/修订/应用时点及快照数不变，S2未选不动；混选整体拒绝；源修订变化重预览，可靠同键返回原结果。 |
 | ST-13-T03 · V-01/04/10 / X-02/30 | RUN瞬时空闲、未完轮、选中未清或资格未知、预览后源/费用/数量/实际控制变化 | 整体拒/重新预览，快照/指针/绑定及H变化0；不半切、暗剔除或自动暂停。 |
 | ST-13-T04 · V-01/10 / X-02/30 | v1买0.05，v2卖0.02终结后v3余0.03；旧买迟到、trackingEpoch已建立未激活、卖出后到账 | 原买入终身v1，每单固定各自v2/v3；原买迟到初始v1；合法归并/独立新份额准确，不继承H或重复首次数/容量，不为快照拆仓。 |
-| ST-13-T05 · V-01/10 / X-04/30 | 锁中改绑、FIXED→TRAILING、TRAILING→FIXED、兼容改A；C400/H16卖半或成本1003→1005/H20 | 锁保留，新阶段未激活；合法转换有共同映射才H8或18，缺证不清零、不重造；保原依据，不自动强制切换。 |
+| ST-13-T05 · V-01/10 / X-04/30 | 锁中改绑、FIXED→TRAILING、TRAILING→FIXED、兼容改A；C400/H16卖半或成本1003→1005/H20 | 锁保留，新阶段未激活；实际经济实变且新basis/相关责任可信才新阶段未激活无H，不算H8/H18；无实变接续，缺证保限制；保原依据，不自动强制切换。 |
 | ST-13-T06 · V-04/05/10 / X-02/03/30 | 改绑与候选、T-ACCEPT/发送H、已挂单、暂停竞争；旧触发/计划和固定S | 原资格复核，已发生责任不改/不撤；真实绑定变化原触发失效，新计划须合法轮，普通BNB变化不追价；未选绑定保持。 |
 | ST-13-T07 · V-01/04/19 / X-02 | 真实PG逐注入snapshot INSERT/runtime/share_state/key_event/receipt写失败、COMMIT ACK丢 | 已证未提交全无效果，可靠成功全有一次；未知不提前发布、不自动恢复，不新键。 |
 | ST-13-T08 · V-01/15/18/19 | 源删除/保存与确认两种顺序、重送原操作、结果未知/迟到路径、原快照后清理 | 同源资源竞争，固定先保原、删除先拒新；原已知回执独立，未知原排他/新RC/可靠封闭，不据404推无效果。 |
@@ -415,7 +417,7 @@ P03 负责实际公开保护/锁核、原事实及费用闭包、H转换数学�
 
 | 调用者 | 同事务固定效果 |
 | --- | --- |
-| REAL 原周期初始化 | 原活动周期资格、本金/初始状态、初始实际固定依据及必要原回执同可靠确认；初始受管基础资产零，另本人START，不增第二生命周期。具体资金/初始化为P03。 |
+| REAL 原周期初始化 | 原活动周期资格、本金/初始状态、初始实际固定依据及必要原回执同可靠确认；初始受管基础资产零，另本人START，不增第二生命周期。具体资金/资格见[PF-39/40](../portfolio/LIFECYCLE.md#pf-39)及[TR-18/19](../trading/LIFECYCLE.md#tr-18)；S仅通过[StrategyRealLifecycleApi](CONTROL.md#real-runtime-participation)在原CREATE末端fixSavedConfig、初始快照/计划/原回执同外层，START不再fix。 |
 | REAL/Shadow 后续应用 | 按 ST-13 实际创建新快照或复用现行及原绑定规则；源预览不单独固定。A-01 不因源revision不同而新建快照，但本方法仍必须核本次实际选源及其修订；复用现行时不覆盖其原固定值。 |
 | Shadow 原周期初始化 | 原模拟固定条件、虚拟资产、初始应用快照及单活动资格可靠保存；本人另行首次启动。具体模拟owner事务P04，不接真实账户。 |
 | Backtest 原任务确认 | 固定一个symbol、准确数据集身份/实际范围及公共测试条件/模型、各独立子运行原身份及各自完整不可变配置/版本、任务登记/队列/恢复责任；多策略同一原确认事务准确核所有实际选源。公共条件可一份多引用，各子运行资金/状态/经济独立。使用同一合法独立数据集正文，不拷贝全部行情，不创建REAL/Shadow应用快照。 |

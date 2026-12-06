@@ -1,5 +1,7 @@
 # Portfolio｜REAL周期、活动资格及初始经济
 
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > J09-1 DOCS_ONLY；父基线 [8765517a](https://github.com/ddqqbb/qsp/commit/8765517a3181b5fadc6baebd0bddbda960c8fcec)。Human已认可J08整体及NOTE、J09前置PASS_WITH_NOTES/J09-PRE-N01～08、五批路线、Portfolio周期权威/Trading编排、J09 A-01～03及本批六文件授权。这里只编制CREATE/START；结束/交接/清理的实际新功能留J09-2～5，不以占位入口冒称实现。P01/P02 HUMAN_PASS及全部原验收保持，全部工程NOT_EXECUTED。
 
 ## 功能目录
@@ -14,7 +16,7 @@
 | [PF-44 公共遗留固定保留调整、解除及原来源资格](#pf-44) | 同组 prepareLegacyResolution / commitLegacyResolution；TR-25本人确认同一事务；[J10-2当前遗留原保护批量只读](#legacy-protection-read) |
 | [PF-45 旧经济明细及冻结摘要安全清理](#pf-45) | 同组 readRealCleanupBasis / lockRealCleanupEvidence / commitRealCleanup；原scope/capital锁核定向扩展 |
 
-本人入口与完整跨owner事务见[TR-18/19](../trading/LIFECYCLE.md#tr-18)，Strategy固定依据见[专项实际合同](../strategy/LIFECYCLE.md#real-runtime-participation)。依据：[R01](../../05-PENDING.md#r01)、[R10资金](../../05-PENDING.md#r10-funds)、[独立NAV](../../05-PENDING.md#r10-nav)、[结束/遗留](../../05-PENDING.md#r10-real-end)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[资源全序](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)/[原子集合](../../03-DATABASE.md#transactions)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[固定V3资金及NAV](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[固定V3初始流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。旧V3单活动REAL、已有BTC成本认领及BNB入运行权益被R01/R10准确替代；其余原经济、真实责任、未知及安全保留不降级。
+本人入口与完整跨owner事务见[TR-18/19](../trading/LIFECYCLE.md#tr-18)，Strategy固定依据见[专项实际合同](../strategy/CONTROL.md#real-runtime-participation)。依据：[R01](../../05-PENDING.md#r01)、[R10资金](../../05-PENDING.md#r10-funds)、[独立NAV](../../05-PENDING.md#r10-nav)、[结束/遗留](../../05-PENDING.md#r10-real-end)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[资源全序](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)/[原子集合](../../03-DATABASE.md#transactions)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[固定V3资金及NAV](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[固定V3初始流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。旧V3单活动REAL、已有BTC成本认领及BNB入运行权益被R01/R10准确替代；其余原经济、真实责任、未知及安全保留不降级。
 
 <a id="pf-39"></a>
 
@@ -245,7 +247,7 @@ T在[TR-21最终影响预览](../trading/LIFECYCLE.md#tr-21)的同一实际短�
 
 ## PF-42 交还前经济及不可变结束摘要
 
-> J09-3 DOCS_ONLY，父基线 [ad84f47a](https://github.com/ddqqbb/qsp/commit/ad84f47ac1b4db69376925e97909b593d4cf94e5)。Human认可J09-2完整编制、自检/实际同步及J09-2-N01～03，认可J09-3定点前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43、TR-22/23及五文件白名单。原PF-39～41及56验收、CREATE/START及END_ENTRY/END_CLOSURE_CHECK全部原文保持；本节与[PF-43](#pf-43)、[TR-22](../trading/LIFECYCLE.md#tr-22)、[TR-23](../trading/LEGACY.md#tr-23)、[Strategy最终参与](../strategy/LIFECYCLE.md#real-final-runtime)构成唯一最终结束合同。依据[R01](../../05-PENDING.md#r01)、[E02](../../05-PENDING.md#e02)/[E04](../../05-PENDING.md#e04)/[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[DATABASE](../../03-DATABASE.md#transactions)、[原经济](ECONOMICS.md#pf-01)及[独立NAV](RISK.md#pf-17)。不提前编制J09-4解除待办、J09-5清理或正式迁移；全部NOT_EXECUTED。
+> J09-3 DOCS_ONLY，父基线 [ad84f47a](https://github.com/ddqqbb/qsp/commit/ad84f47ac1b4db69376925e97909b593d4cf94e5)。Human认可J09-2完整编制、自检/实际同步及J09-2-N01～03，认可J09-3定点前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43、TR-22/23及五文件白名单。原PF-39～41及56验收、CREATE/START及END_ENTRY/END_CLOSURE_CHECK全部原文保持；本节与[PF-43](#pf-43)、[TR-22](../trading/LIFECYCLE.md#tr-22)、[TR-23](../trading/LEGACY.md#tr-23)、[Strategy最终参与](../strategy/CONTROL.md#real-final-runtime)构成唯一最终结束合同。依据[R01](../../05-PENDING.md#r01)、[E02](../../05-PENDING.md#e02)/[E04](../../05-PENDING.md#e04)/[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[DATABASE](../../03-DATABASE.md#transactions)、[原经济](ECONOMICS.md#pf-01)及[独立NAV](RISK.md#pf-17)。不提前编制J09-4解除待办、J09-5清理或正式迁移；全部NOT_EXECUTED。
 
 <a id="real-final-end-api"></a>
 
@@ -296,7 +298,7 @@ P唯一拥有REAL周期、公共/运行归属、资本、原占用、NAV及冻�
 1. 由T按TR-21/22门外固定同一实际RR的P/T/S/A已存实际值/引用，P prepareRealEndHandover复用原PF-01～04、PF-10、PF-13～19、PF-20～25精确算法；只计算实际已有且必要分量，不重新回放旧策略/历史NAV，不为结束生成订单或虚构收盘价。实际资源超限保必要范围、拒确认而非截断全集。本人已确认仍须最终重核原实际影响。
 2. 新RC取得原完整共同保护和必要全部资源后确定唯一真实业务截止（UTC微秒TimeUs）。它是本次可靠最终交接的实际受保护线性化业务边界，须有真实时钟及实际锁/提交连续性证明，非HTTP/预览/进入结束时间/调用开始时间或事后ACK；事务可靠成立才认该截止，回滚无正式endedAt。必须可证createAt≤endEnteredAt≤endedAt，若已START则createAt≤firstStartedAt≤endEnteredAt；真实时间倒退/顺序缺证不能用max、取绝对值或补默认时间冒充可靠时长。实际本地截面以该受保护边界及原可靠已知/已应用分量为准，不假装与交易所物理时刻原子同步。截止时间/实际保护无法证则不肯定结束；原未知查原键，不另取时间覆盖已成结果。
 3. 以截止当时可证实际E=M+Q×p−L（PF-17 L为未反映真实负担，不是锁定量），实际本地已应用、未证分量及原前态核最终可信权益；M含实际所属free/locked，不重复扣成本/预占/预计卖费，公共BNB独立。最终可信非流观察沿PF-17/18：在U>0、H_nav>0及完整适用依据时精确v=E/U，H_nav_new=max(H_nav_old,v)，DD=max((H_nav_new−v)/H_nav_new,0)，最大可信回撤取原真实最大与本次合法观察DD最大；收益率沿原v−1（无损）。同一次已证原观察只用原结果，必要最终观察仅作为本次终态原子集合的一次可信经济观察，不另建正式轮/独立提交；保合法零规模原锚而不除0，非正v/DD真实保存（可≥100%），缺证保最后可信及未知，不重建峰值/初始锚。未START的真实资金/既成事实照存但无虚构运行绩效。结束交还不是PF-09资金增减/合法全退，不以交还后的0资产/0U或一笔负F计算最终NAV。
-4. 价格沿[MK-18](../../modules/market/PRICE.md#mk-18)/[MK-22](../../modules/market/PRICE.md#mk-22)，真实截止核非未来、实际可知/尾部/质量、最坏年龄严格小于3000000μs。门外固定/计算，门内仅实际必要头/期限及有界最终标量核算；若依赖变化不能安全复用准备，退出重取，不门内联网/大算。A原余额/锁定<5s等按实际适用用途；账户参考可保存真实最近可信旧观察，不宣称当前。截止时无合格价或实际分量未知且与已确认未知范围相符，可冻结未知，不要求强行取得价格；已确认的完整性实质改变（含有效变未知）须TR-22重预览，普通合法价格波动不单独触发重确认，但最终真实值/时效必须核准。若实际不能证明截止与所用证据有效性，不能据旧价确定期末成绩。
+4. 价格沿[MK-18](../market/PRICE.md#mk-18)/[MK-22](../market/PRICE.md#mk-22)，真实截止核非未来、实际可知/尾部/质量、最坏年龄严格小于3000000μs。门外固定/计算，门内仅实际必要头/期限及有界最终标量核算；若依赖变化不能安全复用准备，退出重取，不门内联网/大算。A原余额/锁定<5s等按实际适用用途；账户参考可保存真实最近可信旧观察，不宣称当前。截止时无合格价或实际分量未知且与已确认未知范围相符，可冻结未知，不要求强行取得价格；已确认的完整性实质改变（含有效变未知）须TR-22重预览，普通合法价格波动不单独触发重确认，但最终真实值/时效必须核准。若实际不能证明截止与所用证据有效性，不能据旧价确定期末成绩。
 5. 实际截止前可靠提交且已应用的原事实以原真实经济效果进入快照；可靠已存但未应用/待核的具体分量如实标缺口及原保全，不把尚未应用值当已入资产。若本地必要事务结果未知或完整保全不可证，阻最终提交。快照可靠保存后，晚Fill/fee/取消、归属更正、价格补证及真实核清均不改旧字段；即便原businessAt早于endedAt也只处理尚未反映的公共/实际受影响活动运行效果，不用时间戳简单分配根。PF-43明确该真实交接路由及原已应用证据。摘要及实际交接原回执同一原子集合，不能先freeze再移资产，亦不能用后来的余额重建。
 6. J09-3只保存一次不可变结束汇总及必要可靠依据；冻结内容与当前公共影响/待办/清理状态分离，普通读不补快照、不查询远端或重算收益。J09-5才编制明细/摘要安全删除；日后摘要不可读或合法删除不推断未结束、不复活旧运行，不创建替代快照。已可靠历史原结果依原防重依据保留。
 
@@ -672,7 +674,7 @@ LegacyProtectionPage readLegacyProtectionViews(LegacyProtectionRead input);
 
 > 六文件白名单定向增补；原PF-39～45完整正文156验收及PortfolioRealLifecycleApi十五方法保持，0新增方法/组、功能、HTTP或表。只落实[TR-36](../trading/EXECUTION.md#tr-36)必要P/S早序保护，联合验收归TR-36/AC-20，全部NOT_EXECUTED。
 
-复用[PF-39活动资格及真实键](#pf-39)、[原公开方法](#real-cycle-api)、[原公共截面灾后用途](CAPITAL.md#disaster-public-cut)、[S旧执行路径](../strategy/LIFECYCLE.md#real-recovery-closure)、[SYSTEM共同全序](../../02-SYSTEM.md#coordination)。不得为灾后确认虚构CREATE、FIRST_START、END_ENTRY、END_FINALIZE、清理或原生命周期操作。
+复用[PF-39活动资格及真实键](#pf-39)、[原公开方法](#real-cycle-api)、[原公共截面灾后用途](CAPITAL.md#disaster-public-cut)、[S旧执行路径](../strategy/CONTROL.md#real-recovery-closure)、[SYSTEM共同全序](../../02-SYSTEM.md#coordination)。不得为灾后确认虚构CREATE、FIRST_START、END_ENTRY、END_FINALIZE、清理或原生命周期操作。
 
 | 原公开方法 | 本批固定灾后用途 |
 | --- | --- |

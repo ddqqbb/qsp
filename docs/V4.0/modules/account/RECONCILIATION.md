@@ -1,5 +1,7 @@
 # Account｜N3可靠核清、外部边界及真实归属
 
+> P03-MIG-5 正式迁入：本文为Account正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；已确认的J04 A-01、J09 A-01等现行规则及原安全、留存、技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > P03 J08-3 DOCS_ONLY；父基线 [733075b5](https://github.com/ddqqbb/qsp/commit/733075b557300ef2a051cbfdc9838161b50bf995)。Human已认可J08-2成果/NOTE及J08-3定点前置PASS_WITH_NOTES、J08-3-PRE-N01～06、最小跨owner组织及四文件白名单。本批只编制AC-06～07及实际P/T接缝；未独立审核、未P03 Human验收、全部工程NOT_EXECUTED。B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN及原全部技术待验保持。
 
 ## 功能目录
@@ -299,7 +301,7 @@ J08-PRE-N01～08、J08-1-N01～03、J08-2-N01～03、J08-3-PRE-N01～06及全部
 
 ---
 
-> J08-5 DOCS_ONLY；父基线 [7809738e](https://github.com/ddqqbb/qsp/commit/7809738ee775d722f2f467eb5abbe93d923fab38)。Human已认可J08-4成果及J08-4-N01～03；A-01方案A及四文件白名单已正式确认。以下AC-10/11及整体收口、[P恢复参与](../portfolio/CAPITAL.md#mixing-recovery-participation)和[S临时专项](../strategy/CONTROL-RECOVERY.md#st-21-22-mixing-recovery)是实际编制主定义，原AC-06/07历史说明和76项验收保持。原依据及固定V3见本文件首部，另依[SYSTEM恢复](../../02-SYSTEM.md#recovery)、[原恢复控制](../../modules/strategy/CONTROL.md#st-21)、[原恢复确认](../../modules/strategy/CONTROL.md#st-22)、[T事实](../trading/FACTS.md#tr-03)、[T责任关闭](../trading/EXECUTION.md#tr-12)、[P经济影响](../portfolio/ECONOMICS.md#pf-02)、[P经济当前性](../portfolio/DECISION-INPUT.md#pf-37)、[原秘密及绑定](SECURITY.md#ac-08)、[实际获取](SOURCE.md#ac-05)。全部工程NOT_EXECUTED。
+> J08-5 DOCS_ONLY；父基线 [7809738e](https://github.com/ddqqbb/qsp/commit/7809738ee775d722f2f467eb5abbe93d923fab38)。Human已认可J08-4成果及J08-4-N01～03；A-01方案A及四文件白名单已正式确认。以下AC-10/11及整体收口、[P恢复参与](../portfolio/CAPITAL.md#mixing-recovery-participation)和[S临时专项](../strategy/CONTROL.md#st-21-22-mixing-recovery)是实际编制主定义，原AC-06/07历史说明和76项验收保持。原依据及固定V3见本文件首部，另依[SYSTEM恢复](../../02-SYSTEM.md#recovery)、[原恢复控制](../strategy/CONTROL.md#st-21)、[原恢复确认](../strategy/CONTROL.md#st-22)、[T事实](../trading/FACTS.md#tr-03)、[T责任关闭](../trading/EXECUTION.md#tr-12)、[P经济影响](../portfolio/ECONOMICS.md#pf-02)、[P经济当前性](../portfolio/DECISION-INPUT.md#pf-37)、[原秘密及绑定](SECURITY.md#ac-08)、[实际获取](SOURCE.md#ac-05)。全部工程NOT_EXECUTED。
 
 <a id="ac-10"></a>
 
@@ -366,7 +368,7 @@ Account 依据已存真实来源、可证外部责任及实际范围，识别外
 
 解除只适用于准确原因/实际作用范围，四项同时成立：可靠混用停止；相关来源、余额/锁定、订单/费用/无Fill流与经济影响可靠核清；原用户模式及其它保护允许；本人通过原运行恢复流程明确确认。旧ACK、逐事件解释、最新RECONCILED、解密、重新绑定、单次正常读取、页面刷新均不能替代。实际新混用证据、成员/原头/期限或确认范围变化使旧依据失效；缺任何条件保原因。解除绝不清 NAV 锁存、身份隔离、重启恢复门、灾后禁写、原未决责任或其它原因；原独立恢复效果只由其owner及本人合法确认完成。
 
-**J08-5 A-01（Human已确认，方案A；不是R11）**：已RUNNING且存在准确持续混用原因的已START REAL，原四条件齐备时通过原ST-21/22直接预览及确认，不要求先暂停。仅混用解除不改主控制、方向、普通重启门、NAV锁存、身份隔离、灾后禁写、H/触发、资金或任何原请求；原普通恢复如确有需要，仍由原ST-21/22按其独立效果、真实授权及全部前提执行，不以混用解除代替。本次实际[Strategy专项合同](../strategy/CONTROL-RECOVERY.md#st-21-22-mixing-recovery)、[Portfolio事务参与](../portfolio/CAPITAL.md#mixing-recovery-participation)为主定义；正式CONTROL及P02验收原文不改，待后续获准统一迁移。
+**J08-5 A-01（Human已确认，方案A；不是R11）**：已RUNNING且存在准确持续混用原因的已START REAL，原四条件齐备时通过原ST-21/22直接预览及确认，不要求先暂停。仅混用解除不改主控制、方向、普通重启门、NAV锁存、身份隔离、灾后禁写、H/触发、资金或任何原请求；原普通恢复如确有需要，仍由原ST-21/22按其独立效果、真实授权及全部前提执行，不以混用解除代替。本次实际[Strategy专项合同](../strategy/CONTROL.md#st-21-22-mixing-recovery)、[Portfolio事务参与](../portfolio/CAPITAL.md#mixing-recovery-participation)为主定义；正式CONTROL及P02验收原文不改，待后续获准统一迁移。
 
 **原因与解除作用域。** Account保存原稳定原因身份、实际受影响公共/资产/责任范围及原因生效代次；实际证据后继修订与原因代次区分。运行解除证据以稳定账户/environment、准确REAL scope/symbol、原因身份及生效代次、实际可证适用范围为键，关联原本人operation及可靠停止/核清依据，不复制每次观察。当前相关原因未解除或实际必要范围不明则限制新买；已对运行R1可靠解除，不推定R2或后继新runId已确认。公共原因即使已证停止，仍保其历史、公共/遗留范围及其他运行的未确认；不把“R1已解除”写成全账户无原因。若仍实际持续混用共享资源、共享影响未清或范围不可证，则该共享分量上的任何受影响运行均不得解除；若全部实际共享前提可靠成立，已明确确认的准确运行可解除其自身相应限制，其他运行独立。无活动运行仍保实际公共原因/责任，不造runId或借解绑/重初始化擦除；J09负责待START及新周期实际资格，未确认的实际影响不能因新身份消失。普通已证无关事实、同一观察重复和ACK不机械重新激活已解决原因；新的持续混用证据、实质否定原停止依据或相关未解范围变动须在原保护下推进实际影响及相应代次/证据修订，使受影响旧解除依据不再适用；缺证保守限制，历史回执不改。不新增静默阈值、统一全局复位或逐事件审批。
 
@@ -573,7 +575,7 @@ D类保原B-01～04 P0、B-05、N1/2/3、SEC、J06-5-N02、targetCapacity=0、�
 | [AC-11](#ac-11) 分层恢复 | 38 | 各owner原操作、原有界后台、同上本人确认；不新增统一恢复入口 |
 | 合计11功能 | 362 | Account四组22候选公开Java方法；本批原组增2，无新增HTTP/SSE |
 
-实际附属接缝：[P公共经济截面](../portfolio/CAPITAL.md#n3-public-basis)两方法；[T内部N3](../trading/EXECUTION.md#n3-local-orchestration)不另增公开组；[P恢复事务参与](../portfolio/CAPITAL.md#mixing-recovery-participation)新窄组两方法；[S原ST-21/22定向临时增补](../strategy/CONTROL-RECOVERY.md#st-21-22-mixing-recovery)不新增HTTP/方法。PortfolioDecisionInput仍五方法。P03累计66功能1262验收、18候选HTTP、10组42候选公开Java方法；P02原539验收及HUMAN_PASS保持，原正式CONTROL原43验收和原Blob保持。
+实际附属接缝：[P公共经济截面](../portfolio/CAPITAL.md#n3-public-basis)两方法；[T内部N3](../trading/EXECUTION.md#n3-local-orchestration)不另增公开组；[P恢复事务参与](../portfolio/CAPITAL.md#mixing-recovery-participation)新窄组两方法；[S原ST-21/22定向临时增补](../strategy/CONTROL.md#st-21-22-mixing-recovery)不新增HTTP/方法。PortfolioDecisionInput仍五方法。P03累计66功能1262验收、18候选HTTP、10组42候选公开Java方法；P02原539验收及HUMAN_PASS保持，原正式CONTROL原43验收和原Blob保持。
 
 ### 联合闭环及原责任承接
 

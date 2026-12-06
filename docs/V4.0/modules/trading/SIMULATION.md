@@ -1,5 +1,7 @@
 # QSP V4｜Trading · 共同模拟执行
 
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > P03 J07-2～4 DOCS_ONLY：TR-14～17实际完整临时稿及J07整体联合收口，J07-4父基线 [96a068e3](https://github.com/ddqqbb/qsp/commit/96a068e3b1f07b538e4e12d9234a4676d6a96443)。J07-1～3及J07-2专项复核PASS_WITH_NOTES、原各批NOTE、J07前置及四批路线已获Human认可；P01/P02 HUMAN_PASS、R01～R10、J01～J06、J04方案B、PF-32方案A及全部原技术待验保持。未独立审核或工程执行，不提前编制J08、P04或正式迁移。
 
 <a id="functions"></a>
@@ -76,8 +78,8 @@ SYSTEM已允许BT/Shadow依赖Trading模拟接口，本批仅两个实际用途�
 
 ### 3. 合法提交参考及固定订单准备
 
-1. [MK-18](../../modules/market/PRICE.md#mk-18) MarketPriceApi.readPrice(SIMULATION_REFERENCE, TRADE)按scope/symbol、实际本次合法准备目标及截止，取此前已知、适用、未失效的已完成1s细根有效close及实际身份/正文或可信引用、区间、成交/覆盖/质量、可知性、政策及修订。BT按固定数据集/历史钟及合法起点，无真实历史接收证据明确HISTORICAL_AVAILABLE_AT_CLOSE；Shadow核实际接收、核验、处理序及有效性。未完成目标、未来终值、旧close承接的零成交、无证0量/缺行、普通15m终值、正式观察R或真实盘口不能代参考。不新增统一参考年龄，不套真实3s/BNB5s；既有实际用途时效须有证，未证不启新建单，不无限沿用旧价。依赖变化/到期拒或退出重取。
-2. 参考合法性与实际目标观察分开；后者只由[MK-16 freeze/readFixedPage](../../modules/market/INPUT.md#mk-16)准确完成1s及覆盖、成交/零成交与可知证据消费，J07-3编制。readPrice仅提交参考，不触发网络、隐式准备、读目标终值或撮合授权；固定历史值由允许方向交付，不读BT文件/私表。
+1. [MK-18](../market/PRICE.md#mk-18) MarketPriceApi.readPrice(SIMULATION_REFERENCE, TRADE)按scope/symbol、实际本次合法准备目标及截止，取此前已知、适用、未失效的已完成1s细根有效close及实际身份/正文或可信引用、区间、成交/覆盖/质量、可知性、政策及修订。BT按固定数据集/历史钟及合法起点，无真实历史接收证据明确HISTORICAL_AVAILABLE_AT_CLOSE；Shadow核实际接收、核验、处理序及有效性。未完成目标、未来终值、旧close承接的零成交、无证0量/缺行、普通15m终值、正式观察R或真实盘口不能代参考。不新增统一参考年龄，不套真实3s/BNB5s；既有实际用途时效须有证，未证不启新建单，不无限沿用旧价。依赖变化/到期拒或退出重取。
+2. 参考合法性与实际目标观察分开；后者只由[MK-16 freeze/readFixedPage](../market/INPUT.md#mk-16)准确完成1s及覆盖、成交/零成交与可知证据消费，J07-3编制。readPrice仅提交参考，不触发网络、隐式准备、读目标终值或撮合授权；固定历史值由允许方向交付，不读BT文件/私表。
 3. 沿[TR-06](EXECUTION.md#tr-06)、[TR-07](EXECUTION.md#tr-07)、[TR-10](EXECUTION.md#tr-10)、[TR-13](EXECUTION.md#tr-13)及PF-26～31/PF-33～38原量价/精确保护及六机会，不建第二内核。模拟用本场固定假设费与规则，不套REAL fee、BNB、动态真实盘口/私有STP；适用规则缺证限制，不猜实盘规则。同资产虚拟责任互斥，不能借同一秒/其它运行绕占用。
 
 | 实际种类 | 建单前固定内容 |
@@ -133,7 +135,7 @@ firstTarget = [a, checkedAdd(a, u))
 2. SYSTEM模拟全序：原操作排他→准确scope/control及实际执行栅栏→Trading原请求/订单/事实→Portfolio本scope虚拟资本→logicalBuy/share/application等实际末端稳定资源。与控制、应用/锁、原观察/取消、经济竞争在真实同向资源下核先后。无REAL门/OS锁/Account/签名/Claim/Permit/H；网络、历史文件读、分页、求解及大计算门外，集合变化退出重取。
 3. 排他内新RC核原唯一源、旧事务结局及完整原结果，未决不新增。最终核Strategy可靠候选时效/控制/绑定/执行代次、必要六机会、实际ModelBasis与参考/时钟、Market原依赖、PF-37真实当前性及PF-10/12/13虚拟资源/容量、模型费/filters、量价/授权及保护。Shadow自动候选严格下一原计划点前，漏轮不延时，须已START/本人恢复、RUN及对应方向开；本人独立卖按TR-10，暂停或关卖不单独授/丧失许可。BT固定历史条件/位置、槽及真实执行者/取消边界，不套运行中双开关。控制/失效在先拒旧自动建单，合法建单在先保原单资源，观察按原许可，不自动撤改、不恢复STOP/ONLY_NEW。
 4. 同一PostgreSQL原T-ACCEPT保存完整集合，固定实际受保护建单时刻/唯一首目标，PF-38仅原一次参与，保存回执及必要修订。任一步不成全部回滚，不吞异常、不发布半成功。FK/插入顺序、同库事务传播、时钟线性化、共享锁及实际资格留工程，未证不放行。正常无另一个建单事务、无acceptance后后台补simOrder，无先建单后预占或先预占后异步建单。可靠成立后才发布可观察原单，不消费未完成/不合法目标，不凭接纳造Fill/fee/经济应用。
-5. 可靠建单及必要影响立即可被各owner实际当前性核查看到，不等消息/SSE、H写入或第二T-ECON。Strategy原事务处理冻结/状态，不P/T写H。新logicalBuy在途容量、实际本金及卖占用按原身份只计一次，targetCapacity=0原核对开放；不以未建单/未成交冒充已释放。已成回执重读不改参考、时点、首目标及旧配置。
+5. 可靠建单及必要影响立即可被各owner实际当前性核查看到，不等消息/SSE、H写入或第二T-ECON。Strategy原事务处理冻结/状态，不P/T写H。新logicalBuy在途容量、实际本金及卖占用按原身份只计一次，J09 A-01合法新配置正整数≥1、历史兼容及实际表示待验；不以未建单/未成交冒充已释放。已成回执重读不改参考、时点、首目标及旧配置。
 
 <a id="simulation-build-unknown"></a>
 
@@ -189,7 +191,7 @@ Shadow普通重启不恢复旧自动Candidate、不补旧未建单或目标，�
 | TR-14-T28 · V-05/06/12 X-03/27 | 异常已接纳未建单、迟到路径未封 | 保原可能责任，封闭且经济核清才原关闭 |
 | TR-14-T29 · V-05/08/12 X-03/27 | 有证未建单关闭、经济ACK迟到/容量未清 | TR-12确定未用解除，非自动放槽/假Fill/撤 |
 | TR-14-T30 · V-04/12/14/15 X-01/11/17 | Shadow重启旧候选、BT可信未提交位置 | 不补旧单/时点，BT按可信原恢复 |
-| TR-14-T31 · V-07/09/10/12 X-04/30 | 卖占用早于H写入、接管闭包新轮 | 即时限制原依据，不P/T写H或旧转换 |
+| TR-14-T31 · V-07/09/10/12 X-04/30 | 卖占用早于H写入、接管闭包新轮 | 即时限制原依据，不P/T写H或建立S阶段，J04真实阶段及原保护独立 |
 | TR-14-T32 · V-12/18/19 X-22/31 | 原结果/GET/SSE/打印、错scope引用 | 不外部获取/恢复/建单，隔离，BT打印0 |
 | TR-14-T33 · V-12/13/19 X-07/14/22 | 模型/参考复用、R07精简、数据删除 | 保关键候选/订单/真实依据、防重，无完整输入重复 |
 | TR-14-T34 · V-05/12/18/19 X-03/17/31 | 候选→准备→可靠建单→首目标及故障 | 原回执/时序、唯一目标、真实出口0，非观察成交验证 |
@@ -204,7 +206,7 @@ Shadow普通重启不恢复旧自动Candidate、不补旧未建单或目标，�
 
 ## TR-15 合法目标观察、限价代理与原观察责任
 
-**TradingSimulationApi.observeTarget(SimTargetInput) → SimTargetOutcome**（真实后端编排的准确scope目标观察）；**readObservationOutcome(SimObservationRead) → SimObservationOutcome**（准确原观察/责任只读核查）。承接[TR-14](#tr-14)、[V3 SIMULATION §2/3/5/6][v3-sim]、[MK-13/16](../../modules/market/INPUT.md#mk-13)、[ST-47](../../modules/strategy/EVALUATION.md#st-47)、[TR-01～04](FACTS.md#tr-01)及[TR-11～13](EXECUTION.md#tr-11)。Trading是唯一观察与成交判定权威；目标观察与建单参考、Strategy正式轮及经济应用分离。不按行情事件生成第二正式轮，不令Backtest/Shadow决定交易结果。
+**TradingSimulationApi.observeTarget(SimTargetInput) → SimTargetOutcome**（真实后端编排的准确scope目标观察）；**readObservationOutcome(SimObservationRead) → SimObservationOutcome**（准确原观察/责任只读核查）。承接[TR-14](#tr-14)、[V3 SIMULATION §2/3/5/6][v3-sim]、[MK-13/16](../market/INPUT.md#mk-13)、[ST-47](../strategy/EVALUATION.md#st-47)、[TR-01～04](FACTS.md#tr-01)及[TR-11～13](EXECUTION.md#tr-11)。Trading是唯一观察与成交判定权威；目标观察与建单参考、Strategy正式轮及经济应用分离。不按行情事件生成第二正式轮，不令Backtest/Shadow决定交易结果。
 
 <a id="simulation-observation-api"></a>
 
@@ -231,11 +233,11 @@ SimObservationOutcome readObservationOutcome(SimObservationRead input);
 ### 2. 原目标、Market固定证据及双时钟
 
 1. 先核原TR-14完整可靠建单、固定模型/原请求/原实际余量、准确原订单归属及观察时序。目标为UTC Unix整数微秒半开区间[a,a+1000000)，a在原1s网格，长度/加法无溢出，不早于唯一首目标；首目标不得改写。IOC只处理该目标；GTC从首目标沿后续合法秒处理，实际原目标序、已观察或有证封闭范围不能有未处理的可合法观察缺口。尚未到合法完成边界先等待，不在此刻读取目标终值、不提前记缺失或零成。
-2. 使用[MK-10原需求](../../modules/market/SOURCE.md#demand-contract)及[MarketInputApi](../../modules/market/INPUT.md#input-api)已有freeze/readFixedPage/releaseFixed。Trading以准确实际owner/consumer、scope及symbol绑定合法需求，复用兼容不可变行情/流；不拿BT/Shadow别的owner的DemandKey越权读，确需原固定内容由允许方向交付。BT不为执行另下载/订阅行情，固定HistoryInput包含原datasetId、实际正文/有界块、schema/来源及manifest/覆盖证明，Market按原历史钟截取；Shadow按合法实际LIVE截取，不回填旧cutoff。无已登记合法需求/固定内容时按原owner合法准备，read/freeze不隐式联网；合法新需求也不能补旧离线成交。
+2. 使用[MK-10原需求](../market/SOURCE.md#demand-contract)及[MarketInputApi](../market/INPUT.md#input-api)已有freeze/readFixedPage/releaseFixed。Trading以准确实际owner/consumer、scope及symbol绑定合法需求，复用兼容不可变行情/流；不拿BT/Shadow别的owner的DemandKey越权读，确需原固定内容由允许方向交付。BT不为执行另下载/订阅行情，固定HistoryInput包含原datasetId、实际正文/有界块、schema/来源及manifest/覆盖证明，Market按原历史钟截取；Shadow按合法实际LIVE截取，不回填旧cutoff。无已登记合法需求/固定内容时按原owner合法准备，read/freeze不隐式联网；合法新需求也不能补旧离线成交。
 3. FixedInputRequest固定requested为准确目标秒、granularity=1s、allowedFrom及knownThrough/evaluationAt、实际policyRevision及所需字段/能力：rootKey、endExclusive/contentThrough、completion及证明、close/priceKind、tradeCount、baseVolume/quoteVolume/takerBuyBase/takerBuyQuote、必要OHLC/来源语义核验、内容/质量及实际可知性。CandlePage核原fixedContentId/需求/游标/范围；未读后页、缺块、返回空或CONTENT_GONE不等于完成零成交。必须对准确秒逐字段/能力核真实覆盖和完成，不能以一个AVAILABLE或整块checksum替代原目标证据。实际requiredCapability应能分别表达完整零成交及合法新价所需分量，不能把有效close设为两类观察共同必需字段；若仅价格不可用且独立零成交证据齐全仍可分类NO_TRADE。若实际MK-16返回不能表达/证明独立有证分量，保UNKNOWN并报告公开接缝，不增Market新接口绕过。
-4. 复用[MK-13零成交](../../modules/market/INPUT.md#zero-trade)：有证CLOSED及完整覆盖、正tradeCount、有效TRADE close>0和全部所需字段/来源质量才是合法新价；有证完整零成交须tradeCount及四量额为0、来源完成/覆盖及实际语义一致。若承接价关系未证但零成交独立可信，价格不可用不损害零成交结论；CARRIED_CLOSE不得当新价。单个零量、无行/断流、非法/矛盾字段、不明后继、普通15m或FORMING不能生成零成交或新执行价。目标完整结束仅为必要条件，须实际完成证据，REST200/WS标志/closeTime独立不足。
+4. 复用[MK-13零成交](../market/INPUT.md#zero-trade)：有证CLOSED及完整覆盖、正tradeCount、有效TRADE close>0和全部所需字段/来源质量才是合法新价；有证完整零成交须tradeCount及四量额为0、来源完成/覆盖及实际语义一致。若承接价关系未证但零成交独立可信，价格不可用不损害零成交结论；CARRIED_CLOSE不得当新价。单个零量、无行/断流、非法/矛盾字段、不明后继、普通15m或FORMING不能生成零成交或新执行价。目标完整结束仅为必要条件，须实际完成证据，REST200/WS标志/closeTime独立不足。
 5. 保原固定真实内容及修订、来源与覆盖、sourceEventAt、receivedAt、acceptedAt/epoch+seq、实际可知截止、实际处理/控制与建单/观察先后。BT固定历史截止只读合法已完成细根，无真实历史接收证据标HISTORICAL_AVAILABLE_AT_CLOSE，不伪造接收时间或机器墙钟；Shadow须可靠接收、核验、发布且实际原序允许观察。目标[16,17)、真实后续首次输入固定边界17.200：17.150接收且核验、处理原序合法才可先处理；17.250迟到不可补入旧轮，只有receivedAt=17.150也不足。PAUSED无实际轮不造17.200等墙钟栅栏；真实控制/处理也可封闭过去。精确顺序、同边界取消/观察及可信进度由TR-17收口，本批不提前建立新时序状态机。
-6. 门外固定实际目标及原必要证据，按[MK-22](../../modules/market/PRICE.md#price-interlock)及原scope资源保护短核真实当前适用质量/依赖。原不可变值不随新头改写；新实际影响使本次未完成判断受限，不用旧好值放行。可靠保存原观察实际所需内容或可信可读引用后释放本需求临时固定引用；未证保存且原仍依赖时保必要引用/可靠副本或实际限制，不以hash/缓存地址为永久证据。只读结果不新建需求、不重开已封闭目标。
+6. 门外固定实际目标及原必要证据，按[MK-22](../market/PRICE.md#price-interlock)及原scope资源保护短核真实当前适用质量/依赖。原不可变值不随新头改写；新实际影响使本次未完成判断受限，不用旧好值放行。可靠保存原观察实际所需内容或可信可读引用后释放本需求临时固定引用；未证保存且原仍依赖时保必要引用/可靠副本或实际限制，不以hash/缓存地址为永久证据。只读结果不新建需求、不重开已封闭目标。
 
 <a id="simulation-observation-results"></a>
 
@@ -425,7 +427,7 @@ businessAt无损UTC微秒，独立于建单时间、target源时间/接收、T-M
 
 原观察、订单、费用及真实影响必须保存，R07普通判断精简不删除模拟逐秒观察责任；可共享同一合法不可变1s证据的一份真实可读内容及原引用，保每原订单/目标结果、实际时序及必要前后量，不能只存最大游标/hash，不能压缩丢失未决/真实零成/缺口差异。复用SimOrder/Observation/Fill/fee/EconomicDelivery及原回执/影响；无第二事实账、逐秒Strategy轮、撮合任务表、消息总线、每单线程或全量数据集复制。正常GTC无经济变化不强制经济事务，实际新影响仍可靠登记；全程序共享资源有界，BT历史等待不跳秒/轮，Shadow不补过去；实际负载/PG故障待验。
 
-正式输入固定前应先完成实际合法旧观察及已生效经济的原前序处理（[ST-47](../../modules/strategy/EVALUATION.md#st-47)）；不能把尚待应用的Fill当可用回款/新仓、也不因Strategy计算失败回滚此前可靠事实。不影响原可证独立无关路径；若共享原资源或真实处理顺序未清则限制对应新动作/可信进度，不能把观察完成回执等同所有经济已清。后续真实businessAt、同边界取消/控制、可信检查点、完整编排/恢复接口及原终止前提由TR-17/P04进一步落实。本批不编制其完整操作或额外生命周期；J08实际Account来源获取接缝及E05真实遗留、J04阶段原责任保持，模拟不写Strategy H/计划，不自动替代R05订单，不触发真实私有读/发撤/凭据/门/Claim/Permit/H。
+正式输入固定前应先完成实际合法旧观察及已生效经济的原前序处理（[ST-47](../strategy/EVALUATION.md#st-47)）；不能把尚待应用的Fill当可用回款/新仓、也不因Strategy计算失败回滚此前可靠事实。不影响原可证独立无关路径；若共享原资源或真实处理顺序未清则限制对应新动作/可信进度，不能把观察完成回执等同所有经济已清。后续真实businessAt、同边界取消/控制、可信检查点、完整编排/恢复接口及原终止前提由TR-17/P04进一步落实。本批不编制其完整操作或额外生命周期；J08实际Account来源获取接缝及E05真实遗留、J04阶段原责任保持，模拟不写Strategy H/计划，不自动替代R05订单，不触发真实私有读/发撤/凭据/门/Claim/Permit/H。
 
 ### 6. 验收（全部NOT_EXECUTED）
 
@@ -472,7 +474,7 @@ businessAt无损UTC微秒，独立于建单时间、target源时间/接收、T-M
 
 ## TR-17 共同顺序、可信检查点及原责任恢复
 
-**TradingSimulationApi.readExecutionProgress / reconcileOriginal / closeExecutionForEnd** 与原TR-14/15四方法组成最小实际模拟编排合同；原[TR-13](EXECUTION.md#tr-13)、[TR-14](#tr-14)、[TR-15](#tr-15)、[TR-16](#tr-16)实际事实/原权限及原交易经济不改。依据：[固定V3 SIMULATION §2/5/6][v3-sim]、[BACKTEST §4～5][v3-bt]、[SHADOW §3～6][v3-sh]、[VERIFICATION][v3-verify]、[SYSTEM资源与恢复](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#transactions)、[R03](../../05-PENDING.md#r03)、[R07](../../05-PENDING.md#r07)、[R10 Backtest](../../05-PENDING.md#f03)/[Shadow](../../05-PENDING.md#f04)、[ST-46～51](../../modules/strategy/EVALUATION.md#st-47)。本功能只定义共同执行的实际顺序、可见原效果、可靠封闭与编排接缝；Backtest历史槽/数据集/任务及Shadow生命周期仍由P04主定义。
+**TradingSimulationApi.readExecutionProgress / reconcileOriginal / closeExecutionForEnd** 与原TR-14/15四方法组成最小实际模拟编排合同；原[TR-13](EXECUTION.md#tr-13)、[TR-14](#tr-14)、[TR-15](#tr-15)、[TR-16](#tr-16)实际事实/原权限及原交易经济不改。依据：[固定V3 SIMULATION §2/5/6][v3-sim]、[BACKTEST §4～5][v3-bt]、[SHADOW §3～6][v3-sh]、[VERIFICATION][v3-verify]、[SYSTEM资源与恢复](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#transactions)、[R03](../../05-PENDING.md#r03)、[R07](../../05-PENDING.md#r07)、[R10 Backtest](../../05-PENDING.md#f03)/[Shadow](../../05-PENDING.md#f04)、[ST-46～51](../strategy/EVALUATION.md#st-47)。本功能只定义共同执行的实际顺序、可见原效果、可靠封闭与编排接缝；Backtest历史槽/数据集/任务及Shadow生命周期仍由P04主定义。
 
 <a id="simulation-orchestration-api"></a>
 
@@ -579,7 +581,7 @@ SimEndExecutionOutcome closeExecutionForEnd(SimEndExecutionInput input);
 
 ### 6. 可信检查点、提交未知及原迟到路径封闭
 
-复用[ST-51最小恢复证据](../../modules/strategy/EVALUATION.md#recovery-evidence)、[SYSTEM原操作核查](../../02-SYSTEM.md#operation-recovery)、[TR-12原责任关闭](EXECUTION.md#tr-12)、[TR-03/04](FACTS.md#tr-03)、[PF-02/03](../portfolio/ECONOMICS.md#pf-02)；检查点为实际编排owner的最小可靠进度与原owner证据引用，非第二账本或恢复授权。BT在原backtest_run可信检查点内表达历史位置、下一实际计划点、处理阶段、原固定条件/执行代次和实际原未完引用；Shadow原周期与Strategy可信头/实时栅栏分别归各owner，必要原旧观察/取消/经济范围按原事实关联。
+复用[ST-51最小恢复证据](../strategy/EVALUATION.md#recovery-evidence)、[SYSTEM原操作核查](../../02-SYSTEM.md#operation-recovery)、[TR-12原责任关闭](EXECUTION.md#tr-12)、[TR-03/04](FACTS.md#tr-03)、[PF-02/03](../portfolio/ECONOMICS.md#pf-02)；检查点为实际编排owner的最小可靠进度与原owner证据引用，非第二账本或恢复授权。BT在原backtest_run可信检查点内表达历史位置、下一实际计划点、处理阶段、原固定条件/执行代次和实际原未完引用；Shadow原周期与Strategy可信头/实时栅栏分别归各owner，必要原旧观察/取消/经济范围按原事实关联。
 
 | 证据/阶段 | 最小必须可证 |
 | --- | --- |

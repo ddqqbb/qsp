@@ -1,5 +1,7 @@
 # Portfolio｜公共资产、资金来源及运行资本
 
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > P03 J02-1/2 临时功能稿，DOCS_ONLY；未独立审核、未P03正式Human验收，工程NOT_EXECUTED。PF-05～10定义公共资产、来源、BNB、运行资金、授权/减少及原占用并集；容量、份额、NAV详细功能留J02后续。
 
 ## 功能目录
@@ -14,7 +16,7 @@
 | [PF-10 一份预占及两层资金资格](#pf-10) | 内部 prepareResourceBasis / evaluateResourceEligibility / applyReservationTarget |
 | [PF-38 原接纳事务参与](#pf-38) | PortfolioOrderAcceptanceApi.reserveForAcceptance（原T-ACCEPT同事务参与） |
 
-PF-05～08为候选只读HTTP，PF-09为本人资金预览/确认，PF-10为内部资格及原预占合同。J10核查询组合；原J02-1/2未增加公开Java接口组，J06-1新增PF-38一组一方法，仅参加原T-ACCEPT。本批实际资产与资格逻辑复用[PF-01～04](ECONOMICS.md#pf-01)，不建立第二经济应用机制。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[R10 B/C/D](../../05-PENDING.md#r10-funds)、[E02/E05](../../05-PENDING.md#r10-real-end)、[Market PRICE](../../modules/market/PRICE.md#mk-20)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[原经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)。R10替换原单币种/BNB进入运行NAV规则。
+PF-05～08为候选只读HTTP，PF-09为本人资金预览/确认，PF-10为内部资格及原预占合同。J10核查询组合；原J02-1/2未增加公开Java接口组，J06-1新增PF-38一组一方法，仅参加原T-ACCEPT。本批实际资产与资格逻辑复用[PF-01～04](ECONOMICS.md#pf-01)，不建立第二经济应用机制。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[R10 B/C/D](../../05-PENDING.md#r10-funds)、[E02/E05](../../05-PENDING.md#r10-real-end)、[Market PRICE](../market/PRICE.md#mk-20)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[原经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)。R10替换原单币种/BNB进入运行NAV规则。
 
 ## 共同输入及查询约束
 
@@ -368,7 +370,7 @@ interface PortfolioOrderAcceptanceApi {
 2. 按[SYSTEM全序](../../02-SYSTEM.md#coordination)和TR-05实际原事务：REAL共同门、原操作排他、scope/control、Account、Trading前序实际保护已获得后，Portfolio仅按实际集合取得公共/运行资本（同层稳定身份）及末端logicalBuy/share/application/flow必要资源。模拟按自身scope原操作/控制/Trading/虚拟资本同向，不取REAL门或Account。缺少真实外层事务/前序保护、集合变化、短核不足，拒绝或退出重准备；不得自行开启独立事务、REQUIRES_NEW、独立提交/异步预占或在后序锁下反取前序资源。
 3. PF-37最终核必须在真实原保护下完成：由Trading原编排在必要资源到齐时调用，Portfolio核自身原头与已取得的允许方向Account证据、原影响/消费/覆盖、实际资源及适用Market头；本参与入口复核与本次实际事务绑定的必要结果及P原真实前态/修订，无权复用已释放保护的CURRENT。不得在取得末端资源后重新去获取Account/Trading前序锁。具体锁获取可按现有公开参与/资源保护组织，不增加通用锁服务；如实际事务无法证明一致保护，则限制依赖动作并报告。CURRENT只证依据及原真实限制适用，真正新接纳的正向资格仍需全部必要分量可信；无未知放行。
 4. 按PF-10独立核运行可用资金/份额及公共实际资产/归属/责任。占用O=L+R−I+D按同边界及原身份可靠重叠，真实不重叠负担各自计；不能用free再扣全部locked，不能以较小余额代替来源和实际覆盖。外单/遗留/跨symbol公共负担与未清来源按实际范围；T-PAGE/T-MERGE先可靠影响即时阻旧资格，T-ECON已证准确消费与运输ACK分开。缺实际作用范围保守；无证重合不猜，不将真实未知当0。
-5. 新AUTO_BUY同时核原轮初足额B及当前可周转本金/实际两层覆盖、实际正向容量（完整A且count(A)<targetCapacity）及原风险/资金类别、真实正常买费/适用BNB支付证据。真实正常买费扣到账基础资产或公共BNB，不额外预占常规USDT买费、不缩B、不建BNB硬预占、不借利润/别运行或未分配资金。不要求本金覆盖B×target；轮中后来回款不能弥补原轮初不足。真实费用/支付必要保护不得猜。targetCapacity=0原规则核对仍开放，沿PF-11候选与历史适用性限制，不擅定合法性。
+5. 新AUTO_BUY同时核原轮初足额B及当前可周转本金/实际两层覆盖、实际正向容量（完整A且count(A)<targetCapacity）及原风险/资金类别、真实正常买费/适用BNB支付证据。真实正常买费扣到账基础资产或公共BNB，不额外预占常规USDT买费、不缩B、不建BNB硬预占、不借利润/别运行或未分配资金。不要求本金覆盖B×target；轮中后来回款不能弥补原轮初不足。真实费用/支付必要保护不得猜。按J09 A-01新配置targetCapacity为正整数≥1，原历史不静默改写，实际占用可超过目标且本笔独立核。
 6. 新卖出按真实归属及实际合法责任精确量、费用/占用和共同保护核。自动全量q/完整成本和适用固定目标或S不被本方法改变，不以free缩q、尾量核销或另选成本；本人确认的真实选定量按原合法分配（J06-4），不虚构新买入/容量。原同份额未清自动卖责任（已接纳、可能发送、活动、撤中及未知）须保护，独立份额只有资源不重叠可证才各自接受。人工优先须已有原冲突责任可靠封闭/释放，不在本入口取消/覆盖原占用；R05条件性替换与普通取消不调用本入口占新资源。
 7. 以准确原request/实际固定需求核自身唯一性；同实际事务内重复同内容返回本次暂定原结果，不再写/加占，异内容冲突。遇来自既有可靠提交的P映射而Trading尚不能核完整外层回执，返回待核/冲突，不能单凭此行补写半个接纳或自动新建；由TR-05查原原子集合。真正新接纳仅在实际资格齐全时调用PF-10 applyReservationTarget、适用PF-12 establishLogicalBuy等原内部能力，建立一份reservation及准确原资产分量、新买唯一logicalBuy/冻结B/容量、P真实责任及相应前后修订、必要影响和实际原参与依据；不建独立经济application或虚构Fill。原实际资产、现金分类、NAV及H不因预占虚减/重算；预占只限制可用。已接纳卖占用及相关状态依赖即时可见，Strategy仍由自身原状态路径实现J04冻结，P不写H/绑定。
 8. 在同一外层事务返回准确暂定参与结果；外层T-ACCEPT将原intent/request、P原效果、原回执完整提交。任一非成功/异常/真实约束失败使外层回滚，禁止吞异常后提交已插入的P分量；不发布中间成功、不通知另一个发单任务。外层可靠后才有实际已接纳事实；发送重核调用原PF-33/37及实际owner，不再调用PF-38重复预占/申请容量。原本笔例外仅实际唯一相关变化为本笔原预占、准确覆盖及其余必要依赖均证时使用；3/2真实迟到责任保留，L3不因满单独撤销或重索一格，仍核自身当前资格。
@@ -392,7 +394,7 @@ PF-38未独立提交，外层COMMIT未知按TR-05原操作排他/实际资源、
 | PF-38-T07 · V-06/08 X-27 | total2000 L500 R700 I300 D50，两层共同资源 | O950、资源上界1050，准确归属/类别另核，不双扣 |
 | PF-38-T08 · V-06/08/11 X-27 | 相同数值但重叠/来源未知，外单/遗留/他symbol | 缺证限制真实范围，不用min余额/猜I放行 |
 | PF-38-T09 · V-06/07/20 X-24/27 | B1000正常买费/BNB、未知或模型外实际收费 | 足额B，原适用支付保护，不增常规USDT费/BNB硬预占，不丢真实费 |
-| PF-38-T10 · V-06/08 X-27 | 目标2并发新买、容量3/2迟到、targetCapacity=0待核 | 新容量真实竞争一次，迟到照存、不擅定0规则，已接纳不重索 |
+| PF-38-T10 · V-06/08 X-27 | 目标2并发新买、容量3/2迟到、新配置targetCapacity=0及旧值缺证 | 新容量真实竞争一次，迟到照存，合法新配置最小1拒0；原已接纳不重索，历史兼容/实际表示继续待验 |
 | PF-38-T11 · V-07/10 X-04/24/30 | 全量q尾量/完整C、原固定S、同share未清卖责任 | 真实量/归属与原独立保护，不缩量/挑成本或重叠预占 |
 | PF-38-T12 · V-09/10 X-04/30 | 人工确认部分量、冲突自动单可能已发、R05条件替换/取消 | 仅合法真实资源，未知保原占；取消/假设释放非新预占 |
 | PF-38-T13 · V-07/08/10 X-04/27/30 | 卖占用成立、H状态未更新、相关影响先于读取 | 同事务真实责任/头生效，旧资格立即限制，不P写H或新阶段 |
@@ -466,7 +468,7 @@ AC-07的无Fill流修正目标owner为Portfolio；内部职责resolveExternalFlo
 
 ## J08-5 附属合同｜原恢复流程的最小Portfolio事务参与
 
-> Human已确认J08-5 A-01方案A和四文件白名单；原PF-05～10/38完整正文、85验收及J08-3附属截面保持。此处是[AC-10](../account/RECONCILIATION.md#ac-10)和[ST-21/22临时专项](../strategy/CONTROL-RECOVERY.md#st-21-22-mixing-recovery)唯一P侧写入接缝，不新增PF功能号/HTTP、第二恢复权威或PortfolioDecisionInput第六方法。P仍仅依赖Account/Market；不导入S/T类型、不读S/T私表。
+> Human已确认J08-5 A-01方案A和四文件白名单；原PF-05～10/38完整正文、85验收及J08-3附属截面保持。此处是[AC-10](../account/RECONCILIATION.md#ac-10)和[ST-21/22临时专项](../strategy/CONTROL.md#st-21-22-mixing-recovery)唯一P侧写入接缝，不新增PF功能号/HTTP、第二恢复权威或PortfolioDecisionInput第六方法。P仍仅依赖Account/Market；不导入S/T类型、不读S/T私表。
 
 ### 1. 实际公开入口及逻辑类型
 

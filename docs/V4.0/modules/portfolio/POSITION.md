@@ -1,5 +1,7 @@
 # Portfolio｜固定预算、逻辑买入及持仓责任
 
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > P03 J02-3/4 临时功能稿，DOCS_ONLY；未独立审核、未P03正式Human验收，工程NOT_EXECUTED。PF-11～16定义未来预算/容量、原logicalBuy、可靠关闭、实际份额、机会/止损原事实及人工锁；完整双成本与保护留J03，H专项留J04。
 
 ## 功能目录
@@ -13,7 +15,7 @@
 | [PF-15 firstFill/VWAP/W及在途事实](#pf-15) | Portfolio内部 projectBuyFacts / prepareOpportunityFacts |
 | [PF-16 logicalBuy人工锁](#pf-16) | POST /api/portfolio/runs/{purpose}/{businessRunId}/logical-buys/{logicalBuyId}/manual-lock/preview；POST 同路径 /manual-lock |
 
-PF-11三个候选HTTP供本人查看、预览/确认；J10核实际查询组合，不新增独立容量预占、关闭或恢复HTTP。PF-14/15复用实际经济与查询，PF-16仅本人预览/确认；PF-12～16不新增公开Java组；J05以既有PortfolioDecisionInput提供原事实，J06定版Trading实际接纳调用。唯一经济权威及原根复用[ECONOMICS PF-01～04](ECONOMICS.md#pf-01)、[CAPITAL PF-08～10](CAPITAL.md#pf-08)。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[R01](../../05-PENDING.md#r01)、[R10](../../05-PENDING.md#r10)、[BUY](../../modules/strategy/BUY.md#opportunity-facts)、[EVALUATION](../../modules/strategy/EVALUATION.md)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[原容量合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#capacity)。
+PF-11三个候选HTTP供本人查看、预览/确认；J10核实际查询组合，不新增独立容量预占、关闭或恢复HTTP。PF-14/15复用实际经济与查询，PF-16仅本人预览/确认；PF-12～16不新增公开Java组；J05以既有PortfolioDecisionInput提供原事实，J06定版Trading实际接纳调用。唯一经济权威及原根复用[ECONOMICS PF-01～04](ECONOMICS.md#pf-01)、[CAPITAL PF-08～10](CAPITAL.md#pf-08)。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[R01](../../05-PENDING.md#r01)、[R10](../../05-PENDING.md#r10)、[BUY](../strategy/BUY.md#opportunity-facts)、[EVALUATION](../strategy/EVALUATION.md)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[原容量合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#capacity)。
 
 ## 共同范围
 
@@ -23,7 +25,7 @@ PF-11三个候选HTTP供本人查看、预览/确认；J10核实际查询组合�
 
 ## PF-11 未来买入预算B及目标容量配置
 
-> J09-1 生效取值增补：Human已确认J09 A-01方案A，原target=0待核结论见[实际定向合同](#j09-a01-capacity)。以下原正文/验收保持以便继承，涉及未确定0取值的历史表述由已确认增补准确收口；其它实质合同不变。
+> J09 A-01已确认三用途合法新targetCapacity为可精确表示的正整数、最小1，见[实际定向合同](#j09-a01-capacity)。原历史取值和实际表示/兼容责任保留，不静默改写历史值；下列现行正文及原验收按同一确认准确对齐。
 
 ### 1. 接口与数据
 
@@ -37,7 +39,7 @@ PF-11三个候选HTTP供本人查看、预览/确认；J10核实际查询组合�
 | BuySettingsCommand | 原operationId、准确scope/symbol、原拟变更、expectedSettingsRevision、准确确认摘要及依赖；同原键同内容复用，异内容冲突 |
 | BuySettingsReceipt | 原操作、实际前后值及修订、APPLIED/NO_CHANGE/ALREADY_APPLIED/REJECTED/STALE_INPUT/CONFLICT/RESULT_UNKNOWN及原因；成功仅指配置可靠保存 |
 
-futureBudget为正的无损USDT名义金额；targetCapacity为精确整数，负数、非整数或超支持表示范围拒绝。本批候选新配置校验取正整数；本轮核得的原批准合同未明确0是否为合法配置，正式定版前须定点核清原取值边界，若改变既有可选范围须Human确认，不擅自迁移/拒绝原合法历史值，不另以零容量替代R03买入开关。实际容量判定仍为count(A)<target。具体物理位宽及资源证据待验，不新增产品最大额度/币种数。预算和目标容量独立，不要求本金≥B×target；不因当前本金不足、行情暂缺或容量目标较小而自动缩B/撤单。实际资金及必要订单/身份/控制依据仍须可信；仅NAV暂缺证或非正且自身配置前提充分时可保存纯配置，不因此恢复任何交易资格。
+futureBudget为正的无损USDT名义金额；targetCapacity为精确整数，负数、非整数或超支持表示范围拒绝。J09 A-01已确认合法新配置必须为正整数≥1，拒0、负数/非整数/超表示范围，不静默改旧历史值，历史兼容/实际表示待验，不另以零容量替代R03买入开关。实际容量判定仍为count(A)<target。具体物理位宽及资源证据待验，不新增产品最大额度/币种数。预算和目标容量独立，不要求本金≥B×target；不因当前本金不足、行情暂缺或容量目标较小而自动缩B/撤单。实际资金及必要订单/身份/控制依据仍须可信；仅NAV暂缺证或非正且自身配置前提充分时可保存纯配置，不因此恢复任何交易资格。
 
 ### 2. 用途及处理
 
@@ -53,7 +55,7 @@ futureBudget为正的无损USDT名义金额；targetCapacity为精确整数，�
 | 编号及原映射 | 输入/操作 | 必须结果及禁止结果 |
 | --- | --- | --- |
 | PF-11-T01 · V-06 | 本金1000、B400、target5 | 合法配置；不预留2000，不缩B；实际接纳逐笔核足额 |
-| PF-11-T02 · V-06/11 | 非法/零/负B、非整数/负target、精度超限；另核target=0候选边界 | 拒非法输入、不截断；0的最终合法性须先核原批准范围，不把候选校验当已确认产品规则 |
+| PF-11-T02 · V-06/11 | 非法/零/负B、非整数/负target、精度超限；target=0、合法1及原旧值兼容 | 拒非法、不截断；新配置target=0拒绝、正整数≥1，实际表示不足拒绝；历史原值不静默改写，未知保限制，不以0替R03买入开关 |
 | PF-11-T03 · V-06 | 占用4、target降3 | 保存配置，原4项责任保持，新接纳受限，不强平撤单 |
 | PF-11-T04 · V-06/10 | 原B1000已接纳或partial，futureBudget改600 | 原B/原请求/预占保持，新B仅供未来合法接纳 |
 | PF-11-T05 · V-04/05/06 | 修改先于正式提交/未接纳，或原T-ACCEPT在先 | 旧依赖不可放行；已接纳原责任保持，不改历史候选或重占 |
@@ -179,7 +181,7 @@ Portfolio内部prepareShareAllocation / applyShareTarget，参加[PF-03](ECONOMI
 
 ### 2. 买入到账与归并
 
-沿[APPLICATION迟到规则](../../modules/strategy/APPLICATION.md#late-fill)、[ST-40](../../modules/strategy/TAKE-PROFIT.md#st-40)及原批准经济合同§5：
+沿[APPLICATION迟到规则](../strategy/APPLICATION.md#late-fill)、[ST-40](../strategy/TAKE-PROFIT.md#st-40)及原批准经济合同§5：
 
 | 实际管理证据 | 结果 |
 | --- | --- |
@@ -227,7 +229,7 @@ Portfolio不读取Strategy私表或反向调用Strategy。原实际管理证据�
 
 ### 1. 内部事实投影
 
-内部 projectBuyFacts / prepareOpportunityFacts，从PF-12原logicalBuy、PF-14原买入分配、TR-03可靠事实及PF-03应用/影响头派生。J05沿P02既有PortfolioDecisionInput.readRoundBasis与readApplicationBasis组织完整一致集合，复用[BUY OpportunityFacts](../../modules/strategy/BUY.md#opportunity-facts)及[STOP-LOSS](../../modules/strategy/STOP-LOSS.md)输入，不新增公开接口组、机会专表或第二计数权威。本节只定义事实，不复制六机会算法、正式轮或止损价算法。
+内部 projectBuyFacts / prepareOpportunityFacts，从PF-12原logicalBuy、PF-14原买入分配、TR-03可靠事实及PF-03应用/影响头派生。J05沿P02既有PortfolioDecisionInput.readRoundBasis与readApplicationBasis组织完整一致集合，复用[BUY OpportunityFacts](../strategy/BUY.md#opportunity-facts)及[STOP-LOSS](../strategy/STOP-LOSS.md)输入，不新增公开接口组、机会专表或第二计数权威。本节只定义事实，不复制六机会算法、正式轮或止损价算法。
 
 | 事实 | 真实含义 |
 | --- | --- |
@@ -296,7 +298,7 @@ ManualLockPreviewRequest：symbol、targetLocked（明确目标true/false，不�
 | 锁中后续到账/实际Fill/费用/更正 | 继续原事实及经济应用，新share继承有效原锁；不阻真实NAV |
 | 锁中合格改绑、合法人工卖出/单张取消 | 独立真实资格及本人确认；锁不解除、不绕实际数量/费用/客观禁写 |
 | 解锁 | 只解除准确本人工锁原因，不清卖单占用/恢复门/经济不兼容/其他控制或风险，不复活失效触发、旧候选或请求 |
-| H已冻结或经济basis变化 | 保原H、epoch、冻结边界和必要旧新依据；仅ST-40/41原可证转换/接续，不能解锁重置或补历史峰值 |
+| H已冻结或经济basis变化 | 保原H、epoch、冻结边界和必要旧新依据；仅ST-40/41按J04实际变化、闭包及KEEP/NEW_STAGE/END/RESTRICTED处理，不能解锁重置或补历史峰值 |
 
 ### 3. 处理及当前性
 

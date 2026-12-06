@@ -1,5 +1,7 @@
 # Trading｜REAL初始化与首次START跨owner编排
 
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > J09-1 DOCS_ONLY；父基线 [8765517a](https://github.com/ddqqbb/qsp/commit/8765517a3181b5fadc6baebd0bddbda960c8fcec)。Human已认可J08整体及NOTE、J09前置PASS_WITH_NOTES/J09-PRE-N01～08、五批路线、Portfolio周期权威/Trading编排、J09 A-01～03及六文件白名单。本稿仅CREATE/START实际完整功能；结束单向A-02为已确认边界，J09-2～5才编制实际封闭、交接、遗留、清理；不预建未来命令。全部NOT_EXECUTED，非独立审核/工程验证或P03最终验收。
 
 ## 功能目录
@@ -19,7 +21,7 @@
 
 当前J09完整功能及接口以[整体联合收口](#j09-5-closure)为准；下方6候选HTTP为J09-1当批历史计数，原正文保持。
 
-6候选HTTP（实际操作4、显式取证1、原结果查询1），不新增SSE/Trading公开Java组。普通活动周期列表/页面查询统一J10，当前按[PF-39](../portfolio/LIFECYCLE.md#pf-39)权威内部读取；原ST-18只读控制/计划按真实生命周期投影。实际P经济[PF-40](../portfolio/LIFECYCLE.md#pf-40)、S初始/计划[专项](../strategy/LIFECYCLE.md#real-runtime-participation)为本批必要实际公开主定义。依据：[R01](../../05-PENDING.md#r01)、[R03](../../05-PENDING.md#r03)、[R10](../../05-PENDING.md#r10)、[R10资金](../../05-PENDING.md#r10-funds)、[E02/E05](../../05-PENDING.md#r10-real-end)、[SYSTEM生命周期](../../02-SYSTEM.md#real-lifecycle)/[模块边界](../../02-SYSTEM.md#module-boundaries)/[全序](../../02-SYSTEM.md#coordination)/[HTTP](../../02-SYSTEM.md#http-contract)/[安全](../../02-SYSTEM.md#security)/[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、[固定V3 SYSTEM](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/SYSTEM.md)、[ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[原N3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[原经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)。只在R01/R10准确替代范围内变更原V3单活动REAL/三资产初始管理规则。
+6候选HTTP（实际操作4、显式取证1、原结果查询1），不新增SSE/Trading公开Java组。普通活动周期列表/页面查询统一J10，当前按[PF-39](../portfolio/LIFECYCLE.md#pf-39)权威内部读取；原ST-18只读控制/计划按真实生命周期投影。实际P经济[PF-40](../portfolio/LIFECYCLE.md#pf-40)、S初始/计划[专项](../strategy/CONTROL.md#real-runtime-participation)为本批必要实际公开主定义。依据：[R01](../../05-PENDING.md#r01)、[R03](../../05-PENDING.md#r03)、[R10](../../05-PENDING.md#r10)、[R10资金](../../05-PENDING.md#r10-funds)、[E02/E05](../../05-PENDING.md#r10-real-end)、[SYSTEM生命周期](../../02-SYSTEM.md#real-lifecycle)/[模块边界](../../02-SYSTEM.md#module-boundaries)/[全序](../../02-SYSTEM.md#coordination)/[HTTP](../../02-SYSTEM.md#http-contract)/[安全](../../02-SYSTEM.md#security)/[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、[固定V3 SYSTEM](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/SYSTEM.md)、[ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[原N3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[原经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)。只在R01/R10准确替代范围内变更原V3单活动REAL/三资产初始管理规则。
 
 <a id="tr-18"></a>
 
@@ -51,7 +53,7 @@ CREATE尚无run时，以AC-04准确PUBLIC_ACCOUNT和真实拟symbol/asset、原�
 - POST evidence是本人显式准备合法初始化/首次启动依据的原操作；T核准确账户及合法范围/原内容、真实缺证，门外调用[AC-05 requestAcquisition/readAcquisition](../account/SOURCE.md#ac-05)（合法公共核对/实际执行依据需求），原R含身份/实际绑定/权限、真实symbol规则、必要资产/来源/旧外单/未知/遗留、实际核清必要分量及真实影响。按Account能力证明实际范围，不能以拟建symbol当全部公共集合。只在当前合法绑定及读权限、原AC-05共享预算/等待允许时取证；AC-02有限STAGED验证仍其原独立入口，不由CREATE激活Key。账户能力不明则先沿原本人绑定/验证流程。原注册不触发真实写、签名材料/Claim/Permit/H，重复请求共享兼容原work；不得开并行私有池、重置slice/旧G/退避或为每币种/每预览新worker。预算、自然到期及真实requestStart依原AC-03/05/07，B-02未证照实限制。
 - 已可靠获取沿[AC-01](../account/SOURCE.md#ac-01)和[TR-03/04](FACTS.md#tr-03)/[PF-02/03/04](../portfolio/ECONOMICS.md#pf-02)真实交付、经济应用、准确ACK，T以[原N3编排](EXECUTION.md#n3-local-orchestration)完成AC-06/07实际同RR/新RC比较。首次公共基线可用AC-06初始取证供PF-05/01可靠初始根，基线可靠后按新头核必要资金资格；不循环要求有已START run，不把work登记/比较纯结果/ACK/空外单/余额相等冒充RECONCILED。旧待办及实际共享影响依原合同处理；独立已证事实不等待CREATE/START。
 - 使用AC-07 readReconciliationResult(ReconciliationQuery)准确原目的/账户/范围及实际证据分量，AC-01 readImpact/readObservation必要引用；Account提供当前身份/绑定/能力/覆盖/影响及原核清证据，T/P自行核实际成员、原责任/未存影响、消费/资源当前性。非下单的CREATE/START不构造虚假ExecutionDemand BUY/SELL/CANCEL或原请求，也不调用prepareSigningMaterial。可从已保存真实能力/规则/权限等实际原证据引用核相应启动必要条件，不能仅有摘要/无凭据材料就声称有权限。若原公开结果不能提供实际必要分量/锁核证据，保持UNKNOWN/不准本次动作，列真实工程验证，不用未定义Account方法、反向私表或假数据补齐；本批复用的明确AC-07实际分量和最终短核合同即主调用。真正拟下单时仍由TR-05～09独立调用AC-03核该动作实际费用/规则及权限等。
-- Market仅实际需要且原用途实际允许时在合法显式准备/原运行需求入口用[MK-10 register/release](../../modules/market/SOURCE.md#mk-10)准确symbol、purpose/ownerContext及所需公开证据用途建立有界临时需求（未建run仅限原MK-10实际合法非运行公共证据用途/原事实补证，绑定真实consumerId，不造运行或为拟配置新建普通策略持续需求；CREATE拟建symbol的真实身份/规则优先沿原AC证据；待START已具准确scope才由实际运行owner登记真正需要的策略输入）。不为未初始化所有币种订阅、为非受管资产估值建完整策略行情、为页面常驻轮询私有源。原MarketInputApi及MarketPriceApi公开读、固定输入、实际质量头/自然到期沿[MK-16](../../modules/market/INPUT.md#freeze)/[MK-18/22](../../modules/market/PRICE.md#mk-18)，需要实际新读走原显式准备及预算，GET/预览不登记需求；需要结束/不再使用释放临时引用，创建成功后实际合法待START/运行owner按实际所需登记共享，不把临时准备引用当固定计划或交易许可。初始Q=0且无依价负担不要求当前无关估值；START按真实必要输入/来源资格及原合法样本不足边界。真实Market源能力与Account私有规则分开。
+- Market仅实际需要且原用途实际允许时在合法显式准备/原运行需求入口用[MK-10 register/release](../market/SOURCE.md#mk-10)准确symbol、purpose/ownerContext及所需公开证据用途建立有界临时需求（未建run仅限原MK-10实际合法非运行公共证据用途/原事实补证，绑定真实consumerId，不造运行或为拟配置新建普通策略持续需求；CREATE拟建symbol的真实身份/规则优先沿原AC证据；待START已具准确scope才由实际运行owner登记真正需要的策略输入）。不为未初始化所有币种订阅、为非受管资产估值建完整策略行情、为页面常驻轮询私有源。原MarketInputApi及MarketPriceApi公开读、固定输入、实际质量头/自然到期沿[MK-16](../market/INPUT.md#freeze)/[MK-18/22](../market/PRICE.md#mk-18)，需要实际新读走原显式准备及预算，GET/预览不登记需求；需要结束/不再使用释放临时引用，创建成功后实际合法待START/运行owner按实际所需登记共享，不把临时准备引用当固定计划或交易许可。初始Q=0且无依价负担不要求当前无关估值；START按真实必要输入/来源资格及原合法样本不足边界。真实Market源能力与Account私有规则分开。
 - 原登记同键同内容可靠复用，异内容冲突；登记未知查原键，不无限重开。evidence使用同原operation派生的准确实际AC需求键及必要MK需求键，原AC登记回执和MK临时需求独立如实表达；不要求跨网络/内存与DB虚构全成原子性，不因已登记一项把另一项待核当成功。若可靠AC登记已有结果，后续仅查该原需求/合法续接，不能以MK失败或普通重复提交重开AC预算；临时需求已释放不复活，确需后续准备按原新的合法明确需求及现有预算，非未知重放。A/T/P实际work进度由已有只读结果及必要原引用表达，普通原结果查询无业务写/获取/调度/解密。实际只需要补证时无活动资格、预占、资金或配置变化。用户离开不产生CREATE/START；原合法有界work按自身条件接续/结束，不新建初始化长任务。
 
 <a id="real-create-preview"></a>
@@ -218,7 +220,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | EndEntryResult | OperationView data：原scope、endEntryOperationId、实际endEnteredAt（仅可靠已成）、前后实际生命周期/资格修订、准确S/T/P保护及原分量回执、原进入效果与明确保持责任、进入时可证本地未决范围；原成功只指进入，不冻结最终摘要。当前本地闭合与有限核对另读TR-21，不改历史回执。 |
 | EndClosureBasis | 准确原进入operation及实际P/S/T栅栏/头，实际旧路径/未完原轮、原各命令/请求/Claim/取消/可能H、原T-MERGE/P影响与真实P原应用/回执、完整实际成员及覆盖、已证禁止/已证结局/仍未知分量、实际本地必要未决及可保全远端责任。不是新发送或资金许可。 |
 
-复用原T operation必要持久原回执、准确endEntry原身份及真实保护/原结果知识；P持久权威见[PF-41](../portfolio/LIFECYCLE.md#pf-41)，S真实栅栏见[专项](../strategy/LIFECYCLE.md#real-end-runtime-participation)。T只保存自身实际原责任、与原进入关联的必要封闭/核对进度引用（与历史进入回执分离）、实际原结果/影响；不另建全量订单镜像、每单结束任务、永久预览表或另一套生命周期权威。不可撤回本人确认绑定原会话/有效期限、准确域和原完整规范内容/实际影响，不以勾选布尔true替代授权。复用原Host/Origin/CSRF/有效本人session及错误码；原回执可靠同键同内容优先于后来生命周期，异内容/错归属409/实际拒绝，PENDING/RESULT_UNKNOWN明确未证、202；不以读取失败或404断言未成。
+复用原T operation必要持久原回执、准确endEntry原身份及真实保护/原结果知识；P持久权威见[PF-41](../portfolio/LIFECYCLE.md#pf-41)，S真实栅栏见[专项](../strategy/CONTROL.md#real-end-runtime-participation)。T只保存自身实际原责任、与原进入关联的必要封闭/核对进度引用（与历史进入回执分离）、实际原结果/影响；不另建全量订单镜像、每单结束任务、永久预览表或另一套生命周期权威。不可撤回本人确认绑定原会话/有效期限、准确域和原完整规范内容/实际影响，不以勾选布尔true替代授权。复用原Host/Origin/CSRF/有效本人session及错误码；原回执可靠同键同内容优先于后来生命周期，异内容/错归属409/实际拒绝，PENDING/RESULT_UNKNOWN明确未证、202；不以读取失败或404断言未成。
 
 <a id="end-entry-preview"></a>
 
@@ -420,7 +422,7 @@ J09-3须另获授权完成真实最终本人写入：使用上述实际确认依
 
 ## TR-22 本人最终结束及可靠原子交接
 
-> J09-3 DOCS_ONLY，父基线 [ad84f47a](https://github.com/ddqqbb/qsp/commit/ad84f47ac1b4db69376925e97909b593d4cf94e5)。Human认可J09-2 PF-41/TR-20/21、S实际接缝、自检/同步及J09-2-N01～03；认可J09-3前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43、TR-22/23、P/T/S/A最小接缝及五文件白名单。原TR-18～21及92验收逐字保持。依据[R01](../../05-PENDING.md#r01)、[E02](../../05-PENDING.md#e02)/[E04](../../05-PENDING.md#e04)/[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)/[共同全序](../../02-SYSTEM.md#coordination)/[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)；实际P[PF-42](../portfolio/LIFECYCLE.md#pf-42)/[PF-43](../portfolio/LIFECYCLE.md#pf-43)，S[最终管理终止](../strategy/LIFECYCLE.md#real-final-runtime)，T[TR-23](LEGACY.md#tr-23)。本批不编制遗留本人核对/解除/删除、历史清理或正式迁移。全部NOT_EXECUTED。
+> J09-3 DOCS_ONLY，父基线 [ad84f47a](https://github.com/ddqqbb/qsp/commit/ad84f47ac1b4db69376925e97909b593d4cf94e5)。Human认可J09-2 PF-41/TR-20/21、S实际接缝、自检/同步及J09-2-N01～03；认可J09-3前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43、TR-22/23、P/T/S/A最小接缝及五文件白名单。原TR-18～21及92验收逐字保持。依据[R01](../../05-PENDING.md#r01)、[E02](../../05-PENDING.md#e02)/[E04](../../05-PENDING.md#e04)/[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)/[共同全序](../../02-SYSTEM.md#coordination)/[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)；实际P[PF-42](../portfolio/LIFECYCLE.md#pf-42)/[PF-43](../portfolio/LIFECYCLE.md#pf-43)，S[最终管理终止](../strategy/CONTROL.md#real-final-runtime)，T[TR-23](LEGACY.md#tr-23)。本批不编制遗留本人核对/解除/删除、历史清理或正式迁移。全部NOT_EXECUTED。
 
 ### 1. 最终确认HTTP及原结果
 
@@ -535,7 +537,7 @@ J09-3须另获授权完成真实最终本人写入：使用上述实际确认依
 
 ## TR-26 本人旧REAL明细安全清理
 
-> J09-5 DOCS_ONLY，父基线 [46259424](https://github.com/ddqqbb/qsp/commit/46259424145700bb5bbab902073f0c6bcc083ea9)。Human正式认可J09-4成果及N01～03、J09-5前置PASS_WITH_NOTES/PRE-N01～08及五文件授权。依据[R01](../../05-PENDING.md#r01)、[R07](../../05-PENDING.md#r07)、[E02/E04/E05](../../05-PENDING.md#r10-real-end)、[SYSTEM](../../02-SYSTEM.md#coordination)/[留存](../../02-SYSTEM.md#retention)、[DATABASE](../../03-DATABASE.md#transactions)、[PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-23～25](LEGACY.md#tr-23)、[S参与](../strategy/LIFECYCLE.md#real-runtime-cleanup)及[A参与](../account/RECONCILIATION.md#real-reconciliation-cleanup)。只可靠结束的REAL旧明细，不改原CREATE/START/ENDING/最终结束/遗留合同，不扩展模拟历史删除，不新增R11。全部NOT_EXECUTED。
+> J09-5 DOCS_ONLY，父基线 [46259424](https://github.com/ddqqbb/qsp/commit/46259424145700bb5bbab902073f0c6bcc083ea9)。Human正式认可J09-4成果及N01～03、J09-5前置PASS_WITH_NOTES/PRE-N01～08及五文件授权。依据[R01](../../05-PENDING.md#r01)、[R07](../../05-PENDING.md#r07)、[E02/E04/E05](../../05-PENDING.md#r10-real-end)、[SYSTEM](../../02-SYSTEM.md#coordination)/[留存](../../02-SYSTEM.md#retention)、[DATABASE](../../03-DATABASE.md#transactions)、[PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-23～25](LEGACY.md#tr-23)、[S参与](../strategy/CONTROL.md#real-runtime-cleanup)及[A参与](../account/RECONCILIATION.md#real-reconciliation-cleanup)。只可靠结束的REAL旧明细，不改原CREATE/START/ENDING/最终结束/遗留合同，不扩展模拟历史删除，不新增R11。全部NOT_EXECUTED。
 
 <a id="real-cleanup-http"></a>
 
@@ -710,11 +712,11 @@ T同时固定P必要原应用/来源、A原观察/真实工作、S原固定/终�
 
 | 批次及实际主定义 | 功能/验收 | 实际纵向闭环 |
 | --- | --- | --- |
-| J09-1 [PF-39/40](../portfolio/LIFECYCLE.md#pf-39)、[TR-18/19](#tr-18)、[S初始](../strategy/LIFECYCLE.md#real-runtime-participation) | 4 / 74 | 稳定活动键、一次本金/原经济首锚、初始固定快照及独立START/固定计划。 |
-| J09-2 [PF-41](../portfolio/LIFECYCLE.md#pf-41)、[TR-20/21](#tr-20)、[S结束进入](../strategy/LIFECYCLE.md#real-end-runtime-participation) | 3 / 74 | 单向ENDING、真实旧路径封闭、原可靠本地责任及一次有限核对/最终预览。 |
-| J09-3 [PF-42/43](../portfolio/LIFECYCLE.md#pf-42)、[TR-22](#tr-22)、[TR-23](LEGACY.md#tr-23)、[S最终终止](../strategy/LIFECYCLE.md#real-final-runtime) | 4 / 92 | 本人最终确认、真实截止及不可变交还前摘要、实际全部资产/同一原占用/来源/未清及遗留公共交接、活动资格释放。 |
+| J09-1 [PF-39/40](../portfolio/LIFECYCLE.md#pf-39)、[TR-18/19](#tr-18)、[S初始](../strategy/CONTROL.md#real-runtime-participation) | 4 / 74 | 稳定活动键、一次本金/原经济首锚、初始固定快照及独立START/固定计划。 |
+| J09-2 [PF-41](../portfolio/LIFECYCLE.md#pf-41)、[TR-20/21](#tr-20)、[S结束进入](../strategy/CONTROL.md#real-end-runtime-participation) | 3 / 74 | 单向ENDING、真实旧路径封闭、原可靠本地责任及一次有限核对/最终预览。 |
+| J09-3 [PF-42/43](../portfolio/LIFECYCLE.md#pf-42)、[TR-22](#tr-22)、[TR-23](LEGACY.md#tr-23)、[S最终终止](../strategy/CONTROL.md#real-final-runtime) | 4 / 92 | 本人最终确认、真实截止及不可变交还前摘要、实际全部资产/同一原占用/来源/未清及遗留公共交接、活动资格释放。 |
 | J09-4 [PF-44](../portfolio/LIFECYCLE.md#pf-44)、[TR-24/25](LEGACY.md#tr-24) | 3 / 80 | A-01核对与调整分离、独立完成确认、原占用/真实来源/待办/回执原子性、真实后继。 |
-| J09-5 [PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-26/27](#tr-26)、[S专项](../strategy/LIFECYCLE.md#real-runtime-cleanup)、[A专项](../account/RECONCILIATION.md#real-reconciliation-cleanup) | 3 / 80 | 独立本人明细/摘要清理、原可靠生成/终态、必要安全依据、同库原子清理及真实迟到/后继。 |
+| J09-5 [PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-26/27](#tr-26)、[S专项](../strategy/CONTROL.md#real-runtime-cleanup)、[A专项](../account/RECONCILIATION.md#real-reconciliation-cleanup) | 3 / 80 | 独立本人明细/摘要清理、原可靠生成/终态、必要安全依据、同库原子清理及真实迟到/后继。 |
 | 合计 | 17 / 400 | 17候选HTTP、原生命周期P14/S9方法及原A组增3（相对J08完成态J09共增26方法）；无新全局READY或额外业务owner。 |
 
 原J09 A-01/02/03及J09-4 A-01均HUMAN_CONFIRMED、实际落实（容量正整数最小1、单向结束、初始回撤阈值本人必填、核对与固定保留确认分离）。旧targetCapacity=0仅取值未决收口，实际表示/历史兼容及容量/原已接纳责任仍待验；回撤阈值不扩大运行中编辑。全部实际合同沿原R01/R07/R10及原P/T/S/A唯一权威、同库事务和真实共同全序。J09清理保原已发生经济及公共影响不重算旧成绩，不允许借清理放宽来源、重复认领或恢复原交易；真实安全最小保留不能仅由静态设计证明。J10仍负责P03普通查询/页面组合及原本人通用Account核对、受控归属等实际入口，P04两个模拟用途及其独立整体历史删除、P05联合工程另行授权。此收口非P03整体验收、Codex独立审核或正式迁移。

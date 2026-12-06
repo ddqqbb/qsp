@@ -1,5 +1,7 @@
 # Strategy / HISTORY — 关键历史及临时观察
 
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)记录，P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED。
+
 > P02 正式迁移稿（S08 收口） · ST-52～59完成；Human已认可S08-1，授权S08-2及整体收口。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S08-1父基线 2d18e8fc7973da6486f6970e8e3a0d69ce6ae492；S08-2父基线 b2a75005319480611f7ce57bb4137f3d0c21c073；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[EVALUATION](EVALUATION.md)与[Market](../market/README.md)。Human已认可S07整体收口、自检及远端同步，认可S08编制前核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排。继承[R07][r07] HUMAN_CONFIRMED，保原R01/R10安全清理及全部原技术待验。S08-OPT：Human已确认OPT-01/02展示取舍，定向替代原分页/通知要求，其他合同保持；未开发、未独立审核或Human整体设计验收。
 
 <a id="functions"></a>
@@ -44,7 +46,7 @@
 | 普通指标/信号/机会、HOLD/SKIP/未触发、重复且无实质变化的UNKNOWN | 仍完整执行合法正式判断，保必要连续状态、可信进度/防重/封闭；无完整逐轮普通历史或最后一次完整普通判断副本。样本不足及正常条件不满足不建异常生命周期。 |
 | 普通H观察及峰值推进 | 当前可信H、真实峰值/激活及必要原basis/观察/中断证据；不保全量P/H曲线。原历史更正涉及已舍弃观察时不凭查无断无影响；按[ST-40/41](TAKE-PROFIT.md#tracking-commit)实际兼容和限制，P03进一步简化专项保持。 |
 | 产生任一Candidate的可靠正式轮 | [strategy_key_round][key-round]保存完整实际输入、准确全部对象、所有Decision及实际必要依据、真实提交证明；[strategy_candidate][candidate]每原subject至多一项。多候选共享同轮实际依据；过期、失效、拒绝、未成单不删原历史。 |
-| 其他关键行为 | [strategy_key_event][key-event]保存实际原事件及自身必要证据（H激活/必要冻结解除/兼容转换、止损计划建立/实变/有效触发/真实失效、重要限制/未知及可靠解除、实际应用/控制/恢复等）。无Candidate可有事件而无整轮；重复相同原因不逐轮写，原操作回执仍由原[APPLICATION](APPLICATION.md#application-transaction)/[CONTROL](CONTROL.md#st-24)保存及引用。 |
+| 其他关键行为 | [strategy_key_event][key-event]保存实际原事件及自身必要证据（H激活/必要冻结解除/真实阶段变化、止损计划建立/实变/有效触发/真实失效、重要限制/未知及可靠解除、实际应用/控制/恢复等）。无Candidate可有事件而无整轮；重复相同原因不逐轮写，原操作回执仍由原[APPLICATION](APPLICATION.md#application-transaction)/[CONTROL](CONTROL.md#st-24)保存及引用。 |
 | 原实际业务事实 | 各owner保存订单/原请求/取消/Fill/费及经济/来源、原资金流和NAV/高点/回撤、模拟逐秒观察/成交、数据集及防重/待交/未决；R07不授权删其他模块事实。Strategy不复制账本或将信号/Candidate当成交。 |
 | 必要当前状态及恢复 | 原固定快照及绑定、指标种子/完成态/序列、H、S/L/plan/trigger、调度及执行/控制代次、原可信进度/未完阶段/封闭栅栏等沿S01～07。历史精简不减少这些内容的可靠提交；当前状态从ST-18/19读，不从打印或过去历史猜取当前资格。 |
 
@@ -202,7 +204,7 @@ eventId为原稳定Id；核原(scope,symbol,eventId)、subject/actual kind及原
 <a id="event-detail"></a>
 ### 处理及实际关键行为边界
 
-事件由原合法业务路径可靠保存，本GET不产生事件。实际H激活/必要冻结及解除/有证一次转换取[ST-40](TAKE-PROFIT.md#freeze-recovery)/[ST-41](TAKE-PROFIT.md#conversion-receipt)原依据；止损计划建立/实质变化/有效trigger及实际必要失效取[STOP-LOSS](STOP-LOSS.md#round-commit)及原H01/H02证据；控制/应用/恢复及实际重要限制、未知责任建立/实变/解除取原可靠操作或事件，原回执独立。普通H提高、持续相同UNKNOWN或普通未满足条件不造逐轮事件；事件实际种类由已有业务事实决定，不因打印开关创建/删除事件。必要当前状态仍由S01～07权威保存。
+事件由原合法业务路径可靠保存，本GET不产生事件。实际H激活/必要冻结及解除/真实阶段建立/结束取[ST-40](TAKE-PROFIT.md#freeze-recovery)/[ST-41](TAKE-PROFIT.md#conversion-receipt)原依据（原conversion-receipt锚点保留，现表示阶段效果回执）；止损计划建立/实质变化/有效trigger及实际必要失效取[STOP-LOSS](STOP-LOSS.md#round-commit)及原H01/H02证据；控制/应用/恢复及实际重要限制、未知责任建立/实变/解除取原可靠操作或事件，原回执独立。普通H提高、持续相同UNKNOWN或普通未满足条件不造逐轮事件；事件实际种类由已有业务事实决定，不因打印开关创建/删除事件。必要当前状态仍由S01～07权威保存。
 
 1. 核准确原归属及稳定eventId、实际事件状态/修订、原必要basis及真实相关身份；按原可靠事件及自身必要依据返回。事件可有原RoundKey/roundRef但无完整轮（例如激活或止损触发而无Candidate）；无需生成新的roundId或补写整轮。确实有完整轮且实际同scope关联可信才给ST-53入口；无完整轮时如实不可取，不因此抹掉事件。
 2. 原操作关联只在实际有证时提供ST-24或相应owner公开入口；同操作多事件按原实际变化保存，不以时间/名称合并不同责任。原Candidate、订单建立、取消、实际Fill、费项及经济应用分别按原真实身份、时间及阶段展示；Strategy事件引用不是交易事实权威。原订单/经济仍可能未知，不能把控制或触发事件当已成交/已释放。
@@ -216,7 +218,7 @@ eventId为原稳定Id；核原(scope,symbol,eventId)、subject/actual kind及原
 | 用例（原覆盖） | 输入 / 操作 | 必须结果 / 禁止 |
 | --- | --- | --- |
 | ST-54-T01 · V-04/10/19 / X-08/30 | 原H首次激活、无Candidate且无完整关键轮 | 事件自身真实原观察/激活/依据可读，原轮详情未留存如实，不强制保存/补算整轮。 |
-| ST-54-T02 · V-07/10 / X-04/30 | 原冻结/兼容转换/解除及真实H历史值，后来basis不兼容 | 真实原前后依据/回执及当前性分开，不把旧H显示为当前可信、不在GET转换或清锁。 |
+| ST-54-T02 · V-07/10 / X-04/30 | 原冻结/真实阶段建立或结束/解除及真实旧H历史值，后来basis实变或缺证 | 真实原前后依据/回执及当前性分开，不把旧H显示为当前可信、新阶段未激活无H与旧诊断区分，不在GET建阶段/重算或清锁。 |
 | ST-54-T03 · V-09/10/19 | 止损计划/触发但无Candidate、H02保留/失效、原取消未知 | 保存及读取原真实事件/引用，原触发非订单或许可；不补旧触发或猜原责任结束。 |
 | ST-54-T04 · V-01/09/18 | 实际应用/控制/恢复操作及同原操作多个关键变化、同时间异身份、未知结局 | 按原实际事件/操作引用，不合并责任或猜成功，准确时点/修订及可读回执。 |
 | ST-54-T05 · V-04/19 / X-08/22 | 普通H提高、重复UNKNOWN、重要限制建立/实变/解除；开关打印 | 只实际必要关键事件，普通不造历史，打印开关不改变业务留存。 |

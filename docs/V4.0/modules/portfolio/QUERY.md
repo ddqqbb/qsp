@@ -1,5 +1,7 @@
 # Portfolio｜权威查询、周期历史及原本人操作结果
 
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > P03 J10-1 临时功能正文（DOCS_ONLY）。候选接口与逻辑类型是开发合同，不是已实施接口。继承 [J10前置及协作停点](../../06-WORKFLOW.md#j10-query)，所有工程验收 NOT_EXECUTED。原owner、写入口、经济算法、留存及安全决议不变。
 
 ## 功能目录
@@ -18,7 +20,7 @@
 
 ## 共同读取合同
 
-依据 [SYSTEM共同HTTP](../../02-SYSTEM.md#http-contract)、[安全](../../02-SYSTEM.md#security)、[窗口](../../02-SYSTEM.md#workspaces)、[共同未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE精度](../../03-DATABASE.md#data-semantics)、[ST-52动态分页](../../modules/strategy/HISTORY.md#history-pagination)、[ST-59](../../modules/strategy/HISTORY.md#stream-seam)、[R10 E02/E04/E05](../../05-PENDING.md#r10-real-end)、[R07](../../05-PENDING.md#r07)及[PF-45](LIFECYCLE.md#pf-45)。旧V3固定批准继承 d6932fe28e0678db858b5ad14aea20b545ca5d7e，只在已确认变更范围内替代。以下为自有只读DTO，不把写入方法、锁对象、私有实体、内部依赖全集或密钥暴露给浏览器。
+依据 [SYSTEM共同HTTP](../../02-SYSTEM.md#http-contract)、[安全](../../02-SYSTEM.md#security)、[窗口](../../02-SYSTEM.md#workspaces)、[共同未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE精度](../../03-DATABASE.md#data-semantics)、[ST-52动态分页](../strategy/HISTORY.md#history-pagination)、[ST-59](../strategy/HISTORY.md#stream-seam)、[R10 E02/E04/E05](../../05-PENDING.md#r10-real-end)、[R07](../../05-PENDING.md#r07)及[PF-45](LIFECYCLE.md#pf-45)。旧V3固定批准继承 d6932fe28e0678db858b5ad14aea20b545ca5d7e，只在已确认变更范围内替代。以下为自有只读DTO，不把写入方法、锁对象、私有实体、内部依赖全集或密钥暴露给浏览器。
 
 ### 1. 请求、身份及字段
 
@@ -117,7 +119,7 @@ view含义：POSITION为有证真实余量>0（含尾量）及不能排除实际
 | ShareView | QueryScope、shareId、原logicalBuyId、原买入依据、shareRevision/经济修订、Q实际完整剩余净量、cashCost/economicCost、W实际该share毛量均价；适用有证规则下q（原全量对齐）及tail，独立未清占用/责任和人工锁来源；实际可信估值p及观察时间/覆盖、marketValue与估值未实现盈亏（FactPart）。无必要估值时不强求；确证Q0可独立得市值0，成本未证仍不猜盈亏。 |
 | ShareDetail | 上述原身份及事实、原买入/退出实际分配及原经济引用/已应用分量摘要、原毛量/净量/真实成本修订、实际未解影响、已证原预占和真实数量边界、实际适用估值及历史可用性。显示必要实际原root/分配关系的有界摘要/引用，不把全部原Fill/fee、分配或历史塞入详情；必要经济明细PF-48，Trading负责实际逐Fill及fee详情。原集合超预算明确覆盖/可按需查，不假称完整。 |
 
-主定义：[PF-12～16](POSITION.md#pf-12)、[PF-10](CAPITAL.md#pf-10)、[PF-20～26](ECONOMICS.md#pf-20)、[ShareEconomicBasis](DECISION-INPUT.md#share-basis)、[PF-19](RISK.md#pf-19)。原ShareEconomicBasis中P/C/Q/W、预计费/完整P和执行当前性不是普通列表的必取全集。S负责当前卖出绑定、固定快照详情、H、止损计划/实际触发及控制；T负责真实请求、订单、成交与fee。P只返回自有经济、可靠原中立引用和已有合法事实，不复制S状态或T事实，不把预计P（含实际适用退出费）与普通市值减成本混为一谈；现有正式[ST-19状态](../../modules/strategy/CONTROL.md#st-19)/其他原S接口提供其真实已保存计划、可证当前P及原观察时间、原因；无已证依据显示未知，不为详情发起求解、历史正式计算或新报价。
+主定义：[PF-12～16](POSITION.md#pf-12)、[PF-10](CAPITAL.md#pf-10)、[PF-20～26](ECONOMICS.md#pf-20)、[ShareEconomicBasis](DECISION-INPUT.md#share-basis)、[PF-19](RISK.md#pf-19)。原ShareEconomicBasis中P/C/Q/W、预计费/完整P和执行当前性不是普通列表的必取全集。S负责当前卖出绑定、固定快照详情、H、止损计划/实际触发及控制；T负责真实请求、订单、成交与fee。P只返回自有经济、可靠原中立引用和已有合法事实，不复制S状态或T事实，不把预计P（含实际适用退出费）与普通市值减成本混为一谈；现有正式[ST-19状态](../strategy/CONTROL.md#st-19)/其他原S接口提供其真实已保存计划、可证当前P及原观察时间、原因；无已证依据显示未知，不为详情发起求解、历史正式计算或新报价。
 
 ### 2. 处理及数据边界
 
@@ -281,13 +283,13 @@ TR-18原GET /api/trading/real-cycles/operations/{operationId}及其原生命周�
 | RealCycleBasis.displayShares? | PAGE：Page<DisplayShareIdentity>及实际覆盖、读取修订、缺证/Reason；POINT：准确原share的实际归属/存在与可读性/必要原关系或真实缺证；DisplayShareIdentity仅scope/symbol、原shareId/logicalBuyId、实际成员/关系修订与可用性、必要原身份依据，不含当前策略绑定、私有实体、完整经济账或交易许可。 |
 | 原结果及范围 | 同一次P实际短只读RR/等价有证截面取得周期实际归属及页/点的真实成员；不以S行存在或P历史残余猜活动份额。已结束REAL仅按ST-18/19原合法历史用途及实际保留证据读取，不把历史可见集合当活动集合。合法删除/未证查无分别表达。 |
 
-P内部复用PF-47原成员索引、范围及同页有界读取；不经HTTP自调用、不逐行反查S/T、无全仓正式计算/机会/费率求解或外部取证。展示选择不提供正式动作所需完整依据，禁止被CREATE/START/END、ST-49、T-ACCEPT/H、原恢复/清理等写入资格调用消费为完整保护。S对所取P实际页中的原身份批读自己实际状态，核同原scope、实际关系及可信边界；能证明同库一致读则按该边界，否则分列P/S实际读时点和修订、明确缺证，不能拼成同一经济/控制许可。P读失败或成员关系不可证返回实际不可用/部分，不从S私表补全、假空页或跳过真实缺项。ST-19点读同理。完整模式与原S页/游标外部合同兼容；S游标须包含或可证映射P原稳定位置，不把P/S修订比较成全局版本，原真实失效规则保持。模拟的同形读取接缝由P04按实际owner及原虚拟scope另行核定，本追加用途不启用模拟REAL分支。联合验收见PF-51及[ST-18窄摘要](../strategy/CONTROL-RECOVERY.md#st-18-control-summary)。
+P内部复用PF-47原成员索引、范围及同页有界读取；不经HTTP自调用、不逐行反查S/T、无全仓正式计算/机会/费率求解或外部取证。展示选择不提供正式动作所需完整依据，禁止被CREATE/START/END、ST-49、T-ACCEPT/H、原恢复/清理等写入资格调用消费为完整保护。S对所取P实际页中的原身份批读自己实际状态，核同原scope、实际关系及可信边界；能证明同库一致读则按该边界，否则分列P/S实际读时点和修订、明确缺证，不能拼成同一经济/控制许可。P读失败或成员关系不可证返回实际不可用/部分，不从S私表补全、假空页或跳过真实缺项。ST-19点读同理。完整模式与原S页/游标外部合同兼容；S游标须包含或可证映射P原稳定位置，不把P/S修订比较成全局版本，原真实失效规则保持。模拟的同形读取接缝由P04按实际owner及原虚拟scope另行核定，本追加用途不启用模拟REAL分支。联合验收见PF-51及[ST-18窄摘要](../strategy/CONTROL.md#st-18-control-summary)。
 
 <a id="pf-51"></a>
 
 ## PF-51 Portfolio权威变化通知（SSE）
 
-> J10-6 DOCS_ONLY。继承[SYSTEM SSE](../../02-SYSTEM.md#sse-contract)、[窗口](../../02-SYSTEM.md#workspaces)、[资源](../../02-SYSTEM.md#resources)、[ST-59](../../modules/strategy/HISTORY.md#st-59)、[MK-06](../../modules/market/CHART.md#mk-06)、原PF-05～10/11/16/19/39～50。SSE仅提示已有权威视图可能改变，不是业务、经济、操作回执或当前许可的权威。
+> J10-6 DOCS_ONLY。继承[SYSTEM SSE](../../02-SYSTEM.md#sse-contract)、[窗口](../../02-SYSTEM.md#workspaces)、[资源](../../02-SYSTEM.md#resources)、[ST-59](../strategy/HISTORY.md#st-59)、[MK-06](../market/CHART.md#mk-06)、原PF-05～10/11/16/19/39～50。SSE仅提示已有权威视图可能改变，不是业务、经济、操作回执或当前许可的权威。
 
 ### 1. 入口、范围、响应
 

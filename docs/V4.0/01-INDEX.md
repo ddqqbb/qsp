@@ -1,5 +1,7 @@
 # QSP V4｜总目录与功能导航
 
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线，本次P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED，实际停点见[WORKFLOW](06-WORKFLOW.md#p03-mig-5)。
+
 > P01 原验收与共同基础定向更新均保持 HUMAN_PASS（见 [README](00-README.md#current-work)）。P02 已按获准技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；R01～R10、全部技术待验及 P03/P04 责任保持。未进入代码开发。
 
 <a id="reading"></a>
@@ -15,19 +17,19 @@
 | [DEVELOPMENT](04-DEVELOPMENT.md) | 编制/开发路线、设计门槛、实施与验收 |
 | [PENDING](05-PENDING.md) | 决议及尚未落实的责任；不是已落实功能的第二套正文 |
 
-从具体功能开始：[Market](#market-functions) · [Strategy](#strategy-functions) · [共同规范](#system-navigation) · [后续模块](#planned-modules)。
+从具体功能开始：[Market](#market-functions) · [Strategy](#strategy-functions) · [共同规范](#system-navigation) · [Portfolio / Trading / Account及P04后续模块](#planned-modules)。
 
 <a id="market-functions"></a>
 
 ## Market｜公开行情与价格证据
 
-[模块README及功能/接口目录](modules/market/README.md#functions) · [共同合同](modules/market/README.md#contracts) · [数据](03-DATABASE.md#market-data) · [验收](modules/market/README.md#verification)。22功能/9HTTP含SSE/103项验收，设计阶段HUMAN_PASS，工程验收NOT_EXECUTED。
+[模块README及功能/接口目录](modules/market/README.md#functions) · [共同合同](modules/market/README.md#contracts) · [数据](03-DATABASE.md#market-data) · [验收](modules/market/README.md#verification)。22功能/9HTTP含SSE/103项验收，P02原基线设计阶段HUMAN_PASS；本次P03价格专项变化待独立审核及Human正式设计验收，工程验收NOT_EXECUTED。
 
 <a id="strategy-functions"></a>
 
 ## Strategy｜策略、正式判断与控制
 
-[模块README及功能/接口目录](modules/strategy/README.md#functions) · [公开Java](modules/strategy/README.md#java-api) · [共同合同](modules/strategy/README.md#contracts) · [数据](03-DATABASE.md#strategy-data) · [验收](modules/strategy/README.md#verification)。59功能/28HTTP含SSE/436项验收，设计阶段HUMAN_PASS，工程验收NOT_EXECUTED。
+[模块README及功能/接口目录](modules/strategy/README.md#functions) · [公开Java](modules/strategy/README.md#java-api) · [共同合同](modules/strategy/README.md#contracts) · [数据](03-DATABASE.md#strategy-data) · [验收](modules/strategy/README.md#verification)。59功能/28HTTP含SSE/436项验收，P02原基线设计阶段HUMAN_PASS；本次P03专项变化待独立审核及Human正式设计验收，工程验收NOT_EXECUTED。 原P02五组23方法独立，P03附属[StrategyRealLifecycleApi](modules/strategy/CONTROL.md#real-runtime-participation)一组10方法另计；原专项合入不重计ST功能/验收。
 
 <a id="system-navigation"></a>
 
@@ -47,15 +49,20 @@
 
 <a id="planned-modules"></a>
 
-## 后续模块（尚未编制）
+## P03 已编制模块与 P04 后续模块
 
-仅链接现有数据骨架及有效决议；不提前建立模块正文或宣称完成。后续按独立授权逐步替换为功能级导航。
+P03正式主定义入口（MIG-5已完成正式正文合入；设计审核及Human验收独立以WORKFLOW为准，工程NOT_EXECUTED）：
+
+| 模块 | 功能、原验收与导航 |
+| --- | --- |
+| Portfolio | [51功能/770验收/27HTTP含2SSE](modules/portfolio/README.md#functions)，[数据](03-DATABASE.md#portfolio-data) |
+| Trading | [37功能/865验收/43HTTP含2SSE](modules/trading/README.md#functions)，[数据](03-DATABASE.md#trading-data) |
+| Account | [21功能/559验收/14HTTP含1SSE](modules/account/README.md#functions)，[数据](03-DATABASE.md#account-data)，[联合收口](modules/account/README.md#joint-closure) |
+
+P03合计109功能2194验收84HTTP/SSE、12组71方法含S附属10；不重复计P02原81功能539验收37HTTP/SSE及8组37方法。P04以下仍仅原骨架，不提前完整编制。
 
 | 模块 / 计划阶段 | 主要功能 | 当前可查资料 |
 | --- | --- | --- |
-| Portfolio / P03 | 每交易对独立实盘周期、公共资金归属及本金授权、冻结摘要、本金与现金盈利、预算/预占/容量、份额、双成本、止损价格反算、N2、独立实际资产 NAV 与风险 | [数据对象](03-DATABASE.md#portfolio-data) · [R01](05-PENDING.md#r01) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) · [R08](05-PENDING.md#r08) · [R09](05-PENDING.md#r09) · [R10](05-PENDING.md#r10) |
-| Trading / P03 | 自动买卖、止损及接管撤核、人工卖出、单张取消、订单/Fill/费用、N1、共同模拟执行、遗留订单责任、控制与未知恢复 | [数据对象](03-DATABASE.md#trading-data) · [R01](05-PENDING.md#r01) · [R03](05-PENDING.md#r03) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) · [R08](05-PENDING.md#r08) · [R09](05-PENDING.md#r09) · [R10](05-PENDING.md#r10) |
-| Account / P03 | 公共首页、稳定账户绑定与凭据、来源、公共资产核清及遗留订单、N3、无 Fill 资金流、可靠交付 | [数据对象](03-DATABASE.md#account-data) · [R01](05-PENDING.md#r01) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) · [R10](05-PENDING.md#r10) |
 | Backtest / P04 | 同交易对数据集、单任务单交易对及固定配置、全程序单历史槽、执行取消、恢复、同币种结果与比较 | [数据对象](03-DATABASE.md#backtest-data) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) · [R08](05-PENDING.md#r08) · [R09](05-PENDING.md#r09) · [R10](05-PENDING.md#r10) |
 | Shadow / P04 | 每交易对单活动模拟周期、初始化与首次启动、应用快照及人工操作、资金调整、运行/暂停与双开关、实时判断打印、结束与恢复 | [数据对象](03-DATABASE.md#shadow-data) · [R03](05-PENDING.md#r03) · [R05](05-PENDING.md#r05) · [R06](05-PENDING.md#r06) · [R07](05-PENDING.md#r07) · [R08](05-PENDING.md#r08) · [R09](05-PENDING.md#r09) · [R10](05-PENDING.md#r10) |
 

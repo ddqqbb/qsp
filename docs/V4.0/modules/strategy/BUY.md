@@ -1,5 +1,7 @@
 # Strategy / BUY — 买入指标、信号及机会
 
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)记录，P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED。
+
 > P02 正式迁移稿（S04 收口） · ST-25～37 全部完成；静态编制自检 PASS_WITH_NOTES，已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S04-1 父基线 d59e4111ee097c18f7f4ab4e035c9216720a7830；S04-2 父基线 512cf5da60ff733b5cf8abc12346beb91fccda24；S04-3 父基线 91ebb6ef02572e62b42b3c7f7b9f035b6e853b90；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简 CHART 标准，继承 R04/R06/R07/R08/R09/R10、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)。Human 已认可 S04 前置核查 PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；本批未新增 A/B 决议。仅静态设计自检，未开发、未独立审核或 Human 整体验收。
 
 <a id="functions"></a>
@@ -437,7 +439,7 @@ interface OpportunityRuleAlgorithm {
 | OpportunityResult | {kind,triState,reasons[],actualBasis}；记录实际参数、now、适用事实修订/覆盖、原本笔映射、实际比较值及必要身份集合或可证聚合依据；缺值/缺覆盖明确原因，不猜结果。 |
 | OpportunitySetResult | {scope,symbol,ownKey,now,results:OpportunityResult[],triState,factRevision,actualBasis,reasons[]}；全部启用项 AND，任一可证FALSE→FALSE、全TRUE或空启用集合→TRUE、其余UNKNOWN。输出原实际证据，不修改原Candidate，不是接纳/发送许可；部分实现不可伪造全通过。 |
 
-OpportunityFacts 为 Portfolio 的原经济/责任公开事实投影，由既有 PortfolioDecisionInput.readRoundBasis 的 RoundEconomicBasis 或适用等价公开事实读取合同携带；不增加第二机会事实 owner 或独立全局计数服务。Trading 从自己原事实及必要 Portfolio 公开能力取得当前复核输入，Strategy 不反向查询 Trading/Account/Backtest/Shadow 私表。实际公开类型组织及原锁核由P03/P04定版，以下逻辑字段不要求一张物理表或一条全量SQL。
+OpportunityFacts 为 Portfolio 的原经济/责任公开事实投影，由既有 PortfolioDecisionInput.readRoundBasis 的 RoundEconomicBasis 或适用等价公开事实读取合同携带；不增加第二机会事实 owner 或独立全局计数服务。Trading 从自己原事实及必要 Portfolio 公开能力取得当前复核输入，Strategy 不反向查询 Trading/Account/Backtest/Shadow 私表。实际公开经济输入见[PF-33～37](../portfolio/DECISION-INPUT.md#functions)，原本笔/真实容量及六机会依真实P完整成员及T原保护；模拟P04另行适配，以下逻辑字段不要求一张物理表或一条全量SQL。
 
 <a id="opportunity-facts"></a>
 | OpportunityFacts 字段 | 实际含义 |
@@ -758,7 +760,7 @@ else TRUE
 | 拟提交 Candidate | 原CandidateView适用字段：scope/symbol、稳定candidateId、roundKey、subject:BUY_SLOT、kind:BUY、实际固定配置/版本、适用原名义B及轮初资金/容量/事实basis、原合法参考与必要量价依据、完整判断引用、控制/应用/执行/事实/经济/行情修订及原时效。只有完整可靠轮提交后可读作Candidate；尚未接纳无实际订单/预占/logicalBuy成立。 |
 | 下一状态 | 原必要计算状态及合法推进依据，沿 [连续状态](#state-contract)。不因无买Candidate而丢本应可靠推进的合法状态，不将普通完整判断强制持久化。 |
 
-RoundEconomicBasis 使用既有 [经济公开输入][economic-input]，不另建买入资金表或Strategy私有账本。Strategy仅核原业务保护、实际已证输入及其当前性，不计算账户/费用账本、最终交易所量价或直接查询Trading/Account私表。具体B及容量/风险/原事实/费用、filters、真实来源的公开字段和实际owner事务由P03定版；模拟条件由P04。上述为已有DTO的适用投影和内部结果组织，不强制新公开类型/类数。
+RoundEconomicBasis 使用既有 [经济公开输入][economic-input]，不另建买入资金表或Strategy私有账本。Strategy仅核原业务保护、实际已证输入及其当前性，不计算账户/费用账本、最终交易所量价或直接查询Trading/Account私表。真实B及容量/风险/事实/费用、filters及实际来源见[PF-33/37](../portfolio/DECISION-INPUT.md#pf-33)、[PF-38](../portfolio/CAPITAL.md#pf-38)和[TR-05～08](../trading/EXECUTION.md#tr-05)；新配置目标容量为正整数≥1，原迟到占用可超过目标，不因此撤已接纳本笔；模拟条件由P04。上述为已有DTO的适用投影和内部结果组织，不强制新公开类型/类数。
 
 <a id="buy-protections"></a>
 ### 三个条件域及共同保护

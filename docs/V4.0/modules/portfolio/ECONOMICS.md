@@ -1,5 +1,7 @@
 # Portfolio｜原经济根、可靠应用及完整交易经济
 
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > P03 J01-1～3、J03-1～5 临时功能稿；DOCS_ONLY，未独立审核、未P03正式Human验收，工程NOT_EXECUTED。PF-01～04定义原根及可靠应用，PF-20～25实际经济结算/更正，PF-26～31完整预计P、收费覆盖、有效阈值及精确保护价/固定S，PF-32原订单整体保护（J03-5 A-01已Human确认）；资金、份额、NAV见J02；H专项留J04。
 
 ## 功能目录
@@ -243,7 +245,7 @@ APPLIED表示该准确目标所需经济分量可靠应用，不表示全账户�
 
 若已应用费10被质疑而无新可靠值，不撤成0，保原应用历史及当前限制。成本只结转一次；补费不再加入净款1090或1095。若C1000、净900→1010，本金差额+100、盈利+10、净收益+110、实际现金+110；若净1100不变、现金/经济成本1000→1050，本金分类+50、盈利/净收益−50、现金0。
 
-历史BNB买费3→5、净0.010、先后退出0.004/0.006的原算例：两次经济成本差额+0.8/+1.2，总完整收益94→92，实际USDT/BNB数量及现金分类差额0。第二次尚未发生时只向余份额分配1.2；不将全单差额2扣每份额。完整精确分配及后继经济闭包见PF-22/25，原订单保护对应见PF-32；不预选H转换。
+历史BNB买费3→5、净0.010、先后退出0.004/0.006的原算例：两次经济成本差额+0.8/+1.2，总完整收益94→92，实际USDT/BNB数量及现金分类差额0。第二次尚未发生时只向余份额分配1.2；不将全单差额2扣每份额。完整精确分配及后继经济闭包见PF-22/25，原订单保护对应见PF-32；H按已确认J04真实阶段处理，不由P成本分配重置或转换。
 
 ### 5. 数据及验收
 
@@ -395,7 +397,7 @@ REAL固定USDT计价且基础资产非BNB（R10）；实际发生其他币费用
 
 ### 3. 历史价证据、可靠更正及应用
 
-REAL实际BNB费严格复用[MK-21](../../modules/market/PRICE.md#mk-21) REAL_BNB_FEE_HISTORY，不用MK-20当前储备/预计费价格替代。实际目标包含准确原fee/root、业务可能时点/精度、源与修订；价须目标前或合法同刻最近真实成交、最坏年龄≤60s、完整覆盖及真实可知/顺序条件。仅VALUE_UNIQUE_ORDER_UNPROVEN可证明价格值时，须保完整实际候选及覆盖；该值可以满足独立等值分量，但不能证明原经济先后、分配/流锚或唯一价格事件身份。缺合法前序、部分覆盖、同时间不同可行价、超龄或冲突则相关历史价值待核，不平均/选有利价、不用未来/当前价。无实际BNB费依赖不准备该价；模拟不调用BNB价格/真实费源。
+REAL实际BNB费严格复用[MK-21](../market/PRICE.md#mk-21) REAL_BNB_FEE_HISTORY，不用MK-20当前储备/预计费价格替代。实际目标包含准确原fee/root、业务可能时点/精度、源与修订；价须目标前或合法同刻最近真实成交、最坏年龄≤60s、完整覆盖及真实可知/顺序条件。仅VALUE_UNIQUE_ORDER_UNPROVEN可证明价格值时，须保完整实际候选及覆盖；该值可以满足独立等值分量，但不能证明原经济先后、分配/流锚或唯一价格事件身份。缺合法前序、部分覆盖、同时间不同可行价、超龄或冲突则相关历史价值待核，不平均/选有利价、不用未来/当前价。无实际BNB费依赖不准备该价；模拟不调用BNB价格/真实费源。
 
 门外准备原必要price demand及证据，按MK-21既有有界工作和释放合同；消费者保存实际不可变价格及证据内容或可靠引用（原目标、实际值、候选/时序/覆盖、政策/来源修订、实际可知截止），不能只存hash/临时头。补证/更正仅按准确原fee目标复核；非有证后继不覆盖原价值，不能以普通当前市价变化重估历史。实际当前性/修订按MK-22及PF-03核；历史价取得晚不改变原业务时点、不冒充旧正式轮当时已知。
 
@@ -596,7 +598,7 @@ P_cash=min(N,Cc_exit)，L_cash=max(N−Cc_exit,0)，P_cash+L_cash=N。亏损只�
 | 现金分类/已发生授权与实际资产影响 | 原当前资本及来源资格、已承诺/已减少实际缺口、适用合法资金流及NAV前序；不回滚已发生操作 |
 | 已结束REAL原根 | 只处理未反映的当前公共实际影响/实际受影响活动运行，原冻结摘要不改，不追补只影响旧成绩的历史值 |
 
-实际闭包由真实依赖确定，不按整个账户、所有运行或历史日全量重算；后续独立logicalBuy使用曾回收本金买入不因此成为原share成本链。若本金分类变化确实影响其资金资格/已承诺责任，则核该实际影响及相关后续资金操作，但不把旧仓成本加到独立新仓。真实资产/负担/流锚/估值影响才调用[RISK PF-18](RISK.md#pf-18)完整必要NAV闭包；不能以成本变化直接虚扣权益。旧H/触发/原订单授权保真实证据及依赖限制，具体H兼容留J04，原partial后保护对应见PF-32的Human确认整单保护；本节不直接推定撤核授权。
+实际闭包由真实依赖确定，不按整个账户、所有运行或历史日全量重算；后续独立logicalBuy使用曾回收本金买入不因此成为原share成本链。若本金分类变化确实影响其资金资格/已承诺责任，则核该实际影响及相关后续资金操作，但不把旧仓成本加到独立新仓。真实资产/负担/流锚/估值影响才调用[RISK PF-18](RISK.md#pf-18)完整必要NAV闭包；不能以成本变化直接虚扣权益。旧H/触发/原订单授权保真实证据及依赖限制，真实影响/闭包由P提供，S按J04实际阶段处理，原partial后保护对应见PF-32的Human确认整单保护；本节不直接推定撤核授权。
 
 ### 2. 可靠前序及计算步骤
 
@@ -652,7 +654,7 @@ P_cash=min(N,Cc_exit)，L_cash=max(N−Cc_exit,0)，P_cash+L_cash=N。亏损只�
 
 ### 1. 入口及输入输出
 
-Portfolio内部 prepareShareEconomicBasis / deriveExitProfit，作为P02既有[PortfolioDecisionInput](../../modules/strategy/TAKE-PROFIT.md#economic-api) 的readRoundBasis/readApplicationBasis、quoteExit及后续solvePrice的共用经济计算，不新增第六方法、独立接口组、REST/SSE或持久P状态。J05组织公开集合/当前性，PF-29～31求解价格；本节定义完整经济基准及给定价格的精确计算。消费PF-01～03、PF-20～25及[POSITION PF-14/15](POSITION.md#pf-14)可靠原事实、份额、分配及[CAPITAL PF-10](CAPITAL.md#pf-10)实际占用依据。依据[R09](../../05-PENDING.md#r09)、[R05](../../05-PENDING.md#r05)、[R10](../../05-PENDING.md#r10-bnb)和[原完整经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis)；FIXED按R09单T替换旧T/F。
+Portfolio内部 prepareShareEconomicBasis / deriveExitProfit，作为P02既有[PortfolioDecisionInput](../strategy/TAKE-PROFIT.md#economic-api) 的readRoundBasis/readApplicationBasis、quoteExit及后续solvePrice的共用经济计算，不新增第六方法、独立接口组、REST/SSE或持久P状态。J05组织公开集合/当前性，PF-29～31求解价格；本节定义完整经济基准及给定价格的精确计算。消费PF-01～03、PF-20～25及[POSITION PF-14/15](POSITION.md#pf-14)可靠原事实、份额、分配及[CAPITAL PF-10](CAPITAL.md#pf-10)实际占用依据。依据[R09](../../05-PENDING.md#r09)、[R05](../../05-PENDING.md#r05)、[R10](../../05-PENDING.md#r10-bnb)和[原完整经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis)；FIXED按R09单T替换旧T/F。
 
 | ShareEconomicBasis实际字段 | 语义及依赖 |
 | --- | --- |
@@ -673,7 +675,7 @@ Portfolio内部 prepareShareEconomicBasis / deriveExitProfit，作为P02既有[P
 1. 固定一个实际当前可管理share的完整Q/C及原B。正常卖费扣USDT或BNB（模拟卖费扣USDT），在已证正step下计算q=floor(Q/step)×step，tail=Q−q，0≤tail<step；不得按当前free、占用后余额、拟卖比例、盈利不足、最大数量/金额或其它filters另取较小q。完整合法q须另外核真实适用精度/数量、价格/金额等filters及PF-10两层实际资源/支付。若q=0或无法形成一张合法全量单，则实际新退出受限，不拆单、核销尾量或自动部分卖出。仅计算出step对齐值不宣称已证明可合法下单。
 2. 若Q/C/step或实际净数量、归属、必要费前序未知，不能用账户余额/毛成交量/显示值代替。若q=0或完整经济本身不能证，不造有意义的自动退出P。实际经济/观察所需依据已证但仅独立执行条件暂缺（如bid、原资源占用、临时动态filter）时，准确表达可证P与不可执行原因，合法H观察仍由P02实际冻结/控制/兼容规则判断；不能从P可算推出新单许可，也不把独立执行缺证一律作历史H不兼容。若缺条件影响实际必要q/P/合法观察，则相应观察受限。
 3. 自身原自动止盈占用下R05接管观察可固定原真实完整份额和有证条件性解除对应原责任后的可行性，不能把free当Q、假定撤中无成交或重复预占。实际替换检查及取消留J07，完整固定S及求解留J03-4，原订单经济更正保护见PF-32。已接纳本笔仅有证ownReservationIncluded例外，不忽略他笔、新费及实际共同保护。
-4. REAL正式P/H用[MK-18](../../modules/market/PRICE.md#mk-18) CURRENT_TRADE合法真实当前成交价，年龄上界严格小于3s及原实际时点/覆盖/可知；不得用bid、旧close、high或后来补行情充正式观察。REAL止盈定价/执行使用[MK-19](../../modules/market/PRICE.md#mk-19)实际有效bid及其独立适用政策，最终固定合法限价以同经济纯函数精确重核；不拿盘口冒充正式观察，不套成交3s/BNB5s作通用盘口时效。模拟仅本运行固定条件及合法此前已知已完成1s的SIMULATION_REFERENCE，不取真实盘口/费率或未来目标秒。后续求解输入为有证假设价格及固定实际依据，非真实行情观察，不能据假设价推进H。
+4. REAL正式P/H用[MK-18](../market/PRICE.md#mk-18) CURRENT_TRADE合法真实当前成交价，年龄上界严格小于3s及原实际时点/覆盖/可知；不得用bid、旧close、high或后来补行情充正式观察。REAL止盈定价/执行使用[MK-19](../market/PRICE.md#mk-19)实际有效bid及其独立适用政策，最终固定合法限价以同经济纯函数精确重核；不拿盘口冒充正式观察，不套成交3s/BNB5s作通用盘口时效。模拟仅本运行固定条件及合法此前已知已完成1s的SIMULATION_REFERENCE，不取真实盘口/费率或未来目标秒。后续求解输入为有证假设价格及固定实际依据，非真实行情观察，不能据假设价推进H。
 
 ### 3. 给定价格的完整预计净利润
 
@@ -690,7 +692,7 @@ Portfolio内部 prepareShareEconomicBasis / deriveExitProfit，作为P02既有[P
 
 ### 4. 计算、当前性及数据
 
-固定同轮实际旧份额集合、原可靠分量、Market实际可知截止和价格/费用/规则依赖；纯计算在门外，必要源工作沿原有界入口。原正式轮/接纳/发送各按SYSTEM全序最终核真实当前依赖、有效期及影响头，集合变化退出重取，不能用旧P/较大修订/运输ACK放行。价格自然到期亦失效，不等新通知。只在准确同scope/share/basis/用途/价格/情景/版本及当前性等价时复用计算；不缓存跨运行可变利润或由GET/SSE触发正式观察。无新增经济写事务，实际关键依据随原轮/候选/原请求及必要历史证据保存（R07），普通轮不持久化完整预计利润轨迹。实际执行、H转换及源能力保持待验。
+固定同轮实际旧份额集合、原可靠分量、Market实际可知截止和价格/费用/规则依赖；纯计算在门外，必要源工作沿原有界入口。原正式轮/接纳/发送各按SYSTEM全序最终核真实当前依赖、有效期及影响头，集合变化退出重取，不能用旧P/较大修订/运输ACK放行。价格自然到期亦失效，不等新通知。只在准确同scope/share/basis/用途/价格/情景/版本及当前性等价时复用计算；不缓存跨运行可变利润或由GET/SSE触发正式观察。无新增经济写事务，实际关键依据随原轮/候选/原请求及必要历史证据保存（R07），普通轮不持久化完整预计利润轨迹。实际执行、J04阶段依据及源能力工程待验。
 
 ### 5. 验收（全部NOT_EXECUTED）
 
@@ -736,7 +738,7 @@ Portfolio内部 prepareShareEconomicBasis / deriveExitProfit，作为P02既有[P
 
 ### 3. BNB估值、资源与模拟
 
-预计BNB费用价值以适用[MK-20](../../modules/market/PRICE.md#mk-20) REAL_BNB_EXIT_FEE_CURRENT真实当前价计算：V_s=n_s×p_BNB（若使用联合上界，按其实际有证同情景转换/边界）；当前价最坏年龄严格小于5s，实际覆盖/顺序/用途及可知性需完整。若实际BNB收费数量依赖其他真实转换规则，则其上界也须证，不能以当前估值直接推定将来的实际原币扣量。无BNB依赖的已证完整普通情景不取无关价格。当前储备估值或MK-21历史价不冒充预计卖费当前价，普通历史费补证不重估当前情景的实际原事实。
+预计BNB费用价值以适用[MK-20](../market/PRICE.md#mk-20) REAL_BNB_EXIT_FEE_CURRENT真实当前价计算：V_s=n_s×p_BNB（若使用联合上界，按其实际有证同情景转换/边界）；当前价最坏年龄严格小于5s，实际覆盖/顺序/用途及可知性需完整。若实际BNB收费数量依赖其他真实转换规则，则其上界也须证，不能以当前估值直接推定将来的实际原币扣量。无BNB依赖的已证完整普通情景不取无关价格。当前储备估值或MK-21历史价不冒充预计卖费当前价，普通历史费补证不重估当前情景的实际原事实。
 
 公共BNB不硬预占、不分币种额度、不自动买补或划转；各真实可达收费路径按实际收费支付条件、来源及PF-10公共/运行资源共同核。P可证与实际支付可证是不同结论：预计价值不扣真实资产/本金/NAV，也不能证明余额必足；执行时按真实最新依据及自然到期核实际路径和原共同保护，不能用预计普通回退作为无证支付担保。已接受原订单及可能发生费用的责任不因未来假设变化擅自释放；R05 H01固定S普通估值变化不单凭P(S)<−L阻断，仍核实际必要收费/支付与适用性，J03-4主定义价格计划，PF-32原保护对应。
 
@@ -771,7 +773,7 @@ BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/
 
 ### 1. 现有公开合同与类型
 
-保持[PortfolioDecisionInput](../../modules/strategy/TAKE-PROFIT.md#economic-api)原五项候选语义；本批细化quoteExit(ShareEconomicBasis basis, PriceEvidence reference) → ExitQuote及共用精确金额换算。readRoundBasis/readApplicationBasis/verifyCurrent的完整集合与依赖锁核由J05，solvePrice(basis,target) → ProtectionPrice精确最低价及STOP_PLAN求解见PF-29～31。没有新增第六公开方法或第二套ExitQuote/成本账。阈值来自Strategy原固定卖出配置；金额换算规则统一由本节主定义，Strategy沿原固定配置在实际正式轮消费同一精确纯计算语义形成有效阈值/ProtectionTarget，不由Portfolio查询Strategy私表或另读当前配置。实际共用代码组织由J05核允许依赖、避免两套公式，不因本批虚构新的公开入口。
+保持[PortfolioDecisionInput](../strategy/TAKE-PROFIT.md#economic-api)原五项候选语义；本批细化quoteExit(ShareEconomicBasis basis, PriceEvidence reference) → ExitQuote及共用精确金额换算。readRoundBasis/readApplicationBasis/verifyCurrent的完整集合与依赖锁核由J05，solvePrice(basis,target) → ProtectionPrice精确最低价及STOP_PLAN求解见PF-29～31。没有新增第六公开方法或第二套ExitQuote/成本账。阈值来自Strategy原固定卖出配置；金额换算规则统一由本节主定义，Strategy沿原固定配置在实际正式轮消费同一精确纯计算语义形成有效阈值/ProtectionTarget，不由Portfolio查询Strategy私表或另读当前配置。实际共用代码组织由J05核允许依赖、避免两套公式，不因本批虚构新的公开入口。
 
 | 数据 | 语义 |
 | --- | --- |
@@ -793,7 +795,7 @@ BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/
 | R05 L金额 | L=L_usdt×C/B |
 | R05 L净亏损百分比 | L=L_rate×C |
 
-遵守[CONFIG原合法性](../../modules/strategy/CONFIG.md#exit-config)：FIXED仅T>0，允许合法正收益率（如150%），不加任意上限、不存隐藏F；TRAILING A/F同单位且0<F<A，D>0与0<r<1二选一；止损独立可选、默认关闭，启用L配置为正，百分比严格0<loss<100%。人类百分数只规范化一次（1→0.01、20→0.20）；若输入已按原DTO规范化不重复除100，保存原单位/规范化值/版本。D为金额；r不作金额折算。有效金额必须C>0，涉及C/B必须有可信B>0，不用当前预算代原B；不要求百分比单独读取无关B数值来算阈值，但原实际basis身份和其它保护仍须可信；R05建计划沿ST-42要求完整可信B/C/Q/q/W及0<L<C，合法配置不等于存在合法S。缺必要依据/非法输入不填0/默认阈值/非法除法或暗改配置。无关未启用分支不强求其特有数据。
+遵守[CONFIG原合法性](../strategy/CONFIG.md#exit-config)：FIXED仅T>0，允许合法正收益率（如150%），不加任意上限、不存隐藏F；TRAILING A/F同单位且0<F<A，D>0与0<r<1二选一；止损独立可选、默认关闭，启用L配置为正，百分比严格0<loss<100%。人类百分数只规范化一次（1→0.01、20→0.20）；若输入已按原DTO规范化不重复除100，保存原单位/规范化值/版本。D为金额；r不作金额折算。有效金额必须C>0，涉及C/B必须有可信B>0，不用当前预算代原B；不要求百分比单独读取无关B数值来算阈值，但原实际basis身份和其它保护仍须可信；R05建计划沿ST-42要求完整可信B/C/Q/q/W及0<L<C，合法配置不等于存在合法S。缺必要依据/非法输入不填0/默认阈值/非法除法或暗改配置。无关未启用分支不强求其特有数据。
 
 原R09 FIXED观察P≥T_eff（等号满足），无目标锁存；TRAILING按P02 ST-39实际激活/峰值及回吐判断，A_eff激活，金额D_eff或比例r作用于同有证USDT H，line=max(H−D_eff,F_eff)或max(H×(1−r),F_eff)，满足原激活及F_eff≤P≤line方是收益条件。实际订单最低保护为T_eff或F_eff，不取line、A_eff；本段仅说明有效阈值用途，不另实现Strategy正式判断/状态。R05新计划以−L求固定S，已建计划H01不以当前P(S)重新满足−L为单独发送条件；不使用max(S,bid)或正盈利T/F，不把当前报价改成止损触发价。J03-4落实S及价格求解，R05 H02原触发保留/失效及接管不改变；不选择Strategy H进一步简化。
 
@@ -803,7 +805,7 @@ BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/
 2. 精确计算G及各P_s、P=min、ratio=P/C；保每情景实际原证明、quantity、basis及依赖。必要数据缺证返回准确UNKNOWN/CONFLICT/不适用原因与已证范围，不填0或只择有利路径。独立暂不可执行可保有证观察P及相应执行原因，实际观察资格由原Strategy控制/冻结/兼容判定。返回有证P不表示H已更新或候选已可靠成立。
 3. 所有实际事实及中间经济计算用无损BigDecimal/ExactRatio；[DATABASE](../../03-DATABASE.md#data-semantics)及P02原decimal-r01为Strategy适用的34位有效数字HALF_EVEN一次投影，保原exact及投影版本/basis，不能在各中间运算连续舍入。展示值displayOnly不回流。实际正式比较沿P02有证尺度；可能出现投影并列/投影通过但精确经济保护不满足时，不将显示或投影当最终发送证明。Trading最终使用同原完整经济、实际合法tick/step及所有适用费用情景的精确比较；不因投影差异偷偷改原T/F/L、量价或候选。
 4. 例B1000/C1003，T金额10或1%均得10.03，T2%得20.06；P9.99/10.029/10.03/10.50对10.03为否/否/是/是；P20.059即使显示20.06仍低于20.06精确门槛。精确投影边界保原V2夹具：B1/C=1/3、预计净收入1、P=2/3、金额目标原值2+10^-35，则T_eff=(2+10^-35)/3>P；34位投影可能并列，最终精确保护不满足时真实外发0（实际工程待验）。不能以此宣称旧正式轮通过即有成交许可。
-5. 例B1000/C500，A2%、F1%、D15得A_eff10/F_eff5/D_eff7.5；H11时line5，P4/5否/是；H20时line12.5，P12满足原收益条件。若r20%且H11，则line8.8，r不乘C/B。B1000/C400，L金额20或2%均为8；实际止损计划仍须另证完整合法S。阈值换算结果不自动重建、清零或按C比例修改H；已可靠绑定旧订单的原保护不被新当前配置或新C静默覆盖。真实后继basis变化立即使依赖旧依据受限，H转换留J04、原订单对应见PF-32。
+5. 例B1000/C500，A2%、F1%、D15得A_eff10/F_eff5/D_eff7.5；H11时line5，P4/5否/是；H20时line12.5，P12满足原收益条件。若r20%且H11，则line8.8，r不乘C/B。B1000/C400，L金额20或2%均为8；实际止损计划仍须另证完整合法S。阈值换算结果不自动重建、清零或按C比例修改H；已可靠绑定旧订单的原保护不被新当前配置或新C静默覆盖。真实后继basis变化立即使依赖旧依据受限，S按已确认J04真实阶段处理，原订单对应见PF-32方案A。
 6. 最终原正式轮/接纳/发送/模拟建单按SYSTEM全序及MK-22核实际价格有效性、准确成本/规则/fee/覆盖/实际来源与影响、适用控制/应用/执行及本笔例外；变更重新固定计算，旧已接纳原量价不暗改。仅在同一实际依据等价时复用结果，门内不联网/分页/大计算；R07随原关键轮/候选/原请求保实际参数、精确值/投影及必要证明，不新增阈值表或全量普通P轨迹。GET/SSE不重算正式观察或推进经济/H。J05/J06负责实际纵向调用与最终保护；不提前选择H方案。
 
 ### 4. 验收（全部NOT_EXECUTED）
@@ -821,7 +823,7 @@ BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/
 | PF-28-T09 · V-10 | C未知/≤0、金额路径B≤0/未知、未启用无关W | 仅必要依赖限制，不除零/猜值或强取W |
 | PF-28-T10 · V-05/10 | B1/C1/3、P2/3、T=(2+10^-35)/3 | 精确P<T，投影可能并列，最终真实外发0 |
 | PF-28-T11 · V-05/10 | FIXED/TRAILING/STOP_PLAN/人工不同用途 | T/F/−L各自目标；不套line/A/T/F到错误分支 |
-| PF-28-T12 · V-08/10 X-30 | 原C/绑定/费更正、已接纳旧单及历史H | 新阈值按新basis，旧H/原授权不静默改写，J04/J03-5待核 |
+| PF-28-T12 · V-08/10 X-30 | 原C/绑定/费更正、已接纳旧单及历史H | 新阈值按新basis，旧H/原授权不静默改写；J04实变及闭包可信才新阶段、无实变接续、缺证受限；PF-32方案A原整单保护独立，实际工程待验 |
 | PF-28-T13 · V-04/05/08/10 | quoteExit同输入复用、实际依赖/价到期及缺证 | 精确同依据复用，未知或STALE_INPUT，不凭旧报价发单 |
 | PF-28-T14 · V-12/18/19 | 三用途隔离、GET/SSE及普通轮/关键轮 | 无第二经济API/账/普通P轨迹，合法证据保留，真实调用隔离 |
 
@@ -835,7 +837,7 @@ BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/
 
 ### 1. 入口及固定输入
 
-复用[PortfolioDecisionInput原solvePrice](../../modules/strategy/TAKE-PROFIT.md#economic-api)：ProtectionPrice solvePrice(ShareEconomicBasis basis, ProtectionTarget target)。仅本方法及Portfolio内部纯计算，无新公开组/方法、HTTP/SSE、外部获取、价格计划写入或订单许可。PF-26/27/28提供完整Q/C/q、固定有效目标及全部可信收费情景的精确经济函数，不能调用Strategy/Trading私表。调用者在门外准备实际有证输入，J05统一公开能力及当前性。
+复用[PortfolioDecisionInput原solvePrice](../strategy/TAKE-PROFIT.md#economic-api)：ProtectionPrice solvePrice(ShareEconomicBasis basis, ProtectionTarget target)。仅本方法及Portfolio内部纯计算，无新公开组/方法、HTTP/SSE、外部获取、价格计划写入或订单许可。PF-26/27/28提供完整Q/C/q、固定有效目标及全部可信收费情景的精确经济函数，不能调用Strategy/Trading私表。调用者在门外准备实际有证输入，J05统一公开能力及当前性。
 
 | 输入/结果 | 真实语义 |
 | --- | --- |
@@ -851,7 +853,7 @@ BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/
 源数值无损、精确派生沿[DATABASE](../../03-DATABASE.md#data-semantics) ExactRatio，tick索引及整数取整用精确整数，不用double或展示舍入。对真实已证明的价格网格 p=o+k×t，k为整数，o由实际规则证据确定（如原点0的tick倍数）；不猜offset、精度/价格边界或将小数位数等同tick。上下边界按真实开闭精确换算为k范围，严格p>0及STOP_PLAN的p<W须准确排除等号。向上对齐为o+ceil((x−o)/t)×t；已有合法整tick不多加一。step数量保持PF-26，不改q。
 
 - PROFIT_FLOOR：按[R09](../../05-PENDING.md#r09)及P02共用保护，固定M=T_eff或F_eff且M>0。在可证静态合法价格网格/范围求经济保护最低价；对完整q的真实静态价格相关filters（例如有证固定minNotional、maxNotional）可准确转换成该用途的静态域/谓词，不改变q或M，动态依赖不用于猜未来域。价格无关静态条件不能满足则受限。最终与bid取高并再核全部实际filters，见PF-30。此为最低合法价的候选技术组织，不增新的自动调价/重试授权。
-- STOP_PLAN：按[R05](../../05-PENDING.md#r05)及[ST-42](../../modules/strategy/STOP-LOSS.md#st-42)，M=−L，须B/C/Q/q/W可信且正、0<L<C。先在实际价格精度网格、0<p<W内求最低经济保护价，其他静态filters（包括额外价格/名义金额限制）只在求得S后校验，绝不为了满足它们移动S或跳过原经济最低价另求更高价。真实网格/精度自身的必要定义必须有证。动态filters仅实际执行阶段核验，见PF-31。
+- STOP_PLAN：按[R05](../../05-PENDING.md#r05)及[ST-42](../strategy/STOP-LOSS.md#st-42)，M=−L，须B/C/Q/q/W可信且正、0<L<C。先在实际价格精度网格、0<p<W内求最低经济保护价，其他静态filters（包括额外价格/名义金额限制）只在求得S后校验，绝不为了满足它们移动S或跳过原经济最低价另求更高价。真实网格/精度自身的必要定义必须有证。动态filters仅实际执行阶段核验，见PF-31。
 
 定义合格经济谓词 F(k)：PF-26/27在准确p及q的完整有证收费覆盖下，所有适用P_s(p)≥M（等号满足）。另按上述用途核适用域/静态合法条件；不把所有价格规则和动态限制塞进共同STOP_PLAN搜索。未知谓词既非TRUE也非已证FALSE。仅有合格候选而未能证明所有更低域内tick不合格，不能返回最低价。
 
@@ -895,7 +897,7 @@ BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/
 
 ### 1. 输入及结果
 
-沿[共用止盈原保护](../../modules/strategy/TAKE-PROFIT.md#execution-protection)，Trading组织原AUTO_EXIT LIMIT GTC实际价格；Portfolio通过PF-29 solvePrice与PF-28同经济函数返回精确保护依据，不产生新公开接口、独立计划或报价命令。输入为已可靠原正式轮Candidate、准确原share/basis与同basis实际T_eff（FIXED）或F_eff（TRAILING）、最低价证明、[MK-19](../../modules/market/PRICE.md#mk-19)合法EXECUTION_BID（REAL）或[MK-18](../../modules/market/PRICE.md#mk-18)合法模拟提交参考、适用真实规则/支付及当前性。输出为可证拟固定quantity(q)/limitPrice、完整原保护及最终逐情景精确证明或明确受限；不是T-ACCEPT回执/Claim/发送许可。
+沿[共用止盈原保护](../strategy/TAKE-PROFIT.md#execution-protection)，Trading组织原AUTO_EXIT LIMIT GTC实际价格；Portfolio通过PF-29 solvePrice与PF-28同经济函数返回精确保护依据，不产生新公开接口、独立计划或报价命令。输入为已可靠原正式轮Candidate、准确原share/basis与同basis实际T_eff（FIXED）或F_eff（TRAILING）、最低价证明、[MK-19](../market/PRICE.md#mk-19)合法EXECUTION_BID（REAL）或[MK-18](../market/PRICE.md#mk-18)合法模拟提交参考、适用真实规则/支付及当前性。输出为可证拟固定quantity(q)/limitPrice、完整原保护及最终逐情景精确证明或明确受限；不是T-ACCEPT回执/Claim/发送许可。
 
 FIXED只用T_eff；TRAILING用F_eff，不套A或line/H峰值作为最低订单保护。原收益条件及控制/冻结仍由ST-38/39正式判断，最低价求得不等于曾达到目标锁存，不在买入时预先挂止盈单。不强取FIXED无关H。人工卖出使用本人确认的合法价/量及独立真实保护，不强制本盈利目标；STOP_LOSS用PF-31固定S，不采用本节报价取高。
 
@@ -934,7 +936,7 @@ FIXED只用T_eff；TRAILING用F_eff，不套A或line/H峰值作为最低订单�
 
 ### 1. 入口与原计划依据
 
-沿[ST-42](../../modules/strategy/STOP-LOSS.md#st-42) prepareStopPlan调用既有solvePrice(basis, ProtectionTarget{STOP_PLAN,−L,basisRef})，Portfolio只返回精确最低价及实际经济证明，Strategy拥有计划/触发及其可靠正式轮状态，Trading拥有原请求/订单及最终执行；不新增止损价编辑、独立止损计划服务或P→S反向依赖。输入为实际启用止损的合法旧share、原完整B/C/Q/q、PF-15真实W、实际固定卖出配置、PF-28有效L、PF-27完整收费及适用价格精度/静态规则、准确当前依赖及原计划状态。原既有可信计划是否仍适用由Strategy依据ST-42/44及实际经济事实判断，不以求解器缺记录猜计划不存在。
+沿[ST-42](../strategy/STOP-LOSS.md#st-42) prepareStopPlan调用既有solvePrice(basis, ProtectionTarget{STOP_PLAN,−L,basisRef})，Portfolio只返回精确最低价及实际经济证明，Strategy拥有计划/触发及其可靠正式轮状态，Trading拥有原请求/订单及最终执行；不新增止损价编辑、独立止损计划服务或P→S反向依赖。输入为实际启用止损的合法旧share、原完整B/C/Q/q、PF-15真实W、实际固定卖出配置、PF-28有效L、PF-27完整收费及适用价格精度/静态规则、准确当前依赖及原计划状态。原既有可信计划是否仍适用由Strategy依据ST-42/44及实际经济事实判断，不以求解器缺记录猜计划不存在。
 
 输出为实际最低S、完整经济及最小性证明、对应全量q、原静态合法性及适用限制，或准确不可用/未知原因；不是新planId、触发、预占、Candidate或实际许可。原实际计划保B/C/Q/q/W/L/S、固定卖出快照、实际收费/估值/精度及原建立依据和语义版本；仅在原正式轮可靠提交后成立（含原未知提交恢复），不在Fill写入、GET或预览时建立。
 
@@ -989,7 +991,7 @@ R05止损接管仅同share原QSP自动止盈准确责任，需原ST-45条件性�
 
 ### 1. J03-5 A-01：HUMAN_CONFIRMED
 
-J03-5只读定点核查以实际远端基线 efbd055d94848a88ffeb593c79d063b29c50a1f2 为准，核固定V3 [Trading §2.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[ORDER-ECONOMICS](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis)、原V2历史决议、[R09](../../05-PENDING.md#r09) NOTE-02、[R05](../../05-PENDING.md#r05) H01/H02、[P02原订单保护](../../modules/strategy/TAKE-PROFIT.md#execution-protection)及[ST-42/45](../../modules/strategy/STOP-LOSS.md#st-42)。原合同已确定可靠经济更正确证失效才可独立安全撤核、实际余量/已实现部分/尾量区别及UNKNOWN保护，但不足以唯一确定整单或剩余责任的经济对应。Human已明确选方案A并正式确认最小合同及本批编制授权：冻结原授权有效T/F或−L及原固定量价；同一原订单实际已实现完整收益（含可靠更正）加准确未成交责任在原限价下的全部适用收费情景预计经济贡献（含原真实尾量成本），核原整体保护。允许原单超额实现收益覆盖原单剩余经济不足，也纳入原单已实现的可靠更正损失；不纳入其他订单收益、不重算原授权目标。独立数量保护、H01、UNKNOWN非确证失效、独立安全撤核与R05接管及E05均保持。方案B（剩余责任独立保护/分配原预计贡献）不再是待选方案，不建设该对应分配算法。本决议为P03已有R05/R09落实范围的专项A-01，不新增R11，不修改H转换；正式跨层迁移/独立审核及全部工程仍待验。
+J03-5只读定点核查以实际远端基线 efbd055d94848a88ffeb593c79d063b29c50a1f2 为准，核固定V3 [Trading §2.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[ORDER-ECONOMICS](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis)、原V2历史决议、[R09](../../05-PENDING.md#r09) NOTE-02、[R05](../../05-PENDING.md#r05) H01/H02、[P02原订单保护](../strategy/TAKE-PROFIT.md#execution-protection)及[ST-42/45](../strategy/STOP-LOSS.md#st-42)。原合同已确定可靠经济更正确证失效才可独立安全撤核、实际余量/已实现部分/尾量区别及UNKNOWN保护，但不足以唯一确定整单或剩余责任的经济对应。Human已明确选方案A并正式确认最小合同及本批编制授权：冻结原授权有效T/F或−L及原固定量价；同一原订单实际已实现完整收益（含可靠更正）加准确未成交责任在原限价下的全部适用收费情景预计经济贡献（含原真实尾量成本），核原整体保护。允许原单超额实现收益覆盖原单剩余经济不足，也纳入原单已实现的可靠更正损失；不纳入其他订单收益、不重算原授权目标。独立数量保护、H01、UNKNOWN非确证失效、独立安全撤核与R05接管及E05均保持。方案B（剩余责任独立保护/分配原预计贡献）不再是待选方案，不建设该对应分配算法。本决议为P03已有R05/R09落实范围的专项A-01，不新增R11，不修改H转换；正式跨层迁移/独立审核及全部工程仍待验。
 
 ### 2. 唯一对应及实际输入
 

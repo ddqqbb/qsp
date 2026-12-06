@@ -1,5 +1,7 @@
 # Portfolio｜独立权益、NAV及风险
 
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+
 > P03 J02-5 临时功能稿，DOCS_ONLY；未独立审核、未P03正式Human验收，全部工程NOT_EXECUTED。PF-17～19定义独立实际权益、合法资金流、历史更正、零规模、回撤锁存及只读统计。J03完整交易经济及J04 H专项未编制。
 
 ## 功能目录
@@ -10,7 +12,7 @@
 | [PF-18 NAV历史更正及非正/零规模保护](#pf-18) | Portfolio内部 prepareNavCorrection / applyNavCorrection，复用PF-03原根应用 |
 | [PF-19 回撤风险锁存、人工恢复及统计](#pf-19) | GET /api/portfolio/runs/{purpose}/{businessRunId}/risk；POST 同路径 /recovery-preview；POST 同路径 /recovery；内部evaluateDrawdown / projectStatistics |
 
-三个候选HTTP供真实只读及本人恢复，不新增公开Java组。J05既有PortfolioDecisionInput承接准确风险依据；J06执行前核实际保护。复用[CAPITAL PF-05～10](CAPITAL.md#pf-05)、[POSITION PF-11～16](POSITION.md#pf-11)、[ECONOMICS PF-01～04](ECONOMICS.md#pf-01)。依据：[R10 D01/D02](../../05-PENDING.md#r10-nav)、[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[Market PRICE](../../modules/market/PRICE.md#mk-18)、[Strategy CONTROL](../../modules/strategy/CONTROL.md#control-api)、[固定V3经济§7](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#nav)、[固定V3账户流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)。R10明确替换旧BNB纳入运行NAV规则，其他未替代保护保持。
+三个候选HTTP供真实只读及本人恢复，不新增公开Java组。J05既有PortfolioDecisionInput承接准确风险依据；J06执行前核实际保护。复用[CAPITAL PF-05～10](CAPITAL.md#pf-05)、[POSITION PF-11～16](POSITION.md#pf-11)、[ECONOMICS PF-01～04](ECONOMICS.md#pf-01)。依据：[R10 D01/D02](../../05-PENDING.md#r10-nav)、[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[Market PRICE](../market/PRICE.md#mk-18)、[Strategy CONTROL](../strategy/CONTROL.md#control-api)、[固定V3经济§7](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#nav)、[固定V3账户流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)。R10明确替换旧BNB纳入运行NAV规则，其他未替代保护保持。
 
 ## 共同数据及边界
 
