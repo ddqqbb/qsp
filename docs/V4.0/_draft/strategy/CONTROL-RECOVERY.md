@@ -36,3 +36,22 @@ ST-22沿原请求operationId、expectedControlGeneration、previewBasis及原有
 5. 原正式轮/接纳/H继续沿实际原依据及P原影响/当前性、A/T各自保护；旧已失效候选/触发、Claim/Permit不得因解除复活。用户退出/页面刷新/SSE不调用确认；一次运行确认不为其他symbol/旧新周期授权。原后续新合法轮、控制、实际资金与交易完整合取保持。
 
 联合验收见AC-10-T25～36；原[ST-21](../../modules/strategy/CONTROL.md#st-21)、[ST-22](../../modules/strategy/CONTROL.md#st-22)及全43用例逐字保持。实际P/A同库事务传播、真实共同门/原操作/会话/故障回读、ArchUnit依赖无环和P02定向迁移由后续授权及工程证据验证，不声称已通过。
+
+---
+
+<a id="st-18-control-summary"></a>
+
+## J10-6 原ST-18兼容控制摘要读取（DOCS_ONLY）
+
+原[ST-18](../../modules/strategy/CONTROL.md#st-18)/[ST-19](../../modules/strategy/CONTROL.md#st-19)、ST-21/22、ST-59、原正式CONTROL完整正文与43验收及P02 HUMAN_PASS保持；不新建ST编号、HTTP/SSE或Java公开方法。UX-04要求公共首页集中显示待恢复运行，P的[PF-46](../portfolio/QUERY.md#pf-46)只确定实际活动身份及生命周期，不拥有S恢复门。实际完整页P成员接缝见[P原窄展示读取](../portfolio/QUERY.md#real-control-display)，不把P HTTP视作后端Java。
+
+| 现有ST-18 GET /state的兼容请求 | 实际响应/边界 |
+| --- | --- |
+| 省略view（原默认FULL）；可明确view=FULL | 原StrategyStateView、cursor?/limit?、控制、计划、进度、份额分页及实际通知游标保持；P实际成员经原公开只读展示用途核，不另造经济权威。 |
+| view=CONTROL_SUMMARY | 仅已有可证准确REAL scope/symbol及有效本人会话（公共首页可从PF-46实际活动页进入）；不接cursor/limit或shareId；返回原identity、lifecycle、control?（原ControlView的mainControl、方向、恢复门、实际头、restrictions）、必要restrictions/readAt及真实适用streamCursor?。shares/schedule/progress及未请求的大分量省略，不返回假空/假NONE；不改变FULL原类型/语义。SHADOW/BACKTEST在本次不开放新摘要用途，P04按原实际模拟owner核定。 |
+
+S先按原[REAL生命周期只读](LIFECYCLE.md#real-runtime-participation)核准确P scope/symbol及实际归属/生命周期，仅读取自身实际控制及恢复知识；SUMMARY不读取P份额集合、不扫描S份额、历史、计划进度或触发正式轮，不调用PF-33正式经济输入或PF-34应用准备。P/S独立实际头、时点及必要缺证保持，不能从P可靠已START推S RUNNING或从S恢复门推真实生命周期；UNKNOWN不是false，待START/ENDING/ENDED不展示可普通恢复，原START/结束操作及结果独立。S无法证明当前或P/S关系缺证返回实际部分/不可用与Reason，不造默认控制/方向。完整FULL与ST-19点读沿原实际P成员页/点、同页S批读和原安全/可用性；不为显示建立P→S反向依赖或第二状态权威。
+
+公共首页仅对已展示的真实活动周期按准确运行身份调度摘要读，按资源键复用结果、一GET在途、5s/本人刷新/SSE补读共享预算，限制并发/总量；不为每行创建独立轮询或永久订阅，不要求跨窗口绝对物理唯一；未读取的页/摘要、缺证及读取失败明确未核，不将当前页当全账户已恢复。若实际订阅ST-59准确scope，仅用于已显示所需变化提示，公共首页不为所有运行开流、不登记ST-56打印需求；REST独立有界读取即可。进入对应固定交易对窗口后按原ST-21预览及ST-22本人确认，准确普通恢复与混用独立效果按[原专项](#st-21-22-mixing-recovery)，无全局/批量恢复、无自动点击或自动START。旧页或响应不得替代新周期，原后端实际准入与P/T/A真实限制独立。
+
+本追加为C类兼容投影，非新安全状态、审批或业务权限。实际P有界投影、S/RR关系、原游标、真实浏览器共享读/会话/资源等D待验；联合验收见[PF-51](../portfolio/QUERY.md#pf-51)，原ST-18/19及全部P02验收不改，全部NOT_EXECUTED。

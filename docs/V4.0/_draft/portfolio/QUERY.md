@@ -10,6 +10,7 @@
 | [PF-47 logicalBuy、share及实际持仓详情](#pf-47) | GET runs/logical-buys；GET runs/shares；GET runs/shares/{shareId} |
 | [PF-48 必要资金流、经济及NAV历史](#pf-48) | GET runs/economic-history；GET runs/economic-history/{kind}/{recordId} |
 | [PF-49 Portfolio原本人操作结果](#pf-49) | GET runs/operations/{operationId} |
+| [PF-51 Portfolio权威变化通知](#pf-51) | GET /api/portfolio/public/events；GET runs/events（SSE） |
 
 8个新增GET，0新增POST/SSE/公开Java方法或组；不新增持久表。原14个HTTP主定义及查询含义继续有效：[PF-05/06/07/08/09](CAPITAL.md#pf-05)公共资产、资格、BNB、capital及资金调整；[PF-11](POSITION.md#pf-11)三入口、[PF-16](POSITION.md#pf-16)两人工锁入口、[PF-19](RISK.md#pf-19)三风险入口。原TR-18跨owner生命周期/遗留/清理结果不迁移或重复；实际统一目录与SSE事件留J10-6。
 
@@ -265,3 +266,93 @@ TR-18原GET /api/trading/real-cycles/operations/{operationId}及其原生命周�
 - J10-1-N03：原本人操作域/回执原子性与未知、真实旧执行者封闭及原保留、原结果观察预算和会话恢复、模拟实际入口及固定用途隔离待验；J10后批/P04/P05及独立审核/正式迁移不提前开始。保R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、全部J01～J09及J10-PRE、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、targetCapacity实际表示/历史兼容及所有原开放责任。无新增R11，不提前关闭D类。
 
 以上为实际候选功能合同；所有新验收NOT_EXECUTED。独立审核、正式迁移、工程测试及真实账户操作不在本批授权。
+
+---
+
+<a id="real-control-display"></a>
+
+## J10-6 原REAL控制页的Portfolio窄只读接缝
+
+> DOCS_ONLY。原PF-39/47、ST-18/19实际职责不变。前置核查明确ST-18控制摘要；实际编制核发现ST-18原完整页仍需要P权威有界份额身份页，而PF-47浏览器GET不是跨模块Java调用，PF-33 FORMAL_ROUND/ACTION_RECHECK/APPLICATION_IMPACT和PF-34所选应用集合不能冒充页面分页。按本批C类必要接缝，在原[PortfolioRealLifecycleApi.readRealCycleBasis](LIFECYCLE.md#real-cycle-api)内追加固定只读展示用途；不新增签名、公开组、HTTP、表、业务状态或真实许可，原十五方法及全部原调用/验收不变。
+
+| 原值类型的兼容逻辑分量 | 必要合同 |
+| --- | --- |
+| RealCycleDemand.displaySelection? | 仅Strategy实际ST-18 FULL/ST-19的准确已存在REAL scope/symbol，服务端由实际运行关系核原稳定账户/environment；PAGE(cursor?,limit?)或POINT(shareId)，两者互斥。PAGE默认/最大100，复用PF-47 POSITION实际成员口径、原稳定键排序与动态keyset的校验；内部游标绑定本用途/原scope/筛选/排序，不可与PF-47浏览器游标互用。无selection保持原签名/原用途，ST-18 CONTROL_SUMMARY不请求份额。 |
+| RealCycleBasis.displayShares? | PAGE：Page<DisplayShareIdentity>及实际覆盖、读取修订、缺证/Reason；POINT：准确原share的实际归属/存在与可读性/必要原关系或真实缺证；DisplayShareIdentity仅scope/symbol、原shareId/logicalBuyId、实际成员/关系修订与可用性、必要原身份依据，不含当前策略绑定、私有实体、完整经济账或交易许可。 |
+| 原结果及范围 | 同一次P实际短只读RR/等价有证截面取得周期实际归属及页/点的真实成员；不以S行存在或P历史残余猜活动份额。已结束REAL仅按ST-18/19原合法历史用途及实际保留证据读取，不把历史可见集合当活动集合。合法删除/未证查无分别表达。 |
+
+P内部复用PF-47原成员索引、范围及同页有界读取；不经HTTP自调用、不逐行反查S/T、无全仓正式计算/机会/费率求解或外部取证。展示选择不提供正式动作所需完整依据，禁止被CREATE/START/END、ST-49、T-ACCEPT/H、原恢复/清理等写入资格调用消费为完整保护。S对所取P实际页中的原身份批读自己实际状态，核同原scope、实际关系及可信边界；能证明同库一致读则按该边界，否则分列P/S实际读时点和修订、明确缺证，不能拼成同一经济/控制许可。P读失败或成员关系不可证返回实际不可用/部分，不从S私表补全、假空页或跳过真实缺项。ST-19点读同理。完整模式与原S页/游标外部合同兼容；S游标须包含或可证映射P原稳定位置，不把P/S修订比较成全局版本，原真实失效规则保持。模拟的同形读取接缝由P04按实际owner及原虚拟scope另行核定，本追加用途不启用模拟REAL分支。联合验收见PF-51及[ST-18窄摘要](../strategy/CONTROL-RECOVERY.md#st-18-control-summary)。
+
+<a id="pf-51"></a>
+
+## PF-51 Portfolio权威变化通知（SSE）
+
+> J10-6 DOCS_ONLY。继承[SYSTEM SSE](../../02-SYSTEM.md#sse-contract)、[窗口](../../02-SYSTEM.md#workspaces)、[资源](../../02-SYSTEM.md#resources)、[ST-59](../../modules/strategy/HISTORY.md#st-59)、[MK-06](../../modules/market/CHART.md#mk-06)、原PF-05～10/11/16/19/39～50。SSE仅提示已有权威视图可能改变，不是业务、经济、操作回执或当前许可的权威。
+
+### 1. 入口、范围、响应
+
+| Method / URL | 必要请求及合法调用者 |
+| --- | --- |
+| GET /api/portfolio/public/events | accountRef必填（准确可访问稳定账户/environment）；symbol?：公共首页可省，固定交易对窗口仅允许该symbol的实际公共依赖提示。公共资源不虚构运行scope；无已证账户时不订阅虚假账户，首页先用AC-12。 |
+| GET /api/portfolio/runs/{purpose}/{businessRunId}/events | RunReadTarget：symbol必填、REAL accountRef必填，原准确稳定账户/环境/scope；SHADOW/BACKTEST须实际虚拟scope且不带真实accountRef，其真正模拟页面接线由P04完成，尚未落实用途明确拒绝而非回落REAL。 |
+
+cursor?与Last-Event-ID沿SYSTEM/ST-59；合法同源Host、有效session、Origin存在则精确同源，缺Origin的正常同源SSE允许，跨源证据拒；错误结构400、无会话401、错归属/无权403、不适用422、实际连接资源不足429/503（仅可证notBefore）。先核准确实际对象/原访问权和筛选，不以当前绑定重定向有权旧运行，不向窗口推送其他交易对事实再前端筛选。200 text/event-stream，event、id及data遵SYSTEM；data={symbol?,scope?,revision?,payload}，运行须真实symbol/scope，公共事件按实际非运行范围，revision为本owner实际适用修订可空（不可比较或不证不猜）。payload只含本表固定resourceKinds、有证必要原引用/范围及真实Reason；affectedRefs有界，可省并标实际范围不全，不能截断后称完整；不输出财务全量、秘密、锁凭证或命令确认依据。scope、accountRef、symbol/筛选、session发布边界和epoch绑定opaque cursor，不以字符串排序判业务先后；不建永久序列、表或新业务状态机。
+
+### 2. 事件与权威补读（固定有限类别）
+
+| event / 合法域 | payload.resourceKinds及实际补读入口 |
+| --- | --- |
+| portfolio.public.changed / PUBLIC | ASSETS / FUNDING_ELIGIBILITY / BNB；按真实影响重读PF-05/06/07（PF-06准确拟建/活动用途条件仍独立）；共享影响只能标本窗口实际依赖或必要不含他symbol的摘要。 |
+| portfolio.cycles.changed / PUBLIC或准确RUN | REAL_CYCLES / CYCLE；重读PF-46实际列表或原周期；只读原资格及终态，不从通知新建/启动/释放。真实CREATE无已证run时只提示准确公共范围，不造run。 |
+| portfolio.run.changed / RUN | CAPITAL / BUY_SETTINGS / POSITION / RISK；按实际影响重读PF-08/11/47/19；必要经济头及应用影响变化、未存可能影响造成不可证时提示真实待核范围，不冒称经济已应用。 |
+| portfolio.history.changed / RUN | ECONOMIC_HISTORY / POSITION / CYCLE；PF-48/47/46有界重读已打开的实际资源。明细清理或摘要删除不改变其它保留事实；不从事件重建历史。 |
+| portfolio.effects.changed / PUBLIC | RECONCILIATION_EFFECTS；按真实原差异/来源/根及修订重读PF-50已打开的效果资源；A观察、T归并、P应用及ACK独立。 |
+| resetRequired / 两域 | {reason,currentCursor?}；按实际订阅范围使有关已展示权威资源待核，有界补读。 |
+
+只由P真实自有经济/影响/生命周期/风险/清理等已有可靠状态及实际安全失效知识发布，不消费A/T/S事件来复制权威；其他owner各自原事实传播路径不变。无需为每分量/原根/GET/每轮普通判断发一条事件，不新增P业务写、表、公开Java方法或回执。公共BNB和共享资本变化可能影响多个运行，按实际有证依赖通知；不能缩小则让本合法范围相关视图待核，不能输出其他窗口身份或推全部禁用。普通自然时效失效即使未收到事件，也按原真实时钟/GET当前性及后端保护独立生效。源事实、原经济应用及运输ACK不是同一阶段，通知和页面不改变原根/已应用分量。
+
+<a id="p03-stream-seam"></a>
+
+### 3. P03共同客户端接缝（T/A复用原SYSTEM语义）
+
+1. 初始/换scope或筛选/重连：只在有证实际同范围游标及发布边界时接续；否则实际注册本订阅、建立通知接收边界（可在完成注册后发resetRequired作建立边界提示），标受影响当前展示资源待核再GET。若GET未提供真实同范围streamCursor，不伪造游标或要求所有旧DTO改版，采用先订阅再有界读；若无法证接收边界，按未核及普通有限REST探测处理。服务端在同一实际进程订阅/通知队列边界完成登记；不等待正式事务或持业务锁跨HTTP。可能漏通知由有界当前读取纠正；不承诺消息完整或永久重放。
+2. 客户端按有效session代次、owner、接口资源族、准确稳定账户/environment或安装、symbol/scope、全部实际查询条件和页/游标建立只读资源键；同义规范请求共享同资源结果/一个GET在途，详情与分页按实际不同键且受共同调度/总资源限制。一个页面代次切换不清实际资源的失败/退避；在旧范围/旧会话/已释放页面返回的响应不得覆盖新范围，关闭页只释放临时展示需求。多标签可复用同源临时展示调度能力（实际可用才复用），不要求跨浏览器绝对共享物理GET，服务端总预算仍限制所有窗口；不以localStorage持久化业务/秘密/授权。
+3. 每资源维持非业务的本地dirtyGeneration及在途开始代次。有效通知按准确resourceKinds合并待重读；GET开始后到达变化保dirty，响应即使有效也只可清已覆盖且无后到变化的标记。无法比较修订、同版冲突、读取切面不足或实际失效提示未覆盖则继续待核；可证合法后继才替换旧视图，禁止以字符串大小/到达时间/heartbeat猜先后。失败保最后可信值及其原读取时点、实际原因，只有正确资源的有效权威GET更新读取成功时间；保后端独立限制及源事实年龄。一次补读不足时依共享预算再读，资源不足保待核；不追每条通知逐条GET。
+4. 普通展示5s，定时/本人刷新/SSE补读/失败探测共原有界调度、退避及实际资源预算；隐藏详情/历史/未展开列表不持续读，必要可见摘要按需更新。分页保持各原接口上限与动态keyset语义（PF-05/06原最大200不被统一100改写；其他按原），非全量常驻、跨页固定快照或证明完整性。SSE断而REST成功可恢复当前读取展示，源真实限制照存；5s不是实际源时效或实测延迟。
+5. 每连接候选≤128条且≤256KiB同时满足并受全程序实际内存/连接/发送预算。可合并同范围可替代提示，必须保受影响resourceKinds并集；丢失实际必要失效/epoch或不可证接续时reset或断开，若reset亦无法入队则断开，不阻塞正式轮、可靠事实、经济、真实发撤或控制。SSE排队/编码/发送在业务关键门外；可靠业务提交/保护先于对应可靠效果发布，不因通知失败回滚真实业务。未证提交/保护仅发有证待核提示，不能发布APPLIED。会话撤销/到期实际停止发送与释放连接，不延长闲置会话，不接收旧回调；新会话重新核合法范围。原MK-06必要完成根/更正/质量与ST-59打印特殊语义独立保持。
+6. 原operation有限结果观察与普通刷新严格分离。SSE不是原操作结局、不刷新原观察预算；不自动轮询所有回执，不重提旧/新键。原合法观察耗尽保原ID/目标/未知，本人显式查看原结果仅只读原已存回执；显示恢复、重配、窗口复用都不启动恢复写/新取证。任何GET/HEAD/SSE无隐式业务写、行情/私有出站、解密、核清、重算、预占、清理、发撤、交易资格或操作回执写。ST-56/57等显式临时需求命令按原自己的合法语义，关页不停止后台。
+
+### 4. 数据与验收
+
+原P自有经济/生命周期/影响头、原事实及有界进程内订阅/队列；仅当真实已发布状态或真实保护知识变化时作提示。没有新增持久数据或跨owner依赖。真实Java/PG读边界与提交后发布、丢通知/重连/会话/并发、限额、延迟、浏览器可用性及资源均D待验。以下均NOT_EXECUTED。
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止 |
+| --- | --- | --- |
+| PF-51-T01 · V-18/19 X-22/25 | 公共多symbol与固定窗口过滤、错accountRef/环境 | 仅合法实际域；窗口不接他symbol业务；非运行不造scope |
+| PF-51-T02 · V-18/20 X-25/31 | REAL/SHADOW/BT同裸ID、当前新旧周期、无可信账户 | 准确原身份，模拟无REAL账户；不支持用途拒绝；无假账户 |
+| PF-51-T03 · V-18/19 | 缺session、缺Origin同源、跨源/null、会话撤销 | 合法同源缺Origin可用；越权拒，撤销停推及释放 |
+| PF-51-T04 · V-18/19 X-22 | 初次GET无cursor，注册前后真实变化 | 先证接收边界再读；未证保待核；GET权威 |
+| PF-51-T05 · V-18/19 | GET有证cursor、Last-Event-ID与旧URL cursor、错筛选 | 仅同范围有证接续，错范围拒/重读，不移植 |
+| PF-51-T06 · V-18/19 X-22 | 读取中连续两次变化、较旧GET后到 | 保后到dirty，按共享预算再读，不能清未覆盖变化 |
+| PF-51-T07 · V-18/19 | 重复/迟到事件、同版不同内容、不可比较修订 | 不按字典或到达排序；冲突待核，有证后继才替换 |
+| PF-51-T08 · V-08/19 X-22/24 | A已存、T已归并、P待应用、ACK晚 | 提示实际范围，阶段不混；未应用不称已应用 |
+| PF-51-T09 · V-05/19 X-03 | 业务COMMIT未知或真实保护发布未证 | 只提示待核；SSE不证APPLIED、不续原键 |
+| PF-51-T10 · V-06/08/19 X-25/27 | 共享资本/BNB变化、本窗口独立依赖 | 仅真实影响或合法范围待核，不泄漏他运行，不双占 |
+| PF-51-T11 · V-17/18 X-25/28 | CREATE未知无run、结束及新同symbol周期 | 公共提示无假run；准确原资格；不自动转移页面 |
+| PF-51-T12 · V-17/19 X-28 | 清理明细、独立删除摘要、晚事实 | 仅实际可见旧资源失效；摘要不重建/不改冻结值 |
+| PF-51-T13 · V-18/19 X-22 | 不同页、自动5s/本人刷新/SSE并发 | 同资源一在途、统一预算；实际不同键仍受总预算 |
+| PF-51-T14 · V-18/19 | 隐藏重挂、参数切换、旧会话响应 | 不重置退避；旧代次/范围不能覆盖新视图 |
+| PF-51-T15 · V-19 X-22 | 连接129条、超过256KiB或全局耗尽 | 两上限及全局均约束；合并/重置/断开不反压业务 |
+| PF-51-T16 · V-19 X-22 | 合并异resourceKinds或丢必要失效，reset无法排入 | 保影响并集；不能证则断开并有界重读 |
+| PF-51-T17 · V-18/19 | SSE断而REST恢复、GET失败、heartbeat | 仅有效GET更新时间；保真实后端限制及源年龄 |
+| PF-51-T18 · V-05/18/19 X-18 | 原操作观察耗尽、刷新/重连/重新配对 | 不续预算/重提；显式原结果读仅已有回执 |
+| PF-51-T19 · V-04/18/19 X-08/22 | GET/HEAD/SSE/关页 | 业务写、取证、正式轮、H/发撤0；后台继续 |
+| PF-51-T20 · V-09/18/19 X-05/22 | ST-18 CONTROL_SUMMARY及FULL原默认 | 摘要不读份额；原完整模式字段和原验收保持 |
+| PF-51-T21 · V-09/18/19 X-22 | P PAGE/POINT实际身份、旧scope/错share/分页 | 真实P成员及原稳定位置，拒错域；不读S行猜P份额 |
+| PF-51-T22 · V-18/19 X-22 | P读失败、动态成员变化、P/S不同读边界 | 真实缺证/独立时点；不填空或宣称原子许可 |
+| PF-51-T23 · V-09/18/19 | DISPLAY用途试图进入FORMAL_ROUND/写保护 | 原签名及正式完整输入不变；展示分量不得作准入 |
+| PF-51-T24 · V-18/19 X-22 | 公共首页活动页大集合、未读摘要、读资源不足 | 有界可见摘要；未读为未知，未假全账户完成 |
+
+[返回本模块功能与接口目录](README.md#functions)。
+
+全部工程NOT_EXECUTED。

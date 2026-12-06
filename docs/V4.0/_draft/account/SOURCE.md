@@ -13,6 +13,7 @@
 | [AC-05 新外部获取公开入口及持久有界工作](#ac-05) | AccountSourceDeliveryApi新增两方法；内部原统一work |
 | [AC-17 公共本人按需核对](#ac-17) | POST /api/account/reconciliation/reconcile |
 | [AC-18 公共核对及原获取进度](#ac-18) | GET /api/account/reconciliation；GET /api/account/reconciliation/progress |
+| [AC-21 Account权威变化通知](#ac-21) | GET /api/account/events（SSE） |
 
 依据：[SYSTEM共同顺序](../../02-SYSTEM.md#coordination)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、[R10](../../05-PENDING.md#r10)、[固定V3账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[Trading事实](../trading/FACTS.md#tr-03)、[Portfolio影响](../portfolio/ECONOMICS.md#pf-02)。不新增HTTP/SSE，普通GET不执行来源获取/交付或恢复。
 
@@ -472,3 +473,63 @@ PublicReconcileReceipt：原operationId/原完整规范内容关联及真实目�
 | AC-18-T20 · V-18/19 X-18/22 | 普通GET/HEAD/SSE/刷新/重挂及隐藏详情 | 共5s预算/一GET，0解密、取证、恢复、归并、应用、清理。 |
 
 本批AC-17/18复用原AccountSourceDeliveryApi六方法及原工作，不新增公开Java方法/组、HTTP之外新服务或表；原AC-19差异及结果、TR-35/PF-50实际归属、[联合开放责任](RECONCILIATION.md#j10-4-closure)保持。全部NOT_EXECUTED。
+---
+
+<a id="ac-21"></a>
+
+## AC-21 Account权威变化通知（SSE）
+
+> J10-6 DOCS_ONLY。继承[AC-12](SECURITY.md#ac-12)、[AC-17/18](#ac-17)、[AC-19/20](RECONCILIATION.md#ac-19)、[AC-01/05](#ac-01)、[共同SSE](../../02-SYSTEM.md#sse-contract)、[安全](../../02-SYSTEM.md#security)、[P03共同客户端接缝](../portfolio/QUERY.md#p03-stream-seam)。A无业务模块依赖；共同显示规则仅文档/前端/基础技术复用，不能让A后端调用P/T/S或通用业务事件协调器。
+
+### 1. 入口及准确范围
+
+GET /api/account/events（SSE）：view=INSTALLATION/ACCOUNT必填。INSTALLATION仅当前实际受控安装/存储及服务端合法environment的安全非秘密通知，不要求已证UID、绑定或运行；若有多个合法可访问历史环境须精确核允许environment，不能任意指定路径/存储。ACCOUNT须准确有权稳定accountRef、实际environment及原身份；绑定/Key代次变更不换稳定域，历史合法原身份不被当前指针替换。两个选择不混流；公共首页/Account区域按实际需要订阅，固定交易对窗口不订阅公共全账户业务流。无会话不开放通知。cursor?/Last-Event-ID绑定真实session/安装或账户/环境/筛选/epoch；换范围不移植，未知按有界重读。正常同源SSE可缺Origin，有跨源、非法/null拒；错误400/401/403/422/429/503按SYSTEM；无真实可用范围/资源时不返回假READY。200 text/event-stream，event、id、data={revision?,payload}（非运行，symbol/scope不适用省略），revision仅A真实适用修订，若不可证省略。payload仅本表固定resourceKinds及必要安全的原对象/实际范围/Reason，有界摘要，不泄漏他环境或无权对象存在。不得输出API Key/Secret、密文/master、签名/URL、文件路径/nonce、认证记录、内部锁、完整原确认、TTY配对码或可重建认证材料；不把错误/诊断作为秘密旁路。安全相关响应沿AC-12原no-store，实际浏览器缓存/日志仍待验。
+
+### 2. 事件及实际补读
+
+| event / 合法域 | resourceKinds与权威GET |
+| --- | --- |
+| account.security.changed / INSTALLATION或准确ACCOUNT | SECURITY；AC-12 OVERVIEW及实际已打开CREDENTIALS/CREDENTIAL/BINDING，真实已存存储知识、身份/关系/绑定/凭据、有限验证及资格影响分开；尚未知UID的STAGED仅安装域，不能归入当前账户。仅提示已存技术知识/真实限制变化，不为SSE现场文件诊断或解密。 |
+| account.source.changed / ACCOUNT | RECONCILIATION / PROGRESS；AC-18实际当前来源/R/C/G/工作与待交，按需读实际原demandId/workId/resultRef及修订；已存≠已交≠应用≠核清。 |
+| account.reconciliation.changed / ACCOUNT | RECONCILIATION / DIFFERENCES / PROGRESS；AC-18/19按真实原结论/差异/证据引用及修订重读，仅已有安全信息，不自动归属、重试核清或读其他owner。 |
+| account.protection.changed / INSTALLATION或ACCOUNT | SECURITY / RECONCILIATION / DIFFERENCES（按实际域及有证影响）；A自身真实身份/能力/来源/混用等原因及实际缺证。安装域仅SECURITY的本安装合法非秘密失效；持续混用解除仍原ST-21/22独立流程，TR-36灾后实际守卫由T，NAV由P，A不发布统一READY。 |
+| resetRequired / 实际域 | {reason,currentCursor?}；使实际受影响当前可见资源待核并按共同预算重读。 |
+
+原AC-05单账户active work、单私有请求在途、R/C/G、8数据页/12全部读/30s、16范围/24h、旧G预留/累计共享预算及实际退避严格保持；SSE不建立需求、工作、页尝试、验证、核对、签名或来源预算，不因重复通知、断线、会话恢复或换钥补开任何工作。仅已有可靠事实/真实保护知识及原权威发布之后提示；实际结果未知如实待核，不把已存观察、文件最后已知状态、原验证成功或ACK视为真实当前许可。无新绑定/解密/重建master/密文操作；账户读取及后台原合法获取独立，SSE丢失不删除原待交或刷新requestStart/时效。
+
+### 3. 有界接缝及独立原操作
+
+沿PF-51共同客户端接缝及原SYSTEM/OPT-02：首次和重连同范围有证游标或先建立实际接收边界后读；按真实资源/实际账户和筛选合并待核，GET在途后新提示不被旧响应清除；每资源一GET，普通5s/本人刷新/探测/SSE补读共享预算/退避，隐藏详情按需。真实错误保最后可信内容/原时点，合法REST成功不自动解除来源/混用/秘密技术/灾后限制。每连接≤128条且≤256KiB及全局总资源，合并保影响，丢失必要提示或边界不证reset/断开，发送及格式化不占原业务短门/锁，不持久化事件或等待ACK。会话撤销/到期实际停推，重配不是新本人操作或交易授权。
+
+原AC-12/19原结果读取准确原operationId/kind/目标，原安全/绑定/核对/E03回执与当前关系、实际取证及经济效果独立；普通通知不自动开启或重启原有限结果观察，原预算耗尽保原键及未知，本人可明确只读原结果。A不反查T/P/S、不能从A读成功推经济已应用/交易许可。GET/HEAD/SSE无业务写/取证/文件I/O或解密/核清或恢复/交易/清理；合法后台继续。不新增Java组/方法、表、回放服务或安全平台。真实会话、流范围、非秘密输出、提交发布/队列丢失、预算及工程D待验。
+
+### 4. 验收（全部 NOT_EXECUTED）
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止 |
+| --- | --- | --- |
+| AC-21-T01 · V-18/20 X-25/31 | INSTALLATION尚无UID/绑定，STAGED未验证 | 合法非秘密状态；不造UID、不归入当前账户 |
+| AC-21-T02 · V-18/20 X-25 | ACCOUNT错accountRef/environment、换Key及旧合法历史 | 准确原稳定域，不随当前绑定重定向 |
+| AC-21-T03 · V-18/19 | 公共首页与固定窗口、不同流筛选游标 | 不向固定窗口推全账户业务；错范围拒 |
+| AC-21-T04 · V-18/19 X-31 | Host/Origin/session、合法缺Origin、配对替换/到期 | 合法只读；失效立即停通知，不续会话 |
+| AC-21-T05 · V-18/20 X-31 | 安全事件/错误/诊断尝试返回Secret、密文、路径、签名 | 敏感输出0，必要脱敏引用，不建秘密日志 |
+| AC-21-T06 · V-18/20 | STAGED、CURRENT、文件最后已知、验证及绑定变化 | 各实际分量独立，未知不成READY |
+| AC-21-T07 · V-08/20 X-24/31 | 新观察、R/C/G缺口、已存待交、ACK晚 | 实际覆盖/原引用及待核，不推RECONCILED |
+| AC-21-T08 · V-08/19 X-22 | 多页面订阅/重连/重复通知 | 无新获取、页、私有请求、重置work预算 |
+| AC-21-T09 · V-08/19/20 | 实际来源到期、换Key、GET成功、heartbeat | 不刷新原requestStart/epoch/证据年龄 |
+| AC-21-T10 · V-08/20 X-24 | E03差异候选、T归并/P应用未完成 | 只A事实提示；不自动归属或代他owner核清 |
+| AC-21-T11 · V-09/20 X-25/31 | 持续混用、NAV锁存、灾后独立保护 | 原原因分离，ST-21/22本人流程；无一键解除 |
+| AC-21-T12 · V-05/19 X-03 | 原提交/保护真实发布未知 | 仅待核提示；不发布可靠成功 |
+| AC-21-T13 · V-18/19 X-22 | 先GET后连接无证、先连接后GET、重连epoch变 | 只同范围有证接续，否则注册后有界读 |
+| AC-21-T14 · V-18/19 X-22 | 读取中变化、迟到旧GET、同版冲突 | dirty保留，旧范围/不可比不覆盖 |
+| AC-21-T15 · V-19 X-22 | 129条、256KiB超限、全局资源、reset失败 | 双限及总量；合并保真实影响或断开，不反压 |
+| AC-21-T16 · V-18/19 | REST恢复但SSE断，后端仍受限 | 读取状态与真实保护独立，不清原限制 |
+| AC-21-T17 · V-18/19 X-22 | 隐藏详情、多窗口定时/刷新/通知 | 共预算退避、同资源一在途，按需实际范围 |
+| AC-21-T18 · V-05/18/19 X-18 | 原安全/核对/E03观察耗尽、重连/重配 | 不续原观察、不重复提交，原键保留 |
+| AC-21-T19 · V-04/18/19 X-22 | GET/HEAD/SSE/关闭页面 | 业务写/解密/文件诊断/取证/发撤0；合法后台不停止 |
+| AC-21-T20 · V-18/20 X-31 | 模拟客户端试图取得REAL秘密或通知 | 无真实域准入，不借模拟状态暴露账户 |
+| AC-21-T21 · V-17/18/20 X-25 | 解绑/停用/删除旧密文，原历史结果可读 | 历史结果与当前能力独立，不恢复资格 |
+| AC-21-T22 · V-18/19 X-22 | 本人首页无绑定、真空与读取失败 | 可信空与未知分开；不造账户/零余额 |
+
+[返回本模块功能与接口目录](README.md#functions)。
+
+全部工程NOT_EXECUTED。

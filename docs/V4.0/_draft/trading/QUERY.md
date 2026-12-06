@@ -11,6 +11,7 @@
 | [TR-30 实际Fill及逐项fee](#tr-30) | GET runs/orders/{orderRef}/fills；GET runs/orders/{orderRef}/fills/{fillRef} |
 | [TR-31 当前遗留待办列表与详情](#tr-31) | GET /api/trading/legacy-orders；GET /api/trading/legacy-orders/{legacyId} |
 | [TR-32 Trading原本人操作结果](#tr-32) | GET runs/operations/{operationId} |
+| [TR-37 Trading权威变化通知](#tr-37) | GET /api/trading/public/events；GET runs/events（SSE） |
 
 9新增GET；原21个候选HTTP（20 POST、1 GET）继续由[TR-10/11](EXECUTION.md#manual-operation)、[TR-18～22/26/27](LIFECYCLE.md#tr-18)、[TR-24/25](LEGACY.md#tr-24)主定义。原TR-18结果入口及LEGACY域不复制。0新增POST/SSE/Trading公开Java方法或组/持久表；只在原PortfolioRealLifecycleApi追加1个必要的[PF-44遗留原保护批量只读](../portfolio/LIFECYCLE.md#legacy-protection-read)方法。真实接口总目录、SSE事件及页面联合收口留J10-6。
 
@@ -345,3 +346,68 @@ TR-18已有GET /api/trading/real-cycles/operations/{operationId}（原生命周�
 - J10-2-N03：原本人操作回执原子性/真实未知/保护发布/实际旧执行者封闭、同一原结果与当前数据可用性、观察预算及会话恢复、模拟实际入口/用途隔离及P04/P05真实接续待验。保J10-1-N01～03、J10-PRE-N01～08及J10-2-PRE-N01～08、R01～R10、P01/P02 HUMAN_PASS、原539验收/52NOTE/69场景、J01～J09全部原前置及批次NOTE、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04、targetCapacity真实表示/历史兼容及全部原开放责任。
 
 本批不新增R11、不关闭技术待验。所有工程验收NOT_EXECUTED；独立审核、正式迁移、J10-3～6、P04/P05、代码或真实账户操作未获本批授权。
+
+---
+
+<a id="tr-37"></a>
+
+## TR-37 Trading权威变化通知（SSE）
+
+> J10-6 DOCS_ONLY。继承[共同SSE](../../02-SYSTEM.md#sse-contract)、[共同窗口](../../02-SYSTEM.md#workspaces)、[PF-51共同客户端接缝](../portfolio/QUERY.md#p03-stream-seam)、[TR-28～32](#tr-28)、[TR-18](LIFECYCLE.md#tr-18)、[TR-24/25](LEGACY.md#tr-24)、[TR-35/36](EXECUTION.md#tr-35)。文档引用不改变Java依赖，T不承担通用事件总线。
+
+### 1. 入口及范围
+
+| Method / URL | 必要请求与校验 |
+| --- | --- |
+| GET /api/trading/public/events | view=ACCOUNT/INSTALLATION必填。ACCOUNT准确accountRef及实际environment，symbol?（固定窗口须准确symbol，公共首页可无）；通知公共原准备/周期操作相关范围、遗留、E03效果和本范围真实客观保护。INSTALLATION由服务端实际安装/数据身份解析，仅本人公共首页的TR-36客观保护提示，可在无绑定/UID时合法使用；不接受任意安装路径/跨环境访问，不返回他账户列表。固定窗口不订阅全安装流。 |
+| GET /api/trading/runs/{purpose}/{businessRunId}/events | RunReadTarget：symbol必填，REAL accountRef必填且核原稳定账户/environment及原scope；模拟严格自身虚拟scope，不带真实accountRef；P04实际接线前不冒称已启用。 |
+
+有效session、Host/Origin、实际授权及过滤沿PF-51/SYSTEM；cursor?/Last-Event-ID同原范围，视图、筛选、真实安装/账户及epoch绑定；错域拒或有界reset，不能将安装/公共流游标转成运行游标。200 text/event-stream，event、id、data={symbol?,scope?,revision?,payload}。公共安装事件不造账户、symbol/run；公共账户事件仅准确实际域。revision为真实T实际头/原对象修订，有多个不比较则分列或省略；payload以固定resourceKinds和有证有界原引用/实际范围/Reason表达失效提示，不返回请求签名、client认证材料、Permit/Claim重建材料、内部transport对象、秘密或完整来源响应。错误400/401/403/422/429/503沿共同合同。真实旧周期/解绑/换钥的有权原事实不能用当前身份替换。
+
+### 2. 事件及补读
+
+| event / 域 | resourceKinds及实际权威GET |
+| --- | --- |
+| trading.orders.changed / RUN | ORDERS / FILLS；TR-28/30实际orderRef、fillRef及有界必要原修订；订单观察、逐Fill/费及P实际应用独立，不把通知累计量逆造成交或零余量。 |
+| trading.requests.changed / RUN | REQUESTS / ORDERS；TR-29/28真实原request及可能责任、实际取消阶段；Candidate、接纳、Claim/H、受理、成交、归并、应用和ACK均独立。无可靠orderId不造orderRef；不为内部自动Claim生成本人结果。 |
+| trading.legacy.changed / ACCOUNT | LEGACY_ORDERS；TR-31原待办及保护分量；ADJUST/COMPLETE实际结果以原TR-18域回执和当前TR-31独立读。固定窗口仅其合法原symbol过滤；不把遗留旧原scope投向当前新周期。 |
+| trading.lifecycle.changed / ACCOUNT | LIFECYCLE_CONTEXT；实际原CREATE/START/END/cleanup准备或T侧责任变化的提示；页面按准确原上下文读TR-18原结果（只在原合法有限观察或本人显式查看），生命周期与冻结摘要继续PF-46权威，必要当前T视图按需读。没有可靠run不造身份；P实际生命周期通知由PF-51发布。 |
+| trading.effects.changed / ACCOUNT | RECONCILIATION_EFFECTS；按实际原差异/来源/事实及修订读TR-35已打开的效果；不把A核清或P应用当T归并。 |
+| trading.protection.changed / INSTALLATION或ACCOUNT或准确RUN | DISASTER_PROTECTION（TR-36）；仅实际可访问原因/本范围影响提示。公共客观禁写实际范围不明时保本范围相关保护待核，禁止借通知解除；固定窗口相关显示复用原T/P/S准确scope的实际限制，需操作/查看公共灾后原因进入公共首页TR-36，不在固定窗口读取全安装原因列表，不向窗口交付其他symbol详情。 |
+| resetRequired / 实际域 | 原原因/currentCursor?，标实际受影响可见权威资源待核及有界重读。 |
+
+T只发布自有真实原请求、事实、待办、实际责任及保护知识变化；未可靠归并的源观察不当T已成，数据库提交/真实守卫发布未知不发布可靠解除成功。可靠历史回执优先于后来状态，旧解除回执不能清新原因。真实H唯一出口及原发撤/保护条件独立于SSE，灾后禁写期间真实发撤仍0，晚事实依真实原身份合法读存。正常后端事实/经济待交按原TR-03/04继续，不依赖浏览器订阅、ACK或消息是否成功。
+
+### 3. 发布、恢复及页面调用
+
+继承PF-51共同接缝：先证实际接收边界再读或同范围有证游标；同一资源一GET在途，5s/手动/SSE补读共享预算与退避；读取中后到变化保dirty，错域/旧会话/旧页面响应丢弃。每连接≤128条且≤256KiB及全局预算；合并保必要影响，丢失/epoch/不证则reset或断开；不在REAL短门、锁内或可靠提交路径等待客户端、逐条ACK、网络发送。关闭只释放展示，不停止原请求/收尾或自动撤单。读取成功不刷新外部事实时效或取消限制；原操作查询域严格沿TR-18/32/36、AC-12/19，不能用普通通知扫描全回执、续原观察预算、复发命令或调用恢复。GET/HEAD/SSE无新外部取证、签名/解密、归并、经济应用、释放、恢复、Claim/Permit、发撤或清理。临时订阅不建工作、表、持久事件/新接口组。真实事务发布边界、T/P/A影响接线、会话/队列/全局资源、浏览器及故障D待验。
+
+### 4. 验收（全部 NOT_EXECUTED）
+
+| 编号及原映射 | 输入/操作 | 必须结果及禁止 |
+| --- | --- | --- |
+| TR-37-T01 · V-18/20 X-25/31 | ACCOUNT/INSTALLATION/运行域错用、无绑定灾后 | 安装合法只读保护；无虚假UID/scope；错域拒绝 |
+| TR-37-T02 · V-18/19 X-25 | 固定symbol、公共多symbol、旧新同symbol周期 | 不推他窗口事实；原scope/遗留不重定向 |
+| TR-37-T03 · V-18/20 X-31 | 模拟裸ID同REAL、带真实账户 | 严格隔离，未落实用途拒；不触发真实能力 |
+| TR-37-T04 · V-18/19 | 会话失效、Host/Origin错误、合法缺Origin | 合法同源规则；撤销停推、无泄漏 |
+| TR-37-T05 · V-05/08 X-03/24 | 接纳、可能H、受理、归并、应用及ACK先后 | 只提示原实际阶段，不把接纳/ACK当成交 |
+| TR-37-T06 · V-05/19 X-03 | COMMIT未知、无orderId、可能发送 | 不造单号、不确认未发、不恢复原Claim/Permit |
+| TR-37-T07 · V-07/08 X-24 | 订单累计更新、fee缺失/补正、晚Fill | 逐Fill/fee原事实权威，不反推或重复应用 |
+| TR-37-T08 · V-09/17 X-27 | 本人取消登记、撤中partial、原单后继 | 原回执与当前订单独立，未证不释放 |
+| TR-37-T09 · V-17/18 X-25/27 | 遗留待办调整与新周期同symbol | 准确原待办/保护及当前原责任，不授遗留发撤 |
+| TR-37-T10 · V-17/19 X-28 | 明细清理、摘要删除、旧晚事实 | 原冻结值不重建/改写；当前真实责任独立 |
+| TR-37-T11 · V-05/17/20 X-03/25 | 旧灾后解除回执、新原因、实际发布未知 | 保真实客观禁写，不以通知开出口 |
+| TR-37-T12 · V-08/20 X-24/31 | E03差异、T归并与P应用不同时 | 独立原阶段与引用，不互证核清 |
+| TR-37-T13 · V-18/19 X-22 | 首次/重连/过滤变化、游标不同域 | 先证边界或有证接续，错域拒/有界重读 |
+| TR-37-T14 · V-18/19 X-22 | 读取中多事件、旧GET及同版冲突 | dirty保留，旧响应不清后到影响 |
+| TR-37-T15 · V-19 X-22 | 队列/全局超限、reset发送失败 | 合并保实际影响或断开，业务不反压 |
+| TR-37-T16 · V-18/19 X-22 | 多窗口重复刷新、隐藏重挂、SSE仍断 | 统一预算、一在途、正确GET可恢复显示 |
+| TR-37-T17 · V-05/18/19 X-18 | 原观察耗尽、通知原命令/重新配对 | 不续观察/POST，原键/目标保持 |
+| TR-37-T18 · V-18/20 X-31 | 通知payload含签名/内部Permit/秘密尝试 | 输出边界拒敏感材料，仅必要安全引用 |
+| TR-37-T19 · V-04/05/18/19 X-03/22 | GET/HEAD/SSE/关页、通知丢失 | 新增取证、发撤、恢复、业务写0；合法后台继续 |
+| TR-37-T20 · V-17/18 X-25 | CREATE未成、ENDING、冻结摘要查询 | 不造生命周期或第二结果权威，PF-46仍权威 |
+| TR-37-T21 · V-05/20 X-31 | 真实限制作用域未能缩小、共享保护 | 本合法范围待核，不能推其他币种业务详情 |
+
+[返回本模块功能与接口目录](README.md#functions)。
+
+全部工程NOT_EXECUTED。
