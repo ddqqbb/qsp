@@ -103,3 +103,31 @@ FinalRealRuntimeEndCommand须准确scope/symbol、endEntry/finalOperationId、P�
 4. 可靠最终结束及必要业务保护后，由S原资源owner沿[ST-56/57](../../modules/strategy/HISTORY.md#st-57)关闭准确旧scope打印需求/临时内容并封迟到回调/通知，沿[MK-10](../../modules/market/SOURCE.md#mk-10)释放本scope不再需要的策略计算/固定输入引用；其它owner仍有实际公共估值/原事实需求或其它scope共享则保实际依赖及预算。真实终止身份在实际最终写前后提供拒绝新登记/投递的保护；内存释放在可靠提交后或有证无需引用时门外执行，可按原有界资源回收/真实ENDED发现续接，释放失败不恢复业务终态、不将异步清理成功作最终事务必要外部IO。未知未清原引用保必要安全证据；不以释放临时打印删除可靠关键历史/订单/原固定依据。普通GET/历史/合法已结束只读不重新登记打印/策略需求或启动计算。Account/T独立原事实工作不经S关闭，不全局停共享行情。后续历史安全删除独立J09-5。
 
 联合验收见PF-42/43、TR-22/23；不新增ST功能号/HTTP或重复计验收。真实同库参与、旧栅栏及各调用真实当前性、资源释放/晚通知及故障、正式迁移及P04均NOT_EXECUTED。
+
+<a id="real-runtime-cleanup"></a>
+
+## J09-5 REAL旧策略运行明细安全清理参与
+
+> DOCS_ONLY；父基线 [46259424](https://github.com/ddqqbb/qsp/commit/46259424145700bb5bbab902073f0c6bcc083ea9)。Human认可J09-5前置及五文件授权。承接[R01](../../05-PENDING.md#r01)/[R07](../../05-PENDING.md#r07)/[E05](../../05-PENDING.md#e05)、[TR-26](../trading/LIFECYCLE.md#tr-26)、[PF-45](../portfolio/LIFECYCLE.md#pf-45)及本文件原REAL生命周期。仅补S实际公开参与，不改变P02正式功能、算法及539项验收，不另计ST功能号。
+
+### 1. StrategyRealLifecycleApi定向扩展（6→9方法）
+
+| 入口 | 实际输入输出及保护 |
+| --- | --- |
+| readRealRuntimeCleanupBasis(RealRuntimeCleanupDemand) → RealRuntimeCleanupBasis | T在实际同库短RR固定准确旧scope、实际S终止/关闭证据及旧候选对象、必要共享引用/保留集合、实际成员及应锁资源。仅只读，不启动评估/恢复/行情需求；锁外以固定内容准备。 |
+| lockRealRuntimeCleanupEvidence(RealRuntimeCleanupEvidenceCheck) → RealRuntimeCleanupEvidenceLocked | T已持原共同门、原operation、必要P/S早序、A/T/P资本保护，同一新RC按原实际末端全序调用。只锁核已固定的S自有确切资源段（快照/应用/原状态、历史及引用实际资源），核成员/原值及当前引用；不能在S末端资源后取P/A/T前序；仅本事务有效。 |
+| commitRealRuntimeCleanup(RealRuntimeCleanupCommit) → RealRuntimeCleanupReceipt | 仅TR-26的DETAIL_CLEANUP，全部实际所需资源段已锁核及全部owner安全条件可靠，执行S实际确认DeleteSet、必要证据保留及实际分量回执，不独立COMMIT、不重建runtime/快照、不调用交易或恢复。内部返回暂定。 |
+
+原lockRealLifecycleControl定向增加DETAIL_CLEANUP分支（已可靠结束scope及原终止/封闭证据，原P早序保护，核S实际旧控制及引用/成员；只取scope/control层，不提前取得快照或其它末端资源）；SUMMARY_DELETE仅在确有S安全依赖时增加相同早序的只读锁核分支，readRealRuntimeCleanupBasis及lockRealRuntimeCleanupEvidence按此模式仅核必要S证据/真实引用，不产生S删除目标或调用S commit。同symbol新run的S头不得替代旧scope或受此写入；无旧完整runtime时以可靠保留的终止及旧路径证据核，缺证保原记录。原6方法及原正式ST-17等入口保持；SUMMARY_DELETE没有S业务清理动作，不因独立摘要删除调用S删除历史；只有实际安全依赖需要时参加原只读/锁核保护，不能附带S写入。
+
+Demand含准确REAL旧scope/symbol、原finalOperationId、可信P已结束/交接引用、原清理操作/模式及真实必要引用范围、资源上界；Basis含S原控制/应用/调度永久关闭依据、真实终止回执、实际候选对象及引用闭包/未决事实、当前合法读取/复制所需保护、各对象身份/修订/可靠内容及应锁资源、缺证和实际保留原因。EvidenceCheck为已准备同一原操作、实际全序资源段与应核成员、原真实新RC保护及当前值；Locked只供该事务。Commit含实际本人确认的本S准确集合及真实各owner核验的基础值/可靠引用、S实际早序/末端保护及最终成员/依赖；Receipt为准确实际删除/保留集合或可核结果引用、实际成员/引用修订、必要S终止与旧路径封闭证明、原分量回执。类型属S，不导入T/A私有类型；只通过Portfolio公开真实生命周期值和T实际传递中立证据核准确旧scope，S不自行认定P/T经济已清。
+
+### 2. 删除、共享引用和实际竞争
+
+1. 旧S正式调度、控制、应用、执行及恢复均已永久关闭，原已发生事实由T/P/A继续。旧runtime、计算状态/指标、机会、H及固定S、正式轮/Candidate/关键事件、绑定、原旧应用快照、原操作显示明细仅在无当前实际安全依赖时列候选；不因旧周期结束就删除仍被真实原请求/订单/可能H、未清事实/原经济、必要授权/恢复或隔离所需的内容。原scope身份及终止/栅栏、必要原轮与操作闭包、防重及原结果保留或可证等价引用；未证实际所有旧调用依此拒绝旧管理则保原控制/运行行。原S各动作仍核P真实生命周期，不以缺行、删除代次或清理成功恢复旧轮/候选。对原管理终止后确无投资用途的旧状态不强制维持完整历史供重算。
+2. 依[CONFIG ST-06/08及复制](../../modules/strategy/CONFIG.md#st-06)、[APPLICATION](../../modules/strategy/APPLICATION.md#st-14)、[HISTORY](../../modules/strategy/HISTORY.md#history-availability)及[SYSTEM源顺序](../../02-SYSTEM.md#source-application-order)，快照清理与本人从快照复制新源在实际同一snapshot资源保护下竞争；普通源-only复制/保存不反向取运行前序锁。清理先可靠生效则新复制必须准确拒绝，不凭旧预览/缓存/hash恢复快照；复制先可靠创建新源且独立完整内容，清理不得删该新源或改其配置。未完成复制/固定引用/真实正式证据尚未解除时按实际依赖保护；不能只因来源同名或快照属旧scope忽略其它真实消费者。原来源策略保留；源存在性、真实现存快照计数及历史查询依原权威，只因合法实际删除减少适用快照计数；不造累积计数、不借清理修改源、当前快照或其他REAL/SHADOW/BT固定内容。所有实际外键及引用保护待工程证实，禁止跨owner私表级联。
+3. 候选集合在门外短RR读取及准备；按实际依赖闭包保所有原订单/经济/来源仍需的必要值、引用及未决回执；有证等价独立原安全内容可复用，不将全快照/判断另行永久归档。真实必要关联或引用全集不明则保该对象；可证无关安全集合仍允许本人确认。不以关闭打印、释放Market需求证明正式依据可删。原ST-56/57及MK-10/16/17准确旧需求/固定引用安全释放继续按实际owner，在可靠提交之后或原已证无需引用时门外办理，保仍有公共或其他运行消费者的共享资源及实际行情。无需全局停行情、删已保存15m根、删共享固定内容或重新启动旧scope。清理不要求所有遗留已处理。
+4. T统一组织同一真实事务，在scope/control位置取得S早序，按实际全序在S末端各段锁核，实际资源变化退出重准备；锁核全部参与范围后按真实引用依赖顺序调用S commit。S写只在已锁确切集合执行，实际删除不符、仍需引用、实际FK顺序或锁核未证则回滚全体；不后取前序、不另COMMIT/网络/内存清理入门。S原必要终止证明/引用承接与实际清理效果和P/T/A原回执同一外层可靠提交。未知按同一原operation真实排他/旧路径封闭/新RC核原子集合，原已成先回结果；不凭runtime或snapshot查无断言成败、不复活旧scope，后续真正事实不进入旧S管理。
+5. 历史GET及快照列表按原合法已清理/普通未留存/真实缺证/读取失败各自表达，原可靠回执及后续数据可用性独立，不为详情重算H/指标或重新登记临时资源；同一读结果不拼混清理前后相矛盾的实际引用。原OPT-01动态keyset及安全并发读取不改变，不新建SSE、清理队列或历史平台。
+
+联合验收见[TR-26](../trading/LIFECYCLE.md#tr-26)/[PF-45](../portfolio/LIFECYCLE.md#pf-45)。真实FK/引用全序、无行锁边界、原终止证据及复制/删除/并发恢复、资源性能与P02定向迁移/P04均NOT_EXECUTED。原S所有功能及历史验收保持。

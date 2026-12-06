@@ -600,3 +600,29 @@ D类保原B-01～04 P0、B-05、N1/2/3、SEC、J06-5-N02、targetCapacity=0、�
 | J08-5-N03 | 分层恢复的真实文件/DB/原work/预算/ACK/旧执行者封闭、N1/N2/N3、普通重启与灾后禁写、公共BNB及遗留、备份与资源/性能验证；SECRET_STORAGE_UNVERIFIED、J09 E05及REAL生命周期、J10查询/本人合法入口、P04/P05及工程继续开放。 |
 
 原52项编号NOTE、69项详细场景、UX/PERF/SEAM/OPT、B-01～04 P0/B-05、N1/N2/N3、V-01～20/X-01～31、SEC、E05/F05、R01～R10、P01/P02 HUMAN_PASS、J01～J07及其全部NOTE、J04方案B/固定S/H01/H02、PF-32方案A、targetCapacity=0保持。J08-PRE-N01～08及J08-3-PRE-N01～06和J08-1/2/3/4全部NOTE不关闭。原R03取消STOP专属ONLY_NEW、R10多交易对及公共BNB独立，不恢复固定V3被替代的规则。Account整体编制收口不等于Account或P03最终HUMAN_PASS，不自动启动J09/J10/Codex/正式迁移/P04/代码/真实账户操作。
+
+<a id="real-reconciliation-cleanup"></a>
+
+## J09-5附属合同｜REAL旧周期专属核对明细安全清理参与
+
+> DOCS_ONLY；父基线 [46259424](https://github.com/ddqqbb/qsp/commit/46259424145700bb5bbab902073f0c6bcc083ea9)。Human认可J09-5前置、八项NOTE及五文件授权。依据[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#coordination)、[PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-26](../trading/LIFECYCLE.md#tr-26)、原[AC-01/05](SOURCE.md#ac-05)、AC-06/07及[AC-09](SECURITY.md#ac-09)。仅补A自有旧专属明细真实参与，原11功能362验收及原全部正文保持。
+
+### 1. AccountReconciliationApi定向扩展（10→13方法）
+
+| 入口 | 实际输入输出及调用者 |
+| --- | --- |
+| readRealReconciliationCleanupBasis(RealReconciliationCleanupDemand) → RealReconciliationCleanupBasis | 仅T准确旧scope本人清理准备，在同一实际短RR取得A原专属核对/归属操作候选、来源/实际影响与全部必要当前引用及应锁资源。关闭RR后固定内容准备；不联网/解密/比较发布、重取、解绑或写入。 |
+| lockRealReconciliationCleanup(RealReconciliationCleanupCheck) → RealReconciliationCleanupLocked | 仅T原清理外层同一新RC，在Account来源/影响资源位置先取得实际所需A原身份/源/影响、相关工作/回执/引用及拟删A自有资源保护；真实锁核准确成员、修订及实际依赖完整性。仅同一事务内有效；不是lockComparisonForPublish的COMPARISON/ATTRIBUTION写用途，不取得T/P锁。 |
+| commitRealReconciliationCleanup(RealReconciliationCleanupCommit) → RealReconciliationCleanupReceipt | 仅TR-26的DETAIL_CLEANUP，全部A实际资源已于前序取得，T已核其余owner及实际末端集合后，在已有保护内执行已确认且仍安全的A自有专属DeleteSet、必要原依据保留/真实成员修订及A分量回执；不再取A锁、不独立COMMIT、不改来源事实/权限/公共影响资格，不触发获取。内部暂定。 |
+
+Demand含原稳定账户/environment、准确旧REAL scope/symbol/原finalOperationId及可信终止/交接引用、原合法清理操作/模式、真实候选范围和资源上界；Basis含A真实候选核对明细及实际所有权/引用/用途、原工作/观察/来源/归属/覆盖/影响、各实际成员/头及必要保留、原回执和实际不可证范围；Check绑定固定实际集合、所需完整A资源、预期修订及原新RC真实前序/原本人内容；Locked仅为同事务实际锁核证据；Commit含实际已确认准确本A删除/保留集合及各owner已核的中立实际证据/引用、A前序锁核、完整原成员/影响；Receipt返回实际删除和保留对象/可核结果引用、确切实际头及原分量回执。A自有DTO、不导入P/T/S类型、私表或仓储；不接受调用者自报“无依赖”替代本owner核验。保持原10方法、SourceDelivery/Execution/Binding原组、原HTTP/SSE均不新增；不新计AC功能号或单独验收。SUMMARY_DELETE无A业务删除；有真实安全依赖才以该固定模式复用readRealReconciliationCleanupBasis/lockRealReconciliationCleanup的只读及原A前序锁核分支，不产生A删除目标、不调用A commit，不把独立摘要删除扩展至A数据。
+
+### 2. 候选及保护边界
+
+- 候选仅确证原用途、归属及引用均只服务已可靠结束的该旧scope、无需继续用于来源/当前资格/恢复/归属/防重的旧业务核对结果、差异展示/历史说明及其它专属明细。A观察/获取/原work/稳定账户覆盖天然可跨scope共享，不能按旧symbol、获取时间、旧bindingId或某旧run批删原观察、原流、权限或凭据；不在本批扩展为全账户来源归档清理。能证明某旧专属核对引用只是显示用途且无实际安全需要才删；其底层原观察、原sourceRevision等有实际消费者则仍保留，不自动级联。实际依赖未知保留。
+- 必须保原稳定账户/环境/历史绑定及原凭据安全关系（不删密文/文件或重置identity）、首次基线/实际外部流及sourceFlowRef、有证归属选择及实际原解释/后继修订、C/G/R实际覆盖缺口、必要原获取/READ_HANDOFF/原工作预算及失败/等待、原T-PAGE/交付/ACK准确目标修订、原观察实际值或可核不变内容、实际保护/影响头及依赖原回执。没有活动REAL不等无公共/遗留责任；同UID换Key/解绑后重新绑定仍须保原必要身份/来源/防重。实际新的外部证据接收、A/T/P原事实应用及保护仍按原合同继续。不能因原旧scope清理清除原pending、源限制、原混用/灾后保护或假称账户全核清。
+- 同一源观察可能被多个核清结果、真实归属解释、原经济根及多个运行共用。T固定自身及P/S实际必要引用，A在自身准确资源内核全部实际成员、原引用/工作/待交和当前性；未知原依赖不得由调用者猜为空。必要证据当前只在旧核对记录中时，保原记录或在同事务承接真正必要原内容到现有可靠对象/引用；不为删历史建立第二A观察账、全账户逐事件档案或新GC。仅原确认不构成来源覆盖/真实身份/原已应用分量安全证明；既有G、ACK迟到及未知仍保护。真实独立未清影响可以保留并与安全旧明细删除并存。
+- T实际全序：共同门→原operation→必要scope/control→A lockRealReconciliationCleanup取得全部本A资源→T→P资本→实际末端；最终锁核实际完整集合后A commit仅在已取得A保护中执行，不从后序阶段申请前序锁。真实A源/工作/待交/相关成员或T/P实际引用变化退出重取；若无法短时证明完整性、FK或引用，保实际相应原记录。必要删除与原安全承接/回执在原外层可靠COMMIT，任一失败回滚清理集合，不回滚之前已成独立真实事实。原A未清保护不因删除显示明细而解除；有实际相关成员变化依原头发布及时失效，已证无关不重置当前N3/能力/预算。真实未知按原operation、新RC及原所有参与回执/保留集合核实，不以查无核对行证明成功。
+- 无网络、文件IO、私有取证、重新核清或自动重启来源在清理事务中；历史GET/结果读取不隐式清理、解绑、恢复或签名。原合法A来源工作与当前账户/运行正常继续，不要求先全账户核清、遗留处理完成或恢复Key才删独立安全旧明细。
+
+联合验收见[TR-26](../trading/LIFECYCLE.md#tr-26)及[PF-45](../portfolio/LIFECYCLE.md#pf-45)。实际源覆盖、共享引用/必要保留、T-PAGE/ACK/迟到后继、A前序保护及真实同库事务、SQL/FK/资源与未知、J10/P05均NOT_EXECUTED。Account原11功能362验收不变，本专项增加原组3个候选参与方法，累计Account四组25方法（原J08-5收口22为当批历史值），不提前宣告真实来源可用或P03 HUMAN_PASS。
