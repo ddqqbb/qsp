@@ -1,6 +1,6 @@
 # QSP V4｜P03 详细数据设计候选稿
 
-> 当前接续：P03-MIG-1已获Human认可；MIG-2 Portfolio逐表候选见[第7节](#portfolio-candidates)、[关系](#portfolio-relationships)、[事务](#portfolio-transactions)、[逐功能覆盖](#portfolio-data-coverage)、[开放责任](#mig2-closure)。下方原MIG-1题注及第1～6节保留原批次正文，当前停点以WORKFLOW为准。MIG-2待Human认可，MIG-3～5未启动。
+> 当前接续：P03-MIG-1/2已获Human认可。Account见[第2节](#account-candidates)，Portfolio见[第7节](#portfolio-candidates)，Trading见[第12节](#trading-candidates)、[局部关系](#trading-relationships)、[事务](#trading-transactions)、[37功能导航](#trading-data-coverage)，联合键及关系见[第16节](#joint-data-keys)、[全局核心ER](#joint-core-er)、[联合原子集合](#joint-atomic-sets)、[开放责任](#mig3-closure)。原MIG-1/2题注及第1～11节保留原批次正文，联合有证等价澄清见第16节；当前停点以WORKFLOW为准。MIG-3待Human认可，MIG-4/5未启动。
 
 > DOCS_ONLY · P03-MIG-1，共同数据语义与 Account 逐表详细设计。固定父基线 [7f4335c0](https://github.com/ddqqbb/qsp/commit/7f4335c098d8514e37683fc4334b3386bc82392a)，Tree 6a2dad26d11d840f487f2c644164b8e1bf40d9b3。Human已认可J10-6、J10及P03临时稿联合收口、MIG-PRE-N01～08和五批路线，明确授权本文件及[WORKFLOW](../06-WORKFLOW.md#checkpoint)两文件编制。原P01/P02 HUMAN_PASS及P03 109功能/2194验收/84HTTP含5SSE/12组71方法不变。Account 21功能559验收14HTTP/4组26方法实际正文为[Account](account/README.md#functions)。本文件仅为后续正式DATABASE合入准备的新增详细设计，不覆盖[03-DATABASE](../03-DATABASE.md#table-design)、[SYSTEM](../02-SYSTEM.md#coordination)或原业务功能；MIG-2/3补P/T并联合核定，MIG-4/5另获授权。不是第二数据库规范，不执行物理DDL/代码/账户取证，全部工程NOT_EXECUTED。
 
@@ -2027,3 +2027,1101 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 | MIG-2-N03 | 候选字段/索引/ER非物理DDL；有界集合/实际SQL及资源、最小安全保留、原全验收语义/实际链接/正式合入及独立审核、P04模拟责任按相应授权与实际证据。 |
 
 原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED，P03尚非HUMAN_PASS。实际自检记录见[WORKFLOW](../06-WORKFLOW.md#checkpoint)。本批停止待Human认可，不启动MIG-3～5、正式迁移、Codex、P04/P05、代码或真实账户操作。
+
+
+---
+
+<a id="trading-candidates"></a>
+
+## 12. Trading 逐表详细候选（P03-MIG-3）
+
+> DOCS_ONLY · 固定父基线 [c8c7a2d6](https://github.com/ddqqbb/qsp/commit/c8c7a2d6e5e376506bc48d8a64074c56319752a9)，Tree d594bd9cd365cd1f74f1d095116935b3b5aa076f。Human正式认可MIG-2及MIG-2-N01～03、MIG-3前置PASS_WITH_NOTES/MIG-3-PRE-N01～08、九组数据责任、C类轻量化、A/T/P/S/Market实际接缝、全局ER方向及两文件白名单。Trading原37功能865验收、43HTTP含2SSE、1组7方法见[原目录](trading/README.md#functions)；P03原109/2194/84HTTP含5SSE/12组71方法及P01/P02保持。仅本候选稿及WORKFLOW，MIG-4/5、正式迁移、Codex、P04/P05另授权，不执行DDL/代码/账户操作，全部工程NOT_EXECUTED。
+
+### 12.1 共用表示及候选组织
+
+继承[共同词典](#p03-common-data)、[Portfolio表示](#portfolio-candidates)、[正式候选格式](../03-DATABASE.md#table-design)。scope=(purpose,business_run_id)，symbol为原核对条件；真实account_id为A稳定账户，完整exchange/environment/UID命名空间及真实证据不可被裸ID、绑定/Key、当前run替代。外部ID为无损TEXT，Decimal/Ratio/Integer/TimeUs/Rev/Ref/Evidence/Parts/Range按实际原条件；规范复合键提取真实索引列，带类型及无歧义编码，不能靠任意JSON/hash。REAL与模拟互斥，公共/未证原scope不造run；已经发生的模型外异常/部分真实观察须保实际证据及限制，不能因正常约束拒存。未证零与可信零独立。
+
+T唯一原request/order/Fill/fee、真实执行责任及原待交权威；A原身份、来源/权限/核清，P原经济、占用/资产/周期，S原控制/策略/阶段各自独立；T只经现有公开入口，不反向读取他owner私表。候选字段/PK/UQ/索引并非物理DDL；同owner等价合并/拆分可优化，不预设最终表数。下表为本轮实际候选承载，而非新业务对象或表数承诺。
+
+| 候选表 | 中文含义 | 组织依据 |
+| --- | --- | --- |
+| [trading_request](#table-trading-request) | 原Intent及OriginalRequest | Intent与原请求严格一对一且同一T-ACCEPT可靠成立；同一候选物理行承载两个独立原身份及接纳回执，不能独立提交半个Intent。 |
+| [trading_request_subject](#table-trading-request-subject) | 原请求的真实份额及固定授权关联 | 需要检索原单的准确逻辑买入/份额关系、原固定授权范围及实际多值关联（仅原合同实际适用）；不保存P实际成本分配第二权威。 |
+| [trading_dispatch_claim](#table-trading-dispatch-claim) | 真实原唯一持久Claim | REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permit和实际H是独立真实技术边界，不是持久许可。 |
+| [trading_exchange_order](#table-trading-exchange-order) | 真实交易所订单事实 | 只有真实orderId可靠成立才有订单对象；未知发送保原request而非虚假单号。原scope及公共交接与真实订单身份独立。 |
+| [trading_order_alias](#table-trading-order-alias) | 实际有证原订单别名及关联 | 真实多别名和后继关系需可核；原QSP唯一clientOrderId归request，外部clientId的可复用/作用域不能假设等同QSP。 |
+| [trading_fill](#table-trading-fill) | 真实或模拟原成交事实 | 同一原真实/模拟Fill根唯一；交易事实在T，实际经济应用在P。 |
+| [trading_fee_item](#table-trading-fee-item) | 原Fill逐项费用事实 | 原币逐费项及实际覆盖/后继；P负责完整经济、历史估值和实际差额。 |
+| [trading_fact_revision](#table-trading-fact-revision) | 原事实可靠修订与必要历史依据 | 准确指定旧交付所需实际事实版本；只存实际变化/冲突/必要证据，不建全量事件溯源或逐tick传输史。 |
+| [trading_merge_receipt](#table-trading-merge-receipt) | T-MERGE原输入与可靠接收结果 | 统一原接收包括A固定目标、直接响应/流、模拟及真实原责任变化；不另建T-RECEIPT发送历史或伪A观察。 |
+| [trading_merge_part](#table-trading-merge-part) | 原输入实际子范围与真实事实版本关联 | 一原输入可能含多个订单/Fill/费用/责任；只保存实际可靠必要多值关系，便于完整覆盖及E03效果定位。 |
+| [trading_economic_delivery](#table-trading-economic-delivery) | T至P原经济待交及准确ACK | T持久原交付与P可靠应用独立；可扫描实际待交，原事实或无Fill责任变化均可交付。 |
+| [trading_cancel_operation](#table-trading-cancel-operation) | 原单张取消及真实授权 | 三类原取消授权及同一目标竞争；模拟合法生命周期收尾复用原授权，不增第四种日常取消或新订单。 |
+| [trading_sim_order](#table-trading-sim-order) | 模拟原订单及真实建单边界 | 模拟与真实订单分表以保障无真实字段及独立合法时钟；原T-ACCEPT与建单同一集合。 |
+| [trading_sim_observation](#table-trading-sim-observation) | 模拟唯一目标观察及实际结果 | 固定原SimObservationKey，实际可靠目标结局及可知/处理边界；不为未完成等待或每秒准备建任务。 |
+| [trading_sim_coverage](#table-trading-sim-coverage) | 模拟真实观察处理范围及必要封闭依据 | 仅需要的真实有证范围及目标成员/前序完整证明；原订单观察记录及所属编排检查点不重复。 |
+| [trading_legacy_pending_order](#table-trading-legacy-pending-order) | 当前E05遗留订单原责任 | 当前必要遗留待办，原request或已证外部订单责任唯一；P拥有真实原固定保留。 |
+| [trading_operation](#table-trading-operation) | T原本人操作及可靠外层编排回执 | T原操作域及真实外层结果，不复制A安全/核清、P经济或S控制结果；原实际参与回执引用。 |
+| [trading_impact_head](#table-trading-impact-head) | T实际事实、成员与保护资源头 | 真实账户/模拟scope实际局部保护位置及成员/事实版本，不是全系统revision、独立锁租约或全局许可。 |
+| [trading_protection](#table-trading-protection) | T原影响及客观保护原因 | 复用原T保护/影响资源及operation，含真实未存、未清/旧路径及灾后原原因；不为TR-36另建专用表或防回退平台。 |
+
+选表依据：Intent与request一对一可靠建立可合表保两个原ID；真实原授权多值关系可有证同表或实际子行；Claim唯一不可重领，与原结果分离；真实订单/模拟订单作用域及字段差别大，Fill/fee共享同原规范事实语义；真实别名、必要事实版本及原接收多事实映射是真实多值关系；经济待交与原事实/ACK不同提交；取消和当前遗留的真实责任不同生命周期；模拟观察及真实覆盖仅保原必要证据，不新建目标队列或检查点平台；T原操作、实际资源头/保护原因复用原责任与灾后合同。无专用灾后恢复表、第二发送状态表、Permit表、永久完成遗留史、通用事件溯源、每单轮询平台或P经济镜像。实际同owner等价组织以原真实键、完整性、原子性和安全保留为前提。
+
+<a id="table-trading-request"></a>
+
+### trading_request — 原Intent及OriginalRequest
+
+Intent与原请求严格一对一且同一T-ACCEPT可靠成立；同一候选物理行承载两个独立原身份及接纳回执，不能独立提交半个Intent。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| request_id | ID | 必；不可复用 | 原唯一OriginalRequest身份 |
+| intent_id | ID | 必；不可复用 | 原Intent身份，一对一 |
+| purpose | Enum | 必 | REAL/SHADOW/BACKTEST |
+| business_run_id | ID | 必 | 准确scope，BT准确子运行 |
+| symbol | TEXT | 必；不可变 | 原固定交易对 |
+| account_id | ID | REAL必；模拟无 | A真实稳定账户域，环境/exchange由有证身份核 |
+| source_kind | Enum | 必 | 原CANDIDATE或MANUAL，执行域另核 |
+| candidate_id | ID | 条件；与manual_operation_id恰一 | 原可靠S Candidate |
+| manual_operation_id | TEXT | 条件；与candidate_id恰一 | 本人原操作身份 |
+| source_content | Evidence | 必 | 实际原Candidate/本人确认的完整规范内容或可靠不可变引用 |
+| round_subject_ref | Ref | 自动适用必 | 原RoundKey、BUY_SLOT或准确EXIT share及原事实 |
+| request_kind | Enum | 必 | 实际BUY/FIXED/TRAILING/STOP_LOSS或合法人工原kind |
+| side | Enum | 必 | 原固定BUY/SELL |
+| order_type | Enum | 必 | 原合同LIMIT |
+| time_in_force | Enum | 必 | 原合法IOC/GTC；不是订单状态 |
+| limit_price | Decimal | 必 | 精确固定量价之一 |
+| quantity | Decimal | 必 | 原精确名义数量，不因当前资金/价格缩量 |
+| client_order_id | TEXT | REAL必；模拟无 | 原真实同账户环境终生不复用ID |
+| canonical_payload | Evidence | 必 | 完整非秘密规范业务正文含真实目标、STP、量价及原关联 |
+| payload_version | TEXT | 必 | 规范序列化/实际适配业务版本 |
+| payload_hash | TEXT | 必 | 原非秘密业务正文完整性辅助，非身份/等价证明 |
+| rule_basis | Evidence | 必 | 真实tick/step、filters、合法参考/时钟及原固定证据 |
+| authorization_basis | Evidence | 必 | 原本人确认或原策略固定授权、真实必要保护 |
+| original_buy_ref | Ref | 适用时必 | 原logicalBuy/冻结B/原买入快照或BT固定配置 |
+| sell_basis_ref | Ref | 自动卖出必；人工不造 | 原固定卖出依据、原Q/C/q/B、T_eff/F_eff或固定S及计划触发 |
+| model_basis_ref | Ref | 模拟必；REAL不适用 | 原固定模拟条件/版本，无真实账户权限 |
+| reservation_ref | Ref | 可靠接纳必 | P同一原reservation，适用logicalBuy及真实P参与回执 |
+| initial_dependency_refs | Evidence | 必 | 原接纳真实各owner依赖、原本笔及当时完整保护 |
+| acceptance_receipt | Evidence | 必 | 原实际固定接纳结果/完整映射、原P分量及可靠边界 |
+| accepted_at | TimeUs | 必 | 真实可靠接纳业务时点，非候选时间 |
+| sending_knowledge | Evidence | REAL适用 | 真实未Claim/可能H/受理等独立知识及原证据 |
+| actual_order_ref | Ref | 条件 | 可靠真实order或simOrder关系；无orderId不造单 |
+| responsibility_knowledge | Evidence | 必 | 实际原未清/确证未用/后继及事实/消费范围，非P释放权威 |
+| responsibility_revision | Rev | 必 | 实际T责任及成员依赖修订 |
+| closure_ref | Ref | 条件 | 真实原关闭、实际旧路径及P对应回执 |
+| impact_ref | Ref | 条件 | 本T原未清影响 |
+
+**键、关联及索引：** PK(request_id)，UQ(intent_id)。条件UQ(scope,candidate_id)或(scope,manual_operation_id)，来源恰一、类型不可互换；原kind/目标/symbol及真实账户为核对条件，不能通过换kind或重新拟价改原接纳。REAL条件UQ(account_id,client_order_id)，account_id无损指代已证真实exchange/environment/UID域；实际QSP clientOrderId不可复用，即使详情清理仍保必要原键/规范关联。索引(scope,accepted_at DESC,request_id)、(scope,实际未清责任,request_id)、(account_id,实际原责任,request_id)、实际原logicalBuy/share关联列。真实订单映射须可靠一对一；原拟ID不表示已成。依原真实源长度字符/DB约束D待验。
+
+**生命周期、可靠效果及安全保留：** 仅原T-ACCEPT同T/P完整原子集合创建；竞争中第一可靠结果固定业务正文，后来同原源返回原结果而非重新定价/重复预占。原接纳回执与后续真实发送及订单独立；原固定内容/源不可改。真实发撤响应只沿统一T-MERGE更新实际知识；未Claim/未知不自动补发。SIM正常建单与本行同事务。保原不可复用、实际未清和可靠原结果；安全清理只去无必要展示值，不能删原键让第二接纳或Claim成立。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-05](trading/EXECUTION.md#tr-05)、[TR-06](trading/EXECUTION.md#tr-06)、[TR-07](trading/EXECUTION.md#tr-07)、[TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-10](trading/EXECUTION.md#tr-10)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-14](trading/SIMULATION.md#tr-14)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-18](trading/LIFECYCLE.md#tr-18)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-32](trading/QUERY.md#tr-32)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-request-subject"></a>
+
+### trading_request_subject — 原请求的真实份额及固定授权关联
+
+需要检索原单的准确逻辑买入/份额关系、原固定授权范围及实际多值关联（仅原合同实际适用）；不保存P实际成本分配第二权威。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| request_id | ID | 必 | 原request |
+| subject_key | TEXT | 必 | 原授权子身份，稳定且可核 |
+| purpose | Enum | 必 | 原运行用途 |
+| business_run_id | ID | 必 | 原准确scope |
+| logical_buy_id | ID | 条件 | 适用真实原logicalBuy |
+| share_id | ID | 条件 | 准确原份额，BUY新建时无share |
+| original_role | Enum | 必 | 原新买/原退出/合法本人选择实际用途 |
+| allocation_ordinal | Integer | 条件 | 原固定子顺序，不按到达/当前盈利改变 |
+| fixed_quantity | Decimal | 条件 | 原本人/自动实际授权数量或可证范围，非实际成交分配 |
+| original_buy_basis | Ref | 条件 | 原买入快照或BT固定依据 |
+| fixed_exit_basis | Ref | 自动退出适用 | 原固定卖出授权及范围，人工不造自动快照 |
+| original_protection | Evidence | 条件 | 真实M0/p0/q0/Q0/C0/B、尾量、费情景及精确原版本 |
+| relationship_evidence | Evidence | 必 | 真实原subject及完整授权成员关系 |
+
+**键、关联及索引：** PK(request_id,subject_key)，准确原scope和request一致；同scope真实P logicalBuy/share引用，跨owner非私表FK。索引(scope,logical_buy_id,request_id)、(scope,share_id,request_id)及原固定授权/subject。单一常见subject可与request同表有证合并；多值行只限实际存在的原授权成员，不新增跨share或自动部分卖出功能。原实际经济分配归P。
+
+**生命周期、可靠效果及安全保留：** T-ACCEPT同原请求可靠固定；真实历史前序与后继关系按事实保留，不能重写原授权或以新份额替旧范围。普通退出复核、PF-32/R05及查询读原关系；结束及清理保仍需实际归属、同原保护、防重的最小证据。
+
+**主定义与验收定位：** [TR-05](trading/EXECUTION.md#tr-05)、[TR-07](trading/EXECUTION.md#tr-07)、[TR-10](trading/EXECUTION.md#tr-10)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-14](trading/SIMULATION.md#tr-14)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-35](trading/EXECUTION.md#tr-35)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-dispatch-claim"></a>
+
+### trading_dispatch_claim — 真实原唯一持久Claim
+
+REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permit和实际H是独立真实技术边界，不是持久许可。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| dispatch_key | TEXT | 必；不可复用 | 规范原REAL执行域及ORDER或CANCEL原键 |
+| dispatch_kind | Enum | 必 | ORDER/CANCEL |
+| request_id | ID | ORDER必；与cancel_operation_id恰一 | 原请求 |
+| cancel_operation_id | ID | CANCEL必；与request_id恰一 | 原取消 |
+| purpose | Enum | 必；固定REAL | 真实原scope |
+| business_run_id | ID | 必 | 原运行 |
+| symbol | TEXT | 必 | 原固定交易对 |
+| account_id | ID | 必 | 真实稳定账户环境 |
+| call_identity | TEXT | 必 | 本次合法原执行调用标识 |
+| execution_session | TEXT | 必 | 进程执行session，非浏览器会话 |
+| execution_nonce | TEXT | 必 | 本次实际nonce，仅非秘密防重证据，非许可材料 |
+| fixed_content_ref | Ref | 必 | 原固定request/cancel完整规范正文 |
+| payload_version | TEXT | 必 | 原规范版本 |
+| payload_hash | TEXT | 必 | 辅助核内容，不代原键 |
+| credential_ref | Ref | 必 | A原非秘密凭据及绑定/使用修订引用 |
+| claim_dependencies | Evidence | 必 | 原真实核准各owner当前依据及实际责任 |
+| impact_registration_ref | Ref | 条件 | 实际必要P影响登记/原责任保护；有证T-only无经济影响不造 |
+| claim_evidence | Evidence | 必 | 原插入可靠效果及真实调用关系 |
+| claimed_at | TimeUs | 必 | 原可靠Claim业务边界，非实际H |
+
+**键、关联及索引：** PK(dispatch_key)，条件UQ(request_id)/UQ(cancel_operation_id)（两互斥分支，核完整原域/原对象）；同层稳定原资源排他。只插入，不upsert替换，不设置lease/expiry/reclaim，不删除原Claim或允许再次领取。索引(account_id,dispatch_key)、实际原request/cancel键。不得从查到行、可靠回读或commit历史推出原调用明确知道自己COMMIT成功。
+
+**生命周期、可靠效果及安全保留：** 仅合法原正常调用在REAL门及真实前序保护内T-CLAIM，实际必要P影响同事务；明确COMMIT成功且仍同一调用，才在内存创建唯一OneShotPermit；DB锁释放但共同门保护连续至真实H或退出。Permit不序列化/重建，CAS不是H；签名、密钥、签名URL、短期材料不入库。失败/未知/重启只核原键，不能重领；H后任何传输异常保可能已发，原事实仍接纳。Claim本行不写可重领状态，实际结果在request/cancel及真实T-RECEIPT。
+
+**主定义与验收定位：** [TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-18](trading/LIFECYCLE.md#tr-18)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-27](trading/LIFECYCLE.md#tr-27)、[TR-29](trading/QUERY.md#tr-29)、[TR-32](trading/QUERY.md#tr-32)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-exchange-order"></a>
+
+### trading_exchange_order — 真实交易所订单事实
+
+只有真实orderId可靠成立才有订单对象；未知发送保原request而非虚假单号。原scope及公共交接与真实订单身份独立。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| account_id | ID | 必；有证 | 真实稳定账户域 |
+| symbol | TEXT | 必 | 真实交易对 |
+| order_id | TEXT | 必 | 原真实orderId无损 |
+| request_id | ID | 条件 | 有证QSP原request；外部无QSP不造 |
+| association_knowledge | Evidence | 必 | QSP已证/外部已证/疑似未证及真实原关系 |
+| original_scope_ref | Ref | 条件 | 有证原管理scope，未知不选当前run |
+| ownership_context | Ref | 条件 | 原公共/运行/遗留真实关系及后继 |
+| original_client_id | TEXT | 条件 | 有证外部原clientOrderId |
+| side | Enum | 条件 | 实际真实方向 |
+| order_type | TEXT | 条件 | 真实外部原类型，不因模型外丢事实 |
+| time_in_force | TEXT | 条件 | 真实外部实际类型 |
+| original_price | Decimal | 条件 | 外部实际委托价格，不覆盖原request固定值 |
+| original_quantity | Decimal | 条件 | 真实外部委托量 |
+| exchange_status | TEXT | 条件 | 实际外部状态，未知独立 |
+| executed_quantity | Decimal | 条件 | 有证外部累计名义成交量，不造逐Fill |
+| remaining_quantity | Decimal | 条件 | 有证实际名义未成交量/范围 |
+| cumulative_quote | Decimal | 条件 | 有证订单累计quote，不替单Fill quote |
+| business_at | TimeUs | 条件 | 原真实订单业务时间 |
+| update_time_evidence | Evidence | 必 | 原源更新/观察/接收/可知时点及顺序 |
+| fact_coverage | Evidence | 必 | 真实订单/Fill/逐费/字段的独立知识及范围 |
+| fact_revision | Rev | 必 | T本地原订单事实修订 |
+| current_revision_ref | Ref | 必 | 实际可靠事实版本及原证据 |
+| responsibility_knowledge | Evidence | 必 | 实际真实未清、取消/原余责与经济独立 |
+| impact_ref | Ref | 条件 | 原实际可能影响 |
+| legacy_ref | Ref | 条件 | 真实公共遗留原关系，删除后保必要原引用 |
+
+**键、关联及索引：** PK(account_id,symbol,order_id)即RealOrderKey，account_id指准确exchange/environment/StableAccountKey；条件UQ(request_id)只在有证同一QSP原请求对应单成立时执行，冲突原观察保留，不能因UQ拒已发生事实证据或选任意原单。索引(account_id,symbol,实际未清责任,order_id)、原scope及business_at/稳定键、request_id、legacy原关系。已证外部无QSP与疑似未证不同；源真实ID域D待验。
+
+**生命周期、可靠效果及安全保留：** 真实原订单观察统一TR-03写。可靠新后继补原映射、不覆盖固定请求/旧原授权；同根冲突保双方及真实限制。状态终态不是Fill/fee/经济/全部取消终结。普通旧Key晚事实仍归原稳定账户，不刷新当前资格。E05交接仅改实际管理关系，不改变原order key；清理保必要真实身份、迟到映射、不可复用及未清。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-02](trading/FACTS.md#tr-02)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-05](trading/EXECUTION.md#tr-05)、[TR-07](trading/EXECUTION.md#tr-07)、[TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-10](trading/EXECUTION.md#tr-10)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-18](trading/LIFECYCLE.md#tr-18)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-31](trading/QUERY.md#tr-31)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-order-alias"></a>
+
+### trading_order_alias — 实际有证原订单别名及关联
+
+真实多别名和后继关系需可核；原QSP唯一clientOrderId归request，外部clientId的可复用/作用域不能假设等同QSP。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| alias_id | ID | 必 | 实际有证别名关联稳定身份 |
+| account_id | ID | 必 | 原真实账户域 |
+| symbol | TEXT | 必 | 真实交易对 |
+| alias_kind | Enum | 必 | 原有证clientId/真实别名语义及命名空间 |
+| alias_value | TEXT | 必 | 源实际无损别名 |
+| alias_domain | Evidence | 必 | 真实唯一作用范围、原别名事件/关联证明 |
+| request_id | ID | 条件 | 有证QSP原request |
+| order_id | TEXT | 条件 | 有证真实orderId；未定位仅有证原request关系 |
+| alias_identity_key | TEXT | 必 | 原有证别名事实规范键，不以接收批次生成 |
+| evidence_ref | Evidence | 必 | 实际原源、原事实关系及真实后继 |
+| relation_revision | Rev | 必 | 准确关系修订 |
+| conflict_ref | Ref | 条件 | 原不相容关系及受影响范围 |
+
+**键、关联及索引：** PK(alias_id)，UQ(account_id,symbol,alias_identity_key)核实际alias_domain；QSP clientOrderId唯一权威仍trading_request(account_id,client_order_id)，不能另造可复用QSP ID。外部alias_value仅在真实唯一域获证才可作唯一关系，否则按真实事件/真实order限定索引(alias_kind,alias_value,account_id,symbol)并核歧义。准确orderId后证补同原关系，不凭近似金额/时间/查无猜归属。
+
+**生命周期、可靠效果及安全保留：** 仅有证原别名归并同T-MERGE；原冲突/未知保实际原观察和影响，不末写改绑；未知原request→真实order后证仍同原责任。E05及清理保原迟到定位所需别名/原关系，不要求全部无安全用途外部别名永久留存。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-03](trading/FACTS.md#tr-03)、[TR-05](trading/EXECUTION.md#tr-05)、[TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-31](trading/QUERY.md#tr-31)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-fill"></a>
+
+### trading_fill — 真实或模拟原成交事实
+
+同一原真实/模拟Fill根唯一；交易事实在T，实际经济应用在P。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| fill_id | ID | 必；不可复用 | T稳定内部定位，非原业务根替代 |
+| execution_domain | Enum | 必 | REAL/SIMULATED |
+| origin_key | TEXT | 必 | 无损规范RealFillRoot或SimFillRoot |
+| account_id | ID | REAL必；模拟无 | 原真实稳定账户 |
+| symbol | TEXT | 必 | 原交易对 |
+| trade_id | TEXT | REAL必；模拟无 | 原真实tradeId |
+| real_order_id | TEXT | REAL有证时必 | 同根原真实orderId核对，冲突保原值 |
+| purpose | Enum | 模拟必；REAL有证时 | 原运行用途 |
+| business_run_id | ID | 模拟必；REAL有证时 | 原scope，非真实根组成 |
+| sim_order_id | ID | 模拟必；REAL无 | 原simOrder |
+| sim_observation_ref | Ref | 模拟必；REAL无 | 原唯一合法成交观察身份 |
+| request_ref | Ref | 条件 | 真实原QSP请求及原关联知识 |
+| association_evidence | Evidence | 必 | 原scope/公共/待核、原买入依据及实际关系 |
+| side | Enum | 条件 | 真实方向及覆盖 |
+| gross_quantity | Decimal | 条件 | 实际名义毛基础资产成交量 |
+| execution_price | Decimal | 条件 | 真实成交价或合法模拟原限价 |
+| actual_quote | Decimal | 条件 | 可靠原实际quote，非展示近似乘积 |
+| business_at | TimeUs | 条件 | 真实原业务时点 |
+| business_order_evidence | Evidence | 必 | 源精度/实际顺序/观察接收及可知性 |
+| fact_knowledge | Evidence | 必 | 逐字段覆盖、冲突/真实后继及缺证 |
+| fee_coverage | Evidence | 必 | 逐费完整性/最终性、TOTAL与COMPONENT关系 |
+| fact_revision | Rev | 必 | 原T事实版本 |
+| current_revision_ref | Ref | 必 | 真实不可变原事实/版本依据 |
+| impact_ref | Ref | 条件 | 实际未解及原归属影响 |
+
+**键、关联及索引：** PK(fill_id)，UQ(execution_domain,origin_key)及条件UQ(account_id,symbol,trade_id) / UQ(scope,sim_order_id,原sim_observation_identity)；REAL orderId不是Fill唯一键，同根不同orderId为冲突。模拟正常全成原order至多一个有证合法成交观察；旧异常真实事实不因正常模型CHECK丢证据。索引(account_id,symbol,real_order_id,business_at DESC,fill_id)、(scope,sim_order_id,business_at DESC,fill_id)、原request键。已发生但部分身份缺证用实际原观察/责任及影响，未证真实根不立行。
+
+**生命周期、可靠效果及安全保留：** 原T-MERGE同事实版本、待交及P影响原子保存；同根真实补全/后继/冲突不另立根，实际异常/超预占照存及限制。不可用0替缺值；业务时间与接收/ACK分开。已可靠终止旧管理不拒真实晚事实；E05保原根、原消费必要引用及真实后继。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-02](trading/FACTS.md#tr-02)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-07](trading/EXECUTION.md#tr-07)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-10](trading/EXECUTION.md#tr-10)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-30](trading/QUERY.md#tr-30)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-fee-item"></a>
+
+### trading_fee_item — 原Fill逐项费用事实
+
+原币逐费项及实际覆盖/后继；P负责完整经济、历史估值和实际差额。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| fill_id | ID | 必 | 准确原Fill |
+| fee_item_key | TEXT | 必 | 原真实稳定费用语义子身份 |
+| fee_kind | TEXT | 条件 | 实际源类别，未知保原值 |
+| asset | TEXT | 条件 | 实际费币，未证不猜 |
+| amount | Decimal | 条件 | 无损有符号原币数量，负费/退款依真实证据 |
+| business_at | TimeUs | 条件 | 原费用真实业务时间 |
+| source_ref | Ref | 必 | 真实原观察/直接T输入或模拟合法事实 |
+| source_revision | Ref | 必 | 准确实际来源修订/覆盖，不跨源比较 |
+| coverage_kind | Enum | 必 | TOTAL/COMPONENT/有证其它覆盖 |
+| coverage_relation | Evidence | 必 | 实际总项/子项重叠或互斥证明 |
+| knowledge | Evidence | 必 | UNKNOWN/PARTIAL/KNOWN/CONFLICT及独立最终性 |
+| revision_evidence | Evidence | 必 | 实际原值/后继/覆盖/冲突证据 |
+| fact_revision | Rev | 必 | 本原Fill费项事实版本关联 |
+| component_revision | Rev | 必 | 实际费项本地修订 |
+
+**键、关联及索引：** PK(fill_id,fee_item_key)，原FillRoot间接真实唯一；不能以来源端点、费币改变或后继revision重立同原费。无可靠费项ID仅有证稳定语义键；未定位保原观察/影响。索引(fill_id,fee_item_key)、适用asset及实际受影响范围。零费须完整覆盖证据，总/分项重叠不重复计算。
+
+**生命周期、可靠效果及安全保留：** 逐项补全/更正经TR-03事实/修订/待交/P影响同事务。真实负费、模型外收费保原值；不猜0、不把历史BNB价格当实际fee。已知原值被质疑保原值及当前限制，可靠后继按原身份。旧必要逐费及实际消费映射保留，不能只存汇总手续费。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-02](trading/FACTS.md#tr-02)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-07](trading/EXECUTION.md#tr-07)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-30](trading/QUERY.md#tr-30)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-fact-revision"></a>
+
+### trading_fact_revision — 原事实可靠修订与必要历史依据
+
+准确指定旧交付所需实际事实版本；只存实际变化/冲突/必要证据，不建全量事件溯源或逐tick传输史。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| fact_revision_id | ID | 必 | 实际可靠版本定位 |
+| execution_domain | Enum | 必 | REAL/SIMULATED |
+| fact_family | Enum | 必 | 原order/Fill/fee/请求或取消责任/实际模拟观察等真实对象族 |
+| fact_key | TEXT | 必 | 准确原复合根或实际原责任规范键 |
+| fact_revision | Rev | 必 | 本T对象真实局部修订 |
+| account_id | ID | REAL适用必 | 真实稳定账户 |
+| scope_ref | Ref | 条件 | 准确实际scope/归属 |
+| merge_receipt_ref | Ref | 必 | 原可靠T接收或实际原责任效果 |
+| source_dependency | Evidence | 必 | 实际sourceRevision/直接输入/真实模拟原观察及其范围 |
+| classification | Enum | 必 | 原完成/更正/冲突等实际分类；纯重复不无意义推进 |
+| immutable_fact_parts | Parts | 必 | 本实际版本所需无损值、覆盖、原关联及知识，或等价可靠原引用 |
+| predecessor_ref | Ref | 条件 | 有证原祖先/真实替代关系 |
+| conflict_evidence | Evidence | 条件 | 双方原实际值、关系及未知范围 |
+| business_boundary | Evidence | 必 | 真实业务/源/接收可知时点及实际先后 |
+| effect_ref | Ref | 条件 | 原待交/实际P影响或无经济变化证明 |
+| revision_at | TimeUs | 必 | 本可靠归并实际边界 |
+
+**键、关联及索引：** PK(fact_revision_id)，UQ(execution_domain,fact_family,fact_key,fact_revision)；实际对象family与key一致，跨源revision不数值互比。索引(fact_key,fact_revision)、真实账户/范围及原source依赖可检索列、merge_receipt_ref。只保原真实版本/安全必要证据，固定待交内容不能由最新值覆盖。
+
+**生命周期、可靠效果及安全保留：** T-MERGE真实补全/更正/覆盖变化及冲突可靠保存；旧祖先不回退；纯重复只需原接收映射。实际未清交付、原事实归属、费用后继、E05或防重依赖时保该原版本；可用准确不可变值/可靠等价引用减重复，不以hash/最大revision替代。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-02](trading/FACTS.md#tr-02)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-31](trading/QUERY.md#tr-31)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-merge-receipt"></a>
+
+### trading_merge_receipt — T-MERGE原输入与可靠接收结果
+
+统一原接收包括A固定目标、直接响应/流、模拟及真实原责任变化；不另建T-RECEIPT发送历史或伪A观察。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| merge_receipt_id | ID | 必；不可复用 | 原可靠归并结果身份 |
+| input_key | TEXT | 必 | 原真实输入规范键，重送不变 |
+| source_kind | Enum | 必 | A_DELIVERY/直接响应/直接流/合法模拟/实际原责任效果等既有原入口 |
+| execution_domain | Enum | 必 | 真实或模拟 |
+| account_id | ID | REAL适用必 | 原真实稳定账户 |
+| scope_ref | Ref | 条件 | 真实原scope或公共/待核 |
+| source_delivery_ref | Ref | A固定目标时必 | 原ObservationRef/sourceRevision/targetOwner及范围 |
+| direct_origin_ref | Ref | 直接事实时必 | 实际原request/cancel响应或合法流epoch/原接收身份 |
+| sim_observation_ref | Ref | 模拟适用必 | 原实际合法观察/原操作身份 |
+| attribution_ref | Ref | 条件 | 真实E03原解释后继及准确原归属操作 |
+| original_input | Evidence | 必 | 有界原非秘密不可变内容或可靠可读引用，hash只辅助 |
+| requested_range | Range | 必 | 原实际固定输入所需完整范围 |
+| accepted_range | Range | 必 | 本次真实可靠接收范围/已证空与未知分开 |
+| merge_knowledge | Enum | 必 | 原MERGED/ALREADY_MERGED/CONFLICT/PENDING_EVIDENCE等可靠结果知识 |
+| unresolved_scope | Range | 必 | 真实未证及承接责任范围 |
+| impact_evidence | Evidence | 必 | 准确T/P原影响、实际登记与依赖关系 |
+| business_boundary | Evidence | 必 | 源业务/观察/接收/可靠归并分别 |
+| effect_at | TimeUs | 必 | 本次可靠归并边界 |
+| receipt_revision | Rev | 必 | 原结果知识版本，已成效果不覆盖 |
+
+**键、关联及索引：** PK(merge_receipt_id)，UQ(input_key)核真实原域/实际原输入完整内容；A固定DeliveryKey为接收身份主线；完整接收用原固定目标键，原合同允许实际部分接收时，子输入键仅由同一父DeliveryKey+实际规范不可变子范围/子身份确定，父交付始终同一，重送不以页号/次数换键；直接响应按原调用及真实原内容，直接流按有证原接收上下文，不用本地重送时钟。索引实际A delivery规范键（提取observation_id/source_revision/target_owner）、原直接origin、实际scope及原输入。真实同键异内容保冲突或退出不覆盖；原有证解释后继不同于重复运输。
+
+**生命周期、可靠效果及安全保留：** 同T-MERGE写真实接收/事实/待交/影响及原回执；TR-09 T-RECEIPT仅此原入口特化，失败/未知不报可靠接收。可靠提交后释放锁再A ACK，直接/模拟无A ACK。部分接收/后继另核实际固定原范围；不以返回枚举或最新根值证明整项接收。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-02](trading/FACTS.md#tr-02)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-14](trading/SIMULATION.md#tr-14)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-31](trading/QUERY.md#tr-31)、[TR-32](trading/QUERY.md#tr-32)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-merge-part"></a>
+
+### trading_merge_part — 原输入实际子范围与真实事实版本关联
+
+一原输入可能含多个订单/Fill/费用/责任；只保存实际可靠必要多值关系，便于完整覆盖及E03效果定位。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| merge_receipt_id | ID | 必 | 原输入接收回执 |
+| part_key | TEXT | 必 | 实际源子身份或有证原范围规范键 |
+| source_part_ref | Ref | 必 | 实际原观察/响应/模拟子范围，不凭金额猜 |
+| part_range | Range | 必 | 固定目标所需的实际子范围及覆盖 |
+| fact_revision_ref | Ref | 条件 | 准确原事实族/根/本地事实修订 |
+| responsibility_ref | Ref | 条件 | 无根/未定位实际原责任 |
+| merge_classification | Enum | 必 | 原可靠重复/补全/更正/冲突/待核 |
+| accepted_knowledge | Evidence | 必 | 实际接收及必要承接证明 |
+| economic_delivery_ref | Ref | 条件 | 对应实际P待交/影响；有证无经济变化不造 |
+| part_evidence | Evidence | 必 | 实际关系、原版本及完整性 |
+
+**键、关联及索引：** PK(merge_receipt_id,part_key)，实际源子身份与目标范围准确核对；若一个子范围对应多个事实，用真实事实/责任子身份作为实际规范part_key的必要组成而非新输入。索引(actual source_part_key,merge_receipt_id)、准确fact_revision/责任/交付引用。完整性必须核固定目标所需全集及实际去重覆盖，不能COUNT相等即成功。
+
+**生命周期、可靠效果及安全保留：** 原接收同事务保存实际必要映射；可证同内容重复引用原版本。根未证保真实未解关系，不造虚拟订单/Fill；后继有证转接无影响空窗。仅在无当前/安全/查询用途时精简，不删整项目标ACK/迟到防重需要的原范围。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-02](trading/FACTS.md#tr-02)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-23](trading/LEGACY.md#tr-23)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-30](trading/QUERY.md#tr-30)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-economic-delivery"></a>
+
+### trading_economic_delivery — T至P原经济待交及准确ACK
+
+T持久原交付与P可靠应用独立；可扫描实际待交，原事实或无Fill责任变化均可交付。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| delivery_id | ID | 必；不可复用 | 本原交付稳定定位 |
+| delivery_key | TEXT | 必 | 原实际事实根/责任及准确版本、固定目标 |
+| execution_domain | Enum | 必 | REAL/SIMULATED |
+| account_id | ID | REAL适用必 | 原真实稳定账户 |
+| scope_ref | Ref | 条件 | 真实原运行/公共/待核 |
+| target_owner | Enum | 必；固定PORTFOLIO | 不按retry改目标 |
+| fact_family | Enum | 必 | 实际原事实族或无Fill原责任 |
+| fact_key | TEXT | 必 | 准确原事实根或稳定责任键，非虚假Fill |
+| fact_revision | Rev | 必 | T准确实际版本 |
+| fact_version_ref | Ref | 必 | 真实不可变固定事实/必要责任证据 |
+| source_dependency | Evidence | 必 | 准确源/事实组合、真实后继及原范围 |
+| affected_range | Range | 必 | 实际公共/运行/资产及原责任影响 |
+| portfolio_impact_ref | Ref | 必 | PF-02同原事务登记准确回执 |
+| delivery_range | Range | 必 | 实际固定交付完整必要范围 |
+| transport_knowledge | Evidence | 必 | 真实待交/已证接收/ACK/未知，与经济独立 |
+| portfolio_receipt_ref | Ref | 条件 | 准确PF-03可靠回执，不用最新版本替旧 |
+| accepted_scope | Range | 条件 | 实际P已可靠接收范围及证据 |
+| applied_scope | Range | 条件 | P所证实际应用范围及准确版本 |
+| unresolved_scope | Range | 条件 | P可靠承接未解及实际作用范围 |
+| ack_receipt | Evidence | 条件 | 该原交付准确ACK及真实对应P回执 |
+| ack_at | TimeUs | 条件 | 原ACK可靠业务边界 |
+| revision | Rev | 必 | 本T运输知识修订 |
+
+**键、关联及索引：** PK(delivery_id)，UQ(delivery_key)按实际原执行域+fact_family/fact_key+准确factRevision/真实必要源依赖+固定P目标规范化，真实多分量仍原固定范围；不以targetRevision、发送次数、随机ID制造第二交付。索引(实际未交条件,稳定扫描键,delivery_id)、(fact_key,fact_revision,delivery_id)、原account/scope/range。原P receipt引用核原交付及依赖完整；不能以最大revision或原ACK清后继。
+
+**生命周期、可靠效果及安全保留：** 与T-MERGE事实、原PF-02登记及头同事务；T-CLAIM实际需P保护按原合同登记（不虚构Fill或无变化待交）。后续TR-04锁外准备、调用PF-03，准确接收及责任承接证实后释放P锁独立T ACK；应用未知先查原回执，未证保原待交。ACK不释放资源或改变事实/P pending。仅原交付已确证且无安全/恢复/后继用途时精简。
+
+**主定义与验收定位：** [TR-02](trading/FACTS.md#tr-02)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-05](trading/EXECUTION.md#tr-05)、[TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-31](trading/QUERY.md#tr-31)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-cancel-operation"></a>
+
+### trading_cancel_operation — 原单张取消及真实授权
+
+三类原取消授权及同一目标竞争；模拟合法生命周期收尾复用原授权，不增第四种日常取消或新订单。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| cancel_operation_id | ID | 必；不可复用 | 原取消唯一身份 |
+| cancel_key | TEXT | 必 | 真实本人原操作或自动原授权/目标稳定动作键 |
+| execution_domain | Enum | 必 | REAL/SIMULATED |
+| purpose | Enum | 必 | 准确原scope |
+| business_run_id | ID | 必 | 原运行 |
+| symbol | TEXT | 必 | 原固定symbol |
+| account_id | ID | REAL必；模拟无 | 原真实稳定账户域 |
+| target_order_key | TEXT | 必 | 已证真实RealOrderKey或SimOrderKey |
+| target_request_ref | Ref | 条件 | 有证原请求关系；非虚构未知单 |
+| authorization_kind | Enum | 必 | 本人单撤/PF-32/R05，模拟原生命周期合法收尾上下文 |
+| manual_operation_ref | Ref | 本人适用必 | 原本人操作及准确确认 |
+| protection_basis_ref | Ref | PF-32适用必 | 真实原整单/独立数量保护证据 |
+| takeover_basis_ref | Ref | R05适用必 | 原Candidate/plan/trigger及条件性替换依据 |
+| authorization_evidence | Evidence | 必 | 真实原授权固定内容/当前性及实际影响 |
+| fixed_cancel_content | Evidence | 必 | 准确原单张目标及原固定规范正文 |
+| payload_version | TEXT | 必 | 原实际规范版本 |
+| payload_hash | TEXT | 必 | 非秘密业务正文完整性辅助 |
+| dependency_refs | Evidence | 必 | 登记时准确原事实/资源/原授权依赖 |
+| registration_receipt | Evidence | 必 | 原可靠登记及原实际效果 |
+| registered_at | TimeUs | 必 | 真实登记业务边界 |
+| sending_knowledge | Evidence | REAL适用 | 实际Claim/H/响应知识，非目标终态 |
+| target_fact_ref | Ref | 条件 | 实际目标原事实及后继 |
+| closure_evidence | Evidence | 必 | 原未决/已证取消责任关闭及真实旧路径 |
+| responsibility_revision | Rev | 必 | 原取消真实责任修订 |
+| impact_ref | Ref | 条件 | 实际未清影响 |
+
+**键、关联及索引：** PK(cancel_operation_id)，UQ(cancel_key)按原本人operation或实际自动原授权稳定动作/原目标规范域；真实目标order key锁核完整所有未决取消（含未知/可能H/未清），同一目标最多一项相竞未清原取消；条件唯一及目标稳定排他以实际可靠状态/未知保护证明，不把不同授权标签/revision作为绕键。索引(target_order_key,实际未清条件,cancel_operation_id)、scope及真实业务时点/原操作。尚无可证真实取消对象不造单；未H确证封闭原request走原关闭。
+
+**生命周期、可靠效果及安全保留：** 原可靠登记及实际必要P影响同事务，登记非已撤，不调用PF-38、不建新reservation。REAL唯一Claim/H；模拟原本地合法观察/取消竞争不取真实门。后继必须实际原授权充分且前次可靠关闭才允许真正新取消；取消ACK不撤销已成Fill、不释放资产、不复活Candidate。旧原取消及实际不可复用键保留，清理不打开第二次领取。
+
+**主定义与验收定位：** [TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-31](trading/QUERY.md#tr-31)、[TR-32](trading/QUERY.md#tr-32)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-sim-order"></a>
+
+### trading_sim_order — 模拟原订单及真实建单边界
+
+模拟与真实订单分表以保障无真实字段及独立合法时钟；原T-ACCEPT与建单同一集合。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| purpose | Enum | 必；BACKTEST/SHADOW | 准确模拟用途 |
+| business_run_id | ID | 必 | BT子运行或Shadow原scope |
+| sim_order_id | ID | 必；不可复用 | 模拟订单身份 |
+| request_id | ID | 必 | 唯一原模拟request |
+| symbol | TEXT | 必 | 原固定symbol/base/USDT |
+| model_basis_ref | Ref | 必 | 固定规则、模型版本、精确rb/rs及ub/uu、tick/step及条件真实引用 |
+| submission_reference | Evidence | 必 | 合法原提交参考及原量价准备证据 |
+| fixed_order_terms | Evidence | 必 | 原固定price/quantity/side/LIMIT/IOC或GTC及原授权引用（与request一致） |
+| build_at_us | TimeUs | 必 | 实际合法可靠建单边界，非预览/点击/接收 |
+| first_target_from | TimeUs | 必 | 原ceil到1s网格起点 |
+| first_target_to | TimeUs | 必 | 原起点+1_000_000微秒 |
+| build_order_evidence | Evidence | 必 | 真实原历史/实时生效顺序及执行代次、可靠建单 |
+| stable_order_key | TEXT | 必 | 实际可复现相对序依据，BT不可用随机run/UUID择序 |
+| stable_order_evidence | Evidence | 必 | 原建单位置/round/subject及稳定祖先关系和规则版本 |
+| remaining_quantity | Decimal | 条件 | 实际可靠名义余量，异常真实保 |
+| order_knowledge | Evidence | 必 | 真实可靠当前订单/封闭/可能责任 |
+| observation_frontier_ref | Ref | 条件 | 有证已处理/封闭原目标范围及实际未决引用 |
+| order_revision | Rev | 必 | 本T实际订单/责任版本 |
+| progress_revision | Rev | 必 | 真实观察进度独立于经济影响头 |
+| build_receipt | Evidence | 必 | 原可靠建单及接纳/资源完整结果引用 |
+| last_observation_ref | Ref | 条件 | 实际已成原观察及证据 |
+| impact_ref | Ref | 条件 | 真实原保护及待核范围 |
+
+**键、关联及索引：** PK(scope,sim_order_id)，UQ(request_id)核原scope；first_target_from=ceilGrid(buildAtUs,1s)（整数安全、负时钟数学floorDiv及溢出核），to=from+1_000_000，真实已可靠后不改。索引(scope,实际有效责任,stable_order_key,sim_order_id)、(scope,first_target_from,stable_order_key)、request_id。真实订单/账户/Claim字段不适用；原request固定量价为权威，此处fixed_order_terms可直接用可靠引用避免重复。BT稳定序不能依随机ID或机器locale。
+
+**生命周期、可靠效果及安全保留：** 正常模拟T-ACCEPT同一原子集合建立，初始余量仅可靠未观察有证时等于原quantity；异常已接纳未建单不自动补建/改首目标，原合法关闭或查原结果。IOC只唯一首目标，GTC未来合法秒；不改价、不partial或模拟滑点。原可靠观察/取消及经济影响同真实原事实链；重启保原单，P04负责整体生命周期/最终资格。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-05](trading/EXECUTION.md#tr-05)、[TR-06](trading/EXECUTION.md#tr-06)、[TR-07](trading/EXECUTION.md#tr-07)、[TR-10](trading/EXECUTION.md#tr-10)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-14](trading/SIMULATION.md#tr-14)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-32](trading/QUERY.md#tr-32)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-sim-observation"></a>
+
+### trading_sim_observation — 模拟唯一目标观察及实际结果
+
+固定原SimObservationKey，实际可靠目标结局及可知/处理边界；不为未完成等待或每秒准备建任务。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| purpose | Enum | 必；模拟 | 准确用途 |
+| business_run_id | ID | 必 | 原scope |
+| sim_order_id | ID | 必 | 原模拟订单 |
+| target_from_us | TimeUs | 必 | 合法目标1s半开起点 |
+| target_to_us | TimeUs | 必 | 原起点+1s |
+| observation_id | ID | 必；不可复用 | 原稳定观察定位，非新目标 |
+| fixed_market_evidence | Evidence | 必 | 真实固定内容/质量/覆盖/close或独立完整零成交/原引用 |
+| clock_evidence | Evidence | 必 | BT历史可知截止或Shadow实际接收/核验/发布/处理 |
+| execution_basis | Evidence | 必 | 原order/授权、控制及执行代次、原合法观察先后/真实前序 |
+| membership_order_ref | Ref | 必 | 实际完整目标成员/稳定处理序及必要原前序 |
+| before_remaining | Decimal | 条件 | 原真实前态余量 |
+| after_remaining | Decimal | 条件 | 原可靠后态余量 |
+| outcome_knowledge | Evidence | 必 | 全成/正常零成或GTC保持/有证受限/待核等真实结果、缺证和原因 |
+| business_boundary | Evidence | 必 | 实际结果业务时间/生效序及原时钟，不用ACK |
+| fill_ref | Ref | 条件 | 仅实际合法全成的原SimFillRoot |
+| fee_basis_ref | Ref | 条件 | 适用固定模型及原量化费证据 |
+| economic_delivery_ref | Ref | 条件 | 实际责任/成交变化的原待交，不造每秒经济写 |
+| merge_receipt_ref | Ref | 条件 | 实际可靠原观察归并结果 |
+| closure_evidence | Evidence | 条件 | 真实目标效果/旧路径封闭及未决 |
+| observation_revision | Rev | 必 | 原观察知识修订，不覆盖已可靠效果 |
+
+**键、关联及索引：** PK(scope,sim_order_id,target_from_us)，UQ(observation_id)及target_to_us=from+1s、网格/合法首目标核对；SimObservationKey含完整区间，target_to_us确定，不能换sourceRevision/当前close重撮。条件正常全成唯一关联原simOrder（实际异常旧事实仍保证据）；索引(scope,target_from_us,sim_order_id)、(scope,sim_order_id,target_from_us)，同目标以sim_order原stable_order_key及真实成员证据批量确定固定顺序、实际Fill/原回执。真实未完成等待不需要持久准备；真实待核须可靠保限制。
+
+**生命周期、可靠效果及安全保留：** 仅合法原观察同T-MERGE可靠保存实际结果及适用Fill/fee/待交/影响，可靠普通GTC不符/零成交保存原观察/进度但无经济变化不造待交。已可靠结论重送原结果；仅原待核且未封闭、实际时序仍允许且确证无效果，才按同键续核。Shadow不补旧封闭秒，BT不跳；合法零成与受限结束不同，实际未用由PF-03。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-14](trading/SIMULATION.md#tr-14)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-32](trading/QUERY.md#tr-32)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-sim-coverage"></a>
+
+### trading_sim_coverage — 模拟真实观察处理范围及必要封闭依据
+
+仅需要的真实有证范围及目标成员/前序完整证明；原订单观察记录及所属编排检查点不重复。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| coverage_id | ID | 必 | 实际必要范围证据身份 |
+| purpose | Enum | 必；模拟 | 原用途 |
+| business_run_id | ID | 必 | 原scope |
+| coverage_kind | Enum | 必 | 原订单目标范围、完整目标成员/稳定序或已证封闭缺口的实际语义 |
+| coverage_key | TEXT | 必 | 稳定原范围/目标/责任规范键 |
+| sim_order_id | ID | 条件 | 实际每单范围；目标全集不造虚假订单 |
+| from_us | TimeUs | 必 | 实际半开范围起点 |
+| to_us | TimeUs | 必 | 真实范围终点 |
+| membership_evidence | Evidence | 必 | 真实应观察集合/范围/固定排序、完整性及实际未决 |
+| result_refs | Range | 必 | 实际已观察/已封闭/未处理及原回执覆盖 |
+| predecessor_ref | Ref | 条件 | 可信原前序及原执行代次 |
+| closure_reason | Evidence | 条件 | 实际缺口/永久封闭/不可补过去原因及依据 |
+| coverage_revision | Rev | 必 | 实际范围及进度知识修订 |
+
+**键、关联及索引：** PK(coverage_id)，UQ(scope,coverage_kind,coverage_key)，实际范围成员/重叠及可信前序核证；索引(scope,coverage_kind,from_us,to_us)、(scope,sim_order_id,from_us)。只保存实际需要的范围/封闭证明（可复用原sim_order/observation/可靠回执等价承载），不强制每目标一行或另造全局游标/任务。大集合用原实际观察键和证据，不把单行无限集合/最大时间当完整。
+
+**生命周期、可靠效果及安全保留：** 在原观察可靠效果或真实原封闭事务内/有证结果后才推进本T范围，不能领先；普通GTC无变化仅实际进度。对未知缺口不跳过、不可用0或新目标补；合法实际后继沿原范围核证。所属BT/Shadow/S检查点由原owner推进，T不建第二历史槽、执行者租约或最终终止。P04留存/整体删除另授权。
+
+**主定义与验收定位：** [TR-12](trading/EXECUTION.md#tr-12)、[TR-14](trading/SIMULATION.md#tr-14)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-legacy-pending-order"></a>
+
+### trading_legacy_pending_order — 当前E05遗留订单原责任
+
+当前必要遗留待办，原request或已证外部订单责任唯一；P拥有真实原固定保留。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| legacy_id | ID | 必；不可复用 | 原遗留待办稳定身份 |
+| account_id | ID | 必 | 原真实稳定账户域 |
+| symbol | TEXT | 必 | 原交易对 |
+| responsibility_key | TEXT | 必 | 实际原订单责任稳定键，QSP原request为先，外部有证order为准 |
+| original_scope_ref | Ref | 必 | 原可靠结束周期来源 |
+| request_id | ID | 条件 | 真实原QSP request，外部不造 |
+| original_client_order_id | TEXT | 条件 | 原实际clientOrderId，未证orderId仍保 |
+| order_id | TEXT | 条件 | 真实有证orderId，后证补同一责任 |
+| original_order_terms | Evidence | 必 | 实际已证原方向/量价/类型及缺证 |
+| claim_sending_ref | Ref | 条件 | 真实原Claim/发送知识及可能责任 |
+| cancel_refs | Range | 条件 | 真实原取消关系/未决及必要证据，不复制订单 |
+| fact_basis_ref | Evidence | 必 | 原已知实际成交/余量/费/状态及原版本/覆盖 |
+| portfolio_protection_ref | Evidence | 必 | 原P reservation/component或实际D/UNKNOWN影响及准确引用 |
+| initial_handover_protection | Evidence | 必 | 原交接时实际固定保留值/范围或UNKNOWN、来源及回执，只读历史 |
+| end_entry_operation_ref | Ref | 必 | 原END_ENTRY |
+| final_operation_ref | Ref | 必 | 原END_FINALIZE及原完整交接 |
+| ended_at | TimeUs | 必 | 同原唯一真实截止 |
+| handover_evidence | Evidence | 必 | 实际原成员/交接/已应用及未清真实关系 |
+| responsibility_revision | Rev | 必 | 实际当前待办及原事实关系修订 |
+| pending_range | Range | 必 | 真实尚需核对范围/影响及必要后继 |
+| latest_operation_ref | Ref | 条件 | 原本人reconcile/ADJUST真实结果引用 |
+
+**键、关联及索引：** PK(legacy_id)，UQ(account_id,symbol,responsibility_key)，有证QSP条件UQ(request_id)，有证order条件UQ(account_id,symbol,order_id)；须实际原责任映射/锁核所有别名及竞争，未证保限制，不能因填后证order_id新建另一legacy。若真实复合身份冲突，保原观察和未解，不靠UQ强行合并。索引(account_id,symbol,legacy_id)、request/order/client实际关系、真实原scope。P固定R/消费/当前资格读原P公开方法；T原交接值为历史引用非第二权威。
+
+**生命周期、可靠效果及安全保留：** TR-22同真实最终交接原子集合建立必要待办，后续真实晚事实更新同一原责任，不自动解除/缩R或删待办。TR-24原显式核对/预览不改R；TR-25本人ADJUST同P实际固定控制及原T回执，COMPLETE有证全清安全删除，不维持完成逐笔遗留史。已删除后仍需的原request/Claim/订单根/别名、P已应用/来源/真实原回执保其原对象或同事务安全承接；不复活旧出口。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-18](trading/LIFECYCLE.md#tr-18)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-27](trading/LIFECYCLE.md#tr-27)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-31](trading/QUERY.md#tr-31)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-operation"></a>
+
+### trading_operation — T原本人操作及可靠外层编排回执
+
+T原操作域及真实外层结果，不复制A安全/核清、P经济或S控制结果；原实际参与回执引用。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| operation_record_id | ID | 必 | T原结果稳定定位 |
+| operation_domain | TEXT | 必 | 真实原域（准确运行/REAL初始化公共/LEGACY/灾后等原域） |
+| operation_id | TEXT | 必；不可复用 | 原本人或合法实际原操作身份 |
+| operation_kind | Enum | 必 | 已确定原用途，非绕同键维度 |
+| account_id | ID | REAL适用条件 | 真实稳定账户；安装级可无 |
+| purpose | Enum | 条件 | 实际运行用途 |
+| business_run_id | ID | 条件 | 准确原scope，CREATE未成/公共不造 |
+| symbol | TEXT | 条件 | 原实际symbol，不适用省略 |
+| original_target | Evidence | 必 | 完整规范非秘密目标/本人确认及必要实际期望修订 |
+| dependency_refs | Evidence | 必 | 原真实确认影响、固定实际前序/成员/范围 |
+| result_knowledge | Evidence | 必 | 可靠原结果及实际未证/拒绝区别 |
+| effect_receipt | Evidence | 条件 | 实际T原效果、原前后及真正分量/实际结果 |
+| participant_refs | Range | 条件 | 实际A/P/S可靠分量或原真实外层关系，非复制结果 |
+| execution_generation_ref | Ref | 条件 | 原合法执行代次/真实封闭证据 |
+| prepared_scope_ref | Ref | 条件 | 同原CREATE拟scope关联，仅真需要稳定原键；不表示成功 |
+| resource_effect_ref | Ref | 条件 | 原请求/取消/legacy/生命周期/清理/保护实际引用 |
+| business_at | TimeUs | 条件 | 可靠实际业务时点 |
+| publication_knowledge | Evidence | 条件 | 实际保护/结果发布知识，不伪造DB与非DB原子 |
+| closure_evidence | Evidence | 条件 | 实际旧事务/执行者/迟到路径封闭，真实原未知 |
+| revision | Rev | 必 | 原结果知识版本 |
+
+**键、关联及索引：** PK(operation_record_id)，UQ(operation_domain,operation_id)，domain按各原主定义的真实身份规范（REAL_CREATE公共原域不依赖新run，后成scope为核对/关联；LEGACY保原域及原目标；灾后原installation/data及真实保护域）；kind/目标/期望版本为核对条件而非换键。索引(scope,operation_id)、实际公共原账户/legacy/原protection稳定关联键；不把当前Key/当前run替原历史。真实T接收可用原merge_receipt，无重复通用原操作记录。
+
+**生命周期、可靠效果及安全保留：** 原TR-32仅MANUAL_EXIT/MANUAL_CANCEL；TR-18原周期/准备/LEGACY域及独立清理，TR-36原灾后域。TR-33/34绑定原A安全operation权威，TR-35 E03原A归属operation权威；T只核真实必要原参与/归并引用，不存第二本人结果。预览0持久写。原T操作可靠结果同外层实际各owner集合提交，未知保持原键/旧路径封闭/新RC；实际发布独立。删除显示不改原可靠效果。
+
+**主定义与验收定位：** [TR-05](trading/EXECUTION.md#tr-05)、[TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-10](trading/EXECUTION.md#tr-10)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-14](trading/SIMULATION.md#tr-14)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-18](trading/LIFECYCLE.md#tr-18)、[TR-19](trading/LIFECYCLE.md#tr-19)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-27](trading/LIFECYCLE.md#tr-27)、[TR-29](trading/QUERY.md#tr-29)、[TR-31](trading/QUERY.md#tr-31)、[TR-32](trading/QUERY.md#tr-32)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-impact-head"></a>
+
+### trading_impact_head — T实际事实、成员与保护资源头
+
+真实账户/模拟scope实际局部保护位置及成员/事实版本，不是全系统revision、独立锁租约或全局许可。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| head_key | TEXT | 必 | 真实T资源范围稳定规范键 |
+| execution_domain | Enum | 必 | REAL/SIMULATED；安装级保护仍为REAL范围，不新增执行域 |
+| account_id | ID | REAL账户域条件必 | 真实A账户，未证安装级无 |
+| purpose | Enum | 条件 | 准确真实运行用途 |
+| business_run_id | ID | 条件 | scope范围才有 |
+| symbol | TEXT | 条件 | 实际资源范围适用 |
+| installation_data_ref | Ref | 条件 | 真实安装/数据非秘密身份，非虚构账户 |
+| range_evidence | Evidence | 必 | 真实可能依赖范围、成员完整性及实际写者 |
+| fact_revision | Rev | 必 | 本范围实际T事实头 |
+| membership_revision | Rev | 必 | 必要成员插入/删除及关系变化头 |
+| impact_revision | Rev | 必 | 实际T相关影响/保护头 |
+| execution_revision | Rev | 必 | 原真实责任/执行侧保护及必要封闭 |
+| progress_revision | Rev | 条件 | 模拟实际进度，独立于经济影响 |
+| published_basis_ref | Ref | 条件 | 真实权威已提交头及实际发布证据引用，非许可 |
+| updated_at | TimeUs | 必 | 真实本owner可靠变化时点 |
+
+**键、关联及索引：** PK(head_key)，按真实scope/账户/安装必要资源规范且条件列可核；各Rev本头独立，不能跨owner、scope比较。索引(account_id,实际相关范围键)、(scope,head_key)、实际安装保护引用。完整性须实际写者受原资源/共同门保护，不能用最大head证明无新成员；无行也须真实稳定键/门及约束。
+
+**生命周期、可靠效果及安全保留：** 仅实际相关变化同原T事实/接纳/Claim保护/交接/原影响更新对应头；有证纯进度不推进经济影响，普通读取不刷新。非DB真实守卫、未存响应和实际发布独立核证，不能用DB头存在证明实际有效。未知保限制，清理不丢实际防重及保护。
+
+**主定义与验收定位：** [TR-01](trading/FACTS.md#tr-01)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-05](trading/EXECUTION.md#tr-05)、[TR-06](trading/EXECUTION.md#tr-06)、[TR-07](trading/EXECUTION.md#tr-07)、[TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-10](trading/EXECUTION.md#tr-10)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-14](trading/SIMULATION.md#tr-14)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-18](trading/LIFECYCLE.md#tr-18)、[TR-19](trading/LIFECYCLE.md#tr-19)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-27](trading/LIFECYCLE.md#tr-27)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-31](trading/QUERY.md#tr-31)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="table-trading-protection"></a>
+
+### trading_protection — T原影响及客观保护原因
+
+复用原T保护/影响资源及operation，含真实未存、未清/旧路径及灾后原原因；不为TR-36另建专用表或防回退平台。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| protection_ref | ID | 必 | 实际原保护/影响稳定身份 |
+| protection_key | TEXT | 必 | 真实原原因/原责任/实际恢复关联规范键 |
+| protection_kind | Enum | 必 | 既有实际T原影响/未知执行/真实灾后客观保护用途 |
+| head_key | TEXT | 必 | 准确T实际范围资源 |
+| account_id | ID | 条件 | 真实A账户有证才有 |
+| scope_ref | Ref | 条件 | 真实相关scope/公共/待核，不造虚拟run |
+| installation_ref | Ref | 灾后实际适用必 | 真实非秘密安装身份 |
+| data_ref | Ref | 灾后实际适用必 | 真实非秘密数据及存储身份引用 |
+| original_trigger_ref | Ref | 必 | 实际原恢复/故障/输入责任及真实稳定关联 |
+| affected_range | Range | 必 | 真实可能受影响REAL/模拟范围；不可缩小保实际全集 |
+| origin_evidence | Evidence | 必 | 真实触发/原已知或缺证、实际时点及范围 |
+| necessary_evidence | Evidence | 必 | 原实际必要可核证据及不可变引用/缺失区间/旧路径 |
+| protection_revision | Rev | 必 | 原原因真实修订 |
+| protection_knowledge | Evidence | 必 | 实际有效/可靠决定/实际发布已证或UNKNOWN独立 |
+| effect_operation_ref | Ref | 条件 | 原可靠准确解除/原处理操作 |
+| successor_ref | Ref | 条件 | 真实同原因后继或独立真实新原因关联 |
+| impact_registration_ref | Ref | 条件 | 实际需P保护的原准确影响及登记 |
+| recorded_at | TimeUs | 条件 | 可靠记录时点，不等真实触发 |
+
+**键、关联及索引：** PK(protection_ref)，UQ(protection_key)核真实原域及恢复/责任内容；真实新原因需实际原证据，后继保同ref；索引(head_key,实际有效/未解,protection_ref)、真实installation/data、account/原责任关系。灾后原因/证据可复用原真实保护/operation；若多值证据确需分行仅原实际有证子关系，不造专用恢复表或独立外部锚。原因行查无/不可读不证安全。
+
+**生命周期、可靠效果及安全保留：** 实际守卫在可靠原因保存前即拒新真实发撤；H在先保真实可能责任。未存直接输入/真实保护无法可靠保存时先停依赖新增动作；真实原后继按实际保护登记/归并。TR-36仅准确本人原因可靠决定/回执及实际守卫发布才有效解除；其它原因、S恢复门、A混用、P风险与原责任保持；不重领Claim、自动交易、修库/防任意静默回退。必要原证据和实际保护/防重安全保留。
+
+**主定义与验收定位：** [TR-02](trading/FACTS.md#tr-02)、[TR-03](trading/FACTS.md#tr-03)、[TR-04](trading/FACTS.md#tr-04)、[TR-05](trading/EXECUTION.md#tr-05)、[TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09)、[TR-11](trading/EXECUTION.md#tr-11)、[TR-12](trading/EXECUTION.md#tr-12)、[TR-13](trading/EXECUTION.md#tr-13)、[TR-15](trading/SIMULATION.md#tr-15)、[TR-16](trading/SIMULATION.md#tr-16)、[TR-17](trading/SIMULATION.md#tr-17)、[TR-18](trading/LIFECYCLE.md#tr-18)、[TR-20](trading/LIFECYCLE.md#tr-20)、[TR-21](trading/LIFECYCLE.md#tr-21)、[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23)、[TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-27](trading/LIFECYCLE.md#tr-27)、[TR-28](trading/QUERY.md#tr-28)、[TR-29](trading/QUERY.md#tr-29)、[TR-30](trading/QUERY.md#tr-30)、[TR-31](trading/QUERY.md#tr-31)、[TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36)、[TR-37](trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
+
+<a id="trading-relationships"></a>
+
+## 13. Trading 局部逻辑ER、原关系及精确证据
+
+```mermaid
+erDiagram
+    trading_request ||--o{ trading_request_subject : fixed_subject
+    trading_request o|--o| trading_exchange_order : proven_order
+    trading_request ||--o| trading_sim_order : simulated_only
+    trading_request o|--o| trading_dispatch_claim : order_claim
+    trading_cancel_operation o|--o| trading_dispatch_claim : cancel_claim
+    trading_exchange_order o|--o{ trading_order_alias : proven_alias
+    trading_request o|--o{ trading_order_alias : original_request
+    trading_exchange_order o|--o{ trading_fill : real_order
+    trading_sim_order o|--o{ trading_fill : sim_order
+    trading_sim_order ||--o{ trading_sim_observation : target
+    trading_sim_observation o|--o| trading_fill : proven_full_fill
+    trading_fill ||--o{ trading_fee_item : original_fee
+    trading_merge_receipt ||--o{ trading_merge_part : source_parts
+    trading_merge_receipt ||--o{ trading_fact_revision : actual_changes
+    trading_fact_revision o|--o{ trading_merge_part : exact_version
+    trading_fact_revision ||--o{ trading_economic_delivery : fixed_delivery
+    trading_exchange_order o|--o{ trading_cancel_operation : real_target
+    trading_sim_order o|--o{ trading_cancel_operation : sim_target
+    trading_request o|--o| trading_legacy_pending_order : original_responsibility
+    trading_exchange_order o|--o| trading_legacy_pending_order : proven_order
+    trading_sim_order o|--o{ trading_sim_coverage : actual_ranges
+    trading_impact_head ||--o{ trading_protection : actual_causes
+    trading_operation o|--o{ trading_protection : actual_result
+```
+
+条件基数为实际逻辑关系而非物理FK。ORDER/CANCEL Claim恰一，真实/模拟order与Fill分支互斥；未证订单或根时保原观察/责任/影响，不造虚拟行。正常模拟必须原T-ACCEPT同时可靠建立SimOrder（图中可空仅不同执行域、已知异常或安全保留后关系）；已发生事实有关系冲突保实际证据及限制，不因约束拒存。原各关系准确scope、symbol、稳定账户、原业务键及修订核对，历史清理不能级联Claim、不可复用键、未交及遗留责任。原operation与request/cancel/外层回执按实际原域引用，不要求全部物理FK。直接T事实无A observation，不造假A delivery/ACK。
+
+### 13.1 真实执行与经济依据
+
+| 原合同 | 数据承载及边界 |
+| --- | --- |
+| [TR-01](trading/FACTS.md#tr-01)、[TR-05](trading/EXECUTION.md#tr-05) | AcceptanceKey来源恰一、intentId/requestId一对一，原完整业务正文及实际接纳回执固定。REAL clientOrderId同有证账户环境终生不复用。真实Order/Fill不含当前run、Key或revision；同根不同orderId为冲突。 |
+| [TR-02](trading/FACTS.md#tr-02) | 逐费项稳定语义键、原币、有证总/分项关系、原sourceRevision及本地factRevision分开；未知非0，同值真实覆盖变化可推进事实。P/M负责历史估值及经济，T不建第二成本。 |
+| [TR-03/04](trading/FACTS.md#tr-03) | 原固定输入及实际子范围、准确版本、待交与P可靠登记同事务；准确可靠接收、应用、未解及ACK独立。不以最新版重构旧待交。 |
+| [TR-06](trading/EXECUTION.md#tr-06)、[TR-07](trading/EXECUTION.md#tr-07) | 自动BUY LIMIT IOC原完整B、固定精确量价/规则；退出LIMIT GTC固定完整合法量及T_eff/F_eff或R05固定S、实际费用保护。门外准备/原接纳/最终当前性独立；不重价或重复预占，不另写算法。 |
+| [TR-08](trading/EXECUTION.md#tr-08)、[TR-09](trading/EXECUTION.md#tr-09) | 终生OS FileLock、全程序共同门、唯一持久Claim、同调用明确COMMIT成功才内存Permit/CAS及真实不可撤回H。非秘密固定业务正文与签名材料分开；Permit/密钥/签名不入库。T-RECEIPT仅T-MERGE原特化。 |
+| [TR-10](trading/EXECUTION.md#tr-10)、[TR-11](trading/EXECUTION.md#tr-11) | 本人实际份额/量价、低价提醒及原确认；本人/PF-32/R05独立取消授权竞争同一目标排他，未可靠orderId先查原request。原取消不建新reservation。 |
+| [TR-12](trading/EXECUTION.md#tr-12) | 可靠未交接/未受理、实际终态、完整Fill/fee覆盖、真实旧路径及原经济回执；原无Fill责任交付由P派生确定未用及容量，不造Fill/新根或直接释放命令。 |
+| [TR-13](trading/EXECUTION.md#tr-13)、[PF-32](portfolio/ECONOMICS.md#pf-32) | 原整单M0/p0/q0/Q0/C0/B及原固定卖出/费用/保护范围。qr由T真实名义未成交事实、R_done/Cr由P原分配/经济；不以Q/step、普通BNB现价、partial或当前H重定。条件性替换仅原真实同责范围及假设，不新预占；原闭包后新合法轮/接纳才新止损。 |
+| [TR-14](trading/SIMULATION.md#tr-14)～[TR-17](trading/SIMULATION.md#tr-17) | 固定模型及合法参考、真实buildAtUs/唯一首目标、原观察/全成或零成、模拟费用及合法业务时序；无真实账户/Claim，P04独立编排与终态保持。 |
+| [TR-18](trading/LIFECYCLE.md#tr-18)～[TR-22](trading/LIFECYCLE.md#tr-22)、[TR-23](trading/LEGACY.md#tr-23) | T原外层本人operation、实际P/S分量回执及同一真实截止/原责任映射；P唯一周期/经济/摘要，S真实栅栏。未知保原键/资格；后证orderId仍同一遗留。 |
+| [TR-24](trading/LEGACY.md#tr-24)、[TR-25](trading/LEGACY.md#tr-25)、[TR-26](trading/LIFECYCLE.md#tr-26)、[TR-27](trading/LIFECYCLE.md#tr-27) | 本人按需核对及ADJUST/COMPLETE、独立清理，P固定R与实际消费独立，T保真实原引用及安全防重，不留额外完成遗留史。 |
+| [TR-33](trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](trading/ACCOUNT-BINDING.md#tr-34) | T实际编排同RR/新RC完整相关责任，A原绑定、凭据及原回执权威；不复制A安全或因换Key重立经济。 |
+| [TR-35](trading/EXECUTION.md#tr-35)、[TR-36](trading/EXECUTION.md#tr-36) | E03真实解释后继及归并/P影响；灾后复用原保护/operation，真实连续性、原不可复用及实际决定/守卫发布独立，B01方案A不新增防回退账本。 |
+
+真实H后DNS/TLS/超时/HTTP5xx及原-1006/-1007等不确证响应保可能已发，不重新签名/发送；确证未交接须实际封闭全部旧路径，确证未受理须真实来源充分证据。禁retry/redirect/auth replay/fallback/代理重送，网络门外；真实时钟候选60s采样、样本年龄≤60s、不确定度≤250ms、recvWindow=5000ms均为原待验初值。只有本次原调用明确COMMIT成功才创建Permit，DB锁释放但共同门连续至H或退出；CAS/签名/入队/日志非H。A READ_HANDOFF不是H，真实取证走A已认可J08公开工作及实际预算；旧TR-12/J07的“后续J08”按已编制实际原合同解释。旧Key晚事实不刷新当前资格。
+
+### 13.2 共同模拟精确时间、量化与原责任
+
+TR-14～17：buildAtUs为真实受保护合法生效时点，整数微秒ceil到1s网格，首目标[a,a+1_000_000)固定，整秒不跳。IOC只该目标，GTC后续合法未封闭秒；不以最大时间跳未决。BT固定历史钟（HISTORICAL_AVAILABLE_AT_CLOSE不伪造LIVE接收），Shadow实际接收/核验/发布/处理序分别保。完整合法新TRADE close作代理，BUY X≤price、SELL X≥price且原保护充分才按原限价全成；完整有证零成交可无close，CARRIED_CLOSE、高低价不作新价。未完成/缺证不判普通零成；有证受限封闭独立。普通GTC不符/零成保实际观察/进度、不制造经济待交或影响修订。原合法模拟全成单不再第二成交。实际rb/rs各必填0～5%精确比例，ub/uu为实际正记账单位非LOT step；BUY feeBase=ceil(q×rb/ub)×ub、netBase=q−feeBase须正，SELL feeQuote=ceil(quote×rs/uu)×uu、netQuote=quote−feeQuote不得负，仍须原全部保护。买仅基础资产费，卖仅USDT，无真实公共BNB。实际原业务时点BT为合法历史生效边界（通常endExclusive），Shadow为真实处理生效时刻，不用ACK。真实同一目标完整旧单按有证固定稳定序，BT不能用新run随机UUID排序；只有确系同一业务边界且实际先后不能证，沿原合法旧观察先控制；不把未知冒充同边界。检查点可落后不领先原可靠T/P/S结果，P04拥有槽、最终生命周期及整体历史删除，本批不复制。
+
+<a id="trading-transactions"></a>
+
+## 14. Trading 实际数据操作及原子集合
+
+继承[SYSTEM共同全序](../02-SYSTEM.md#coordination)、[原事务骨架](../03-DATABASE.md#transactions)。门外固定真实内容/必要全集/原确认及依赖，最终真实同库新RC按原全序取得原资源与实际当前性；预览、纯准备及普通GET不持久写。真实原子集合不得拆成半提交。
+
+| 原边界 | 真实可靠写入集合及独立后续 |
+| --- | --- |
+| TR-01/02 | 门外归一与费项比较，实际事实保存只经T-MERGE。 |
+| TR-03 T-MERGE | T merge_receipt/part、实际order/alias/Fill/fee/版本/经济待交、T头及P PF-02准确影响登记同事务，失败整体不提交。 |
+| TR-03 A ACK | T实际固定目标完整接收及责任承接有证后释放原锁，独立A ACK；直接/模拟无A ACK。 |
+| TR-04 经济交付 | 固定原待交版本、P原影响及真实必要范围；P独立T-ECON实际前序/差额/投影/未解及回执。 |
+| TR-04 经济ACK | 释放P事务后T按准确delivery/依赖/真实P回执核完整接收及未解承接，独立ACK，非经济或释放写。 |
+| TR-05 T-ACCEPT | 原AcceptanceKey与固定请求/实际授权，T request/subject/回执、P唯一reservation及适用logicalBuy/容量/影响同外层。 |
+| TR-06/07 | 门外精确量价准备及真实当前性短核，不重复预占/重定价。 |
+| TR-08 T-CLAIM | REAL唯一原Claim及实际必要PF-02保护同提交；同调用明确COMMIT成功才Permit。 |
+| TR-08/09 H | DB事务释放、共同门连续保护至真实H/退出，门→limiter，门外唯一传输；未知保可能责任，不重领或重送。 |
+| TR-09 T-RECEIPT | 原响应/真实本地结局进入同T-MERGE，发送知识/实际事实/待交/P影响与原回执。 |
+| TR-10 | 原本人量价/选择/确认、原T-ACCEPT及唯一预占；可靠登记非成交。 |
+| TR-11 | 同目标全部未清排他、原授权/固定取消/回执及必要P影响同事务；REAL独立Claim/H，模拟有序本地效果。 |
+| TR-12 责任事实 | 实际终结/未交接/未受理、真实覆盖/旧路径，T-MERGE实际责任版本及原待交/P影响，不造Fill。 |
+| TR-12/PF-03/10/13 | P同事务推导实际消费/确定未用解除/容量闭包、影响及回执，T后续原ACK，T不直接释放。 |
+| TR-13 | 原条件性替换/同责假设及实际合法旧封闭或取消，不建新预占/订单；真实闭包后独立新轮。 |
+| TR-14 | 模拟T-ACCEPT同sim_order/真实buildAtUs/首目标/原固定条件及P资源/回执；异常半集合不补造。 |
+| TR-15/16 | 原合法目标/完整有序成员，T-MERGE实际observation、余量、适用Fill/fee/待交及P影响；正常无实变GTC仅观察/进度。 |
+| TR-17 | 原执行代次、真实已成阶段及范围/封闭，T只自身事实及必要范围；所属编排检查点不领先，不替P04释放槽/资格。 |
+| TR-18 evidence | 原真实本人需求及A有界work/合法Market原需求登记结果，非核清、资金授权或START；预览不取证。 |
+| TR-18 CREATE | P稳定资格/初始经济/一次认领/NAV首锚、S真实固定初始快照/计划及T外层结果同事务。 |
+| TR-19 START | P同周期唯一首次时点、S真实首次anchor/原控制及T原回执；不重新认领或清风险。 |
+| TR-20 END_ENTRY | 原本人确认、P ENDING及S真实栅栏/T禁止旧推进、回执同事务，仍占资格。 |
+| TR-21 | 原有限核对，真实同RR固定实际完整T/P/S/A，最终预览不冻结/交接。 |
+| TR-22/23 END_FINALIZE | 唯一真实截止、S终止、P冻结/归属来源/同一预占转公共及活动释放、T必要遗留/原回执同事务；T在P暂定结果后用已持T资源写，不反取。 |
+| TR-24 | 本人原显式核对及合法A需求，真实后续原链；预览不调整R。 |
+| TR-25 | P实际固定R/来源资格/回执，T同一待办调整或安全删及原结果同外层，不重跑Fill/返已耗。 |
+| TR-26 | 真实ENDED/曾冻结/交接/旧路径，A/T/P/S真实DeleteSet/ProtectedSet、必要安全承接及原回执同外层。Claim/不可复用/当前公共依赖不删。 |
+| TR-27 | 独立本人SUMMARY_DELETE，P实际原摘要及专属展示安全删除、原存在性/回执，T原外层结果；不附带明细或级联。 |
+| TR-33/34 | 门外真实同RR及技术文件准备，A→T→P新RC实际完整成员；只A关系/栅栏/回执及实际发布为权威，不复制A。 |
+| AC-06/07 N3 | A原attempt/计量，T同RR本地完整截面+P公开截面+A源/工作，锁外比较，新RC A→T→P实核后A发布/差异/候选/回执；失败按FAILURE_ONLY。 |
+| TR-35 E03 | 有A原观察：A解释后继/固定目标/影响先成；直接T事实：A解释、T归并及P原影响同外层，无假A observation/ACK；无Fill走P。 |
+| TR-36 | 真实灾后原原因/本人操作，P/S早序→A→T→P，实际完整证据及旧路径，T原决定/头/回执同外层，实际守卫发布独立，其他owner只给证据。 |
+| TR-28～32/35/36 GET及37 SSE | 原准确目标及有界同RR/真实原结果，0获取、恢复、Claim/H、经济应用、清理或交易。 |
+
+### 14.1 实际有界查询及原资源
+
+原本地100责任键/128对象键批为C类技术候选非业务上限；真正完整成员在短RR固定、锁外计算，新RC真实保护，不跨RR拼页，不能永久跳过久远GTC/未清。A原每账户单work/单网络在途、8页/12读/30s、单次≤5s且剩余、16端点范围/24h、旧G预留2页、已知剩余IP20%、真实退避及每slice最多2比较尝试保持，由A实际计量，不复制T预算。仅合法需求取证，READ_HANDOFF与真实H独立。
+
+TR-28真实orderRef为准确复合RealOrderKey/SimOrderKey，TR-29原requestId核scope及实际源，TR-30 fillRef为真实FillRoot并核实际orderRef；未证orderId只能原请求/责任，不能用clientId/legacyId冒充。原OPEN_RESPONSIBILITY/RETAINED与UNRESOLVED/RETAINED分别筛选，logicalBuy/share按实际关联，原businessAt半开及稳定键，不用当前symbol或接收/ACK时间替代；fee/cancel按实际原稳定子身份有界。TR-31当前遗留按真实账户/原legacyId，原P readLegacyProtectionViews同RR至多100主体批读，不逐单扫全账户；原交接R与当前R、真实消费/D/未知独立。TR-32原本人操作结果及公共TR-18、AC-12/19、TR-36准确原域，不改原目标。TR-35 DIFFERENCE/SOURCE/FACT沿真实A/T映射及原版本，P目标不伪T事实。TR-36 SUMMARY/CAUSES/CAUSE/EVIDENCE按原installation/data/protectionRef/revision及真实证据族/原引用/子身份有界读原证据，不装无限JSON或另建恢复平台。
+
+HTTP默认/上限100及各实际用途保持，动态keyset单页真实、跨页不承诺同快照；未知时点单列，显示tie-break非原经济顺序。普通5s/每资源一GET在途，SSE临时每连接≤128条且≤256KiB及全局预算，缺口促有界重读，无持久通知表，无GET/SSE/预览隐式恢复。实际源时效不因普通读取/ACK刷新。
+
+<a id="trading-data-coverage"></a>
+
+## 15. 37项实际Trading功能数据导航
+
+只定位原37功能的数据责任，不新增接口/验收；原865项验收按主定义完整保留，纯计算/只读/编排关联不意味着本表业务写。原[公开方法](trading/README.md#java-api)与全部HTTP/SSE保持。
+
+| 功能 | 实际数据位置（原关联） | 原责任 |
+| --- | --- | --- |
+| [TR-01](trading/FACTS.md#tr-01) | [trading_request](#table-trading-request)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_impact_head](#table-trading-impact-head) | 真实复合根、原请求及别名 |
+| [TR-02](trading/FACTS.md#tr-02) | [trading_exchange_order](#table-trading-exchange-order)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_protection](#table-trading-protection) | 逐费项、覆盖及可靠后继 |
+| [TR-03](trading/FACTS.md#tr-03) | [trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 统一归并/原接收/影响及待交 |
+| [TR-04](trading/FACTS.md#tr-04) | [trading_exchange_order](#table-trading-exchange-order)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 准确P回执及独立经济ACK |
+| [TR-05](trading/EXECUTION.md#tr-05) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_sim_order](#table-trading-sim-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 原AcceptanceKey/固定请求及P同事务 |
+| [TR-06](trading/EXECUTION.md#tr-06) | [trading_request](#table-trading-request)、[trading_sim_order](#table-trading-sim-order)、[trading_impact_head](#table-trading-impact-head) | 自动买入固定精确量价/B |
+| [TR-07](trading/EXECUTION.md#tr-07) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_exchange_order](#table-trading-exchange-order)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_sim_order](#table-trading-sim-order)、[trading_impact_head](#table-trading-impact-head) | 自动退出固定S及原整单保护 |
+| [TR-08](trading/EXECUTION.md#tr-08) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 唯一Claim、同调用Permit/H |
+| [TR-09](trading/EXECUTION.md#tr-09) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 真实一次传输及T-RECEIPT |
+| [TR-10](trading/EXECUTION.md#tr-10) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_exchange_order](#table-trading-exchange-order)、[trading_fill](#table-trading-fill)、[trading_sim_order](#table-trading-sim-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head) | 本人退出原确认 |
+| [TR-11](trading/EXECUTION.md#tr-11) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 单张取消及同目标竞争 |
+| [TR-12](trading/EXECUTION.md#tr-12) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 原责任关闭、无Fill交付及确定未用 |
+| [TR-13](trading/EXECUTION.md#tr-13) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | R05条件性替换及原闭包 |
+| [TR-14](trading/SIMULATION.md#tr-14) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head) | 模拟接纳/建单及唯一首目标 |
+| [TR-15](trading/SIMULATION.md#tr-15) | [trading_request](#table-trading-request)、[trading_fill](#table-trading-fill)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 唯一合法目标及实际结果 |
+| [TR-16](trading/SIMULATION.md#tr-16) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 原模拟全成/零成、费用及交付 |
+| [TR-17](trading/SIMULATION.md#tr-17) | [trading_request](#table-trading-request)、[trading_fill](#table-trading-fill)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 真实顺序、范围/恢复及P04执行侧 |
+| [TR-18](trading/LIFECYCLE.md#tr-18) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | REAL准备/CREATE及原结果 |
+| [TR-19](trading/LIFECYCLE.md#tr-19) | [trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head) | 原独立START |
+| [TR-20](trading/LIFECYCLE.md#tr-20) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 单向ENDING及旧路径栅栏 |
+| [TR-21](trading/LIFECYCLE.md#tr-21) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 有限核对/最终只读准备 |
+| [TR-22](trading/LIFECYCLE.md#tr-22) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 本人最终结束及原子交接 |
+| [TR-23](trading/LEGACY.md#tr-23) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | E05同一原责任初始待办 |
+| [TR-24](trading/LEGACY.md#tr-24) | [trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 遗留显式核对/预览 |
+| [TR-25](trading/LEGACY.md#tr-25) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | ADJUST/COMPLETE及安全删除 |
+| [TR-26](trading/LIFECYCLE.md#tr-26) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 原旧明细安全清理 |
+| [TR-27](trading/LIFECYCLE.md#tr-27) | [trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 独立冻结摘要删除 |
+| [TR-28](trading/QUERY.md#tr-28) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 真实订单列表/详情 |
+| [TR-29](trading/QUERY.md#tr-29) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 原请求与执行知识 |
+| [TR-30](trading/QUERY.md#tr-30) | [trading_request_subject](#table-trading-request-subject)、[trading_exchange_order](#table-trading-exchange-order)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 真实Fill/逐项fee |
+| [TR-31](trading/QUERY.md#tr-31) | [trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 当前遗留及P同责读取 |
+| [TR-32](trading/QUERY.md#tr-32) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_operation](#table-trading-operation) | 原本人操作结果 |
+| [TR-33](trading/ACCOUNT-BINDING.md#tr-33) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 绑定/可信同账户换钥 |
+| [TR-34](trading/ACCOUNT-BINDING.md#tr-34) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 安全解绑 |
+| [TR-35](trading/EXECUTION.md#tr-35) | [trading_request](#table-trading-request)、[trading_request_subject](#table-trading-request-subject)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | E03真实归属及原归并效果 |
+| [TR-36](trading/EXECUTION.md#tr-36) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_order_alias](#table-trading-order-alias)、[trading_fill](#table-trading-fill)、[trading_fee_item](#table-trading-fee-item)、[trading_fact_revision](#table-trading-fact-revision)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_merge_part](#table-trading-merge-part)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 灾后原原因/决定及真实发布 |
+| [TR-37](trading/QUERY.md#tr-37) | [trading_request](#table-trading-request)、[trading_dispatch_claim](#table-trading-dispatch-claim)、[trading_exchange_order](#table-trading-exchange-order)、[trading_fill](#table-trading-fill)、[trading_merge_receipt](#table-trading-merge-receipt)、[trading_economic_delivery](#table-trading-economic-delivery)、[trading_cancel_operation](#table-trading-cancel-operation)、[trading_sim_order](#table-trading-sim-order)、[trading_sim_observation](#table-trading-sim-observation)、[trading_sim_coverage](#table-trading-sim-coverage)、[trading_legacy_pending_order](#table-trading-legacy-pending-order)、[trading_operation](#table-trading-operation)、[trading_impact_head](#table-trading-impact-head)、[trading_protection](#table-trading-protection) | 临时权威通知 |
+
+<a id="joint-data-keys"></a>
+
+## 16. A/T/P/S 联合数据键及实际承载收口
+
+本节为MIG-3授权内共同引用及有证等价接缝澄清。MIG-1/2原题注及第1～11节逐字保留，原五类经济根、已应用/来源资格/责任、功能/接口及安全不变量保持。正式P02对象仅引用[实际DATABASE](../03-DATABASE.md#strategy-data)，J04与J08～J10专项的正式定向合入归MIG-4/5。新细化字段/键仍为候选，不执行DDL，实际关系/约束及工程D待验。
+
+### 16.1 跨owner原键及可检索关系
+
+| 原身份/关联 | 联合规范及权威 |
+| --- | --- |
+| StableAccountKey | [account_identity](#table-account-identity)唯一有证exchange/environment/UID命名空间及稳定身份，account_id无损指代完整域；binding/credential独立。T真实request/Order/Fill/Claim及P公共/周期核同域。未证身份隔离，公共不造run。 |
+| scope及活动资格 | scope=(purpose,business_run_id)，symbol为不可变核对条件，REAL原稳定账户；[real_active_key](#table-real-active-key)=(account_id,symbol)，[real_cycle](#table-real-cycle)独有可靠生命周期，T/S引用；未知/空闲真实保护独立于有无行；模拟P04独立。 |
+| S源/应用/轮/候选 | [strategy_config](../03-DATABASE.md#table-strategy-config)源与revision、[strategy_snapshot](../03-DATABASE.md#table-strategy-snapshot)实际固定快照、[strategy_candidate](../03-DATABASE.md#table-strategy-candidate)准确(scope,candidateId)及round/subject；T AcceptanceKey(scope,sourceKind,真实candidateId或manualOperationId)恰一，同一原源唯一intent/request，不回写S消费状态。 |
+| 原接纳及P占用 | [trading_request](#table-trading-request)保intentId/requestId及原接纳结果；[portfolio_reservation](#table-portfolio-reservation)按准确执行域/request规范键唯一，reservationId只P权威。原request_ref不随交接/取消/Claim重建；[portfolio_logical_buy](#table-portfolio-logical-buy)按(scope,logicalBuyId)与原买入request/AcceptanceKey映射，冻结B不等当前B。 |
+| 份额及授权 | [portfolio_share](#table-portfolio-share)=(scope,shareId)、原logicalBuy/买入依据；[trading_request_subject](#table-trading-request-subject)仅真实原授权成员，[portfolio_share_allocation](#table-portfolio-share-allocation)拥有实际成交分配；[strategy_share_state](../03-DATABASE.md#table-strategy-share-state)拥有当前绑定/epoch/H/固定S/trigger。原买入依据与本次卖出固定依据独立，人工不造自动快照，BT固定子运行内容不造REAL/SHADOW快照。 |
+| 真实请求/取消/Claim | QSP clientOrderId原真实稳定账户环境终生不复用，RealOrderKey=account域+symbol+orderId；[trading_cancel_operation](#table-trading-cancel-operation)原键及同目标全部未清排他；[trading_dispatch_claim](#table-trading-dispatch-claim)仅REAL原request/cancel恰一。原payload、调用及可能H与原Claim真实证据保，Permit无持久表示。 |
+| 真实订单/Fill/fee | [trading_exchange_order](#table-trading-exchange-order)真实订单键，[trading_fill](#table-trading-fill) RealFillRoot=account域+symbol+tradeId，核orderId不并入根；[trading_fee_item](#table-trading-fee-item)原Fill根+真实feeItemKey。P [portfolio_application](#table-portfolio-application) REAL_FILL origin_key必须同T真实根语义编码；T内部fill_id/P内部root_id不强行同UUID，实际原根关系可核。 |
+| 模拟订单/Fill | [trading_sim_order](#table-trading-sim-order) scope+simOrderId及唯一原request，[trading_sim_observation](#table-trading-sim-observation) scope+simOrderId+1s target；SimFillRoot=scope+simOrderId+原合法成交观察身份，P SIM_FILL同键语义。无真实账户/clientOrderId/Claim/BNB，BT子run不能代父任务。 |
+| A无Fill流 | [account_external_flow](#table-account-external-flow)、[account_flow_alias](#table-account-flow-alias)真实归一sourceFlowRef；P EXTERNAL_FLOW直接A目标，不经T，不造订单。P AUTHORIZATION_FLOW(scope,operationId)、INITIAL_BASELINE公共/运行各自原键；结束/固定R解除不造新F。 |
+| P应用及消费 | [portfolio_application_component](#table-portfolio-application-component)原稳定ComponentKey/实际子身份、准确source/fact/target/consumed；[portfolio_economic_receipt](#table-portfolio-economic-receipt)准确原交付/操作与依赖、接收/应用/未解范围，T仅真实P回执引用。无Fill责任效果见16.3。 |
+| 来源及交接 | [portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)真实来源根/子身份及实际认领/释放/交接。END仅沿原真实来源及原操作/实际子关系承接类别，不为纯交接造外部根或F；多来源按真实有证关系，未知限制。 |
+| 原遗留 | [trading_legacy_pending_order](#table-trading-legacy-pending-order)原责任键，QSP原request/clientOrderId或已证外部真实order，后证orderId只补关系；[portfolio_reservation_component](#table-portfolio-reservation-component)固定R与真实消费独立，T原交接值只历史。删除待办后保原不可复用身份/迟到关系及必要防重。 |
+| 操作域及分量 | A [account_operation](#table-account-operation)、P [portfolio_operation](#table-portfolio-operation)、T [trading_operation](#table-trading-operation)、S [strategy_operation](../03-DATABASE.md#table-strategy-operation)各自原域+operationId，kind/目标核对，真实外层与参与回执对应；不新增全局操作表。 |
+| Market原证据 | [market_kline_15m](../03-DATABASE.md#table-market-kline-15m)、[market_source_control](../03-DATABASE.md#table-market-source-control)、[market_quality_issue](../03-DATABASE.md#table-market-quality-issue)原根/源/质量。T/P/S只保实际用途所需PriceEvidence/FixedInput、真实可知性/时点及原值/可靠引用；临时fixedContentId与正式datasetId/事实根不同，不建永久行情镜像。 |
+
+### 16.2 两级固定交付、原成员与回执
+
+依据[AC-01](account/SOURCE.md#ac-01)、[TR-03/04](trading/FACTS.md#tr-03)、[PF-02/03](portfolio/ECONOMICS.md#pf-02)，以下仅规范原身份及真实数据承载，不新增接口/协议。
+
+| 层级 | 原键、内容及完整性 |
+| --- | --- |
+| A观察及固定目标 | [account_observation](#table-account-observation)=(observation_id,source_revision)，[account_delivery](#table-account-delivery)=(observation_id,source_revision,target_owner)固定所需真实范围D；A解释后继不造新acquisitionId，TRADING/PORTFOLIO固定目标独立。 |
+| T原接收 | [trading_merge_receipt](#table-trading-merge-receipt)引用原A DeliveryKey及固定D；完整接收用原目标，原允许的部分接收用同父键+真实不可变子范围/子身份规范键，重送不按页号/次数换键。直接响应/流走真实原接收上下文，不伪A。 |
+| T实际子范围映射 | [trading_merge_part](#table-trading-merge-part)稳定part_key对应真实源子范围、实际fact_family/fact_key/revision或原责任键及必要P登记/交付。同源子项可映射多个根，一个根可有多输入；去重实际源范围与真实事实关系，不能COUNT/最大revision证完整。重叠子范围按实际有证并集，已接收未定位者须保真实未解/必要保护。 |
+| A准确ACK | 同固定D全部必要子范围真实可靠接收、未解责任承接有证，才结束该原目标；实际部分保原待交，回执引用真实T可靠子范围集合及完整性证明，不新增ACK日志。释放T/P锁后A独立ACK，后继source_revision或另一target不清。 |
+| T事实与P影响 | [trading_fact_revision](#table-trading-fact-revision)局部factRevision及真实source_dependency；同T-MERGE [portfolio_pending_impact](#table-portfolio-pending-impact)原根/责任+准确版本/域，T [trading_economic_delivery](#table-trading-economic-delivery)固定真实版本/范围及P登记回执。delivery键不含P targetRevision或运输次数。 |
+| P应用/接收 | P真实root或原责任、原delivery/operation、实际准确依赖固定receipt_key；真实后继可有目标新版本但不改变旧T delivery身份，最新回执不代原结果。实际已接收、已应用、未解范围独立；目标未知保旧应用值。 |
+| T经济ACK | 固定T delivery全部必要事实可靠接收及P可靠承接未解才独立ACK；PENDING_EVIDENCE或CONFLICT须证实际范围，STALE_INPUT/RESULT_UNKNOWN不凭枚举结束。真实已应用但ACK晚不一概冻结；不清其他根/后继。 |
+
+例如同A原观察所需R1/R2两事实，R1已可靠T-MERGE和P应用并不证明R2已接收；缺R2不得整项A ACK。如果R2真实尚未定位但其完整原观察已接收且必要原未解责任可靠承接，允许准确运输结束，经济未清仍受保护。T直接事实E03原解释及T归并/P影响同外层，无A原观察就无A delivery/ACK。A/T/P原源、事实、目标、已消费与实际头独立，不以统一max取代真实版本或覆盖。必要规范列可检索，不开放跨owner私表读写。
+
+### 16.3 无Fill原责任闭包的最小等价数据澄清
+
+实际[TR-12 §4](trading/EXECUTION.md#closure-transaction)与[PF-03](portfolio/ECONOMICS.md#pf-03)明确：原已接纳但确证未交接/未受理、真实无成交终结、原取消或其它无Fill责任变化，可按原准确责任影响交付，由P推导实际未用解除及容量等效果；不得造虚构Fill、AUTHORIZATION_FLOW或第六类经济根。MIG-2 application_component/effect以root_id必填展开五类根分支，现补齐已存在的无根责任效果分支。原根分支及全部原字段值/语义保持；不增表、功能、owner、接口。正式合入须收敛同一字段定义，不留第二规格。
+
+| 既有候选 | 联合补充字段/条件 | 业务含义 |
+| --- | --- | --- |
+| portfolio_application_component | effect_parent_kind / Enum / 必 | ROOT或RESPONSIBILITY，仅数据承载区分，非新经济根类型或状态。 |
+| portfolio_application_component | responsibility_key / TEXT / RESPONSIBILITY必、ROOT无 | 无损规范原执行域（REAL稳定账户或模拟scope）+真实原责任稳定身份（原request/实际reservation责任、真实无根影响身份），不含接收批/当前归属/版本；original_object_ref核原对象/证据。 |
+| portfolio_application_effect | effect_parent_kind / Enum / 必 | 对应原component父分支、实际可靠回执效果身份。 |
+| portfolio_application_effect | responsibility_key / TEXT / RESPONSIBILITY必、ROOT无 | 与原component同一原责任键，dependency_evidence核原receipt的真实responsibility_ref。 |
+
+两表root_id按ROOT分支条件必填，RESPONSIBILITY分支不适用；原ROOT分支业务唯一(root_id,component_key)及portfolio_application实际关系不变，责任分支UQ(responsibility_key,component_key)，effect按receipt_id与实际父分支键+component_key唯一。候选物理PK用非空类型化parent_key，或内部稳定行ID加两分支条件UQ和互斥CHECK，必须证NULL不能绕键；准确父类型及原键/实际原对象/真实原域核对。receipt既有root_id可空且无根必有真实responsibility_ref，实际原delivery/依赖及接收/应用/未解范围保持；pending_impact继续准确原根或责任+版本登记。
+
+无Fill责任效果仅有证占用/实际责任/容量等原合同适用分量，不造资产流、成本/收益或NAV流。P据原真实消费/已应用及完整前序独立推导，T不传任意释放量。原Fill特有实际资产/双成本仍真实ROOT分支；同一原reservation实际消费及释放由同一权威在真实事务处理，已在原根可靠应用的分量不能在责任分支重做；需要真实后继时保实际已应用值及原关联、独立分量或有证原效果承接，不因换父键从0重算。未证等价/前序保限制。仅接收未证根的事实只保receipt/impact，不造可应用效果；后证根时可靠转接原未解及准确登记，无空窗，不能再次释放已应用责任。真实迟到仍可恢复同原logicalBuy原容量，普通原闭包不自动改E05固定R，仍须原ADJUST/COMPLETE。此为C类等价澄清，仅两既有表各补两字段（4个候选字段）、原root_id条件及唯一性分支，不新增表或安全决策。实际PF-03承载/完整原子集合若不能证明则保限制并报告，不能扩接口或伪造原根。
+
+### 16.4 原条件关系及安全删除
+
+正常REAL/SHADOW原QSP自动买入必有原request/不可变买入快照，BT原固定子运行配置，不造快照；已证外部订单/Fill可无原QSP请求，疑似原QSP缺证不当外部，不能因正常必填规则拒保存已发生的异常观察。原卖出独立request及固定授权，不覆盖原买入。跨owner以准确类型化原引用及真实同库公开事务/完整成员保护，不建立级联，不因旧展示行删而失防重。仍需原不可复用、实际未清及后继、原已应用/消费/来源、真实原操作/旧路径证据保原记录或在原可靠清理事务最小安全承接。不能用hash、最大号、摘要、当前余额代原值/真实关系。Claim不删/重领，原clientOrderId终生不可复用。P04物理结构/完整删除及P02专项正式合入均留相应授权。
+
+<a id="joint-core-er"></a>
+
+## 17. 全局核心逻辑ER（原P02与P03详细候选）
+
+以下拆成三组核心图避免全部候选表堆叠；A/P/T完整局部ER见[Account](#account-relationships)、[Portfolio](#portfolio-relationships)、[Trading](#trading-relationships)。[正式Market](../03-DATABASE.md#market-data)三表及[正式Strategy](../03-DATABASE.md#strategy-data)九表保持，不重编。图为真实逻辑关系及原引用，非强制FK或调用方向；P04仅原骨架接缝。
+
+### 17.1 真实身份、原周期及原接纳
+
+```mermaid
+erDiagram
+    account_identity ||--o{ account_binding : actual_account
+    account_binding o|--o{ account_credential : actual_credentials
+    account_secret_store ||--o{ account_credential : nonsecret_store
+    account_identity ||--o{ real_active_key : actual_scope_key
+    real_active_key o|--o{ real_cycle : history
+    account_identity o|--o{ trading_request : real_domain
+    real_cycle o|--o{ trading_request : original_run
+    real_cycle o|--o| portfolio_capital : actual_capital
+    account_identity ||--o| portfolio_public_capital : public_scope
+    portfolio_public_capital o|--o{ portfolio_asset_ownership : real_asset_scope
+    portfolio_capital o|--o{ portfolio_asset_ownership : actual_ownership
+    strategy_config o|--o{ strategy_snapshot : original_source
+    strategy_runtime o|--o{ strategy_snapshot : fixed_run_config
+    real_cycle o|--o| strategy_runtime : real_control
+    strategy_runtime ||--o{ strategy_calc_state : trusted_calc
+    strategy_runtime ||--o{ strategy_key_round : actual_key_round
+    strategy_key_round ||--|{ strategy_candidate : actual_subjects
+    strategy_runtime ||--o{ strategy_key_event : necessary_events
+    strategy_runtime o|--o{ strategy_operation : original_result
+    strategy_candidate o|--o| trading_request : exact_acceptance
+    trading_request ||--o| portfolio_reservation : same_request
+    trading_request o|--o| portfolio_logical_buy : original_buy
+    portfolio_logical_buy ||--o{ portfolio_share : original_buy
+    portfolio_share o|--o| strategy_share_state : actual_binding
+    strategy_snapshot o|--o{ strategy_share_state : current_sell_basis
+    trading_request ||--o{ trading_request_subject : fixed_subject
+    portfolio_share o|--o{ trading_request_subject : actual_share_ref
+```
+
+仅REAL关联A/real_cycle；模拟各原scope关联真实P04编排owner。一个实际活动键当前至多一owner、历史可多；未知CREATE无正常周期但保原键。STAGED可未绑定，原绑定/凭据历史按MIG-1。正常可靠T-ACCEPT必同一P reservation；可空关系仅不同分支/真实异常或安全保留，不允许正常半接纳。S源删除不破坏真实固定快照；J04方案B不建立历史H转换。旧cap/share/runtime可安全清理时保必要原关系，不因ER强留无用展示或删公共。
+
+### 17.2 来源、原事实及经济应用
+
+```mermaid
+erDiagram
+    account_identity ||--o{ account_source_head : source_scope
+    account_source_head ||--o{ account_source_coverage : ranges
+    account_identity o|--o{ account_observation : observation
+    account_observation ||--o{ account_delivery : fixed_target
+    account_external_flow ||--o{ account_flow_alias : proven_alias
+    account_external_flow o|--o{ account_delivery : direct_flow
+    account_delivery o|--o{ trading_merge_receipt : trading_target
+    trading_merge_receipt ||--o{ trading_merge_part : accepted_ranges
+    trading_merge_receipt ||--o{ trading_fact_revision : actual_revision
+    trading_exchange_order o|--o{ trading_fill : real_order
+    trading_sim_order o|--o{ trading_fill : sim_order
+    trading_fill ||--o{ trading_fee_item : fee_items
+    trading_fact_revision ||--o{ trading_economic_delivery : exact_delivery
+    trading_economic_delivery o|--o{ portfolio_economic_receipt : exact_receipts
+    trading_economic_delivery o|--o{ portfolio_pending_impact : actual_impact
+    account_delivery o|--o{ portfolio_economic_receipt : direct_p_target
+    trading_fill o|--o| portfolio_application : same_fill_root
+    account_external_flow o|--o| portfolio_application : same_flow_root
+    portfolio_application o|--o{ portfolio_application_component : root_branch
+    portfolio_reservation o|--o{ portfolio_application_component : responsibility_effect
+    portfolio_economic_receipt ||--o{ portfolio_application_effect : actual_effects
+    portfolio_share o|--o{ portfolio_share_allocation : actual_allocation
+    portfolio_application o|--o{ portfolio_share_allocation : fill_allocation
+    portfolio_funding_source ||--o{ portfolio_funding_allocation : actual_claim
+    portfolio_application o|--o{ portfolio_funding_source : source_effect
+```
+
+A固定目标→T真实子范围及原T→P回执关系依16.2/16.3；未定位根以实际责任/影响保存。P RESPONSIBILITY分支无经济root，reservation只适用实际原责任一类。T事实、P资产/成本、A外部观察权威独立。不同owner内部ID不替共同原复合键。
+
+### 17.3 行情、模拟、经济及结束保护
+
+```mermaid
+erDiagram
+    market_source_control o|--o{ market_quality_issue : actual_source
+    market_kline_15m o|--o{ market_quality_issue : root_or_range
+    market_kline_15m o|--o{ strategy_key_round : necessary_input
+    market_quality_issue o|--o{ trading_fact_revision : actual_basis_ref
+    market_source_control o|--o{ trading_sim_observation : fixed_evidence
+    trading_request ||--o| trading_sim_order : sim_request
+    trading_sim_order ||--o{ trading_sim_observation : original_target
+    trading_sim_order o|--o{ trading_sim_coverage : proven_ranges
+    trading_request o|--o| trading_dispatch_claim : order_claim
+    trading_cancel_operation o|--o| trading_dispatch_claim : cancel_claim
+    portfolio_capital o|--o{ portfolio_funding_flow : actual_flow
+    portfolio_capital o|--o| portfolio_nav_state : independent_nav
+    portfolio_nav_state o|--o{ portfolio_nav_observation : necessary_basis
+    portfolio_capital o|--o| portfolio_risk_state : separate_latch
+    real_cycle ||--o| portfolio_end_snapshot : freezes
+    real_cycle ||--o{ portfolio_cycle_asset_reference : initial_final_ref
+    real_cycle o|--o{ trading_legacy_pending_order : original_scope
+    trading_legacy_pending_order o|--o| portfolio_reservation : same_reservation
+    portfolio_reservation ||--o{ portfolio_reservation_component : resources
+    trading_impact_head ||--o{ trading_protection : actual_causes
+    trading_operation o|--o{ trading_protection : original_decision
+```
+
+Market关系仅真实原用途证据（合法临时细根/成交价、源/质量及可知性亦可），不要求每次有15m物理行或每模拟秒持久Market表；不能新建永久缓存锁。真实/模拟互斥，无真实Claim/遗留/公共BNB的模拟路径。E05无原reservation的实际D/UNKNOWN仍由P原影响保护，图只关联真实有证reservation；固定R、实际消费、冻结摘要、当前待办独立。原A/P/S参与回执及证据参见局部ER/第18节。
+
+| P04仅继承的原骨架 | 原数据接缝及边界 |
+| --- | --- |
+| [Backtest](../03-DATABASE.md#backtest-data) | 原backtest_dataset/task/run及固定范围/文件/manifest、独立子scope/固定策略及模型、原历史槽/可信检查点。T SimOrder/Observation/Fill、P虚拟经济、S状态引用真实子run；兼容不可变输入可共享，不共资金/许可/计数；不编制物理表/队列/历史整体删除。 |
+| [Shadow](../03-DATABASE.md#shadow-data) | 原周期/每symbol单活动资格、独立CREATE/START/控制/恢复、固定模型及双费率；T共同执行与P/S实际scope，已START合法调资及未来B按原规则。正常结束/异常四条件及最终终态/释放归P04，无真实公共交接/遗留。 |
+
+<a id="joint-atomic-sets"></a>
+
+## 18. 联合原子集合、完整成员及真实未知
+
+继承[原SYSTEM](../02-SYSTEM.md#coordination)、[原未知恢复](../02-SYSTEM.md#operation-recovery)、[原事务骨架](../03-DATABASE.md#transactions)、[A事务](#account-transactions)、[P事务](#portfolio-transactions)、[T事务](#trading-transactions)。本节统一定位实际跨owner事务，不要求全流程长事务或共享私表。门外真实同库短只读RR固定必要内容/完整成员，关闭RR后计算/确认；最终新RC原全序。可靠DB效果、OS/文件/保护发布/H各自真实证据，不虚构跨文件/网络ACID。
+
+| 原边界 | 同一真实可靠集合及独立后续 |
+| --- | --- |
+| M完成根/源/质量 | M原根/真实内容版本、冲突/更正及质量、原来源控制/回执；普通有界写和网络门外，失效先保护，门内只M真实价格/质量头发布，不回调下游。 |
+| S源保存/删除/固定配置 | 原sourceKey/名称唯一、原操作及源修订/固定依据竞争；先可靠固定的快照/BT配置保真实内容，源删/迟到保存不复活原身份。 |
+| S正式轮/Candidate | 实际原expectedSubjects/原轮/固定输入及全部依赖、可信前态，S calc/share/runtime/关键事件及进度；有Candidate才完整关键轮及候选同事务，普通封闭不强制一轮一回执；无T消费副本。 |
+| S应用/改绑/控制 | S实际源/固定快照/准确所选份额、P必要公开经济及实际控制/绑定/执行代次、原回执；原已固定T请求/B/阶段历史不改。J04 KEEP/NEW_STAGE/END/RESTRICTED原规则，正式定向合入归MIG-4。 |
+| A master/STAGE文件 | 原预留/非秘密store/credential及操作可靠阶段→门外文件互斥认证/发布→STAGED及原回执。文件非DB，未知保原键及旧路径。 |
+| A验证/停用/删除 | STAGED原有限取证及实际身份/权限/范围；停用先可靠撤资格/工作栅栏及真实发布，删除门外文件及独立原知识回执；不删历史身份/责任，不要求停用先T/P全清。 |
+| TR-33/34 绑定/换钥/解绑 | T同RR准备、新RC A→T→P实际完整成员，A关系/指针/栅栏/影响及可靠回执、实际发布，T/P/S仅证据；换Key不重建经济，解绑真实全部必要闭合。 |
+| A需求/READ_HANDOFF | A原work/demand/slice/计量、原稳定账户/单在途，原获取身份及可能责任可靠，门→limiter实际预算；网络门外，不是T Claim/H。 |
+| T-PAGE | A真实原观察、R/C/G/续接/固定目标待交、真实影响/获取回执及原进度同提交。失败不造空页；旧Key晚事实不刷新权限。 |
+| T-MERGE/T-RECEIPT | T原接收/实际子范围、order/Fill/fee/版本、待交、T头及P PF-02同事务登记原影响；响应/真实本地结局同入口，不半提交。 |
+| A ACK | 固定目标真实完整接收及未解责任可靠承接，释放接收方锁后A独立ACK；P直收无Fill同理，不以ACK证经济。 |
+| T-ECON/无Fill | P真实根或原责任目标/已应用差额、真实归属/来源/份额/占用/容量/NAV风险及必要闭包、消费/未解及回执同事务；原责任分支不造根，A无Fill流不经T。 |
+| T经济ACK | 释放P后T准确原delivery/依赖/可靠回执、完整接收及未解承接后独立ACK，不清业务pending或其它根/后继。 |
+| P首次基线/资金授权 | 原真实基线/来源、公共与运行归属/认领、合法F/前锚、实际经济/回执同事务，公共BNB不重复初始化，跨运行减→增两次独立授权。 |
+| P设置/人工锁/风险 | 原准确本人operation/真实当前性、实际设置/唯一logicalBuy锁/风险及影响/回执，不改已接纳B或S控制/其它原因。 |
+| T-ACCEPT | 原T request/固定来源、P唯一reservation/适用logicalBuy容量及回执同外层；模拟同时simOrder/原首目标，无Claim或Fill；S原候选不另消费。 |
+| T-CLAIM/H | 唯一Claim及必要P保护同库；同调用明确COMMIT成功才内存Permit，真实共同门连续至H/退出、门→limiter，门外唯一传输。H非可恢复持久令牌。 |
+| 原取消/R05/无Fill关闭 | 同一目标全部相竞未清/真实授权、原取消及必要P影响同事务；REAL唯一Claim/H或模拟本地有序；真实关闭证据T-MERGE，P原责任效果/释放/容量同T-ECON，T独立ACK；接管不新预占。 |
+| 模拟观察/进度 | 固定真实目标、执行代次/完整有序旧单，T观察/适用Fill/fee/待交及P影响同事务，P经济/S正式轮各自可靠；编排检查点只在真实前序后推进，不跳/重撮。 |
+| REAL CREATE | T原本人operation、P/S早序、A/T、P资本与末端；P唯一活动资格/初始经济/来源/首锚、S真实固定初始快照/计划、T原回执同外层。 |
+| REAL START | 独立本人operation、P同原周期首次时点、S首次anchor/控制及T原结果同外层，不重复认领/清风险。 |
+| END_ENTRY | 原确认/真实早序，P ENDING、S实际栅栏、T禁止旧推进及回执同事务；仍占原资格，保实际晚事实。 |
+| END_FINALIZE | 本人最终确认/唯一真实截止，S终止、P冻结/全部归属来源及同一占用交接/活动释放、T必要遗留及回执同外层；P暂定真实效果传T已持资源，不先释放后补。 |
+| E05 ADJUST/COMPLETE | 原当次真实责任、固定R/消费/来源及完整实际A/T/P集合，P实际固定控制/资格及回执、T调整/安全删待办及原结果同事务；不重跑Fill/返已耗。 |
+| 独立清理 | DETAIL_CLEANUP与SUMMARY_DELETE各原本人操作，实际ENDED/曾冻结/交接/旧路径、各owner真实DeleteSet/ProtectedSet、必要安全承接及回执同外层；不动当前公共/活动依赖。 |
+| N3比较 | A原attempt/实际计量，真实同RR T本地完整截面+P实际公共+A源/工作，锁外比较，新RC A→T→P核实际完整成员/依赖/期限后A结果/差异/候选/证据/影响/attempt回执同提交；失败FAILURE_ONLY。 |
+| E03归属 | 有A原观察：A解释后继/固定目标/影响/回执，后续T/P消费；直接T事实：A解释+T原归并/待交+P影响同外层，无伪A observation/ACK；无Fill直接P。 |
+| ST-22混用解除 | 原S本人operation/scope/control→A实际原因/代次/停止/核清→P必要经济/消费及有证T影响，A逐scope真实解除/S原结果同事务，原普通恢复门及其它独立限制按原实际效果，不清P风险或灾后。 |
+| TR-36灾后解除 | P/S早序及真实A/T/P完整成员、旧路径/连续性/不可复用；T唯一原准确原因决定/头及回执同库，实际守卫发布有证才有效。A/P/S只证据，未知拒新H，B01不承诺任意静默回退检测。 |
+| P04边界 | BT任务/子run/唯一历史槽/文件及可信检查点、Shadow单活动资格/正常或异常结束/终态及资格释放由原owner，T/P/S只共同执行/经济/控制接缝。 |
+| 普通GET/HEAD/SSE/预览 | 准确合法原对象/短RR或有证等价，业务写0，不领工作/Claim、生成观察、取证、核清、应用、恢复、清理或发撤。 |
+
+### 18.1 实际稳定资源及完整成员
+
+REAL共同全序：REAL_WRITE_INTERLOCK→原operation排他→scope/control（实际P稳定资格键及S同键控制，P先S、跨键稳定原序）→A来源/影响（实际身份/绑定/工作/观察/核清）→T原request/事实/取消/Claim/遗留/原影响→P公共及运行资本（同层稳定身份）→实际logicalBuy/share/application/flow及S源/应用原末端全序。门→limiter，文件互斥不反取门，Market仅发布自有头。实际资源按原用途，非每动作锁全表；不后序补前序，集合变化退出重取。模拟scope/控制/事实/虚拟资本本地等价顺序，不取REAL门/A。
+
+| 实际集合 | 完整性及空边界必须证明 |
+| --- | --- |
+| 稳定账户及活动资格 | A真实域、P实际活动键（待START/ENDING/原创建或结束未知/确证空）、共享资产及必要旧责任；无行不能SELECT FOR UPDATE空结果认空，须真实稳定键/门/DB约束和旧路径。 |
+| T接纳、Claim及未存 | 原AcceptanceKey竞争、原request/Claim/可能H、实际未存响应/旧调用及不可复用clientOrderId；已读版本一致不能证明无新插入。 |
+| 订单/取消/遗留 | 真正全部原责任、别名/同目标未清取消、久远GTC/未知发送/费/待交及共享asset外单/必要其它symbol；不能按当前run/近期截断。 |
+| A源及两级交付 | 实际R/C/G、源版本及固定范围、非DB在途/未存影响、T接收/P影响及消费、准确ACK；旧ACK不清后继，接收不等应用。 |
+| P资本及末端 | 实际公共/运行归属/来源/认领、同一reservation多分量及D、完整logicalBuy/share/allocation、原应用/消费/flow前序/风险；未知不以余额/聚合/显示页补。 |
+| S阶段/轮/控制 | 真实expectedSubjects/完整选择、实际应用/控制/执行代次、受影响份额/原未清订单；原J04变化证据，不能重置H或复活Candidate。 |
+| 清理及灾后 | 原不可复用/真实全部必要旧迟到路径、实际安装/数据/文件/备份/连续性、各owner必保全集；可证无关范围独立，否则保可能全域，旧快照/查无不能证安全。 |
+
+成员头只本资源内比较，实际全部相关写者须受共同保护，真实未存及非DB守卫独立。门外真实同RR，最终真实同库新RC与全部必要原资源、成员新增/删除/空键条件连续保护；内部Locked证据仅本事务，不可客户端序列化许可。COMMIT未知按原键和真实资源排他等待旧事务结束、真实封闭旧执行者/迟到路径，新RC完整核原结果；取锁等待与查询不得依旧语句快照，普通查无/超时/锁空/旧库/心跳/同余额不足。可靠已成优先复用，未知不换键；封闭旧推进不拒真迟到事实。可靠DB提交与真实发布/外部受理独立，未证保持实际限制。原Claim不可重领，不能补偿性改资产/容量/冻结或原结果。实际PG连接/锁/唯一/发布/真实故障D待验。
+
+### 18.2 联合安全保留及资源
+
+依原R07/E05-N04，真实仍需原身份不可复用、防重、迟到/未决、实际公共/活动经济与来源、实际已消费/原回执、旧路径及必要前序的记录不得删；仅已证无安全用途的旧展示可删。必要最小真实值/不可变引用在原可靠清理事务承接；不以hash/最大号/冻结摘要/余额代。Claim不删，clientOrderId终生不可复用；已完成遗留不建永久逐笔史，仍需原回执/安全证据保原对象。晚真事实仍接收，不重算旧冻结。物理FK仅真实同owner且安全保留允许时RESTRICT/明确顺序，跨owner不得cascade破坏真实引用；P04整体历史删除/文件引用另议。
+
+候选字段和索引不证明实际精度、源权限/覆盖/时效、真实短门/共享调度、SQL性能或故障通过。100/128批次、页上限、最大ID、单一头非业务最大或完整证明；普通GET/预览/SSE不触发工作，缺口按有界权威重读。真实安全不证不放行，不增防回退平台。
+
+<a id="mig3-closure"></a>
+
+## 19. MIG-3及P03联合数据候选收口、开放责任
+
+Trading 19候选表364逐表字段；A/P原21/25表、313/437逐表字段逐字保持；16.3既有P两表各补两字段及条件唯一分支，不增表。三owner累计65表、1114逐表字段+4联合补充=1118字段定义，非最终物理表数量。109功能2194原验收及84HTTP含5SSE/12组71方法保持；原P02 Market三表/Strategy九表仅引用，未计P03统计。全部工程NOT_EXECUTED。
+
+| 已认可前置NOTE | 实际落点 |
+| --- | --- |
+| MIG-3-PRE-N01 | 固定父基线、MIG-1/2及原功能/正式文件保护，WORKFLOW补记MIG-2 Human认可。 |
+| MIG-3-PRE-N02 | 原双ID一对一、复合Order/Fill、clientOrderId不可复用、别名/逐费/真实版本。 |
+| MIG-3-PRE-N03 | 唯一Claim/内存Permit/真实H/T-RECEIPT、同目标取消/R05、灾后B01。 |
+| MIG-3-PRE-N04 | 原接收/子范围、固定待交及P准确回执，16.2范围/版本及16.3无Fill原责任效果，无空窗。 |
+| MIG-3-PRE-N05 | 模拟原订单/首目标/观察/真实范围/Fill及费/可信进度，P04边界。 |
+| MIG-3-PRE-N06 | REAL原operation/参与、E05原同责及后继/固定R引用、独立安全清理。 |
+| MIG-3-PRE-N07 | 第16～18节联合键、全局ER、原原子集合/真实成员及未知。 |
+| MIG-3-PRE-N08 | 37项T导航、原A/P/T 109功能2194验收及查询/轻量化、MIG-4/5及独立审核责任。 |
+
+| 新NOTE | 继续开放的实际责任 |
+| --- | --- |
+| MIG-3-N01 | T真实复合根/别名/fee/覆盖、原唯一请求/Claim/H/不可复用、OS/实际传输禁重送及故障、P精确经济及无Fill责任效果条件唯一、真实源后继/回执/安全留存实证；不关闭N1/N2/N3、B/N、J06-5-N02、E05-N04或MIG-1/2待验。 |
+| MIG-3-N02 | A/T/P/S真实同库连接/传播、完整成员/无行/插入竞争、实际发布/旧路径/灾后连续性、固定范围准确接收/消费/ACK、资源/精度/索引及安全删除实证；MIG-1-N02/MIG-2-N02联合候选数据已展开，不等工程通过。 |
+| MIG-3-N03 | 全局ER、候选字段/索引非物理DDL；MIG-4实际J04方案B、J08～J10/P02公开接缝及原验收替换映射，MIG-5唯一正式DATABASE/完整Tree/链接/原合同及验收保护；Codex独立审核、Human设计验收、P04模拟编排/终态/整体删除及P05均另授权。 |
+
+C类轻量化：Intent/OriginalRequest同表双原身份；保真实必要接收/版本/待交关系，非通用事件平台；不设第二发送状态/Permit/Claim租约、每单监控/恢复任务、独立接管或第二经济/绑定、专属灾后恢复/防回退账本、永久完成遗留史、每秒任务/总检查点、持久SSE/预览。等价组织及16.3原无Fill承载澄清仅候选，不改正式DATABASE或业务正文；实质业务/安全/留存取舍须A/B另确认。
+
+原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、MIG-2-PRE-N01～08/MIG-2-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原技术待验保持。P03联合候选收口尚非正式设计HUMAN_PASS。实际自检及当前停点见[WORKFLOW](../06-WORKFLOW.md#checkpoint)。待实际同步及Human认可，未启动MIG-4/5、正式迁移、Codex、P04/P05、代码或真实账户操作。
