@@ -1,0 +1,127 @@
+/* UX03-A: compact order workspace; no changes to order rows or execution actions. */
+.trade-workspace{min-width:0;padding-top:4px}
+.trade-head{padding-bottom:15px}
+.trade-summary{display:grid;grid-template-columns:minmax(180px,1.15fr) repeat(2,minmax(110px,.78fr)) minmax(150px,1.1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 0;align-items:center}
+.trade-summary>.trade-scope{min-width:0;padding-right:14px;display:flex;flex-direction:column;gap:5px}
+.trade-scope-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.trade-run-id{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
+.trade-summary>.metric{padding:0 16px;border-left:1px solid var(--line)}
+.trade-summary>.metric:last-child{padding-right:0}
+.trade-summary .metric-label{font-size:11px}
+.trade-summary .metric-value{font-size:clamp(22px,2.15vw,29px);margin-top:3px;letter-spacing:-.035em}
+.trade-summary .metric-note{font-size:10px;margin-top:2px}
+.trade-workspace>.tabs{margin-top:10px}
+.trade-workspace>.notice{margin:10px 0 0}
+.trade-workspace>.note{margin-top:12px}
+@media(max-width:950px){.trade-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0;padding:12px 0}.trade-summary>.metric:nth-child(3){padding-left:0;border:0}.trade-summary .metric-value{font-size:23px}}
+@media(max-width:560px){.trade-head{padding-bottom:12px}.trade-summary>.metric{padding-left:12px}.trade-summary .metric-value{font-size:21px}.trade-summary .metric-value em{font-size:10px}}
+
+/* UX03-B: dense current REAL order table, using the existing semantic palette. */
+.trade-current-orders{min-width:0}
+.trade-current-orders .data-table{min-width:995px;width:100%;text-align:left}
+.trade-current-orders .data-table th,.trade-current-orders .data-table td{padding:10px 9px;text-align:left;vertical-align:middle}
+.trade-current-orders .data-table th:first-child,.trade-current-orders .data-table td:first-child{padding-left:0}
+.trade-current-orders .data-table th:last-child,.trade-current-orders .data-table td:last-child{padding-right:0}
+.trade-current-orders .data-table td:nth-child(1){width:23%}
+.trade-current-orders .data-table td:nth-child(5){min-width:126px;width:14%}
+.trade-current-orders .data-table td:nth-child(6){min-width:108px}
+.trade-current-orders .data-table td:nth-child(9){width:94px}
+.trade-current-orders .table-link{font-family:var(--mono);font-size:11px;letter-spacing:-.025em}
+.trade-current-orders .data-table td small{margin-top:3px;color:var(--muted);font-size:10px}
+.trade-number{font-variant-numeric:tabular-nums;font-weight:500;font-size:12px;white-space:nowrap}
+.trade-side{font-size:12px;font-weight:600}
+.trade-fill-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.trade-fill-percent{font-size:10px;font-variant-numeric:tabular-nums}
+.trade-fill-track{height:3px;background:#ffffff12;border-radius:3px;margin-top:6px;overflow:hidden}
+.trade-fill-track>span{display:block;height:100%;background:var(--positive);border-radius:inherit}
+.trade-fill-track.is-unknown>span{background:var(--amber)}
+.trade-current-orders .trade-list-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding:12px 0 0;color:var(--muted);font-size:11px}
+.trade-current-orders .data-table .empty{text-align:center;padding:40px 12px;color:var(--muted)}
+
+/* UX03-C: one compact filter/pager band, bounded read-only history rows. */
+:is(.trade-history-orders,.trade-fill-orders){min-width:0}
+.trade-history-tools{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:9px 0 12px;border-bottom:1px solid var(--line)}
+.trade-history-filters{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;min-width:0}
+.trade-history-tools .snap-select select{max-width:190px}
+.trade-history-search{margin:0;width:min(285px,100%);min-width:180px}
+.trade-history-listhead{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;padding:8px 0;min-height:41px}
+.trade-history-count,.trade-history-pager{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.trade-history-count>span:first-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.trade-history-order{color:var(--muted);font-size:10px}
+.trade-history-pager{gap:8px;margin-left:auto;font-variant-numeric:tabular-nums}
+.trade-history-pager .btn,.trade-history-count .btn{min-height:27px;padding:4px 9px;font-size:11px}
+.trade-history-pager .btn:disabled{opacity:.36;cursor:default}
+:is(.trade-history-orders,.trade-fill-orders) .data-table{min-width:845px;width:100%;text-align:left}
+:is(.trade-history-orders,.trade-fill-orders) .data-table th,:is(.trade-history-orders,.trade-fill-orders) .data-table td{padding:10px 9px;text-align:left;vertical-align:middle}
+:is(.trade-history-orders,.trade-fill-orders) .data-table th:first-child,:is(.trade-history-orders,.trade-fill-orders) .data-table td:first-child{padding-left:0}
+:is(.trade-history-orders,.trade-fill-orders) .data-table th:last-child,:is(.trade-history-orders,.trade-fill-orders) .data-table td:last-child{padding-right:0}
+:is(.trade-history-orders,.trade-fill-orders) .data-table td:first-child{width:25%}
+:is(.trade-history-orders,.trade-fill-orders) .table-link{font-family:var(--mono);font-size:11px;letter-spacing:-.025em}
+:is(.trade-history-orders,.trade-fill-orders) .table-link:hover{text-decoration:underline}
+:is(.trade-history-orders,.trade-fill-orders) .data-table td small{margin-top:3px;color:var(--muted);font-size:10px}
+:is(.trade-history-orders,.trade-fill-orders) .data-table .empty{text-align:center;padding:40px 12px;color:var(--muted)}
+.trade-history-hint{padding:10px 0 0;color:var(--muted);font-size:11px}
+@media(max-width:700px){.trade-history-tools{gap:8px;padding:9px 0}.trade-history-search{width:100%;flex:1 0 100%;min-width:0}.trade-history-filters{gap:8px}.trade-history-tools .snap-select select{max-width:140px}.trade-history-listhead{gap:5px 10px}.trade-history-pager{margin-left:0}}
+
+/* UX03-D: order detail uses shared glass dialog, continuous sections and exact facts. */
+.order-detail{min-width:0;display:flex;flex-direction:column;gap:0}
+.order-detail-scope{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.order-detail-scope>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.order-detail-scope .trade-side{font-size:14px}
+.order-detail-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:11px;margin:11px 0 14px}
+.order-detail-meta b{font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.order-detail-quantities,.order-detail-fees{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;min-width:0}
+.order-detail-quantities{border-top:1px solid var(--line);padding-top:14px}
+.order-detail-field{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.order-detail-field small,.order-detail-progress small,.order-detail-reference small{color:var(--muted);font-size:11px}
+.order-detail-field strong{font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}
+.order-detail-quantities strong{font-size:clamp(14px,1.35vw,20px);letter-spacing:-.025em}
+.order-detail-progress{margin:15px 0 10px}
+.order-detail-progress .trade-fill-track{height:4px}
+.order-detail-progress .trade-fill-percent{font-size:11px}
+.order-detail-reserve{display:flex;gap:8px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:5px 0 13px;font-size:11px}
+.order-detail-reserve .order-detail-field{flex-direction:row;align-items:baseline;gap:10px}
+.order-detail-section{border-top:1px solid var(--line);padding:14px 0 0;margin:0 0 14px;min-width:0}
+.order-detail-section:last-child{margin-bottom:0}
+.order-detail-section>header{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+.order-detail-section h3{font-size:14px;font-weight:550;margin:0}
+.order-detail-fees{margin:0 0 10px}
+.order-detail-section>.note{margin:9px 0 0;font-size:11px;line-height:1.55}
+.order-detail-fills .data-table{min-width:690px;text-align:left}
+.order-detail-fills .data-table td,.order-detail-fills .data-table th{padding:9px 8px;vertical-align:middle;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.order-detail-fills .data-table td:first-child,.order-detail-fills .data-table th:first-child{padding-left:0}
+.order-detail-fills .data-table td:first-child{font:11px/1.5 var(--mono)}
+.order-detail-fills .data-table td small{font:10px/1.5 var(--mono);color:var(--muted)}
+.order-detail-reference{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;min-width:0}
+.order-detail-reference+.order-detail-reference{border-top:1px solid var(--line)}
+.order-detail-reference>div{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.order-detail-reference strong{font-weight:550;font-size:13px}
+.order-detail-ref-id,.order-detail-reference .warn{font-size:11px;color:var(--muted)}
+.order-detail-reference .warn{color:var(--amber)}
+.order-detail-reference .btn{flex:none}
+@media(max-width:680px){.order-detail-quantities,.order-detail-fees{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 12px}.order-detail-scope{align-items:flex-start}.order-detail-meta{margin:8px 0 12px}.order-detail-reference{gap:8px}.order-detail-reference .btn{font-size:10px;padding:6px 7px}.order-detail-quantities strong{font-size:16px}}
+
+/* UX03-E: compact fixed-target preview within the original G05 dialog shell. */
+.order-action-dialog{width:min(540px,calc(100vw - 24px))}
+.order-action-preview{min-width:0}
+.order-action-identity{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.order-action-identity>div{min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.order-action-identity small,.order-action-context,.order-action-impact-head small,.order-action-change>small{color:var(--muted);font-size:11px}
+.order-action-identity strong{font-size:15px;font-weight:550;letter-spacing:-.025em}
+.order-action-context{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;margin:7px 0 14px;overflow-wrap:anywhere}
+.order-action-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;border-top:1px solid var(--line);padding:13px 0}
+.order-action-impact{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0 5px}
+.order-action-impact-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding-bottom:7px}
+.order-action-impact-head h3{font-size:13px;font-weight:550;margin:0}
+.order-action-change{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;align-items:baseline;padding:7px 0}
+.order-action-change>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 9px;min-width:0;overflow-wrap:anywhere}
+.order-action-change strong{font-weight:550;font-variant-numeric:tabular-nums;font-size:12px}
+.order-action-change>div>small{font-size:10px;color:var(--muted)}
+.order-action-arrow{color:var(--faint);font-size:12px}
+.order-action-note{color:var(--muted);font-size:11px;line-height:1.65;margin:11px 0 0}
+.order-action-dialog .modalfoot .btn:disabled{opacity:.42;cursor:default}
+@media(max-width:440px){.order-action-change{grid-template-columns:77px minmax(0,1fr)}.order-action-identity strong{font-size:13px}.order-action-facts{gap:10px 12px}}
+
+/* UX03-F: same compact table and pagination for order-level Fill summaries. */
+.trade-fill-orders .data-table{min-width:900px}
+.trade-fill-orders .data-table td:first-child{width:24%}

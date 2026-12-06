@@ -140,3 +140,20 @@ dialog::backdrop{
   .glass{background-color:#080809}dialog,#toast{background-color:#101012}
 }
 
+
+/* UX03-A / UI-02: the non-Market workspace uses the approved M05 candle hues.
+   Apply to its dialogs as well, without changing the home or Market palette. */
+body:has(main.pair-main){--workspace-positive:#2EBD85;--workspace-red:#F6465D;--workspace-amber:#F0B90B;--workspace-cyan:#42CED9;--workspace-blue:#71B9FF}
+body:has(main.pair-main) .workspace,body:has(main.pair-main) #modal,body:has(main.pair-main) #toast{--positive:var(--workspace-positive);--red:var(--workspace-red);--amber:var(--workspace-amber);--cyan:var(--workspace-cyan);--blue:var(--workspace-blue)}
+body:has(main.pair-main) :is(.pill.good,.btn.on,.switch[aria-pressed=true]){border-color:color-mix(in srgb,var(--positive) 34%,transparent)}
+body:has(main.pair-main) :is(.pill.good,.btn.on){background:color-mix(in srgb,var(--positive) 8%,transparent)}
+body:has(main.pair-main) :is(.pill.bad,.btn.danger){color:var(--red);border-color:color-mix(in srgb,var(--red) 34%,transparent);background:color-mix(in srgb,var(--red) 7%,transparent)}
+body:has(main.pair-main) .pill.warn{border-color:color-mix(in srgb,var(--amber) 35%,transparent);background:color-mix(in srgb,var(--amber) 7%,transparent)}
+body:has(main.pair-main) .pill.blue{border-color:color-mix(in srgb,var(--blue) 35%,transparent)}
+body:has(main.pair-main) .switch[aria-pressed=true] i{background:var(--positive)}
+body:has(main.pair-main) .run-switch[aria-checked=true],body:has(main.pair-main) .str-editor .ed-switch[aria-checked=true] i{background:var(--positive);border-color:var(--positive)}
+body:has(main.pair-main) .library-table .row-icon.danger{background:transparent;border-color:transparent}
+body:has(main.pair-main) .library-table .row-icon.danger:hover{background:#f6465d0e;border-color:#f6465d3f}
+body:has(main.pair-main) #toast.error{color:var(--red);border-color:color-mix(in srgb,var(--red) 34%,transparent)}
+/* Keep neutral selection tabs distinct from business status. */
+body:has(main.pair-main) .app-target-tabs .btn.on{border-color:#e1e3e63b;background:#f3f4f70c}

@@ -17,7 +17,8 @@
     "src/styles/market.css",
     "src/styles/strategy.css",
     "src/styles/run-seam.css",
-    "src/styles/scenarios.css"
+    "src/styles/scenarios.css",
+    "src/styles/trading.css"
   ],
   "javascript": [
     "src/core/prelude.js",
