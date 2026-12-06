@@ -131,3 +131,32 @@ Demand含准确REAL旧scope/symbol、原finalOperationId、可信P已结束/交�
 5. 历史GET及快照列表按原合法已清理/普通未留存/真实缺证/读取失败各自表达，原可靠回执及后续数据可用性独立，不为详情重算H/指标或重新登记临时资源；同一读结果不拼混清理前后相矛盾的实际引用。原OPT-01动态keyset及安全并发读取不改变，不新建SSE、清理队列或历史平台。
 
 联合验收见[TR-26](../trading/LIFECYCLE.md#tr-26)/[PF-45](../portfolio/LIFECYCLE.md#pf-45)。真实FK/引用全序、无行锁边界、原终止证据及复制/删除/并发恢复、资源性能与P02定向迁移/P04均NOT_EXECUTED。原S所有功能及历史验收保持。
+
+
+<a id="real-recovery-closure"></a>
+
+## J10-5附属合同｜原REAL控制及旧执行路径灾后证据
+
+> Human六文件授权定向增补。StrategyRealLifecycleApi原9方法增1必要非秘密只读方法；原P02正式CONTROL/EVALUATION、原ST-21/22、43项CONTROL验收及P02 HUMAN_PASS、J08-5混用恢复增补和本文件完整正文保持。不增加ST功能号、公开组、HTTP、表或独立服务。联合验收归[TR-36](../trading/EXECUTION.md#tr-36)/[AC-20](../account/RECONCILIATION.md#ac-20)，所有工程NOT_EXECUTED。
+
+现有StrategyControlApi.readBasis给出当前控制、计划及实际恢复依据，原readRealEndClosure/readRealRuntimeCleanupBasis专用结束/安全清理，不能为灾后证明旧执行封闭而虚构原结束/清理操作。保留其签名及实际用途；仅新增真实灾后封闭证据只读：
+
+```java
+RealRecoveryClosureBasis readRealRecoveryClosure(RealRecoveryClosureDemand input);
+```
+
+### 1. 新增只读方法及原锁核分支
+
+| S自有逻辑类型 | 必须语义 |
+| --- | --- |
+| RealRecoveryClosureDemand | 仅Trading真实TR-36，准确已存在或实际历史REAL scope/symbol、真实P原资格/生命周期及必要实际关联（P公开值或中立引用）、实际灾后保护ref/revision/恢复范围及真实旧执行边界引用、所需实际S自有证据/完整范围、caller真实短read-only RR；实际本人operation仅确认准备有才给。不能传任意“已封闭=true”、伪造终止或虚构scope。没有真实scope不调用。 |
+| RealRecoveryClosureBasis | 准确scope/原生命周期依据、原控制及方向/恢复门、原固定应用/快照/计划及实际代次/可信头、原正式轮可靠结局及尚需保留的原未决/原候选及失效证据、原旧计算/调度/接纳调用、恢复/迟到发布路径实际封闭及原执行代次隔离证据；实际已证完整必要成员、真实安全保留引用/原时点、实际当前性及缺证/原因。本次仅S责任；不声称T的原H、A来源、P经济或安装/OS安全已经核清。 |
+| lockRealLifecycleControl(RealLifecycleControlCheck) → RealLifecycleControlLocked | 原接口增加DISASTER_RELEASE_CHECK固定分支。T已持原共同门/原本人解除operation、实际P同键早序资格保护，按scope/control位置锁核准确原scope、原灾后ref/revision/真实恢复范围、原准备RealRecoveryClosureBasis、实际S资源/头/控制/执行/应用/计划及必要原轮/旧路径完整性证据。返回只在该次实际同库新RC有效的S原锁核结果/缺证；不取得后序A/T/P资本/快照等末端资源，不写控制、应用、计划或解除任何限制。原CREATE/START/END/清理用途不变。 |
+
+### 2. 实际证据及事务
+
+1. 只读方法参加T caller同一真实短read-only RR，读取原P公开生命周期及S自有实际安全证据、可信不可变内容或可靠可核引用；不读A/T私表或导入A/T类型，S仍只依赖P/M。原P生命周期是唯一资格权威；历史已结束/安全清理后只在原可靠终止/封闭及必要留存证据有证时返回该准确原scope的实际证明，不重建旧runtime。原运行未START且真实未创建正式轮/anchor有证时不补造旧轮；未知实际创建/START/结束或本次必要旧路径未证不得填空。
+2. 对重启后的真实已START运行，核实际旧执行路径、候选/旧触发/迟到提交与恢复路径确已不可继续原未授权推进，原普通逐运行本人恢复门仍可靠存在（不能由旧备份中旧恢复成功、心跳消失、interrupt/Future.cancel证明）。实际旧正式轮未知/未完须沿原ST-51及可靠旧路径处理；无需强制所有历史普通轮成功或重建全历史，只要真实本次依赖所需原状态、旧路径及防重/可能责任能充分证明。原已越原执行边界的T事实仍归原T/P处理，不由S宣称未H/已释放。已可靠ENDED只保真实必要原终止及防重证据。真正合法当前计划/控制和原状态仍按其实际条件；本批不停止或复活其它独立真实运行/模拟。
+3. 本人最终确认由T先按原REAL共同门→原operation→必要P/S scope/control取得实际早序。P同键真实资格保护后S锁核真实准备内容、原控制/计划/应用/执行/恢复头、实际必要成员与旧路径；实际保护持续至T外层COMMIT及头发布。必要不可变引用及真实安全前序须有证不受后续未锁写者改变；不能仅凭已读版本或缓存，实际相关写者不受原早序/共同门保护或还需未知前序/末端资源时退出UNKNOWN，不借清理锁/假结束补锁。真实范围或时效变化退出重准备，门内不读网/文件、分页、重算历史或持锁等本人。
+4. S本批不保存解除回执、不写mainControl、buyEnabled/sellEnabled、controlGeneration/applicationRevision/executionEpoch、原固定plan/anchor、H、原恢复门或历史冻结依据。真实灾后解除不替代原ST-21/22；原重启后各真实运行独立本人恢复、混用四条件、PF-19风险等仍按既有owner办理。任何原Candidate/触发/旧Claim/Permit均不因解除复活，不补停机旧轮/秒/H，不自动START、resume、撤单或评估。模拟不调用本真实方法、真实凭据/门/发撤0。
+5. 数据只读原runtime/control/plan/应用/轮及原安全留存和可靠旧路径证据，不持久化第二恢复状态、原运行副本或永久全景快照；真实缺损不从冻结摘要、旧日志、当前价格重建旧H或计划。实际S控制/真实同库事务与P早序/原旧执行者隔离、旧备份缺失、真实成员保护及工程性能保持D类；P02正式迁移差量及P04/P05另行授权。原9方法和原CONTROL所有规则保持。
