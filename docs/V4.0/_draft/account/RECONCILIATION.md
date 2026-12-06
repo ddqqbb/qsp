@@ -10,6 +10,7 @@
 | [AC-07 可靠核清发布、动作适用性及受控归属](#ac-07) | 同组最终锁核/发布/结果读取/归属确认；原owner实际事实与经济链 |
 | [AC-10 持续混用保护](#ac-10) | 同组混用原因及本人解除锁核/提交；原ST-21/22与Portfolio实际参与 |
 | [AC-11 分层恢复](#ac-11) | 原各owner入口与原后台/本人恢复 |
+| [AC-19 差异、证据、归属候选及原本人结果](#ac-19) | GET /api/account/reconciliation/differences；GET 同前缀/differences/{differenceRef}；GET 同前缀/operations/{operationId} |
 | [Account整体联合收口](#j08-5-closure) | 全部11功能、接口、原责任及NOTE |
 
 依据：[SYSTEM模块边界](../../02-SYSTEM.md#module-boundaries)、[共同资源全序](../../02-SYSTEM.md#coordination)、[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE Account对象](../../03-DATABASE.md#account-data)、[原子集合](../../03-DATABASE.md#transactions)、[R10资金](../../05-PENDING.md#r10-funds)、[公共BNB](../../05-PENDING.md#r10-bnb)、[E03](../../05-PENDING.md#e03)/[E05](../../05-PENDING.md#e05)、[固定V3 N3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[原经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[原ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[原TRADING](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[原VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)。[AC-01/04/05](SOURCE.md#ac-01)仍唯一原来源/交付/有界获取，[AC-02/03](SECURITY.md#ac-02)为身份/能力/当前执行依据。[Portfolio公共投影](../portfolio/CAPITAL.md#n3-public-basis)、[Trading N3编排](../trading/EXECUTION.md#n3-local-orchestration)为本批实际owner附属合同；不修改原PF/TR编号/正文，不新增第六Strategy经济输入方法。
@@ -626,3 +627,112 @@ Demand含原稳定账户/environment、准确旧REAL scope/symbol/原finalOperat
 - 无网络、文件IO、私有取证、重新核清或自动重启来源在清理事务中；历史GET/结果读取不隐式清理、解绑、恢复或签名。原合法A来源工作与当前账户/运行正常继续，不要求先全账户核清、遗留处理完成或恢复Key才删独立安全旧明细。
 
 联合验收见[TR-26](../trading/LIFECYCLE.md#tr-26)及[PF-45](../portfolio/LIFECYCLE.md#pf-45)。实际源覆盖、共享引用/必要保留、T-PAGE/ACK/迟到后继、A前序保护及真实同库事务、SQL/FK/资源与未知、J10/P05均NOT_EXECUTED。Account原11功能362验收不变，本专项增加原组3个候选参与方法，累计Account四组25方法（原J08-5收口22为当批历史值），不提前宣告真实来源可用或P03 HUMAN_PASS。
+
+
+<a id="ac-19"></a>
+
+## AC-19 差异、证据、归属候选及原本人结果
+
+> J10-4 DOCS_ONLY。继承[公共核对共同合同](SOURCE.md#public-reconciliation-http)、[AC-17/18](SOURCE.md#ac-17)、本文件[AC-06](#ac-06)/[AC-07](#ac-07)/[原归属](#attribution-resolution)、[E03](../../05-PENDING.md#e03)、[E05](../../05-PENDING.md#e05)及[原经济闭包](../portfolio/ECONOMICS.md#pf-25)。本段只落实原结果、差异、证据及归属选择读取和现有Java方法的必要用途，不重做N3算法、增加核清状态机或改写原150项验收。Account拥有真实来源/解释/核清，Trading拥有订单事实，Portfolio拥有经济。所有工程NOT_EXECUTED。
+
+### 1. HTTP及准确身份
+
+| Method / URL | 请求 | 响应 |
+| --- | --- | --- |
+| GET /api/account/reconciliation/differences | PublicAccountTarget；view=CURRENT/RESULT（默认CURRENT）；RESULT必填resultRef/revision；symbol?/asset?/kind?（实际展示筛选）；cursor?/limit? | QueryPage<ReconciliationDifferenceView>及准确原结论/当前性/实际范围 |
+| GET /api/account/reconciliation/differences/{differenceRef} | PublicAccountTarget；准确differenceRef及其原resultRef/revision/differenceRevision；part=SUMMARY/EVIDENCE/CANDIDATES（默认SUMMARY），cursor?/limit?仅后两分量页 | DifferenceDetail或QueryPage<OriginalEvidence/AttributionCandidateView> |
+| GET /api/account/reconciliation/operations/{operationId} | PublicAccountTarget；kind=PUBLIC_RECONCILE/EXECUTION_ATTRIBUTION/EXTERNAL_FLOW_ATTRIBUTION；后两类必须准确原differenceRef、resultRef/revision、differenceRevision及candidateRef/revision（原已知目标） | 原OperationView及可靠原登记/AttributionReceipt、安全实际原结果及独立后续引用 |
+
+differenceRef是后端原差异身份/所在真实比较结果及准确修订的opaque定位（或可证等价原复合键），不从金额、symbol或当前页位置生成新持久ID；若同一差异有可靠后继，须保实际关联及各自修订，不把历史原候选自动指向新候选。candidateRef同样定位真实原证据所允许的实际候选及版本，不允许客户端传一个自由归属对象当候选。所有入口核真实账户/环境、实际原归属、本人访问权限及原范围；不以当前绑定、Key、symbol或当前运行取代历史关系，无活动运行合法。无证结果/原身份或查无不能视为差异已消失、已修正或允许新操作。
+
+CURRENT只显示现有真实可读当前必要差异/未解影响及其实际来源结果、独立历史/当前性；不重跑比较、不把旧结果的差异自动视为仍存在或已清。若实际尚无匹配可靠结果，展示真实UNKNOWN/待核及已存独立影响，不造新差异记录。RESULT读指定原可靠结果的真实历史差异及可用性；不能以最新结果替指定原修订。列表只读原实际存储，不增永久差异历史/异常中心。展示筛选不缩小核清或确认所需完整集合；疑似关联/非区间未知明确未覆盖，不按缺symbol或asset错误排除。
+
+### 2. DTO、原比较值及真实证据
+
+| DTO | 必须表达 |
+| --- | --- |
+| DifferenceView.identity | 准确原resultRef/revision/differenceRef/revision、稳定accountRef/environment、实际asset/symbol、原责任/事件/事实/经济root引用及实际scope（如有）、真实影响范围/未知范围；原观察/直接事实及原归属实际owner，不能凭“未匹配”认外单。 |
+| ComparisonParts | 原真实固定本地截面/外部边界及已证程度、原预期（P已应用原币实际数量/实际责任/原分量）与外部观察值，实际单位/精确值/时点/修订、差额（同真实边界同单位且两值可靠才外部−本地）、原C/G/同逻辑边界及实际依据、差异分类MATCHED/EXPLAINED/DIFFERENCE/UNPROVEN/CONFLICT和真实Reason。分类非新持久业务状态，EXPLAINED不证已应用。若数量之一/边界未证，差额UNKNOWN，不拿显示舍入、成本、本金、当前余额或未知值配平。 |
+| Impact / Closure | 原真实可能影响、原来源/责任及独立限制、实际所需应用/已消费分量、原比较时核准的T/P可靠引用与范围；当下效果由实际owner读，A不重新计算P占用、资金资格或净收益。原历史RECONCILED及A当前性、待核T/P头、真实许可分开。 |
+| OriginalEvidence | 实际原ObservationRef/sourceRevision/acquisitionId（有才给）、真实原sourceKind/安全规范参数及范围、原直接T事实引用（若无A观察则明确N/A）、真实业务时间/可知/来源当前性/覆盖、实际相关值/单位/原身份/可靠解释后继及必要实际原回执/消费修订。原原始正文保后端可复核内容或可信引用；HTTP只返回安全必要业务字段及引用，不返回敏感原始报文/签名/密钥、文件路径/锁/内部调用材料，不提供自由下载全部账户日志。 |
+| AttributionCandidateView | 原真实事件/证据及可证候选归属的准确原对象/稳定身份/原scope或公共、实际目标owner=TRADING或PORTFOLIO、真实允许依据/禁止范围/实际原根/影响/候选及相关依赖修订、实际候选集合覆盖/完整性及真实可用性。候选不是任意余额/成本/费/授权选项；预览及最终确认须核该实际候选仍合法且真实完整候选范围/必要保护可证，不能仅凭前端可见列表；只展示证据实际允许的真实候选，不在GET生成新候选或写解释。 |
+| DifferenceDetail | 原比较/差异全部必要独立分量及实际原因、实际历史可用性、候选/证据范围及分页引用、实际原结果/后继及影响、TR/P效果查询安全引用与准确owner路由。默认只给有界必要摘要，证据/候选大集合按part独立有界分页；不以截断候选页证明唯一。 |
+
+### 3. 共同E03预览/确认与原效果定位（TR-35/PF-50复用）
+
+| 类型 | 实际语义 |
+| --- | --- |
+| AttributionTarget | PublicAccountTarget、准确原resultRef/revision/differenceRef/revision、所选真实candidateRef/revision、实际原owner/原事件及原目标引用（从真实候选核准，客户端不能任意修改）；原身份/源/原根不替换。只有真实多个可支持候选且实际需要本人选择、相关合法候选范围及原确认影响可证时提供本人确认；实际唯一可证由原AUTO_PROVEN链处理，不能把一个展示页候选冒称唯一或为其制造人为审核；无证/冲突不开放任意选择。 |
+| AttributionPreview | 实际原目标及证据、原现状与选中解释、准确原归属前后及实际受影响原对象/经济分量/来源资格/责任、可证明的效果与尚未证/待后续原应用分别表达；未证金额不填0、未知成本/费用不得由本人填。原实际确认必要影响或合法候选集合不证则confirmable=false。固定原本人确认摘要/真实内容或有界临时引用、实际修订、实际时效/限制及Reason。 |
+| AttributionConfirm | 原operationId、准确上述原目标、原previewBasis/完整规范实际非秘密确认内容及预期真实修订、本人明确选择及必要实际影响确认；固定HUMAN_CONFIRMED（客户端不得指定AUTO_PROVEN或发送已核清=true）。原同键同完整内容先读原可靠结果；异内容冲突，等价不可证不当同内容。确认内容不能含任填余额/成本/费用/授权/释放量、任意新事件或root、接受全部差异。 |
+| 原AttributionReceipt | 原AC-07原operation、所选真实解释、准确实际原引用/原可靠解释后继、原目标及实际影响/后续待交或原归并证据、可靠结果知识（RESOLVED_EVIDENCE/ALREADY_RESOLVED等原状态对应原OperationView），不复制第二结果日志。APPLIED只表示原可靠解释及本路径必要原子集合已成立；未实际可靠外层COMMIT及保护发布不报成功。原后续T/P应用/经济闭包/N3及E05固定保留仍独立。 |
+| EffectReadTarget | 公共准确账户及原selector=DIFFERENCE/SOURCE（两owner共同）；DIFFERENCE必填准确原resultRef/revision/differenceRef/revision，SOURCE必填原ObservationRef/sourceRevision及必要原deliveryKey/实际目标/子范围引用（实际有多个目标须精确指定本次真实目标或可证子范围）。T另允许FACT（实际原事实ref/revision），P另允许ROOT（实际原经济root及所需精确source/fact/target/consumed依赖组合或实际原应用引用），均使用已有原安全opaque定位。恰一selector，禁止任意自由组合、跨账户或由原差额猜根。当前效果与所选原修订效果分列，不以最新修订代指定原回执。若只有未知关联/无实际根，返回实际未知范围而非生成定位或遍历全账户。 |
+
+预览按共同HTTP安全，真正只读已有证据，固定同一实际本地RR/真实独立源时点，结束读事务后锁外必要纯比较/经济准备，不登记新work/attempt、不取网、归并、应用或发布新候选；只在原已有真实候选内明确选中解释，实际唯一性/候选完整性及各owner必要保护仍须核。不得持锁跨用户确认；previewBasis沿SYSTEM原有界临时引用或可验证摘要及实际完整原规范内容，绑定session、目标、选择、原版本/证据/必要影响及期限，不造持久草稿、只存hash代真实内容或产生新许可。任何实质候选/关联/必要影响/头变化或时效失效重预览/确认；有证无关变化不机械拒绝。预览不足提示合法独立本人核对/原责任处理，但不自动执行。确认路径严格固定owner，见[TR-35](../trading/EXECUTION.md#tr-35)及[PF-50](../portfolio/ECONOMICS.md#pf-50)。
+
+<a id="public-reconciliation-seam"></a>
+
+### 4. 原公开方法的定向用途（不增方法或组）
+
+| 既有方法 | 本批必要用途及限制 |
+| --- | --- |
+| readComparisonWork | 原真实AC-05工作已合法登记且实际需T补齐必要公共范围/比较的有界发现；原ComparisonWorkQuery/Page增加可区分需补范围与可实际比较的非秘密原引用/原因（逻辑字段，非新任务状态机）。只读原工作与实际固定R/已证缺口，不调用beginComparisonAttempt或占尝试。未进入合法比较前，T以原合法work/demand及用途读取原必要成员（原P readAccountReconciliationBasis实际需求分支已有work/实际动作，未开始比较时attempt不适用）及A原readImpact/readAcquisition已有证据，再用requestAcquisition补实际必要范围。真实不存在work/尚未可靠登记的需求不得造work/attempt。原实际比较发现/计量、beginComparisonAttempt/readComparisonBasis/evaluateComparison/publishComparison保持。 |
+| readReconciliationResult(ReconciliationQuery) → ReconciliationView | 保原实际调用者、真实动作/范围及最终短核语义。现有实际查询目标细分为准确原结果/差异/候选及原operation结果（包括实际目标owner合法E03 PREVIEW及ORIGINAL_RESULT读取）；有界part、原引用/修订、实际原历史范围、真实A侧当前性、候选全集可证性及T/P待核依赖、原解释/可靠回执与独立后续效果引用。A自身HTTP直接复用同一底层读取。T/P实际合法后端在同一caller短RR读原非秘密证据，必要readObservation/readImpact读取合法原目标；不在此生成新候选/预览回执、比较attempt、写锁或核清发布。PREVIEW可无operationId/attempt，不能伪造原操作。ORIGINAL_RESULT实际命令重复核查另带原完整规范非秘密内容/可靠原确认引用以验证等价；普通GET查原回执无需命令正文。原外层可靠提交/实际保护发布不证，A内部分量暂定不报成功。 |
+| lockComparisonForPublish / resolveAttribution | 原固定ATTRIBUTION分支、原operation、真实选择/原根、实际完整相关成员/依赖及当前性；不要求本次必须存在新的work/attempt，必要已存真实工作/核清引用照原用途保留，不构造比较次数或先假COMPARISON发布。真正归属确认沿原A→适用T→P及末端全序，同一外层新RC，Account只保存自身真实解释、可靠后继/固定目标/影响及原回执；既有AC-07路径不变。 |
+
+上述是原逻辑输入输出的实际必要用途/可选字段精化，不改变原签名、既有调用的前置、预算、所有权或真实工程待验。不新增公开Java方法、接口组、反向调用、全账户聚合服务。若工程无法通过原公开方向证明必要身份/完整成员/原保护或同库事务，保UNKNOWN/不确认，不跨私表、不假布尔或逆序补锁。
+
+### 5. 查询处理与原回执
+
+1. A按原权限、稳定账户/实际原关联、真实原result/difference/revision定位。一次实际只读短RR或有证等价读取差异、本地/外部原固定内容/可核引用、原证据、实际候选及影响/原回执；原当前性及实际非DB未存保护仅可证分量，不能A宣称已核T/P。列表按原result稳定身份及differenceRef升序；单结果内按differenceRef；证据按原稳定证据引用/修订/子身份、候选按原稳定candidateRef升序。游标绑定实际原范围、模式、修订/part及筛选，动态keyset，不因原正常后继/删除强制固定快照。固定历史请求不可用标真实原因；普通读不创建、恢复或修正记录。列表只返回有证实际必要摘要，详情按需分页、实际资源缩页/缺证不假全集。
+2. 差额仅同asset/单位、真实同边界及原可证完整分量计算外部−本地；本地已应用数量、未应用变化、源资格、原现金分类/成本及外部free/locked分别显示，不能将预占/独立D、已反映费、本金、收益或未分配重复从资产扣减。原O=L+R−I+D由PF-10唯一；A可显示原已证同责映射及证据，不派生新可授权量。无法证顺序/边界/完整成员或真实原值则相应UNKNOWN，已知局部保留，不为显示重跑纯比较或历史经济。
+3. 公共核对登记结果按AC-17原本人operation与准确账户/用途读原A回执；后续work进度独立AC-18。原归属确认结果按实际EXECUTION_ATTRIBUTION/EXTERNAL_FLOW_ATTRIBUTION及准确原差异/候选/稳定身份读原AC-07归属回执与原可靠外层效果证据。对直接T事实，无A原观察时A原解释/回执、T原归并及P影响登记同一外层可靠事务；不以A内部暂定返回或单一标志证明可靠完成。原A观察/无Fill归属路径仅可靠解释后继及待交，不宣称后来已应用。当前实际T/P效果另查真实原引用，A不重复保存其回执全集或读取其私表。
+4. 有权原可靠结果优先于后来候选失效/被删、原工作结束、当前关系/Key变化或原结果详情清理；只读原实际可用证据及结果知识，不为恢复显示重建。真实原结果未知/存储失败/404不能推出未生效或无新影响；GET/HEAD/SSE不取得恢复排他、封旧路径、补登记或原经济写。实际未知由原同键排他、封闭旧事务/执行者、新RC及全部必要实际集合查核；同键异完整规范内容拒，不盲重试。读取预算/原观察分离按共同合同。
+5. 数据复用原AC-06/07结果/差异/候选/真实解释及回执/影响、AC-01来源及原工作，原T/P证据仅可靠安全引用或原已保存比较内容。无额外差异历史、第二归属/经济权威、任意改账或接受全部差异入口。E05独立核对、固定保留ADJUST/COMPLETE及原结果仍TR-24/25、PF-44；当前待办/后继TR-31，旧冻结摘要不改；只影响旧成绩的缺证不强制补齐，当前实际公共/活动影响必须处理。实际原候选完整性/版本和真实读取与确认/清理竞争、HTTP安全/分页/资源待验。
+
+### 6. 验收（全部 NOT_EXECUTED）
+
+| 编号及原映射 | 场景 | 必须结果及禁止 |
+| --- | --- | --- |
+| AC-19-T01 · V-18/20 X-25/31 | 错账户/环境/原结果或无session/模拟 | 原实际归属与本人授权校验，不造scope/泄露存在。 |
+| AC-19-T02 · V-08/18 X-25/27 | CURRENT无匹配可靠结果、旧RESULT仍可读 | 真实当前缺证与历史结果独立，不造差异或推清结。 |
+| AC-19-T03 · V-08/18 X-25 | 历史resultRef/revision或differenceRef错关联 | 准确原复合身份，不以最新替历史或跨账户。 |
+| AC-19-T04 · V-08/11 X-25/28 | 同asset同边界本地100、观察103 | 真实差额+3；预期/观察/单位/证据分列。 |
+| AC-19-T05 · V-08/11 X-25/28 | 本地/观察值之一未知或外部边界不证 | 差额UNKNOWN，保已知独立事实，不用0或成本配平。 |
+| AC-19-T06 · V-08/11 X-25/28 | 已反映费/locked/预占及D/I与资产数量 | 不重复扣或猜I，不产新授权上界。 |
+| AC-19-T07 · V-08/20 X-25/27 | 查无本地订单，可能原QSP未知H | 不自动标外部或把缺证作合法候选。 |
+| AC-19-T08 · V-08/20 X-25/27 | 唯一真实可证遗漏/重复/更正 | 原自动事实链或AUTO_PROVEN，非本人强制逐笔审批。 |
+| AC-19-T09 · V-08/20 X-25/27 | 多个真实合法候选、无证自由目标 | 仅本人合法选中候选；无证目标拒，不能任填归属。 |
+| AC-19-T10 · V-08/19 X-22/27 | 候选页仅一项但全集未证/资源截断 | 不能判唯一或开放未证确认，实际缺口。 |
+| AC-19-T11 · V-08/19 X-25/27 | 真实候选后继/必要影响变化、旧预览 | 实质变化重预览，不覆盖真实新解释。 |
+| AC-19-T12 · V-18/19 X-22 | 证据/候选分页、末行删/错part及原修订 | 有界真实单页及准确cursor绑定，固定历史不偷换。 |
+| AC-19-T13 · V-08/19 X-25/27 | A历史RECONCILED、当前T/P依赖变化 | 历史与A当前性/T/P未核独立，非许可。 |
+| AC-19-T14 · V-08/19 X-22/25 | 实际work需补公共范围，尚未正式比较 | 原readComparisonWork只读发现，不造/消费attempt。 |
+| AC-19-T15 · V-08/19 X-25/27 | PREVIEW无operationId/attempt，真实原差异 | 原readReconciliationResult非秘密只读，0新工作/写。 |
+| AC-19-T16 · V-08/19 X-25/27 | 真实差异原引用无法核或目标owner未知 | 保UNKNOWN，不猜根、owner或跨表读取。 |
+| AC-19-T17 · V-05/08 X-03/27 | PUBLIC_RECONCILE可靠登记及后续工作失败 | 原登记回执与实际后续进度独立，不改原结果。 |
+| AC-19-T18 · V-05/08 X-03/27 | T直接事实确认A暂定、T/P同事务失败 | 原解释/归并/影响未证不报成功，不伪造观察。 |
+| AC-19-T19 · V-08/11 X-25/28 | 有A观察/无Fill归属可靠、后续应用待核 | APPLIED仅解释/待交可靠，不宣称经济/N3完成。 |
+| AC-19-T20 · V-05/18 X-03/25 | 原键同目标异完整确认内容/同内容旧预览 | 异内容拒；有证同内容原结果优先，不盲重试。 |
+| AC-19-T21 · V-17/18 X-08/25 | 原候选/工作/历史详情合法删、可靠原结果 | 原结果知识与可用性/当前状态独立，不重建。 |
+| AC-19-T22 · V-05/19 X-03/22 | 查无、超时、外层提交/保护发布未知 | 准确原未知，不从GET核封旧路径或重提。 |
+| AC-19-T23 · V-08/17 X-25/27 | E03解释成立、遗留固定保留及旧冻结摘要 | 不自动调整/释放/完成/删除，不改冻结值。 |
+| AC-19-T24 · V-18/19 X-18/22 | GET/HEAD/SSE、共享预算、原观察耗尽/重挂 | 无取证、解密、归并、应用、核清/恢复写或重开预算。 |
+
+
+<a id="j10-4-closure"></a>
+
+## J10-4联合承接与开放责任
+
+| 继承项 | 实际落点 |
+| --- | --- |
+| J10-4-PRE-N01/02 | AC-17真实公共需求、T/P补范围及原共享work；AC-18真实R/C/G与原预算/来源时效。 |
+| J10-4-PRE-N03/04 | AC-18/19真实独立阶段、真实同边界差异/证据；当前T/P效果由各owner。 |
+| J10-4-PRE-N05/06 | TR-35/PF-50原证据及目标owner实际事务、原根/真实应用差额、真实未知。 |
+| J10-4-PRE-N07/08 | 保TR-24/25/PF-44、真实后继/冻结及安全留存、原回执、原全部99功能1951验收；J10-5/6及P04/P05后续。 |
+
+- J10-4-N01：原公共需求及T/P实际范围发现/完整性、真实R/C/G/同桶/外部逻辑边界及来源能力、共享work/旧G/限流/退避/真实READ_HANDOFF、真实未存保护、原登记/比较原子与未知待Java/PG/真实源验证；B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、J06-5-N02及原N1/N3开放。
+- J10-4-N02：E03真实证据/合法候选全集与身份、原A解释后继/直接T事实同外层归并及P影响登记、P无Fill原流、实际事务传播/完整成员/共同门、真实消费/差额/前序/闭包及E05实际保留/真实后继、原未知与安全清理须工程验证；E05-N04保持。
+- J10-4-N03：原差异/回执/来源及效果查询的真实可用性、安全有界读取/动态keyset/精确序列化、跨owner独立头/当前性、真实前端预算及SSE、J10-5独立灾后保护/J10-6联合收口、P04/P05及独立审核/迁移待验；保SECRET_STORAGE_UNVERIFIED及J10-1～3全部NOTE。
+
+保全部J10-PRE-N01～08、J10-4-PRE-N01～08、J01～J09全部NOTE、R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景/539验收、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03及J09-4 A-01方案A、targetCapacity实际表示/历史兼容及全部原责任。不新增R11，不关闭工程待验。J10-4为DOCS_ONLY；未授权J10-5/6、Codex、正式迁移、P04/P05、代码或真实账户操作。
