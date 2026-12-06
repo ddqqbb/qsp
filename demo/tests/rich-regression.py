@@ -37,7 +37,7 @@ def exercise(q):
     q.evaluate("applyAction('tick',{}, {sym:'BTC',purpose:'real'})");base=saved('default')
     choose('v4-start');q.evaluate("applyAction('tick',{}, {sym:'ETH',purpose:'real'})");v4=saved('v4-start')
     check('Original and V4 start both retain independent progress',base is not None and v4==state() and saved('default')==base and saved('rich-trading') is None)
-    q.locator('.scenario-entry').click();check('Rich trading is a third explicit card',q.locator('.scenario-card').count()==3 and '丰富交易' in q.locator('.scenario-cards').inner_text());shot('scenario-picker.png');close()
+    q.locator('.scenario-entry').click();check('Rich trading remains a third explicit card among four',q.locator('.scenario-card').count()==4 and '丰富交易' in q.locator('.scenario-cards').inner_text());shot('scenario-picker.png');close()
     choose('rich-trading',False);check('Cancel rich scenario switch is read-only',q.evaluate("scenarioId==='v4-start'") and state()==v4 and saved('rich-trading') is None)
     choose('rich-trading');initial=state();check('Rich scenario independent account and persisted namespace',q.evaluate("scenarioId==='rich-trading'&&state.account.identity==='SPOT · QSP-DEMO-RICH'&&state.account.cash===13000&&view.page==='home'&&stored") and saved('rich-trading')==initial and saved('default')==base and saved('v4-start')==v4);shot('rich-home.png')
     q.evaluate("window.__sceneOpen=null;window.open=(url,name)=>{window.__sceneOpen={url,name};return {focus(){}}}")
@@ -74,7 +74,7 @@ def exercise(q):
     choose('default');check('Returning to original restores exact prior saved record',state()==base);choose('v4-start');check('Returning to V4 start restores exact prior saved record',state()==v4);choose('rich-trading');check('Re-enter rich restores modified order states, no regeneration',state()==progress and saved('rich-trading')==progress)
     q.evaluate("view.sym='BTC';view.page='trading';view.tab='当前订单';draw()");q.locator('[data-action="demoTools"]').click();q.locator('dialog [data-action="reset"]').click();check('Reset dialog names only rich scenario','丰富交易' in q.locator('.modalbody').inner_text() and '其他情景' in q.locator('.modalbody').inner_text());q.locator('#confirmDialogYes').click();check('Rich reset regenerates deterministic fixture only',q.evaluate("JSON.stringify({...state,rev:0})===JSON.stringify(richTradingFixture())") and saved('default')==base and saved('v4-start')==v4)
     # Narrow viewport: confirm actual ability to read detail without losing fixed close action.
-    q.set_viewport_size({'width':390,'height':700});q.locator('.scenario-entry').click();check('All three cards and fixed close control in narrow window',q.locator('.scenario-card').count()==3 and q.locator('#infoClose').is_visible());close()
+    q.set_viewport_size({'width':390,'height':700});q.locator('.scenario-entry').click();check('All four cards and fixed close control in narrow window',q.locator('.scenario-card').count()==4 and q.locator('#infoClose').is_visible());close()
     q.set_viewport_size({'width':1440,'height':900});
     check('No implicit external data requests or scripts errors',not errors and not external)
     return {'status':'PASS','count':len(checks),'checks':checks,'pageerrors':errors,'external_requests':external,'mode':'Actual Chromium content-load with storage/popup stubs','limitations':['Native independent-window navigation, reload and storage transport not asserted here','Synthetic ledger samples, not actual exchange Fill or formal fee/transaction evidence']}

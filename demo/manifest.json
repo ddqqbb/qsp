@@ -19,7 +19,8 @@
     "src/styles/run-seam.css",
     "src/styles/scenarios.css",
     "src/styles/trading.css",
-    "src/styles/portfolio.css"
+    "src/styles/portfolio.css",
+    "src/styles/backtest.css"
   ],
   "javascript": [
     "src/core/prelude.js",
@@ -46,6 +47,8 @@
     "mock/fixtures/v4-start.js",
     "mock/generators/trade-history.js",
     "mock/fixtures/rich-trading.js",
+    "mock/generators/backtest-history.js",
+    "mock/fixtures/rich-backtest.js",
     "mock/scenarios/catalog.js",
     "src/core/state.js",
     "src/modules/market/layout.js",

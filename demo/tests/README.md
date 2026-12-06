@@ -51,3 +51,22 @@ python tests/rich-regression.py
 ## 构建保护边界
 
 `manifest.json` 是唯一运行片段顺序；`src/`、`mock/` 内的 HTML/CSS/JS 文件均须登记且只登记一次（模板独立，说明文件和 tests/ 不合并）。新增运行数据以已登记 JS 夹具/生成器提供。拒绝越界路径、符号链接、重复文件、遗漏文件、错误编码/换行、额外内联脚本或样式及不符合原静态模板边界的内容。按原字节拼接，不排序或包装闭包，不引入 ES Module 或运行时加载。失败时不覆盖原 index.html；成功原子替换。生成文件应随实际源码一并验收发布，不能手改生成文件代替改源文件。
+
+## UX05 阶段专项检查（Human 已认可）
+
+依次执行各批实际浏览器回归，`--baseline` 使用相应上一轮完整候选 HTML（A/A/B/C/D/E），不提交历史 HTML 副本。
+
+```sh
+python tests/backtest-workspace-regression.py --baseline <UX05A_HTML>
+python tests/backtest-dataset-regression.py --baseline <UX05A_HTML>
+python tests/backtest-task-form-regression.py --baseline <UX05B_HTML>
+python tests/backtest-task-management-regression.py --baseline <UX05C_HTML>
+python tests/backtest-result-regression.py --baseline <UX05D_HTML>
+python tests/backtest-comparison-regression.py --baseline <UX05E_HTML>
+node tests/backtest-fixture-regression.js <UX05F_HTML>
+python tests/backtest-scenario-regression.py --report ../ux05g-scenario.json
+```
+
+UX05-G 原两个情景选择测试仅适配显式第四卡片数量；原操作断言继续执行。新测试使用实际第四夹具，不依赖给产品注入测试任务；独立待核执行者由模型测试副本验证。内容加载、隔离存储桩、窗口参数桩、模型参考断言不代替真实独立 HTTP/file:// 窗口或刷新持久化。
+
+UX05-G 认可候选通过15项构建、40项原模型/语法、16项新增夹具模型、197项通用 Chromium、317项 UX05-A～F 及46项 UX05-G 专项浏览器检查。发布仅调整演示元数据及维护文档，旧候选的身份与检查结果保留，不能将原检查冒称新版本重复执行。原真实窗口阻塞及全部正式工程待验保持。

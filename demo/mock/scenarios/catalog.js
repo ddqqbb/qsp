@@ -3,7 +3,8 @@ const DEFAULT_SCENARIO='default',DEFAULT_STORAGE_KEY='qsp-ui-demo-str05b-preview
 const DEMO_SCENARIOS=Object.freeze({
  default:Object.freeze({name:'原始演示',tag:'原始',description:'保留原账户、持仓、订单、历史及旧版配置。继续已经进行的演示。',detail:'原有 BTC / ETH / SOL · 旧配置与原固定快照不自动升级',create:fixture}),
  'v4-start':Object.freeze({name:'V4 全新周期',tag:'V4 起步',description:'独立合成账户，三个交易对均无活动周期。可使用已保存 V4 源策略，体验初始化、首次启动和应用。',detail:'15,000 USDT 初始公共现金 · 每交易对 1 份 V4 源策略 · 无旧订单责任',create:v4StartFixture}),
- 'rich-trading':Object.freeze({name:'丰富交易',tag:'丰富交易',description:'独立合成账户：BTC 大量历史订单与在途责任，ETH 较小样本，Shadow 独立虚拟成交。用于检查交易与持仓界面。',detail:'固定生成 · 多笔成交、部分成交、未知占用、历史快照 · 仅本地样本',create:richTradingFixture})
+ 'rich-trading':Object.freeze({name:'丰富交易',tag:'丰富交易',description:'独立合成账户：BTC 大量历史订单与在途责任，ETH 较小样本，Shadow 独立虚拟成交。用于检查交易与持仓界面。',detail:'固定生成 · 多笔成交、部分成交、未知占用、历史快照 · 仅本地样本',create:richTradingFixture}),
+ 'rich-backtest':Object.freeze({name:'丰富回测',tag:'丰富回测',description:'独立合成回测工作区。BTC 多策略结果、历史输入与任务；ETH / SOL 独立排队及结果。无活动实盘或模拟周期。',detail:'49 份数据集 · 17 项任务 · 固定种子 · 唯一历史槽 · 合成摘要，非真实回测',create:richBacktestFixture})
 });
 const validScenario=id=>typeof id==='string'&&Object.hasOwn(DEMO_SCENARIOS,id);
 function scenarioKey(id){need(validScenario(id),'未知演示情景');return id===DEFAULT_SCENARIO?DEFAULT_STORAGE_KEY:DEFAULT_STORAGE_KEY+'--'+id;}
