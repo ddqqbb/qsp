@@ -1,6 +1,6 @@
 # Trading｜REAL初始化与首次START跨owner编排
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
 
 > J09-1 DOCS_ONLY；父基线 [8765517a](https://github.com/ddqqbb/qsp/commit/8765517a3181b5fadc6baebd0bddbda960c8fcec)。Human已认可J08整体及NOTE、J09前置PASS_WITH_NOTES/J09-PRE-N01～08、五批路线、Portfolio周期权威/Trading编排、J09 A-01～03及六文件白名单。本稿仅CREATE/START实际完整功能；结束单向A-02为已确认边界，J09-2～5才编制实际封闭、交接、遗留、清理；不预建未来命令。全部NOT_EXECUTED，非独立审核/工程验证或P03最终验收。
 

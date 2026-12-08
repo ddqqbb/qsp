@@ -1,6 +1,6 @@
 # Account｜稳定账户、真实执行依据与本机安全
 
-> P03-MIG-5 正式迁入：本文为Account正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；已确认的J04 A-01、J09 A-01等现行规则及原安全、留存、技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为Account正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；已确认的J04 A-01、J09 A-01等现行规则及原安全、留存、技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
 
 > P03 J08-1 DOCS_ONLY；父基线 [71b78261](https://github.com/ddqqbb/qsp/commit/71b78261ab3a31db47e484b09f82ba18d59e9121)。Human已认可J07-4及整体收口、J08前置PASS_WITH_NOTES、J08-PRE-N01～08和五批路线。本批只编制AC-02～03，原AC-01保持；未独立审核、未Human验收或工程执行，不提前编制AC-04～11。B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN保持。
 

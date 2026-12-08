@@ -1,8 +1,8 @@
 # QSP V4｜待落实决议
 
-> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线，本次P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED，实际停点见[WORKFLOW](06-WORKFLOW.md#p03-mig-5)。
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
-> **HUMAN_CONFIRMED / PARTIALLY_INTEGRATED**：Human 已正式确认 V4-R01～R10，含 R10 多交易对独立运行与公共账户架构及 R01～R09 定向调整。本次 P01 共同基础定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收 `HUMAN_PASS`；原批准及验收记录保持。共同基础已验收部分及剩余责任见 [落实位置](#p01-integration)，未落实部分仍按本文件已确认条款，仅在准确变更范围内替代相冲突旧规则。全部技术待验保留；P02 已获 Human 授权完成技术设计重编及正式迁移，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，详见 [P02 编制位置](#p02-integration)。P01/P02实际验收范围按正式正文为主，不扩大至未编制owner或未验证工程责任。本文件不构成代码开发、业务数据删除或真实账户操作授权。
+> **HUMAN_CONFIRMED / PARTIALLY_INTEGRATED**：Human 已正式确认 V4-R01～R10，含 R10 多交易对独立运行与公共账户架构及 R01～R09 定向调整。本次 P01 共同基础定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收 `HUMAN_PASS`；原批准及验收记录保持。共同基础已验收部分及剩余责任见 [落实位置](#p01-integration)，未落实部分仍按本文件已确认条款，仅在准确变更范围内替代相冲突旧规则。全部技术待验保留；P02 已获 Human 授权完成技术设计重编及正式迁移，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，详见 [P02 编制位置](#p02-integration)。P01/P02原实际验收范围及P03正式设计HUMAN_PASS范围按各自固定基线正式正文为主，P03见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)；不扩大至未编制owner或未验证工程责任。本文件不构成代码开发、业务数据删除或真实账户操作授权。
 
 本文件是 V4 编制期间的临时工作文件，用于集中保存正在讨论、待确认或已经确认但尚未完整落实到正式设计正文的事项。只维护每项最新有效内容，不保存聊天记录、废弃选项、历史版本或完整审核日志。正式设计采用五份基础文档与七模块功能目录，WORKFLOW长期保留，不限制文件总数。
 
@@ -2348,23 +2348,23 @@ R10 仅在明确改变的架构、公共账户/资金、独立运行身份、周
 
 ### 3. 待落实范围
 
-五份基础已验收的定向更新范围：README 定位、状态/路线；INDEX 导航；SYSTEM 多运行、公共资源/窗口/控制/恢复；DATABASE scope/symbol/account、单活动周期、源名称、快照/数据集、公共归属、复合订单/Fill 根、E05 待办、冻结摘要、唯一性与原子集合；DEVELOPMENT 验收及开放合同。原 P01 HUMAN_PASS 作为历史批准保留；本次新架构共同基础定向更新已另获 Human 验收 HUMAN_PASS，仅覆盖共同基础，不等于 R10 全部模块规则落实或工程验收。P03 条件字段 buy_snapshot_id/request_id、原根与来源修订/已消费修订、公共资本锁序细化及真实 PostgreSQL 验证仍待落实。
+五份基础已验收的定向更新范围：README 定位、状态/路线；INDEX 导航；SYSTEM 多运行、公共资源/窗口/控制/恢复；DATABASE scope/symbol/account、单活动周期、源名称、快照/数据集、公共归属、复合订单/Fill 根、E05 待办、冻结摘要、唯一性与原子集合；DEVELOPMENT 验收及开放合同。原 P01 HUMAN_PASS 作为历史批准保留；本次新架构共同基础定向更新已另获 Human 验收 HUMAN_PASS，仅覆盖共同基础，不等于 R10 全部模块规则落实或工程验收。原P03详细设计责任（条件字段 buy_snapshot_id/request_id、原根与来源修订/已消费修订、公共资本锁序细化）已按正式设计验收范围落实至实际正式定义，见[正式落实位置](#p03-integration)；真实 PostgreSQL 验证及原全部技术待验仍开放。
 
 | 阶段 | 范围及关口 |
 | --- | --- |
 | R10 正式确认与决议承接 | HUMAN_CONFIRMED；完成决议承接，不等于 P01 新架构验收 |
 | P01 共同基础定向更新 | HUMAN_PASS；完成原五份基础定向更新、Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小收口与 Human 验收；身份/生命周期、公共资本及资源、窗口/安全、数据库骨架和验收已落实共同基础适用范围，不锁完整物理结构；原 HUMAN_PASS 历史及全部技术待验保留 |
 | P02 Market + Strategy（HUMAN_PASS） | [Market](modules/market/README.md)、[Strategy](modules/strategy/README.md) 及相应逐表数据、接口/页面、状态/算法/流程、验收和导航已经获授权重构，详见 [落实位置](#p02-integration)；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，P03/P04 经济、执行及模拟详细责任保持 |
-| P03 Portfolio + Trading + Account | 三模块联合，公共归属/本金、费用/P/T/S/H、NAV、N1/N2/N3、遗留订单及原根安全清理；J04真实阶段、条件字段/经济根及真实来源为重点 |
+| P03 Portfolio + Trading + Account | 设计阶段HUMAN_PASS（见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)）；三模块联合，公共归属/本金、费用/P/T/S/H、NAV、N1/N2/N3、遗留订单及原根安全清理；J04真实阶段、条件字段/经济根及真实来源为重点 |
 | P04 Backtest + Shadow | 两模块联合，继承唯一共同模拟模型、单历史槽及单活动模拟周期；另行研究整体历史删除，当前保持原留存 |
 | P05 全系统联合收口 | 七模块及五份共同基础的功能/接口/数据/页面/来源/验收完整覆盖，按 PENDING 部分落实规则定向移除已全覆盖并验收的决议 |
 | P06 最终设计验收 | 完整自足的正式功能目录及基础文档，经 Codex 独立审核及 Human 整体验收；无悬空临时决议或依赖 V3/聊天补正文 |
 
 每阶段独立授权与审核，实际 DEVELOPMENT/SYSTEM/DATABASE 已按获准 P01 定向编制并获 Human 验收，后续模块详细规则仍按阶段另行授权修改。未来 D01～D08 路线保持，按最终身份/经济/来源/模拟/并发要求调整内容及测试：工程基础→行情/策略→共同核心交易经济→Backtest→Shadow→真实账户/交易与遗留责任→整合→REAL 启用。D03 不建立临时模拟账本；D05 用单周期而非双资格。代码开发、真实账户读取、试单/试撤、REAL 启用、main 集成分别授权，不由本文件推定。
 
-正式设计为五份基础文档与七模块功能目录，Market/Strategy已正式迁移，其他模块按授权逐阶段编制。05-PENDING仅在有待落实事项时保留，06-WORKFLOW长期保留；不恢复独立contracts/API/FRONTEND/SIMULATION或历史变更文件。
+正式设计为五份基础文档与七模块功能目录，Market/Strategy/Account/Portfolio/Trading已正式迁移并获相应P02/P03设计阶段HUMAN_PASS，Backtest/Shadow按独立授权另行编制。05-PENDING仅在有待落实事项时保留，06-WORKFLOW长期保留；不恢复独立contracts/API/FRONTEND/SIMULATION或历史变更文件。
 
-P03原待讨论事项已由J04方案B、PF-20～38及A/T/P联合详细候选承接：取消历史转换、真实阶段/完整P/T/S及费用/原单保护、原request/买入依据条件字段及五类经济根/原责任效果。实际工程及P03正式独立审核/Human验收保持待办。P04 原待讨论：是否允许整体删除可靠结束的 Shadow 模拟周期、Backtest 任务，尚未确认，保原留存。没有为 REAL 清理自动扩展模拟删除规则。
+P03原待讨论事项已由J04方案B、PF-20～38及A/T/P联合正式详细设计承接：取消历史转换、真实阶段/完整P/T/S及费用/原单保护、原request/买入依据条件字段及五类经济根/原责任效果。P03正式独立审核及Human设计验收已完成，实际工程仍待办，全部NOT_EXECUTED。P04 原待讨论：是否允许整体删除可靠结束的 Shadow 模拟周期、Backtest 任务，尚未确认，保原留存。没有为 REAL 清理自动扩展模拟删除规则。
 
 #### 原验收覆盖映射
 
@@ -2540,9 +2540,9 @@ P02 已编制的共同数据及验收位置：[Market 数据](03-DATABASE.md#mar
 
 <a id="p03-integration"></a>
 
-### P03 正式落实及剩余责任（尚非 HUMAN_PASS）
+### P03 正式落实及剩余责任（设计阶段 HUMAN_PASS）
 
-R01～R10 保持 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；上列P01/P02为原已验收范围及历史分工，不自动将P03本次设计视作已验收。P03正式主定义见下表，未完成工程、P04、P05/P06及独立审核责任继续开放。
+R01～R10 保持 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；上列P01/P02为原已验收范围及历史分工；P03已获独立的Human正式设计验收HUMAN_PASS，固定范围见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。P03正式主定义见下表，原P03工程待验、P04、P05/P06及其后续独立审核责任继续开放。
 
 | 原决议/实际专项 | P03 实际正式落点及边界 |
 | --- | --- |
@@ -2555,13 +2555,13 @@ R01～R10 保持 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；上列P01/P02为原已
 | R10来源、安全及查询 | [A安全](modules/account/SECURITY.md#ac-02)、[A核清](modules/account/RECONCILIATION.md#ac-06)、[P查询](modules/portfolio/QUERY.md#pf-46)、[T查询](modules/trading/QUERY.md#tr-28)、[A首页](modules/account/SOURCE.md#ac-17)、[五SSE](02-SYSTEM.md#sse-contract)；所有GET/展示不隐式写或取证，真实账户/秘密/来源未证保护继续。 |
 | 共同数据与技术待验 | [唯一DATABASE](03-DATABASE.md#p03-common-data)、[联合键](03-DATABASE.md#joint-data-keys)、[原子集合](03-DATABASE.md#joint-atomic-sets)、[验收](04-DEVELOPMENT.md#p03-verification)、[WORKFLOW](06-WORKFLOW.md#p03-mig-5)；保全部52NOTE及原技术待验，不新增R11，不提前关闭E05-N04、B-02或SECRET_STORAGE_UNVERIFIED。 |
 
-以下联合检查仍按各阶段另行授权执行；表中历史阶段责任及各决议原待落实范围应结合本表读取，不把 P01 已验收的共同基础重复列为未完成项；P02实际适用范围已获Human验收HUMAN_PASS，后续联合及技术待验责任保持。
+以下联合检查仍按各阶段另行授权执行；表中历史阶段责任及各决议原待落实范围应结合本表读取，不把 P01 已验收的共同基础重复列为未完成项；P02/P03实际适用设计范围已分别获Human验收HUMAN_PASS，后续联合及技术待验责任保持。
 
 | 阶段 | 联合检查重点 |
 | --- | --- |
 | P01 共同基础定向更新 | HUMAN_PASS；已验收共同基础位置见上表。全部适用技术待验及后续详细责任保持；P02 已另行授权编制，不改 P01 历史验收。 |
 | P02 Market + Strategy | 设计阶段HUMAN_PASS，已审核范围包括 R10 工作窗口、交易对与独立需求/配置归属，R01 周期输入与状态清理边界，R02 策略删除及快照独立，R03 控制和 H，R04 组件化，R05 止损配置、计划及触发；R06 15m持久化、内存窗口、近期准备、图表及合法输入隔离；R07 普通判断不持久化、关键判断、必要状态及可靠进度、REAL/Shadow 打印边界；R08 统一策略库、同交易对名称唯一、源配置独立、删除及快照查看和复制；R09 固定止盈单参数、触发及保护语义；同步相应候选表、接口、前端和验收。 |
-| P03 Portfolio + Trading + Account | R01/R10 公共归属、资金授权、独立 NAV、冻结摘要、结束交接/E05、安全清理与旧执行封闭和来源隔离；R02/R08 源配置删除与交易/经济活动引用独立；R03 最终发送与经济事实，R05 价格反算、费用保护、GTC 及接管撤核；R06 复核正式价格、费用估值、来源控制及短门复核；R07 复核J04真实阶段及原影响、原候选与订单、经济及核清依据、实际交易事件展示；R08 复核原持仓及订单的实际快照关联与源配置独立性；R09 复核完整经济目标换算、价格保护、原单部分成交与经济更正及 R05 接管隔离；保留原 NOTE-02 数据库条件字段与经济原根责任。J04方案B已确认，原精度、实际阶段/原单保护及工程待验保持。 |
+| P03 Portfolio + Trading + Account | 设计阶段HUMAN_PASS；下列为原设计覆盖及后续工程/联合责任：R01/R10 公共归属、资金授权、独立 NAV、冻结摘要、结束交接/E05、安全清理与旧执行封闭和来源隔离；R02/R08 源配置删除与交易/经济活动引用独立；R03 最终发送与经济事实，R05 价格反算、费用保护、GTC 及接管撤核；R06 复核正式价格、费用估值、来源控制及短门复核；R07 复核J04真实阶段及原影响、原候选与订单、经济及核清依据、实际交易事件展示；R08 复核原持仓及订单的实际快照关联与源配置独立性；R09 复核完整经济目标换算、价格保护、原单部分成交与经济更正及 R05 接管隔离；保留原 NOTE-02 数据库条件字段与经济原根责任。J04方案B已确认，原精度、实际阶段/原单保护及工程待验保持。 |
 | P04 Backtest + Shadow | R10 单任务单交易对/全程序单历史槽、每交易对单活动模拟周期；除 R07 明确调整范围外，原历史留存、独立终止、数据集删除规则、模拟共同模型保持；验证源策略删除、控制及算法复用不污染其他用途；R05 复核共同模拟止损、撤核、恢复及历史隔离；R06 复核独立数据集、合法1s观察、共享行情、资源及用途隔离；R07 落实 Backtest 无打印、可信检查点、Shadow 实时打印和时序栅栏、关键历史及结果；R08 落实统一策略来源、Backtest 任务确认时固定配置、Shadow 独立快照、查看及复制；整体运行删除留 P04 另行决议；R09 复核固定止盈共同语义、固定配置及模拟执行保护。 |
 | P05～P06 | 联合核对全部适用正式正文、关系、导航和验收覆盖，逐项清除此文件已完整落实的事项；最终 V4 自足。 |
 

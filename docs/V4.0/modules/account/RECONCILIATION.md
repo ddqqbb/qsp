@@ -1,6 +1,6 @@
 # Account｜N3可靠核清、外部边界及真实归属
 
-> P03-MIG-5 正式迁入：本文为Account正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；已确认的J04 A-01、J09 A-01等现行规则及原安全、留存、技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)为准。P03独立审核及Human正式验收另行确认；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为Account正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；已确认的J04 A-01、J09 A-01等现行规则及原安全、留存、技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
 
 > P03 J08-3 DOCS_ONLY；父基线 [733075b5](https://github.com/ddqqbb/qsp/commit/733075b557300ef2a051cbfdc9838161b50bf995)。Human已认可J08-2成果/NOTE及J08-3定点前置PASS_WITH_NOTES、J08-3-PRE-N01～06、最小跨owner组织及四文件白名单。本批只编制AC-06～07及实际P/T接缝；未独立审核、未P03 Human验收、全部工程NOT_EXECUTED。B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN及原全部技术待验保持。
 

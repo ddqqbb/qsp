@@ -1,6 +1,6 @@
 # QSP V4｜开发指南与验收
 
-> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线，本次P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED，实际停点见[WORKFLOW](06-WORKFLOW.md#p03-mig-5)。
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 > 原 P01 HUMAN_PASS 历史保留；本次共同基础定向更新已获 Human 验收 `HUMAN_PASS`，Codex 独立审核 PASS_WITH_NOTES 及 N01/N02 收口记录见 [README](00-README.md#current-work)。编制阶段仅限获准的文档工作，V4 尚未完成整体验收；全部工程及真实账户验证均未执行。本文件不是代码任务授权，也不是测试通过报告。
 
@@ -483,7 +483,7 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 
 <p>&nbsp;</p>
 
-P02 统一验收入口：[Market](modules/market/README.md#verification) 22功能/103项/27原场景；[Strategy](modules/strategy/README.md#verification) 59功能/436项/42原场景。全部539项NOT_EXECUTED，原69项详细场景及V/X保留。S02 A-01、S03 A-01、IND/SIG、120条、OPT-01/02最新规则见 [PENDING](05-PENDING.md#p02-current-confirmations)；原五组Strategy Java/23方法、Market三组/14方法保留。工程联测OPT-03必要变化及可信进度同事务（含证据变化）、OPT-04等价复用与调用数、OPT-05共享调度/固定计划及资源、OPT-07单一权威及轻量实现；不得以性能改善推断安全通过。实际PG故障、真实来源/经济及SSE重读收敛仍待验。 P03定向合入保原81/539/37HTTP及8组37方法、69场景/52NOTE，J04只准确替换已确认旧转换预期及引用，J08～J10附属验收归原P/T/A不重复计。[P03联合入口](modules/account/README.md#joint-closure)：109功能2194验收、84HTTP含5SSE、12组71方法（含S附属10）；全部NOT_EXECUTED，P03独立审核及正式Human验收仍按WORKFLOW。
+P02 统一验收入口：[Market](modules/market/README.md#verification) 22功能/103项/27原场景；[Strategy](modules/strategy/README.md#verification) 59功能/436项/42原场景。全部539项NOT_EXECUTED，原69项详细场景及V/X保留。S02 A-01、S03 A-01、IND/SIG、120条、OPT-01/02最新规则见 [PENDING](05-PENDING.md#p02-current-confirmations)；原五组Strategy Java/23方法、Market三组/14方法保留。工程联测OPT-03必要变化及可信进度同事务（含证据变化）、OPT-04等价复用与调用数、OPT-05共享调度/固定计划及资源、OPT-07单一权威及轻量实现；不得以性能改善推断安全通过。实际PG故障、真实来源/经济及SSE重读收敛仍待验。 P03定向合入保原81/539/37HTTP及8组37方法、69场景/52NOTE，J04只准确替换已确认旧转换预期及引用，J08～J10附属验收归原P/T/A不重复计。[P03联合入口](modules/account/README.md#joint-closure)：109功能2194验收、84HTTP含5SSE、12组71方法（含S附属10）；全部NOT_EXECUTED，P03设计阶段HUMAN_PASS，准确设计验收范围及审核证据见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)；全部原工程验证责任仍开放。
 
 <a id="engineering-checks"></a>
 

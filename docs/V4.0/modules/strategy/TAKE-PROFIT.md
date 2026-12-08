@@ -1,6 +1,6 @@
 # Strategy / TAKE-PROFIT — 完整经济止盈
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-mig-5)记录，P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED。
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
 
 > P02 正式迁移稿（S05 收口） · ST-38～41 全部完成；静态编制自检 PASS_WITH_NOTES，已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S05-1 父基线 ca1d46c48ca9751bb870f847b905325aa22fc719；S05-2 父基线 c82b0739a446557cb08b34ccf320a23a3546d3b6；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简CHART标准，继承 [CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)。Human 已认可S04收口、自检及远端同步，并认可S05前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组编制安排。Human已认可S05-1编制、自检及远端同步。本批无新增A/B决议；未开发。
 

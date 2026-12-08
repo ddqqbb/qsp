@@ -1,6 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线，本次P03独立审核及Human正式设计验收另行确认。全部工程NOT_EXECUTED，实际停点见[WORKFLOW](06-WORKFLOW.md#p03-mig-5)。
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 > P01 原验收与共同基础定向更新均保持 HUMAN_PASS（见 [README](00-README.md#current-work)）。P02 已按获准技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；R01～R10、全部技术待验及 P03/P04 责任保持。未进入代码开发。
 
@@ -23,13 +23,13 @@
 
 ## Market｜公开行情与价格证据
 
-[模块README及功能/接口目录](modules/market/README.md#functions) · [共同合同](modules/market/README.md#contracts) · [数据](03-DATABASE.md#market-data) · [验收](modules/market/README.md#verification)。22功能/9HTTP含SSE/103项验收，P02原基线设计阶段HUMAN_PASS；本次P03价格专项变化待独立审核及Human正式设计验收，工程验收NOT_EXECUTED。
+[模块README及功能/接口目录](modules/market/README.md#functions) · [共同合同](modules/market/README.md#contracts) · [数据](03-DATABASE.md#market-data) · [验收](modules/market/README.md#verification)。22功能/9HTTP含SSE/103项验收，P02原基线设计阶段HUMAN_PASS；P03价格专项变化已纳入HUMAN_PASS固定设计验收范围（见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)），工程验收NOT_EXECUTED。
 
 <a id="strategy-functions"></a>
 
 ## Strategy｜策略、正式判断与控制
 
-[模块README及功能/接口目录](modules/strategy/README.md#functions) · [公开Java](modules/strategy/README.md#java-api) · [共同合同](modules/strategy/README.md#contracts) · [数据](03-DATABASE.md#strategy-data) · [验收](modules/strategy/README.md#verification)。59功能/28HTTP含SSE/436项验收，P02原基线设计阶段HUMAN_PASS；本次P03专项变化待独立审核及Human正式设计验收，工程验收NOT_EXECUTED。 原P02五组23方法独立，P03附属[StrategyRealLifecycleApi](modules/strategy/CONTROL.md#real-runtime-participation)一组10方法另计；原专项合入不重计ST功能/验收。
+[模块README及功能/接口目录](modules/strategy/README.md#functions) · [公开Java](modules/strategy/README.md#java-api) · [共同合同](modules/strategy/README.md#contracts) · [数据](03-DATABASE.md#strategy-data) · [验收](modules/strategy/README.md#verification)。59功能/28HTTP含SSE/436项验收，P02原基线设计阶段HUMAN_PASS；P03专项变化已纳入HUMAN_PASS固定设计验收范围（见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)），工程验收NOT_EXECUTED。 原P02五组23方法独立，P03附属[StrategyRealLifecycleApi](modules/strategy/CONTROL.md#real-runtime-participation)一组10方法另计；原专项合入不重计ST功能/验收。
 
 <a id="system-navigation"></a>
 
@@ -49,9 +49,9 @@
 
 <a id="planned-modules"></a>
 
-## P03 已编制模块与 P04 后续模块
+## P03 已验收设计模块与 P04 后续模块
 
-P03正式主定义入口（MIG-5已完成正式正文合入；设计审核及Human验收独立以WORKFLOW为准，工程NOT_EXECUTED）：
+P03正式主定义入口（MIG-5正式正文合入及其后定向修订已获Human正式设计验收HUMAN_PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)；工程NOT_EXECUTED）：
 
 | 模块 | 功能、原验收与导航 |
 | --- | --- |

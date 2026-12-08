@@ -1,6 +1,6 @@
 # QSP V4｜数据库设计
 
-> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式迁移已按获准技术设计标准对齐 Market、Strategy 逐表候选设计，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03-MIG-5 已将 Account、Portfolio、Trading 逐表详细设计与联合键、关系及实际事务合入本唯一 DATABASE，原P01/P02历史验收不扩大至本次变化；P03独立审核及Human正式设计验收另行确认。P04 Backtest/Shadow仅原骨架及共同执行接缝保留。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
+> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式迁移已按获准技术设计标准对齐 Market、Strategy 逐表候选设计，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03-MIG-5 已将 Account、Portfolio、Trading 逐表详细设计与联合键、关系及实际事务合入本唯一 DATABASE，原P01/P02历史验收不扩大至本次变化；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。下文原MIG-2/MIG-3等候选收口、当批待认可或尚非HUMAN_PASS表述为历史记录，不是当前设计验收状态；原全部数据设计、表/字段、约束、关系和事务合同不变。P04 Backtest/Shadow仅原骨架及共同执行接缝保留。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
 
 [返回总目录](01-INDEX.md)
 
