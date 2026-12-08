@@ -1,6 +1,6 @@
 # Shadow / CYCLE — 单活动模拟周期、初始化与首次启动
 
-> P04-3 DOCS_ONLY 完整候选，未正式迁移/独立审核/Human验收；全部工程 NOT_EXECUTED。固定父基线 6d725b482b9c2976f965de9910a48bde0bca3f32，P03正式验收基线1a2cf311451255a9389472aedd1f15f31aded33e保持。授权见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)；原Backtest四份候选完整保持；[EXECUTION](EXECUTION.md#functions)主定义实时/恢复/结束及实际跨owner候选，[RESULT](RESULT.md#functions)定义结果和实际页面接线。
+> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 Shadow 是薄周期owner：唯一拥有模拟周期、每symbol活动资格、生命周期原操作和终态组织；S拥有策略、应用、控制及正式轮，T唯一拥有模拟订单事实，P唯一拥有虚拟经济，M拥有合法行情。依赖方向按[R10](../../05-PENDING.md#f04)、[SYSTEM](../../02-SYSTEM.md#coordination)。不反向查Shadow私表；Shadow不依赖Backtest模块，也不重建其引擎。共用实际 M/S/T/P 能力和纯计算，隔离每个scope的状态、资金、订单、控制、授权、恢复、打印。全路径真实私有读、凭据/真实账户、真实发撤、Claim/Permit/发送H、REAL_WRITE_INTERLOCK调用为0；无需活动REAL、Key或历史槽。统一术语“模拟周期/初始化/待启动/首次启动/进行中/结束/历史周期”，不恢复旧场次双资格、STOP/ONLY_NEW、全局控制或提前创建下一周期。V3原批准[SHADOW](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md)、[VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)全部未替代责任保持；R03/R06/R07/R08/R10及既定J04/J09优先。
 
@@ -61,7 +61,7 @@ HTTP前缀 /api/shadow/{symbol}，以下相对此前缀。原 P/S/T 命令直接
 
 **POST /cycle-rules/prepare → RuleWorkView；GET /cycle-rules/works/{workId}?demandId=... → RuleWorkView**
 
-直接复用已认可Backtest [BT-10的Market实际候选](../backtest/TASK.md#market-rules-candidate)（原TASK Blob 85fb1576962fa3fe1beae3a2c21cc6a361a9ca29）。不增加Market规则方法/模型、独立下载服务或依赖Backtest；Shadow controller只组织同一MarketInputApi.prepareSimulationRules/readSimulationRules及原release。调用主体为准确Shadow初始化配置动作（未有run不造scope），symbol/consumerSymbol准确，原requestId、sourcePolicyRevision、必要原work/expectedRevision及服务端有限共享预算；浏览器不提供源URL、实际费率、任意规则或真实账户。已存在可证规则直接读取/选择；未准备由本人明确动作prepare。GET仅原工作及真实候选结果，未证不隐式发请求、续预算或换原键；实际工作按原MK-11/12有界终结/取消/释放，不建独立规则表。
+直接复用[Market实际公开规则](../market/SOURCE.md#simulation-rules)。不增加Market规则方法/模型、独立下载服务或依赖Backtest；Shadow controller只组织同一MarketInputApi.prepareSimulationRules/readSimulationRules及原release。调用主体为准确Shadow初始化配置动作（未有run不造scope），symbol/consumerSymbol准确，原requestId、sourcePolicyRevision、必要原work/expectedRevision及服务端有限共享预算；浏览器不提供源URL、实际费率、任意规则或真实账户。已存在可证规则直接读取/选择；未准备由本人明确动作prepare。GET仅原工作及真实候选结果，未证不隐式发请求、续预算或换原键；实际工作按原MK-11/12有界终结/取消/释放，不建独立规则表。
 
 RuleWorkView及SimulationRuleBasis完整沿BT-10：实际公开Spot能力、LIMIT IOC/GTC、tick/step、数量/价格/名义金额及适用filter、基础资产与USDT费用单位及来源映射、原响应可读证据、真实核验时点、规则/适配/政策身份及适用性。明确“固定模拟假设”；费用单位非LOT step或tick，买/卖假设费率本人另填；动态规则必要合法参考无法证实则实际依赖受限，不忽略过滤或借私有myFilters/commission。确认前重大实际规则变化重预览，初始化后原模型/费率/规则不变，实际能力/来源不再可信则限制依赖动作而非替换固定条件。窗口只显示本交易对实际准备结果；不因关页停止已可靠周期或别的消费者。
 
@@ -100,7 +100,7 @@ RuleWorkView及SimulationRuleBasis完整沿BT-10：实际公开Spot能力、LIMI
 
 1. 先核同原operation可靠结果/实际未决，门外准备实际原确认及固定条件、真实源/规则/时钟/资源依据。服务端按原可靠登记建立不可复用runId、原initKey=准确run初始化身份；无可靠结果不得先启动M运行工作/任何交易。
 2. 按[Shadow实际全序](EXECUTION.md#shadow-order)同一短RC事务：原CREATE排他→Shadow symbol稳定活动头（空键实际唯一/排他；合法无行可在稳定键保护内一次建立）→拟run的实际P早序scope保护→S早序runtime/control→P资本及必要末端→S源/固定内容。等待旧事务后新RC核原完整结果、真实symbol唯一空资格及expectedQualificationRevision、原必要来源/规则与真实确认、拟scope无旧初始化/责任，实际时钟可信。任何原已有活动/未核保护/确认变化拒新CREATE；不能跨用户等待或网络/分页/大计算持门。活动头保空修订，旧预览不能在另周期结束后复活。
-3. 在同一事务通过P/S实际候选（EXECUTION）建立P初始虚拟经济与原INITIAL_BASELINE、独立资产/分类、首锚及初始配置；S以ST-17在原源锁内核准确已保存源修订/实际内容与预览一致，创建唯一初始应用快照、原runtime/计划anchor（原CREATE真实业务时点）/空可信状态及默认方向true/true，生命周期待START，主控制内部PAUSED且显示待启动。P新run原本金X、实际USDT=X、base=0、无公共资金/源认领，实际有证空仓/订单/预占/容量、E0=U=X、v=H_nav=1、DD=0；无Fill/fee、收益/流、H、旧机会或候选。S不复制旧运行状态，P不存策略正文。Shadow保存实际owner/head、cycle=PENDING_START、固定完整模型及初始P/S引用、原操作与回执；所有必要效果同一可靠COMMIT，P/S内部回执未外层成立前不授读写资格。来源改删竞争按ST-17，源固定成功后原源删改不改变快照。
+3. 在同一事务通过[P](../portfolio/LIFECYCLE.md#portfolio-shadow-lifecycle)/[S](../strategy/CONTROL.md#strategy-shadow-lifecycle)实际接口建立P初始虚拟经济与原INITIAL_BASELINE、独立资产/分类、首锚及初始配置；S以ST-17在原源锁内核准确已保存源修订/实际内容与预览一致，创建唯一初始应用快照、原runtime/计划anchor（原CREATE真实业务时点）/空可信状态及默认方向true/true，生命周期待START，主控制内部PAUSED且显示待启动。P新run原本金X、实际USDT=X、base=0、无公共资金/源认领，实际有证空仓/订单/预占/容量、E0=U=X、v=H_nav=1、DD=0；无Fill/fee、收益/流、H、旧机会或候选。S不复制旧运行状态，P不存策略正文。Shadow保存实际owner/head、cycle=PENDING_START、固定完整模型及初始P/S引用、原操作与回执；所有必要效果同一可靠COMMIT，P/S内部回执未外层成立前不授读写资格。来源改删竞争按ST-17，源固定成功后原源删改不改变快照。
 4. 提交未知保原键及实际可能资格，按原排他、旧事务结束、新RC核真实Shadow头、P初始根/资本、S快照/runtime及原回执完整原子集合；不凭余额/单行/超时断未成、不重复注入本金或建另一周期。真实无效果且迟到旧执行者实际封闭、原预览仍适用方可同键合法续；否则重看真实条件，本人明确新意图才新键。
 5. 可靠成立后原后台按R06/MK-10/11明确登记此scope必要公开输入需求（SH-08），在实际有证需要时准备，无真实源/订单；初始待START仅合法准备/管理/展示，禁止正式轮、自动/人工发撤及运行中资金设置。通知丢失从原可靠周期有界扫描/复用原需求身份，关页不停后台；未知旧路径不能靠新通知复活。初始化真实缺证或失败保原效果知识，不自动释放有证原资格。
 
@@ -150,7 +150,7 @@ RuleWorkView及SimulationRuleBasis完整沿BT-10：实际公开Spot能力、LIMI
 <a id="sh-07"></a>
 ## SH-07 查询原周期操作结果
 
-**GET /cycle-operations/{operationId} → OperationView**。kind=CREATE / START / END_NORMAL / END_ABNORMAL 必填；除CREATE真实run尚未知外runId必填，已知则核准确原目标/symbol。正常结束可靠意图PENDING不等终态APPLIED；若原正常T1实际未能正常终结而后经独立T2可靠异常结束，T1保原已成意图/实际未完成正常终态及关联T2的终止知识，不再冒称正常处理中或正常APPLIED，不改写原真实历史；异常结束操作可靠完成与经济INCOMPLETE分开；原已成回执优先于后来控制/源/资格变化，另可附独立当前ShadowCurrentView或原历史引用，不覆盖原回执。本人S/P/T独立操作按原ST-24/PF-49/TR-32查询，不转入Shadow域或扫描他owner私表。
+**GET /cycle-operations/{operationId} → OperationView**。kind=CREATE / START / END_NORMAL / END_ABNORMAL / DELETE_CYCLE 必填；除CREATE真实run尚未知外runId必填，已知则核准确原目标/symbol。DELETE_CYCLE必有原runId，可靠原CREATE/START/END及删除回执不因正文删除而失效，附当前视图如实表达DELETING/DELETED。正常结束可靠意图PENDING不等终态APPLIED；若原正常T1实际未能正常终结而后经独立T2可靠异常结束，T1保原已成意图/实际未完成正常终态及关联T2的终止知识，不再冒称正常处理中或正常APPLIED，不改写原真实历史；异常结束操作可靠完成与经济INCOMPLETE分开；原已成回执优先于后来控制/源/资格变化，另可附独立当前ShadowCurrentView或原历史引用，不覆盖原回执。本人S/P/T独立操作按原ST-24/PF-49/TR-32查询，不转入Shadow域或扫描他owner私表。
 
 普通GET只读取已存原结果/实际可知范围，不取得写排他或触发核查、重送、START/结束、下载、清资格、经济或打印；原后台合法未完工作独立推进。实际写未知按共同原操作排他、等待旧事务、新RC查原完整原子效果及所有实际旧写/发布路径封闭；查无仅实际读取知识，不单独证明未成。UI保存准确原operationId、kind、目标及本人规范内容，有限原结果观察与普通刷新/SSE分开，预算耗尽保原键，重配/重挂不重开；本人显式查原结果只读。原同键同内容复用，异内容冲突，不换键掩盖未知；异常T2必须独立明确授权并关联已核原T1（SH-12）。
 
@@ -163,17 +163,10 @@ RuleWorkView及SimulationRuleBasis完整沿BT-10：实际公开Spot能力、LIMI
 ---
 
 <a id="cycle-data"></a>
-## 逻辑数据及原子集合候选
+## 数据与原子集合
 
-原唯一[DATABASE Shadow骨架](../../03-DATABASE.md#shadow-data)为正式主定义，后续P04-4统一逐表详细设计。本批不预设最终物理表数。
+唯一[DATABASE](../../03-DATABASE.md#shadow-data)定义[active_head](../../03-DATABASE.md#table-shadow-active-head)、[cycle](../../03-DATABASE.md#table-shadow-cycle)、[operation](../../03-DATABASE.md#table-shadow-operation)及[真实原子集合](../../03-DATABASE.md#p04-atomic-sets)。
 
-| 候选对象 | 实际键/字段与关系 |
-| --- | --- |
-| shadow_active_head | symbol PK；owner_run_id条件、qualification_revision、原领取/释放依据及实际未决保护；空亦保稳定修订。真实同symbol排他/唯一未结束约束，不能以部分索引独立代全部原未知责任。 |
-| shadow_cycle | run_id PK、symbol不可变、create_operation_id UQ、固定初始参数/完整model_basis及真实来源、init refs、initial_snapshot_id、anchor/interval/schedule_ref、first_start_at及start operation、lifecycle/revision、原epoch关联、结束意图/真实截止/终态及原结果引用；唯一活动由原头及实际可靠集合保证，不重复另建START资格。 |
-| 原Shadow操作结果 | operationId原域唯一、kind/symbol/runId条件、规范内容/确认、实际预期及结果、原分量/未完/封闭依据。复用本owner操作回执模式，非全程序操作平台。 |
-| 既有P/S/T实际头 | P资本实际虚拟资产及窄生命周期投影、S运行/控制/固定计划/实时栅栏、T原请求/观察及封闭；实际候选定义见EXECUTION。只存真实所需保护和原引用，不复制生命周期决策或策略/资金。 |
+原CREATE可靠集合：活动头+cycle+P/S初始化及原回执；原START：同一资格核、cycle实际START、P窄资格/S真实控制与计划栅栏及回执；END由EXECUTION负责准确关闭及最终释放。规则工作/预览/显示临时资源不建永久表。P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。
 
-原CREATE可靠集合：活动头+cycle+P/S初始化及原回执；原START：同一资格核、cycle实际START、P窄资格/S真实控制与计划栅栏及回执；END由EXECUTION负责准确关闭及最终释放。规则工作/预览/显示临时资源不建永久表。候选索引按symbol+实际活动头、cycle(symbol,created_at,run_id)、operationId及实际未完原责任，实际DB锁/唯一空键/物理索引与事务传播留详细迁移和工程验证。不得级联删除旧周期/源/快照/经济或其它用途；P04-A01未确认，整体历史留存保持。
-
-原SH-A01～13、A06-F01、A09-R01及SH-E01=B按R10单资格及R03/R07/R08现行替代准确承接；F04-N01/02/04/05/06、V-09/11/12/15/16/17/18/19及原全套验收待验不关闭。实际公开规则及费用单位、跨owner同库RC、真实时钟/锁/未知/安全和资源未工程验证。P04-4及后续不自动授权。
+原SH-A01～13、A06-F01、A09-R01及SH-E01=B按R10单资格及R03/R07/R08现行替代准确承接；F04-N01/02/04/05/06、V-09/11/12/15/16/17/18/19及原全套验收待验不关闭。实际公开规则及费用单位、跨owner同库RC、真实时钟/锁/未知/安全和资源未工程验证。后续独立审核与工程不自动授权。

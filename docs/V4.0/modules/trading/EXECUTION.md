@@ -1,6 +1,6 @@
 # Trading｜原请求、接纳及真实执行
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P03 J07-1 DOCS_ONLY；父基线 [5bb5d3ac](https://github.com/ddqqbb/qsp/commit/5bb5d3acf67f217c5960c43d35df09c91c55f32b)。Human已认可J01～J06整体、J06各批NOTE、J07前置PASS_WITH_NOTES、J07-PRE-N01～08及四批路线；本批仅TR-13 R05止损接管实际执行。保J08真实来源获取公开接缝及全部技术待验。非正式迁移、独立审核、工程通过或真实交易授权。
 
@@ -553,7 +553,7 @@ COMMIT/实际交接未知按[SYSTEM](../../02-SYSTEM.md#operation-recovery)原�
 
 ### 共同HTTP、身份与确认
 
-四个候选HTTP均属原已确认的本人操作，不新增通用交易命令、人工买入、批量/任意外部取消、配置或预览服务。沿[SYSTEM HTTP](../../02-SYSTEM.md#http-contract)及[安全](../../02-SYSTEM.md#security)；统一前缀 /api/trading/runs/{purpose}/{businessRunId}（下表简称 run）。symbol必填并核原实际归属，准确share或orderRef使用无损不透明原身份，不以页面/数组索引/裸运行ID或前端订单状态作依据。REAL核实际稳定账户/环境；SHADOW仅其已START未结束的合法自身模拟对象；BACKTEST固定任务不接受本人运行中卖出/撤单命令（共同自动及模拟内部合法取消语义另见J07/P04）。待启动、结束中/已结束、灾后禁写、未知实际对象及客观限制各按自身原条件；暂停、关方向、人工logicalBuy锁或自动恢复门并不单独授予或拒绝独立本人许可，不自动解除该门或锁。模拟终止原合法内部收尾不经本人操作HTTP，不提前展开P04。
+四个候选HTTP均属原已确认的本人操作，不新增通用交易命令、人工买入、批量/任意外部取消、配置或预览服务。沿[SYSTEM HTTP](../../02-SYSTEM.md#http-contract)及[安全](../../02-SYSTEM.md#security)；统一前缀 /api/trading/runs/{purpose}/{businessRunId}（下表简称 run）。symbol必填并核原实际归属，准确share或orderRef使用无损不透明原身份，不以页面/数组索引/裸运行ID或前端订单状态作依据。REAL核实际稳定账户/环境；SHADOW仅其已START未结束的合法自身模拟对象；BACKTEST固定任务不接受本人运行中卖出/撤单命令（共同自动及模拟内部合法取消语义另见J07/P04）。待启动、结束中/已结束、灾后禁写、未知实际对象及客观限制各按自身原条件；暂停、关方向、人工logicalBuy锁或自动恢复门并不单独授予或拒绝独立本人许可，不自动解除该门或锁。模拟终止原合法内部收尾不经本人操作HTTP，详见[TR-17实际两用途](SIMULATION.md#trading-shadow-execution)。
 
 | 入口 | 输入 → 结果 |
 | --- | --- |
@@ -575,6 +575,8 @@ COMMIT/实际交接未知按[SYSTEM](../../02-SYSTEM.md#operation-recovery)原�
 <a id="tr-10"></a>
 
 ## TR-10 人工LIMIT GTC卖出、低价提醒及原责任竞争
+
+**P04正式用途补充：** SH仅真实STARTED及本人准确人工许可、P早序scope guard、S实际门、T/P真实原资源内最终核；新自动恢复门不单独授/拒合法人工。BT无本人卖出。已结束或删除封闭旧scope拒新写，原本人可靠回执可读。见[实时执行](SIMULATION.md#trading-shadow-execution)。
 
 内部prepareManualExit / confirmManualExit / recheckFixedManualExit，HTTP见[共用合同](#manual-operation)。本人真实选择可独立归属的经济已核份额、部分或全部合法可卖数量及准确限价；允许亏损，免T/F/H/−L自动目标、不要求新Strategy Candidate。原买入logicalBuy/share及实际经济事实不改变。只按原有证管理及合法分配范围操作：原单share直接关联为通常入口；原已有多share合法责任且实际选择、归属、固定分配全集有证才可沿PF-22表达，不据此新增跨share打包卖出、FIFO/挑低成本、按比例自动分配、拆合仓或批量命令。未证合法分配不接纳。
 
@@ -663,6 +665,8 @@ SHADOW按原人工许可使用自身合法此前已知适用完成1s参考及固
 <a id="tr-11"></a>
 
 ## TR-11 准确单张取消、PF-32原保护失效及共用N1
+
+**P04正式用途补充：** SH单张本人取消按实际早序/同一原操作及实际订单真实责任；正常END原内部全未结收尾仅真实原结束授权，经原closeExecutionForEnd，不开日常批撤。BT截止GTC/跨截止IOC不虚构取消。
 
 本人previewManualCancel / confirmManualCancel，后端共用registerOriginalCancel / prepareOriginalSafetyCancel / recheckOriginalCancel（Trading内部）。本人HTTP沿[共用合同](#manual-operation)，安全撤核与R05实际授权从后端原合法责任进入，不向前端公开选择任意取消授权类别的命令。不增加批撤、cancelReplace、自动重挂、第二取消执行器或独立状态机。
 
@@ -764,6 +768,8 @@ SHADOW按原人工许可使用自身合法此前已知适用完成1s参考及固
 <a id="tr-12"></a>
 
 ## TR-12 原责任可靠关闭、确定未用释放及有界核查
+
+**P04正式用途补充：** 模拟原确定未用、取消/观察与真实旧责任按[BT](SIMULATION.md#trading-backtest-execution)、[SH](SIMULATION.md#trading-shadow-execution)实际门内当前性及原效果核查；不能因原终态或删除清除未清经济/占用，已成原事实独立。
 
 **recoverOriginalOutcome / prepareResponsibilityClosure / closeOriginalResponsibility**（Trading内部职责，非独立释放/补发/核对HTTP或新公开Java接口）。承接[原T-ACCEPT](#acceptance-transaction)、[N1](#n1-boundary)、[T-RECEIPT](#t-receipt)、[原取消](#cancel-transaction)、[PF-02/03](../portfolio/ECONOMICS.md#pf-02)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[PF-13](../portfolio/POSITION.md#pf-13)、[SYSTEM原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)及[固定批准V3账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)。本功能只组织准确原责任、原实际闭包/回执及原owner调用，复用原事实归并、经济目标差额及内部容量算法；不新增结算表、关闭状态机、独立释放事务、第二占用或恢复队列。
 
@@ -950,6 +956,8 @@ J06-1～5共9功能（TR-05～12八项及PF-38一项）、210项候选验收（3
 <a id="tr-13"></a>
 
 ## TR-13 R05止损接管实际执行
+
+**P04正式用途补充：** 模拟止损接管复用原真实同一份额/旧责任和原门；实际历史/实时资格及真实时钟核查，不重用已失效候选/触发；接管核清后仅新合法正式轮再判，删除不执行接管。
 
 **prepareTakeover / executeOriginalTakeover / recheckRegisteredTakeover**（Trading内部职责，沿原可靠STOP_LOSS Candidate及原请求/取消/事实入口；不是新交易类型、独立取消Candidate、后台接管任务或公开接口）。主定义承接[ST-42～45](../strategy/STOP-LOSS.md#st-42)、[ST-45条件性替换](../strategy/STOP-LOSS.md#takeover-feasibility)、[H02](../strategy/STOP-LOSS.md#st-44)、[ST-50原策略复核](../strategy/EVALUATION.md#candidate-execution-boundary)、[R05](../../05-PENDING.md#r05)、[J04已确认方案B](../strategy/TAKE-PROFIT.md#st-41)、[PF-31](../portfolio/ECONOMICS.md#pf-31)、[PF-32已确认方案A](../portfolio/ECONOMICS.md#pf-32)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[PF-33～37](../portfolio/DECISION-INPUT.md#functions)、[TR-05～12](#functions)。只接管准确同一share的原QSP FIXED/TRAILING自动止盈责任；真实、模拟同原业务语义而各自原执行边界。先核替换可行，再依法封闭未交接原请求或取消准确有效原单，可靠核清原责任，后续新合法正式轮才可判断新止损。无第二占用、第二取消出口、自动换单或同一跨网络ACID事务。
 

@@ -1,6 +1,6 @@
 # Market｜功能与接口目录
 
-> P02 正式迁移稿（M04 模块收口） · Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，未开发/未执行工程验收。依据 R01～R10 中实际适用条款、已验收 P01、[RW01 素材][old] 及固定批准 V3。收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。Human正式验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，三项P2收口、最终定点复核PASS及专项审查见 [WORKFLOW](../../06-WORKFLOW.md#p02-preacceptance-notes)；不替代原P01验收记录。
+> P02 正式迁移稿（M04 模块收口） · Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，未开发/未执行工程验收。依据 R01～R10 中实际适用条款、已验收 P01、[RW01 素材][old] 及固定批准 V3。收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。Human正式验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，三项P2收口、最终定点复核PASS及专项审查见 [WORKFLOW](../../06-WORKFLOW.md#p02-preacceptance-notes)；不替代原P01验收记录。 P04适用接口及联合增补已正式合入，P04待独立审核及Human验收；原P02/P03批准基线保持。
 
 Market 是七模块唯一公开行情/价格证据 owner，无其他业务模块依赖。按真实交易对、实际需求及来源能力供给行情；不读业务私表、不取私有账户或凭据、不计算正式指标/订单/资金/NAV，不建立额外运行授权。一个模块共享兼容公开来源、不可变内容及有界资源；各运行独立计算、经济、订单和恢复状态。公共 BNB 仅实际估值/费用证据。无全市场监控、独立历史研究页或另存 Backtest 数据集入口。
 
@@ -45,7 +45,7 @@ REST 前缀：`/api/market/{symbol}`。前九项为 HTTP/SSE，其余为 Java/�
 | 准备、进度、取消、重试与释放 | [PrepareRequest / PrepareView](SOURCE.md#work-contract) · [原工作边界](SOURCE.md#retry-cancel) |
 | 来源适配、共享限额、主动控制 | [SOURCE](SOURCE.md#mk-12) · [控制/恢复](SOURCE.md#source-restrictions) · [控制回执](SOURCE.md#mk-09) |
 | CandleValue、零成交、聚合 | [INPUT](INPUT.md#candle-value) · [质量](INPUT.md#zero-trade) · [聚合](INPUT.md#aggregate) |
-| Java 公开输入与固定证据 | [MarketInputApi / LiveCutoff](INPUT.md#input-api)（8方法） · [MarketDatasetInputApi](INPUT.md#mk-17)（3方法） |
+| Java 公开输入与固定证据 | [MarketInputApi / LiveCutoff](INPUT.md#input-api)（11方法，含模拟规则准备/原结果及Shadow诊断头） · [MarketDatasetInputApi](INPUT.md#mk-17)（3方法） |
 | 价格用途、时间政策、固定头及最终复核 | [MarketPriceApi](PRICE.md#price-api)（3方法） · [时效](PRICE.md#time-proof) · [共同门](PRICE.md#price-interlock) |
 | 展示价格/当前来源状态 | [PriceDisplay](SOURCE.md#price-display) · [SourceView](SOURCE.md#source-view)；不替代正式价格证据 |
 
@@ -105,3 +105,10 @@ D 类继续开放：[R06][r06] 全部技术待验、F02-N01～N05、F05-N04/N07/
 [v-chart]: ../../04-DEVELOPMENT.md#verify-market-chart
 [r06]: ../../05-PENDING.md#r06
 [notes]: ../../05-PENDING.md#r10-verification
+
+<a id="p04-integration"></a>
+## P04 实际增补（全部NOT_EXECUTED）
+
+原22个MK功能、103项原验收、9HTTP含SSE及三组14方法保持原合同；新增原MarketInputApi三个方法（prepareSimulationRules、readSimulationRules、readLivePublicationHead），三组17方法，无新增MK功能/HTTP/SSE。
+
+[MK-12规则准备及2项增补](SOURCE.md#simulation-rules)；[MK-16 Shadow真实F输入及3项增补](INPUT.md#shadow-live-fixation)。5项跨owner验收单列，不重复计原103；[真实发布保护](PRICE.md#shadow-publication-interlock)及P04联合验收保持。

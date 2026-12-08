@@ -1,6 +1,6 @@
 # Trading｜原执行事实与身份
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P03 J01-1～3 临时功能稿；DOCS_ONLY，未独立审核、未P03正式Human验收，工程NOT_EXECUTED。TR-01～04定义原事实身份、修订、可靠归并及经济待交/ACK；不据此启用真实出口。
 
@@ -152,6 +152,8 @@ sourceRevision属于准确来源，factRevision属于Trading原事实，二者�
 
 ## TR-03 统一事实归并及经济待交
 
+**P04正式用途补充：** 模拟原归并在实际原BT gate或SH P早序/S门及原T资源内核真实已成观察、scope/原根/费用/实际完整影响；原T-MERGE与P pending同事务，不读真实Account、不造T-PAGE或真实根。真实旧路径封闭及原未解按原实际owner合同，不能以旧epoch拒真实合法既成责任。
+
 ### 1. 调用与公开交接
 
 唯一内部入口 mergeExecutionFacts；接受原发撤响应、合法私有流、Account已存观察及模拟原合法观察，复用TR-01/02。Account不调用Trading；Trading工作通过[AC-01](../account/SOURCE.md#ac-01)读取自身目标。模拟不读Account，不取REAL门或真实凭据。无Fill外部流不经Trading。无新增HTTP/SSE；原请求核查等功能后续独立编制。
@@ -200,6 +202,8 @@ T-MERGE提交未知保原输入、原待交、可能责任及受影响范围；�
 <a id="tr-04"></a>
 
 ## TR-04 经济待交、应用回执及ACK恢复
+
+**P04正式用途补充：** 模拟实际原交付与P原差额、receipt及ACK分别核原键/范围；原实际S/P/T门及原可证收尾允许已成事实必要接续，永久封闭/删除后不产生新经济或ACK副作用。实际未清责任阻整体删除；原必要回执及真实证据保，已合法删内部历史不可取不证明未成。详见[共同模拟](SIMULATION.md#tr-17)及[删除参与](SIMULATION.md#trading-simulation-delete)。
 
 ### 1. 内部调用
 

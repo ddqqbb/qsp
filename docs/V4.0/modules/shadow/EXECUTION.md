@@ -1,6 +1,6 @@
 # Shadow / EXECUTION — 实时编排、原控制接线、恢复及结束
 
-> P04-3 DOCS_ONLY 候选；父基线6d725b482b9c2976f965de9910a48bde0bca3f32，全部工程NOT_EXECUTED。[CYCLE](CYCLE.md#cycle-contract) / [RESULT](RESULT.md#functions) / [WORKFLOW](../../06-WORKFLOW.md#checkpoint)。P01/P02/P03原HUMAN_PASS及Backtest四份候选保持。以下正式接缝仅完整待合入候选，未实施；不恢复V3双资格、STOP、全量普通判断留存或跨币种管理。
+> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 <a id="functions"></a>
 ## 功能目录
@@ -71,7 +71,7 @@ TR-14～17为唯一模拟模型：[合法观察](../../modules/trading/SIMULATIO
 
 轻量实现以S原运行头和一次实际F短事务保护，不另建时序服务或永久PREPARED账。实际需要在F之前为原可能固定窗口保一个可恢复的原引用（可复用同一runtime未完字段；不是每轮历史记录/正式成功效果）；已可靠原控制/处理证据充分覆盖的情形可等价复用，不重复保存。必须覆盖“F已实际捕获、可靠栅栏未写或COMMIT未知”窗口：
 
-1. 在实际正常准入前门外按S/T/P真实必要集合和M诊断发布头（下方M候选）准备原合法旧目标及全部真实前序。按原T observeTarget/reconcileOriginal及PF原根应用/必要ACK先处理，T自己确定实际旧单全集，调用者不挑单；合法旧目标及其可靠结果有证，必要经济已应用且准确未完运输可核。冻结普通观察输入不是正式F，标实际用途；M取不到真实值则原未知/缺口，不能造普通零成。正式前序未齐不报成功。
+1. 在实际正常准入前门外按S/T/P真实必要集合和M诊断发布头（[Market实际发布头](../market/INPUT.md#shadow-live-fixation)）准备原合法旧目标及全部真实前序。按原T observeTarget/reconcileOriginal及PF原根应用/必要ACK先处理，T自己确定实际旧单全集，调用者不挑单；合法旧目标及其可靠结果有证，必要经济已应用且准确未完运输可核。冻结普通观察输入不是正式F，标实际用途；M取不到真实值则原未知/缺口，不能造普通零成。正式前序未齐不报成功。
 2. 在原operation/RoundKey排他、P早序及S实际scope门内核当前真实允许正式轮、原窗口/代次/控制及原前序，可靠登记同一实际待固定引用：原RoundKey/epoch/计划、真实准入位置、最近已证处理/封闭边界、实际诊断发布头和可能受影响的原目标范围/确定范围的原依据。只保当前必要未完引用，不造普通轮行/结果；未知须原键核查，未证不捕获F。若使用等价已可靠边界，必须能够定位真实可能原键及范围；仅内存占位不够。单次新固定尝试在原门内串行，旧未决不能被后轮覆盖。
 3. 实际固定短事务取相同早序guard/S门及真实必要T/P前序保护，核原待固定引用、实际前序和成员/头，通过S实际recordShadowFence(RECORD_FIXATION)在同一事务内调用S自身合法需求的原freeze窄CUTOFF_ONLY分支（M候选），在同一次M实际发布短保护内比较真实预期相关头/覆盖并捕获实际F及受保护不可变引用；F由M实际返回而非Shadow任意传值。M不能反向调用S/T/P或持锁等数据库。若有新实际旧目标/影响且在F前已发现，退出且未捕获F；先在相同原键及P/S实际保护下以RECONCILE_FIXATION核该次捕获确证无F且旧尝试实际封闭、可靠解除该未固定窗口的限制（只封旧尝试，不冒称原轮成功/最终封闭），再合法处理新前序。否则保持待核。原点未实际错过、原计划窗口仍合法才按同RoundKey再准备，不因真实新尝试另立业务轮。若实际已经捕获F才发现前序/时钟/完整性不齐，可靠记真实F及过去范围/未决、禁止本轮冒称成功，不移F；有证已成事实依原根保全，尚未处理目标仅依其原实际可知/封闭许可核查，不补原已封闭过去或回填本轮。F实际时间及截至它的已完成/已发布目标全集、T实际处理范围和P经济依据须可证合取，不以相等时间戳/单一max序证明。未完成目标不封未来。S在实际短事务内以recordShadowFence登记原F、准确已封过去/实际未知范围及真实原前序，可靠后才允许释放门外正式计算；不写普通成功轮。固定引用的必要实际值/证明仍可读，实际截取后行情更正不能回填。
 4. 若F捕获后进程退出、栅栏可靠登记失败/未知或实际原范围丢失，原待固定引用及原可能范围继续约束所有相关T/S新动作（当前捕获窗口未完成时禁止新原观察/接纳，已成事实的独立原合法交付不丢）；新RC先核原真实记录、旧事务/实际旧执行者及迟到路径。能证F则按原F保护；不能证实际F/是否发生则保真实未知及保守可能范围，不猜具体F或补过往，须可靠封旧路径、保存实际缺口/原未解后仅未来合法新点/秒继续。未能缩小可能影响时保实际相关保护，未知不放依赖动作；不以清空pending或新epoch当证明。未发生正式固定且原尝试确证无效果也不能回放已错过的实时计划点；普通合法前序仍按真实合法未封边界执行。此最小待固定保护与ST-49整轮提交不同，不把两者强行一个长事务，不增加永久轮attempt。
@@ -184,7 +184,7 @@ Shadow页面的独立功能是按准确周期组织原owner已有能力，不增
 2. NORMAL已START：可靠ENDING及真实生效边界后使用原TR-17 closeExecutionForEnd DRAIN_ORIGINAL；T按真实原全集有界处理所有自动/人工未结及原可能请求，先核原合法优先观察/既成Fill/fee与原待交。对实际有效未成交余量仅经原TR-11/12同一准确订单取消/本地事实及PF闭包；结束授权属原明确正常终止的内部收尾，不开普通批撤、覆盖已有未知取消、改价或重挂。已成全成交保原效果、余量0不造取消；原已接纳未建单异常按原真实无效果及封旧证明释放未用责任，不补建单。必要费用/经济、取消/实际前序及ACK须核真实闭包，不能拿最大修订/单一回执/空列表证明全体。已成事实按原businessAt、原根差额应用，迟ACK不丢；截止后不观察新秒、不强平、卖尾量、清仓或重估旧时点。实际结束未完保ENDING及原资格，重启优先原收尾；正常无法核清不得自动异常。
 3. 固定结果依据：在实际停止推进的可靠截止边界固定真实合法估值证据（仅当有证），P最终使用该截止合法PriceEvidence及所有实际已成截止责任核清后的真实经济截面；允许截止后处理原已成经济/实际本地撤核的必要责任，不用后来市场价/未来秒补原估值。原实际NAV终态观察仅正常合法截止且前序实际可证（与原收尾后真实资产/截止估值相合），缺合法估值或已错过观察不造峰/补旧值；无依价资产且完整真实可证可独立算现金权益。缺估值可在其余实际必要事实/执行可靠核清后正常结束并标结果受限；费用/归属/必要应用未知不假正常闭包。实际终态资产、双成本、分类、NAV/实际最大可信回撤、收益及原合法流、人工/切版、观察覆盖及缺口见SH-15；不强平。
 4. 最终原短事务：原END键→Shadow symbol头/cycle→P早序→S scope门→T原事实→P资本及末端，锁后新RC核真实准确owner/资格修订/epoch、实际停止和原完整成员、正常全部必要原执行/经济核清或异常四条件及真实完整影响、截止/估值/原结果准备修订。S封永久旧轮/计算/候选/控制/打印发布资格（T在同一外层可凭原真实锁定终结上下文完成FINAL_SEAL），T closeExecutionForEnd FINAL_SEAL保存原执行侧封闭/全部已成及实际未解证据，P原经济最终不可变截面及永久写封闭，Shadow原ENDED/真实终态（NORMAL或FAILED/DAMAGED_ABNORMAL_TERMINATION/INCOMPLETE）、原结果引用/影响/回执与仅释放本symbol原准确owner的资格及更新revision同一可靠COMMIT。异常分支若尚未进入ENDING，在本人准确T2、旧实际停止/可永久封闭证据齐备时直接在同一最终事务完成S/T/P及Shadow永久封闭（P/S原实际阶段锁核允许该特定异常转移，不先取得后序P资本再补T锁），不补造正常END意图、撤清或FINAL观察，不清经济未知或资产/占用/原责任；保原未解和所有既成事实。若实际存在原T1正常意图，T2同事务关联其真实已成意图及未完成正常终态/终止知识，不能标T1正常APPLIED或继续待正常收尾，不改写原已成事实。P/S/T原分量回执仅外层可靠成立才授最终知识，禁止独立COMMIT或先释放。实际必要集合变动退出重备，不在短门大扫或外部IO；无永久第二结束状态机。
-5. 原终态/释放提交未知按同原键、symbol头及全部P/S/T原集合新RC核；原已可靠结束复用原结果，不重开、自动补账/撮合/恢复；未证活动资格不提前放，新CREATE不得越过。可靠终态后异步释放自有合法Market运行需求及临时打印/页面连接（真实最终各入口核永久封闭，不让通知失效形成新授权）；旧打印回调最后核当前实际scope/epoch/需求，不能写历史或新周期。实际临时资源释放失败仅留原自有清理责任/未知，不倒改已可靠终态或复活业务，不影响其他消费者。历史及原完整必要正式依据保留；P04-A01尚未确认，无整体历史删除、自动TTL、E05、生成Backtest数据集或清理别的scope。
+5. 原终态/释放提交未知按同原键、symbol头及全部P/S/T原集合新RC核；原已可靠结束复用原结果，不重开、自动补账/撮合/恢复；未证活动资格不提前放，新CREATE不得越过。可靠终态后异步释放自有合法Market运行需求及临时打印/页面连接（真实最终各入口核永久封闭，不让通知失效形成新授权）；旧打印回调最后核当前实际scope/epoch/需求，不能写历史或新周期。实际临时资源释放失败仅留原自有清理责任/未知，不倒改已可靠终态或复活业务，不影响其他消费者。历史及原完整必要正式依据保留；P04-A01已确认；整体历史删除仅独立SH-17/18，不自动TTL、不套E05、不生成Backtest数据集或清理别的scope。
 
 | 验收 | 输入/操作 | 预期及禁止 |
 | --- | --- | --- |
@@ -199,132 +199,26 @@ Shadow页面的独立功能是按准确周期组织原owner已有能力，不增
 ---
 
 <a id="shadow-seams"></a>
-## 完整跨owner正式合入候选
+## 实际跨owner主定义导航
 
-原P04-2 [M规则](../backtest/TASK.md#market-rules-candidate) Blob 85fb1576962fa3fe1beae3a2c21cc6a361a9ca29；[S/P/T候选](../backtest/EXECUTION.md#simulation-seams) Blob 34d526d64abf4c325ebac724d1551e093454f70c及原全部验收保持；本批不改Backtest候选。后续P04-4按实际同一正式模块目标合并增补，复用共通私有普通方法（虚拟初始化、真实epoch/封闭、NAV/终态、原事实核查及页面查询）；保BT无快照/开关/资金调整、固定历史钟/期末GTC、S/P五方法各自原合同及T七方法。Shadow无历史槽、需快照及独立START/实时栅栏/正常全撤核；不强制统一成有任意用途参数的通用生命周期平台。以下为完整可合入的用途增补。
-
-**SYSTEM定向增补候选。** 实际目标 [SYSTEM资源全序](../../02-SYSTEM.md#coordination) Blob 02ae55f28ba164b478130df326754768212a5df9，在原模拟本地全序之后追加：“Shadow生命周期外层仅本owner取本symbol稳定活动头，准确SHADOW scope各实际业务写在原操作排他后、S/T及资本前取得同一P早序scope保护；P直接操作使用同一保护不反查S/T/Shadow。真实P早序与P资本分开，所有适用S/T调用遵同一顺序。M自有实时发布短保护只核实际头/捕获，不持锁等下游/数据库，REAL相关发布仍服从原REAL门；Shadow不取REAL门。真实同事务原效果、旧路径/未知及实际保护发布须证明，P/S窄投影不成为第二生命周期权威。” 原REAL及BT实际全序不改，具体主定义见本文件shadow-order及M/P/S/T候选；不新增common业务协调服务。
+共用普通虚拟初始化、epoch/封闭、NAV/终态及原事实核查实现，保真实用途差异，不合并生命周期权威或建立通用平台。
 
 <a id="market-live-seam"></a>
-### M：实际实时发布头及窄首次截取
-
-实际目标：[INPUT](../../modules/market/INPUT.md#freeze) Blob 7d3b6757fce64636c3c827277111f5f2ae27d4fa，在MarketInputApi及MK-16固定流程追加；[PRICE](../../modules/market/PRICE.md#price-interlock) Blob 73d55a3ae23eab26f982e534fce73767994f736e，原发布保护段补适用Shadow；[SOURCE](../../modules/market/SOURCE.md#demand-contract) Blob df2f12b3a1d5b7a8211b501afed78ec883aa38fb，明确本用途原实际需求及有界临时资源；[README](../../modules/market/README.md#functions) Blob e9e71b2194f2d460f91b219bd973d3d06833300d，原接口目录在P04-2两规则方法之上加以下一方法（不加新组）。原MK-16六验收、原冻结语义及REAL保护不变。
-
-**可合入正文：MK-16 Shadow实时发布头补充**
-
-```java
-LivePublicationHead readLivePublicationHead(LivePublicationDemand demand);
-```
-
-LivePublicationDemand={原DemandKey/真实SHADOW运行的合法Shadow或Strategy消费者上下文,准确symbol,适用原需要1s目标/相关合法范围/fields/capability及实际预期政策}；LivePublicationHead={真实inputEpoch/acceptedSeq,实际发布时间/可读时间及相关头、真实已完成目标/覆盖/质量和原相关范围修订、实际适用证据/Reason}。仅M既有不可变发布头/原有界范围信息的只读诊断，不首次固定F、不准备/取源、不锁定交易资格；缺证保真实范围。普通大范围实际页查询门外，头不得用最大seq代真实必要成员。原FixedInputRequest增加可选mode=CUTOFF_ONLY（仅S经真实原Shadow正式首次固定后台路径、原cutoff为空），expectedRelevantPublication（实际准备的相关头/必要目标与覆盖依据）及exactRequiredRanges（原真实需求的有界描述）。原普通freeze不传则保持。
-
-1. M实际发布按原真实source epoch及不可变内容/质量头单调有效顺序，使用普通自有短发布保护：在同一实际发布原子边界读取/更新实际相关头、核验发布序、覆盖及真正已知时钟；REAL相关自有头仍按原REAL门后取M短保护发布；独立Shadow消费者只短取M本地保护（不取REAL门），禁止持M保护再取REAL门或等待S/T/P/DB。M无反向依赖/业务准入；真实必要失效必须进入实际可核发布头，若头发布失败/未知，最终读侧不复用已知旧正常头；真实旧发布者封闭及epoch按原MK-12/15/22。
-2. CUTOFF_ONLY在原实际Shadow scope保护下被调用，M仅在真实短发布保护中比较相关头/范围/完成/质量及可知时钟，若真正所需头变化或不能证明原适用，则返回STALE_INPUT/UNKNOWN，明确本次未捕获F；无关更新只有实际可证不影响相关前序/固定需求才可继续。成立则以实际时钟及原evaluationAt/knownThrough合法边界捕获真实LiveCutoff及有界受保护原固定内容/版本索引引用（非大复制/大计算/联网），返回MarketSnapshot含actual cutoff、真实范围/覆盖及必要可读证据；实际捕获后即有F，若后来前序不齐也不能改F。M不自行证明T旧单或P经济已成；Shadow按原真实F及S/T/P实际前序核。后续门外原freeze/readFixedPage/readPrice须携相同真实F、按原合法需求及实际可读版本核，缺引用CONTENT_GONE不换最新；releaseFixed只释自有引用，不删实际正式依据。正式首次截取由S自身合法消费者在recordShadowFence内捕获；Shadow诊断、T观察、P合法估值各用自己的实际ConsumerContext/DemandKey。原固定F的真实身份、作用域及发布版本可供同scope合法兼容需求复核/固定（M核各消费者实际权限及相同F/原值，不能把一个消费者的fixedContentId及游标当另一消费者的读取权），或沿允许方向交付实际不可变值及原证据。原固定引用保持到所需可靠证据保全，释放仅自身，普通共享M内容不共享权限。CUTOFF_ONLY不放宽实际字段/完成/质量、不会以header冒充正式输入全文。实际临时引用/头的资源约束沿R06，有界失败不假成功。
-3. M真实捕获与S可靠登记之间由SH-09原待固定窗口保护，不要求M写S表/持M锁跨COMMIT、不另建永久freeze账；实际时间/发布/保护及故障原顺序留工程。原其他freeze/readPrice首次捕获语义保持；对同一Shadow正式轮，非正式诊断/观察调用不得冒充正式F，后续正式需求不能另捕新F。
-
-| 增补验收（保原MK行） | 输入 | 预期 |
-| --- | --- | --- |
-| MK-SH-T01 | 诊断头变化、合法无关更新、实际捕获后更新 | 区分未捕获/真实F，固定值/覆盖可核，绝不移F。 |
-| MK-SH-T02 | 真实发布失效/epoch及故障，独立Shadow与REAL | M短保护单向、实际失效/未知限制，不取REAL门或假最新值。 |
-| MK-SH-T03 | CUTOFF_ONLY后缺实际页/资源不足、错误scope | 真实截取与实际完整正文分开，缺证/释放准确，不反向取owner。 |
+- [Market实际F捕获](../market/INPUT.md#shadow-live-fixation)。
 
 <a id="portfolio-shadow-seam"></a>
-### P：直接owner操作的早序保护及共同虚拟经济
-
-实际目标：[LIFECYCLE](../../modules/portfolio/LIFECYCLE.md#pf-39) Blob d068da9a8128fba4d52a939a5499bafbadd54a0a，在REAL主合同之外追加本附属；[CAPITAL](../../modules/portfolio/CAPITAL.md#pf-09) Blob cc1d8b723e2b231ac67eda77a243b28c8e4df0ff，在PF-08/09/38增本用途；[POSITION](../../modules/portfolio/POSITION.md#pf-11) Blob 6ec83f7964161c1a716ec3ac661dee76ef045bc8，PF-11/16；[RISK](../../modules/portfolio/RISK.md#pf-17) Blob c713f8b4f940e3bac0a2facdec2b3b39786618a8，PF-17/19；[ECONOMICS](../../modules/portfolio/ECONOMICS.md#pf-02) Blob e05091e43c259b69d66e9316674fc211600c125b，PF-02/03；[DECISION-INPUT](../../modules/portfolio/DECISION-INPUT.md#pf-33) Blob 440f9363bb6334b24720eb71ef1ab9eee8ee8ef4，PF-33/34/37；[README](../../modules/portfolio/README.md#functions) Blob 8b42d358819c401c391e0d88aeddc8f72a928678，目录追加本五方法及用途，原REAL15方法及P04-2 BT五方法保持。原经济公式和五个经济输入方法保持，不增加第六个。
-
-**可合入正文：PortfolioShadowLifecycleApi（五方法，无HTTP）**
-
-```java
-ShadowBasis readShadowBasis(ShadowBasisDemand input);
-ShadowScopeLocked lockShadowScope(ShadowScopeCheck input);
-ShadowCapitalReceipt initializeShadowCapital(ShadowCapitalInit input);
-ShadowCapitalReceipt transitionShadowCapital(ShadowCapitalTransition input);
-NavObservationReceipt observeShadowNav(ShadowNavInput input);
-```
-
-| P自有值类型 | 必须实际字段/语义 |
-| --- | --- |
-| ShadowBasisDemand/Basis | 准确SHADOW scope/symbol、use=LIFECYCLE / CONTROL_PAGE / CONTROL_POINT / APPLICATION_PAGE / END_BASIS、适用cursor/limit/shareId/原截止及expected原P头；返回真实原生命周期投影、原固定条件/资本/影响/epoch及封闭知识，各用途准确独立真实P页/点或EndBasis（见RESULT），不授写资格。 |
-| ShadowScopeCheck/Locked | 准确原scope/symbol、原operation/动作类别、expected原资格/生命周期/epoch、实际拟建或已有原头；实际同一事务早序稳定scope排他、新RC核原P投影/原实际限制，Locked仅真实本次事务内部有效，不是可序列化许可/客户端布尔。 |
-| ShadowCapitalInit | 原Locked、真实外层CREATE/准确拟scope/initKey/原确认、原资格及固定模型/实际条件、X/B/target/drawdown、真实原初始化时点与epoch；返回真实P初始根/资产分类/首锚及原分量回执。 |
-| ShadowCapitalTransition | 闭合类型START / RESTART / BEGIN_END / SEAL；原Locked及真实原外层生命周期键/准确原资格及原预期/新修订、实际同事务前序中立证据。START含可靠初始化/真实firstStartAt；RESTART含实际旧路径/原事实核查及新epoch；BEGIN_END含真实原本人结束/截止及原未解；SEAL含真实正常原闭包或异常四条件/完整影响、实际截止EndBasis及原P预期头/必要前序封闭。返回实际原效果/原P修订/分量回执及适用固定结果引用，不放活动资格。 |
-| ShadowNavInput | scope/symbol、原实际epoch/合法业务边界及真实先后、原NavObservationKey、用途PLAN / REQUIRED_ACTION / FINAL或原独立合法风险观察、实际固定ModelBasis引用/PriceEvidence、真实P经济/影响当前性；输出PF-17/19原E/U/v/H_nav/DD/maxDD、风险及可用性/回执。 |
-
-1. P不读Shadow/S/T私表，不反向调用其接口。P在自身capital/实际原运行资源上存窄保护投影{原固定scope/symbol/资格revision及外层原cycle修订,stage:PENDING_START/STARTED/ENDING/SEALED,epoch,原固定模型必要实际值/引用,原init/START/END/封闭依据}；权威生命周期仍Shadow，只有真实Shadow外层可靠CREATE/START/END/恢复事务可改变，不自行推进/领取。真实原关联与外层事务/原操作实际保护及P自有结果共同证明，调用者自报阶段/已核true无效。lockShadowScope为P实际早序guard，在原operation之后、S/T及P资本之前取准确稳定资源、新RC核真实投影，INIT实际拟scope空键保护。P内部原直接写使用同一guard；S/T允许方向调用本方法（S实际lockShadowExecution可复用已取得的P Locked，不重复/反取），各后续真实P资本/末端资源仍按原全序。任何直接写均不能绕该guard或凭旧读视图；实际数据库不可读、原保护发布未知限制相关新动作。
-2. initialize仅原外层CREATE，先S早序后P实际资本，建立一次独立INITIAL_BASELINE及虚拟资产/分类/首锚，与BT初始化私有算法共用。X>0/B>0/target≥1及固定风险/模型，USDT=X/base=0及真实有证无旧责任，U=E0=X、v=H_nav=1、DD=0；无真实A/来源认领、虚拟公共钱包、后续资金流、假Fill/利润。原源快照由S在实际末端ST-17建立，P不存第二固定配置；P原初始化分量与S/Shadow外层同事务，失败全回滚、未知核原根，不重复本金。
-3. transition只供Shadow真实同库原生命周期事务，P取得实际资本及必要末端后最终核原P头、真实S/T前序中立证据和原原子集合。START仅PENDING_START→STARTED，不改初始资金/模型、首锚/风险；RESTART原scope/阶段保持，旧实际执行/事务/迟到路径有证封闭及原前序可信方换epoch，不清风险/原未解或重建本金；BEGIN_END设置ENDING及真实截止/原责任，立即禁新资金/设置/人工锁/风险恢复及新预占，保已成原合法事实/必要结算；SEAL仅真实原终结同事务：正常须实际原ENDING；异常可从已ENDING或确有停止/全部可永久封闭证据的PENDING_START/STARTED直接形成永久SEALED（准确T2本人四条件，非正常START/END或伪正常收尾），P早序实际保护及原S/T前序已证，正常核原全部实际经济/占用必要闭包、异常保完整已知未知不清账，固定P原不可变经济截面/原证据及本scope永久写封闭，与T/S/Shadow结果同外层。结束后原历史只读、禁止自动补应用/释放/风险/NAV，不能用旧执行代次或新公共值复活；原已可靠效果可读复用。正常和异常实际结果值/覆盖按SH-15，真实缺估值不造0。
-4. PF-09/11/16/19的SHADOW原HTTP只在真实P早序guard及实际P资本/影响/必要资源内最终核STARTED、原资格/修订、准确本人动作及原经济/独立限制；无需P反查Shadow/S，不以自动恢复门/PAUSED单独授或拒原独立本人许可。PF-09仅本scope明确虚拟流，P原AUTHORIZATION_FLOW/实际资产分类/NAV/已应用分量/回执同事务；不读公共来源、真实费用或A，不调用REAL门。PF-11原初始值与旧B/订单保持，PF-16人工锁及PF-19风险恢复原条件保持。S/T所有实际可影响这些P依赖的写先取同一P早序，T事实/影响仍同原T-MERGE及PF-02，P不从未归并外部状态猜结果。PF-38新接纳只STARTED及真实适用epoch、原T已在同事务取得S实际动作保护，P独立核自身实际资源，不能信调用者布尔。PF-02/03真实已成事实/经济及ACK收尾可在ENDING按原实际原责任合法接续，不因旧epoch拒存原已成；最终P永久封闭后不得产生新应用/ACK副作用，原异常未解真实保留。所有自主待交/回调、风险/资金/保护写也在P早序/资本最终核，已成事实不可丢、迟到非法尝试不产生新效果。
-5. observeShadowNav仅准确真实PLAN/必要动作/独立合法观察/正常截止编排，使用PF-17/19唯一公式及原NavObservationKey、实际原经济与合法SIMULATION_REFERENCE/适用合法价格证据、真实接收/处理/时点及实际时序；S/T需要原控制时前序真实保护，由调用者实际取得，P自己核原生命周期/epoch及经济。独立合法风险/NAV可在PAUSED/自动恢复门下继续，不能补停机峰或新轮。原T-ECON真实观察可复用实际原回执，重复不推进；无依价资产且有证才无需取价。PF-33/34/37原ScopeIdentity/ReadBoundary/DecisionDemand/Dependency增加实际Shadow固定模型/费用单位及真实epoch/合法时序和必要P投影依据；P只核自身固定模型/真实当前经济及原影响/价格，不把新公共规则/真实费率替原值、不把当前性当全部S/T资格。S/T通过原方法真实必要集合及最终保护合取，显示页不冒充正式完整集合/明确选择。
-
-| 增补验收（保PF原行） | 输入 | 预期 |
-| --- | --- | --- |
-| PF-SH-T01 | 同symbol不同周期/CREATE未知、重复本金 | P一次初始根/首锚，外层真实同事务，不共享资金。 |
-| PF-SH-T02 | P直接调资/设置/锁/风险与START/END竞争 | 同早序guard及实际资本，待START/ENDING禁新写，已成事实独立。 |
-| PF-SH-T03 | 调资/预占及NAV原键、非正/零锚、旧B | 精确原公式/占用及回执，不清风险/旧状态。 |
-| PF-SH-T04 | 重启换epoch及旧T原已成/待交 | 旧新动作拒，合法原事实续，不以新epoch复活/丢事实。 |
-| PF-SH-T05 | 正常/异常终结、迟到P写、原COMMIT未知 | 同外层永久封闭/实际固定结果及真实未解，不清账/放资格。 |
+- [Portfolio实际早序和经济](../portfolio/LIFECYCLE.md#portfolio-shadow-lifecycle)。
 
 <a id="strategy-shadow-seam"></a>
-### S：初始快照、原计划、真实门和实时栅栏
-
-实际目标：[CONTROL](../../modules/strategy/CONTROL.md#control-api) Blob 076c454d2190f8d45c4caba8c9c69f4ffea6cba0，在REAL生命周期外追加本节、ST-20/22/23真实门补用途；[APPLICATION](../../modules/strategy/APPLICATION.md#application-basis) Blob 370f003f98f2934f06eedcceab24d2e23847eb84，在ST-11～13/17增实际生命周期/原同库顺序；[EVALUATION](../../modules/strategy/EVALUATION.md#schedule-contract) Blob 2f983a09ae1fe691869a2ce1e6e0b42b628c8107，在ST-46/47/49/50/51增真实F及终结门；[README](../../modules/strategy/README.md#functions) Blob 7e0a7da395c28eabd3e987df457f3c82b645c5e5，目录增本四方法，原REAL10、BT5及原5组保持。原全部ST验收、H及算法不改。
-
-**可合入正文：StrategyShadowLifecycleApi（四方法，无HTTP）**
-
-```java
-ShadowExecutionLocked lockShadowExecution(ShadowExecutionCheck input);
-ShadowRuntimeReceipt initializeShadowRuntime(ShadowRuntimeInit input);
-ShadowRuntimeReceipt transitionShadowRuntime(ShadowRuntimeTransition input);
-ShadowFenceReceipt recordShadowFence(ShadowFenceCommand input);
-```
-
-| S自有逻辑类型 | 实际字段/语义 |
-| --- | --- |
-| ShadowExecutionCheck/Locked | scope/symbol、实际P早序Locked或同事务实际取得依据（允许类型方向S→P）、原operation/RoundKey或原T责任/动作类别、实际expected原P/S生命周期/epoch/控制/应用/计划/栅栏及实际边界；S取得同一scope/control资源后新RC核真实允许分量/原前态及实际限制，Locked仅本事务，不是交易token。 |
-| ShadowRuntimeInit | 原Locked（拟建空键）、真实外层CREATE/原确认及P已保护初始实际引用、准确sourceId/expectedSourceRevision及原完整预览、实际anchor/interval/plan/epoch及固定模型引用；实际初始snapshot/runtime/计划/控制及原分量回执。 |
-| ShadowRuntimeTransition | 闭合类型START / RESTART / BEGIN_END / SEAL；准确原Locked/生命周期键/实际前序及原预期头。START实际原firstStartAt/当前应用及方向/原固定anchor；RESTART真实旧路径及原事实/新epoch/恢复条件；BEGIN_END真实确认/截止及未解；SEAL正常闭包或异常四条件/真实完整影响和实际旧路径封闭。返回实际原S控制/封闭/栅栏及分量回执，无资格释放。 |
-| ShadowFenceCommand/Receipt | 闭合类型 OPEN_FIXATION / RECORD_FIXATION / RECORD_PROCESS_CLOSURE / RECONCILE_FIXATION；原S Locked、真实原轮/控制/观察/断连身份、原epoch及预期头、原待固定范围、实际LiveCutoff/真实覆盖、必要T/P中立前序证据、真实已成或未知/原封闭范围；输出原实际可靠栅栏/未决知识及修订，不保存伪成功轮。 |
-
-1. S原所有Shadow实际命令、ST-49最终提交及合法T实际动作核查先使用P同一早序lockShadowScope，再实际锁S scope/control，新RC核真实P窄生命周期、S实际控制/应用/epoch/计划/栅栏及原条件。待START禁止正式轮/自动接纳/人工交易；原合法方向/应用依真实原前提；STARTED按真实自动/旧单/人工三许可分别核，ENDING只允许原合法优先旧观察及原已成事实/结束责任核查，禁新轮/接纳/控制/应用/人工命令；SEALED全部新业务写拒，可靠旧结果只读。S的lockShadowExecution只提供真实原动作当前性分量，T仍核自己真实事实/订单/经济/P及M保护，不以S单一许可代所有条件。P直接动作不反取S；T晚到回调、S候选发布及所有原必要写均复核实际原epoch/生命周期及栅栏，不从当前头刷新旧worker授权。原控制收紧/保护发布未知保真实限制，不假可靠PAUSED。
-2. initialize只在Shadow真实CREATE外层、原S早序保护与P必要资本资源已取得后、末端原源资源调用ST-17锁核真实源全文/修订及原本人确认；一次保存独立初始strategy_snapshot、唯一current_snapshot_id、原运行控制/固定计划anchor=真实初始化时点（待START内部PAUSED、方向true/true）、实际原执行/应用/控制代次及空可信状态。无旧H/计数/份额、正式轮或候选。原完整快照为唯一配置权威，不与BT源固定或其它scope共用快照ID；P/S/Shadow原子结果同外层。START核真实原已成CREATE及现行实际快照/方向/计划，真实firstStartAt独立，设置RUNNING并保原anchor/interval、当时跨过的原合法错过范围/实际新执行栅栏，原其它限制不清、不再fixSavedConfig或初始化；仅真实可靠START后后台正常派发。
-3. ST-11/18/19实际Shadow页经PortfolioShadowLifecycleApi.readShadowBasis真实PAGE/POINT/应用页读取P成员（RESULT定义），S按实际页批量读自己的状态/绑定，不从S行猜P成员，不用PF-34所选集合/正式轮全集替分页。ST-12/13已START须PAUSED及真实NO_PENDING_PROVEN，待START按原允许；按同一P早序/S及实际所选P经济/影响与末端源/快照/绑定锁，ST-17固定实际源；原选中完整集、NO_CHANGE、J04/R05/09及实际未清、旧单不改、未选份额保护保持。应用/方向/暂停/本人恢复实际生效与T原观察/新接纳在同一门核，实际已成事实独立；不新增自动恢复/STOP、控制状态权威或原写HTTP。ST-22本人普通恢复只解除原新自动门及适用主控，不能代P风险/其它限制，不补旧点或复活旧候选/触发。
-4. recordShadowFence按SH-09的OPEN_FIXATION/RECORD_FIXATION/真实处理关闭及原核查短事务，在已有实际P/S保护内维护原runtime真实pending引用/realtime_fence/closed_boundary。精确F=原实际M首次捕获，原诊断/旧观察不当F。OPEN_FIXATION为实际可能F窗口必要保护，不是成功/普通轮PREPARED表；已有等价可靠原保护可复用，未知禁止后续依赖越过。RECORD_FIXATION在S自己实际合法需求内调用M窄捕获、保实际F/真实范围、原可知/处理及未解（不接受调用者伪造F），失败/未知同原键新RC及实际旧路径核查，不清已成过去。RECONCILE_FIXATION只有确证无F且实际旧捕获尝试已封，才可靠解除该未固定窗口阻塞以处理实际前序；原点仍合法且未错过才按同原RoundKey再准备；实际可能F未核不以此释放。处理/控制/断连真实边界只在有实际完整范围及原责任证据时压缩；不能把未完成目标提前封闭。ST-46固定原网格；ST-47首次正式捕获沿M窄分支及本实际保护，RoundTrigger增加SH-09真实shadowContext并由S核自己的原已可靠固定引用及原P/T证据，后续同真实F，无新截取回填；ST-49最终锁核实际P/S门、原F及真实前序/窗口/必要依赖，仍一次可靠整轮提交，未核前不发布候选；ST-50/51原真实当前性/未完/成功防重保留，旧执行代次或已封过去不得新计算/接纳。PAUSED无F、不造空轮。
-5. RESTART实际旧执行者/事务及迟到路径关闭后在真实外层同事务更新原S执行epoch、保原控制/方向/快照/计划/经济独立，已START设置本人新自动恢复门，原旧未接纳Candidate及未完自动止损触发失效；实际原未知范围保留，不能自动重放。BEGIN_END真实原结束意图/截止可靠封新正式轮/接纳/人工/应用/控制/恢复，保实际旧合法责任；SEAL真实旧路径停止及原正常完整闭包或异常四条件，在同一真实外层终结保存S永久封闭与必要原引用。正常原ENDING；异常可从已ENDING或实际已经停止且具备永久封闭证据的PENDING_START/STARTED直接形成SEALED，核原确切T2及P真实早序Locked，不伪造正常结束。T FINAL_SEAL仅在本次已真实S锁定的同一原终结事务内使用其SEALED待提交分量、实际外层原终结键及原P Locked（正常ENDING、异常真实原允许阶段及四条件；不是已终结后的新许可），S/P/T原结果与Shadow外层一致。原普通打印发布及所有晚回调复核真实scope/生命周期/epoch/需求，旧终态不可复活，原R07历史保持。
-
-| 增补验收（保原ST行） | 输入 | 预期 |
-| --- | --- | --- |
-| ST-SH-T01 | CREATE/START竞争、源修改、初始化锚/方向 | 同库初始快照及固定计划，START不重锚/重置方向。 |
-| ST-SH-T02 | P直接写与S应用/控制/T新动作竞争 | 实际P早序及S门，原NO_CHANGE、未选份额和真实原责任保护。 |
-| ST-SH-T03 | 实际F失败/未知/旧回调，普通轮无关键历史 | 原待固定窗口及真实F封闭保持，不补过去或造成功。 |
-| ST-SH-T04 | 全重启/短断/旧Candidate/人工旧单 | 三许可与固定计划、旧路径不复活。 |
-| ST-SH-T05 | BEGIN_END/SEAL及原未知 | 原新动作即时封闭、准确终结实际原子集合，无独立放资格。 |
+- [Strategy实际运行和栅栏](../strategy/CONTROL.md#strategy-shadow-lifecycle)。
 
 <a id="trading-shadow-seam"></a>
-### T：既有七方法、人工入口及实际正常收尾
-
-实际目标：[SIMULATION](../../modules/trading/SIMULATION.md#simulation-api) Blob 45b30cede7d5d9cac4fc77c840c2068b80c3f49d，TR-14/15/16/17实际Shadow资格、实时顺序及终结增补；[EXECUTION](../../modules/trading/EXECUTION.md#tr-10) Blob 49762bd22af78059a6ebfe4779f9f78874700f42，TR-10/11/12/13适用模拟段；[FACTS](../../modules/trading/FACTS.md#tr-03) Blob a48bca858d6737dcdbf7b3e511cb07094d826067，TR-03/04原模拟归并/交付/ACK门；原TradingSimulationApi七方法、TR-10/11 HTTP及BT候选保持，无新组/方法/HTTP。
-
-**可合入正文：Shadow实际模拟执行资格与收尾（TR-14～17附属）**
-
-1. SimCandidateAcceptance/SimTargetInput/SimOriginalCheck/SimEndExecutionInput中SHADOW实际必要上下文={准确scope/symbol,原固定模型实际值/引用,原资格revision,epoch,真实S控制/应用/计划及F/处理栅栏,原实际动作/目标身份及原真实可知/处理证据}；真实原T结果和候选来源必须由原实际公开接口/自有事实核。T在原operation排他后、T事实前实际取P lockShadowScope及S lockShadowExecution（复用同事务P保护），新RC核实际动作类别（新自动、人工、原观察、原未完/取消/事实、正常收尾/最终封闭）、真实原门及原T成员、P经济保护、M实际合法输入。readBasis/页面或caller字段不授许可。新自动只已START/RUN、方向及本人恢复/原候选窗口、实际保护均成立；已成旧单观察独立，真实新接收核验且原实际边界合法；人工卖/单撤仅准确本人原确认及独立保护，不因暂停/关闭方向或恢复门自动授/拒；待START/ENDING拒新的本人交易。正常SHADOW本地建单与PF-38同T-ACCEPT原子集合，不走REAL N1/外部transport/签名；人工合法部分量GTC仍全成/零成。TR-A05仅提醒实际参考缺证的原本人特别确认，不放宽原共同模型必需参考和保护。
-2. TR-15准确目标、实际建单/处理/控制顺序、实际M完成/核验发布及F/其他已封边界按SH-09及TR-17，T实际旧单全集由原事实决定；不以源时间/墙钟/收到早或客户端集合替实际前序。原S待固定窗口未核阻新依赖观察/接纳，保已成原事实及其真实合法交付；确证无F且原尝试可靠封闭、原窗口限制已合法解除后才处理新前序。PAUSED无正式F仍按真实处理边界合法观察，关方向不取消已成原单；实际过往已封不可回填。原T-MERGE、原取消/止损接管、安全撤核、待交/ACK及全部晚到写/发布在原实际P/S门内最终核准确原scope/epoch/边界与T原责任，独立P应用沿P真实早序/资本封闭；已成可靠事实保真实原根，不因换代丢失，不以旧回执生成新效果。IOC错过原目标不换，GTC未来，原R05接管/保护不变。原合法前序完整性使用readExecutionProgress原有界实际证据及P04-2 CHECK_LOCKED兼容分支（Shadow按实际P/S锁后T事实资源、原真实边界与完整必要成员/原修订核；只读不恢复、不放资格）；不要求额外T回调服务。
-3. closeExecutionForEnd复用原两阶段DRAIN_ORIGINAL / FINAL_SEAL（Shadow与BT不同具体合同）。DRAIN仅原可靠ENDING及准确本人正常结束授权、真实截止/已成合法前序及实际完整T未结范围；先原合法优先观察/既成事实及原费用应用，按真实全未结订单/请求集合有界续原TR-11/12/16本地取消及未用关闭，每个原订单同一原取消排他、原操作键及明确原正常结束授权关联，不新建每单任务表或日常批撤API；原未知取消先核原结果，不换授权标签重撤。真实未成交有效余量沿原取消/观察/经济闭包，已成Fill不撤，不新增未来目标、新单/卖仓或改价。正常T必要原请求/订单、原未用、实际费用/待交/应用/必要ACK全部可靠核清及真实封闭，未证维持ENDING。待START真实无单需证不造取消。
-4. FINAL_SEAL仅原Shadow真实外层终结短事务中，在P早序/S原真实终结门（正常Closing，异常实际已停止/可永久封闭的原阶段及准确T2确认）及实际S待提交SEALED分量/原终结键锁核后取得真实T资源，核真实旧路径及完整原正常闭包（异常四条件与真实完整未解，不补账/撤清）保存实际执行侧截止/原封闭及原回执。原TR-17/coverage及原事实/回执复用，不自行更新Shadow活动头、S状态或P资产。所有实际T晚回调、旧观察/取消/接纳/交付/ACK和原新事实写在真实永久封闭后拒新效果；可靠已成原结果只读。P/S/T原终结分量只随外层可靠提交，未知不释放资格、不重开旧路径。真实正常结束保余仓/尾量与成本，不以REAL E05或BT期末保挂单替代。
-5. 原固定实际ModelBasis/费率及必要量价/费用规则由P/S/T准确同scope固定依据核，S及T允许方向取得P原公开必要实际模型/当前性，不读取真实费率/账户/当前市场规则替原条件。原SIM_FILL/费用根、原T-MERGE及PF-02影响同事务、PF原已应用目标差额、双成本及原ACK不变；实际归并与消费均同一早序及真实必要保护。保持原全部TR/PF/S验收及原真实路径，不扩大自动授权。
-
-| 增补验收（保原TR行） | 输入 | 预期 |
-| --- | --- | --- |
-| TR-SH-T01 | 伪造scope/phase/epoch、ENDING或重启自动门 | 真实P/S门内核三许可，拒非法新效果，已成责任独立。 |
-| TR-SH-T02 | F前/后核验、暂停及同边界取消/观察 | 合法真实先后，原缺口及目标不移，门内拒旧路径。 |
-| TR-SH-T03 | 人工部分卖/单撤、原自动接管、旧取消未知 | 原确认及实际原经济，单张同一责任，不缩量/批撤/替代。 |
-| TR-SH-T04 | 正常全部未结自动/人工及必要ACK，待START无单 | 原真实收尾和完整证据，不强平、不造取消、未知不结束。 |
-| TR-SH-T05 | 异常未解、最终COMMIT未知、迟到回调 | 同外层真实封闭，保原效果/未知，不补账/放资格。 |
+- [Trading实际执行和收尾](../trading/SIMULATION.md#trading-shadow-execution)。
 
 <a id="execution-data"></a>
-## 逻辑数据、原子集合及开放责任
+## 数据、原子集合及开放责任
 
-唯一[DATABASE](../../03-DATABASE.md#shadow-data)（Blob 95d98dcec40017c6a4b869b0052df7944303ce0a）正式详细合入留P04-4。原S [strategy_runtime](../../03-DATABASE.md#table-strategy-runtime)复用realtime_fence/pending_round/closed_boundary/trusted_progress及原控制/应用/计划，补同一实际待固定引用/原可能范围/真实生命周期保护；P [portfolio_capital](../../03-DATABASE.md#table-portfolio-capital)附真实窄投影/固定模型引用及epoch/permanentSeal，P早序guard非新业务表；原T [sim coverage](../../03-DATABASE.md#table-trading-sim-coverage)及原观察/原事实实际范围/原结束封闭证据，保实际必要原值，不建逐秒表、第二生命周期/经济或打印账。Shadow活动头/周期/原操作及固定终态实际字段见CYCLE/RESULT，实际物理表、索引、精确位宽、锁实现留唯一DATABASE与工程。
+唯一[DATABASE](../../03-DATABASE.md#shadow-data)及[真实原子集合](../../03-DATABASE.md#p04-atomic-sets)为详细数据主定义。
 
 | 原子集合 | 真实效果 |
 | --- | --- |
@@ -333,4 +227,5 @@ ShadowFenceReceipt recordShadowFence(ShadowFenceCommand input);
 | RESTART/BEGIN_END | 原cycle/epoch或可靠结束意图、P窄投影、S原控制/恢复/实际封闭同外层；T所有写路径门内核，原实际已成事实/未完独立保护。 |
 | FINAL_SEAL | S/T/P永久封闭及真实原正常闭包或异常完整影响、Shadow固定终态/回执与准确自有资格释放同事务，不先放资格。 |
 
-承接原SH-A/B/C/E全部未替代责任、F04-N01～06、F05-N07/08、R03/R05/R06/R07/R08/R09/R10及J04/J09、全部原验收；LAB-08 [固定报告](https://github.com/ddqqbb/qsp-lab/blob/0f9338a93e3e08ba72aabd51148127f85d52cd21/experiments/lab-08/REPORT.md)共享有界方向、LAB-09 [固定报告](https://github.com/ddqqbb/qsp-lab/blob/d88a1e492ae80a0623cfaba01f9d2c02a636ef64/experiments/lab-09/REPORT.md)原范围/代次及门内核查、落后进度/原ACK反例的适用BT/Shadow候选已承接，不重跑，不把合成F/真实PG有限夹具当生产真实M/时钟/资格/事务/故障验证。实际真实PG早序稳定键及真实空键、真实M发布/捕获/失败保护、F未知窗口、所有实际旧写/发布入口、来源/精度/模型/NAV/经济、共同资源及备份灾后均D类；全部工程NOT_EXECUTED。P04-A01未确认，原历史留存保持。
+
+承接原SH-A/B/C/E全部未替代责任、F04-N01～06、F05-N07/08、R03/R05/R06/R07/R08/R09/R10及J04/J09、全部原验收；LAB-08 [固定报告](https://github.com/ddqqbb/qsp-lab/blob/0f9338a93e3e08ba72aabd51148127f85d52cd21/experiments/lab-08/REPORT.md)共享有界方向、LAB-09 [固定报告](https://github.com/ddqqbb/qsp-lab/blob/d88a1e492ae80a0623cfaba01f9d2c02a636ef64/experiments/lab-09/REPORT.md)原范围/代次及门内核查、落后进度/原ACK反例的适用BT/Shadow正式设计已承接，不重跑，不把合成F/真实PG有限夹具当生产真实M/时钟/资格/事务/故障验证。实际真实PG早序稳定键及真实空键、真实M发布/捕获/失败保护、F未知窗口、所有实际旧写/发布入口、来源/精度/模型/NAV/经济、共同资源及备份灾后均D类；全部工程NOT_EXECUTED。P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。

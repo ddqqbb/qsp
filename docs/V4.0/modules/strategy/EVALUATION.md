@@ -1,6 +1,6 @@
 # Strategy / EVALUATION — 统一正式评估
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P02 正式迁移稿（S07 收口） · ST-46～51全部完成，静态自检PASS_WITH_NOTES；已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S07-1父基线 73cd037dd09561854d76818aa62b19338084f6d3；S07-2父基线 e940398b1cbfba8ab77cf866dc334d41a5ffeb82；S07-3父基线 02fbd3e67076249c65a9f7d857bd0a5eb452f53e；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[Market目录](../market/README.md)。Human已认可S06整体收口、自检及远端同步，认可S07前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及三组安排；继承S03 A-01及R01～R10适用规则。Human已认可S07-1/2编制、自检及远端同步，授权第三组及S07整体收口；无新增A/B决议，未开发。
 
@@ -37,6 +37,8 @@
 <a id="st-46"></a>
 ## ST-46 固定正式评估调度
 
+**P04正式用途补充：** BT固定历史from及I，按真实历史资格逐合法计划点；SH可靠初始化时固定anchor，START不改锚，重启/暂停/错过不补，原实际合法下一点及共享有界派发见[BT-17](../backtest/EXECUTION.md#bt-17)、[SH-08/09](../shadow/EXECUTION.md#sh-08)。
+
 **StrategyEvaluationApi.evaluate(RoundTrigger trigger) → RoundOutcome** — 仅供后端合法编排；REAL由Strategy自有调度，Shadow/Backtest由各自owner按原时钟调用。统一正式轮完整执行及提交见[ST-48](#st-48)/[ST-49](#st-49)，候选/原未知见[ST-50](#st-50)/[ST-51](#st-51)。浏览器、SSE、GET、打印、配置预览、行情回调、各指标均不得独立触发evaluate。原初始化/首次START/END及清理实际P/T/S参与见[CONTROL生命周期](CONTROL.md#real-runtime-participation)，P为周期资格、T外层编排；原恢复仍ST-21/22。
 
 <a id="schedule-contract"></a>
@@ -61,7 +63,7 @@ scheduledAt为固定计划点，evaluationAt为实际业务评估时点，knownT
 | SHADOW | 可靠初始化时固定原anchor/interval、模型及条件，首次START独立确认，不重设已固定锚，待START跨过的点不补。 |
 | BACKTEST | 任务确认可靠登记时固定公共anchor/interval、历史区间/模型；各子运行复用准确公共条件及独立scope、原固定配置。领取/恢复不重读源、不改变历史计划。 |
 
-REAL首次锚不强制墙钟00/15/30/45秒相位，实际初始锚可自然错峰；不为错峰移动已成立计划或延后原合法首次资格隐藏漏点。START未知保原操作及限制，重复原成功回执不重取锚。REAL实际CREATE/START由P/T及S生命周期公开参与同库固定，见[CONTROL](CONTROL.md#real-first-start-anchor)；BT/Shadow原owner确认由P04承接，不新增本文件初始化方法。
+REAL首次锚不强制墙钟00/15/30/45秒相位，实际初始锚可自然错峰；不为错峰移动已成立计划或延后原合法首次资格隐藏漏点。START未知保原操作及限制，重复原成功回执不重取锚。REAL实际CREATE/START由P/T及S生命周期公开参与同库固定，见[CONTROL](CONTROL.md#real-first-start-anchor)；BT/Shadow原owner确认见BT-12/16、SH-04及[实际控制接口](CONTROL.md#strategy-backtest-lifecycle)，不新增本文件初始化方法。
 
 intervalUs须正且精确可表示，秒→微秒无损，拒零/负、不能精确表示、溢出及实际不支持值；不截断或默改15s。点计算精确整数并核范围/溢出。实际支持范围、资源与延迟留S03-A01-NOTE-01/02验证，不增产品固定上限。仅依法结束并新建运行/任务才能选不同间隔；源保存/删除、改绑、NO_CHANGE、方向、暂停恢复、跨日、普通重启均不改interval/anchor，不为重做旧轮造scheduleRevision。
 
@@ -118,6 +120,8 @@ liveCurrentPoint(t) = A + floorDiv(t-A, I) * I, when t >= A
 
 <a id="st-47"></a>
 ## ST-47 固定行情、经济事实及完整对象集合
+
+**P04正式用途补充：** BT RoundTrigger实际historyContext含固定完整配置/版本、真实HistoryInput及合法allowedFrom/knownThrough、原gate/plan/epoch/position与planBacktestInput实际需求；不预热/未来或替换输入。SH真实首次固定F由M短保护捕获并经S原可能窗口可靠登记，门外固定同F实际输入/页和轮初P经济，不移F。具体DTO及真实约束见[BT](CONTROL.md#strategy-backtest-lifecycle)、[SH](CONTROL.md#strategy-shadow-lifecycle)。
 
 **prepareRoundInput(RoundTrigger, 原合法准入上下文) → RoundInput或实际受限原因** — evaluate内部入口。准确固定旧份额、配置、实际经济/影响、Market及可信前态。纯准备不提交正式轮/订单/经济事实/控制；实际旧事实由原owner先可靠处理，来源准备沿明确需求/工作能力。无跨模块通用快照服务。
 
@@ -329,6 +333,8 @@ REAL/Shadow保原真实候选期限、BT原历史位置；Candidate只是可靠�
 <a id="st-49"></a>
 ## ST-49 正式轮最终当前性与一次可靠原子提交
 
+**P04正式用途补充：** BT原实际窄gate及位置，SH同一P早序/S原实际控制/epoch/F及真实T/P前序，锁后新RC核真实完整集合，再一次可靠整轮提交；已实际捕获F不因整轮失败回退，原未决可能范围不得被后轮覆盖；S不独立推进BT历史槽或Shadow生命周期。
+
 **commitRound（evaluate内部）** — 使用ST-48的完整临时结果、准确原RoundKey及ST-47原固定输入，执行唯一必要短事务；保[原SYSTEM全序][coordination]、[DATABASE关键原子集合][transactions]、[R07][r07]及[CONTROL原轮封闭](CONTROL.md#round-closure)。不另设公开commit、部分对象提交、自动重试、持久PREPARED/EvaluationAttempt、通用事务平台或订单接纳入口。
 
 <a id="commit-input"></a>
@@ -463,6 +469,8 @@ else:
 <a id="st-50"></a>
 ## ST-50 Candidate 查询及原策略依据复核
 
+**P04正式用途补充：** 真实候选复核须合取原BT准入位置/phase与固定历史条件或SH真实窗口/F及适用控制门，以及P/T实际当前性。可靠旧候选不可因重新读取获得新代次或过期后恢复；BT不套LIVE墙钟TTL。
+
 **StrategyEvaluationApi** — 原[公开Java合同][evaluation-api]六项能力的完整入口。evaluate由ST-46～49定义；readOutcome读取原轮可靠结果（ST-51解释实际证据及最小恢复）；其余查询/复核在本节。普通Java接口，不新增HTTP、浏览器手工评估/交易入口、独立候选消费平台或恢复写接口。S08另定义原历史REST/临时打印/SSE。
 
 <a id="evaluation-api-contract"></a>
@@ -564,6 +572,8 @@ recheckStrategyBasis核原策略依据/适用性，不重新执行完整正式�
 
 <a id="st-51"></a>
 ## ST-51 原轮未知恢复、最小可靠进度及迟到封闭
+
+**P04正式用途补充：** BT原效果优先于checkpoint，不以S原轮已成推断T/P后序；SH旧实际F/栅栏和三许可按原真实范围恢复。旧写/原责任全部封闭并合法整体删除后，已删内部事实如实不可取及原封闭，不认定未成、不重跑。详见[原删除参与](CONTROL.md#strategy-simulation-delete)。
 
 **resolveOriginalRound（evaluate及原合法后台核查内部） / readOutcome(RoundKey)** — 继承[原未知合同][recovery]、[ST-49提交结局](#commit-outcome)、[CONTROL封闭](CONTROL.md#round-closure)、[R07][r07]。原readOutcome只读可靠结局/限制；真正取得原排他、查证/封闭和可靠保护写由原合法后端执行/控制/恢复路径负责。逻辑内部名非新增公开服务/恢复按钮。不建完整EvaluationAttempt、普通PREPARED/ABORTED表、第二协调器或自动无限重试。
 

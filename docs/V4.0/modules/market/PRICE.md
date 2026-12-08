@@ -1,6 +1,6 @@
 # Market / PRICE — 当前价格、执行报价与估值证据
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。 P04适用接口及联合增补已正式合入，P04待独立审核及Human验收；原P02/P03批准基线保持。
 
 > P02 正式迁移稿（M04 收口） · 待独立审核及 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
 
@@ -402,3 +402,8 @@ M04 已统一 ConsumerContext、LiveCutoff、需求/工作及价格头依赖合�
 [sim]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md
 [notes]: ../../05-PENDING.md#r10-verification
 [verify]: ../../04-DEVELOPMENT.md#verify-market-price
+
+<a id="shadow-publication-interlock"></a>
+## MK-18/22 附属｜Shadow实际发布短保护
+
+原REAL门及价格时效合同保持。M自有实时短保护只核实际相关发布头及首次捕获，REAL相关发布仍在原REAL门内再取M短保护；独立Shadow调用不取REAL门，M持锁不等待下游/数据库。发布未知或实际头失效不得复用旧正常头；原各消费用途真实输入、完整覆盖及控制顺序独立。实际F捕获及固定引用由[MK-16](INPUT.md#shadow-live-fixation)主定义；S原可能窗口及真实前序由[SH-09](../shadow/EXECUTION.md#sh-09)负责。诊断不等F、固定后不移F；后续按实际原合法需求同F读取，缺证不取新价替代。无新增价格HTTP/组或时效假设。

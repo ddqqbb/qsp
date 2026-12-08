@@ -1,6 +1,6 @@
 # Trading｜功能与接口目录
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P03 J10-6 临时完整导航（DOCS_ONLY），待Human认可本批和联合静态收口，不是正式迁移、独立审核或工程验收。父基线 df7216d82399c6b1f58748f6d0eae7fc7f888640。37功能、43候选HTTP（含2 SSE）、1组7公开候选Java方法、865项功能验收；全部工程NOT_EXECUTED。
 
@@ -56,7 +56,7 @@
 
 | 现有公开组 | 实际公开方法（完整签名见主定义） |
 | --- | --- |
-| [TradingSimulationApi](SIMULATION.md#simulation-api)（7） | `acceptCandidate`；`readAcceptanceOutcome`；`observeTarget`；`readObservationOutcome`；`readExecutionProgress`；`reconcileOriginal`；`closeExecutionForEnd` |
+| [TradingSimulationApi](SIMULATION.md#simulation-api)（9） | `acceptCandidate`；`readAcceptanceOutcome`；`observeTarget`；`readObservationOutcome`；`readExecutionProgress`；`reconcileOriginal`；`closeExecutionForEnd`；`readSealedHistoryDeleteBasis`；`participateSealedHistoryDelete` |
 
 后续同组扩展见[TR-15](SIMULATION.md#simulation-observation-api)、[TR-17](SIMULATION.md#simulation-orchestration-api)，不新增第二模拟执行模型。仅准确模拟合法后端调用，不开放真实出口或通用execute。T实际调用P/S/A/M原公开合同（见各自目录/原正文），不读取他方私表；A不反向调用T，P不反向依赖T/S。
 
@@ -114,3 +114,10 @@
 | 合计 | 37 | 865 |
 
 原844项主定义验收保持，本批TR-37新增21项，不重复计映射引用。真实N1唯一出口、原T-MERGE/T-ECON/ACK、原经济作用、R05接管、E05遗留、原未知和清理，以及P04模拟编排/终止/恢复仍按原合同待验。见[P03联合收口](../account/README.md#joint-closure)、[V/X联合索引](../account/README.md#vx-coverage)、[开放NOTE](../account/README.md#joint-notes)。全部工程NOT_EXECUTED。
+
+<a id="p04-integration"></a>
+## P04联合增补
+
+原37功能、865项原验收、43HTTP含2SSE及原公开组/方法保持；TradingSimulationApi原七方法增两个删除参与方法（九方法），无新组/HTTP/SSE。TR-BT 4、TR-SH 5、TR-QUERY-BT 2、TR-QUERY-SH 2、TR-DELETE 4，共17项跨owner增补验收，单列。
+
+[BT实际模拟资格](SIMULATION.md#trading-backtest-execution) · [SH实际模拟资格](SIMULATION.md#trading-shadow-execution) · [原删除参与](SIMULATION.md#trading-simulation-delete) · [实际模拟查询](QUERY.md#simulation-history-query)。真实模型、原事实/经济、旧路径与全部原D类保持，全部NOT_EXECUTED。

@@ -1,6 +1,6 @@
 # Strategy / CONTROL — 运行控制、可信状态与恢复
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P02 正式迁移稿（S03 收口） · ST-18～24；编制自检不等于独立审核或 Human 整体验收，未开发。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；本批父基线 4cc69dafd139034c366316eb658d634c827251a1；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。继承 [WORKFLOW](../../06-WORKFLOW.md#checkpoint)、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md) 及已确认 R01～R10。A-01 方案 A 已由 Human 正式确认，三项非阻断 NOTE 已接受；不新增 R11。本稿为正式目录唯一控制定义，待独立审核及Human验收。
 
@@ -94,6 +94,8 @@ H 为 USDT 完整经济净利润峰值，不是百分比、K 线 high 或发送 
 
 <a id="st-18"></a>
 ## ST-18 查询当前运行状态
+
+**P04正式用途补充：** BT原readBasis/真实状态无snapshot/开关，原未初始化不造行；Shadow FULL按真实P CONTROL_PAGE、SUMMARY仅LIFECYCLE不扫成员，历史与原实际资格分开，详见[真实模拟页](HISTORY.md#simulation-history-query)及本文件窄生命周期组。
 
 **GET `/state`** — Portfolio/Shadow 页面、Backtest 结果及实际保留的历史运行读取 Strategy 可信头与有界份额摘要，合并原 /control；普通状态与控制共用主定义，不创建新许可。
 
@@ -202,6 +204,8 @@ REAL经[PortfolioRealLifecycleApi.readRealCycleBasis](../portfolio/QUERY.md#real
 
 <a id="st-20"></a>
 ## ST-20 暂停运行
+
+**P04正式用途补充：** SHADOW实际S/P动作保护：先P同一早序guard再S原scope，核真实阶段、控制/应用/epoch及实际栅栏；已成原事实独立，ENDING禁新轮/接纳/控制，SEALED及删除封闭拒新写。详见[实时资格](#strategy-shadow-lifecycle)。
 
 **POST `/control/pause`** — 本人明确暂停准确 REAL/SHADOW 运行；停止新的正式评估和相应自动执行，保持所有既成事实及独立责任。不是结束/撤单、也不是风险状态解除。
 
@@ -346,6 +350,8 @@ ST-22沿原请求operationId、expectedControlGeneration、previewBasis及原有
 <a id="st-22"></a>
 ## ST-22 确认恢复
 
+**P04正式用途补充：** SH全程序重启后仅本人普通恢复解除本scope新自动门及适用主控，不补漏轮、不清P风险/其他限制或复活触发；已合法旧单未来秒观察及独立本人操作仍按各owner原条件。详见[SH-11](../shadow/EXECUTION.md#sh-11)。
+
 **POST `/control/resume`** — 本人针对 ST-21 的准确预览确认一次；按实际明确选择完成原普通恢复及/或准确持续混用解除的合法效果，不自动重做历史或清客观保护。
 
 ### 请求 / 响应
@@ -401,6 +407,8 @@ ST-22沿原请求operationId、expectedControlGeneration、previewBasis及原有
 
 <a id="st-23"></a>
 ## ST-23 修改买卖双开关
+
+**P04正式用途补充：** SH方向控制真实生效在P早序/S实际门内与旧观察、固定F和T新动作按原真实先后核；方向关闭不自动撤已有有效旧单。BT无方向开关；已结束/删除旧scope不得复活。
 
 **POST `/control/directions`** — 本人修改准确 REAL/SHADOW 运行两方向目标设置，不能替代暂停、恢复、首次 START 或调整计划。维持原合法生命周期准入，已初始化待启动的开关设置不授 START；结束及原资格未知不改变。两方向同时提交，避免不同窗口的半量 PATCH 覆盖。
 
@@ -530,7 +538,7 @@ interface StrategyStateQueryApi {
 }
 ```
 
-read 及 readState 中 ControlView 复用同一真实投影；ControlBasis 供正式轮/执行的必要当前性复核，包含准确 scope/symbol、原生命周期/控制、实际恢复资格与适用限制、应用/执行及控制代次、实际计划身份/栅栏及必要实际修订；不是交易许可，BT 固定执行依据不伪造双开关。readBasis 不能用旧显示 DTO/缓存代替当前权威及实际时效。最终正式轮/执行需在各自原合法保护下锁核真实依赖，Trading 仍须各自当前性/接纳/发送检查。原 owner 通过其可靠初始化/START事务调用共同 Strategy 控制能力，恢复不替代 START；REAL实际公开参与见下述StrategyRealLifecycleApi；P04模拟另议，全部工程NOT_EXECUTED。 ST-18新增view为原HTTP兼容投影，CONTROL_SUMMARY复用原read/生命周期只读，readState原FULL签名及readShareState保留；ST-21/22沿原previewResume/resume及受保护预览依据确认实际效果，不增加公开方法。
+read 及 readState 中 ControlView 复用同一真实投影；ControlBasis 供正式轮/执行的必要当前性复核，包含准确 scope/symbol、原生命周期/控制、实际恢复资格与适用限制、应用/执行及控制代次、实际计划身份/栅栏及必要实际修订；不是交易许可，BT 固定执行依据不伪造双开关。readBasis 不能用旧显示 DTO/缓存代替当前权威及实际时效。最终正式轮/执行需在各自原合法保护下锁核真实依赖，Trading 仍须各自当前性/接纳/发送检查。原 owner 通过其可靠初始化/START事务调用共同 Strategy 控制能力，恢复不替代 START；REAL实际公开参与见下述StrategyRealLifecycleApi；P04模拟实际参与见[Backtest](#strategy-backtest-lifecycle)、[Shadow](#strategy-shadow-lifecycle)，全部工程NOT_EXECUTED。 ST-18新增view为原HTTP兼容投影，CONTROL_SUMMARY复用原read/生命周期只读，readState原FULL签名及readShareState保留；ST-21/22沿原previewResume/resume及受保护预览依据确认实际效果，不增加公开方法。
 
 [APPLICATION 原 StrategyApplicationApi](APPLICATION.md#st-17) 的 readOperation(RunScope,OperationId) 作为 ST-24 共享运行回执的一个实现入口，应用/控制共用查询，不新增第二公开回执权威（S09 统一 Java 接口清单）。源-only 原查询继续 [CONFIG](CONFIG.md#config-api)。所有 Java 调用从真实 scope 核 symbol；HTTP 路径另核 symbol。实际命令携稳定 operationId、原代次、方向或 previewBasis 及实际合法本人授权；公开调用不能替代预览确认/安全/生命周期约束。S07 的 Candidate 当前性及 S08 历史/SSE 只复用这些实际合同，不反向依赖 UI/打印。查询接口不在读时推进控制状态。
 
@@ -752,3 +760,89 @@ RealRecoveryClosureBasis readRealRecoveryClosure(RealRecoveryClosureDemand input
 [notes]: ../../04-DEVELOPMENT.md#open-items
 [v3-shadow]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md#L19
 [v3-bt]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/BACKTEST.md#L43
+
+<a id="strategy-backtest-lifecycle"></a>
+## P04附属｜Backtest固定运行及窄历史资格
+
+```java
+interface StrategyBacktestLifecycleApi {
+    BacktestGateLocked lockBacktestExecution(BacktestGateCheck input);
+    BacktestRuntimeReceipt initializeBacktestRuntime(BacktestRuntimeInit input);
+    BacktestGateReceipt advanceBacktestGate(BacktestGateTransition input);
+    BacktestInputDemand planBacktestInput(BacktestInputDemandRequest input);
+    BacktestSealReceipt sealBacktestRuntime(BacktestSealCommand input);
+    SealedHistoryDeleteBasis readBacktestHistoryDeleteBasis(SealedHistoryDeleteRead input);
+    SealedHistoryDeletePart participateBacktestHistoryDelete(SealedHistoryDeleteCommand input);
+}
+```
+
+| S自有公开值 | 准确字段/约束 |
+| --- | --- |
+| BacktestGateCheck/Locked | scope=BACKTEST/symbol、准确taskId/原grant、executionEpoch、原业务键/动作类型及position/phase、expected gateRevision/实际固定条件引用；INIT可无旧runtime但须本次原真实拟建scope。Locked为S实际取得准确原scope/control资源后新RC所核真实前态/完整适用证据及同事务绑定，不是客户端/可序列化Permit或独立业务许可。 |
+| BacktestRuntimeInit/Receipt | 原同事务初始Locked、原真实BT领取/唯一initKey、实际固定完整FixedConfig/版本及TaskFixedBasis中立实际必要字段（dataset/manifest/range/ModelBasis/固定schedule）、准确原grant/epoch、实际原初始化历史起点；输出S原runtime/固定依据/plan及原分量回执，可靠成功只随外层。 |
+| BacktestGateTransition/Receipt | 原Locked及实际旧/新窄grant、原checkpoint/固定位置及真实前序/控制证据、唯一合法变更类型OPEN_POSITION / COMPLETE_OBSERVE / COMPLETE_ROUND / CLOSE_POSITION / BEGIN_CLOSE / RECOVER_EPOCH，原确切作用域/epoch/实际原键和必要影响；输出准确新gate及原分量知识，非任意设置状态或第二原操作。 |
+| BacktestInputDemandRequest/BacktestInputDemand | 原已合法准入scope、原RoundKey/实际历史时点、原固定完整配置/版本及已固定身份、真实gate/前态修订；返回实际ST-47原对象/输入需求及适用范围字段、合法allowedFrom/knownThrough、必要前态/样本/价格路径、原需求修订和Reason；只读/纯准备，不推进轮、创建任务或联网。 |
+| BacktestSealCommand/Receipt | 原Closing Locked、准确原终结键及实际截止、已证原S轮/候选封闭、实际必要原未解范围、正常或经四条件确认的异常依据及原真实旧路径停止/封闭证明；输出原S永久封闭及实际可信前态/未解引用，非BT最终结束或放槽回执。 |
+
+1. BT唯一slot、task/run及业务进度由BT owner持有。S只在原strategy_runtime内保存原固定依据引用、实际schedule/执行代次、必要窄backtestGrant={taskId,slotGrantRevision,epoch,fixedBasisIdentity,admittedPosition?,phase,gateRevision,closingBoundary?,sealRef?}。此为同一BT可靠外层事务产生的下游可核准入投影，不能独立领取槽、变化固定条件、批准开始或自行推进。S只允许实际Backtest后端调用init/transition/seal/plan；无任意前端或T调用改权限。实际允许的模块调用、外层同连接/事务、scope真实锁及原分量回执是权限依据，不能仅用caller字段、hash/布尔持锁声明。原固定内容由BT唯一保存，S持准确实际引用及固定内容/版本身份，执行时经允许方向传入实际完整FixedConfig并核原固定身份/真实内容（内容摘要用于一致性，不替原全文），不反向查询BT、源当前行或生成snapshot。实际S算法/必要保留证据仍由S保存。
+2. lockBacktestExecution须在原操作排他后、T/P前序位置取得同一S scope/control稳定排他，实际空键按稳定scope键保护，不凭查无行。等待旧事务后以真正新RC读取当前头、原唯一资格、旧路径、准确epoch及position/phase；返回仅当本次要求实际允许。T合法模拟写在原最终事务直接调用本方法，S自身ST-49同样取原资源核实际gate，原readBasis可投影真实gate/固定条件/生命周期及实际限制但普通read不锁、不授许可。已可靠历史回执仍可只读。S/T实际必要写/发布、候选接纳/止损接管、原观察/取消/交付及ACK均最终核实际适用gate；已成事实可在合法原未完责任下续，不拒已成效果。旧epoch不能通过重读获取新epoch；不产生新业务身份。
+3. initializeBacktestRuntime仅原BT领取同事务，S早序锁下确证原scope未初始化/无旧责任；写原固定子运行引用及计划anchor=from、interval/scheduleRevision，初始可信前态、实际gate尚无已准入位置，executionEpoch与真实slot grant一致。BT无current_snapshot、buy_enabled/sell_enabled、main_control业务值或REAL首次START动作；无普通正式轮、H、候选、虚构LIVE序。原S分量回执与P资本初始化/BT槽同外层可靠成立，未知不得推进。
+4. advanceBacktestGate只在BT同事务与原checkpoint/slot核真实一致后更新：OPEN_POSITION只准入准确最小下一合法秒/计划/截止（已证空秒压缩后亦须实际下一位置），OBSERVE允许仅该原目标及必要原经济；COMPLETE_OBSERVE以T原完整应处理集合/必要P前序真实证据，若实际计划点则开放ROUND否则仅允许CLOSE_POSITION。若该历史位置无已完成目标（含首点A），须先证本位置原应观察集合为空及必要前序，而非造零成交。COMPLETE_ROUND以原S实际可靠整轮/必要结果开放POST（只消费该原轮可靠候选及原后序）；CLOSE_POSITION以实际完整原后序或合法已证无效果封闭该位置，下一位置须BT新准入；同时关闭准确本位置窄资格及推进BT原checkpoint，不得以单个S头证明T/P前序。BEGIN_CLOSE由可靠取消/截止/已证失败设置DRAIN：禁新位置/轮/接纳；允许已准入且原同边界规则确实合法的旧观察及已成原经济/必要ACK，不允许新交易；准确记录实际截止/未完范围。RECOVER_EPOCH只在原slot所有者不变、原实际旧执行者/事务及迟到路径已证关闭、原结果/未完阶段核清后与BT及P更新同事务，不改变原业务点或恢复已封闭候选。未知不能提升资格。此窄投影和BT进度在同一事务改变，不允许独立写成两个权威；不为每个秒/轮写永久permit/attempt，已证空秒可按原BT完整范围证据合并。
+5. ST-46/47 RoundTrigger对于BT增加实际historyContext={准确原BT fixedBasisRef及完整FixedConfig/版本、原HistoryInput或有证实际不可变分块/合法聚合值及原内容/范围证明、实际原gate/plan/epoch/position、原planBacktestInput需求身份}。BT实际输入规划通过planBacktestInput按ST-47/S04真实路径、旧份额/必要经济及可信前态计算所需范围/字段，返回合法需求及修订；不获取网络、不创建永久计划。BT从BT-06有界读取原值，沿MK-16合法聚合/固定实际页块转交；S以自身消费上下文核实际值/原证据与该需求及固定输入、原合法起止/可知截止，缺页不拼后来内容。历史大范围按真实固定页/连续算法有界处理，能证的不可变实际分块/聚合可共享，不能只交文件路径/hash或读取BT私表；不增加历史输入回调服务。最终ST-49核真实原完整对象/前态/依赖及锁内gate，准确ROUND原点才允许一次统一evaluate，禁止旧epoch/超期位置、CLOSING/SEALED或后来源。ST-50 Candidate固定原BT位置/来源/版本/稳定祖先键（同份额/买来源可复现比较规则见TR-17），仅POST原点消费；不套墙钟TTL。ST-51原成功只续原后序，原未成且旧尝试封闭才同RoundKey重算；不独立推进BT游标或放槽。
+6. sealBacktestRuntime仅原BT最终短事务：已BEGIN_CLOSE、真实原旧轮/计算/候选/发布及控制路径停止或永久封闭，有证原正常完整责任或异常明确未解集合；写原S永久SEALED/原实际封闭及必要未决引用。仅本次实际同连接终结事务中，T FINAL_SEAL可使用原S已锁定的Closing→SEALED真实终结上下文和原终结键核自己的封闭结果；不得把本事务内尚未提交的S分量当跨事务许可，已可靠SEALED后的任何写入口均拒（可靠原结果只读）。旧runtime不可重启/再评估/切版/复活候选；只保实际历史。原回执/封闭与最终P/T/BT外层一致。原S普通历史精简及BACKTEST打印0、所有原ST验收保持。
+
+| 增补验收（保原ST行） | 输入 | 预期 |
+| --- | --- | --- |
+| ST-BT-T01 | 原BT领取同事务或部分失败/未知 | 真实固定配置/计划、无snapshot/开关，原完整集合才生效。 |
+| ST-BT-T02 | 旧epoch/错误位置/关闭gate及T晚到建单 | 实际同scope锁内拒旧，不凭readBasis/caller字段授权。 |
+| ST-BT-T03 | 不同历史输入窗口/前态/版本、缺页/未来值 | 按原完整需求及真实固定值，拒替代/预热/墙钟。 |
+| ST-BT-T04 | 原成功轮、已证未成及恢复/取消/终止竞争 | 原键复用或合法同键续，永久封闭后不推进，未知不移游标。 |
+
+<a id="strategy-shadow-lifecycle"></a>
+## P04附属｜Shadow初始快照、实际控制、资格及实时栅栏
+
+```java
+interface StrategyShadowLifecycleApi {
+    ShadowExecutionLocked lockShadowExecution(ShadowExecutionCheck input);
+    ShadowRuntimeReceipt initializeShadowRuntime(ShadowRuntimeInit input);
+    ShadowRuntimeReceipt transitionShadowRuntime(ShadowRuntimeTransition input);
+    ShadowFenceReceipt recordShadowFence(ShadowFenceCommand input);
+    SealedHistoryDeleteBasis readShadowHistoryDeleteBasis(SealedHistoryDeleteRead input);
+    SealedHistoryDeletePart participateShadowHistoryDelete(SealedHistoryDeleteCommand input);
+}
+```
+
+| S自有逻辑类型 | 实际字段/语义 |
+| --- | --- |
+| ShadowExecutionCheck/Locked | scope/symbol、实际P早序Locked或同事务实际取得依据（允许类型方向S→P）、原operation/RoundKey或原T责任/动作类别、实际expected原P/S生命周期/epoch/控制/应用/计划/栅栏及实际边界；S取得同一scope/control资源后新RC核真实允许分量/原前态及实际限制，Locked仅本事务，不是交易token。 |
+| ShadowRuntimeInit | 原Locked（拟建空键）、真实外层CREATE/原确认及P已保护初始实际引用、准确sourceId/expectedSourceRevision及原完整预览、实际anchor/interval/plan/epoch及固定模型引用；实际初始snapshot/runtime/计划/控制及原分量回执。 |
+| ShadowRuntimeTransition | 闭合类型START / RESTART / BEGIN_END / SEAL；准确原Locked/生命周期键/实际前序及原预期头。START实际原firstStartAt/当前应用及方向/原固定anchor；RESTART真实旧路径及原事实/新epoch/恢复条件；BEGIN_END真实确认/截止及未解；SEAL正常闭包或异常四条件/真实完整影响和实际旧路径封闭。返回实际原S控制/封闭/栅栏及分量回执，无资格释放。 |
+| ShadowFenceCommand/Receipt | 闭合类型 OPEN_FIXATION / RECORD_FIXATION / RECORD_PROCESS_CLOSURE / RECONCILE_FIXATION；原S Locked、真实原轮/控制/观察/断连身份、原epoch及预期头、原待固定范围、实际LiveCutoff/真实覆盖、必要T/P中立前序证据、真实已成或未知/原封闭范围；输出原实际可靠栅栏/未决知识及修订，不保存伪成功轮。 |
+
+1. S原所有Shadow实际命令、ST-49最终提交及合法T实际动作核查先使用P同一早序lockShadowScope，再实际锁S scope/control，新RC核真实P窄生命周期、S实际控制/应用/epoch/计划/栅栏及原条件。待START禁止正式轮/自动接纳/人工交易；原合法方向/应用依真实原前提；STARTED按真实自动/旧单/人工三许可分别核，ENDING只允许原合法优先旧观察及原已成事实/结束责任核查，禁新轮/接纳/控制/应用/人工命令；SEALED全部新业务写拒，可靠旧结果只读。S的lockShadowExecution只提供真实原动作当前性分量，T仍核自己真实事实/订单/经济/P及M保护，不以S单一许可代所有条件。P直接动作不反取S；T晚到回调、S候选发布及所有原必要写均复核实际原epoch/生命周期及栅栏，不从当前头刷新旧worker授权。原控制收紧/保护发布未知保真实限制，不假可靠PAUSED。
+2. initialize只在Shadow真实CREATE外层、原S早序保护与P必要资本资源已取得后、末端原源资源调用ST-17锁核真实源全文/修订及原本人确认；一次保存独立初始strategy_snapshot、唯一current_snapshot_id、原运行控制/固定计划anchor=真实初始化时点（待START内部PAUSED、方向true/true）、实际原执行/应用/控制代次及空可信状态。无旧H/计数/份额、正式轮或候选。原完整快照为唯一配置权威，不与BT源固定或其它scope共用快照ID；P/S/Shadow原子结果同外层。START核真实原已成CREATE及现行实际快照/方向/计划，真实firstStartAt独立，设置RUNNING并保原anchor/interval、当时跨过的原合法错过范围/实际新执行栅栏，原其它限制不清、不再fixSavedConfig或初始化；仅真实可靠START后后台正常派发。
+3. ST-11/18/19实际Shadow页经PortfolioShadowLifecycleApi.readShadowBasis真实PAGE/POINT/应用页读取P成员（[原查询](HISTORY.md#simulation-history-query)定义），S按实际页批量读自己的状态/绑定，不从S行猜P成员，不用PF-34所选集合/正式轮全集替分页。ST-12/13已START须PAUSED及真实NO_PENDING_PROVEN，待START按原允许；按同一P早序/S及实际所选P经济/影响与末端源/快照/绑定锁，ST-17固定实际源；原选中完整集、NO_CHANGE、J04/R05/09及实际未清、旧单不改、未选份额保护保持。应用/方向/暂停/本人恢复实际生效与T原观察/新接纳在同一门核，实际已成事实独立；不新增自动恢复/STOP、控制状态权威或原写HTTP。ST-22本人普通恢复只解除原新自动门及适用主控，不能代P风险/其它限制，不补旧点或复活旧候选/触发。
+4. recordShadowFence按SH-09的OPEN_FIXATION/RECORD_FIXATION/真实处理关闭及原核查短事务，在已有实际P/S保护内维护原runtime真实pending引用/realtime_fence/closed_boundary。精确F=原实际M首次捕获，原诊断/旧观察不当F。OPEN_FIXATION为实际可能F窗口必要保护，不是成功/普通轮PREPARED表；已有等价可靠原保护可复用，未知禁止后续依赖越过。RECORD_FIXATION在S自己实际合法需求内调用M窄捕获、保实际F/真实范围、原可知/处理及未解（不接受调用者伪造F），失败/未知同原键新RC及实际旧路径核查，不清已成过去。RECONCILE_FIXATION只有确证无F且实际旧捕获尝试已封，才可靠解除该未固定窗口阻塞以处理实际前序；原点仍合法且未错过才按同原RoundKey再准备；实际可能F未核不以此释放。处理/控制/断连真实边界只在有实际完整范围及原责任证据时压缩；不能把未完成目标提前封闭。ST-46固定原网格；ST-47首次正式捕获沿M窄分支及本实际保护，RoundTrigger增加SH-09真实shadowContext并由S核自己的原已可靠固定引用及原P/T证据，后续同真实F，无新截取回填；ST-49最终锁核实际P/S门、原F及真实前序/窗口/必要依赖，仍一次可靠整轮提交，未核前不发布候选；ST-50/51原真实当前性/未完/成功防重保留，旧执行代次或已封过去不得新计算/接纳。PAUSED无F、不造空轮。
+5. RESTART实际旧执行者/事务及迟到路径关闭后在真实外层同事务更新原S执行epoch、保原控制/方向/快照/计划/经济独立，已START设置本人新自动恢复门，原旧未接纳Candidate及未完自动止损触发失效；实际原未知范围保留，不能自动重放。BEGIN_END真实原结束意图/截止可靠封新正式轮/接纳/人工/应用/控制/恢复，保实际旧合法责任；SEAL真实旧路径停止及原正常完整闭包或异常四条件，在同一真实外层终结保存S永久封闭与必要原引用。正常原ENDING；异常可从已ENDING或实际已经停止且具备永久封闭证据的PENDING_START/STARTED直接形成SEALED，核原确切T2及P真实早序Locked，不伪造正常结束。T FINAL_SEAL仅在本次已真实S锁定的同一原终结事务内使用其SEALED待提交分量、实际外层原终结键及原P Locked（正常ENDING、异常真实原允许阶段及四条件；不是已终结后的新许可），S/P/T原结果与Shadow外层一致。原普通打印发布及所有晚回调复核真实scope/生命周期/epoch/需求，旧终态不可复活，原R07历史保持。
+
+| 增补验收（保原ST行） | 输入 | 预期 |
+| --- | --- | --- |
+| ST-SH-T01 | CREATE/START竞争、源修改、初始化锚/方向 | 同库初始快照及固定计划，START不重锚/重置方向。 |
+| ST-SH-T02 | P直接写与S应用/控制/T新动作竞争 | 实际P早序及S门，原NO_CHANGE、未选份额和真实原责任保护。 |
+| ST-SH-T03 | 实际F失败/未知/旧回调，普通轮无关键历史 | 原待固定窗口及真实F封闭保持，不补过去或造成功。 |
+| ST-SH-T04 | 全重启/短断/旧Candidate/人工旧单 | 三许可与固定计划、旧路径不复活。 |
+| ST-SH-T05 | BEGIN_END/SEAL及原未知 | 原新动作即时封闭、准确终结实际原子集合，无独立放资格。 |
+
+<a id="strategy-simulation-delete"></a>
+## P04-A01｜已可靠结束模拟历史的S删除参与
+
+两组新增读准备及同库参与的结构语义和四phase遵[共同参与合同](../../02-SYSTEM.md#simulation-delete-participation)，S定义自身公开类型。S唯一拥有原策略头/快照/控制/轮及历史。上述方法仅服务准确已永久封闭模拟scope，沿原实际S早序、SH真实P早序guard（BT无需额外P早序）、原同库事务及必要末端资源，不能从P/T/BT/SH私表找许可。读准备实际原runtime/真实终态封闭/可能未完轮与控制应用、全部快照/绑定/关键轮/候选/状态/原操作及真实依赖成员；BT无应用快照；SH仅同scope专属快照，源策略不操作。实际源独立复制成功后保新源完整配置，原历史来源不成活动引用；复制读取若实际仍依赖旧历史须可靠封读或准确限制，不在用户确认间保旧路径权限。原已提交本人策略操作及必要真实参与回执精确保留，删除前实际应用、控制、固定F/候选原结果不改为失败。原ST-51内部readOutcome等历史事实若在全部旧责任实际封闭后已被合法删除，返回准确历史不可取及原终态/封闭知识，不冒称未成或重新evaluate；仅实际仍需原内部回执者保精确原值/引用，不为每普通轮建立永久回执。所有旧轮/应用/控制/恢复/打印发布写最终核原scope实际永久封闭及删除封闭；DELETING/DELETED只允许原删除参与和原可靠只读操作回执，不重新创建runtime、snapshot、H、止损、机会或普通打印。按实际成员及引用删除专属计算/份额状态、关键事件/轮、候选、应用快照及无必要固定状态正文；保原身份、必要永久封闭和原操作最小可靠原值；已删真实不可取不补旧配置。原ST-15/16从历史读取复制仅对仍可读原快照，已独立完成的ST-03不受影响；本人已经合法取得并明确提交的独立普通配置值按ST-03独立新建规则核验，不依赖已删历史，不得从旧对象再取值/恢复旧许可。原ST-52/53/54/55/56/57/59按删除后真实可用性读取；不把正常结束本身当删除，REAL原清理/源删除/历史NOTE保持。两组各7、6方法（原5+2/4+2），不加ST功能/HTTP。
+
+| 验收 | 输入/操作 | 预期及禁止（NOT_EXECUTED） |
+| --- | --- | --- |
+| ST-DELETE-T01 | BT无快照/未初始化、SH有多次应用及已独立复制源 | 按真实scope删除专属历史，源/新策略不删；不造快照或运行。 |
+| ST-DELETE-T02 | 未完轮/F/旧应用/控制/打印可能路径未知 | 原真实门内拒可删；已封闭后迟到写不能复活。 |
+| ST-DELETE-T03 | 原ST-24/应用操作重送、删除后读快照/关键轮 | 原结果准确可查，旧正文不可取；无隐式写/补算或新源创建。 |
+| ST-DELETE-T04 | 外层删除回滚/未知/有界接续与他scope并发 | 真实同库锁序、原分量回执及最小封闭；他scope及REAL不变。 |
+
+[唯一DATABASE运行头](../../03-DATABASE.md#table-strategy-runtime)，全部NOT_EXECUTED。

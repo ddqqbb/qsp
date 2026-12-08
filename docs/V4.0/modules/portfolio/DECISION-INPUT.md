@@ -1,6 +1,6 @@
 # Portfolio｜公开经济输入与当前性
 
-> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同已正式合入，P04待独立审核及Human验收；原批准基线保持。
 
 > P03 J05-3 DOCS_ONLY：PF-33～36及J05-1/2成果已获Human认可；本批PF-37 verifyCurrent及J05整体联合收口，父基线 [9ae2a60b](https://github.com/ddqqbb/qsp/commit/9ae2a60bb867f548da2e44c3af53567f2b4bc5b3)。继承J01～J04、J04-N01～03、J05前置PASS_WITH_NOTES、J05-PRE-N01～06及J05-1/2-N01～03；不提前编制J06执行或P04，非正式迁移、独立审核或工程通过。
 
@@ -117,6 +117,8 @@ PF-32另需原订单保护数据，不能使用普通ShareEconomicBasis冒充原
 
 ## PF-33 完整正式轮与实际动作经济事实读取
 
+**P04正式用途补充：** BT和SH的原ScopeIdentity/ReadBoundary/DecisionDemand增真实固定ModelBasis（实际固定规则、两费率及记账单位/版本）、真实合法历史位置或实时F/前序及原scope实际epoch；原完整旧份额及轮初资金保持，不从当前费率/规则替换。详见[BT](LIFECYCLE.md#portfolio-backtest-lifecycle)、[SH](LIFECYCLE.md#portfolio-shadow-lifecycle)。
+
 **readRoundBasis(RunScope scope, DecisionDemand demand) → RoundEconomicBasis** — 同一可证经济截面读取实际对象、资金/容量、份额经济、机会事实及必要原责任，供 [ST-47](../strategy/EVALUATION.md#st-47)、[ST-50](../strategy/EVALUATION.md#st-50)、[BUY机会事实](../strategy/BUY.md#opportunity-facts)、[ST-45](../strategy/STOP-LOSS.md#st-45) 等实际路径。非统一授权接口，不修改经济或策略。
 
 ### 1. 请求与响应
@@ -208,6 +210,8 @@ FORMAL_ROUND的对象预读可返回已证完整成员和截面证据，未读�
 <a id="pf-34"></a>
 
 ## PF-34 选中份额应用经济依据读取
+
+**P04正式用途补充：** SH应用明确所选成员依实际P原资本/影响、同一早序scope保护；显示APPLICATION_PAGE不是明确所选集合、也不替原写条件。BT不造应用快照。见[实际页](QUERY.md#simulation-history-query)、[Shadow P合同](LIFECYCLE.md#portfolio-shadow-lifecycle)。
 
 **readApplicationBasis(RunScope scope, Set&lt;ShareId&gt; shares) → ShareApplicationBasis** — 复用PF-33共同经济事实和有界一致读取，支持[ST-12/13](../strategy/APPLICATION.md#application-basis)原应用预览/确认所需准确所选份额；不读取所有旧仓、不重复定义Strategy应用、阶段或止损合同。
 
@@ -446,6 +450,8 @@ PF-29既有单次4096情景求值/区间证明工作单位为C类待验初值，
 <a id="pf-37"></a>
 
 ## PF-37 原实际经济依赖及当前性核查
+
+**P04正式用途补充：** 模拟固定模型/原费用及实际合法价格/时序与真实P头核当前性；P不以自己的可证经济当前性证明S原轮/控制或T事实、历史槽及资格。原五方法不增加第六经济输入；[BT](LIFECYCLE.md#portfolio-backtest-lifecycle)、[SH](LIFECYCLE.md#portfolio-shadow-lifecycle)。
 
 **verifyCurrent(DecisionDependency dependency) → BasisCheck** — 原[PortfolioDecisionInput](../strategy/TAKE-PROFIT.md#economic-api) 最后一项。沿[SYSTEM全序与交接](../../02-SYSTEM.md#coordination)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、[ST-49](../strategy/EVALUATION.md#st-49)、[ST-50](../strategy/EVALUATION.md#st-50) 核原实际动作的Portfolio经济及允许依赖证据是否仍适用；不是重新读全仓、重算正式轮、统一交易许可、风险恢复或授权平台。原PF-33/34固定实际集合/经济事实，PF-35/36纯计算只消费其不可变输入；本功能核已准备的准确依赖，不能回填新值、替换原候选、重新求解或在门内更新H。
 

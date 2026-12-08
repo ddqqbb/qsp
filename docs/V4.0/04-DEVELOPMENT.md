@@ -1,6 +1,6 @@
 # QSP V4｜开发指南与验收
 
-> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04尚待独立审核及Human正式设计验收；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
 
 > 原 P01 HUMAN_PASS 历史保留；本次共同基础定向更新已获 Human 验收 `HUMAN_PASS`，Codex 独立审核 PASS_WITH_NOTES 及 N01/N02 收口记录见 [README](00-README.md#current-work)。编制阶段仅限获准的文档工作，V4 尚未完成整体验收；全部工程及真实账户验证均未执行。本文件不是代码任务授权，也不是测试通过报告。
 
@@ -28,7 +28,7 @@
 | P01 共同基础（HUMAN_PASS） | 原共同基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新五份基础及必要 PENDING 状态，涵盖多运行、公共资本/资源、窗口/安全、核心数据及验收；Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收完成，全部技术待验保持。 |
 | P02 Market + Strategy（设计阶段 HUMAN_PASS） | [Market](modules/market/README.md) / [Strategy](modules/strategy/README.md)：功能级规则、REST/SSE、Java公开及组件合同、算法/状态/流程、数据操作与页面映射；候选逐表字段/约束/索引/ER、功能验收及精确导航；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS。 |
 | P03 Portfolio + Trading + Account | 联合收口公共实际资产/授权、独立运行经济及 NAV、完整 P/T/S/H、费用、N1/N2/N3、来源/原子交付、REAL 结束/冻结摘要/遗留订单及安全清理；完成 Trading 共同模拟模型。 |
-| P04 Backtest + Shadow | 同交易对数据集/任务/固定配置、全程序单历史槽、每交易对单活动模拟周期、独立虚拟资金、双时钟/恢复/结果；核共同模拟闭环，整体历史删除留单独讨论。 |
+| P04 Backtest + Shadow | 同交易对数据集/任务/固定配置、全程序单历史槽、每交易对单活动模拟周期、独立虚拟资金、双时钟/恢复/结果；共同模拟闭环及P04-A01方案A已正式合入；待独立审核及Human正式设计验收，全部工程NOT_EXECUTED。 |
 | P05 全系统收口 | 复核七模块及五份基础功能、数据、接口、页面、来源、跨模块合同、全部适用验收及待验；按 PENDING 规则移除已完整落实且验收的决议。 |
 | P06 最终设计验收 | 独立审核与 Human 整体认可，形成自足开发设计基线。 |
 
@@ -557,7 +557,7 @@ P03 109功能2194验收、84HTTP含5SSE、12组71方法（含Strategy附属10）
 
 ### P03 详细数据、验收及工程责任
 
-P01候选表示例不是物理DDL。P03 Account/Portfolio/Trading详细候选及联合数据设计明确原QSP正常request、REAL/SHADOW原买入快照条件必有，BT原固定配置不造快照；已证外部不伪造请求/快照，疑似QSP未证保原责任。五类真实经济根、源/事实/目标/已消费修订及准确回执独立；真实无Fill责任效果用原责任键分支不造第六根，实际完整原子集合、公共/运行资本全序、来源及交接后的安全保留见[DATABASE](03-DATABASE.md#data-semantics)及[联合数据和事务](03-DATABASE.md#joint-atomic-sets)。J04方案B已取消历史H转换，真实实变且原责任及新basis可信才新阶段，原精度/冻结/原单保护和实际后继、未知恢复待工程验证。候选不是DDL或工程通过。P04可靠结束BT任务/Shadow周期整体历史删除另议，未确认前原留存保持，不套REAL E05。
+P01候选表示例不是物理DDL。P03 Account/Portfolio/Trading详细候选及联合数据设计明确原QSP正常request、REAL/SHADOW原买入快照条件必有，BT原固定配置不造快照；已证外部不伪造请求/快照，疑似QSP未证保原责任。五类真实经济根、源/事实/目标/已消费修订及准确回执独立；真实无Fill责任效果用原责任键分支不造第六根，实际完整原子集合、公共/运行资本全序、来源及交接后的安全保留见[DATABASE](03-DATABASE.md#data-semantics)及[联合数据和事务](03-DATABASE.md#joint-atomic-sets)。J04方案B已取消历史H转换，真实实变且原责任及新basis可信才新阶段，原精度/冻结/原单保护和实际后继、未知恢复待工程验证。候选不是DDL或工程通过。P04-A01方案A已HUMAN_CONFIRMED，可靠结束BT完整任务/Shadow历史周期整体删除按[正式共同合同](02-SYSTEM.md#simulation-history-deletion)、[BT-26/27](modules/backtest/RESULT.md#bt-26)、[SH-17/18](modules/shadow/RESULT.md#sh-17)及唯一DATABASE，不套REAL E05；原未解/必要证据与独立对象保护。
 
 实际账户未连接不统一阻断无依赖文档及工程范围。V4 须明确适用来源映射所需字段、范围、时间、身份、完整性和失败边界；缺关键语义的分支不能宣称可安全实施。公开资料、静态分析或样本仅证明其实际覆盖能力，不代替准确账户/环境验证。B-01～04 P0、B-05 重要异常的责任不因阶段进展自动关闭。
 
@@ -566,6 +566,47 @@ P01候选表示例不是物理DDL。P03 Account/Portfolio/Trading详细候选及
 ---
 
 <p>&nbsp;</p>
+
+<a id="p04-verification"></a>
+
+### P04正式联合验收（全部NOT_EXECUTED）
+
+| owner | 完整本owner功能/验收 | 数据及联合入口 |
+| --- | --- | --- |
+| Backtest | [27功能167验收23HTTP](modules/backtest/README.md#verification) | [详细数据](03-DATABASE.md#backtest-data) |
+| Shadow | [18功能108验收14HTTP](modules/shadow/README.md#verification) | [详细数据](03-DATABASE.md#shadow-data) |
+| Market | 原22功能103验收保持，新增5项 | [规则及F](modules/market/README.md#p04-integration) |
+| Portfolio | 原51功能770验收保持，新增17项 | [虚拟经济/删除/查询](modules/portfolio/README.md#p04-integration) |
+| Strategy | 原59功能436验收保持，新增16项 | [真实资格/删除/历史](modules/strategy/README.md#p04-integration) |
+| Trading | 原37功能865验收保持，新增17项 | [共同模拟/删除/查询](modules/trading/README.md#p04-integration) |
+| Account | 原21功能559验收保持，无新增 | [原联合收口](modules/account/README.md#joint-closure) |
+
+P04合计45功能275本owner验收37HTTP及55跨owner增补、32公开Java方法（4新窄组）；原190功能2733验收、121HTTP/SSE、20组108方法保持。合计235功能3063验收158HTTP/SSE、24组140方法、89详细表。全部实际原用例仍NOT_EXECUTED，不把联合静态自检、合成参考或文档合入标工程通过。P04独立审核及Human验收另获授权。
+
+<a id="p04-acceptance-mapping"></a>
+
+### P04-A01原验收及实际语义映射
+
+以下映射不改原验收ID；数据集正文删除和可靠终结原验收仍保持原语义，整体历史删除是独立本人操作；P04新验收按实际owner主定义，不重复计数。
+
+| 原验收/正文 | 现行精确语义与处理 |
+| --- | --- |
+| BT-08-T09 原历史结果、复现冲突及证据依赖 | 原文不变；本用例仅BT-08数据集正文删除不删历史，必要依赖阻删。BT-27独立新授权，不能混计或改BT-08。 |
+| BT-20-T06 未初始化可靠取消/失败、task部分结束 | 原文不变；终结不会自动删历史，不造本金。随后独立BT-27仍要全体可靠终结及全部真实安全条件。 |
+| BT-24-T01～06 | 原等价性、实际经济结果、双边冲突、真实核查/排行保护不变；必须保留的冲突及原处理证据不可删，BT-26/27新用例补删除竞争与全任务阻断。 |
+| BT-15-T01～03、SH-07-T01～03 | 原文保持同键可靠结果、异内容冲突、准确归属及GET零写；增加删除kind的覆盖由BT-27/SH-18新验收承担，不修改原未知规则。 |
+| ST-52-T09 原固定历史按实际保留可读，只按有证清理结果显示，不扩展REAL例外 | 原文保持；P04-A01独立删除不是扩展REAL例外。ST-DELETE覆盖实际模拟专属历史删除和原可取性。 |
+| BT-22/23/25及SH-14/15/16原全部结果、比较、复制、显示验收 | 保持未依法删除的真实固定结果和可靠查询；合法删除后新验收检验不可取，原独立复制成果不动。不修改经济/真实覆盖/固定终态。 |
+| ST-13-T08 原源删除、固定快照、同键及后清理；ST-15/16复制 | 保真实原操作及独立源，快照仍按scope/真实必要证据；只在独立P04-A01整体删除后原历史不可取。 |
+| 原R08 NOTE-04、F03/F04、V/X及全部原技术待验 | 保原历史确认和技术验证，定向承接本新产品决议；不降低原源/快照独立、三用途隔离、原效果或恢复。 |
+
+本批新验收只增BT-26/27的24项、SH-17/18的21项（合计45）、S/P/T各4项跨owner（12），原230/43与2733完整保持；原43增补对应候选实际行由4B定向重放。不提前混计为正式功能。实际移植时凡发现其他原验收明确要求与P04-A01已确认语义冲突，必须给实际原行及等价定向映射（不只数量）；新A/B及超白名单独立确认。
+
+P04原43项增补与新增12项验收的真实落点见[唯一DATABASE表级覆盖](03-DATABASE.md#p04-data-coverage)及各owner README。原69详细场景、52NOTE、V-01～20、X-01～31及全部原B/N/SEC、F03/F04/F05、P02-PRE-N06、R01～R10、H-A、N1/N2/N3、P04-1～3/4A全部NOTE及P03历史审核保留；没有因正式合入关闭工程责任。
+
+### P04工程与全系统联合验证
+
+真实Java/PG同库传播、空键排他、新RC及完整成员、真实原操作/删除/复现/读者竞争与故障、数据集文件可靠发布及读pin/清理/备份恢复、真实公开输入/费单位/精度、共同模拟及虚拟经济纵向闭包、历史钟/检查点、Shadow实际F窗口/早序/三许可/全未结/异常四条件、所有模拟真实私有/凭据/发撤/REAL门0、LAB-08/09实际共享有界资源与原效果优先、页面/分页/SSE/打印，均需真实工程证据。原实验有限条件不作生产证明，不重复实验。LAB-11/12/13实施参考保持。联合覆盖原V/X及原D类在P05和工程阶段继续，不自动启动后续。
 
 <a id="real-gate"></a>
 

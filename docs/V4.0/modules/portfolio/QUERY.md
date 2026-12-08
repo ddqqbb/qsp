@@ -1,6 +1,6 @@
 # Portfolio｜权威查询、周期历史及原本人操作结果
 
-> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线不变。
 
 > P03 J10-1 临时功能正文（DOCS_ONLY）。候选接口与逻辑类型是开发合同，不是已实施接口。继承 [J10前置及协作停点](../../06-WORKFLOW.md#j10-query)，所有工程验收 NOT_EXECUTED。原owner、写入口、经济算法、留存及安全决议不变。
 
@@ -33,7 +33,7 @@
 | HistoricalAvailability | 实际适用对象族/范围、保留证据及理由；区分实际可读记录、确证该范围无适用记录、已证安全移除（只在原清理证据覆盖时）、实际部分保留/缺证/不可读、不适用。不要求新持久枚举、逐记录删除清单或永久墓碑；不能证明删除的具体范围不猜。已ENDED的历史读不提供当前可交易经济。 |
 | QueryPage<T> | Page<T>+QueryMeta，items、nextCursor?、revision?；默认100/最大100（新入口候选本地初值，CAPITAL原最大200不改）。可因实际资源限缩短页并带原因；仅可证后续排序位置才提供nextCursor。短页/空页只说明本次可读剩余范围，非全部业务历史完整或无责任。 |
 
-PF-46仅REAL。PF-47/48共享原经济事实类型及准确用途隔离；当前REAL完成接口合同，SHADOW/BACKTEST只在P04实际固定运行、合法经济对象及相应读能力落实后复用同形查询，不借J10-1启用模拟新入口、改模拟留存/删除或预选P04决议。PF-49只适用原已允许本人操作的REAL/SHADOW；BACKTEST固定条件不生成此类操作。实际用途不支持返回明确422/Reason（无跨用途查找），合法已删除对象按原可用性区分。每个新请求由controller先执行同源Host/Origin与有效session、稳定身份、结构/查询条件校验；服务端在授权范围内以实际完整原关系再校归属，不靠前端过滤。不向无权请求泄露存在性、账户、结果、历史或cursor；安全错误按SYSTEM 401/403。
+PF-46仅REAL。PF-47/48共享原经济事实类型及准确用途隔离；REAL原合同保持，SHADOW/BACKTEST按本文件[实际模拟用途](#simulation-history-query)及P04固定运行、合法经济对象、原P读取能力复用同形查询；删除历史另按P04-A01，不扩其他用途。PF-49只适用原已允许本人操作的REAL/SHADOW；BACKTEST固定条件不生成此类操作。实际用途不支持返回明确422/Reason（无跨用途查找），合法已删除对象按原可用性区分。每个新请求由controller先执行同源Host/Origin与有效session、稳定身份、结构/查询条件校验；服务端在授权范围内以实际完整原关系再校归属，不靠前端过滤。不向无权请求泄露存在性、账户、结果、历史或cursor；安全错误按SYSTEM 401/403。
 
 ### 2. 同一次读取、资源及错误
 
@@ -317,7 +317,7 @@ ApplicationShareFacts为P自有只读值；FactPart使用已有value/availabilit
 | Method / URL | 必要请求及合法调用者 |
 | --- | --- |
 | GET /api/portfolio/public/events | accountRef必填（准确可访问稳定账户/environment）；symbol?：公共首页可省，固定交易对窗口仅允许该symbol的实际公共依赖提示。公共资源不虚构运行scope；无已证账户时不订阅虚假账户，首页先用AC-12。 |
-| GET /api/portfolio/runs/{purpose}/{businessRunId}/events | RunReadTarget：symbol必填、REAL accountRef必填，原准确稳定账户/环境/scope；SHADOW/BACKTEST须实际虚拟scope且不带真实accountRef，其真正模拟页面接线由P04完成，尚未落实用途明确拒绝而非回落REAL。 |
+| GET /api/portfolio/runs/{purpose}/{businessRunId}/events | RunReadTarget：symbol必填、REAL accountRef必填，原准确稳定账户/环境/scope；SHADOW/BACKTEST须实际虚拟scope且不带真实accountRef，SHADOW按本文件实际虚拟scope订阅，BACKTEST不建立新订阅；不适用用途明确拒绝而非回落REAL。 |
 
 cursor?与Last-Event-ID沿SYSTEM/ST-59；合法同源Host、有效session、Origin存在则精确同源，缺Origin的正常同源SSE允许，跨源证据拒；错误结构400、无会话401、错归属/无权403、不适用422、实际连接资源不足429/503（仅可证notBefore）。先核准确实际对象/原访问权和筛选，不以当前绑定重定向有权旧运行，不向窗口推送其他交易对事实再前端筛选。200 text/event-stream，event、id及data遵SYSTEM；data={symbol?,scope?,revision?,payload}，运行须真实symbol/scope，公共事件按实际非运行范围，revision为本owner实际适用修订可空（不可比较或不证不猜）。payload只含本表固定resourceKinds、有证必要原引用/范围及真实Reason；affectedRefs有界，可省并标实际范围不全，不能截断后称完整；不输出财务全量、秘密、锁凭证或命令确认依据。scope、accountRef、symbol/筛选、session发布边界和epoch绑定opaque cursor，不以字符串排序判业务先后；不建永久序列、表或新业务状态机。
 
@@ -379,3 +379,24 @@ cursor?与Last-Event-ID沿SYSTEM/ST-59；合法同源Host、有效session、Orig
 [返回本模块功能与接口目录](README.md#functions)。
 
 全部工程NOT_EXECUTED。
+
+<a id="simulation-history-query"></a>
+## P04附属｜真实模拟经济读取、页面成员与历史可用性
+
+PF-08资本、PF-19 GET风险、PF-47持仓/份额、PF-48经济历史支持已实际初始化的BACKTEST子scope。RunReadTarget purpose=BACKTEST，businessRunId为真实子运行、symbol核原P资本/固定依据及自有实际关系，不接受accountRef或父taskId；P不访问BT/S/T私表。原未初始化子项无P资产，返回准确不可取/不适用，B详情负责NOT_INITIALIZED，不造空资产行。终态由原P永久封闭及实际不可变EndBasis（原BT终结事务）表达，原截止资本/风险/持仓/预占及经济值按原固定事实/证据读取；原尚未可靠终结保当前实际截面/未知，不能凭P空行或显示值推BT已结束。已结束RETAINED只读真实历史，缺证/未存不重建；不套REAL公共交还/遗留或安全清理例外。PF-19原统计/回撤值及真实观察覆盖、实际固定历史时点同原结果；所有写类PF-09/11/16/19恢复、PF-49本人操作不对BACKTEST新增能力，PF-46仍REAL，PF-51不要求BT新订阅。原精确FactPart、同页一致性、有界分页/只读不取当前行情、不触发经济/恢复保持。BT的终态读取与固定经济值通过PortfolioBacktestLifecycleApi.readBacktestEndBasis及原封闭结果引用，重复读不更新原值。
+
+PF-08/19及PF-47/48/49适用于实际SHADOW原虚拟scope（symbol准确、不带accountRef），按P自有真实窄生命周期投影及实际固定依据/原成员校验，P不反查Shadow/S/T私表。待START只显示实际已有初始经济/配置；已START按原P事实，ENDING/未知真实限制；SEALED仅历史已存事实/原固定EndBasis，不能把读结果当可交易或回到当前价格；原操作历史有权可读独立于当前阶段。写类PF-09/11/16/19沿[LIFECYCLE实际早序门](LIFECYCLE.md#portfolio-shadow-lifecycle)及独立本人前提，PF-49原查询不触发写。PF-46仍REAL，Shadow周期由SH-01/14/15。
+PortfolioShadowLifecycleApi.readShadowBasis使用：
+- LIFECYCLE只读准确原身份/生命周期投影/原固定依据与适用epoch及Reason，不扫份额。
+- CONTROL_PAGE/POINT沿原PF-47 POSITION或历史实际可读成员，默认/最大100，PAGE稳定(logicalBuyId,shareId)，POINT准确shareId，返回DisplayShareIdentity（scope/symbol/shareId/logicalBuyId/成员关系修订、实际可用性）；仅ST-18 FULL与ST-19点读，不用于正式全集。CONTROL_SUMMARY不读成员。
+- APPLICATION_PAGE仅ST-11实际入口，返回原同形ApplicationShareFacts Page：准确原成员身份、实际Q含尾量、managed、原buyBasis、人工锁及真实责任分量unclosedBuy/unclosedSell/unsettledFee/unresolvedOwnership/unclearedReservation/pendingEconomicImpact，各为原FactPart，有证false才无责任；不读取/求解完整P/C/W或费率、不扫S私表。原各页真实RR/等价边界、覆盖及独立Reason，游标绑定scope/symbol/use/范围/真实键（CONTROL、APPLICATION及PF-47浏览器游标不可互换）。缺S行不删P成员，不因未核责任伪空或永久UNKNOWN；S在其owner补实际绑定/控制，显示与PF-34原所选集合严格分开。
+- END_BASIS仅真实原Shadow终结准备/有权历史读取，按SH-13/15准确截止/原P实际截面、成员/修订及实际固定证据或已存不可变原结果；有界必要成员/范围，缺证不重算或报完整。真实终结后固定经济原值及可用性，不以现在价格或其它scope替。
+PF-51原runs/{purpose}/{businessRunId}/events启用实际SHADOW虚拟scope，不带真实账户。原portfolio.run.changed、history.changed和准确RUN/CYCLE的cycles.changed仅真实P已提交/保护变化，CYCLE补读SH-01/15而非PF-46；公共事件不向虚拟域传播。沿原客户端有界补读，无新事件名、可靠重放、业务写或独立订阅表。
+
+**P04-A01可用性：** 已可靠结束的旧模拟scope只有在仍RETAINED时读取实际已存历史；DELETING不提供半份结果，DELETED准确不可取并核原scope墓碑知识。PF-49原本人可靠结果及必要原操作仍可查，不将当前正文不可取当原未成；PF-51不为旧已删scope登记业务需求或发布活动事件。实际删除只由原BT/SH本人授权的[P参与合同](LIFECYCLE.md#portfolio-simulation-delete)完成，GET/SSE无删除或恢复写。
+
+| 增补验收 | 输入 | 预期（NOT_EXECUTED） |
+| --- | --- | --- |
+| PF-QUERY-BT-T01 | BT未初始化/活动/终态，错symbol或真实accountRef | 精确原P值/固定历史/缺证，无资金或恢复写。 |
+| PF-QUERY-SH-T01 | 待START/进行中/ENDING/终态及错scope | 实际虚拟原值及固定历史，原P读0写，拒真实账户或其他周期。 |
+| PF-QUERY-SH-T02 | CONTROL/APP页/点、缺证责任、游标错用途 | 实际P原成员及FactPart，显示不作资格/选择。 |

@@ -1,6 +1,6 @@
 # Strategy / HISTORY — 关键历史及临时观察
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P02 正式迁移稿（S08 收口） · ST-52～59完成；Human已认可S08-1，授权S08-2及整体收口。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S08-1父基线 2d18e8fc7973da6486f6970e8e3a0d69ce6ae492；S08-2父基线 b2a75005319480611f7ce57bb4137f3d0c21c073；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按[WORKFLOW](../../06-WORKFLOW.md#checkpoint)及精简CHART标准，继承[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[EVALUATION](EVALUATION.md)与[Market](../market/README.md)。Human已认可S07整体收口、自检及远端同步，认可S08编制前核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排。继承[R07][r07] HUMAN_CONFIRMED，保原R01/R10安全清理及全部原技术待验。S08-OPT：Human已确认OPT-01/02展示取舍，定向替代原分页/通知要求，其他合同保持；未开发、未独立审核或Human整体设计验收。
 
@@ -492,3 +492,18 @@ S09已完成并迁入正式目录，见[Strategy README](README.md)；独立审�
 [verify-history]: ../../04-DEVELOPMENT.md#verify-strategy-history
 [verify-round]: ../../04-DEVELOPMENT.md#verify-strategy-round
 [notes]: ../../04-DEVELOPMENT.md#open-items
+
+<a id="simulation-history-query"></a>
+## P04附属｜真实模拟控制、应用、历史及打印读取
+
+BT详情使用原ST-18/19、ST-52～55及各实际详情入口，真实S runtime固定子scope/symbol、无snapshot/开关，原gate/已证永久封闭只投影实际状态，不据此授执行；未初始化不建S行。R07普通完整轮未留存明确实际可用性，关键记录/原候选及实际固定值保原。BACKTEST固定配置全文由BT-22准确原子run提供；ST-09/16原普通创建复制合同保持，不新增S→BT读取、copySource BT ID或复制授权。页面仅从同symbol准确有权原固定配置预填普通ST-03，当前原版本校验/新源独立，旧运行/经济/许可不继承。BT打印与专属打印SSE为0，不增加新SSE；其他用途原接口保持。
+
+ST-11/18/19通过P readShadowBasis的APPLICATION_PAGE/CONTROL_PAGE/CONTROL_POINT取得准确虚拟scope、真实P成员及所需P原基础事实；S仅同scope批读实际S快照/绑定/H/计划/控制，缺S行保P成员及独立值，S缺证无默认。P/S同库一致性有证才声明同切面，独立实际readAt/revision/coverage分列。ST-11按原基础资格真实ELIGIBLE/INELIGIBLE/UNKNOWN；历史或不满足实际条件不合格、证据齐全按原合同给正常功能，不以显示代最终确认。ST-18 CONTROL_SUMMARY适用真实Shadow LIFECYCLE只读取原控制/实际限制，不扫成员；原BT/REAL用途及原FULL/POINT语义保持。ST-12/13实际写沿[实际P/S保护](CONTROL.md#strategy-shadow-lifecycle)与PF-34明确选中，不能用本页集合替。ST-14/15原独立快照/复制、ST-24原回执、ST-52～55真实关键历史保原作用域。ST-56～59启用实际Shadow同scope临时需求、120完整PrintBlock、真实S生命周期/epoch/需求最终发布核，结束后不复活，原SSE事件及原REST补读、业务隔离保持。BACKTEST打印仍0，不增加SSE。
+
+**P04-A01真实可用性：** 原ST-52～55、ST-14/15及ST-18/19按准确旧scope真实正文知识读取，DELETING不返回半份完整历史，DELETED准确不可取；源/独立复制的新策略保持，ST-24本人可靠回执不因历史删除失效；原普通轮未留存、合法删除与原未知分别表达。已删历史不补印、恢复或新建旧状态。原REAL清理、R07普通判断、120完整块和BT零打印保持。详见[原删除参与](CONTROL.md#strategy-simulation-delete)。
+
+| 增补验收 | 输入 | 预期（NOT_EXECUTED） |
+| --- | --- | --- |
+| ST-QUERY-BT-T01 | 固定配置复制、普通轮未留存、原终态 | 原BT详情+普通创建，原关键历史精确，打印/恢复写0。 |
+| ST-QUERY-SH-T01 | P成员存在缺S行、同页时点/真实可改绑 | 保成员/真实限制，合法正常可用，不默认或永久UNKNOWN。 |
+| ST-QUERY-SH-T02 | 临时需求121完整块、epoch/关页/终态 | 有界整块、实际最终发布核、普通历史不补印。 |

@@ -1,6 +1,6 @@
 # Strategy｜功能与接口目录
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P02 正式迁移稿（S09 收口） · DOCS_ONLY / PASS_WITH_NOTES；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，所有工程用例 NOT_EXECUTED。收口父基线 `83a78c060b22e82126d99c046d42e655b677bed3`。依据已验收 P01、R01～R10、固定批准 V3（d6932fe28e0678db858b5ad14aea20b545ca5d7e）及实际八份正式功能正文；继承 [WORKFLOW 最新优化](../../06-WORKFLOW.md#s08-opt)。Human正式验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，三项P2收口、最终定点复核PASS及专项审查见 [WORKFLOW](../../06-WORKFLOW.md#p02-preacceptance-notes)；不是开发授权。
 
@@ -90,7 +90,7 @@ S = `/api/strategy/{symbol}`（源/交易对）；R = `/api/strategy/{symbol}/ru
 <a id="java-api"></a>
 ## 公开 Java 合同
 
-五组23方法（OPT-06不合并）。以下仅列方法名，完整签名及语义见实际主定义，不复制DTO或另设状态权威。算法内部接口不计入公开模块合同。 P02原五组23方法独立保护；P03既有附属StrategyRealLifecycleApi一组10方法另计，S六组33方法，不增加ST号或HTTP。
+五组23方法（OPT-06不合并）。以下仅列方法名，完整签名及语义见实际主定义，不复制DTO或另设状态权威。算法内部接口不计入公开模块合同。 P02原五组23方法独立保护；P03既有附属StrategyRealLifecycleApi一组10方法另计，原六组33方法；P04新增两窄组13方法，共八组46方法，不增加ST号或HTTP。
 
 | 接口及主定义 | 方法（原名） | 数量 |
 | --- | --- | ---: |
@@ -101,6 +101,8 @@ S = `/api/strategy/{symbol}`（源/交易对）；R = `/api/strategy/{symbol}/ru
 | [StrategyEvaluationApi](EVALUATION.md#evaluation-api-contract) | evaluate、readOutcome、readCandidate、readEligibleCandidates、recheckStrategyBasis、recheckOpportunities | 6 |
 | P02原合计 | | 23 |
 | [StrategyRealLifecycleApi](CONTROL.md#real-runtime-participation)（P03附属） | lockRealLifecycleControl、initializeRealRuntime、startRealRuntime、sealRealRuntimeForEnd、readRealEndClosure、finalizeRealRuntimeEnd、readRealRuntimeCleanupBasis、lockRealRuntimeCleanupEvidence、commitRealRuntimeCleanup、readRealRecoveryClosure | 10 |
+| [StrategyBacktestLifecycleApi](CONTROL.md#strategy-backtest-lifecycle) | lockBacktestExecution、initializeBacktestRuntime、advanceBacktestGate、planBacktestInput、sealBacktestRuntime、readBacktestHistoryDeleteBasis、participateBacktestHistoryDelete | 7 |
+| [StrategyShadowLifecycleApi](CONTROL.md#strategy-shadow-lifecycle) | lockShadowExecution、initializeShadowRuntime、transitionShadowRuntime、recordShadowFence、readShadowHistoryDeleteBasis、participateShadowHistoryDelete | 6 |
 | P02原23＋P03附属10 | | 33 |
 
 CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION readOperation供ST-24共用，CONTROL read/readBasis及StateQuery共用真实控制投影，不建立独立查询服务。EVALUATION evaluate唯一后端正式入口，readOutcome/readCandidate等只读；当前性及机会复核不构成执行授权。内部 IndicatorAlgorithm/SignalAlgorithm、OpportunityRuleAlgorithm、止盈/止损及编排见 [BUY](BUY.md#component-api)、[TAKE-PROFIT](TAKE-PROFIT.md#profit-decision)、[STOP-LOSS](STOP-LOSS.md#stop-state)、[EVALUATION](EVALUATION.md#round-flow)，不作新增公开模块入口。
@@ -218,3 +220,10 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 实际持久Fill→Portfolio经济/份额/原事实→Strategy完整正式轮→Trading接纳/发送及原责任须真实纵向验证，不用手拼DTO替代。所有原待验以 [PENDING](../../05-PENDING.md)、[DEVELOPMENT开放项](../../04-DEVELOPMENT.md#open-items)、[Market待验](../market/README.md#verification)、八份功能验收和[WORKFLOW](../../06-WORKFLOW.md#checkpoint)为准；不以静态收口关闭。已迁入正式目录并获P02 Human设计验收HUMAN_PASS；仅另获明确授权推进，不自动启动P03/P04、Codex或代码。
 
 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [Market](../market/README.md) · [原Strategy素材](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md)
+
+<a id="p04-integration"></a>
+## P04联合增补
+
+原59功能436项原验收28HTTP含SSE及原五组23方法、REAL十方法保持；P04新增Backtest 7、Shadow 6方法，八组46方法。ST-BT 4、ST-SH 5、ST-QUERY-BT 1、ST-QUERY-SH 2、ST-DELETE 4，共16项跨owner增补验收，单列不重复计原436。
+
+[固定历史资格](CONTROL.md#strategy-backtest-lifecycle) · [实时资格及F](CONTROL.md#strategy-shadow-lifecycle) · [原删除参与](CONTROL.md#strategy-simulation-delete) · [实际模拟查询](HISTORY.md#simulation-history-query)。全部NOT_EXECUTED；原验收及全部技术待验保持。

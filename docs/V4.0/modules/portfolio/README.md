@@ -1,6 +1,6 @@
 # Portfolio｜功能与接口目录
 
-> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线不变。
 
 > P03 J10-6 临时完整导航（DOCS_ONLY），待Human认可本批和联合静态收口，不是正式迁移、独立审核或工程验收。父基线 df7216d82399c6b1f58748f6d0eae7fc7f888640。51功能、27候选HTTP（含2 SSE）、6组28公开候选Java方法、770项功能验收；全部工程NOT_EXECUTED。
 
@@ -76,8 +76,10 @@
 | [PortfolioAccountReconciliationApi](CAPITAL.md#n3-public-basis)（2） | `readAccountReconciliationBasis`；`verifyAccountReconciliationBasis` |
 | [PortfolioControlRecoveryApi](CAPITAL.md#mixing-recovery-participation)（2） | `readMixingRecoveryBasis`；`participateMixingRecovery` |
 | [PortfolioRealLifecycleApi](LIFECYCLE.md#real-cycle-api)（15） | `readRealCycleBasis`；`lockRealCycleScope`；`lockRealCycleCapital`；`commitRealCreate`；`commitRealStart`；`commitRealEndEntry`；`readRealEndBasis`；`prepareRealEndHandover`；`commitRealEnd`；`prepareLegacyResolution`；`commitLegacyResolution`；`readRealCleanupBasis`；`lockRealCleanupEvidence`；`commitRealCleanup`；`readLegacyProtectionViews` |
+| [PortfolioBacktestLifecycleApi](LIFECYCLE.md#portfolio-backtest-lifecycle)（7） | `initializeBacktestCapital`；`bindBacktestEpoch`；`observeBacktestNav`；`readBacktestEndBasis`；`sealBacktestCapital`；`readBacktestHistoryDeleteBasis`；`participateBacktestHistoryDelete` |
+| [PortfolioShadowLifecycleApi](LIFECYCLE.md#portfolio-shadow-lifecycle)（7） | `readShadowBasis`；`lockShadowScope`；`initializeShadowCapital`；`transitionShadowCapital`；`observeShadowNav`；`readShadowHistoryDeleteBasis`；`participateShadowHistoryDelete` |
 
-生命周期后续扩展见[结束](LIFECYCLE.md#end-lifecycle-api)、[最终交接](LIFECYCLE.md#real-final-end-api)、[遗留](LIFECYCLE.md#legacy-resolution-api)、[清理](LIFECYCLE.md#real-cleanup-p-api)、[遗留只读](LIFECYCLE.md#legacy-protection-read)及[ST-18/19原CONTROL展示](QUERY.md#real-control-display)、[ST-11 REAL应用页APPLICATION展示](QUERY.md#real-application-display)。均复用readRealCycleBasis：原十五方法签名及既有用途保持；APPLICATION仅有界真实成员及同页基础事实，CONTROL保原身份页/点，摘要不取份额。展示PAGE/POINT不能作正式经济、本人选择或写保护依据。经济交付追加方法见[PF-03](ECONOMICS.md#pf-03)，五个原经济输入见PF-33～37；不扩PF-33/PF-34用途、不新增第六个经济输入或第二账本。P不反向依赖S/T，浏览器仅REST；SHADOW实际展示接线仍留P04。
+生命周期后续扩展见[结束](LIFECYCLE.md#end-lifecycle-api)、[最终交接](LIFECYCLE.md#real-final-end-api)、[遗留](LIFECYCLE.md#legacy-resolution-api)、[清理](LIFECYCLE.md#real-cleanup-p-api)、[遗留只读](LIFECYCLE.md#legacy-protection-read)及[ST-18/19原CONTROL展示](QUERY.md#real-control-display)、[ST-11 REAL应用页APPLICATION展示](QUERY.md#real-application-display)。均复用readRealCycleBasis：原十五方法签名及既有用途保持；APPLICATION仅有界真实成员及同页基础事实，CONTROL保原身份页/点，摘要不取份额。展示PAGE/POINT不能作正式经济、本人选择或写保护依据。经济交付追加方法见[PF-03](ECONOMICS.md#pf-03)，五个原经济输入见PF-33～37；不扩PF-33/PF-34用途、不新增第六个经济输入或第二账本。P不反向依赖S/T，浏览器仅REST；SHADOW实际展示按[模拟真实查询](QUERY.md#simulation-history-query)。
 
 <a id="common-contracts"></a>
 
@@ -122,3 +124,10 @@
 | 合计 | 51 | 770 |
 
 原746项主定义验收不变，本批PF-51新增24项（含ST-18/19真实P窄展示接缝）；不重复计映射引用。实际共同合同及开放责任见[P03联合收口](../account/README.md#joint-closure)、[V/X联合索引](../account/README.md#vx-coverage)、[开放NOTE](../account/README.md#joint-notes)。全部工程NOT_EXECUTED，真实精度、来源、PG事务、当前性、浏览器、资源及后续P04/P05责任保持。
+
+<a id="p04-integration"></a>
+## P04联合增补
+
+原51功能、770项原验收、27HTTP含2SSE、六组28方法保持；P04新增两个窄生命周期组14方法（共八组42方法），新增PF-BT 5、PF-SH 5、PF-QUERY-BT 1、PF-QUERY-SH 2、PF-DELETE 4，共17项跨owner增补验收。原PF号、经济权威、五个DecisionInput及REAL 15方法不改变，不新增HTTP/SSE。
+
+[历史资格及虚拟经济](LIFECYCLE.md#portfolio-backtest-lifecycle) · [实时早序及虚拟经济](LIFECYCLE.md#portfolio-shadow-lifecycle) · [原删除参与](LIFECYCLE.md#portfolio-simulation-delete) · [模拟真实查询](QUERY.md#simulation-history-query)。全部NOT_EXECUTED；原D类及P04联合验证保持。

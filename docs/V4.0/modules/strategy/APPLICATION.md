@@ -1,6 +1,6 @@
 # Strategy / APPLICATION — 应用快照、旧份额改绑与固定配置
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
+> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P02 正式迁移稿（S02 收口） · A-01 方案 A 已获 Human 确认并落实；ST-11～17 编制完成，待独立审核/Human 验收，未开发。正式素材：`201a8e8773e10e83506f9b994025412e6e71b888`；本次收口基线：`20ae25b3e96504ec6cfabb4e1a107ea60565b716`。继承 [CONFIG](CONFIG.md#functions)、R01～R10 相关规则及 P01。
 
@@ -54,6 +54,8 @@ sourceName/sourceRevision 是实际固定时的历史事实；源改名、删除
 <a id="st-11"></a>
 ## ST-11 查询当前应用
 
+**P04正式用途补充：** SH实际APPLICATION_PAGE由P readShadowBasis提供真实P成员/事实，S按本scope批读实际快照/绑定，不从S行猜P成员或用页当完整所选；同切面有证才声明，真实ELIGIBLE/INELIGIBLE/UNKNOWN。详见[真实查询](HISTORY.md#simulation-history-query)。
+
 **GET `/application`** — 当前 Portfolio/Shadow 等运行页面读取实际应用及旧份额改绑候选；不启动应用，不自动暂停。
 
 ### 请求 / 响应
@@ -81,7 +83,7 @@ shares页附readEvidence={portfolio,strategy}：分别为本页实际readAt、�
 2. REAL通过原[PortfolioRealLifecycleApi.readRealCycleBasis](../portfolio/LIFECYCLE.md#real-cycle-api)显式displaySelection.use=APPLICATION及PAGE取得[P唯一应用页合同](../portfolio/QUERY.md#real-application-display)的applicationShares；P在本页真实截面批量返回成员、Q、原买入依据/管理归属、人工锁与相关未清买/卖/费用/归属/占用/待应用影响。页成员按PF-47 POSITION及原(logicalBuyId,shareId)稳定排序，不以S状态存在或资格合格性筛选；不先全仓读取再裁页，不用PF-34空选择发现ID，也不假造PF-33正式轮/复核/选择上下文。
 3. 以P实际页的每个scope/symbol/shareId批读并关联 [strategy_share_state][share]、实际快照及S状态。缺S行或关系未证不漏真实P成员、不新增行；独立P已知值照显、S必要分量UNKNOWN且基础资格受限。读取实际兼容状态、来源是否仍现存、适用引用；源已删除只标DELETED，当前固定配置独立，来源失败UNKNOWN。不同owner时点/修订可不同，不能证明原必要一致性就不宣称可改绑；不得在分页期间持短门/写锁或等待用户确认。
 4. 页面默认不选旧份额；本人按实际可选择项勾选，保跨页明确选中的精确ID；未选页不等于自动选中。分页/源变化不能悄悄丢掉已选身份后提交部分集合。切换目标重新预览；查询不登记草稿、调用私有账户、重建状态或触发正式轮。显示页不生成selectedShareIds或ShareApplicationBasis；ST-12/13只对本人明确集合经原PF-34及独立目标/当前性复核，空选择不扫全仓；基准资格和页面事实均不替代最终确认或写保护。
-5. SHADOW原应用/改绑承诺、虚拟scope隔离及原验收保持，实际同形只读接线由P04核定，不把模拟身份传入本REAL方法或冒称已完成P04。原ST-18/19 CONTROL身份展示与CONTROL_SUMMARY零份额读取不因ST-11增读分量而变化。
+5. SHADOW原应用/改绑承诺、虚拟scope隔离及原验收保持，实际同形只读接线按[模拟实际查询](HISTORY.md#simulation-history-query)，不把模拟身份传入REAL方法。原ST-18/19 CONTROL身份展示与CONTROL_SUMMARY零份额读取不因ST-11增读分量而变化。
 
 ### 验收
 
@@ -95,6 +97,8 @@ shares页附readEvidence={portfolio,strategy}：分别为本页实际readAt、�
 
 <a id="st-12"></a>
 ## ST-12 应用及旧份额改绑预览
+
+**P04正式用途补充：** SH已START按原PAUSED及真实NO_PENDING_PROVEN、待START按原允许；原选中集合/未选保护与P真实依赖、S实际早序及末端源同序，普通页面成员不授确认。
 
 **POST `/application/preview`** — 对本人实际目标及明确选中份额计算影响。预览不持久化、不预占、不发撤单、不应用、不推进 H。实际新应用、无变化及复用现行的唯一判定见 [应用效果](#application-effect)。
 
@@ -233,6 +237,8 @@ Portfolio PF-33/34/37及Trading原事实/订单保护提供实际公开保护/�
 <a id="st-13"></a>
 ## ST-13 确认应用及旧份额改绑
 
+**P04正式用途补充：** SH实际应用确认先同P早序再S，核真实原资格/阶段/epoch及所选P经济、末端源/快照/绑定，原NO_CHANGE及J04/R05/R09、未清/未选保护不减；ENDING/SEALED及删除封闭拒新写。
+
 **POST `/application/confirm`** — 原明确预览后本人确认一次，可靠原子保存实际新应用或仅改绑，不自动恢复、不向交易所发撤改。按已确认 [A-01](#a01-application-effect) 判定新应用与复用；无实际改绑时可靠NO_CHANGE。
 
 | 请求 / 响应 | 合同 |
@@ -338,7 +344,7 @@ Portfolio PF-33/34/37及Trading原事实/订单保护提供实际公开保护/�
 
 **数据及处理：** SELECT [strategy_snapshot][snapshot] 准确 symbol 及实际筛选；按(sourceStrategyId,symbol)查询历史来源，不要求当前 source 行存在、不内连接过滤被删源；运行相关状态/当前应用及份额绑定来自本模块实际可靠关联，外部真实原责任沿允许方向或所属页面公开组合。已删除/结束/历史使用不等于快照独立状态机。snapshotCount 用 [CONFIG ST-01](CONFIG.md#st-01) 的实际现存统计，不另维护累计应用数。sourcePresence 按可证原ID及symbol核（不存在且可靠才DELETED），读取失败UNKNOWN；同名新ID不替代原源。列表/计数/状态读取失败保明确实际范围及限制，不触发恢复写或重建已清理历史。
 
-**留存：** 当前REAL周期的快照即使没有交易，也按所属运行保留；源删除、暂停、重启、策略切换不独删。REAL可靠结束后的独立安全清理按 [R01/R10][real-end] 原规则，保冻结摘要及实际仍需责任，不将旧快照用作继续策略计算；Shadow及Backtest不套REAL删除例外，整体历史删除留P04。无独立快照删除、过期、归档、引用GC或恢复接口。
+**留存：** 当前REAL周期的快照即使没有交易，也按所属运行保留；源删除、暂停、重启、策略切换不独删。REAL可靠结束后的独立安全清理按 [R01/R10][real-end] 原规则，保冻结摘要及实际仍需责任，不将旧快照用作继续策略计算；Shadow及Backtest不套REAL删除例外；Shadow专属快照随符合P04-A01安全条件的完整历史周期实际删除，Backtest不建应用快照。可靠结束本身不删，源及已独立复制新策略不受影响。无独立快照删除、过期、归档、引用GC或恢复接口。
 
 ### 验收
 
@@ -400,6 +406,8 @@ Portfolio PF-33/34/37及Trading原事实/订单保护提供实际公开保护/�
 <a id="st-17"></a>
 ## ST-17 确认事务内固定准确已保存配置
 
+**P04正式用途补充：** BT-12原task登记同事务固定各合法源完整配置，BT无快照；SH-04真实CREATE在P/S早序和必要资本保护后末端源锁内核原全文/修订并建立唯一初始快照。原同键/源改删保护不变。
+
 **StrategyConfigApi.fixSavedConfig(Symbol symbol, StrategyId id, Revision expected) → FixedConfig** — 复用 [CONFIG 公开接口](CONFIG.md#config-api)；仅在实际获准原应用/初始化/任务创建可靠事务中取得原合法配置。不是新的HTTP、独立保存/确认动作或源版本生成接口。
 
 <a id="fixed-source"></a>
@@ -425,7 +433,7 @@ Portfolio PF-33/34/37及Trading原事实/订单保护提供实际公开保护/�
 | Shadow 原周期初始化 | 原模拟固定条件、虚拟资产、初始应用快照及单活动资格可靠保存；本人另行首次启动。具体模拟owner事务P04，不接真实账户。 |
 | Backtest 原任务确认 | 固定一个symbol、准确数据集身份/实际范围及公共测试条件/模型、各独立子运行原身份及各自完整不可变配置/版本、任务登记/队列/恢复责任；多策略同一原确认事务准确核所有实际选源。公共条件可一份多引用，各子运行资金/状态/经济独立。使用同一合法独立数据集正文，不拷贝全部行情，不创建REAL/Shadow应用快照。 |
 
-Backtest 固定配置由Backtest owner 的实际子运行字段保存（[DATABASE Backtest][bt-data]，P04展开）；Strategy不建第二份回测快照，不保存运行期间动态可切策略，不反向查Backtest。任务已可靠确认后的排队/执行/检查点/恢复只读原实际固定配置；旧版本不支持则按真实不兼容及原恢复规则，不自动升级或以原源最新值续跑。现存原设置复用见ST-16。Portfolio/Trading原经济、真实执行、原请求及条件字段由P03实现，不在本方法复制账本。
+Backtest 固定配置由Backtest owner 的实际子运行字段保存（[DATABASE Backtest][bt-data]）；Strategy不建第二份回测快照，不保存运行期间动态可切策略，不反向查Backtest。任务已可靠确认后的排队/执行/检查点/恢复只读原实际固定配置；旧版本不支持则按真实不兼容及原恢复规则，不自动升级或以原源最新值续跑。现存原设置复用见ST-16。Portfolio/Trading原经济、真实执行、原请求及条件字段由P03实现，不在本方法复制账本。
 
 ### 验收
 

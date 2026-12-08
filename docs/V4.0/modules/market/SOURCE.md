@@ -1,6 +1,6 @@
 # Market / SOURCE — 行情来源、实际需求与获取控制
 
-> P02 正式迁移稿（M04 收口） · 独立审核 PASS_WITH_NOTES（见 [WORKFLOW](../../06-WORKFLOW.md#p02-review-closeout)），待 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
+> P02 正式迁移稿（M04 收口） · 独立审核 PASS_WITH_NOTES（见 [WORKFLOW](../../06-WORKFLOW.md#p02-review-closeout)），待 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。 P04适用接口及联合增补已正式合入，P04待独立审核及Human验收；原P02/P03批准基线保持。
 
 <a id="functions"></a>
 ## 功能目录
@@ -488,3 +488,21 @@ D 类开放：真实来源端点/能力、时间单位/精度、真实限额及�
 [issue-table]: ../../03-DATABASE.md#table-market-quality-issue
 [price]: PRICE.md#price-api
 [notes]: ../../05-PENDING.md#r10-verification
+
+<a id="simulation-rules"></a>
+## MK-12 附属｜模拟固定公开规则的实际准备及读取
+
+公开签名及DTO由[INPUT](INPUT.md#simulation-rule-types)唯一列出。BT-10/SH-02均使用此能力，不增加Market HTTP、账户或私有费用输入。
+
+仅受保护后端明确调用者可prepare；无独立HTTP、真实账户或私有费率依赖。复用MarketSourceAdapter.capabilities/fetchPage和BudgetPermit的公开出站边界：SourcePageRequest增加有区别的PUBLIC_SPOT_RULES用途，准确symbol/原工作尝试/源映射，非行情页时无Range，不伪造1s/15m根；实际公开规则来源（原已批准exchangeInfo等）由适配器验证真实schema、范围、返回字段、预算作用域及来源单位。门外取得实际公开响应、无损归一及核模型适用性；不足则给准确Reason，禁止填默认规则、假设任意费用单位或借私有myFilters/commission。只有真实原工作内可靠证据齐全才发布不可变RuleBasis临时结果；与来源控制/工作代次竞争按MK-12原顺序、出站一次预算，取消封后不发、旧响应不覆盖新用途结果。GET/readSimulationRules纯只读，release(DemandKey)原方法只释自有规则需求，保其他兼容工作；结果失效不自动下载。固定任务确认在原事务中核完整有证规则及实际适用性；临时引用不能代持久固定内容，Backtest保存完整原值/版本/证据后可释放，不需执行中再次读Market当前规则。临时工作不建永久表；实际sourceKey/URL/权重、精度映射、动态filter适用与真实性均D类，不凭文档宣称已验证。
+
+| 增补验收（保MK原行） | 输入 | 预期 |
+| --- | --- | --- |
+| MK-12-BT-T01 | 无账户、同symbol真实公开规则/单位证据、缺证反例 | 公共原预算/来源，真实值与适用性；缺证不默认或私有取数。 |
+| MK-12-BT-T02 | 临时规则工作重复/取消/来源限制/读后内容改变 | 同原工作、只读、正确封闭、固定任务保实际原规则；不造行情根或永久规则平台。 |
+
+全部增补验收NOT_EXECUTED。
+
+### Shadow实际需求和资源
+
+仅真实已登记scope及实际合法消费者可读取[实时发布诊断头与CUTOFF_ONLY](INPUT.md#shadow-live-fixation)，各消费者的DemandKey、实际固定引用和游标互不授予权限；普通GET及诊断不prepare或取源。共享不可变发布内容，不共享可变运行状态、实际需求或独立资源授权；沿原有界共同预算，不创建逐轮任务/永久规则缓存。实际终结只释放目标自有需求，原必要证据及其他消费者不变。

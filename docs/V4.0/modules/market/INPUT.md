@@ -1,6 +1,6 @@
 # Market / INPUT — 行情处理与固定输入
 
-> P02 正式迁移稿（M04 收口） · 独立审核 PASS_WITH_NOTES（见 [WORKFLOW](../../06-WORKFLOW.md#p02-review-closeout)），待 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。
+> P02 正式迁移稿（M04 收口） · 独立审核 PASS_WITH_NOTES（见 [WORKFLOW](../../06-WORKFLOW.md#p02-review-closeout)），待 Human 验收，未开发。原规则素材：`201a8e8773e10e83506f9b994025412e6e71b888`；收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。见 [Market README](README.md)。 P04适用接口及联合增补已正式合入，P04待独立审核及Human验收；原P02/P03批准基线保持。
 
 <a id="functions"></a>
 ## 功能目录
@@ -282,6 +282,9 @@ interface MarketInputApi {
     MarketSnapshot freeze(FixedInputRequest request);
     CandlePage readFixedPage(DemandKey demand, FixedContentId id, FixedPageRequest page);
     void releaseFixed(DemandKey demand, FixedContentId id);
+    RuleWorkView prepareSimulationRules(SimulationRuleDemand demand);
+    RuleWorkView readSimulationRules(DemandKey demand, WorkId workId);
+    LivePublicationHead readLivePublicationHead(LivePublicationDemand demand);
 }
 ```
 
@@ -320,12 +323,43 @@ interface MarketInputApi {
 
 Account 不反向调用 Market；沿现有允许方向由实际 owner 转交必要价格依据。所有模拟不取真实私有账户、凭据、Claim/Permit 或发送H，不因共享行情扩大交易权限。
 
+<a id="simulation-rule-types"></a>
+### 模拟规则实际DTO（MK-12附属）
+
+两方法属于原MarketInputApi。SimulationRuleDemand={demandId,requestId,consumerContext（Backtest原临时配置动作或后续独立获准Shadow初始化；consumerSymbol必有，尚无run时scope缺省）,symbol,sourcePolicyRevision,requiredCapability=SIMULATED_SPOT_LIMIT_RULES,resourceBudget,originalWorkId?,expectedWorkRevision?}；后两字段同时出现且同原内容才是合法原有限重试。DemandKey新增同一实际来源控制下的明确规则用途；规则工作使用原DemandEntry/WorkEntry、requestId有效期/代次和实际sourceKey/预算，不用伪行情Range/粒度。RuleWorkView={demand,workId,workRevision,state:原WAITING/RUNNING/COMPLETE/PARTIAL/FAILED/CANCELLED,actualRuleBasis?,reasons,notBefore?}，COMPLETE仅表示本次所需规则证据及适用模型映射可证，并非运行许可。实际规则/证据结构及字段见本节下表：
+
+| 字段 | 原实际含义 |
+| --- | --- |
+| market / symbol / assets / capability | Binance Spot，准确symbol/base/USDT，实际交易规则/订单类型/时效语义、来源能力及模型适用性。 |
+| ruleValues | 无损tick/step、量价/名义金额条件及适用filters，原规则实际数值、范围/比较/适用条件/必要参考定义，禁止选取有利子集。 |
+| feeUnits | baseUnit/quoteUnit为正精确记账单位，原来源字段及经验证映射/量化版本；不是账户commission实际费率，不从LOT step猜精度。 |
+| evidence / identity | 原公开响应实际可读字段及来源语义、适配/能力/规则修订、取得/核验时点、适用性及内容身份；保实际值而非只hash。 |
+
+实际准备、来源适配、预算及原工作结果主定义见[SOURCE](SOURCE.md#simulation-rules)。
+
+<a id="shadow-live-fixation"></a>
+### Shadow 实时发布头与首次截取（MK-16附属）
+
+LivePublicationDemand={原DemandKey/真实SHADOW运行的合法Shadow或Strategy消费者上下文,准确symbol,适用原需要1s目标/相关合法范围/fields/capability及实际预期政策}；LivePublicationHead={真实inputEpoch/acceptedSeq,实际发布时间/可读时间及相关头、真实已完成目标/覆盖/质量和原相关范围修订、实际适用证据/Reason}。仅M既有不可变发布头/原有界范围信息的只读诊断，不首次固定F、不准备/取源、不锁定交易资格；缺证保真实范围。普通大范围实际页查询门外，头不得用最大seq代真实必要成员。原FixedInputRequest增加可选mode=CUTOFF_ONLY（仅S经真实原Shadow正式首次固定后台路径、原cutoff为空），expectedRelevantPublication（实际准备的相关头/必要目标与覆盖依据）及exactRequiredRanges（原真实需求的有界描述）。原普通freeze不传则保持。
+
+1. M实际发布按原真实source epoch及不可变内容/质量头单调有效顺序，使用普通自有短发布保护：在同一实际发布原子边界读取/更新实际相关头、核验发布序、覆盖及真正已知时钟；REAL相关自有头仍按原REAL门后取M短保护发布；独立Shadow消费者只短取M本地保护（不取REAL门），禁止持M保护再取REAL门或等待S/T/P/DB。M无反向依赖/业务准入；真实必要失效必须进入实际可核发布头，若头发布失败/未知，最终读侧不复用已知旧正常头；真实旧发布者封闭及epoch按原MK-12/15/22。
+2. CUTOFF_ONLY在原实际Shadow scope保护下被调用，M仅在真实短发布保护中比较相关头/范围/完成/质量及可知时钟，若真正所需头变化或不能证明原适用，则返回STALE_INPUT/UNKNOWN，明确本次未捕获F；无关更新只有实际可证不影响相关前序/固定需求才可继续。成立则以实际时钟及原evaluationAt/knownThrough合法边界捕获真实LiveCutoff及有界受保护原固定内容/版本索引引用（非大复制/大计算/联网），返回MarketSnapshot含actual cutoff、真实范围/覆盖及必要可读证据；实际捕获后即有F，若后来前序不齐也不能改F。M不自行证明T旧单或P经济已成；Shadow按原真实F及S/T/P实际前序核。后续门外原freeze/readFixedPage/readPrice须携相同真实F、按原合法需求及实际可读版本核，缺引用CONTENT_GONE不换最新；releaseFixed只释自有引用，不删实际正式依据。正式首次截取由S自身合法消费者在recordShadowFence内捕获；Shadow诊断、T观察、P合法估值各用自己的实际ConsumerContext/DemandKey。原固定F的真实身份、作用域及发布版本可供同scope合法兼容需求复核/固定（M核各消费者实际权限及相同F/原值，不能把一个消费者的fixedContentId及游标当另一消费者的读取权），或沿允许方向交付实际不可变值及原证据。原固定引用保持到所需可靠证据保全，释放仅自身，普通共享M内容不共享权限。CUTOFF_ONLY不放宽实际字段/完成/质量、不会以header冒充正式输入全文。实际临时引用/头的资源约束沿R06，有界失败不假成功。
+3. M真实捕获与S可靠登记之间由SH-09原待固定窗口保护，不要求M写S表/持M锁跨COMMIT、不另建永久freeze账；实际时间/发布/保护及故障原顺序留工程。原其他freeze/readPrice首次捕获语义保持；对同一Shadow正式轮，非正式诊断/观察调用不得冒充正式F，后续正式需求不能另捕新F。
+
+| 增补验收（保原MK行） | 输入 | 预期 |
+| --- | --- | --- |
+| MK-SH-T01 | 诊断头变化、合法无关更新、实际捕获后更新 | 区分未捕获/真实F，固定值/覆盖可核，绝不移F。 |
+| MK-SH-T02 | 真实发布失效/epoch及故障，独立Shadow与REAL | M短保护单向、实际失效/未知限制，不取REAL门或假最新值。 |
+| MK-SH-T03 | CUTOFF_ONLY后缺实际页/资源不足、错误scope | 真实截取与实际完整正文分开，缺证/释放准确，不反向取owner。 |
+
+全部增补验收NOT_EXECUTED；实际Shadow首次F窗口见[SH-09](../shadow/EXECUTION.md#sh-09)，S自身可靠登记见[Strategy](../strategy/CONTROL.md#strategy-shadow-lifecycle)。
+
 <a id="freeze"></a>
 ### 冻结、读取及释放
 
 1. 核原需求、symbol、scope/用途、粒度、字段、来源能力/政策、明确请求范围。REAL/Shadow 无自动接续对象从 Asia/Shanghai 业务日当日起准备；有仍需接续对象按最早真实必要日期，已结束对象及仅锁定持仓不独立扩大范围。实际合法起点由原 owner 提供并核准；新REAL周期不继承旧计算状态。Backtest 按所选正式区间，不套当日起点或额外60天总上限，不增加指标预热。
 2. 固定实际输入边界：LIVE 由 Market 捕获/校验有证发布 epoch+acceptedSeq 高水位、实际截取及 knownThrough/evaluationAt；数据源发生/内容范围必须合规，且在实际截取前已收到、核验、发布。不得让后来内容、源时间早但接收/核验迟到的值进入旧截取；不根据 receivedAt 单独决定先后。一个正式轮共用同一 LiveCutoff 及一致业务修订：首次 Market freeze 或合法 readPrice 实际固定并返回该边界，后续同轮读取须核原完整截取及实际对应版本（无法再取得时返回缺证，不切到最新头）；不同品种的必要BNB价格也按同一实际可知边界读取其自身证据。跨模块实际经济/控制核对与最终提交由消费者编排。
-3. HISTORY 从准确固定历史内容按合法历史钟取已经完成的细根（endExclusive 到达），没有历史真实接收证据标 HISTORICAL_AVAILABLE_AT_CLOSE，不伪造网络延迟或实时序。Backtest owner 核数据集身份、正文/manifest及实际固定分块后，将相应不可变值和证据经公开类型交 Market 纯处理/固定能力；不反向访问 Backtest 私表、目录或读取最新普通行情代替。具体文件格式和历史推进由 P04 完成。
+3. HISTORY 从准确固定历史内容按合法历史钟取已经完成的细根（endExclusive 到达），没有历史真实接收证据标 HISTORICAL_AVAILABLE_AT_CLOSE，不伪造网络延迟或实时序。Backtest owner 核数据集身份、正文/manifest及实际固定分块后，将相应不可变值和证据经公开类型交 Market 纯处理/固定能力；不反向访问 Backtest 私表、目录或读取最新普通行情代替。具体文件格式及原历史推进见[DATASET](../backtest/DATASET.md#dataset-data)、[EXECUTION](../backtest/EXECUTION.md#bt-17)及唯一DATABASE。
 4. 读取 MK-15 兼容不可变头/有证固定块或上述合法固定历史值；根、字段、完成/前缀、覆盖、可知、质量、修订及路径逐项核对。FORMING 仅用当时已证前缀，需1s聚合按 MK-14，直接15m与聚合不混加；起点前不读、不补前缀、不延后正式起点、不拿更早根替代缺失准确位置。已有15m完成根不能倒推当时FORMING/模拟盘中秒。正式读取不能仅用页面K线/显示价证明当前真实成交有效。
 5. 返回实际不可变值或按原边界受保护的分块引用。范围可大，使用有界分块和总资源约束；全部实际所需输入无法固定时按真实范围返回受限/等待，不暗缩请求、降低精度或宣称完整。大范围覆盖/实际引用按有界块表达，不因元数据截断误报完整。已固定值与后来头更新/更正分离；本轮固定结果含实际适用质量/内容修订，不能以截取后写入或更正的DB当前头回填旧截取；既有持久历史根也须有证可供用及其原版本。需要重新判断资格时读当前适用质量/价格头并按原owner复核，不改原证据。
 6. readFixedPage 核需求/消费者、scope/symbol、固定内容及原游标，沿原固定块读取，不延长许可、不触发外部准备、不切换最新内容。原引用失效 CONTENT_GONE；有证仍在的独立固定值可读，不能将丢失块用新版本补齐。需求释放封新 freeze/prepare，不使仍需的准确固定引用失去原身份；仅实际原owner可读/解除其引用，已封闭业务不得借此复活。releaseFixed 仅解除本需求持有的相应固定引用，重复安全；不得释放其他消费者或已由业务 owner 持久保存的实际证据。
@@ -395,7 +429,7 @@ interface MarketDatasetInputApi {
 
 已保存数据集可离线重复使用，各回测运行独立资金、状态、订单和经济结果；无需重新订阅或下载。只有合法已知完成1s按历史钟参与共同模拟；不读真实私有账户，不用公共/虚拟BNB，不以前置预热改变起点，不用终值15m代盘中输入。Shadow 不自动生成数据集，图表不提供另存入口，REAL周期清理不删除 Backtest 文件。
 
-**数据操作：** Market 普通15m库不保存本次大范围1s数据集正文，不建普通长期1s表或永久获取任务账本；本次获取临时块受有界资源和原引用保护。Backtest 管理信息及固定文件按 [原 Backtest 数据集合同][bt-v3]、[R10 Backtest][bt] 由 P04 正式展开，M01 不新增表或定义其保存事务细节。
+**数据操作：** Market 普通15m库不保存本次大范围1s数据集正文，不建普通长期1s表或永久获取任务账本；本次获取临时块受有界资源和原引用保护。Backtest 管理信息及固定文件按 [原 Backtest 数据集合同][bt-v3]、[R10 Backtest][bt] 已由[BT-03/04](../backtest/DATASET.md#bt-03)及[唯一DATABASE](../../03-DATABASE.md#backtest-data)正式定义，Market不新增保存表或重复定义其事务。
 
 ### 验收
 

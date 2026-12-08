@@ -1,6 +1,6 @@
 # Backtest / TASK — 固定任务、独立子运行及持久排队
 
-> P04-2 DOCS_ONLY 候选，未正式迁移、未独立审核或Human验收，工程 NOT_EXECUTED。编制父基线 ef6430c251b03d221919f0391cc4e847d384ac2c；P03正式验收基线1a2cf311451255a9389472aedd1f15f31aded33e不变。原[DATASET](DATASET.md#functions)九功能57验收全部保持；本文件只负责任务及固定条件，[EXECUTION](EXECUTION.md#functions)负责执行，[RESULT](RESULT.md#functions)负责结果。实际授权见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。
+> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 Backtest只有任务/子运行、数据集、历史槽和编排权威。Market、Strategy、Trading、Portfolio分别是行情、策略、订单事实、经济权威；任务不是资金池。无真实账户、私有API、真实发撤、Claim/Permit、发送H、REAL门或BNB。单任务单交易对，策略源统一同symbol库；不建BACKTEST专用源或应用快照，不提供网格/自动优化/基准/滚动/任务内重试/持久草稿、跨币种比较或自动晋升。
 
@@ -57,34 +57,9 @@ RuleWorkView复用PrepareView状态/实际工作范围知识、修订、Reason/n
 | BT-10-T04 | 预览后适用规则变，任务确认后再变化 | 前者重预览，后者保持原固定版本；无真实费率/私有调用。 |
 
 <a id="market-rules-candidate"></a>
-### M正式合入候选（完整定向增补，非本批修改）
+## Market公开固定规则接缝
 
-固定正式目标 [Market/SOURCE.md](../../modules/market/SOURCE.md#mk-12)，Blob df2f12b3a1d5b7a8211b501afed78ec883aa38fb，在MK-12来源适配/预算段后追加下列合同；[INPUT.md](../../modules/market/INPUT.md#input-api)，Blob 7d3b6757fce64636c3c827277111f5f2ae27d4fa，在MarketInputApi Java定义末尾补两方法及本用途DTO；[Market README](../../modules/market/README.md#functions)，Blob e9e71b2194f2d460f91b219bd973d3d06833300d，将原接口导航按实际新增两方法定向更新（原三组、原14方法完整保持；候选为原组16总方法，不增HTTP或新组），本功能作为MK-12附属验收，不改原MK功能或验收行。
-
-**可合入正文：模拟固定规则公开准备与原结果读取（MK-12附属）**
-
-```java
-RuleWorkView prepareSimulationRules(SimulationRuleDemand demand);
-RuleWorkView readSimulationRules(DemandKey demand, WorkId workId);
-```
-
-两方法属于原MarketInputApi。SimulationRuleDemand={demandId,requestId,consumerContext（Backtest原临时配置动作或后续独立获准Shadow初始化；consumerSymbol必有，尚无run时scope缺省）,symbol,sourcePolicyRevision,requiredCapability=SIMULATED_SPOT_LIMIT_RULES,resourceBudget,originalWorkId?,expectedWorkRevision?}；后两字段同时出现且同原内容才是合法原有限重试。DemandKey新增同一实际来源控制下的明确规则用途；规则工作使用原DemandEntry/WorkEntry、requestId有效期/代次和实际sourceKey/预算，不用伪行情Range/粒度。RuleWorkView={demand,workId,workRevision,state:原WAITING/RUNNING/COMPLETE/PARTIAL/FAILED/CANCELLED,actualRuleBasis?,reasons,notBefore?}，COMPLETE仅表示本次所需规则证据及适用模型映射可证，并非运行许可。实际规则/证据结构及字段见本节下表：
-
-| 字段 | 原实际含义 |
-| --- | --- |
-| market / symbol / assets / capability | Binance Spot，准确symbol/base/USDT，实际交易规则/订单类型/时效语义、来源能力及模型适用性。 |
-| ruleValues | 无损tick/step、量价/名义金额条件及适用filters，原规则实际数值、范围/比较/适用条件/必要参考定义，禁止选取有利子集。 |
-| feeUnits | baseUnit/quoteUnit为正精确记账单位，原来源字段及经验证映射/量化版本；不是账户commission实际费率，不从LOT step猜精度。 |
-| evidence / identity | 原公开响应实际可读字段及来源语义、适配/能力/规则修订、取得/核验时点、适用性及内容身份；保实际值而非只hash。 |
-
-仅受保护后端明确调用者可prepare；无独立HTTP、真实账户或私有费率依赖。复用MarketSourceAdapter.capabilities/fetchPage和BudgetPermit的公开出站边界：SourcePageRequest增加有区别的PUBLIC_SPOT_RULES用途，准确symbol/原工作尝试/源映射，非行情页时无Range，不伪造1s/15m根；实际公开规则来源（原已批准exchangeInfo等）由适配器验证真实schema、范围、返回字段、预算作用域及来源单位。门外取得实际公开响应、无损归一及核模型适用性；不足则给准确Reason，禁止填默认规则、假设任意费用单位或借私有myFilters/commission。只有真实原工作内可靠证据齐全才发布不可变RuleBasis临时结果；与来源控制/工作代次竞争按MK-12原顺序、出站一次预算，取消封后不发、旧响应不覆盖新用途结果。GET/readSimulationRules纯只读，release(DemandKey)原方法只释自有规则需求，保其他兼容工作；结果失效不自动下载。固定任务确认在原事务中核完整有证规则及实际适用性；临时引用不能代持久固定内容，Backtest保存完整原值/版本/证据后可释放，不需执行中再次读Market当前规则。临时工作不建永久表；实际sourceKey/URL/权重、精度映射、动态filter适用与真实性均D类，不凭文档宣称已验证。
-
-| 增补验收（保MK原行） | 输入 | 预期 |
-| --- | --- | --- |
-| MK-12-BT-T01 | 无账户、同symbol真实公开规则/单位证据、缺证反例 | 公共原预算/来源，真实值与适用性；缺证不默认或私有取数。 |
-| MK-12-BT-T02 | 临时规则工作重复/取消/来源限制/读后内容改变 | 同原工作、只读、正确封闭、固定任务保实际原规则；不造行情根或永久规则平台。 |
-
----
+真实公开规则准备及原结果读取以[MarketInputApi](../market/INPUT.md#input-api)和[MK-12附属规则主定义](../market/SOURCE.md#simulation-rules)为准，不反向依赖Backtest、不新增真实账户或私有费率。
 
 <a id="bt-11"></a>
 ## BT-11 任务预览
@@ -134,7 +109,7 @@ RuleWorkView readSimulationRules(DemandKey demand, WorkId workId);
 <a id="bt-13"></a>
 ## BT-13 查询任务列表
 
-**GET /tasks → Page<TaskSummary>**。filter可选状态/创建时段（实际UTC半开）及datasetId（核同symbol），默认近创建任务，limit默认/上限100，cursor绑定实际过滤及稳定(queueOrder,taskId)降序。动态keyset，单页准确，不保证跨页固定。TaskSummary={taskId,symbol,固定数据集原显示名/身份与输入可用性知识,固定range/公共条件摘要,已登记子项数,各可靠状态计数/实际缺证,当前任务阶段/取消意图,实际进度摘要,createdAt,revision,reasons}。聚合由原BT子运行头有界等价读取或同可靠写维护实际计数；未知不填0，不能由计数单独授权结束/释放。等待全程序资源仅显示本任务等待原因，不给其他symbol名称、ID、进度/操作或全局队列。无轮询触发执行、无打印、无自动恢复、无历史删除入口。
+**GET /tasks → Page<TaskSummary>**。filter可选状态/创建时段（实际UTC半开）及datasetId（核同symbol），默认近创建任务，limit默认/上限100，cursor绑定实际过滤及稳定(queueOrder,taskId)降序。动态keyset，单页准确，不保证跨页固定。TaskSummary={taskId,symbol,固定数据集原显示名/身份与输入可用性知识,固定range/公共条件摘要,已登记子项数,各可靠状态计数/实际缺证,当前任务阶段/取消意图,实际进度摘要,createdAt,revision,reasons}。聚合由原BT子运行头有界等价读取或同可靠写维护实际计数；未知不填0，不能由计数单独授权结束/释放。等待全程序资源仅显示本任务等待原因，不给其他symbol名称、ID、进度/操作或全局队列。无轮询触发执行、无打印、无自动恢复；仅符合P04-A01安全条件的完整任务可独立进入[BT-26/27](RESULT.md#bt-26)，列表读取不触发删除。
 
 | 用例 | 输入/操作 | 预期及禁止 |
 | --- | --- | --- |
@@ -143,6 +118,8 @@ RuleWorkView readSimulationRules(DemandKey demand, WorkId workId);
 | BT-13-T03 | GET重挂/资源限制、关页 | 无业务写或历史槽动作，保最后可信显示。 |
 
 ---
+
+历史正文实际可用性按[共同删除合同](../../02-SYSTEM.md#simulation-history-deletion)：RETAINED仍按原真实结果；DELETING不提供半份完整结果；DELETED通常排除历史列表/比较成员，直接旧ID准确不可取及原墓碑知识。原本人操作可靠回执独立可查，不据历史缺失判断原未成或复活。
 
 <a id="bt-14"></a>
 ## BT-14 查询任务及子运行
@@ -163,7 +140,7 @@ GET不读取/校验全部数据文件、调用Market取规则、领取槽、初�
 <a id="bt-15"></a>
 ## BT-15 查询原任务操作结果
 
-**GET /task-operations/{operationId} → OperationView**。kind必填CREATE_TASK / CANCEL_TASK / CANCEL_RUN / ABNORMAL_END，symbol路径；taskId条件（CREATE尚未可靠登记可空），单项/异常另必有原runId，已知原目标必须精确核一致。返回原登记/取消实际已知阶段、终态/影响及准确回执（若有），可附独立当前Task/RunSummary，不改原历史。取消可靠登记PENDING与最终全部目标可靠终结APPLIED分开；整批保实际各原子项结果，不能以一子项成功报整批成功。异常终止原回执的操作完成与经济不完整分开。原写未知按SYSTEM原排他、新RC、实际旧路径封闭及完整原效果；普通GET只读，不核查写。原同键同内容可靠复用，不因会话重配、404、响应丢失或后续状态变化换键/新任务/新取消。
+**GET /task-operations/{operationId} → OperationView**。kind必填CREATE_TASK / CANCEL_TASK / CANCEL_RUN / ABNORMAL_END / DELETE_TASK，symbol路径；taskId条件（CREATE尚未可靠登记可空），单项/异常另必有原runId，DELETE_TASK必有taskId且不接受选定runId，已知原目标必须精确核一致。已删目标仍按原墓碑核归属；原可靠CREATE/CANCEL/ABNORMAL_END及删除回执不因正文删除失效，附当前视图如实表达DELETING/DELETED。返回原登记/取消实际已知阶段、终态/影响及准确回执（若有），可附独立当前Task/RunSummary，不改原历史。取消可靠登记PENDING与最终全部目标可靠终结APPLIED分开；整批保实际各原子项结果，不能以一子项成功报整批成功。异常终止原回执的操作完成与经济不完整分开。原写未知按SYSTEM原排他、新RC、实际旧路径封闭及完整原效果；普通GET只读，不核查写。原同键同内容可靠复用，不因会话重配、404、响应丢失或后续状态变化换键/新任务/新取消。
 
 | 用例 | 输入/操作 | 预期及禁止 |
 | --- | --- | --- |
@@ -173,9 +150,9 @@ GET不读取/校验全部数据文件、调用Market取规则、领取槽、初�
 
 ---
 
+历史正文实际可用性按[共同删除合同](../../02-SYSTEM.md#simulation-history-deletion)：RETAINED仍按原真实结果；DELETING不提供半份完整结果；DELETED通常排除历史列表/比较成员，直接旧ID准确不可取及原墓碑知识。原本人操作可靠回执独立可查，不据历史缺失判断原未成或复活。
+
 <a id="task-data"></a>
-## 数据与事务候选（唯一DATABASE后续迁移）
+## 数据与事务、保留责任
 
-原[Backtest骨架](../../03-DATABASE.md#backtest-data)及DATASET实际合同保持。逻辑数据：backtest_task={task_id PK,symbol,create_operation_id UQ,queue_order UQ,created_at,固定dataset/content/manifest/range,initial_usdt,budget,target,drawdown,rb,rs,完整rule/model/program/schedule及实际证据,确认,整批cancel意图/回执,revision}；backtest_run={business_run_id PK,task_id,ordinal UQ(task_id,ordinal),symbol,完整fixed_config及原source身份/版本,phase,初始化引用/知识,execution_epoch,checkpoint,原取消/终态/固定结果引用,revision}。固定实际条件不允许普通UPDATE；源删改无FK级联，引用实际固定历史独立。原操作可复用本BT owner回执组织（operation_id唯一、kind/目标/规范内容/确认/实际结果及未知），不强制独立全局操作账。队列索引原未终结/QUEUED及queue_order/ordinal，任务列表symbol+queue_order，子运行task+ordinal；固定配置/比较索引见RESULT。任务状态可由实际子项派生，不为每个逻辑状态建表；领取及最终释放见EXECUTION。正式逐表/物理DDL在P04-4/实施，候选不成为第二DATABASE。
-
-本阶段锁序：原operation/业务原键→（适用）BT全程序槽短排他→task/run稳定资源→dataset真实引用头→S runtime/control→T原事实→P资本→S源及其他末端原资源。DATASET原文件门在DB外，任何持DB锁不得等待文件门；不需要的资源不取；任务确认仅短槽序/任务/数据集/源，不持P/T/REAL门。BT-12明确同事务所有子项及引用；原取消意图、实际执行、终态/释放在EXECUTION，查询只读。原全部验收及技术待验保持：V-01/12/13/14/17/18/19、X-09～14/17/23、F03-N01～06、F05-N07/08、P02-PRE-N06、原B/N/SEC。P04-A01未确认，整体历史留存不变；本批不新增删除任务/运行入口。全部工程NOT_EXECUTED。
+唯一[DATABASE](../../03-DATABASE.md#backtest-data)定义[task](../../03-DATABASE.md#table-backtest-task)、[run](../../03-DATABASE.md#table-backtest-run)、[operation](../../03-DATABASE.md#table-backtest-operation)及[实际原子集合](../../03-DATABASE.md#p04-atomic-sets)。实际锁序：原operation/业务原键→（适用）BT全程序槽短排他→task/run稳定资源→dataset真实引用头→S runtime/control→T原事实→P资本→S源及其他末端原资源。DATASET原文件门在DB外，任何持DB锁不得等待文件门；不需要的资源不取；任务确认仅短槽序/任务/数据集/源，不持P/T/REAL门。BT-12明确同事务所有子项及引用；原取消意图、实际执行、终态/释放在EXECUTION，查询只读。原全部验收及技术待验保持：V-01/12/13/14/17/18/19、X-09～14/17/23、F03-N01～06、F05-N07/08、P02-PRE-N06、原B/N/SEC。P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。全部工程NOT_EXECUTED。

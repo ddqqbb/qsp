@@ -1,6 +1,6 @@
 # Portfolio｜公共资产、资金来源及运行资本
 
-> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同已正式合入，P04待独立审核及Human验收；原批准基线保持。
 
 > P03 J02-1/2 临时功能稿，DOCS_ONLY；未独立审核、未P03正式Human验收，工程NOT_EXECUTED。PF-05～10定义公共资产、来源、BNB、运行资金、授权/减少及原占用并集；容量、份额、NAV详细功能留J02后续。
 
@@ -177,6 +177,8 @@ GET /api/portfolio/public/bnb：准确accountRef；返回PublicBnbView（共用�
 
 ## PF-08 独立运行资金及实际可周转本金
 
+**P04正式用途补充：** BACKTEST准确已初始化子scope与SHADOW原虚拟scope按自身真实P资本及固定依据读取，无accountRef、公共资金或跨scope合并；未初始化真实不可取，SEALED按原P不可变最终截面，实际历史可用性及原读合同见[模拟查询](QUERY.md#simulation-history-query)。已删/处理中不补当前资产或历史估值。
+
 ### 1. 接口及实际数据
 
 GET /api/portfolio/runs/{purpose}/{businessRunId}/capital：准确scope及symbol（查询参数必填，后端核原归属）；返回RunCapitalView。REAL须核准确稳定账户及本人访问资格，SHADOW/BACKTEST仅各自虚拟经济，不查公共真实资金。已结束REAL以可靠冻结摘要/实际允许留存为准，不用当前公共余额重建旧经济；摘要入口留J09。GET不推进经济或恢复交易。内部projectRunCapital由PF-03原根应用及PF-09合法授权调用。
@@ -222,6 +224,8 @@ GET /api/portfolio/runs/{purpose}/{businessRunId}/capital：准确scope及symbol
 <a id="pf-09"></a>
 
 ## PF-09 本金授权、分类减少及原子来源认领
+
+**P04正式用途补充：** SHADOW本人虚拟资金调整仅在实际P早序scope guard及资本/影响门内核STARTED、原资格/epoch和独立本人条件，沿原AUTHORIZATION_FLOW/资产/NAV/回执同事务；待START、ENDING/SEALED/删除封闭禁写。BT无运行中调资，模拟不读取公共资金、真实账户、真实来源或REAL门；实际入口见[Shadow P合同](LIFECYCLE.md#portfolio-shadow-lifecycle)。
 
 ### 1. 接口与确认
 
@@ -334,6 +338,8 @@ Shadow虚拟增减仅已START准确周期、独立虚拟现金及原SH-E01=B条�
 <a id="pf-38"></a>
 
 ## PF-38 原T-ACCEPT最小公开事务参与
+
+**P04正式用途补充：** 模拟新接纳按准确原BT历史门/epoch或SH真实P早序+S实际动作保护，在原T事务后核自身资本/影响及真实固定模型/费单位、实际完整前序，未初始化/关闭/永久封闭/删除封闭不能新预占。已成原责任合法应用独立，不能从调用字段或旧回执造许可。详见[BT](LIFECYCLE.md#portfolio-backtest-lifecycle)、[SH](LIFECYCLE.md#portfolio-shadow-lifecycle)；原REAL保护不变。
 
 > J06-1定向补充；原PF-05～10及其67项验收保持，PF-10/12/13为原资金、预占及容量唯一主定义。本功能只定跨owner实际写入参与，不增独立预占/释放命令、HTTP、第二预占或表。
 

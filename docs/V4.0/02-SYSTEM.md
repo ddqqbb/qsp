@@ -2,7 +2,7 @@
 
 > P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
-> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02 正式迁移 [Market](modules/market/README.md) 与 [Strategy](modules/strategy/README.md) 已按 Human 认可的技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03 Account、Portfolio、Trading已按同一标准迁入正式模块；P04 Backtest/Shadow另授权完整编制。本次补充共同技术表达及导航，不重新选择 P01 已验收业务/安全合同。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。尚未完整落实的模块规则见 [PENDING](05-PENDING.md)。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
+> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02 正式迁移 [Market](modules/market/README.md) 与 [Strategy](modules/strategy/README.md) 已按 Human 认可的技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03 Account、Portfolio、Trading已按同一标准迁入正式模块；P04 Backtest/Shadow、P04-A01及既有M/P/S/T适用接缝已正式联合迁移，P04尚待独立审核及Human正式设计验收。本次补充共同技术表达及导航，不重新选择 P01 已验收业务/安全合同。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。尚未完整落实的模块规则见 [PENDING](05-PENDING.md)。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
 
 [返回总目录](01-INDEX.md)
 
@@ -164,7 +164,7 @@ flowchart TD
 
 ### 两类模拟的共同生命周期边界
 
-Shadow 初始化可靠保存固定模拟条件、虚拟资金、初始应用快照及本 symbol 单活动资格，不产生正式轮/订单；本人另行首次启动，重核原条件并推进同一资格。正常结束可靠封闭新动作并收尾全部未结模拟订单/事实/费用，不强平；固定终态及回执后才释放资格。受损异常结束见 [分层恢复](#recovery)，不将未知抹掉或转交 REAL 遗留责任。Backtest 一次确认固定一个 symbol 的数据集/公共条件与各独立子运行配置，统一持久队列；可靠领取全程序历史槽，按历史时钟推进，取消/结束/未知依原执行责任封闭并保结果，不强平、不使用未来秒。两类模拟共用 Trading 唯一模拟模型及 Portfolio 独立经济（合法 1s、IOC 唯一目标/GTC 未来秒、close 代理、原限价、全成或零成、买费扣基础资产/卖费扣 USDT），不引入真实撮合、私有费率或 BNB。详细规则分别在 P03/P04 展开，见 [Backtest](05-PENDING.md#f03) 与 [Shadow](05-PENDING.md#f04)。
+Shadow 初始化可靠保存固定模拟条件、虚拟资金、初始应用快照及本 symbol 单活动资格，不产生正式轮/订单；本人另行首次启动，重核原条件并推进同一资格。正常结束可靠封闭新动作并收尾全部未结模拟订单/事实/费用，不强平；固定终态及回执后才释放资格。受损异常结束见 [分层恢复](#recovery)，不将未知抹掉或转交 REAL 遗留责任。Backtest 一次确认固定一个 symbol 的数据集/公共条件与各独立子运行配置，统一持久队列；可靠领取全程序历史槽，按历史时钟推进，取消/结束/未知依原执行责任封闭并保结果，不强平、不使用未来秒。两类模拟共用 Trading 唯一模拟模型及 Portfolio 独立经济（合法 1s、IOC 唯一目标/GTC 未来秒、close 代理、原限价、全成或零成、买费扣基础资产/卖费扣 USDT），不引入真实撮合、私有费率或 BNB。详细规则见[Backtest](modules/backtest/README.md#functions)、[Shadow](modules/shadow/README.md#functions)及[共同模拟](modules/trading/SIMULATION.md#tr-14)。BT无应用快照、方向开关、运行中资金及本人交易，固定历史from锚、单槽与可信检查点；正常截止保原GTC/余仓及真实IOC截止。SH初始S快照、可靠初始化anchor、独立START不改锚、实际实时F、P早序保护、重启三许可、正常全未结收尾及异常四条件保持。结束与P04-A01整体历史删除独立，实际资格与原子集合见[唯一DATABASE](03-DATABASE.md#p04-atomic-sets)。
 
 ### 共同运行控制
 
@@ -226,7 +226,11 @@ REAL_WRITE_INTERLOCK
 
 REAL_WRITE_INTERLOCK 是全程序统一公平短互斥门，不是业务许可。网络、文件 I/O、分页和大计算在门外；数据库写锁不跨外部请求。Market 在门内只发布本模块不可变价格/质量证据头，不调用下游；动作最终核版本与时间有效性，即使无新消息也不能越过到期。真实发送与 limiter 短锁按门→limiter 单向排序。
 
-模拟不取 REAL 门、不读 Account，按自身 scope 内原操作、控制、Trading、Portfolio 同向顺序满足等价本地原子性。Portfolio 直接消费 Account 无 Fill 流时，在 Portfolio 私锁前固定/锁核 Account 证据，应用后释放锁再单独 ACK。
+模拟不取 REAL 门、不读 Account，按自身 scope 内原操作、控制、Trading、Portfolio 同向顺序满足等价本地原子性。
+
+BT：原operation/业务原键 → 实际必要单历史槽短资源（队列/资格/实际比较成员及删除封闭） → task/run稳定顺序 → dataset真实引用头（文件门仅BT文件操作在DB外先取，持DB锁不等文件） → S scope/gate → T真实请求/事实 → P资本/影响 → 实际末端logicalBuy/share/application/flow/源等稳定全序。SH：原operation/round/原事实键 →（生命周期owner实际必要）symbol活动头/cycle → P早序scope guard → S scope/control → T真实请求/事实 → P资本/影响 → 实际末端。跨run集合每层按准确稳定身份全序，实际必要集合变化退出重备；P直接SH写同早序guard但不取无关S/T资源，不反查原生命周期owner。M短发布锁只核实际不可变头/捕获，不等DB或调用下游。无REAL门/Account。真实空键须实际排他；等待旧事务后另发新RC核原完整效果及真实成员，不能在等待锁的同一旧SQL快照读结果（LAB-07原保护）。外部IO/文件/长计算/用户确认/大分页在短锁外；有界读与最终锁内实际成员保护不同。删除准备锁不跨页面/确认。
+
+实际两用途完整顺序及原原子集合见[唯一DATABASE](03-DATABASE.md#p04-atomic-sets)。Shadow生命周期外层仅本owner取本symbol稳定活动头；准确SHADOW scope各实际业务写在原操作排他后、S/T及资本前取得同一P早序scope保护，P直接操作使用同一保护不反查S/T/Shadow。真实P早序与P资本分开；M自有实时发布短保护只核实际头/捕获，不持锁等下游/数据库，REAL相关发布仍服从原REAL门；Shadow不取REAL门。真实同事务原效果、旧路径/未知及实际保护发布须证明，P/S窄投影不成为第二生命周期权威。无common业务协调服务。Portfolio 直接消费 Account 无 Fill 流时，在 Portfolio 私锁前固定/锁核 Account 证据，应用后释放锁再单独 ACK。
 
 ### 跨提交可靠交接
 
@@ -461,9 +465,67 @@ SSE 事件线协议使用 event:<type>、id:<opaque cursor>、data:JSON，数据
 | 关键行为及正式事实 | 产生 Candidate 的完整判断及实际依据；其他关键行为必要证据、当前状态、H/止损计划/有效触发、快照/绑定、实际订单/Fill/费项、经济及更正、控制、恢复及未知责任。共享固定实际内容可去重，不能只存 hash/缓存指针。 |
 | Market 与数据集 | 按交易对实际需求的普通 15m 可信完成根长期保存；普通形成根/1s/报价/展示指标不建长期普通表。合法数据集正文删除不删必要正式事实及墓碑，显示不能保证完整复现。 |
 | 已结束 REAL | 冻结结束快照与公共未清责任独立。本人按需清理仅限可靠结束、全部必要交接、旧路径封闭、现有公共/活动依赖及重复事实处理有证安全的明细。未清遗留订单无需先全部处理，但不能丢当前必要责任、来源授权、隔离、防重或共享证据；缺证保原记录或暂缓删除。摘要可独立删除，不级联删待办/公共依据，不随以后成交/价格/更正改成绩。 |
-| Backtest / Shadow 历史 | 仍保原固定结果、必要历史及恢复/终止证据，除 R07 普通判断精简外不扩展 REAL 清理例外；整体历史删除留 P04。 |
+| Backtest / Shadow 历史 | 可靠终态与整体历史删除分离；仅P04-A01真实安全条件齐备的完整任务及全部子运行或完整历史周期，依本人一次准确影响确认实际清除无必要专属历史正文及结果，保最小原身份、可靠终态、不可复活、原操作/删除回执及真实必要共享证据。未结束、受损未解、未知及必须保留的复现冲突原结果/处理依据不得删。独立数据集、源策略、其他运行及REAL/公共不动；无单项/批量/强制/TTL/归档。详见下列[共同删除主定义](#simulation-history-deletion)。 |
 
 P01 原独立普通结束摘要仅在结果已核清、问题解除且无引用时可按原默认可配置 30×24h 有界清理；该例外不适用于 REAL 冻结周期摘要、遗留责任、关键正式事实、模拟历史或必要防重/恢复证据。不建设独立清理平台或永久逐笔归档。
+
+<a id="simulation-history-deletion"></a>
+### P04-A01｜两类模拟整体历史删除共同主定义
+
+P04-A01：本人可整体删除可靠结束且实际安全条件齐备的一个Backtest完整任务（所有原子运行，不得选单项）或一个Shadow完整历史周期。正常完成、可靠取消、责任核清的普通技术失败可删；缺估值、Backtest可靠期末留仓/GTC固定快照不独立阻删。未结束、原操作/封闭/依赖未知、受损未解、必须保留的复现冲突原结果及处理依据禁止删除。与END/取消、BT-08独立数据集正文删除、REAL E05交还/历史清理完全分开。不提供单项子运行/事实/快照、批量/强制/回收站/TTL/归档/通用清理。
+
+#### 1. 真正安全资格（预览与最终核查同一业务判定）
+- 精确目标=(BACKTEST,symbol,taskId,实际完整runId/ordinal成员)，或(SHADOW,symbol,runId)。路径与原固定身份一致，不按当前symbol活动头、名称或当前source替原目标；禁止父taskId充runId。已可靠终态只由BT/Shadow原owner证明。BT全体原子项可靠终结，slot不再属于目标（其他实际owner可继续）；SH原资格已可靠释放，可能另有新周期。原未初始化须证实原CREATE/领取可能效果已核清，不创建S/P/T数据来完成删除。
+- 原正常/异常结束与实际关闭独立。必要终态、所有原推进、恢复、观察、交易、经济交付/ACK、控制/应用、写/发布回调、原操作和实际读者均须可靠核清或有证永久封闭；未解受损或实际未完后继责任不能删。异常结束本人已接受不完整仅证明原结束意图，不是核清或删除许可；无另建修账/异常解锁入口。真实已成原效果不借删除抹去未核责任。期末合法未成交GTC、原预占及持仓已固定且永久封闭，只是历史截面，不是未清活动责任，不为删除强平/撤核/释放活动资金/计算利润。缺合法估值但其他实际事实及闭包可信允许；不将真实费用/经济未知当估值缺项。
+- 以完整实际关系/成员及原责任核查依赖。独立数据集（含正文、原保存/删除、其他读者）、源策略、已独立复制新策略、其他运行、共享Market输入、REAL/公共账户不在可删集合；普通历史来源说明只用原身份/可空历史引用，不赋持续父子/级联责任。目标无权改变他owner独立对象。目标的准确活动数据引用若仍为必要真实依据或读者未闭则阻删；只在真实证据不再需要、原读取路径已证封闭并由BT-06原门实际核验时解除该目标自己的残留引用；不取文件门清正文、不释放他人pin。必要证据若仍须依赖共享真实内容，保原可靠引用及实际必要内容；不能证明安全保留/解除时阻删。
+- 复现保护（BT-24）：在原BT实际条件/成员稳定资源内串行登记实际比较依赖、可靠结果及删除封闭。轻量组织复用单历史槽的短登记资源（不占/转移执行slot），task/run稳定锁按ID全序。仅真实需比较的成员先登记可核CHECK_PENDING依赖（可复用原条件/成员记录），再在门外准备原值比较；有证无依赖、已闭读取且真实等价/差异核查完成才释放普通临时依赖。新的run尚未固定时仅登记真实拟结果/原读取依赖，原差异结论在实际新P/T结果及原修订锁核后、可靠终态同一事务形成；不能用预准备结果冒充已固定。已知可能影响而未核清的旧结果必须可靠保护；原比较成员未证、原读者可能在途、实际冲突原结果/处理依据必须保留时，涉及任一目标子项则全任务阻删。不得删冲突另一方、改原成绩或将真实冲突仅存hash；原错误归类有证解除依BT-24记录真实处理，仍有原冲突证据保留责任不删。对于实际不需要的已核普通比较关系可清真实专属引用，不为每个等值结果保存永久对。删除先可靠封闭时，后续比较只能从实际仍保留的可核成员重新准备；不能对已删成绩声称相等/无冲突，不能获得旧值或复活。依赖先成立则删除拒；新条件成员变化退出重备，不因历史槽已释放忽略实际后续核查。禁止通过删除把受限复现结果重新排名。
+- 预览/准备必须区分确知可删、确知必要保留和无权操作的集合。必要大集合用真实完整可核的原成员关系、准确修订/范围及有界页/摘要；不以计数、最大ID、hash单独证明全体。无证集合/真实影响无法表达不报eligible。已证无关的其他运行不因一目标待核而冻结。
+
+#### 2. DTO、本人确认、可见性及错误
+
+共同逻辑DTO（各模块自己的HTTP类型可复用普通Java record，不建公共跨owner服务）：
+
+| 对象 | 精确字段及含义 |
+| --- | --- |
+| HistoryDeleteTarget | purpose固定本接口用途、symbol、taskId或runId；BT成员由服务器从原task真实读取，不接受客户端成员选择；实际终态及原revision。 |
+| HistoryDeletePreview | target、actualTerminalSummary、完整childMembersRef（BT）/原cycleRevision（SH）、actualClosure/operationKnowledge、ownerBasisRefs（各owner实际范围、成员修订、原封闭、影响）、dependencyKnowledge（含复现/共享/读者/原操作）、willDelete（专属历史类别、准确范围及可证数量）、willPreserve（原身份、终态、必要原操作及共享证据）、excluded（非目标）、eligible/reasons、previewRef或等价可核完整依据、有效期。未知计数显式UNKNOWN，不能填0。 |
+| HistoryDeleteCommand | operationId、expectedTargetRevision、BT原完整成员引用或SH原cycle修订、原预览依据及实际完整规范确认内容、本人明确确认。拒绝force、路径、任意行ID集合、batch、他scope、客户端自称安全/已结束。服务端锁核实际成员及原影响。 |
+| HistoryDeleteReceipt | 原delete operationId、准确目标/原子项稳定身份及原可靠终态、原确认及封闭修订/依据、实际删除完成时点（未完成可空）、可靠清除知识及必要原保留引用、实际范围/结果（可证计数/分类而非完整旧成绩）、原终态不变、实际bodyKnowledge、未解原因（若有）。回执不复制可删历史正文。 |
+| HistoryAvailability | 原可靠terminal与独立历史正文知识RETAINED / DELETING / DELETED；原未知用OperationView/FactPart/Reason表达，不增“未知即删完”状态。原结束/失败/取消的事实不改，处理中/已删不能交易或恢复。 |
+
+原HTTP/安全/OperationView遵SYSTEM：准确会话本人授权，400结构错，401/403权限，404对象不可取（不证明原未成），409同键异内容/确认依据冲突，422真实业务不合格，429/503实际资源限制，202/PENDING或RESULT_UNKNOWN只表达真实原知识。既有同键同内容可靠结果优先于当前对象正文已删、原预览过期或源/其他周期改变；异内容仍拒。可靠原拒绝/未成按原合同返回，不能把未知换键继续。新键请求已经可靠删除的准确墓碑可返回NO_CHANGE及原删除结果引用，不另清、改原墓碑或复活；删除处理中仅查/接续原操作，不用新键抢占。
+
+界面：准确历史对象的“删除历史”独立于结束、取消、数据集删除；活动/待核/受损不可删显示实际原因。一次准确影响确认，展示全部子运行、专属记录会实际删除、不能恢复历史/结果、必要身份/回执保留、独立数据集/源/新策略/其他周期不会删除。不加二次确认或输入式强制。关闭页面/退出会话不取消可靠已登记原删除；普通GET/HEAD/SSE/预览不写、不清理、不取证、不调用恢复、不取得新操作资格。沿原页面一GET在途、共享退避及只读原操作观察；失败/未知保原键及实际原因。无全局删除页、批量、通知平台或永久打印。
+
+#### 3. 最小原保留集合及原回执
+
+以各owner实际数据关系为准，逐表归类见 [唯一DATABASE实际数据与保留](03-DATABASE.md#p04-relationships)。BT保taskId、全部原runId/ordinal、purpose/symbol、可靠原终态/时点、真实不可复活及原初始化/结束/删除关键操作身份/回执、必要实际封闭/依赖证据；SH保runId、purpose/symbol、可靠原终态/时点、原CREATE/START（如有）/END/删除身份与必要原回执/封闭。保留稳定ID非全文历史。S/P/T已有实际封闭头可在同一删除事务收缩为最小永久封闭表示，未初始化没有真实头不新造；任何可能旧入口先核原准确scope实际封闭，查无不得新建。实际原操作结果保原域/键、准确规范命令内容/授权（原必须无损实际值，不以hash代）、原可靠效果/必要分量与原身份修订、实际历史正文已不可取的关联提示；原receipt若含安全/防重/原结果真实必要内容保一次可靠值/引用，非必要完整展示副本清除。不篡改原效果为失败、不复制完整快照/账本/结果到回执或墓碑。原请求若本身含必须用于同键比较的配置/实际内容，作为原操作最小必要内容保留，不另存一份策略配置档案。无真实依赖的普通逐轮、观察、专属事实、虚拟经济、应用快照、固定配置及结果正文实际清除；不只隐藏、归档或设deletedFlag仍保全部正文。
+
+共享证据若为真实其他原责任依赖，原实际值和可靠引用须保持且不依赖将删行；仅可在同库实际安全承接中保持所需原值/引用，不能只留指针指向不存在的行。若必须保留整个受影响复现原结果或不能证实可分离的真实依赖，整个删除不合格。原主体无权删除其他主体。备份遵既有维护/灾后合同；历史删除不另承诺擦除已存在独立备份/介质，合法恢复必须维持可证原删除/不可复活责任；无法证连续性按原受控恢复保护，不造防回退账本。
+
+<a id="delete-transaction"></a>
+#### 4. 普通同库事务、必要有界接续
+
+1. 门外只读准备完整目标、原终态、实际可删/保留分类、依赖及原owner实际成员/修订和影响；原事务不跨用户确认、网络、文件IO、分页大扫。后台有界读取只用于准备/原合法接续，原GET不启动工作。对大集合使用实际索引及原稳定成员资源，不用摘要代真实原值。
+2. 确认先核原delete操作排他；按原BT slot短登记资源（只在真实成员/比较/原资格需要时）→task及全部run稳定顺序→必要dataset引用头；SH仅在原资格核证所需时取symbol稳定活动头→旧cycle→同一P早序scope保护。再按必要S scope门→T实际原事实资源→P资本/影响→末端成员稳定全序，跨run各层按稳定scope顺序取所需集合，不取REAL门、不读Account。原操作排他后等待旧事务结束，再新READ COMMITTED核实际原键及真实终态、实际全部成员/预期修订、原封闭/依赖、原确认及删除分类。S/T/P通过§4公开同库参与核自己的完整实际关系；不能从caller布尔、hash、旧页面、最大修订、仅scope字段或空列表取得安全资格。已可靠新依赖、确认实际影响变化或集合不一致退出重备；不存在的空键须真实稳定排他。先证目标删除与所有会新增依赖的路径共用实际门。
+3. 通常一次真实同库事务：在原门内登记本原删除、关闭全部目标历史新依赖准入、各owner实际核查后删除专属正文并最小承接，清目标自身已核无必要残留引用，保存完整实际墓碑及可靠删除回执。S/T/P真实共同事务，不各自独立COMMIT；内部回执不提前报告成功。任一必要失败且证实未提交整体无效果。保留原可靠终态，绝不再结束/初始化/撤单/经济应用、改活动slot/新周期或向数据集发删除。
+4. 仅当真实规模不能在合理事务资源内完成才采用有界原操作接续（同一本人确认、同一完整目标、同一原operationId）。第一真实事务在全部目标及必要owner原门内核完整安全资格，可靠登记准确完整授权范围/保留集合/原成员保护及所有目标DELETING，持久封闭新依赖、所有原写及新读者准入；预览不能取得此门。实际仍可能产生后继依赖、跨事务读者或外部正文引用的原读取路径未证封闭不得封闭为可删。普通仅数据库、同一实际短只读RR截面且无后继依赖的GET可按原可靠截面完成，不为其建永久读者表；不能证明该读取范围/后继独立则必须实际原门保护并核闭合。确认后若需分片，锁外准备仅该已确认范围内准确下批原键及保留引用；每片沿原全序及同一删除operation排他、新RC核可靠封闭、实际成员、原前序及保留责任，不持锁等外部IO。实际删除/安全承接及原片结果/可信进度同事务；复用原operation必要阶段和owner回执，不为每表/每行建独立任务或无限事件流水。已证片先核可靠原结果，缺行不能单独判成功。任何新发现的实际必要依赖/未知停止有关清理、保原剩余/必要证据及真实处理中知识；不擅自扩大确认或强制结束。真正原身份/同意范围不变、证据补齐后原键合法接续；若影响需扩大，原授权不得扩大，保真实未解并交本人按原规则处理，不新增通用撤销/部分删除功能。不恢复已删历史或宣称整份结果仍可读。可靠封闭后原终态不回退，旧scope不能复活；释放临时worker、连接不解除原删除保护。
+5. 最后同库事务核整个原目标及所有子项、实际应清集合已无剩余、应保集合实际可读、各owner真实封闭及原片结果/引用全部核清、无新增实际依赖/未完；必要owner最小封闭头、BT/SH删除墓碑（DELETED）、原最终删除回执同可靠提交。不能以片数、游标最大、所有表扫空但缺原成员证明或旧ACK代完整。APPLIED仅实际删除完成；可靠封闭/部分清理为PENDING，未知为真实RESULT_UNKNOWN/限制。最终提交未知依原排他、新RC及真实旧路径证明核原原子集合，不重复整批/新操作。
+6. 只读可见性：终态未删仍按原完整结果读；DELETING关闭历史详情/比较/复用设置/专属页的完整结果读取（已在途真实后继依赖/跨事务读者须实际保护并先封闭；已证独立同一短RR只读截面可完成，不新增依赖），显示“删除处理中”及原操作；DELETED通常从历史列表/可信比较成员中排除，不返伪造空成绩；直接目标旧ID/分页或详情返回明确不可取/原墓碑知识（原404合同可带准确原因，不暴露越权对象），原操作入口仍可核原可靠效果及删除知识。不得在删除事务内等待浏览器或SSE；已知可靠删除/新历史可用性修订后丢弃旧详情响应，不以稍晚到达的旧截面恢复页面历史或权限。原独立已成复制策略不受影响，旧已删除原配置不能重新复制；并发读要么可靠旧截面且在合法边界完成，要么准确删除/受限，不混接半份结果。后续独立新run按新原身份正常建立；旧scope不得以读/重送/恢复/旧打印创建状态。
+
+<a id="simulation-delete-participation"></a>
+#### 共同参与DTO及可靠调用
+
+以下为共享结构语义而非强制同一Java业务类型：各owner公开入口使用自身窄DTO及原实际事务上下文，BT/SH普通直接适配；P不导入S/T/BT/SH业务类型、不读其私表，S/T沿允许依赖方向。common不承载删除权限、业务协调或状态机。
+
+- SealedHistoryDeleteRead = {scope,symbol,originalTerminalRef,originalOwnerTargetRef,expectedOwnerClosureRevision?,boundedPage?}，准确旧scope，终态/封闭证据是待核输入不是许可。SealedHistoryDeleteBasis = {scope,symbol,actualInitKnowledge,actualPermanentSeal/closure,originalOperationKnowledge,actualDependencyKnowledge,bodyKnowledge,memberRevision/actualMembershipRef,willDelete,willPreserve,actualReadCoverage/reasons}。由本owner同一有证只读截面提供真实完整成员依据，可有界分页准备；不能证完整不给可删结论。原查询无写、不锁跨用户、不读取他owner私表。
+- SealedHistoryDeleteCommand = {scope,symbol,originalDeleteOperationRef,exactOuterTargetRef,actualConfirmedImpactRef,expectedOwnerBasis,phase,memberSliceRef?}；phase为LOCK_CHECK / SEAL / ERASE / FINAL_CHECK，仅本次准确整体删除内部原事务用途，不是通用命令路由。调用由真实BT/SH owner在原operation排他及当前实际事务中提供已核原上下文（实际锁/身份/原可靠封闭，不持久化新token，不信调用字段）。本owner验证实际同库事务、对应旧scope、已证原资格/永久封闭及真实依赖/成员，原未初始化仅在确证无本owner实际责任时返回准确NOT_APPLICABLE。原操作同键同内容，外层可靠结果优先；异内容/错scope/实际锁序/确认不符拒绝。LOCK_CHECK不得补取已跨越的早序guard；SH由外层先经P原lockShadowScope(HISTORY_DELETE)取得P早序，再S/T/P按层核查。
+- LOCK_CHECK：依全序先取本owner必要早序/实际资源及真实成员保护，新RC查原头、原操作及全部真实依赖/修订；不清除、不释放任何资格，不在持后序锁后补早序。BT/SH外层先完成S、T、P各适用LOCK_CHECK，实际必要末端资源在后序取得，真实集合变化退出。SEAL：仅所有适用LOCK_CHECK实际完成且外层真实同一授权，保存最小不可复活及可靠历史删除封闭（单事务可与ERASE合一，必要接续必须先可靠封全部）。ERASE：仅完整实际封闭/原操作及当前准确全序下清本owner专属已授权实际成员并安全承接保留集合，原片实际清除结果同事务；FINAL_CHECK：验证本owner全部原待清集合及真实必要保留可读，返回实际可靠分量及真实剩余/未知，不能只据最大游标。所有phase调用内部普通方法，不对用户暴露，不为每个scope建额外后台；原分量回执随原外层实际COMMIT才有效。原必要锁保护内禁止新增依赖或旧写；不持锁等外部IO/长计算/用户。
+- SealedHistoryDeletePart = {scope,originalDeleteOperationRef,participantOwner,phase,exactSliceRef?,actualClosureRevision,actualMemberRevision,removedKnowledge,preservedEvidenceRefs,remainingKnowledge,originalEffectRef,reasons}。原参与分量复用各owner原operation/原可靠效果组织，必要有界接续按实际原成员键及原操作，不新增每条回执行；最终结果不独立提交或自行报告整体APPLIED。外层终态、各owner历史删除知识及原回执在可靠集合内一致，接续途中只允许准确原删除责任。
+
+具体功能及owner主定义：[BT-26/27](modules/backtest/RESULT.md#bt-26)、[SH-17/18](modules/shadow/RESULT.md#sh-17)、[S](modules/strategy/CONTROL.md#strategy-simulation-delete)、[P](modules/portfolio/LIFECYCLE.md#portfolio-simulation-delete)、[T](modules/trading/SIMULATION.md#trading-simulation-delete)。共同结构仅语义，不形成BT/SH相互业务依赖或新增平台；实际表及原子集合见[DATABASE](03-DATABASE.md#p04-atomic-sets)。全部NOT_EXECUTED。
+
+### 临时打印及共同资源
 
 REAL/Shadow 临时判断打印默认关闭，按准确运行及实际展示需求生成合法已提交判断及业务事件文本；开启可读取有限现存内容、随后滚动，最多120条完整PrintBlock（每条可多行），后台与浏览器FIFO整条淘汰、有界大小及在途资源管理，实际行为须有文字标签，颜色不作为许可或成交证明，超大块摘要及必要关键记录详情。保留原约 8MiB 全进程临时关键事件缓存待验初值，不为每币种叠加独立额度；关键彩色事件可淘汰，可靠实际事实由 owner 查询。无展示需求不持续格式化普通文本，关页仅释放需求，慢客户端/缺口不阻塞业务，普通打印重启清空、不补印、不持久化日志。Backtest 不生成打印文本、缓存或专属打印通知。
 

@@ -1,6 +1,6 @@
 # Portfolio｜固定预算、逻辑买入及持仓责任
 
-> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同已正式合入，P04待独立审核及Human验收；原批准基线保持。
 
 > P03 J02-3/4 临时功能稿，DOCS_ONLY；未独立审核、未P03正式Human验收，工程NOT_EXECUTED。PF-11～16定义未来预算/容量、原logicalBuy、可靠关闭、实际份额、机会/止损原事实及人工锁；完整双成本与保护留J03，H专项留J04。
 
@@ -24,6 +24,8 @@ PF-11三个候选HTTP供本人查看、预览/确认；J10核实际查询组合�
 <a id="pf-11"></a>
 
 ## PF-11 未来买入预算B及目标容量配置
+
+**P04正式用途补充：** SHADOW运行中未来B/容量设置仅STARTED及实际P早序与资本保护、本人原条件下；BT固定值不变，旧B/订单不改。实际[Shadow P合同](LIFECYCLE.md#portfolio-shadow-lifecycle)。
 
 > J09 A-01已确认三用途合法新targetCapacity为可精确表示的正整数、最小1，见[实际定向合同](#j09-a01-capacity)。原历史取值和实际表示/兼容责任保留，不静默改写历史值；下列现行正文及原验收按同一确认准确对齐。
 
@@ -67,6 +69,8 @@ futureBudget为正的无损USDT名义金额；targetCapacity为精确整数，�
 <a id="pf-12"></a>
 
 ## PF-12 原logicalBuy建立、原预算冻结及容量占用
+
+**P04正式用途补充：** BT原LogicalBuy创建同实际事务固定稳定祖先（原计划scheduledAt、BUY_SLOT、实际创建/接纳稳定子身份），随机ID只作原关系，不能用于跨等价运行的业务顺序。新share实际分配及原归并见[BT P合同](LIFECYCLE.md#portfolio-backtest-lifecycle)及唯一DATABASE。
 
 ### 1. 原身份与输入
 
@@ -164,6 +168,8 @@ futureBudget为正的无损USDT名义金额；targetCapacity为精确整数，�
 <a id="pf-14"></a>
 
 ## PF-14 实际份额建立、归并及剩余数量
+
+**P04正式用途补充：** BT实际share分配固定真实logicalBuy稳定祖先、原SimFill稳定订单来源/targetInterval和实际分配子身份/ordinal；归并不改祖先，缺证保真实效果与待核，不按随机ID替代排序。详见[BT P合同](LIFECYCLE.md#portfolio-backtest-lifecycle)。
 
 ### 1. 实际入口与身份
 
@@ -280,6 +286,8 @@ firstFillAt不是接纳、下单、ACK、经济应用、接收或最后成交时
 <a id="pf-16"></a>
 
 ## PF-16 logicalBuy人工锁及后续到账继承
+
+**P04正式用途补充：** SH本人实际人工锁仅STARTED、实际P早序及资本/原成员锁内核原目标和独立保护；BT不提供此命令，已封旧scope不得因原查询缺失重建或写。见[Shadow P合同](LIFECYCLE.md#portfolio-shadow-lifecycle)。
 
 ### 1. 接口及原命令
 

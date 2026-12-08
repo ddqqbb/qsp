@@ -1,6 +1,6 @@
 # Portfolio｜独立权益、NAV及风险
 
-> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同已正式合入，P04待独立审核及Human验收；原批准基线保持。
 
 > P03 J02-5 临时功能稿，DOCS_ONLY；未独立审核、未P03正式Human验收，全部工程NOT_EXECUTED。PF-17～19定义独立实际权益、合法资金流、历史更正、零规模、回撤锁存及只读统计。J03完整交易经济及J04 H专项未编制。
 
@@ -21,6 +21,8 @@ scope=(purpose,businessRunId)、symbol及REAL稳定账户不可混淆；模拟�
 <a id="pf-17"></a>
 
 ## PF-17 独立实际资产权益、NAV及合法资金流
+
+**P04正式用途补充：** BT沿实际历史计划/必要动作/截止观察，SH按真实PLAN/必要动作/合法独立观察/正常截止；P实际资本/影响与适用原前序真实保护，原NavObservationKey重复不推进，固定历史不得用未来秒、实时不得补停机观察；无依价资产且有证才无需价格。见[BT](LIFECYCLE.md#portfolio-backtest-lifecycle)、[SH](LIFECYCLE.md#portfolio-shadow-lifecycle)。
 
 ### 1. 输入与输出
 
@@ -127,6 +129,8 @@ F=正增加额或负减少额；U_after=U_before+F/v_before；E_after=E_before+F
 <a id="pf-19"></a>
 
 ## PF-19 回撤风险锁存、人工恢复及真实统计
+
+**P04正式用途补充：** BT及SH初始化均须本人按原合法0%＜d≤100%明确固定总NAV回撤阈值；BT无运行中恢复，SH仅STARTED且实际P早序及资本门、本人原合法条件可恢复。原实际终态不重估，缺合法估值不独立阻历史删除，真实经济/风险未核仍保护；[模拟查询](QUERY.md#simulation-history-query)、[删除参与](LIFECYCLE.md#portfolio-simulation-delete)。
 
 > J09-1 生效初始阈值增补：Human已确认J09 A-03方案A，见[实际定向合同](#j09-a03-drawdown)。原PF-19正文及验收保持，不增加运行中参数编辑权限。
 

@@ -1,6 +1,6 @@
 # Shadow / RESULT — 当前周期页面、固定结果及历史
 
-> P04-3 DOCS_ONLY 候选，父基线6d725b482b9c2976f965de9910a48bde0bca3f32。全部工程NOT_EXECUTED，未正式迁移/独立审核/Human验收。[CYCLE](CYCLE.md#functions)、[EXECUTION](EXECUTION.md#functions)及[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。原P01/P02/P03 HUMAN_PASS、Backtest四份候选及全部原责任保持。本稿不决定P04-A01整体模拟历史删除。
+> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 <a id="functions"></a>
 ## 功能目录
@@ -12,13 +12,15 @@ HTTP前缀 /api/shadow/{symbol}；运行查询、控制、资金及订单仍走�
 | [SH-14 历史周期列表](#sh-14) | GET /cycles/history |
 | [SH-15 周期详情、固定终态及实际历史](#sh-15) | GET /cycles/{runId}；内部 prepareFinalResult |
 | [SH-16 当前及历史周期页面、权威补读及临时打印](#sh-16) | 复用SH-01～15及原owner HTTP/SSE |
+| [SH-17 完整历史周期删除预览](#sh-17) | POST /cycles/{runId}/delete/preview |
+| [SH-18 确认完整周期历史删除及原操作接续](#sh-18) | POST /cycles/{runId}/delete |
 
 遵循[CYCLE共同约定](CYCLE.md#common)、[SYSTEM工作窗口](../../02-SYSTEM.md#workspaces)、原无损类型及真实只读边界。准确symbol、purpose=SHADOW及businessRunId（周期ID）核原真实归属；不同交易对、REAL及Backtest不可互代，无真实accountRef/凭据，历史有权读取不授任何新执行。各owner独立实际读切面，不拼伪全局原子快照。普通GET/HEAD不取源、补数据/经济/NAV、执行/恢复或终止，不生成打印。无跨用途专门比较、评分、实盘认证、自动晋升、第二收益账、跨币种排行或自动生成Backtest数据集。
 
 <a id="sh-14"></a>
 ## SH-14 历史周期列表
 
-**GET /cycles/history → Page<ShadowHistoryItem>**。只返回本symbol可靠ENDED（正常或受损异常）的真实原周期；ENDING/结束未知不得伪历史完成，仍由SH-01/15实际生命周期及原操作表达。历史保留不占活动资格。query from?/to? 按原可靠结束业务时点半开，resultKind?=NORMAL/ABNORMAL（准确原终态类别），limit默认/上限100、cursor绑定真实symbol/过滤/排序，稳定(endedAt,runId)降序。单页实际准确，动态后续页不保证固定快照；结束时点缺证的真实原历史按实际原因/覆盖表达（无时间过滤时在有证时间组之后按稳定runId独立展示，带真实原因；时间过滤时标实际未覆盖范围），不填0时间或拿创建时间替。无全局页、隐藏式归档、自动清理或历史删除入口。
+**GET /cycles/history → Page<ShadowHistoryItem>**。只返回本symbol可靠ENDED（正常或受损异常）的真实原周期；ENDING/结束未知不得伪历史完成，仍由SH-01/15实际生命周期及原操作表达。历史保留不占活动资格。query from?/to? 按原可靠结束业务时点半开，resultKind?=NORMAL/ABNORMAL（准确原终态类别），limit默认/上限100、cursor绑定真实symbol/过滤/排序，稳定(endedAt,runId)降序。单页实际准确，动态后续页不保证固定快照；结束时点缺证的真实原历史按实际原因/覆盖表达（无时间过滤时在有证时间组之后按稳定runId独立展示，带真实原因；时间过滤时标实际未覆盖范围），不填0时间或拿创建时间替。无全局页、隐藏式归档或自动清理；仅符合P04-A01安全条件的完整历史周期可独立进入[SH-17/18](#sh-17)，列表读取不触发删除。
 
 ShadowHistoryItem={runId,scope,symbol,createdAt,firstStartAt?,endedAt,原固定模型及初始/最后应用实际摘要与原版本,原X/B/target/risk/费率/interval摘要,终态原因/完整性,固定结果Ref及实际可用性,有限已存P经济展示分量（期末权益、完整已实现净收益、单位净值收益率、最大可信回撤及各自覆盖）,原未解Reason}。未START正常结束明确标未启动，不造策略表现/运行时间；异常仍保实际已知值、不填未知0。列表仅实际固定结果/必要投影，不全量读历史、重算经济或按当前价格排序。无可靠原结果时保真实未核范围，已证空才返回空；准确权限与数据缺证分别处理。旧历史点击进入同runId固定详情，不能自动转到当前新周期。
 
@@ -30,6 +32,8 @@ ShadowHistoryItem={runId,scope,symbol,createdAt,firstStartAt?,endedAt,原固定�
 | SH-14-T04 | 已结束旧周期与新活动周期/GET重挂 | 独立原结果及可读性，无恢复/删除/重新开始。 |
 
 ---
+
+历史正文实际可用性按[共同删除合同](../../02-SYSTEM.md#simulation-history-deletion)：RETAINED仍按原真实结果；DELETING不提供半份完整结果；DELETED通常排除历史列表，直接旧ID准确不可取及原墓碑知识。原本人操作可靠回执独立可查，不据历史缺失判断原未成或复活。
 
 <a id="sh-15"></a>
 ## SH-15 周期详情、固定终态及实际历史
@@ -78,6 +82,8 @@ P transitionShadowCapital(SEAL)固定原经济截面及实际原值/不可变引
 | SH-15-T07 | 历史复制同symbol策略、源已删或旧版本不支持 | 仅现存准确固定内容普通新建校验，原结果不改，不继承授权。 |
 
 ---
+
+历史正文实际可用性按[共同删除合同](../../02-SYSTEM.md#simulation-history-deletion)：RETAINED仍按原真实结果；DELETING不提供半份完整结果；DELETED通常排除历史列表，直接旧ID准确不可取及原墓碑知识。原本人操作可靠回执独立可查，不据历史缺失判断原未成或复活。
 
 <a id="sh-16"></a>
 ## SH-16 当前及历史周期页面、权威补读及临时打印
@@ -128,47 +134,57 @@ P transitionShadowCapital(SEAL)固定原经济截面及实际原值/不可变引
 
 ---
 
-<a id="result-seams"></a>
-## 原查询及通知的正式合入候选
+<a id="sh-17"></a>
+## SH-17 完整历史周期删除预览
 
-原实际正式文件及Blob下列固定；原P04-2 [查询候选](../backtest/RESULT.md#result-seams)保持，共用实际模拟类型/只读实现及原TR-28观察分页，不重复独立新HTTP、SSE、Java组或新正式功能ID。
+**POST /cycles/{runId}/delete/preview → HistoryDeletePreview**。路径symbol/runId、expectedCycleRevision?。读准确旧cycle可靠终态、原CREATE/START/END及可能未决、实际symbol资格已经可靠释放、S/T/P原封闭及真实原历史/快照/经济/执行依赖、原实际M需求/临时读者/打印发布关闭知识。检查当前是否另有活动周期仅为准确归属/不作用于他周期，不将新周期存在作为独立拒绝理由。正常结束缺估值可以；未核受损、原T1/T2或依赖/旧回调未知拒绝。原预览无任何END、撤单、资金流、释放资格、删除、恢复、Market取数或打印控制。页面显示准确旧周期范围、会删除的专属原结果/实际历史及保留证据、明确独立策略及同symbol新/REAL周期不动。其他共同DTO、错误及确认依据见[共同删除合同](../../02-SYSTEM.md#simulation-history-deletion)。
 
-**P实际目标：** [QUERY](../../modules/portfolio/QUERY.md#query-common) Blob 06dc458a12d7a68e739d311e04da965b58e42069（共同读/PF-47～49及PF-51、REAL控制/应用附属页后），[CAPITAL](../../modules/portfolio/CAPITAL.md#pf-08) Blob cc1d8b723e2b231ac67eda77a243b28c8e4df0ff，[RISK](../../modules/portfolio/RISK.md#pf-19) Blob c713f8b4f940e3bac0a2facdec2b3b39786618a8。增加以下用途限定/真实页合同，REAL原15方法、P04-2 BT候选及PF-46/REAL原用途保持。
-
-**可合入正文：** PF-08/19及PF-47/48/49适用于实际SHADOW原虚拟scope（symbol准确、不带accountRef），按P自有真实窄生命周期投影及实际固定依据/原成员校验，P不反查Shadow/S/T私表。待START只显示实际已有初始经济/配置；已START按原P事实，ENDING/未知真实限制；SEALED仅历史已存事实/原固定EndBasis，不能把读结果当可交易或回到当前价格；原操作历史有权可读独立于当前阶段。写类PF-09/11/16/19沿EXECUTION实际早序门及独立本人前提，PF-49原查询不触发写。PF-46仍REAL，Shadow周期由SH-01/14/15。
-PortfolioShadowLifecycleApi.readShadowBasis使用：
-- LIFECYCLE只读准确原身份/生命周期投影/原固定依据与适用epoch及Reason，不扫份额。
-- CONTROL_PAGE/POINT沿原PF-47 POSITION或历史实际可读成员，默认/最大100，PAGE稳定(logicalBuyId,shareId)，POINT准确shareId，返回DisplayShareIdentity（scope/symbol/shareId/logicalBuyId/成员关系修订、实际可用性）；仅ST-18 FULL与ST-19点读，不用于正式全集。CONTROL_SUMMARY不读成员。
-- APPLICATION_PAGE仅ST-11实际入口，返回原同形ApplicationShareFacts Page：准确原成员身份、实际Q含尾量、managed、原buyBasis、人工锁及真实责任分量unclosedBuy/unclosedSell/unsettledFee/unresolvedOwnership/unclearedReservation/pendingEconomicImpact，各为原FactPart，有证false才无责任；不读取/求解完整P/C/W或费率、不扫S私表。原各页真实RR/等价边界、覆盖及独立Reason，游标绑定scope/symbol/use/范围/真实键（CONTROL、APPLICATION及PF-47浏览器游标不可互换）。缺S行不删P成员，不因未核责任伪空或永久UNKNOWN；S在其owner补实际绑定/控制，显示与PF-34原所选集合严格分开。
-- END_BASIS仅真实原Shadow终结准备/有权历史读取，按SH-13/15准确截止/原P实际截面、成员/修订及实际固定证据或已存不可变原结果；有界必要成员/范围，缺证不重算或报完整。真实终结后固定经济原值及可用性，不以现在价格或其它scope替。
-PF-51原runs/{purpose}/{businessRunId}/events启用实际SHADOW虚拟scope，不带真实账户。原portfolio.run.changed、history.changed和准确RUN/CYCLE的cycles.changed仅真实P已提交/保护变化，CYCLE补读SH-01/15而非PF-46；公共事件不向虚拟域传播。沿原客户端有界补读，无新事件名、可靠重放、业务写或独立订阅表。
-
-**S实际目标：** [APPLICATION](../../modules/strategy/APPLICATION.md#st-11) Blob 370f003f98f2934f06eedcceab24d2e23847eb84，[CONTROL](../../modules/strategy/CONTROL.md#st-18) Blob 076c454d2190f8d45c4caba8c9c69f4ffea6cba0，[HISTORY](../../modules/strategy/HISTORY.md#st-59) Blob 1b9a0b0cf1d52f9316c4a4a65df3218e3b7f7b3c。
-
-**可合入正文：** ST-11/18/19通过P readShadowBasis的APPLICATION_PAGE/CONTROL_PAGE/CONTROL_POINT取得准确虚拟scope、真实P成员及所需P原基础事实；S仅同scope批读实际S快照/绑定/H/计划/控制，缺S行保P成员及独立值，S缺证无默认。P/S同库一致性有证才声明同切面，独立实际readAt/revision/coverage分列。ST-11按原基础资格真实ELIGIBLE/INELIGIBLE/UNKNOWN；历史或不满足实际条件不合格、证据齐全按原合同给正常功能，不以显示代最终确认。ST-18 CONTROL_SUMMARY适用真实Shadow LIFECYCLE只读取原控制/实际限制，不扫成员；原BT/REAL用途及原FULL/POINT语义保持。ST-12/13实际写沿EXECUTION真实P/S保护与PF-34明确选中，不能用本页集合替。ST-14/15原独立快照/复制、ST-24原回执、ST-52～55真实关键历史保原作用域。ST-56～59启用实际Shadow同scope临时需求、120完整PrintBlock、真实S生命周期/epoch/需求最终发布核，结束后不复活，原SSE事件及原REST补读、业务隔离保持。BACKTEST打印仍0，不增加SSE。
-
-**T实际目标：** [QUERY](../../modules/trading/QUERY.md#execution-parts) Blob 97bb731393407ca3875cc32de61fdab41981ab2a，TR-28～30/32、TR-37及原共用读。原[SIMULATION](../../modules/trading/SIMULATION.md#tr-15) Blob 45b30cede7d5d9cac4fc77c840c2068b80c3f49d。
-
-**可合入正文：** TR-28～30及TR-32允许准确真实Shadow scope/symbol、不带accountRef；T经原P readShadowBasis(LIFECYCLE)或原S ControlBasis的真实独立投影及T自身真实原关系核归属/历史，不读取Shadow私表。原正常未结束、ENDING/未知、历史准确显示各原请求/订单/观察/Fill/fee/取消及实际应用/运输知识，不以空单推已ENDED，不用当前真实账户/真实H或模拟原建单称真实发送。历史RETAINED只读实际固定截止和原真实事实，正常全部未结收尾与异常保未解分别表达。TR-28订单详情共用P04-2实际SimObservationView及observationCursor/Limit（默认/上限100、显式展开），真实targetRange/原1s值/来源、实际完成/覆盖/质量、真实接收核验发布及处理/控制/固定边界、原观察结果/业务时点/前后余量、原Fill/fee/交付及实际经济/ACK引用；保原有证范围压缩，不造不存在逐秒记录，不用当前值填旧证据。TR-32保原MANUAL_EXIT/MANUAL_CANCEL及真实原本人键，可靠接纳/取消登记与实际建单/成交/撤核/经济独立，无真Claim/发送H，不把终止内部全未结收尾当普通本人批撤。原TR-31及公共账户/安装真实出口仍不适用。TR-37原准确runs/events启用本scope真实T原订单/请求/实际事实提示，仅TR-28～30补读，0真实账户/遗留/出站及恢复写，不新增事件/流。原BT查询候选及真实域不变。
-
-| 增补验收（原正式行保持） | 输入 | 预期 |
+| 验收 | 输入/操作 | 预期及禁止（全部 NOT_EXECUTED） |
 | --- | --- | --- |
-| PF-QUERY-SH-T01 | 待START/进行中/ENDING/终态及错scope | 实际虚拟原值及固定历史，原P读0写，拒真实账户或其他周期。 |
-| PF-QUERY-SH-T02 | CONTROL/APP页/点、缺证责任、游标错用途 | 实际P原成员及FactPart，显示不作资格/选择。 |
-| ST-QUERY-SH-T01 | P成员存在缺S行、同页时点/真实可改绑 | 保成员/真实限制，合法正常可用，不默认或永久UNKNOWN。 |
-| ST-QUERY-SH-T02 | 临时需求121完整块、epoch/关页/终态 | 有界整块、实际最终发布核、普通历史不补印。 |
-| TR-QUERY-SH-T01 | 真实观察/订单/费用及原本人回执、正常/异常终态 | 原事实与原结果知识分开，保实际完整性，真实私有/写0。 |
-| TR-QUERY-SH-T02 | P/T/S准确运行流、错scope/重连/旧响应 | 原通知仅实际范围、REST权威，不恢复或污染其它用途。 |
+| SH-17-T01 | 准确已正常结束周期、P/S/T闭包及封闭可证 | 显示完整实际目标/可删和保留集合，不因合法旧持仓或估值未知独立阻删。 |
+| SH-17-T02 | 待START、STARTED、ENDING或CREATE/END未知 | 不可删除，不执行结束/撤单/释放当前资格。 |
+| SH-17-T03 | 异常四条件已满足但真实经济/执行/依赖仍未核 | 结束可靠与责任未清分开，拒绝删除；不以本人确认替证据。 |
+| SH-17-T04 | 旧历史周期已结束，同symbol另有合法活动周期 | 仅核旧scope；展示新周期不属于删除范围；不取当前周期控制权限。 |
+| SH-17-T05 | 源删除/改名及已复制的新策略 | 专属快照可按安全集合删除，源和独立复制策略保留；普通来源说明不永久阻删。 |
+| SH-17-T06 | 仍有原读者/必要固定输入或共享证据依赖 | 准确识别所需真实原值及封闭；可保独立必要证据时保留，否则不报eligible。 |
+| SH-17-T07 | 原结果统计或成员范围缺证、大对象分页 | 未知不填0；必须有实际完整可核影响，页面可有界摘要。 |
+| SH-17-T08 | 原临时打印、M需求释放/旧发布回调未知 | 区分已证无业务影响的独立已封资源与可能晚到路径；后者阻删，预览无清理写。 |
+| SH-17-T09 | 错scope/symbol、已删或正在删除 | 拒绝错对象；仅准确原删除知识及原操作入口；不重开历史。 |
+
+<a id="sh-18"></a>
+## SH-18 确认完整周期历史删除及原操作接续
+
+**POST /cycles/{runId}/delete → OperationView + HistoryDeleteReceipt**。原HistoryDeleteCommand（实际expectedCycleRevision）、本人一次准确确认；kind=DELETE_CYCLE，原cycle-operations域，runId必有。先原同键可靠结果/未知，再按共同事务及SH真实早序保护取得必要原资源。实际S/T/P专属历史及终态正文、原应用快照、原关键记录、虚拟经济/事实等按完整安全集合清除；保持旧cycle最小真实墓碑、各owner必要封闭、原本人及参与回执。原初始/后继快照引用若只属于该周期可删；源策略或从快照复制且已独立保存的新策略不删。原正常结束全未结收尾早已可靠成立才允许（异常未解禁删），删除不再撤单、结束、调整资金或重新计算；不改symbol活动头当前owner/资格修订、不改当前周期任何状态。M共享输入/其他消费者不动；实际旧需求/临时引用仅原合法自有释放责任核清，不用删除触发新取数或通用清理。原SH-07增加DELETE_CYCLE用途，原S/P/T本人操作仍各自真实查询。旧详情、历史列表、通知及普通读写按共同可见性和原权限，禁止重开旧scope。
+
+| 验收 | 输入/操作 | 预期及禁止（全部 NOT_EXECUTED） |
+| --- | --- | --- |
+| SH-18-T01 | 正常历史周期含资金流、应用快照、订单/Fill、关键轮 | 一次确认全scope实际清除无必要专属历史，保最小原身份/可靠终态/必要证据和回执，不做资金流或撤单。 |
+| SH-18-T02 | 可靠未START结束、真实空单与初始快照 | 按实际存在专属记录清除，不生成策略成绩、取消或新本金。 |
+| SH-18-T03 | 缺合法估值但执行/经济和依赖可靠闭合 | 不独立阻删，不按今日行情补原终态。 |
+| SH-18-T04 | 旧运行仍受损未解/原操作或真实封闭未知 | 拒绝整体删除，所有原责任及状态不动。 |
+| SH-18-T05 | 旧周期删除和同symbol新周期CREATE/START/控制竞争 | 只按旧scope及稳定保护核；新周期的活动头owner/修订、原经济/快照/许可保持。 |
+| SH-18-T06 | 锁后真实依赖或确认依据变化 | 新RC重核；不得从旧确认扩大集合或清理他scope。 |
+| SH-18-T07 | 相同原键重送、异内容、提交结果未知 | 可靠原回执优先，异内容冲突；未知查原键/真实封闭，不自动换键或重开周期。 |
+| SH-18-T08 | 单事务P/S/T任一必要写失败 | 删除结果、全部专属删除和最小保留原子回滚。 |
+| SH-18-T09 | 大周期必要有界接续及重启 | 可靠整体封闭后原操作有限接续，部分清除不报完整/成功；原终态始终不变。 |
+| SH-18-T10 | 接续未知或实际保留集合缺证 | 停相关清理，核原真实原操作/成员；不补经济、不强制删除、不借新周期完成。 |
+| SH-18-T11 | 删除后GET、原控制/人工卖出/应用/旧打印回调 | 历史不可取且原可靠操作可查；新写拒绝，零旧行情/交易/打印复活。 |
+| SH-18-T12 | 同symbol REAL、公共账户、其他运行及共享Market依赖 | 全部非目标保持；真实私有读/凭据/发撤及REAL门调用为零。 |
+
+<a id="result-seams"></a>
+## 原P/T/S查询及通知主定义
+
+[P实际虚拟经济、页及流](../portfolio/QUERY.md#simulation-history-query) · [S应用/控制页及原历史](../strategy/HISTORY.md#simulation-history-query) · [T实际事实与通知](../trading/QUERY.md#simulation-history-query)。
 
 <a id="result-data"></a>
 ## 数据、原验收覆盖及开放责任
 
-原唯一[DATABASE Shadow](../../03-DATABASE.md#shadow-data)后续P04-4正式逐表设计。shadow_cycle终态附真实final_result_ref、原P/T/S不可变结果引用及实际截止/endedAt/原因/确认/原封闭/完整影响及必要固定显示分量；P实际固定经济结果复用原资本/NAV/经济及真实原值引用，T/S原可靠事实/快照/原必要历史保持。原结果仅一次真实终结固定、不作为新周期初始化资金来源；不建第二账、逐轮输出表、打印/通知永久表或历史清理平台。历史索引(symbol,ended_at,run_id)，实际有界读/分页、结果关系与物理DDL待验。
+唯一[DATABASE Shadow](../../03-DATABASE.md#shadow-data)及[原P固定经济截面](../../03-DATABASE.md#table-portfolio-capital)为实际详细数据主定义。
 
 | 原范围 | 本批实际承接 |
 | --- | --- |
 | V3 SH-A01～13、A06-F01、A09-R01、SH-B01～08、C01～07、D01～05、E01=B（原36项映射） | CYCLE单活动资格/CREATE/START/固定计划，EXECUTION实际实时/原控制/人工/资金/恢复/结束及四条件，RESULT固定结果/历史/复用页面。R10替代双资格及单币种、R03替代四模式/STOP、R07替代全量普通轮留存；原其它承诺完整保持。 |
 | F04-N01～06、F05-N07/08、V-09/11/12/15/16/17/18/19及全部原V/X/B/N/SEC | 单资格并发/固定经济、实时顺序/真实输入、模拟精度/费用/原闭包、控制与三许可、正常/异常终结及隔离、真实UI/120完整块和真实出口0全部保工程验收。 |
-| LAB-08/09及原P01/P02/P03、Backtest | 已落实两种模拟的适用候选及轻量原组织；全程序联合资源及正式数据/接线P04-4/P05，原真实工程证据与全部待验不关闭；不重复实验。 |
+| LAB-08/09及原P01/P02/P03、Backtest | 已落实两种模拟的适用设计及轻量原组织；全程序联合资源及正式数据接线已合入，全程序责任P05及工程保留，原真实工程证据与全部待验不关闭；不重复实验。 |
 
-P04-A01未确认，保原模拟历史留存（R07普通判断精简继续有效），不设整体删除、TTL、回收站或隐藏式归档。原全部正式业务正文及190功能2733验收、Backtest累计25功能143本owner验收21HTTP及19增补验收不改。本批Shadow候选独立统计。真实公开输入/实际发布截取、PG/Java/文件/真实安全隔离、资源和故障恢复、浏览器/SSE等未工程执行。P04-4、P05/P06、Codex、代码、实验室或真实账户另授权。
+P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。 原P01～P03及全部已确认候选合同保持；真实公开输入、PG/Java/文件、隔离、资源及界面等均工程待验，全部NOT_EXECUTED。

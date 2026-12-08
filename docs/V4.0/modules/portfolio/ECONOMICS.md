@@ -1,6 +1,6 @@
 # Portfolio｜原经济根、可靠应用及完整交易经济
 
-> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为portfolio正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同已正式合入，P04待独立审核及Human验收；原批准基线保持。
 
 > P03 J01-1～3、J03-1～5 临时功能稿；DOCS_ONLY，未独立审核、未P03正式Human验收，工程NOT_EXECUTED。PF-01～04定义原根及可靠应用，PF-20～25实际经济结算/更正，PF-26～31完整预计P、收费覆盖、有效阈值及精确保护价/固定S，PF-32原订单整体保护（J03-5 A-01已Human确认）；资金、份额、NAV见J02；H专项留J04。
 
@@ -123,6 +123,8 @@ logicalBuy原预算B仅来自实际原买入责任，外部事实不能捏造B/�
 
 ## PF-02 原根待应用影响登记
 
+**P04正式用途补充：** SIM_FILL、真实原无Fill责任、初始根及SH合法资金流沿原五经济根及分量/回执，BT核实际epoch/永久封闭；SH实际P早序保护贯穿T-MERGE影响登记、P消费及原ACK，已成原事实在合法收口范围续办，永久封闭后禁止新应用/补账/释放。原真实经济权威与REAL条件保持。详见[BT](LIFECYCLE.md#portfolio-backtest-lifecycle)、[SH](LIFECYCLE.md#portfolio-shadow-lifecycle)。
+
 ### 1. 公开Java合同
 
 Portfolio提供候选公开接口组PortfolioEconomicDeliveryApi，registerPendingImpact(PendingImpactCommand) → ImpactReceipt见本节，T-ECON及消费回执见PF-03，不新增第二组。Trading为实际调用者，必须参与原T-MERGE同库事务；无Fill流由Portfolio内部消费Account原公开来源并使用同一影响语义，不经Trading、不反向依赖。无HTTP/SSE，不向前端开放登记。模拟只在自身scope等价本地事务调用，不读取Account或取REAL门。
@@ -182,6 +184,8 @@ Portfolio独立资金/NAV/流工作通过Account公开readImpact及自身影响�
 <a id="pf-03"></a>
 
 ## PF-03 原根可靠分量及目标差额应用（T-ECON）
+
+**P04正式用途补充：** 原root/receipt实际查核独立于运输ACK；仅准确原待交/已成差额，原旧键不重建。P04-A01只有原责任/依赖已证封闭才可删除无必要专属历史，必要原操作及实际证据保留；已合法清除的内部历史准确不可取而非未成，不触发新经济。见[原删除参与](LIFECYCLE.md#portfolio-simulation-delete)。
 
 ### 1. 公开合同及实际调用
 
@@ -749,7 +753,7 @@ Portfolio内部 prepareShareEconomicBasis / deriveExitProfit，作为P02既有[P
 
 公共BNB不硬预占、不分币种额度、不自动买补或划转；各真实可达收费路径按实际收费支付条件、来源及PF-10公共/运行资源共同核。P可证与实际支付可证是不同结论：预计价值不扣真实资产/本金/NAV，也不能证明余额必足；执行时按真实最新依据及自然到期核实际路径和原共同保护，不能用预计普通回退作为无证支付担保。已接受原订单及可能发生费用的责任不因未来假设变化擅自释放；R05 H01固定S普通估值变化不单凭P(S)<−L阻断，仍核实际必要收费/支付与适用性，J03-4主定义价格计划，PF-32原保护对应。
 
-BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md) 独立固定rb/rs（各[0,0.05]，人类百分数一次规范化）、真实固定模拟记账单位ub/uu与量化版本/规则。按原全成/零成模型，买费为ceilUnit(q×rb,ub)扣收到的基础资产；卖费u=ceilUnit(q×p×rs,uu)扣USDT；实际模拟成交按原限价及固定模型结算，不读取未来秒或改善成交价。预计正常卖费单一固定模型（不模拟真实BNB、混合、盘口、折扣等）；原显式零费可得0，缺费率或必要单位/模型证据不启动/不放行。此为模拟假设，不证明真实Binance计费。P04负责固定条件及实际模拟执行。本批不提前启动P04。
+BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md) 独立固定rb/rs（各[0,0.05]，人类百分数一次规范化）、真实固定模拟记账单位ub/uu与量化版本/规则。按原全成/零成模型，买费为ceilUnit(q×rb,ub)扣收到的基础资产；卖费u=ceilUnit(q×p×rs,uu)扣USDT；实际模拟成交按原限价及固定模型结算，不读取未来秒或改善成交价。预计正常卖费单一固定模型（不模拟真实BNB、混合、盘口、折扣等）；原显式零费可得0，缺费率或必要单位/模型证据不启动/不放行。此为模拟假设，不证明真实Binance计费。固定条件及实际模拟执行见Backtest、Shadow和Trading共同模拟正式主定义；P04工程NOT_EXECUTED。
 
 ### 4. 计算资源及失败
 

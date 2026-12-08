@@ -1,8 +1,8 @@
 # Backtest / DATASET — 独立历史数据集
 
-> P04-1 DOCS_ONLY 完整功能候选稿；尚未正式迁移、独立审核或 Human 验收，全部工程 NOT_EXECUTED。固定编制父基线 c561b74d6cc3cdb7206c33a7fe00aeaafb216307，P03正式设计验收基线1a2cf311451255a9389472aedd1f15f31aded33e不变。[当前授权与停点](../../06-WORKFLOW.md#checkpoint)。
+> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
-Backtest 是独立历史数据集唯一创建、管理及正文删除 owner；Market 提供明确本次新获取和固定内容，不代存长期文件。无活动 REAL/Shadow、无任务及无真实凭据仍可创建、使用和管理数据集。任务/结果及 Shadow 完整设计留后批；不提供 Market/Shadow 另存、普通缓存转存、数据集内容编辑、修订链、跨币种复用或回测确认隐式创建。
+Backtest 是独立历史数据集唯一创建、管理及正文删除 owner；Market 提供明确本次新获取和固定内容，不代存长期文件。无活动 REAL/Shadow、无任务及无真实凭据仍可创建、使用和管理数据集。任务/结果见[TASK](TASK.md#functions)、[EXECUTION](EXECUTION.md#functions)、[RESULT](RESULT.md#functions)，Shadow独立见其[模块主定义](../shadow/README.md)；不提供 Market/Shadow 另存、普通缓存转存、数据集内容编辑、修订链、跨币种复用或回测确认隐式创建。
 
 <a id="functions"></a>
 ## 功能目录
@@ -256,8 +256,8 @@ checkInput 在本owner门外有界读取实际manifest、块及证据；只读�
 <a id="dataset-references"></a>
 ### 2. 引用取得、读取与释放
 
-- 同一dataset短排他保护实际头及全部活动引用成员的取得、解除、删除封闭和原写结果；原操作排他在前，多对象按稳定身份全序。所有能新增引用的内部路径、后续队列确认/领取/恢复/读取，须实际使用该门；不能以早先READY、旧页面或已读空列表代最终核查。仅BT owner读取/写其私表，同库任务确认固定准确数据集内容及实际所有子运行自有排队引用和可靠任务/子运行登记；实际任务/子运行表及领取事务留P04-2。若整体确认失败，不留下无主引用或半个任务。
-- 排队、执行、取消/终结未可靠完成、恢复待核及仍需正文的原责任，均保持准确自有持久活动引用；不能只看正在执行的历史槽。引用不是运行结果，任务/子运行原固定历史链接独立保存。可靠完成且确实不再需正文的原历史引用不永久阻删；取消未初始化或终结子项时也必须核其实际原责任及迟到路径，释放只限该子项自有引用，不误释其他子项/读者。异常终止四条件及实际任务收口留P04-2，不能凭失败标志直接解除。
+- 同一dataset短排他保护实际头及全部活动引用成员的取得、解除、删除封闭和原写结果；原操作排他在前，多对象按稳定身份全序。所有能新增引用的内部路径、后续队列确认/领取/恢复/读取，须实际使用该门；不能以早先READY、旧页面或已读空列表代最终核查。仅BT owner读取/写其私表，同库任务确认固定准确数据集内容及实际所有子运行自有排队引用和可靠任务/子运行登记；实际任务/子运行及领取见[TASK](TASK.md#bt-12)、[EXECUTION](EXECUTION.md#bt-16)及唯一DATABASE。若整体确认失败，不留下无主引用或半个任务。
+- 排队、执行、取消/终结未可靠完成、恢复待核及仍需正文的原责任，均保持准确自有持久活动引用；不能只看正在执行的历史槽。引用不是运行结果，任务/子运行原固定历史链接独立保存。可靠完成且确实不再需正文的原历史引用不永久阻删；取消未初始化或终结子项时也必须核其实际原责任及迟到路径，释放只限该子项自有引用，不误释其他子项/读者。异常终止四条件及实际任务收口见[BT-20/21](EXECUTION.md#bt-20)，不能凭失败标志直接解除。
 - 文件在途读取用同一dataset门登记准确读者 pin（可复用本安装有界进程内实际读取登记；跨重启未证旧读者/进程封闭仍保守阻删；如无法证明内存pin完整则持久化准确实际读责任，不新建通用引用平台）。取得pin与删除封闭串行化；读取完并可靠结束实际句柄才释放；原任务引用解除不自动解除独立读pin。读取前核固定引用、原内容头和实际文件身份/块校验；发生DELETING或原资格已封闭时拒新读/新pin。pin成立的读者使删除无法取得封闭，不能在读途中被合法清理。文件操作不持DB短锁；不逆取文件门或跨确认持锁。
 - readHistory只返回所需有界已完成秒/实际合法字段、真实质量/覆盖与原块/内容证据；游标绑定准确引用/固定内容/历史边界及页位置，读取失败不换来源或跳到下一块。不让调用方凭裸文件路径或自行构造HistoryInput绕过本owner。必要正式实际依据由S/T/P原owner可靠保存（R07必要关键事实/真实观察/经济/可信进度），保可读实际值或独立可靠引用，不能只依赖允许删除的1s文件。若某正式必要依据仍仅有该文件可读引用，该活动依赖阻止正文删除，直至原owner已可靠保存必要证据且封闭读取。
 - 确认时发现活跃引用成员不完整、原释放未知或旧读取者/文件路径未证结束，保限制；原release未知按原键及新RC核原责任，不凭内存计数归零。新引用确认与删除竞争时，先可靠取得的合法活动引用阻删；删除先可靠封闭则新引用拒绝，不能用旧预览或旧持有的读取能力复活。
@@ -361,29 +361,9 @@ checkInput 在本owner门外有界读取实际manifest、块及证据；只读�
 ---
 
 <a id="dataset-data"></a>
-## 本批逻辑数据与原子集合（正式DATABASE迁移前候选）
+## 数据、事务及可靠文件边界
 
-以现行[DATABASE Backtest骨架][db]为原主定义；下列为P04-1可开发的具体逻辑字段/键/事务候选，后续唯一DATABASE统一逐表详细设计及正式迁移，不成为第二权威。类型沿DATABASE现行词典；不预定最终物理表数。普通数据集管理可用一个头、按块的有界子集合、原操作回执及实际引用关系实现。任务/子运行实际关系在P04-2确定，不造空表。
-
-| 逻辑对象 | 必要字段及约束 |
-| --- | --- |
-| backtest_dataset（候选头） | dataset_id ID PK 不可复用；symbol/base_asset/quote_asset Enum或TEXT 固定；save_operation_id/acquisition_id 唯一原关联；created_at TimeUs；name/description TEXT；metadata_revision Rev；requested_from/to TimeUs；fields/source_policy/format/source_plan Ref 固定；save_state/body_state Enum；body_revision/execution_epoch Rev；coverage/quality/save_failure/actual_progress Evidence（大成员按块）；content_identity/manifest_ref 条件READY；integrity_evidence/closed_writer_evidence 条件；delete_operation_id/cleanup_state/tombstone Evidence 条件。头保原内容及真实状态不以UI字段驱动。 |
-| 原块/清单成员（候选 backtest_dataset_block） | dataset_id + block_no 唯一；symbol及原acquisition/fixed_content_id/content_revision、from/to、format、record_count/byte_length无损整数、checksum/实际固定文件身份、来源/完成/coverage/quality/原预期及实际文件发布证据、PERSISTED知识及修订、清理知识；同块键不覆盖异内容，完整范围/成员按原有序集合校验，不以count或max替完整。未成块预期与实际文件结果独立。 |
-| 原操作及结果（本owner原回执） | operation_id 原域唯一、kind、symbol、dataset_id条件、规范原命令及确认依据、expected修订、实际原登记/封闭/终态结果、resultKnown及Reasons、原业务时点和回执。与本owner业务效果同可靠事务；不建程序级操作状态机。 |
-| 活动引用（候选任务/子运行原引用及实际读pin） | dataset_id/content_identity/symbol + 准确consumer_ref/kind 唯一；实际需要范围、原取得/解除身份、状态/修订及封闭证据。原任务/子运行固定历史引用不因释放活动依赖丢失；独立读pin依BT-06，不能只存一个可丢失计数。 |
-| 正文文件及manifest | 独立受控文件根下不可复用服务器分配名；实际完整固定CandleValue、原证据及清单；物理压缩/文件粒度/目录同步能力留实施及D类。墓碑保必要内容身份/实际证据、原结果和清理知识；文件名不作为业务ID。 |
-
-候选索引：dataset(symbol,created_at,dataset_id)列表，原唯一save_operation/acquisition，block(dataset_id,block_no)及范围有界读，活动引用(dataset_id,active,consumer_ref)，原未完保存/清理状态有界扫描，operation_id唯一。实际SQL/索引、压缩、文件能力及资源测量留实施；不要为每秒创建数据表。原ID不复用、历史关系无级联删除。
-
-| 可靠短事务 | 实际原子集合及外部边界 |
-| --- | --- |
-| CREATE登记 | 原操作排他、原dataset头/原获取身份/保存责任及登记回执同提交；登记未证不外部获取。 |
-| 保存块/READY | 原固定块预期先登记；实际文件可靠发布后原块完整登记/游标；完整manifest文件先可靠保存，最终头/实际内容身份/保存结局原子发布。原失败保已成部分及未知，不回滚到未创建。 |
-| 元数据修改 | 头管理修订+原回执，不改正文修订/原固定条件。 |
-| 任务及读取 | 原任务确认固定条件和全体实际排队引用同事务（P04-2落实）；短门内取得真实读取pin、实际读完后原自有解除，删除共用实际排他及完整集合保护。 |
-| 删除 | 先同事务原删除授权、准确计划、原准入封闭及DELETING；有证后分块清理外部文件；最终完整已证清理、墓碑/DELETED及原回执同事务。未知不提前放准入，不用数据库缺行替文件状态。 |
-
-文件阶段实际互斥/文件路径核验及PG短事务依BT-04/08单向顺序；无长DB事务跨文件/网络。所有对外接口与后台工作禁止实际真实私有读、凭据、发/撤单、资金或REAL门。
+唯一[DATABASE](../../03-DATABASE.md#backtest-data)逐表定义[dataset](../../03-DATABASE.md#table-backtest-dataset)、[block](../../03-DATABASE.md#table-backtest-dataset-block)、[reference](../../03-DATABASE.md#table-backtest-dataset-reference)、[operation](../../03-DATABASE.md#table-backtest-operation)，实际[文件边界](../../03-DATABASE.md#p04-data-shapes)与[原子集合](../../03-DATABASE.md#p04-atomic-sets)。原BT-03/04/05/06/08实际功能事务保持；文件门在DB外，不持DB锁等文件。BT-27仅实际整体任务历史，不删独立数据集、正文、原保存/删除操作或其他读者。所有模拟真实私有读/凭据/发撤及REAL门为0。
 
 <a id="verification"></a>
 ## 原验收覆盖及保留责任
@@ -391,14 +371,14 @@ checkInput 在本owner门外有界读取实际manifest、块及证据；只读�
 | 原合同/验收 | 实际承接 |
 | --- | --- |
 | V3 BT-A01～03、V-13、X-14、X-23；MK-17-T01～05 | BT-01～05原独立管理、本次新获取、固定实际正文、原内容接续及故障；BT-06准确输入，不扩大MK-17能力。 |
-| BT-A04、V-17 | BT-06～09活动引用、一次确认、失败部分、迟到路径封闭、墓碑及未知；整体任务/周期历史删除仍未确认。 |
+| BT-A04、V-17 | BT-06～09活动引用、一次确认、失败部分、迟到路径封闭、墓碑及未知；独立整体历史删除按[BT-26/27](RESULT.md#bt-26)，不改变BT-08。 |
 | V-02/12/13/19、X-07/10/22 | 实际完成/覆盖、无未来/无预热、真实零成交与缺行、固定文件/有界资源、实际正式依据独立保全。 |
-| F03-N01～06、F05-N07/08、P02-PRE-N06 | 本批落实数据集适用身份/实际输入/原操作/资源/引用设计；任务、历史槽、完整模拟及跨owner实际运行保后批；全部技术待验保留。 |
-| 原P01/P02/P03全部合同与工程待验 | 不修改原正式正文、190功能2733验收、121HTTP/SSE、20组108公开方法、77详细表及R01～R10；本稿功能/接口/用例独立计为候选，不计入已验收成果。 |
+| F03-N01～06、F05-N07/08、P02-PRE-N06 | 本批落实数据集适用身份/实际输入/原操作/资源/引用设计；任务、历史槽、完整模拟及跨owner实际运行见本模块及各正式owner；全部技术待验保留。 |
+| 原P01/P02/P03全部合同与工程待验 | 保护P01～P03原190功能2733验收、121HTTP/SSE、20组108公开方法、77原表的原有合同及R01～R10；P04正式新增与定向增补单列，尚非Human验收。 |
 
 本批C类选择：独立管理头与固定正文/清单，保存历史与当前正文知识分开；共享有界原保存工作，不新增SSE/公开Java组、逐秒表或下载平台；普通分页与名称元数据独立，原引用门/文件执行门和可靠原键承担必要闭环。LAB-08/09只承接实际适用轻量原则，不在本批宣告其正式全量吸纳或关闭原工程责任。实际文件同步/原目录身份、PG空键/并发/新RC及COMMIT未知、跨进程封闭、源真实完成/覆盖/精度、磁盘/大范围读取/共享资源、备份恢复、安全入口及所有用途真实出口零调用均待工程证据。
 
-P04-2须完整落实任务确认真实原引用取得及全部原自有释放、固定配置、单历史槽/历史钟与可信接续；P04-A01整体历史删除留独立Human讨论，原任务/周期留存不变。未授权后批、正式DATABASE/模块修改、Codex、代码或真实账户。
+P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。 工程、独立审核与后续工作另授权。
 
 [http]: ../../02-SYSTEM.md#http-contract
 [security]: ../../02-SYSTEM.md#security

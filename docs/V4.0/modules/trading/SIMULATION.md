@@ -1,6 +1,6 @@
 # QSP V4｜Trading · 共同模拟执行
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P03 J07-2～4 DOCS_ONLY：TR-14～17实际完整临时稿及J07整体联合收口，J07-4父基线 [96a068e3](https://github.com/ddqqbb/qsp/commit/96a068e3b1f07b538e4e12d9234a4676d6a96443)。J07-1～3及J07-2专项复核PASS_WITH_NOTES、原各批NOTE、J07前置及四批路线已获Human认可；P01/P02 HUMAN_PASS、R01～R10、J01～J06、J04方案B、PF-32方案A及全部原技术待验保持。未独立审核或工程执行，不提前编制J08、P04或正式迁移。
 
@@ -35,6 +35,8 @@
 
 ## TR-14 共同模拟可靠建单
 
+**P04正式用途补充：** 最终接纳按[BT](#trading-backtest-execution)或[SH](#trading-shadow-execution)原真实窄资格：BT先S gate、SH先P早序再S，之后T/P原同库核查；准确原固定模型及费用，禁止 caller 字段或显示替代。
+
 **acceptCandidate(SimCandidateAcceptance) → SimAcceptanceOutcome**：Backtest/Shadow合法编排消费原可靠自动Candidate，Trading通过原TR-05接纳事务同时可靠建立唯一SimOrder。Shadow本人卖出沿TR-10原确认同一内部建单；不是第二本人HTTP、第二接纳、模拟真实发送或独立撮合任务。**readAcceptanceOutcome(SimAcceptanceRead) → SimAcceptanceOutcome**仅按原键只读可靠原结果，支持编排核查，不授恢复写或再次建单。
 
 <a id="simulation-model"></a>
@@ -62,7 +64,7 @@ interface TradingSimulationApi {
 }
 ```
 
-SYSTEM已允许BT/Shadow依赖Trading模拟接口，本批仅两个实际用途。名称/类型为C类组织，不强制物理类数。调用者为准确运行的合法后端编排，不是浏览器交易入口。原TR-10本人确认、TR-11/13取消/接管继续原入口；模拟观察、旧单查询/可靠恢复/终止编排新增公开需要由J07-3/4及P04核定，不提前添加空方法或通用execute(command)。
+SYSTEM已允许BT/Shadow依赖Trading模拟接口，本节列原接纳两方法；同组原观察/恢复/终结五方法仍见TR-15/17，P04删除两方法见[删除参与](#trading-simulation-delete)，全组九方法。名称/类型为C类组织，不强制物理类数。调用者为准确运行的合法后端编排，不是浏览器交易入口。原TR-10本人确认、TR-11/13取消/接管继续原入口；模拟观察、旧单查询/可靠恢复/终止编排新增公开需要由J07-3/4及P04核定，不提前添加空方法或通用execute(command)。
 
 | 输入或结果 | 必要字段及语义 |
 | --- | --- |
@@ -72,7 +74,7 @@ SYSTEM已允许BT/Shadow依赖Trading模拟接口，本批仅两个实际用途�
 
 原结果只读取实际原可靠集合/回执或明确未决/不一致；查无仅为本次有证结果，不证旧路径封闭；无取行情、建单、补状态、复活许可或核查写。重复acceptCandidate同原键同原来源已成返回原可靠结果，无新时效许可、取新价、重建或新预占；异内容冲突。本人确认量价为原固定内容；自动并发门外拟价不同由首个可靠提交固定，另一路重读原结果，沿TR-05。
 
-实际当前性由owner合取。编排仅提供有证所属运行固定条件、处理位置/资格/代次及允许公开不可变内容；Trading在原操作排他及scope/control保护下核真实性、当前性和完整性，不信任单个时间戳、声明或hash。P04须落实真实编排运行资格、历史槽/实际执行者、固定条件与控制的公开证据及同向原资源保护（不得Trading反向依赖BT/Shadow、另造授权平台）；当前证据不足限制新建单，不假装公开能力已实现。Trading读取Strategy原可靠候选及recheckStrategyBasis、BUY适用recheckOpportunities，Portfolio原PF-33/35/36/37、PF-38及Market既有能力；不增第六经济输入。历史可靠结果可读不要求当前新建单许可。
+实际当前性由owner合取。编排仅提供有证所属运行固定条件、处理位置/资格/代次及允许公开不可变内容；Trading在原操作排他及scope/control保护下核真实性、当前性和完整性，不信任单个时间戳、声明或hash。P04真实编排运行资格、历史槽/实际执行者、固定条件与控制的公开证据及同向原资源保护见[BT实际资格](#trading-backtest-execution)、[SH实际资格](#trading-shadow-execution)（不得Trading反向依赖BT/Shadow、另造授权平台）；当前证据不足限制新建单，不假装公开能力已实现。Trading读取Strategy原可靠候选及recheckStrategyBasis、BUY适用recheckOpportunities，Portfolio原PF-33/35/36/37、PF-38及Market既有能力；不增第六经济输入。历史可靠结果可读不要求当前新建单许可。
 
 <a id="simulation-reference"></a>
 
@@ -205,6 +207,8 @@ Shadow普通重启不恢复旧自动Candidate、不补旧未建单或目标，�
 <a id="tr-15"></a>
 
 ## TR-15 合法目标观察、限价代理与原观察责任
+
+**P04正式用途补充：** BT合法历史旧目标及稳定业务序，SH真实接收/核验/处理、原F及实际待核窗口，T自身确定真实旧单全集。真实缺证不移目标或补过去；实际输入与控制门见[BT](#trading-backtest-execution)、[SH](#trading-shadow-execution)。
 
 **TradingSimulationApi.observeTarget(SimTargetInput) → SimTargetOutcome**（真实后端编排的准确scope目标观察）；**readObservationOutcome(SimObservationRead) → SimObservationOutcome**（准确原观察/责任只读核查）。承接[TR-14](#tr-14)、[V3 SIMULATION §2/3/5/6][v3-sim]、[MK-13/16](../market/INPUT.md#mk-13)、[ST-47](../strategy/EVALUATION.md#st-47)、[TR-01～04](FACTS.md#tr-01)及[TR-11～13](EXECUTION.md#tr-11)。Trading是唯一观察与成交判定权威；目标观察与建单参考、Strategy正式轮及经济应用分离。不按行情事件生成第二正式轮，不令Backtest/Shadow决定交易结果。
 
@@ -340,6 +344,8 @@ SimObservationKey沿[TR-01](FACTS.md#tr-01)为scope+simOrderId+targetInterval，
 
 ## TR-16 固定模拟成交费用与原事实可靠经济交付
 
+**P04正式用途补充：** 模拟T-MERGE与P真实待交影响在实际适用S/P早序/原T资源内同事务；原根差额和ACK独立。已可靠终态不可新事实或补经济；原待核继续保护。
+
 **prepareSimFillFacts / mergeExecutionFacts / deliverEconomicFacts**（Trading内部原TR-01～04路径的模拟特化，非新增公开接口或第二经济内核）。实际合法观察通过TR-15后，产生固定原委托的成交及逐项费用事实，原T-MERGE与Portfolio自有影响同事务可靠保存；T-ECON及原ACK独立可靠交付。经济权威为[PF-01～03](../portfolio/ECONOMICS.md#pf-01)、[PF-20～25](../portfolio/ECONOMICS.md#pf-20)、[PF-27](../portfolio/ECONOMICS.md#pf-27)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[PF-13/15](../portfolio/POSITION.md#pf-13)，不另定义成本、收益、NAV、容量或H。
 
 <a id="simulation-fee-facts"></a>
@@ -473,6 +479,8 @@ businessAt无损UTC微秒，独立于建单时间、target源时间/接收、T-M
 <a id="tr-17"></a>
 
 ## TR-17 共同顺序、可信检查点及原责任恢复
+
+**P04正式用途补充：** 实际BT/SH各自原资格、恢复及最终封闭依据按[BT](#trading-backtest-execution)、[SH](#trading-shadow-execution)原七方法适用补充；历史删除独立[原删除参与](#trading-simulation-delete)，不清理活动责任。
 
 **TradingSimulationApi.readExecutionProgress / reconcileOriginal / closeExecutionForEnd** 与原TR-14/15四方法组成最小实际模拟编排合同；原[TR-13](EXECUTION.md#tr-13)、[TR-14](#tr-14)、[TR-15](#tr-15)、[TR-16](#tr-16)实际事实/原权限及原交易经济不改。依据：[固定V3 SIMULATION §2/5/6][v3-sim]、[BACKTEST §4～5][v3-bt]、[SHADOW §3～6][v3-sh]、[VERIFICATION][v3-verify]、[SYSTEM资源与恢复](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#transactions)、[R03](../../05-PENDING.md#r03)、[R07](../../05-PENDING.md#r07)、[R10 Backtest](../../05-PENDING.md#f03)/[Shadow](../../05-PENDING.md#f04)、[ST-46～51](../strategy/EVALUATION.md#st-47)。本功能只定义共同执行的实际顺序、可见原效果、可靠封闭与编排接缝；Backtest历史槽/数据集/任务及Shadow生命周期仍由P04主定义。
 
@@ -643,7 +651,7 @@ P04的实际运行结束/取消owner调用closeExecutionForEnd，仅本共同执
 | Shadow已START正常结束 | 原owner可靠封全部新自动/人工请求，先处理真实已成/合法优先观察，按准确原结束授权收尾全部未结自动/人工订单及原请求，真实未成交余量沿TR-11原本地单一取消/原操作排他及TR-12/16事实经济闭包；生命周期收尾是原已确认结束权限的执行侧，不新增普通本人批撤/第四类日常取消授权，不能绕原未知取消或自行扩大作用域。可靠已成事实照存，剩余仓不强平；未证任何必要取消、费用、应用或封闭则维持原待核，不称正常结束完成。 |
 | 受损异常结束 | 原四条件同时成立：旧执行者及原事务可靠停止；全部推进/恢复/观察/经济交付/ACK/控制回调及迟到路径永久封闭；完整已知/未知影响真实正文可靠保存；本人准确run/scope/资格/事实修订影响明确接受。P04主定义原异常操作及同一终结/准确资格释放；Trading仅提供本owner原封闭/事实与未解影响证据，不自动撤清/补账/删未知或用正常收口冒充已证经济。原正常结束未知先核原操作，已正常成功不被异常覆盖。 |
 
-最终终态/固定结果与准确资格、活动引用释放由P04原owner在其可靠原子集合完成（原结束/异常提交未知不提前放槽/资格）；Trading不释放历史槽/Shadow活动资格、不写其它owner生命周期/终态摘要、不删数据集正文或共享需求；已可靠结束/永久封闭运行不可再推进、观察、自动补账/恢复或新增人工。已成事实/历史回执只读保存，异常终止仍有经济未知必须明确保留，不因结束生成新的经济根或清责任，不影响其它scope/REAL/E05。旧原结果不随当前市场估值重算；P04保实际终态估值/未知及完整结果，非本批展开历史页面/删除产品选择。普通历史只读不恢复，必要数据引用、实际键/原依据及未知按R07/R10保留；不引入跨用途排名/认证、自动晋升或Shadow另存数据集。
+最终终态/固定结果与准确资格、活动引用释放由P04原owner在其可靠原子集合完成（原结束/异常提交未知不提前放槽/资格）；Trading不释放历史槽/Shadow活动资格、不写其它owner生命周期/终态摘要、不删数据集正文或共享需求；已可靠结束/永久封闭运行不可再推进、观察、自动补账/恢复或新增人工。已成事实/历史回执只读保存，异常终止仍有经济未知必须明确保留，不因结束生成新的经济根或清责任，不影响其它scope/REAL/E05。旧原结果不随当前市场估值重算；实际终态估值/未知及完整结果由BT-22/SH-15主定义；历史删除按[P04-A01](#trading-simulation-delete)独立，不再执行终结。普通历史只读不恢复，必要数据引用、实际键/原依据及未知按R07/R10保留；不引入跨用途排名/认证、自动晋升或Shadow另存数据集。
 
 <a id="simulation-business-time"></a>
 
@@ -778,3 +786,57 @@ J07-4新增TR-17一功能44项验收，现有TradingSimulationApi新增三候选
 | J07-4-N03 | BT截止保原GTC/余仓与全程序单槽/复现冲突，Shadow单活动周期、独立三许可、正常全未结责任与异常四条件及终态/准确资格引用释放、实际资源/安全留存、J04及R05真实闭包、三用途隔离与全部工程验证仍P04及后续；J08实际Account来源获取公开接缝、targetCapacity=0、E05/F05与原全部待验保持。 |
 
 继承J07-PRE-N01～08、J07-1～4各3NOTE、J07-2专项复核补充责任、J06各批15NOTE、J01～J05、52NOTE/69场景、UX/PERF/SEAM/OPT/B/N/V/X/SEC、R01～R10、P01/P02 HUMAN_PASS。未运行Java/PG/模拟引擎/真实行情、账户、故障或性能测试。无新增A/B事项、R11、HTTP/SSE、第二撮合/恢复平台、独立模拟任务表或第二账本。J07整体待Human认可，不自动启动J08编制前核查或编制、Codex、正式迁移、P04或代码。
+
+<a id="trading-backtest-execution"></a>
+## TR-14～17附属｜Backtest真实历史资格、稳定序及终结
+
+1. SimCandidateAcceptance/SimTargetInput/SimOriginalCheck/SimEndExecutionInput增加实际BT窄资格依据{taskId,slotGrantRevision,executionEpoch,gateRevision,原固定条件/position/phase及原动作身份}（BT条件必填，Shadow原合同不变）。真实固定ModelBasis/HistoryInput实际值及证据仍原要求；不能由调用者指定成交集合/量价、虚假已核清或slot owner。原操作排他后，在T资源前实际调用StrategyBacktestLifecycleApi.lockBacktestExecution核S真实同事务窄grant及当前性：acceptCandidate只当前POST原轮已成原Candidate，observeTarget仅已准入OBSERVE准确目标或BEGIN_CLOSE时原明确允许的同边界合法旧观察；原止损接管及独立原责任关闭依实际POST/原合法原责任，reconcileOriginal仅已存在/可能原效果及合法未完范围。原已可靠原回执只读/可复用，不能授新资格。实际最终T-MERGE、T-ACCEPT、观察、取消/接管、原待交/ACK及所有迟到写/推进/发布均同一S门内最终核原epoch/phase及T实际范围、P原保护；独立T-ECON应用由P自身实际资本/封闭门保护。停止/终结不拒已经可靠发生的原事实，原合法未完交付继续至永久封闭；SEALED不新观察、补账或发送ACK写。无T→BT依赖、第二slot或新的可重放permit。
+2. 稳定业务序在原请求/SimOrder/原观察实际证据中保可复现原祖先键，原稳定业务序比较按任务固定规则版本：历史buildAt、原RoundKey scheduledAt、BUY_SLOT固定或EXIT原logicalBuy创建RoundKey/BUY_SLOT与share稳定原分配祖先/子序、原接管来源/类型及必要稳定子身份；数值按无损整数、字符串规范固定字节序，不依赖locale或随机ID。T真实旧单全集及前序由自身可靠事实确定，B不能挑单；S/P生成原稳定身份证据随原业务记录（不新增排序表），同键冲突/未知待核。原SimOrder/Fill唯一业务根及原请求/固定配置引用不变。后序消费原Candidate集合的顺序同该稳定祖先规则；原H01/H02/止损优先及原共同资源保护保持。
+3. readExecutionProgress保既有只读语义，增加实际最终核查模式CHECK_LOCKED（仅B同库短事务，在原S真实gate锁之后、P前），核原准确目标/范围/固定epoch、实际旧单成员/原观测/请求/取消/交付/ACK实际完整性及真实修订；在自身真实范围/成员保护内返回原可核证据，不能靠页数、最后游标、最大修订或调用者列表证明全体。门外原有界read准备，最终按真实完整成员/头复核，不做长扫描。此模式不推进、恢复、生成新观察或放槽。B推进checkpoint时只消费真实已成或合法已证封闭的必要阶段。
+4. closeExecutionForEnd保持原BT截止保责任快照与Shadow收尾差异。BT输入增phase=DRAIN_ORIGINAL / FINAL_SEAL，精确原终结键/可靠取消或到期/已证失败依据、原截止/实际gate及相关范围，异常仅接受明确四条件的实际原封闭证据，不执行补账/撤清。DRAIN_ORIGINAL只处理原已成/合法同边界责任及必要交付、关闭新执行；保原期末GTC/占用及真实IOC截止知识，不强平、不造取消或提前清P责任。FINAL_SEAL仅原BT最终同库短事务：真实S gate已可靠Closing并在本事务锁核永久封闭（复用本次S早序真实锁与同一终结键、实际SEALED待提交分量，不允许已可靠结束后再写），T真实原未完集合及必要经济/运输闭包可证（异常则保完整未解影响及原四条件），保存本owner准确原执行侧终结/封闭证据、原实际截止订单/未清范围及原回执，复用原trading_sim_coverage及原事实/回执，不另建终态权威。实际可靠成功取决于外层BT/P/S/T终结集合；不得独立COMMIT、释放BT槽/引用、清经济或改原订单事实。已终结只读，旧路径永久不复活。实际闭包不完整时退出保UNKNOWN，不用后续新位置、时间/epoch或回执掩盖。
+5. 原HISTORY SimOrder的MODEL/费用/观察/交付及PF原根完全保持，真实sourceEventAt/receivedAt缺省不伪造，businessAt=原合法历史观察生效边界，不以ACK/CPU/墙钟变更。原T、P、S正式验收不删、不改原历史语义。新增适用验收仅补实际BT接缝。
+
+| 增补验收（保原TR行） | 输入 | 预期 |
+| --- | --- | --- |
+| TR-BT-T01 | 伪造slot字段、错epoch/position/phase及旧回调 | 实际S锁核及T/P实际成员保护，拒新非法效果。 |
+| TR-BT-T02 | 不同run随机ID/分块、同目标真实多单 | 稳定原祖先顺序及全集，原量价/根/模型不变。 |
+| TR-BT-T03 | 落后checkpoint/原ACK晚、最终CHECK_LOCKED | 原真实证据/覆盖，读不推进、不假完整；必要原后序继续。 |
+| TR-BT-T04 | 正常截止GTC/跨截止IOC、异常未解、终结未知 | 原真实责任保留、永久封闭及真实原回执，不假撤/补账/放槽。 |
+
+<a id="trading-shadow-execution"></a>
+## TR-14～17附属｜Shadow真实实时资格与正常/异常收尾
+
+1. SimCandidateAcceptance/SimTargetInput/SimOriginalCheck/SimEndExecutionInput中SHADOW实际必要上下文={准确scope/symbol,原固定模型实际值/引用,原资格revision,epoch,真实S控制/应用/计划及F/处理栅栏,原实际动作/目标身份及原真实可知/处理证据}；真实原T结果和候选来源必须由原实际公开接口/自有事实核。T在原operation排他后、T事实前实际取P lockShadowScope及S lockShadowExecution（复用同事务P保护），新RC核实际动作类别（新自动、人工、原观察、原未完/取消/事实、正常收尾/最终封闭）、真实原门及原T成员、P经济保护、M实际合法输入。readBasis/页面或caller字段不授许可。新自动只已START/RUN、方向及本人恢复/原候选窗口、实际保护均成立；已成旧单观察独立，真实新接收核验且原实际边界合法；人工卖/单撤仅准确本人原确认及独立保护，不因暂停/关闭方向或恢复门自动授/拒；待START/ENDING拒新的本人交易。正常SHADOW本地建单与PF-38同T-ACCEPT原子集合，不走REAL N1/外部transport/签名；人工合法部分量GTC仍全成/零成。TR-A05仅提醒实际参考缺证的原本人特别确认，不放宽原共同模型必需参考和保护。
+2. TR-15准确目标、实际建单/处理/控制顺序、实际M完成/核验发布及F/其他已封边界按SH-09及TR-17，T实际旧单全集由原事实决定；不以源时间/墙钟/收到早或客户端集合替实际前序。原S待固定窗口未核阻新依赖观察/接纳，保已成原事实及其真实合法交付；确证无F且原尝试可靠封闭、原窗口限制已合法解除后才处理新前序。PAUSED无正式F仍按真实处理边界合法观察，关方向不取消已成原单；实际过往已封不可回填。原T-MERGE、原取消/止损接管、安全撤核、待交/ACK及全部晚到写/发布在原实际P/S门内最终核准确原scope/epoch/边界与T原责任，独立P应用沿P真实早序/资本封闭；已成可靠事实保真实原根，不因换代丢失，不以旧回执生成新效果。IOC错过原目标不换，GTC未来，原R05接管/保护不变。原合法前序完整性使用readExecutionProgress原有界实际证据及P04-2 CHECK_LOCKED兼容分支（Shadow按实际P/S锁后T事实资源、原真实边界与完整必要成员/原修订核；只读不恢复、不放资格）；不要求额外T回调服务。
+3. closeExecutionForEnd复用原两阶段DRAIN_ORIGINAL / FINAL_SEAL（Shadow与BT不同具体合同）。DRAIN仅原可靠ENDING及准确本人正常结束授权、真实截止/已成合法前序及实际完整T未结范围；先原合法优先观察/既成事实及原费用应用，按真实全未结订单/请求集合有界续原TR-11/12/16本地取消及未用关闭，每个原订单同一原取消排他、原操作键及明确原正常结束授权关联，不新建每单任务表或日常批撤API；原未知取消先核原结果，不换授权标签重撤。真实未成交有效余量沿原取消/观察/经济闭包，已成Fill不撤，不新增未来目标、新单/卖仓或改价。正常T必要原请求/订单、原未用、实际费用/待交/应用/必要ACK全部可靠核清及真实封闭，未证维持ENDING。待START真实无单需证不造取消。
+4. FINAL_SEAL仅原Shadow真实外层终结短事务中，在P早序/S原真实终结门（正常Closing，异常实际已停止/可永久封闭的原阶段及准确T2确认）及实际S待提交SEALED分量/原终结键锁核后取得真实T资源，核真实旧路径及完整原正常闭包（异常四条件与真实完整未解，不补账/撤清）保存实际执行侧截止/原封闭及原回执。原TR-17/coverage及原事实/回执复用，不自行更新Shadow活动头、S状态或P资产。所有实际T晚回调、旧观察/取消/接纳/交付/ACK和原新事实写在真实永久封闭后拒新效果；可靠已成原结果只读。P/S/T原终结分量只随外层可靠提交，未知不释放资格、不重开旧路径。真实正常结束保余仓/尾量与成本，不以REAL E05或BT期末保挂单替代。
+5. 原固定实际ModelBasis/费率及必要量价/费用规则由P/S/T准确同scope固定依据核，S及T允许方向取得P原公开必要实际模型/当前性，不读取真实费率/账户/当前市场规则替原条件。原SIM_FILL/费用根、原T-MERGE及PF-02影响同事务、PF原已应用目标差额、双成本及原ACK不变；实际归并与消费均同一早序及真实必要保护。保持原全部TR/PF/S验收及原真实路径，不扩大自动授权。
+
+| 增补验收（保原TR行） | 输入 | 预期 |
+| --- | --- | --- |
+| TR-SH-T01 | 伪造scope/phase/epoch、ENDING或重启自动门 | 真实P/S门内核三许可，拒非法新效果，已成责任独立。 |
+| TR-SH-T02 | F前/后核验、暂停及同边界取消/观察 | 合法真实先后，原缺口及目标不移，门内拒旧路径。 |
+| TR-SH-T03 | 人工部分卖/单撤、原自动接管、旧取消未知 | 原确认及实际原经济，单张同一责任，不缩量/批撤/替代。 |
+| TR-SH-T04 | 正常全部未结自动/人工及必要ACK，待START无单 | 原真实收尾和完整证据，不强平、不造取消、未知不结束。 |
+| TR-SH-T05 | 异常未解、最终COMMIT未知、迟到回调 | 同外层真实封闭，保原效果/未知，不补账/放资格。 |
+
+<a id="trading-simulation-delete"></a>
+## P04-A01｜已可靠结束模拟历史的T实际删除参与
+
+TradingSimulationApi原七个实际模拟执行方法保持，增加下列两个方法（同组九方法），不增加新HTTP或T功能号。DTO及真实同库参与四phase遵[共同参与合同](../../02-SYSTEM.md#simulation-delete-participation)，T定义自身类型。实际历史删除与closeExecutionForEnd独立。
+
+```java
+SealedHistoryDeleteBasis readSealedHistoryDeleteBasis(SealedHistoryDeleteRead input);
+SealedHistoryDeletePart participateSealedHistoryDelete(SealedHistoryDeleteCommand input);
+```
+
+仅BACKTEST/SHADOW，实际S/P早序及真实T原资源保护内核准确终态、原真实封闭/结束模式、原请求/模拟单/目标观察及覆盖/Fill/fee/归并/交付/ACK、原取消与接管/本人操作、必要保护与真实依赖。BT合法截止保GTC和可靠未观察IOC真实历史知识，SH正常须已完成全部未结收尾；不得用closeExecutionForEnd作删除或把BT历史截面当活动余量去撤单。原未清建单/观察/费用/原应用/ACK、真实异常未解、其他真实原依赖未证则拒。T只删除已封旧scope无必要专属执行/事实/结果正文及实际子关系，保原不可复活、真实必要原操作及最小安全证据；不能按symbol删除真实订单/alias/Claim/Permit/H或他scope。实际交易和原交付所有可能路径门内核原S/P永久封闭及自己实际T头，原仍须保留的已成回执优先只读；TR-14/15原readAcceptanceOutcome/readObservationOutcome等内部历史事实若已在全部原责任封闭后合法清除，则明确历史不可取及原封闭知识，不以查无判未成、不重新建单/撮合。TR-32本人操作及必要原安全/防重回执仍准确可查；不把每个观察正文复制进永久回执。删除不产生新事实、恢复、经济或ACK。普通GET/SSE不触发删除；旧详情准确不可取，TR-32原本人操作可靠结果保持；真实账户、E05及原REAL清理完全不变。README原组7方法加2（9）。
+
+| 验收 | 输入/操作 | 预期及禁止（NOT_EXECUTED） |
+| --- | --- | --- |
+| TR-DELETE-T01 | BT截止原GTC/IOC、SH正常已全收尾 | 不撮合、不撤/强平、不造Fill；只清无责任的已封旧历史。 |
+| TR-DELETE-T02 | 原待交/取消/观察、真实根和跨scope依赖未知 | 完整核实际成员/前序，不以终态/空列表假闭包。 |
+| TR-DELETE-T03 | 已删旧scope重送原accept/观察/人工操作、查询旧结果 | 原可靠回执仍可查，旧命令不复活，不输出真实请求。 |
+| TR-DELETE-T04 | 删除部分失败/未知及REAL/新scope并发 | 共同事务/准确原片续接，仅目标模拟；真实私有/发撤及REAL门0。 |
+
+所有增补验收NOT_EXECUTED。实际数据、真实资源全序及原封闭见[唯一DATABASE](../../03-DATABASE.md#p04-atomic-sets)。

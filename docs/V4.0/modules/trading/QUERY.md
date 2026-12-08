@@ -1,6 +1,6 @@
 # Trading｜实际订单、原执行责任及遗留权威查询
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04待独立审核及Human验收；原P01～P03批准基线保持。
 
 > P03 J10-2 临时功能正文，DOCS_ONLY。继承[协作停点及J10前置](../../06-WORKFLOW.md#j10-query)、J10-1及[J10-2定点核查](../../06-WORKFLOW.md#j10-2)。所有验收NOT_EXECUTED。候选HTTP/Java逻辑类型为编制合同，不代表真实实现。原执行、事实归并、经济、核清、确认及清理合同不变。
 
@@ -35,7 +35,7 @@
 | QueryMeta / FactPart / Page | 复用PF-46～49的共同语义及SYSTEM Page/Reason。asOf为本次实际本地读取边界；来源观察/业务时间/可知时间、T事实修订/P应用及A核清修订各自独立。availability=KNOWN/PARTIAL/UNKNOWN/CONFLICT/UNAVAILABLE；每分量有实际值/覆盖/证据/原因，lastKnown标真实时点及非当前。可信0/false/空必须有证；N/A、未请求、合法删除与未知分开。QueryPage含items、nextCursor?、revision?、实际覆盖/缺口。 |
 | HistoricalAvailability | 实际有权可读、可信无适用记录、已证安全移除、部分保留/缺证/不可读及不适用分别表达；仅原可靠清理证据覆盖具体范围才称已删除。不是新持久状态或逐对象墓碑。 |
 
-本批完成REAL实际查询及E05公共遗留合同；TR-28～30的同形模拟DTO复用TR-14～17既有事实/原固定模型与实际时钟，实际模拟新页面入口、合法固定scope接续及终态留存由P04落实，不借本批提前启用或修改模拟生命周期/删除决议。TR-32仅原已允许本人卖/单撤的REAL/SHADOW；BACKTEST无该本人交易命令，不造回执。用途未落实时明确422/Reason，不转读REAL或调用模拟观察推进。TR-31仅REAL。原P01同源Host/Origin、session、访问权及结构校验必经，不能从页面路由推授权；不向无权请求泄露对象是否存在、账户、原结果、游标或原身份。任何读取、错误或会话恢复不授交易许可。
+本批完成REAL实际查询及E05公共遗留合同；TR-28～30的同形模拟DTO复用TR-14～17既有事实/原固定模型与实际时钟，实际模拟页面、合法固定scope及终态留存按[实际模拟查询](#simulation-history-query)；整体历史删除独立P04-A01，GET/SSE无写。TR-32仅原已允许本人卖/单撤的REAL/SHADOW；BACKTEST无该本人交易命令，不造回执。不适用用途明确422/Reason，不转读REAL或调用模拟观察推进。TR-31仅REAL。原P01同源Host/Origin、session、访问权及结构校验必经，不能从页面路由推授权；不向无权请求泄露对象是否存在、账户、原结果、游标或原身份。任何读取、错误或会话恢复不授交易许可。
 
 ### 2. 真实只读边界、精度及资源
 
@@ -413,3 +413,19 @@ T只发布自有真实原请求、事实、待办、实际责任及保护知识�
 [返回本模块功能与接口目录](README.md#functions)。
 
 全部工程NOT_EXECUTED。
+
+<a id="simulation-history-query"></a>
+## TR-28～30/32/37附属｜真实模拟事实、观察分页及通知
+
+TR-28～30同形读取支持BACKTEST已初始化准确子scope，核实际原S runtime/BacktestGate历史归属（使用原StrategyControlApi.readBasis只读实际固定scope及已证关闭投影，不推BT最终成功）、T自己原request/SimOrder/Observation/Fill/fee及关联，无A/私有调用、真实ID/账户、T→BT依赖。无订单时仅真实准确scope及完整可证空集合才给空；未知执行/原关联缺证不造虚假订单。已结束默认历史RETAINED，只读原实际截止未完成GTC/占用/IOC原目标及实际封闭知识，不标当前有效可交易、不虚构取消或真实发送H/Claim；原TR-31/32不扩BT。TR-28原订单详情增可选 observationLimit?（默认/上限100，仅显式请求）、observationCursor?（有cursor时必核同真实订单/过滤/排序及scope，非模拟拒不适用）。OrderDetail在该请求时返回Page<SimObservationView>：原SimObservationKey、准确targetRange、原实际1s值/合法覆盖/完成及质量、真实业务时点/原建单目标及处理序、观察结果/原因、原前后余量、实际原Fill/fee根和待交/经济/ACK引用、原观察/覆盖修订及实际可用性；实际保留普通GTC连续范围证据可按原已存范围表达，不生成不存在的逐秒观察行。按实际target from升序、原稳定身份及真实已存范围稳定分页，游标不跨order/scope，实际空/缺页/未保留/未知分开。原订单/Fill/fee详情及P经济读取独立，源值原引用必要可读，不用当前值替代。只读0恢复/观察/撮合/交易/新数据或历史补写。
+
+TR-28～30及TR-32允许准确真实Shadow scope/symbol、不带accountRef；T经原P readShadowBasis(LIFECYCLE)或原S ControlBasis的真实独立投影及T自身真实原关系核归属/历史，不读取Shadow私表。原正常未结束、ENDING/未知、历史准确显示各原请求/订单/观察/Fill/fee/取消及实际应用/运输知识，不以空单推已ENDED，不用当前真实账户/真实H或模拟原建单称真实发送。历史RETAINED只读实际固定截止和原真实事实，正常全部未结收尾与异常保未解分别表达。TR-28订单详情共用同一实际SimObservationView及observationCursor/Limit（默认/上限100、显式展开），真实targetRange/原1s值/来源、实际完成/覆盖/质量、真实接收核验发布及处理/控制/固定边界、原观察结果/业务时点/前后余量、原Fill/fee/交付及实际经济/ACK引用；保原有证范围压缩，不造不存在逐秒记录，不用当前值填旧证据。TR-32保原MANUAL_EXIT/MANUAL_CANCEL及真实原本人键，可靠接纳/取消登记与实际建单/成交/撤核/经济独立，无真Claim/发送H，不把终止内部全未结收尾当普通本人批撤。原TR-31及公共账户/安装真实出口仍不适用。TR-37原准确runs/events启用本scope真实T原订单/请求/实际事实提示，仅TR-28～30补读，0真实账户/遗留/出站及恢复写，不新增事件/流。原BT查询及真实域不变。
+
+P04-A01：RETAINED读取准确实际旧scope历史，DELETING不返回半份结果，DELETED真实不可取及墓碑知识；TR-32原本人可靠回执独立可查，内部已合法清除的旧事实不据查无判未成或重做原操作。TR-37不为已封旧scope新增业务订阅/通知，实际已知删除后旧响应不复活页面。原真实操作、REAL、E05、其他scope及SSE有界资源保持。见[原T删除参与](SIMULATION.md#trading-simulation-delete)。
+
+| 增补验收 | 输入 | 预期（NOT_EXECUTED） |
+| --- | --- | --- |
+| TR-QUERY-BT-T01 | 真实无订单、原待核、原GTC/IOC截止 | 准确历史可读/责任与未知，不能假当前有效/真实发送。 |
+| TR-QUERY-BT-T02 | 模拟观察分页、真实零成/缺证、重复页及错scope | 原实际值/真实观察范围，不造Fill或补观察。 |
+| TR-QUERY-SH-T01 | 真实观察/订单/费用及原本人回执、正常/异常终态 | 原事实与原结果知识分开，保实际完整性，真实私有/写0。 |
+| TR-QUERY-SH-T02 | P/T/S准确运行流、错scope/重连/旧响应 | 原通知仅实际范围、REST权威，不恢复或污染其它用途。 |
