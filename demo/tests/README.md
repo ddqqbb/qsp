@@ -70,3 +70,57 @@ python tests/backtest-scenario-regression.py --report ../ux05g-scenario.json
 UX05-G 原两个情景选择测试仅适配显式第四卡片数量；原操作断言继续执行。新测试使用实际第四夹具，不依赖给产品注入测试任务；独立待核执行者由模型测试副本验证。内容加载、隔离存储桩、窗口参数桩、模型参考断言不代替真实独立 HTTP/file:// 窗口或刷新持久化。
 
 UX05-G 认可候选通过15项构建、40项原模型/语法、16项新增夹具模型、197项通用 Chromium、317项 UX05-A～F 及46项 UX05-G 专项浏览器检查。发布仅调整演示元数据及维护文档，旧候选的身份与检查结果保留，不能将原检查冒称新版本重复执行。原真实窗口阻塞及全部正式工程待验保持。
+
+## UX06-A 模拟工作区专项（阶段成果）
+
+使用当前已发布的 UX05-G 完整 HTML 作为只读父基线：
+
+```sh
+python tests/shadow-workspace-regression.py --baseline <UX05G_RELEASE_HTML> --report ../ux06a-shadow.json --screenshots ../ux06a-shots
+```
+
+核五标签页、独立虚拟权益及本金/预占、原持仓与订单表及操作、历史冻结、无活动/待启动、行情缺证、窄屏和16处其他模块 DOM 对照。Chromium 内容加载和隔离存储桩不代替真实窗口、持久化和正式工程验收。
+
+## UX06-B 模拟持仓及订单专项（阶段成果）
+
+```sh
+python tests/shadow-orders-regression.py --baseline <UX06A_HTML> --report ../ux06b-shadow.json --screenshots ../ux06b-shots
+```
+
+仅扩展 Shadow 的持仓展示及当前周期原订单只读查询；复用原 REAL 表格、分页、筛选和详情，按用途隔离查询状态。原取消、核查、锁定及人工卖出操作和模拟数据不变。历史订单与成交摘要各每页30笔；成交摘要按订单汇总，不补造逐笔事实。旧丰富交易夹具存在部分成交和买单 USDT 费用，不能作为正式模拟撮合或费用规则证据。UX06-A 回归中三处原表格逐字比较改为原身份、顺序和操作入口比较，适配本次明确调整；其余断言保持。
+
+## UX06-C 虚拟资金及运行配置专项（阶段成果）
+
+使用上一批 UX06-B 完整 HTML 作为保护对照；可分三组执行以减轻浏览器资源占用：
+
+```sh
+python tests/shadow-funds-regression.py --suite funds --baseline <UX06B_HTML> --report ../ux06c-funds.json --screenshots ../ux06c-shots
+python tests/shadow-funds-regression.py --suite config --baseline <UX06B_HTML> --report ../ux06c-config.json --screenshots ../ux06c-shots
+python tests/shadow-funds-regression.py --suite protect --baseline <UX06B_HTML> --report ../ux06c-protect.json
+```
+
+使用原 `transition()` 的结果构建资金及未来配置预览；核对三种资金类别、原虚拟 NAV、公共/REAL 隔离、原预占和参数保护、同修订变化拒绝、待启动限制、固定费率及计划、分页和窄屏。只在测试隔离副本中补充流水与缺证，不改实际四情景。A 回归两项旧资金页结构断言按有意变更改为准确入口与原依据保护，其他断言保持；B 测试不改。真实窗口、刷新、跨窗口及正式工程仍待验。
+
+## UX06-D 模拟周期生命周期及运行控制专项（阶段成果）
+
+```sh
+python tests/shadow-lifecycle-regression.py --baseline <UX06C_HTML> --report ../ux06d-lifecycle.json --screenshots ../ux06d-shots
+```
+
+检查原初始化分组与固定费率、首次启动、暂停恢复、方向独立、待恢复责任、原结束预览和同修订依据变化拒绝；核对原周期、订单占用、冻结摘要及公共/REAL 隔离。结束仍使用原本地合成模型，未知订单预置收尾不等于正式核清；原恢复责任不等于风险解除。A 中控制区 DOM 断言适配为原动作/方向逐项比较；C 的未修改页面比较只排除本次明确调整的 Shadow 控制区；其他保护断言保持。正式窗口、持久化和工程验收待验。
+
+## UX06-E 实时判断及冻结历史专项（阶段成果）
+
+```sh
+python tests/shadow-history-print-regression.py --baseline <UX06D_HTML> --report ../ux06e.json
+```
+
+核默认关闭、最近120完整块、原缓存、有界刷新、首尾跳转、FIFO阅读锚点、受限只读、同周期及用途隔离；历史按本交易对原冻结记录分页30条，旧缺证不填零，不使用当前行情重估。只读详情无删除或复活。A、C 的历史/打印结构断言适配 E 明确的展示变化，保留原摘要、事件、查询身份及其他页面保护。
+
+## UX06-F 整体联合检查（已认可发布）
+
+本批只统一候选标题、演示边界元数据和测试维护说明，不改产品运行行为。按 A～E 上述命令顺序执行，C 分 funds/config/protect 三组。通用检查按 `check.py --browser` 的七个分组逐组执行；回测沿 UX05 原专项命令复跑。UX05-A 的未调整页面 DOM 对照使用本批实际前序 UX06-E HTML（Shadow 已获本专项定向修改），UX06-A 同时核与 UX05-G 发布版的16处非 Shadow 页面。其余回测专项继续用原对应历史基线。回测夹具模型同时传入 UX05-F HTML 检查原三个情景的字节身份。真实 HTTP 窗口单独执行 `python tests/window-regression.py`，被管理员策略阻断时不绕过、不计通过。
+
+丰富交易回归中原 Shadow 英文标签断言适配为当前「模拟盘 · 独立虚拟资金」，并比对完整原模拟周期、原持仓身份、独立账户及跳转后的准确订单集合；其余操作断言保持。测试报告不入运行源码。版本说明最终调整前的实际浏览器报告可通过对生成文件中唯一演示边界元数据的逆向还原逐字节核验，不冒称在不同字节上重新执行。
+
+发布仅修改标签描述、演示边界及维护说明，原候选反向还原逐字节一致。认可候选实际312项 Shadow、197项通用、363项回测浏览器检查通过；发布版重新执行构建与模型/语法及回测夹具模型检查。真实 HTTP 窗口仍 BLOCKED，0项执行。原 UX04 独立53项未单独复跑。

@@ -7,7 +7,7 @@ const icon=(k,extra='')=>`<svg ${extra} viewBox="0 0 24 24" aria-hidden="true">$
 const modules=[['market','行情','Market'],['strategy','策略','Strategy'],['trading','交易','Trading'],['portfolio','资金','Portfolio'],['backtest','回测','Backtest'],['shadow','模拟','Shadow']];
 const homeModules=[['home','首页','Account'],['settings','设置','Settings']];
 const HOME_PREVIEW='R02-H04',HOME_REVIEW_BASE='391fb8d4ea8a33a3e2601becdb8b4f7394621d31';
-const THEME_PREVIEW='R02-G05-STR05-B-UX05G',THEME_REVIEW_BASE='e8b9cfbfa316bb7d28bde5feb870e67205c4493a',THEME_PARENT='307558fdb6f6f25dd8df747cac9c0ef64e5da184';
+const THEME_PREVIEW='R02-G05-STR05-B-UX06F',THEME_REVIEW_BASE='e8b9cfbfa316bb7d28bde5feb870e67205c4493a',THEME_PARENT='307558fdb6f6f25dd8df747cac9c0ef64e5da184';
 const homeDetails=[['assets','资产明细'],['reconcile','账户核对'],['legacy','遗留订单'],['history','历史周期']];
 const tabsBy={strategy:['策略管理','应用快照'],trading:['当前订单','历史订单','成交与费用','关键记录'],portfolio:['当前持仓','资金变动','运行配置','实时判断'],backtest:['回测结果','回测任务','数据集管理'],shadow:['当前持仓','模拟订单','虚拟资金','实时判断','历史周期']};
 const btn=(label,action,id='',cls='',ico='')=>`<button type="button" class="btn ${cls}" data-action="${esc(action)}" data-id="${esc(id)}">${ico?icon(ico):''}${esc(label)}</button>`;
