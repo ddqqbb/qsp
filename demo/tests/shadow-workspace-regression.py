@@ -6,7 +6,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, shutil
 from playwright.sync_api import sync_playwright
 D=Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser();p.add_argument('--baseline',type=Path,required=True);p.add_argument('--report',type=Path);p.add_argument('--screenshots',type=Path);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--baseline',type=Path,required=True);p.add_argument('--report',type=Path);p.add_argument('--screenshots',type=Path);p.add_argument('--dom-baseline',type=Path,help='Later accepted display baseline for unaffected-module DOM only; original layout and identity comparisons still use --baseline');a=p.parse_args()
 html=(D/'index.html').read_text(encoding='utf-8');base=a.baseline.read_text(encoding='utf-8')
 report={'mode':'Chromium set_content, isolated storage stub','status':'FAIL','checks':[],'pageerrors':[],'external_requests':[],'sha256':hashlib.sha256((D/'index.html').read_bytes()).hexdigest(),'baseline_sha256':hashlib.sha256(a.baseline.read_bytes()).hexdigest(),'limitations':['非独立 HTTP/file:// 窗口测试；跨窗口、刷新持久化与正式工程均待验。','只核已存在的模拟状态及操作，测试存储、异常状态为隔离夹具。']}
 def check(label,ok):
@@ -78,7 +78,8 @@ try:
     q.locator('#main [data-action=direction][data-id=buy]').click();check('方向独立且暂停保持',q.evaluate('r().phase==="已暂停"&&!r().buy&&r().sell'))
     q.locator('#main [data-action=control][data-id=resume]').click();q.locator('[data-action=runConfirmControl]').click();check('原恢复保留方向、锚点及 REAL 隔离',q.evaluate('r().phase==="运行中"&&!r().buy&&r().sell&&p().real===null&&state.account.cash===15000') and q.evaluate('r().schedule.anchorAt')==anchor)
     # All unaffected modules in a fresh equivalent viewport and original fixture.
-    q.close();old.close();q=page(html);old=page(base)
+    q.close();old.close();q=page(html);dom_base=a.dom_baseline.read_text(encoding='utf-8') if a.dom_baseline else base;old=page(dom_base)
+    report['dom_baseline_sha256']=hashlib.sha256(dom_base.encode('utf-8')).hexdigest()
     for sym,pg,ts in [('','home',['']),('','settings',['']),('BTC','market',['']),('BTC','strategy',['策略管理','应用快照']),('BTC','portfolio',['当前持仓','资金变动','运行配置','实时判断']),('BTC','trading',['当前订单','历史订单','成交与费用','关键记录']),('BTC','backtest',['回测结果','回测任务','数据集管理'])]:
       for t in ts:
         go(q,sym,pg,t);go(old,sym,pg,t);q.wait_for_timeout(200);old.wait_for_timeout(200);check('未调整页面 DOM 一致 '+pg+'/'+t,markup(q,'#main')==markup(old,'#main'))

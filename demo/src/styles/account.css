@@ -162,3 +162,6 @@
 
 /* Current synthetic valuation unavailable: keep the existing H04 geometry. */
 .home-h02 .valuation-warn{color:var(--amber);}
+
+/* UX07-C: align comparable amounts with their own headers, preserving the H04 layout. */
+.home-h02 .home-windows .data-table :is(th,td):nth-child(n+3):nth-child(-n+5){text-align:right;font-variant-numeric:tabular-nums}

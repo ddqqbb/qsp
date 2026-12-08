@@ -172,3 +172,7 @@
 .portfolio-print{padding:10px 0;min-width:0}
 .portfolio-print #console{max-height:clamp(140px,40vh,360px);overflow:auto;min-width:0}
 .portfolio-print>.note{font-size:11px;margin:8px 0}
+
+/* UX07-C: REAL/Shadow share numeric columns; keep sub-labels left, values right. */
+.portfolio-share-table .data-table :is(th,td):nth-child(n+2):nth-child(-n+4){text-align:right;font-variant-numeric:tabular-nums}
+.portfolio-share-table .holding-sub,.portfolio-share-table .holding-cost{justify-content:space-between}

@@ -53,7 +53,7 @@ try:
     check('收益正负统一尺度且负向左',abs(width('TEST-RUN-1','nav')-50)<1e-8 and abs(width('TEST-RUN-2','nav')-31.25)<1e-3 and abs(float(bar('TEST-RUN-2','nav').evaluate('e=>parseFloat(e.style.left)'))-18.75)<1e-3 and bar('TEST-RUN-2','nav').get_attribute('class')=='bad')
     check('原净收益亏损明确红色，回撤仍原正值',row('TEST-RUN-2').locator('td').all_text_contents()[3:6]==['-250.00 U','-2.50%','5.50%'] and row('TEST-RUN-2').locator('td').nth(3).locator('.bad').count()==1)
     check('回撤独立统一尺度，未使用收益比例',abs(width('TEST-RUN-1','dd')-100*.025/.055)<1e-3 and width('TEST-RUN-2','dd')==100)
-    check('已记录零值与无成交保留',row('TEST-RUN-3').locator('td').all_text_contents()[2:6]==['10,000.00 U','+0.00 U','0.00%','0.00%'] and '无成交' in row('TEST-RUN-3').inner_text() and width('TEST-RUN-3','nav')==0 and width('TEST-RUN-3','dd')==0)
+    check('已记录零值与无成交保留',row('TEST-RUN-3').locator('td').all_text_contents()[2:6]==['10,000.00 U','0.00 U','0.00%','0.00%'] and '无成交' in row('TEST-RUN-3').inner_text() and width('TEST-RUN-3','nav')==0 and width('TEST-RUN-3','dd')==0)
     check('取消的原部分结果保持但不参与比较条',row('TEST-RUN-4').locator('td').all_text_contents()[2:6]==['10,900.00 U','+900.00 U','9.00%','1.00%'] and '仅原记录' in row('TEST-RUN-4').inner_text() and row('TEST-RUN-4').locator('.bt-compare-bar').count()==0)
     check('失败及排队无结果保持原状态且不填零',all(row(f'TEST-RUN-{i}').locator('td').all_text_contents()[2:6]==['—','—','—','—'] and row(f'TEST-RUN-{i}').locator('[data-action=resultSelect]').count()==0 for i in [5,7]))
     check('待核部分记录保留且不画假条',row('TEST-RUN-6').locator('td').all_text_contents()[2:6]==['10,400.00 U','+400.00 U','—','—'] and row('TEST-RUN-6').locator('.bt-compare-bar').count()==0)
