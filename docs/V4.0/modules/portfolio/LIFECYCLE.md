@@ -45,7 +45,7 @@ PortfolioRealLifecycleApi为一个候选公开组（5方法）。只读方法可
 
 | 方法 | 输入输出与实际锁/写位置 |
 | --- | --- |
-| readRealCycleBasis(RealCycleDemand) → RealCycleBasis | 按真实scope或合法拟建稳定键读取已存周期/资格、原操作及必要P实际依赖；无业务写、联网、恢复或新ID。Strategy仅按真实scope/symbol读投影，不由它查询任意账户或假造运行；Trading可查合法公共拟建键。 |
+| readRealCycleBasis(RealCycleDemand) → RealCycleBasis | 按真实scope或合法拟建稳定键读取已存周期/资格、原操作及必要P实际依赖；无业务写、联网、恢复或新ID。Strategy仅按真实scope/symbol读投影，不由它查询任意账户或假造运行；Trading可查合法公共拟建键。准确已存在REAL的窄展示另见[QUERY唯一值类型与边界](QUERY.md#real-control-display)：CONTROL保ST-18 FULL/ST-19的原PAGE/POINT身份用途，APPLICATION仅ST-11 PAGE的真实成员及同页基础事实；无selection原用途不变。请求与返回分量仅在各实际展示用途适用，不混入本方法正式生命周期依据或其它写保护，CONTROL_SUMMARY不取份额；方法签名不变，不接受以模拟身份进入该REAL展示分支。 |
 | lockRealCycleScope(RealCycleScopeCheck) → LockedCycleScope | 原共同门及原操作后，在scope/control资源位置锁核P的准确稳定键/原周期资格与实际前态；不取得后序A/T/资本资源，不发布资格。CREATE拟run不拥有已成身份；START仅准确原待START。 |
 | lockRealCycleCapital(RealCycleCapitalCheck) → LockedCycleCapital | A/T实际前序已核后，于P公共/运行资本位置取得P资本及实际集合保护并核原资金、归属、来源/认领及完整成员、实际经济/NAV、设置/风险和原影响（不提前取得属于末端且在S源/应用之后的flow等资源），验证实际必要T证据及P自己的源/消费；返回仅本事务有效的实际锁核/固定目标或精确失败。 |
 | commitRealCreate(RealCreateEconomicCommit) → RealCreateEconomicReceipt | 仅CREATE同事务，使用已锁原资源及原本人授权、实际S初始固定结果的必要引用，在原末端资源位置可靠写P周期/活动资格、一次原本金认领、初始经济/首锚/原P分量回执及影响；不另COMMIT，实际外层可靠才成立。 |

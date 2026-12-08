@@ -107,7 +107,7 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 
 9. **临时决议集中管理。** 新需求、候选规则和已确认待落实事项统一进入 [PENDING](05-PENDING.md)，采用稳定 V4-Rxx 编号、状态索引和独立章节；同一事项维护最新内容，实质变更须重新确认。未确认事项只阻断实际依赖范围。按阶段纳入所属正式正文，更新冲突规则、数据及验收，经覆盖核对及相应验收后移除该项；没有待落实事项时可删除临时文件及导航，未来需要时再建立。具体生效及维护规则以 PENDING 为准，不在 README 重复业务决议。多交易对架构现统一按 PENDING 的 R10 及定向更新的 R01～R09 读取，不另设第二套有效设计。
 
-现行结构为五份基础文档、按需维护的05-PENDING及长期06-WORKFLOW；七模块在 modules/{module}/ 内按功能组织 Markdown，不限定总文件数。Market/Strategy 已迁入各自目录，其余五模块尚未编制，不预建空文件。不另设 contracts、SIMULATION、API、FRONTEND 或历史变更文档。
+现行结构为五份基础文档、按需维护的05-PENDING及长期06-WORKFLOW；七模块在 modules/{module}/ 内按功能组织 Markdown，不限定总文件数。Market、Strategy、Account、Portfolio、Trading 已迁入各自正式目录；Backtest、Shadow 的完整详细设计留P04另行授权，不预建空文件。P01/P02原验收保持，P03独立审核、修订复核及Human正式设计验收状态以[WORKFLOW](06-WORKFLOW.md#checkpoint)为准，迁入不等于工程通过。不另设 contracts、SIMULATION、API、FRONTEND 或历史变更文档。
 
 <p>&nbsp;</p>
 
@@ -162,7 +162,7 @@ ChatGPT 独立核对实际代码、测试及风险，Human 最终验收。具体
 | V4-R01～R10 | Human 已确认；现均为 `PARTIALLY_INTEGRATED`，P01共同基础及P02适用部分已编制并获验收，完整规则、正式落实位置及剩余责任见 [PENDING](05-PENDING.md#p01-integration)。P02 两模块及适用基础设计已正式迁移并获Human验收 HUMAN_PASS，独立审核原结论 PASS_WITH_NOTES；不扩大至未编制owner及未执行工程验证。P03/P04 其他模块及 P05/P06 联合责任保持；不删除决议，不关闭技术待验。 |
 | P01 共同基础定向更新 | `HUMAN_PASS`。Human 已认可编制前 PASS_WITH_NOTES、六项编制 NOTE 及六文件白名单；Codex 对 [定向编制审核基线 f3cb086](https://github.com/ddqqbb/qsp/commit/f3cb0860520905f26d0a77762f830cbc47314364) 独立审核 PASS_WITH_NOTES（0 阻断、N01/N02 两项非阻断 NOTE），Human 接受并授权最小收口。[收口提交 f50adc8](https://github.com/ddqqbb/qsp/commit/f50adc8e2d49d82b2b5667c0297a48d91c4aded7) 完成 REAL/Shadow 停机成交消歧及根 README/AGENTS 入口统一，ChatGPT 自检及实际远端定点复核 PASS（非新增 Codex 独立审核）；Human 正式验收本次共同基础定向更新。全部原技术待验保持。 |
 | P02 Market + Strategy | M04/S09临时收口经Human认可，P02正式迁移已获授权并编制完成；81功能、37HTTP/SSE、8组Java37方法、539项验收；Codex 独立审核 PASS_WITH_NOTES，三项P2最小收口、最终定点复核PASS，专项审查PASS_WITH_NOTES获认可；Human正式验收 HUMAN_PASS，验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`。原P01实质合同及全部后续责任保持。 |
-| P03 Portfolio / Trading / Account | MIG-1～4 已获Human认可；MIG-5 正式迁入20份模块文件、P02专项及唯一DATABASE；109功能2194验收84HTTP/SSE及12组71方法（含Strategy附属10）。三owner详细候选65表1118字段，原P02十二表保持。正式迁移成果待Human认可；Codex独立审核及P03正式设计验收尚未进行，全部工程NOT_EXECUTED。 |
+| P03 Portfolio / Trading / Account | MIG-1～5正式编制及迁移成果已获Human认可，MIG-5-N01～03保持；20份P/T/A模块、P02专项及唯一DATABASE已迁入，109功能2194验收84HTTP/SSE及12组71方法（含Strategy附属10）、三owner65表1118字段和原P02十二表保持。首次Codex独立审核为REWORK_REQUIRED；两项问题的最小修订、实际同步及定点复核状态唯一见[WORKFLOW](06-WORKFLOW.md#p03-review-fix)，不由本行授予后批。P03正式Human设计验收尚未进行，全部工程NOT_EXECUTED。 |
 | 当前有效授权及停点 | 唯一权威见[WORKFLOW](06-WORKFLOW.md#checkpoint)，不得从README历史状态推授权。P03正式迁移后仍须独立审核、问题收口及Human设计验收；全部工程NOT_EXECUTED，不自动启动P04/代码/真实账户。 |
 | 后续 | P01/P02历史HUMAN_PASS保持；P03三模块正式业务及详细数据与P02专项已合入，按WORKFLOW另行授权独立审核/认可；P04 Backtest/Shadow详细设计、P05/06整体及工程另授权。 |
 

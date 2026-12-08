@@ -61,32 +61,35 @@ sourceName/sourceRevision 是实际固定时的历史事实；源改名、删除
 | 参数 | 约束 |
 | --- | --- |
 | symbol / purpose / businessRunId | 路径必有；仅准确本 REAL/SHADOW 运行。不得因旧运行不存在而切至现行周期。 |
-| cursor?, limit? | 份额有界分页，默认/上限100（共同初值待验），绑定准确scope、实际份额排序/读修订，失效409重新读。 |
+| cursor?, limit? | 份额有界分页，默认/上限100（共同初值待验），绑定准确scope、实际份额排序/读修订，失效409重新读。REAL内部由本实际入口选择APPLICATION用途并有证映射P原稳定位置；不能接收PF-47浏览器或CONTROL游标，也不承诺跨页固定快照。 |
 
 **ApplicationView**：{scope,symbol,currentSnapshot:SnapshotSummary?,currentSnapshotState:PRESENT/ABSENT/UNKNOWN,control:ControlView,applicationRevision,shares:Page<ShareApplicationView>,restrictions:Reason[],readAt}。ControlView 沿 [原控制合同][control]，S03 为主定义：scope/symbol/lifecycle/mainControl/buyEnabled/sellEnabled/controlGeneration/applicationRevision/executionEpoch/recoveryRequired/restrictions/revision。当前无快照只在原生命周期允许且可证时为空；读故障以限制及明确当前快照状态 UNKNOWN 表达，不能误作待首次应用。
+
+shares页附readEvidence={portfolio,strategy}：分别为本页实际readAt、适用revision?、availability、coverage与reasons，沿原共同元数据/FactPart语义；它们不是全局revision。只有有证共同一致读才能声明同一边界。部分分量缺证仍显示已证成员和各自已知值；页读取整体失败按共同错误合同返回不可读，不构造成功空页，客户端最后可信显示须标非当前。readAt仍为实际返回读取时点，不刷新源事实年龄。
 
 <a id="share-view"></a>
 | ShareApplicationView | 字段 / 含义 |
 | --- | --- |
-| 身份/数量 | shareId,logicalBuyId,quantity:Decimal?,sellSnapshotId,bindingRevision；实际完整剩余数量来自Portfolio，不能用free余额替代。 |
-| baselineEligibility | ELIGIBLE/INELIGIBLE/UNKNOWN；实际基础改绑资格及 reasons[]；非针对任意目标的最终许可。 |
-| manualLock | 实际 logicalBuy 人工锁及可信性；锁定本身不禁止合格改绑，不能当作解锁。 |
-| tracking / stop | 原trackingEpoch/激活/H/冻结/兼容状态摘要、预定S/计划及触发有效性摘要；依据未证时保原诊断及限制，不生成新值。 |
+| 身份/数量 | shareId,logicalBuyId,quantity:Decimal?,sellSnapshotId?,bindingRevision?；实际完整剩余数量Q来自Portfolio并含尾量，不能用free或可卖量q替代。P原身份保留；S绑定仅真实可信时有值，缺失/不可读不填默认，状态及原因随下列读取分量表达。 |
+| baselineEligibility | ELIGIBLE/INELIGIBLE/UNKNOWN；实际基础改绑资格及reasons[]，不是任意目标的最终许可。原P/S必要条件可信且满足ST-12基础准入时可给ELIGIBLE；有证不合格或仅历史可读为INELIGIBLE，必要分量或一致性缺证为UNKNOWN；不能为回避缺接口而在证据齐全时永久UNKNOWN。 |
+| manualLock | 实际logicalBuy人工锁及可信性，来自P页对应原logicalBuy；锁定本身不禁止其它条件齐全的合格改绑，不能当作解锁。 |
+| tracking / stop及读取分量 | 原trackingEpoch/激活/H/冻结/兼容状态摘要、预定S/计划及触发有效性摘要由S自身可靠状态提供；数量、人工锁及相关责任缺证沿P FactPart转为相应availability/reasons，S状态另给实际availability/reasons。缺S行时保真实P份额及独立已知值，S绑定/H/计划无值且明确UNKNOWN，不补建状态、不生成新值。 |
 
 ### 处理及数据
 
-1. 核准确归属、生命周期、有效会话；读 [strategy_runtime][runtime] 原应用指针/控制/实际修订，按同scope读取 [strategy_snapshot][snapshot]，禁止补建缺失指针。允许原合法历史观察；结束、结束未知、恢复限制等如实显示，不授新应用。
-2. 对实际运行份额通过 Portfolio 的有界公开实际事实读入口取得身份/数量/未清责任/人工锁及依据（原 [ShareApplicationBasis][economic-input] 相关合同）；按同scope/symbol/shareId 关联 [strategy_share_state][share]。P03 确定实际分页和原事实映射，不能只扫描 Strategy 状态行冒充完整经济份额。显示基础资格按 ST-12 的共同准入，仅针对可证份额。
-3. 读取实际兼容状态、来源是否仍现存、适用引用。源已删除只标 DELETED，当前固定配置仍独立；来源读取失败 UNKNOWN。不同owner实际读取时点及修订可有差异，缺一致性不宣称可改绑。页面只显示准确视图。
-4. 页面默认不选旧份额；本人按实际可选择项勾选，保跨页明确选中的精确ID；未选页不等于自动选中。分页/源变化不能悄悄丢掉已选身份后提交部分集合。切换目标重新预览；查询不登记草稿、调用私有账户、重建状态或触发正式轮。
+1. 核准确归属、生命周期、有效会话；读 [strategy_runtime][runtime] 原应用指针/控制/实际修订，按同scope读取 [strategy_snapshot][snapshot]，禁止补建缺失指针。允许原合法历史观察；结束、结束未知、恢复限制等如实显示，不授新应用。页面读取不额外要求先暂停，写入准入仍按ST-12/13独立核定。
+2. REAL通过原[PortfolioRealLifecycleApi.readRealCycleBasis](../portfolio/LIFECYCLE.md#real-cycle-api)显式displaySelection.use=APPLICATION及PAGE取得[P唯一应用页合同](../portfolio/QUERY.md#real-application-display)的applicationShares；P在本页真实截面批量返回成员、Q、原买入依据/管理归属、人工锁与相关未清买/卖/费用/归属/占用/待应用影响。页成员按PF-47 POSITION及原(logicalBuyId,shareId)稳定排序，不以S状态存在或资格合格性筛选；不先全仓读取再裁页，不用PF-34空选择发现ID，也不假造PF-33正式轮/复核/选择上下文。
+3. 以P实际页的每个scope/symbol/shareId批读并关联 [strategy_share_state][share]、实际快照及S状态。缺S行或关系未证不漏真实P成员、不新增行；独立P已知值照显、S必要分量UNKNOWN且基础资格受限。读取实际兼容状态、来源是否仍现存、适用引用；源已删除只标DELETED，当前固定配置独立，来源失败UNKNOWN。不同owner时点/修订可不同，不能证明原必要一致性就不宣称可改绑；不得在分页期间持短门/写锁或等待用户确认。
+4. 页面默认不选旧份额；本人按实际可选择项勾选，保跨页明确选中的精确ID；未选页不等于自动选中。分页/源变化不能悄悄丢掉已选身份后提交部分集合。切换目标重新预览；查询不登记草稿、调用私有账户、重建状态或触发正式轮。显示页不生成selectedShareIds或ShareApplicationBasis；ST-12/13只对本人明确集合经原PF-34及独立目标/当前性复核，空选择不扫全仓；基准资格和页面事实均不替代最终确认或写保护。
+5. SHADOW原应用/改绑承诺、虚拟scope隔离及原验收保持，实际同形只读接线由P04核定，不把模拟身份传入本REAL方法或冒称已完成P04。原ST-18/19 CONTROL身份展示与CONTROL_SUMMARY零份额读取不因ST-11增读分量而变化。
 
 ### 验收
 
 | 用例（原覆盖） | 输入 / 操作 | 预期及禁止 |
 | --- | --- | --- |
-| ST-11-T01 · V-01/04/13/18 | 两币种、REAL/Shadow同symbol、旧周期、无快照合法边界及源已删 | 精确原scope、现行固定值、独立控制；无可信值不假造初始化/换周期；GET写入/新判断0。 |
-| ST-11-T02 · V-01/10 / X-02/30 | 原份额锁定、未清卖单、买入未首结、费用/数量未知、H缺证 | 有证基础资格及实际原因；锁单独表达，不能据free或H空值猜可切；无隐式改绑/解锁。 |
-| ST-11-T03 · V-01/18 | 分页、原份额状态变化、跨页选择、DB/owner读取失败 | 准确有界读取及失效处理，保未核状态；不自动加入/删选中份额，不将基准资格当确认许可。 |
+| ST-11-T01 · V-01/04/13/18 | 两币种、REAL/Shadow同symbol、旧周期、无快照合法边界及源已删；真实REAL应用页与CONTROL用途、原运行观察及已ENDED历史 | 精确原scope、现行固定值、独立控制；无可信值不假造初始化/换周期；GET写入/新判断0；REAL应用页显式APPLICATION，错用途拒，不要求为了看页先暂停；历史不授改绑，SHADOW不落入REAL且原承诺留P04。 |
+| ST-11-T02 · V-01/10 / X-02/30 | 原份额锁定、未清卖单、买入未首结、费用/数量未知、H缺证；Q含尾量与free不同、P成员缺S行、各必要条件完整可信的对照 | 有证基础资格及实际原因；锁单独表达，不能据free或H空值猜可切；无隐式改绑/解锁；缺S不漏P成员，已知Q/锁照显，S绑定/H无值且明确UNKNOWN；锁不单独否决其它条件齐全的合格改绑，证据齐全正常路径不永久UNKNOWN。 |
+| ST-11-T03 · V-01/18 | 分页、原份额状态变化、跨页选择、DB/owner读取失败；固定101真实份额且一项缺S行，本人未选择，limit100翻页；游标错用途、页间变更及责任超预算 | 准确有界读取及失效处理，保未核状态；不自动加入/删选中份额，不将基准资格当确认许可；稳定可读无并发时100+1且缺S行成员仍可见，禁止全仓裁页；真实失效409重读，正常动态变化不声称跨页完整，失败不返回假空/零或以S行补P；页集合不变成本人选择，确认仍读原完整选择及当前依据。 |
 
 ---
 
@@ -178,7 +181,7 @@ chooseTarget(current, validatedSource, targetType):
 <a id="application-basis"></a>
 ### 需要的实际经济/订单依据
 
-复用原 [PortfolioDecisionInput.readApplicationBasis][economic-input]（P03 候选公开输入，不提前实现）与 [Market 固定输入](../market/INPUT.md#freeze)、[价格证据](../market/PRICE.md#price-api)。本功能仅锁核/消费原事实，不复制经济表或读取 Trading 私表。readApplicationBasis 的实际实现由原Portfolio owner负责；ST-11 需要的有界实际份额读取与该原依据的语义一致，具体方法名留P03，不假定已存在额外API。
+ST-12/13复用原 [PortfolioDecisionInput.readApplicationBasis][economic-input]，实际P公开主定义见[PF-34](../portfolio/DECISION-INPUT.md#pf-34)，并按真实目标需要使用 [Market 固定输入](../market/INPUT.md#freeze)、[价格证据](../market/PRICE.md#price-api)。本功能仅锁核/消费原事实，不复制经济表或读取Trading私表。ST-11 REAL普通页面另经[readRealCycleBasis](../portfolio/LIFECYCLE.md#real-cycle-api)的[APPLICATION有界页及基础事实](../portfolio/QUERY.md#real-application-display)读取真实成员；展示页与本人selectedShareIds及本节ShareApplicationBasis严格分离，不能以页面集合替代选择或确认依据。PF-34仍仅接受实际明确选中集合，空选择不扫全仓，PF-33原三用途不扩展。SHADOW展示接线仍由P04按真实虚拟scope落实，不走REAL分支；以上为文档调用合同，不代表工程已实施。
 
 | 依据 | 必须能表达 |
 | --- | --- |

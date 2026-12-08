@@ -273,17 +273,38 @@ TR-18原GET /api/trading/real-cycles/operations/{operationId}及其原生命周�
 
 <a id="real-control-display"></a>
 
-## J10-6 原REAL控制页的Portfolio窄只读接缝
+## REAL控制页与应用页的Portfolio窄只读接缝
 
-> DOCS_ONLY。原PF-39/47、ST-18/19实际职责不变。前置核查明确ST-18控制摘要；实际编制核发现ST-18原完整页仍需要P权威有界份额身份页，而PF-47浏览器GET不是跨模块Java调用，PF-33 FORMAL_ROUND/ACTION_RECHECK/APPLICATION_IMPACT和PF-34所选应用集合不能冒充页面分页。按本批C类必要接缝，在原[PortfolioRealLifecycleApi.readRealCycleBasis](LIFECYCLE.md#real-cycle-api)内追加固定只读展示用途；不新增签名、公开组、HTTP、表、业务状态或真实许可，原十五方法及全部原调用/验收不变。
+原PF-39/47、ST-11/18/19职责不变。复用[PortfolioRealLifecycleApi.readRealCycleBasis](LIFECYCLE.md#real-cycle-api)及原P自有查询，不新增签名、重载、公开组、HTTP、表、业务状态或真实许可。PF-47浏览器GET不是跨模块Java入口；PF-33 FORMAL_ROUND/ACTION_RECHECK/APPLICATION_IMPACT与PF-34本人所选集合均不能冒充页面分页。以下展示用途由实际服务端调用路径确定，浏览器不能指定内部用途来绕过原入口和归属核查。
 
 | 原值类型的兼容逻辑分量 | 必要合同 |
 | --- | --- |
-| RealCycleDemand.displaySelection? | 仅Strategy实际ST-18 FULL/ST-19的准确已存在REAL scope/symbol，服务端由实际运行关系核原稳定账户/environment；PAGE(cursor?,limit?)或POINT(shareId)，两者互斥。PAGE默认/最大100，复用PF-47 POSITION实际成员口径、原稳定键排序与动态keyset的校验；内部游标绑定本用途/原scope/筛选/排序，不可与PF-47浏览器游标互用。无selection保持原签名/原用途，ST-18 CONTROL_SUMMARY不请求份额。 |
-| RealCycleBasis.displayShares? | PAGE：Page<DisplayShareIdentity>及实际覆盖、读取修订、缺证/Reason；POINT：准确原share的实际归属/存在与可读性/必要原关系或真实缺证；DisplayShareIdentity仅scope/symbol、原shareId/logicalBuyId、实际成员/关系修订与可用性、必要原身份依据，不含当前策略绑定、私有实体、完整经济账或交易许可。 |
-| 原结果及范围 | 同一次P实际短只读RR/等价有证截面取得周期实际归属及页/点的真实成员；不以S行存在或P历史残余猜活动份额。已结束REAL仅按ST-18/19原合法历史用途及实际保留证据读取，不把历史可见集合当活动集合。合法删除/未证查无分别表达。 |
+| RealCycleDemand.displaySelection? | 仅Strategy对准确已存在REAL scope/symbol的合法展示；服务端由原运行关系核稳定账户/environment。包含use?:CONTROL/APPLICATION与原PAGE(cursor?,limit?)或POINT(shareId)。省略use保持CONTROL原语义；CONTROL仅ST-18 FULL的PAGE、ST-19的POINT；APPLICATION须显式指定且仅ST-11的PAGE，拒POINT、错误调用用途及用途混搭。无selection保持原签名/原用途，ST-18 CONTROL_SUMMARY不请求份额。 |
+| PAGE及游标 | 默认/最大100，复用PF-47 POSITION真实成员范围及(logicalBuyId,shareId)原稳定键升序；不按量、价格、S绑定或可改绑性筛选/排序。游标绑定准确scope/symbol、原账户域、use、成员范围及排序定义；CONTROL、APPLICATION、PF-47浏览器游标不可互用。保原S页/游标合同，S游标包含或有证映射P原位置和实际读修订；不能解释原位置/范围/用途或原真实失效条件成立时由ST-11按原409要求重读，不把P/S修订当全局版本或承诺跨页固定快照。 |
+| RealCycleBasis.displayShares? | 仅CONTROL返回：PAGE沿原Page<DisplayShareIdentity>及实际覆盖、读取修订、缺证/Reason；POINT沿准确原share的实际归属/存在与可读性/必要原关系或真实缺证。DisplayShareIdentity仍仅scope/symbol、原shareId/logicalBuyId、成员/关系修订与可用性、必要原身份依据，不增加应用事实、S绑定、完整经济账或交易许可。 |
+| RealCycleBasis.applicationShares? | 仅APPLICATION返回QueryPage<ApplicationShareFacts>，复用本文件QueryPage/QueryMeta/FactPart语义；每个实际页内成员恰有一项身份及以下独立基础分量。不同时填displayShares复制同页；该页不是selectedShareIds、ShareApplicationBasis或RoundEconomicBasis。CONTROL与无selection不读取这些额外分量。 |
+| 原结果及范围 | 同一次P短只读RR/等价有证截面取得周期归属、实际页/点成员及本用途所需P事实。活动/ENDING沿PF-47当前原管理范围；已ENDED只按ST-11/18/19原合法历史观察与真实留存语义读取，不能把交还后公共归属或残余P记录当旧可改绑资产。合法删除、未证查无、无适用事实与读取失败分开表达。 |
 
-P内部复用PF-47原成员索引、范围及同页有界读取；不经HTTP自调用、不逐行反查S/T、无全仓正式计算/机会/费率求解或外部取证。展示选择不提供正式动作所需完整依据，禁止被CREATE/START/END、ST-49、T-ACCEPT/H、原恢复/清理等写入资格调用消费为完整保护。S对所取P实际页中的原身份批读自己实际状态，核同原scope、实际关系及可信边界；能证明同库一致读则按该边界，否则分列P/S实际读时点和修订、明确缺证，不能拼成同一经济/控制许可。P读失败或成员关系不可证返回实际不可用/部分，不从S私表补全、假空页或跳过真实缺项。ST-19点读同理。完整模式与原S页/游标外部合同兼容；S游标须包含或可证映射P原稳定位置，不把P/S修订比较成全局版本，原真实失效规则保持。模拟的同形读取接缝由P04按实际owner及原虚拟scope另行核定，本追加用途不启用模拟REAL分支。联合验收见PF-51及[ST-18窄摘要](../strategy/CONTROL.md#st-18-control-summary)。
+<a id="real-application-display"></a>
+
+### ST-11同页基础事实与资格边界
+
+ApplicationShareFacts为P自有只读值；FactPart使用已有value/availability/coverage/evidence/实际时点/reasons，不新设持久字段。真实0、false、无责任须有证；未请求、不适用、UNKNOWN、PARTIAL和不可读不合并成空值或假零。
+
+| ApplicationShareFacts分量 | 类型与准确来源/范围 |
+| --- | --- |
+| identity | 原DisplayShareIdentity，含准确scope/symbol/shareId/logicalBuyId及P原成员/关系修订。已知真实成员不得因缺少S行、P部分分量未证或不可改绑而从页内剔除。 |
+| quantity / managed / buyBasis | 分别为FactPart<Decimal>、FactPart<Boolean>、FactPart<Ref>；quantity为该share实际完整剩余净量Q（含尾量），非free、可卖量q或显示舍入；managed为其实际原可管理归属；buyBasis仅既有原买入固定依据及真实关联，不读取目标策略或当前源替代原值。异常事实照存照显，不能裁负量为0；必要缺证独立标明。 |
+| manualLock | FactPart<{logicalBuyId,locked:Boolean,lockRevision:Revision}>，来自原logicalBuy及可信关联；人工锁单独表达，不从份额状态或余额猜测，不因显示读取解除锁；其本身不否定其它条件齐全时的合格改绑。 |
+| responsibilities | 固定分量unclosedBuy、unclosedSell、unsettledFee、unresolvedOwnership、unclearedReservation、pendingEconomicImpact，各为FactPart<Boolean>。true表示该份额真实相关未清责任/影响存在，false须有本分量准确范围的完整证据；不能把未知当false。保必要有界原责任/影响/已接收或已应用依据引用与修订，含同logicalBuy可能晚到的真实影响；不返回T私有事实全集，不把原订单终态或运输ACK单独当闭合。 |
+| 页及分量读取证据 | QueryMeta表达原scope/use、成员范围与覆盖、实际P readAt/适用修订；各FactPart保自己的实际证据、时点和Reason。只是既有事实的展示投影，不返回整体可确认、可交易或任意目标的最终资格，不要求读取价格、完整P/C/W、费率求解或历史全集。 |
+
+1. 核实际REAL原scope/symbol及当前调用用途；普通ST-11 GET可观察原合法运行/历史，不因应用写入要求PAUSED而新增“读页必须暂停”。生命周期/控制及原应用准入仍由各自权威表达，缺证不能据读成功放行。
+2. 按P实际成员稳定索引取本页，再批量读同页logicalBuy、真实Q、原买入依据、人工锁及上述相关责任/影响。复用PF-47和既有P事实/已交付证据；不扫描S行发现P份额、不全仓读入后裁页、不逐行反查S/T、不经HTTP自调用、不触发取证、机会/费率/价格求解或业务写。相关责任超有界资源时保实际已知分量与缺口，不为声称完整而无限追历史，不能据被截断的空集判无责任。
+3. 未选页、锁定/受限页内成员及缺S状态的P真实份额仍按同一成员口径返回。原买入未首Fill可只有logicalBuy，不为它造share；确定有合法空页须有本次真实范围证据。真实成员不可定位时标覆盖缺口，不伪造ID；整页读取失败不得作为成功空页，沿共同错误合同返回不可读，客户端保原最后可信显示而不把它当当前值。
+4. S只对该P页身份批量读取自己的绑定/快照、H/止损和控制。缺S行或相关关系不可证时保留原P成员与独立已知P值，S字段无值并标UNKNOWN/原因，不补建S行、不填默认快照/H、不漏份额。能证明P/S同库一致读才声明共同读边界；否则分别保实际读时点/修订，基础资格所需一致性不足时UNKNOWN，不拼成许可。有证不合格者表达INELIGIBLE；所需P/S条件均可信且满足ST-12基础准入时可表达ELIGIBLE，不以永久UNKNOWN代替已承诺的正常功能。
+5. 页面成员集合和本人selectedShareIds严格分离。GET不建立、改写或扩展选择；ST-12/13仍按本人完整明确选择重新走PF-34及实际目标、当前性、原事务，不将本页或跨页显示拼成确认依据，不将空选择解释为全部持仓。任何展示分量均不得被CREATE/START/END、ST-49、T-ACCEPT/H、原恢复/清理等写保护消费为完整资格。
+6. 原ST-18 FULL/ST-19 POINT身份展示、CONTROL_SUMMARY零份额读取、原十五方法及全部正式用途保持。SHADOW的ST-11功能承诺及原验收不删除，实际同形只读接线由P04按原虚拟scope及owner核定，本REAL追加用途拒绝模拟身份，不借此开启真实账户或推进P04。联合验收见原PF-51-T20～23及[ST-11](../strategy/APPLICATION.md#st-11)；控制摘要仍见[ST-18窄摘要](../strategy/CONTROL.md#st-18-control-summary)。
 
 <a id="pf-51"></a>
 
@@ -349,10 +370,10 @@ cursor?与Last-Event-ID沿SYSTEM/ST-59；合法同源Host、有效session、Orig
 | PF-51-T17 · V-18/19 | SSE断而REST恢复、GET失败、heartbeat | 仅有效GET更新时间；保真实后端限制及源年龄 |
 | PF-51-T18 · V-05/18/19 X-18 | 原操作观察耗尽、刷新/重连/重新配对 | 不续预算/重提；显式原结果读仅已有回执 |
 | PF-51-T19 · V-04/18/19 X-08/22 | GET/HEAD/SSE/关页 | 业务写、取证、正式轮、H/发撤0；后台继续 |
-| PF-51-T20 · V-09/18/19 X-05/22 | ST-18 CONTROL_SUMMARY及FULL原默认 | 摘要不读份额；原完整模式字段和原验收保持 |
-| PF-51-T21 · V-09/18/19 X-22 | P PAGE/POINT实际身份、旧scope/错share/分页 | 真实P成员及原稳定位置，拒错域；不读S行猜P份额 |
-| PF-51-T22 · V-18/19 X-22 | P读失败、动态成员变化、P/S不同读边界 | 真实缺证/独立时点；不填空或宣称原子许可 |
-| PF-51-T23 · V-09/18/19 | DISPLAY用途试图进入FORMAL_ROUND/写保护 | 原签名及正式完整输入不变；展示分量不得作准入 |
+| PF-51-T20 · V-09/18/19 X-05/22 | ST-18 CONTROL_SUMMARY及FULL原默认；ST-19 POINT，省略use及显式CONTROL，对照ST-11 APPLICATION | 摘要不读份额；原完整模式字段和原验收保持；CONTROL仍仅原身份/关系，不连带读取应用基础事实；无selection原用途不变。 |
+| PF-51-T21 · V-09/18/19 X-22 | P PAGE/POINT实际身份、旧scope/错share/分页；固定101份额，1项缺S行，APPLICATION/CONTROL/PF-47游标互换及模拟身份 | 真实P成员及原稳定位置，拒错域；不读S行猜P份额；稳定无并发且事实可读时100+1，缺S行成员仍在；不全仓裁页，拒错用途/游标和REAL入口模拟身份；ST-11无POINT扩展。 |
+| PF-51-T22 · V-18/19 X-22 | P读失败、动态成员变化、P/S不同读边界；数量/锁/责任部分未知、责任集合超预算及已ENDED合法清理 | 真实缺证/独立时点；不填空或宣称原子许可；各分量独立，原成员不能因缺S或不可改绑漏行；有证false/0与未知分开，失败不返回成功空页，原实际游标失效按既有合同重读；不把历史当当前资产或据截断判无责任。 |
+| PF-51-T23 · V-09/18/19 | DISPLAY用途试图进入FORMAL_ROUND/写保护；APPLICATION页被冒作selectedShareIds、PF-34空选择，CONTROL_SUMMARY携带份额要求 | 原签名及正式完整输入不变；展示分量不得作准入；页面不生成本人选择、不替代ST-12/13，PF-34仍只读真实选中集合且空集不扫全仓；拒用途混搭，不触发业务写/外部取证。 |
 | PF-51-T24 · V-18/19 X-22 | 公共首页活动页大集合、未读摘要、读资源不足 | 有界可见摘要；未读为未知，未假全账户完成 |
 
 [返回本模块功能与接口目录](README.md#functions)。
