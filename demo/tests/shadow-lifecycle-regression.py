@@ -13,7 +13,7 @@ try:
  with sync_playwright() as pw:
   b=pw.chromium.launch(**opts)
   def page(content):
-   x=b.new_page(viewport={'width':1440,'height':900});x.set_default_timeout(4000);x.on('pageerror',lambda e:report['pageerrors'].append(str(e)));x.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
+   x=b.new_page(viewport={'width':1440,'height':900});x.goto("about:blank?scenario=default",wait_until="load");x.set_default_timeout(4000);x.on('pageerror',lambda e:report['pageerrors'].append(str(e)));x.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
    x.evaluate('''()=>{const data=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))}})}''');x.set_content(content,wait_until='load');return x
   q=page(html)
   def state():return q.evaluate('CP(state)')

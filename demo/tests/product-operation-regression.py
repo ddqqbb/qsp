@@ -14,7 +14,7 @@ try:
  with sync_playwright() as pw:
   b=pw.chromium.launch(**opts)
   def make(path):
-   q=b.new_page(viewport={'width':1440,'height':900});q.set_default_timeout(5000);q.on('pageerror',lambda e:report['pageerrors'].append(str(e)));q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
+   q=b.new_page(viewport={'width':1440,'height':900});q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(5000);q.on('pageerror',lambda e:report['pageerrors'].append(str(e)));q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
    q.evaluate('''()=>{let m=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))}})}''');q.set_content(path.read_text(),wait_until='load');return q
   def go(q,pg='backtest',tab='数据集管理'):
    q.evaluate('([pg,t])=>{view.sym="BTC";view.page=pg;view.tab=t;draw()}',[pg,tab]);q.wait_for_timeout(100)

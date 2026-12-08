@@ -65,7 +65,7 @@ def exercise(q):
         q.set_viewport_size({'width':390,'height':700});q.locator('.scenario-entry').click();check('Narrow scenario chooser and bottom controls visible',q.locator('.scenario-cards').is_visible() and q.locator('#infoClose').is_visible());shot('scenario-mobile.png');close()
 
 with sync_playwright() as pw:
-    b=pw.chromium.launch(**launch);c=b.new_context(viewport={'width':1440,'height':900});q=c.new_page();q.on('pageerror',lambda e:errors.append(str(e)));q.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
+    b=pw.chromium.launch(**launch);c=b.new_context(viewport={'width':1440,'height':900});q=c.new_page();q.goto("about:blank?scenario=default",wait_until="load");q.on('pageerror',lambda e:errors.append(str(e)));q.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
     exercise(q);check('No script errors or external HTTP requests',not errors and not external);c.close();b.close()
 report={'status':'PASS','count':len(checks),'checks':checks,'pageerrors':errors,'external_requests':external,'mode':'Chromium content load, isolated storage and popup-argument stubs','limitations':['Same-window real DOM interaction; storage stub and synthetic event, not native HTTP popup/reload or storage transport','No real accounts, formal execution or trading verification']}
 if args.report:args.report.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

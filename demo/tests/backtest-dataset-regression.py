@@ -18,7 +18,7 @@ opts={'headless':True,'args':['--disable-dev-shm-usage','--no-sandbox']}
 if os.getenv('QSP_CHROMIUM') or shutil.which('chromium'):opts['executable_path']=os.getenv('QSP_CHROMIUM') or shutil.which('chromium')
 try:
  with sync_playwright() as pw:
-    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.set_default_timeout(5000)
+    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(5000)
     q.on('pageerror',lambda e:report['pageerrors'].append(str(e)))
     q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
     q.set_content(html,wait_until='load')
@@ -85,9 +85,9 @@ try:
         if w==390:
             check('窄屏列表局部横向滚动',q.locator('.bt-datasets .table-wrap').evaluate('(e)=>e.scrollWidth>e.clientWidth'));act('newDataset').click();check('窄屏创建表单确认/取消底栏可见',q.locator('#confirmOp').is_visible() and q.locator('#cancelOp').is_visible() and q.locator('#modal>.modalfoot').bounding_box()['y']+q.locator('#modal>.modalfoot').bounding_box()['height']<=h);q.locator('#cancelOp').click();act('datasetDetail',id).click();check('窄屏详情可见且关闭按钮可达',q.locator('#infoClose').is_visible());q.locator('#infoClose').click()
     if a.baseline:
-        q.set_viewport_size({'width':1440,'height':900});base=b.new_page(viewport={'width':1440,'height':900});base.set_content(a.baseline.read_text(encoding='utf-8'));q.evaluate("enterScenario('default')")
+        q.set_viewport_size({'width':1440,'height':900});base=b.new_page(viewport={'width':1440,'height':900});base.goto("about:blank?scenario=default",wait_until="load");base.set_content(a.baseline.read_text(encoding='utf-8'));q.evaluate("enterScenario('default')")
         # Recreate clean original state in a new page, no persisted fixture modifications.
-        comp=b.new_page(viewport={'width':1440,'height':900});comp.set_content(html)
+        comp=b.new_page(viewport={'width':1440,'height':900});comp.goto("about:blank?scenario=default",wait_until="load");comp.set_content(html)
         for t in ['回测结果','回测任务']:
             for x in (base,comp):x.evaluate('(t)=>{view.sym="BTC";view.page="backtest";view.tab=t;draw()}',t)
             if t=='回测任务':

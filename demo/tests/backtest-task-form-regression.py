@@ -16,7 +16,7 @@ opts={'headless':True,'args':['--disable-dev-shm-usage','--no-sandbox']}
 if os.getenv('QSP_CHROMIUM') or shutil.which('chromium'):opts['executable_path']=os.getenv('QSP_CHROMIUM') or shutil.which('chromium')
 try:
  with sync_playwright() as pw:
-    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.set_default_timeout(5000)
+    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(5000)
     q.on('pageerror',lambda e:report['pageerrors'].append(str(e)))
     q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
     q.set_content(html,wait_until='load')
@@ -80,7 +80,7 @@ try:
     for w,h in [(1280,720),(390,680)]:
         q.set_viewport_size({'width':w,'height':h});openform();field('buyFee').fill('0');field('sellFee').fill('0');field('strategies').first.check();check(f'{w}×{h} 表单无弹窗横向溢出且底栏可达',q.evaluate('document.querySelector(".modalbody").scrollWidth<=document.querySelector(".modalbody").clientWidth+1') and q.locator('#confirmOp').bounding_box()['y']+q.locator('#confirmOp').bounding_box()['height']<=h);preview();check(f'{w}×{h} 预览与返回修改底栏可达',q.locator('#btTaskEdit').is_visible() and q.locator('#confirmOp').bounding_box()['y']+q.locator('#confirmOp').bounding_box()['height']<=h);edit();close()
     if a.baseline:
-        q.set_viewport_size({'width':1440,'height':900});base=b.new_page(viewport={'width':1440,'height':900});base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.set_content(html)
+        q.set_viewport_size({'width':1440,'height':900});base=b.new_page(viewport={'width':1440,'height':900});base.goto("about:blank?scenario=default",wait_until="load");base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.goto("about:blank?scenario=default",wait_until="load");comp.set_content(html)
         for tab in ['回测结果','回测任务','数据集管理']:
             for x in (base,comp):x.evaluate('(t)=>{view.sym="BTC";view.page="backtest";view.tab=t;draw()}',tab)
             if tab=='回测任务':

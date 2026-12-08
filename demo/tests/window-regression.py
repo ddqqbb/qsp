@@ -67,7 +67,7 @@ try:
         context.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) and not r.url.startswith(origin+'/') else None)
         home=context.new_page()
         try:
-            response=home.goto(url,wait_until='load',timeout=6000)
+            response=home.goto(url+'?scenario=default',wait_until='load',timeout=6000)
         except BrowserError as exc:
             # Do not turn a denied navigation into a successful storage test.
             msg=str(exc)

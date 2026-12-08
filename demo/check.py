@@ -82,6 +82,7 @@ if ok:
         for suite in ('lifecycle','storage'):
             stage('scenario '+suite,[sys.executable,'tests/scenario-regression.py','--suite',suite],parse=True)
         stage('rich scenario',[sys.executable,'tests/rich-regression.py'],parse=True)
+        stage('M01 entry maintenance',[sys.executable,'tests/entry-maintenance-regression.py'],parse=True)
     else:
         skipped('browser content','Run with --browser and installed Playwright/Chromium')
         skipped('scenario UI','Run with --browser and installed Playwright/Chromium')

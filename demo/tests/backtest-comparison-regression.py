@@ -13,7 +13,7 @@ opts={'headless':True,'args':['--disable-dev-shm-usage','--no-sandbox']}
 if os.getenv('QSP_CHROMIUM') or shutil.which('chromium'):opts['executable_path']=os.getenv('QSP_CHROMIUM') or shutil.which('chromium')
 try:
  with sync_playwright() as pw:
-    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.set_default_timeout(5000)
+    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(5000)
     q.on('pageerror',lambda e:report['pageerrors'].append(str(e)));q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
     q.set_content(html,wait_until='load')
     def go(sym='BTC',tab='回测结果'):q.evaluate('([z,t])=>{view.sym=z;view.page="backtest";view.tab=t;view.resultTask="";view.resultChild="";draw()}',[sym,tab])
@@ -88,7 +88,7 @@ try:
     check('窄屏无全页横向溢出',q.evaluate('document.documentElement.scrollWidth===document.documentElement.clientWidth&&document.querySelector("#main").scrollWidth===document.querySelector("#main").clientWidth'))
     check('窄屏比较表局部横向滚动',q.locator('.bt-compare .table-wrap').evaluate('(e)=>e.scrollWidth>e.clientWidth'));check('窄屏浏览无模型写入',state()==old)
     # Baseline compare of non-comparison surfaces and exact original result inputs.
-    base=b.new_page(viewport={'width':1440,'height':900});base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.set_content(html)
+    base=b.new_page(viewport={'width':1440,'height':900});base.goto("about:blank?scenario=default",wait_until="load");base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.goto("about:blank?scenario=default",wait_until="load");comp.set_content(html)
     for pg in (base,comp):pg.evaluate('view.sym="BTC";view.page="backtest";view.tab="回测结果";draw()')
     check('UX05-E原任务记录逐字一致',base.evaluate('JSON.stringify(p().tasks)')==comp.evaluate('JSON.stringify(p().tasks)'))
     check('UX05-E权益曲线、结果概要与运行身份DOM逐字一致',all(base.locator(s).inner_html()==comp.locator(s).inner_html() for s in ['.bt-result-context','.bt-result-hero']))

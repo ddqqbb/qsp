@@ -15,7 +15,7 @@ try:
  with sync_playwright() as pw:
   b=pw.chromium.launch(**opts)
   def make(content):
-   p=b.new_page(viewport={'width':1440,'height':900});p.set_default_timeout(4000);p.on('pageerror',lambda e:report['pageerrors'].append(str(e)));p.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
+   p=b.new_page(viewport={'width':1440,'height':900});p.goto("about:blank?scenario=default",wait_until="load");p.set_default_timeout(4000);p.on('pageerror',lambda e:report['pageerrors'].append(str(e)));p.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
    p.evaluate('''()=>{const m=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))}})}''');p.set_content(content.decode(),wait_until='load');return p
   old=make(base);q=make(raw)
   def shot(n,p=q):

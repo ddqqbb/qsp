@@ -81,7 +81,7 @@ def exercise(q):
     check('No implicit external data requests or scripts errors',not errors and not external)
     return {'status':'PASS','count':len(checks),'checks':checks,'pageerrors':errors,'external_requests':external,'mode':'Actual Chromium content-load with storage/popup stubs','limitations':['Native independent-window navigation, reload and storage transport not asserted here','Synthetic ledger samples, not actual exchange Fill or formal fee/transaction evidence']}
 with sync_playwright() as pw:
-    b=pw.chromium.launch(**launch);c=b.new_context(viewport={'width':1440,'height':900});q=c.new_page();q.on('pageerror',lambda e:errors.append(str(e)));q.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
+    b=pw.chromium.launch(**launch);c=b.new_context(viewport={'width':1440,'height':900});q=c.new_page();q.goto("about:blank?scenario=default",wait_until="load");q.on('pageerror',lambda e:errors.append(str(e)));q.on('request',lambda r:external.append(r.url) if r.url.startswith(('http:','https:')) else None)
     report=exercise(q);c.close();b.close()
 if args.report:args.report.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(report,ensure_ascii=False,indent=2))

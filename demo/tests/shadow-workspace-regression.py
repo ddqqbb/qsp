@@ -18,7 +18,7 @@ try:
  with sync_playwright() as pw:
     b=pw.chromium.launch(**opts)
     def page(content):
-      q=b.new_page(viewport={'width':1440,'height':900});q.set_default_timeout(5000)
+      q=b.new_page(viewport={'width':1440,'height':900});q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(5000)
       q.on('pageerror',lambda e:report['pageerrors'].append(str(e)));q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
       q.evaluate('''()=>{const data=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))}})}''')
       q.set_content(content,wait_until='load');return q

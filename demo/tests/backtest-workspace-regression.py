@@ -13,7 +13,7 @@ opts={'headless':True,'args':['--disable-dev-shm-usage','--no-sandbox']}
 if os.getenv('QSP_CHROMIUM') or shutil.which('chromium'):opts['executable_path']=os.getenv('QSP_CHROMIUM') or shutil.which('chromium')
 try:
  with sync_playwright() as pw:
-    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.set_default_timeout(5000)
+    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(5000)
     q.on('pageerror',lambda e:report['pageerrors'].append(str(e)))
     q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
     q.set_content(html,wait_until='load')
@@ -72,7 +72,7 @@ try:
         action('newTask').click();check('窄屏回测表单底部按钮可见',q.locator('#confirmOp').is_visible() and q.locator('#cancelOp').is_visible() and q.locator('#modal>.modalfoot').bounding_box()['y']+q.locator('#modal>.modalfoot').bounding_box()['height']<=h);q.locator('#cancelOp').click()
     check('窄屏浏览未写原模型',state()==old)
     if a.baseline:
-      base=b.new_page(viewport={'width':1440,'height':900});base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.set_content(html)
+      base=b.new_page(viewport={'width':1440,'height':900});base.goto("about:blank?scenario=default",wait_until="load");base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.goto("about:blank?scenario=default",wait_until="load");comp.set_content(html)
       # Use same original fixture for rendering; compare markup of unaffected modules, not global clock/footer metadata.
       for sym,page,tabs in [('','home',['']),('','settings',['']),('BTC','market',['']),('BTC','strategy',['策略管理','应用快照']),('BTC','trading',['当前订单','历史订单','成交与费用','关键记录']),('BTC','portfolio',['当前持仓','资金变动','运行配置','实时判断']),('BTC','shadow',['当前持仓','模拟订单','虚拟资金','实时判断','历史周期'])]:
         for t in tabs:

@@ -17,7 +17,7 @@ const documentStub = {querySelector(){return element},addEventListener(){}};
 const storageStub = {getItem(){return null},setItem(){}};
 const api = new Function('document','window','location','localStorage',script.slice(0,cut)+`
 return {fixture,transition,STR,candleSeries,curve,quoteRatio,ratioValues,available,sellReserved,capacity,slot,HISTORY_SIZE,scenarioFixture,scenarioKey,scenarioFromSearch,scenarioStateMatches,scenarioWindowName,scenarioSearch};
-`)(documentStub,{}, {search:''},storageStub);
+`)(documentStub,{}, {search:'?scenario=default'},storageStub);
 const {fixture,transition,STR,candleSeries,curve,quoteRatio,ratioValues,available,sellReserved,slot,HISTORY_SIZE}=api;
 const copy=x=>JSON.parse(JSON.stringify(x));
 const checks=[];
@@ -160,8 +160,8 @@ check('Backtest progression holds one global slot and releases on completion',()
   t=change(t,'advanceTask',{id:second});assert(slot(t));assert.deepEqual(t.account,s.account);assert.deepEqual(t.pairs.BTC.real,s.pairs.BTC.real);
 });
 // UX02-A: data-only scenario checks, in addition to the original 19 checks.
-check('Default scenario retains original identity, key and exact fixture',()=>{
-  assert.equal(api.scenarioFromSearch(''),'default');assert.equal(api.scenarioKey('default'),'qsp-ui-demo-str05b-preview-v1');
+check('New entry selects rich trading; explicit original retains key and exact fixture',()=>{
+  assert.equal(api.scenarioFromSearch(''),'rich-trading');assert.equal(api.scenarioFromSearch('?scenario=default'),'default');assert.equal(api.scenarioKey('default'),'qsp-ui-demo-str05b-preview-v1');
   assert.deepEqual(api.scenarioFixture('default'),fixture());assert(api.scenarioStateMatches('default',fixture()));
 });
 check('V4 start has deterministic, independent valid source configurations',()=>{
@@ -192,7 +192,7 @@ function bootScenario(search,initial={},fail=false){
  return {...a,data,writes};
 }
 check('Boot with saved legacy default never rewrites old state',()=>{
- const key=api.scenarioKey('default'),s=fixture();s.rev=12;s.pairs.BTC.tick=2;const raw=JSON.stringify(s),a=bootScenario('?symbol=BTC',{[key]:raw});assert.equal(a.scenarioId,'default');assert.equal(a.view.sym,'BTC');assert.deepEqual(a.state,s);assert.deepEqual(a.writes,[]);assert.equal(a.data.get(key),raw);
+ const key=api.scenarioKey('default'),s=fixture();s.rev=12;s.pairs.BTC.tick=2;const raw=JSON.stringify(s),a=bootScenario('?symbol=BTC&scenario=default',{[key]:raw});assert.equal(a.scenarioId,'default');assert.equal(a.view.sym,'BTC');assert.deepEqual(a.state,s);assert.deepEqual(a.writes,[]);assert.equal(a.data.get(key),raw);
 });
 check('Explicit scenario URL loads only its existing saved record',()=>{
  const k=api.scenarioKey('v4-start'),d=api.scenarioKey('default'),s=api.scenarioFixture('v4-start');s.rev=9;s.pairs.BTC.price=68000;const old=JSON.stringify(fixture());const a=bootScenario('?symbol=BTC&entry=portfolio&scenario=v4-start',{[k]:JSON.stringify(s),[d]:old});assert.equal(a.scenarioId,'v4-start');assert.equal(a.KEY,k);assert.equal(a.view.sym,'BTC');assert.equal(a.view.page,'portfolio');assert.deepEqual(a.state,s);assert.deepEqual(a.writes,[]);assert.equal(a.data.get(d),old);
@@ -202,6 +202,14 @@ check('Mismatched scope or invalid saved JSON stays intact during boot',()=>{
 });
 check('Unknown URL parameters do not create arbitrary storage keys',()=>{
  const a=bootScenario('?scenario=unrecognized');assert.equal(a.scenarioId,'default');assert(a.scenarioRouteWarning.includes('未知情景'));assert.deepEqual(a.writes,[]);
+});
+// M01: only preferred route changes. No migration or cross-scenario writes.
+check('M01 bare route uses compatible rich sources and leaves existing original bytes untouched',()=>{
+ const old=fixture(),oldKey=api.scenarioKey('default'),richKey=api.scenarioKey('rich-trading');old.rev=13;old.pairs.BTC.tick=2;const raw=JSON.stringify(old),a=bootScenario('',{[oldKey]:raw});assert.equal(a.scenarioId,'rich-trading');assert.equal(a.KEY,richKey);assert.deepEqual(a.state,api.scenarioFixture('rich-trading'));assert.equal(a.data.get(oldKey),raw);assert.deepEqual(a.writes,[richKey]);for(const p of Object.values(a.state.pairs))for(const z of p.strategies){assert.equal(STR.sourceCompatibility(z).state,'ok');assert.deepEqual(STR.validateV4(z.config),z.config);}
+ const s=api.scenarioFixture('rich-trading');s.rev=15;s.pairs.BTC.tick=3;const progressed=JSON.stringify(s),b=bootScenario('?symbol=BTC',{[oldKey]:raw,[richKey]:progressed});assert.deepEqual(b.state,s);assert.equal(b.view.sym,'BTC');assert.deepEqual(b.writes,[]);assert.equal(b.data.get(oldKey),raw);
+});
+check('M01 explicit route round trips all four original namespaces; legacy warnings remain',()=>{
+ const ids=['default','v4-start','rich-trading','rich-backtest'];for(const id of ids){const q=api.scenarioSearch('BTC','portfolio',id);assert.equal(new URLSearchParams(q).get('scenario'),id);assert.equal(api.scenarioFromSearch('?'+q),id);assert.equal(api.scenarioFromSearch('?'+api.scenarioSearch('','',id)),id);}assert.equal(api.scenarioSearch('BTC','portfolio','default'),'symbol=BTC&entry=portfolio&scenario=default');for(const p of Object.values(fixture().pairs))for(const z of p.strategies)assert.equal(STR.sourceCompatibility(z).state,'unknown');
 });
 // UX02-B: independent reconstruction from generated fill facts. No reuse of generator arithmetic.
 const near=(a,b,message)=>assert(Math.abs(a-b)<1e-7,message||`${a} != ${b}`);

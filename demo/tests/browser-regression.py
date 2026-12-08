@@ -189,7 +189,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(**launch)
     if args.suite in ('all','core'):
         c=b.new_context(viewport={'width':1440,'height':900})
-        q=c.new_page();q.on('pageerror',lambda e:results['pageerrors'].append(str(e)));q.on('request',lambda r:results['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
+        q=c.new_page();q.goto("about:blank?scenario=default",wait_until="load");q.on('pageerror',lambda e:results['pageerrors'].append(str(e)));q.on('request',lambda r:results['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
         q.set_content(html,wait_until='load');q.locator('.home-dashboard').wait_for(timeout=5000)
         check('H04 公共首页实际渲染',q.locator('.home-dashboard').count()==1)
         q.evaluate("switchPage('settings')");check('公共设置实际渲染',q.locator('.home-settings').count()==1)
@@ -234,19 +234,19 @@ with sync_playwright() as pw:
         c.close()
     if args.suite in ('all','ux01a'):
         c=b.new_context(viewport={'width':1440,'height':900})
-        q=c.new_page();q.set_default_timeout(5000);q.on('pageerror',lambda e:results['pageerrors'].append(str(e)));q.on('request',lambda r:results['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
+        q=c.new_page();q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(5000);q.on('pageerror',lambda e:results['pageerrors'].append(str(e)));q.on('request',lambda r:results['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
         ux01a_checks(q)
         check('UX01-A 无脚本错误及外部网络请求',not results['pageerrors'] and not results['external_requests'])
         c.close()
     if args.suite in ('all','ux01b'):
         c=b.new_context(viewport={'width':1440,'height':900})
-        q=c.new_page();q.set_default_timeout(6000);q.on('pageerror',lambda e:results['pageerrors'].append(str(e)));q.on('request',lambda r:results['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
+        q=c.new_page();q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(6000);q.on('pageerror',lambda e:results['pageerrors'].append(str(e)));q.on('request',lambda r:results['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
         ux01b_checks(q)
         check('UX01-B 无脚本错误及外部网络请求',not results['pageerrors'] and not results['external_requests'])
         c.close()
     if args.suite in ('all','ux01c'):
         c=b.new_context(viewport={'width':1440,'height':900})
-        q=c.new_page();q.set_default_timeout(6000);q.on('pageerror',lambda e:results['pageerrors'].append(str(e)));q.on('request',lambda r:results['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
+        q=c.new_page();q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(6000);q.on('pageerror',lambda e:results['pageerrors'].append(str(e)));q.on('request',lambda r:results['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
         ux01c_checks(q)
         check('UX01-C 无脚本错误及外部网络请求',not results['pageerrors'] and not results['external_requests'])
         c.close()

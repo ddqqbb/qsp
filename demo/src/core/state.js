@@ -1,5 +1,5 @@
 const $=q=>document.querySelector(q),root=$('#app'),modal=$('#modal');
-let scenarioId=scenarioFromSearch(location.search)||DEFAULT_SCENARIO,KEY=scenarioKey(scenarioId),stored=true,storageProblem='',scenarioRouteWarning=scenarioFromSearch(location.search)===null?'未知情景参数，已打开原始演示。':'',scenarioAddressSynced=true;
+let scenarioId=scenarioFromSearch(location.search)||ORIGINAL_SCENARIO,KEY=scenarioKey(scenarioId),stored=true,storageProblem='',scenarioRouteWarning=scenarioFromSearch(location.search)===null?'未知情景参数，已打开原始演示。':'',scenarioAddressSynced=true;
 const scenarioMemory=new Map();
 function scenarioRecord(id){try{const raw=localStorage.getItem(scenarioKey(id));if(raw===null)return {kind:'missing',raw:null};let value;try{value=JSON.parse(raw)}catch{return {kind:'invalid',raw};}return scenarioStateMatches(id,value)?{kind:'saved',raw,value}:{kind:'invalid',raw};}catch{return {kind:'unavailable',raw:null};}}
 function storageStatus(problem=''){storageProblem=problem;stored=!problem;}
@@ -14,6 +14,7 @@ if(scenarioRecord(scenarioId).kind==='missing'&&scenarioFromSearch(location.sear
 const fixed=new URLSearchParams(location.search).get('symbol')?.toUpperCase()||'';
 const entry=new URLSearchParams(location.search).get('entry');
 const view={sym:state.pairs[fixed]?fixed:'',page:state.pairs[fixed]?(['portfolio','shadow'].includes(entry)?entry:'market'):'home',tab:'',homeDetail:'',homeRecovery:false,zoom:1,offset:0,showMA:true,printing:false,playing:false,chartWidth:1100,chartHeight:0,editor:null,snapFilter:'',strategyQuery:'',strategyPage:0,snapPurpose:'',snapRun:'',snapName:'',snapPage:0,resultTask:'',resultChild:''};
+try{if(window.name?.startsWith('qsp_r02_'))window.name=scenarioWindowName(view.sym,scenarioId);}catch{}
 let timer=null,toastTimer=null;const p=()=>state.pairs[view.sym],purpose=()=>view.page==='shadow'?'shadow':'real',r=()=>p()?.[purpose()];
 function refreshState(){let x=read();if(x&&x.version===VERSION&&x.rev>=state.rev)state=x;return state}
 function toast(message,error=false){let node=$('#toast');node.textContent=message;node.className='visible'+(error?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.className='',4500)}

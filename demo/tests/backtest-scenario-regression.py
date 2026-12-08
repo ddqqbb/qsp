@@ -12,7 +12,7 @@ opts={'headless':True,'args':['--disable-dev-shm-usage','--no-sandbox']};exe=os.
 if exe:opts['executable_path']=exe
 try:
  with sync_playwright() as pw:
-    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.set_default_timeout(6000)
+    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(6000)
     q.on('pageerror',lambda e:r['pageerrors'].append(str(e)));q.on('request',lambda req:r['external_requests'].append(req.url) if req.url.startswith(('http:','https:')) else None)
     q.evaluate('''()=>{const data=new Map();window.__sceneProbe={data,writes:[]};Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>{data.set(k,String(v));window.__sceneProbe.writes.push(k)}}});}''')
     q.set_content(html,wait_until='load')

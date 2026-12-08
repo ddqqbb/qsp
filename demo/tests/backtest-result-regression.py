@@ -16,7 +16,7 @@ opts={'headless':True,'args':['--disable-dev-shm-usage','--no-sandbox']}
 if os.getenv('QSP_CHROMIUM') or shutil.which('chromium'):opts['executable_path']=os.getenv('QSP_CHROMIUM') or shutil.which('chromium')
 try:
  with sync_playwright() as pw:
-    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.set_default_timeout(5000)
+    b=pw.chromium.launch(**opts);q=b.new_page(viewport={'width':1440,'height':900});q.goto("about:blank?scenario=default",wait_until="load");q.set_default_timeout(5000)
     q.on('pageerror',lambda e:report['pageerrors'].append(str(e)));q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None)
     q.set_content(html,wait_until='load')
     def go(sym='BTC',tab='回测结果'):q.evaluate('([z,t])=>{view.sym=z;view.page="backtest";view.tab=t;view.resultTask="";view.resultChild="";draw()}',[sym,tab])
@@ -58,7 +58,7 @@ try:
     q.evaluate('p().tasks[0].children[0].result={equity:10000,pnl:"42",nav:NaN,drawdown:Infinity,trades:null,held:null};p().tasks[0].buyFee=null;p().tasks[0].sellFee=0;draw()');check('非数值与非有限字段不当作经济事实',q.locator('.bt-result-metrics .metric-value').inner_text()=='—' and metric('记录最大回撤')=='—' and metric('模拟买 / 卖费率')=='— / 0.00%')
     go('SOL');check('空币种不暴露BTC结果',q.locator('.empty-state').is_visible() and 'BTC-BT-001' not in q.locator('#main').inner_text())
     # Fresh clean pages; exact prior model, chart data, comparison values, untouched two tabs and shared task config modal.
-    base=b.new_page(viewport={'width':1440,'height':900});base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.set_content(html)
+    base=b.new_page(viewport={'width':1440,'height':900});base.goto("about:blank?scenario=default",wait_until="load");base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.goto("about:blank?scenario=default",wait_until="load");comp.set_content(html)
     for pg in (base,comp):pg.evaluate('view.sym="BTC";view.page="backtest";view.tab="回测结果";draw()')
     check('原UX05-D结果记录逐字不变',base.evaluate('JSON.stringify(p().tasks)')==comp.evaluate('JSON.stringify(p().tasks)'))
     check('原生成曲线点逐字不变',base.locator('.chartbox polyline').get_attribute('points')==comp.locator('.chartbox polyline').get_attribute('points'))
@@ -69,7 +69,7 @@ try:
     for pg in (base,comp):pg.evaluate('view.tab="回测任务";draw()');pg.locator('#main [data-action=btConfig]').first.click()
     check('原任务固定配置弹窗保持',base.locator('.modalbody').inner_html()==comp.locator('.modalbody').inner_html());base.close();comp.close()
     # Actual small viewport rendering using clean original state.
-    q.close();q=b.new_page(viewport={'width':1280,'height':720});q.on('pageerror',lambda e:report['pageerrors'].append(str(e)));q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None);q.set_content(html);go();old=state()
+    q.close();q=b.new_page(viewport={'width':1280,'height':720});q.goto("about:blank?scenario=default",wait_until="load");q.on('pageerror',lambda e:report['pageerrors'].append(str(e)));q.on('request',lambda r:report['external_requests'].append(r.url) if r.url.startswith(('http:','https:')) else None);q.set_content(html);go();old=state()
     for w,h in [(1280,720),(390,680)]:
         q.set_viewport_size({'width':w,'height':h});q.wait_for_timeout(300)
         check(f'{w}×{h} 结果页面无横向溢出',q.evaluate('document.documentElement.scrollWidth===document.documentElement.clientWidth&&document.querySelector("#main").scrollWidth===document.querySelector("#main").clientWidth'))
