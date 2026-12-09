@@ -16,7 +16,7 @@
 | [PF-44 公共遗留固定保留调整、解除及原来源资格](#pf-44) | 同组 prepareLegacyResolution / commitLegacyResolution；TR-25本人确认同一事务；[J10-2当前遗留原保护批量只读](#legacy-protection-read) |
 | [PF-45 旧经济明细及冻结摘要安全清理](#pf-45) | 同组 readRealCleanupBasis / lockRealCleanupEvidence / commitRealCleanup；原scope/capital锁核定向扩展 |
 
-本人入口与完整跨owner事务见[TR-18/19](../trading/LIFECYCLE.md#tr-18)，Strategy固定依据见[专项实际合同](../strategy/CONTROL.md#real-runtime-participation)。依据：[R01](../../05-PENDING.md#r01)、[R10资金](../../05-PENDING.md#r10-funds)、[独立NAV](../../05-PENDING.md#r10-nav)、[结束/遗留](../../05-PENDING.md#r10-real-end)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[资源全序](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)/[原子集合](../../03-DATABASE.md#transactions)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[固定V3资金及NAV](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[固定V3初始流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。旧V3单活动REAL、已有BTC成本认领及BNB入运行权益被R01/R10准确替代；其余原经济、真实责任、未知及安全保留不降级。
+本人入口与完整跨owner事务见[TR-18/19](../trading/LIFECYCLE.md#tr-18)，Strategy固定依据见[专项实际合同](../strategy/CONTROL.md#real-runtime-participation)。依据：[R01](../../01-INDEX.md#joint-real)、[R10资金](../../01-INDEX.md#joint-capital)、[独立NAV](../../01-INDEX.md#joint-nav)、[结束/遗留](../../01-INDEX.md#joint-real)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[资源全序](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)/[原子集合](../../03-DATABASE.md#transactions)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[固定V3资金及NAV](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[固定V3初始流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。旧V3单活动REAL、已有BTC成本认领及BNB入运行权益被R01/R10准确替代；其余原经济、真实责任、未知及安全保留不降级。
 
 <a id="pf-39"></a>
 
@@ -148,7 +148,7 @@ PortfolioRealLifecycleApi为一个候选公开组（5方法）。只读方法可
 
 ## PF-41 REAL结束中生命周期及经济责任保持
 
-> J09-2 DOCS_ONLY，父基线 [181999e0](https://github.com/ddqqbb/qsp/commit/181999e0343bb0fd593bcc8d09c5adfaf687fab5)。Human已认可J09-1 PF-39/40、TR-18/19全部74验收设计、自检及同步、J09-1-N01～03；认可J09-2前置PASS_WITH_NOTES、J09-2-PRE-N01～06、PF-41/TR-20/21及四文件授权。以下定向扩展原生命周期主定义；此前CREATE/START限定语义、正文及验收完整保持。依据[R01](../../05-PENDING.md#r01)、[E02](../../05-PENDING.md#e02)、[E04](../../05-PENDING.md#e04)、[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[原子集合](../../03-DATABASE.md#transactions)及[原TR-12](../trading/EXECUTION.md#tr-12)。本批不编制最终结束提交、冻结摘要、资产交接或活动资格释放；J09-3另获授权。全部NOT_EXECUTED。
+> J09-2 DOCS_ONLY，父基线 [181999e0](https://github.com/ddqqbb/qsp/commit/181999e0343bb0fd593bcc8d09c5adfaf687fab5)。Human已认可J09-1 PF-39/40、TR-18/19全部74验收设计、自检及同步、J09-1-N01～03；认可J09-2前置PASS_WITH_NOTES、J09-2-PRE-N01～06、PF-41/TR-20/21及四文件授权。以下定向扩展原生命周期主定义；此前CREATE/START限定语义、正文及验收完整保持。依据[R01](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#r01)、[E02](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e02)、[E04](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e04)、[E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[原子集合](../../03-DATABASE.md#transactions)及[原TR-12](../trading/EXECUTION.md#tr-12)。本批不编制最终结束提交、冻结摘要、资产交接或活动资格释放；J09-3另获授权。全部NOT_EXECUTED。
 
 ### 1. 权威、实际状态与数据增量
 
@@ -247,7 +247,7 @@ T在[TR-21最终影响预览](../trading/LIFECYCLE.md#tr-21)的同一实际短�
 
 ## PF-42 交还前经济及不可变结束摘要
 
-> J09-3 DOCS_ONLY，父基线 [ad84f47a](https://github.com/ddqqbb/qsp/commit/ad84f47ac1b4db69376925e97909b593d4cf94e5)。Human认可J09-2完整编制、自检/实际同步及J09-2-N01～03，认可J09-3定点前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43、TR-22/23及五文件白名单。原PF-39～41及56验收、CREATE/START及END_ENTRY/END_CLOSURE_CHECK全部原文保持；本节与[PF-43](#pf-43)、[TR-22](../trading/LIFECYCLE.md#tr-22)、[TR-23](../trading/LEGACY.md#tr-23)、[Strategy最终参与](../strategy/CONTROL.md#real-final-runtime)构成唯一最终结束合同。依据[R01](../../05-PENDING.md#r01)、[E02](../../05-PENDING.md#e02)/[E04](../../05-PENDING.md#e04)/[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[DATABASE](../../03-DATABASE.md#transactions)、[原经济](ECONOMICS.md#pf-01)及[独立NAV](RISK.md#pf-17)。不提前编制J09-4解除待办、J09-5清理或正式迁移；全部NOT_EXECUTED。
+> J09-3 DOCS_ONLY，父基线 [ad84f47a](https://github.com/ddqqbb/qsp/commit/ad84f47ac1b4db69376925e97909b593d4cf94e5)。Human认可J09-2完整编制、自检/实际同步及J09-2-N01～03，认可J09-3定点前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43、TR-22/23及五文件白名单。原PF-39～41及56验收、CREATE/START及END_ENTRY/END_CLOSURE_CHECK全部原文保持；本节与[PF-43](#pf-43)、[TR-22](../trading/LIFECYCLE.md#tr-22)、[TR-23](../trading/LEGACY.md#tr-23)、[Strategy最终参与](../strategy/CONTROL.md#real-final-runtime)构成唯一最终结束合同。依据[R01](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#r01)、[E02](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e02)/[E04](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e04)/[E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[DATABASE](../../03-DATABASE.md#transactions)、[原经济](ECONOMICS.md#pf-01)及[独立NAV](RISK.md#pf-17)。不提前编制J09-4解除待办、J09-5清理或正式迁移；全部NOT_EXECUTED。
 
 <a id="real-final-end-api"></a>
 
@@ -428,7 +428,7 @@ P/S/T最后外层可靠COMMIT且必要保护发布有证前，禁止新活动资
 
 ## PF-44 公共遗留固定保留调整、解除及原来源资格
 
-> J09-4 DOCS_ONLY，父基线 [8573548b](https://github.com/ddqqbb/qsp/commit/8573548b9b8d0397833e2c379882ad57be3106ee)。Human认可J09-3完整成果及N01～03、J09-4前置PASS_WITH_NOTES/PRE-N01～06、A-01方案A及三文件授权。依据[E03/E05](../../05-PENDING.md#e05)、[PF-43](#pf-43)、[PF-06](CAPITAL.md#pf-06)/[PF-10](CAPITAL.md#pf-10)、[PF-01～04](ECONOMICS.md#pf-01)/[PF-20](ECONOMICS.md#pf-20)、[TR-12](../trading/EXECUTION.md#tr-12)、[TR-24/25](../trading/LEGACY.md#tr-24)。原全部初始、START、ENDING及最终交接保持；仅E05本人明确处理的P实际参与，不建立第二经济账/占用或通用资金释放服务。全部NOT_EXECUTED。
+> J09-4 DOCS_ONLY，父基线 [8573548b](https://github.com/ddqqbb/qsp/commit/8573548b9b8d0397833e2c379882ad57be3106ee)。Human认可J09-3完整成果及N01～03、J09-4前置PASS_WITH_NOTES/PRE-N01～06、A-01方案A及三文件授权。依据[E03/E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e05)、[PF-43](#pf-43)、[PF-06](CAPITAL.md#pf-06)/[PF-10](CAPITAL.md#pf-10)、[PF-01～04](ECONOMICS.md#pf-01)/[PF-20](ECONOMICS.md#pf-20)、[TR-12](../trading/EXECUTION.md#tr-12)、[TR-24/25](../trading/LEGACY.md#tr-24)。原全部初始、START、ENDING及最终交接保持；仅E05本人明确处理的P实际参与，不建立第二经济账/占用或通用资金释放服务。全部NOT_EXECUTED。
 
 <a id="legacy-resolution-api"></a>
 
@@ -522,7 +522,7 @@ DTO为P自有不可变值/准确原引用，T不传应释放金额或P目标余�
 
 ## PF-45 旧经济明细及冻结摘要安全清理
 
-> J09-5 DOCS_ONLY，父基线 [46259424](https://github.com/ddqqbb/qsp/commit/46259424145700bb5bbab902073f0c6bcc083ea9)。Human认可J09-4完整成果/N01～03、J09-5前置PASS_WITH_NOTES/PRE-N01～08及五文件授权。依据[R01](../../05-PENDING.md#r01)、[R07](../../05-PENDING.md#r07)、[E04/E05](../../05-PENDING.md#r10-real-end)、[SYSTEM](../../02-SYSTEM.md#retention)/[DATABASE](../../03-DATABASE.md#transactions)、[PF-42～44](#pf-42)及[TR-26/27](../trading/LIFECYCLE.md#tr-26)。P周期/公共资产及经济唯一权威，T组织本人操作，S/A仅其自有数据。全部NOT_EXECUTED；不提前关闭E05-N04。
+> J09-5 DOCS_ONLY，父基线 [46259424](https://github.com/ddqqbb/qsp/commit/46259424145700bb5bbab902073f0c6bcc083ea9)。Human认可J09-4完整成果/N01～03、J09-5前置PASS_WITH_NOTES/PRE-N01～08及五文件授权。依据[R01](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#r01)、[R07](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#r07)、[E04/E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#r10-real-end)、[SYSTEM](../../02-SYSTEM.md#retention)/[DATABASE](../../03-DATABASE.md#transactions)、[PF-42～44](#pf-42)及[TR-26/27](../trading/LIFECYCLE.md#tr-26)。P周期/公共资产及经济唯一权威，T组织本人操作，S/A仅其自有数据。全部NOT_EXECUTED；不提前关闭E05-N04。
 
 <a id="real-cleanup-p-api"></a>
 

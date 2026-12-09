@@ -16,7 +16,7 @@
 | [PF-10 一份预占及两层资金资格](#pf-10) | 内部 prepareResourceBasis / evaluateResourceEligibility / applyReservationTarget |
 | [PF-38 原接纳事务参与](#pf-38) | PortfolioOrderAcceptanceApi.reserveForAcceptance（原T-ACCEPT同事务参与） |
 
-PF-05～08为候选只读HTTP，PF-09为本人资金预览/确认，PF-10为内部资格及原预占合同。J10核查询组合；原J02-1/2未增加公开Java接口组，J06-1新增PF-38一组一方法，仅参加原T-ACCEPT。本批实际资产与资格逻辑复用[PF-01～04](ECONOMICS.md#pf-01)，不建立第二经济应用机制。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[R10 B/C/D](../../05-PENDING.md#r10-funds)、[E02/E05](../../05-PENDING.md#r10-real-end)、[Market PRICE](../market/PRICE.md#mk-20)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[原经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)。R10替换原单币种/BNB进入运行NAV规则。
+PF-05～08为候选只读HTTP，PF-09为本人资金预览/确认，PF-10为内部资格及原预占合同。J10核查询组合；原J02-1/2未增加公开Java接口组，J06-1新增PF-38一组一方法，仅参加原T-ACCEPT。本批实际资产与资格逻辑复用[PF-01～04](ECONOMICS.md#pf-01)，不建立第二经济应用机制。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#portfolio-data)、[R10 B/C/D](../../01-INDEX.md#joint-capital)、[E02/E05](../../01-INDEX.md#joint-real)、[Market PRICE](../market/PRICE.md#mk-20)、[固定V3 Portfolio](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/PORTFOLIO.md)、[原经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)。R10替换原单币种/BNB进入运行NAV规则。
 
 ## 共同输入及查询约束
 

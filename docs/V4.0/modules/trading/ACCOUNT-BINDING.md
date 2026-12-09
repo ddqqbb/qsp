@@ -17,7 +17,7 @@
 
 ## 共同安全命令及原A/T/P接缝
 
-依据[SYSTEM](../../02-SYSTEM.md#security)/[HTTP](../../02-SYSTEM.md#http-contract)/[全序](../../02-SYSTEM.md#coordination)/[未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、[AC-08](../account/SECURITY.md#ac-08)/[AC-09](../account/SECURITY.md#ac-09)/[AC-07](../account/RECONCILIATION.md#ac-07)、[TR原N3编排](EXECUTION.md#n3-local-orchestration)、[TR-08](EXECUTION.md#n1-types)、[TR-12](EXECUTION.md#closure-evidence)、[PF-39/41](../portfolio/LIFECYCLE.md#pf-39)、[PF-43/44](../portfolio/LIFECYCLE.md#pf-43)、[PF公共经济截面](../portfolio/CAPITAL.md#n3-public-basis)及[本批必要用途](../portfolio/CAPITAL.md#binding-public-cut)、[R01/R10 E02/E05](../../05-PENDING.md#e02)。原固定V3批准d6932fe28e0678db858b5ad14aea20b545ca5d7e及已确认替代范围保持。
+依据[SYSTEM](../../02-SYSTEM.md#security)/[HTTP](../../02-SYSTEM.md#http-contract)/[全序](../../02-SYSTEM.md#coordination)/[未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、[AC-08](../account/SECURITY.md#ac-08)/[AC-09](../account/SECURITY.md#ac-09)/[AC-07](../account/RECONCILIATION.md#ac-07)、[TR原N3编排](EXECUTION.md#n3-local-orchestration)、[TR-08](EXECUTION.md#n1-types)、[TR-12](EXECUTION.md#closure-evidence)、[PF-39/41](../portfolio/LIFECYCLE.md#pf-39)、[PF-43/44](../portfolio/LIFECYCLE.md#pf-43)、[PF公共经济截面](../portfolio/CAPITAL.md#n3-public-basis)及[本批必要用途](../portfolio/CAPITAL.md#binding-public-cut)、[R01/R10 E02/E05](../../01-INDEX.md#joint-real)。原固定V3批准d6932fe28e0678db858b5ad14aea20b545ca5d7e及已确认替代范围保持。
 
 ### 1. 实际原目标、预览及确认
 

@@ -23,7 +23,7 @@
 
 J06-1～3无新增HTTP/SSE或Trading公开Java组；J06-4 TR-10～11已完成四个候选本人预览/确认HTTP（原已确认操作的实际入口），J06-5 TR-12及J06整体收口已认可；J07-1 TR-13不新增HTTP/SSE或公开Java组，后续TR-14～17共同模拟按J07独立授权编制，不预造空接口/功能。原[FACTS TR-01～04](FACTS.md#tr-01)唯一事实、费用、归并与待交主定义，不改写。原[PortfolioDecisionInput PF-33～37](../portfolio/DECISION-INPUT.md#functions)一组五方法保持；J06-1已完成Portfolio原资金写入参与一组一方法，不是第六个经济输入方法；J06-2～5及J07-1不增公开Java方法。
 
-依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[原N1固定V3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[R03](../../05-PENDING.md#r03)、[R05](../../05-PENDING.md#r05)、[R09](../../05-PENDING.md#r09)、[R10](../../05-PENDING.md#r10)、[J04](../strategy/TAKE-PROFIT.md#st-41)。V3单活动REAL改为R10每symbol独立活动周期，全程序真实出口和共同门仍唯一；STOP/ONLY_NEW专属撤单已取消，原安全撤核、本人单撤及R05接管独立。原N1四层防线保持，实际Claim/Permit/发送H由TR-08/09主定义；文档不制造真实发送资格。
+依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[原N1固定V3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[R03](../../01-INDEX.md#joint-control)、[R05](../../01-INDEX.md#joint-stop-loss)、[R09](../../01-INDEX.md#joint-profit)、[R10](../../01-INDEX.md#joint-contract-navigation)、[J04](../strategy/TAKE-PROFIT.md#st-41)。V3单活动REAL改为R10每symbol独立活动周期，全程序真实出口和共同门仍唯一；STOP/ONLY_NEW专属撤单已取消，原安全撤核、本人单撤及R05接管独立。原N1四层防线保持，实际Claim/Permit/发送H由TR-08/09主定义；文档不制造真实发送资格。
 
 <p>&nbsp;</p>
 
@@ -344,7 +344,7 @@ PF-32仅可靠经济更正确切影响原授权时通过PF-33显式原责任投�
 
 ## N1共同安全边界（TR-08/09）
 
-唯一主定义承接[固定批准V3 Trading §3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#transactions)、[R03](../../05-PENDING.md#r03)、[R10](../../05-PENDING.md#r10)及[N1原责任](../../04-DEVELOPMENT.md#decision-verification)。同机、单体、固定实际数据身份，全程序唯一真实私有写出口；R10多symbol独立活动REAL周期不拆OS锁/共同门/适配出口。保证范围为每个准确原request或cancelOperation**至多一次QSP外发尝试**及本地相关控制和实际H的可证先后；不保证交易所exactly-once、受理、成交、远端行情/权限同步或控制后旧单不再成交。不为无法证明的传输失败重新取得一次资格。
+唯一主定义承接[固定批准V3 Trading §3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#transactions)、[R03](../../01-INDEX.md#joint-control)、[R10](../../01-INDEX.md#joint-contract-navigation)及[N1原责任](../../04-DEVELOPMENT.md#decision-verification)。同机、单体、固定实际数据身份，全程序唯一真实私有写出口；R10多symbol独立活动REAL周期不拆OS锁/共同门/适配出口。保证范围为每个准确原request或cancelOperation**至多一次QSP外发尝试**及本地相关控制和实际H的可证先后；不保证交易所exactly-once、受理、成交、远端行情/权限同步或控制后旧单不再成交。不为无法证明的传输失败重新取得一次资格。
 
 四层均必须成立：终生OS排他；统一公平短门；每原键持久唯一Claim；仅明确知道该次Claim COMMIT成功的同一原调用持有不可重建、不可序列化的OneShotPermit。任何一层或底层能力未证均不开放真实写。拒绝新写不等于终止既成事实、经济及合法独立核查；共享保护无法缩小范围时保守限制，已证无关局部继续。REAL仅活动、实际有证授权的运行/对象，E05旧周期只公共事实核对、无新增发撤。模拟全路径不取真实OS锁/门/Claim/Permit/凭据/私有接口；共享纯业务准备及原事实语义，J07/P04具体模型。
 
@@ -549,7 +549,7 @@ COMMIT/实际交接未知按[SYSTEM](../../02-SYSTEM.md#operation-recovery)原�
 
 ## 人工操作及准确单张取消共用合同（TR-10/11）
 
-承接[固定V3 Trading §2.2/2.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[固定V3 Shadow §3.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md)、[R03/R05](../../05-PENDING.md#r03)、[PF-32](../portfolio/ECONOMICS.md#pf-32)、[原控制](../strategy/CONTROL.md#order-boundary)及[E05](../../05-PENDING.md#e05)。原TR-A01=B（无批撤）、TR-A04=A（自动恢复与人工许可分离）、TR-A05=B（仅提醒参考缺证的本人本次专门风险确认）保持；旧STOP/ONLY_NEW专属撤单已按R03取消，不复活。人工、自动、外部真实事实按原权威独立；不为外部/遗留订单新增QSP交易授权，不在旧REAL周期发撤。本人在Binance处理E05遗留单。本人准确单撤仅限原允许管理/操作的真实对象，不因看到任意账户订单、同symbol或外部clientId取得新权限；外部/人工订单绝不由自动安全撤核或R05接管擅自取消。
+承接[固定V3 Trading §2.2/2.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[固定V3 Shadow §3.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md)、[R03/R05](../../01-INDEX.md#joint-control)、[PF-32](../portfolio/ECONOMICS.md#pf-32)、[原控制](../strategy/CONTROL.md#order-boundary)及[E05](../../01-INDEX.md#joint-legacy)。原TR-A01=B（无批撤）、TR-A04=A（自动恢复与人工许可分离）、TR-A05=B（仅提醒参考缺证的本人本次专门风险确认）保持；旧STOP/ONLY_NEW专属撤单已按R03取消，不复活。人工、自动、外部真实事实按原权威独立；不为外部/遗留订单新增QSP交易授权，不在旧REAL周期发撤。本人在Binance处理E05遗留单。本人准确单撤仅限原允许管理/操作的真实对象，不因看到任意账户订单、同symbol或外部clientId取得新权限；外部/人工订单绝不由自动安全撤核或R05接管擅自取消。
 
 ### 共同HTTP、身份与确认
 
@@ -854,10 +854,10 @@ PF-13独立核整个原logicalBuy实际买入/全部退出、所有真实share/�
 
 - 原撤中/迟到Fill、费用及实质更正经同一根真实消费，不以本地原取消成功回滚已实现收益、补偿卖出或自动替代挂单。原PF-32真实整单/独立数量保护仍核实际原授权；旧P/H或普通估值超L非撤核依据。已越H原责任保留，未越H必要事实变化按原授权/当前性限制；原取消结果不能授新卖出。
 - 原卖出T-ACCEPT可靠占用使旧H依据即时受限，原实际订单/费用/经济/占用或未知相关责任未清期间继续冻结。Portfolio提供实际可靠经济变化、原责任关闭及准确影响/回执；Strategy用原PF-33/34及PF-37与自身原状态/绑定/旧epoch在合法ST-49/ST-13路径按[J04](../strategy/TAKE-PROFIT.md#st-41)完成一次必要阶段效果。实质basis变化且相关责任可靠核清、余basis可信，当前适用TRAILING才新未激活阶段无H；全退出结束，零成交且basis/授权未变保持原阶段，缺证保旧证据/限制。新阶段建立轮不播种H，后续合法正式观察才可激活；独立人工锁/暂停/恢复/风险不解除。经济应用不等阶段已变，不由Trading/P直接写Strategy状态，也不等待Strategy写入才让实际旧资格失效。
-- H01固定S历史依据保持，普通行情/已覆盖收费估值超L不重价或单独否决。H02真实失效边界独立于取消回执：R05同share接管及条件性替换须原合法有效触发，真实撤中partial/basis实变、控制/锁/重启等按原ST-42～45判；原单可靠闭包后才由后续合法正式轮重新判断，零成交且原basis/授权/触发适用可保原S/trigger，不自动重挂或复活过期Candidate。本人接管需新余量预览确认。J07完整接管及共同模拟不提前展开。
-- [E05](../../05-PENDING.md#e05)已结束REAL的原请求/订单/未核费用等必要责任依法在J09原结束事务交接公共范围；可靠未交接且迟到封闭者按原未用解除，不虚构遗留订单。真实尚未清者保原clientOrderId及后续可靠orderId同一记录、原预占/必要已应用分量及影响；不是新订单、第二预占或新逻辑买入。结束/冻结摘要、原责任交接及活动资格释放同原事务的具体定义留J09，不以本地关闭某单代表结束周期；已有原遗留表只沿原设计，TR-12不新建数据表。
-- 已结束旧周期只处理实际尚未反映的公共原根/资产/费用及实际新影响，保旧根防重、不加入新同symbol运行容量、不回写冻结收益/NAV/H。E05固定保留额度按原已认可人工按需核对调整/解除（不是实际余额或远端冻结）；不为每遗留单持续定时核查/自动发撤，公共常规账户核对及实际执行资格仍核共享影响。本人在Binance处理，后续E05核对并确认、必要E03协助和安全删除留J08/09/10，不能用原活动关闭自动解除遗留额度；无关旧成本/历史BNB等值不强求重算，实际公共责任、原已应用量及真实影响充分才可靠解除。冻结摘要删除不级联原待办/安全依据。
-- SHADOW/BT只核自身原模拟事实/可靠观察、固定历史/合法处理钟及虚拟资源；原可靠建单/取消/全成零成、正常终止或异常四条件与可信检查点仍J07/P04，未证不补模拟成交/清场。不走真实Account、OS门、Claim/Permit/H或E05公共交接。
+- H01固定S历史依据保持，普通行情/已覆盖收费估值超L不重价或单独否决。H02真实失效边界独立于取消回执：R05同share接管及条件性替换须原合法有效触发，真实撤中partial/basis实变、控制/锁/重启等按原ST-42～45判；原单可靠闭包后才由后续合法正式轮重新判断，零成交且原basis/授权/触发适用可保原S/trigger，不自动重挂或复活过期Candidate。本人接管需新余量预览确认。实际完整接管见[TR-13](#tr-13)，共同模拟见[TR-14～17](SIMULATION.md#tr-14)。
+- [E05](../../01-INDEX.md#joint-legacy)已结束REAL的原请求/订单/未核费用等必要责任依法在J09原结束事务交接公共范围；可靠未交接且迟到封闭者按原未用解除，不虚构遗留订单。真实尚未清者保原clientOrderId及后续可靠orderId同一记录、原预占/必要已应用分量及影响；不是新订单、第二预占或新逻辑买入。结束/冻结摘要、原责任交接及活动资格释放同原事务的具体定义见[PF-42/43](../portfolio/LIFECYCLE.md#pf-42)、[TR-22](LIFECYCLE.md#tr-22)与[TR-23](LEGACY.md#tr-23)，不以本地关闭某单代表结束周期；已有原遗留表只沿原设计，TR-12不新建数据表。
+- 已结束旧周期只处理实际尚未反映的公共原根/资产/费用及实际新影响，保旧根防重、不加入新同symbol运行容量、不回写冻结收益/NAV/H。E05固定保留额度按原已认可人工按需核对调整/解除（不是实际余额或远端冻结）；不为每遗留单持续定时核查/自动发撤，公共常规账户核对及实际执行资格仍核共享影响。本人在Binance处理，后续E05核对及独立调整/完成确认见[TR-24/25](LEGACY.md#tr-24)、[PF-44](../portfolio/LIFECYCLE.md#pf-44)，必要E03协助见[AC-19](../account/RECONCILIATION.md#ac-19)、[TR-35](#tr-35)、[PF-50](../portfolio/ECONOMICS.md#pf-50)，安全清理见[TR-26/27](LIFECYCLE.md#tr-26)，不能用原活动关闭自动解除遗留额度；无关旧成本/历史BNB等值不强求重算，实际公共责任、原已应用量及真实影响充分才可靠解除。冻结摘要删除不级联原待办/安全依据。
+- SHADOW/BT只核自身原模拟事实/可靠观察、固定历史/合法处理钟及虚拟资源；原可靠建单/取消/全成零成、正常终止或异常四条件与可信检查点见[TR-14～17](SIMULATION.md#tr-14)、[BT-18～21](../backtest/EXECUTION.md#bt-18)、[SH-11～13](../shadow/EXECUTION.md#sh-11)，未证不补模拟成交/清场。不走真实Account、OS门、Claim/Permit/H或E05公共交接。
 
 <a id="original-unknown-recovery"></a>
 
@@ -959,7 +959,7 @@ J06-1～5共9功能（TR-05～12八项及PF-38一项）、210项候选验收（3
 
 **P04正式用途补充：** 模拟止损接管复用原真实同一份额/旧责任和原门；实际历史/实时资格及真实时钟核查，不重用已失效候选/触发；接管核清后仅新合法正式轮再判，删除不执行接管。
 
-**prepareTakeover / executeOriginalTakeover / recheckRegisteredTakeover**（Trading内部职责，沿原可靠STOP_LOSS Candidate及原请求/取消/事实入口；不是新交易类型、独立取消Candidate、后台接管任务或公开接口）。主定义承接[ST-42～45](../strategy/STOP-LOSS.md#st-42)、[ST-45条件性替换](../strategy/STOP-LOSS.md#takeover-feasibility)、[H02](../strategy/STOP-LOSS.md#st-44)、[ST-50原策略复核](../strategy/EVALUATION.md#candidate-execution-boundary)、[R05](../../05-PENDING.md#r05)、[J04已确认方案B](../strategy/TAKE-PROFIT.md#st-41)、[PF-31](../portfolio/ECONOMICS.md#pf-31)、[PF-32已确认方案A](../portfolio/ECONOMICS.md#pf-32)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[PF-33～37](../portfolio/DECISION-INPUT.md#functions)、[TR-05～12](#functions)。只接管准确同一share的原QSP FIXED/TRAILING自动止盈责任；真实、模拟同原业务语义而各自原执行边界。先核替换可行，再依法封闭未交接原请求或取消准确有效原单，可靠核清原责任，后续新合法正式轮才可判断新止损。无第二占用、第二取消出口、自动换单或同一跨网络ACID事务。
+**prepareTakeover / executeOriginalTakeover / recheckRegisteredTakeover**（Trading内部职责，沿原可靠STOP_LOSS Candidate及原请求/取消/事实入口；不是新交易类型、独立取消Candidate、后台接管任务或公开接口）。主定义承接[ST-42～45](../strategy/STOP-LOSS.md#st-42)、[ST-45条件性替换](../strategy/STOP-LOSS.md#takeover-feasibility)、[H02](../strategy/STOP-LOSS.md#st-44)、[ST-50原策略复核](../strategy/EVALUATION.md#candidate-execution-boundary)、[R05](../../01-INDEX.md#joint-stop-loss)、[J04已确认方案B](../strategy/TAKE-PROFIT.md#st-41)、[PF-31](../portfolio/ECONOMICS.md#pf-31)、[PF-32已确认方案A](../portfolio/ECONOMICS.md#pf-32)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[PF-33～37](../portfolio/DECISION-INPUT.md#functions)、[TR-05～12](#functions)。只接管准确同一share的原QSP FIXED/TRAILING自动止盈责任；真实、模拟同原业务语义而各自原执行边界。先核替换可行，再依法封闭未交接原请求或取消准确有效原单，可靠核清原责任，后续新合法正式轮才可判断新止损。无第二占用、第二取消出口、自动换单或同一跨网络ACID事务。
 
 <a id="takeover-contract"></a>
 
@@ -986,7 +986,7 @@ TakeoverBasis是原可靠Candidate的一部分，不再持久化一份可变副�
 | PF-34/35/36 | PF-34仅真实应用/改绑时适用，本路径不强制额外读；PF-36原STOP_PLAN最低价证明用于Strategy原合法建计划，不在接管重新solve；PF-35可按实际需要对固定S提供同basis、完整收费及诊断精确值，不将当前P(S)≥−L设为H01新门槛。真实原固定S及历史证明、当前必要保护分开。 |
 | PF-37 | verifyCurrent原实际经济/资源依赖、原相关作用范围及真实限制当前性，须与Strategy、Trading、Account/Market适用真实保护合取；CURRENT不表示ReplacementCheck通过、不表示真实资源已释放或发撤许可。已证原同责任假设不能遮蔽真实新费用/Fill/归属或其它影响。 |
 | PF-38 | **接管建议、封闭旧请求、取消登记及取消H均不调用** reserveForAcceptance。只有原责任可靠结束后新合法正式轮独立新STOP_LOSS正常T-ACCEPT（或确无旧未清责任的普通止损）才经TR-05/PF-38创建真实唯一新预占。 |
-| Account/Market、Trading事实及关闭 | AC-01 readImpact/已存观察，Market原价格/规则用途及MK-22实际有效头；Trading自身原事实/目标/取消/权限/依赖。原有界核查按TR-12，J08尚未编制新外部获取公开工作，不绕Account或调用真实私有接口补缺。PF-02/03、TR-03/04/12原责任交付与解除、readEconomicReceipt准确回执仍为真实闭包。 |
+| Account/Market、Trading事实及关闭 | AC-01 readImpact/已存观察，Market原价格/规则用途及MK-22实际有效头；Trading自身原事实/目标/取消/权限/依赖。原有界核查按TR-12，实际新来源获取及有界公开工作按[AC-04/05](../account/SOURCE.md#ac-04)、[AC-06/07](../account/RECONCILIATION.md#ac-06)；不绕Account或调用真实私有接口补缺。PF-02/03、TR-03/04/12原责任交付与解除、readEconomicReceipt准确回执仍为真实闭包。 |
 
 实际条件性计算所需的完整分量/有证同原责任关联必须由PF-33现有ResourceBasis/ResponsibilityEvidence的真实范围及原证据提供，不以余额或聚合总量反推同一责任。建议Portfolio按既有responsibilityDemand显式提供PF-10原计算使用的不可变实际占用分量、可证重叠及本原责任可解除范围（原逻辑字段细化，不另增方法/表）；可以复用同一原只读值类型及PF-10唯一集合算术，在门外对限定假设派生ReplacementCheck，Strategy/Trading不重写经济账、预占状态或另创完整资格算法。原公共层与运行层/来源完整性、实际归属及实际负担的判断仍归Portfolio。实际源投影若只返回聚合数、无法区分目标与他笔或不能证明交集/完整性，返回UNKNOWN保原责任并报告具体公开接缝，不以第六个经济输入方法、反向依赖或临时修改预占绕过；实际Java组织及来源/锁证据留实施。本次不宣称现有实现已具备完整明细或真实来源能力。
 
@@ -1123,6 +1123,9 @@ J06-1已完成TR-05及[PF-38](../portfolio/CAPITAL.md#pf-38)，2功能38项验�
 | J07-1-N02 | TR-11/12原登记/未交接封闭、同目标排他/真实N1、原取消及经济回执/占用闭包、H02真实竞态、未知/撤中事实与后续新合法轮的原子性/时间/并发仍J08/09/P04及工程验证；无第二出口/条件预占。 |
 | J07-1-N03 | J04原实变/零成/冻结及阶段原子性、模拟合法本地取消/观察顺序及共同模型仍J07-2～4/P04，E05/J08实际来源获取接缝、J09/10留存/查询、正式迁移与全部原待验保持；targetCapacity=0开放。 |
 
+J06-5-N02为原批次注意事项，J08实际公开来源工作及核清合同已由[AC-04/05](../account/SOURCE.md#ac-04)、[AC-06/07](../account/RECONCILIATION.md#ac-06)正式承接并纳入P03设计验收，真实端点、覆盖、权限、预算、事务及N1/N2/N3/B/SEC技术待验全部保持。
+
+
 J06-PRE-N01～08、J06-1～5及J06整体和各批N01～03均已获Human认可，J07前置PASS_WITH_NOTES、J07-PRE-N01～08及四批路线已获Human认可；全部技术待验保留。J07-1静态自检PASS_WITH_NOTES、J07-1-N01～03待Human认可，非独立审核。未执行Java/PG/真实账户/订单/故障/性能/模拟测试。全部R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景、J01～J05、UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05及原技术待验保持。无新增A/B事项、R11或表；不自动启动J07-2、Codex、正式迁移、P04、代码或真实账户操作。
 
 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [返回功能目录](#functions)
@@ -1173,7 +1176,7 @@ T-ACCEPT/H及实际原取消仍按原TR-05～11各自原前提，从AC-03 readEx
 
 ## TR-35 订单、Fill及费用的E03受控归属与原归并结果
 
-> J10-4 DOCS_ONLY。继承[TR-01～04](FACTS.md#tr-01)、[原N3及订单归属实际编排](#n3-local-orchestration)、[TR-12](#tr-12)、[AC-07原归属](../account/RECONCILIATION.md#attribution-resolution)、[AC-19共同归属HTTP](../account/RECONCILIATION.md#ac-19)、[AC-17/18](../account/SOURCE.md#ac-17)、[PF-02/03/25](../portfolio/ECONOMICS.md#pf-02)、[E03/E05](../../05-PENDING.md#e03)。本节只追加本人受控入口及公共原事实效果读取；原TR-05～13全部正文224验收及原公开接口保持。0新增公开Java方法/组、数据表、服务、SSE或真实写出口。所有工程NOT_EXECUTED。
+> J10-4 DOCS_ONLY。继承[TR-01～04](FACTS.md#tr-01)、[原N3及订单归属实际编排](#n3-local-orchestration)、[TR-12](#tr-12)、[AC-07原归属](../account/RECONCILIATION.md#attribution-resolution)、[AC-19共同归属HTTP](../account/RECONCILIATION.md#ac-19)、[AC-17/18](../account/SOURCE.md#ac-17)、[PF-02/03/25](../portfolio/ECONOMICS.md#pf-02)、[E03/E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e03)。本节只追加本人受控入口及公共原事实效果读取；原TR-05～13全部正文224验收及原公开接口保持。0新增公开Java方法/组、数据表、服务、SSE或真实写出口。所有工程NOT_EXECUTED。
 
 ### 1. 实际HTTP及原目标
 
@@ -1257,7 +1260,7 @@ T-ACCEPT/H及实际原取消仍按原TR-05～11各自原前提，从AC-03 readEx
 
 > J10-5 DOCS_ONLY。Human已认可前置PASS_WITH_NOTES及J10-5-PRE-N01～08，独立确认J10-5-B01方案A（保守证据闭包），并授权本批六文件范围完整编制。只落实原[AC-11灾后保护](../account/RECONCILIATION.md#disaster-recovery)的真实独立本人解除及唯一出口保护，不改变[TR-08/09](#tr-08)、[TR-12](#tr-12)、[TR-35](#tr-35)及原EXECUTION完整正文248项验收。0新增Trading公开Java方法/组、表、服务、SSE、真实交易出口或第八模块。所有工程NOT_EXECUTED，非真实账户验证、启用、迁移或独立审核。
 
-依据[SYSTEM恢复](../../02-SYSTEM.md#recovery)/[备份留存](../../02-SYSTEM.md#retention)/[共同全序](../../02-SYSTEM.md#coordination)/[原结果未知](../../02-SYSTEM.md#operation-recovery)/[HTTP](../../02-SYSTEM.md#http-contract)、[原DATABASE](../../03-DATABASE.md#trading-data)、[原N1 OS排他](#os-egress-lock)/[真实H](#n1-claim-h)、[AC-20](../account/RECONCILIATION.md#ac-20)、[P灾后公共截面](../portfolio/CAPITAL.md#disaster-public-cut)/[早序资格](../portfolio/LIFECYCLE.md#disaster-cycle-check)、[S旧执行封闭](../strategy/CONTROL.md#real-recovery-closure)、[原ST-21/22](../strategy/CONTROL.md#recovery-boundary)、[AC-10混用](../account/RECONCILIATION.md#mixing-release)、[PF-19风险](../portfolio/RISK.md#pf-19)、[R10 E05](../../05-PENDING.md#e05)。固定V3批准d6932fe28e0678db858b5ad14aea20b545ca5d7e及已确认替代范围保持。不新增R11，不以本功能替代工程安全证据。
+依据[SYSTEM恢复](../../02-SYSTEM.md#recovery)/[备份留存](../../02-SYSTEM.md#retention)/[共同全序](../../02-SYSTEM.md#coordination)/[原结果未知](../../02-SYSTEM.md#operation-recovery)/[HTTP](../../02-SYSTEM.md#http-contract)、[原DATABASE](../../03-DATABASE.md#trading-data)、[原N1 OS排他](#os-egress-lock)/[真实H](#n1-claim-h)、[AC-20](../account/RECONCILIATION.md#ac-20)、[P灾后公共截面](../portfolio/CAPITAL.md#disaster-public-cut)/[早序资格](../portfolio/LIFECYCLE.md#disaster-cycle-check)、[S旧执行封闭](../strategy/CONTROL.md#real-recovery-closure)、[原ST-21/22](../strategy/CONTROL.md#recovery-boundary)、[AC-10混用](../account/RECONCILIATION.md#mixing-release)、[PF-19风险](../portfolio/RISK.md#pf-19)、[R10 E05](../../01-INDEX.md#joint-legacy)。固定V3批准d6932fe28e0678db858b5ad14aea20b545ca5d7e及已确认替代范围保持。不新增R11，不以本功能替代工程安全证据。
 
 <a id="disaster-protection-identity"></a>
 

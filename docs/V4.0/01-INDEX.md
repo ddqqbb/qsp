@@ -2,7 +2,7 @@
 
 > P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
 
-> P01 原验收与共同基础定向更新均保持 HUMAN_PASS（见 [README](00-README.md#current-work)）。P02 已按获准技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；R01～R10、全部技术待验及 P03/P04 责任保持。未进入代码开发。
+> P01 原验收与共同基础定向更新均保持 HUMAN_PASS（见 [README](00-README.md#current-work)）。P02 已按获准技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；R01～R10、全部技术待验及 P03/P04 责任保持。未进入代码开发。 P05正式联合合入版待Human验收；原PENDING保留至移除条件获确认，P06未启动。
 
 <a id="reading"></a>
 
@@ -15,7 +15,8 @@
 | [SYSTEM](02-SYSTEM.md) | 工程与共同协议、事务、生命周期、安全 |
 | [DATABASE](03-DATABASE.md) | 逐表设计、约束、关系及事务 |
 | [DEVELOPMENT](04-DEVELOPMENT.md) | 编制/开发路线、设计门槛、实施与验收 |
-| [PENDING](05-PENDING.md) | 决议及尚未落实的责任；不是已落实功能的第二套正文 |
+| [联合主定义导航](#joint-contract-navigation) | 跨owner实际正式入口，不定义业务合同或管理决议 |
+| [PENDING](05-PENDING.md) | 当前原确认及尚待实际合入验收的移除责任；不重复定义已完整落实的业务 |
 
 从具体功能开始：[Market](#market-functions) · [Strategy](#strategy-functions) · [共同规范](#system-navigation) · [Portfolio / Trading / Account / Backtest / Shadow](#planned-modules)。
 
@@ -47,6 +48,72 @@
 | 联合验收与待验 | [覆盖](04-DEVELOPMENT.md#acceptance) · [联合覆盖](04-DEVELOPMENT.md#cross-coverage) · [待验](04-DEVELOPMENT.md#decision-verification) · [REAL 启用](04-DEVELOPMENT.md#real-gate) |
 | 协作与状态 | [章程](00-README.md#cooperation) · [维护](00-README.md#maintenance) · [衔接](00-README.md#handoff) · [当前状态](00-README.md#current-work) |
 
+<a id="joint-contract-navigation"></a>
+
+## 联合业务主定义导航
+
+本节仅提供跨owner入口，不重复定义合同。以各实际功能、SYSTEM及DATABASE为正式主定义，原验收和技术待验见DEVELOPMENT；原决议及未证移除责任暂见[PENDING](05-PENDING.md)，历史见固定Git基线；本导航不承接决议管理。
+
+<a id="joint-real"></a>
+
+- **REAL周期与结束**：[PF-39](modules/portfolio/LIFECYCLE.md#pf-39)～[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[TR-18](modules/trading/LIFECYCLE.md#tr-18)～[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[ST-20](modules/strategy/CONTROL.md#st-20)～[ST-24](modules/strategy/CONTROL.md#st-24)、[AC-06](modules/account/RECONCILIATION.md#ac-06)～[AC-07](modules/account/RECONCILIATION.md#ac-07)。
+
+<a id="joint-source-config"></a>
+
+- **源策略与快照**：[ST-01](modules/strategy/CONFIG.md#st-01)～[ST-17](modules/strategy/APPLICATION.md#st-17)、[PF-14](modules/portfolio/POSITION.md#pf-14)～[PF-16](modules/portfolio/POSITION.md#pf-16)、[TR-01](modules/trading/FACTS.md#tr-01)、[BT-12](modules/backtest/TASK.md#bt-12)、[SH-04](modules/shadow/CYCLE.md#sh-04)。
+
+<a id="joint-control"></a>
+
+- **正式控制、执行资格**：[ST-18](modules/strategy/CONTROL.md#st-18)～[ST-24](modules/strategy/CONTROL.md#st-24)、[ST-46](modules/strategy/EVALUATION.md#st-46)～[ST-51](modules/strategy/EVALUATION.md#st-51)、[TR-05](modules/trading/EXECUTION.md#tr-05)～[TR-13](modules/trading/EXECUTION.md#tr-13)、[SH-09](modules/shadow/EXECUTION.md#sh-09)～[SH-13](modules/shadow/EXECUTION.md#sh-13)。
+
+<a id="joint-components"></a>
+
+- **纯指标与信号**：[ST-25](modules/strategy/BUY.md#st-25)～[ST-37](modules/strategy/BUY.md#st-37)、[MK-13](modules/market/INPUT.md#mk-13)～[MK-16](modules/market/INPUT.md#mk-16)、[PF-12](modules/portfolio/POSITION.md#pf-12)～[PF-16](modules/portfolio/POSITION.md#pf-16)、[PF-33](modules/portfolio/DECISION-INPUT.md#pf-33)～[PF-37](modules/portfolio/DECISION-INPUT.md#pf-37)。
+
+<a id="joint-stop-loss"></a>
+
+- **预定价格止损**：[ST-42](modules/strategy/STOP-LOSS.md#st-42)～[ST-45](modules/strategy/STOP-LOSS.md#st-45)、[PF-26](modules/portfolio/ECONOMICS.md#pf-26)～[PF-32](modules/portfolio/ECONOMICS.md#pf-32)、[TR-07](modules/trading/EXECUTION.md#tr-07)、[TR-11](modules/trading/EXECUTION.md#tr-11)～[TR-13](modules/trading/EXECUTION.md#tr-13)。
+
+<a id="joint-market"></a>
+
+- **行情、来源、图表**：[MK-01](modules/market/CHART.md#mk-01)～[MK-22](modules/market/PRICE.md#mk-22)、[BT-01](modules/backtest/DATASET.md#bt-01)～[BT-09](modules/backtest/DATASET.md#bt-09)。
+
+<a id="joint-history"></a>
+
+- **正式判断与历史**：[ST-46](modules/strategy/EVALUATION.md#st-46)～[ST-59](modules/strategy/HISTORY.md#st-59)、[BT-16](modules/backtest/EXECUTION.md#bt-16)～[BT-27](modules/backtest/RESULT.md#bt-27)、[SH-08](modules/shadow/EXECUTION.md#sh-08)～[SH-18](modules/shadow/RESULT.md#sh-18)。
+
+<a id="joint-profit"></a>
+
+- **完整经济及止盈**：[PF-20](modules/portfolio/ECONOMICS.md#pf-20)～[PF-37](modules/portfolio/DECISION-INPUT.md#pf-37)、[ST-38](modules/strategy/TAKE-PROFIT.md#st-38)～[ST-45](modules/strategy/STOP-LOSS.md#st-45)、[TR-06](modules/trading/EXECUTION.md#tr-06)～[TR-13](modules/trading/EXECUTION.md#tr-13)。
+
+<a id="joint-capital"></a>
+
+- **公共资金与运行授权**：[PF-05](modules/portfolio/CAPITAL.md#pf-05)～[PF-13](modules/portfolio/POSITION.md#pf-13)、[PF-38](modules/portfolio/CAPITAL.md#pf-38)～[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)、[TR-05](modules/trading/EXECUTION.md#tr-05)～[TR-09](modules/trading/EXECUTION.md#tr-09)、[AC-04](modules/account/SOURCE.md#ac-04)～[AC-07](modules/account/RECONCILIATION.md#ac-07)。
+
+<a id="joint-fees"></a>
+
+- **公共BNB与真实费用**：[MK-20](modules/market/PRICE.md#mk-20)～[MK-22](modules/market/PRICE.md#mk-22)、[PF-07](modules/portfolio/CAPITAL.md#pf-07)、[PF-20](modules/portfolio/ECONOMICS.md#pf-20)～[PF-32](modules/portfolio/ECONOMICS.md#pf-32)、[TR-01](modules/trading/FACTS.md#tr-01)～[TR-04](modules/trading/FACTS.md#tr-04)、[AC-06](modules/account/RECONCILIATION.md#ac-06)～[AC-07](modules/account/RECONCILIATION.md#ac-07)。
+
+<a id="joint-nav"></a>
+
+- **独立NAV与风险**：[PF-17](modules/portfolio/RISK.md#pf-17)～[PF-19](modules/portfolio/RISK.md#pf-19)、[PF-04](modules/portfolio/ECONOMICS.md#pf-04)、[PF-09](modules/portfolio/CAPITAL.md#pf-09)、[PF-40](modules/portfolio/LIFECYCLE.md#pf-40)、[PF-50](modules/portfolio/ECONOMICS.md#pf-50)。
+
+<a id="joint-legacy"></a>
+
+- **E05遗留订单与安全清理**：[TR-23](modules/trading/LEGACY.md#tr-23)～[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-31](modules/trading/QUERY.md#tr-31)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)～[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[AC-06](modules/account/RECONCILIATION.md#ac-06)～[AC-07](modules/account/RECONCILIATION.md#ac-07)。
+
+<a id="joint-reconciliation"></a>
+
+- **来源、归属、影响和恢复**：[AC-01](modules/account/SOURCE.md#ac-01)～[AC-21](modules/account/SOURCE.md#ac-21)、[TR-01](modules/trading/FACTS.md#tr-01)～[TR-04](modules/trading/FACTS.md#tr-04)、[TR-35](modules/trading/EXECUTION.md#tr-35)～[TR-36](modules/trading/EXECUTION.md#tr-36)、[PF-01](modules/portfolio/ECONOMICS.md#pf-01)～[PF-04](modules/portfolio/ECONOMICS.md#pf-04)、[PF-50](modules/portfolio/ECONOMICS.md#pf-50)。
+
+<a id="joint-backtest"></a>
+
+- **独立数据集与历史执行**：[BT-01](modules/backtest/DATASET.md#bt-01)～[BT-27](modules/backtest/RESULT.md#bt-27)、[TR-14](modules/trading/SIMULATION.md#tr-14)～[TR-17](modules/trading/SIMULATION.md#tr-17)、[MK-17](modules/market/INPUT.md#mk-17)、[ST-46](modules/strategy/EVALUATION.md#st-46)～[ST-51](modules/strategy/EVALUATION.md#st-51)。
+
+<a id="joint-shadow"></a>
+
+- **实时模拟周期**：[SH-01](modules/shadow/CYCLE.md#sh-01)～[SH-18](modules/shadow/RESULT.md#sh-18)、[TR-14](modules/trading/SIMULATION.md#tr-14)～[TR-17](modules/trading/SIMULATION.md#tr-17)、[MK-16](modules/market/INPUT.md#mk-16)、[ST-46](modules/strategy/EVALUATION.md#st-46)～[ST-51](modules/strategy/EVALUATION.md#st-51)、[PF-05](modules/portfolio/CAPITAL.md#pf-05)～[PF-19](modules/portfolio/RISK.md#pf-19)。
+
 <a id="planned-modules"></a>
 
 ## P03 已验收设计模块与 P04 正式迁移模块
@@ -72,4 +139,4 @@ P04：45功能275本owner验收、37HTTP、55跨owner增补、32Java方法（4�
 
 当前正式设计合计235功能、3063项功能级验收（原2733+275+55），158 HTTP/SSE（原121+37，原7 SSE保持），24组140Java方法（原20组108+4组32方法），89张详细设计表（原77+12，非最终物理表数）。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
 
-[已验收 P01 位置](05-PENDING.md#p01-integration) · [P02 落实与剩余责任](05-PENDING.md#p02-integration) · [R10](05-PENDING.md#r10) · [P03 数据责任](04-DEVELOPMENT.md#p03-data-detail)
+[联合主定义导航](#joint-contract-navigation) · [联合验收](04-DEVELOPMENT.md#p05-joint-verification) · [原待验承接](04-DEVELOPMENT.md#decision-verification) · [P03 数据责任](04-DEVELOPMENT.md#p03-data-detail) · [原决议（待移除核准）](05-PENDING.md)

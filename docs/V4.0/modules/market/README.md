@@ -103,8 +103,8 @@ D 类继续开放：[R06][r06] 全部技术待验、F02-N01～N05、F05-N04/N07/
 [v-storage]: ../../04-DEVELOPMENT.md#verify-market-storage
 [v-price]: ../../04-DEVELOPMENT.md#verify-market-price
 [v-chart]: ../../04-DEVELOPMENT.md#verify-market-chart
-[r06]: ../../05-PENDING.md#r06
-[notes]: ../../05-PENDING.md#r10-verification
+[r06]: ../../01-INDEX.md#joint-market
+[notes]: ../../04-DEVELOPMENT.md#decision-verification
 
 <a id="p04-integration"></a>
 ## P04 实际增补（全部NOT_EXECUTED）

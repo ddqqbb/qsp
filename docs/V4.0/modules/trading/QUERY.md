@@ -21,7 +21,7 @@
 
 ## 共同读取合同
 
-依据[SYSTEM HTTP](../../02-SYSTEM.md#http-contract)、[安全](../../02-SYSTEM.md#security)、[窗口](../../02-SYSTEM.md#workspaces)、[提交未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE数据语义](../../03-DATABASE.md#data-semantics)/[Trading数据](../../03-DATABASE.md#trading-data)、[ST-52动态分页](../strategy/HISTORY.md#history-pagination)/[ST-59](../strategy/HISTORY.md#stream-seam)、[PF-46～49共同读](../portfolio/QUERY.md#query-common)、[R05](../../05-PENDING.md#r05)、[R07](../../05-PENDING.md#r07)、[R10 E02/E04/E05](../../05-PENDING.md#r10-real-end)。固定批准V3为d6932fe28e0678db858b5ad14aea20b545ca5d7e，原已确认替代范围之外的合同保持。
+依据[SYSTEM HTTP](../../02-SYSTEM.md#http-contract)、[安全](../../02-SYSTEM.md#security)、[窗口](../../02-SYSTEM.md#workspaces)、[提交未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE数据语义](../../03-DATABASE.md#data-semantics)/[Trading数据](../../03-DATABASE.md#trading-data)、[ST-52动态分页](../strategy/HISTORY.md#history-pagination)/[ST-59](../strategy/HISTORY.md#stream-seam)、[PF-46～49共同读](../portfolio/QUERY.md#query-common)、[R05](../../01-INDEX.md#joint-stop-loss)、[R07](../../01-INDEX.md#joint-history)、[R10 E02/E04/E05](../../01-INDEX.md#joint-real)。固定批准V3为d6932fe28e0678db858b5ad14aea20b545ca5d7e，原已确认替代范围之外的合同保持。
 
 ### 1. 准确目标、身份和范围
 
@@ -237,7 +237,7 @@ UNRESOLVED为实际已可靠建立的原request中仍有未清/可能发送/取�
 | GET /api/trading/legacy-orders | PublicLegacyReadTarget；symbol?、side?（原可靠方向）、cursor?/limit? | QueryPage<LegacyOrderView>；仅实际当前必要待办，准确账户/环境及实际范围 |
 | GET /api/trading/legacy-orders/{legacyId} | PublicLegacyReadTarget、准确legacyId；symbol?（若传必须一致） | LegacyOrderDetail：当前待办及实际原事实/真实P原保护分量、原当次责任及真实核对引用 |
 
-原Account公共区域入口不建立Account→T/P后端依赖；T唯一当前遗留待办owner，P唯一公共资产/当前固定保留及经济权威，A唯一真实来源及核清。依据[TR-23](LEGACY.md#tr-23)、[TR-24](LEGACY.md#legacy-user-contract)、[TR-25](LEGACY.md#tr-25)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[PF-44](../portfolio/LIFECYCLE.md#pf-44)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[E05](../../05-PENDING.md#e05)。不提供完成历史列表、全账户外单浏览、批量处置或遗留发撤改。
+原Account公共区域入口不建立Account→T/P后端依赖；T唯一当前遗留待办owner，P唯一公共资产/当前固定保留及经济权威，A唯一真实来源及核清。依据[TR-23](LEGACY.md#tr-23)、[TR-24](LEGACY.md#legacy-user-contract)、[TR-25](LEGACY.md#tr-25)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[PF-44](../portfolio/LIFECYCLE.md#pf-44)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[E05](../../01-INDEX.md#joint-legacy)。不提供完成历史列表、全账户外单浏览、批量处置或遗留发撤改。
 
 | DTO | 必须表达 |
 | --- | --- |

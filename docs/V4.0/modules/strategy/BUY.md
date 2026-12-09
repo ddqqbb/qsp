@@ -439,7 +439,7 @@ interface OpportunityRuleAlgorithm {
 | OpportunityResult | {kind,triState,reasons[],actualBasis}；记录实际参数、now、适用事实修订/覆盖、原本笔映射、实际比较值及必要身份集合或可证聚合依据；缺值/缺覆盖明确原因，不猜结果。 |
 | OpportunitySetResult | {scope,symbol,ownKey,now,results:OpportunityResult[],triState,factRevision,actualBasis,reasons[]}；全部启用项 AND，任一可证FALSE→FALSE、全TRUE或空启用集合→TRUE、其余UNKNOWN。输出原实际证据，不修改原Candidate，不是接纳/发送许可；部分实现不可伪造全通过。 |
 
-OpportunityFacts 为 Portfolio 的原经济/责任公开事实投影，由既有 PortfolioDecisionInput.readRoundBasis 的 RoundEconomicBasis 或适用等价公开事实读取合同携带；不增加第二机会事实 owner 或独立全局计数服务。Trading 从自己原事实及必要 Portfolio 公开能力取得当前复核输入，Strategy 不反向查询 Trading/Account/Backtest/Shadow 私表。实际公开经济输入见[PF-33～37](../portfolio/DECISION-INPUT.md#functions)，原本笔/真实容量及六机会依真实P完整成员及T原保护；模拟P04另行适配，以下逻辑字段不要求一张物理表或一条全量SQL。
+OpportunityFacts 为 Portfolio 的原经济/责任公开事实投影，由既有 PortfolioDecisionInput.readRoundBasis 的 RoundEconomicBasis 或适用等价公开事实读取合同携带；不增加第二机会事实 owner 或独立全局计数服务。Trading 从自己原事实及必要 Portfolio 公开能力取得当前复核输入，Strategy 不反向查询 Trading/Account/Backtest/Shadow 私表。实际公开经济输入见[PF-33～37](../portfolio/DECISION-INPUT.md#functions)，原本笔/真实容量及六机会依真实P完整成员及T原保护；模拟适用原公开输入及隔离见[共同模拟](../trading/SIMULATION.md#tr-14)、[Backtest](../backtest/README.md#functions)、[Shadow](../shadow/README.md#functions)，以下逻辑字段不要求一张物理表或一条全量SQL。
 
 <a id="opportunity-facts"></a>
 | OpportunityFacts 字段 | 实际含义 |
@@ -887,12 +887,12 @@ BuyCondition = SignalGroupResult
 [transactions]: ../../03-DATABASE.md#transactions
 [coordination]: ../../02-SYSTEM.md#coordination
 [recovery]: ../../02-SYSTEM.md#operation-recovery
-[r04]: ../../05-PENDING.md#r04
-[r06]: ../../05-PENDING.md#r06
-[r07]: ../../05-PENDING.md#r07
-[r08]: ../../05-PENDING.md#r08
-[r09]: ../../05-PENDING.md#r09
-[r10]: ../../05-PENDING.md#r10
+[r04]: ../../01-INDEX.md#joint-components
+[r06]: ../../01-INDEX.md#joint-market
+[r07]: ../../01-INDEX.md#joint-history
+[r08]: ../../01-INDEX.md#joint-source-config
+[r09]: ../../01-INDEX.md#joint-profit
+[r10]: ../../01-INDEX.md#joint-contract-navigation
 [verify-opportunity]: ../../04-DEVELOPMENT.md#verify-strategy-opportunity
 [notes]: ../../04-DEVELOPMENT.md#open-items
 [v3-market]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/MARKET.md

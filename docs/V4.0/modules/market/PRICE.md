@@ -148,7 +148,7 @@ Backtest 和 Shadow 建单使用此前合法已知、适用且未失效的已完
 | 人工 LIMIT GTC 卖出 | 原低价提醒使用可信最新真实成交R；θ为本人配置的百分数（建议初值5%，未实测），L<R且100×(R−L)≥θ×R时提醒，等于阈值也提醒。仅该提醒参考缺证时，允许本次专门风险确认（TR-A05=B）；本项例外不放宽任何必需执行报价、filters、费用/支付、账户、禁写或预览修订，不保存永久忽略开关，不改本人限价，不适用于自动卖出。 |
 | 原单撤核 | 人工单张取消/原确证安全撤核不要求新单报价或新Candidate；准确原身份、权限、客观禁写及原责任由Trading核，不由Market阻断独立原事实。 |
 
-Trading 的原完整合同见[固定批准 V3][trading]，R05/R09的变更范围按[已确认决议][r05]、[完整经济][r09]。原合法请求量价及保护不因普通行情更新自动撤改；具体定价/接纳/费用及安全撤核在P03展开。这里不将“价有效”写成“订单可发”。
+Trading 的原完整合同见[固定批准 V3][trading]，R05/R09的变更范围按[已确认决议][r05]、[完整经济][r09]。原合法请求量价及保护不因普通行情更新自动撤改；具体定价、接纳、费用及安全撤核见[PF-26～32](../portfolio/ECONOMICS.md#pf-26)、[TR-05～09](../trading/EXECUTION.md#tr-05)、[TR-11～13](../trading/EXECUTION.md#tr-11)。这里不将“价有效”写成“订单可发”。
 
 **数据：** 仅有界实际报价头、必要原质量证据和正式owner留存；不建订单簿历史、完整市场深度仓库、报价永久任务或新HTTP。不为图表单独开启无关盘口。
 
@@ -394,13 +394,13 @@ M04 已统一 ConsumerContext、LiveCutoff、需求/工作及价格头依赖合�
 [http]: ../../02-SYSTEM.md#http-contract
 [coordination]: ../../02-SYSTEM.md#coordination
 [issue]: ../../03-DATABASE.md#table-market-quality-issue
-[r05]: ../../05-PENDING.md#r05
-[r09]: ../../05-PENDING.md#r09
-[r10-bnb]: ../../05-PENDING.md#r10-bnb
+[r05]: ../../01-INDEX.md#joint-stop-loss
+[r09]: ../../01-INDEX.md#joint-profit
+[r10-bnb]: ../../01-INDEX.md#joint-fees
 [trading]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md
 [economics]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md
 [sim]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md
-[notes]: ../../05-PENDING.md#r10-verification
+[notes]: ../../04-DEVELOPMENT.md#decision-verification
 [verify]: ../../04-DEVELOPMENT.md#verify-market-price
 
 <a id="shadow-publication-interlock"></a>

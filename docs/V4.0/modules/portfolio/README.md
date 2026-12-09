@@ -85,7 +85,7 @@
 
 ## 共同边界
 
-[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)、[PENDING](../../05-PENDING.md)仍是共同安全、资源、原全序、未知、数据及待验权威。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。预览不预占/取证/写入，确认依原身份/实际修订及本人准确影响。原可靠结果与当前状态分离；错误、真实未知、局部已知、合法删除、无适用事实不混，HTTP/SSE/ACK不授许可。不从显示舍入、JS Number、旧响应、查无或零余额推正式依据。保P01/P02 HUMAN_PASS、R01～R10及全部旧验收/NOTE，P04/P05/P06另行授权。
+[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、原全序、未知、数据及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。预览不预占/取证/写入，确认依原身份/实际修订及本人准确影响。原可靠结果与当前状态分离；错误、真实未知、局部已知、合法删除、无适用事实不混，HTTP/SSE/ACK不授许可。不从显示舍入、JS Number、旧响应、查无或零余额推正式依据。保P01/P02 HUMAN_PASS、R01～R10及全部旧验收/NOTE，P04/P05/P06另行授权。
 
 <a id="pages"></a>
 

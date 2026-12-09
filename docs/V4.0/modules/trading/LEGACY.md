@@ -2,7 +2,7 @@
 
 > P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
 
-> J09-3 DOCS_ONLY，父基线 [ad84f47a](https://github.com/ddqqbb/qsp/commit/ad84f47ac1b4db69376925e97909b593d4cf94e5)。Human认可J09-3前置PASS_WITH_NOTES、J09-3-PRE-N01～06及五文件授权。本稿仅TR-23 E05初始遗留责任建立及必要真实迟到事实接缝；J09-4本人按需核对/确认/调整解除/待办删除、J09-5明细与摘要安全清理另授权，不先编制。依据[E02](../../05-PENDING.md#e02)/[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[DATABASE](../../03-DATABASE.md#legacy-data)/[原子集合](../../03-DATABASE.md#transactions)、[TR-01～04](FACTS.md#tr-01)、[TR-08～12](EXECUTION.md#tr-12)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[TR-22](LIFECYCLE.md#tr-22)。原E05-N01～05全部待验保持，全部NOT_EXECUTED。
+> J09-3 DOCS_ONLY，父基线 [ad84f47a](https://github.com/ddqqbb/qsp/commit/ad84f47ac1b4db69376925e97909b593d4cf94e5)。Human认可J09-3前置PASS_WITH_NOTES、J09-3-PRE-N01～06及五文件授权。本稿仅TR-23 E05初始遗留责任建立及必要真实迟到事实接缝；J09-4本人按需核对/确认/调整解除/待办删除、J09-5明细与摘要安全清理另授权，不先编制。依据[E02](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e02)/[E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[DATABASE](../../03-DATABASE.md#legacy-data)/[原子集合](../../03-DATABASE.md#transactions)、[TR-01～04](FACTS.md#tr-01)、[TR-08～12](EXECUTION.md#tr-12)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[TR-22](LIFECYCLE.md#tr-22)。原E05-N01～05全部待验保持，全部NOT_EXECUTED。
 
 ## 功能目录
 
@@ -102,7 +102,7 @@ Trading拥有遗留待办及真实订单/未知请求/取消关联；Portfolio�
 
 ## TR-24 遗留本人按需核对及实际影响预览
 
-> J09-4 DOCS_ONLY，父基线 [8573548b](https://github.com/ddqqbb/qsp/commit/8573548b9b8d0397833e2c379882ad57be3106ee)。Human正式认可J09-3及N01～03、J09-4前置PASS_WITH_NOTES/PRE-N01～06、A-01 HUMAN_CONFIRMED方案A及三文件授权。原TR-23只定义初始建立，本节为实际后续处理。依据[E02](../../05-PENDING.md#e02)/[E03](../../05-PENDING.md#e03)/[E05](../../05-PENDING.md#e05)、[PF-43/44](../portfolio/LIFECYCLE.md#pf-44)、[TR-01～04](FACTS.md#tr-01)、[TR-12](EXECUTION.md#tr-12)、[AC-01/05](../account/SOURCE.md#ac-05)、[AC-06/07](../account/RECONCILIATION.md#ac-06)及[SYSTEM](../../02-SYSTEM.md#coordination)。只REAL公共原责任，不重新管理旧周期，不提供遗留发撤改或新真实发送资格。全部NOT_EXECUTED。
+> J09-4 DOCS_ONLY，父基线 [8573548b](https://github.com/ddqqbb/qsp/commit/8573548b9b8d0397833e2c379882ad57be3106ee)。Human正式认可J09-3及N01～03、J09-4前置PASS_WITH_NOTES/PRE-N01～06、A-01 HUMAN_CONFIRMED方案A及三文件授权。原TR-23只定义初始建立，本节为实际后续处理。依据[E02](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e02)/[E03](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e03)/[E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e05)、[PF-43/44](../portfolio/LIFECYCLE.md#pf-44)、[TR-01～04](FACTS.md#tr-01)、[TR-12](EXECUTION.md#tr-12)、[AC-01/05](../account/SOURCE.md#ac-05)、[AC-06/07](../account/RECONCILIATION.md#ac-06)及[SYSTEM](../../02-SYSTEM.md#coordination)。只REAL公共原责任，不重新管理旧周期，不提供遗留发撤改或新真实发送资格。全部NOT_EXECUTED。
 
 <a id="legacy-user-contract"></a>
 

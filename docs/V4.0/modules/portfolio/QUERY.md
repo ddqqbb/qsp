@@ -20,7 +20,7 @@
 
 ## 共同读取合同
 
-依据 [SYSTEM共同HTTP](../../02-SYSTEM.md#http-contract)、[安全](../../02-SYSTEM.md#security)、[窗口](../../02-SYSTEM.md#workspaces)、[共同未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE精度](../../03-DATABASE.md#data-semantics)、[ST-52动态分页](../strategy/HISTORY.md#history-pagination)、[ST-59](../strategy/HISTORY.md#stream-seam)、[R10 E02/E04/E05](../../05-PENDING.md#r10-real-end)、[R07](../../05-PENDING.md#r07)及[PF-45](LIFECYCLE.md#pf-45)。旧V3固定批准继承 d6932fe28e0678db858b5ad14aea20b545ca5d7e，只在已确认变更范围内替代。以下为自有只读DTO，不把写入方法、锁对象、私有实体、内部依赖全集或密钥暴露给浏览器。
+依据 [SYSTEM共同HTTP](../../02-SYSTEM.md#http-contract)、[安全](../../02-SYSTEM.md#security)、[窗口](../../02-SYSTEM.md#workspaces)、[共同未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE精度](../../03-DATABASE.md#data-semantics)、[ST-52动态分页](../strategy/HISTORY.md#history-pagination)、[ST-59](../strategy/HISTORY.md#stream-seam)、[R10 E02/E04/E05](../../01-INDEX.md#joint-real)、[R07](../../01-INDEX.md#joint-history)及[PF-45](LIFECYCLE.md#pf-45)。旧V3固定批准继承 d6932fe28e0678db858b5ad14aea20b545ca5d7e，只在已确认变更范围内替代。以下为自有只读DTO，不把写入方法、锁对象、私有实体、内部依赖全集或密钥暴露给浏览器。
 
 ### 1. 请求、身份及字段
 
@@ -158,7 +158,7 @@ view含义：POSITION为有证真实余量>0（含尾量）及不能排除实际
 
 ### 1. 查询范围与接口
 
-只读原经济合同已可靠保存且有实际展示用途的历史，非审计导出、全量账本、投资分析、普通P/H判断历史或全采样NAV曲线。原[R07](../../05-PENDING.md#r07)、[E04](../../05-PENDING.md#e04)及PF-45保留限制优先。无实际保存的显示点不插值、补算、复原或强制追加留存。
+只读原经济合同已可靠保存且有实际展示用途的历史，非审计导出、全量账本、投资分析、普通P/H判断历史或全采样NAV曲线。原[R07](../../01-INDEX.md#joint-history)、[E04](LIFECYCLE.md#pf-42)及PF-45保留限制优先。无实际保存的显示点不插值、补算、复原或强制追加留存。
 
 | 入口 | 请求 | 响应 |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 > P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
 
-> P02 正式迁移稿（S06 收口） · ST-42～45 全部完成，静态自检PASS_WITH_NOTES；已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S06-1 父基线 b0b250ef7a49d4a49de80410869285a672b3cbca；S06-2 父基线 497f4d2234514b761d3694bce8abd5cca8207c37；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简CHART标准，继承 [CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)。Human已认可S05整体收口、自检及远端同步，认可S06前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排。继承 [R05][r05] HUMAN_CONFIRMED，包括H01固定价格优先及H02按明确失效边界保留有效触发。Human已认可S06-1编制、自检及远端同步，授权S06-2及整体收口；本批无新增A/B决议，未开发。
+> P02 正式迁移稿（S06 收口） · ST-42～45 全部完成，静态自检PASS_WITH_NOTES；已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S06-1 父基线 b0b250ef7a49d4a49de80410869285a672b3cbca；S06-2 父基线 497f4d2234514b761d3694bce8abd5cca8207c37；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简CHART标准，继承 [CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)。Human已认可S05整体收口、自检及远端同步，认可S06前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排。继承 [R05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#r05) HUMAN_CONFIRMED，包括H01固定价格优先及H02按明确失效边界保留有效触发。Human已认可S06-1编制、自检及远端同步，授权S06-2及整体收口；本批无新增A/B决议，未开发。
 
 <a id="functions"></a>
 ## 功能目录
@@ -28,7 +28,7 @@
 | 精确及异常 | 无损Decimal/IntegerText/TimeUs、ExactRatio及适用decimal-r01；真实依据、修订、合法时间和实际原因。缺证不填0、false或猜当前性，不以显示值或未知原责任代替合法资格。 |
 | 退出独立 | 每个旧份额一个EXIT，先旧后新，不在本轮退出本轮新买；止损优先于同份额新自动止盈，独立可信止损不依赖H或无关买入指标/组合/机会。共同经济及执行保护仍核；无关止损计划缺证不一概阻止可信独立止盈/人工。 |
 
-所有功能验收 `NOT_EXECUTED`。本稿为设计合同，真实求解、订单/账户、来源、事务及模拟证据仍待P03/P04/S07等原责任阶段验证。
+所有功能验收 `NOT_EXECUTED`。本稿为设计合同，真实求解、订单/账户、来源、事务及模拟设计由已正式迁入的P03/P04及S07主定义承接，实际证据仍待工程验证。
 
 <a id="economic-input"></a>
 ## 共用经济及实际价格输入
@@ -449,7 +449,7 @@ Human已接受三项非阻断编制注意事项继续开放：①固定S与真�
 
 [返回功能目录](#functions) · [WORKFLOW](../../06-WORKFLOW.md#checkpoint)
 
-[r05]: ../../05-PENDING.md#r05
+[r05]: ../../01-INDEX.md#joint-stop-loss
 [stop-original]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md#stop-loss
 [share-state]: ../../03-DATABASE.md#table-strategy-share-state
 [transactions]: ../../03-DATABASE.md#transactions

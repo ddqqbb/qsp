@@ -2,7 +2,7 @@
 
 > P04 正式联合迁移设计正文（P04-4B）；设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
-Shadow 是薄周期owner：唯一拥有模拟周期、每symbol活动资格、生命周期原操作和终态组织；S拥有策略、应用、控制及正式轮，T唯一拥有模拟订单事实，P唯一拥有虚拟经济，M拥有合法行情。依赖方向按[R10](../../05-PENDING.md#f04)、[SYSTEM](../../02-SYSTEM.md#coordination)。不反向查Shadow私表；Shadow不依赖Backtest模块，也不重建其引擎。共用实际 M/S/T/P 能力和纯计算，隔离每个scope的状态、资金、订单、控制、授权、恢复、打印。全路径真实私有读、凭据/真实账户、真实发撤、Claim/Permit/发送H、REAL_WRITE_INTERLOCK调用为0；无需活动REAL、Key或历史槽。统一术语“模拟周期/初始化/待启动/首次启动/进行中/结束/历史周期”，不恢复旧场次双资格、STOP/ONLY_NEW、全局控制或提前创建下一周期。V3原批准[SHADOW](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md)、[VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)全部未替代责任保持；R03/R06/R07/R08/R10及既定J04/J09优先。
+Shadow 是薄周期owner：唯一拥有模拟周期、每symbol活动资格、生命周期原操作和终态组织；S拥有策略、应用、控制及正式轮，T唯一拥有模拟订单事实，P唯一拥有虚拟经济，M拥有合法行情。依赖方向按[R10](../../01-INDEX.md#joint-shadow)、[SYSTEM](../../02-SYSTEM.md#coordination)。不反向查Shadow私表；Shadow不依赖Backtest模块，也不重建其引擎。共用实际 M/S/T/P 能力和纯计算，隔离每个scope的状态、资金、订单、控制、授权、恢复、打印。全路径真实私有读、凭据/真实账户、真实发撤、Claim/Permit/发送H、REAL_WRITE_INTERLOCK调用为0；无需活动REAL、Key或历史槽。统一术语“模拟周期/初始化/待启动/首次启动/进行中/结束/历史周期”，不恢复旧场次双资格、STOP/ONLY_NEW、全局控制或提前创建下一周期。V3原批准[SHADOW](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md)、[VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)全部未替代责任保持；R03/R06/R07/R08/R10及既定J04/J09优先。
 
 <a id="functions"></a>
 ## 功能目录

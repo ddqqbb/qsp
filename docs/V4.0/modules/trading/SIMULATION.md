@@ -17,7 +17,7 @@
 
 [J07整体联合收口](#j07-joint-closure)
 
-依据：[固定V3 SIMULATION §1～6][v3-sim]、[V3 Trading][v3-trading]、[V3 Backtest][v3-bt]、[V3 Shadow][v3-sh]、[V3 VERIFICATION][v3-verify]；[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[R03](../../05-PENDING.md#r03)、[R07](../../05-PENDING.md#r07)、[R10](../../05-PENDING.md#r10)、[TR-01～04](FACTS.md#tr-01)、[TR-05～13](EXECUTION.md#functions)。V4定向替代旧BTCUSDT单交易对、Shadow四模式/STOP、普通正式轮完整长期留存，其余原模拟语义保持。本文件主定义共同模拟执行，不复制Portfolio经济、Strategy算法或P04生命周期。
+依据：[固定V3 SIMULATION §1～6][v3-sim]、[V3 Trading][v3-trading]、[V3 Backtest][v3-bt]、[V3 Shadow][v3-sh]、[V3 VERIFICATION][v3-verify]；[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[R03](../../01-INDEX.md#joint-control)、[R07](../../01-INDEX.md#joint-history)、[R10](../../01-INDEX.md#joint-contract-navigation)、[TR-01～04](FACTS.md#tr-01)、[TR-05～13](EXECUTION.md#functions)。V4定向替代旧BTCUSDT单交易对、Shadow四模式/STOP、普通正式轮完整长期留存，其余原模拟语义保持。本文件主定义共同模拟执行，不复制Portfolio经济、Strategy算法或P04生命周期。
 
 [v3-sim]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md
 [v3-trading]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md
@@ -151,7 +151,7 @@ firstTarget = [a, checkedAdd(a, u))
 | 异常已可靠接纳但无可靠SimOrder | 原异常而非正常第二阶段。核原request、资源、全部可能建单路径、原时点/首目标、原观察/事实/经济；不自动补建/补时点、倒填目标、用当前close撮旧单或删除request。仅确证无合法建单且全部迟到路径封闭、实际责任与经济证据齐全，沿[TR-12](EXECUTION.md#closure-transaction)、TR-03/04及PF-02/03/10/13原证据/影响/回执关闭确定未用，不造Fill/取消或任意释放命令；若可靠证明原已合法建立则查回原结果，不另造；不能证无仍保原可能责任。 |
 | 与控制/取消/经济未知竞争 | 依原可靠先后及权限，真实晚事实照归原根，不以未知作零成或终止。后续仅当前合法新候选/本人新确认走原正常接纳，不由恢复/取消回调自动替代。 |
 
-Shadow普通重启不恢复旧自动Candidate、不补旧未建单或目标，已核旧单仅重启后实际合法观察资格；独立人工、旧单观察、新自动判断三许可不可互代。BT可信历史恢复不跳未完位置、不按机器钟补建/重初始化。检查点/观察控制顺序/恢复留J07-4，终止/异常四条件与资格释放留P04，原待核影响不因结束或读接口消失。REAL旧周期/E05及J08来源接缝独立，模拟不代替真实账户事实/保护。GET/HEAD/SSE、打印、原结果查询均无业务写、外部获取或恢复。
+Shadow普通重启不恢复旧自动Candidate、不补旧未建单或目标，已核旧单仅重启后实际合法观察资格；独立人工、旧单观察、新自动判断三许可不可互代。BT可信历史恢复不跳未完位置、不按机器钟补建/重初始化。检查点/观察控制顺序/恢复见[TR-17](#tr-17)、[BT-18～21](../backtest/EXECUTION.md#bt-18)、[SH-09～13](../shadow/EXECUTION.md#sh-09)，终止/异常四条件与资格释放依各owner原正式合同，原待核影响不因结束或读接口消失。REAL旧周期/E05及J08来源接缝独立，模拟不代替真实账户事实/保护。GET/HEAD/SSE、打印、原结果查询均无业务写、外部获取或恢复。
 
 <a id="simulation-lightweight"></a>
 
@@ -482,7 +482,7 @@ businessAt无损UTC微秒，独立于建单时间、target源时间/接收、T-M
 
 **P04正式用途补充：** 实际BT/SH各自原资格、恢复及最终封闭依据按[BT](#trading-backtest-execution)、[SH](#trading-shadow-execution)原七方法适用补充；历史删除独立[原删除参与](#trading-simulation-delete)，不清理活动责任。
 
-**TradingSimulationApi.readExecutionProgress / reconcileOriginal / closeExecutionForEnd** 与原TR-14/15四方法组成最小实际模拟编排合同；原[TR-13](EXECUTION.md#tr-13)、[TR-14](#tr-14)、[TR-15](#tr-15)、[TR-16](#tr-16)实际事实/原权限及原交易经济不改。依据：[固定V3 SIMULATION §2/5/6][v3-sim]、[BACKTEST §4～5][v3-bt]、[SHADOW §3～6][v3-sh]、[VERIFICATION][v3-verify]、[SYSTEM资源与恢复](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#transactions)、[R03](../../05-PENDING.md#r03)、[R07](../../05-PENDING.md#r07)、[R10 Backtest](../../05-PENDING.md#f03)/[Shadow](../../05-PENDING.md#f04)、[ST-46～51](../strategy/EVALUATION.md#st-47)。本功能只定义共同执行的实际顺序、可见原效果、可靠封闭与编排接缝；Backtest历史槽/数据集/任务及Shadow生命周期仍由P04主定义。
+**TradingSimulationApi.readExecutionProgress / reconcileOriginal / closeExecutionForEnd** 与原TR-14/15四方法组成最小实际模拟编排合同；原[TR-13](EXECUTION.md#tr-13)、[TR-14](#tr-14)、[TR-15](#tr-15)、[TR-16](#tr-16)实际事实/原权限及原交易经济不改。依据：[固定V3 SIMULATION §2/5/6][v3-sim]、[BACKTEST §4～5][v3-bt]、[SHADOW §3～6][v3-sh]、[VERIFICATION][v3-verify]、[SYSTEM资源与恢复](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#transactions)、[R03](../../01-INDEX.md#joint-control)、[R07](../../01-INDEX.md#joint-history)、[R10 Backtest](../../01-INDEX.md#joint-backtest)/[Shadow](../../01-INDEX.md#joint-shadow)、[ST-46～51](../strategy/EVALUATION.md#st-47)。本功能只定义共同执行的实际顺序、可见原效果、可靠封闭与编排接缝；Backtest历史槽/数据集/任务及Shadow生命周期仍由P04主定义。
 
 <a id="simulation-orchestration-api"></a>
 

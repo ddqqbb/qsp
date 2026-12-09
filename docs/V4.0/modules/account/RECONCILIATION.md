@@ -15,7 +15,7 @@
 | [AC-19 差异、证据、归属候选及原本人结果](#ac-19) | GET /api/account/reconciliation/differences；GET 同前缀/differences/{differenceRef}；GET 同前缀/operations/{operationId} |
 | [Account整体联合收口](#j08-5-closure) | 全部11功能、接口、原责任及NOTE |
 
-依据：[SYSTEM模块边界](../../02-SYSTEM.md#module-boundaries)、[共同资源全序](../../02-SYSTEM.md#coordination)、[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE Account对象](../../03-DATABASE.md#account-data)、[原子集合](../../03-DATABASE.md#transactions)、[R10资金](../../05-PENDING.md#r10-funds)、[公共BNB](../../05-PENDING.md#r10-bnb)、[E03](../../05-PENDING.md#e03)/[E05](../../05-PENDING.md#e05)、[固定V3 N3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[原经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[原ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[原TRADING](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[原VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)。[AC-01/04/05](SOURCE.md#ac-01)仍唯一原来源/交付/有界获取，[AC-02/03](SECURITY.md#ac-02)为身份/能力/当前执行依据。[Portfolio公共投影](../portfolio/CAPITAL.md#n3-public-basis)、[Trading N3编排](../trading/EXECUTION.md#n3-local-orchestration)为本批实际owner附属合同；不修改原PF/TR编号/正文，不新增第六Strategy经济输入方法。
+依据：[SYSTEM模块边界](../../02-SYSTEM.md#module-boundaries)、[共同资源全序](../../02-SYSTEM.md#coordination)、[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE Account对象](../../03-DATABASE.md#account-data)、[原子集合](../../03-DATABASE.md#transactions)、[R10资金](../../01-INDEX.md#joint-capital)、[公共BNB](../../01-INDEX.md#joint-fees)、[E03](../../01-INDEX.md#joint-reconciliation)/[E05](../../01-INDEX.md#joint-legacy)、[固定V3 N3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[原经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[原ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[原TRADING](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[原VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)。[AC-01/04/05](SOURCE.md#ac-01)仍唯一原来源/交付/有界获取，[AC-02/03](SECURITY.md#ac-02)为身份/能力/当前执行依据。[Portfolio公共投影](../portfolio/CAPITAL.md#n3-public-basis)、[Trading N3编排](../trading/EXECUTION.md#n3-local-orchestration)为本批实际owner附属合同；不修改原PF/TR编号/正文，不新增第六Strategy经济输入方法。
 
 <a id="ac-06"></a>
 
@@ -609,7 +609,7 @@ D类保原B-01～04 P0、B-05、N1/2/3、SEC、J06-5-N02、targetCapacity=0、�
 
 ## J09-5附属合同｜REAL旧周期专属核对明细安全清理参与
 
-> DOCS_ONLY；父基线 [46259424](https://github.com/ddqqbb/qsp/commit/46259424145700bb5bbab902073f0c6bcc083ea9)。Human认可J09-5前置、八项NOTE及五文件授权。依据[E05](../../05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#coordination)、[PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-26](../trading/LIFECYCLE.md#tr-26)、原[AC-01/05](SOURCE.md#ac-05)、AC-06/07及[AC-09](SECURITY.md#ac-09)。仅补A自有旧专属明细真实参与，原11功能362验收及原全部正文保持。
+> DOCS_ONLY；父基线 [46259424](https://github.com/ddqqbb/qsp/commit/46259424145700bb5bbab902073f0c6bcc083ea9)。Human认可J09-5前置、八项NOTE及五文件授权。依据[E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e05)、[SYSTEM](../../02-SYSTEM.md#coordination)、[PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-26](../trading/LIFECYCLE.md#tr-26)、原[AC-01/05](SOURCE.md#ac-05)、AC-06/07及[AC-09](SECURITY.md#ac-09)。仅补A自有旧专属明细真实参与，原11功能362验收及原全部正文保持。
 
 ### 1. AccountReconciliationApi定向扩展（10→13方法）
 
@@ -636,7 +636,7 @@ Demand含原稳定账户/environment、准确旧REAL scope/symbol/原finalOperat
 
 ## AC-19 差异、证据、归属候选及原本人结果
 
-> J10-4 DOCS_ONLY。继承[公共核对共同合同](SOURCE.md#public-reconciliation-http)、[AC-17/18](SOURCE.md#ac-17)、本文件[AC-06](#ac-06)/[AC-07](#ac-07)/[原归属](#attribution-resolution)、[E03](../../05-PENDING.md#e03)、[E05](../../05-PENDING.md#e05)及[原经济闭包](../portfolio/ECONOMICS.md#pf-25)。本段只落实原结果、差异、证据及归属选择读取和现有Java方法的必要用途，不重做N3算法、增加核清状态机或改写原150项验收。Account拥有真实来源/解释/核清，Trading拥有订单事实，Portfolio拥有经济。所有工程NOT_EXECUTED。
+> J10-4 DOCS_ONLY。继承[公共核对共同合同](SOURCE.md#public-reconciliation-http)、[AC-17/18](SOURCE.md#ac-17)、本文件[AC-06](#ac-06)/[AC-07](#ac-07)/[原归属](#attribution-resolution)、[E03](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e03)、[E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e05)及[原经济闭包](../portfolio/ECONOMICS.md#pf-25)。本段只落实原结果、差异、证据及归属选择读取和现有Java方法的必要用途，不重做N3算法、增加核清状态机或改写原150项验收。Account拥有真实来源/解释/核清，Trading拥有订单事实，Portfolio拥有经济。所有工程NOT_EXECUTED。
 
 ### 1. HTTP及准确身份
 

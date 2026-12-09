@@ -475,10 +475,10 @@ M04 已统一需求/工作、固定截取、cancelWork 和实际证据品种/消
 [source]: SOURCE.md#mk-11
 [price]: PRICE.md#price-api
 [history]: ../strategy/HISTORY.md#retention-contract
-[r06]: ../../05-PENDING.md#r06
-[r07]: ../../05-PENDING.md#r07
-[r10]: ../../05-PENDING.md#r10
-[bt]: ../../05-PENDING.md#f03
+[r06]: ../../01-INDEX.md#joint-market
+[r07]: ../../01-INDEX.md#joint-history
+[r10]: ../../01-INDEX.md#joint-contract-navigation
+[bt]: ../../01-INDEX.md#joint-backtest
 [bt-v3]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/BACKTEST.md
 [verify]: ../../04-DEVELOPMENT.md#p02-market-verification
-[notes]: ../../05-PENDING.md#r10-verification
+[notes]: ../../04-DEVELOPMENT.md#decision-verification

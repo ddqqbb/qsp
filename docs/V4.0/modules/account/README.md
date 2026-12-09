@@ -51,7 +51,7 @@
 
 ## 共同边界
 
-[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)、[PENDING](../../05-PENDING.md)仍是共同安全、资源、事务/全序、未知及待验权威。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。原状态/target/resultKnown及原规范内容、原操作回执保持；错误、真实未知、局部已知、合法删除、无适用事实及可信空独立。预览不取证、不写、不预占；本人确认绑定原身份、原修订/影响与实际期限。HTTP/SSE/ACK不授许可，不从显示舍入、JS Number、当前状态或查无反推原结果。P01/P02 HUMAN_PASS、R01～R10及全部继承责任保持，P04/P05/P06另授权。
+[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、事务/全序、未知及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。原状态/target/resultKnown及原规范内容、原操作回执保持；错误、真实未知、局部已知、合法删除、无适用事实及可信空独立。预览不取证、不写、不预占；本人确认绑定原身份、原修订/影响与实际期限。HTTP/SSE/ACK不授许可，不从显示舍入、JS Number、当前状态或查无反推原结果。P01/P02 HUMAN_PASS、R01～R10及全部继承责任保持，P04正式设计已获Human验收；P05合入版待Human验收、P06另授权。
 
 <a id="pages"></a>
 
@@ -74,7 +74,7 @@
 
 R10 A01/A02保持。本人提交基础资产代码，规范化为准确USDT Spot symbol；拒BNBUSDT策略、非USDT、合约、杠杆及非法格式；不做逐字符请求、全市场枚举、币种搜索、白名单、自动发现或持久币种平台。路由壳与实际合法身份独立；已证原身份/历史可按原用途使用。首次实际进入Market按[MK-02](../market/CHART.md#mk-02)显式有界准备及原MK-10/INPUT实际公开来源能力核准确Spot/base/quote及适用交易对证据（候选公开身份/规则证据须真实可证，只核本symbol，不凭K线或拼接字符串代身份）；真正REAL初始化/START另沿TR-18显式evidence和AC-02/03/05原许可。不在普通GET/HEAD/SSE、输入字符、策略库浏览或路由复用时登记需求或外部取证。纯策略配置不建持续行情/REAL需求；新symbol若无可用原证据如实未核，不允许依赖该身份的正向动作，不假造图表需求或借真实账户取证。本人实际进入Market正常使用可按原有限准备核必要公开证据，不另增交易对校验API；实际公开来源身份映射及无REAL情况下首次使用路径仍D待验，缺证保持限制。暂停/下架的原配置及历史按原合法用途管理，不自动删或换symbol。
 
-公共首页可同时打开不同固定交易对的窗口/标签，正常同一交易对尽可能复用/激活，关闭可重新进入，不保证跨浏览器绝对物理唯一或新建复杂窗口锁。固定symbol窗口无其他币种详情/菜单/操作。Market/Strategy保持P02原正式页面；[Portfolio](../portfolio/README.md#pages)、[Trading](../trading/README.md#pages)按各自组织；Backtest/Shadow仅保P04独立责任，历史槽等待不泄漏其他任务名称/进度/控制。策略、行情与两类模拟不要求活动REAL或真实本金/密钥。共同前端采用类型化client、同源会话与准确资源键，后端原身份/操作原子性才是真实防重复，不依赖窗口唯一。公共页操作不传其他交易对实际业务给固定窗口再过滤。
+公共首页可同时打开不同固定交易对的窗口/标签，正常同一交易对尽可能复用/激活，关闭可重新进入，不保证跨浏览器绝对物理唯一或新建复杂窗口锁。固定symbol窗口无其他币种详情/菜单/操作。Market/Strategy保持P02原正式页面；[Portfolio](../portfolio/README.md#pages)、[Trading](../trading/README.md#pages)按各自组织；[Backtest](../backtest/README.md#functions)和[Shadow](../shadow/README.md#functions)按各自正式独立责任，历史槽等待不泄漏其他任务名称/进度/控制。策略、行情与两类模拟不要求活动REAL或真实本金/密钥。共同前端采用类型化client、同源会话与准确资源键，后端原身份/操作原子性才是真实防重复，不依赖窗口唯一。公共页操作不传其他交易对实际业务给固定窗口再过滤。
 
 ### 公共只读与原结果
 
@@ -125,11 +125,11 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | J02 公共资本与独立经济 | [PF-05～10](../portfolio/CAPITAL.md#pf-05)、[PF-11～16](../portfolio/POSITION.md#pf-11)、[PF-17～19](../portfolio/RISK.md#pf-17)。公共来源资格、O=L+R−I+D同一责任并集、冻结B/容量、真实份额、独立NAV排除公共BNB、原流中性/非正/零规模，J09 A-01/A-03原取值及权限保持；并发授权、真实精度/前序及迟到待验。 |
 | J03/J04 完整经济与H/S | [PF-20～32](../portfolio/ECONOMICS.md#pf-20)、[J04实际H](../strategy/TAKE-PROFIT.md#st-41)、[P02止盈](../strategy/TAKE-PROFIT.md#economic-basis)、[止损](../strategy/STOP-LOSS.md#st-42)。完整B/C/Q/q及尾量、真实混合费/历史值、双成本/P最低情景、精确解、固定S/H01/H02，J04方案B真实阶段、PF-32方案A原订单保护。显示/舍入不回流；实际精度及真实来源待验。 |
 | J05/J06 正式轮到真实唯一出口 | [PF-33～37](../portfolio/DECISION-INPUT.md#pf-33)、[PF-38](../portfolio/CAPITAL.md#pf-38)、[TR-05～12](../trading/EXECUTION.md#tr-05)、[ST-47～51](../strategy/EVALUATION.md#st-47)。同轮完整对象、轮初本金、原固定Candidate、原接纳原子预占、唯一Claim/不可重建Permit/H及后继、已证确定未用才释放。原共同锁序/旧执行者/未知守卫不减；J06-5-N02设计接缝AC-05已落实，真实工程仍开放。 |
-| J07 R05及唯一模拟 | [TR-13](../trading/EXECUTION.md#tr-13)、[TR-14～17](../trading/SIMULATION.md#tr-14)。原止盈责任可靠解除后才发不重叠固定S；模拟原目标秒/原限价、全成或零成、费用/检查点/旧路径和独立虚拟经济，REAL出口/秘密0。BT/Shadow真实编排、终止/恢复及历史删除留P04。 |
+| J07 R05及唯一模拟 | [TR-13](../trading/EXECUTION.md#tr-13)、[TR-14～17](../trading/SIMULATION.md#tr-14)。原止盈责任可靠解除后才发不重叠固定S；模拟原目标秒/原限价、全成或零成、费用/检查点/旧路径和独立虚拟经济，REAL出口/秘密0。BT/Shadow实际编排、终止/恢复及历史删除见[Backtest](../backtest/README.md#functions)、[Shadow](../shadow/README.md#functions)，全部工程待验。 |
 | J08 原安全/N3/混用 | [AC-02/03](SECURITY.md#ac-02)、[AC-04/05](SOURCE.md#ac-04)、[AC-06/07](RECONCILIATION.md#ac-06)、[AC-08/09](SECURITY.md#ac-08)、[AC-10/11](RECONCILIATION.md#ac-10)、[原恢复增补](../strategy/CONTROL.md#st-21-22-mixing-recovery)。原稳定身份、秘密、R/C/G及共享预算、同库RR/新RC/外部真实逻辑边界与原影响、混用仅准确原因；ACCOUNT_UNVERIFIED / CONTRACT_OPEN及SECRET_STORAGE_UNVERIFIED、真实能力/文件/OS/事务待验不关闭。 |
 | J09 CREATE/START→END→E05→清理 | [PF-39～45](../portfolio/LIFECYCLE.md#pf-39)、[TR-18～22/26/27](../trading/LIFECYCLE.md#tr-18)、[TR-23～25](../trading/LEGACY.md#tr-23)、[S参与](../strategy/CONTROL.md#real-runtime-participation)。唯一活动键、独立START、单向结束/真实截止、不可变交还前摘要、原公共来源/同一占用、必要遗留建立、原根已应用及后继、真实终态与安全保留后独立清理。E05-N04不关闭、不保证清空旧历史。 |
 | J10 权威读/本人操作/灾后/展示 | [P功能](../portfolio/README.md#functions)、[T功能](../trading/README.md#functions)、[A功能](#functions)。准确稳定身份、实际可知范围及原结果；独立owner事实/外部边界与当前性不互证。真实灾后守卫先禁、实际证据闭包及发布独立；REST权威、SSE提示、原控制摘要、5s及全局资源。界面不隐式业务写/取证/恢复。 |
-| 原共同安全及工程 | [SYSTEM](../../02-SYSTEM.md#security)、[开发验收](../../04-DEVELOPMENT.md)、[PENDING](../../05-PENDING.md)。真实Java/PG/FK/RR/RC/全序/发布未知、来源/权限/精度/OS/秘密/文件/恢复、会话/SSE/实时资源/备份均未执行；P01/P02原设计验收保持。 |
+| 原共同安全及工程 | [SYSTEM](../../02-SYSTEM.md#security)、[开发验收](../../04-DEVELOPMENT.md)、[联合导航](../../01-INDEX.md#joint-contract-navigation)。真实Java/PG/FK/RR/RC/全序/发布未知、来源/权限/精度/OS/秘密/文件/恢复、会话/SSE/实时资源/备份均未执行；P01/P02原设计验收保持。 |
 
 ### 原决议及开放责任
 
@@ -139,9 +139,9 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | R02/R04/R06/R07 | 原P02 Market/Strategy正文及[联合入口](../strategy/README.md#verification)，P03实际输入/交付/保护/资源/查询，普通历史/打印不改；P04模拟及P05整体。 |
 | R05/R09 | PF-26～32、J04、TR-13及原止盈/止损，实际全部适用情景、支付/filters、保护/精度待验。 |
 | R08 | 原策略库/应用及固定快照，J09 CREATE固定、后续原应用、源删除及跨scope隔离；P04固定数据集和任务。 |
-| R10 A～E | 真实账户/固定窗口及独立周期、公共资本/BNB/独立NAV、结束/E05，按实际链。R01～R10仍PARTIALLY_INTEGRATED，不删PENDING。 |
+| R10 A～E | 真实账户/固定窗口及独立周期、公共资本/BNB/独立NAV、结束/E05，按实际链。R01～R10现行主定义与联合验收见[联合导航](../../01-INDEX.md#joint-contract-navigation)及[DEVELOPMENT](../../04-DEVELOPMENT.md#decision-verification)；P05实际合入待Human验收，原PENDING移除条件未确认，仍保留原文及未证责任。 |
 | UX-01～04/PERF-01～03/SEAM-01～07/OPT-01～09 | 原P02注意事项、J01～J10实际承接、三个README和原展示接缝；真实共享资源/批读/精确等价性、浏览器及事务待验。 |
-| B-01～05、N1/N2/N3、V-01～20/X-01～31、SEC、E05/F05、原52NOTE/69场景/539验收及J00～J10全部前置/批次NOTE | 继承[WORKFLOW](../../06-WORKFLOW.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)、[PENDING](../../05-PENDING.md)、[Market](../market/README.md#verification)、[Strategy](../strategy/README.md#verification)及各实际主定义。不删原合同/验收、不关闭D；P04/P05需逐项实际承接及整体核验。 |
+| B-01～05、N1/N2/N3、V-01～20/X-01～31、SEC、E05/F05、原52NOTE/69场景/539验收及J00～J10全部前置/批次NOTE | 继承[WORKFLOW](../../06-WORKFLOW.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)、[联合导航](../../01-INDEX.md#joint-contract-navigation)、[Market](../market/README.md#verification)、[Strategy](../strategy/README.md#verification)及各实际主定义。不删原合同/验收、不关闭D；P04正式设计已获Human验收，P05联合验收见[DEVELOPMENT](../../04-DEVELOPMENT.md#p05-joint-verification)，实际技术及整体独立审核仍待。 |
 
 <a id="joint-notes"></a>
 

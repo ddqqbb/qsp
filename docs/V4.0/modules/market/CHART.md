@@ -412,4 +412,4 @@ sequenceDiagram
 [old-chart]: https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/MARKET.md#chart
 [market-verification]: ../../04-DEVELOPMENT.md#p02-market-verification
 [coverage]: ../../04-DEVELOPMENT.md#acceptance
-[r06]: ../../05-PENDING.md#r06
+[r06]: ../../01-INDEX.md#joint-market

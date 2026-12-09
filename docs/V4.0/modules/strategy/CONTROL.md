@@ -755,8 +755,8 @@ RealRecoveryClosureBasis readRealRecoveryClosure(RealRecoveryClosureDemand input
 [profit]: TAKE-PROFIT.md#st-39
 [stop]: STOP-LOSS.md#st-42
 [evaluation]: EVALUATION.md#st-48
-[r07]: ../../05-PENDING.md#r07
-[pending]: ../../05-PENDING.md
+[r07]: ../../01-INDEX.md#joint-history
+[pending]: ../../01-INDEX.md#joint-contract-navigation
 [notes]: ../../04-DEVELOPMENT.md#open-items
 [v3-shadow]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md#L19
 [v3-bt]: https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/BACKTEST.md#L43

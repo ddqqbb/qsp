@@ -385,9 +385,9 @@ P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历
 [resources]: ../../02-SYSTEM.md#resources
 [recovery]: ../../02-SYSTEM.md#operation-recovery
 [db]: ../../03-DATABASE.md#backtest-data
-[r06]: ../../05-PENDING.md#r06
-[r07]: ../../05-PENDING.md#r07
-[f03]: ../../05-PENDING.md#f03
+[r06]: ../../01-INDEX.md#joint-market
+[r07]: ../../01-INDEX.md#joint-history
+[f03]: ../../01-INDEX.md#joint-backtest
 [mk17]: ../../modules/market/INPUT.md#mk-17
 [mk16]: ../../modules/market/INPUT.md#mk-16
 [candle]: ../../modules/market/INPUT.md#candle-value

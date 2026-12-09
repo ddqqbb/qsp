@@ -558,12 +558,12 @@ S02 APPLICATION 必须使用 [StrategyConfig](#strategy-config)、[StrategyConfi
 [db-config]: ../../03-DATABASE.md#table-strategy-config
 [db-operation]: ../../03-DATABASE.md#table-strategy-operation
 [db-snapshot]: ../../03-DATABASE.md#table-strategy-snapshot
-[a01]: ../../05-PENDING.md#a01
-[r04]: ../../05-PENDING.md#r04
+[a01]: ../account/README.md#workspace-entry
+[r04]: ../../01-INDEX.md#joint-components
 [snapshots]: APPLICATION.md#snapshot-contract
 [components]: CONFIG.md#component-registry
 [algorithms]: BUY.md#component-api
 [opportunities]: BUY.md#opportunity-contract
 [verify-library]: ../../04-DEVELOPMENT.md#verify-strategy-library
 [verify-signals]: ../../04-DEVELOPMENT.md#verify-strategy-signals
-[notes]: ../../05-PENDING.md#r10-verification
+[notes]: ../../04-DEVELOPMENT.md#decision-verification

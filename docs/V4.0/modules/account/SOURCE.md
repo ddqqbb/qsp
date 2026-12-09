@@ -17,7 +17,7 @@
 | [AC-18 公共核对及原获取进度](#ac-18) | GET /api/account/reconciliation；GET /api/account/reconciliation/progress |
 | [AC-21 Account权威变化通知](#ac-21) | GET /api/account/events（SSE） |
 
-依据：[SYSTEM共同顺序](../../02-SYSTEM.md#coordination)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、[R10](../../05-PENDING.md#r10)、[固定V3账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[Trading事实](../trading/FACTS.md#tr-03)、[Portfolio影响](../portfolio/ECONOMICS.md#pf-02)。不新增HTTP/SSE，普通GET不执行来源获取/交付或恢复。
+依据：[SYSTEM共同顺序](../../02-SYSTEM.md#coordination)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、[R10](../../01-INDEX.md#joint-contract-navigation)、[固定V3账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[Trading事实](../trading/FACTS.md#tr-03)、[Portfolio影响](../portfolio/ECONOMICS.md#pf-02)。不新增HTTP/SSE，普通GET不执行来源获取/交付或恢复。
 
 <a id="ac-01"></a>
 
@@ -94,7 +94,7 @@ Trading可靠T-MERGE覆盖全部该delivery所需接收范围后，或Portfolio�
 
 ### 1. 入口及分工
 
-内部 planRequiredCoverage / prepareSourcePage / ingestPrivateObservation；只由Account原合法来源工作调用（AC-05）、原AC-02有限验证或已证私有流接收。AC-04定义实际来源范围、能力、覆盖计算及事实接入，不直接做外部核清比较，不另起工作/经济权威。依赖[AC-02/03](SECURITY.md#ac-02)、[AC-01](#ac-01)、[Trading原事实](../trading/FACTS.md#tr-01)、[TR-12](../trading/EXECUTION.md#tr-12)、[PF-04](../portfolio/ECONOMICS.md#pf-04)、[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#account-data)、[R10资金](../../05-PENDING.md#r10-funds)及[原E05](../../05-PENDING.md#e05)。固定V3 [账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[TRADING](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)及[VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)的有效N1/N2/N3语义保持；单BTC及BNB旧运行NAV按R10替换。
+内部 planRequiredCoverage / prepareSourcePage / ingestPrivateObservation；只由Account原合法来源工作调用（AC-05）、原AC-02有限验证或已证私有流接收。AC-04定义实际来源范围、能力、覆盖计算及事实接入，不直接做外部核清比较，不另起工作/经济权威。依赖[AC-02/03](SECURITY.md#ac-02)、[AC-01](#ac-01)、[Trading原事实](../trading/FACTS.md#tr-01)、[TR-12](../trading/EXECUTION.md#tr-12)、[PF-04](../portfolio/ECONOMICS.md#pf-04)、[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#account-data)、[R10资金](../../01-INDEX.md#joint-capital)及[原E05](../../01-INDEX.md#joint-legacy)。固定V3 [账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[TRADING](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)及[VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)的有效N1/N2/N3语义保持；单BTC及BNB旧运行NAV按R10替换。
 
 只使用准确专属Spot子账户、真实环境、当前合法READ及原允许凭据，STAGED仅AC-02本人有限验证例外；无主账户Key、试单/试撤、自动划转/提现、借READ开其他产品交易。所有模拟真实解析凭据/私有调用/Claim/Permit/发送H为0。Account拥有原来源和影响，不认定订单最终责任/Portfolio归属及经济；不反向读T/P私表。独立公共范围无需活动运行；既有E05本人按需核对走同一工作，不增加遗留专属监控/定时查单或旧周期发撤入口。
 
@@ -353,7 +353,7 @@ J08-PRE-N01～08、J08-1-N01～03及全部原保护标识/待验继续继承，t
 
 ## J10-4｜公共本人核对共同合同
 
-> DOCS_ONLY。继承[AC-01](#ac-01)、[AC-04/05](#ac-04)、[AC-06/07](RECONCILIATION.md#ac-06)、[E03](../../05-PENDING.md#e03)、[E05](../../05-PENDING.md#e05)、[J10-3公共本人安全入口](SECURITY.md#security-personal-http)、[SYSTEM HTTP/未知](../../02-SYSTEM.md#http-contract)、[共同全序](../../02-SYSTEM.md#coordination)、[DATABASE Account](../../03-DATABASE.md#account-data)、[PF-46～49共同读](../portfolio/QUERY.md#query-common)、[TR-28～32共同读](../trading/QUERY.md#query-common)。Human已认可J10-4前置PASS_WITH_NOTES及八项责任、五功能和五文件白名单。本批只增加实际HTTP及原方法的必要用途，不重新设计来源、经济或核清；原AC-01/04/05全部正文和80项验收保持。固定V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e与全部已确认替代范围保持。所有工程NOT_EXECUTED。
+> DOCS_ONLY。继承[AC-01](#ac-01)、[AC-04/05](#ac-04)、[AC-06/07](RECONCILIATION.md#ac-06)、[E03](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e03)、[E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e05)、[J10-3公共本人安全入口](SECURITY.md#security-personal-http)、[SYSTEM HTTP/未知](../../02-SYSTEM.md#http-contract)、[共同全序](../../02-SYSTEM.md#coordination)、[DATABASE Account](../../03-DATABASE.md#account-data)、[PF-46～49共同读](../portfolio/QUERY.md#query-common)、[TR-28～32共同读](../trading/QUERY.md#query-common)。Human已认可J10-4前置PASS_WITH_NOTES及八项责任、五功能和五文件白名单。本批只增加实际HTTP及原方法的必要用途，不重新设计来源、经济或核清；原AC-01/04/05全部正文和80项验收保持。固定V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e与全部已确认替代范围保持。所有工程NOT_EXECUTED。
 
 ### 1. 准确公共对象、原结果及安全
 

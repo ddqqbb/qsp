@@ -15,7 +15,7 @@
 
 入口为内部职责名称，不是新增跨模块API或实际Java实现。原 mergeExecutionFacts 统一归并入口见TR-03。无新增REST/SSE；页面只经后续权威查询展示事实与完整性，不由GET触发核对。
 
-依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[R10](../../05-PENDING.md#r10)、[E05](../../05-PENDING.md#e05)、[V3 Trading固定批准原文](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[V3账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[V3模拟合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md)。旧STOP/ONLY_NEW、固定T/F、单BTCUSDT、全量普通轮留存按最新决议替换。
+依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[R10](../../01-INDEX.md#joint-contract-navigation)、[E05](../../01-INDEX.md#joint-legacy)、[V3 Trading固定批准原文](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[V3账户核对](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[V3模拟合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/SIMULATION.md)。旧STOP/ONLY_NEW、固定T/F、单BTCUSDT、全量普通轮留存按最新决议替换。
 
 <a id="tr-01"></a>
 

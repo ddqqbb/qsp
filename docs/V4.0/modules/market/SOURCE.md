@@ -487,7 +487,7 @@ D 类开放：真实来源端点/能力、时间单位/精度、真实限额及�
 [source-table]: ../../03-DATABASE.md#table-market-source-control
 [issue-table]: ../../03-DATABASE.md#table-market-quality-issue
 [price]: PRICE.md#price-api
-[notes]: ../../05-PENDING.md#r10-verification
+[notes]: ../../04-DEVELOPMENT.md#decision-verification
 
 <a id="simulation-rules"></a>
 ## MK-12 附属｜模拟固定公开规则的实际准备及读取

@@ -26,7 +26,7 @@
 | [PF-31 固定S及H01保护](#pf-31) | 原STOP_PLAN求解（PF-29）及ST-42/44原计划语义 |
 | [PF-32 原订单整体经济保护](#pf-32) | Portfolio内部 prepareOriginalProtectionBasis / evaluateOriginalProtection；Trading原安全撤核职责 |
 
-不新增REST/SSE；PF-02定义候选公开经济交付接口组。Trading通过Portfolio公开命令参与原事务，传Portfolio自有类型，不传Trading私有表/实体。Account无Fill来源由Portfolio直接消费原公开证据，不经Trading中转。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[P03数据责任](../../04-DEVELOPMENT.md#p03-data-detail)、[R10资金](../../05-PENDING.md#r10-funds)、[E05](../../05-PENDING.md#e05)、[TR-01/02](../trading/FACTS.md#tr-01)、[V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[V3账户流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。
+不新增REST/SSE；PF-02定义候选公开经济交付接口组。Trading通过Portfolio公开命令参与原事务，传Portfolio自有类型，不传Trading私有表/实体。Account无Fill来源由Portfolio直接消费原公开证据，不经Trading中转。依据：[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#trading-data)、[P03数据责任](../../04-DEVELOPMENT.md#p03-data-detail)、[R10资金](../../01-INDEX.md#joint-capital)、[E05](../../01-INDEX.md#joint-legacy)、[TR-01/02](../trading/FACTS.md#tr-01)、[V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[V3账户流](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md#flow-delivery)。
 
 <a id="pf-01"></a>
 
@@ -56,7 +56,7 @@ Portfolio唯一经济权威；实际资产归属变化不是新外部事实。�
 | AUTHORIZATION_FLOW | 准确scope + 原授权/减少operationId | 所属资金实际合法生效边界；可引用多来源，不以transferId替代授权 |
 | INITIAL_BASELINE | 准确公共稳定账户基线或准确运行初始化原身份 | 公共BNB首次可信基线与各运行独立初始化分开；原来源不能当后续充值重复认领 |
 
-同一真实Fill可有多个可证经济分量及实际受影响资源，不能每个资产/运行各重复应用整笔根；原V3(scope,fillRoot)关联仍用于准确运行归属和原应用追溯，不再作为允许跨归属重立真实应用的充分条件。真实根之下的既有应用、分配及已应用分量可由准确子身份表达，不规定一项一表。原经济应用与公共归属的具体物理关系及约束留P03详细数据设计。不同真实根不凭金额/时间近似合并。
+同一真实Fill可有多个可证经济分量及实际受影响资源，不能每个资产/运行各重复应用整笔根；原V3(scope,fillRoot)关联仍用于准确运行归属和原应用追溯，不再作为允许跨归属重立真实应用的充分条件。真实根之下的既有应用、分配及已应用分量可由准确子身份表达，不规定一项一表。原经济应用与公共归属的具体关系及约束见[唯一DATABASE](../../03-DATABASE.md#joint-data-keys)及[原子集合](../../03-DATABASE.md#joint-atomic-sets)。不同真实根不凭金额/时间近似合并。
 
 真实外部USDT到账先保存公共来源；本人合法授权才建立运行资金流效果。实际外部流与运行授权/减少根各自表达实际效果，不重复改变NAV/现金。公共BNB原币费用或流与其历史估值不同分量，不虚扣USDT，不直接进入独立运行NAV。模拟初始化/虚拟调资只在准确模拟scope及原允许的操作范围内成立，不接受真实sourceFlowRef。
 
@@ -67,7 +67,7 @@ Portfolio唯一经济权威；实际资产归属变化不是新外部事实。�
 | 场景 | request_id | buy_snapshot_id / 固定买入依据 | 处理 |
 | --- | --- | --- | --- |
 | REAL/SHADOW正常QSP自动买入已接纳 | 必有原request | 必有原不可变买入快照 | 原B、logicalBuy、预占及来源关联固定；后续Fill不重新选择 |
-| BACKTEST正常模拟买入已接纳 | 必有原模拟request | 固定子运行配置引用必有；不造REAL/SHADOW应用快照ID | 原固定策略内容/版本可读，具体共享类型留P04 |
+| BACKTEST正常模拟买入已接纳 | 必有原模拟request | 固定子运行配置引用必有；不造REAL/SHADOW应用快照ID | 原固定策略内容/版本可读，固定子运行配置引用见[BT-12](../backtest/TASK.md#bt-12)、[ST-17](../strategy/APPLICATION.md#st-17) |
 | 后续同原买入Fill及share | 原买入request关联必可追溯 | 继承原买入固定依据 | 后续卖出快照切换不改原买入 |
 | 自动/人工卖出 | QSP原卖出request必可追溯 | 原份额买入依据保持；自动卖单另有原卖出固定依据，人工不造自动卖出快照 | 不将退出request写成原买入request |
 | 已证外部人工成交 | 可无QSP request | 可无QSP自动买入快照；仅保实际可证原成本/来源 | 不虚造历史许可或将未知外部资产认领为受管 |
@@ -210,7 +210,7 @@ APPLIED表示该准确目标所需经济分量可靠应用，不表示全账户�
 
 ### 2. 精确目标、分量及掩码
 
-沿PF-01原根保存同一应用的实际经济目标、已应用值及依赖，不另建一套成交账。数值采用原无损十进制及ExactRatio（精确派生/分摊），显示舍入不回流；未证字段不填0。原经济公式见[固定V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)及现行[R10](../../05-PENDING.md#r10-bnb)，J02/J03细化全部实际计算，不在本批发明新经济模式。
+沿PF-01原根保存同一应用的实际经济目标、已应用值及依赖，不另建一套成交账。数值采用原无损十进制及ExactRatio（精确派生/分摊），显示舍入不回流；未证字段不填0。原经济继承证据见[固定V3经济合同](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)及[R10联合导航](../../01-INDEX.md#joint-fees)，全部实际计算见本文件[PF-20～32](#pf-20)，不另立经济模式。
 
 | 逻辑数据 | 必须表达 |
 | --- | --- |
@@ -482,7 +482,7 @@ PF-03唯一T-ECON提交原已证目标/差额、实际分配、对应成本/资�
 
 ### 1. 实际入口与输入输出
 
-Portfolio内部 deriveExitCostTarget，参加[PF-03](#pf-03)唯一T-ECON；消费PF-20实际SELL向量、PF-21原成本/实际历史费用值、PF-22有证原分配及[POSITION PF-14](POSITION.md#pf-14)实际份额。只计算已经发生的真实退出，不建立新卖出请求、人工分仓或预计P/价格求解入口，不从当前策略推导历史成本。依据[固定V3双成本§4.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#dual-cost)及[R10](../../05-PENDING.md#r10-bnb)。
+Portfolio内部 deriveExitCostTarget，参加[PF-03](#pf-03)唯一T-ECON；消费PF-20实际SELL向量、PF-21原成本/实际历史费用值、PF-22有证原分配及[POSITION PF-14](POSITION.md#pf-14)实际份额。只计算已经发生的真实退出，不建立新卖出请求、人工分仓或预计P/价格求解入口，不从当前策略推导历史成本。依据[固定V3双成本§4.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#dual-cost)及[R10](../../01-INDEX.md#joint-fees)。
 
 | 逻辑类型 | 必要语义 |
 | --- | --- |
@@ -663,7 +663,7 @@ P_cash=min(N,Cc_exit)，L_cash=max(N−Cc_exit,0)，P_cash+L_cash=N。亏损只�
 
 ### 1. 入口及输入输出
 
-Portfolio内部 prepareShareEconomicBasis / deriveExitProfit，作为P02既有[PortfolioDecisionInput](../strategy/TAKE-PROFIT.md#economic-api) 的readRoundBasis/readApplicationBasis、quoteExit及后续solvePrice的共用经济计算，不新增第六方法、独立接口组、REST/SSE或持久P状态。J05组织公开集合/当前性，PF-29～31求解价格；本节定义完整经济基准及给定价格的精确计算。消费PF-01～03、PF-20～25及[POSITION PF-14/15](POSITION.md#pf-14)可靠原事实、份额、分配及[CAPITAL PF-10](CAPITAL.md#pf-10)实际占用依据。依据[R09](../../05-PENDING.md#r09)、[R05](../../05-PENDING.md#r05)、[R10](../../05-PENDING.md#r10-bnb)和[原完整经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis)；FIXED按R09单T替换旧T/F。
+Portfolio内部 prepareShareEconomicBasis / deriveExitProfit，作为P02既有[PortfolioDecisionInput](../strategy/TAKE-PROFIT.md#economic-api) 的readRoundBasis/readApplicationBasis、quoteExit及后续solvePrice的共用经济计算，不新增第六方法、独立接口组、REST/SSE或持久P状态。J05组织公开集合/当前性，PF-29～31求解价格；本节定义完整经济基准及给定价格的精确计算。消费PF-01～03、PF-20～25及[POSITION PF-14/15](POSITION.md#pf-14)可靠原事实、份额、分配及[CAPITAL PF-10](CAPITAL.md#pf-10)实际占用依据。依据[R09](../../01-INDEX.md#joint-profit)、[R05](../../01-INDEX.md#joint-stop-loss)、[R10](../../01-INDEX.md#joint-fees)和[原完整经济](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis)；FIXED按R09单T替换旧T/F。
 
 | ShareEconomicBasis实际字段 | 语义及依赖 |
 | --- | --- |
@@ -863,8 +863,8 @@ BACKTEST/SHADOW采用[固定原模拟合同](https://github.com/ddqqbb/qsp/blob/
 
 源数值无损、精确派生沿[DATABASE](../../03-DATABASE.md#data-semantics) ExactRatio，tick索引及整数取整用精确整数，不用double或展示舍入。对真实已证明的价格网格 p=o+k×t，k为整数，o由实际规则证据确定（如原点0的tick倍数）；不猜offset、精度/价格边界或将小数位数等同tick。上下边界按真实开闭精确换算为k范围，严格p>0及STOP_PLAN的p<W须准确排除等号。向上对齐为o+ceil((x−o)/t)×t；已有合法整tick不多加一。step数量保持PF-26，不改q。
 
-- PROFIT_FLOOR：按[R09](../../05-PENDING.md#r09)及P02共用保护，固定M=T_eff或F_eff且M>0。在可证静态合法价格网格/范围求经济保护最低价；对完整q的真实静态价格相关filters（例如有证固定minNotional、maxNotional）可准确转换成该用途的静态域/谓词，不改变q或M，动态依赖不用于猜未来域。价格无关静态条件不能满足则受限。最终与bid取高并再核全部实际filters，见PF-30。此为最低合法价的候选技术组织，不增新的自动调价/重试授权。
-- STOP_PLAN：按[R05](../../05-PENDING.md#r05)及[ST-42](../strategy/STOP-LOSS.md#st-42)，M=−L，须B/C/Q/q/W可信且正、0<L<C。先在实际价格精度网格、0<p<W内求最低经济保护价，其他静态filters（包括额外价格/名义金额限制）只在求得S后校验，绝不为了满足它们移动S或跳过原经济最低价另求更高价。真实网格/精度自身的必要定义必须有证。动态filters仅实际执行阶段核验，见PF-31。
+- PROFIT_FLOOR：按[R09](../../01-INDEX.md#joint-profit)及P02共用保护，固定M=T_eff或F_eff且M>0。在可证静态合法价格网格/范围求经济保护最低价；对完整q的真实静态价格相关filters（例如有证固定minNotional、maxNotional）可准确转换成该用途的静态域/谓词，不改变q或M，动态依赖不用于猜未来域。价格无关静态条件不能满足则受限。最终与bid取高并再核全部实际filters，见PF-30。此为最低合法价的候选技术组织，不增新的自动调价/重试授权。
+- STOP_PLAN：按[R05](../../01-INDEX.md#joint-stop-loss)及[ST-42](../strategy/STOP-LOSS.md#st-42)，M=−L，须B/C/Q/q/W可信且正、0<L<C。先在实际价格精度网格、0<p<W内求最低经济保护价，其他静态filters（包括额外价格/名义金额限制）只在求得S后校验，绝不为了满足它们移动S或跳过原经济最低价另求更高价。真实网格/精度自身的必要定义必须有证。动态filters仅实际执行阶段核验，见PF-31。
 
 定义合格经济谓词 F(k)：PF-26/27在准确p及q的完整有证收费覆盖下，所有适用P_s(p)≥M（等号满足）。另按上述用途核适用域/静态合法条件；不把所有价格规则和动态限制塞进共同STOP_PLAN搜索。未知谓词既非TRUE也非已证FALSE。仅有合格候选而未能证明所有更低域内tick不合格，不能返回最低价。
 
@@ -1003,7 +1003,7 @@ R05止损接管仅同share原QSP自动止盈准确责任，需原ST-45条件性�
 
 ### 1. J03-5 A-01：HUMAN_CONFIRMED
 
-J03-5只读定点核查以实际远端基线 efbd055d94848a88ffeb593c79d063b29c50a1f2 为准，核固定V3 [Trading §2.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[ORDER-ECONOMICS](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis)、原V2历史决议、[R09](../../05-PENDING.md#r09) NOTE-02、[R05](../../05-PENDING.md#r05) H01/H02、[P02原订单保护](../strategy/TAKE-PROFIT.md#execution-protection)及[ST-42/45](../strategy/STOP-LOSS.md#st-42)。原合同已确定可靠经济更正确证失效才可独立安全撤核、实际余量/已实现部分/尾量区别及UNKNOWN保护，但不足以唯一确定整单或剩余责任的经济对应。Human已明确选方案A并正式确认最小合同及本批编制授权：冻结原授权有效T/F或−L及原固定量价；同一原订单实际已实现完整收益（含可靠更正）加准确未成交责任在原限价下的全部适用收费情景预计经济贡献（含原真实尾量成本），核原整体保护。允许原单超额实现收益覆盖原单剩余经济不足，也纳入原单已实现的可靠更正损失；不纳入其他订单收益、不重算原授权目标。独立数量保护、H01、UNKNOWN非确证失效、独立安全撤核与R05接管及E05均保持。方案B（剩余责任独立保护/分配原预计贡献）不再是待选方案，不建设该对应分配算法。本决议为P03已有R05/R09落实范围的专项A-01，不新增R11，不修改H转换；正式跨层迁移/独立审核及全部工程仍待验。
+J03-5只读定点核查以实际远端基线 efbd055d94848a88ffeb593c79d063b29c50a1f2 为准，核固定V3 [Trading §2.3](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)、[ORDER-ECONOMICS](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md#profit-basis)、原V2历史决议、[R09](../../01-INDEX.md#joint-profit) NOTE-02、[R05](../../01-INDEX.md#joint-stop-loss) H01/H02、[P02原订单保护](../strategy/TAKE-PROFIT.md#execution-protection)及[ST-42/45](../strategy/STOP-LOSS.md#st-42)。原合同已确定可靠经济更正确证失效才可独立安全撤核、实际余量/已实现部分/尾量区别及UNKNOWN保护，但不足以唯一确定整单或剩余责任的经济对应。Human已明确选方案A并正式确认最小合同及本批编制授权：冻结原授权有效T/F或−L及原固定量价；同一原订单实际已实现完整收益（含可靠更正）加准确未成交责任在原限价下的全部适用收费情景预计经济贡献（含原真实尾量成本），核原整体保护。允许原单超额实现收益覆盖原单剩余经济不足，也纳入原单已实现的可靠更正损失；不纳入其他订单收益、不重算原授权目标。独立数量保护、H01、UNKNOWN非确证失效、独立安全撤核与R05接管及E05均保持。方案B（剩余责任独立保护/分配原预计贡献）不再是待选方案，不建设该对应分配算法。本决议为P03已有R05/R09落实范围的专项A-01，不新增R11，不修改H转换；正式跨层迁移/独立审核及全部工程仍待验。
 
 ### 2. 唯一对应及实际输入
 
@@ -1083,7 +1083,7 @@ J03-1～5完成PF-20～32十三项功能，以一份ECONOMICS实际经济主定�
 
 ## PF-50 无Fill外部流的E03受控归属及原经济应用结果
 
-> J10-4 DOCS_ONLY。继承[PF-01～04](#pf-01)、[PF-25实际后继闭包](#pf-25)、[PF-05/06/09/10](CAPITAL.md#pf-05)、[原公共截面](CAPITAL.md#n3-public-basis)、[AC-07原归属](../account/RECONCILIATION.md#attribution-resolution)、[AC-19共同E03入口](../account/RECONCILIATION.md#ac-19)、[AC-17/18公共核对](../account/SOURCE.md#ac-17)、[TR-35](../trading/EXECUTION.md#tr-35)、[E03/E04/E05](../../05-PENDING.md#e03)。本节只追加无Fill外部流本人受控入口及P公共原效果读取；原PF-01～04/20～32完整正文及212项验收、所有原经济算法和方法保持。0新增公开Java方法/组、表、服务、SSE、真实交易或划转出口；所有工程NOT_EXECUTED。
+> J10-4 DOCS_ONLY。继承[PF-01～04](#pf-01)、[PF-25实际后继闭包](#pf-25)、[PF-05/06/09/10](CAPITAL.md#pf-05)、[原公共截面](CAPITAL.md#n3-public-basis)、[AC-07原归属](../account/RECONCILIATION.md#attribution-resolution)、[AC-19共同E03入口](../account/RECONCILIATION.md#ac-19)、[AC-17/18公共核对](../account/SOURCE.md#ac-17)、[TR-35](../trading/EXECUTION.md#tr-35)、[E03/E04/E05](https://github.com/ddqqbb/qsp/blob/6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9/docs/V4.0/05-PENDING.md#e03)。本节只追加无Fill外部流本人受控入口及P公共原效果读取；原PF-01～04/20～32完整正文及212项验收、所有原经济算法和方法保持。0新增公开Java方法/组、表、服务、SSE、真实交易或划转出口；所有工程NOT_EXECUTED。
 
 ### 1. 实际入口及真实原根
 

@@ -131,7 +131,7 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | Portfolio（P03） | 提供真实轮初资金、份额、成本B/C/Q/q、完整经济P、原逻辑买入/firstFill/pending/VWAP及容量/费用事实，唯一预占及经济原根；Strategy不复制账本。[PF-33～37](../portfolio/DECISION-INPUT.md#functions)五方法、[PF-32](../portfolio/ECONOMICS.md#pf-32)整单保护、[P窄展示](../portfolio/QUERY.md#real-control-display)、[P恢复参与](../portfolio/CAPITAL.md#mixing-recovery-participation)已定候选合同；实际事务、原阶段/固定S及原保护对应待验。 |
 | Trading（P03） | 原Candidate接纳/复核、唯一请求/Claim/Permit、真实H出口、原订单/Fill/费用/取消及交付；建议非许可。未交接/可能发/已发、撤中partial及未知各按原责任，实际纵向链待验。 |
 | Account（P03，经合法依赖） | 实际来源/覆盖、真实账户及公共BNB、遗留核对和灾后禁写；Strategy不反向访问Account/私表，实际缺证限制其真实依赖。 |
-| Backtest/Shadow（P04） | 原固定内容、独立历史/实时钟、原初始化/START/终结及共同模拟；BT检查点不得领先真实完整事实，不重撮合，Shadow不补过去，模拟私有/密钥/发撤0。整体历史删除按[P04-A01](../../05-PENDING.md#p04-a01)已确认方案A及[BT-26/27](../backtest/RESULT.md#bt-26)、[SH-17/18](../shadow/RESULT.md#sh-17)正式落实，实际工程待验，不套REAL安全清理。 |
+| Backtest/Shadow（P04） | 原固定内容、独立历史/实时钟、原初始化/START/终结及共同模拟；BT检查点不得领先真实完整事实，不重撮合，Shadow不补过去，模拟私有/密钥/发撤0。整体历史删除按[P04-A01](../../02-SYSTEM.md#simulation-history-deletion)已确认方案A及[BT-26/27](../backtest/RESULT.md#bt-26)、[SH-17/18](../shadow/RESULT.md#sh-17)正式落实，实际工程待验，不套REAL安全清理。 |
 | [SYSTEM](../../02-SYSTEM.md) / [DATABASE](../../03-DATABASE.md#strategy-data) | 共同安全、无损数值、实际资源全序/短门、事务及恢复；现有9张Strategy候选表，不增状态/打印/工作流表。本次正式迁移统一实际相对链接及已确认的旧冲突。 |
 
 现有候选表权威入口：strategy_config（CONFIG）、strategy_snapshot（APPLICATION）、strategy_runtime（CONTROL/EVALUATION）、strategy_calc_state（BUY/EVALUATION）、strategy_share_state（APPLICATION/CONTROL/止盈/止损/EVALUATION）、strategy_key_round / strategy_candidate / strategy_key_event（EVALUATION可靠写、HISTORY只读）、strategy_operation（CONFIG/APPLICATION/CONTROL原回执）。物理DDL/索引/实际锁序待真实工程；原安全清理只删除可删明细，未决及活动引用独立保护。
@@ -217,7 +217,7 @@ CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION rea
 | S09-N02 决议及覆盖 | 原42+27详细场景、436+103用例、V-01～20/X-01～31、52 NOTE、R01～R10、S02/S03 A-01与S03-A01-NOTE-01～03、S04～S08原三项注意事项及R07/R08/R09 NOTE-01～04全保留；120条、OPT-01/02及有效最新确认优先，本次正式迁移统一PENDING/SYSTEM/DEVELOPMENT等，原技术待验继续开放。 |
 | S09-N03 工程接缝 | B-01～05（B-01～04 P0）、N1/N2/N3、原N/SEC/N4及灾后、F02-N01～05、F05-N04/N07/N08及其他40专项、P02-PRE-N01～06、Market D类及原全部待验；真实来源/价格/独立盘口时效、账户、精度、资源、PG锁/原子性/ACK未知/冷启动栅栏、实际经济待交、接纳/发送/撤核、BT检查点/Shadow栅栏及实际历史清理/备份。P03 H进一步简化及P04历史删除不提前决定。 |
 
-实际持久Fill→Portfolio经济/份额/原事实→Strategy完整正式轮→Trading接纳/发送及原责任须真实纵向验证，不用手拼DTO替代。所有原待验以 [PENDING](../../05-PENDING.md)、[DEVELOPMENT开放项](../../04-DEVELOPMENT.md#open-items)、[Market待验](../market/README.md#verification)、八份功能验收和[WORKFLOW](../../06-WORKFLOW.md#checkpoint)为准；不以静态收口关闭。已迁入正式目录并获P02 Human设计验收HUMAN_PASS；仅另获明确授权推进，不自动启动P03/P04、Codex或代码。
+实际持久Fill→Portfolio经济/份额/原事实→Strategy完整正式轮→Trading接纳/发送及原责任须真实纵向验证，不用手拼DTO替代。所有原待验以 [PENDING](../../01-INDEX.md#joint-contract-navigation)、[DEVELOPMENT开放项](../../04-DEVELOPMENT.md#open-items)、[Market待验](../market/README.md#verification)、八份功能验收和[WORKFLOW](../../06-WORKFLOW.md#checkpoint)为准；不以静态收口关闭。已迁入正式目录并获P02 Human设计验收HUMAN_PASS；仅另获明确授权推进，不自动启动P03/P04、Codex或代码。
 
 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) · [Market](../market/README.md) · [原Strategy素材](https://github.com/ddqqbb/qsp/blob/201a8e8773e10e83506f9b994025412e6e71b888/docs/V4.0/modules/STRATEGY.md)
 

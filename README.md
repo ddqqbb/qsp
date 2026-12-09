@@ -23,7 +23,7 @@ V3 的 14 份产品与系统技术设计已获 Human 整体验收：`V3_DESIGN_B
 - [Codex 执行规则](AGENTS.md)：仓库操作及授权边界。
 - [V4 开发指南与验收](docs/V4.0/04-DEVELOPMENT.md)：编制路线、实施方案、测试及 REAL 启用条件。
 
-按照已确认的 [版本分工 GOV-010](docs/V2.0/history/DECISIONS.md#gov-010)，V4 最终形成自足的开发设计手册。当前未编制或未批准的范围仍受 V3 已批准合同约束，但 [V4 PENDING](docs/V4.0/05-PENDING.md)（存在时）中 Human 已明确确认的待落实决议，仅在准确变更范围内替代相冲突的旧规则；DISCUSSING/CANDIDATE 不覆盖已批准内容，部分落实按 PENDING 标明的正式位置和剩余范围读取。具体生效及维护规则以 V4 工作指南与 PENDING 为准，不改变 V3 固定批准基线。后续文档编制、代码开发、版本迁移、真实账户验证、真实交易及 main 集成分别授权，以用户最新明确指令为准。
+按照已确认的 [版本分工 GOV-010](docs/V2.0/history/DECISIONS.md#gov-010)，V4最终形成自足的开发设计手册。P01～P04各固定设计验收保持；P05正式联合合入版待Human验收，P06尚未完成。现行正式入口为[V4 INDEX](docs/V4.0/01-INDEX.md)、[DEVELOPMENT](docs/V4.0/04-DEVELOPMENT.md)及[WORKFLOW](docs/V4.0/06-WORKFLOW.md#checkpoint)；原[V4 PENDING](docs/V4.0/05-PENDING.md)暂保至实际合入覆盖及相应验收确认、原移除条件满足。仅未完整落实的已确认准确变更按原过渡生效规则读取，未确认事项不覆盖批准内容；原V3固定批准历史不改。后续文档编制、代码开发、版本迁移、真实账户验证、真实交易及main集成分别授权，以用户最新明确指令为准。
 
 ## 历史资料
 

@@ -90,6 +90,9 @@ shares页附readEvidence={portfolio,strategy}：分别为本页实际readAt、�
 | 用例（原覆盖） | 输入 / 操作 | 预期及禁止 |
 | --- | --- | --- |
 | ST-11-T01 · V-01/04/13/18 | 两币种、REAL/Shadow同symbol、旧周期、无快照合法边界及源已删；真实REAL应用页与CONTROL用途、原运行观察及已ENDED历史 | 精确原scope、现行固定值、独立控制；无可信值不假造初始化/换周期；GET写入/新判断0；REAL应用页显式APPLICATION，错用途拒，不要求为了看页先暂停；历史不授改绑，SHADOW不落入REAL且原承诺留P04。 |
+
+ST-11-T01末尾为P02原分期记录，现行SHADOW应用、固定快照及页面责任见[SH-04](../shadow/CYCLE.md#sh-04)、[SH-10](../shadow/EXECUTION.md#sh-10)及[SH-14～16](../shadow/RESULT.md#sh-14)；原精确scope、用途及查询零业务写断言保持，工程待验。
+
 | ST-11-T02 · V-01/10 / X-02/30 | 原份额锁定、未清卖单、买入未首结、费用/数量未知、H缺证；Q含尾量与free不同、P成员缺S行、各必要条件完整可信的对照 | 有证基础资格及实际原因；锁单独表达，不能据free或H空值猜可切；无隐式改绑/解锁；缺S不漏P成员，已知Q/锁照显，S绑定/H无值且明确UNKNOWN；锁不单独否决其它条件齐全的合格改绑，证据齐全正常路径不永久UNKNOWN。 |
 | ST-11-T03 · V-01/18 | 分页、原份额状态变化、跨页选择、DB/owner读取失败；固定101真实份额且一项缺S行，本人未选择，limit100翻页；游标错用途、页间变更及责任超预算 | 准确有界读取及失效处理，保未核状态；不自动加入/删选中份额，不将基准资格当确认许可；稳定可读无并发时100+1且缺S行成员仍可见，禁止全仓裁页；真实失效409重读，正常动态变化不声称跨页完整，失败不返回假空/零或以S行补P；页集合不变成本人选择，确认仍读原完整选择及当前依据。 |
 
@@ -495,8 +498,8 @@ S02 原批次已完成，A-01 规则保持。后续已完成的控制见 [CONTRO
 [economic-input]: TAKE-PROFIT.md#economic-api
 [trailing]: TAKE-PROFIT.md#st-39
 [stop]: STOP-LOSS.md#st-42
-[r05]: ../../05-PENDING.md#r05
-[r07]: ../../05-PENDING.md#r07
-[real-end]: ../../05-PENDING.md#r10-real-end
+[r05]: ../../01-INDEX.md#joint-stop-loss
+[r07]: ../../01-INDEX.md#joint-history
+[real-end]: ../../01-INDEX.md#joint-real
 [verify-application]: ../../04-DEVELOPMENT.md#verify-strategy-application
-[notes]: ../../05-PENDING.md#r10-verification
+[notes]: ../../04-DEVELOPMENT.md#decision-verification

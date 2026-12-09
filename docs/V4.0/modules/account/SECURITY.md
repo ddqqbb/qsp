@@ -20,7 +20,7 @@
 | [AC-15 本人停用](#ac-15) | POST /api/account/bindings/{bindingRef}/disable；POST /api/account/credentials/{credentialRef}/disable |
 | [AC-16 本人删除本地密文](#ac-16) | POST /api/account/credentials/{credentialRef}/delete |
 
-依据：[SYSTEM模块边界](../../02-SYSTEM.md#module-boundaries)、[共同顺序](../../02-SYSTEM.md#coordination)、[安全](../../02-SYSTEM.md#security)、[DATABASE](../../03-DATABASE.md#account-data)、[R10](../../05-PENDING.md#r10)、[原固定V3 ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[ACCOUNT-RECONCILIATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[ORDER-ECONOMICS](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[TRADING](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)。本文件为实际身份/能力及安全材料主定义；[AC-01](SOURCE.md#ac-01)仍唯一原观察可靠保存及待交；AC-04～05落实外部获取及持久预算，AC-06～07落实N3比较，AC-08～09落实秘密与绑定生命周期，AC-10～11落实混用和恢复。没有新增HTTP/SSE、主账户Key、第二真实写出口或新增第八业务模块。
+依据：[SYSTEM模块边界](../../02-SYSTEM.md#module-boundaries)、[共同顺序](../../02-SYSTEM.md#coordination)、[安全](../../02-SYSTEM.md#security)、[DATABASE](../../03-DATABASE.md#account-data)、[R10](../../01-INDEX.md#joint-contract-navigation)、[原固定V3 ACCOUNT](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/ACCOUNT.md)、[ACCOUNT-RECONCILIATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md)、[ORDER-ECONOMICS](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/contracts/ORDER-ECONOMICS.md)、[TRADING](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/TRADING.md)。本文件为实际身份/能力及安全材料主定义；[AC-01](SOURCE.md#ac-01)仍唯一原观察可靠保存及待交；AC-04～05落实外部获取及持久预算，AC-06～07落实N3比较，AC-08～09落实秘密与绑定生命周期，AC-10～11落实混用和恢复。没有新增HTTP/SSE、主账户Key、第二真实写出口或新增第八业务模块。
 
 <a id="ac-02"></a>
 
@@ -533,7 +533,7 @@ AC-08/09新增2功能76验收（38+38），新增AccountBindingApi一组3候选�
 
 > DOCS_ONLY，Human已确认J10-3前置PASS_WITH_NOTES、八项NOTE、AC-12～16/TR-33～34及四文件白名单；原AC-02/03/08/09及132项验收逐字保留。本追加段只把既有安全合同落实为实际同源本人入口及唯一必要非秘密只读接缝。J10-3共11候选HTTP（Account 2 GET/5 POST；[Trading](../trading/ACCOUNT-BINDING.md)4 POST）。所有工程NOT_EXECUTED。
 
-依据[稳定账户](#account-identity)、[原安全文件](#secret-store)、[原有限验证](#staged-validation)、[原绑定及停用/解绑](#binding-lifecycle)、[SYSTEM HTTP](../../02-SYSTEM.md#http-contract)/[安全](../../02-SYSTEM.md#security)/[共同全序](../../02-SYSTEM.md#coordination)/[未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE](../../03-DATABASE.md#account-data)、[AC-05](SOURCE.md#ac-05)、[AC-07](RECONCILIATION.md#ac-07)、[R10](../../05-PENDING.md#r10)。原固定V3批准d6932fe28e0678db858b5ad14aea20b545ca5d7e及全部已确认替代范围保持。不重新选择密码学、权限、存储恢复、解绑或生命周期产品规则。
+依据[稳定账户](#account-identity)、[原安全文件](#secret-store)、[原有限验证](#staged-validation)、[原绑定及停用/解绑](#binding-lifecycle)、[SYSTEM HTTP](../../02-SYSTEM.md#http-contract)/[安全](../../02-SYSTEM.md#security)/[共同全序](../../02-SYSTEM.md#coordination)/[未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE](../../03-DATABASE.md#account-data)、[AC-05](SOURCE.md#ac-05)、[AC-07](RECONCILIATION.md#ac-07)、[R10](../../01-INDEX.md#joint-contract-navigation)。原固定V3批准d6932fe28e0678db858b5ad14aea20b545ca5d7e及全部已确认替代范围保持。不重新选择密码学、权限、存储恢复、解绑或生命周期产品规则。
 
 ### 1. 公共非运行目标及原结果表示
 

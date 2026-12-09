@@ -64,7 +64,7 @@
 
 ## 共同边界
 
-[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)、[PENDING](../../05-PENDING.md)为共同安全、资源、全序、未知、数据及待验权威。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类核真实symbol/scope。原可靠结果与当前事实、当前资格分离，接纳、Claim/Permit、真实发送H、受理、成交、归并、经济应用、ACK各自独立。确认绑定原身份/修订/真实影响，预览不预占/取证/写入，真实失败、未知、局部事实、合法删除及可信空分开。不从SSE/HTTP成功、当前同量订单、查无、ACK或显示舍入推许可或原操作结局。保P01/P02 HUMAN_PASS、全部R01～R10、原验收/NOTE和P04/P05/P06责任。
+[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、全序、未知、数据及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类核真实symbol/scope。原可靠结果与当前事实、当前资格分离，接纳、Claim/Permit、真实发送H、受理、成交、归并、经济应用、ACK各自独立。确认绑定原身份/修订/真实影响，预览不预占/取证/写入，真实失败、未知、局部事实、合法删除及可信空分开。不从SSE/HTTP成功、当前同量订单、查无、ACK或显示舍入推许可或原操作结局。保P01/P02 HUMAN_PASS、全部R01～R10、原验收/NOTE和P04/P05/P06责任。
 
 <a id="pages"></a>
 
