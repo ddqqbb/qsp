@@ -105,7 +105,7 @@ H 为 USDT 完整经济净利润峰值，不是百分比、K 线 high 或发送 
 | --- | --- |
 | symbol / purpose / businessRunId | 路径必有；精确归属，purpose=REAL/SHADOW/BACKTEST |
 | cursor?, limit? | 份额分页，不透明 cursor、共同默认/上限100（工程初值）；绑定原 scope、真实稳定排序、适用读取修订；失效409重读 |
-| view? | 默认FULL，原完整响应及分页保持；CONTROL_SUMMARY仅准确REAL scope/symbol及有效本人会话，不接cursor/limit/shareId，模拟不开放新摘要。 |
+| view? | 默认FULL，原完整响应及分页保持；CONTROL_SUMMARY仅准确REAL或SHADOW scope/symbol及有效本人会话、原归属可证，不接cursor/limit/shareId；BACKTEST保持原用途，不开放控制摘要。 |
 
 <a id="control-view"></a>
 **ControlView**（REAL/SHADOW；供 [ST-11](APPLICATION.md#st-11) 同名对象及控制回执复用）：
@@ -136,7 +136,7 @@ control 中 revision 为读到的实际运行头，不必因普通轮导致页�
 
 1. 核准入、准确原运行，读取原 [strategy_runtime][runtime]，通过原公开生命周期投影及已保存恢复依据校验实际归属；不访问运行 owner 私表或即时核对账户。历史可证读与命令资格分离；结束、待核及实际清理如实返回。
 2. FULL：REAL经[PortfolioRealLifecycleApi.readRealCycleBasis](../portfolio/QUERY.md#real-control-display)实际displaySelection=PAGE，取得同一实际短RR的周期身份及P真实shareId/logicalBuyId/成员修订、覆盖及缺证，S按scope批读自己实际strategy_share_state；不以PF-47浏览器GET、PF-33正式经济或PF-34应用集合冒充分页，不逐行反查、无外部取证。模拟沿P04原合法公开成员投影，不回落REAL。P/S可证同库截面则同读，否则各自时点/修订/缺证分开，不能拼成交易/控制资格。S原游标保持稳定位置并包含/可证映射P原位置，内部P展示游标不与PF-47浏览器游标互用；P不可用不以S行数/假空页代P权威。CONTROL_SUMMARY不请求份额。
-3. 投影计划、当前指针、控制、未完轮及限制。原轮封闭证据不足时显示 UNKNOWN/PENDING，不以线程空闲、最大轮号、最后打印、最后评估时间证明已封闭。显示原可信状态及当前性，必要取不到 503 或部分可证响应附原因。
+3. FULL投影计划、当前指针、控制、未完轮及限制；CONTROL_SUMMARY只投影下述实际摘要字段。原轮封闭证据不足时显示 UNKNOWN/PENDING，不以线程空闲、最大轮号、最后打印、最后评估时间证明已封闭。显示原可信状态及当前性，必要取不到 503 或部分可证响应附原因。
 4. 页面只读展示各自运行，主控制、方向、恢复要求、计划及真实限制分别表示。恢复后仍受限的原因保留；显示“当前未核”与实际客观保护并存。应用按钮及交易按钮的后端准入仍各自重核，GET 不预览或确认。
 
 <a id="st-18-control-summary"></a>
@@ -147,13 +147,13 @@ control 中 revision 为读到的实际运行头，不必因普通轮导致页�
 | 现有ST-18 GET /state的兼容请求 | 实际响应/边界 |
 | --- | --- |
 | 省略view（原默认FULL）；可明确view=FULL | 原StrategyStateView、cursor?/limit?、控制、计划、进度、份额分页及实际通知游标保持；P实际成员经原公开只读展示用途核，不另造经济权威。 |
-| view=CONTROL_SUMMARY | 仅已有可证准确REAL scope/symbol及有效本人会话（公共首页可从PF-46实际活动页进入）；不接cursor/limit或shareId；返回原identity、lifecycle、control?（原ControlView的mainControl、方向、恢复门、实际头、restrictions）、必要restrictions/readAt及真实适用streamCursor?。shares/schedule/progress及未请求的大分量省略，不返回假空/假NONE；不改变FULL原类型/语义。SHADOW/BACKTEST在本次不开放新摘要用途，P04按原实际模拟owner核定。 |
+| view=CONTROL_SUMMARY | 仅已有可证准确REAL或SHADOW scope/symbol及有效本人会话（REAL公共首页可从PF-46实际活动页进入；SHADOW沿原准确周期读取入口）；不接cursor/limit或shareId；返回原identity、lifecycle、control?（原ControlView的mainControl、方向、恢复门、实际头、restrictions）、必要restrictions/readAt及真实适用streamCursor?。shares/schedule/progress及未请求的大分量省略，不返回假空/假NONE；不改变FULL原类型/语义。BACKTEST不开放控制摘要，原用途保持。 |
 
-S先按原[REAL生命周期只读](#real-runtime-participation)核准确P scope/symbol及实际归属/生命周期，仅读取自身实际控制及恢复知识；SUMMARY不读取P份额集合、不扫描S份额、历史、计划进度或触发正式轮，不调用PF-33正式经济输入或PF-34应用准备。P/S独立实际头、时点及必要缺证保持，不能从P可靠已START推S RUNNING或从S恢复门推真实生命周期；UNKNOWN不是false，待START/ENDING/ENDED不展示可普通恢复，原START/结束操作及结果独立。S无法证明当前或P/S关系缺证返回实际部分/不可用与Reason，不造默认控制/方向。完整FULL与ST-19点读沿原实际P成员页/点、同页S批读和原安全/可用性；不为显示建立P→S反向依赖或第二状态权威。
+S先核准确P scope/symbol及实际归属/生命周期：REAL按原[REAL生命周期只读](#real-runtime-participation)，SHADOW按[原P虚拟生命周期只读](../portfolio/LIFECYCLE.md#portfolio-shadow-lifecycle)的readShadowBasis(use=LIFECYCLE)，不带成员参数、不调用REAL分支；S仅读取自身实际控制及恢复知识，GET业务写0；模拟历史按[原实际可用性](HISTORY.md#simulation-history-query)核证，DELETING不返回半份完整历史、DELETED准确不可取；SUMMARY不读取P份额集合、不扫描S份额、历史、计划进度或触发正式轮，不调用PF-33正式经济输入或PF-34应用准备。P/S独立实际头、时点及必要缺证保持，不能从P可靠已START推S RUNNING或从S恢复门推真实生命周期；UNKNOWN不是false，待START/ENDING/ENDED不展示可普通恢复，原START/结束操作及结果独立。S无法证明当前或P/S关系缺证返回实际部分/不可用与Reason，不造默认控制/方向。完整FULL与ST-19点读沿原实际P成员页/点、同页S批读和原安全/可用性；不为显示建立P→S反向依赖或第二状态权威。
 
 公共首页仅对已展示的真实活动周期按准确运行身份调度摘要读，按资源键复用结果、一GET在途、5s/本人刷新/SSE补读共享预算，限制并发/总量；不为每行创建独立轮询或永久订阅，不要求跨窗口绝对物理唯一；未读取的页/摘要、缺证及读取失败明确未核，不将当前页当全账户已恢复。若实际订阅ST-59准确scope，仅用于已显示所需变化提示，公共首页不为所有运行开流、不登记ST-56打印需求；REST独立有界读取即可。进入对应固定交易对窗口后按原ST-21预览及ST-22本人确认，准确普通恢复与混用独立效果按[原专项](#st-21-22-mixing-recovery)，无全局/批量恢复、无自动点击或自动START。旧页或响应不得替代新周期，原后端实际准入与P/T/A真实限制独立。
 
-本兼容投影沿原[Portfolio窄展示合同](../portfolio/QUERY.md#real-control-display)及PF-51联合验收，不增ST号、HTTP/SSE、Java方法或表、服务；原43验收ID及未变覆盖保持，实际P/S一致读及浏览器资源待验。
+本兼容投影REAL沿原[Portfolio窄展示合同](../portfolio/QUERY.md#real-control-display)及PF-51联合验收，SHADOW沿[原模拟查询合同](../portfolio/QUERY.md#simulation-history-query)及ST-QUERY-SH/PF-QUERY-SH实际验收，不增ST号、HTTP/SSE、Java方法或表、服务；原43验收ID及未变覆盖保持，实际P/S一致读及浏览器资源待验。
 
 ### 验收
 
