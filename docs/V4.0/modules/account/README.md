@@ -51,7 +51,7 @@
 
 ## 共同边界
 
-[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、事务/全序、未知及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。原状态/target/resultKnown及原规范内容、原操作回执保持；错误、真实未知、局部已知、合法删除、无适用事实及可信空独立。预览不取证、不写、不预占；本人确认绑定原身份、原修订/影响与实际期限。HTTP/SSE/ACK不授许可，不从显示舍入、JS Number、当前状态或查无反推原结果。P01/P02 HUMAN_PASS、R01～R10及全部继承责任保持，P04正式设计已获Human验收；P05合入版待Human验收、P06另授权。
+[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、事务/全序、未知及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。原状态/target/resultKnown及原规范内容、原操作回执保持；错误、真实未知、局部已知、合法删除、无适用事实及可信空独立。预览不取证、不写、不预占；本人确认绑定原身份、原修订/影响与实际期限。HTTP/SSE/ACK不授许可，不从显示舍入、JS Number、当前状态或查无反推原结果。P01/P02 HUMAN_PASS、R01～R10及全部继承责任保持，P04正式设计已获Human验收；P05设计阶段已获Human正式验收HUMAN_PASS，见[P05正式验收记录](../../06-WORKFLOW.md#p05-human-pass)，P06及实际工程另行授权。
 
 <a id="pages"></a>
 
@@ -139,7 +139,7 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | R02/R04/R06/R07 | 原P02 Market/Strategy正文及[联合入口](../strategy/README.md#verification)，P03实际输入/交付/保护/资源/查询，普通历史/打印不改；P04模拟及P05整体。 |
 | R05/R09 | PF-26～32、J04、TR-13及原止盈/止损，实际全部适用情景、支付/filters、保护/精度待验。 |
 | R08 | 原策略库/应用及固定快照，J09 CREATE固定、后续原应用、源删除及跨scope隔离；P04固定数据集和任务。 |
-| R10 A～E | 真实账户/固定窗口及独立周期、公共资本/BNB/独立NAV、结束/E05，按实际链。R01～R10现行主定义与联合验收见[联合导航](../../01-INDEX.md#joint-contract-navigation)及[DEVELOPMENT](../../04-DEVELOPMENT.md#decision-verification)；P05实际合入待Human验收，原PENDING移除条件未确认，仍保留原文及未证责任。 |
+| R10 A～E | 真实账户/固定窗口及独立周期、公共资本/BNB/独立NAV、结束/E05，按实际链。R01～R10现行主定义与联合验收见[联合导航](../../01-INDEX.md#joint-contract-navigation)及[DEVELOPMENT](../../04-DEVELOPMENT.md#decision-verification)；P05设计阶段已获Human正式验收HUMAN_PASS，见[P05正式验收记录](../../06-WORKFLOW.md#p05-human-pass)，原PENDING已按获准条件移除，原有效责任及全部技术待验保持。 |
 | UX-01～04/PERF-01～03/SEAM-01～07/OPT-01～09 | 原P02注意事项、J01～J10实际承接、三个README和原展示接缝；真实共享资源/批读/精确等价性、浏览器及事务待验。 |
 | B-01～05、N1/N2/N3、V-01～20/X-01～31、SEC、E05/F05、原52NOTE/69场景/539验收及J00～J10全部前置/批次NOTE | 继承[WORKFLOW](../../06-WORKFLOW.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)、[联合导航](../../01-INDEX.md#joint-contract-navigation)、[Market](../market/README.md#verification)、[Strategy](../strategy/README.md#verification)及各实际主定义。不删原合同/验收、不关闭D；P04正式设计已获Human验收，P05联合验收见[DEVELOPMENT](../../04-DEVELOPMENT.md#p05-joint-verification)，实际技术及整体独立审核仍待。 |
 
