@@ -1,5 +1,6 @@
 """UX06-B: actual Chromium content load, isolated storage, existing synthetic facts only."""
 from pathlib import Path
+from m02_surface import m02_dom
 import argparse, hashlib, json, os, shutil
 from playwright.sync_api import sync_playwright
 D=Path(__file__).resolve().parents[1];parser=argparse.ArgumentParser();parser.add_argument('--baseline',type=Path,required=True);parser.add_argument('--report',type=Path,required=True);parser.add_argument('--screenshots',type=Path);a=parser.parse_args()
@@ -59,9 +60,9 @@ try:
    if w==390:shot('QSP_UX06B_narrow_orders.png')
   # Fresh equivalent baseline and candidate, all REAL tabs unchanged even in rich fixture.
   q.close();old.close();q=page(html);old=page(base);scene(q,'rich-trading');scene(old,'rich-trading')
-  for pg,ts in [('portfolio',['当前持仓','资金变动','运行配置','实时判断']),('trading',['当前订单','历史订单','成交与费用','关键记录'])]:
+  for pg,ts in [('portfolio',['当前持仓','资金变动','运行配置']),('trading',['当前订单','历史订单','成交与费用','关键记录'])]:
    for t in ts:
-    go(q,'BTC',pg,t);go(old,'BTC',pg,t);check('原 REAL 页面 DOM 保持 '+pg+'/'+t,q.locator('#main').inner_html()==old.locator('#main').inner_html())
+    go(q,'BTC',pg,t);go(old,'BTC',pg,t);check('原 REAL 页面 DOM 保持 '+pg+'/'+t,m02_dom(q)==m02_dom(old))
   check('无脚本异常',not report['pageerrors']);check('无外部网络请求',not report['external_requests']);b.close()
  report['status']='PASS'
 finally:

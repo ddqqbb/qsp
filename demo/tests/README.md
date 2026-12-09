@@ -153,3 +153,9 @@ python tests/product-visual-regression.py --baseline <UX07B_HTML> --report ../ux
 `python tests/entry-maintenance-regression.py --report ../m01-entry.json --screenshots ../m01-screens`；统一 `check.py --browser` 亦包含此检查。无 scenario 参数使用丰富交易；原始演示显式 `scenario=default`，原键及四份实际夹具不变。历史专项的初始 Chromium 内容加载改为显式原始情景（about:blank?scenario=default），避免把路由调整误认为模型变化；原断言不放宽。
 
 Human 认可候选实际重新通过15项构建、42项模型/语法、16项回测夹具模型、197项通用浏览器分组及18项 M01 入口专项。正式发布仅调整描述、演示边界元数据及维护说明，逆向还原 HTML 与认可候选逐字节一致；浏览器证据按等价继承，不冒称重复执行。浏览器内容加载使用隔离存储/弹窗桩；真实 HTTP 窗口因管理员策略 BLOCKED，0项通过。历史 UX04/05/06/07 其他独立专项未单独复跑，不冒称通过；正式工程待验不变。
+
+## M02 行情双判断与导航维护
+
+Human 已授权本次四项定点调整及同步。`python tests/print-desk-regression.py --report ../m02-print.json --screenshots ../m02-screens`，统一 `check.py --browser` 包含此检查。40 项实际 Chromium 专项覆盖原首页路由、三/四功能页签、独立开关、真实拖拽分合/分隔线、隐藏页签原状态更新、FIFO锚点、双用途刷新隔离、旧周期/受限/缺证拒绝、离页清理及窄屏堆叠。另实际运行 `python tests/product-navigation-regression.py --report ../m02-nav.json`（98项）及 `python tests/shadow-history-print-regression.py --baseline <M01_RELEASE_HTML> --report ../m02-shadow.json`（64项）；后者在行情 Shadow 页签重放原打印断言，同时保留冻结历史验证及 REAL 原块逐字对照。
+
+历史对比脚本的当前导航枚举适配三/四功能页签；`m02_surface.py` 仅归一化获准的主区域变化：原交易快捷按钮（及空父容器）、资金/模拟原打印标签及行情打印区域。保留所有其他 DOM、原模型、原验收及历史基线保护，M02 专项独立检查被定向替换的区域。未单独复跑的历史独立专项不冒称通过。实际 16 项回测夹具模型检查通过。真实独立窗口/存储等以 `check.py --windows` 的实际结果为准。模拟观察仍使用原合成模型，隐藏更新测试使用隔离存储事件路径，不是正式打印需求/自动判断/真实跨窗口通信验收。

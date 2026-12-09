@@ -1,5 +1,6 @@
 """UX06-D: Chromium content-load checks; isolated synthetic model."""
 from pathlib import Path
+from m02_surface import m02_dom
 import argparse,hashlib,json,os,shutil
 from playwright.sync_api import sync_playwright
 D=Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--baseline',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--screenshots',type=Path);a=p.parse_args()
@@ -43,7 +44,7 @@ try:
   q.close();q=page(html);scene('rich-trading');go(tab='虚拟资金');before=state();orig=run();act('end').click();check('丰富交易8未结2待核、原订单占用与预置终态','2 笔结果待核' in txt() and q.locator('dialog .data-table tbody tr').count()==8 and '不构成正式未知责任核清' in txt() and state()==before);shot('QSP_UX06D_end_preview.png');q.set_viewport_size({'width':390,'height':700});q.wait_for_timeout(100);check('窄屏可滚动且确认可见',q.locator('.modalbody').evaluate('(e)=>e.scrollWidth===e.clientWidth') and q.locator('#shadowLifecycleConfirm').is_visible());shot('QSP_UX06D_end_narrow.png');close();q.set_viewport_size({'width':1440,'height':900});q.evaluate("applyAction('marketScene',{value:'block'});draw()");before=state();act('end').click();check('行情待核不展示可信冻结估值','行情待核' in txt() and '不可用 / 未启动' in txt() and state()==before);close();q.evaluate("applyAction('marketScene',{value:'clear'});draw()");before=state();orig=run();act('end').click();fixed_confirm();after=state();h=after['pairs']['BTC']['simHistory'][0];check('原持仓净收益冻结、原订单仅预置收尾',h['positions']==orig['positions'] and h['pnl']==orig['pnl'] and len(h['orders'])==len(orig['orders']) and others(before,after));shot('QSP_UX06D_ended_history.png')
   q.close();q=page(html);old=page(base)
   for pg,tab in [('portfolio','当前持仓'),('portfolio','运行配置'),('trading','当前订单'),('backtest','回测结果'),('strategy','策略管理')]:
-   go(q,pg,tab);go(old,pg,tab);check('未调整页面DOM一致 '+pg+'/'+tab,q.locator('#main').inner_html()==old.locator('#main').inner_html())
+   go(q,pg,tab);go(old,pg,tab);check('未调整页面DOM一致 '+pg+'/'+tab,m02_dom(q)==m02_dom(old))
   check('无脚本异常',not report['pageerrors']);check('无外部请求',not report['external_requests']);b.close()
  report['status']='PASS'
 finally:

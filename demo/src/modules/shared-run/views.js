@@ -53,6 +53,6 @@ function renderRun(s,p,purpose,view){const r=p[purpose],t=view.tab||'当前持�
 function renderPortfolio(s,p,r,t,view){
  const title=portfolioHeading(p,r);
  if(!r)return `<div class="portfolio-workspace">${title}${empty('尚未初始化实盘周期','该交易对尚未初始化 REAL。策略、行情、回测和模拟仍可独立使用。',btn('初始化周期','init','','primary','plus'))}</div>`;
- const known=displayPriceKnown(p),body=t==='资金变动'?portfolioFundsPanel(s,p,r):t==='运行配置'?portfolioSettingsPanel(s,p,r):t==='实时判断'?`<div class="portfolio-print">${marketPrintPanel(p,r,view)}${view.printing?'<p class="note">仅显示最近 120 条临时模拟观察；不重建正式判断，不改变运行资格。</p>':''}</div>`:portfolioHoldingSummary(r)+portfolioShareTable(p,r);
+ const known=displayPriceKnown(p),body=t==='资金变动'?portfolioFundsPanel(s,p,r):t==='运行配置'?portfolioSettingsPanel(s,p,r):portfolioHoldingSummary(r)+portfolioShareTable(p,r);
  return `<div class="portfolio-workspace">${title}${runControl(s,p,r)}${portfolioOverview(p,r,known)}${portfolioContext(p,r,known)}${known?'':notice('持仓、成本与已实现收益仍可查；依赖现价的估值、NAV 与正式退出依据显示未知。')}${tabs(tabsBy.portfolio,t)}${body}</div>`;
 }

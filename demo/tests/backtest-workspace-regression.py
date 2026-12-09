@@ -1,5 +1,6 @@
 """UX05-A targeted Chromium content-load checks. No real window/storage claims."""
 from pathlib import Path
+from m02_surface import m02_dom
 import argparse, json, hashlib, os, shutil
 from playwright.sync_api import sync_playwright
 D=Path(__file__).resolve().parents[1]
@@ -74,11 +75,11 @@ try:
     if a.baseline:
       base=b.new_page(viewport={'width':1440,'height':900});base.goto("about:blank?scenario=default",wait_until="load");base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.goto("about:blank?scenario=default",wait_until="load");comp.set_content(html)
       # Use same original fixture for rendering; compare markup of unaffected modules, not global clock/footer metadata.
-      for sym,page,tabs in [('','home',['']),('','settings',['']),('BTC','market',['']),('BTC','strategy',['策略管理','应用快照']),('BTC','trading',['当前订单','历史订单','成交与费用','关键记录']),('BTC','portfolio',['当前持仓','资金变动','运行配置','实时判断']),('BTC','shadow',['当前持仓','模拟订单','虚拟资金','实时判断','历史周期'])]:
+      for sym,page,tabs in [('','home',['']),('','settings',['']),('BTC','market',['']),('BTC','strategy',['策略管理','应用快照']),('BTC','trading',['当前订单','历史订单','成交与费用','关键记录']),('BTC','portfolio',['当前持仓','资金变动','运行配置']),('BTC','shadow',['当前持仓','模拟订单','虚拟资金','历史周期'])]:
         for t in tabs:
           for x in (base,comp):x.evaluate('([z,pg,t])=>{view.sym=z;view.page=pg;view.tab=t;view.printing=false;draw()}',[sym,page,t])
           # The live clock is not a static DOM identity; all other nodes and attributes remain compared.
-          dom=lambda pg:pg.locator('#main').evaluate('(el)=>{const c=el.cloneNode(true);const clock=c.querySelector("#clock");if(clock)clock.textContent="北京时间";return c.innerHTML;}')
+          dom=lambda pg:m02_dom(pg,clock=True)
           check('未调整区域 DOM 与原母版相同：'+page+'/'+t,dom(base)==dom(comp))
       base.close();comp.close()
     check('无脚本异常',not report['pageerrors']);check('无外部网络请求',not report['external_requests']);b.close()

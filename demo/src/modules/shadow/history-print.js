@@ -1,35 +1,4 @@
-// UX06-E: Shadow-only projections; no new event generation or historical data authority.
-function shadowPrintScope(p,r){return JSON.stringify([scenarioId,p.symbol,'shadow',r.id]);}
-function shadowPrintRestriction(p,r){
- return !r.started?'尚未首次启动':r.recovery?'新自动判断待本人恢复':r.phase!=='运行中'?'当前未运行':p.market!=='正常'?'行情待核':'';
-}
-function shadowPrintWorkspace(p,r,v){
- const scope=shadowPrintScope(p,r);if(v.shadowPrintScope!==scope){v.printing=false;v.shadowPrintScope=scope;}
- const reason=shadowPrintRestriction(p,r),count=r.events.length,shown=Math.min(120,count);
- return `<section class="portfolio-print shadow-print" aria-label="本模拟周期实时判断">${marketPrintPanel(p,r,v,{scope,purpose:'SHADOW',reason})}${v.printing?`<div class="shadow-print-status"><small>${esc(r.id)} · ${shown} 条 / 最近120条</small>${reason?`<small class="warn">${esc(reason)} · 仅查看原记录</small>`:'<small>预置观察 · 不执行正式算法</small>'}</div><p class="note">仅本周期已有临时模拟观察，刷新只推进原合法预置观察；不重建遗漏判断、不触发实际交易。${count>120?'超出显示上限的旧记录不在此展示。':''}</p>`:''}</section>`;
-}
-function checkShadowPrintTarget(pair,run,id,refresh=false){
- need(view.page==='shadow'&&view.tab==='实时判断'&&run&&id===shadowPrintScope(pair,run)&&view.shadowPrintScope===id,'原模拟周期或实时判断入口已变化，请重新打开。');
- if(refresh)need(view.printing&&!shadowPrintRestriction(pair,run),'当前没有合法新正式观察');
-}
-// Keep the visible block through bounded FIFO eviction when it still exists.
-// There are no stable event IDs in the original mock: match overlapping recorded text,
-// not invented identities. If the visible block was evicted, fall back to the first available block.
-function captureShadowPrintPosition(log,follow){
- if(!log?.dataset.shadowScope||follow)return null;
- const rows=[...log.querySelectorAll('.line')],top=log.getBoundingClientRect().top;
- const index=rows.findIndex(x=>x.getBoundingClientRect().bottom>top+1);
- return index<0?null:{scope:log.dataset.shadowScope,rows:rows.map(x=>x.textContent),index,offset:rows[index].getBoundingClientRect().top-top};
-}
-function restoreShadowPrintPosition(log,saved){
- if(!saved||log?.dataset.shadowScope!==saved.scope)return;
- const rows=[...log.querySelectorAll('.line')],next=rows.map(x=>x.textContent),old=saved.rows;
- let overlap=Math.min(old.length,next.length);
- while(overlap>0&&!old.slice(-overlap).every((x,i)=>x===next[i]))overlap--;
- const i=saved.index-(old.length-overlap);
- if(!overlap||i<0||!rows[i]){log.scrollTop=0;return;}
- log.scrollTop+=rows[i].getBoundingClientRect().top-log.getBoundingClientRect().top-saved.offset;
-}
+// UX06-E: frozen Shadow history; real-time printing now belongs to the shared Market desk.
 const SHADOW_HISTORY_PAGE_SIZE=30;
 function shadowHistoryNumber(v){return typeof v==='number'&&Number.isFinite(v);}
 function shadowHistoryMoney(v){return shadowHistoryNumber(v)?amount(v):'—';}

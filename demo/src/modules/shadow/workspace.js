@@ -14,8 +14,8 @@ function shadowHoldingSummary(r){
 function renderShadow(s,p,r,t,view){
  const history=t==='历史周期',title=shadowHeading(p,r,history,t),navTabs=tabs(r?tabsBy.shadow:['当前持仓','历史周期'],history?'历史周期':r?t:'当前持仓');
  if(history)return `<div class="portfolio-workspace shadow-workspace shadow-history">${title}${navTabs}${shadowHistoryWorkspace(p)}</div>`;
- if(!r){view.printing=false;view.shadowPrintScope=null;return `<div class="portfolio-workspace shadow-workspace shadow-no-cycle">${title}${navTabs}${empty('尚未初始化模拟周期','每个交易对最多一个未可靠结束的模拟周期。独立于实盘，不使用真实本金、API 或公共 BNB。',btn('初始化周期','init','','primary','plus'))}</div>`;}
- const known=displayPriceKnown(p),body=t==='虚拟资金'?shadowFundsPanel(p,r)+shadowSettingsPanel(p,r):t==='实时判断'?shadowPrintWorkspace(p,r,view):t==='模拟订单'?shadowOrderWorkspace(p,r):shadowHoldingSummary(r)+portfolioShareTable(p,r);
+ if(!r){return `<div class="portfolio-workspace shadow-workspace shadow-no-cycle">${title}${navTabs}${empty('尚未初始化模拟周期','每个交易对最多一个未可靠结束的模拟周期。独立于实盘，不使用真实本金、API 或公共 BNB。',btn('初始化周期','init','','primary','plus'))}</div>`;}
+ const known=displayPriceKnown(p),body=t==='虚拟资金'?shadowFundsPanel(p,r)+shadowSettingsPanel(p,r):t==='模拟订单'?shadowOrderWorkspace(p,r):shadowHoldingSummary(r)+portfolioShareTable(p,r);
  return `<div class="portfolio-workspace shadow-workspace">${title}${shadowRunControl(s,p,r)}${shadowOverview(p,r,known)}${portfolioContext(p,r,known)}${known?'':notice('持仓、成本与已实现收益仍可查；依赖现价的估值、NAV 与正式退出依据显示未知。')}${navTabs}${body}</div>`;
 }
 

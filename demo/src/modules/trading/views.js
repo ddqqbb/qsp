@@ -121,7 +121,7 @@ function fillOrderAction(id){
 function renderTrading(s,p,view){
  const r=p.real,t=view.tab||'当前订单';
  if(r)historyFilterState(p,r);else view.tradeHistory=null;
- const title=`<header class="strategy-head trade-head"><div class="strategy-head-title"><h1>交易</h1><span class="strategy-symbol">${esc(symName(p))}</span></div>${r?`<div class="actions">${btn('资金与控制','page','portfolio')}</div>`:''}</header>`;
+ const title=`<header class="strategy-head trade-head"><div class="strategy-head-title"><h1>交易</h1><span class="strategy-symbol">${esc(symName(p))}</span></div></header>`;
  if(!r)return `<div class="trade-workspace">${title}${empty('无活动实盘周期','初始化和首次启动必须由本人独立确认。',btn('进入资金页','page','portfolio','primary'))}</div>`;
  const live=r.orders.filter(active).length,unknown=r.orders.filter(o=>o.status==='结果未知').length,issues=runStatus(s,p,r);
  const summary=`<div class="trade-summary"><div class="trade-scope"><div class="trade-scope-top">${pill('REAL')} ${statePill(r.phase)}</div><div class="trade-run-id mono">${esc(r.id)}</div><small>实盘演示 · 方向开关独立</small></div>${metric('未结订单',live,'笔')}${metric('结果未知',unknown,'笔',unknown?'原占用保持':'',unknown?'warn':'')}${metric('买单预占',fmt(reserved(r)),'USDT')}</div>`;

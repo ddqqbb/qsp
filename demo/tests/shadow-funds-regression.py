@@ -1,5 +1,6 @@
 """UX06-C: Chromium content load with isolated test storage, original transitions only."""
 from pathlib import Path
+from m02_surface import m02_dom
 import argparse, hashlib, json, os, shutil
 from playwright.sync_api import sync_playwright
 D=Path(__file__).resolve().parents[1]
@@ -73,14 +74,12 @@ try:
    act('start').click();act('runConfirmControl',ctx='dialog').click();q.locator('dialog[open]').wait_for(state='hidden');check('首次启动后原操作可用且公共资金不变',all(act('fund',k).is_enabled() for k in ['add','remove','profit']) and act('settings').is_enabled() and state()['account']==before['account'])
   if a.suite in ['protect','all']:
    q.close();q=page(html);old=page(base)
-   for pg,tabs in [('portfolio',['当前持仓','资金变动','运行配置','实时判断']),('trading',['当前订单','历史订单','成交与费用','关键记录']),('backtest',['回测结果','回测任务','数据集管理']),('shadow',['当前持仓','模拟订单','实时判断','历史周期'])]:
+   for pg,tabs in [('portfolio',['当前持仓','资金变动','运行配置']),('trading',['当前订单','历史订单','成交与费用','关键记录']),('backtest',['回测结果','回测任务','数据集管理']),('shadow',['当前持仓','模拟订单','历史周期'])]:
     for tab in tabs:
      go(q,'BTC',pg,tab);go(old,'BTC',pg,tab)
-     if pg=='shadow' and tab=='实时判断':
-      check('Shadow 新打印布局保留默认关闭及原事件（UX06-E）',q.locator('#main [data-action=printToggle]').get_attribute('aria-checked')=='false' and q.locator('#console').count()==0 and q.evaluate('CP(r().events)')==old.evaluate('CP(r().events)'))
-     elif pg=='shadow' and tab=='历史周期':
+     if pg=='shadow' and tab=='历史周期':
       check('Shadow 新历史布局保留原摘要及查询身份（UX06-E）',q.evaluate('CP(p().simHistory)')==old.evaluate('CP(p().simHistory)') and q.locator('#main [data-action=historyDetail]').evaluate_all('(es)=>es.map(e=>e.dataset.id)')==old.locator('#main [data-action=historyDetail]').evaluate_all('(es)=>es.map(e=>e.dataset.id)'))
-     else:check('未调整页面DOM一致（Shadow 明确调整的控制区除外） '+pg+'/'+tab,q.locator('#main').evaluate('(e)=>{const c=e.cloneNode(true);if(c.querySelector(".shadow-workspace"))c.querySelector(".run-control")?.remove();return c.innerHTML}')==old.locator('#main').evaluate('(e)=>{const c=e.cloneNode(true);if(c.querySelector(".shadow-workspace"))c.querySelector(".run-control")?.remove();return c.innerHTML}'))
+     else:check('未调整页面DOM一致（原 Shadow 控制区及 M02 定点调整除外） '+pg+'/'+tab,m02_dom(q,shadow_control=True)==m02_dom(old,shadow_control=True))
    old.close()
   check('无脚本异常',not report['pageerrors']);check('无外部网络请求',not report['external_requests']);b.close()
  report['status']='PASS'

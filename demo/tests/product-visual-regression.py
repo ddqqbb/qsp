@@ -1,6 +1,7 @@
 """UX07-C: actual assembled HTML visual consistency; no formal engineering claims."""
 import argparse, hashlib, json, os, re, shutil, sys
 from pathlib import Path
+from m02_surface import m02_dom, M02_CLONE
 from playwright.sync_api import sync_playwright
 D=Path(__file__).resolve().parents[1]
 ap=argparse.ArgumentParser();ap.add_argument('--baseline',type=Path,required=True);ap.add_argument('--report',type=Path,required=True);ap.add_argument('--screenshots',type=Path);a=ap.parse_args()
@@ -26,7 +27,7 @@ try:
   def scene(p,s):p.evaluate('id=>enterScenario(id)',s)
   def align(p,sel,cols,side='right'):
    return p.locator(sel).first.evaluate('''(t,[cols,side])=>cols.every(c=>[...t.rows].every(r=>!r.cells[c-1]||getComputedStyle(r.cells[c-1]).textAlign===side))''',[cols,side])
-  def surface(p):return p.evaluate('''()=>{let m=$('#main'),b=document.documentElement;let c=m.querySelector('#clock'),copy=m.cloneNode(true),clock=copy.querySelector('#clock');if(clock)clock.textContent='北京时间';return {clock:c?c.textContent.trim():null,text:copy.textContent.replace(/\\s+/g,' ').trim(),buttons:[...m.querySelectorAll('button')].map(x=>[x.dataset.action||'',x.dataset.id||'',x.disabled,x.textContent.trim()]),main:[m.clientWidth,m.scrollWidth],body:[b.clientWidth,b.scrollWidth],unlabelled:[...m.querySelectorAll('button')].filter(x=>!x.disabled&&!x.textContent.trim()&&!x.title&&!x.getAttribute('aria-label')).length}}''')
+  def surface(p):return p.evaluate('''()=>{let m=$('#main'),b=document.documentElement;let clockOriginal=m.querySelector('#clock');const el=m;'''+M02_CLONE+'''const copy=c,clock=copy.querySelector('#clock');if(clock)clock.textContent='北京时间';return {clock:clockOriginal?clockOriginal.textContent.trim():null,text:copy.textContent.replace(/\\s+/g,' ').trim(),buttons:[...copy.querySelectorAll('button')].map(x=>[x.dataset.action||'',x.dataset.id||'',x.disabled,x.textContent.trim()]),main:[m.clientWidth,m.scrollWidth],body:[b.clientWidth,b.scrollWidth],unlabelled:[...m.querySelectorAll('button')].filter(x=>!x.disabled&&!x.textContent.trim()&&!x.title&&!x.getAttribute('aria-label')).length}}''')
   def same(label):
    s,t=surface(old),surface(q);report['surfaces'].append({'label':label,'body':t['body'],'main':t['main'],'buttons':len(t['buttons'])})
    check(label+' 原数据、动作、页面边界保持',re.sub(r'(?<![\d.])\+0\.00(?!\d)','0.00',s['text'])==t['text'] and ((s['clock'] is None and t['clock'] is None) or (s['clock'] is not None and t['clock'] is not None and all(re.fullmatch(r'\d{2}:\d{2}:\d{2} 北京时间',v) for v in (s['clock'],t['clock'])))) and s['buttons']==t['buttons'] and t['main'][1]<=t['main'][0]+2 and t['body'][1]<=t['body'][0]+2 and t['unlabelled']==0)
@@ -39,7 +40,7 @@ try:
   check('合法数值、原精度、零和正负色',q.evaluate("fmt('12.34')==='12.34'&&fmt(1000.125,3)==='1,000.125'&&quantity(.12345678)==='0.12345678'&&signed(100)==='+100.00'&&signed(-100)==='-100.00'&&tone(100)==='good'&&tone(-100)==='bad'&&signed(0)==='0.00'&&signed(-0)==='0.00'&&tone(0)===''&&percent(0)==='0.00%'&&amount(0)==='0.00 U'"))
   for p in [old,q]:go(p,'home')
   initial=state(q);check('原始情景完整模型相同',state(old)==initial);same('公共首页');check('首页本金、权益、收益对齐',align(q,'.home-windows table',[3,4,5]));shot('home')
-  surfaces={'market':[''],'strategy':['策略管理','应用快照'],'portfolio':['当前持仓','资金变动','运行配置','实时判断'],'trading':['当前订单','历史订单','成交与费用','关键记录'],'backtest':['回测结果','回测任务','数据集管理'],'shadow':['当前持仓','模拟订单','虚拟资金','实时判断','历史周期']}
+  surfaces={'market':[''],'strategy':['策略管理','应用快照'],'portfolio':['当前持仓','资金变动','运行配置'],'trading':['当前订单','历史订单','成交与费用','关键记录'],'backtest':['回测结果','回测任务','数据集管理'],'shadow':['当前持仓','模拟订单','虚拟资金','历史周期']}
   for pg,ts in surfaces.items():
    for t in ts:
     for p in [old,q]:go(p,pg,t)
