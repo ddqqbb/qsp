@@ -95,9 +95,9 @@ S = `/api/strategy/{symbol}`（源/交易对）；R = `/api/strategy/{symbol}/ru
 | 接口及主定义 | 方法（原名） | 数量 |
 | --- | --- | ---: |
 | [StrategyConfigApi](CONFIG.md#config-api) | readConfig、validate、fixSavedConfig、descriptors | 4 |
-| [StrategyApplicationApi](APPLICATION.md#st-17) | getCurrent、preview、confirm、readOperation、readSnapshot | 5 |
+| [StrategyApplicationApi](APPLICATION.md#st-17) | getCurrent、preview、confirm、readOperation、readSnapshot；P06附属[initializeShareBinding](APPLICATION.md#initial-share-binding) | 6（原5＋1） |
 | [StrategyControlApi](CONTROL.md#control-api) | read、pause、previewResume、resume、changeDirections、readBasis | 6 |
-| [StrategyStateQueryApi](CONTROL.md#control-api) | readState、readShareState | 2 |
+| [StrategyStateQueryApi](CONTROL.md#control-api) | readState、readShareState；P06附属[readShareManagement](CONTROL.md#share-management-evidence) | 3（原2＋1） |
 | [StrategyEvaluationApi](EVALUATION.md#evaluation-api-contract) | evaluate、readOutcome、readCandidate、readEligibleCandidates、recheckStrategyBasis、recheckOpportunities | 6 |
 | P02原合计 | | 23 |
 | [StrategyRealLifecycleApi](CONTROL.md#real-runtime-participation)（P03附属） | lockRealLifecycleControl、initializeRealRuntime、startRealRuntime、sealRealRuntimeForEnd、readRealEndClosure、finalizeRealRuntimeEnd、readRealRuntimeCleanupBasis、lockRealRuntimeCleanupEvidence、commitRealRuntimeCleanup、readRealRecoveryClosure | 10 |
@@ -106,6 +106,8 @@ S = `/api/strategy/{symbol}`（源/交易对）；R = `/api/strategy/{symbol}/ru
 | P02原23＋P03附属10 | | 33 |
 
 CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION readOperation供ST-24共用，CONTROL read/readBasis及StateQuery共用真实控制投影，不建立独立查询服务。EVALUATION evaluate唯一后端正式入口，readOutcome/readCandidate等只读；当前性及机会复核不构成执行授权。内部 IndicatorAlgorithm/SignalAlgorithm、OpportunityRuleAlgorithm、止盈/止损及编排见 [BUY](BUY.md#component-api)、[TAKE-PROFIT](TAKE-PROFIT.md#profit-decision)、[STOP-LOSS](STOP-LOSS.md#stop-state)、[EVALUATION](EVALUATION.md#round-flow)，不作新增公开模块入口。
+
+P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原P04累计46＋2）；原23/33/46均为固定阶段历史统计，不新增接口组、ST功能或HTTP/SSE。F01实际接缝见ST-19、ST-13及TR-04；工程仍NOT_EXECUTED，待独立定点复核。
 
 <a id="contracts"></a>
 ## 唯一主定义与跨文件合同

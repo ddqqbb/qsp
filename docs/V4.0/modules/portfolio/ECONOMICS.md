@@ -200,13 +200,29 @@ Portfolio独立资金/NAV/流工作通过Account公开readImpact及自身影响�
 
 | 类型/字段 | 必要语义 |
 | --- | --- |
-| EconomicApplyCommand | 原交付/操作身份、PF-01准确root或原责任影响身份、executionDomain、原scope/公共或待核归属、原sourceDependency/factRevision、PF-02准确影响回执、固定实际事实及原证据；必要字段缺证如实表达 |
+| EconomicApplyCommand | 原交付/操作身份、PF-01准确root或原责任影响身份、executionDomain、原scope/公共或待核归属、原sourceDependency/factRevision、PF-02准确影响回执、固定实际事实及原证据；PF-14实际适用时另带真实管理/接纳历史、原时刻完整成员及同一保护证据；必要字段缺证如实表达 |
 | EconomicReceiptQuery | 准确原根、原交付/操作及请求的依赖版本；不以最新回执代旧请求结果 |
-| EconomicReceipt | 原应用/原交付身份、准确依赖组合、经济目标版本、可靠已接收范围、已应用/未解分量、实际影响头、原回执身份与可读依据 |
+| EconomicReceipt | 原应用/原交付身份、准确依赖组合、经济目标版本、可靠已接收范围、已应用/未解分量、实际影响头、原回执身份与可读依据；实际创建新share时保完整原创建引用，适用管理待证准确列入未解范围，见下述接续 |
 | EconomicReceiptView | FOUND / NOT_FOUND / UNAVAILABLE / CONFLICT及准确可靠回执；NOT_FOUND不证明未提交或未发生 |
 | EconomicApplyResult | APPLIED / ALREADY_APPLIED / PENDING_EVIDENCE / CONFLICT / STALE_INPUT / RESULT_UNKNOWN；仅可靠提交结果具有相应证据效力 |
 
 APPLIED表示该准确目标所需经济分量可靠应用，不表示全账户核清或新交易许可。ALREADY_APPLIED只复用有证既有结果，不再次应用。PENDING_EVIDENCE可包含可靠接收及已应用分量；CONFLICT可可靠保存冲突及限制，但不把有争议值当已证目标。STALE_INPUT须重新固定实际依据，不使原交付失效；RESULT_UNKNOWN保原责任，不冒称成功/失败。区分是否可靠接收、是否已应用、是否仍有未决业务影响；不能仅用枚举判断ACK。
+
+<a id="share-allocation-work"></a>
+### PF-03 附属｜管理证据与原创建回执的实际接续（P06-F01）
+
+原PortfolioEconomicDeliveryApi增补 readShareAllocationWork(ShareAllocationQuery) → ShareAllocationWorkView 一个窄读取方法；沿现有原经济根/影响、实际分配、share及原经济回执，不增加表、HTTP、协调服务或P→T/S依赖。Trading为实际调用者，S仅在初绑同一真实事务中验证P已锁的创建及必要当前basis；无GET/SSE触发。
+
+| 模式 | 输入/输出及真实边界 |
+| --- | --- |
+| PENDING_PAGE | 准确活动/合法接续scope、实际root/delivery过滤（可选）、稳定有界游标/limit，读取P现有原影响/未解分量中实际需T补管理证据的完整已知范围、准确原delivery/根/依赖及缺证原因；有界分页保覆盖/头、不跳未清项。只读，不登记任务，不因运输ACK已结束遗漏原未解。 |
+| MANAGEMENT_BASIS | 准确scope/symbol、logicalBuy、原delivery/root/factRevision、真实原分配边界，输出实际可能归并的全部相关share/原创建、真实分配/前序、原经济与成员头、完整性/真实缺证；有界准备，成员分页须同一有证截面，缺页/超预算不冒称全部。 |
+| CREATION_POINT | 准确原P receiptKey/创建引用及scope/shareId/creationAllocationRef；输出原可靠创建及实际分配、logicalBuy、原buySnapshot或BT固定依据、现行归属/生命周期、实际必要ShareEconomicBasis（原数量/成本/定义及影响、适用固定规则和真实依赖/时点）、准备头及真实缺证。历史创建事实与当前性、已清理或查无区分。只读不补绑或重新应用。 |
+| CHECK_LOCKED | 准确原准备结果及实际用途（管理分配或初绑），真实本次原事务/前序保护及原范围。仅在原P早序/S/A/T前序已按序取得后，P资本/实际末端位置核真正所需范围及原头、完整成员/归属、原创建或原分配、当前必要basis/实际影响；同一新RC最终核验返回实际CURRENT/STALE_INPUT/UNKNOWN/REJECTED及P实际依据，锁保护持续至所属事务提交。S仅验证本次已经保护的P实际结果，不再取任何前序资源；未证/变化退出重备。 |
+
+所有模式以P自有类型表达，不暴露私表、T/S DTO；readShareAllocationWork不承担S历史否定、绑定完成或T卖出接纳证明，不是交易许可。T在门外固定P实际成员，取得S原历史与T自身接纳历史，按[TR-04](../trading/FACTS.md#share-handoff)同一真实T-ECON核完整集合/管理头及PF-14实际适用分配，P不自行猜测。管理未证时可靠保存实际独立资产及原未解影响，不把无Fill流造份额。若P独立补价/补费/PF-25工作发现需要新的PF-14管理判断（包括此前零净量后来确证到账），保实际原根、原T交付/依赖及必要待证影响于原持久经济责任；独立已证不依赖管理的分量照常应用，不自行建立/归并依赖管理的新share。由T原经济工作通过PENDING_PAGE发现并在原合法交付/后继依赖下接续，不伪造新T事实版本、不重立根、不因原ACK结束失去待证。原已证固定分配的后继更正仍走PF-25，不重复初绑。
+
+每次T-ECON同原经济提交固定所有本次实际首次创建的引用{scope,symbol,shareId,logicalBuyId,creationAllocationRef,originalBuyBasis,原root/实际依赖/receiptKey}，同一原创建只属于其实际首次成立的可靠回执；归并、普通更正/同键重送不得另造创建引用。已接收、已应用及未解经济知识仍原义；新创建引用不是S初绑已完成，也不改变经济ACK可可靠结束条件。T按真实原receipt/创建键及原交付接续查回，不能用最新回执覆盖旧效果。仍被管理证据/实际创建接续依赖的P根、影响、原分配、原回执及固定引用按原留存保护；可靠旧REAL结束后的公共影响不创建旧scope份额，模拟永久封闭后不补账。P不保存S当前绑定、epoch/H或第二初绑权威。
 
 ### 2. 精确目标、分量及掩码
 

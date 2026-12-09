@@ -88,7 +88,7 @@ Trading在既有T-ACCEPT同事务向Portfolio原预占/经济作用提供真实�
 
 REAL Account已存待交的来源/缺口及影响通过现有readImpact按准确资源读取；Portfolio自有PF-02影响头承接Trading事实，已证精确消费及未解分量区分。T-PAGE后、T-MERGE后及T-ECON前各窗口即时限制实际依赖；已可靠应用且运输ACK晚可凭准确回执核已清分量，旧ACK不清新pending或其他根。直接响应/流归并失败/未知的原可能责任与客观保护沿TR-03，不从未可靠落库的无记录推断已清；不能可靠保护时停依赖新增动作。准确作用范围包含相关公共共享资产/跨运行/遗留责任，不按symbol天然隔离；独立有证无关事实不被全局冻结。
 
-PF-14原份额管理证据由Trading经既有StrategyStateQueryApi.readShareState及真实原历史/原请求，按原合法依赖和资源保护提供给原经济应用；Portfolio只消费准确证据，不反向读Strategy或存第二H/绑定。曾建立epoch（含未激活、已经结束）、曾开始卖出为实际历史管理边界；缺当前行不证明从未追踪。真实新share先由T-ECON可靠成立，原经济回执/原买入依据证明是实际新管理对象后，Strategy沿ST-13/ST-40原合法状态路径建立/核实初始绑定及阶段；未证衔接限制该对象，不能从任意缺行补状态。阶段、绑定和原管理历史的当前性由原owner核；J06实际参与/PG竞态待验，不新增Strategy写入口。迟到原事实照存，不因管理证据不全拒收。
+PF-14实际管理历史/成员/原时刻证据由Trading按[TR-04](../trading/FACTS.md#share-handoff)及[ST-19](../strategy/CONTROL.md#share-management-evidence)组织，同原T-ECON最终保护；P只消费准确证据，曾建立epoch（含未激活/已结束）或已开始卖出仍有效，缺当前行不证明历史否定。新share由P可靠成立后独立[ST-13初绑](../strategy/APPLICATION.md#initial-share-binding)，所需P创建及当前经济依据由[PF-03 readShareAllocationWork](ECONOMICS.md#share-allocation-work)提供，非PortfolioDecisionInput第六方法。PF-33/34保真实份额及必要经济/归属和影响知识，S/T独立核准确初绑及实际当前绑定/阶段；S未证或旧初绑结果不代现行依据，不能以P CURRENT/经济ACK授依赖新动作，不因此隐去实际对象。PF-37最终实际依赖仍全量锁核，变化退出重备。原经济、真实迟到事实及已证独立路径不因初绑未完被拒收；不反向读S/T、不猜H。
 
 <a id="tracking-evidence"></a>
 

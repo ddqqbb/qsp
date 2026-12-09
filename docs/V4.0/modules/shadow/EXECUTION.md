@@ -135,7 +135,7 @@ Shadow页面的独立功能是按准确周期组织原owner已有能力，不增
 
 原短断连（同程序且实际原路径/控制可信）恢复合法当前输入不每次Human审批；真实断连/错过/封闭范围保实际缺口，不补离线成交、轮、H、峰值、止损或伪造连续状态；后续合法行情只用于新动作，独立已成事实照存。不能用source reconnect/GET/session重配自动解除原全程序恢复门。各许可实际范围由T/S/P分别真实核定；未知对象保护，已证无关路径不误伤。
 
-原建单/观察/应用/ACK/轮/取消/终止未知优先原实际键：readAcceptanceOutcome、readObservationOutcome、readExecutionProgress、reconcileOriginal、PF-03 readEconomicReceipt及ST-51 readOutcome，查可靠整组效果而非最大游标。已成T-MERGE不重撮合，已成P经济只续必要ACK，原可靠轮不重算H或生成第二候选，旧未知不得补普通无动作成功。原同排他等待旧事务、新READ COMMITTED、真实全部迟到路径封闭；查无/404/心跳/interrupt/租约/换epoch不足。S原固定待核窗口沿SH-09实际保护；未知保护写本身同样核原键。冷启动无证范围保守限制，避免长等全程序门；不另建恢复服务或让GET触发核查写。事故损坏/原版本不兼容时不以最新源/规则或新run修旧账，不能正常恢复/取消者才SH-12异常条件；实际真实运行状态和原业务效果分开。
+原建单/观察/应用/ACK/轮/取消/终止未知优先原实际键：readAcceptanceOutcome、readObservationOutcome、readExecutionProgress、reconcileOriginal、PF-03 readEconomicReceipt及ST-51 readOutcome，查可靠整组效果而非最大游标。已成T-MERGE不重撮合，已成P经济仅续必要原ACK及实际新share初绑接续，原可靠轮不重算H或生成第二候选，旧未知不得补普通无动作成功。原同排他等待旧事务、新READ COMMITTED、真实全部迟到路径封闭；查无/404/心跳/interrupt/租约/换epoch不足。S原固定待核窗口沿SH-09实际保护；未知保护写本身同样核原键。冷启动无证范围保守限制，避免长等全程序门；不另建恢复服务或让GET触发核查写。事故损坏/原版本不兼容时不以最新源/规则或新run修旧账，不能正常恢复/取消者才SH-12异常条件；实际真实运行状态和原业务效果分开。
 
 | 验收 | 输入/操作 | 预期及禁止 |
 | --- | --- | --- |
@@ -147,6 +147,8 @@ Shadow页面的独立功能是按准确周期组织原owner已有能力，不增
 | SH-11-T06 | 换代或保护提交未知、原END已登记 | 真实封旧路径及原集合；原END优先，不以新epoch掩盖未知。 |
 
 ---
+
+P06-F01：Shadow原合法实时观察、经济交付与恢复按[TR-04](../trading/FACTS.md#share-handoff)核实际管理历史/P创建后S初绑；在P早序guard/S控制及真实原处理栅栏下以原业务键及原买入快照接续，不补过去观察/轮、不自动授新自动或人工许可。已成P经济、准确ACK、S初绑分别核原效果；必要管理依赖未证不得以ACK/后序游标推进原合法检查点/依赖轮。正常终结核原真实接续/封闭和原条件，异常按四条件保真实未解；永久封闭后不补绑定/经济，不提前释放资格或以封闭掩盖未清删除责任。
 
 <a id="sh-12"></a>
 ## SH-12 正常/异常结束预览及确认

@@ -2,7 +2,7 @@
 
 > P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
-> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02 正式迁移 [Market](modules/market/README.md) 与 [Strategy](modules/strategy/README.md) 已按 Human 认可的技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03 Account、Portfolio、Trading已按同一标准迁入正式模块；P04 Backtest/Shadow、P04-A01及既有M/P/S/T适用接缝已正式联合迁移，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。本次补充共同技术表达及导航，不重新选择 P01 已验收业务/安全合同。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。现行owner主定义见[联合导航](01-INDEX.md#joint-contract-navigation)；P05设计阶段已获Human正式验收HUMAN_PASS，P05 CLOSED，见[P05正式验收记录](06-WORKFLOW.md#p05-human-pass)；P06未启动，V4尚未整体验收，全部工程NOT_EXECUTED。原临时决议按原条件获准移除，现行主定义及原技术责任不变，见[WORKFLOW收口记录](06-WORKFLOW.md#p05-close)。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
+> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02 正式迁移 [Market](modules/market/README.md) 与 [Strategy](modules/strategy/README.md) 已按 Human 认可的技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03 Account、Portfolio、Trading已按同一标准迁入正式模块；P04 Backtest/Shadow、P04-A01及既有M/P/S/T适用接缝已正式联合迁移，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。本次补充共同技术表达及导航，不重新选择 P01 已验收业务/安全合同。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。现行owner主定义见[联合导航](01-INDEX.md#joint-contract-navigation)；P05设计阶段已获Human正式验收HUMAN_PASS，P05 CLOSED，见[P05正式验收记录](06-WORKFLOW.md#p05-human-pass)；P06独立首审REWORK_REQUIRED + INCOMPLETE；本批获准P06-FIX定点修订，独立定点复核及18行未完整复算处理待授权；V4尚未整体验收，全部工程NOT_EXECUTED。原临时决议按原条件获准移除，现行主定义及原技术责任不变，见[WORKFLOW收口记录](06-WORKFLOW.md#p05-close)。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
 
 [返回总目录](01-INDEX.md)
 
@@ -241,6 +241,12 @@ Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投
 新投影/ACK 只证明准确消费的原修订；旧 ACK 不清新 pending，完成一个根不等于其他根已清。准确回执已证某修订全部应用时，不因运输 ACK 尚在途无条件冻结。唯有可证变化只是本笔预占时，才能用 ownReservationIncluded 派生新适用依据，不忽略其他事实变化。新源/价格保护先可靠生效则后到 T-ACCEPT/H 见新头；H 在先保原责任。外部响应尚未核验保存不能冒称已发布事实。
 
 跨周期交接、遗留核对及清理同样按准确原根及已应用分量处理。Account 可靠新观察、Trading 归并、Portfolio 公共/运行经济影响的依赖修订均须及时失效，不能通过转为公共归属或删除明细重立经济根或丢来源授权。非订单公共差异沿原 Account/Portfolio；不虚造遗留订单。有关事务骨架见 [DATABASE](03-DATABASE.md#transactions)，具体来源覆盖与最小安全保留信息由 P03 及实际验证证明。
+
+### 实际份额管理历史及经济后初绑（P06-F01）
+
+保持原T-MERGE→T-ECON及经济ACK真实合同。T按原业务时刻取得S实际管理历史与T真实卖出接纳历史、P实际完整候选及归属前序；在同一T-ECON实际全序中核保护、成员、各头及覆盖，P决定实际归并/新建。不能由当前绑定、空epoch、终态或查无推历史否定；管理未证保实际资产及原待证影响，不猜归并/新建。原经济可靠创建新share先成立，S依据真实原买入/固定配置和创建身份独立短事务自动初绑；T现有持久经济交付承接初绑恢复，原准确经济ACK与该接续完成独立。P独立补证仍需新管理判断时保原影响及交付引用，由T原持久扫描接续，不反向依赖。只有可靠创建、真实初始绑定/必要阶段成立及实际原动作前提均已核，才允许依赖该状态的新Candidate/执行；真实已成事实继续，不由GET补建、不强制全局冻结。
+
+REAL按原写门→原交付/应用或初绑稳定排他→原P稳定周期SHARE_HANDOFF早序→S scope/control→实际适用A/T及P资本→实际末端资源全序；BT按原slot/position/phase及S gate，SH按P早序guard/S control及原epoch/栅栏，均实际核合法原责任，不使用REAL账户或写门。S管理史及T实际卖出接纳所有相关写、生命周期/终结及安全清理按同一实际早序保护，最终保护贯穿对应可靠提交。集合变化退出重备；不持后序反取、无新锁序、独立许可不变。T-ECON先提交，初绑独立后续短事务；两者各自原键/未知/新RC及旧路径封闭，T接续知识非S权威。可靠终结后无新管理写，仍保原真实责任及依赖证据，不改变原E05、BT/SH异常四条件、检查点及安全删除。详见[TR-04](modules/trading/FACTS.md#share-handoff)、[ST-19](modules/strategy/CONTROL.md#share-management-evidence)、[ST-13](modules/strategy/APPLICATION.md#initial-share-binding)、[PF-03](modules/portfolio/ECONOMICS.md#share-allocation-work)。
 
 <a id="operation-recovery"></a>
 

@@ -309,6 +309,8 @@ flowchart TD
 | share_id | UUID（内部稳定ID候选） | NOT NULL | Portfolio实际份额引用 |
 | sell_snapshot_id | UUID（内部稳定ID候选） | REAL/SHADOW按真实绑定必有；BT空 | 唯一当前卖出绑定，原买入依据另由原owner保持 |
 | binding_revision | BIGINT（本地修订） | 适用绑定必有 | 真实绑定修订 |
+| initial_binding_ref | JSONB（真实原键及可靠事件引用） | 已可靠初绑必有；历史未证为空，不代表未成 | (scope,shareId,creationAllocationRef)、原P创建回执/固定买入依据、S初绑原效果及实际边界；不随改绑/后继epoch改变 |
+| management_history_head | JSONB（无损实际历史覆盖及引用） | 有证管理历史时必有；旧缺证不默认完整 | 真实初始及后继绑定/epoch首建与结束等实际管理头、连续性/业务先后及适用证据；曾建立事实不由现行空epoch清除 |
 | tracking_epoch | UUID（内部稳定ID候选） | TRAILING时条件必有 | 实际追踪阶段，FIXED不造 |
 | activated | BOOLEAN | TRAILING真实可信阶段时必有；未激活false，缺证不填false | 实际激活，NEW_STAGE未激活无H，FIXED不造epoch/H |
 | peak_h | JSONB（ExactRatio及适用投影） | 激活且可信时必有；其他条件可空 | USDT峰值、原exact与投影 |
@@ -335,6 +337,8 @@ flowchart TD
 | 主键及唯一性 | PK(scope,share_id)；同symbol、一个当前卖出绑定；实际买入快照不可改；同原scope/share/oldEpoch、真实变化/闭包及原前态/目标basis和原轮/操作防重复；新阶段不改变share/logicalBuy/归并资格。 |
 | 关系与必要索引 | (scope,sell_snapshot_id) 查看实际绑定；(scope,share_id)原事务锁核；计划/触发按实际身份引用，必要关键历史见 key_event。Portfolio/Trading原份额/占用/订单不复制。 |
 | 创建、更新及清理 | 份额合法产生/归并时按原买入依据建立，晚到独立新份额不继承H；改绑及正式轮原子更新；冻结/阶段效果/失效保必要证据；新阶段不需要a/b或历史转换字段，旧实际历史若确有且仍需引用则安全承接真实原值，不授权实际DDL删除，不保存普通H全轨迹。REAL结束安全清理、模拟留存分别处理。 |
+
+**P06-F01可靠历史及初绑补充：** 初绑键与P实际创建身份一一对应，S原稳定键排他、同库短事务固定initial_binding_ref、适用epoch/真实basis及management_history_head、原关键事件。FIXED不造epoch；TRAILING未激活无H；原事件原逻辑键按(scope,shareId,creationAllocationRef)唯一，已有结果优先查回，异内容拒，后续改绑不覆盖原结果；不能仅以PK冲突/空行证明初绑已成或未成。绑定/epoch实际实变与原历史头/关键事件同事务；仅保必要历史、覆盖及最早真实建立边界，不写全H轨迹。没有完整适用证据不推出从未追踪；终结、安全清理及原必要迟到分配依赖保留。真实同scope/原配置/原业务先后见[ST-19](modules/strategy/CONTROL.md#share-management-evidence)及[ST-13](modules/strategy/APPLICATION.md#initial-share-binding)。原创建/初绑未证的老数据不可按当前快照自动回填。
 
 [改绑](modules/strategy/APPLICATION.md#functions) · [H](modules/strategy/TAKE-PROFIT.md#st-39) · [止损](modules/strategy/STOP-LOSS.md#st-42) · [验收](04-DEVELOPMENT.md#verify-strategy-profit) · [验收](04-DEVELOPMENT.md#verify-strategy-stop)
 
@@ -428,6 +432,8 @@ P04 BT原subject/basis保存准确原稳定业务祖先、固定历史位置及�
 | 主键及唯一性 | event_id；按实际原逻辑键/状态转换/修订防重复，不以展示时间作键。 |
 | 关系与必要索引 | (scope,business_at,event_id)分页；(scope,subject,kind)按需要；关联原round/operation不要求所有事件都有整轮。 |
 | 创建、更新及清理 | 仅必要实际关键事实或实质限制变化；普通重复UNKNOWN/H推进不逐轮写；不能用打印缓存替代，安全留存按用途及责任。 |
+
+P06-F01复用basis/原逻辑键及scope/subject/kind等现有字段：初绑关键事件保存原创建键、固定输入、可靠原效果及真实生效边界；实际后继绑定、epoch首建/结束事件保前后实际引用、业务先后及连续性，与S历史头同事务。原初绑键唯一约束及真实原事件可查；有证等价历史摘要可替代非必要明细，不能丢原结果、适用边界或必要迟到/清理证据。见[ST-19](modules/strategy/CONTROL.md#share-management-evidence)。
 
 [留存及打印](modules/strategy/HISTORY.md#retention-contract) · [历史 API](modules/strategy/HISTORY.md#functions) · [验收](04-DEVELOPMENT.md#verify-strategy-history)
 
@@ -2456,6 +2462,7 @@ P已应用数量与A真实观察独立；公共未分配/公共BNB/运行/未证
 | target_revision | Rev | 条件 | 实际原目标版本 |
 | accepted_scope | Range | 必 | 可靠接收真实范围 |
 | applied_scope | Range | 必 | 实际应用真实范围及分量关联 |
+| created_share_refs | JSONB（完整实际新建引用/覆盖） | 涉及新建判定的可靠回执必给；历史缺证显式UNKNOWN，空集合仅确证无新建 | 本原回执每个首次可靠创建的scope/symbol/shareId/logicalBuy/creationAllocationRef及原根/依赖、固定买入依据；非本次创建的既有份额不列，非S初绑完成证明 |
 | unresolved_scope | Range | 必 | 真实未解及保护范围 |
 | result_kind | Enum | 必 | 原可靠结果知识 |
 | business_boundary | Evidence | 必 | 原事实及应用/可知边界 |
@@ -2468,6 +2475,8 @@ P已应用数量与A真实观察独立；公共未分配/公共BNB/运行/未证
 **键、关联及索引：** PK(receipt_id)，UQ(receipt_key)，真实原域/原交付及完整准确依赖组合；同一原调用须稳定定位，禁止用临时targetRevision换键逃冲突。仅有证真实后继才形成不同处理结果。root空须真实responsibility_ref；索引(root_id,target_revision,receipt_id)、准确原delivery/源事实可检索键。
 
 **生命周期、可靠效果及安全保留：** 只保存可靠实际接收/应用结果，PENDING_EVIDENCE可承接未决，部分接收不整项ACK。COMMIT未知沿原键/真实封闭及新RC查结果；旧回执不代新状态。必要回执及实际防重保留。
+
+P06-F01：created_share_refs与实际share/首次分配、原应用影响及回执同一T-ECON可靠提交；后继回执不改原创建引用，完整创建集合/原未解管理影响准确保留供T原键查回。不确定实际归并证据时仍保原实际已证经济及portfolio_pending_impact的真实原根/交付/依赖及作用范围；P独立补证可产生原待管理影响，供原交付扫描，原ACK不清后继。必要原创建/管理证据或恢复依赖未消不得清原回执/关联。见[PF-03](modules/portfolio/ECONOMICS.md#share-allocation-work)。
 
 **主定义与验收定位：** [PF-02](modules/portfolio/ECONOMICS.md#pf-02)、[PF-03](modules/portfolio/ECONOMICS.md#pf-03)、[PF-04](modules/portfolio/ECONOMICS.md#pf-04)、[PF-25](modules/portfolio/ECONOMICS.md#pf-25)、[PF-37](modules/portfolio/DECISION-INPUT.md#pf-37)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)、[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[PF-48](modules/portfolio/QUERY.md#pf-48)、[PF-50](modules/portfolio/ECONOMICS.md#pf-50)；原功能实际验收完整保留，纯计算/只读仅依赖已有依据，见[逐功能覆盖](#portfolio-data-coverage)。
 
@@ -3533,6 +3542,7 @@ T持久原交付与P可靠应用独立；可扫描实际待交，原事实或无
 | portfolio_impact_ref | Ref | 必 | PF-02同原事务登记准确回执 |
 | delivery_range | Range | 必 | 实际固定交付完整必要范围 |
 | transport_knowledge | Evidence | 必 | 真实待交/已证接收/ACK/未知，与经济独立 |
+| share_handoff | JSONB（真实原管理及创建接续知识） | 原需管理判断/新建接续时必有；无关原责任可空，历史空不证明已成 | 原管理待核/准确P应用键及依赖、实际新建集合及各初绑原键/可靠结果/待证或真实封闭；与transport_knowledge/ACK分开，非S权威 |
 | portfolio_receipt_ref | Ref | 条件 | 准确PF-03可靠回执，不用最新版本替旧 |
 | accepted_scope | Range | 条件 | 实际P已可靠接收范围及证据 |
 | applied_scope | Range | 条件 | P所证实际应用范围及准确版本 |
@@ -3546,6 +3556,8 @@ T持久原交付与P可靠应用独立；可扫描实际待交，原事实或无
 **键、关联及索引：** PK(delivery_id)，UQ(delivery_key)按实际原执行域+fact_family/fact_key+准确factRevision/真实必要源依赖+固定P目标规范化，真实多分量仍原固定范围；不以targetRevision、发送次数、随机ID制造第二交付。索引(实际未交条件,稳定扫描键,delivery_id)、(fact_key,fact_revision,delivery_id)、原account/scope/range。原P receipt引用核原交付及依赖完整；不能以最大revision或原ACK清后继。
 
 **生命周期、可靠效果及安全保留：** 与T-MERGE事实、原PF-02登记及头同事务；T-CLAIM实际需P保护按原合同登记（不虚构Fill或无变化待交）。后续TR-04锁外准备、调用PF-03，准确接收及责任承接证实后释放P锁独立T ACK；应用未知先查原回执，未证保原待交。ACK不释放资源或改变事实/P pending。仅原交付已确证且无安全/恢复/后继用途时精简。
+
+P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用调用前可靠登记准确原键/依赖/范围，保仍需核查的旧尝试。按(scope,实际share_handoff未完条件,稳定原扫描键,delivery_id)必要索引独立扫描，ACK已成不能排除；从P原未解影响发现真实后继补证接续仍沿原根/交付/实际依赖，非新任务表。S初绑和T对应进度可在后续同库外层事务原子提交，不重做P经济；未知按原键及真实封闭核完整原效果。实际历史T-ACCEPT卖出原subject/回执及实际生效边界复用原trading_request/subject/可靠接纳证据，保存仍被迟到/归并判断依赖的真实历史；后来零成撤单不清曾接纳事实。所有管理/创建成员确证完成或真实终结封闭才结束对应接续；未证影响/恢复/后继用途不得清。见[TR-04](modules/trading/FACTS.md#share-handoff)。
 
 **主定义与验收定位：** [TR-02](modules/trading/FACTS.md#tr-02)、[TR-03](modules/trading/FACTS.md#tr-03)、[TR-04](modules/trading/FACTS.md#tr-04)、[TR-05](modules/trading/EXECUTION.md#tr-05)、[TR-08](modules/trading/EXECUTION.md#tr-08)、[TR-09](modules/trading/EXECUTION.md#tr-09)、[TR-11](modules/trading/EXECUTION.md#tr-11)、[TR-12](modules/trading/EXECUTION.md#tr-12)、[TR-13](modules/trading/EXECUTION.md#tr-13)、[TR-15](modules/trading/SIMULATION.md#tr-15)、[TR-16](modules/trading/SIMULATION.md#tr-16)、[TR-17](modules/trading/SIMULATION.md#tr-17)、[TR-20](modules/trading/LIFECYCLE.md#tr-20)、[TR-21](modules/trading/LIFECYCLE.md#tr-21)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)、[TR-24](modules/trading/LEGACY.md#tr-24)、[TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-29](modules/trading/QUERY.md#tr-29)、[TR-30](modules/trading/QUERY.md#tr-30)、[TR-31](modules/trading/QUERY.md#tr-31)、[TR-33](modules/trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](modules/trading/ACCOUNT-BINDING.md#tr-34)、[TR-35](modules/trading/EXECUTION.md#tr-35)、[TR-36](modules/trading/EXECUTION.md#tr-36)、[TR-37](modules/trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
 
@@ -4436,6 +4448,20 @@ BT backtest_operation / SH shadow_operation原DELETE记录的delete_scope/plan�
 原有表字段/主键真正可复用才复用：不建立第二资金、模拟撮合/生命周期、统一清理/恢复平台、每秒任务/逐轮持久attempt、永久普通打印、历史文件副本或独立规则缓存。P资本原头承载同scope唯一固定经济截面而非扩REAL E04；三owner已存在的永久封闭头可收缩最小不可复活表示。原正常有正文的约束不为删除态/未知放松；保实际原身份和必要真实安全证据。精确类型、条件唯一性、稳定空键、事务级锁及成员变动、SQL索引/精确Ratio排序/真实物理DDL、真实文件同步及目录封闭、实际公开来源及费单位、所有模拟零真实出口、真实M/F/旧回调/ACK/故障、精度及完整经济纵向闭包、共享资源和大规模删除/恢复/备份灾后、页面/SSE/打印待实际工程证据。LAB-08固定0f9338a93e3e08ba72aabd51148127f85d52cd21与LAB-09固定d88a1e492ae80a0623cfaba01f9d2c02a636ef64原有限方向仅适用承接：共享有界worker/连接/队列/历史块、实际实时优先/资源保留，不硬编码实验限额；原效果优先、稳定业务序、实际进度/栅栏及原ACK，不以缩减夹具证明生产。原F03/F04/F05/P02-PRE-N06、P04-1/2/3全部NOTE及历史审核和D类保持。LAB-11/12/13实施参考独立，不改正式合同/不重复吸纳或实验。
 
 P04已完成正式数据主定义合入，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原已认可历史及定向差异见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+
+<a id="p06-share-handoff-data"></a>
+
+### P06-F01 原事务定点接缝
+
+| 实际边界 | 同事务可靠效果与跨提交保护 |
+| --- | --- |
+| T-MERGE原事实 | 原事实/归并/影响及原经济待交合同不变；实际适用管理的交付增加独立待核接续知识 |
+| T-ECON原应用 | P实际成员/归属/原事实与原业务边界，S真实管理历史及T实际卖出接纳证据均在同一实际全序保护下复核；P原经济应用、实际分配及首次新建引用、原回执/未解影响同原提交；不得在此事务预写S状态 |
+| 经济后自动初绑 | T从准确原P可靠创建回执续原键；原合法scope/实际生命周期、原固定配置及阶段basis、同事务P当前性及S历史/原键锁核；S可靠原绑定/必要阶段、初绑关键事件及历史头、T对应原接续效果同后续短事务，不重做T-ECON |
+| 原经济ACK与重启 | 准确原经济ACK原条件及事务不变；ACK与初绑独立。原应用/初绑各自原键、新RC查结果及实际旧路径封闭；P仍有待管理影响时沿原交付续办，不能凭ACK或当前行无记录补建 |
+| 结束/删除 | 真实原END/FINAL_SEAL先后与初绑、历史写及未完接续同早序竞争；保原E05和模拟异常四条件、正常闭包/检查点/安全删除；永久封闭不再创建，真实未清及必要旧证据不被误删 |
+
+主定义见[TR-04](modules/trading/FACTS.md#share-handoff)、[ST-19](modules/strategy/CONTROL.md#share-management-evidence)、[ST-13](modules/strategy/APPLICATION.md#initial-share-binding)、[PF-03](modules/portfolio/ECONOMICS.md#share-allocation-work)。原89详细表不增，仅三个原表增四逻辑字段；真实物理类型、唯一性、索引、事务/锁等待及故障注入均待工程验证。
 
 <a id="transactions"></a>
 

@@ -330,6 +330,23 @@ Portfolio PF-33/34/37及Trading原事实/订单保护提供实际公开保护/�
 
 ---
 
+<a id="initial-share-binding"></a>
+### ST-13 附属｜可靠新份额自动初绑（P06-F01）
+
+在原 StrategyApplicationApi 增补 initializeShareBinding(ShareBindingCommand) → ShareBindingReceipt，仅真实TR-04后端事实接续使用，不是本人应用confirm，不新增HTTP、ST编号、任意编辑或恢复入口。原T-ECON必须先可靠成立新share；不在经济提交中预写S状态，不令P调用S，不从GET、当前应用、缺行或新轮临时补建。
+
+| 类型 | 合同 |
+| --- | --- |
+| ShareBindingKey | (scope,shareId,creationAllocationRef)；真实P首次建立分配身份，固定logicalBuy、symbol、原买入依据；后继费用/数量修订、重复交付及worker代次不生成新初绑键。原规范内容同键不可变，异内容冲突。 |
+| ShareBindingCommand | 原键、准确T原交付/根/依赖、可靠P创建回执及原分配、门外取得的P当前创建与阶段经济依据、固定原buySnapshot或BT fixedConfig、适用实际原生命周期/早序资源及原执行栅栏；必须是同一真实T外层短事务，不接受客户端自报或伪造本人操作。 |
+| ShareBindingReceipt | 原键、原实际规范内容/引用、可靠初始绑定及适用阶段效果/原关键事件、实际生效边界及原修订；CREATED / ALREADY_CREATED / PENDING_EVIDENCE / CONFLICT / RESULT_UNKNOWN；原已成结果与当前绑定分开，封闭后的只读原回执及确证不适用由实际原终结证据表达，不冒称已初绑。 |
+
+1. T从[PF-03](../portfolio/ECONOMICS.md#share-allocation-work)已可靠回执取得准确新建而非归并的原创建身份，门外固定实际原买入配置及当前P必要经济/归属、真实阶段basis和原状态/历史依据；S只读实际固定原配置，不从最新源或运行应用取替代值。确证原初绑已成优先返回历史效果，不重做计算。没有足够证据不得造可信状态；已可靠资产不撤回。
+2. 原接续独立于T-ECON及经济ACK。T按SYSTEM原全序取得原交付/初绑稳定排他、适用P早序/S scope/control、A/T前序及P资本、实际末端资源全序；S早序以[ST-19 CHECK_LOCKED](CONTROL.md#share-management-evidence)实际取得。P在本事务通过readShareAllocationWork(CHECK_LOCKED)锁核真实创建关系、当前归属/生命周期及准备所需经济依据；S在全部真实必要资源已按序保护后验证同事务P权威结果、原固定配置及本S稳定share键/原历史，不能后序补锁、持锁等待外部I/O或大计算。空键排他须实际成立，等待旧事务后另发新RC。变化退出重备，不因T自报已锁或旧回执而通过。
+3. 首次可靠初始化仅对真实仍适用管理的新share：按原买入依据固定唯一初始卖出绑定；BT只用固定子运行配置，不造应用快照。FIXED不建epoch/H；TRAILING仅必要完整阶段basis有证时同事务建立新epoch、未激活且无H，初始真实阶段生效边界不冒充原成交时刻或正式轮观察。适用basis未证保原待接续/限制，禁止猜阶段或以当前应用补齐。原人工锁/占用及其他客观保护不解除；初绑不改变原控制/应用代次、经济、容量、订单或原首次成交次数，不生成止损触发、H观察、Candidate；必要计划仍按ST-42合法路径。
+4. S初始绑定、适用阶段、原initialBindingRef、实际管理历史头及必要初绑关键事件/可靠原结果在同一短事务全有全无；无独立COMMIT/REQUIRES_NEW。T只在外层可靠提交后按该准确S结果确认本次接续，T的交付接续知识不是S权威。原已成键在S状态后来合法改绑/结束时仍返回原真实历史结果，不覆盖现行；同键异规范内容或无证既有状态拒绝，不能补半状态。未知沿原初绑键/真实排他、新RC查完整S原结果及T原接续；查无须可靠封闭旧执行者及旧写路径后才可同键续办，封闭未知不推进。旧worker不能凭新代次重领或换键。
+5. 普通暂停/关方向/重启不阻合法既成事实的必要初绑接续，也不授权新观察/新交易。已可靠结束或永久封闭后不新增S绑定/阶段；按原END/FINAL_SEAL真实封闭和实际保留证据收口尚未适用的管理效果，旧REAL事实继续公共经济而不复活旧仓。正常结束/异常四条件及删除门槛不得被初绑状态字样替代。见[TR-04](../trading/FACTS.md#share-handoff)。
+
 <a id="st-14"></a>
 ## ST-14 查询应用快照列表
 
@@ -462,6 +479,7 @@ interface StrategyApplicationApi {
     OperationView confirm(RunScope scope, ConfirmApplication request);
     OperationView readOperation(RunScope scope, OperationId id);
     SnapshotDetail readSnapshot(RunScope scope, SnapshotId id);
+    ShareBindingReceipt initializeShareBinding(ShareBindingCommand command);
 }
 ```
 

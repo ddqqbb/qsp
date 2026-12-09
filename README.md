@@ -23,7 +23,7 @@ V3 的 14 份产品与系统技术设计已获 Human 整体验收：`V3_DESIGN_B
 - [Codex 执行规则](AGENTS.md)：仓库操作及授权边界。
 - [V4 开发指南与验收](docs/V4.0/04-DEVELOPMENT.md)：编制路线、实施方案、测试及 REAL 启用条件。
 
-按照已确认的 [版本分工 GOV-010](docs/V2.0/history/DECISIONS.md#gov-010)，V4最终形成自足的开发设计手册。P01～P04各固定设计验收保持；P05设计阶段已获Human正式验收HUMAN_PASS，P05 CLOSED，见[P05正式验收记录](docs/V4.0/06-WORKFLOW.md#p05-human-pass)；P06未启动，V4尚未整体验收，全部工程NOT_EXECUTED。现行正式入口为[V4 INDEX](docs/V4.0/01-INDEX.md)、[DEVELOPMENT](docs/V4.0/04-DEVELOPMENT.md)及[WORKFLOW](docs/V4.0/06-WORKFLOW.md#checkpoint)；R01～R10及P04-A01已按原移除条件获准收口，原临时决议见[固定历史](https://github.com/ddqqbb/qsp/blob/9c5333f0dbb8901e0abbb11a54b644eb3ac1c892/docs/V4.0/05-PENDING.md)；以后有真实待落实事项按[协作章程](docs/V4.0/00-README.md)重建临时文件，仅Human确认的准确变更在未完整落实范围按原过渡规则生效，未确认事项不覆盖批准内容；原V3固定批准历史不改。后续文档编制、代码开发、版本迁移、真实账户验证、真实交易及main集成分别授权，以用户最新明确指令为准。
+按照已确认的 [版本分工 GOV-010](docs/V2.0/history/DECISIONS.md#gov-010)，V4最终形成自足的开发设计手册。P01～P04各固定设计验收保持；P05设计阶段已获Human正式验收HUMAN_PASS，P05 CLOSED，见[P05正式验收记录](docs/V4.0/06-WORKFLOW.md#p05-human-pass)；P06独立首审REWORK_REQUIRED + INCOMPLETE；本批获准P06-FIX定点修订，独立定点复核及18行未完整复算处理待授权；V4尚未整体验收，全部工程NOT_EXECUTED。现行正式入口为[V4 INDEX](docs/V4.0/01-INDEX.md)、[DEVELOPMENT](docs/V4.0/04-DEVELOPMENT.md)及[WORKFLOW](docs/V4.0/06-WORKFLOW.md#checkpoint)；R01～R10及P04-A01已按原移除条件获准收口，原临时决议见[固定历史](https://github.com/ddqqbb/qsp/blob/9c5333f0dbb8901e0abbb11a54b644eb3ac1c892/docs/V4.0/05-PENDING.md)；以后有真实待落实事项按[协作章程](docs/V4.0/00-README.md)重建临时文件，仅Human确认的准确变更在未完整落实范围按原过渡规则生效，未确认事项不覆盖批准内容；原V3固定批准历史不改。后续文档编制、代码开发、版本迁移、真实账户验证、真实交易及main集成分别授权，以用户最新明确指令为准。
 
 ## 历史资料
 

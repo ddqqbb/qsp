@@ -70,7 +70,7 @@
 
 | 现有公开组及主定义 | 实际公开方法名称（完整签名见主定义） |
 | --- | --- |
-| [PortfolioEconomicDeliveryApi](ECONOMICS.md#pf-02)（3） | `registerPendingImpact`；`applyEconomicFacts`；`readEconomicReceipt` |
+| [PortfolioEconomicDeliveryApi](ECONOMICS.md#pf-02)（4，原3＋1） | `registerPendingImpact`；`applyEconomicFacts`；`readEconomicReceipt`；P06附属[readShareAllocationWork](ECONOMICS.md#share-allocation-work) |
 | [PortfolioDecisionInput](DECISION-INPUT.md#read-contract)（5） | `readRoundBasis`；`readApplicationBasis`；`quoteExit`；`solvePrice`；`verifyCurrent` |
 | [PortfolioOrderAcceptanceApi](CAPITAL.md#pf-38)（1） | `reserveForAcceptance` |
 | [PortfolioAccountReconciliationApi](CAPITAL.md#n3-public-basis)（2） | `readAccountReconciliationBasis`；`verifyAccountReconciliationBasis` |
@@ -85,7 +85,7 @@
 
 ## 共同边界
 
-[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、原全序、未知、数据及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。预览不预占/取证/写入，确认依原身份/实际修订及本人准确影响。原可靠结果与当前状态分离；错误、真实未知、局部已知、合法删除、无适用事实不混，HTTP/SSE/ACK不授许可。不从显示舍入、JS Number、旧响应、查无或零余额推正式依据。保P01/P02 HUMAN_PASS、R01～R10及全部旧验收/NOTE，P04/P05设计阶段HUMAN_PASS，见[P05正式验收记录](../../06-WORKFLOW.md#p05-human-pass)，P06及实际工程另行授权。
+[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、原全序、未知、数据及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。预览不预占/取证/写入，确认依原身份/实际修订及本人准确影响。原可靠结果与当前状态分离；错误、真实未知、局部已知、合法删除、无适用事实不混，HTTP/SSE/ACK不授许可。不从显示舍入、JS Number、旧响应、查无或零余额推正式依据。保P01/P02 HUMAN_PASS、R01～R10及全部旧验收/NOTE，P04/P05设计阶段HUMAN_PASS，见[P05正式验收记录](../../06-WORKFLOW.md#p05-human-pass)，P06原独立审核REWORK_REQUIRED + INCOMPLETE；本次获准F01定点修订，待独立定点复核及后续覆盖处理；实际工程另行授权。
 
 <a id="pages"></a>
 
@@ -124,6 +124,8 @@
 | 合计 | 51 | 770 |
 
 原746项主定义验收不变，本批PF-51新增24项（含ST-18/19真实P窄展示接缝）；不重复计映射引用。实际共同合同及开放责任见[P03联合收口](../account/README.md#joint-closure)、[V/X联合索引](../account/README.md#vx-coverage)、[开放NOTE](../account/README.md#joint-notes)。全部工程NOT_EXECUTED，真实精度、来源、PG事务、当前性、浏览器、资源及后续P04/P05责任保持。
+
+P06-FIX在原PortfolioEconomicDeliveryApi增1项必要读取/锁核方法，当前8组43方法（原P04累计42＋1）；原PF-03/14接续及历史证据见[实际合同](ECONOMICS.md#share-allocation-work)，不新增功能、HTTP或表，不把P变为S绑定权威。
 
 <a id="p04-integration"></a>
 ## P04联合增补

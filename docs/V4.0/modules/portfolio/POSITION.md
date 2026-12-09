@@ -199,7 +199,9 @@ Portfolio内部prepareShareAllocation / applyShareTarget，参加[PF-03](ECONOMI
 
 已开始卖出包含原卖出接纳形成实际责任的边界；不能因未首Fill或后来可靠零成交撤单就抹除曾开始的事实。原卖出Candidate未接纳本身不是实际卖出责任。迟到真实事实按原时点管理证据及可证经济前序确定原分配；如果已证原归属且需修正旧basis，走原经济更正闭包，不以当前管理状态强行把历史事实分到另一share。不能为了复用H人工拆合仓。真实净到账异常或未证时保原数量、费及实际影响，不能把毛量当净可卖量或强造一个零份额。
 
-Portfolio不读取Strategy私表或反向调用Strategy。原实际管理证据由合法调用者沿已批准依赖提供：Trading使用现有StrategyStateQueryApi.readShareState及实际原绑定/状态证据，在实际共同资源保护下核原阶段/修订，Portfolio只消费有证输入；当前状态行不能单独证明全部历史先后，缺行不等于从未追踪。必要原历史/原请求与绑定依据仍须可证。新份额的真实经济身份先由T-ECON可靠成立；Strategy依ST-13/ST-40以原买入依据建立/核实实际初始绑定及适用追踪阶段，须保证原share、绑定/阶段及合法观察依赖一致，未可靠衔接不得发新Candidate或执行。具体实际跨owner参与、真实版本锁核和批量读取/绑定建立路径留J05/J06及工程证明；不假造已存在的新增Strategy写方法、不增加P→S依赖、不在Portfolio维护第二套epoch/H或绑定表。新TRAILING阶段按原规则未激活且无H，FIXED不造epoch；不能以缺状态猜未激活。人工锁按PF-16从原logicalBuy继承有效保护。
+Portfolio不读取Strategy私表或反向调用Strategy。Trading按[TR-04真实管理证据及初绑接续](../trading/FACTS.md#share-handoff)组织：P公开readShareAllocationWork固定准确可能归并成员/原创建及前序；S经[readShareManagement](../strategy/CONTROL.md#share-management-evidence)提供原时刻适用的绑定、曾建立epoch及完整性、实际管理头；T以真实已接纳卖出原请求/subject及原回执证明曾开始卖出，含后来零成交/撤销，Candidate本身非接纳。三owner在同一原T-ECON全序保护下核实际完整成员、真实边界/先后、必要历史及各头，变化退出重备；P仅消费有证值/引用，不认T自报当前性，不存第二H/绑定权威。当前无epoch、缺行、已清理或历史不全均不证明从未追踪；仅真实尚未初绑且已证完整无管理效果时才按原买入依据/原真实归并兼容条件判断。未证不猜归并或新建。确证旧分配的后继更正沿PF-25，不因当前管理历史重分配。真实资产、费及独立已证分量始终照存。
+
+实际新share先由原T-ECON可靠成立，原首次分配、original_buy_basis、实际管理证据及创建引用与P原经济回执同事务保存。新建而非归并时按[PF-03接续输入](ECONOMICS.md#share-allocation-work)和[ST-13初绑](../strategy/APPLICATION.md#initial-share-binding)独立可靠接续，T经济ACK与S初绑完成分开；不得在P建立S状态、从GET/当前应用补绑定。未证初绑/适用阶段限制该share实际依赖的新Candidate及执行，不拒绝原已成事实或猜零/虚构份额。新TRAILING仅有证阶段未激活无H，FIXED不造epoch；人工锁按PF-16继承，原B/容量/首次成交不重复。旧周期可靠结束后真实旧事实按公共责任处理，不重建旧share或S状态。
 
 ### 3. 实际净数量及退出
 

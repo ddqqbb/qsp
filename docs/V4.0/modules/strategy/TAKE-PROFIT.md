@@ -306,6 +306,8 @@ next仅在统一正式轮原子提交后成为可信状态。当前峰值/激活
 
 复用 ST-39 TrackingInput/ProfitDecision.nextState；实际读取必须区分有证未激活、可信已激活、冻结/暂不可观察、经济不兼容/状态待核与已结束阶段。上述为正交事实与原因组合，不新增互斥状态枚举或每原因独立任务表。原必要权威事实发生时立即限制相关资格；读时派生展示不能成为第二个授权头。
 
+实际新share的初始绑定及TRAILING首次阶段建立由[ST-13可靠初绑](APPLICATION.md#initial-share-binding)在P可靠创建之后完成，ST-40不以正式观察/缺行代替该原效果。真实初始、改绑、epoch建立/结束及曾管理边界按[ST-19管理历史证据](CONTROL.md#share-management-evidence)同S原状态/事件及实际管理头可靠保存；当前FIXED、旧epoch结束或后来阶段不清历史首建事实。未证原适用阶段basis保限制，不以虚构未激活替代；真实已完成初绑后的后继改绑/J04/H推进仍沿各原合同。
+
 <a id="tracking-lifecycle"></a>
 ### 阶段建立、合法观察与推进
 

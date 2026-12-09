@@ -42,7 +42,7 @@ ShadowHistoryItem={runId,scope,symbol,createdAt,firstStartAt?,endedAt,原固定�
 
 ### 1. 真实固定终态
 
-prepareFinalResult供SH-13实际终结，复用BT-22的原经济截面/真实覆盖组织（[Backtest RESULT](../backtest/RESULT.md#bt-22)，Blob f233c5ac3aec0db2ea37c9926a750c2e71d5cc9f），但不使用BT期末挂单保留、固定本金收益公式或跨策略比较。P实际readShadowBasis(END_BASIS)门外准备真实经济截面，T实际原结束范围/事实及S原封闭/快照/控制引用由实际owner提供。正常真实截止估值及实际原经济闭包按SH-13；异常仅真实已知/未知、不补观察/撤清。最终同一真实外层S/T/P永久封闭及Shadow原终态、回执/自有资格释放事务固定以下实际对象：
+prepareFinalResult供SH-13实际终结，复用BT-22的原经济截面/真实覆盖组织（[Backtest RESULT](../backtest/RESULT.md#bt-22)），但不使用BT期末挂单保留、固定本金收益公式或跨策略比较。P实际readShadowBasis(END_BASIS)门外准备真实经济截面，T实际原结束范围/事实及S原封闭/快照/控制引用由实际owner提供。正常真实截止估值及实际原经济闭包按SH-13；异常仅真实已知/未知、不补观察/撤清。最终同一真实外层S/T/P永久封闭及Shadow原终态、回执/自有资格释放事务固定以下实际对象：
 
 | 原结果分量 | 实际内容及来源 |
 | --- | --- |

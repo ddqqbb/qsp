@@ -132,7 +132,7 @@ BT推进checkpoint前在原操作/槽及task/run、实际S门、T必要范围及
 | 原领取/初始化提交未知 | 原slot/task/run/S/P实际完整原子集合；已成不再初始化；无法证明确认前不推进。 |
 | 已保存T-ACCEPT而回执丢 | readAcceptanceOutcome原AcceptanceKey及实际SimOrder/原预占/首目标，复用原成功；异常未建单沿原TR-12/14封旧未用，不补建新目标。 |
 | 已可靠T-MERGE观察/Fill，游标落后 | readObservationOutcome/readExecutionProgress原观察与实际范围及原待交；不再撮合，只reconcileOriginal原未完效果。 |
-| T-ECON已应用而ACK丢失 | PF-03 readEconomicReceipt原根/修订，补TR-04原ACK；同根差额0，不再扣款/加币，旧ACK不清新pending。 |
+| T-ECON已应用而ACK丢失 | PF-03 readEconomicReceipt原根/修订，补TR-04原ACK；同根差额0，不再扣款/加币，旧ACK不清新pending。真实新share另核原初绑键及管理接续，不能凭经济ACK确认初绑完成。 |
 | 正式轮已可靠提交，后序/进度未完 | ST-51 readOutcome原RoundKey/原Candidate及T实际后序，原成功不重算；普通完整详情未留存不代表没成功。 |
 | 原阶段确证无效果且旧尝试实际封闭 | 原历史位置尚未完成、原固定合法输入及真实前态可证，按同业务键/真实新执行资格合法继续；不新run/新轮/新订单身份。 |
 | 仅更大游标/后续头/封闭但无准确成功证据 | 不据此证明旧阶段成功或跳跃；核完整原效果及仍未解范围，无法证实维持待核。 |
@@ -151,6 +151,8 @@ LAB-09固定报告的实际Java/PG有限证据（原观察COMMIT请求/响应丢
 | BT-18-T06 | 固定文件/版本丢失、截止后ACK待交、取消已登记 | 不换输入/新任务；原合法后序仍核，取消优先且不造新交易。 |
 
 ---
+
+P06-F01：原BT合法历史推进/reconcileOriginal按[TR-04管理证据及初绑](../trading/FACTS.md#share-handoff)和TR-17实际进度，核原真实管理前序及P新share创建后S初绑，使用原固定子run配置和稳定业务序，保独立历史槽/S gate，不新增观察、撮合、正式轮或跳历史位置。必要接续未核不得令检查点领先；已成经济/绑定各自原键复用，旧worker封闭后才合法续办。正常终结核原真实闭包与接续不再适用证据，异常仍四条件、真实未解及永久封闭；原P04-A01未清依赖/受损未解阻删，不因ACK或封闭字样提前放槽/删历史。
 
 <a id="bt-19"></a>
 ## BT-19 整批及单项取消

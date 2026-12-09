@@ -152,6 +152,8 @@ liveCurrentPoint(t) = A + floorDiv(t-A, I) * I, when t >= A
 4. [SYSTEM可靠交接][coordination]：Account T-PAGE、Trading T-MERGE、Portfolio T-ECON实际待交影响按原公开入口发布。实际未清影响使依赖旧正常投影失效；准确修订已证全部应用不因运输ACK在途一概冻结，旧ACK不清新pending，完成一根不证明其余均清。真实公共BNB、账户及跨运行影响按实际范围；无证缩范围时保守限制相关依赖，有证无关路径继续。不自行同步订单/事实账本或用读失败代覆盖证明。
 5. 各share经济、H兼容、止损计划/trigger、原旧责任按实际固定basis；S04～06原预测P、费用情景、精确价格求解、机会事实、接管条件分别复用。实际需要调用原quoteExit/solvePrice门外纯计算，不为关闭机会/止损强取独有字段，但共同保护及原旧责任需求保持。完整收费/模型外费、W与logicalBuy VWAP、原B/容量/真实替换可行性继续P03待验。
 
+P06-F01补充：原P实际新share已可靠成立但[初绑](APPLICATION.md#initial-share-binding)尚未可靠闭合时，ST-47保该真实旧对象及准确缺证原因，不能从当前应用、空state或P经济ACK构造绑定/阶段，不漏该对象或伪造完整正常轮；必要初绑先由TR-04原合法接续完成，ST-49在原S scope/control及P实际当前性保护下核准确对象/初绑身份及当前绑定/阶段，变化退出重备。未证不得发实际依赖该绑定/阶段的新Candidate或执行，独立既成事实及原有独立合法保护不误伤；初绑不是正式轮、不会补过去H/触发，也不能把本轮新增仓插入本轮。
+
 <a id="subject-set"></a>
 ### 固定对象、配置及可信前态
 

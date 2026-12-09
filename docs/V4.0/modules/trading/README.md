@@ -66,6 +66,8 @@
 
 [SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、全序、未知、数据及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类核真实symbol/scope。原可靠结果与当前事实、当前资格分离，接纳、Claim/Permit、真实发送H、受理、成交、归并、经济应用、ACK各自独立。确认绑定原身份/修订/真实影响，预览不预占/取证/写入，真实失败、未知、局部事实、合法删除及可信空分开。不从SSE/HTTP成功、当前同量订单、查无、ACK或显示舍入推许可或原操作结局。保P01/P02 HUMAN_PASS、全部R01～R10、原验收/NOTE和P04/P05/P06责任。
 
+P06-F01实际接缝见[TR-04管理历史及初绑](FACTS.md#share-handoff)：原T持久交付/经济ACK与S初绑知识分开，T→P→S真实owner接续，原T公开组/方法保持；TR-06-T16原ID分支纠正。原独立审核REWORK_REQUIRED + INCOMPLETE保留，本批定点修订待独立复核及覆盖处理。
+
 <a id="pages"></a>
 
 ## 固定交易对 Trading 页面及公共本人入口

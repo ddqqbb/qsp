@@ -51,7 +51,7 @@
 
 ## 共同边界
 
-[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、事务/全序、未知及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。原状态/target/resultKnown及原规范内容、原操作回执保持；错误、真实未知、局部已知、合法删除、无适用事实及可信空独立。预览不取证、不写、不预占；本人确认绑定原身份、原修订/影响与实际期限。HTTP/SSE/ACK不授许可，不从显示舍入、JS Number、当前状态或查无反推原结果。P01/P02 HUMAN_PASS、R01～R10及全部继承责任保持，P04正式设计已获Human验收；P05设计阶段已获Human正式验收HUMAN_PASS，见[P05正式验收记录](../../06-WORKFLOW.md#p05-human-pass)，P06及实际工程另行授权。
+[SYSTEM](../../02-SYSTEM.md)、[DATABASE](../../03-DATABASE.md)、[DEVELOPMENT](../../04-DEVELOPMENT.md)为共同安全、资源、事务/全序、未知及待验的正式主定义；[联合导航](../../01-INDEX.md#joint-contract-navigation)仅定位实际owner。公共非运行OperationView不适用symbol/scope时省略，不造run；运行类真实symbol/scope必核。原状态/target/resultKnown及原规范内容、原操作回执保持；错误、真实未知、局部已知、合法删除、无适用事实及可信空独立。预览不取证、不写、不预占；本人确认绑定原身份、原修订/影响与实际期限。HTTP/SSE/ACK不授许可，不从显示舍入、JS Number、当前状态或查无反推原结果。P01/P02 HUMAN_PASS、R01～R10及全部继承责任保持，P04正式设计已获Human验收；P05设计阶段已获Human正式验收HUMAN_PASS，见[P05正式验收记录](../../06-WORKFLOW.md#p05-human-pass)，P06独立首审及P06-FIX见[WORKFLOW](../../06-WORKFLOW.md#p06-review-fix)，后续独立复核及实际工程另行授权。
 
 <a id="pages"></a>
 

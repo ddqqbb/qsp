@@ -202,6 +202,23 @@ REAL经[PortfolioRealLifecycleApi.readRealCycleBasis](../portfolio/QUERY.md#real
 
 ---
 
+<a id="share-management-evidence"></a>
+### ST-19 附属｜真实份额管理历史证据（P06-F01）
+
+在原 StrategyStateQueryApi 增补一个仅后端 Trading 适用的读取/锁核方法 readShareManagement。readShareState 仍是当前只读投影，不承担历史完整性证明。此附属不新增 ST/HTTP、GET 副作用或新的业务权威。
+
+| 类型 | 合同 |
+| --- | --- |
+| ShareManagementQuery | mode=PREPARE / CHECK_LOCKED；准确scope/symbol、logicalBuyId、原事实根/修订及真实原分配业务边界（时间、已证业务先后及覆盖，不以收到时间或随机ID排序）、P门外固定的实际可能归并成员/创建身份及成员证据；CHECK_LOCKED另带本次合法原事务/真实生命周期前序、准备结果及所需S头。调用者不能自报持锁或省略实际成员。 |
+| ShareManagementEvidence | 对准确每个share给出原创建/初绑身份、原时刻适用的真实卖出绑定及版本、曾建立epoch的事实（含未激活及已结束）、相关首次建立/改绑/阶段生效的实际边界、完整性/覆盖、当前S管理头及可核值/引用、实际缺证及作用范围。原当前状态、历史事实、确证尚无初绑和UNKNOWN分别表达；T卖出接纳证据由T自行提供。 |
+| CHECK_LOCKED结果 | 仅本次新RC真实短事务中对准备证据及适用S完整管理头的最终验证；CURRENT / STALE_INPUT / UNKNOWN / REJECTED，CURRENT不等于归并许可或交易资格。S不读取P/T私表、不在此阶段取得后序资本锁。 |
+
+S以实际初绑关键事件、绑定实变及阶段建立/结束的原关键事件与当前权威状态组织必要管理历史，原初始/后继绑定、实际生效先后、第一真实epoch建立边界及其可靠来源必须可核。每次上述实变与原状态/回执同事务更新同一实际管理头，保存完整适用边界及连续性依据；可用有证等价摘要/原引用，不保逐轮H或重复状态流水。历史曾管理事实不因后续FIXED、零成交取消或普通状态清理而恢复为从未管理。真实原时刻之前/之后必须有可证先后；同时间但无法排除不等价顺序、旧记录缺口/不兼容、当前行空或仅有revision/readAt一律不能证明历史否定。仅P可靠新建回执、原初绑未成的完整可靠接续证据与S原创建键/管理历史实际覆盖共同证明时，才可表达尚未初绑；查无单独无效。
+
+PREPARE门外有界取得真实适用历史，不假设已读页就是全部；绑定实际成员/头及真实可读证据。CHECK_LOCKED在SYSTEM原操作及适用P早序保护后、A/T/P资本之前取同一稳定S scope/control排他（含空键），等待旧事务后另发新RC核原范围/管理头、实际生命周期及原证据；仅必要短核，集合/历史/头变化退出重新准备。初绑、ST-13、ST-49及所有相关S管理历史写、终结/安全清理均在同一实际S早序保护内，不能绕过；T适用卖出接纳在同S早序之后保护实际T原成员。P最终核自身全部归并候选、真实原分配及其头，T最终核自身接纳/事实范围。S结果须在同一真实保护连续至T-ECON提交时使用，释放后不得复用为锁核结果；真实旧周期仅按原公共事实处理，不新建旧S状态。详见[TR-04](../trading/FACTS.md#share-handoff)、[PF-14](../portfolio/POSITION.md#pf-14)。
+
+**三用途真实资格补充：** REAL按原P稳定周期SHARE_HANDOFF早序及S实际scope/control核对应原生命周期、实际结束/封闭边界；不从普通RUN状态获得新的交易许可。BT实际调用原lockBacktestExecution，以原合法任务/slot grant/epoch/position/phase、真实已成事实或未完责任的必要接续为动作依据；SH先取P原lockShadowScope再实际调用lockShadowExecution，核原真实生命周期、epoch及实际栅栏/原未完责任。以上只在同一真实最终事务复用原早序资源，不以单纯取得S锁或旧grant代替准入，不另领槽、不前推位置、不从当前epoch刷新旧worker。只允许原正常位置各phase或合法DRAIN、SH实际合法既成事实/未完接续范围内原动作；已永久SEALED拒新写，可靠历史回执只读。针对P实际新建份额，准备历史UNKNOWN不等于可初始化；早序锁核只确认实际scope、历史覆盖状态和当前性，后续必须以P完整原创建/分配及S真实初绑键、历史连续性证据证明原新份额且未曾初绑，才允许ST-13；无证缺行不能补建。所有S终端锁在原末端资源集合预先固定并按全序取得，不得在P末端锁后反取S早序或逆序补锁。
+
 <a id="st-20"></a>
 ## ST-20 暂停运行
 
@@ -535,6 +552,7 @@ interface StrategyControlApi {
 interface StrategyStateQueryApi {
     StrategyStateView readState(RunScope scope, PageRequest page);
     ShareStateView readShareState(RunScope scope, ShareId shareId);
+    ShareManagementEvidence readShareManagement(ShareManagementQuery query);
 }
 ```
 
