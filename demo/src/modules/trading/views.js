@@ -1,7 +1,7 @@
 // Demo-only entry: keep synthetic fault injection outside the product order actions.
 function unknownSceneOrders(run){return (run?.orders||[]).filter(o=>['未成交','部分成交'].includes(o.status));}
 function orderSceneTools(pair,run){if(!pair||!run)return '';const orders=unknownSceneOrders(run),scope=run.purpose==='shadow'?'模拟周期':'实盘演示周期';return section('订单异常情景',`<div class="info-strip"><div class="block"><small>${esc(symName(pair))} · ${scope}</small><strong>${orders.length} 笔可选原订单</strong><small>仅切换选中订单的模拟状态，保留原占用及已成交事实。</small></div>${orders.length?`<div class="actions">${btn('模拟结果未知','orderUnknown','','small')}</div>`:''}</div>`+(!orders.length?note('当前没有可切换的未成交或部分成交订单。') : ''));}
-function orderTable(p,r,t){if(t==='关键记录')return table(['时间','类型','实际事件 / 依据'],r.records.map(e=>[esc(e.at),pill(e.kind,e.kind==='风险'?'warn':e.kind==='控制'?'blue':e.kind==='卖出'?'bad':'good'),esc(e.msg)]))+note('关键记录与普通临时打印分离；重启清空临时打印，不删除关键事实。');let list=r.orders.filter(active);return table(['委托 / 原身份','方向 / 触发','委托数量 / 已成交','限价','状态','操作'],list.map(o=>[link(o.id,'orderDetail',o.id)+small(o.at),`<span class="${o.side==='买入'?'good':'bad'}">${esc(o.side)}</span>${small(o.kind)}`,quantity(o.qty)+small('成交 '+quantity(o.filled)),fmt(o.price,p.price<1?4:2),statePill(o.status),`<div class="actions">${o.status==='结果未知'?btn('核查原结果','orderCheck',o.id,'small'):active(o)?btn('单张取消','cancel',o.id,'small'):link('详情','orderDetail',o.id)}</div>`]),'没有符合当前范围的订单')}
+function orderTable(p,r,t){if(t==='关键记录')return table(['时间','类型','实际事件 / 依据'],r.records.map(e=>[esc(e.at),pill(e.kind,e.kind==='风险'?'warn':e.kind==='控制'?'blue':e.kind==='卖出'?'bad':'good'),esc(e.msg)]))+note('关键记录与普通临时打印分离；重启清空临时打印，不删除关键事实。');let list=r.orders.filter(active);return table(['委托 / 原身份','方向 / 触发','委托数量 / 已成交','限价','状态','操作'],list.map(o=>[link(o.id,'orderDetail',o.id)+small(o.at),`<span class="${o.side==='买入'?'good':'bad'}">${esc(o.side)}</span>${small(o.kind)}`,quantity(o.qty)+small('成交 '+quantity(o.filled)),fmt(o.price,p.price<1?4:2),statePill(o.status),`<div class="actions">${o.status==='结果未知'?btn('核查','orderCheck',o.id,'small'):active(o)?btn('取消','cancel',o.id,'small'):link('详情','orderDetail',o.id)}</div>`]),'没有符合当前范围的订单')}
 // UX03-B / UX06-B: shared read-only current-order projection; no changes to state or permissions.
 function currentOrderQuantities(o){
  const validQty=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
@@ -16,7 +16,7 @@ function currentRealOrderTable(p,r){
   const reserve=typeof o.reserve==='number'&&Number.isFinite(o.reserve)&&o.reserve>=0?quantity(o.reserve)+' '+(o.side==='买入'?'USDT':o.side==='卖出'?p.symbol:''):'—';
   const progress=`<div class="trade-fill-line"><span class="trade-number">${esc(q.filled)}</span><span class="trade-fill-percent ${unknown?'warn':q.ratio>0?'good':'muted'}">${esc(ratio)}</span></div><div class="trade-fill-track ${unknown?'is-unknown':''}" aria-hidden="true">${q.ratio===null?'':`<span style="width:${q.ratio*100}%"></span>`}</div>${q.valid?(unknown?small('已记录成交'):''):small('数量待核')}`;
   const remaining=`<span class="trade-number ${unknown?'warn':''}">${esc(q.remaining)}</span>${unknown?small('账面余量 · 待核'):!q.valid?small('数量待核'):''}`;
-  return [link(o.id,'orderDetail',o.id)+small(o.at),`<span class="trade-side ${side}">${esc(o.side)}</span>${small(o.kind)}`,`<span class="trade-number">${fmt(o.price,p.price<1?4:2)}</span>`,`<span class="trade-number">${esc(q.ordered)}</span>`,progress,remaining,`<span class="trade-number">${esc(reserve)}</span>${unknown?small('原占用保持'):''}`,(o.status==='部分成交'?pill(o.status,'blue'):statePill(o.status)),`<div class="actions">${unknown?btn('核查原结果','orderCheck',o.id,'small'):btn('单张取消','cancel',o.id,'small')}</div>`];
+  return [link(o.id,'orderDetail',o.id)+small(o.at),`<span class="trade-side ${side}">${esc(o.side)}</span>${small(o.kind)}`,`<span class="trade-number">${fmt(o.price,p.price<1?4:2)}</span>`,`<span class="trade-number">${esc(q.ordered)}</span>`,progress,remaining,`<span class="trade-number">${esc(reserve)}</span>${unknown?small('原占用保持'):''}`,(o.status==='部分成交'?pill(o.status,'blue'):statePill(o.status)),`<div class="actions">${unknown?btn('核查','orderCheck',o.id,'small'):btn('取消','cancel',o.id,'small')}</div>`];
  });
  return `<div class="trade-current-orders">${table(['委托 / 时间','方向 / 触发','限价 · USDT','委托量 · '+unit,'已成交 · '+unit,'剩余量 · '+unit,'原占用','状态','操作'],rows,'当前没有未结订单')}<div class="trade-list-footer"><span>${orders.length} 笔当前订单</span><span>结果未知时仅显示已记录成交，账面余量待核，原占用不释放。</span></div></div>`;
 }
@@ -24,7 +24,7 @@ function currentRealOrderTable(p,r){
 const TRADE_HISTORY_PAGE_SIZE=30;
 function historyFilterState(p,r){
  const shadow=r.purpose==='shadow',key=shadow?'shadowHistory':'tradeHistory',scope=JSON.stringify(shadow?[scenarioId,p.symbol,'shadow',r.id]:[scenarioId,p.symbol,r.id]);
- if(view[key]?.scope!==scope)view[key]={scope,side:'',status:'',query:'',page:0,fillPage:0};
+ if(view[key]?.scope!==scope)view[key]={scope,side:'',status:'',query:'',page:0};
  return view[key];
 }
 function historyOrderTime(o){
@@ -94,38 +94,14 @@ function historyOrderAction(act,id){
  if(act==='tradeHistoryClear'){Object.assign(f,{side:'',status:'',query:'',page:0});draw(true);$('#tradeHistorySearch')?.focus({preventScroll:true});return;}
  if(act==='tradeHistoryPage'){const old=f.page,n=Number(id);if(Number.isSafeInteger(n)&&n>=0)f.page=n;draw(true);const next=n>=old?'#tradeHistoryNext':'#tradeHistoryPrev',other=n>=old?'#tradeHistoryPrev':'#tradeHistoryNext';const el=$(next);(el&&!el.disabled?el:$(other))?.focus({preventScroll:true});}
 }
-// UX03-F: bounded order-level Fill summary, not a new Fill or fee ledger.
-function fillRealOrderPage(p,r){
- const f=historyFilterState(p,r),all=r.orders.filter(o=>typeof o.filled==='number'&&Number.isFinite(o.filled)&&o.filled>0),ordered=orderedTradeRows(all),pages=Math.max(1,Math.ceil(all.length/TRADE_HISTORY_PAGE_SIZE));
- f.fillPage=Math.max(0,Math.min(Number.isSafeInteger(f.fillPage)?f.fillPage:0,pages-1));
- const start=f.fillPage*TRADE_HISTORY_PAGE_SIZE;
- return {f,all,pages,start,chronological:ordered.chronological,rows:ordered.rows.slice(start,start+TRADE_HISTORY_PAGE_SIZE)};
-}
-function fillRealOrderTable(p,r){
- const m=fillRealOrderPage(p,r),n=m.all.length,unit=esc(p.symbol),rows=m.rows.map(o=>{
-  const q=currentOrderQuantities(o),facts=orderDetailFillFacts(p,r,o),snap=typeof o.snap==='string'&&o.snap?STR.tryRunSnapshot(p,r.purpose,r,o.snap):null;
-  const evidence=facts.kind==='recorded'&&facts.rows.length?facts.rows.length+' 笔逐笔记录':'逐笔记录待核';
-  const side=o.side==='买入'?'good':o.side==='卖出'?'bad':'muted';
-  const price=typeof o.price==='number'&&Number.isFinite(o.price)&&o.price>0?orderDetailNumber(o.price):'—';
-  const fee=typeof o.fee==='string'&&o.fee&&o.fee!=='待成交'?o.fee:'—';
-  const original=orderDetailText(o.snap,'未记录');
-  return [link(o.id,'orderDetail',o.id)+small(o.at||'时间待核')+small(o.position||'未关联份额'),`<span class="trade-side ${side}">${esc(o.side||'待核')}</span>${small(o.kind||'触发待核')}`,`<span class="trade-number">${esc(price)}</span>`,`<span class="trade-number">${esc(q.filled)}</span>${small(!q.valid?'数量待核':evidence)}`,`<span class="trade-number">${esc(fee)}</span>`,snap?link(original,'snapshotDetail',STR.snapshotKey(p,snap)):`<span class="muted">${esc(original)}</span>${small('原快照待核')}`,(o.status==='部分成交 · 余量取消'?pill(o.status,'blue'):orderActionStatus(o.status))];
- });
- return `<div class="trade-fill-orders"><div class="trade-history-listhead"><div class="trade-history-count"><span role="status" aria-live="polite">${n?`${m.start+1}–${Math.min(m.start+TRADE_HISTORY_PAGE_SIZE,n)} / ${n} 笔订单`:'0 笔订单'}</span><span class="trade-history-order">${m.chronological?'最新委托在前':'原记录顺序'}</span></div><div class="trade-history-pager">${tradePagerButtons(m.f.fillPage,m.pages,'tradeFill','tradeFillPage','成交摘要')}</div></div><div id="tradeFillResults">${table(['原委托 / 时间 / 份额','方向 / 触发','原限价 · USDT','已记录成交量 · '+unit,'费用（原记录）','原固定快照','订单状态'],rows,'当前周期暂无已记录成交的订单')}</div><div class="trade-history-hint">按订单汇总已有成交 · 原限价不是成交价 · 点击订单查看逐笔成交及原费用依据</div></div>`;
-}
-function fillOrderAction(id){
- const run=tradeListRun('成交与费用');if(!run)return;
- const f=historyFilterState(p(),run),old=f.fillPage,n=Number(id);if(!Number.isSafeInteger(n)||n<0)return;
- f.fillPage=n;draw(true);const next=n>=old?'#tradeFillNext':'#tradeFillPrev',other=n>=old?'#tradeFillPrev':'#tradeFillNext';const el=$(next);(el&&!el.disabled?el:$(other))?.focus({preventScroll:true});
-}
 function renderTrading(s,p,view){
- const r=p.real,t=view.tab||'当前订单';
+ const r=p.real,t=tabsBy.trading.includes(view.tab)?view.tab:'当前订单';
  if(r)historyFilterState(p,r);else view.tradeHistory=null;
  const title=`<header class="strategy-head trade-head"><div class="strategy-head-title"><h1>交易</h1><span class="strategy-symbol">${esc(symName(p))}</span></div></header>`;
  if(!r)return `<div class="trade-workspace">${title}${empty('无活动实盘周期','初始化和首次启动必须由本人独立确认。',btn('进入资金页','page','portfolio','primary'))}</div>`;
  const live=r.orders.filter(active).length,unknown=r.orders.filter(o=>o.status==='结果未知').length,issues=runStatus(s,p,r);
  const summary=`<div class="trade-summary"><div class="trade-scope"><div class="trade-scope-top">${pill('REAL')} ${statePill(r.phase)}</div><div class="trade-run-id mono">${esc(r.id)}</div><small>实盘演示 · 方向开关独立</small></div>${metric('未结订单',live,'笔')}${metric('结果未知',unknown,'笔',unknown?'原占用保持':'',unknown?'warn':'')}${metric('买单预占',fmt(reserved(r)),'USDT')}</div>`;
- return `<div class="trade-workspace">${title}${summary}${issues.length?notice(issues.join('；')):''}${tabs(tabsBy.trading,t)}${t==='当前订单'?currentRealOrderTable(p,r):t==='历史订单'?historyRealOrderTable(p,r):t==='成交与费用'?fillRealOrderTable(p,r):orderTable(p,r,t)}${note('单张取消不逆转已经发生的成交；候选、建立委托和实际成交不是同一状态。')}</div>`;
+ return `<div class="trade-workspace">${title}${summary}${issues.length?notice(issues.join('；')):''}${tabs(tabsBy.trading,t)}${t==='当前订单'?currentRealOrderTable(p,r):t==='历史订单'?historyRealOrderTable(p,r):orderTable(p,r,t)}${note('单张取消不逆转已经发生的成交；候选、建立委托和实际成交不是同一状态。')}</div>`;
 }
 
 // UX03-D: read-only detail of the exact order. Recorded Fill facts are not reconstructed.

@@ -42,7 +42,7 @@ try:
     q.evaluate("window.__requestedWindow=null;window.open=(url,name)=>{window.__requestedWindow={url,name};return {focus(){}}}")
     q.locator('[data-action=openPair][data-id=BTC]').first.click();check('公共首页 BTC 入口传递准确窗口参数',q.evaluate("new URL(__requestedWindow.url).searchParams.get('symbol')==='BTC'&&__requestedWindow.name===scenarioWindowName('BTC',scenarioId)") and state()==initial)
     q.evaluate("view.sym='BTC';view.page='market';view.tab='';draw()")
-    modules={'market':[],'strategy':['策略管理','应用快照'],'trading':['当前订单','历史订单','成交与费用','关键记录'],'portfolio':['当前持仓','资金变动','运行配置'],'backtest':['回测结果','回测任务','数据集管理'],'shadow':['当前持仓','模拟订单','虚拟资金','历史周期']}
+    modules={'market':[],'strategy':['策略管理','应用快照'],'trading':['当前订单','历史订单','关键记录'],'portfolio':['当前持仓','资金变动','运行配置'],'backtest':['回测结果','回测任务','数据集管理'],'shadow':['当前持仓','模拟订单','虚拟资金','运行配置','历史周期']}
     for w,h in [(1440,900),(1280,720),(390,844)]:
       q.set_viewport_size({'width':w,'height':h})
       for pg,ts in modules.items():

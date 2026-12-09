@@ -51,14 +51,10 @@ def exercise(q):
         ids=q.locator('#tradeHistoryResults [data-action=orderDetail]').evaluate_all('(es)=>es.map(e=>e.dataset.id)');seen.extend(ids);bounded=bounded and 0<len(ids)<=30
         if i+1<(len(history)+29)//30:q.locator('#tradeHistoryNext').click()
     check('Bounded history renders every original terminal order exactly once in newest-first order',bounded and len(history)>200 and seen==[o['id'] for o in sorted(history,key=lambda o:o['at'],reverse=True)])
-    tab('成交与费用');seen=[];bounded=True;ordered=sorted(filled,key=lambda o:o['at'],reverse=True)
-    for i in range((len(ordered)+29)//30):
-        ids=q.locator('#tradeFillResults [data-action=orderDetail]').evaluate_all('(es)=>es.map(e=>e.dataset.id)');seen.extend(ids);bounded=bounded and 0<len(ids)<=30
-        if i+1<(len(ordered)+29)//30:q.locator('#tradeFillNext').click()
-    check('Bounded Fill summary contains every order with prior filled quantity exactly once',bounded and seen==[o['id'] for o in ordered]);
+    check('Current and bounded history together cover every original filled order exactly once',len(seen)==len(set(seen)) and {o['id'] for o in filled}.issubset(set(seen)|{o['id'] for o in active}) and not(set(seen)&{o['id'] for o in active}));
     # Navigate to the same original BUY used by the former unbounded regression.
-    o=next(o for o in filled if len(o['demoFills'])==2 and o['side']=='买入');target_page=next(i for i,x in enumerate(ordered) if x['id']==o['id'])//30
-    for _ in range((len(ordered)-1)//30-target_page):q.locator('#tradeFillPrev').click()
+    o=next(o for o in filled if len(o['demoFills'])==2 and o['side']=='买入');tab('当前订单' if o in active else '历史订单')
+    if o not in active:q.locator('#tradeHistorySearch').fill(o['id'])
     q.locator(f'#main [data-action="orderDetail"][data-id="{o["id"]}"]').click();check('Order detail displays both original synthetic Fill rows',q.locator('dialog .data-table tbody tr').count()==2 and all(f['id'] in q.locator('dialog').inner_text() for f in o['demoFills']) and '逐笔成交（合成）' in q.locator('dialog').inner_text());shot('fill-detail.png')
     check('Reading Fill detail makes no new transaction or write',state()==initial)
     q.locator('dialog [data-action="snapshotDetail"]').click();check('Order detail resolves exact immutable original snapshot',o['snap'] in q.locator('dialog').inner_text() and '快照' in q.locator('#dialogTitle').inner_text());close()

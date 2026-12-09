@@ -39,7 +39,7 @@
 .trade-current-orders .data-table .empty{text-align:center;padding:40px 12px;color:var(--muted)}
 
 /* UX03-C: one compact filter/pager band, bounded read-only history rows. */
-:is(.trade-history-orders,.trade-fill-orders){min-width:0}
+.trade-history-orders{min-width:0}
 .trade-history-tools{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:9px 0 12px;border-bottom:1px solid var(--line)}
 .trade-history-filters{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;min-width:0}
 .trade-history-tools .snap-select select{max-width:190px}
@@ -51,15 +51,15 @@
 .trade-history-pager{gap:8px;margin-left:auto;font-variant-numeric:tabular-nums}
 .trade-history-pager .btn,.trade-history-count .btn{min-height:27px;padding:4px 9px;font-size:11px}
 .trade-history-pager .btn:disabled{opacity:.36;cursor:default}
-:is(.trade-history-orders,.trade-fill-orders) .data-table{min-width:845px;width:100%;text-align:left}
-:is(.trade-history-orders,.trade-fill-orders) .data-table th,:is(.trade-history-orders,.trade-fill-orders) .data-table td{padding:10px 9px;text-align:left;vertical-align:middle}
-:is(.trade-history-orders,.trade-fill-orders) .data-table th:first-child,:is(.trade-history-orders,.trade-fill-orders) .data-table td:first-child{padding-left:0}
-:is(.trade-history-orders,.trade-fill-orders) .data-table th:last-child,:is(.trade-history-orders,.trade-fill-orders) .data-table td:last-child{padding-right:0}
-:is(.trade-history-orders,.trade-fill-orders) .data-table td:first-child{width:25%}
-:is(.trade-history-orders,.trade-fill-orders) .table-link{font-family:var(--mono);font-size:11px;letter-spacing:-.025em}
-:is(.trade-history-orders,.trade-fill-orders) .table-link:hover{text-decoration:underline}
-:is(.trade-history-orders,.trade-fill-orders) .data-table td small{margin-top:3px;color:var(--muted);font-size:10px}
-:is(.trade-history-orders,.trade-fill-orders) .data-table .empty{text-align:center;padding:40px 12px;color:var(--muted)}
+.trade-history-orders .data-table{min-width:845px;width:100%;text-align:left}
+.trade-history-orders .data-table th,.trade-history-orders .data-table td{padding:10px 9px;text-align:left;vertical-align:middle}
+.trade-history-orders .data-table th:first-child,.trade-history-orders .data-table td:first-child{padding-left:0}
+.trade-history-orders .data-table th:last-child,.trade-history-orders .data-table td:last-child{padding-right:0}
+.trade-history-orders .data-table td:first-child{width:25%}
+.trade-history-orders .table-link{font-family:var(--mono);font-size:11px;letter-spacing:-.025em}
+.trade-history-orders .table-link:hover{text-decoration:underline}
+.trade-history-orders .data-table td small{margin-top:3px;color:var(--muted);font-size:10px}
+.trade-history-orders .data-table .empty{text-align:center;padding:40px 12px;color:var(--muted)}
 .trade-history-hint{padding:10px 0 0;color:var(--muted);font-size:11px}
 @media(max-width:700px){.trade-history-tools{gap:8px;padding:9px 0}.trade-history-search{width:100%;flex:1 0 100%;min-width:0}.trade-history-filters{gap:8px}.trade-history-tools .snap-select select{max-width:140px}.trade-history-listhead{gap:5px 10px}.trade-history-pager{margin-left:0}}
 
@@ -122,13 +122,8 @@
 .order-action-dialog .modalfoot .btn:disabled{opacity:.42;cursor:default}
 @media(max-width:440px){.order-action-change{grid-template-columns:77px minmax(0,1fr)}.order-action-identity strong{font-size:13px}.order-action-facts{gap:10px 12px}}
 
-/* UX03-F: same compact table and pagination for order-level Fill summaries. */
-.trade-fill-orders .data-table{min-width:900px}
-.trade-fill-orders .data-table td:first-child{width:24%}
-
 /* UX07-C: comparable order/Fill amounts right-align with their headers. Mixed-unit
    fees, identity, progress composition, status and action groups retain their layout. */
 .trade-current-orders .data-table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(6),:nth-child(7)),
 .trade-history-orders .data-table :is(th,td):nth-child(n+3):nth-child(-n+5),
-.trade-fill-orders .data-table :is(th,td):nth-child(n+3):nth-child(-n+4),
 .order-detail-fills .data-table :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(6)){text-align:right;font-variant-numeric:tabular-nums}

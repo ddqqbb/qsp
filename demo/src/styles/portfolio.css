@@ -176,3 +176,7 @@
 /* UX07-C: REAL/Shadow share numeric columns; keep sub-labels left, values right. */
 .portfolio-share-table .data-table :is(th,td):nth-child(n+2):nth-child(-n+4){text-align:right;font-variant-numeric:tabular-nums}
 .portfolio-share-table .holding-sub,.portfolio-share-table .holding-cost{justify-content:space-between}
+
+/* M03: funds and records share a single action row. */
+.fund-flow-head{align-items:center;flex-wrap:wrap;padding:6px 0 9px}.fund-flow-head h2{flex:0 0 auto}.fund-flow-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px 14px;flex-wrap:wrap;margin-left:auto;min-width:0}.fund-flow-available b{color:var(--ink);font-variant-numeric:tabular-nums}.fund-flow-actions>.btn{flex:0 0 auto}
+@media(max-width:600px){.fund-flow-actions{gap:6px 9px}.fund-flow-available{white-space:normal}}

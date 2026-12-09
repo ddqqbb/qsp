@@ -75,7 +75,7 @@ try:
     if a.baseline:
       base=b.new_page(viewport={'width':1440,'height':900});base.goto("about:blank?scenario=default",wait_until="load");base.set_content(a.baseline.read_text(encoding='utf-8'));comp=b.new_page(viewport={'width':1440,'height':900});comp.goto("about:blank?scenario=default",wait_until="load");comp.set_content(html)
       # Use same original fixture for rendering; compare markup of unaffected modules, not global clock/footer metadata.
-      for sym,page,tabs in [('','home',['']),('','settings',['']),('BTC','market',['']),('BTC','strategy',['策略管理','应用快照']),('BTC','trading',['当前订单','历史订单','成交与费用','关键记录']),('BTC','portfolio',['当前持仓','资金变动','运行配置']),('BTC','shadow',['当前持仓','模拟订单','虚拟资金','历史周期'])]:
+      for sym,page,tabs in [('','home',['']),('','settings',['']),('BTC','market',['']),('BTC','strategy',['策略管理','应用快照']),('BTC','trading',['当前订单','历史订单','关键记录']),('BTC','portfolio',['当前持仓','资金变动','运行配置']),('BTC','shadow',['当前持仓','模拟订单','虚拟资金','历史周期'])]:
         for t in tabs:
           for x in (base,comp):x.evaluate('([z,pg,t])=>{view.sym=z;view.page=pg;view.tab=t;view.printing=false;draw()}',[sym,page,t])
           # The live clock is not a static DOM identity; all other nodes and attributes remain compared.

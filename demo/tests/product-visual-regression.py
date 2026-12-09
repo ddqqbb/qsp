@@ -40,7 +40,7 @@ try:
   check('合法数值、原精度、零和正负色',q.evaluate("fmt('12.34')==='12.34'&&fmt(1000.125,3)==='1,000.125'&&quantity(.12345678)==='0.12345678'&&signed(100)==='+100.00'&&signed(-100)==='-100.00'&&tone(100)==='good'&&tone(-100)==='bad'&&signed(0)==='0.00'&&signed(-0)==='0.00'&&tone(0)===''&&percent(0)==='0.00%'&&amount(0)==='0.00 U'"))
   for p in [old,q]:go(p,'home')
   initial=state(q);check('原始情景完整模型相同',state(old)==initial);same('公共首页');check('首页本金、权益、收益对齐',align(q,'.home-windows table',[3,4,5]));shot('home')
-  surfaces={'market':[''],'strategy':['策略管理','应用快照'],'portfolio':['当前持仓','资金变动','运行配置'],'trading':['当前订单','历史订单','成交与费用','关键记录'],'backtest':['回测结果','回测任务','数据集管理'],'shadow':['当前持仓','模拟订单','虚拟资金','历史周期']}
+  surfaces={'market':[''],'strategy':['策略管理','应用快照'],'portfolio':['当前持仓','资金变动','运行配置'],'trading':['当前订单','历史订单','关键记录'],'backtest':['回测结果','回测任务','数据集管理'],'shadow':['当前持仓','模拟订单','虚拟资金','历史周期']}
   for pg,ts in surfaces.items():
    for t in ts:
     for p in [old,q]:go(p,pg,t)
@@ -53,12 +53,12 @@ try:
    same('丰富交易 '+pg+' 当前订单');check(pg+' 限价、委托量、余量、占用对齐且操作列保持',align(q,'.trade-current-orders table',[3,4,6,7]) and align(q,'.trade-current-orders table',[9],'left'))
    if pg=='trading':shot('orders_before',old);shot('orders_after')
    else:shot('shadow_orders')
-   for mode,sel,cols in [('历史订单','.trade-history-orders table',[3,4,5]),('成交与费用','.trade-fill-orders table',[3,4])]:
+   for mode,sel,cols in [('历史订单','.trade-history-orders table',[3,4,5])]:
     for p in [old,q]:
      if pg=='trading':go(p,pg,mode)
      else:p.locator(f'[data-action=shadowOrderView][data-id="{mode}"]').click()
     same('丰富交易 '+pg+' '+mode);check(pg+' '+mode+' 对齐',align(q,sel,cols))
-   q.locator('.trade-fill-orders [data-action=orderDetail]').first.click();check(pg+' 原成交详情数量金额列对齐',q.locator('.order-detail-fills table').count()==1 and align(q,'.order-detail-fills table',[2,3,4,6]));q.locator('#modalClose').click()
+   q.locator('.trade-history-orders [data-action=orderDetail]').first.click();check(pg+' 原成交详情数量金额列对齐',q.locator('.order-detail-fills table').count()==1 and align(q,'.order-detail-fills table',[2,3,4,6]));q.locator('#modalClose').click()
   check('丰富交易只读查询不写入',state(q)==before==state(old))
   for p in [old,q]:scene(p,'rich-backtest');go(p,'backtest','回测结果');p.evaluate('''()=>{let t=p().tasks[0],c=t.children.find(c=>c.result?.pnl===0);view.resultTask=t.id;view.resultChild=c.id;draw()}''')
   before=state(q);same('丰富回测 原零成交结果');check('零收益和零NAV保留且中性',q.locator('.bt-result-metrics .metric-value').inner_text().startswith('0.00') and 'muted' in q.locator('.bt-result-metrics .metric-value').get_attribute('class') and q.locator('.bt-result-return strong').inner_text()=='0.00%' and state(q)==before==state(old));shot('backtest_zero')
