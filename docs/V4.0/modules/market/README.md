@@ -1,6 +1,6 @@
 # Market｜功能与接口目录
 
-> P02 正式迁移稿（M04 模块收口） · Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，未开发/未执行工程验收。依据 R01～R10 中实际适用条款、已验收 P01、[RW01 素材][old] 及固定批准 V3。收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。Human正式验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，三项P2收口、最终定点复核PASS及专项审查见 [WORKFLOW](../../06-WORKFLOW.md#p02-preacceptance-notes)；不替代原P01验收记录。 P04适用接口及联合增补已正式合入，P04待独立审核及Human验收；原P02/P03批准基线保持。
+> P02 正式迁移稿（M04 模块收口） · Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，未开发/未执行工程验收。依据 R01～R10 中实际适用条款、已验收 P01、[RW01 素材][old] 及固定批准 V3。收口基线：`3936b4a2e114d1ae2c84932251664516e6533574`。Human正式验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，三项P2收口、最终定点复核PASS及专项审查见 [WORKFLOW](../../06-WORKFLOW.md#p02-preacceptance-notes)；不替代原P01验收记录。 P04适用接口及联合增补已正式合入，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)；原P02/P03批准基线保持。
 
 Market 是七模块唯一公开行情/价格证据 owner，无其他业务模块依赖。按真实交易对、实际需求及来源能力供给行情；不读业务私表、不取私有账户或凭据、不计算正式指标/订单/资金/NAV，不建立额外运行授权。一个模块共享兼容公开来源、不可变内容及有界资源；各运行独立计算、经济、订单和恢复状态。公共 BNB 仅实际估值/费用证据。无全市场监控、独立历史研究页或另存 Backtest 数据集入口。
 

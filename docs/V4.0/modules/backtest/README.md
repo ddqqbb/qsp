@@ -1,6 +1,6 @@
 # QSP V4｜Backtest 独立历史回测
 
-> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
+> P04 正式联合迁移设计正文（P04-4B）；设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 <a id="functions"></a>
 ## 功能、HTTP及验收目录
@@ -49,4 +49,4 @@
 <a id="verification"></a>
 ## 联合验收及开放责任
 
-各功能原验收正文唯一，合计167项本owner；P04全部原43及新增12跨owner增补在相应原owner正式文件，见[联合覆盖](../../04-DEVELOPMENT.md#p04-verification)及[表级覆盖](../../03-DATABASE.md#p04-data-coverage)。原69场景、52NOTE、V/X/B/N/SEC、R01～R10、H-A、N1/N2/N3、F03/F04/F05及全部原工程待验保持。LAB-08/09适用方向已正式承接，有限参考证据不是工程通过；LAB-11/12/13实施参考不重复吸纳。全部NOT_EXECUTED。P04尚未HUMAN_PASS，独立技术审核及后续另授权。
+各功能原验收正文唯一，合计167项本owner；P04全部原43及新增12跨owner增补在相应原owner正式文件，见[联合覆盖](../../04-DEVELOPMENT.md#p04-verification)及[表级覆盖](../../03-DATABASE.md#p04-data-coverage)。原69场景、52NOTE、V/X/B/N/SEC、R01～R10、H-A、N1/N2/N3、F03/F04/F05及全部原工程待验保持。LAB-08/09适用方向已正式承接，有限参考证据不是工程通过；LAB-11/12/13实施参考不重复吸纳。全部NOT_EXECUTED。P04设计阶段HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)；独立审核及定点复核已完成，工程与后续另授权。

@@ -1,6 +1,6 @@
 # Shadow / CYCLE — 单活动模拟周期、初始化与首次启动
 
-> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
+> P04 正式联合迁移设计正文（P04-4B）；设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 Shadow 是薄周期owner：唯一拥有模拟周期、每symbol活动资格、生命周期原操作和终态组织；S拥有策略、应用、控制及正式轮，T唯一拥有模拟订单事实，P唯一拥有虚拟经济，M拥有合法行情。依赖方向按[R10](../../05-PENDING.md#f04)、[SYSTEM](../../02-SYSTEM.md#coordination)。不反向查Shadow私表；Shadow不依赖Backtest模块，也不重建其引擎。共用实际 M/S/T/P 能力和纯计算，隔离每个scope的状态、资金、订单、控制、授权、恢复、打印。全路径真实私有读、凭据/真实账户、真实发撤、Claim/Permit/发送H、REAL_WRITE_INTERLOCK调用为0；无需活动REAL、Key或历史槽。统一术语“模拟周期/初始化/待启动/首次启动/进行中/结束/历史周期”，不恢复旧场次双资格、STOP/ONLY_NEW、全局控制或提前创建下一周期。V3原批准[SHADOW](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/modules/SHADOW.md)、[VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)全部未替代责任保持；R03/R06/R07/R08/R10及既定J04/J09优先。
 
@@ -169,4 +169,4 @@ RuleWorkView及SimulationRuleBasis完整沿BT-10：实际公开Spot能力、LIMI
 
 原CREATE可靠集合：活动头+cycle+P/S初始化及原回执；原START：同一资格核、cycle实际START、P窄资格/S真实控制与计划栅栏及回执；END由EXECUTION负责准确关闭及最终释放。规则工作/预览/显示临时资源不建永久表。P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。
 
-原SH-A01～13、A06-F01、A09-R01及SH-E01=B按R10单资格及R03/R07/R08现行替代准确承接；F04-N01/02/04/05/06、V-09/11/12/15/16/17/18/19及原全套验收待验不关闭。实际公开规则及费用单位、跨owner同库RC、真实时钟/锁/未知/安全和资源未工程验证。后续独立审核与工程不自动授权。
+原SH-A01～13、A06-F01、A09-R01及SH-E01=B按R10单资格及R03/R07/R08现行替代准确承接；F04-N01/02/04/05/06、V-09/11/12/15/16/17/18/19及原全套验收待验不关闭。实际公开规则及费用单位、跨owner同库RC、真实时钟/锁/未知/安全和资源未工程验证。P04独立审核及定点复核已完成，后续工程不自动授权。

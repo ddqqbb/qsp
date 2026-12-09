@@ -1,6 +1,6 @@
 # Backtest / TASK — 固定任务、独立子运行及持久排队
 
-> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
+> P04 正式联合迁移设计正文（P04-4B）；设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 Backtest只有任务/子运行、数据集、历史槽和编排权威。Market、Strategy、Trading、Portfolio分别是行情、策略、订单事实、经济权威；任务不是资金池。无真实账户、私有API、真实发撤、Claim/Permit、发送H、REAL门或BNB。单任务单交易对，策略源统一同symbol库；不建BACKTEST专用源或应用快照，不提供网格/自动优化/基准/滚动/任务内重试/持久草稿、跨币种比较或自动晋升。
 

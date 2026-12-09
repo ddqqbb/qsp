@@ -1,6 +1,6 @@
 # QSP V4｜开发指南与验收
 
-> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04尚待独立审核及Human正式设计验收；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
 
 > 原 P01 HUMAN_PASS 历史保留；本次共同基础定向更新已获 Human 验收 `HUMAN_PASS`，Codex 独立审核 PASS_WITH_NOTES 及 N01/N02 收口记录见 [README](00-README.md#current-work)。编制阶段仅限获准的文档工作，V4 尚未完成整体验收；全部工程及真实账户验证均未执行。本文件不是代码任务授权，也不是测试通过报告。
 
@@ -28,7 +28,7 @@
 | P01 共同基础（HUMAN_PASS） | 原共同基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新五份基础及必要 PENDING 状态，涵盖多运行、公共资本/资源、窗口/安全、核心数据及验收；Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收完成，全部技术待验保持。 |
 | P02 Market + Strategy（设计阶段 HUMAN_PASS） | [Market](modules/market/README.md) / [Strategy](modules/strategy/README.md)：功能级规则、REST/SSE、Java公开及组件合同、算法/状态/流程、数据操作与页面映射；候选逐表字段/约束/索引/ER、功能验收及精确导航；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS。 |
 | P03 Portfolio + Trading + Account | 联合收口公共实际资产/授权、独立运行经济及 NAV、完整 P/T/S/H、费用、N1/N2/N3、来源/原子交付、REAL 结束/冻结摘要/遗留订单及安全清理；完成 Trading 共同模拟模型。 |
-| P04 Backtest + Shadow | 同交易对数据集/任务/固定配置、全程序单历史槽、每交易对单活动模拟周期、独立虚拟资金、双时钟/恢复/结果；共同模拟闭环及P04-A01方案A已正式合入；待独立审核及Human正式设计验收，全部工程NOT_EXECUTED。 |
+| P04 Backtest + Shadow | 同交易对数据集/任务/固定配置、全程序单历史槽、每交易对单活动模拟周期、独立虚拟资金、双时钟/恢复/结果；共同模拟闭环及P04-A01方案A已正式合入；P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。 |
 | P05 全系统收口 | 复核七模块及五份基础功能、数据、接口、页面、来源、跨模块合同、全部适用验收及待验；按 PENDING 规则移除已完整落实且验收的决议。 |
 | P06 最终设计验收 | 独立审核与 Human 整体认可，形成自足开发设计基线。 |
 
@@ -581,7 +581,7 @@ P01候选表示例不是物理DDL。P03 Account/Portfolio/Trading详细候选及
 | Trading | 原37功能865验收保持，新增17项 | [共同模拟/删除/查询](modules/trading/README.md#p04-integration) |
 | Account | 原21功能559验收保持，无新增 | [原联合收口](modules/account/README.md#joint-closure) |
 
-P04合计45功能275本owner验收37HTTP及55跨owner增补、32公开Java方法（4新窄组）；原190功能2733验收、121HTTP/SSE、20组108方法保持。合计235功能3063验收158HTTP/SSE、24组140方法、89详细表。全部实际原用例仍NOT_EXECUTED，不把联合静态自检、合成参考或文档合入标工程通过。P04独立审核及Human验收另获授权。
+P04合计45功能275本owner验收37HTTP及55跨owner增补、32公开Java方法（4新窄组）；原190功能2733验收、121HTTP/SSE、20组108方法保持。合计235功能3063验收158HTTP/SSE、24组140方法、89详细表。全部实际原用例仍NOT_EXECUTED，不把联合静态自检、合成参考或文档合入标工程通过。P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；后续工程另授权。
 
 <a id="p04-acceptance-mapping"></a>
 

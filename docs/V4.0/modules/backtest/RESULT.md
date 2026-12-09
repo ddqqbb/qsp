@@ -1,6 +1,6 @@
 # Backtest / RESULT — 固定结果、原事实及可信比较
 
-> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
+> P04 正式联合迁移设计正文（P04-4B）；设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 <a id="functions"></a>
 ## 功能目录
@@ -198,4 +198,4 @@ prepareFinalResult在BT-20门外取得T真实截止事实/成员、S原可靠封
 | V-01/02/04/06～12/13/14/17/18/19；X-01/06～14/17/19/21～23/29～31 | 原同用途配置/数据/策略及原经济、真实时序/资源/单槽、终止与隔离、实际留存和比较；原正式全部适用验收责任保持，不把静态自检当执行。 |
 | F03-N01～06、F05-N07/08、P02-PRE-N06、LAB-08/09 | 候选实际方向及接缝已展开；真实来源/交易规则及费用单位、全程序资源/稳定顺序、实际文件/PG锁及跨owner事务/恢复/灾后、真实算法/经济/安全等全部待验。 |
 
-P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。 原P01/P02/P03 HUMAN_PASS及原全部验收保持。实际工程全部NOT_EXECUTED，独立审核与后续工作另授权。
+P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。 原P01/P02/P03 HUMAN_PASS及原全部验收保持。实际工程全部NOT_EXECUTED，P04独立审核及定点复核已完成，工程与后续工作另授权。

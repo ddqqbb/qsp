@@ -1,6 +1,6 @@
 # QSP V4｜数据库设计
 
-> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式迁移已按获准技术设计标准对齐 Market、Strategy 逐表候选设计，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03-MIG-5 已将 Account、Portfolio、Trading 逐表详细设计与联合键、关系及实际事务合入本唯一 DATABASE，原P01/P02历史验收不扩大至本次变化；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。下文原MIG-2/MIG-3等候选收口、当批待认可或尚非HUMAN_PASS表述为历史记录，不是当前设计验收状态；原全部数据设计、表/字段、约束、关系和事务合同不变。P04-4B已将Backtest/Shadow完整详细表、既有模拟字段/保留关系、实际事务与P04-A01整体删除合入本唯一DATABASE；待独立审核与Human正式设计验收。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
+> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式迁移已按获准技术设计标准对齐 Market、Strategy 逐表候选设计，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03-MIG-5 已将 Account、Portfolio、Trading 逐表详细设计与联合键、关系及实际事务合入本唯一 DATABASE，原P01/P02历史验收不扩大至本次变化；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。下文原MIG-2/MIG-3等候选收口、当批待认可或尚非HUMAN_PASS表述为历史记录，不是当前设计验收状态；原全部数据设计、表/字段、约束、关系和事务合同不变。P04-4B已将Backtest/Shadow完整详细表、既有模拟字段/保留关系、实际事务与P04-A01整体删除合入本唯一DATABASE；P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
 
 [返回总目录](01-INDEX.md)
 
@@ -4435,7 +4435,7 @@ BT backtest_operation / SH shadow_operation原DELETE记录的delete_scope/plan�
 
 原有表字段/主键真正可复用才复用：不建立第二资金、模拟撮合/生命周期、统一清理/恢复平台、每秒任务/逐轮持久attempt、永久普通打印、历史文件副本或独立规则缓存。P资本原头承载同scope唯一固定经济截面而非扩REAL E04；三owner已存在的永久封闭头可收缩最小不可复活表示。原正常有正文的约束不为删除态/未知放松；保实际原身份和必要真实安全证据。精确类型、条件唯一性、稳定空键、事务级锁及成员变动、SQL索引/精确Ratio排序/真实物理DDL、真实文件同步及目录封闭、实际公开来源及费单位、所有模拟零真实出口、真实M/F/旧回调/ACK/故障、精度及完整经济纵向闭包、共享资源和大规模删除/恢复/备份灾后、页面/SSE/打印待实际工程证据。LAB-08固定0f9338a93e3e08ba72aabd51148127f85d52cd21与LAB-09固定d88a1e492ae80a0623cfaba01f9d2c02a636ef64原有限方向仅适用承接：共享有界worker/连接/队列/历史块、实际实时优先/资源保留，不硬编码实验限额；原效果优先、稳定业务序、实际进度/栅栏及原ACK，不以缩减夹具证明生产。原F03/F04/F05/P02-PRE-N06、P04-1/2/3全部NOTE及历史审核和D类保持。LAB-11/12/13实施参考独立，不改正式合同/不重复吸纳或实验。
 
-P04已完成正式数据主定义合入，独立技术审核与Human验收待另授权，全部工程NOT_EXECUTED。原已认可历史及定向差异见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+P04已完成正式数据主定义合入，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原已认可历史及定向差异见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 <a id="transactions"></a>
 

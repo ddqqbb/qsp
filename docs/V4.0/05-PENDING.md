@@ -1,6 +1,6 @@
 # QSP V4｜待落实决议
 
-> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04尚待独立审核及Human正式设计验收；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
 
 > **HUMAN_CONFIRMED / PARTIALLY_INTEGRATED**：Human 已正式确认 V4-R01～R10，含 R10 多交易对独立运行与公共账户架构及 R01～R09 定向调整。本次 P01 共同基础定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 收口及 Human 验收 `HUMAN_PASS`；原批准及验收记录保持。共同基础已验收部分及剩余责任见 [落实位置](#p01-integration)，未落实部分仍按本文件已确认条款，仅在准确变更范围内替代相冲突旧规则。全部技术待验保留；P02 已获 Human 授权完成技术设计重编及正式迁移，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，详见 [P02 编制位置](#p02-integration)。P01/P02原实际验收范围及P03正式设计HUMAN_PASS范围按各自固定基线正式正文为主，P03见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)；不扩大至未编制owner或未验证工程责任。本文件不构成代码开发、业务数据删除或真实账户操作授权。
 
@@ -2362,7 +2362,7 @@ R10 仅在明确改变的架构、公共账户/资金、独立运行身份、周
 
 每阶段独立授权与审核，实际 DEVELOPMENT/SYSTEM/DATABASE 已按获准 P01 定向编制并获 Human 验收，后续模块详细规则仍按阶段另行授权修改。未来 D01～D08 路线保持，按最终身份/经济/来源/模拟/并发要求调整内容及测试：工程基础→行情/策略→共同核心交易经济→Backtest→Shadow→真实账户/交易与遗留责任→整合→REAL 启用。D03 不建立临时模拟账本；D05 用单周期而非双资格。代码开发、真实账户读取、试单/试撤、REAL 启用、main 集成分别授权，不由本文件推定。
 
-正式设计为五份基础文档与七模块功能目录，Market/Strategy/Account/Portfolio/Trading已正式迁移并获相应P02/P03设计阶段HUMAN_PASS，Backtest/Shadow按独立授权另行编制。05-PENDING仅在有待落实事项时保留，06-WORKFLOW长期保留；不恢复独立contracts/API/FRONTEND/SIMULATION或历史变更文件。
+正式设计为五份基础文档与七模块功能目录，Market/Strategy/Account/Portfolio/Trading已正式迁移并获相应P02/P03设计阶段HUMAN_PASS，Backtest/Shadow已正式迁入并获P04设计阶段HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。05-PENDING仅在有待落实事项时保留，06-WORKFLOW长期保留；不恢复独立contracts/API/FRONTEND/SIMULATION或历史变更文件。
 
 P03原待讨论事项已由J04方案B、PF-20～38及A/T/P联合正式详细设计承接：取消历史转换、真实阶段/完整P/T/S及费用/原单保护、原request/买入依据条件字段及五类经济根/原责任效果。P03正式独立审核及Human设计验收已完成，实际工程仍待办，全部NOT_EXECUTED。P04原待讨论已由[P04-A01](#p04-a01)方案A正式Human确认并纳入两模块整体删除功能及共同合同，未结束/未知/受损未解及必要冲突证据不删。没有为REAL清理自动扩展模拟删除规则。
 
@@ -2542,7 +2542,7 @@ P02 已编制的共同数据及验收位置：[Market 数据](03-DATABASE.md#mar
 
 ### P03 正式落实及剩余责任（设计阶段 HUMAN_PASS）
 
-R01～R10 保持 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；上列P01/P02为原已验收范围及历史分工；P03已获独立的Human正式设计验收HUMAN_PASS，固定范围见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。P03正式主定义见下表，原P03工程待验、P04、P05/P06及其后续独立审核责任继续开放。
+R01～R10 保持 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；上列P01/P02为原已验收范围及历史分工；P03已获独立的Human正式设计验收HUMAN_PASS，固定范围见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。P03正式主定义见下表，原P03工程待验保持；P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)，P04原工程待验及P05/P06联合责任继续开放。
 
 | 原决议/实际专项 | P03 实际正式落点及边界 |
 | --- | --- |
@@ -2571,7 +2571,7 @@ R01～R10 保持 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；上列P01/P02为原已
 
 ### P04-A01｜整体模拟历史删除（HUMAN_CONFIRMED，方案A）
 
-015 Human最终确认，016合法4A提交补记并完成候选，4B正式合入；不新增R11、不改写R08 NOTE-04及P02-PRE-N06当时留待P04的历史记录。P04尚待独立审核及Human正式设计验收。
+015 Human最终确认，016合法4A提交补记并完成候选，4B正式合入；不新增R11、不改写R08 NOTE-04及P02-PRE-N06当时留待P04的历史记录。P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。
 
 允许本人整体删除满足实际安全条件的已可靠结束Backtest完整任务及其全部子运行、Shadow完整历史模拟周期。正常完成、可靠取消及责任核清的普通技术失败可删；缺估值或Backtest可靠期末留仓/GTC快照不单独阻删。未结束、原操作/封闭/依赖未知、受损未解及必须保留的复现冲突原结果和处理依据不得删除。删除与结束独立，一次准确影响确认，实际清除无必要保留责任的专属历史正文及结果，保最小原身份、可靠终态、不可复活、原操作及删除回执和真实必要共享证据。不删除独立数据集、源策略、已独立复制的新策略、其他运行、REAL或公共账户。不提供单项子运行、单笔事实、独立快照、批量/强制删除、回收站、TTL、归档或通用清理平台。认可普通同库事务及必要有界原操作接续；不与BT-08独立数据集正文删除合并、不套REAL E05。
 
@@ -2581,4 +2581,4 @@ R01～R10 保持 HUMAN_CONFIRMED / PARTIALLY_INTEGRATED；上列P01/P02为原已
 
 ### P04 实际正式落实及开放责任
 
-Backtest 27功能167验收23HTTP，Shadow 18功能108验收14HTTP，55跨owner增补及32公开方法、12新增详细表及原表接缝已正式迁入；[Backtest](modules/backtest/README.md#functions)、[Shadow](modules/shadow/README.md#functions)、[共同数据](03-DATABASE.md#p04-data-coverage)、[联合验收](04-DEVELOPMENT.md#p04-verification)为实际主定义。R01～R10、原69场景52NOTE、V/X/B/N/SEC、F03/F04/F05、P04原全部NOTE和技术待验保持；不提前关闭R01～R10或P05/P06责任。P04独立技术审核及Human正式验收另授权，全部工程NOT_EXECUTED。
+Backtest 27功能167验收23HTTP，Shadow 18功能108验收14HTTP，55跨owner增补及32公开方法、12新增详细表及原表接缝已正式迁入；[Backtest](modules/backtest/README.md#functions)、[Shadow](modules/shadow/README.md#functions)、[共同数据](03-DATABASE.md#p04-data-coverage)、[联合验收](04-DEVELOPMENT.md#p04-verification)为实际主定义。R01～R10、原69场景52NOTE、V/X/B/N/SEC、F03/F04/F05、P04原全部NOTE和技术待验保持；不提前关闭R01～R10或P05/P06责任。P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。

@@ -1,6 +1,6 @@
 # Backtest / DATASET — 独立历史数据集
 
-> P04 正式联合迁移设计正文（P04-4B）；待独立技术审核及Human正式设计验收，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
+> P04 正式联合迁移设计正文（P04-4B）；设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
 
 Backtest 是独立历史数据集唯一创建、管理及正文删除 owner；Market 提供明确本次新获取和固定内容，不代存长期文件。无活动 REAL/Shadow、无任务及无真实凭据仍可创建、使用和管理数据集。任务/结果见[TASK](TASK.md#functions)、[EXECUTION](EXECUTION.md#functions)、[RESULT](RESULT.md#functions)，Shadow独立见其[模块主定义](../shadow/README.md)；不提供 Market/Shadow 另存、普通缓存转存、数据集内容编辑、修订链、跨币种复用或回测确认隐式创建。
 
@@ -374,11 +374,11 @@ checkInput 在本owner门外有界读取实际manifest、块及证据；只读�
 | BT-A04、V-17 | BT-06～09活动引用、一次确认、失败部分、迟到路径封闭、墓碑及未知；独立整体历史删除按[BT-26/27](RESULT.md#bt-26)，不改变BT-08。 |
 | V-02/12/13/19、X-07/10/22 | 实际完成/覆盖、无未来/无预热、真实零成交与缺行、固定文件/有界资源、实际正式依据独立保全。 |
 | F03-N01～06、F05-N07/08、P02-PRE-N06 | 本批落实数据集适用身份/实际输入/原操作/资源/引用设计；任务、历史槽、完整模拟及跨owner实际运行见本模块及各正式owner；全部技术待验保留。 |
-| 原P01/P02/P03全部合同与工程待验 | 保护P01～P03原190功能2733验收、121HTTP/SSE、20组108公开方法、77原表的原有合同及R01～R10；P04正式新增与定向增补单列，尚非Human验收。 |
+| 原P01/P02/P03全部合同与工程待验 | 保护P01～P03原190功能2733验收、121HTTP/SSE、20组108公开方法、77原表的原有合同及R01～R10；P04正式新增与定向增补单列，P04设计阶段HUMAN_PASS。 |
 
 本批C类选择：独立管理头与固定正文/清单，保存历史与当前正文知识分开；共享有界原保存工作，不新增SSE/公开Java组、逐秒表或下载平台；普通分页与名称元数据独立，原引用门/文件执行门和可靠原键承担必要闭环。LAB-08/09只承接实际适用轻量原则，不在本批宣告其正式全量吸纳或关闭原工程责任。实际文件同步/原目录身份、PG空键/并发/新RC及COMMIT未知、跨进程封闭、源真实完成/覆盖/精度、磁盘/大范围读取/共享资源、备份恢复、安全入口及所有用途真实出口零调用均待工程证据。
 
-P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。 工程、独立审核与后续工作另授权。
+P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。 P04独立审核及定点复核已完成，工程与后续工作另授权。
 
 [http]: ../../02-SYSTEM.md#http-contract
 [security]: ../../02-SYSTEM.md#security
