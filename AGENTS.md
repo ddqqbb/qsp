@@ -5,9 +5,9 @@
 QSP 是个人本地使用的 Binance 多交易对 USDT 计价现货自动交易系统。
 
 - 固定已批准的产品与系统技术设计基线见 [V3 入口](docs/V3.0/README.md)，正式状态为 `V3_DESIGN_BASELINE_HUMAN_PASS`，批准基线不因 V4 编制而改写。
-- 工程待验、真实账户能力和启用门槛以[V4 DEVELOPMENT](docs/V4.0/04-DEVELOPMENT.md)、对应正式owner合同和[WORKFLOW](docs/V4.0/06-WORKFLOW.md#checkpoint)为现行入口；原[PENDING](docs/V4.0/05-PENDING.md)在其未证承接范围保原有效规则，原[V3固定批准VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)保继承与追溯。未明确替代的原责任保持，设计验收或纸面推演不等于工程通过。
+- 工程待验、真实账户能力和启用门槛以[V4 DEVELOPMENT](docs/V4.0/04-DEVELOPMENT.md)、对应正式owner合同和[WORKFLOW](docs/V4.0/06-WORKFLOW.md#checkpoint)为现行入口；原决议及移除依据见[WORKFLOW收口记录](docs/V4.0/06-WORKFLOW.md#p05-close)，原[V3固定批准VERIFICATION](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md)保继承与追溯。未明确替代的原责任保持，设计验收或纸面推演不等于工程通过。
 - [V1](docs/V1.0/README.md)、[V2](docs/V2.0/README.md) 及 [history](docs/V2.0/history/) 是历史设计、决议与来源证据，不自动覆盖 V3 已确认规则；归档或精简入口不撤销已有 Human 确认。V1 原始文档只读，例外须明确授权。
-- V4面向Java实际开发的正式设计按[README](docs/V4.0/00-README.md)、[INDEX](docs/V4.0/01-INDEX.md)、[SYSTEM](docs/V4.0/02-SYSTEM.md)、[唯一DATABASE](docs/V4.0/03-DATABASE.md)及实际owner定位；P05正式合入版待Human验收，P06尚未完成。每次核当前授权及实际适用的[PENDING](docs/V4.0/05-PENDING.md)（存在时），仅Human已确认且未完整落实的准确变更替代冲突旧规则，DISCUSSING/CANDIDATE不生效，部分落实按实际owner及剩余责任读取；原V3固定批准和未替代责任保持。INDEX仅导航，不另建权威。R01交付分工已获Human确认，见[固定V3 §7](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md#v4-gates)。
+- V4面向Java实际开发的正式设计按[README](docs/V4.0/00-README.md)、[INDEX](docs/V4.0/01-INDEX.md)、[SYSTEM](docs/V4.0/02-SYSTEM.md)、[唯一DATABASE](docs/V4.0/03-DATABASE.md)及实际owner定位；P05-3已获Human认可；P05-CLOSE已完成原临时决议移除及收口同步，待Human认可；P05尚未HUMAN_PASS，P06未启动。每次核当前授权及按协作章程未来确有需要时建立的`docs/V4.0/05-PENDING.md`（存在时），仅Human已确认且未完整落实的准确变更替代冲突旧规则，DISCUSSING/CANDIDATE不生效，部分落实按实际owner及剩余责任读取；原V3固定批准和未替代责任保持。INDEX仅导航，不另建权威。R01交付分工已获Human确认，见[固定V3 §7](https://github.com/ddqqbb/qsp/blob/d6932fe28e0678db858b5ad14aea20b545ca5d7e/docs/V3.0/VERIFICATION.md#v4-gates)。
 - V4 文档阶段由 ChatGPT 主笔及获准同步，Codex 默认按明确任务只读独立技术审核，不擅自改写；代码开发须另行授权，先提交实施方案经 Human 认可再编码。具体协作以 V4 README 为准。
 
 ## 执行与授权原则

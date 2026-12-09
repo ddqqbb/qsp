@@ -29,7 +29,7 @@
 | P02 Market + Strategy（设计阶段 HUMAN_PASS） | [Market](modules/market/README.md) / [Strategy](modules/strategy/README.md)：功能级规则、REST/SSE、Java公开及组件合同、算法/状态/流程、数据操作与页面映射；候选逐表字段/约束/索引/ER、功能验收及精确导航；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS。 |
 | P03 Portfolio + Trading + Account | 联合收口公共实际资产/授权、独立运行经济及 NAV、完整 P/T/S/H、费用、N1/N2/N3、来源/原子交付、REAL 结束/冻结摘要/遗留订单及安全清理；完成 Trading 共同模拟模型。 |
 | P04 Backtest + Shadow | 同交易对数据集/任务/固定配置、全程序单历史槽、每交易对单活动模拟周期、独立虚拟资金、双时钟/恢复/结果；共同模拟闭环及P04-A01方案A已正式合入；P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。 |
-| P05 全系统收口 | 复核七模块及五份基础功能、数据、接口、页面、来源、跨模块合同、全部适用验收及待验；按 PENDING 规则移除已完整落实且验收的决议。 |
+| P05 全系统收口 | 复核七模块及五份基础功能、数据、接口、页面、来源、跨模块合同、全部适用验收及待验；按原 PENDING 规则移除已完整落实且验收的决议。P05-3已获Human认可，P05-CLOSE原临时决议收口及状态同步成果待Human认可，P05尚未HUMAN_PASS。 |
 | P06 最终设计验收 | 独立审核与 Human 整体认可，形成自足开发设计基线。 |
 
 P01 定向更新不重做原 P01、不新设阶段编号；本次共同基础定向更新已通过独立审核及 Human 验收，P02 原稿因技术设计深度不足经 ChatGPT 自评需重构，Human 已认可新技术设计标准并授权 P02-RW01 联合重构；本次正式迁移Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，不是重新选择产品决议。各阶段独立授权；P02 继承原 B/C/P/H、R05 固定 S、R09 单 T 及浮动止盈和公共费用/独立 NAV 的准确经济接口与身份约束；不能提前发明经济规则，依赖合同与 P03 联合收口。Trading、Portfolio、Account 不各自封闭后再拼接。P04 检查共同模拟模型没有真实私有出口或第二资金账本。编制顺序可按依赖调整，不将编号变成审批平台。
@@ -773,7 +773,7 @@ P02 统一验收入口：[Market](modules/market/README.md#verification) 22功�
 
 ### 已确认决议的技术待验承接
 
-现行R01～R10及P04-A01主定义由SYSTEM、DATABASE与正式owner维护，原历史固定追溯。本处为原编号及原要求的正式联合承接入口，不形成第二份长期NOTE台账。P05实际合入待Human验收，原[PENDING](05-PENDING.md)暂保原确认及未证责任，未获原移除条件确认前不删除；不以候选或历史导航代当前正式主定义。全部工程NOT_EXECUTED；原B-01～04 P0、B-05重要异常、原账户/安全/来源未证及真实启用门槛保持。后续专项技术NOTE沿实际owner和WORKFLOW完整记录，不以设计覆盖代实际验收。
+现行R01～R10及P04-A01主定义由SYSTEM、DATABASE与正式owner维护，原历史固定追溯。本处为原编号及原要求的正式联合承接入口，不形成第二份长期NOTE台账。P05-3实际合入已获Human认可，P05-CLOSE-PRE核准R01～R10及P04-A01共11项原决议设计承接移除资格并获Human认可，原临时正文按条件移除，见[WORKFLOW收口记录](06-WORKFLOW.md#p05-close)及[原固定历史](https://github.com/ddqqbb/qsp/blob/9c5333f0dbb8901e0abbb11a54b644eb3ac1c892/docs/V4.0/05-PENDING.md)；P05-CLOSE成果待Human认可，P05尚未HUMAN_PASS，不以候选或历史导航代当前正式主定义。全部工程NOT_EXECUTED；原B-01～04 P0、B-05重要异常、原账户/安全/来源未证及真实启用门槛保持。后续专项技术NOTE沿实际owner和WORKFLOW完整记录，不以设计覆盖代实际验收。
 
 | 责任来源 | 主要验收入口及后续责任 |
 | --- | --- |

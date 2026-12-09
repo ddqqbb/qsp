@@ -2,7 +2,7 @@
 
 > P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
 
-> P01 原验收与共同基础定向更新均保持 HUMAN_PASS（见 [README](00-README.md#current-work)）。P02 已按获准技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；R01～R10、全部技术待验及 P03/P04 责任保持。未进入代码开发。 P05正式联合合入版待Human验收；原PENDING保留至移除条件获确认，P06未启动。
+> P01 原验收与共同基础定向更新均保持 HUMAN_PASS（见 [README](00-README.md#current-work)）。P02 已按获准技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；R01～R10、全部技术待验及 P03/P04 责任保持。未进入代码开发。 P05-3已获Human认可；P05-CLOSE已完成原临时决议移除及收口同步，待Human认可；P05尚未HUMAN_PASS，P06未启动。
 
 <a id="reading"></a>
 
@@ -16,7 +16,6 @@
 | [DATABASE](03-DATABASE.md) | 逐表设计、约束、关系及事务 |
 | [DEVELOPMENT](04-DEVELOPMENT.md) | 编制/开发路线、设计门槛、实施与验收 |
 | [联合主定义导航](#joint-contract-navigation) | 跨owner实际正式入口，不定义业务合同或管理决议 |
-| [PENDING](05-PENDING.md) | 当前原确认及尚待实际合入验收的移除责任；不重复定义已完整落实的业务 |
 
 从具体功能开始：[Market](#market-functions) · [Strategy](#strategy-functions) · [共同规范](#system-navigation) · [Portfolio / Trading / Account / Backtest / Shadow](#planned-modules)。
 
@@ -52,7 +51,7 @@
 
 ## 联合业务主定义导航
 
-本节仅提供跨owner入口，不重复定义合同。以各实际功能、SYSTEM及DATABASE为正式主定义，原验收和技术待验见DEVELOPMENT；原决议及未证移除责任暂见[PENDING](05-PENDING.md)，历史见固定Git基线；本导航不承接决议管理。
+本节仅提供跨owner入口，不重复定义合同。以各实际功能、SYSTEM及DATABASE为正式主定义，原验收和技术待验见DEVELOPMENT；原决议及移除依据见[WORKFLOW收口记录](06-WORKFLOW.md#p05-close)；历史由固定Git追溯；本导航不承接决议管理。
 
 <a id="joint-real"></a>
 
@@ -139,4 +138,4 @@ P04：45功能275本owner验收、37HTTP、55跨owner增补、32Java方法（4�
 
 当前正式设计合计235功能、3063项功能级验收（原2733+275+55），158 HTTP/SSE（原121+37，原7 SSE保持），24组140Java方法（原20组108+4组32方法），89张详细设计表（原77+12，非最终物理表数）。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
 
-[联合主定义导航](#joint-contract-navigation) · [联合验收](04-DEVELOPMENT.md#p05-joint-verification) · [原待验承接](04-DEVELOPMENT.md#decision-verification) · [P03 数据责任](04-DEVELOPMENT.md#p03-data-detail) · [原决议（待移除核准）](05-PENDING.md)
+[联合主定义导航](#joint-contract-navigation) · [联合验收](04-DEVELOPMENT.md#p05-joint-verification) · [原待验承接](04-DEVELOPMENT.md#decision-verification) · [P03 数据责任](04-DEVELOPMENT.md#p03-data-detail)

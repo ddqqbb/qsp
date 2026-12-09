@@ -2,7 +2,7 @@
 
 > P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
-> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02 正式迁移 [Market](modules/market/README.md) 与 [Strategy](modules/strategy/README.md) 已按 Human 认可的技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03 Account、Portfolio、Trading已按同一标准迁入正式模块；P04 Backtest/Shadow、P04-A01及既有M/P/S/T适用接缝已正式联合迁移，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。本次补充共同技术表达及导航，不重新选择 P01 已验收业务/安全合同。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。现行owner主定义见[联合导航](01-INDEX.md#joint-contract-navigation)；P05合入版待Human验收，原[PENDING](05-PENDING.md)保原移除前有效责任。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
+> 原 P01 共同基础 HUMAN_PASS 历史保留；本次 R01～R10 共同系统合同定向更新已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。P02 正式迁移 [Market](modules/market/README.md) 与 [Strategy](modules/strategy/README.md) 已按 Human 认可的技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03 Account、Portfolio、Trading已按同一标准迁入正式模块；P04 Backtest/Shadow、P04-A01及既有M/P/S/T适用接缝已正式联合迁移，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。本次补充共同技术表达及导航，不重新选择 P01 已验收业务/安全合同。本文件定义系统级合同，不预设全部 Java 类、SQL 或前端组件。现行owner主定义见[联合导航](01-INDEX.md#joint-contract-navigation)；P05-3已获Human认可；P05-CLOSE已完成原临时决议移除及收口同步，待Human认可；P05尚未HUMAN_PASS，P06未启动。原临时决议按原条件获准移除，现行主定义及原技术责任不变，见[WORKFLOW收口记录](06-WORKFLOW.md#p05-close)。全部技术待验保持，设计验收不代表工程或真实账户验证通过。
 
 [返回总目录](01-INDEX.md)
 
