@@ -1,8 +1,8 @@
 # QSP V4｜开发指南与验收
 
-> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4尚未整体验收，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
+> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4整体开发设计已获Human正式验收HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
 
-> 原 P01 HUMAN_PASS 历史保留；本次共同基础定向更新已获 Human 验收 `HUMAN_PASS`，Codex 独立审核 PASS_WITH_NOTES 及 N01/N02 收口记录见 [README](00-README.md#current-work)。编制阶段仅限获准的文档工作，V4 尚未完成整体验收；全部工程及真实账户验证均未执行。本文件不是代码任务授权，也不是测试通过报告。
+> 原 P01 HUMAN_PASS 历史保留；本次共同基础定向更新已获 Human 验收 `HUMAN_PASS`，Codex 独立审核 PASS_WITH_NOTES 及 N01/N02 收口记录见 [README](00-README.md#current-work)。编制阶段仅限获准的文档工作，V4整体开发设计已获Human正式验收HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)；全部工程及真实账户验证均未执行。本文件不是代码任务授权，也不是测试通过报告。
 
 [返回总目录](01-INDEX.md)
 
@@ -30,7 +30,7 @@
 | P03 Portfolio + Trading + Account | 联合收口公共实际资产/授权、独立运行经济及 NAV、完整 P/T/S/H、费用、N1/N2/N3、来源/原子交付、REAL 结束/冻结摘要/遗留订单及安全清理；完成 Trading 共同模拟模型。 |
 | P04 Backtest + Shadow | 同交易对数据集/任务/固定配置、全程序单历史槽、每交易对单活动模拟周期、独立虚拟资金、双时钟/恢复/结果；共同模拟闭环及P04-A01方案A已正式合入；P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。 |
 | P05 全系统收口 | 复核七模块及五份基础功能、数据、接口、页面、来源、跨模块合同、全部适用验收及待验；按原 PENDING 规则移除已完整落实且验收的决议。P05-3及P05-CLOSE均已获Human认可；P05设计阶段HUMAN_PASS、CLOSED，见[P05正式验收记录](06-WORKFLOW.md#p05-human-pass)。 |
-| P06 最终设计验收 | 独立审核与 Human 整体认可，形成自足开发设计基线。 |
+| P06 最终设计验收 | 独立最终技术审核PASS_WITH_NOTES，Human正式验收HUMAN_PASS、P06 CLOSED、V4整体开发设计HUMAN_PASS；固定设计验收基线 `60de0da49a4fbf91d801bf264144bd84e510ea60`，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)；全部工程NOT_EXECUTED。 |
 
 P01 定向更新不重做原 P01、不新设阶段编号；本次共同基础定向更新已通过独立审核及 Human 验收，P02 原稿因技术设计深度不足经 ChatGPT 自评需重构，Human 已认可新技术设计标准并授权 P02-RW01 联合重构；本次正式迁移Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，不是重新选择产品决议。各阶段独立授权；P02 继承原 B/C/P/H、R05 固定 S、R09 单 T 及浮动止盈和公共费用/独立 NAV 的准确经济接口与身份约束；不能提前发明经济规则，依赖合同与 P03 联合收口。Trading、Portfolio、Account 不各自封闭后再拼接。P04 检查共同模拟模型没有真实私有出口或第二资金账本。编制顺序可按依赖调整，不将编号变成审批平台。
 
@@ -1086,10 +1086,10 @@ P06首审原样本缺失9行、未指定参数9行单列于[WORKFLOW](06-WORKFLO
 | 层次 | 当前及通过条件 |
 | --- | --- |
 | V3 已批准设计 | 已 Human PASS，R01 已 Human 确认；不是工程通过。 |
-| V4 开发设计 | 全功能及关键正确性合同自足、各 owner 一致、核心数据/接口/页面及验收齐备，经独立审核及 Human 整体验收。 |
+| V4 开发设计 | 全功能及关键正确性合同自足、各 owner 一致、核心数据/接口/页面及验收齐备，已完成独立最终技术审核PASS_WITH_NOTES及Human整体正式设计验收HUMAN_PASS，固定基线 `60de0da49a4fbf91d801bf264144bd84e510ea60`，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)。 |
 | 实施与工程验证 | 代码另行授权，任务实施方案先 Human 认可；实际构建、数据库、故障、安全、恢复、资源及适用来源测试通过。 |
 | REAL | 适用 B-01～04 P0、B-05 异常、N1/N2/N3、安全/灾后/备份/资源关键证据齐备；准确子账户、权限、费用/filters/STP、覆盖及行情适配获证；本人独立运行授权。 |
 
 只读账户验证不包含试单/试撤，实际测试另获授权。缺证不凭文档通过、模拟收益或本人点击强行变成可靠；未通过的独立范围保持可解释限制。main 集成、真实操作及版本迁移均另行授权。
 
-原 P01 已完成 Human 阶段验收，历史批准及原审核基线保留；本次定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小修订及 ChatGPT 定点复核后获 Human 正式验收 HUMAN_PASS（见 [README](00-README.md#current-work)），不以原 PASS 覆盖新设计，也不将收口自检冒称新增独立审核。验收范围为 R01～R10 适用共同合同、清晰导航、数据骨架、实际冲突消除、原安全成果和全部待验责任；不要求七模块提前完成，不关闭技术待验。P02 已获 Human 授权完成技术设计重编及正式迁移，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，专项审查PASS_WITH_NOTES获认可，后续注意事项见 [WORKFLOW](06-WORKFLOW.md#p02-preacceptance-notes)；不得据此启动P03或关闭技术待验。P06 才验 V4 完整、自足、无失效链接及覆盖责任。
+原 P01 已完成 Human 阶段验收，历史批准及原审核基线保留；本次定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小修订及 ChatGPT 定点复核后获 Human 正式验收 HUMAN_PASS（见 [README](00-README.md#current-work)），不以原 PASS 覆盖新设计，也不将收口自检冒称新增独立审核。验收范围为 R01～R10 适用共同合同、清晰导航、数据骨架、实际冲突消除、原安全成果和全部待验责任；不要求七模块提前完成，不关闭技术待验。P02 已获 Human 授权完成技术设计重编及正式迁移，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，专项审查PASS_WITH_NOTES获认可，后续注意事项见 [WORKFLOW](06-WORKFLOW.md#p02-preacceptance-notes)；不得据此启动P03或关闭技术待验。P06现已完成V4最终独立设计审核及Human整体正式验收，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)；B01历史证据限制、原NOTE、全部P0/D及真实启用门槛保持。

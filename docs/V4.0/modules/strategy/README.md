@@ -107,7 +107,7 @@ S = `/api/strategy/{symbol}`（源/交易对）；R = `/api/strategy/{symbol}/ru
 
 CONFIG固定源须在合法owner确认事务中核实际修订；APPLICATION readOperation供ST-24共用，CONTROL read/readBasis及StateQuery共用真实控制投影，不建立独立查询服务。EVALUATION evaluate唯一后端正式入口，readOutcome/readCandidate等只读；当前性及机会复核不构成执行授权。内部 IndicatorAlgorithm/SignalAlgorithm、OpportunityRuleAlgorithm、止盈/止损及编排见 [BUY](BUY.md#component-api)、[TAKE-PROFIT](TAKE-PROFIT.md#profit-decision)、[STOP-LOSS](STOP-LOSS.md#stop-state)、[EVALUATION](EVALUATION.md#round-flow)，不作新增公开模块入口。
 
-P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原P04累计46＋2）；原23/33/46均为固定阶段历史统计，不新增接口组、ST功能或HTTP/SSE。F01实际接缝见ST-19、ST-13及TR-04；工程仍NOT_EXECUTED，待独立定点复核。
+P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原P04累计46＋2）；原23/33/46均为固定阶段历史统计，不新增接口组、ST功能或HTTP/SSE。F01实际接缝见ST-19、ST-13及TR-04；独立定点复核及覆盖收口已完成，F01设计层RESOLVED，P06 HUMAN_PASS、V4整体设计HUMAN_PASS，见[正式验收记录](../../06-WORKFLOW.md#p06-v4-human-pass)；工程仍NOT_EXECUTED。
 
 <a id="contracts"></a>
 ## 唯一主定义与跨文件合同
