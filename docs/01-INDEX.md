@@ -1,8 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> P03-MIG-5 正式目录及共同设计定向合入已编制；原P01/P02 HUMAN_PASS仅对应各自已批准基线；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，Codex最终定点复核PASS、ChatGPT实际交叉复核PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。原批次题注、自检及待认可说明为历史记录；全部工程NOT_EXECUTED，V4整体开发设计已获Human正式验收HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)，实际停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 P04-4B已正式联合迁移Backtest/Shadow、P04-A01及M/P/S/T适用接缝，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED，P01～P03固定验收基线保持。
-
-> P01 原验收与共同基础定向更新均保持 HUMAN_PASS（见 [README](00-README.md#current-work)）。P02 已按获准技术设计标准迁入正式目录，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；R01～R10、全部技术待验及 P03/P04 责任保持。未进入代码开发。 P05设计阶段已获Human正式验收HUMAN_PASS，P05 CLOSED，见[P05正式验收记录](06-WORKFLOW.md#p05-human-pass)；P06独立首审REWORK_REQUIRED + INCOMPLETE历史保持；F01/F02/F03设计层闭合，B01条件满足，18行现行必要设计覆盖COMPLETE，最终组合独立技术审核PASS_WITH_NOTES；P06 HUMAN_PASS、CLOSED，V4整体开发设计HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)；全部工程NOT_EXECUTED。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 <a id="reading"></a>
 
@@ -17,7 +15,17 @@
 | [DEVELOPMENT](04-DEVELOPMENT.md) | 编制/开发路线、设计门槛、实施与验收 |
 | [联合主定义导航](#joint-contract-navigation) | 跨owner实际正式入口，不定义业务合同或管理决议 |
 
-从具体功能开始：[Market](#market-functions) · [Strategy](#strategy-functions) · [共同规范](#system-navigation) · [Portfolio / Trading / Account / Backtest / Shadow](#planned-modules)。
+从具体功能开始：
+
+| 业务模块 | 正式功能入口 | 数据 |
+| --- | --- | --- |
+| Market | [公开行情与价格证据](modules/market/README.md#functions) | [数据](03-DATABASE.md#market-data) |
+| Strategy | [策略、正式判断与控制](modules/strategy/README.md#functions) | [数据](03-DATABASE.md#strategy-data) |
+| Account | [账户、来源、核清与安全](modules/account/README.md#functions) | [数据](03-DATABASE.md#account-data) |
+| Portfolio | [公共资金、运行经济与风险](modules/portfolio/README.md#functions) | [数据](03-DATABASE.md#portfolio-data) |
+| Trading | [接纳、执行、事实与生命周期](modules/trading/README.md#functions) | [数据](03-DATABASE.md#trading-data) |
+| Backtest | [独立历史数据集与任务](modules/backtest/README.md#functions) | [数据](03-DATABASE.md#backtest-data) |
+| Shadow | [实时模拟周期](modules/shadow/README.md#functions) | [数据](03-DATABASE.md#shadow-data) |
 
 <a id="market-functions"></a>
 
@@ -115,9 +123,9 @@
 
 <a id="planned-modules"></a>
 
-## P03 已验收设计模块与 P04 正式迁移模块
+## Account、Portfolio、Trading、Backtest、Shadow
 
-P03正式主定义入口（MIG-5正式正文合入及其后定向修订已获Human正式设计验收HUMAN_PASS，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)；工程NOT_EXECUTED）：
+以下为正式模块的功能、验收及数据入口；各阶段固定验收基线与历史见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 | 模块 | 功能、原验收与导航 |
 | --- | --- |
@@ -125,7 +133,6 @@ P03正式主定义入口（MIG-5正式正文合入及其后定向修订已获Hum
 | Trading | [37功能/865验收/43HTTP含2SSE](modules/trading/README.md#functions)，[数据](03-DATABASE.md#trading-data) |
 | Account | [21功能/559验收/14HTTP含1SSE](modules/account/README.md#functions)，[数据](03-DATABASE.md#account-data)，[联合收口](modules/account/README.md#joint-closure) |
 
-P03合计109功能2194验收84HTTP/SSE、12组71方法含S附属10；不重复计P02原81功能539验收37HTTP/SSE及8组37方法。P04-4B现已正式联合合入，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。
 
 <a id="p04-modules"></a>
 

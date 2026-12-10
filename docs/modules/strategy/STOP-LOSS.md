@@ -1,8 +1,6 @@
 # Strategy / STOP-LOSS — 独立预定价格止损
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。
-
-> P02 正式迁移稿（S06 收口） · ST-42～45 全部完成，静态自检PASS_WITH_NOTES；已迁入正式目录，未独立审核或Human整体设计验收。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；S06-1 父基线 b0b250ef7a49d4a49de80410869285a672b3cbca；S06-2 父基线 497f4d2234514b761d3694bce8abd5cca8207c37；固定批准V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。按 [WORKFLOW](../../06-WORKFLOW.md#checkpoint) 及精简CHART标准，继承 [CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md)、[CONTROL](CONTROL.md)、[BUY](BUY.md)、[TAKE-PROFIT](TAKE-PROFIT.md)。Human已认可S05整体收口、自检及远端同步，认可S06前置核查PASS_WITH_NOTES、三项非阻断编制注意事项及两组安排。继承 R05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r05`；现行：[Strategy/STOP-LOSS st-42](#st-42)、[Strategy/STOP-LOSS st-45](#st-45)、[Portfolio/ECONOMICS pf-31](../portfolio/ECONOMICS.md#pf-31)） HUMAN_CONFIRMED，包括H01固定价格优先及H02按明确失效边界保留有效触发。Human已认可S06-1编制、自检及远端同步，授权S06-2及整体收口；本批无新增A/B决议，未开发。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 R05保持HUMAN_CONFIRMED，包括H01固定价格优先及H02按明确失效边界保留有效触发；见[固定触发](#st-42)、[接管](#st-45)、[精确保护](../portfolio/ECONOMICS.md#pf-31)。
 
 <a id="functions"></a>
 ## 功能目录

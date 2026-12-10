@@ -1,8 +1,8 @@
 # Trading｜Account本人绑定、换钥及安全解绑
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
 
-> P03 J10-3 DOCS_ONLY。继承[AC-09](../account/SECURITY.md#binding-change-api)、[AC-12～16共同本人安全入口](../account/SECURITY.md#security-personal-http)及已认可J10-3前置。Trading只组织既有A/T/P同库事务，不接管Account身份、秘密、绑定或Portfolio经济；不新增公开Trading Java接口组/方法、持久表、服务、真实出口。所有工程NOT_EXECUTED。
+> Trading只组织既有A/T/P同库事务，不接管Account身份、秘密、绑定或Portfolio经济；不新增公开Trading Java接口组/方法、持久表、服务、真实出口。继承[AC-09](../account/SECURITY.md#binding-change-api)、[AC-12～16共同本人安全入口](../account/SECURITY.md#security-personal-http)。
 
 ## 功能目录
 

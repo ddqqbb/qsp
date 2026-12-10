@@ -1,10 +1,6 @@
 # Account｜原观察与可靠来源交付
 
-> P03-MIG-5 正式迁入：本文为Account正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；已确认的J04 A-01、J09 A-01等现行规则及原安全、留存、技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
-
-> P03 J01-2 临时功能稿，DOCS_ONLY；未独立审核、未Human验收，全部工程NOT_EXECUTED。本批AC-01仅定义可靠保存及公开交付；私有读取调度、具体端点与预算、账户比较及凭据操作留J08。
-
-> P03 J08-2 DOCS_ONLY；父基线 df1ae751（历史出处：`ddqqbb/qsp@df1ae751eadcf7626586047ba6d8bcab4659d8eb`）。Human已认可J08-1成果、自检及J08-1-N01～03，现新增AC-04/05；原AC-01历史说明及完整功能正文保持。无工程执行、独立审核或Human验收。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。
 
 ## 功能目录
 

@@ -1,8 +1,6 @@
 # Strategy｜功能与接口目录
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)；原P01～P03批准基线保持。
-
-> P02 正式迁移稿（S09 收口） · DOCS_ONLY / PASS_WITH_NOTES；Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，所有工程用例 NOT_EXECUTED。收口父基线 `83a78c060b22e82126d99c046d42e655b677bed3`。依据已验收 P01、R01～R10、固定批准 V3（d6932fe28e0678db858b5ad14aea20b545ca5d7e）及实际八份正式功能正文；继承 [WORKFLOW 最新优化](../../06-WORKFLOW.md#s08-opt)。Human正式验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，三项P2收口、最终定点复核PASS及专项审查见 [WORKFLOW](../../06-WORKFLOW.md#p02-preacceptance-notes)；不是开发授权。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
 
 Strategy 是每交易对源策略、独立运行固定配置、正式判断及自动控制的唯一 owner。REAL/SHADOW/BACKTEST 独立 scope，算法共用，业务事实和许可不共享。Strategy 依赖 Market、Portfolio 的公开能力；Trading、Backtest、Shadow 合法调用 Strategy，不反向调用 Trading/Account，不读取其他 owner 私表。实际订单、资金、经济及模拟编排仍归其原 owner。
 

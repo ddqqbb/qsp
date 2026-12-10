@@ -1,8 +1,6 @@
 # Trading｜REAL遗留订单待办及原责任交接
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
-
-> J09-3 DOCS_ONLY，父基线 ad84f47a（历史出处：`ddqqbb/qsp@ad84f47ac1b4db69376925e97909b593d4cf94e5`）。Human认可J09-3前置PASS_WITH_NOTES、J09-3-PRE-N01～06及五文件授权。本稿仅TR-23 E05初始遗留责任建立及必要真实迟到事实接缝；J09-4本人按需核对/确认/调整解除/待办删除、J09-5明细与摘要安全清理另授权，不先编制。依据E02（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e02`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](LIFECYCLE.md#real-final-transaction)）/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e05`；现行：[Trading/LEGACY tr-23](#tr-23)、[Trading/LEGACY tr-25](#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](LIFECYCLE.md#tr-26)、[Account/RECONCILIATION real-reconciliation-cleanup](../account/RECONCILIATION.md#real-reconciliation-cleanup)）、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)、[DATABASE](../../03-DATABASE.md#legacy-data)/[原子集合](../../03-DATABASE.md#transactions)、[TR-01～04](FACTS.md#tr-01)、[TR-08～12](EXECUTION.md#tr-12)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[TR-22](LIFECYCLE.md#tr-22)。原E05-N01～05全部待验保持，全部NOT_EXECUTED。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 原E05-N01～05全部待验保持。
 
 ## 功能目录
 

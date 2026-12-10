@@ -1,10 +1,6 @@
 # Account｜稳定账户、真实执行依据与本机安全
 
-> P03-MIG-5 正式迁入：本文为Account正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；已确认的J04 A-01、J09 A-01等现行规则及原安全、留存、技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
-
-> P03 J08-1 DOCS_ONLY；父基线 71b78261（历史出处：`ddqqbb/qsp@71b78261ab3a31db47e484b09f82ba18d59e9121`）。Human已认可J07-4及整体收口、J08前置PASS_WITH_NOTES、J08-PRE-N01～08和五批路线。本批只编制AC-02～03，原AC-01保持；未独立审核、未Human验收或工程执行，不提前编制AC-04～11。B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN保持。
-
-> J08-4新增AC-08/09；J08-3成果、实际同步及J08-3-N01～03已获Human认可。AC-02/03原历史说明、完整功能正文及56项验收保持；本稿全部工程NOT_EXECUTED。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN及原全部技术待验保持。
 
 ## 功能目录
 

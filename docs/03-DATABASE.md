@@ -1,6 +1,6 @@
 # QSP V4｜数据库设计
 
-> 原 P01 集中逻辑模型基础 HUMAN_PASS 历史保留；本次 R01～R10 定向更新的核心身份、关系及原子集合已获 Human 验收 `HUMAN_PASS`，独立审核及收口记录见 [README](00-README.md#current-work)。本次 P02 正式迁移已按获准技术设计标准对齐 Market、Strategy 逐表候选设计，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；P03-MIG-5 已将 Account、Portfolio、Trading 逐表详细设计与联合键、关系及实际事务合入本唯一 DATABASE，原P01/P02历史验收不扩大至本次变化；P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)。下文原MIG-2/MIG-3等候选收口、当批待认可或尚非HUMAN_PASS表述为历史记录，不是当前设计验收状态；原全部数据设计、表/字段、约束、关系和事务合同不变。P04-4B已将Backtest/Shadow完整详细表、既有模拟字段/保留关系、实际事务与P04-A01整体删除合入本唯一DATABASE；P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)。当前不是完整物理表清单、DDL 或已迁移 schema。全部技术待验保持。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 本文件是唯一DATABASE，定义现行详细数据合同，不是完整物理表清单、DDL 或已迁移 schema；全部数据身份、精度、关系、约束、事务及技术待验保持。
 
 [返回总目录](01-INDEX.md)
 
@@ -1944,9 +1944,9 @@ AC-01/05/06内部分页默认100/最大200；AC-12/18/19 HTTP默认/上限100，
 
 <a id="mig1-closure"></a>
 
-### P03 §6. 主动轻量化、静态自检及后续开放责任
+### P03 §6. Account 轻量化约束及开放责任
 
-> 以下为原MIG批次编制结论、前置责任及开放NOTE的承接记录；涉及当时尚未执行后批、待认可及原候选统计的描述为历史，不覆盖当前正式正文或授权。实际当前状态见WORKFLOW；原未完成工程责任全部保留。
+> 以下原NOTE及轻量化、数据约束继续有效；其中已完成的批次编制、候选和授权停点为历史。工程责任仍开放，实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 #### 6.1 C类组织及真实边界
 
@@ -1964,7 +1964,7 @@ MIG-PRE-N01～08全部继承：本稿共同身份/精度/原键及A逐表和实�
 | MIG-1-N02 | 原SourceScope/R/C/G、真实流别名、原观察修订/固定目标ACK、核清真实边界与原解释/作用范围/安全保留、混用逐运行原原因代次及实际原回执；MIG-2/3核实际P/T表及跨owner复合身份、完整原子集合和无反向依赖。未证保责任/E05-N04，不建第二权威。 |
 | MIG-1-N03 | 候选表和字段/索引不等物理DDL、接口/来源/资源性能验证或正式迁移；MIG-2～5按独立授权完成真实合入、原验收语义及完整路径自检，独立Codex审核及Human设计验收另获授权。 |
 
-实际编制与检查证据以[WORKFLOW迁移停点](06-WORKFLOW.md#checkpoint)为准。本批仅数据库详细候选稿及协作记录，不修改原正式文档/模块业务正文，不启动后批、Codex、正式迁移、P04/P05、代码、工程验收或真实账户操作。
+原编制、自检与历史授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L1947-L1967)；现行状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 
 ---
@@ -1972,7 +1972,7 @@ MIG-PRE-N01～08全部继承：本稿共同身份/精度/原键及A逐表和实�
 <a id="portfolio-data"></a>
 <a id="portfolio-candidates"></a>
 
-### P03 §7. Portfolio 逐表详细候选（P03-MIG-2）
+### P03 §7. Portfolio 逐表详细设计
 
 > 原MIG-2历史编制题注（当时DOCS_ONLY；现行DATABASE已正式合入并获整体设计验收，物理DDL及工程仍NOT_EXECUTED） · 固定父基线 8fd80487（历史出处：`ddqqbb/qsp@8fd80487ae444c0dc6e3f1fcf8fcf88083c99398`），Tree 6979ac1acef526f76f76237e86548c6731b1ca52。Human已认可MIG-1及MIG-1-N01～03，正式认可MIG-2前置PASS_WITH_NOTES、MIG-2-PRE-N01～08、八组数据责任、C类轻量化及两文件白名单。Portfolio 51功能770验收、27HTTP含2SSE、6组28方法，见[实际目录](modules/portfolio/README.md#functions)。P03原109功能2194验收84HTTP含5SSE/12组71方法及P01/P02保持。本节仅后续正式DATABASE合入准备，不覆盖原业务合同，不执行DDL/代码/真实账户；MIG-3/4/5、Codex、P04/P05另授权。
 
@@ -3094,9 +3094,9 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 
 <a id="mig2-closure"></a>
 
-### P03 §11. 主动轻量化、自检及开放责任
+### P03 §11. Portfolio 轻量化约束及开放责任
 
-> 以下为原MIG批次编制结论、前置责任及开放NOTE的承接记录；涉及当时尚未执行后批、待认可及原候选统计的描述为历史，不覆盖当前正式正文或授权。实际当前状态见WORKFLOW；原未完成工程责任全部保留。
+> 以下原NOTE及轻量化、数据约束继续有效；其中已完成的批次编制、候选和授权停点为历史。工程责任仍开放，实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 本批C类组织不预设最终表数，无新增A/B实质选择。避免第二钱包/账本、独立币种门、每份额复制人工锁、额外容量/机会计数平台、每次quote/solve历史、历史H转换版本库、第二订单保护权威、全量经济事件溯源、额外结束总账、永久SSE/预览/恢复/审批/统计流水平台。真实投影与已应用分量同事务，历史只保实际安全/原查询所需值及真实原前序。任何改变原正确性、留存或安全取舍须独立Human确认。
 
@@ -3117,7 +3117,7 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 | MIG-2-N02 | 稳定活动资格空键与未知、真实同库事务/成员/保护发布、原回执及交接固定R、安全保留；MIG-3对齐T实际表键、A/T/P/S完整原子集合及MIG-1-N02，E05-N04与B01原责任开放。 |
 | MIG-2-N03 | 候选字段/索引/ER非物理DDL；有界集合/实际SQL及资源、最小安全保留、原全验收语义/实际链接/正式合入及独立审核、P04模拟责任按相应授权与实际证据。 |
 
-原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED，P03尚非HUMAN_PASS。实际自检记录见[WORKFLOW](06-WORKFLOW.md#checkpoint)。本批停止待Human认可，不启动MIG-3～5、正式迁移、Codex、P04/P05、代码或真实账户操作。
+原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L3120)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 
 ---
@@ -3125,7 +3125,7 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 <a id="trading-data"></a>
 <a id="trading-candidates"></a>
 
-### P03 §12. Trading 逐表详细候选（P03-MIG-3）
+### P03 §12. Trading 逐表详细设计
 
 > 原MIG-3历史编制题注（当时DOCS_ONLY；现行DATABASE已正式合入并获整体设计验收，物理DDL及工程仍NOT_EXECUTED） · 固定父基线 c8c7a2d6（历史出处：`ddqqbb/qsp@c8c7a2d6e5e376506bc48d8a64074c56319752a9`），Tree d594bd9cd365cd1f74f1d095116935b3b5aa076f。Human正式认可MIG-2及MIG-2-N01～03、MIG-3前置PASS_WITH_NOTES/MIG-3-PRE-N01～08、九组数据责任、C类轻量化、A/T/P/S/Market实际接缝、全局ER方向及两文件白名单。Trading原37功能865验收、43HTTP含2SSE、1组7方法见[原目录](modules/trading/README.md#functions)；P03原109/2194/84HTTP含5SSE/12组71方法及P01/P02保持。仅本候选稿及WORKFLOW，MIG-4/5、正式迁移、Codex、P04/P05另授权，不执行DDL/代码/账户操作，全部工程NOT_EXECUTED。
 
@@ -4071,7 +4071,7 @@ HTTP默认/上限100及各实际用途保持，动态keyset单页真实、跨页
 
 <a id="joint-core-er"></a>
 
-### P03 §17. 全局核心逻辑ER（原P02与P03详细候选）
+### P03 §17. 全局核心逻辑ER
 
 以下拆成三组核心图避免全部候选表堆叠；A/P/T完整局部ER见[Account](#account-relationships)、[Portfolio](#portfolio-relationships)、[Trading](#trading-relationships)。[Market](#market-data)三表及[Strategy](#strategy-data)九表与本节同属唯一DATABASE；保原合同及获准专项变化。图为真实逻辑关系及原引用，非强制FK或调用方向；P04模拟实际ER及键关系见[P04联合数据](#p04-relationships)。
 
@@ -4241,9 +4241,9 @@ REAL共同全序：REAL_WRITE_INTERLOCK→原operation排他→scope/control（�
 
 <a id="mig3-closure"></a>
 
-### P03 §19. MIG-3及P03联合数据候选收口、开放责任
+### P03 §19. 联合数据设计及开放责任
 
-> 以下为原MIG批次编制结论、前置责任及开放NOTE的承接记录；涉及当时尚未执行后批、待认可及原候选统计的描述为历史，不覆盖当前正式正文或授权。实际当前状态见WORKFLOW；原未完成工程责任全部保留。
+> 以下原NOTE及轻量化、数据约束继续有效；其中已完成的批次编制、候选和授权停点为历史。工程责任仍开放，实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 Trading 19候选表364逐表字段；Account 21表313字段；Portfolio 25表441字段（MIG-2原437字段及MIG-3联合补充4字段，MIG-4已收敛于两表唯一字段与条件键）。三owner累计65表1118字段定义，不增物理表数承诺。109功能2194原验收及84HTTP含5SSE/12组71方法保持；原P02 Market三表/Strategy九表仅引用，未计P03统计。全部工程NOT_EXECUTED。
 
@@ -4266,7 +4266,7 @@ Trading 19候选表364逐表字段；Account 21表313字段；Portfolio 25表441
 
 C类轻量化：Intent/OriginalRequest同表双原身份；保真实必要接收/版本/待交关系，非通用事件平台；不设第二发送状态/Permit/Claim租约、每单监控/恢复任务、独立接管或第二经济/绑定、专属灾后恢复/防回退账本、永久完成遗留史、每秒任务/总检查点、持久SSE/预览。等价组织及16.3原无Fill承载澄清仅候选，不改正式DATABASE或业务正文；实质业务/安全/留存取舍须A/B另确认。
 
-原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、MIG-2-PRE-N01～08/MIG-2-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原技术待验保持。P03联合候选收口尚非正式设计HUMAN_PASS。实际自检及当前停点见[WORKFLOW](06-WORKFLOW.md#checkpoint)。待实际同步及Human认可，未启动MIG-4/5、正式迁移、Codex、P04/P05、代码或真实账户操作。
+原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、MIG-2-PRE-N01～08/MIG-2-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L4269)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 <p>&nbsp;</p>
 

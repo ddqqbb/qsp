@@ -1,6 +1,6 @@
 # Backtest / DATASET — 独立历史数据集
 
-> P04 正式联合迁移设计正文（P04-4B）；设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)，全部工程NOT_EXECUTED。原P01/P02/P03 HUMAN_PASS及固定设计验收基线保持；[WORKFLOW](../../06-WORKFLOW.md#checkpoint)记录原候选、确认与实际迁移。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
 
 Backtest 是独立历史数据集唯一创建、管理及正文删除 owner；Market 提供明确本次新获取和固定内容，不代存长期文件。无活动 REAL/Shadow、无任务及无真实凭据仍可创建、使用和管理数据集。任务/结果见[TASK](TASK.md#functions)、[EXECUTION](EXECUTION.md#functions)、[RESULT](RESULT.md#functions)，Shadow独立见其[模块主定义](../shadow/README.md)；不提供 Market/Shadow 另存、普通缓存转存、数据集内容编辑、修订链、跨币种复用或回测确认隐式创建。
 

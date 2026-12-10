@@ -1,8 +1,6 @@
 # Trading｜REAL初始化与首次START跨owner编排
 
-> P03-MIG-5 正式迁入：本文为trading正式设计正文。原J01～J10批次题注、当时授权状态、自检和NOTE为历史记录，不是当前授权；J04 A-01方案B及J09 A-01（新targetCapacity正整数最小1、旧值不静默改写）等已确认规则不因历史待核措辞重新开启。原实际字段表示、历史兼容、全部安全、留存、责任及技术待验保持，以实际功能条款、[共同设计](../../02-SYSTEM.md)、[唯一DATABASE](../../03-DATABASE.md)及[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)为准。P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`；全部工程NOT_EXECUTED。
-
-> J09-1 DOCS_ONLY；父基线 8765517a（历史出处：`ddqqbb/qsp@8765517a3181b5fadc6baebd0bddbda960c8fcec`）。Human已认可J08整体及NOTE、J09前置PASS_WITH_NOTES/J09-PRE-N01～08、五批路线、Portfolio周期权威/Trading编排、J09 A-01～03及六文件白名单。本稿仅CREATE/START实际完整功能；结束单向A-02为已确认边界，J09-2～5才编制实际封闭、交接、遗留、清理；不预建未来命令。全部NOT_EXECUTED，非独立审核/工程验证或P03最终验收。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
 
 ## 功能目录
 
@@ -150,7 +148,7 @@ POST cycles/{businessRunId}/start/preview 与 POST cycles/{businessRunId}/start�
 
 同TR-18原共同门/原operation→scope/control→Account→Trading→Portfolio→末端稳定序。门外准备完整实际必要集合及实际证据；以新RC先查原可靠operation结果，再P lockRealCycleScope和S lockRealLifecycleControl核原待START、唯一资格、S当前固定应用/控制/方向/计划及实际旧路径；A原AC-07/01按实际范围锁核当前来源/影响/权限/时效；T核实际真实出口/责任/事实/未存影响及原必要成员；P lockRealCycleCapital核当前真实经济及启动必要资金/风险依据。相关新事实/来源、控制、改绑、资金变动或原结束先生效则重核/重预览，不在门内重新获取或做大计算；缺证不走半启动。全部前序必要保护已证，实际S startRealRuntime保存原本人START真实业务时点anchor、固定interval、实际运行控制/必要代次及分量回执；P commitRealStart在同一事务推进原待START到可靠已START、保存同一firstStartedAt/计划引用及实际原回执/影响；T保存原operation完整结果。保原scope/资金/初始经济、应用、原方向设置、原固定interval及原限制，不重新初始或清原风险/混用/灾后/恢复责任。所有实际锁保持至可靠COMMIT与实际保护发布，不跨owner开独立事务；实际锚选择/提交线性化由真实时钟及工程证据保证，不用客户端或后来ACK/重启时点补造；时间未知不发布调度资格。
 
-START与初始化、当前合法配置/来源影响、方向/应用/暂停、后续结束的真实先后以共同门和原准确资源决定；START与结束竞态原单向A-02保护：已可靠进入结束或结果未知不准启动；结束操作正文以后编制。可靠首次START后的原动作许可仍按T-ACCEPT/Claim/H各自实时当前性及PF-33/37、真实Account/Market、原S控制/候选完全核；START不生成任何订单/预占/Claim/Permit/签名材料/H，不开启遗留出口，不新增自动撤单。
+START与初始化、当前合法配置/来源影响、方向/应用/暂停、后续结束的真实先后以共同门和原准确资源决定；START与结束竞态原单向A-02保护：已可靠进入结束或结果未知不准启动；结束操作见[TR-20](#tr-20)及[TR-21](#tr-21)、[TR-22](#tr-22)。可靠首次START后的原动作许可仍按T-ACCEPT/Claim/H各自实时当前性及PF-33/37、真实Account/Market、原S控制/候选完全核；START不生成任何订单/预占/Claim/Permit/签名材料/H，不开启遗留出口，不新增自动撤单。
 
 可靠首次START及实际头发布后，S以原ST-46固定网格、P真实生命周期及S控制/原恢复门启动既有共享有界调度（通知只是提示，可靠状态可重读发现）。actual anchor=唯一实际有证firstStartedAt，interval不变；只允许当前合法点，不补CREATE至START期间点或可靠错过窗口；首点合法延迟仍用实际合法evaluationAt/knownThrough，不倒填。真正行情需求沿原MK-10由owner合法登记/共享/释放，不因每个symbol启动独立线程/秒任务或在业务事务中注册网络，需求失败如实显示实际限制，不改变可靠START时点。没有合法新正式轮不能生成候选；原Strategy H/计数由之后真实合法轮/事实推进，无新轮不预造历史。
 

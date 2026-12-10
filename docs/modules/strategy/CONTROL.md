@@ -1,8 +1,6 @@
 # Strategy / CONTROL — 运行控制、可信状态与恢复
 
-> P03-MIG-5 正式定向合入：本文件原P02验收及独立审核结论仅适用于原批准基线；本次P03变化按[WORKFLOW](../../06-WORKFLOW.md#p03-human-pass)记录，P03设计阶段已获Human正式验收 `HUMAN_PASS`，固定设计验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`。原P02批次题注及当时审核/验收说明为历史记录。全部工程NOT_EXECUTED。 P04适用合同及增补已正式合入，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](../../06-WORKFLOW.md#p04-human-pass)；原P01～P03批准基线保持。
-
-> P02 正式迁移稿（S03 收口） · ST-18～24；编制自检不等于独立审核或 Human 整体验收，未开发。素材基线 201a8e8773e10e83506f9b994025412e6e71b888；本批父基线 4cc69dafd139034c366316eb658d634c827251a1；固定批准 V3 d6932fe28e0678db858b5ad14aea20b545ca5d7e。继承 [WORKFLOW](../../06-WORKFLOW.md#checkpoint)、[CONFIG](CONFIG.md)、[APPLICATION](APPLICATION.md) 及已确认 R01～R10。A-01 方案 A 已由 Human 正式确认，三项非阻断 NOTE 已接受；不新增 R11。本稿为正式目录唯一控制定义，待独立审核及Human验收。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 S03 A-01方案A已获Human确认并落实；本文件为正式控制主定义，不新增R编号。
 
 <a id="functions"></a>
 ## 功能目录

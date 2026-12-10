@@ -1,6 +1,6 @@
 # Strategy / CONFIG — 策略库与统一配置
 
-> P02 正式迁移稿（S01 收口） · 未开发、未独立审核/Human 验收。正式素材：`201a8e8773e10e83506f9b994025412e6e71b888`；本批基线：`eac0f34a763c8aab607a249aaa88f871f7f1ec44`。继承 R02/R04/R05/R08/R09/R10、P01 及 [WORKFLOW] 中已确认 IND/SIG 命名，不改变业务决议。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 IND/SIG命名按已确认规则及本文件组件注册定义。
 
 <a id="functions"></a>
 ## 功能目录

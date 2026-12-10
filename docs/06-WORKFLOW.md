@@ -6,11 +6,11 @@
 
 ## 1. 新会话先读这里
 
-- 仓库：`ddqqbb/qsp`；原正式设计主线：`docs/replan`（冻结源，保历史）。本独立迁移副本目标为 main 的 `docs/`；仅在CHECK、独立审核、Human认可及明确SYNC授权、实际远端回读后成为main正式入口。当前不写main。
+- 仓库：`ddqqbb/qsp`。现行唯一正式入口为 `main/docs/`；原 `docs/replan` 继续冻结保留历史。写入任务分支须Human明确授权。
 - [当前工作停点](#checkpoint) 是本轮衔接入口；[协作规则](#collaboration)、[编制标准](#writing-standard)、[编制路线](#plan)、[同步规则](#sync) 必须继承。
-- 新会话先只读取得当前Human明确授权分支的**实际远端 HEAD**，迁移期间核固定源与实际候选，迁移同步通过后按main实际HEAD读取`docs/`本文件、实际已完成正式成果及相关设计，不以旧聊天摘要或文件名推断状态。比对停点、实际目录、授权和依赖是否一致；变化先核清，不覆盖别人的修改。
+- 新会话先只读取得当前Human明确授权分支的**实际远端 HEAD**，按实际main正式目录读取本文件及相关设计。比对停点、实际目录、授权和依赖，不以旧聊天摘要或文件名推断状态；变化先核清，不覆盖别人的修改。
 - 正式资料：[00-README](00-README.md)、[01-INDEX](01-INDEX.md)、[SYSTEM](02-SYSTEM.md)、[DATABASE](03-DATABASE.md)、[DEVELOPMENT](04-DEVELOPMENT.md)、[联合导航](01-INDEX.md#joint-contract-navigation)；原临时决议已按条件移除，见[收口记录](#p05-close)；以后实际存在按需重建的05-PENDING.md时按实际未证范围核其原确认及移除责任。先读当前任务相关内容，不要求每轮机械通读整个仓库。
-- P01/P02原设计验收HUMAN_PASS保持；P03 J00～J10及MIG-1～5正式编制迁移获Human认可。首次Codex独立审核固定f30ae560f110653802ce7927cdc7620a78d69955为REWORK_REQUIRED（REV-01 P1/C、REV-02 P2/C），历史不改；[六文件最小修订](#p03-review-fix)固定2e389c07dae0ddfafd3932bba05aff7860abaa8f，独立定点复核PASS、ChatGPT交叉复核PASS及Human认可保持。[六实验定向吸纳](#p03-lab-absorption)固定45e20a7604eabd615156b23226f9ee77f5d2168f，Human认可；该目标独立增量复核REWORK_REQUIRED（INC-01 P1/C、INC-N01 P2/C），其余五实验及H-A PASS。[两文件最小收口](#p03-lab-inc-fix)固定1a2cf311451255a9389472aedd1f15f31aded33e，Human认可修订、Codex最终定点复核PASS及ChatGPT实际交叉复核PASS。Human于2026-12-08正式确认P03设计阶段HUMAN_PASS，固定设计验收基线1a2cf311451255a9389472aedd1f15f31aded33e；唯一正式验收记录见[P03 HUMAN_PASS](#p03-human-pass)。P04设计阶段亦已HUMAN_PASS，固定验收基线10487350128f7b4484bddd114131439d6a21393b，见[P04 HUMAN_PASS](#p04-human-pass)。P05设计阶段已获Human正式验收HUMAN_PASS、CLOSED，固定设计验收基线e9e3360a88349803f74818b1285d35092c63e521，见[P05 HUMAN_PASS](#p05-human-pass)。P06独立首审REWORK_REQUIRED + INCOMPLETE历史保持，见[P06首审及修订](#p06-review-fix)；定点复核及覆盖收口已完成，三项发现设计层闭合、18行现行必要设计覆盖COMPLETE、最终组合独立技术审核PASS_WITH_NOTES；P06 HUMAN_PASS、CLOSED，V4整体开发设计HUMAN_PASS，见[唯一正式验收记录](#p06-v4-human-pass)。全部工程NOT_EXECUTED；未来增量、实施及工程另获授权。正式入口见[总目录](01-INDEX.md)、[唯一DATABASE](03-DATABASE.md)、[验收](04-DEVELOPMENT.md#p03-verification)、[决议落点](01-INDEX.md#joint-contract-navigation)；MIG-5迁移父基线完整历史（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/06-WORKFLOW.md`）保持。
+- P01～P06、V4整体设计及正式迁移均已获Human验收；全部工程NOT_EXECUTED。当前停点、固定基线、原审核历史及工程边界见[当前工作停点](#checkpoint)。
 - 正式目录以实际owner功能、SYSTEM、唯一DATABASE及DEVELOPMENT为当前正式主定义与验收；INDEX仅导航。P01～P05已验收设计实质合同保持，原PENDING已按获准条件移除；未来临时决议未证承接范围仍按已确认有效条款核对，移除须满足原条件；候选与固定历史不并列成为第二权威。
 
 <p>&nbsp;</p>
@@ -35,7 +35,7 @@
 
 ### 会话交互偏好（Human 已明确）
 
-有实际 A/B 取舍时先讨论原规则、影响、候选方案、风险及推荐，再提供可选择的简洁确认按钮（保留直接文字回复）；普通已明确范围的阶段推进，优先使用简洁授权按钮或短句讨论，不默认重复输出长篇启动词。按钮仅发送清晰的本次选择/授权消息，不能自动写仓库、扩大授权或跳过真实确认；界面不支持按钮时用简短可回复选项。跨会话明确请求启动词时仍按本文件最新停点提供。此偏好只改变交互表达，不改变 A/B/C/D、授权及审查机制。
+有实际 A/B 取舍时先讨论原规则、影响、候选方案、风险及推荐。需要Human确认或授权时优先提供可点击按钮；按钮点击后直接发送完整可执行的认可/授权指令（固定目标、实际任务范围、白名单、保护、验证、禁止事项及停点），保留直接文字回复。按钮不自动写仓库、不扩大授权、不跳过真实确认；无按钮能力时给完整可复制指令。普通讨论不默认重复长篇启动词；跨会话按最新真实停点提供。A/B/C/D、授权及审查机制不变。
 
 ### 待确定项分级
 
@@ -86,7 +86,7 @@ A/B 项只暂停实际依赖未决选择的功能；独立部分继续编制。�
 
 所有功能需按准确 symbol/purpose/scope、原事实身份与实际依赖设计。未编制的功能不得伪造链接、接口已实现或工程证据；试编可引用固定正式设计基线真实位置，最终迁移替换为真实相对路径和锚点。
 
-### 文档分工（重编目标，当前不改正式文件）
+### 现行文档分工
 
 | 文件 | 主要职责 |
 | --- | --- |
@@ -108,46 +108,9 @@ A/B 项只暂停实际依赖未决选择的功能；独立部分继续编制。�
 
 <a id="plan"></a>
 
-## 4. 分批计划与候选接口精简
+## 4. 编制与维护方式
 
-原编制阶段临时成果位于 `docs/V4.0/_draft/{module}/{FILE}.md`，完成整阶段迁移后原正式目录为 `docs/V4.0/modules/{module}/{FILE}.md`（历史路径）。本独立手册目标目录为 `docs/modules/{module}/{FILE}.md`；现有七模块正式内容完整，未来获准临时稿与正式正文分离，不预建空文件。MK/ST 是功能定位编号，不是产品决议编号或强制逐功能审批顺序。
-
-### Market（先完成并收口）
-
-| 批次 | 文件 | 功能范围 |
-| --- | --- | --- |
-| 参考 | [CHART.md](modules/market/CHART.md) | MK-01 图表查询；02 历史准备/重试；03 准备进度；04 取消本次获取；05 释放需求；06 SSE。 |
-| M01 | [INPUT.md](modules/market/INPUT.md) | MK-13 行情归一/校验；14 去重/1s 聚合；15 15m 完成根持久化/缓存；16 固定正式输入；17 Backtest 独立数据集获取。 |
-| M02 | [SOURCE.md](modules/market/SOURCE.md) | MK-07 行情状态；08 来源暂停/恢复；09 原来源操作结果；10 按需订阅/释放；11 有限历史获取；12 限流、重连与恢复。 |
-| M03 | [PRICE.md](modules/market/PRICE.md) | MK-18 当前真实成交价；19 执行买卖报价；20 公共 BNB 当前估值及预计费；21 BNB 历史费及适用外部流；22 价格失效/可靠更正。 |
-| M04 | [Market README](modules/market/README.md) 及整体收口 | 已完成临时收口、自检；22功能、9个HTTP/SSE、103项原用例；三公开Java接口统一，正式迁移完成，当时独立审核/Human验收待授权（历史）；P02及整体V4后续已获Human正式设计验收。 |
-
-INPUT 先于 SOURCE：行情身份、质量、存储是来源处理及价格证据的基础。
-
-### Strategy（Market 收口后逐批）
-
-| 批次 | 文件 | 功能范围 |
-| --- | --- | --- |
-| S01 | [CONFIG.md](modules/strategy/CONFIG.md) | ST-01～10 已完成临时编制、自检；8个HTTP入口、35项验收用例、统一配置及 IND/SIG 注册描述。 |
-| S02 | [APPLICATION.md](modules/strategy/APPLICATION.md) | ST-11～17 完成编制及自检；A-01 方案 A 已确认并落实；5个HTTP、30项用例。 |
-| S03 | [CONTROL.md](modules/strategy/CONTROL.md) | ST-18～24 已完成临时编制、自检；7个HTTP、43项用例；A-01 固定运行评估间隔已确认并落实。 |
-| S04-1 | [BUY.md](modules/strategy/BUY.md) | ST-25～29 完成临时编制及自检：IND-01 EMA、IND-02 SMA、SIG-01 双均线多头、SIG-02 前收盘价比较、SIG-03 主动买入成交额占比；27项原用例保留。 |
-| S04-2 | 同一 [BUY.md](modules/strategy/BUY.md#st-30) | ST-30～34 完成临时编制及自检：两层组合、统一OpportunityFacts、冷却/K线间隔/当前桶次数/滚动次数；26项原用例保留。 |
-| S04-3 | 同一 [BUY.md](modules/strategy/BUY.md#st-35) | ST-35～37 完成临时编制及S04整体收口：最小价格间隔、附近数量、完整买入判断；新增25项用例，累计13功能/78用例，0个新增HTTP。 |
-| S05-1 | [TAKE-PROFIT.md](modules/strategy/TAKE-PROFIT.md) | ST-38～39 完成临时编制、自检：统一完整经济输入/有效阈值/原保护价合同、FIXED及TRAILING；22项原验收保留。 |
-| S05-2 | 同一 [TAKE-PROFIT.md](modules/strategy/TAKE-PROFIT.md#st-40) | ST-40～41 完成临时编制、自检及S05整体收口：H推进/冻结、兼容转换；新增23项、累计4功能/45项验收，0个新增HTTP。 |
-| S06-1 | [STOP-LOSS.md](modules/strategy/STOP-LOSS.md) | ST-42～44 完成临时编制、自检：固定止损计划、正式触发及H01/H02有效触发状态；29项原验收保留。 |
-| S06-2 | 同一 [STOP-LOSS.md](modules/strategy/STOP-LOSS.md#st-45) | ST-45 原止盈责任接管及S06整体收口完成；新增17项、累计4功能/46项验收，0个新增HTTP。 |
-| S07-1 | [EVALUATION.md](modules/strategy/EVALUATION.md) | ST-46～47完成临时编制及自检：固定调度、行情/经济事实及完整对象；28项原验收保留。 |
-| S07-2 | 同一 [EVALUATION.md](modules/strategy/EVALUATION.md#st-48) | ST-48～49完成临时编制及自检：完整正式轮、统一编排、原子提交；31项原验收保留。 |
-| S07-3 | 同一 [EVALUATION.md](modules/strategy/EVALUATION.md#st-50) | ST-50～51完成Candidate查询/复核、原轮未知恢复及S07整体收口；新增33项，累计6功能/92项验收，0新增HTTP。 |
-| S08-1 | [HISTORY.md](modules/strategy/HISTORY.md)（部分） | ST-52～55完成临时编制及自检：关键历史列表、正式轮/事件/候选详情，统一留存及只读；4个HTTP、32项验收。 |
-| S08-2 | 同一 [HISTORY.md](modules/strategy/HISTORY.md#st-56) | ST-56～59及S08整体编制收口，自检PASS_WITH_NOTES；新增35项，累计8功能/8HTTP含SSE/67项验收。 |
-| S08-OPT | [HISTORY.md](modules/strategy/HISTORY.md#st-52)及本文件 | OPT-01/02定向落实、全部优化确认，67项验收责任保持；静态自检PASS_WITH_NOTES。 |
-| S09 | [Strategy README](modules/strategy/README.md)及整体收口 | 已完成59功能/28HTTP含SSE/5组Java23方法/436项验收及42原场景映射；OPT-08精简、自检PASS_WITH_NOTES。 |
-
-原P02编制路线记录（历史）：P03 Portfolio/Trading/Account、P04 Backtest/Shadow 仍按后续独立授权编制，不提前创建五个模块的空目录或正文。 后续P03、P04及P05均已正式完成并获Human设计验收HUMAN_PASS；本段仅原历史编制路线，不为当前任务授予授权。
-
+七模块现行正式正文位于 `docs/modules/{module}/{FILE}.md`。未来获准候选与正式正文分离，不预建空文件。稳定功能编号不作为产品决议编号或强制逐功能审批顺序。原P02分批路线已经完成，详见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/06-WORKFLOW.md#L111-L150)；未来任务根据实际依赖和[开发路线](04-DEVELOPMENT.md#development-roadmap)安排。
 ### Human 已认可的候选接口精简方向
 
 | 模块 | 处理 |
@@ -169,7 +132,7 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 ### 分批同步
 
-- 既有正式设计主线 `docs/replan` 为冻结源；迁移期间仅处理仓库外独立候选，未获SYNC授权不写远端。正式同步回读后，main 的 `docs/` 为独立手册入口；未来普通获准编制的临时稿放入授权分支的 `_draft/` 范围并与正式正文明确隔离。正式 INDEX 不将草稿列为有效技术设计，不擅改已验收合同。
+- 现行正式入口为 `main/docs/`，原 `docs/replan` 为冻结源；未来普通获准编制的临时稿放入授权分支的 `_draft/` 范围并与正式正文明确隔离。正式 INDEX 不将草稿列为有效技术设计，不擅改已验收合同。
 - 每完成一个有意义的已授权编制批次，同时同步实际 Markdown 和本文件动态区（当前停点、已完成、重要确认、未决项及依赖、待验、下一步）。重要决议确认或准备切换窗口时也在获准范围内同步，不等会话自动关闭；没有有效变化不用制造空提交。
 - Human 最新指令优先。启动下一批、重要产品/安全变化、正式目录迁移、P03/P04、Codex、代码、真实账户读写各按授权边界执行。常规临时同步为本协作机制的一部分，在当前获准批次及相应白名单内执行；明确“暂不修改 GitHub”时先保留本地成果，不因本文件自行写入。不得用同步机制推定新的任务或正式正文修改权限。
 - 每次 Git 写入前核实际 HEAD、文件白名单、父提交和相关保护；仅有实际必要改动，正常快进、不强推，意外远端变化先核清，不能自动覆盖。完成后回读实际远端 HEAD、父提交、变更文件及正文；没有本地工作区证据不宣称本地干净或同步。保存最新准确停点，当前提交自身的 SHA 不硬填到同一提交的正文；新窗口读取实际 HEAD 并核文件。
@@ -178,11 +141,11 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 ### 模块收口、阶段正式迁移与独立审核
 
-原P02历史迁移方案：Market、Strategy 分别整体核查后，P02 全部功能及跨文件合同一致才另获明确授权做正式迁移：将 `_draft/` 实际成果移至新 `modules/` 结构，更新五份基础文档、PENDING 落实位置、全部相关验收及链接；删除被替代的 MARKET.md、STRATEGY.md 和已经迁移的临时文件，不留两套有效设计。WORKFLOW 长期保留并更新停点。原阶段已批准历史由 Git 保留，不新增永久变更日志。 原P02/P03/P04正式迁移和P05/P06设计验收已完成；本次独立手册移植仅消除历史依赖，不重新设计。
+正式设计增量在获准范围内纳入实际owner，核对共同设计、唯一DATABASE、全部相关验收及链接；已被完整承接的临时文件按原条件移除，不留两套有效设计。历史由固定Git保存，不新增永久变更日志。原P02迁移方案见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/06-WORKFLOW.md#L181)。
 
 批次自检必须核实际完整功能、接口字段及作用域、算法/数据/事务/状态、异常、真实引用、原规则与验收覆盖；分别报告静态检查、未执行工程验证及实际阻断。整体核查 P01、R01～R10、原 69 个详细场景、V/X、52 项 NOTE、P03/P04 责任及所有适用 B/N 技术待验。独立 Codex 审核另行授权，Human 验收后才继续后阶段；不能冒称 PASS 或提前标记 HUMAN_PASS。
 
-原设计阶段保护 main、V1/V2/V3、根 README/AGENTS、其他分支、代码、真实业务数据及独立 HTML 演示线的责任保持。当前BUILD及后续CHECK/REVIEW不写main；仅未来独立明确授权的SYNC可按固定白名单替换main旧docs，冻结源及其他分支不变、根README/.gitignore不改、不新建根AGENTS。HTML 演示分支不作为正式设计依据，不读写演示内容以替代实质技术设计；正式线不修改其分支。
+既有固定V1/V2/V3/V4设计及迁移验收基线、冻结源 `docs/replan`、无关分支和文件、代码、真实业务数据及独立HTML演示线保持保护。main 正式文档或根文件修改须明确授权；不新建根AGENTS、不改写历史。HTML演示不作为正式业务设计依据，正式线不修改其分支。
 
 <p>&nbsp;</p>
 
@@ -196,20 +159,50 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 正式设计素材基线 | P02-RW01 `201a8e8773e10e83506f9b994025412e6e71b888`；P02正式迁移父基线 `efa250a330d133ae5da6be3c63409bbbfaf3a831`；实际HEAD每次只读核查。原各批由Git追溯。 |
+| 现行正式入口 | `main/docs/`；P01～P06、V4整体开发设计 `HUMAN_PASS`，P04/P05/P06 CLOSED。 |
+| 正式迁移 | 2026-12-10 `V4-MAIN-MIGRATION-SYNC SYNC_PASS`，Human最终明确确认 `V4-MAIN-MIGRATION HUMAN_PASS`。全部开发手册编制、审核、设计验收及正式迁移已收口。 |
+| 已验收迁移提交 | `c514e3177955b9b0c743d89d83672e7038ea97ee`；root Tree `6334fd74d87eb81fbdc7ad8e137e24ec61c3011b`；docs Tree `0a21c57e2eb09d345218f881c9f032d7e6ee0eae`。49份正式正文共4630395字节，原两根文件完整保护，51文件、正常快进及完整实际远端回读PASS。此为历史固定验收提交，不冒充后续维护后的实际HEAD。 |
+| 冻结源 | `docs/replan` HEAD `fe3d571955e99f49e40866791649253514a9fa5b`，Tree `48662dec6df63708d995ff875db90e3fb650c2d6`，保持冻结。 |
+| 原迁移审核 | 独立CHECK-RECHECK、Codex独立审核、ChatGPT交叉复核PASS_WITH_NOTES；固定审核docs Tree `a40b1e3111accb573445dc519a1055bb9891fb50`。原CHECK REWORK_REQUIRED、发现及修订历史保持。原RECHECK-N01～03、CODEX-N01及第56处D按原分类保留；CODEX-N01原发现及审核结论保持历史；现行TR-19结束操作导航已定点指向TR-20～22，不冒称新的独立审核。 |
+| 原整体审核 | 原P06独立首审REWORK_REQUIRED + INCOMPLETE历史保持；F01/F02/F03设计层闭合，B01条件满足，18行现行必要设计覆盖COMPLETE，原9历史样本不可复算及9参数INPUT_UNDERSPECIFIED保持，最终组合独立技术审核PASS_WITH_NOTES。 |
+| 最终SYNC证据 | QSP-V4-MIGRATION-SYNC-evidence-c514e3177955.zip，SHA256 `f7dc77b3cf5658cc6887d308261358aa40dbe9bb30b31973e3f5ef8efc8705c9`；历史证据独立保存，不进入正式仓库。 |
+| 工程及启用 | 全部 `NOT_EXECUTED`，原235功能、3063唯一验收（3104实际原行、27映射、原32及ST-41-T07）、158HTTP/SSE、24组143Java方法、89详细表、69场景、52NOTE、77非编号待验、所有P0/D及安全合同保持；[开放责任](04-DEVELOPMENT.md#open-items)、[联合待验](04-DEVELOPMENT.md#decision-verification)、[REAL启用](04-DEVELOPMENT.md#real-gate)。 |
+| 后续 | 功能增量、实施方案、代码、工程、实验、真实账户及交易分别另获明确授权；不自动启动。新会话按实际远端HEAD核查，不把下列历史授权当作现行许可。 |
+
+### 固定设计及决议
+
+| 项目 | 固定记录 |
+| --- | --- |
 | 已验收基线 | P01 原共同基础及 R01～R10 定向更新 HUMAN_PASS 均保留；V3 固定批准继承 SHA `d6932fe28e0678db858b5ad14aea20b545ca5d7e`，不拿其他 V3 提交替代；P02原设计HUMAN_PASS基线 `0aef202a692f9a393ef09852b6b11569278c1f09` 保持；P03设计阶段HUMAN_PASS固定验收基线 `1a2cf311451255a9389472aedd1f15f31aded33e`，见[P03正式验收记录](#p03-human-pass)；P04设计阶段HUMAN_PASS固定验收基线 `10487350128f7b4484bddd114131439d6a21393b`，见[P04正式验收记录](#p04-human-pass)。；P05设计阶段HUMAN_PASS固定验收基线 `e9e3360a88349803f74818b1285d35092c63e521`，见[P05正式验收记录](#p05-human-pass)，P06 HUMAN_PASS、CLOSED及V4整体开发设计HUMAN_PASS，固定整体设计验收基线 `60de0da49a4fbf91d801bf264144bd84e510ea60`、Tree `e5273492c3132edddb4b6257c3432095e2c51dca`，见[唯一正式验收记录](#p06-v4-human-pass)，状态同步提交不替代设计验收基线。 |
 | 决议状态 | R01～R10原HUMAN_CONFIRMED / PARTIALLY_INTEGRATED历史及P04-A01方案A HUMAN_CONFIRMED保持；11项原决议已获实际合入与移除资格认可，按原条件移除临时正文，现行落点见[联合导航](01-INDEX.md#joint-contract-navigation)及[联合验收和原待验](04-DEVELOPMENT.md#decision-verification)，原固定历史及收口依据见[P05-CLOSE](#p05-close)，P05设计阶段已获Human正式验收HUMAN_PASS，见[P05正式验收记录](#p05-human-pass)。以后有真实待落实事项按需重建，不复用原编号，不关闭任何技术待验。 |
 | P02-RW01 | 已被正式功能目录替代，仅固定Git历史追溯，原实质保护不废弃；不再审核旧稿。 |
+
+历史验收固定索引：[最终迁移原登记](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/06-WORKFLOW.md#L207-L208)、[P06总体设计](#p06-v4-human-pass)、[P05](#p05-human-pass)、[P04](#p04-human-pass)、[P03](#p03-human-pass)、[P02](#p02-preacceptance-notes)。V3、原V4设计验收、原迁移审核、正式迁移及后续文档维护是独立身份，不相互替代。
+
+<details>
+<summary>原MIG-4及以前Human确认（混有独立决议及原NOTE，按需查阅）</summary>
+
+| 项目 | 历史记录 |
+| --- | --- |
 | 历次 Human 确认（MIG-4及以前历史） | Human已正式认可J07-4 TR-17及J07整体5功能172验收联合收口PASS_WITH_NOTES、实际同步（71b78261ab3a31db47e484b09f82ba18d59e9121）及J07-4-N01～03，继承J07前置、J07-1～3及J07-2完整专项复核补充责任和原NOTE。正式认可J08编制前完整核查PASS_WITH_NOTES、J08-PRE-N01～08及五批路线；正式认可J08-1 AC-02～03稳定账户、真实执行依据及TR-09短期材料完整编制、自检PASS_WITH_NOTES、实际远端同步（df1ae751eadcf7626586047ba6d8bcab4659d8eb）及J08-1-N01～03；正式认可J08-2 AC-04～05完整编制、自检PASS_WITH_NOTES、实际同步（733075b557300ef2a051cbfdc9838161b50bf995）及J08-2-N01～03；正式认可J08-3编制前定点核查PASS_WITH_NOTES、J08-3-PRE-N01～06、跨owner最小组织及四文件白名单。正式认可J08-3 AC-06～07及P/T必要接缝完整编制、自检PASS_WITH_NOTES、实际同步（3054a60e5086b7b8a2a7b2356a77b26f0c7ec63d）及J08-3-N01～03；按005完整标准授权J08-4 AC-08～09本地秘密与绑定生命周期完整编制、自检和同步，仅SECURITY.md新增AC-08/09及必要导航、本文件，原AC-02/03全部正文/56验收及原AC-01/04～07、P/T原合同保护，全部原合同/验收/技术待验及targetCapacity=0保持。普通批次准确范围授权卡片/短句确认，A/B独立确认。 正式认可J08-4 AC-08～09完整编制、自检PASS_WITH_NOTES及实际远端同步（7809738ee775d722f2f467eb5abbe93d923fab38）和J08-4-N01～03；认可008只读衔接及效率优化；授权J08-5 AC-10/11及Account整体收口。**J08-5 A-01 HUMAN_CONFIRMED 方案A**：已RUNNING但存在准确持续混用原因的运行，原四条件齐备通过原ST-21/22明确确认，无需暂停；混用解除不改变原模式、方向或其他独立保护。认可最小跨owner事务及四文件白名单（RECONCILIATION.md、本文件、CAPITAL.md仅追加、临时CONTROL-RECOVERY.md新建），原正式CONTROL/P02 HUMAN_PASS及全部原验收保护；无R11。 正式认可J08-5 AC-10/11、A-01实际跨owner接缝、Account11功能362验收整体联合收口、自检PASS_WITH_NOTES、实际远端同步（8765517a3181b5fadc6baebd0bddbda960c8fcec）及J08-5-N01～03。正式认可J09编制前完整只读核查PASS_WITH_NOTES、J09-PRE-N01～08、五批路线及Portfolio唯一REAL周期权威/Trading跨owner编排。J09 A-01/02/03均HUMAN_CONFIRMED方案A（准确结论见[J09](#j09-real-lifecycle)）；按005完整标准与008效率优化正式授权J09-1 CREATE/START完整编制、自检及实际同步，六文件白名单：P/T/S三份_draft LIFECYCLE.md、新增POSITION/RISK的必要A-01/A-03定向增补、本文件；原正文及验收保护，A/B独立确认，超范围先获授权；不自动启动后批。 正式认可J09-1 PF-39/40、TR-18/19、S实际参与、A-01/A-03参数增补、完整编制及自检PASS_WITH_NOTES、实际远端同步回读（181999e0343bb0fd593bcc8d09c5adfaf687fab5）及J09-1-N01～03。正式认可J09-2定点前置PASS_WITH_NOTES、J09-2-PRE-N01～06、PF-41/TR-20/21候选功能、P/T/S最小实际接缝和四文件白名单；按005完整标准、008效率优化正式授权J09-2完整编制、自检及同步，仅P/T/S三份LIFECYCLE.md及本文件，严格A-02单向结束、R01/R10/E02/E04/E05、原74验收/CREATE/START及全部原保护；不提前冻结摘要、公共交接、释放活动资格。新增A/B独立确认，超白名单先获授权。 正式认可J09-2 PF-41、TR-20/21、S实际结束封闭、A-02单向结束、原未清责任及确定未用释放、一次有限核对/最终影响预览、完整编制、自检PASS_WITH_NOTES及实际远端同步回读（ad84f47ac1b4db69376925e97909b593d4cf94e5），接受J09-2-N01～03。正式认可J09-3定点前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43及TR-22/23候选功能、P/T/S/A最小接缝及五文件白名单；按005完整标准、008效率优化授权J09-3完整编制、自检及实际同步，仅P/T/S三份LIFECYCLE.md、新建Trading LEGACY.md仅TR-23初始交接、本文件。严格R01/R10/E02/E04/E05及J09 A-01～03，实际本人最终确认/真实截止/不可变交还前摘要/公共归属来源/同一原占用/原根已应用分量/必要遗留/活动资格及原子事务未知；原148验收及原正文保护。A/B独立确认，超白名单先获授权，J09-4/5不自动启动。 正式认可J09-3 PF-42/43及TR-22/23四功能92验收、S必要终止接缝、静态自检PASS_WITH_NOTES/83项合成重跑及实际同步与009只读复核（8573548b9b8d0397833e2c379882ad57be3106ee），接受J09-3-N01～03。正式认可J09-4定点前置PASS_WITH_NOTES、J09-4-PRE-N01～06、TR-24/25及PF-44候选功能、最小P/T/A接缝及三文件白名单；J09-4 A-01 HUMAN_CONFIRMED方案A（见[实际决议](#j09-4-a01)），本人按需核对与固定保留调整确认分离，全部必要责任可靠核清后独立本人确认完成。按005完整标准及008效率优化正式授权J09-4完整编制、自检及实际同步，仅Trading LEGACY.md、Portfolio LIFECYCLE.md及本文件；原TR-23/PF-39～43及J09原240验收/全部原合同保护，新增A/B独立确认，超白名单先获授权，禁止自动启动后批。 正式认可J09-4 TR-24/25及PF-44三功能80验收、A-01 HUMAN_CONFIRMED方案A实际落实、自检PASS_WITH_NOTES、80项有效合成夹具及实际同步回读（46259424145700bb5bbab902073f0c6bcc083ea9），接受J09-4-N01～03。正式认可J09-5定点前置PASS_WITH_NOTES、J09-5-PRE-N01～08、TR-26/27及PF-45候选功能、最小P/T/S/A接缝及五文件白名单，按005完整标准及008效率优化正式授权J09-5完整编制、静态自检、J09整体联合收口及正常快进同步；仅P/T/S三份LIFECYCLE.md、Account RECONCILIATION.md及本文件，保持一次本人确认的有界安全集合和原真实原子合同，不自动/持久分批清理，原320验收及全部原正文/合同/待验保护，A/B独立确认，超范围先获授权，不自动启动J10等。 正式认可J09-5三功能80验收、S/A必要安全清理参与、99项有效合成夹具及J09整体17功能400验收联合静态收口PASS_WITH_NOTES、实际GitHub同步回读（c6b31b4672bbab314c25a8630b3eb9ef4a07b539）、J09-5-N01～03及J09-N01～02，J09整体正式收口、全部工程待验开放。009正式认可J10编制前定点核查PASS_WITH_NOTES、J10-PRE-N01～08，保六批候选路线；当时未授权J10-1且不修改GitHub。010只读衔接确认基线一致；现Human按005完整工作标准与008效率优化明确授权J10-1 PF-46～49完整编制、必要定点核查、静态自检及实际正常快进同步，仅新建Portfolio QUERY.md及本文件。保护全部原83功能1662验收/原合同/技术待验，准确原scope、既有经济与原结果、前端组合和无隐式写；A/B独立确认，超白名单先授权，不自动启动后批。 010 Human正式认可J10-1 PF-46～49四功能67验收、8候选GET、完整编制、静态自检PASS_WITH_NOTES、48项合成参考断言、实际GitHub同步回读（466b214af47ce98adf8c1dc36c37fd7e020401ee）及J10-1-N01～03，全部原合同/验收/工程待验保持；另授权J10-2定点只读核查。Human正式认可J10-2前置PASS_WITH_NOTES、J10-2-PRE-N01～08、TR-28～32候选功能、最小T→P遗留原保护批量只读接缝及三文件白名单，按005完整工作标准/008效率优化正式授权DOCS_ONLY完整编制、自检及实际同步，仅新建Trading QUERY.md、Portfolio LIFECYCLE.md只追加PF-44必要只读接缝及导航、本文件。保原27功能645验收、P03原87功能1729验收、PF-44及J10-1完整正文和全部原责任。A/B独立确认，超白名单先获授权，不自动启动后批。 010 Human正式认可J10-2 TR-28～32五功能91验收、9候选GET、PF-44原组内1必要批量只读方法、完整编制、静态自检PASS_WITH_NOTES、82项合成参考断言、实际GitHub同步及完整远端回读PASS（1bdcef1ca8b2551384cae4b22b0d1ce97adee6e0）、J10-2-N01～03及独立演示分支变化的保护处理；全部原合同/验收/工程待验保持。另授权J10-3定点只读核查并正式认可其PASS_WITH_NOTES、J10-3-PRE-N01～08、AC-12～16及TR-33/34七功能候选、最小A/T/P安全接口与事务及四文件白名单，按005完整工作标准/008效率优化授权DOCS_ONLY完整编制、自检及正常快进同步。仅A SECURITY.md追加新功能/非秘密只读及导航、T ACCOUNT-BINDING.md新建、P CAPITAL.md按需追加原两方法安全绑定用途/完整成员及锁核、本文件；原Account11功能362验收、SECURITY原132验收、P03原92功能1820验收及全部原责任保护，A/B独立确认、超白名单先授权，不操作演示分支或自动启动后批。 010 Human正式认可J10-3 AC-12～16/TR-33/34七功能131验收、11候选HTTP、原AccountBindingApi增1非秘密只读方法及原P两方法安全用途、完整编制、自检PASS_WITH_NOTES、132项合成参考断言、实际GitHub同步及完整回读PASS（10c9aae271b47c0836ee93ed5c60e10e93edc571）、J10-3-N01～03及本批C类组织，原全部合同/验收/工程待验保持。另授权J10-4定点只读核查，正式认可前置PASS_WITH_NOTES、J10-4-PRE-N01～08、AC-17～19/TR-35/PF-50五功能候选、最小A/T/P接口及事务接缝与五文件白名单；按005完整工作标准/008效率优化授权DOCS_ONLY完整编制、自检及实际同步。仅A SOURCE.md追加AC-17/18及导航、A RECONCILIATION.md追加AC-19及原查询必要接缝、T EXECUTION.md追加TR-35、P ECONOMICS.md追加PF-50、本文件；原Account16功能449验收、P03原99功能1951验收、J10-1～3及全部原正文与责任保护；原单账户work/R/C/G/共享预算、E03真实候选/同根差额/原owner事务、E05独立确认及冻结保护，普通GET/HEAD/SSE/预览无隐式取证/归并/经济/核清/恢复/交易/清理；A/B独立确认，超白名单先授权，不操作演示分支，不自动启动后批。 010 Human正式认可现有J10-4提交44493454ce979161f615a05aed1bda91755eb9e1、AC-17～19/TR-35/PF-50五功能112验收、12候选HTTP、完整编制、本轮独立只读联合复核PASS_WITH_NOTES、162项独立合成参考断言、完整Tree及五文件正文回读PASS，接受J10-4-N01～03及现有成果保护处理，正式收口；全部原合同/验收/工程待验保持。另授权J10-5定点只读核查，认可PASS_WITH_NOTES、J10-5-PRE-N01～08及AC-20/TR-36两功能候选、最小A/T/P/S接口与事务接缝及六文件白名单。独立确认J10-5-B01方案A（HUMAN_CONFIRMED）：保守证据闭包，复用原受控维护恢复及可核安全证据，不新增独立防回退账本，不承诺任意静默回退自动识别；必要连续性、原不可复用身份、完整责任或真实出口不证继续客观禁写。另按005完整工作标准/008效率优化正式授权DOCS_ONLY完整编制、自检及正常快进同步。仅A RECONCILIATION.md追加AC-20及原证据接缝、T EXECUTION.md追加TR-36及原唯一真实出口接缝、P CAPITAL.md追加原公共截面灾后用途、P LIFECYCLE.md追加必要早序资格锁核用途、S LIFECYCLE.md追加原控制/旧执行路径必要证据接缝、本文件。保原104功能2063验收、75候选HTTP、12组70公开Java方法、J10-1～4及P01/P02完整原成果、全部R01～R10及继承责任；最多新增原S组1必要只读方法、候选4HTTP，不新增接口组/表/服务/SSE/独立安全账本/第八模块或真实出口；真实灾后原因、旧路径封闭、原不可复用/已应用及真实必要责任、A/T/P/S同库RR及新RC原全序、可靠外层提交及真实发布，禁写期间所有发撤0，解除不自动恢复/交易、重领Claim或重建Permit。A/B新实质取舍独立确认、超白名单先授权，远端异常先保护，不操作演示专项、不自动启动后批。；011 Human正式认可J10-5 AC-20/TR-36完整编制、自检PASS_WITH_NOTES、165项合成参考断言、实际GitHub同步及远端回读（df7216d82399c6b1f58748f6d0eae7fc7f888640）和J10-5-N01～03。正式认可J10-6定点只读前置PASS_WITH_NOTES、J10-6-PRE-N01～08、PF-51/TR-37/AC-21三候选功能、五SSE、ST-18最小兼容控制摘要接缝、三模块README组织及八文件白名单；按005完整标准/008效率优化授权DOCS_ONLY完整编制、必要定点核查、主动轻量化、静态自检、J10整体及P03临时稿联合静态收口、实际正常快进同步。保护原106功能2127验收/79HTTP/12组71Java方法、P01/P02、原R01～R10及全部继承责任；无新聚合服务、第二权威、消息平台、持久事件账本；A/B实质取舍或超白名单独立确认；完成停点，不启动Codex/正式迁移/P04/P05/代码/真实账户操作。 011 Human正式认可J10-6实际远端完整编制、联合静态自检PASS_WITH_NOTES、正常快进及独立只读回读（7f4335c098d8514e37683fc4334b3386bc82392a）、现有成果保护及61项独立补充参考断言；接受J10-6-N01～03、J10-N01～02、P03-N01～02，J10整体及P03临时稿联合编制正式收口。73项参考断言为实际远端原记录，不冒称重新执行。P03尚非正式设计HUMAN_PASS；前次认可先保会话，本次按授权补记。 Human正式认可P03正式迁移前定点只读核查PASS_WITH_NOTES、MIG-PRE-N01～08及五批候选迁移路线。按005完整工作标准及008效率优化授权P03-MIG-1共同数据语义及Account逐表详细设计、必要定点核查、主动轻量化、完整编制、静态自检及实际GitHub同步。仅新建docs/V4.0/_draft/DATABASE-P03.md并更新06-WORKFLOW.md两文件；候选稿不得成为第二权威。完整保护原109功能2194验收、84HTTP/SSE、12组71方法、P01/P02及全部原合同、决议、NOTE和技术待验，补记J10/P03临时稿Human认可。A/B实质取舍及超白名单事项独立确认，不预设表数量，不修改正式DATABASE或模块正文，不启动后批、正式迁移、Codex、P04/P05、代码或真实账户操作。完成后停止并提交Human认可。 012 Human正式认可P03-MIG-1共同数据语义及Account逐表详细候选设计、完整编制、自检PASS_WITH_NOTES、94项合成参考断言、实际GitHub同步回读（8fd80487ae444c0dc6e3f1fcf8fcf88083c99398）及MIG-1-N01～03；本次获准补记，不重复执行MIG-1原94项。 Human正式认可P03-MIG-2编制前定点只读核查PASS_WITH_NOTES、MIG-2-PRE-N01～08、八组数据责任、C类轻量化方向、实际跨owner接缝及两文件白名单。按005完整工作标准及008效率优化，正式授权MIG-2 Portfolio逐表详细设计、必要定点核查、主动轻量化、完整编制、静态自检及实际GitHub同步。仅在docs/V4.0/_draft/DATABASE-P03.md追加Portfolio完整数据候选设计及必要导航和共用引用对齐，更新docs/V4.0/06-WORKFLOW.md并补记MIG-1 Human认可。完整保护MIG-1原共同语义及Account全部成果、Portfolio原51功能770验收、P03原109功能2194验收84HTTP/SSE及12组71方法、P01/P02及所有原合同、决议、NOTE和技术待验。落实原经济根、精确应用分量、资金来源、两层占用、logicalBuy/share、NAV及风险、唯一活动资格、冻结摘要、公共交接和安全清理；不预设表数量，不建立第二经济或数据权威。A/B实质取舍及超白名单独立确认，不修改正式DATABASE或模块正文，不启动MIG-3～5、正式迁移、Codex、P04/P05、代码或真实账户操作。完成正常快进及实际远端回读后停止并提交Human认可。 012 Human正式认可P03-MIG-2 Portfolio逐表详细候选设计、完整编制、自检PASS_WITH_NOTES、126项合成参考断言、实际GitHub正常快进及完整远端回读（c8c7a2d6e5e376506bc48d8a64074c56319752a9）、MIG-2-N01～03及C类组织；本次获准补记，未重复执行原126项。 Human正式认可P03-MIG-3编制前定点只读核查PASS_WITH_NOTES、MIG-3-PRE-N01～08、九组数据责任、C类轻量化方向、实际A/T/P/S及Market数据接缝、全局核心ER方向、独立演示分支保护及两文件白名单。按005完整工作标准及008效率优化，正式授权MIG-3 Trading逐表详细设计、必要定点核查、主动轻量化、完整编制、A/T/P/S联合数据收口、全局核心ER、静态自检及实际GitHub同步。仅在docs/V4.0/_draft/DATABASE-P03.md追加Trading完整详细候选及联合数据收口，允许必要导航、共用引用及有证等价接缝澄清，完整保护MIG-1/2原成果；更新docs/V4.0/06-WORKFLOW.md并补记MIG-2 Human认可。完整保护Trading原37功能865验收、P03原109功能2194验收84HTTP/SSE及12组71方法、P01/P02及全部原合同、决议、NOTE和技术待验。落实原唯一请求/Claim/Permit/H、真实订单及Fill根、逐费项、原待交及回执、取消及接管、共同模拟、REAL编排、E05原遗留及安全保留、灾后保护及跨owner完整原子集合。不预设表数量，不新增第二权威或防回退平台，严格保护P04边界。A/B实质取舍及超白名单事项独立确认，不修改正式DATABASE或模块正文，不启动MIG-4/5、正式迁移、Codex、P04/P05、代码或真实账户操作。完成正常快进及完整实际远端回读后停止并提交Human认可。 012 Human正式认可P03-MIG-3 Trading完整逐表详细候选设计、A/T/P/S联合数据收口、全局核心ER、16.3无Fill原责任效果四字段及条件唯一性的C类等价澄清、静态自检PASS_WITH_NOTES、154项合成参考断言、实际GitHub正常快进及完整远端回读（9b9a12c786d13d102c4c97a9cd24e50110c7769c）、MIG-3-N01～03和本批轻量化组织。正式认可P03三个模块详细数据候选及联合数据设计收口。 Human正式认可P03-MIG-4编制前定点只读核查PASS_WITH_NOTES、MIG-4-PRE-N01～08、六组工作责任、实际J04/J05/J08～J10专项替换映射、C类轻量化、实际正式目标文件分析及两文件白名单。按005完整工作标准及008效率优化，正式授权MIG-4完整定向合入候选编制、必要定点核查、主动轻量化、完整替换及增补正文、原验收ID及实际语义前后映射、共同数据/接口/事务/导航对齐、静态自检及实际GitHub同步。仅新建docs/V4.0/_draft/P02-INTEGRATION-P03.md并更新docs/V4.0/06-WORKFLOW.md两文件，补记MIG-3 Human认可。候选必须有实际目标位置、固定原Blob、完整可合入正文及检查，不止待办清单，不成为第二权威。完整保护MIG-1～3、原P02 81功能539验收37HTTP/SSE及8组37方法、69场景52NOTE、P03 109功能2194验收84HTTP/SSE及12组71方法、P01/P02及全部原合同、决议、NOTE和技术待验。准确落实J04方案B及ST-41原十二项、PF-33～37与PF-32保护、J08-5混用、J09生命周期十方法、J10-5/6灾后及控制摘要/PAGE/POINT、共同OperationView及SSE、字段和原事务。A/B实质取舍及超白名单独立确认，不改正式正文、原三个Strategy专项及DATABASE-P03，不启动MIG-5、正式迁移、Codex、P04/P05、代码或真实账户操作。完成正常快进及完整实际远端回读后停止并提交Human认可。 |
-| 原P06-PASS授权及完成范围（历史） | DOCS_ONLY；Human正式认可020/021全部P06-FIX、独立定点复核及COVERAGE实际收口、P06/V4-PASS-PRE，正式确认整体设计HUMAN_PASS并仅授权11文件最小状态同步；完整记录、B01、历史限制、实际证据及保护见[唯一正式验收记录](#p06-v4-human-pass)。 |
-| 原P06-PASS停点（历史） | **P01～P06 HUMAN_PASS，P04/P05/P06 CLOSED，V4整体开发设计HUMAN_PASS；P06原首审REWORK_REQUIRED + INCOMPLETE历史不改，F01/F02/F03设计层闭合，18行现行必要设计覆盖COMPLETE，历史九行未复算、参数九行INPUT_UNDERSPECIFIED保持，最终组合独立审核PASS_WITH_NOTES。全部工程NOT_EXECUTED；本次仅验收状态登记，实际同步及回读以Git证据为准。** |
-| 原P06-PASS下一步（历史） | **实际11文件正常快进及完整远端回读后停止，提交Human认可最终状态同步成果。未来功能增量、实施方案、代码、工程、实验、账户、交易及main集成分别另获明确授权；不自动启动，不关闭D。** |
-| 当前迁移状态 | 历史：V4-MAIN-MIGRATION-PRE 已获Human正式认可 PASS_WITH_NOTES（N01～08）；V4-MAIN-MIGRATION-BUILD 已授权并实际交付且获认可，固定源 `fe3d571955e99f49e40866791649253514a9fa5b`、Tree `48662dec6df63708d995ff875db90e3fb650c2d6`、原目标main `65506f5076deb305ad99a45ed2850a44007681ea`、Tree `74e5d4d4de4c096f3b4c59fb87ce907dee68221e`。原文件交付阻断N01经实际固定源ZIP、49份正文Blob与V4子Tree复算解除；原BUILD仅候选未审停点为历史，BUILD Tree `e1f60cf063df544a5c7885dddccd0d8f59eb8c61`，39修改/10保护；原CHECK REWORK_REQUIRED（F01/F02 P1/C、F03 P2/C）历史保持，证据ZIP SHA256 `9f445931add95d2a70f855550f4b9fcfdca1ae6a0e4f32be836ede87ca866948`。BUILD-FIX实际完成且获认可，Tree `962c612dd74865bd22212392266001efb09381b4`，23修改/26保护，F01/F03定点修订及F02原67处中66处C修订、第56处真实D原文保护，原FIX证据ZIP SHA256 `87b2472c6befba842cac728d1a89b751bd820c241e8f480342fe659fb90c5967`；三处补充修订获认可，3修改/46保护，SUPPLEMENT证据ZIP SHA256 `661ab9b7dde0c3dac345c8b687d60f6b87054a47892ae4e546b7c462cfa3ac39`。ChatGPT正式CHECK-RECHECK PASS_WITH_NOTES（RECHECK-N01～03），证据ZIP SHA256 `a0242355c932ab7af777ad1aa1ec04c19d5c82e5242da7833cb75882695d73d3`；Codex R1～R8实际独立定向只读审核PASS_WITH_NOTES（251成员，SHA256 `7f78728118104944ca926d93779ff69a24318aa13714e3faf768c472098788f9`），ChatGPT实际交叉复核PASS_WITH_NOTES（9份证据，SHA256 `e8e7d876fce7b42e9915b6ef2d7e2e50aafc39b9411ca57dd99f524b887d8906`），均获Human正式认可。现行：Human正式确认V4-MAIN-MIGRATION-PASS迁移设计文档HUMAN_PASS；原迁移CHECK-F01/F02/F03及FIX-N03-1～3设计层CLOSED，第56处D仍待真实工程验证；RECHECK-N01～03及CODEX-N01按原分类作为非阻断或原继承开放责任保留，CODEX-N01（Trading LIFECYCLE L153）以后另获准等价文案维护，本次不修。固定已审核迁移基线docs Tree `a40b1e3111accb573445dc519a1055bb9891fb50`，49份正式正文，候选ZIP SHA256 `f8f5bd8c14bea14c858c65376fafa3abb0c743525090b9d94c32aa9f7bb9abc6`；不替代原V4固定设计验收 `60de0da49a4fbf91d801bf264144bd84e510ea60`、原V3批准继承 `d6932fe28e0678db858b5ad14aea20b545ca5d7e`。原阶段NOTE、决议、历史（含原P06首审REWORK_REQUIRED + INCOMPLETE）、235功能、3063唯一验收/3104实际原行/27映射/原32及ST-41-T07、158HTTP/SSE、24组143Java方法、89表、69场景、52NOTE、77非编号待验、全部P0/D及安全合同保持，全部工程NOT_EXECUTED。 |
-| 当前停点及下一步 | Human已另行授权PASS最小验收状态登记，仅在固定已审核候选的新副本修改00-README.md L169～170和本文件L207～208两文件四行，47份原Blob/mode及两目标文件其余全部正文、49路径及mode保持，原审核基线及证据不覆盖；状态登记候选的实际Tree/ZIP及差异回读证据另行固定、提交Human认可，不替代原迁移技术审核基线或冒称新增Codex独立审核。PASS登记不授权任何GitHub写入；main SYNC须Human另获明确授权，实际确认冻结源和main预期父HEAD未变，仅整体替换旧docs为批准的独立49份正式文档、保原main README/.gitignore Blob/mode，不引入旧版、V4.0外层、根AGENTS或证据包；只正常快进，实际完整远端回读及Tree核算后main docs/为独立正式入口。实际同步事实以获准执行后的Git对象及证据为准，不预造未来commit/Tree或回读，不提前宣称已写入。同步后停止待Human验收，原V4整体设计HUMAN_PASS及全部工程NOT_EXECUTED保持；功能增量、实施方案、代码、工程、实验、真实账户或交易分别另获明确授权，不自动启动、不关闭D。 |
+
+</details>
+
+原P06验收状态登记及迁移过程的完整授权、原候选Tree、CHECK/FIX/SUPPLEMENT/RECHECK/Codex证据散列、原47文件保护与SYNC前停点见[固定原记录](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/06-WORKFLOW.md#L204-L208)；其旧执行授权不再有效，原证据不替换。原CHECK-F01/F02/F03及FIX-N03-1～3设计层CLOSED，第56处D及原RECHECK-N01～03继续按原分类保留。
+
+## 已收口历史及保留责任索引
+
+继续执行005完整工作标准及008效率优化：以实际正式正文、实际证据和原有效决议为依据，实质自检及获准交叉复核；复用已认可成果，不机械重复审核，不以统计或报告复述代替实质工作。A/B独立确认、C范围内主动完成、D保真实待验。
+
+以下原历史过程含有原决议、NOTE、证据及待验责任，保留其原文并按章节折叠；不把历史候选、旧授权、旧停点当作现行要求。现行开发主定义仍以实际owner、SYSTEM、唯一DATABASE和DEVELOPMENT为准。原完整编制记录见[固定Git正文](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/06-WORKFLOW.md)；未证明由正式主定义完整承接的责任不删、不关闭。
 
 <a id="p06-review-fix"></a>
 
 ### P06 独立首审、实际回收与定点修订（DOCS_ONLY）
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 - 019 Human正式认可P05-PASS实际正常快进及九文件完整远端回读；固定状态登记提交0cf6c424（历史出处：`ddqqbb/qsp@0cf6c42481de45d4bd0280e78f50e63b30dcf08b`）、Tree e8c044f949e030df0cb0df90089d45ec6bfdfc97。P05设计验收仍为原e9e3360a88349803f74818b1285d35092c63e521，不替代。020实际只读衔接PASS_WITH_NOTES及020-N01/02获Human认可：README现行停点/后续与本文件P02历史路线状态陈旧，随本批最小同步纠正。P06-PRE范围、固定审核输入/任务及NOTE获Human认可，另获独立审核明确授权；原51份现行全文、14份固定V3、3份核心历史对象、34份候选材料的实际输入102条保持，不将候选追溯当第二权威。
 - Codex独立首审固定父HEAD 0cf6c42481de45d4bd0280e78f50e63b30dcf08b、Tree e8c044f949e030df0cb0df90089d45ec6bfdfc97，报告**REWORK_REQUIRED + INCOMPLETE**，Human认可报告及证据包；ZIP SHA256 `6dafb84ce16fe633c6470ad3066d39e4bfe8f84d2c3446b2e145000fdf5d54da`（Human实际附件，非仓库文件）。实际ChatGPT回收及定点交叉复核PASS_WITH_NOTES、441条SHA256保护、118份基础对象Blob重算、102固定输入一致均获认可。原2459参考case是有限参考结果，不是独立不相交要求或工程通过；未取得P01～P05外部独立审核历史附件，不声称重读。
@@ -218,6 +211,8 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 - **定点实际设计：** [S管理历史](modules/strategy/CONTROL.md#share-management-evidence)提供真实覆盖及原时刻适用、T实际接纳历史/完整成员、[P创建回执](modules/portfolio/ECONOMICS.md#share-allocation-work)及最终锁核；[TR-04持久接续](modules/trading/FACTS.md#share-handoff)保持原T-ECON先可靠创建实际份额，再合法[S自动初绑](modules/strategy/APPLICATION.md#initial-share-binding)及原必要阶段；经济ACK与初绑完成独立，真实新RC/原键/未知/旧路径封闭，REAL/BT/SH实际原全序与gate、检查点、结束及删除保持，不反向调用或由GET补建。原三组增3窄Java方法（24组143，原140全保）；[唯一DATABASE](03-DATABASE.md#p06-share-handoff-data)三表四逻辑字段，89表保持。F03原ID分别零成交零费核清1000、成200余责费核清800、未证及迟到/异常；F02仅去掉陈旧Blob括注。原235功能、3063唯一验收及27映射、158HTTP/SSE、89表、69场景、V/X、52NOTE、77非编号待验、全部原精确夹具/决议/P0/D及固定验收基线保持。[补充定点验收](04-DEVELOPMENT.md#p06-fix-verification)不新增功能级ID。
 - **原INCOMPLETE单列：** 原始样本缺失9行P01～P08、IRR-001，不能复算全部原body/CSV/WS及桶/哈希断言；另9行INPUT_UNDERSPECIFIED为V-08、RD-08、IRR-002/003/005、V-09、JOINT-SUPPLEMENT-02、RD-12、L16-04，保原可算值及符号/状态关系、不虚构唯一数值。本批不联网获取替代样本、不重跑原2459case、不关闭18行或D，不自动启动实验/Codex/工程/真实账户。
 - **P06-FIX-N01～03：** N01 原实际历史覆盖、PG唯一性/索引、锁序、原提交及跨提交崩溃恢复/真实终结均待工程，现行仅设计。N02 三项修订、受影响原合同、静态及实际同步证据待Human认可后另授权独立定点复核；不得据本批自检改写首审。N03 原INCOMPLETE及全部技术待验单独开放，固定V3及P01～P05原历史保持，V4尚未整体验收。实际Git对象、检查及完整回读见本批交付；同步后停止，不提前登记P06/V4 HUMAN_PASS。
+
+</details>
 
 <a id="p06-v4-human-pass"></a>
 
@@ -256,6 +251,10 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 ### P05-CLOSE 原临时决议正式移除及收口状态同步（当时停点，后续已获Human认可）
 
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
+
 **Human正式认可及本次授权。** Human正式认可P05-3完整实际联合合入、PASS_WITH_NOTES、P05-3-N01～03、147处基础操作、46路径实际变更、174份非目标Blob/mode保护、44份文件完整远端回读PASS及PENDING条件保留，固定交付9c5333f0dbb8901e0abbb11a54b644eb3ac1c892（历史出处：`ddqqbb/qsp@9c5333f0dbb8901e0abbb11a54b644eb3ac1c892`），Tree 01a3e1d733dee70e3b644f88b64dc20325ae64bc。Human认可019实际只读衔接及P05-CLOSE-PRE最终移除资格定点只读核准PASS_WITH_NOTES、N01～03、11项移除资格、52项原NOTE原要求列承接、15处现行相对引用及八路径最小白名单。按005/008授权仅根README/AGENTS、00-README、01-INDEX、02-SYSTEM、04-DEVELOPMENT、本文件七份定向引用和状态同步，及在全部原条件成立后移除05-PENDING.md；未证保留、实质A/B和超范围另确认。本批不提前登记P05 HUMAN_PASS、不启动P06、Codex、实验室或工程。
 
 **移除资格及固定历史。** 原PENDING完整历史（历史出处：`ddqqbb/qsp@9c5333f0dbb8901e0abbb11a54b644eb3ac1c892:docs/V4.0/05-PENDING.md`）（原Blob8932eb5ff9e1bcba240a6744bc52cbe908ae799a，mode 100644）及原移除条件 L47～48（历史出处：`ddqqbb/qsp@9c5333f0dbb8901e0abbb11a54b644eb3ac1c892:docs/V4.0/05-PENDING.md#L47-L48`）保原确认与追溯。P05-1的108原分段及P05-2完整联合验收、P05-3正式合入和原认可证据继承；P05-CLOSE-PRE定点核实际正式owner、共同设计、唯一DATABASE、联合验收和原技术待验，52项原编号及原要求列52/52对应，未发现需重新落实的具体语义缺口或新A/B。R01～R10及P04-A01共11项按累计证据具备移除资格，本次Human已正式认可该资格及实际合入成果并授权移除；临时正文和现行入口整体清除，不删有效业务责任，不另建永久决议档案，不将历史链接变成开发时补正文的权威。当前正式实现以实际owner、SYSTEM、唯一DATABASE为主，INDEX仅导航，[DEVELOPMENT联合验收](04-DEVELOPMENT.md#p05-joint-verification)及[原待验](04-DEVELOPMENT.md#decision-verification)保验收与验证责任。原HUMAN_CONFIRMED、历次PARTIALLY_INTEGRATED、原P01～P04固定验收历史及P04-A01方案A保持；以后有实际待落实事项才按原维护规则按需建立05-PENDING.md，编号不复用，下一新增V4-R决议从R11起，不把P04-A01计为R编号。
@@ -270,10 +269,15 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 ---
 
+</details>
 
 <a id="p05-3"></a>
 
 ### P05-3 正式联合合入（当时停点，后续已获Human认可）
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 - Human正式认可P05-2完整联合验收及原待验候选、20V/31X、69场景、52NOTE、全部原精确夹具和B/N/SEC/H-A、3063验收保护、N01～03、218非目标Blob/mode及实际正常快进和两文件回读PASS（固定463538999a3d4baca578c6ae093998255cc6c7ec）。Human认可P05-3-PRE PASS_WITH_NOTES及P05-3-PRE-N01～08、145条原文定位、147处基础操作、必要C类纠正和47路径白名单；仅授权本批正式合入、自检、条件移除与正常快进，P06/工程另授权。
 - 实际固定父HEAD 463538999a3d4baca578c6ae093998255cc6c7ec，Tree 1c08a48bcd98676d1423218a5f21f453c70a43d2；V3固定批准d6932fe28e0678db858b5ad14aea20b545ca5d7e。固定P01～P04正式设计验收基线保持，P04 CLOSED；P05-1候选固定交付（历史出处：`ddqqbb/qsp@487d5ba182b45d0c74e0be566623f150bfa1aaba:docs/V4.0/_draft/P05-INTEGRATION.md`）（原Blob5d361196e0a2059f6a03425a5fae109a6bf5ab18）、P05-2候选固定交付（历史出处：`ddqqbb/qsp@463538999a3d4baca578c6ae093998255cc6c7ec:docs/V4.0/_draft/DEVELOPMENT-P05.md`）（原Blob829956c964518b9fada7737a5be610e69d413924）。前者108决议分段/38继承/15联合/145修订/332引用、后者完整验收候选与原自检、NOTE、Human认可作为历史证据保持。
@@ -287,10 +291,15 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 ---
 
+</details>
 
 <a id="p05-2"></a>
 
 ### P05-2 联合验收及全部原待验收口候选
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 - Human正式认可P05-1（固定交付487d5ba182b45d0c74e0be566623f150bfa1aaba）108决议分段、38段V3继承、15组联合、145条候选、332次链接核查、自检PASS_WITH_NOTES及N01～03、217原非目标保护、实际同步和回读PASS；完整继承005/008、固定P01～P04正式验收基线及原P0/D。授权P05-2仅两文件；未授权P05-3/P06或工程。
 - 交付_draft/DEVELOPMENT-P05.md（历史出处：`ddqqbb/qsp@463538999a3d4baca578c6ae093998255cc6c7ec:docs/V4.0/_draft/DEVELOPMENT-P05.md`），候选Blob `829956c964518b9fada7737a5be610e69d413924`，固定父HEAD `487d5ba182b45d0c74e0be566623f150bfa1aaba`、V3批准基线d6932fe28e0678db858b5ad14aea20b545ca5d7e。现行20V/31X、69详细场景（27+42）、15组V10、5组联合补充、15 RD、16 IRR/PLAN、8 P202、16 SEC、12 B/N/SEC/H-A组及52 NOTE（12+40）、R01～R09非编号与R10额外责任；原后续技术NOTE沿原owner和WORKFLOW保完整正文。原失效预期按R03/R09/J04/R10/P04-A01等已确认规则替代；新增A/B实质取舍未发现。
@@ -300,9 +309,15 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 ---
 
+</details>
+
 <a id="p05-1"></a>
 
 ### P05-1 联合主定义及决议覆盖候选（待Human认可）
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 - Human正式认可P05-PRE PASS_WITH_NOTES、P05-PRE-N01～09、主动轻量化方向及三批完整路线；明确授权仅新建联合主定义候选及更新WORKFLOW，实际同步回读后停止。固定父HEAD `6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9`、Tree `d070f4bdc8bb5b0a80db63a3a18d5ba59e10646f`，V3固定批准基线d6932fe28e0678db858b5ad14aea20b545ca5d7e。P04设计验收基线10487350128f7b4484bddd114131439d6a21393b保持，状态同步提交不替代该基线。
 - P05-1完整候选（历史出处：`ddqqbb/qsp@487d5ba182b45d0c74e0be566623f150bfa1aaba:docs/V4.0/_draft/P05-INTEGRATION.md`）：Blob `5d361196e0a2059f6a03425a5fae109a6bf5ab18`，458325 UTF-8字节。R01～R10及P04-A01逐项108行（106子标题加R02、P04-A01）、38段V3原章节继承、15组跨owner联合责任及真实资源全序/原事务/失败恢复/页面安全。235真实功能位置及52个文件的原路径、原Blob、行号、实际责任映射；52 NOTE原记录保留。145条可核原文/hash/位置的C类后续修订候选，涉及44条路径，332次新增/改写链接核查无未解析目标。涉及PENDING移除、INDEX/根入口与已完成职责导航纠正的候选仅供后续获准合入，不是第二正式权威。
@@ -310,6 +325,7 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 - **P05-1-N01**：本批完成真实owner联合主定义及来源章节候选，原详细场景、精确断言、V/X及全部NOTE与最新决议逐项闭合由P05-2完成；不冒称完整验收闭合。**N02**：所有R01～R10/P04-A01仍KEEP_PENDING；正式修订、历史链接迁移和PENDING移除仅在P05-2完成、P05-3实际新Blob复核及Human明确授权后实施。**N03**：全部原P0、B/N/SEC/H-A、技术待验及真实启用门槛保持，工程NOT_EXECUTED。
 - **P05-1静态结论 PASS_WITH_NOTES**；实际快进及两目标完整回读与全部原非目标文件Blob/mode保护以本次Git证据为准。P05-2拟仅新增`_draft/DEVELOPMENT-P05.md`并更新本文件，完整验收覆盖候选、自检、正常快进和回读须另获授权；不启动P05-3/P06/Codex/实验室/代码/真实账户，不提前关闭任何D类待验。
 
+</details>
 
 <a id="p04-human-pass"></a>
 
@@ -327,6 +343,10 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 ### P04 独立审核回收与两项最小修订（017 DOCS_ONLY）
 
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
+
 **Human认可及固定输入。** Human正式认可P04-4B完整成果及N01～03、原47路径白名单、180文件保护、实际正常快进及38文件完整回读PASS；固定P04独立审核目标e7b6635b297b12b480b44fec53c5563006c802ba（历史出处：`ddqqbb/qsp@e7b6635b297b12b480b44fec53c5563006c802ba`），父f8efb95302c7bb91cf45180e62358dae30265e48，Tree bd048daff37736125e4e18c1dcc4139cc92f330b。Human认可完整审核任务准备并授权Codex只读执行，随后正式认可独立审核报告、证据包及ChatGPT定点交叉复核PASS_WITH_NOTES。P04独立审核基线不是P04正式Human设计验收基线；P03原设计验收基线1a2cf311451255a9389472aedd1f15f31aded33e及状态同步c561b74d6cc3cdb7206c33a7fe00aeaafb216307分别保持。
 
 **Codex独立审核历史结论：PASS_WITH_NOTES（2026-12-09）。** 原报告称完整阅读50份V4及根AGENTS共29871行、9份候选全部语义核对；45功能、330新增验收、37HTTP、32新增Java方法、12新表及22既有表增补字段、18组实际原子集合、17类删除竞态完整覆盖，无必需覆盖缺口。原2733验收完整原定义行零删改，5678处内部链接检查无缺失；P04-A01核心安全合同闭合。新增P0/P1=0、REV-01 P2/C及REV-02 P3/C，不阻断正式设计验收；原B-01～04 P0及其他实际启用门槛、全部D类仍开放。实际独立报告和证据包由Human提供；本记录不伪造外部报告Git链接，不把独立结论改成PASS或工程通过。
@@ -342,9 +362,15 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 **停止。** 完成本批实际正常快进及远端完整回读后等待Human认可，后续独立定点复核另获授权。不提前P04 HUMAN_PASS，不自动启动Codex、P05/P06、代码、实验室或真实账户。
 
+</details>
+
 <a id="p04-4b-merge"></a>
 
 ### P04-4B 正式联合合入
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **Human确认及授权：** Human正式认可P04-4A实际提交 f8efb953（历史出处：`ddqqbb/qsp@f8efb95302c7bb91cf45180e62358dae30265e48`）、联合静态自检PASS_WITH_NOTES、55项有限参考断言、P04-4A-N01～03及C类组织，授权本批DOCS_ONLY。固定父Tree `c3a21d9a0a9e425d8ced0ae44bd13027b1dd04d6`，严格47路径：七份共同文档、M四份、P八份、S五份、T五份、BT五份和SH四份；仅在完整吸纳后移除九份原候选。原候选固定历史见4A基线目录（历史出处：`ddqqbb/qsp@f8efb95302c7bb91cf45180e62358dae30265e48:docs/V4.0/_draft`）及以下历次实际记录。
 
@@ -365,9 +391,15 @@ RW01 44 个 HTTP 入口（含两 SSE）对应候选 37 个（Market 9、Strategy
 
 **P04-4B-N01～03：** N01 正式合入静态核查不能替代独立Codex语义审核及Human正式验收；N02 实际DDL/SQL/PG锁序、原事务、恢复及删除有界执行、全量数据与性能、真实证据待工程验证；N03 原接口/验收的文档保持不等于Java实现、真实交易、时间源、实际文件及前端验证通过，继承P04全部NOTE及技术待验。无新增实质A/B选择。完成本批实际正常快进、完整远端回读后停止，不启动后批。
 
+</details>
+
 <a id="p04-4a-data-delete"></a>
 
 ### P04-4A 整体模拟历史删除与联合详细数据完整候选（016 DOCS_ONLY）
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **015最终Human认可补记。** Human正式认可P04-3固定交付 c9dc380e6dc5cf4359643ccda540b1bb37922f91（历史出处：`ddqqbb/qsp@c9dc380e6dc5cf4359643ccda540b1bb37922f91`） SH-01～16十六功能87验收12HTTP、24跨owner增补及10候选Java方法，完整正文、实际M/P/S/T合入候选、REAL及BT适用能力复用、15项有限参考断言、P04-3-N01～03、静态自检PASS_WITH_NOTES及真实正常快进/完整回读PASS。P04-1/2此前认可保持，不重新执行原实验或夹具。P04-3认可及P04-A01在015已明确确认，016仅在本次获准合法提交补记，不另制造状态提交。
 
@@ -397,9 +429,15 @@ C类实际组织：复用原BT单槽短登记资源串行真实比较成员/删�
 
 **停点。** 4A候选编制及静态自检完成，正常快进及完整实际回读后停止等待Human认可。4B预审路径仍为7共同文档、M4/P8/S5/T5既有模块、两新模块7原功能正文+2 README、9候选移除，共47路径（29修改/9新增/9移除）；本次新增实际目标不扩大预审白名单，4B须另获明确授权并在实际迁移前核准最终路径及原Blob。不得自动启动4B/正式迁移、Codex、P05/P06、工程、实验室或真实账户；P04整体未HUMAN_PASS，V4未整体验收，全部工程NOT_EXECUTED。P03固定设计验收基线1a2cf311451255a9389472aedd1f15f31aded33e与状态登记c561b74d6cc3cdb7206c33a7fe00aeaafb216307分别保持。
 
+</details>
+
 <a id="p04-3-shadow"></a>
 
 ### P04-3 Shadow模拟周期完整候选（015 DOCS_ONLY）
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **P04-2 Human认可补记。** Human正式认可6d725b482b9c2976f965de9910a48bde0bca3f32（历史出处：`ddqqbb/qsp@6d725b482b9c2976f965de9910a48bde0bca3f32`） BT-10～25十六功能86验收14HTTP、19项跨owner增补及12候选Java方法，认可C类组织、实际M/P/S/T合入候选、LAB-08/09适用方向、静态自检PASS_WITH_NOTES及13项有限参考断言、P04-2-N01～03和真实正常快进/完整回读PASS，接受LAB-11/12独立变化保护。累计Backtest25功能143本owner验收21HTTP及19增补保持。四份Backtest正文原Blob不改，不再重复审核；P01/P02/P03原HUMAN_PASS、190功能2733验收及固定P03正式验收基线1a2cf311451255a9389472aedd1f15f31aded33e保持。
 
@@ -429,15 +467,17 @@ C类实际组织：复用原BT单槽短登记资源串行真实比较成员/删�
 
 ### P04-2原编制停点（历史，非当前授权）
 
-| 项目 | 当时状态 |
-| --- | --- |
-| 本次授权及完成范围 | DOCS_ONLY；Human正式认可P04-1完整候选、自检PASS_WITH_NOTES及实际同步回读，认可P04-2前置PASS_WITH_NOTES、P04-2-PRE-N01～07、四文件白名单及C类轻量方向；仅新建_draft/backtest/TASK.md（历史出处：`ddqqbb/qsp@f8efb95302c7bb91cf45180e62358dae30265e48:docs/V4.0/_draft/backtest/TASK.md#functions`）、EXECUTION.md（历史出处：`ddqqbb/qsp@f8efb95302c7bb91cf45180e62358dae30265e48:docs/V4.0/_draft/backtest/EXECUTION.md#functions`）、RESULT.md（历史出处：`ddqqbb/qsp@f8efb95302c7bb91cf45180e62358dae30265e48:docs/V4.0/_draft/backtest/RESULT.md#functions`）及本文件。原DATASET、正式P01/P02/P03全部成果及技术待验保持。 |
-| 当前停点 | **P04-2 Backtest任务/执行/结果完整候选已编制、静态自检PASS_WITH_NOTES；实际候选Tree、正常快进及回读以Git对象为准。P04-1已Human认可，P04-2待Human认可，P04整体尚未HUMAN_PASS；原P01/P02/P03 HUMAN_PASS保持，全部工程NOT_EXECUTED，V4未整体验收。** |
-| 下一步 | **完成本次正常快进及完整远端回读后停止，等待Human认可P04-2及下一明确授权。P04-3 Shadow、P04-4详细数据/正式收口、P05/P06及Codex/代码/实验室/真实账户均未授权。P04-A01整体模拟历史删除未确认，原留存保持。LAB-08/09本批适用候选已落实，剩余Shadow及全程序联合责任保持；LAB-11实施参考及LAB-12独立登记不自动吸纳。原全部技术待验开放。** |
+原P04-2授权、候选与旧停点已收口，见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/06-WORKFLOW.md#L432-L436)。P04-A01最终确认及LAB-08/09定向承接见后续正式记录；LAB-11仅实施参考、LAB-12独立登记不自动吸纳，原全部技术待验保持。
+
+</details>
 
 <a id="p04-2-backtest"></a>
 
 ### P04-2 Backtest任务、执行及结果（015 DOCS_ONLY）
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **P04-1 Human认可补记。** Human正式认可ef6430c251b03d221919f0391cc4e847d384ac2c（历史出处：`ddqqbb/qsp@ef6430c251b03d221919f0391cc4e847d384ac2c`） BT-01～09九功能57验收7HTTP完整候选、C类轻量化、静态自检PASS_WITH_NOTES、P04-1-N01～02、正常快进及完整远端回读PASS，接受LAB-11原独立登记变化保护。原DATASET Blob b44c22b7ccff219f0b3b9df0c24c4b8f520141fe完整保留；不重新审核原57项，不扩大为P04设计验收。P01/P02/P03原HUMAN_PASS及190功能2733验收、原固定P03验收基线1a2cf311451255a9389472aedd1f15f31aded33e保持。
 
@@ -467,15 +507,17 @@ C类实际组织：复用原BT单槽短登记资源串行真实比较成员/删�
 
 ### P04-1原编制停点（历史，非当前授权）
 
-| 项目 | 当时状态 |
-| --- | --- |
-| 本次授权及完成范围 | DOCS_ONLY；015 Human正式认可P04前置PASS_WITH_NOTES、P04-PRE-N01～07、LAB-08/09定向吸纳及轻量化方向、四批候选路线，授权仅P04-1完整编制、自检及正常快进/回读。仅新建_draft/backtest/DATASET.md（历史出处：`ddqqbb/qsp@f8efb95302c7bb91cf45180e62358dae30265e48:docs/V4.0/_draft/backtest/DATASET.md#functions`）及本文件；原P03固定验收基线及190功能2733验收、全部原正文、决议、安全、实验及待验保持。 |
-| 当前停点 | **P04-1 Backtest独立数据集完整候选已编制，静态自检PASS_WITH_NOTES，实际候选Tree/同步及回读以Git对象为准；P04尚未HUMAN_PASS。P01/P02/P03原HUMAN_PASS保持，V4未整体验收，全部工程NOT_EXECUTED。** |
-| 下一步 | **完成本次正常快进及远端回读后停止，等待Human认可P04-1及后续明确授权。P04-2任务/历史槽、P04-3 Shadow、P04-4联合数据与正式迁移均未授权；P04-A01整体模拟历史删除另议，原留存保持；LAB-08/09适用方向分批落实，未全量吸纳。P05/P06、Codex、工程/真实账户及实验室另授权。原全部技术待验开放。** |
+原P04-1授权及候选停点已收口，见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/06-WORKFLOW.md#L470-L474)。P04-A01、LAB-08/09按后续正式承接，原全部技术待验保持。
+
+</details>
 
 <a id="p04-1-dataset"></a>
 
 ### P04-1 独立历史数据集（015 DOCS_ONLY）
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **014最终确认补记。** Human已明确正式认可P03 HUMAN_PASS状态同步完整成果、36文件最小状态调整、190功能2733验收及全部原业务正文保护、联合静态自检PASS和实际GitHub正常快进及完整远端回读PASS（c561b74d6cc3cdb7206c33a7fe00aeaafb216307（历史出处：`ddqqbb/qsp@c561b74d6cc3cdb7206c33a7fe00aeaafb216307`），Tree ec0e031220aed0348688b63ab5389ae389e5b98b）。P03固定正式设计验收基线仍为1a2cf311451255a9389472aedd1f15f31aded33e；P03正式收口，历史REWORK_REQUIRED、修订、实验、决议及全部原技术待验保持。此前会话认可本次获准补记，不重新验收或重做36文件检查。
 
@@ -496,11 +538,7 @@ C类实际组织：复用原BT单槽短登记资源串行真实比较成员/删�
 
 ### 014原状态登记停点（历史，非当前授权）
 
-| 项目 | 当时状态 |
-| --- | --- |
-| 本次授权及完成范围 | DOCS_ONLY；Human已正式认可MIG-5、REV-01/02六文件收口、六实验吸纳、INC-01/INC-N01两文件收口及相应自检/实际同步；历次固定审核与认可见[p03-review-fix](#p03-review-fix)、[p03-lab-absorption](#p03-lab-absorption)、[p03-lab-inc-fix](#p03-lab-inc-fix)。Human已认可最终定点独立复核PASS、ChatGPT实际交叉复核PASS及报告证据，正式确认P03设计阶段HUMAN_PASS，固定验收基线1a2cf311451255a9389472aedd1f15f31aded33e。按005/008认可验收状态同步前定点核查PASS_WITH_NOTES及36文件白名单，授权仅状态题注/共同文档状态段落、唯一[p03-human-pass](#p03-human-pass)记录、自检及实际正常快进回读。原全部业务正文、190功能2733验收、决议、安全合同、实验及技术待验保持；不含后阶段、Codex、代码、真实账户或实验室修改。 |
-| 当前停点 | **P03设计阶段HUMAN_PASS，Human正式验收决定已成立，固定验收基线1a2cf311451255a9389472aedd1f15f31aded33e。本次只进行正式验收状态登记，实际登记提交及完整远端回读以Git对象为准；登记不移动原设计验收基线。V4尚未整体验收，P04/P05/P06均未启动，全部工程NOT_EXECUTED。** |
-| 下一步 | **实际状态登记正常快进及完整远端回读完成后停止，等待Human认可本次同步成果及下一独立授权。P04 Backtest/Shadow完整设计、LAB-08/09承接及原模拟历史整体删除待议仍留相应授权；P05/P06联合及最终整体验收、Codex、代码和真实账户另授权，不自动启动。B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、J06-5-N02、E05-N04及全部原技术待验开放。不修改实验室或其它分支。** |
+原P03状态登记授权及旧停点已收口，见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/06-WORKFLOW.md#L499-L503)；固定设计验收基线不替换。B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、J06-5-N02、E05-N04及全部原技术待验保持。
 
 ### P03 联合编制路线与 J01 成果
 
@@ -642,9 +680,15 @@ J03-5实际完成PF-32（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f
 
 J03整体联合静态自检PASS_WITH_NOTES：PF-20～32完整覆盖实际费用/分配/双成本、逐Fill实际结算/现金分类/更正闭包、预计完整P/尾量/收费情景/精确阈值、最低合法价与固定S、已确认原订单整体保护；J01唯一事实/原经济应用与J02资金/份额/NAV保持，P02现有经济调用及R05/R09边界不改。J03-5-N01实际原订单范围、真实已成交/准确未成交、尾量及独立数量保护、完整更正和可比收费上界/归因及H01例外待B-01/B-03/N2/N3及实际验证；J03-5-N02原保护证据/当前性及独立安全撤核与真实取消原键、客观禁写、撤中成交、未知及释放由J05/J06/J07/J08及工程承接，不建第二取消机制；J03-5-N03精确最小性/资源、H兼容、实际公开输入及安全留存/清理由J04/J05/J09/J10/P04与工程落实。A-01产品取舍已确认但R09 NOTE-02及全部原技术待验不关闭，target=0原规则核对仍开放；保R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景/539验收、V/X/B/N/SEC、F05/E05、UX/PERF/SEAM、J01/J02/J03原待验。J03未正式迁移/独立审核；Human已正式认可J03-5及整体联合收口PASS_WITH_NOTES、实际远端同步（ca52465f1c24255974e6407f2d6e2d9837705e65），接受J03-5-N01～03，全部原待验保留。此认可发生在J03-5提交后，由本次获准J04同步补齐，不重复J03编制或验收。
 
+</details>
+
 <a id="j04-tracking"></a>
 
 ### J04 H 进一步轻量化专项
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **J04 A-01 HUMAN_CONFIRMED（方案B）**：保持日常H激活、推进、冻结、恢复及兼容TRAILING参数切换；仅在真实经济基准实质变化或可靠更正确切影响原追踪依据且相关原责任可靠核清后，结束旧阶段，有实际余量的TRAILING按新可信basis建立未激活、无H的新trackingEpoch，由随后合法正式观察达到有效A才激活。完全退出结束阶段。取消共同正仿射、a/b及历史峰值转换证明，不从当前P、预览或历史峰值播种。普通行情、BNB正常波动、重启、暂停、解锁、零成交撤单、普通修订变化或无实变不重置；仅缺证、状态损坏/影响或责任未知保旧证据及限制。未结卖单继续冻结，不逐Fill建阶段；兼容TRAILING参数改绑保原激活/H，原FIXED↔TRAILING合法阶段切换保持。新阶段不解人工锁、卖占用、控制、恢复或其他独立限制，不改变share/logicalBuy、原B、买入快照、实际成本/容量或恢复归并资格。不改变PF-32原订单整体保护、R05固定S/H01/H02、NAV/H_nav。不新增手工重置按钮、独立表、线程、任务队列、公开接口或恢复平台。Human接受实变后可能错过原H退出机会。准确临时合同与正式落点见H-TRACKING（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/strategy/H-TRACKING.md#j04-a01`），不新增R11；本次未修改PENDING及已验收正文，临时确认仅在明确授权变化范围供后续编制承接。
 
@@ -652,9 +696,15 @@ Human正式认可J04前置PASS_WITH_NOTES及J04-PRE-N01（真实实变/无实变
 
 本次实际完成唯一临时合同与数据/事务（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/strategy/H-TRACKING.md#reliable-stage`）、ST-41十二项逐项及关联验收映射（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/strategy/H-TRACKING.md#verification`）、后续正式落点（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/strategy/H-TRACKING.md#migration`）。保既有state/原事务/关键事件/原回执及跨owner唯一权威，未激活epoch亦有可证阶段basis，实际迁移评估移除专用conversion_basis（必要历史先保）。无独立新接口、表、功能或验收计数；原正式539项及P03 431项原行和六份P03既有稿保持。静态自检PASS_WITH_NOTES：ST-41十二项完整映射，50个显式原验收ID实际核存在，关联范围/原V/X、NOTE/场景责任保留；未执行工程。J04-N01～03为非阻断待验（真实basis/影响/精度、PG/恰一次/跨owner/未知、正式迁移与留存/资源/三用途），详见本批开放责任（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/strategy/H-TRACKING.md#closure`），Human已正式认可（实际同步基线 d82be9a4794087828092edffd1e2792a6090439d），不关闭B/N、R07 NOTE-01剩余责任或R09 NOTE-02等。J05核原公开经济输入/当前性、J06～10及P04各保原责任，targetCapacity=0仍开放；不自动启动。
 
+</details>
+
 <a id="j05-decision-input"></a>
 
 ### J05 Portfolio 公开经济输入及当前性
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human正式认可J05编制前完整核查PASS_WITH_NOTES及以下六项编制注意事项、三个实际批次安排；前置核对原五方法与J01～J04合同、跨owner当前性及实际计数，非工程或全部原验收独立复核。不新增A/B已确认项、R11或第六个经济输入方法。
 
@@ -685,9 +735,15 @@ J05-3及J05整体已获Human认可（实际同步 296bdac21ef0915069b969e614610e
 
 J05-3及J05整体联合静态自检PASS_WITH_NOTES：本批PF-37 28项；J05-1/2完整PF-33～36正文及69项验收逐字保留，J05五项原签名全部匹配、5功能97验收。P03累计42功能528验收/14候选HTTP/3组12已编制候选公开Java方法，原431验收与P02 539验收不改，全部NOT_EXECUTED。63处本稿相对链接、158次本批V/X引用编号范围及7个联合映射原验收ID实际核对；本笔资源并集/剩余量算例静态核算，不是工程验证。新J05-3-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/portfolio/DECISION-INPUT.md#closure`）分别保实际依赖/无空窗/短门与未知、原本笔/容量/两层资金/管理历史及资源、PF-32原保护投影/固定S/取消和实际来源/调用及后续留存/模拟责任；Human已正式认可J05-3及J05整体联合收口、自检PASS_WITH_NOTES、实际远端同步及J05-3-N01～03。原J05-1/2-N01～03已获认可且全部待验保持，R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景、J01～J04及UX/PERF/SEAM/OPT/B/N/V/X原责任不关闭，targetCapacity=0仍开放。不新增R11、不修改PENDING；不自动启动J06、Codex、正式迁移、P04或代码。
 
+</details>
+
 <a id="j06-execution"></a>
 
 ### J06 Trading 接纳及真实执行
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human正式认可J06编制前完整核查PASS_WITH_NOTES、八项注意事项及五批路线。前置实际取得29份V4文本、针对相关原合同/接缝核查并对照固定批准V3，实际计数P02 539/P03 528验收、P03 42功能；非全部1067项重新独立审核或工程验证。不新增A/B待选或R11。原V3单活动REAL按R10改为每symbol独立活动周期但全程序唯一真实写出口，R03取消STOP/ONLY_NEW专属自动撤单；原N1四防线、人工及独立安全撤核和R05各自授权保持。
 
@@ -736,9 +792,15 @@ J06-5及J06整体已获Human认可（实际同步 5bb5d3acf67f217c5960c43d35df09
 
 J06-5当批仅两文件，TR-12新增1功能36验收；J06整体9功能210验收（38+42+46+48+36，含PF-38），P03累计51功能738验收/18候选HTTP/4组13已编制候选公开Java方法，原TR-05～11正文及156验收、原702验收逐字保持，全部NOT_EXECUTED。静态自检PASS_WITH_NOTES：91处EXECUTION相对链接、175次本批V/X编号范围及8个联合映射原验收ID/实际行核对，原未用800、余Q6.5/C650含尾量成本50、迟到容量3/2合成夹具静态算术/集合核对（非工程验证）。新J06-5-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/trading/EXECUTION.md#closure`）分别保PF-02/03无Fill关闭实际调用/真实回执与无空窗、AC-01新获取公开接缝及J08来源/READ_HANDOFF/预算、J04/R05/共同模拟/E05安全留存及真实工程，Human已正式认可J06-5成果、J06整体联合收口、自检PASS_WITH_NOTES、实际同步及J06-5-N01～03。J06-1～4原12项NOTE及J01～J05、R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景/539验收、UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05及全部原技术待验保持；targetCapacity=0仍开放。原批未修改PENDING、不新增R11/独立释放命令/第二预占/第二真实出口/表。
 
+</details>
+
 <a id="j07-takeover-simulation"></a>
 
 ### J07 止损接管与共同模拟模型
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human正式认可J07编制前完整核查PASS_WITH_NOTES、八项注意事项及四批路线。实际核对固定V3 SIMULATION/Trading/Backtest/Shadow/VERIFICATION及当前V4相关合同与公开调用，实际P02 539、P03 738验收ID唯一，P03 51功能、J06 210验收计数一致；非1277项重新独立审核或工程执行。继承R03/R07/R10定向替代旧STOP/ONLY_NEW、Shadow双资格及固定BTCUSDT、普通全轮长期明细要求，保持三用途隔离及唯一经济权威，不新增A/B产品事项或R11。
 
@@ -786,9 +848,15 @@ J07-4实际完成TR-17（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f
 
 J07-4本次两文件，TR-17新增1功能44验收，J07整体TR-13～17五功能172验收（32+34+32+30+44）、1组7候选模拟公开Java方法，P03累计56功能910验收/18候选HTTP/5组20已编制候选公开Java方法，原TR-14～16完整正文/96验收/6NOTE及原866项P03与539项P02保持，全部NOT_EXECUTED。J07-4及J07整体联合静态自检PASS_WITH_NOTES：实际重新统计P03 56功能/910验收及P02 539验收编号唯一，原866项P03验收逐字保持、原TR-14～16正文/96验收/6NOTE逐字一致、原539验收所属Blob不变；本批256次V/X、J07全部861次V/X编号引用（47个不同ID），联合8类映射展开129项验收ID实际存在；SIMULATION69、WORKFLOW185处行内相对链接（31目标文件）全部有效，原14个WORKFLOW显式锚点与213个展开保护标识保持（新增3NOTE），SIMULATION原22锚点保持且累计32唯一；46项独立合成逻辑/时间/边界静态断言通过（含10个实时边界、5个取消先后、7个原结果续接、三许可、异常四条件、稳定序/资金/业务时间/检查点及执行侧收口），非工程执行；完整候选Git Tree只变两文件、其余197份含29份V4不变。新J07-4-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/trading/SIMULATION.md#closure`）保真实时序/历史复现/业务时间、原子集合/检查点/真实公开编排及未知封闭、P04实际生命周期/资格释放/终态和工程，Human已正式认可本批、J07整体收口、自检PASS_WITH_NOTES、实际同步（71b78261ab3a31db47e484b09f82ba18d59e9121）及J07-4-N01～03。J07前置8NOTE及J07各批NOTE、J07-2专项复核补充责任、J06各15NOTE、J01～J05、R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景、UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05及全部原技术待验保持；J08实际来源获取公开接缝及targetCapacity=0开放。无新增A/B或R11，不自动启动J08核查/编制、Codex、正式迁移、P04或代码。
 
+</details>
+
 <a id="j08-account"></a>
 
 ### J08 Account 来源、核清与安全
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human已正式认可J08编制前完整只读核查PASS_WITH_NOTES、J08-PRE-N01～08及五批路线；前置基线 71b78261ab3a31db47e484b09f82ba18d59e9121 / 完整树 c83d11cfc8282ab7e031248fec0feddeaac063d9。006前置成果：原P02 539、P03 56功能910验收编号唯一，78项相关原验收/13份功能文件定点核对，54项合成静态断言，WORKFLOW185与Account SOURCE 7处行内相对链接/31目标文件、14显式锚点、216个展开保护标识；199份完整树未变、四分支不变、GitHub写入0。007实际重核同HEAD/树/四分支、P02原12功能正文Blob及2份README状态变化、原功能/验收计数、AC-01原内容及主要接缝；上述006静态证据继承，非本批重执行或真实工程。无新增A/B阻断、不新增R11。
 
@@ -865,11 +933,15 @@ AC-11分层：原获取/READ_HANDOFF/T-PAGE未知、已存未交、T-MERGE/P登�
 
 J08-5静态自检PASS_WITH_NOTES：原9功能288验收重新统计、AC-10/11新增36+38共74项连续唯一及74行V/X编号范围核查，合并11功能362项、四组22候选公开方法均有唯一实际定义；全P/T原功能重新统计38/17、499/401，P03合计66功能1262验收/18候选HTTP/10组42方法（接口总数按不变原9组38方法及本批4方法差量）。Account三份主文件及本批P/S附属共138处相对链接/17实际目标文件、65显式锚点无重号；459个显式完整验收编号均可定位实际主定义（含自身与跨owner完整引用，不展开缩写范围）；实际原AC-06/07正文/76验收可逐字重构、原CAPITAL全文/85验收为完整前缀，原CONTROL Blob及43项与P02保持；四条件及准确scope/原因代次23个合成夹具通过，非真实工程。新J08-5-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/account/RECONCILIATION.md#j08-5-closure`）保实际持续/停止来源与共享范围、直收/N3/P影响及当前性，A-01实际跨owner事务/本人确认/作用域/原回执/故障与P02定向迁移，分层恢复/真实平台/灾后/公共遗留与J09/J10/P04/P05工程。所有原52NOTE/69场景、UX/PERF/SEAM/OPT/B/N/V/X/SEC、J08-PRE-N01～08、J08-3-PRE-N01～06及J08-1/2/3/4各NOTE继承，R01～R10、P01/P02 HUMAN_PASS、J01～J07保持，J06-5-N02真实工程、targetCapacity=0、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED不关闭；全部NOT_EXECUTED。无新增A/B未决；未启动J09/J10/Codex/正式迁移/P04/代码或真实账户操作。Account整体临时编制完成不等于最终Human验收。
 
-
+</details>
 
 <a id="j09-real-lifecycle"></a>
 
 ### J09 编制前核查、Human确认与五批路线
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 J08-5 Account整体及实际同步8765517a3181b5fadc6baebd0bddbda960c8fcec已获Human正式认可，J08-5-N01～03全部接受、不关闭工程。J09前置完整只读核查PASS_WITH_NOTES已获认可：按实际正式设计基线读取相关V4、固定V3批准合同及现有V2历史追溯（V3固定提交中的V2部分路径不可取，不用V2替换有效V3/V4规则）；确定P周期/活动资格/经济唯一权威，T组织真实跨owner事务，S拥有快照/控制/计划/正式轮，A拥有来源/权限/核清。保持SYSTEM允许依赖及同库公开事务参与，不增业务owner。原P/T/A66功能1262验收、P02 539验收、全部原NOTE保留。五批路线及下列前置NOTE均获Human认可；普通批次仅独立准确授权，不提前扩写或修改正式P02。
 
@@ -904,10 +976,15 @@ S初始快照与原固定interval/初始控制同CREATE可靠成立；待START�
 
 J09-1静态自检PASS_WITH_NOTES：实际PF-39/40 12+22，TR-18/19 20+20，共4功能74项连续唯一、74行V/X编号范围核查；P/S8个实际唯一候选方法及调用，6候选HTTP/不增SSE；原POSITION69、RISK36验收与原全文可逐字重构（仅准确导航说明及定向增补），其余原功能按不变Blob继承。五份本批功能/参数文档89处相对链接/23实际目标，28显式锚点无重复，181个显式完整验收编号（含自身及原引用）可定位；检查目标存在及实际显式锚点。48组合成静态夹具（容量8、回撤配置10、回撤边界5、CREATE准入7、START准入9、原资金占用/守恒4、计划网格5）通过，非工程测试。实际修正有证空闲资格边界、绑定完整成员、末端资源顺序、MK-10合法需求及AC原work/登记结果的真实边界；不增独立数据/任务/控制/协调平台。P03累计70功能1336验收/24候选HTTP/12组50方法，原P02 539验收保持；接口与累计数量按实际本批差量及不变历史基线。新J09-1-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/trading/LIFECYCLE.md#j09-1-closure`）保实际唯一键/事务/锁序/故障、A实际来源权限和真实初始经济/当前性、真实参数/历史值及anchor/调度/后续责任。全原J09-PRE-N01～08、J08全部NOTE及J01～J07、R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景、UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED保持；targetCapacity=0仅原取值选择已定，工程及兼容责任保持。全部NOT_EXECUTED；未启动J09-2～5/J10/Codex/正式迁移/P04/代码或真实账户操作。待Human认可本批及实际同步，后批独立授权。
 
+</details>
 
 <a id="j09-2-end-entry"></a>
 
 ### J09-2 结束进入、可靠封闭与有限核对
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 J09-1已获Human正式认可：PF-39/40、TR-18/19、S实际初始化/首次START接缝及A-01/A-03定向增补，原4功能74验收、自检PASS_WITH_NOTES、实际同步181999e0343bb0fd593bcc8d09c5adfaf687fab5及J09-1-N01～03保持。J09-2定点前置只读PASS_WITH_NOTES获Human认可：实际远端181999e0343bb0fd593bcc8d09c5adfaf687fab5 / 完整树4e710cc458f2387a6cfae51863eb46e7a8651a91，205文件、现存四分支保持、写入0。原J09-1 74验收重新统计唯一连续；核R01/R10 E02/E04/E05、原TR-08/09/11/12、ST-20/49～51、J04、AC-05/06/07/11、P/T/S原生命周期真实接缝。Human正式认可PF-41及TR-20/21、最小P/T/S扩展、四文件白名单并授权完整编制/自检/同步，不提前最终交接。
 
@@ -930,10 +1007,15 @@ TR-21一次有限核对（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36
 
 J09-2静态自检PASS_WITH_NOTES：原三份LIFECYCLE全文可逐字重构（P/T仅新增导航行及功能正文，S仅追加），J09-1原74验收保持；PF-41 22、TR-20 25、TR-21 27共3功能74新验收连续唯一，合并148项唯一连续，新74行V/X编号范围及实际重点语义定点核；P/S新增4方法唯一实际定义及调用、原组和原方法签名不另计，3候选HTTP。三份功能文档84处相对链接/22实际目标文件、32显式锚点无重复，原链接50处按不变目标证据继承，39处新增或受影响链接实际核查，148显式完整验收编号可定位。65个合成静态夹具（进入11、H边界6、未用解除6、一次核对9、预算8、最终预览11、确认影响8、进入保持1、持仓去重1、估值4）通过；非实际Java/PG/N1/源/并发或工程验收。实际自检修正未H全未用与真实部分成交分支、本地事务未知与外部缺证、T有限等待与Account实际出站终止的区别。P03累计73功能1410验收/27候选HTTP/12组54方法（按不变基线及本批差量）。新J09-2-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/trading/LIFECYCLE.md#j09-2-closure`）保真实栅栏/共同门/原H及全部旧路径故障、一次有限机会/真实来源及原经济闭包、最终预览/真实截止和后续实际交接/资源。全部J09-PRE-N01～08、J09-1-N01～03、J09-2-PRE-N01～06、J08各批及原全部NOTE、J01～J07、R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED保持；A-01/A-03已确认及真实表示/兼容工程保留。无新增R11或未确认实质A/B，全部NOT_EXECUTED。待Human认可本批及实际同步；未启动J09-3～5/J10/Codex/正式迁移/P04/代码/真实账户操作。
 
+</details>
 
 <a id="j09-3-final-handover"></a>
 
 ### J09-3 可靠最终结束、冻结摘要与公共交接
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 J09-2全部成果/实际同步ad84f47ac1b4db69376925e97909b593d4cf94e5及J09-2-N01～03已获Human认可。J09-3定点只读前置PASS_WITH_NOTES获Human认可：父基线ad84f47ac1b4db69376925e97909b593d4cf94e5、完整树72f41db524d354baeb72dd13dc611a0301576c35、205文件、四现存分支前后保持、J09-1/2原148验收连续唯一、9组合成经济夹具通过、写入0。原R01/R10 E02/E04/E05及B01/MC-01、固定V3原经济/N3、PF-01/03/06/10/13/17～25及TR-03/12、S/J04/H02、原生命周期接口实际核；Human确认PF-42/43及TR-22/23、最小P/T/S/A接缝及五文件白名单并授权完整编制/自检/同步。
 
@@ -960,10 +1042,15 @@ TR-23 LEGACY（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a
 
 J09-3静态自检PASS_WITH_NOTES：原三份LIFECYCLE正文可逐字重构（P/T加导航及正文，S只追加），J09-1/2原148验收完整；新PF-42 22、PF-43 24、TR-22 24、TR-23 22共4功能92验收，合并240项连续唯一，92新行V/X编号范围检查及重点语义定点核；3新增公开方法各唯一实际定义及调用，1新增候选HTTP；四份功能正文135处相对链接/25实际目标、52显式锚点无重复，原84链接按不变目标证据继承，60新增或受影响链接核查，240显式验收编号可定位。83个合成夹具（最终准入16、截止6、估值8、NAV4、交接3、来源12、占用10、原根差额5、遗留选择10、别名3、原子模型6）完整通过；第一次脚本因最后模型使用环境不支持的structuredClone中断，改兼容复制后全部重跑通过，非真实Java/PG/并发/交易所/故障验收。实际自检修正P额度输出与T待办的循环前置、真实时间顺序、Q0与未知成本独立、可用上界术语及别名冲突责任保持。累计77功能1502验收/28候选HTTP/12组57方法按不变基线与本批差量。新J09-3-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/trading/LIFECYCLE.md#j09-3-closure`）保实际时间/原子事务/活动键及性能、E04原根/来源/占用/迟到影响、真实遗留身份/原保留及J09-4/5/J10/P04/P05。全部J09-PRE-N01～08、J09-1-N01～03、J09-2-PRE-N01～06/J09-2-N01～03、J09-3-PRE-N01～06、J08各批/前置及J01～J07全部NOTE、R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、UX/PERF/SEAM/OPT/B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED保持；A-01/A-03实际参数与兼容责任保持。无新增R11或未确认实质A/B，全部NOT_EXECUTED。当批待Human认可；现Human已认可本批、实际同步及N01～03（8573548b9b8d0397833e2c379882ad57be3106ee）。当批未自动启动后批。
 
+</details>
 
 <a id="j09-4-legacy"></a>
 
 ### J09-4 遗留本人核对、独立调整/完成确认及实际责任
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 实际父基线8573548b（历史出处：`ddqqbb/qsp@8573548b9b8d0397833e2c379882ad57be3106ee`），206文件完整未截断树1b570d9e58761250cd0954c06f1c8991eea7a2b6。Human正式认可J09-3成果/NOTE/同步及009只读复核，J09-4定点前置PASS_WITH_NOTES及以下6项、最小P/T/A接缝/三文件白名单；先独立确认A-01，再另行授权本批DOCS_ONLY完整编制、自检及正常快进同步。仅Trading LEGACY.md、Portfolio LIFECYCLE.md及本文件；其它文件/分支保护。原TR-23、PF-39～43完整正文及J09原240验收不改，全部继承责任保持。
 
@@ -975,6 +1062,8 @@ J09-3静态自检PASS_WITH_NOTES：原三份LIFECYCLE正文可逐字重构（P/T
 | J09-4-PRE-N04 | 固定保留与实际消费分离、本人调整/完成授权及原占用并集。 |
 | J09-4-PRE-N05 | P/T同一真实事务、实际原回执、未知恢复及待办安全删除。 |
 | J09-4-PRE-N06 | 新后继与重复旧输入区分、必要安全证据、资源轻量化及J09-5衔接。 |
+
+</details>
 
 <a id="j09-4-a01"></a>
 
@@ -994,6 +1083,10 @@ J09-4静态自检PASS_WITH_NOTES：两份功能原文通过逐字重构（仅新
 <a id="j09-5-cleanup"></a>
 
 ### J09-5 旧明细及独立摘要安全清理、J09整体收口
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 实际父基线46259424（历史出处：`ddqqbb/qsp@46259424145700bb5bbab902073f0c6bcc083ea9`），206文件完整未截断树34f0de4e4b090d2c4eefa83d9bfaae50a576a0cd。Human认可J09-4完整成果/A-01实际落实/NOTE及实际同步，正式认可J09-5定点前置PASS_WITH_NOTES及以下八项、TR-26/27及PF-45候选功能、最小P/T/S/A接缝及五文件白名单；按005/008明确授权DOCS_ONLY完整编制、自检、J09整体联合收口及实际同步。仅Trading/Portfolio/Strategy LIFECYCLE.md、Account RECONCILIATION.md及本文件；原J09 320验收及原正文/全部原合同、正式P02、其它文件与分支保护，不新增R11，不自动启动后批。
 
@@ -1018,9 +1111,15 @@ S专项（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:do
 
 J09-5及J09整体静态自检PASS_WITH_NOTES：P/T原正文去新增目录与当批正文可逐字重构，S/A原全文为完整前缀，LEGACY原Blob不变；原320验收全部保留，新增TR-26 34、TR-27 18、PF-45 28，共80项，J09累计17功能400项连续唯一（P7/156、T10/244），80新行V/X编号范围检查通过；新增9公开方法实际定义及T调用定位、4候选HTTP唯一主定义；整体17候选HTTP实际入口及P14/S9/A13三实际组36方法唯一主定义核对通过（首次清单将S原sealRealRuntimeForEnd误记为enterRealRuntimeEnd，实际正文原名不变，按真实定义修正检查并通过）。四份业务正文256处相对链接/86个显式锚点，原锚点完整且各文内无重号；65处新增功能/导航链接及15实际目标全部核验，原191处依原证据及不变锚点继承。合成参考夹具最终99项（可靠准入16、独立摘要10、候选/保留闭包12、确认当前性7、原根差额12、来源/占用8、真实后继6、快照/资源6、原子模型18、空安全集合状态4）全部通过；首轮92项通过，15项原子简化模型替换为18项按键独立原回执模型，新增空集合4项，其他77项保持。均非真实Java/PG/FK、来源、并发、事务、资源/故障测试。实际自检细化SUMMARY_DELETE仅S/A必要只读锁核且无清理写，以及原T目录当前累计与J09-1历史计数区分；C类实际末端资源段窄锁核与写入分离，真实顺序及物理约束D，不新增B类分批平台。P03累计83功能1662验收/35候选HTTP/12组68方法按原有效基线及实际差量。J09纵向实际功能及新增J09-5-N01～03/J09-N01～02（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/trading/LIFECYCLE.md#j09-5-closure`）保真实可靠终态/独立摘要/身份与防重/实际保留、共享引用/复制竞争、真实P/T/S/A同库事务/FK/锁序/资源/未知、五批纵向真实工程及J10/P04/P05衔接。全部J09-PRE-N01～08、J09-1～4各前置及各批NOTE、J09-5-PRE-N01～08、J01～J08全部前置/批次NOTE、R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED及全部原开放工程保持；E05-N04不关闭，不承诺缺证时清空旧历史。J09总体A-01～03及J09-4 A-01均HUMAN_CONFIRMED实际落实，保历史兼容/真实表示/原容量及运行中参数权限。无新增R11或未确认A/B，全部工程NOT_EXECUTED，待Human认可本批及J09整体收口/NOTE/实际同步。非P03整体验收；未启动J10、Codex、正式迁移、P04/P05、代码或真实账户操作。 009 Human已正式认可J09-5三功能80验收、S/A实际安全清理参与、99项有效合成夹具及J09整体17功能400验收联合静态收口PASS_WITH_NOTES、实际同步及远端回读（c6b31b4672bbab314c25a8630b3eb9ef4a07b539），接受J09-5-N01～03/J09-N01～02，J09整体编制正式收口。此认可发生于原提交后，本次获准J10-1同步准确补记；全部原合同、验收及工程待验继续开放，不作P03整体Human验收。
 
+</details>
+
 <a id="j10-query"></a>
 
 ### J10 编制前定点核查、Human认可及候选六批路线
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 009已实际读取P/T/A十四份功能正文并重新统计P45/655/14HTTP、T27/645/21HTTP、A11/362/0HTTP，共83功能1662验收、35候选HTTP及12组68公开候选Java方法；全部功能/验收编号唯一，工程NOT_EXECUTED。J09整体实际17功能400验收及17候选HTTP，P/S/A三组原14/9/13方法。009完成J10前置只读核查PASS_WITH_NOTES，Human已明确认可以下八项及保留六批候选路线，当时未授权J10-1，不修改仓库；此确认由本次授权同步补记，不重复整轮核查或改变原已认可规则。
 
@@ -1046,9 +1145,15 @@ J09-5及J09整体静态自检PASS_WITH_NOTES：P/T原正文去新增目录与当
 
 保原公共首页为前端组合，不设后端公共聚合业务owner/第二经济投影/通用聚合服务。Account页面集中本人操作不反向依赖T/P；跨owner绑定/解绑由Trading原事务组织，订单E03归T、无Fill外部流E03归P、A保原身份/凭据/来源/核清；持续混用复用ST-21/22，不造一键解除。灾后独立保护、账户核清、逐运行恢复及具体动作许可分离，不设全局READY/启动/批量恢复/交易。5秒普通显示、每资源最多一GET在途、共享预算/退避、隐藏详情按需；REST权威/SSE变化提示、动态keyset和真实单页准确、缺口有界重读、不追逐条补偿、ST-56～59临时打印最多120完整PrintBlock、不隐式取证/写入/恢复/清理，全部UX-01～04、PERF-01～03、SEAM-01～07、OPT-01～09保持。前置未发现须立即改变实质A/B，后续发现另确认；不预定后批实际功能数量及白名单。
 
+</details>
+
 <a id="j10-1"></a>
 
 ### J10-1 Portfolio权威查询
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 010先实际只读取得docs/replan HEAD c6b31b4672bbab314c25a8630b3eb9ef4a07b539，父46259424145700bb5bbab902073f0c6bcc083ea9、完整Tree af9e551c50015f23fd02a00d81cd1be26e0b1459，206文件/未截断，WORKFLOW原Blob fc781ee6db865cd83a8a224b1f7807ab0fd7ac2e，三个保护分支与009一致，QUERY.md原不存在。Human正式授权本批完整编制、必要定点核查、自检及同步，仅新建QUERY.md及本文件；原R01～R10及P/T/A/S原正文全部保护。实际定点读取AGENTS、WORKFLOW、P六份原正文、SYSTEM/DATABASE/PENDING、S HISTORY/CONTROL、T LIFECYCLE/LEGACY及固定V3 Portfolio有关合同；继承009未改变的全部历史证据，不机械重跑原历史验收。
 
@@ -1064,9 +1169,15 @@ C类选择：8新增GET，0新增POST/SSE/公开Java方法/组/表；原14个P H
 
 本批静态自检PASS_WITH_NOTES：新PF-46 17、PF-47 18、PF-48 17、PF-49 15，共67项新验收连续唯一及67行V/X引用编号范围；实际原P45/655及新增后P49/722编号唯一，原T27/645、A11/362及P02 539项按不变Blob继承，P03累计87功能1729验收/43候选HTTP/12组68方法，全部NOT_EXECUTED。48项合成参考断言（活动资格9、摘要7、动态分页7、持仓/估值11、历史6、原结果8）通过；为静态参考模型及精确算术，不是Java/PG/浏览器/真实源、锁/清理竞争或性能实测。实际自检收紧账户观察分页绑定原阶段/观察身份、单share列表与组件详情筛选、零规模E=U=0表述、摘要与删除证据冲突不任选；无新业务取舍。新增J10-1-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/portfolio/QUERY.md#closure`）分别保真实scope/终态/历史可用性及读清理竞争、实际分页/资源/精确/跨owner及页面SSE/预算、原操作回执/未知/观察与模拟用途。全部原J10-PRE-N01～08、J09-5-N01～03/J09-N01～02及J01～J09前置/批次NOTE、R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景/539验收、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04、targetCapacity实际表示/历史兼容及所有原开放责任保持。待Human认可本批及实际远端同步回读；未启动J10-2～6、Codex、正式迁移、P04/P05、代码或真实账户操作。 010 Human正式认可J10-1 PF-46～49四功能67验收、8候选GET、完整编制、自检PASS_WITH_NOTES、48项合成参考断言、实际同步及远端回读PASS（466b214af47ce98adf8c1dc36c37fd7e020401ee），接受J10-1-N01～03；原全部工程待验保持。认可发生于原提交后，本次获准J10-2同步补记。
 
+</details>
+
 <a id="j10-2"></a>
 
 ### J10-2 Trading权威查询
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 010实际只读取得父HEAD 466b214a（历史出处：`ddqqbb/qsp@466b214af47ce98adf8c1dc36c37fd7e020401ee`），完整Tree 5c0605943782d650435b42c9fbc28d8bcc644680，207文件未截断，原WORKFLOW Blob ab09a19b5e2be9388c5745ebddf2d3b9bd7a29a0，初次核查时三个保护分支与J10-1一致。提交前复核test/ui-demo已由独立演示工作从ce8856b6fdd85af66f2d2154e757a214adc30a3b正常快进至34e755bcfd25863f2d579f71f3687995efea13aa；只读核实直接父提交及compare为ahead 1/behind 0、15个变化均在demo/，docs/replan仍为原HEAD，未改变或回退演示分支，按实际新HEAD保护，main/qsp-v1未变。实际Trading五份正文27功能645验收编号唯一，21候选HTTP（20 POST/1 GET）；P03原87功能1729验收/43候选HTTP/12组68方法按J10-1及不变Blob继承。定点核实际TR-01～27、PF-39/44/45、CAPITAL、Portfolio QUERY、原AC来源/核清、SYSTEM/DATABASE/DEVELOPMENT/PENDING、S状态/历史及固定V3 Trading等原合同。原PF-44准备须ADJUST/COMPLETE实际业务上下文，原N3读取须真实核清需求，原公共资产GET非逐遗留原保护权威读取；确认有必要且最小T→P有界批量只读接缝。Human正式认可前置PASS_WITH_NOTES及以下八项、五功能和三文件白名单，并按005/008正式授权本批完整编制、自检及实际同步；不机械重做J10全前置，无新增需立即选择A/B。
 
@@ -1095,9 +1206,15 @@ C类实际选择：五功能9新增GET、0新增POST/SSE/Trading公开Java/组/�
 
 本批静态自检PASS_WITH_NOTES：TR-28 18、TR-29 18、TR-30 18、TR-31 22、TR-32 15，共91项新验收连续唯一及V/X原编号实际存在；原T27/645重新统计，新T32/736唯一。原21个HTTP入口实际定位，新9个GET唯一主定义；P14原方法保持、新1方法实际主定义及T调用，原12组68→69方法。P03累计92功能1820验收/52候选HTTP，原P49/722、A11/362、P02 539项不变。82项合成参考断言（身份14、执行阶段15、fee覆盖及精确14、分页8、遗留保护18、原操作结果13）通过；为参考模型/整数算术，不是Java/PG/真实源/真实事务或资源性能测试。实际自检收紧PF-39真实周期分类及独立读取边界、空页0次P读/冲突引用不静默去重、外部观察时效不随P本地读刷新。新增J10-2-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/trading/QUERY.md#closure`）保真实原身份/事实/fee及防重、P/T真实映射/RR/资源/后继/页面、原本人结果/未知/观察及模拟用途。全部J10-PRE-N01～08、J10-1-N01～03、J10-2-PRE-N01～08、J09-5-N01～03/J09-N01～02及原J01～J09全部NOTE、R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景/539验收、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04、targetCapacity实际表示/历史兼容及全部原待验保持。全部NOT_EXECUTED，待Human认可本批及实际同步回读；不自动启动J10-3～6、Codex、正式迁移、P04/P05、代码或真实账户操作。 010 Human正式认可J10-2五功能91验收、9候选GET、PF-44原组内1个必要批量只读方法、完整编制、自检PASS_WITH_NOTES、82项合成参考断言、实际GitHub同步及完整远端回读PASS（1bdcef1ca8b2551384cae4b22b0d1ce97adee6e0），接受J10-2-N01～03及独立演示分支变化的保护处理；原全部合同、验收和工程待验保持。本次获准J10-3同步补记，不另作状态提交。
 
+</details>
+
 <a id="j10-3"></a>
 
 ### J10-3 Account安全本人入口及跨owner绑定
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 010实际只读取得父HEAD 1bdcef1c（历史出处：`ddqqbb/qsp@1bdcef1ca8b2551384cae4b22b0d1ce97adee6e0`），父Tree 19780e66836b311480123c1c23068936648c8917，208文件未截断，原WORKFLOW Blob 266454a265c2c8f303edc13ea7c9c5e31a4516dc；main/qsp-v1及test/ui-demo 34e755bcfd25863f2d579f71f3687995efea13aa初次与J10-2回读一致。实际重新核Account三份正文，按验收主定义（含“·”的验收行而非联合映射引用）确认11功能362验收（SECURITY 4/132、SOURCE 3/80、RECONCILIATION 4/150）全部唯一连续、原4组25候选公开方法、0HTTP。实际核AC-02/03/08/09、AC-05/07及T N3原编排、PF-39及原公共经济截面、SYSTEM/DATABASE/DEVELOPMENT/PENDING、固定V3 Account等原权威；J10-1/2及不变Blob继承，不机械重做J10整体前置。发现AC-09实际prepareBindingChange含显式确认门外文件认证，不能由预览调用；公共非运行操作不得造symbol/run；原P两方法须明确绑定用途、完整成员及真实最终保护。Human正式认可前置PASS_WITH_NOTES、八项责任、七功能及最小A/T/P接缝、四文件白名单并授权完整编制、自检、正常快进及实际回读。
 
@@ -1132,9 +1249,15 @@ C类实际选择：7功能11候选HTTP、1个原A组内非秘密读方法，0新
 
 本批静态自检PASS_WITH_NOTES：AC-12 18、AC-13 19、AC-14 18、AC-15 16、AC-16 16、TR-33 22、TR-34 22，共131项新增连续唯一且V/X原编号实际存在；Account原11/362→16/449、Trading原32/736→34/780、Portfolio49/722不变。原SECURITY132及CAPITAL85项原验收逐字不变，原全文去新增导航及附属/新功能可逐字重构；11候选HTTP唯一实际主定义、A25原方法保持及新增1方法主定义/T实际调用、P原两签名保持；P03累计99功能1951验收/63候选HTTP/12组70方法（A4组26方法）。132项合成参考断言（同源/身份16、暂存22、有限验证26、停用/删除23、绑定17、解绑18、原结果10）通过；为静态参考模型而非真实Java/PG/文件/网络/浏览器、并发或性能测试。实际自检收紧HTTP编码资源、原重复确认规范内容等价、原master初始化身份、有限验证原回执优先于后来目标变化（替换11项模型断言并新增6项）、共享work进度及实际必要能力与旧未清区分。J10-3-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/trading/ACCOUNT-BINDING.md#closure`）保安全输入/存储/敏感未知、真实身份/来源/权限及读写栅栏、A/T/P同库完整成员/原绑定/解绑真实退出/回执及后续联合责任。全部J10-PRE-N01～08、J10-1/2-N01～03、J10-3-PRE-N01～08、J09及原J01～J08全部NOTE、R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景/539验收、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04、targetCapacity实际表示/历史兼容及全部原待验保持。全部NOT_EXECUTED，待Human认可本批及实际同步回读；不启动J10-4～6、Codex、正式迁移、P04/P05、代码或真实账户操作，不操作演示分支。 010 Human正式认可J10-3七功能131验收、11候选HTTP、A原组新增1非秘密只读方法、原P两方法安全用途、完整编制、自检PASS_WITH_NOTES、132项合成参考断言、实际同步及完整回读PASS（10c9aae271b47c0836ee93ed5c60e10e93edc571），接受J10-3-N01～03及C类组织；全部原责任保持。本次获准J10-4同步补记，不单独作状态提交。
 
+</details>
+
 <a id="j10-4"></a>
 
 ### J10-4 Account公共核对及E03受控归属
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 010实际父HEAD 10c9aae2（历史出处：`ddqqbb/qsp@10c9aae271b47c0836ee93ed5c60e10e93edc571`），完整Tree 885b029c13392ffc59a2dddd196cbf9417f52f19，209文件未截断，原WORKFLOW Blob a1c703cb5d86804567e13addbe56c5c2b1ee12df；main/qsp-v1/test/ui-demo 34e755bcfd25863f2d579f71f3687995efea13aa初次与J10-3回读一致。J10-4定点核查实际Account三正文16功能449验收唯一连续，4组26方法及7HTTP原主定义；核AC-01/04～07、原T N3/直接事实/E05及P原流根/PF-03/04/25、原查询、E03/E04/E05、SYSTEM/DATABASE/DEVELOPMENT及固定V3原N3合同；继承J10-1～3实际不变Blob/原成果，未机械重做全前置或历史夹具。Human正式认可前置PASS_WITH_NOTES、以下八项、五功能和五文件白名单并授权完整编制、自检、正常快进及实际回读。
 
@@ -1163,9 +1286,15 @@ C类实际组织：5功能12候选HTTP（7 GET/5 POST，两POST为只读预览�
 
 本批静态自检PASS_WITH_NOTES：AC-17 20、AC-18 20、AC-19 24、TR-35 24、PF-50 24，共112项新增验收连续唯一，实际V/X原编号核对112项；原四文件80/150/224/212共666项验收及原全文去新导航/追加段可逐字重构。12候选HTTP唯一主定义（7GET/5POST），新增48处业务相对链接/12实际目标通过；复用原公开方法，接口组/方法总量12/70不变。原P49/722→50/746、T34/780→35/804、A16/449→19/513，累计P03 104功能2063验收/75候选HTTP。126项合成参考断言（登记13、预算21、覆盖及时效18、交付/核清14、比较/候选16、归属原子及后继15、经济差额/流14、E05六、原结果9）全部通过；参考模型/精确整数算术，不是实际Java/PG/来源/事务/浏览器/性能或真实账户测试。J10-4-N01～03（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/account/RECONCILIATION.md#j10-4-closure`）保实际来源/工作/真实边界、E03事务与经济闭包/E05、原效果/结果及资源/后续联合验证。J10-1～3及全部原J10-PRE-N01～08、J10-4-PRE-N01～08、J01～J09及J09-4 A-01、R01～R10、P01/P02 HUMAN_PASS、52NOTE/69场景/539验收、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、targetCapacity实际表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原待验保持。全部NOT_EXECUTED，待Human认可本批及实际同步回读；不启动J10-5/6、Codex、正式迁移、P04/P05、代码或真实账户操作，不操作演示分支。 010 本次J10-4授权后实际HEAD已是44493454ce979161f615a05aed1bda91755eb9e1，与原父10c9aae271b47c0836ee93ed5c60e10e93edc571直接正常前进一提交；按Human确认保护现有成果，不重复编制或覆盖。实际独立只读完整联合复核PASS_WITH_NOTES：父/当前完整Tree均209文件未截断、仅五白名单文件改变、204文件Blob/mode/type不变，五文件完整正文与实际Blob一致，四业务原全文重构及原666验收保持，原1951验收/全部原合同保护；新增112验收/V-X/12HTTP实际核验，77处新增及受影响相对链接/14目标及WORKFLOW原199保护标识保持，重新统计P03 104功能2063验收；原126项参考断言只有原记录、未取得原可重跑脚本，本轮独立执行162项合成参考断言全部通过，不冒称复现或实际工程验证。四实际分支不变。Human正式认可现有J10-4、独立只读联合复核/162断言及完整Tree/正文、J10-4-N01～03、现有成果保护处理，正式收口。此次J10-5获准同步补记，不另作状态提交。
 
+</details>
+
 <a id="j10-5"></a>
 
 ### J10-5 灾后独立保护解除
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 010实际只读基线 44493454（历史出处：`ddqqbb/qsp@44493454ce979161f615a05aed1bda91755eb9e1`），Tree 94c17e213b64bb787a357c5e28cfefafef9d58cf，209文件未截断，原WORKFLOW Blob 97143f0e2c076d0b21052755a909eaab111539d2；main/qsp-v1/test/ui-demo（34e755bcfd25863f2d579f71f3687995efea13aa）与J10-4只读核验一致。按005完整标准及008继承不变证据，实际核原AC-11分层及灾后、AC-02/03/08/09/10、原TR-08/09/12及真实出口、P公共截面/PF-39/44/37、S原ST-21/22及控制/旧路径和原P/S公开接口、SYSTEM/DATABASE/DEVELOPMENT/PENDING及固定V3原恢复合同；Human认可前置PASS_WITH_NOTES、八项责任、两功能及六文件白名单。本批独立B01方案A正式Human确认后另获完整编制、必要定点核查、主动轻量化、自检及正常快进授权；实际编制前再次固定父HEAD/Tree，无重复成果。旧备份可能丢失已发生原request/Claim/H、原clientOrderId非复用及本地授权/经济，当前余额或空订单不证无责任。B01方案A为保守证据闭包，复用原受控维护及可核真实证据；无独立防回退账本、不承诺自动识别任意静默回退，必要连续性/非复用/完整责任或真实出口不证必须保客观禁写，可能长期不能解除。若须增独立防回退机制另获A/B授权；不降低原安全要求。
 
@@ -1194,9 +1323,15 @@ C类实际组织：保两功能4HTTP（2GET/2POST，其中1POST为只读预览�
 
 011补记： Human正式认可J10-5 AC-20/TR-36完整编制、自检PASS_WITH_NOTES、165项合成参考断言、实际GitHub同步及远端回读（df7216d82399c6b1f58748f6d0eae7fc7f888640）和J10-5-N01～03；J10-5正式收口，原真实证据、B01方案A及全部待验继续开放。
 
+</details>
+
 <a id="j10-6"></a>
 
 ### J10-6 页面、SSE及P03临时稿联合收口
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 011 Human正式认可前置定点只读核查PASS_WITH_NOTES、J10-6-PRE-N01～08及PF-51/TR-37/AC-21、五SSE、ST-18最小兼容控制摘要接缝、三模块README组织及八文件白名单，按005完整工作标准/008效率优化正式授权完整编制、自检、J10整体/P03临时稿联合静态收口及正常快进同步。父基线 `df7216d82399c6b1f58748f6d0eae7fc7f888640`。限定P QUERY、T QUERY、A SOURCE、S CONTROL-RECOVERY、三个模块README及本文件，不修改其它合同或演示分支。没有新增实质A/B取舍或超白名单。
 
@@ -1214,9 +1349,15 @@ J10整体26功能532验收49HTTP（35→84）、3个原接口组内新增必要�
 
 011 Human正式认可J10-6实际远端完整编制、联合静态自检PASS_WITH_NOTES、正常快进及独立只读回读（7f4335c098d8514e37683fc4334b3386bc82392a）、现有成果保护及61项独立补充参考断言；接受J10-6-N01～03、J10-N01～02、P03-N01～02，J10整体及P03临时稿联合编制正式收口。73项参考断言为实际远端原记录，不冒称重新执行。P03尚非正式设计HUMAN_PASS；前次认可先保会话，本次按授权补记。
 
+</details>
+
 <a id="p03-migration"></a>
 
 ### P03 正式迁移前核查与五批路线
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 父基线 7f4335c0（历史出处：`ddqqbb/qsp@7f4335c098d8514e37683fc4334b3386bc82392a`）、Tree 6a2dad26d11d840f487f2c644164b8e1bf40d9b3，212文件未截断。定点只读核查PASS_WITH_NOTES获Human认可：20份P/T/A临时正文及3份S专项保持，原DATABASE的P01骨架尚需逐核心表设计，J04已确认方案B及J08～J10真实公开接缝须准确正式合入。保护P02原MIG-N01～03、539验收/69场景/52NOTE及P03原2194验收和原合同；不是简单搬文件。
 
@@ -1241,9 +1382,15 @@ J10整体26功能532验收49HTTP（35→84）、3个原接口组内新增必要�
 
 前3批共用原DATABASE-P03固定候选（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/DATABASE-P03.md`），本次合入[唯一DATABASE](03-DATABASE.md#p03-common-data)，原初步58路径以实际61路径获准白名单替代（20新增/16修改/25条件删除）。原三个S专项与一次性候选仅Git历史追溯。独立审核、问题收口和P03正式设计验收另授权。
 
+</details>
+
 <a id="p03-mig-1"></a>
 
 ### P03-MIG-1 共同数据语义及Account逐表候选设计
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human正式认可P03正式迁移前定点只读核查PASS_WITH_NOTES、MIG-PRE-N01～08及五批候选迁移路线。按005完整工作标准及008效率优化授权P03-MIG-1共同数据语义及Account逐表详细设计、必要定点核查、主动轻量化、完整编制、静态自检及实际GitHub同步。仅新建docs/V4.0/_draft/DATABASE-P03.md并更新06-WORKFLOW.md两文件；候选稿不得成为第二权威。完整保护原109功能2194验收、84HTTP/SSE、12组71方法、P01/P02及全部原合同、决议、NOTE和技术待验，补记J10/P03临时稿Human认可。A/B实质取舍及超白名单事项独立确认，不预设表数量，不修改正式DATABASE或模块正文，不启动后批、正式迁移、Codex、P04/P05、代码或真实账户操作。完成后停止并提交Human认可。
 
@@ -1260,9 +1407,15 @@ Account候选表（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16
 
 012 Human正式认可P03-MIG-1共同数据语义及Account逐表详细候选设计、完整编制、自检PASS_WITH_NOTES、94项合成参考断言、实际GitHub同步回读（8fd80487ae444c0dc6e3f1fcf8fcf88083c99398）及MIG-1-N01～03；本次获准补记，不重复执行MIG-1原94项。
 
+</details>
+
 <a id="p03-mig-2"></a>
 
 ### P03-MIG-2 Portfolio逐表详细候选设计
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human正式认可P03-MIG-2编制前定点只读核查PASS_WITH_NOTES、MIG-2-PRE-N01～08、八组数据责任、C类轻量化方向、实际跨owner接缝及两文件白名单。按005完整工作标准及008效率优化，正式授权MIG-2 Portfolio逐表详细设计、必要定点核查、主动轻量化、完整编制、静态自检及实际GitHub同步。仅在docs/V4.0/_draft/DATABASE-P03.md追加Portfolio完整数据候选设计及必要导航和共用引用对齐，更新docs/V4.0/06-WORKFLOW.md并补记MIG-1 Human认可。完整保护MIG-1原共同语义及Account全部成果、Portfolio原51功能770验收、P03原109功能2194验收84HTTP/SSE及12组71方法、P01/P02及所有原合同、决议、NOTE和技术待验。落实原经济根、精确应用分量、资金来源、两层占用、logicalBuy/share、NAV及风险、唯一活动资格、冻结摘要、公共交接和安全清理；不预设表数量，不建立第二经济或数据权威。A/B实质取舍及超白名单独立确认，不修改正式DATABASE或模块正文，不启动MIG-3～5、正式迁移、Codex、P04/P05、代码或真实账户操作。完成正常快进及实际远端回读后停止并提交Human认可。
 
@@ -1279,9 +1432,15 @@ Human正式认可P03-MIG-2编制前定点只读核查PASS_WITH_NOTES、MIG-2-PRE
 
 012 Human正式认可P03-MIG-2 Portfolio逐表详细候选设计、完整编制、自检PASS_WITH_NOTES、126项合成参考断言、实际GitHub正常快进及完整远端回读（c8c7a2d6e5e376506bc48d8a64074c56319752a9）、MIG-2-N01～03及C类组织；本次获准补记，未重复执行原126项。
 
+</details>
+
 <a id="p03-mig-3"></a>
 
 ### P03-MIG-3 Trading逐表详细候选及联合数据收口
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human正式认可P03-MIG-3编制前定点只读核查PASS_WITH_NOTES、MIG-3-PRE-N01～08、九组数据责任、C类轻量化方向、实际A/T/P/S及Market数据接缝、全局核心ER方向、独立演示分支保护及两文件白名单。按005完整工作标准及008效率优化，正式授权MIG-3 Trading逐表详细设计、必要定点核查、主动轻量化、完整编制、A/T/P/S联合数据收口、全局核心ER、静态自检及实际GitHub同步。仅在docs/V4.0/_draft/DATABASE-P03.md追加Trading完整详细候选及联合数据收口，允许必要导航、共用引用及有证等价接缝澄清，完整保护MIG-1/2原成果；更新docs/V4.0/06-WORKFLOW.md并补记MIG-2 Human认可。完整保护Trading原37功能865验收、P03原109功能2194验收84HTTP/SSE及12组71方法、P01/P02及全部原合同、决议、NOTE和技术待验。落实原唯一请求/Claim/Permit/H、真实订单及Fill根、逐费项、原待交及回执、取消及接管、共同模拟、REAL编排、E05原遗留及安全保留、灾后保护及跨owner完整原子集合。不预设表数量，不新增第二权威或防回退平台，严格保护P04边界。A/B实质取舍及超白名单事项独立确认，不修改正式DATABASE或模块正文，不启动MIG-4/5、正式迁移、Codex、P04/P05、代码或真实账户操作。完成正常快进及完整实际远端回读后停止并提交Human认可。
 
@@ -1300,9 +1459,15 @@ Trading逐表详细候选（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df
 
 012 Human正式认可P03-MIG-3 Trading完整逐表详细候选设计、A/T/P/S联合数据收口、全局核心ER、16.3无Fill原责任效果四字段及条件唯一性的C类等价澄清、静态自检PASS_WITH_NOTES、154项合成参考断言、实际GitHub正常快进及完整远端回读（9b9a12c786d13d102c4c97a9cd24e50110c7769c）、MIG-3-N01～03和本批轻量化组织。正式认可P03三个模块详细数据候选及联合数据设计收口。 本次获准补记；未重复执行154项原参考断言。
 
+</details>
+
 <a id="p03-mig-4"></a>
 
 ### P03-MIG-4 P02专项完整定向合入候选
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human正式认可P03-MIG-4编制前定点只读核查PASS_WITH_NOTES、MIG-4-PRE-N01～08、六组工作责任、实际J04/J05/J08～J10专项替换映射、C类轻量化、实际正式目标文件分析及两文件白名单。按005完整工作标准及008效率优化，正式授权MIG-4完整定向合入候选编制、必要定点核查、主动轻量化、完整替换及增补正文、原验收ID及实际语义前后映射、共同数据/接口/事务/导航对齐、静态自检及实际GitHub同步。仅新建docs/V4.0/_draft/P02-INTEGRATION-P03.md并更新docs/V4.0/06-WORKFLOW.md两文件，补记MIG-3 Human认可。候选必须有实际目标位置、固定原Blob、完整可合入正文及检查，不止待办清单，不成为第二权威。完整保护MIG-1～3、原P02 81功能539验收37HTTP/SSE及8组37方法、69场景52NOTE、P03 109功能2194验收84HTTP/SSE及12组71方法、P01/P02及全部原合同、决议、NOTE和技术待验。准确落实J04方案B及ST-41原十二项、PF-33～37与PF-32保护、J08-5混用、J09生命周期十方法、J10-5/6灾后及控制摘要/PAGE/POINT、共同OperationView及SSE、字段和原事务。A/B实质取舍及超白名单独立确认，不改正式正文、原三个Strategy专项及DATABASE-P03，不启动MIG-5、正式迁移、Codex、P04/P05、代码或真实账户操作。完成正常快进及完整实际远端回读后停止并提交Human认可。
 
@@ -1316,10 +1481,15 @@ Human正式认可P03-MIG-4编制前定点只读核查PASS_WITH_NOTES、MIG-4-PRE
 
 新增MIG-4-N01～03见实际候选（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/P02-INTEGRATION-P03.md#mig4-verification`）：原J04真实阶段/精确值/证据及原单、容量实际验证；真实A/P/S/T事务、权限/代次/守卫/完整成员和展示资源验证；MIG-5全Tree/全部引用/唯一03及实际验收保护、独立审核和P04/P05。MIG-PRE-N01～08、MIG-1～3全部前置及NOTE、MIG-4-PRE-N01～08、R01～R10、J01～J10及原决议、P01/P02 HUMAN_PASS、P02 81/539/37HTTP/SSE/8组37方法/69场景52NOTE、P03 109/2194/84HTTP/SSE/12组71方法、B/N/V/X/SEC、E05/F05、UX/PERF/SEAM/OPT及全部原开放责任保持。J06-5-N02、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04不关闭。当前两文件白名单，实际同步以正常快进及远端HEAD/Tree/两份完整正文回读为准；待Human认可，不启动MIG-5、正式迁移、Codex、P04/P05、代码或真实账户操作；全部工程NOT_EXECUTED，P03尚非HUMAN_PASS。
 
+</details>
 
 <a id="p03-mig-5"></a>
 
 ### P03-MIG-5 正式迁移、完整自检及交付
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 Human正式认可MIG-4完整定向合入候选、自检PASS_WITH_NOTES、201块重放、原验收映射、125项参考断言及实际同步回读（固定父提交（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54`））、MIG-4-N01～03；认可MIG-5前置定点只读核查PASS_WITH_NOTES及MIG-5-PRE-N01～08、32条实际验收行变化统计修正、ST-41内部命名、schedule_anchor原SHADOW/Backtest条件保护、历史状态澄清、唯一DATABASE及全量引用、61路径白名单。按005完整工作标准与008效率优化正式授权完整迁移、必要定点核查、主动轻量化、实际完整正文合入、自检、条件安全删除及正常快进同步。本次仅DOCS_ONLY，不启动Codex、P04/P05、代码、DDL、账户、真实交易或P03正式验收；A/B及超白名单独立确认。
 
@@ -1346,9 +1516,15 @@ Human正式认可MIG-4完整定向合入候选、自检PASS_WITH_NOTES、201块�
 | MIG-5-N02 | 真实权限/OS/秘密/唯一出口/不可复用、实际恢复与完整成员、E05固定R及原保护、三用途隔离、资源/查询/SSE及浏览器验证仍开放；J06-5-N02、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04不得关闭。 |
 | MIG-5-N03 | 正式迁移成果Human认可后另授权Codex独立审核、按实际问题最小收口及P03正式Human设计验收；P04/P05/P06及代码、真实账户操作均另授权。原P01/P02历史HUMAN_PASS保持但不覆盖新变化。 |
 
+</details>
+
 <a id="p03-review-fix"></a>
 
 ### P03 独立审核回收与六文件最小修订
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **基线与Human确认。** MIG-5提交f30ae560f110653802ce7927cdc7620a78d69955、Tree ea10d9f1ee62229015b6000d8005c519eb4770bf已获Human正式认可，编制收口，MIG-5-N01～03开放。2026-12-08独立只读报告QSP V4 P03正式设计审核为REWORK_REQUIRED：QSP-P03-REV-01（P1/C）指出ST-11缺少合法P真实份额分页与基础事实读取；QSP-P03-REV-02（P2/C）指出README仍称A/P/T尚未编制。报告记载43文件全文、61路径、201块重放、2733验收与引用检查通过；这不消除公开接口缺口，也不等于工程通过。报告及一次性附件由Human提供，未加入仓库或重跑其全部核查。
 
@@ -1365,9 +1541,15 @@ Human正式认可MIG-4完整定向合入候选、自检PASS_WITH_NOTES、201块�
 
 MIG-5-N01～03、原52NOTE、69场景、V/X、J00～J10、B-01～05、N1/N2/N3、SEC、J06-5-N02、E05-N04、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED均保留。后续定点复核及Human正式设计验收未执行；不自动启动P04/P05、代码、物理DDL或真实账户操作。
 
+</details>
+
 <a id="p03-lab-absorption"></a>
 
 ### P03 正式验收前实验定向吸纳（DOCS_ONLY）
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **历史复核补记（PRE-N01）。** 上一轮六文件修订实际提交 2e389c07dae0ddfafd3932bba05aff7860abaa8f（历史出处：`ddqqbb/qsp@2e389c07dae0ddfafd3932bba05aff7860abaa8f`），Tree 9ce3a9851ea1dcbbcbb0f9ec37767bf4d388489b，父f30ae560f110653802ce7927cdc7620a78d69955，六改+74/−31、0新增删除。Human已认可修订及静态PASS_WITH_NOTES、实际回读。2026-12-08 Codex报告《QSP V4 P03 REV-01 / REV-02 独立定点只读复核报告》结论PASS，两原问题解决、无新增设计阻断/NOTE；报告记载3084行六文件全文、809次引用核查、50项有限参考检查、277条受影响验收仅7条补强及270条整行不变、2733总验收保留。ChatGPT随后实读远端HEAD、差异、前后12个Blob、277验收首列与七行差异及DATABASE事实来源，交叉复核PASS；未读取Codex本机附件或重跑其模型。两方PASS均获Human明确认可，主动暂缓P03正式验收。原首次REWORK_REQUIRED保留；前节原修订阶段未复核/待认可文字为当时记录，不覆盖本节。证据来源为Human交付的真实报告及正式会话认可，不新增报告文件，不虚构Git内报告。
 
@@ -1388,10 +1570,15 @@ PRE-N02：H-A实际条件接受/时钟线性化、limiter及真实短门待验�
 
 **联合静态自检。** 固定父Tree 9ce3a9851ea1dcbbcbb0f9ec37767bf4d388489b；七文件原Blob逐一独立以完整UTF-8 Git blob复算并核实际Tree及mode；六业务/共同文件精确插入和授权验收行原两内容列后增补，受影响功能验收共1043行，32行定向增强，其余1011行保持。保原全部190功能、2733验收、121HTTP含7SSE、20组108方法、唯一DATABASE 77表及原69场景/52 NOTE、V/X、R01～R10、J00～J10、MIG-1～5、原REV-01/02、B/N/SEC、E05-N04、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED及全部技术待验。69项有限精确整数/分配/守恒/并集/前缀/严格前向区间参考检查，不重跑原实验或工程。候选Tree、实际差异、引用检查及实际同步以本次远端Git对象和完整回读证据为准；无工程执行，全部NOT_EXECUTED。保原账户/真实出口禁用门槛。自检PASS_WITH_NOTES的NOTE即上述PRE及有限证据、生产技术待验，无新A/B实质取舍。待Human认可后再授权独立增量只读复核，不自动启动后续。
 
+</details>
 
 <a id="p03-lab-inc-fix"></a>
 
 ### P03 实验增量独立复核及两文件最小收口
+
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
 
 **实际基线与Human认可。** 六实验吸纳固定提交45e20a7604eabd615156b23226f9ee77f5d2168f（历史出处：`ddqqbb/qsp@45e20a7604eabd615156b23226f9ee77f5d2168f`）（Tree 06b1fb996cae04b73238b78a5209b9528c383a78，唯一父2e389c07dae0ddfafd3932bba05aff7860abaa8f，七改+83/−36、0新增删除、202未改）已获Human认可，包括H-A、32条原验收增强、69项有限参考、联合静态PASS_WITH_NOTES、实际同步回读PASS及PRE-N01～04。2026-12-08 Codex《QSP V4 P03 验收前实验吸纳独立增量只读复核报告》对该固定目标结论 **REWORK_REQUIRED**：INC-01 P1/C必修，INC-N01 P2/C非阻断；LAB-03/04/05/06/07及H-A均PASS，LAB-10原锁、无覆盖、最终DB栅栏及排空保护通过，仅禁止头失败实际准入缺口待收口。报告称245不同tree/blob对象哈希复算、31组独立数学检查，未重跑实验或工程。ChatGPT实际回读同一远端HEAD、七文件差异、SECURITY必要原合同及五文件前后验收，确认两发现；未读取Codex本机附件或重跑其检查。Human已明确认可报告REWORK_REQUIRED、ChatGPT交叉核查、两发现及最小方案，按005/008授权仅本文件及[SECURITY](modules/account/SECURITY.md)完整定向修订、自检、实际正常快进回读。原历史REWORK_REQUIRED及原2e389基线双PASS均不改，不预先认定本次新目标通过。
 
@@ -1404,6 +1591,7 @@ PRE-N02：H-A实际条件接受/时钟线性化、limiter及真实短门待验�
 
 **本次联合静态自检。** 完整两文件原UTF-8 Git Blob复算匹配实际父Tree；SECURITY原219条严格验收，217整行不变、仅上述2条保原内容增补，11交叉引用行整行不变；与原吸纳前2e389的SECURITY比较仍恰13个增强ID，其余206不变，故六实验原32个增强ID保持，不增新ID。84项有限纯内存准入合同参考断言（两范围、精确准备/发布/回滚/未知/成功、准入先后、最终登记、删除独立、旧错误组织负控及K1范围）通过；只证明声明的有限状态推导，不是JVM原子性/PG/实际文件I/O测试，不重跑LAB或Codex模型。候选Tree、实际白名单、引用及实际同步以本次远端完整Git对象与回读为准。原190功能、2733验收、121HTTP/SSE、20组108方法、唯一DATABASE77表及原69场景/52NOTE、V/X、R01～R10、J00～J10、MIG-1～5、REV-01/02、全部安全合同和既有NOTE保持。自检PASS_WITH_NOTES，原PRE-N01～04、LAB-10-N01～03、MIG-5-N01～03、B-01～05、N1/N2/N3、SEC、J06-5-N02、E05-N04、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED及全部原工程待验开放；本次未验证基础原子失效原语、真实内存可见性、完整生产路径和故障/灾后能力。没有新增A/B实质选择，全部工程NOT_EXECUTED。当前停止待Human认可及另行授权Codex仅就INC-01、INC-N01和必要回归定点只读复核；不标P03 HUMAN_PASS，不自动启动P04/P05/P06、实验或代码/真实账户。
 
+</details>
 
 <a id="p03-human-pass"></a>
 
@@ -1514,6 +1702,10 @@ Human正式认可联合收口PASS_WITH_NOTES。OPT-01～05、07～08 HUMAN_CONFI
 
 ### P02 独立审核与三项 P2 最小收口
 
+<details>
+<summary>展开原历史记录与保留责任</summary>
+
+
 - Codex 独立只读审核基线：4da718d1b81a381b3cbb4b51abc53fad3bea3eb6（历史出处：`ddqqbb/qsp@4da718d1b81a381b3cbb4b51abc53fad3bea3eb6`）；报告结论 **PASS_WITH_NOTES**，未发现可确认的新增P0/P1设计阻断，3项P2。报告称完整读取AGENTS及21份V4文件，1643次本地链接核查通过；24项买入数学检查、720次三态组合核对及40项经济断言与正文一致。上述为Codex报告所述静态证据，不是工程验收；其本地旧工作区未用于替代固定远端正文。
 - Human 当时认可独立审核、ChatGPT 定点复核和三项P2并授权最小修订；该次授权本身不是P02 HUMAN_PASS，后续正式验收另行确认。ChatGPT 已核实际远端原文与四项DATABASE落点；不冒称重新执行Codex数学夹具或读取其本机临时报告。
 - P02-N01：修订CONFIG中S02 A-01旧待核表述、CONTROL旧S04授权停点、EVALUATION的ST-52～59未编制表述、CHART/SOURCE旧迁移时态及紧邻过时状态；当前权威以实际功能及WORKFLOW停点为准，不修改业务合同或验收行。
@@ -1527,6 +1719,8 @@ Human正式认可联合收口PASS_WITH_NOTES。OPT-01～05、07～08 HUMAN_CONFI
 | MIG-N03 | 迁移前后实际比较69项详细场景、539项验收、52项NOTE及所有原技术待验，不仅比较数量 | 正式迁移539项验收行保护、69原场景64逐行一致/5项获准定向修订；52 NOTE、V20/X31/B5逐行一致。Codex报告实际逐项审核验收语义、原场景承接、原NOTE及技术责任；[DEVELOPMENT](04-DEVELOPMENT.md#open-items)、PENDING（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r10-verification`）及各模块责任保持。全部工程验收NOT_EXECUTED。 |
 
 原三项P2最小收口仅八份现有文档，原539项验收行、69场景、52 NOTE、V/X、B/N、P01历史、R01～R10、120条打印、OPT及所有技术待验不变。P02-N01～03修订后最终定点复核PASS；Human已另行正式确认HUMAN_PASS，不得改写Codex原结论为PASS，不得自动启动Codex、P03/P04、代码、真实数据库/账户操作。
+
+</details>
 
 <a id="p02-preacceptance-notes"></a>
 
@@ -1557,7 +1751,7 @@ P03先联合核真实事实、完整经济、资金与执行接缝，不分别�
 
 ## 7. 新会话启动词
 
-> 继续 QSP V4，请先读取 ddqqbb/qsp 当前获准分支的实际HEAD；迁移完成并回读后读取 main 的 docs/06-WORKFLOW.md，迁移期间以固定源及实际候选为准，按照其中最新协作规则、工作进度及授权范围衔接当前任务。
+> 继续 QSP V4。先只读核对 ddqqbb/qsp 当前获准分支实际HEAD，读取 main/docs/06-WORKFLOW.md、00-README.md、01-INDEX.md、05-PENDING.md（若存在）及当前任务相关正式正文。按实际停点、授权及现行协作规则衔接；原历史授权不执行，未获授权不写仓库、不启动Codex、代码、工程或真实账户。
 
 新会话先读实际远端 HEAD 和本文件，核清当前已完成稿、未决项及下一步，遵守 Human 最新明确指令。不需要重复上传交接包，不重复已确认事项，不回退到旧组织方式。不因读到本文件而自动启动下一批、修改正式设计、启动 Codex 或代码开发。
 
