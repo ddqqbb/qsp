@@ -426,7 +426,7 @@ PublicReconcileReceipt：原operationId/原完整规范内容关联及真实目�
 | GET /api/account/reconciliation | PublicAccountTarget；symbol?/asset?仅显示筛选（实际有权范围） | PublicReconciliationView：真实当前已知需求/来源及核清摘要、实际原引用/覆盖/限制 |
 | GET /api/account/reconciliation/progress | PublicAccountTarget；selector=DEMAND/WORK/RESULT（恰一准确demandId/workId/resultRef及实际所需原修订）；part=SUMMARY/COVERAGE/ACQUISITIONS/DELIVERIES（默认SUMMARY）；cursor?/limit?仅分量页 | ProgressView或QueryPage<ProgressPart>，真实原身份、准确所属范围及独立阶段/证据 |
 
-无真实需求/work时概览准确区分确证没有、当前不可读、未证身份/覆盖；不为GET创建或选择虚假work。selector按实际有权原关联定位，DEMAND通过其原可靠回执/实际合法work关联读取，不能以任意workId查另一账户/用途或以最新work替旧需求。RESULT只读其实际保存的核清结论及可证原工作/来源关联（若有），不要求旧work仍完整保存；已合法不可取标原因，不生成新记录。公共AC-17或原后台/合法公共核对、E05原关联按真实有权范围可读；精确遗留原操作继续TR-18 LEGACY域，不从progress推原本人结果；候选未证身份验证仍AC-12/14原VERIFY域，不混入公共。普通GET/HEAD无实际源请求或重新比较。
+无真实需求/work时概览准确区分确证没有、当前不可读、未证身份/覆盖；不为GET创建或选择虚假work。selector按实际有权原关联定位，DEMAND通过其原可靠回执/实际合法work关联读取，不能以任意workId查另一账户/用途或以最新work替旧需求。RESULT只读其实际保存的核清结论及可证原工作/来源关联（若有），不要求旧work仍完整保存；已合法不可取标原因，不生成新记录。公共AC-17或原后台/合法公共核对、E05原关联按真实有权范围可读；精确遗留原操作继续TR-18 LEGACY域，不从progress推原本人结果；候选未证身份的有限验证归AC-13，有权AC-12只读原ACTIVATE操作的已存候选验证及阶段结果，不混入公共、不新取证。普通GET/HEAD无实际源请求或重新比较。
 
 | DTO分量 | 真实字段与权威 |
 | --- | --- |

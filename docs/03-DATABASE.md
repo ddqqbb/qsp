@@ -1046,7 +1046,7 @@ erDiagram
 - 不为跨owner共同资源新建全局revision/全局操作状态机。原各owner保护实际失效先于新动作；原可靠DB提交与实际门内头发布独立。不能可靠保存/发布已知限制时先禁止依赖新增路径。COMMIT未知保持原键/责任；取同一排他、真实封闭旧事务/执行者/迟到路径后以新的RC查询完整结果（获取等待与读结果不得依旧语句快照）。仅查无、超时、404、锁空、心跳、旧备份或恢复当前余额不证未成。
 - T-PAGE保存原观察/覆盖/固定待交/影响/获取回执；T-MERGE归并事实/待交同事务P影响登记；T-ECON应用准确差额及原回执；目标可靠接收后释放锁再原ACK。原经济权威在P、事实在T、外部观察/身份/来源在A；A不反查T/P/S，不在本批建立额外数据库或事务协调模块。
 - J10共同GET/HEAD/SSE只读，普通5s刷新不补取证、登记需求、解密、恢复或清理；现有动态keyset、各默认/上限及只读RR保真实页面范围。不能把显示分页、缓存/局部证据用作最终完整集合。普通源时效不因读取/落库/ACK/换钥刷新；后台原责任独立。临时传输数据不持久化。
-- 灾后沿J10-5 B01方案A：真实数据/旧路径/连续性/不可复用及全部必要责任和唯一出口不能证即保客观禁写，A仅给自身证据；T拥有真实出口和独立解除原结果。无独立防回退账本，不许以本稿数据库约束宣称任意静默回退可检测。实际真实账户及秘密状态仍ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_SAFETY_UNVERIFIED。
+- 灾后沿J10-5 B01方案A：真实数据/旧路径/连续性/不可复用及全部必要责任和唯一出口不能证即保客观禁写，A仅给自身证据；T拥有真实出口和独立解除原结果。无独立防回退账本，不许以本稿数据库约束宣称任意静默回退可检测。实际真实账户及秘密状态仍ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED。
 
 <a id="account-data"></a>
 <a id="account-candidates"></a>
@@ -1871,7 +1871,7 @@ AC-01/05/06内部分页默认100/最大200；AC-12/18/19 HTTP默认/上限100，
 
 本批不预设最终表数。表级候选取实际原逻辑需要，允许同owner等价物理合并/拆分，只要原身份/精度/唯一/原子集合/有界访问/必要保留及防重不减。避免新验证表、比较尝试表、原阶段任务表、全账户统一状态镜像、每GET永久预算账、每事件全量历史、永久SSE账本、独立防回退账本、重复资金账/全局操作日志、预览/临时锁表、第二签名/恢复平台。显式字段只提取实际查找、键约束、关系及可靠状态；复用原固定不可变值/可靠引用，原证据未能可靠复用时保实际必要内容，不以hash代替。
 
-本批选择的Account内部表名、字段及候选类型、同owner索引/原键表达属C类；对真实同账户/未证候选、原操作同键异内容、原激活代次不可复用、原精确键及实际边界只落实已确认规则，不变更安全/经济或产品选择。实际需要改变原单绑定/单work、保留或安全设计时须另获A/B授权。无新增实质A/B选择。本稿不宣称物理DDL一定等价实现，实际来源能力及稳定外部ID域、PG同库传播/唯一约束/锁核/故障及OS/文件/真实资源仍D待验。B-01～05、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_SAFETY_UNVERIFIED、J06-5-N02、E05-N04和所有旧NOTE不关闭。
+本批选择的Account内部表名、字段及候选类型、同owner索引/原键表达属C类；对真实同账户/未证候选、原操作同键异内容、原激活代次不可复用、原精确键及实际边界只落实已确认规则，不变更安全/经济或产品选择。实际需要改变原单绑定/单work、保留或安全设计时须另获A/B授权。无新增实质A/B选择。本稿不宣称物理DDL一定等价实现，实际来源能力及稳定外部ID域、PG同库传播/唯一约束/锁核/故障及OS/文件/真实资源仍D待验。B-01～05、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED、J06-5-N02、E05-N04和所有旧NOTE不关闭。
 
 #### 6.2 本批保护范围与前置落点
 
@@ -3036,7 +3036,7 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 | MIG-2-N02 | 稳定活动资格空键与未知、真实同库事务/成员/保护发布、原回执及交接固定R、安全保留；MIG-3对齐T实际表键、A/T/P/S完整原子集合及MIG-1-N02，E05-N04与B01原责任开放。 |
 | MIG-2-N03 | 候选字段/索引/ER非物理DDL；有界集合/实际SQL及资源、最小安全保留、原全验收语义/实际链接/正式合入及独立审核、P04模拟责任按相应授权与实际证据。 |
 
-原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_SAFETY_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L3120)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L3120)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 
 ---
@@ -3875,7 +3875,7 @@ TR-14～17：buildAtUs为真实受保护合法生效时点，整数微秒ceil到
 | TR-25 | P实际固定R/来源资格/回执，T同一待办调整或安全删及原结果同外层，不重跑Fill/返已耗。 |
 | TR-26 | 真实ENDED/曾冻结/交接/旧路径，A/T/P/S真实DeleteSet/ProtectedSet、必要安全承接及原回执同外层。Claim/不可复用/当前公共依赖不删。 |
 | TR-27 | 独立本人SUMMARY_DELETE，P实际原摘要及专属展示安全删除、原存在性/回执，T原外层结果；不附带明细或级联。 |
-| TR-33/34 | 门外真实同RR及技术文件准备，A→T→P新RC实际完整成员；只A关系/栅栏/回执及实际发布为权威，不复制A。 |
+| TR-33/34 | 门外真实同RR及必要非秘密证据准备（ACTIVATE另有受保护内存候选准备），A→T→P新RC实际完整成员；只A关系/栅栏/回执及实际发布为权威，不复制A。 |
 | AC-06/07 N3 | A原attempt/计量，T同RR本地完整截面+P公开截面+A源/工作，锁外比较，新RC A→T→P实核后A发布/差异/候选/回执；失败按FAILURE_ONLY。 |
 | TR-35 E03 | 有A原观察：A解释后继/固定目标/影响先成；直接T事实：A解释、T归并及P原影响同外层，无假A observation/ACK；无Fill走P。 |
 | TR-36 | 真实灾后原原因/本人操作，P/S早序→A→T→P，实际完整证据及旧路径，T原决定/头/回执同外层，实际守卫发布独立，其他owner只给证据。 |
@@ -4027,7 +4027,7 @@ erDiagram
     portfolio_share o|--o{ trading_request_subject : actual_share_ref
 ```
 
-仅REAL关联A/portfolio_real_cycle；模拟各原scope关联真实P04编排owner。一个实际活动键当前至多一owner、历史可多；未知CREATE无正常周期但保原键。候选可未绑定，原绑定/凭据历史按MIG-1。正常可靠T-ACCEPT必同一P reservation；可空关系仅不同分支/真实异常或安全保留，不允许正常半接纳。S源删除不破坏真实固定快照；J04方案B不建立历史H转换。旧cap/share/runtime可安全清理时保必要原关系，不因ER强留无用展示或删公共。
+仅REAL关联A/portfolio_real_cycle；模拟各原scope关联真实P04编排owner。一个实际活动键当前至多一owner、历史可多；未知CREATE无正常周期但保原键。候选可未绑定，原绑定关系及非秘密原操作、激活代次历史按现行Account逐表主定义保留。正常可靠T-ACCEPT必同一P reservation；可空关系仅不同分支/真实异常或安全保留，不允许正常半接纳。S源删除不破坏真实固定快照；J04方案B不建立历史H转换。旧cap/share/runtime可安全清理时保必要原关系，不因ER强留无用展示或删公共。
 
 #### 17.2 来源、原事实及经济应用
 
@@ -4185,7 +4185,7 @@ REAL共同全序：REAL_WRITE_INTERLOCK→原operation排他→scope/control（�
 
 C类轻量化：Intent/OriginalRequest同表双原身份；保真实必要接收/版本/待交关系，非通用事件平台；不设第二发送状态/Permit/Claim租约、每单监控/恢复任务、独立接管或第二经济/绑定、专属灾后恢复/防回退账本、永久完成遗留史、每秒任务/总检查点、持久SSE/预览。等价组织及16.3原无Fill承载澄清仅候选，不改正式DATABASE或业务正文；实质业务/安全/留存取舍须A/B另确认。
 
-原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、MIG-2-PRE-N01～08/MIG-2-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_SAFETY_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L4269)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、MIG-2-PRE-N01～08/MIG-2-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L4269)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 <p>&nbsp;</p>
 
