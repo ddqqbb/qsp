@@ -1,6 +1,6 @@
 # Portfolio｜功能与接口目录
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
 
 <a id="functions"></a>
 
@@ -74,7 +74,7 @@
 | [PortfolioAccountReconciliationApi](CAPITAL.md#n3-public-basis)（2） | `readAccountReconciliationBasis`；`verifyAccountReconciliationBasis` |
 | [PortfolioControlRecoveryApi](CAPITAL.md#mixing-recovery-participation)（2） | `readMixingRecoveryBasis`；`participateMixingRecovery` |
 | [PortfolioRealLifecycleApi](LIFECYCLE.md#real-cycle-api)（15） | `readRealCycleBasis`；`lockRealCycleScope`；`lockRealCycleCapital`；`commitRealCreate`；`commitRealStart`；`commitRealEndEntry`；`readRealEndBasis`；`prepareRealEndHandover`；`commitRealEnd`；`prepareLegacyResolution`；`commitLegacyResolution`；`readRealCleanupBasis`；`lockRealCleanupEvidence`；`commitRealCleanup`；`readLegacyProtectionViews` |
-| [PortfolioBacktestLifecycleApi](LIFECYCLE.md#portfolio-backtest-lifecycle)（7） | `initializeBacktestCapital`；`bindBacktestEpoch`；`observeBacktestNav`；`readBacktestEndBasis`；`sealBacktestCapital`；`readBacktestHistoryDeleteBasis`；`participateBacktestHistoryDelete` |
+| [PortfolioBacktestLifecycleApi](LIFECYCLE.md#portfolio-backtest-lifecycle)（6） | `initializeBacktestCapital`；`observeBacktestNav`；`readBacktestEndBasis`；`sealBacktestCapital`；`readBacktestHistoryDeleteBasis`；`participateBacktestHistoryDelete` |
 | [PortfolioShadowLifecycleApi](LIFECYCLE.md#portfolio-shadow-lifecycle)（7） | `readShadowBasis`；`lockShadowScope`；`initializeShadowCapital`；`transitionShadowCapital`；`observeShadowNav`；`readShadowHistoryDeleteBasis`；`participateShadowHistoryDelete` |
 
 生命周期后续扩展见[结束](LIFECYCLE.md#end-lifecycle-api)、[最终交接](LIFECYCLE.md#real-final-end-api)、[遗留](LIFECYCLE.md#legacy-resolution-api)、[清理](LIFECYCLE.md#real-cleanup-p-api)、[遗留只读](LIFECYCLE.md#legacy-protection-read)及[ST-18/19原CONTROL展示](QUERY.md#real-control-display)、[ST-11 REAL应用页APPLICATION展示](QUERY.md#real-application-display)。均复用readRealCycleBasis：原十五方法签名及既有用途保持；APPLICATION仅有界真实成员及同页基础事实，CONTROL保原身份页/点，摘要不取份额。展示PAGE/POINT不能作正式经济、本人选择或写保护依据。经济交付追加方法见[PF-03](ECONOMICS.md#pf-03)，五个原经济输入见PF-33～37；不扩PF-33/PF-34用途、不新增第六个经济输入或第二账本。P不反向依赖S/T，浏览器仅REST；SHADOW实际展示按[模拟真实查询](QUERY.md#simulation-history-query)。
@@ -123,7 +123,7 @@
 
 原746项主定义验收不变，本批PF-51新增24项（含ST-18/19真实P窄展示接缝）；不重复计映射引用。实际共同合同及开放责任见[P03联合收口](../account/README.md#joint-closure)、[V/X联合索引](../account/README.md#vx-coverage)、[开放NOTE](../account/README.md#joint-notes)。全部工程NOT_EXECUTED，真实精度、来源、PG事务、当前性、浏览器、资源及后续P04/P05责任保持。
 
-P06-FIX在原PortfolioEconomicDeliveryApi增1项必要读取/锁核方法，当前8组43方法（原P04累计42＋1）；原PF-03/14接续及历史证据见[实际合同](ECONOMICS.md#share-allocation-work)，不新增功能、HTTP或表，不把P变为S绑定权威。
+P06-FIX在原PortfolioEconomicDeliveryApi增1项必要读取/锁核方法，R12现行8组42方法（原P04累计42＋P06-FIX 1－R12 1）；原PF-03/14接续及历史证据见[实际合同](ECONOMICS.md#share-allocation-work)，不新增功能、HTTP或表，不把P变为S绑定权威。
 
 <a id="p04-integration"></a>
 ## P04联合增补

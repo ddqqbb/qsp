@@ -1,6 +1,6 @@
 # Portfolio｜REAL周期、活动资格及初始经济
 
-> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
 
 ## 功能目录
 
@@ -518,7 +518,7 @@ DTO为P自有不可变值/准确原引用，T不传应释放金额或P目标余�
 
 本批PF-44新增26项验收；原PF-39～43正文及102项验收保持。真实原保留与消费物理表示、P/T同库事务/当前性/故障、实际源覆盖/原应用/来源资格、真实后继及必要安全引用、短门和资源均NOT_EXECUTED。联合收口见[TR-25](../trading/LEGACY.md#j09-4-closure)。
 
-F01保留条件：管理历史、真实原创建分配及经济回执仍为原事实、未完初绑、迟到归属/更正或真实封闭证明所需时，不列入可删集合。REAL结束仍按原E05可靠交接及实际影响确认，不新要求所有外部事实先核清；封闭真实旧管理路径和保存未解范围/实际必要原身份，旧公共事实不再创建旧绑定。模拟正常终态、受损四条件与P04-A01删除仍核真实S/T接续、永久封闭及依赖，不以经济ACK证明已闭合。
+F01保留条件：管理历史、真实原创建分配及经济回执仍为原事实、未完初绑、迟到归属/更正或真实封闭证明所需时，不列入可删集合。REAL结束仍按原E05可靠交接及实际影响确认，不新要求所有外部事实先核清；封闭真实旧管理路径和保存未解范围/实际必要原身份，旧公共事实不再创建旧绑定。模拟正常终态及Shadow受损四条件/删除仍核真实S/T接续、永久封闭及依赖；BT失败终态按R12不补初绑/虚拟经济，真实旧路径及必要共享依赖仍须核证，不以经济ACK证明已闭合。
 
 <a id="pf-45"></a>
 
@@ -696,7 +696,6 @@ LegacyProtectionPage readLegacyProtectionViews(LegacyProtectionRead input);
 ```java
 interface PortfolioBacktestLifecycleApi {
     BacktestCapitalReceipt initializeBacktestCapital(BacktestCapitalInit input);
-    BacktestCapitalGrantReceipt bindBacktestEpoch(BacktestCapitalGrant input);
     NavObservationReceipt observeBacktestNav(BacktestNavInput input);
     BacktestEndBasis readBacktestEndBasis(BacktestEndDemand input);
     BacktestEconomicSealReceipt sealBacktestCapital(BacktestEconomicSeal input);
@@ -708,24 +707,23 @@ interface PortfolioBacktestLifecycleApi {
 | P自有公开值 | 必须字段/约束 |
 | --- | --- |
 | BacktestCapitalInit/Receipt | scope/symbol/base/USDT、准确原initKey/slotGrant/epoch及实际本事务BT领取/S早序保护引用（中立真实证据，非S私有类型）、原固定配置/模型引用、X/B/target/drawdown及历史起点、原实际固定条件/确认；输出原INITIAL_BASELINE、实际资产分类/首锚/风险/空责任证据及原分量回执/修订。 |
-| BacktestCapitalGrant/Receipt | 原同事务BT/S真实旧路径停止及原实际grant/epoch、准确原run/固定依据、expected原P头、真实新epoch；仅恢复原执行保护，不重新初始化、调资或清未知/风险。 |
 | BacktestNavInput/Receipt | 原scope/symbol、真实原epoch/gate及合法历史时点/固定依据、稳定NavObservationKey、用途PLAN / REQUIRED_ACTION / FINAL（原经济观察沿T-ECON）、实际有证PriceEvidence或缺证及原P当前性；输出原PF-17/19真实E/U/v/H_nav/DD/maxDD及风险/可用性、实际修订/原回执，非交易授权。 |
-| BacktestEndDemand/EndBasis | 准确原run/原固定截止或取消/异常时点、原epoch/实际P头及必要原T事实中立引用；有界只读实际截面：原资产含预占不重复、真实双成本/尾量/预占/容量、实际已应用/未知及完整成员/覆盖、NAV与风险、实际统计和原价格/观察、必要证据及当前性。正常/异常实际已知未知独立。 |
-| BacktestEconomicSeal/Receipt | 原终结键/真实同事务前序S/T实际封闭与BT准确授权的中立证据、expected P原头/完整实际集合及原EndBasis/截止实际估值/确认（异常四条件）、结果性质及实际未知；返回P唯一固定经济结果/原值引用、实际未解范围及永久写封闭证据/回执；不放槽、不删历史。 |
+| BacktestEndDemand/EndBasis | 准确原run/原固定截止或取消/失败停止边界（未证则真实未知）、原epoch/实际P头及必要原T事实中立引用；有界只读实际截面：原资产含预占不重复、真实双成本/尾量/预占/容量、实际已应用/未知及完整成员/覆盖、NAV与风险、实际统计和原价格/观察、必要证据及当前性。正常/失败实际已知未知独立。 |
+| BacktestEconomicSeal/Receipt | 原终结键/真实同事务前序S/T实际封闭与BT准确授权的中立证据、expected P原头/完整实际集合及原EndBasis/正常截止实际估值或失败真实已知未知及实际封闭证明、结果性质及实际未知；返回P唯一固定经济结果/原值引用、实际未解范围及永久写封闭证据/回执；不放槽、不删历史。 |
 
 1. P唯一资产/经济权威，不能读BT/S/T私表；B在真实同库原领取事务按早序S、T（必要）后调用initialize，P锁准确拟建虚拟scope资本及实际末端资源，原空键唯一保护，核准确真实授权/固定条件、原initKey无已成/未解。P原INITIAL_BASELINE建立一次独立虚拟资产USDT=X/base=0、cashPrincipal=X、retainedProfit=0、原B/target/risk、真实确证空原经济/责任及首锚U=E0=X、v=H_nav=1、DD=0；没有A来源、真实账户、公共资金/BNB、Fill/授权流或真实充值。不要求X≥B×target。原P资本/asset ownership/nav/risk/根及实际回执同事务，S/BT外层失败则不生效；原重复/未知先核完整原键，不补注资。保固定模型/条件的原中立引用及实际P所需不可变值，不建第二任务/固定配置权威。
-2. P资本原头附实际BT执行代次及永久封闭知识（原资本/影响头上窄字段，不建第二槽/状态表）。bindBacktestEpoch只在真实原BT槽不变、S旧路径已证关闭的恢复同事务，核原P准确资本/实际已应用分量和必要原前序，更新实际epoch而不改原资产/根/历史/风险。PF-38模拟新预占、P独立NAV及其他新依赖写必须核本scope实际原资本未封、合法实际执行代次及原前序真实已持资源/有证固定输入；T按S门实际资格及本次T事务在前，P不从调用字段自造权限。PF-02/03接收/应用仅原可靠模拟事实/原责任及准确原修订，正常关闭收口可续原已成事实/ACK；不能仅因旧epoch否定真实已成原根，亦不能借旧回执创造新交易。P全部可能晚到写、异步回调及自主待交扫描在本scope实际资本/影响头下最终复核：永久封闭后不得新应用、登记、释放/更新旧账；已可靠结果只读，异常未解按原保存不自动补账。需要复用P原全序/原子集合，原REAL路径不改变。
+2. P资本原头附初次BT领取的唯一执行身份及永久封闭知识（原资本/影响头上窄字段，不建第二槽/状态表）。原执行身份不换代；原进程停止后旧scope只允许真实BT-20终结，禁止新计算/经济/管理写。PF-38模拟新预占、P独立NAV及其他新依赖写必须核本scope实际原资本未封、合法实际执行代次及原前序真实已持资源/有证固定输入；T按S门实际资格及本次T事务在前，P不从调用字段自造权限。PF-02/03接收/应用仅原可靠模拟事实/原责任及准确原修订，当前合法执行的正常关闭收口可续原已成事实/ACK；失败关闭不新应用、补ACK或补账；不能仅因旧epoch否定真实已成原根，亦不能借旧回执创造新交易。P全部可能晚到写、异步回调及自主待交扫描须由本次仍合法BT执行或正常收口的实际准入约束，并在本scope实际资本/影响头下最终复核；冷启动不能仅凭持久旧epoch启动BT经济扫描，失败封闭期间亦不再启动旧scope的写路径。永久封闭后不得新应用、登记、释放/更新旧账；已可靠结果只读，异常未解按原保存不自动补账。需要复用P原全序/原子集合，原REAL路径不改变。
 3. observeBacktestNav只供B真实合法计划/必要动作/最终截止编排；B必须先在实际S门内锁核该次历史边界及原执行资格，P再核自己真实epoch/资本头、完整经济影响、实际合法固定估值（沿MK-18 SIMULATION_REFERENCE/原固定历史证明，不用当前价或未来秒），复用PF-17唯一算法及PF-19锁存。稳定观察键绑定scope+原真实历史边界+实际原用途/必要源身份，重复实际同输入复用，原T-ECON实际已成同语义观察可用原回执，真实不同经济边界独立；禁止每秒空NAV任务、GET重算或第二收益公式。无依价资产/负担且实际集合已证可独立算；缺价保实际可用性，不假0。买方向风险保护仍沿原PF-37/38；BT无本人运行中风险恢复。原观察与实际风险/可信状态/回执同可靠事务。
-4. readBacktestEndBasis只读同一可证经济截面及实际完整成员/必要历史原值，不写、不求新价或重算账；可有界准备原固定结果及成员/真实修订，缺页不报完整。正常截止真实必要经济核清、原执行封闭且合法实际估值/未知分别固定；PF-19统计/双成本/NAV为唯一主定义，具体固定结果见[BT-22](../backtest/RESULT.md#bt-22)，P只生成自身实际值与证据，不读取T私表或写BT历史槽。最终sealBacktestCapital在真实BT外层终结同事务，S/T前序已实际保护、P取得实际资本/影响及必要资源后新RC核原完整成员/原修订、真实前序/截止/原未解及原授权；保存原P固定经济截面（原实际可靠值/不可变引用及其真实时间/覆盖）、本scope永久写封闭及原P分量回执。普通结束不得清零/释放期末原GTC预占、造新经济根或把未知当0；异常经原四条件保真实未知，不要求假核清。若原证据或实际集合变化退出重新准备；所有必要原效果与S/T/BT结果/槽释放同外层，提交未知核原键。不得独立提交或先放BT资格。原固定结果不随今日市场、规则、后到显示或旧账重算。可靠终态不自动删除；独立整体删除按[BT-27](../backtest/RESULT.md#bt-27)及本文件的安全参与合同。
+4. readBacktestEndBasis只读同一可证经济截面及实际完整成员/必要历史原值，不写、不求新价或重算账；可有界准备原固定结果及成员/真实修订，缺页不报完整。正常截止真实必要经济核清、原执行封闭且合法实际估值/未知分别固定；PF-19统计/双成本/NAV为唯一主定义，具体固定结果见[BT-22](../backtest/RESULT.md#bt-22)，P只生成自身实际值与证据，不读取T私表或写BT历史槽。最终sealBacktestCapital在真实BT外层终结同事务，S/T前序已实际保护、P取得实际资本/影响及必要资源后新RC核原完整成员/原修订、真实前序/截止/原未解及原授权；保存原P固定经济截面（原实际可靠值/不可变引用及其真实时间/覆盖）、本scope永久写封闭及原P分量回执。普通结束不得清零/释放期末原GTC预占、造新经济根或把未知当0；失败按BT-20真实关闭全部旧写及必要共享依赖，保实际可证部分/未知，不要求补虚拟经济、补ACK或修复；既有真实结果不可伪造。若原证据或实际集合变化退出重新准备；所有必要原效果与S/T/BT结果/槽释放同外层，提交未知核原键。不得独立提交或先放BT资格。原固定结果不随今日市场、规则、后到显示或旧账重算。可靠终态不自动删除；独立整体删除按[BT-27](../backtest/RESULT.md#bt-27)及本文件的安全参与合同。
 
 5. PF-12建立BT LogicalBuy时在原真实创建事务固定其稳定业务祖先={原计划scheduledAt,BUY_SLOT,原创建/接纳稳定子身份（正常一轮至多一笔买）}，同时保原logicalBuyId/requestId实际唯一关系；PF-14新share在原T-ECON实际分配事务固定{原LogicalBuyAncestor,原合法SimFill的稳定业务来源（原订单祖先+准确targetInterval）,原实际分配子身份/ordinal}，归并既有share不改其祖先，后续经济更正按原分配/修订，不另立根。原随机scope/order/share ID仍作原唯一关联，但不作为跨等价运行经济业务先后。稳定源关系缺证时不能声称完整稳定序；保真实实际原效果及待核，不拒存已成事实。PF-33/37现有ScopeIdentity、ReadBoundary、DecisionDemand/DecisionDependency的BT实际固定依据增加{原子运行固定条件身份/实际不可变ModelBasis（Market/中立实际规则、两个费率及费用单位/版本）、合法历史位置及本scope执行代次/必要原前序证据}。P核原资本固定身份和实际值、真实模型/规则/费用版本及原经济/影响头，不读当前真实费率、真实账户或BT私表；规则/收费情景/PriceEvidence继续原PF-26～31/37，固定条件不因市场规则变化而换值。适用当前性不代替S窄资格或T原事实，仍由各实际调用者合取，不增公开经济输入方法。
 
 | 增补验收（保原PF行） | 输入 | 预期 |
 | --- | --- | --- |
 | PF-BT-T01 | 原领取/取消竞争、重复及初始化未知 | 唯一原根、独立本金/首锚，未初始化不造资金，原事务保护。 |
-| PF-BT-T02 | 恢复换epoch、旧NAV/预占/原已成Fill待交 | 拒旧新动作，保原已成事实/正确delta，不重新初始化。 |
+| PF-BT-T02 | 原执行身份、旧NAV/预占/原已成Fill待交，程序中断 | 当前合法执行同原键准确delta；旧路径封闭后拒全部新写，失败不补原经济/ACK、不重新初始化或换epoch。 |
 | PF-BT-T03 | 计划/必要观察、实际风险锁存、重复观察、无价 | PF-17/19唯一算法/原回执；无新风险恢复/真实账户。 |
-| PF-BT-T04 | 正常截止缺估值、异常经济未知、迟到P写及最终提交未知 | 实际固定结果/永久封闭及真实未解，原GTC/占用不清，原槽未知不放。 |
+| PF-BT-T04 | 正常截止缺估值、失败经济未知、迟到P写及最终提交未知 | 实际固定结果/永久封闭及真实未解，原GTC/占用不清，原槽未知不放。 |
 | PF-BT-T05 | 独立等价run随机ID、新share/归并/原根重送、固定费用规则变化反例 | 原祖先在可靠实际创建/分配同事务固定，归并不改祖先，原固定模型及原根不替换，不以ID/当前费率影响结果。 |
 
 <a id="portfolio-shadow-lifecycle"></a>
@@ -768,12 +766,12 @@ interface PortfolioShadowLifecycleApi {
 <a id="portfolio-simulation-delete"></a>
 ## P04-A01｜已可靠结束模拟历史的P实际删除参与
 
-两组新增读准备/同库参与的DTO结构、LOCK_CHECK/SEAL/ERASE/FINAL_CHECK、真实外层原操作及有界接续遵[共同参与合同](../../02-SYSTEM.md#simulation-delete-participation)；P定义自身类型，无下游反向依赖。P仅按准确模拟scope拥有真实虚拟经济及必要实际原证据。SH实际P早序在S之前（复用lockShadowScope实际稳定资源；ShadowScopeCheck真实动作类别新增HISTORY_DELETE，仅取旧scope保护并核已永久封闭及真实外层原删除，不授活跃资格、不调用原START/END等转移），P资本/经济/成员锁仍在T后；BT沿原P资本及固定历史资格，不取REAL门。读取完整资本/原归属、实际原reservation及components、原经济根/分量/receipt/effect/待交、logicalBuy/share/allocation、合法流、NAV/风险、固定结果及原操作/真实共享依赖；所有不直接带scope的分量按原父键/实际根/关联核归属。必须区分可靠历史GTC原预占与活跃/未清可能效果，实际原未应用、经济/费用/ACK未清、缺失归属或跨scope依赖未知阻删；缺合法估值不冒充经济未知。删除不是PF-02应用、资金释放、流、清零、SELL、风险恢复或公共交接；不造第六经济根、不改其他run和实际公共来源/资产/BNB/Account。实际只删无必要专属原经济/风险/份额/观察/固定截面，保最小P永久封闭原头及原操作/已核必要证据，不能将旧原根/原授权作为新初始化输入；原已可靠效果同键查询不因正文删除失效。所有P直接HTTP、自主应用/回调和新预占最终门内核准确scope封闭；缺资本头或DELETED不自动建/补余额。删除后原PF只读/历史精确不可取，PF-49原可靠操作仍真实可查，PF-51不为旧已删scope建活动业务/发消息；两组各七方法；原生命周期五方法保持。原E04真实结束摘要/遗留清理及公共资产不适用。
+两组新增读准备/同库参与的DTO结构、LOCK_CHECK/SEAL/ERASE/FINAL_CHECK、真实外层原操作及有界接续遵[共同参与合同](../../02-SYSTEM.md#simulation-delete-participation)；P定义自身类型，无下游反向依赖。P仅按准确模拟scope拥有真实虚拟经济及必要实际原证据。SH实际P早序在S之前（复用lockShadowScope实际稳定资源；ShadowScopeCheck真实动作类别新增HISTORY_DELETE，仅取旧scope保护并核已永久封闭及真实外层原删除，不授活跃资格、不调用原START/END等转移），P资本/经济/成员锁仍在T后；BT沿原P资本及固定历史资格，不取REAL门。读取完整资本/原归属、实际原reservation及components、原经济根/分量/receipt/effect/待交、logicalBuy/share/allocation、合法流、NAV/风险、固定结果及原操作/真实共享依赖；所有不直接带scope的分量按原父键/实际根/关联核归属。必须区分可靠历史GTC原预占与活跃/未清可能效果，Shadow实际原未应用、经济/费用/ACK未清仍阻删；BT可靠失败的专属虚拟经济未核在真实永久封闭、实际范围及必要共享依赖可证时不单独阻删。两用途缺失归属或真实跨scope依赖未知均阻删；缺合法估值不冒充经济未知。删除不是PF-02应用、资金释放、流、清零、SELL、风险恢复或公共交接；不造第六经济根、不改其他run和实际公共来源/资产/BNB/Account。实际只删无必要专属原经济/风险/份额/观察/固定截面，保最小P永久封闭原头及原操作/已核必要证据，不能将旧原根/原授权作为新初始化输入；原已可靠效果同键查询不因正文删除失效。所有P直接HTTP、自主应用/回调和新预占最终门内核准确scope封闭；缺资本头或DELETED不自动建/补余额。删除后原PF只读/历史精确不可取，PF-49原可靠操作仍真实可查，PF-51不为旧已删scope建活动业务/发消息；BT组六方法（四生命周期＋两删除），SH组七方法（五生命周期＋两删除）。原E04真实结束摘要/遗留清理及公共资产不适用。
 
 | 验收 | 输入/操作 | 预期及禁止（NOT_EXECUTED） |
 | --- | --- | --- |
 | PF-DELETE-T01 | BT可靠留仓/GTC、缺估值、无未清原责任 | 清专属历史而非释放/结算旧资产，不造经济根或实时估值。 |
-| PF-DELETE-T02 | 原SIM_FILL/费用/ACK或共享真实依赖未核、子表父键错 | 拒可删；精确根/分量及完整成员，不按空头/计数证明。 |
+| PF-DELETE-T02 | 原SIM_FILL/费用/ACK或共享真实依赖未核、子表父键错；BT可靠失败且专属虚拟结果不完整 | Shadow未清经济拒可删；BT失败仅在永久封闭、实际归属/共享依赖可证时可删专属不完整结果；两用途真实依赖/归属未证均拒，不按空头/计数证明。 |
 | PF-DELETE-T03 | SH虚拟流/实际份额/NAV及同symbol新/REAL周期 | 仅目标旧scope，不改公共/其他运行经济、B/风险/资格。 |
 | PF-DELETE-T04 | 原P回执、迟到应用/接纳、回滚及有界未知 | 原同键结果优先，永久封闭拦复活，真实分量同外层事务。 |
 

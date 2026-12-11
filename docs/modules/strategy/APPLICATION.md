@@ -1,6 +1,6 @@
 # Strategy / APPLICATION — 应用快照、旧份额改绑与固定配置
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 S02 A-01方案A已获Human确认并落实。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 S02 A-01方案A已获Human确认并落实。
 
 <a id="functions"></a>
 ## 功能目录
@@ -409,7 +409,7 @@ Portfolio PF-33/34/37及Trading原事实/订单保护提供实际公开保护/�
 
 复制仅实际完整业务配置及版本、独立参数/节点；本人可改名称和参数，当前权威校验通过后新源新ID。同名冲突拒，不自动后缀；原旧组件不支持时提示实际原因，允许本人修改后正常创建，不静默迁移。原源已删除不影响仍存在的独立快照复制；原固定内容已清理不提供恢复。SNAPSHOT 明确复制与原清理在最终create事务中使用同一准确原快照资源、稳定末端资源序，核仍存在/原身份和内容；不持后序锁反取所属运行资源。清理先成立则拒未成立复制，已可靠创建新源则其独立存在；不自动去掉原CopySource重试。原生命周期清理设计见 [Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[02-SYSTEM simulation-history-deletion](../../02-SYSTEM.md#simulation-history-deletion)，完整物理证明仍待工程。
 
-新源不继承原运行、订单、资金、H、持仓、计数、历史、检查点、授权或持续来源关系，不生成快照、不自动应用。Backtest使用原设置新建是独立新任务：原固定配置/公共条件预填及核对，原源若仍准确适用可正常选择，源改删时先从现存固定内容普通创建新策略，再由原任务预览确认。不能用最新源冒充原参数，不能重用原任务结果或在原任务内重试。新运行的适用性/精确复现限制仍按 [固定任务](../backtest/TASK.md#fixed-task) 及 [BT-24复现冲突](../backtest/RESULT.md#bt-24)，不因复制成功获得许可。
+新源不继承原运行、订单、资金、H、持仓、计数、历史、执行进度、授权或持续来源关系，不生成快照、不自动应用。Backtest使用原设置新建是独立新任务：原固定配置/公共条件预填及核对，原源若仍准确适用可正常选择，源改删时先从现存固定内容普通创建新策略，再由原任务预览确认。不能用最新源冒充原参数，不能重用原任务结果或在原任务内重试。新运行的适用性/精确复现限制仍按 [固定任务](../backtest/TASK.md#fixed-task) 及 [BT-25原设置新建](../backtest/RESULT.md#bt-25)，不因复制成功获得许可。
 
 ### 验收
 
@@ -451,7 +451,7 @@ Portfolio PF-33/34/37及Trading原事实/订单保护提供实际公开保护/�
 | Shadow 原周期初始化 | 原模拟固定条件、虚拟资产、初始应用快照及单活动资格可靠保存；本人另行首次启动。具体模拟owner事务见 [SH-04](../shadow/CYCLE.md#sh-04)及[P虚拟经济](../portfolio/LIFECYCLE.md#portfolio-shadow-lifecycle)，不接真实账户。 |
 | Backtest 原任务确认 | 固定一个symbol、准确数据集身份/实际范围及公共测试条件/模型、各独立子运行原身份及各自完整不可变配置/版本、任务登记/队列/恢复责任；多策略同一原确认事务准确核所有实际选源。公共条件可一份多引用，各子运行资金/状态/经济独立。使用同一合法独立数据集正文，不拷贝全部行情，不创建REAL/Shadow应用快照。 |
 
-Backtest 固定配置由Backtest owner 的实际子运行字段保存（[DATABASE Backtest][bt-data]）；Strategy不建第二份回测快照，不保存运行期间动态可切策略，不反向查Backtest。任务已可靠确认后的排队/执行/检查点/恢复只读原实际固定配置；旧版本不支持则按真实不兼容及原恢复规则，不自动升级或以原源最新值续跑。现存原设置复用见ST-16。Portfolio/Trading原经济、真实执行、原请求及条件字段由 [Portfolio/ECONOMICS pf-01](../portfolio/ECONOMICS.md#pf-01)、[Trading/EXECUTION tr-05](../trading/EXECUTION.md#tr-05)、[Trading/SIMULATION tr-14](../trading/SIMULATION.md#tr-14) 定义，实际实现待工程，不在本方法复制账本。
+Backtest 固定配置由Backtest owner 的实际子运行字段保存（[DATABASE Backtest][bt-data]）；Strategy不建第二份回测快照，不保存运行期间动态可切策略，不反向查Backtest。任务已可靠确认后的排队/执行只读原实际固定配置；旧版本不支持则按真实不兼容及BT-20终结规则，不自动升级或以原源最新值替代，原已开始子运行不跨进程恢复。现存原设置复用见ST-16。Portfolio/Trading原经济、真实执行、原请求及条件字段由 [Portfolio/ECONOMICS pf-01](../portfolio/ECONOMICS.md#pf-01)、[Trading/EXECUTION tr-05](../trading/EXECUTION.md#tr-05)、[Trading/SIMULATION tr-14](../trading/SIMULATION.md#tr-14) 定义，实际实现待工程，不在本方法复制账本。
 
 ### 验收
 

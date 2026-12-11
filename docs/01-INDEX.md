@@ -1,6 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收（见[WORKFLOW](06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 <a id="reading"></a>
 
@@ -138,12 +138,12 @@
 
 | 模块 | 真实功能、验收与数据 |
 | --- | --- |
-| Backtest | [27功能/167验收/23HTTP](modules/backtest/README.md#functions)；[数据集](modules/backtest/DATASET.md#functions) · [任务](modules/backtest/TASK.md#functions) · [执行](modules/backtest/EXECUTION.md#functions) · [结果/删除](modules/backtest/RESULT.md#functions) · [详细数据](03-DATABASE.md#backtest-data) |
+| Backtest | [24功能/153验收/21HTTP](modules/backtest/README.md#functions)；[数据集](modules/backtest/DATASET.md#functions) · [任务](modules/backtest/TASK.md#functions) · [执行](modules/backtest/EXECUTION.md#functions) · [结果/删除](modules/backtest/RESULT.md#functions) · [详细数据](03-DATABASE.md#backtest-data) |
 | Shadow | [18功能/108验收/14HTTP](modules/shadow/README.md#functions)；[周期](modules/shadow/CYCLE.md#functions) · [执行](modules/shadow/EXECUTION.md#functions) · [结果/删除](modules/shadow/RESULT.md#functions) · [详细数据](03-DATABASE.md#shadow-data) |
 
-P04：45功能275本owner验收、37HTTP、55跨owner增补、32Java方法（4新增窄组，原M/T组定向增补），无新增SSE。M5、P17、S16、T17项增补见各owner README#p04-integration及[联合验收](04-DEVELOPMENT.md#p04-verification)；[整体删除](02-SYSTEM.md#simulation-history-deletion)、[实际数据关系](03-DATABASE.md#p04-relationships)、[原子集合](03-DATABASE.md#p04-atomic-sets)。
+原P04固定验收基线：45功能275本owner验收、37HTTP、55跨owner增补、32Java方法（4新增窄组，原M/T组定向增补），无新增SSE；R12现行BT+SH为42功能261本owner验收、35HTTP、31项原P04范围Java方法。M5、P17、S16、T17项增补见各owner README#p04-integration及[联合验收](04-DEVELOPMENT.md#p04-verification)；[整体删除](02-SYSTEM.md#simulation-history-deletion)、[实际数据关系](03-DATABASE.md#p04-relationships)、[原子集合](03-DATABASE.md#p04-atomic-sets)。
 
-当前正式设计合计233功能、3024项功能级验收，153 HTTP/SSE（7 SSE），24组146Java方法，87张详细设计表（非最终物理表数）。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
+当前正式设计合计230功能、3010项功能级验收，151 HTTP/SSE（7 SSE），24组145Java方法，85张详细设计表（非最终物理表数）。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
 
 P06-F01定点接缝：[S真实管理历史](modules/strategy/CONTROL.md#share-management-evidence)、[P真实管理分配及创建回执](modules/portfolio/ECONOMICS.md#share-allocation-work)、[T→P→S可靠初绑](modules/trading/FACTS.md#share-handoff)、[S自动初绑](modules/strategy/APPLICATION.md#initial-share-binding)、[定点联合验收](04-DEVELOPMENT.md#p06-fix-verification)。三原组增3方法，原功能、HTTP/SSE、验收及详细表数保持；独立定点复核及覆盖收口已完成，F01设计层RESOLVED，P06 HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)。
 

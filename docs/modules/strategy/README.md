@@ -1,6 +1,6 @@
 # Strategy｜功能与接口目录
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
 
 Strategy 是每交易对源策略、独立运行固定配置、正式判断及自动控制的唯一 owner。REAL/SHADOW/BACKTEST 独立 scope，算法共用，业务事实和许可不共享。Strategy 依赖 Market、Portfolio 的公开能力；Trading、Backtest、Shadow 合法调用 Strategy，不反向调用 Trading/Account，不读取其他 owner 私表。实际订单、资金、经济及模拟编排仍归其原 owner。
 
@@ -131,7 +131,7 @@ P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原
 | Portfolio（P03） | 提供真实轮初资金、份额、成本B/C/Q/q、完整经济P、原逻辑买入/firstFill/pending/VWAP及容量/费用事实，唯一预占及经济原根；Strategy不复制账本。[PF-33～37](../portfolio/DECISION-INPUT.md#functions)五方法、[PF-32](../portfolio/ECONOMICS.md#pf-32)整单保护、[P窄展示](../portfolio/QUERY.md#real-control-display)、[P恢复参与](../portfolio/CAPITAL.md#mixing-recovery-participation)已定候选合同；实际事务、原阶段/固定S及原保护对应待验。 |
 | Trading（P03） | 原Candidate接纳/复核、唯一请求/Claim/Permit、真实H出口、原订单/Fill/费用/取消及交付；建议非许可。未交接/可能发/已发、撤中partial及未知各按原责任，实际纵向链待验。 |
 | Account（P03，经合法依赖） | 实际来源/覆盖、真实账户及公共BNB、遗留核对和灾后禁写；Strategy不反向访问Account/私表，实际缺证限制其真实依赖。 |
-| Backtest/Shadow（P04） | 原固定内容、独立历史/实时钟、原初始化/START/终结及共同模拟；BT检查点不得领先真实完整事实，不重撮合，Shadow不补过去，模拟私有/密钥/发撤0。整体历史删除按[P04-A01](../../02-SYSTEM.md#simulation-history-deletion)已确认方案A及[BT-26/27](../backtest/RESULT.md#bt-26)、[SH-17/18](../shadow/RESULT.md#sh-17)正式落实，实际工程待验，不套REAL安全清理。 |
+| Backtest/Shadow（P04） | 原固定内容、独立历史/实时钟、原初始化/START/终结及共同模拟；BT执行进度不得领先真实完整事实，已开始中断不续跑，不重撮合，Shadow不补过去，模拟私有/密钥/发撤0。整体历史删除按[P04-A01](../../02-SYSTEM.md#simulation-history-deletion)已确认方案A及[BT-26/27](../backtest/RESULT.md#bt-26)、[SH-17/18](../shadow/RESULT.md#sh-17)正式落实，实际工程待验，不套REAL安全清理。 |
 | [SYSTEM](../../02-SYSTEM.md) / [DATABASE](../../03-DATABASE.md#strategy-data) | 共同安全、无损数值、实际资源全序/短门、事务及恢复；现有9张Strategy候选表，不增状态/打印/工作流表。本次正式迁移统一实际相对链接及已确认的旧冲突。 |
 
 现有候选表权威入口：strategy_config（CONFIG）、strategy_snapshot（APPLICATION）、strategy_runtime（CONTROL/EVALUATION）、strategy_calc_state（BUY/EVALUATION）、strategy_share_state（APPLICATION/CONTROL/止盈/止损/EVALUATION）、strategy_key_round / strategy_candidate / strategy_key_event（EVALUATION可靠写、HISTORY只读）、strategy_operation（CONFIG/APPLICATION/CONTROL原回执）。物理DDL/索引/实际锁序待真实工程；原安全清理只删除可删明细，未决及活动引用独立保护。
@@ -192,7 +192,7 @@ P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原
 | [profit 8](../../04-DEVELOPMENT.md#verify-strategy-profit) V-10 / X-24/30：固定精简、浮动互斥/关卖及兼容缺证 | ST-38-T02/T07、ST-39-T01/T07～09/T11、ST-40-T03/T06/T09、ST-41-T04/T05/T07～12；原配置/冻结/阶段效果及留存保持。 |
 | [stop 1](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：L、完整C/q/W、最低合法S及filters | ST-42-T01～06、ST-45-T02/T03/T12；P03实际完整费用及精确求解、真实W/余量与资源/精度。 |
 | [stop 2](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：R=S/跌破、固定S、漏轮、无成交、普通BNB | ST-42-T06、ST-43-T01～06/T08、ST-44-T01/T02、ST-45-T03/T11/T16；P04真实模拟时序。 |
-| [stop 3](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10 / X-04：回升、跨轮、候选到期、临时缺证及失效 | ST-44-T01～07/T09/T10、ST-45-T07/T08/T11/T14/T16；原应用/控制、原取消及BT可信接续。 |
+| [stop 3](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10 / X-04：回升、跨轮、候选到期、临时缺证及失效 | ST-44-T01～07/T09/T10、ST-45-T07/T08/T11/T14/T16；原应用/控制、原取消及BT同次合法执行防重/中断终结。 |
 | [stop 4](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：原止盈接管、实际替换可行性、未知、撤中partial及隔离 | ST-43-T07、ST-44-T07～09、ST-45-T01～17；接管原流程、原权限及事实闭包完整设计覆盖，P03/P04真实实施/纵向验证。 |
 | [stop 5](../../04-DEVELOPMENT.md#verify-strategy-stop) V-09/10：配置、原子计划/触发、读取及无手工触发 | ST-42-T01/T08/T09、ST-43-T03/T09、ST-44-T10/T11、ST-45-T17；S07/S08实际轮/事务/显示及原历史继续。 |
 | [round 1](../../04-DEVELOPMENT.md#verify-strategy-round) V-04/05 / X-01/03：2EXIT+BUY、轮初1000/后来500、精确集合/迟到 | ST-46-T04/T05、ST-47-T01～04/T13、ST-48-T01/T02/T11、ST-49-T01～04、ST-50-T08/T15、ST-51-T04/T10；完整旧后新及原子集合。 |
@@ -201,7 +201,7 @@ P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原
 | [round 4](../../04-DEVELOPMENT.md#verify-strategy-round) V-18/19：局部缺证/独立卖出、错scope、普通读失败 | ST-46-T12、ST-47-T02/T11/T12/T16、ST-48-T04/T05/T07/T12/T15、ST-49-T14、ST-50-T01/T04/T07/T08/T14、ST-51-T14/T15；独立可信路径及查询写0。 |
 | [round 5](../../04-DEVELOPMENT.md#verify-strategy-round) V-04/05/19 / X-01/03/08：真实evaluate、2EXIT+BUY、逐写故障/并发 | ST-46-T01/T04/T07、ST-47-T01/T02/T13/T14、ST-48-T01/T09～12、ST-49-T01～03/T08～12/T15/T16、ST-50-T03/T13/T15、ST-51-T02～08/T11/T12/T18；真实工程验收待执行。 |
 | [history 1](../../04-DEVELOPMENT.md#verify-strategy-history) V-04/19 / X-08：打印开关、原约200行整块（Human最新调整为最多120条完整日志）/超大块、慢客户端、重启、BT无打印 | ST-52-T02/T10、ST-54-T05、ST-55-T07保真实历史与展示隔离；ST-56-T01/06/07、ST-57-T01/04、ST-58-T01～11、ST-59-T05/06/08覆盖完整打印及资源。 |
-| [history 2](../../04-DEVELOPMENT.md#verify-strategy-history) V-12/13/14/15/18：三用途scope、固定配置、BT检查点、Shadow栅栏及REAL旧路径 | ST-52-T01/T09、ST-53-T02/T06、ST-54-T07、ST-55-T06；ST-56-T03、ST-57-T04/06、ST-58-T06/08、ST-59-T08/09；S07原控制/提交/未知及P03/P04实际生命周期/隔离继续保持。 |
+| [history 2](../../04-DEVELOPMENT.md#verify-strategy-history) V-12/13/14/15/18：三用途scope、固定配置、BT执行进度、Shadow栅栏及REAL旧路径 | ST-52-T01/T09、ST-53-T02/T06、ST-54-T07、ST-55-T06；ST-56-T03、ST-57-T04/06、ST-58-T06/08、ST-59-T08/09；S07原控制/提交/未知及P03/P04实际生命周期/隔离继续保持。 |
 | [history 3](../../04-DEVELOPMENT.md#verify-strategy-history) V-04/18/19 / X-08/22：GET各历史、POST打印登记/释放、SSE跨scope/gap及只读 | ST-52-T01～10、ST-53-T01～08、ST-54-T01～07、ST-55-T01～07；历史四GET及ST-56～59全部编制，原联合验收仍待真实执行。 ST-56～59各项验收，尤其ST-52-T06～08、ST-59-T01～06/T10；最新OPT-01/02为准。 |
 
 各功能验收主定义：[CONFIG](CONFIG.md#verification) · [APPLICATION](APPLICATION.md#verification) · [CONTROL](CONTROL.md#verification) · [BUY](BUY.md#verification) · [TAKE-PROFIT](TAKE-PROFIT.md#verification) · [STOP-LOSS](STOP-LOSS.md#verification) · [EVALUATION](EVALUATION.md#verification) · [HISTORY](HISTORY.md#verification)。原42项Strategy与Market27项合计69项详细场景；81功能/37HTTP含SSE/539项功能验收（Strategy436、Market103），全为NOT_EXECUTED。
@@ -215,7 +215,7 @@ P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原
 | --- | --- |
 | S09-N01 接口及主定义 | 五组23方法，源/运行前缀、共享回执、实际owner调用，旧正式稿四接口及旧HTTP/信号标识在获准迁移时统一，不能把旧稿当第二有效合同。 |
 | S09-N02 决议及覆盖 | 原42+27详细场景、436+103用例、V-01～20/X-01～31、52 NOTE、R01～R10、S02/S03 A-01与S03-A01-NOTE-01～03、S04～S08原三项注意事项及R07/R08/R09 NOTE-01～04全保留；120条、OPT-01/02及有效最新确认优先，本次正式迁移统一PENDING/SYSTEM/DEVELOPMENT等，原技术待验继续开放。 |
-| S09-N03 工程接缝 | B-01～05（B-01～04 P0）、N1/N2/N3、原N/SEC/N4及灾后、F02-N01～05、F05-N04/N07/N08及其他40专项、P02-PRE-N01～06、Market D类及原全部待验；真实来源/价格/独立盘口时效、账户、精度、资源、PG锁/原子性/ACK未知/冷启动栅栏、实际经济待交、接纳/发送/撤核、BT检查点/Shadow栅栏及实际历史清理/备份。原P02阶段不提前决定P03 H进一步简化及P04历史删除；现行Human已确认J04方案B及P04-A01方案A，见 [Strategy/TAKE-PROFIT st-41](TAKE-PROFIT.md#st-41)、[02-SYSTEM simulation-history-deletion](../../02-SYSTEM.md#simulation-history-deletion)，全部实际工程责任保留。 |
+| S09-N03 工程接缝 | B-01～05（B-01～04 P0）、N1/N2/N3、原N/SEC/N4及灾后、F02-N01～05、F05-N04/N07/N08及其他40专项、P02-PRE-N01～06、Market D类及原全部待验；真实来源/价格/独立盘口时效、账户、精度、资源、PG锁/原子性/ACK未知/冷启动栅栏、实际经济待交、接纳/发送/撤核、BT执行进度/Shadow栅栏及实际历史清理/备份。原P02阶段不提前决定P03 H进一步简化及P04历史删除；现行Human已确认J04方案B及P04-A01方案A，见 [Strategy/TAKE-PROFIT st-41](TAKE-PROFIT.md#st-41)、[02-SYSTEM simulation-history-deletion](../../02-SYSTEM.md#simulation-history-deletion)，全部实际工程责任保留。 |
 
 实际持久Fill→Portfolio经济/份额/原事实→Strategy完整正式轮→Trading接纳/发送及原责任须真实纵向验证，不用手拼DTO替代。所有原待验以 [原决议现行主定义导航](../../01-INDEX.md#joint-contract-navigation)、[DEVELOPMENT开放项](../../04-DEVELOPMENT.md#open-items)、[Market待验](../market/README.md#verification)、八份功能验收和[WORKFLOW](../../06-WORKFLOW.md#checkpoint)为准；不以静态收口关闭。已迁入正式目录并获P02 Human设计验收HUMAN_PASS；P03～P06后续设计已分别获明确授权及验收；不由原P02验收或本文件自动启动新工作、Codex或代码。
 

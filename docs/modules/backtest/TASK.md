@@ -1,6 +1,6 @@
 # Backtest / TASK — 固定任务、独立子运行及持久排队
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
 
 Backtest只有任务/子运行、数据集、历史槽和编排权威。Market、Strategy、Trading、Portfolio分别是行情、策略、订单事实、经济权威；任务不是资金池。无真实账户、私有API、真实发撤、Claim/Permit、发送H、REAL门或BNB。单任务单交易对，策略源统一同symbol库；不建BACKTEST专用源或应用快照，不提供网格/自动优化/基准/滚动/任务内重试/持久草稿、跨币种比较或自动晋升。
 
@@ -31,10 +31,10 @@ API前缀 /api/backtest/{symbol}，下列均相对此前缀。
 | TaskIdentity | taskId、symbol/baseAsset/USDT、createOperationId、可靠createdAt、稳定queueOrder、revision；不同任务独立身份，不按名称复用。 |
 | TaskFixedBasis | datasetId、实际contentIdentity/manifest及格式来源修订、固定范围[from,to)、原实际数据证据、初始USDT X、B、target、drawdownLimit、明确rb/rs、完整ModelBasis（规则/费用单位/模拟及程序版本）、原公共schedule、15m框架、原确认及实际条件身份。公共内容只保存一份，不是共享可变资金。 |
 | RunFixedBasis | taskId、独立不可复用businessRunId、ordinal、准确symbol、原源ID/name/revision、实际完整不可变FixedConfig/formatVersion/algorithmVersions、公共条件引用及实际内容身份；不以源当前值、快照或单hash代实际配置。 |
-| RunHead | 独立阶段QUEUED / ACTIVE / CLOSING / TERMINAL，初始化结局、实际限制/未解知识（含WAITING_CHECK）、执行/控制代次、原检查点、活动引用、原结束/结果及revision；原阶段与实际未知分开，不凭一个RUNNING推权限。 |
+| RunHead | 独立阶段QUEUED / ACTIVE / CLOSING / TERMINAL，初始化结局、实际限制/未解知识（含WAITING_CHECK）、一次执行身份、控制代次及必要实际位置/进度、活动引用、原结束/结果及revision；原阶段与实际未知分开，不凭一个RUNNING推权限。 |
 | TaskHead | 可靠取消整批意图及原回执、禁止新领取边界、子运行实际聚合状态；列表可派生QUEUED/RUNNING/CANCELLING/FINISHED等展示，不作为第二运行/资格权威。全部子项可靠终结才结束，结果分量可为完整、部分失败、取消、受损/待核，未终结不填成功。 |
 
-正常新条件：X与B均正无损USDT，不要求X≥B×target、不自动缩B；target正整数最小1（[J09 A-01](../../modules/portfolio/POSITION.md#j09-a01-capacity)）。按[PF-19及J09 A-03](../../modules/portfolio/RISK.md#j09-a03-drawdown)实际P04适用固定风险条件，本人必填总NAV回撤阈值0%＜d≤100%，一次精确转比例，不默认/禁用或增运行中编辑/恢复。费率各必填0～5%且0明示零费假设，缺值不补0/0.1%。schedule固定anchor=正式from、intervalUs正且无损可表示（新任务默认15000000），计划点from+nI<to，实际计划/版本保存；此为既有固定计划的C类具体组织，不增用户相位选项、不强制整15m起点，interval不因慢机/恢复改变。from/to为合法完整1s区间内整秒微秒边界，选择非整15m桶可合法；正式起点不预热。实际支持区间、大小、位宽和资源依真实能力明确限制，不预设60天、币种数或任务总量上限。策略勾选1～N个同symbol合法已保存源ID，每ID一次、保实际确认次序；单份/多份同一入口。原V3批准及最新[R10 Backtest](../../01-INDEX.md#joint-backtest)、[R03](../../01-INDEX.md#joint-control)、[R07](../../01-INDEX.md#joint-history)、[R08](../../01-INDEX.md#joint-source-config)优先于旧用途/全量历史规则。
+正常新条件：X与B均正无损USDT，不要求X≥B×target、不自动缩B；target正整数最小1（[J09 A-01](../../modules/portfolio/POSITION.md#j09-a01-capacity)）。按[PF-19及J09 A-03](../../modules/portfolio/RISK.md#j09-a03-drawdown)实际P04适用固定风险条件，本人必填总NAV回撤阈值0%＜d≤100%，一次精确转比例，不默认/禁用或增运行中编辑/恢复。费率各必填0～5%且0明示零费假设，缺值不补0/0.1%。schedule固定anchor=正式from、intervalUs正且无损可表示（新任务默认15000000），计划点from+nI<to，实际计划/版本保存；此为既有固定计划的C类具体组织，不增用户相位选项、不强制整15m起点，interval不因慢机改变。from/to为合法完整1s区间内整秒微秒边界，选择非整15m桶可合法；正式起点不预热。实际支持区间、大小、位宽和资源依真实能力明确限制，不预设60天、币种数或任务总量上限。策略勾选1～N个同symbol合法已保存源ID，每ID一次、保实际确认次序；单份/多份同一入口。原V3批准及最新[R10 Backtest](../../01-INDEX.md#joint-backtest)、[R03](../../01-INDEX.md#joint-control)、[R07](../../01-INDEX.md#joint-history)、[R08](../../01-INDEX.md#joint-source-config)优先于旧用途/全量历史规则。
 
 ---
 
@@ -93,7 +93,7 @@ RuleWorkView复用PrepareView状态/实际工作范围知识、修订、Reason/n
 - 在末端原源配置排他下按稳定源ID顺序调用[ST-17](../../modules/strategy/APPLICATION.md#st-17) StrategyConfigApi.fixSavedConfig(symbol,id,expectedRevision)，取得准确完整FixedConfig；重核预览实际内容/版本，任一改删/失配整体不成立。此方法无独立提交、无快照；保实际选源次序独立于锁顺序。
 - 保存一个任务及原公共条件、各独立子运行稳定ID/ordinal及各自完整固定配置、每子运行BT-06准确自有持久排队引用（datasetId+contentIdentity+consumerRef，固定实际范围）、可靠登记序、初始QUEUED、初始化尚未发生的实际知识、原操作回执。任务、所有子项、引用及回执同事务成立，任何必要写失败整体不成立；不先存半个任务，不建P本金、S runtime、T订单/预占；不占用历史槽。登记规模若超过真实可支持短事务/资源则明确拒或本人缩选重新预览，不能暗截子项或分成半确认任务。
 - 可靠提交后有界共享后台从原QUEUED扫描领取（EXECUTION BT-16），通知丢失不新建队列任务。源后改删不改原内容；可靠登记与实际执行/终态独立。未知取得原排他并在旧事务结束后新RC核整个原集合，不凭部分行/空列表断言未成。已证提交不重复排队；未证不得初始化或执行。
-- 稳定FIFO以可靠登记序queueOrder（在原共享短资源内分配，不用墙钟漂移作先后）及ordinal为顺序，同task内按原确认次序；跨task/跨symbol共享原槽。取消先生效禁止原后续领取，不为回避等待改序/越未知槽。无手动优先级、抢占或全局任务页。
+- 稳定FIFO以可靠登记序queueOrder（在原共享短资源内分配，不用墙钟漂移作先后）及ordinal为顺序，同task内按原确认次序；跨task/跨symbol共享原槽。取消先生效禁止原后续领取，不为回避等待改序/越未知槽。无手动优先级、抢占或全局任务页。进程重启按BT-20先核原终态和领取/初始化结果；仅可靠未开始且旧尝试封闭的排队项继续，已开始而未可靠结束的子项进入失败终结，不再领取同run。原已可靠取消范围不再领取。
 
 | 用例 | 输入/操作 | 预期及禁止 |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ RuleWorkView复用PrepareView状态/实际工作范围知识、修订、Reason/n
 <a id="bt-13"></a>
 ## BT-13 查询任务列表
 
-**GET /tasks → Page<TaskSummary>**。filter可选状态/创建时段（实际UTC半开）及datasetId（核同symbol），默认近创建任务，limit默认/上限100，cursor绑定实际过滤及稳定(queueOrder,taskId)降序。动态keyset，单页准确，不保证跨页固定。TaskSummary={taskId,symbol,固定数据集原显示名/身份与输入可用性知识,固定range/公共条件摘要,已登记子项数,各可靠状态计数/实际缺证,当前任务阶段/取消意图,实际进度摘要,createdAt,revision,reasons}。聚合由原BT子运行头有界等价读取或同可靠写维护实际计数；未知不填0，不能由计数单独授权结束/释放。等待全程序资源仅显示本任务等待原因，不给其他symbol名称、ID、进度/操作或全局队列。无轮询触发执行、无打印、无自动恢复；仅符合P04-A01安全条件的完整任务可独立进入[BT-26/27](RESULT.md#bt-26)，列表读取不触发删除。
+**GET /tasks → Page<TaskSummary>**。filter可选状态/创建时段（实际UTC半开）及datasetId（核同symbol），默认近创建任务，limit默认/上限100，cursor绑定实际过滤及稳定(queueOrder,taskId)降序。动态keyset，单页准确，不保证跨页固定。TaskSummary={taskId,symbol,固定数据集原显示名/身份与输入可用性知识,固定range/公共条件摘要,已登记子项数,各可靠状态计数/实际缺证,当前任务阶段/取消意图,实际进度摘要,createdAt,revision,reasons}。聚合由原BT子运行头有界等价读取或同可靠写维护实际计数；未知不填0，不能由计数单独授权结束/释放。等待全程序资源仅显示本任务等待原因，不给其他symbol名称、ID、进度/操作或全局队列。无轮询触发执行、无打印、无自动恢复；仅符合R12及现行共同删除安全条件的完整任务可独立进入[BT-26/27](RESULT.md#bt-26)，列表读取不触发删除。
 
 | 用例 | 输入/操作 | 预期及禁止 |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ RuleWorkView复用PrepareView状态/实际工作范围知识、修订、Reason/n
 <a id="bt-14"></a>
 ## BT-14 查询任务及子运行
 
-**GET /tasks/{taskId} → TaskDetail**。query cursor/limit只用于子项page，默认/上限100，按原ordinal/runId，游标绑定taskId及真实读条件。TaskDetail={原TaskFixedBasis实际固定条件及原确认/来源/版本、原数据集身份及当前可用性知识、TaskHead/取消原回执及真实聚合、Page<RunSummary>,reasons/readAt}。RunSummary包含准确scope/symbol、原sourceId/name/revision/FixedConfig身份（全文见BT-22结果详情）、ordinal、初始化结局、可靠执行阶段/等待原因、原可信历史位置和已证完成范围、下一计划点/未完阶段摘要（有证才给）、进度/限制、原终态及结果引用（仅实际成立）。进度可用已完成历史区间长度/原总长度及已完成计划点/总点数分别表示，不以最大秒/CPU时间/线程退出或单ACK冒称完成；未知标待核。排队未初始化无经济值而非0余额，用户可选整批或准确子项取消，实际准入由BT-19重新确认。
+**GET /tasks/{taskId} → TaskDetail**。query cursor/limit只用于子项page，默认/上限100，按原ordinal/runId，游标绑定taskId及真实读条件。TaskDetail={原TaskFixedBasis实际固定条件及原确认/来源/版本、原数据集身份及当前可用性知识、TaskHead/取消原回执及真实聚合、Page<RunSummary>,reasons/readAt}。RunSummary包含准确scope/symbol、原sourceId/name/revision/FixedConfig身份（全文见BT-22结果详情）、ordinal、初始化结局、可靠执行阶段/等待原因、原可信历史位置和已证完成范围、当前实际未完阶段摘要及按固定条件派生的下一计划点（只在实际活动且有证时给）、进度/限制、原终态及结果引用（仅实际成立）。进度可用已完成历史区间长度/原总长度及已完成计划点/总点数分别表示，不以最大秒/CPU时间/线程退出或单ACK冒称完成；未知标待核。排队未初始化无经济值而非0余额，用户可选整批或准确子项取消，实际准入由BT-19重新确认。
 
 GET不读取/校验全部数据文件、调用Market取规则、领取槽、初始化、继续历史或计算结果。用户查看单子项时由BT-22及原P/S/T已有详情组合，错误保持原scope/条件/真实原因。
 
@@ -140,11 +140,11 @@ GET不读取/校验全部数据文件、调用Market取规则、领取槽、初�
 <a id="bt-15"></a>
 ## BT-15 查询原任务操作结果
 
-**GET /task-operations/{operationId} → OperationView**。kind必填CREATE_TASK / CANCEL_TASK / CANCEL_RUN / ABNORMAL_END / DELETE_TASK，symbol路径；taskId条件（CREATE尚未可靠登记可空），单项/异常另必有原runId，DELETE_TASK必有taskId且不接受选定runId，已知原目标必须精确核一致。已删目标仍按原墓碑核归属；原可靠CREATE/CANCEL/ABNORMAL_END及删除回执不因正文删除失效，附当前视图如实表达DELETING/DELETED。返回原登记/取消实际已知阶段、终态/影响及准确回执（若有），可附独立当前Task/RunSummary，不改原历史。取消可靠登记PENDING与最终全部目标可靠终结APPLIED分开；整批保实际各原子项结果，不能以一子项成功报整批成功。异常终止原回执的操作完成与经济不完整分开。原写未知按SYSTEM原排他、新RC、实际旧路径封闭及完整原效果；普通GET只读，不核查写。原同键同内容可靠复用，不因会话重配、404、响应丢失或后续状态变化换键/新任务/新取消。
+**GET /task-operations/{operationId} → OperationView**。kind必填CREATE_TASK / CANCEL_TASK / CANCEL_RUN / DELETE_TASK，symbol路径；taskId条件（CREATE尚未可靠登记可空），CANCEL_RUN另必有原runId，DELETE_TASK必有taskId且不接受选定runId，已知原目标必须精确核一致。已删目标仍按原墓碑核归属；原可靠CREATE/CANCEL及删除回执不因正文删除失效，附当前视图如实表达DELETING/DELETED。返回原登记/取消实际已知阶段、终态/影响及准确回执（若有），可附独立当前Task/RunSummary，不改原历史。取消可靠登记PENDING与最终全部目标可靠终结APPLIED分开；整批保实际各原子项结果，不能以一子项成功报整批成功。统一终结的实际结果知识与经济完整性分开。原写未知按SYSTEM原排他、新RC、实际旧路径封闭及完整原效果；普通GET只读，不核查写。原同键同内容可靠复用，不因会话重配、404、响应丢失或后续状态变化换键/新任务/新取消。
 
 | 用例 | 输入/操作 | 预期及禁止 |
 | --- | --- | --- |
-| BT-15-T01 | 创建ACK丢失、取消进行中及已终结、异常经济未知 | 原操作准确知识与当前状态分开，不把取消登记当全部终结。 |
+| BT-15-T01 | 创建ACK丢失、取消进行中及已终结、失败经济未知 | 原操作准确知识与当前状态分开，不把取消登记当全部终结。 |
 | BT-15-T02 | 锁前查无、原事务待核、同键异内容 | 普通GET无写；原命令沿新RC及真实封闭，不凭404/超时重做。 |
 | BT-15-T03 | 错kind/symbol/目标、关闭页面/重配会话 | 精确拒或原合法只读，不恢复任何执行资格。 |
 

@@ -1,6 +1,6 @@
 # Strategy / CONFIG — 策略库与统一配置
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 IND/SIG命名按已确认规则及本文件组件注册定义。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 IND/SIG命名按已确认规则及本文件组件注册定义。
 
 <a id="functions"></a>
 ## 功能目录
@@ -546,7 +546,7 @@ sourceCommand(command):
 
 D 类保留：R02/R04/R05/R08/R09/R10 全部适用技术待验；R08 NOTE-01～04、R09 NOTE-04、F05-N07/N08、P02-PRE-N01/N04/N06、原 B/N/V/X/NOTE 等。[原待验][notes]、[原联合验收][verify-library] 继续有效。重点 Unicode/SQL确定性比较、真实PG原子唯一与原操作/源固定竞争、删除事务ACK丢失/迟到路径、原回执留存和不复活、源独立及跨owner真实引用/未知提示、组件注册/版本/精度及实际参数校验、UI无损传输/资源限制。新配置数据格式、算法、状态及真实兼容实现尚未验证；所有用例 NOT_EXECUTED。
 
-S02 APPLICATION 必须使用 [StrategyConfig](#strategy-config)、[StrategyConfigApi](#config-api) 及原版本对；固定源的准确同事务竞争、实际新应用/无变化、原 sourceName/revision、可选份额、快照查询及复制按原 R08/R03/R07。名称/说明变化与实际应用效果的边界见 [S02 A-01](APPLICATION.md#a01-application-effect)，保持源删除允许活动引用、原固定内容独立及没有反向依赖。S04 BUY 只实现五组件实际算法/参数、状态、精度、输入及验收，不重复定义配置结构或改已确认编号。P03/P04承接实际经济/订单引用和Backtest固定配置详情、创建/恢复及跨owner复制，未完成接口不作已存在。本次正式迁移统一旧信号引用及真实相对链接；原S01批次当时不改 Market、旧正式正文、PENDING。
+S02 APPLICATION 必须使用 [StrategyConfig](#strategy-config)、[StrategyConfigApi](#config-api) 及原版本对；固定源的准确同事务竞争、实际新应用/无变化、原 sourceName/revision、可选份额、快照查询及复制按原 R08/R03/R07。名称/说明变化与实际应用效果的边界见 [S02 A-01](APPLICATION.md#a01-application-effect)，保持源删除允许活动引用、原固定内容独立及没有反向依赖。S04 BUY 只实现五组件实际算法/参数、状态、精度、输入及验收，不重复定义配置结构或改已确认编号。P03/P04承接实际经济/订单引用和Backtest固定配置详情、创建/终结及跨owner复制，未完成接口不作已存在。本次正式迁移统一旧信号引用及真实相对链接；原S01批次当时不改 Market、旧正式正文、PENDING。
 
 [返回功能目录](#functions) · [WORKFLOW] · [Market README](../market/README.md)
 

@@ -1,6 +1,6 @@
 # Strategy / BUY — 买入指标、信号及机会
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
 
 <a id="functions"></a>
 ## 功能目录
@@ -495,7 +495,7 @@ firstFillAt 是准确原 logicalBuy 的**最早可证实际成交业务时点**�
 4. Trading 原 T-ACCEPT、后续原真实发送或可靠模拟建单的适用边界，通过同一语义 recheckOpportunities 用原已固定配置、准确候选/本笔映射、当前实际原事实/合法时钟及适用报价复核；新事实/时间/报价变化时不得仅复用旧布尔值。必要完整依据在门外准备，最后核当前修订/时效及可证结果，遵守 [SYSTEM 全序][coordination]、[CONTROL 原订单边界](CONTROL.md#order-boundary)、[Trading/EXECUTION acceptance-transaction](../trading/EXECUTION.md#acceptance-transaction)、[Trading/EXECUTION n1-claim-h](../trading/EXECUTION.md#n1-claim-h)、[Trading/SIMULATION simulation-acceptance](../trading/SIMULATION.md#simulation-acceptance)、[Portfolio/DECISION-INPUT pf-37](../portfolio/DECISION-INPUT.md#pf-37) 的短门/原身份。门内不得联网、长查询、分页或大计算；所需资源集合变化退出重取，实际事务/当前性与同原占用核查见 [Trading/EXECUTION acceptance-transaction](../trading/EXECUTION.md#acceptance-transaction)、[Portfolio/DECISION-INPUT own-reservation](../portfolio/DECISION-INPUT.md#own-reservation)、[Portfolio/DECISION-INPUT current-transaction](../portfolio/DECISION-INPUT.md#current-transaction)。机会复核不改原Candidate/固定请求量价、不延长时效、不取得新Claim或重发、不假设资金/容量已核。模拟复核只使用自身合法历史/实时处理钟及模拟事实，不取真实门/账户。
 5. 原事实/计数/首次成交统计由 Portfolio/Trading 可靠维护，使用可证等价查询/必要派生状态即可，不新增 Strategy 机会专表、独立冷却计时器、计数缓存权威或第二经济应用。原未知/提交恢复及旧原请求责任沿各 owner；GET、SSE、普通显示/打印不推进机会。结束及清理按所属周期原责任及留存规则，不能删去仍需证明真实资格/防重的事实。
 
-本稿定义共用消费合同、全部六机会及完整买入判断；真实公开字段来源映射、交易所/费用/资金、原事实投影原子性、真实报价能力、完整正式 Candidate 提交与模拟恢复由 [Strategy/EVALUATION atomic-set](EVALUATION.md#atomic-set)、[Portfolio/POSITION pf-15](../portfolio/POSITION.md#pf-15)、[Portfolio/ECONOMICS pf-20](../portfolio/ECONOMICS.md#pf-20)、[Trading/EXECUTION tr-05](../trading/EXECUTION.md#tr-05)、[Trading/SIMULATION simulation-checkpoint-recovery](../trading/SIMULATION.md#simulation-checkpoint-recovery)、[Backtest/EXECUTION bt-19](../backtest/EXECUTION.md#bt-19)、[Shadow/EXECUTION sh-11](../shadow/EXECUTION.md#sh-11) 承接，不声称这些工程能力已实现。所有规则仍按 [R04][r04]/[R07][r07] 及本文件已继承的固定原算法，不新增 A/B 决议。
+本稿定义共用消费合同、全部六机会及完整买入判断；真实公开字段来源映射、交易所/费用/资金、原事实投影原子性、真实报价能力、完整正式 Candidate 提交与模拟原效果核查、BT同次执行及失败终结、SH恢复由 [Strategy/EVALUATION atomic-set](EVALUATION.md#atomic-set)、[Portfolio/POSITION pf-15](../portfolio/POSITION.md#pf-15)、[Portfolio/ECONOMICS pf-20](../portfolio/ECONOMICS.md#pf-20)、[Trading/EXECUTION tr-05](../trading/EXECUTION.md#tr-05)、[Trading/SIMULATION simulation-checkpoint-recovery](../trading/SIMULATION.md#simulation-checkpoint-recovery)、[Backtest/EXECUTION bt-19](../backtest/EXECUTION.md#bt-19)、[Shadow/EXECUTION sh-11](../shadow/EXECUTION.md#sh-11) 承接，不声称这些工程能力已实现。所有规则仍按 [R04][r04]/[R07][r07] 及本文件已继承的固定原算法，不新增 A/B 决议。
 
 ---
 
@@ -789,7 +789,7 @@ BuyCondition = SignalGroupResult
 3. 只使用轮初可信资金（不消费轮中新回款，不将本轮新买份额加入旧仓退出对象）。核上述共同保护并按原合取输出Decision；只有条件完整可证才为该BUY_SLOT准备最多一项稳定原Candidate内容及本笔身份。不为每个TRUE信号/子组/机会分别造候选或预占，不要求先FALSE后TRUE，不按显示评分择机。
 4. 统一正式轮收齐准确 expectedSubjects（无缺、多、重）、所有真实决定及实际必要下一状态，在 [SYSTEM 全序][coordination] 及原共同短门内最终核原键、实际计划/控制/执行/应用、事实/经济/影响、Market当前性/到期及实际前态修订；锁外大计算/读取，必要依赖变化不沿旧资格提交。实际需要且有证独立范围可继续，不能用买入判断替代整轮原子集合。具体提交/失败/未知及原轮恢复见 [ST-49](EVALUATION.md#st-49)、[ST-51](EVALUATION.md#st-51)。
 5. R07必要计算状态、H/止损等实际变化（其他批定义）、关键行为、可信进度/原轮防重及实际候选同一次可靠原子提交；凡实际产生任一Candidate的轮保完整判断及实际必要依据，包括BUY_SLOT真实无动作/缺证原因。普通轮不恢复普通全量/最新完整副本，必要状态/原轮证据仍可靠。未证COMMIT/ACK不发布候选/状态，沿原操作排他、新READ COMMITTED、实际迟到封闭核原结果；不重做成功轮、不换键。
-6. 仅可靠成功后发布原Candidate供Trading准确读取；实际原candidateId/roundKey/subject固定，不由Strategy复制消费/成交状态。S08显示及历史只读可靠结果，不由前端状态驱动正式轮。REAL/Shadow最迟下一计划评估点前有效，漏轮不延长；关闭对应方向/暂停/应用/相关事实保护可提前失效，重启不复活。BT按固定历史钟/检查点，不套墙钟TTL；恢复仅新合法推进，旧已生效原单责任保持。
+6. 仅可靠成功后发布原Candidate供Trading准确读取；实际原candidateId/roundKey/subject固定，不由Strategy复制消费/成交状态。S08显示及历史只读可靠结果，不由前端状态驱动正式轮。REAL/Shadow最迟下一计划评估点前有效，漏轮不延长；关闭对应方向/暂停/应用/相关事实保护可提前失效，重启不复活。BT按固定历史钟/当前执行可靠进度，不套墙钟TTL；仅同一次合法执行可续原效果，原执行中断按BT-20失败终结，旧已生效原单事实保持，不复活原候选。
 
 <a id="buy-acceptance-boundary"></a>
 ### Candidate 到真实订单的边界
@@ -872,7 +872,7 @@ BuyCondition = SignalGroupResult
 | R07 / DATABASE / SYSTEM | 保必要指标前态/可信进度及实际完整Candidate轮，普通判断不全量持久化；原可靠轮唯一、短门/资源全序、事实待交及未知封闭保留。 |
 | P03 / P04 / R05 / R09 | 保完整经济/费用、独立旧仓退出/止损、原firstFill/VWAP/在途、资金/容量/订单/真实执行、固定历史/模拟时钟等实际owner责任，不提前定义H、止损算法或实际账户/交易实施。 |
 
-本次核对未发现需要改变已确认产品/安全合同的阻断事项。Human已接受三项非阻断编制注意事项继续开放：①真实状态/偏移/同轮复用身份及等价性；②六机会原事实、精确比较、本笔去重、P03真实公开事实及纵向验证；③大N/k、固定内容/资源、精度及可靠提交工程证据。所有功能用例 NOT_EXECUTED；静态夹具不代表真实Java/PG/行情/订单或故障验证。实际源码、前端无损、decimal-r01及精确比值、源时钟/报价/覆盖、真实原事实/待交影响、同轮复用、并发/原子性/ACK丢/旧轮封闭、共享资源及真实多运行承载均待验证。P03须验证真实Fill→Portfolio经济应用/原事实→Strategy→Trading接纳/发送及其原责任，不得用手拼DTO代替；P04须验证原固定输入/时钟/观察/恢复。S07须按全部应评估对象、可靠提交及候选/恢复合同验证。原 [R04][r04]、[R06][r06]、[R07][r07]、[R08][r08]、[R09][r09]、[R10][r10] 及全部适用R01～R10、S02/S03 A-01、S03三项NOTE、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类及 [原待验][notes] 全保留，不提前关闭独立盘口时效或任何B类原开放合同。
+本次核对未发现需要改变已确认产品/安全合同的阻断事项。Human已接受三项非阻断编制注意事项继续开放：①真实状态/偏移/同轮复用身份及等价性；②六机会原事实、精确比较、本笔去重、P03真实公开事实及纵向验证；③大N/k、固定内容/资源、精度及可靠提交工程证据。所有功能用例 NOT_EXECUTED；静态夹具不代表真实Java/PG/行情/订单或故障验证。实际源码、前端无损、decimal-r01及精确比值、源时钟/报价/覆盖、真实原事实/待交影响、同轮复用、并发/原子性/ACK丢/旧轮封闭、共享资源及真实多运行承载均待验证。P03须验证真实Fill→Portfolio经济应用/原事实→Strategy→Trading接纳/发送及其原责任，不得用手拼DTO代替；P04须验证原固定输入/时钟/观察、BT同次执行防重/失败封闭与SH原恢复。S07须按全部应评估对象、可靠提交及候选/恢复合同验证。原 [R04][r04]、[R06][r06]、[R07][r07]、[R08][r08]、[R09][r09]、[R10][r10] 及全部适用R01～R10、S02/S03 A-01、S03三项NOTE、B-01～05/N1/N2/N3、V/X、52 NOTE、69详细场景、F02-N01～05、F05-N04/N07/N08、P02-PRE-N01～06、Market D类及 [原待验][notes] 全保留，不提前关闭独立盘口时效或任何B类原开放合同。
 
 原批次已收口并迁入正式目录；相关后续功能已完成，见 [TAKE-PROFIT](TAKE-PROFIT.md)、[STOP-LOSS](STOP-LOSS.md)、[EVALUATION](EVALUATION.md)、[HISTORY](HISTORY.md) 与 [Strategy README](README.md)。P03/P04、独立审核及Human验收另获授权，原工程待验保持。
 

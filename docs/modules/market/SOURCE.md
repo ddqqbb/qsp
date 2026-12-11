@@ -1,6 +1,6 @@
 # Market / SOURCE — 行情来源、实际需求与获取控制
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
 
 <a id="functions"></a>
 ## 功能目录
@@ -443,7 +443,7 @@ fetchPage(work, page):
 
 连接健康与流新鲜度分开，按 [PRICE 唯一时效政策](PRICE.md#time-proof) 的 public-kline-r01 判3s/6s流陈旧；本功能提供真实源/连接/接纳时点及质量头，心跳、重复包、重连/显示不刷新真实成交年龄或无证覆盖。
 
-程序重启只恢复实际合法需求，按 INPUT 处理普通库未证失效、缓存重核和正式实际依据保留，不因普通库可重建解除灾后保护。不补旧正式轮、止损、停机H或Shadow模拟成交；REAL实际外部订单/Fill/费用仍由原owner可靠处理。REAL/Shadow新自动判断原独立本人恢复门保持，Backtest可信历史续跑保持；Market恢复只发布实际证据。
+程序重启只恢复实际合法需求，按 INPUT 处理普通库未证失效、缓存重核和正式实际依据保留，不因普通库可重建解除灾后保护。不补旧正式轮、止损、停机H或Shadow模拟成交；REAL实际外部订单/Fill/费用仍由原owner可靠处理。REAL/Shadow新自动判断原独立本人恢复门保持，Backtest原已开始子运行中断仅核结果及终结，可靠未开始者保队列；Market恢复只发布实际证据。
 
 ### 验收
 

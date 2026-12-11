@@ -1,6 +1,6 @@
 # QSP V4｜数据库设计
 
-> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 本文件是唯一DATABASE，定义现行详细数据合同，不是完整物理表清单、DDL 或已迁移 schema；全部数据身份、精度、关系、约束、事务及技术待验保持。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收（见[WORKFLOW](06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 本文件是唯一DATABASE，定义现行详细数据合同，不是完整物理表清单、DDL 或已迁移 schema；全部数据身份、精度、关系、约束、事务及技术待验保持。
 
 [返回总目录](01-INDEX.md)
 
@@ -245,11 +245,11 @@ flowchart TD
 
 | 用途 | 实际字段及条件 |
 | --- | --- |
-| BT | originalTaskId/原slotGrantRevision/epoch、固定run及inputRef、position/phase（OPEN_POSITION实际OBSERVE/ROUND/POST等、DRAIN/SEALED）、真实checkpointRevision及实际原前序证据、真实原取消/关闭/终结依据；只在BT原同库事务随原可信checkpoint推进或封闭，不能独立授slot/新位置。 |
+| BT | originalTaskId/原slotGrantRevision/epoch、固定run及inputRef、position/phase（OPEN_POSITION实际OBSERVE/ROUND/POST等、DRAIN/SEALED）、真实gateRevision及实际原前序证据、真实原取消/关闭/终结依据；只在BT原同库事务随原可靠位置/进度推进或封闭，不能独立授slot/新位置。 |
 | SH | qualificationRevision/原cycleRevision、stage=PENDING_START/STARTED/ENDING/SEALED、epoch、原init/START/END/永久封闭及实际恢复门；实际P早序guard后取S门，仅真实Shadow外层生命周期事务改变阶段；实际S控制/应用/轮仍S权威。 |
 | SH pending_round | 原RoundKey、原epoch/control/application/schedule revision、实际准入位置、最近已证处理/封闭范围、M诊断publication head及真实可能目标范围、原固定尝试知识/原FRef（若实际已取得）、真实未解；只当前必要原窗口。 |
 | SH realtime_fence/closed_boundary | 原scope/epoch、实际F（M真实fixedRef、inputEpoch、acceptedSeq、实际捕获时点/范围、实际合法需求、前序T/P refs及真实修订）、控制/处理/断连/结束实际边界、真实覆盖/缺口及原未解；不同用途观察引用独立；未知不填推测F，不以max序证完整。 |
-| trusted_progress/recovery_basis | BT精确原RoundKey/阶段及已成效果；SH原实际可信轮及实际栅栏，重启三许可中S只持自身新自动门/真实恢复依据，旧T单和本人独立许可由原owner合取；不复活旧Candidate/H/止损。 |
+| trusted_progress/recovery_basis | BT同次合法执行的精确原RoundKey/阶段及已成效果，进程中断仅核结果及终结；SH原实际可信轮及实际栅栏，重启三许可中S只持自身新自动门/真实恢复依据，旧T单和本人独立许可由原owner合取；不复活旧Candidate/H/止损。 |
 
 原PK(scope)、symbol、索引及真实固定应用引用保持；模拟历史可用性/实际head范围扫描索引按真实需要；不建新gate表。删除保留同一实际已存在runtime的最小永久封闭头：scope/symbol、revision/必要旧execution_epoch、closed_boundary（真实原永久封闭）、history_delete_ref/body_state及真正必要原操作引用；可靠DELETING已全部目标封闭后仅在原授权清理事务内逐片清、DELETED可清current_snapshot_id/fixed_config_ref、main_control、开关、非必要control/application/schedule revisions、anchor/interval、trusted_progress/pending_round/realtime_fence/accepted_epoch_seq/recovery_basis及simulation_lifecycle_ref/gate历史正文（如封闭需要原代次或精确旧事实引用保实际必要值）。原这些列的正常NOT NULL/条件必填只对有正文真实适用运行头；删除态不再适用合法运行字段，不造0/假快照。DELETING只准原删除，实际未完/依赖未核不先SEAL。所有新写入口检查真实永久封闭，不因原正文缺失补建；已证未初始化无runtime不造。原REAL END/DETAIL_CLEANUP及SUMMARY_DELETE不改变。
 
@@ -510,9 +510,9 @@ erDiagram
 
 原块文件已发布但DB未知先核原登记及旧实际路径；原预期与实际同内容文件有证才补原可靠登记，不能换源/改内容。失败保实际部分及原未知；BT-08准入须同一文件门及真实读/写封闭、无必要活动引用，先可靠DELETING及原完整计划，再有界真实文件清理/同步、原片进度，最终DELETED/原墓碑及回执。ENOENT或DB空行不单独证明文件清除。BT-27不调用BT-08、不删除文件/manifest/数据集原操作。所有正式关键依据必须能从实际独立可读原值或可靠必要引用取得；仍依赖正文者保活动引用，禁止提前删正文。
 
-#### 2.3 Backtest可信检查点及Shadow首次F保护实际字段结构
+#### 2.3 Backtest可靠进度及Shadow首次F保护实际字段结构
 
-- BT checkpoint_basis={scope,symbol,fixedBasisRef,originalInitKey,grantRevision,epoch,position,phase,originalRoundKey?,actualTargetRange,actualExpectedMemberRef,originalTObservation/Fill/fee/Delivery/ACKRefs,actualPApplicationReceipt/impact,actualSOutcome/CandidateSet,originalAcceptance/cancelRefs,actualCompletionOrUnresolvedEvidence}。位置/下一秒/下一点及revision为显式列；原未完stage及相关原键不被更大位置覆盖。S窄gate同BT原推进事务；原效果先于可信进度，已有原效果先读原回执、只续必要ACK。连续无实际任务的空秒仅逐实际合法位置核完整前序/无正式点、旧单、NAV、未清影响并保必要输入后有证有界压缩，不建逐秒空任务。
+- BT可靠进度只用backtest_run实际固定身份、原initKey及唯一执行身份/slotGrant、completed_through/current_position/position_phase/run_revision；S窄gate在BT位置准入及进度同事务改变。下一秒/计划点由当前合法执行器按固定条件及原真实已成位置/阶段派生；原未完责任及实际键、各owner结果/影响/回执由真实T/P/S原结构承载，不保存第二份跨进程计算恢复材料。原效果先于可靠进度；当前同一合法执行仅按原键核真实前序，连续空秒逐合法位置核完整前序/无正式点、旧单、NAV、未清影响及必要输入后可有界压缩。程序重启不重新取得原run计算资格，按BT-20核原终态、关闭及失败。
 - SH S runtime pending_round/realtime_fence/closed_boundary/trusted_progress原结构增补见[原Strategy运行头](#table-strategy-runtime)；原可能首次固定窗口需持久定位实际原RoundKey/epoch/计划、实际诊断头、已证前序及真实可能影响范围。可靠登记可能窗口后才可捕获F；实际F为M合法首次freeze/截取在真实短发布保护内返回（不是计划点/诊断头/ACK），与原实际固定引用、真实前序/封闭/未解在S实际保护下可靠记录。捕获后登记失败/未知须保原可能范围及旧路径；确证无F且旧尝试已封才解除窗口，不能伪造F/补过往。实际F已发生不因正式轮失败回退，后续同轮不移动F。实际已成事实独立保全。M不持锁等待下游或DB，Shadow不取REAL门。S原未完字段仅保当前必要责任，不新增逐轮永久attempt或发布账。
 
 <a id="backtest-data"></a>
@@ -551,7 +551,7 @@ erDiagram
 
 **生命周期、实际原子集合及安全保留：** BT-03头+原获取登记+原回执；BT-04真实文件预期/实际发布/可靠登记先后见[共同数据文件边界](#p04-data-shapes)。READY只在真实全体清单及原获取可靠完成后同事务发布。BT-05仅管理修订；BT-06真实引用门；BT-08文件互斥在DB外→原operation→dataset；可靠先DELETING后有界原正文清理，最终DELETED及原墓碑/回执同事务。保原独立数据集，不受BT-27目标清理；普通历史引用不永久阻正文删除。
 
-**功能及验收：** BT-01～09，BT-12/16/18/20/21，BT-26/27，原BT-A01～04、V-17。全部NOT_EXECUTED。
+**功能及验收：** BT-01～09，BT-12/16/20，BT-26/27，原BT-A01～04、V-17。全部NOT_EXECUTED。
 
 
 <a id="table-backtest-dataset-block"></a>
@@ -599,9 +599,9 @@ erDiagram
 
 **键、关系及索引：** PK(dataset_id,content_identity,consumer_kind,consumer_key)，索引(dataset_id,reference_state,consumer_key)、(consumer_run_id,reference_state)、实际required evidence原关系；无跨owner级联。内存读pin仅在真实单安装、实际读者全集及停止/进程封闭可证明时复用本dataset受控登记；否则以该表真实持久责任承载，非通用引用平台。
 
-**生命周期、实际原子集合及安全保留：** BT-12全部子项排队引用同task确认；实际读取先经BT-06同一dataset准入门，已在途实际句柄关闭才解除。BT-20/21仅释放本run不再需要的准确活动引用，独立读者及真正必要证据不动；可靠历史来源关系不等ACTIVE。删除先封则拒新增，引用先成阻BT-08。BT-27仅可清已经核无必要的本目标引用/已解除成员；有真实未解/必要正文依赖则整个任务拒删，禁止释放其他run/读者。无需为每秒写引用。
+**生命周期、实际原子集合及安全保留：** BT-12全部子项排队引用同task确认；实际读取先经BT-06同一dataset准入门，已在途实际句柄关闭才解除。BT-20仅释放本run不再需要的准确活动引用，独立读者及真正必要证据不动；可靠历史来源关系不等ACTIVE。删除先封则拒新增，引用先成阻BT-08。BT-27仅可清已经核无必要的本目标引用/已解除成员；有真实未解/必要正文依赖则整个任务拒删，禁止释放其他run/读者。无需为每秒写引用。
 
-**功能及验收：** BT-06～08/12/16/18～21/26/27。全部NOT_EXECUTED。
+**功能及验收：** BT-06～08/12/16/19/20/26/27。全部NOT_EXECUTED。
 
 
 <a id="table-backtest-operation"></a>
@@ -612,9 +612,9 @@ erDiagram
 | --- | --- | --- | --- |
 | operation_record_id | ID | PK；不可复用 | 原操作稳定定位 |
 | operation_domain / operation_id | TEXT / TEXT | 必；原域+键唯一 | DATASET或TASK原用户操作域，不以kind/目标换键 |
-| operation_kind | Enum | 必 | DATASET: CREATE_DATASET/UPDATE_DATASET_METADATA/DELETE_DATASET_BODY；TASK: CREATE_TASK/CANCEL_TASK/CANCEL_RUN/ABNORMAL_END/DELETE_TASK |
+| operation_kind | Enum | 必 | DATASET: CREATE_DATASET/UPDATE_DATASET_METADATA/DELETE_DATASET_BODY；TASK: CREATE_TASK/CANCEL_TASK/CANCEL_RUN/DELETE_TASK |
 | symbol | TEXT | 必 | 原准确归属 |
-| dataset_id / task_id / run_id | ID / ID / ID | 按原域/实际目标条件；CREATE未证目标可空 | DATASET不造task/run；CANCEL_RUN/ABNORMAL_END准确run；DELETE_TASK不得选run |
+| dataset_id / task_id / run_id | ID / ID / ID | 按原域/实际目标条件；CREATE未证目标可空 | DATASET不造task/run；CANCEL_RUN准确run；DELETE_TASK不得选run |
 | original_command / expected_basis / confirmation | Evidence / Evidence / Evidence | 原规范实际内容必；其余按原动作 | 实际原目标、同键内容比较/修订、本人确认，不仅hash |
 | effect_knowledge / original_receipt | Evidence / Evidence | 可靠原结果必有实际值或引用 | 原登记/取消意图/完整终态/失败/未知、原实际效果及必要分量；原历史与当前正文独立 |
 | prepared_target_ref | Ref | 实际需稳定拟目标时条件 | 原拟dataset/task/run稳定身份，不表示可靠已成 |
@@ -628,7 +628,7 @@ erDiagram
 
 **生命周期、实际原子集合及安全保留：** 原效果及对应可靠集合同事务；BT-09/15只读，不随对象删除/源改覆盖原效果。CREATE登记APPLIED不代表保存/运行完成；取消/删除原可靠意图PENDING与最终效果分开。必要接续保持同原operation，可靠片清除/原证据及可信进度同事务，未知新RC核实际原键。最终最小保留原规范命令、真实效果/终态/必要防重及删除回执；非必要原显示副本实际清，原回执内仍必需实际值不以hash替。
 
-**功能及验收：** BT-03/05/08/09/12/15/19/21/27。全部NOT_EXECUTED。
+**功能及验收：** BT-03/05/08/09/12/15/19/27。全部NOT_EXECUTED。
 
 
 <a id="table-backtest-task"></a>
@@ -660,7 +660,7 @@ erDiagram
 
 **生命周期、实际原子集合及安全保留：** BT-12可靠登记固定公共条件、所有run及自有引用和原回执同事务；不建经济或slot。任务显示状态由实际子项/原取消知识派生，finished_at非另一推进权威。正常固定条件不UPDATE。BT-27完整目标可靠封闭后才清专属公共条件及无必要历史正文；DELETING期间不返回半份结果，DELETED时上述正文列可空、原不可复用身份、原登记序/实际原操作必要值、终态与删除墓碑保留；不得复用序或taskId。无独立历史任务分组/草稿/优化平台。
 
-**功能及验收：** BT-10～15/16/19～27，原BT-B/C/D/E、V-12/13/14/17。全部NOT_EXECUTED。
+**功能及验收：** BT-10～17/19/20/22/23/25～27，原BT-B/C/D/E、V-12/13/14/17。全部NOT_EXECUTED。
 
 
 <a id="table-backtest-run"></a>
@@ -673,33 +673,31 @@ erDiagram
 | ordinal / symbol | Integer / TEXT | 必；ordinal为原确认稳定次序，symbol固定 | 原实际选择顺序，非随机ID业务序 |
 | source_strategy_id / source_name / source_revision | ID / TEXT / Ref | RETAINED及尚需保留正文时必；已可靠整体删除封闭后依法清除的该正文列可空；固定 | 实际选源历史身份，不FK级联当前源 |
 | fixed_config / config_format / algorithm_versions | Evidence / TEXT / Evidence | RETAINED及尚需保留正文时必；已可靠整体删除封闭后依法清除的该正文列可空；不可变 | 原实际完整配置及版本，非应用snapshot |
-| fixed_basis_identity / comparison_index_key | TEXT / TEXT | RETAINED及尚需保留正文时必；已可靠整体删除封闭后依法清除的该正文列可空；后者为候选筛选 | 实际固定条件身份/规范等价条件索引；命中仍核全文 |
+| fixed_basis_identity | TEXT | RETAINED及尚需保留正文时必；已可靠整体删除封闭后依法清除的该正文列可空 | 实际固定条件身份，核完整原值 |
 | phase | Enum | 必；QUEUED/ACTIVE/CLOSING/TERMINAL | 实际子运行阶段，不混WAITING_CHECK知识 |
 | init_key / init_knowledge / init_receipt | TEXT / Evidence / Evidence | key稳定唯一；实际知识必；回执按原可靠效果 | 已证未初始化与未知/已成区别，P初始根及S原runtime关联 |
-| execution_epoch / slot_grant_revision | ID / Rev | 实际领取后条件 | 当前真实资格关联；不独立授slot |
+| execution_epoch / slot_grant_revision | ID / Rev | 实际领取后条件 | 初次领取固定的唯一执行身份及grant关联；不重新授予同run，不独立授slot |
 | input_reference_ref | Ref | 未可靠释放的实际引用必 | BT-06原准确自有数据集/content/consumer |
-| completed_through / next_second_end / next_round_at | TimeUs / TimeUs / TimeUs | 实际checkpoint按适用条件 | 已证前序、下一真实目标及计划点；无下一点可空并有证 |
-| current_position / position_phase | TimeUs / Enum | 已准入原位置条件；OBSERVE/ECON/ROUND/POST/CHECKPOINT/CLOSING | 真实未完成位置及阶段，非墙钟 |
-| checkpoint_basis / checkpoint_revision | Evidence / Rev | 领取后条件 | 真实原slot/epoch、固定依据、实际T/P/S完整前序/未完键及覆盖；[真实检查点及F结构](#p04-data-shapes) |
+| completed_through | TimeUs | 实际开始后按可靠进度；未初始化不造进度 | 已证前序的半开完成范围，不表示未完阶段成功 |
+| current_position / position_phase | TimeUs / Enum | 已准入原位置条件；OBSERVE/ECON/ROUND/POST/PROGRESS/CLOSING | 当前真实准入位置及阶段；非跨进程恢复位置 |
 | cancel_intent_ref / closing_basis | Ref / Evidence | 实际取消/关闭条件 | 原整批/单项取消意图、真实截止及必要合法旧责任 |
 | execution_knowledge | Evidence | 必 | 真实未解及WAITING_CHECK、原阶段限制，不假成功 |
-| terminal_kind / terminal_reason | Enum / Evidence | TERMINAL必；COMPLETED/CANCELLED/FAILED | 真实终态及NORMAL/取消/技术失败/DAMAGED_ABNORMAL_TERMINATION等原原因 |
+| terminal_kind / terminal_reason | Enum / Evidence | TERMINAL必；COMPLETED/CANCELLED/FAILED | 真实终态及正常到期/取消/程序中断/实际技术失败等原原因 |
 | cutoff_at / terminal_at | TimeUs / TimeUs | 实际可靠适用；TERMINAL必terminal_at | 历史停止推进截止与可靠终结时点独立；未初始化无虚假业务截止 |
-| terminal_operation_ref / closure_evidence | Ref / Evidence | TERMINAL必 | 原唯一终结身份、实际旧路径封闭/释放、异常四条件及影响 |
+| terminal_operation_ref / closure_evidence | Ref / Evidence | TERMINAL必 | 原唯一终结身份、实际旧路径封闭/释放、正常完整闭包或失败真实已知未知及永久封闭 |
 | final_result_id / final_owner_refs | ID / Evidence | 实际固定结果条件 | 一次固定P/T/S真实截面/执行及策略封闭；未初始化真实NOT_INITIALIZED，不造P值 |
 | result_coverage / unresolved_effects | Evidence / Parts | 实际终态必 | FINALISED/不完整、缺估值/真实未知分量及完成范围 |
-| comparison_knowledge / comparison_revision | Evidence / Rev | 有可比较结果条件 | 实际等价/检查/冲突限制独立固定成绩 |
 | comparison_return / comparison_max_drawdown | Ratio / Ratio | 原P可信值实际存在时 | 只读P可靠原值的必要索引/排序投影，保原精确值/原修订 |
 | comparison_basis_ref | Ref | 有投影必 | 唯一原P固定结果及真实覆盖/修订 |
 | run_revision | Rev | 必 | 实际子项/成员/执行保护修订 |
 | history_state / delete_operation_ref | Enum / Ref | RETAINED/DELETING/DELETED；后两者必有delete | 仅原整体task删除改变，不是子项独立删除 |
 | deleted_at / history_tombstone | TimeUs / Evidence | DELETED必 | 稳定原run/ordinal/task/symbol、可靠init及终态、必要原操作/永久封闭及原删除回执 |
 
-**键、关系及索引：** PK(business_run_id)，UQ(task_id,ordinal)、UQ(init_key)，原final_result_id若存在唯一；索引(task_id,ordinal)、(phase,task_id,ordinal)供与task.queue_order有界队列选择、(symbol,comparison_index_key,history_state,business_run_id)、(task_id,实际可比分类,ordinal)；原收益率/DD按精确Ratio比较，不能用num/den字典序或显示decimal排序。若无可证精确索引，用有界流式精确比较/按cursor取top-K，完整候选扫描可证后才返回正确页，资源不足真实限，不返假排名。
+**键、关系及索引：** PK(business_run_id)，UQ(task_id,ordinal)、UQ(init_key)，原final_result_id若存在唯一；索引(task_id,ordinal)、(phase,task_id,ordinal)供与task.queue_order有界队列选择、(task_id,实际可比分类,ordinal)；原收益率/DD按精确Ratio比较，不能用num/den字典序或显示decimal排序。若无可证精确索引，用有界流式精确比较/按cursor取top-K，完整候选扫描可证后才返回正确页，资源不足真实限，不返假排名。
 
-**生命周期、实际原子集合及安全保留：** BT-12固定源全文及引用；BT-16原slot/初始化/P/S实际效果；BT-17/18实际checkpoint落后可核，不能领先；BT-20/21真实终结一次固定原result/ref、真实可能影响及封闭/自有释放同事务；真实最后子项可靠终结时同一事务更新task.finished_at/terminal_evidence/task_revision及适用整批取消最终回执，不以显示聚合或异步写提前/推迟原结果。普通结果/配置不改写，比较知识独立可依法核查。DELETED仅BT-27完整task原事务：清原配置、结果、checkpoint/比较投影和无必要正文；保最小原身份/真实终态及旧路径/必要原回执（包括真实init知识），不造P/S/T原头。终态不可复活，必要冲突成员不得删除。
+**生命周期、实际原子集合及安全保留：** BT-12固定源全文及引用；BT-16唯一slot/初次执行身份/初始化/P/S实际效果；BT-17实际原效果优先于可靠进度，当前合法执行可按原键核前序。BT-20重启核原领取及终态，可靠未开始留队，已开始未结束只失败终结。真实终结一次固定原result/ref、实际结果知识、S/T/P永久封闭及准确自有释放同事务，失败不补虚拟经济；最后子项可靠终结时同事务更新task.finished_at/terminal_evidence/task_revision及适用整批取消最终回执。原结果不改写，同任务排名按真实完整性/原P精确值及实际结果知识。DELETED仅BT-27完整task原事务：清原配置、结果、进度/比较投影及无必要正文；保最小原身份/真实终态/永久封闭/必要原回执（含init知识），不造P/S/T头、不复活。已可靠失败且仅虚拟经济不完整不单独阻删，真实归属、共享/后继依赖和全部写入封闭须证。
 
-**功能及验收：** BT-12～27，原TR-17/ST-46～51/PF-17/19及原V/X。全部NOT_EXECUTED。
+**功能及验收：** BT-12～17/19/20/22/23/25～27，原TR-17/ST-46～51/PF-17/19及原V/X。全部NOT_EXECUTED。
 
 
 <a id="table-backtest-history-slot"></a>
@@ -710,62 +708,19 @@ erDiagram
 | --- | --- | --- | --- |
 | slot_key | TEXT | PK；固定单例 | 本安装全程序历史槽，不是worker |
 | owner_run_id / owner_task_id / symbol | ID / ID / TEXT | 同组条件；真实占有必 | 准确当前历史资格；空必须实际有证 |
-| grant_revision / execution_epoch | Rev / ID | revision必；占有或必要原封闭条件 | 实际原授予/恢复代次，不是业务根 |
+| grant_revision / execution_epoch | Rev / ID | revision必；占有或必要原封闭条件 | 实际原一次授予及执行身份，不是业务根 |
 | grant_ref / grant_at | Ref / TimeUs | 原取得可靠条件 | 真实init/领取原键及效果 |
 | release_ref / closure_evidence | Ref / Evidence | 实际释放/原未知条件 | 真实旧执行者及原责任封闭、准确自有释放及原结果 |
 | qualification_knowledge | Evidence | 必 | 原占有/空/未知，未知不授新资格 |
 | last_queue_order | Integer | 可靠已分配序或确证初始时条件 | 稳定登记顺序短资源内分配，不因删除旧任务回退 |
 | resource_revision | Rev | 必 | 原短登记/资格资源修订 |
 
-**键、关系及索引：** PK固定slot_key，真实空键排他（初始化稳定键或实际唯一约束+同序锁）；占有时owner和task真实关系一致；不能靠缺行/心跳/租约抢占。队列登记、实际比较成员登记及删除封闭使用该稳定短资源串行必要BT成员关系，绝不以读写短资源等于领取slot。
+**键、关系及索引：** PK固定slot_key，真实空键排他（初始化稳定键或实际唯一约束+同序锁）；占有时owner和task真实关系一致；不能靠缺行/心跳/租约抢占。队列登记及删除封闭使用该稳定短资源串行必要BT成员关系，绝不以读写短资源等于领取slot。
 
-**生命周期、实际原子集合及安全保留：** BT-12可靠登记分配队列序，不占slot；BT-16一次真实领取+init；BT-18原slot不变换epoch及旧路径封闭；BT-20/21真实终结同事务准确自有释放。保当前实际owner和必要旧释放证明；旧任务/子项永久身份及原回执独立，不删slot/序或修改他run。比较及删除短准备门不占历史执行资格，不持长锁。
+**生命周期、实际原子集合及安全保留：** BT-12可靠登记分配队列序，不占slot；BT-16一次真实领取+init，原执行身份固定；BT-20重启核原真实终态/领取，已开始未完成只失败终结，原旧路径未封或终态未知不释放；可靠终结同事务准确自有释放。保当前实际owner和必要旧释放证明；原任务/子项永久身份及原回执独立，不删slot/序或修改他run。删除短准备门不占历史执行资格，不持长锁。
 
-**功能及验收：** BT-12/16～21/24/26/27，LAB-08/09。全部NOT_EXECUTED。
+**功能及验收：** BT-12/16/17/19/20/26/27，LAB-08/09。全部NOT_EXECUTED。
 
-
-<a id="table-backtest-reproduction-case"></a>
-
-#### backtest_reproduction_case — 真实复现检查/冲突及处理证据
-
-| 字段 | 类型 | 必填 / 条件 / 约束 | 业务含义 |
-| --- | --- | --- | --- |
-| case_id | ID | PK；不可复用 | 真实原核查/冲突身份，非每次GET/每对等值结果 |
-| symbol / comparison_index_key | TEXT / TEXT | 必 | 准确symbol及候选等价条件索引 |
-| actual_condition_basis | Evidence | 真实待核/冲突必 | 实际完整固定条件或可靠原值引用，命中hash不等于等价 |
-| case_knowledge | Enum | 必；CHECK_PENDING/CONFLICT/RESOLVED/NOT_EQUIVALENT/NO_CONFLICT（后两者仅实际需要） | 真实原比较及处理知识；不直接改原成绩 |
-| difference_evidence / investigation_ref | Evidence / Ref | 实际差异/待核条件 | 真实原差异/实际受影响范围、原稳定祖先及经济/输入依据 |
-| resolution_evidence / resolution_at | Evidence / TimeUs | 真实处理条件 | 原证据核明或口径纠正/实际原因及影响；本人接受差异非核清 |
-| required_retention | Evidence | 必 | 真实需要保留的冲突原值/成员/处理依据，不以状态RESOLVED自动解除原保护 |
-| case_revision / membership_revision | Rev / Rev | 必 | 真实条件/原成员及处理修订 |
-| registered_at | TimeUs | 必 | 真实原核查登记时点 |
-
-**键、关系及索引：** PK(case_id)，索引(symbol,comparison_index_key,case_knowledge,case_id)、实际待核稳定扫描；不把condition hash作唯一真实等价组；同一实际条件/原差异的必要冲突不重复，按稳定短资源核实际原成员及证据。成员表RESTRICT；无跨task cascade。
-
-**生命周期、实际原子集合及安全保留：** BT-24真实需要比较的成员先可靠登记CHECK_PENDING实际依赖，原值准备在门外；实际冲突及所有受影响成员限制/原可靠结果同真实事务；新结果尚未可靠固定时，成员只引用实际拟结果/原依赖，锁后新RC重新核真实P/T结果及修订才登记有证差异，不能凭旧准备值认定冲突。普通未核完诊断不阻已闭合slot释放。已证普通无冲突/无依赖可解除不必要临时关系；真实冲突及原处理证据和必要原结果保留。删除先封后拒新增依赖；不得删一方消除冲突或重排。
-
-**功能及验收：** BT-23/24/26/27。全部NOT_EXECUTED。
-
-
-<a id="table-backtest-reproduction-member"></a>
-
-#### backtest_reproduction_member — 实际比较依赖及原结果成员
-
-| 字段 | 类型 | 必填 / 条件 / 约束 | 业务含义 |
-| --- | --- | --- | --- |
-| case_id / business_run_id | ID / ID | 复合PK | 真实原case及准确run（可跨task同symbol） |
-| task_id / symbol / result_id | ID / TEXT / ID | task_id/symbol必；result_id在实际可靠固定时必 | 完整实际历史关联；待核尚未最终固定时result_id仅在有证时保存、其余真实原拟结果引用独立 |
-| member_basis_ref | Ref | 必 | 真实原固定条件/原值/拟可靠结果证据及实际影响 |
-| member_role / dependency_knowledge | Enum / Evidence | 必 | 真实候选/受影响/原冲突证据及读取/闭包/保护状态 |
-| retention_evidence | Evidence | 必 | 实际需保原结果/处理证据、或已证普通依赖可解除，不用布尔猜 |
-| reader_closure_ref | Ref | 实际准备读取存在时条件 | 实际有证读者及原核查路径封闭/原未完 |
-| member_revision | Rev | 必 | 实际关系/依赖知识修订 |
-
-**键、关系及索引：** PK(case_id,business_run_id)，索引(business_run_id,case_id)、(task_id,case_id)、case及原result检索键；同owner实际引用RESTRICT至原run稳定身份；run结果删除前检查所有case反向成员、真实条件登记资源及实际原读者，不能只看目标task。result_id待可靠发布时条件必，不造假值。
-
-**生命周期、实际原子集合及安全保留：** 普通真实准备关系登记后才读原值；成员/原依赖与结果比较知识在同一BT保护事务维护，已证解除才清不必要普通关系。必须保留原冲突及原结果不允许删除；原未完/关系未知阻整task。最终确知无必要成员时按实际安全集合清目标普通关系，不改变其他run。
-
-**功能及验收：** BT-24/26/27，原BT-24-T01～06。全部NOT_EXECUTED。
 
 <a id="shadow-data"></a>
 ### Shadow 详细数据
@@ -2080,7 +2035,7 @@ P唯一REAL周期权威；S主控制、T真实出口独立。
 | returnValue、returnBasis、stats | Ratio/Evidence/Parts | BT真实固定本金收益（E−X）/X，SH实际v−1（合法资金流中性）；未START真实不适用绩效/原现金权益；实际logicalBuy去重、成交/费用及覆盖、原事实引用，已证0与缺证分开 |
 | observationCoverage、riskKnowledge、originalApplicationRefs、unresolvedEffects、componentCompleteness | Evidence/Parts | 真实风险锁存、必要实际原NAV观察/完整原经济应用、实际已知未知；不造过去峰/插值或假正常闭包 |
 
-原P资本/归属/应用/NAV唯一经济；固定结果字段只在真实BT-20/21或SH-13最终P SEAL同原外层事务形成一次，不更新旧结果、不复制逐笔全量、不从当前价格重算。BT/SH存sim_final_result_id及可靠修订/必要比较投影；P读原真实唯一截面。该1:1结果与原capital同寿命，复用现有头即可；原portfolio_end_snapshot及portfolio_cycle_asset_reference仍严格REAL E04/真实账户，不扩模拟、不造空账户引用。原PK(scope)，UQ(sim_final_result_id)实际非空条件；索引原scope、模拟实际历史/原operation，真实精确Ratio保持。
+原P资本/归属/应用/NAV唯一经济；固定结果字段只在真实BT-20或SH-13最终P SEAL同原外层事务形成一次，不更新旧结果、不复制逐笔全量、不从当前价格重算。BT/SH存sim_final_result_id及可靠修订/必要比较投影；P读原真实唯一截面。该1:1结果与原capital同寿命，复用现有头即可；原portfolio_end_snapshot及portfolio_cycle_asset_reference仍严格REAL E04/真实账户，不扩模拟、不造空账户引用。原PK(scope)，UQ(sim_final_result_id)实际非空条件；索引原scope、模拟实际历史/原operation，真实精确Ratio保持。
 
 模拟P早序guard：SH复用实际事务级稳定scope排他（或有证原稳定行锁），无需新表；在S/T前取得，P实际资本/经济及末端仍在T后。BT按原gate/epoch及P实际资本保护。P原直接HTTP、S/T影响路径及自主待交/回调共同使用实际前序；不从S/T/SH/BT私表取权限。真实初始X/B/target和风险、P原唯一INITIAL_BASELINE、独立资产及E0=U=X,v=H_nav=1,DD=0同原外层初始化事务。BT排队/未初始化取消不造行；SH初始待START禁运行中资金调整。真实END封闭不清零或重算旧账。
 
@@ -3070,7 +3025,7 @@ T唯一原request/order/Fill/fee、真实执行责任及原待交权威；A原�
 | [trading_cancel_operation](#table-trading-cancel-operation) | 原单张取消及真实授权 | 三类原取消授权及同一目标竞争；模拟合法生命周期收尾复用原授权，不增第四种日常取消或新订单。 |
 | [trading_sim_order](#table-trading-sim-order) | 模拟原订单及真实建单边界 | 模拟与真实订单分表以保障无真实字段及独立合法时钟；原T-ACCEPT与建单同一集合。 |
 | [trading_sim_observation](#table-trading-sim-observation) | 模拟唯一目标观察及实际结果 | 固定原SimObservationKey，实际可靠目标结局及可知/处理边界；不为未完成等待或每秒准备建任务。 |
-| [trading_sim_coverage](#table-trading-sim-coverage) | 模拟真实观察处理范围及必要封闭依据 | 仅需要的真实有证范围及目标成员/前序完整证明；原订单观察记录及所属编排检查点不重复。 |
+| [trading_sim_coverage](#table-trading-sim-coverage) | 模拟真实观察处理范围及必要封闭依据 | 仅需要的真实有证范围及目标成员/前序完整证明；原订单观察记录及所属编排可靠进度不重复。 |
 | [trading_legacy_pending_order](#table-trading-legacy-pending-order) | 当前E05遗留订单原责任 | 当前必要遗留待办，原request或已证外部订单责任唯一；P拥有真实原固定保留。 |
 | [trading_operation](#table-trading-operation) | T原本人操作及可靠外层编排回执 | T原操作域及真实外层结果，不复制A安全/核清、P经济或S控制结果；原实际参与回执引用。 |
 | [trading_impact_head](#table-trading-impact-head) | T实际事实、成员与保护资源头 | 真实账户/模拟scope实际局部保护位置及成员/事实版本，不是全系统revision、独立锁租约或全局许可。 |
@@ -3606,7 +3561,7 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 
 #### trading_sim_coverage — 模拟真实观察处理范围及必要封闭依据
 
-仅需要的真实有证范围及目标成员/前序完整证明；原订单观察记录及所属编排检查点不重复。
+仅需要的真实有证范围及目标成员/前序完整证明；原订单观察记录及所属编排可靠进度不重复。
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
@@ -3630,7 +3585,7 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 
 **键、关联及索引：** PK(coverage_id)，UQ(scope,coverage_kind,coverage_key)，实际范围成员/重叠及可信前序核证；索引(scope,coverage_kind,from_us,to_us)、(scope,sim_order_id,from_us)。只保存实际需要的范围/封闭证明（可复用原sim_order/observation/可靠回执等价承载），不强制每目标一行或另造全局游标/任务。大集合用原实际观察键和证据，不把单行无限集合/最大时间当完整。
 
-**生命周期、可靠效果及安全保留：** 在原观察可靠效果或真实原封闭事务内/有证结果后才推进本T范围，不能领先；普通GTC无变化仅实际进度。对未知缺口不跳过、不可用0或新目标补；合法实际后继沿原范围核证。所属BT/Shadow/S检查点由原owner推进，T不建第二历史槽、执行者租约或最终终止。P04留存及整体删除见[P04真实安全保留](#p04-relationships)；不影响原事实应用。
+**生命周期、可靠效果及安全保留：** 在原观察可靠效果或真实原封闭事务内/有证结果后才推进本T范围，不能领先；普通GTC无变化仅实际进度。对未知缺口不跳过、不可用0或新目标补；合法实际后继沿原范围核证。所属BT执行进度/Shadow栅栏及S可信状态由原owner推进，T不建第二历史槽、执行者租约或最终终止。P04留存及整体删除见[P04真实安全保留](#p04-relationships)；不影响原事实应用。
 
 **主定义与验收定位：** [TR-12](modules/trading/EXECUTION.md#tr-12)、[TR-14](modules/trading/SIMULATION.md#tr-14)、[TR-15](modules/trading/SIMULATION.md#tr-15)、[TR-16](modules/trading/SIMULATION.md#tr-16)、[TR-17](modules/trading/SIMULATION.md#tr-17)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-28](modules/trading/QUERY.md#tr-28)、[TR-29](modules/trading/QUERY.md#tr-29)、[TR-37](modules/trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
 
@@ -3735,7 +3690,7 @@ T原操作域及真实外层结果，不复制A安全/核清、P经济或S控制
 | progress_revision | Rev | 条件 | 模拟实际进度，独立于经济影响 |
 | published_basis_ref | Ref | 条件 | 真实权威已提交头及实际发布证据引用，非许可 |
 | updated_at | TimeUs | 必 | 真实本owner可靠变化时点 |
-| simulation_seal_ref | Ref | 已有模拟T头且实际可靠永久封闭必 | 原准确scope、真实BT截止或SH全未结/异常封闭、原外层终结及实际原责任证据 |
+| simulation_seal_ref | Ref | 已有模拟T头且实际可靠永久封闭必 | 原准确scope、真实BT截止/失败封闭或SH全未结/异常封闭、原外层终结及实际原责任证据 |
 | history_delete_ref | Ref | 已有模拟头DELETING/DELETED必 | 原准确外层删除封闭及原operation |
 | history_body_state | Enum | 已有模拟头必；RETAINED/DELETING/DELETED | 原实际历史可用性 |
 
@@ -3837,7 +3792,7 @@ erDiagram
 
 #### 13.2 共同模拟精确时间、量化与原责任
 
-TR-14～17：buildAtUs为真实受保护合法生效时点，整数微秒ceil到1s网格，首目标[a,a+1_000_000)固定，整秒不跳。IOC只该目标，GTC后续合法未封闭秒；不以最大时间跳未决。BT固定历史钟（HISTORICAL_AVAILABLE_AT_CLOSE不伪造LIVE接收），Shadow实际接收/核验/发布/处理序分别保。完整合法新TRADE close作代理，BUY X≤price、SELL X≥price且原保护充分才按原限价全成；完整有证零成交可无close，CARRIED_CLOSE、高低价不作新价。未完成/缺证不判普通零成；有证受限封闭独立。普通GTC不符/零成保实际观察/进度、不制造经济待交或影响修订。原合法模拟全成单不再第二成交。实际rb/rs各必填0～5%精确比例，ub/uu为实际正记账单位非LOT step；BUY feeBase=ceil(q×rb/ub)×ub、netBase=q−feeBase须正，SELL feeQuote=ceil(quote×rs/uu)×uu、netQuote=quote−feeQuote不得负，仍须原全部保护。买仅基础资产费，卖仅USDT，无真实公共BNB。实际原业务时点BT为合法历史生效边界（通常endExclusive），Shadow为真实处理生效时刻，不用ACK。真实同一目标完整旧单按有证固定稳定序，BT不能用新run随机UUID排序；只有确系同一业务边界且实际先后不能证，沿原合法旧观察先控制；不把未知冒充同边界。检查点可落后不领先原可靠T/P/S结果，P04拥有槽、最终生命周期及整体历史删除，本批不复制。
+TR-14～17：buildAtUs为真实受保护合法生效时点，整数微秒ceil到1s网格，首目标[a,a+1_000_000)固定，整秒不跳。IOC只该目标，GTC后续合法未封闭秒；不以最大时间跳未决。BT固定历史钟（HISTORICAL_AVAILABLE_AT_CLOSE不伪造LIVE接收），Shadow实际接收/核验/发布/处理序分别保。完整合法新TRADE close作代理，BUY X≤price、SELL X≥price且原保护充分才按原限价全成；完整有证零成交可无close，CARRIED_CLOSE、高低价不作新价。未完成/缺证不判普通零成；有证受限封闭独立。普通GTC不符/零成保实际观察/进度、不制造经济待交或影响修订。原合法模拟全成单不再第二成交。实际rb/rs各必填0～5%精确比例，ub/uu为实际正记账单位非LOT step；BUY feeBase=ceil(q×rb/ub)×ub、netBase=q−feeBase须正，SELL feeQuote=ceil(quote×rs/uu)×uu、netQuote=quote−feeQuote不得负，仍须原全部保护。买仅基础资产费，卖仅USDT，无真实公共BNB。实际原业务时点BT为合法历史生效边界（通常endExclusive），Shadow为真实处理生效时刻，不用ACK。真实同一目标完整旧单按有证固定稳定序，BT不能用新run随机UUID排序；只有确系同一业务边界且实际先后不能证，沿原合法旧观察先控制；不把未知冒充同边界。可靠进度可落后不领先原可靠T/P/S结果，P04拥有槽、最终生命周期及整体历史删除，本批不复制。
 
 <a id="trading-transactions"></a>
 
@@ -3864,7 +3819,7 @@ TR-14～17：buildAtUs为真实受保护合法生效时点，整数微秒ceil到
 | TR-13 | 原条件性替换/同责假设及实际合法旧封闭或取消，不建新预占/订单；真实闭包后独立新轮。 |
 | TR-14 | 模拟T-ACCEPT同sim_order/真实buildAtUs/首目标/原固定条件及P资源/回执；异常半集合不补造。 |
 | TR-15/16 | 原合法目标/完整有序成员，T-MERGE实际observation、余量、适用Fill/fee/待交及P影响；正常无实变GTC仅观察/进度。 |
-| TR-17 | 原执行代次、真实已成阶段及范围/封闭，T只自身事实及必要范围；所属编排检查点不领先，不替P04释放槽/资格。 |
+| TR-17 | 原执行代次、真实已成阶段及范围/封闭，T只自身事实及必要范围；所属编排可靠进度不领先，不替P04释放槽/资格。 |
 | TR-18 evidence | 原真实本人需求及A有界work/合法Market原需求登记结果，非核清、资金授权或START；预览不取证。 |
 | TR-18 CREATE | P稳定资格/初始经济/一次认领/NAV首锚、S真实固定初始快照/计划及T外层结果同事务。 |
 | TR-19 START | P同周期唯一首次时点、S真实首次anchor/原控制及T原回执；不重新认领或清风险。 |
@@ -4093,7 +4048,7 @@ Market关系仅真实原用途证据（合法临时细根/成交价、源/质量
 
 | P04已正式展开的实际关系 | 原数据接缝及边界 |
 | --- | --- |
-| [Backtest](#backtest-data) | 原backtest_dataset/task/run及固定范围/文件/manifest、独立子scope/固定策略及模型、原历史槽/可信检查点。T SimOrder/Observation/Fill、P虚拟经济、S状态引用真实子run；兼容不可变输入可共享，不共资金/许可/计数；不编制物理表/队列/历史整体删除。 |
+| [Backtest](#backtest-data) | 原backtest_dataset/task/run及固定范围/文件/manifest、独立子scope/固定策略及模型、原历史槽/当前执行可靠进度，原进程中断仅终结。T SimOrder/Observation/Fill、P虚拟经济、S状态引用真实子run；兼容不可变输入可共享，不共资金/许可/计数；不编制物理表/队列/历史整体删除。 |
 | [Shadow](#shadow-data) | 原周期/每symbol单活动资格、独立CREATE/START/控制/恢复、固定模型及双费率；T共同执行与P/S实际scope，已START合法调资及未来B按原规则。正常结束/异常四条件及最终终态/释放归P04，无真实公共交接/遗留。 |
 
 <a id="joint-atomic-sets"></a>
@@ -4122,7 +4077,7 @@ Market关系仅真实原用途证据（合法临时细根/成交价、源/质量
 | T-ACCEPT | 原T request/固定来源、P唯一reservation/适用logicalBuy容量及回执同外层；模拟同时simOrder/原首目标，无Claim或Fill；S原候选不另消费。 |
 | T-CLAIM/H | 唯一Claim及必要P保护同库；同调用明确COMMIT成功才内存Permit，真实共同门连续至H/退出、门→limiter，门外唯一传输。H非可恢复持久令牌。 |
 | 原取消/R05/无Fill关闭 | 同一目标全部相竞未清/真实授权、原取消及必要P影响同事务；REAL唯一Claim/H或模拟本地有序；真实关闭证据T-MERGE，P原责任效果/释放/容量同T-ECON，T独立ACK；接管不新预占。 |
-| 模拟观察/进度 | 固定真实目标、执行代次/完整有序旧单，T观察/适用Fill/fee/待交及P影响同事务，P经济/S正式轮各自可靠；编排检查点只在真实前序后推进，不跳/重撮。 |
+| 模拟观察/进度 | 固定真实目标、执行代次/完整有序旧单，T观察/适用Fill/fee/待交及P影响同事务，P经济/S正式轮各自可靠；编排可靠进度只在真实前序后推进，不跳/重撮。 |
 | REAL CREATE | T原本人operation、P/S早序、A/T、P资本与末端；P唯一活动资格/初始经济/来源/首锚、S真实固定初始快照/计划、T原回执同外层。 |
 | REAL START | 独立本人operation、P同原周期首次时点、S首次anchor/控制及T原结果同外层，不重复认领/清风险。 |
 | END_ENTRY | 原确认/真实早序，P ENDING、S实际栅栏、T禁止旧推进及回执同事务；仍占原资格，保实际晚事实。 |
@@ -4133,7 +4088,7 @@ Market关系仅真实原用途证据（合法临时细根/成交价、源/质量
 | E03归属 | 有A原观察：A解释后继/固定目标/影响/回执，后续T/P消费；直接T事实：A解释+T原归并/待交+P影响同外层，无伪A observation/ACK；无Fill直接P。 |
 | ST-22混用解除 | 原S本人operation/scope/control→A实际原因/代次/停止/核清→P必要经济/消费及有证T影响，A逐scope真实解除/S原结果同事务，原普通恢复门及其它独立限制按原实际效果，不清P风险或灾后。 |
 | TR-36灾后解除 | P/S早序及真实A/T/P完整成员、旧路径/连续性/不可复用；T唯一原准确原因决定/头及回执同库，实际守卫发布有证才有效。A/P/S只证据，未知拒新H，B01不承诺任意静默回退检测。 |
-| P04边界 | BT任务/子run/唯一历史槽/文件及可信检查点、Shadow单活动资格/正常或异常结束/终态及资格释放由原owner，T/P/S只共同执行/经济/控制接缝。 |
+| P04边界 | BT任务/子run/唯一历史槽/文件及当前执行可靠进度、统一失败终结，Shadow单活动资格/正常或异常结束/终态及资格释放由原owner，T/P/S只共同执行/经济/控制接缝。 |
 | 普通GET/HEAD/SSE/预览 | 准确合法原对象/短RR或有证等价，业务写0，不领工作/Claim、生成观察、取证、核清、应用、恢复、清理或发撤。 |
 
 #### 18.1 实际稳定资源及完整成员
@@ -4210,8 +4165,6 @@ erDiagram
     backtest_dataset ||--o{ backtest_task : fixed_input
     backtest_task ||--|{ backtest_run : exact_children
     backtest_history_slot o|--o| backtest_run : current_grant
-    backtest_run ||--o{ backtest_reproduction_member : original_result
-    backtest_reproduction_case ||--|{ backtest_reproduction_member : protected_members
     backtest_operation }o--o| backtest_dataset : original_target
     backtest_operation }o--o| backtest_task : original_target
     shadow_active_head o|--o| shadow_cycle : current_grant
@@ -4239,7 +4192,7 @@ erDiagram
 | 关系 | 必须保护的真实键与取证 |
 | --- | --- |
 | 任务→子项→数据引用 | task_id+ordinal稳定全集、准确run scope/symbol、dataset_id+content_identity+consumer_kind/key。任务确认同库实际成员；真实引用头保护新增/解除/删除，非计数。 |
-| 比较→原任务/结果 | case_id+run_id、真实完整条件索引候选、原P/T结果实际值及实际处理/差异证据。真实跨任务反向成员与真实读者依赖，待核/冲突阻目标整task。 |
+| 同任务结果→原子项/经济 | task_id+ordinal及实际run、原P唯一结果及实际可比性/精确排序值；普通短RR/独立真实读者和历史删除依赖按实际范围保护，不建立跨任务成员关系。 |
 | 周期→资格 | SH symbol稳定活动头/owner_run_id/qualification revision；BT单slot/原grant及run；旧终态最小墓碑独立于当前资格，删除不得释放别的owner。 |
 | S原快照/配置→T请求→P | BT固定配置无快照；SH原买入/应用snapshot准确scope；原candidate/本人operation、request/reservation及实际份额/逻辑根、真实原祖先。 |
 | T事实→P应用 | 真实模拟原scope+simOrderId+原观察成交身份、Fill/fee、fact revision/merge/part/delivery/ACK、P root/responsibility及component/receipt/effect。父键/原scope/类型化引用完整查询，不按symbol或缺scope猜。 |
@@ -4250,12 +4203,12 @@ erDiagram
 
 | 对象族 | 专属无必要保留责任 | 最小必须保留 / 不可删除边界 |
 | --- | --- | --- |
-| BT task/run | 公共/子项固定配置、历史输入及模型正文、检查点/结果、比较投影、无必要普通关系 | task/run/ordinal/symbol/purpose稳定身份、真实可靠init/终态及原不可复活/原操作/删除回执；必须保留的复现原结果/处理证据阻整个任务。 |
+| BT task/run | 公共/子项固定配置、历史输入及模型正文、进度/结果、比较投影、无必要普通关系 | task/run/ordinal/symbol/purpose稳定身份、真实可靠init/终态及原不可复活/原操作/删除回执；失败虚拟结果不完整不独立阻删，真实原写及必要共享/后继依赖未证阻删。 |
 | SH cycle | 初始条件/结果、快照历史引用、原控制/资金/执行展示正文 | 原准确周期身份/可靠CREATE/START/END、终态/真实封闭及回执；当前活动头及其他周期不动。 |
 | BT dataset及block/manifest | BT-27无可删成员 | 独立数据集、正文/原保存/BT-08回执保持；仅本目标真实已核无必要引用可清，必要活动依赖/读者阻删。 |
 | S | 已封目标专属连续状态/份额状态/关键轮/候选/事件/应用快照及历史正文 | 已有runtime最小封闭、原真实操作及必要共享原值；源、新复制策略/其他scope不动。 |
-| P | 已封专属虚拟归属、预占/组件、根/应用/回执非必要副本、份额/分配、合法流、NAV/风险及固定截面 | 已有capital最小封闭、原可靠操作和真正必要原经济/防重依据；真实未核/共享依赖阻删；REAL/public/来源/E04不动。 |
-| T | 已封专属请求/模拟单/观察/coverage/成交费/事实修订/归并及已闭交付/保护的无必要历史正文 | 已有T头最小封闭、原可靠本人操作/实际必要原事实与防重证据；未清可能责任阻删；真实订单/Claim/E05不动。 |
+| P | 已封专属虚拟归属、预占/组件、根/应用/回执非必要副本、份额/分配、合法流、NAV/风险及固定截面 | 已有capital最小封闭、原可靠操作和真正必要原经济/防重依据；SH原未清经济/共享依赖阻删；BT已可靠失败且永久封闭时仅专属虚拟经济未核不独立阻删，实际成员/共享依赖未证仍阻删；REAL/public/来源/E04不动。 |
+| T | 已封专属请求/模拟单/观察/coverage/成交费/事实修订/归并及已封闭的交付/保护的无必要历史正文 | 已有T头最小封闭、原可靠本人操作/实际必要原事实与防重证据；SH原未清责任及两用途未封闭实际写/真实依赖阻删；BT失败终态的已永久封闭专属未核虚拟结果可清；真实订单/Claim/E05不动。 |
 | M/A、其他scope | 无 | 共享实际输入、质量/来源、其他需求及全部真实账户、公共资产/秘密不动。 |
 
 **删除顺序的真实安全语义：** 先可靠证实并锁定完整目标/实际各owner成员及保留集合、原永久封闭和真实依赖；必要原值/引用的安全承接先于移除对应正文，同一外层事务内消除目标专属关联，再按真实同owner父子关系清子后父（S状态/候选/快照、P component/effect/receipt及allocation/parent、T fee/part/交付及事实/请求等依实际真实关系和约束）；禁止通用cascade、删除他owner私表或持后序资源再取前序。跨owner旧可靠引用必须变成真实必要保留值/类型化墓碑引用或随专属正文清除，不留悬空仍声称可读的必要证据。原操作所需精确实际内容保留一次；不能证明安全承接/实际依赖解除即不删。所有实际owner成员由自己公开方法提供，同库参与。DELETING/DELETED原可靠终态不改，完整历史读取不可用；合法已完成读可依实际一致性截面返回，不能混读半份。普通只读可用同一短RR/有证等价读取；跨请求/实际可产生后继依赖的读取必须先取得真实目标合法边界、原引用/实际读者保护，删除确认前证其封闭或阻删，不建通用持久读pin平台。用户已经取到的独立普通配置值若按ST-03合法独立新建，不依赖旧对象；不得从已删对象再次取配置。删除不要求关闭浏览器页面，只核真实服务端读者及原可能责任。
@@ -4265,7 +4218,7 @@ erDiagram
 
 ### 6.1 真实全序
 
-BT：原operation/业务原键 → 实际必要单历史槽短资源（队列/资格/实际比较成员及删除封闭） → task/run稳定顺序 → dataset真实引用头（文件门仅BT文件操作在DB外先取，持DB锁不等文件） → S scope/gate → T真实请求/事实 → P资本/影响 → 实际末端logicalBuy/share/application/flow/源等稳定全序。SH：原operation/round/原事实键 →（生命周期owner实际必要）symbol活动头/cycle → P早序scope guard → S scope/control → T真实请求/事实 → P资本/影响 → 实际末端。跨run集合每层按准确稳定身份全序，实际必要集合变化退出重备；P直接SH写同早序guard但不取无关S/T资源，不反查原生命周期owner。M短发布锁只核实际不可变头/捕获，不等DB或调用下游。无REAL门/Account。真实空键须实际排他；等待旧事务后另发新RC核原完整效果及真实成员，不能在等待锁的同一旧SQL快照读结果（LAB-07原保护）。外部IO/文件/长计算/用户确认/大分页在短锁外；有界读与最终锁内实际成员保护不同。删除准备锁不跨页面/确认。
+BT：原operation/业务原键 → 实际必要单历史槽短资源（队列/资格及删除封闭） → task/run稳定顺序 → dataset真实引用头（文件门仅BT文件操作在DB外先取，持DB锁不等文件） → S scope/gate → T真实请求/事实 → P资本/影响 → 实际末端logicalBuy/share/application/flow/源等稳定全序。SH：原operation/round/原事实键 →（生命周期owner实际必要）symbol活动头/cycle → P早序scope guard → S scope/control → T真实请求/事实 → P资本/影响 → 实际末端。跨run集合每层按准确稳定身份全序，实际必要集合变化退出重备；P直接SH写同早序guard但不取无关S/T资源，不反查原生命周期owner。M短发布锁只核实际不可变头/捕获，不等DB或调用下游。无REAL门/Account。真实空键须实际排他；等待旧事务后另发新RC核原完整效果及真实成员，不能在等待锁的同一旧SQL快照读结果（LAB-07原保护）。外部IO/文件/长计算/用户确认/大分页在短锁外；有界读与最终锁内实际成员保护不同。删除准备锁不跨页面/确认。
 
 | 原可靠集合 | 实际原子成员及效果 |
 | --- | --- |
@@ -4274,10 +4227,9 @@ BT：原operation/业务原键 → 实际必要单历史槽短资源（队列/�
 | BT-DATASET-DELETE | 真实文件互斥与原引用门、无必要依赖/实际旧路径封闭→原DELETING/操作；有界文件清理可靠结果；最终墓碑DELETED/原回执；与BT-27严格独立。 |
 | BT-TASK-CREATE | 原CREATE_TASK排他、稳定登记序、准确task全部run及固定公共/各自实际配置（ST-17末端源锁核）、BT-06原所有自有排队引用、原回执同事务，不提前初始化。 |
 | BT-CLAIM-INIT | 原slot/准确task/run/自有引用、S runtime/无快照/计划、P独立INITIAL_BASELINE及E0/U/v/H_nav/DD和真实初始资产、init receipt及真实ACTIVE/slot同事务。取消先可靠封则不建。 |
-| BT-POSITION / CHECKPOINT | 原BT位置准入及S窄gate同事务；T旧目标原完整成员/实际观察、P原经济/ACK、S可靠整轮及全部应处理Candidate、T接纳/后序分别可靠，完整实际结果才advance；进度不可领先，允许原效果已成进度落后，恢复优先原键。 |
-| BT-RECOVER / CANCEL | 原旧实际停止/完整结果及固定输入可证，原slot不换owner，BT/S/P新epoch同事务；整批/单项取消原意图与禁止新领取/位置同事务，先核已成初始化及实际旧责任。 |
-| BT-END | 原真实到期/取消/可靠失败或本人异常四条件；真实S/T/P永久封闭、P固定结果及T截止原GTC/IOC真实知识、BT终态/原回执、自有slot及不再需正文自有引用释放同事务；全部子项可靠终结时同集合固定task.finished_at/terminal_evidence及适用整批最终回执；未初始化真实无P/S/T不造。 |
-| BT-REPRO | 原实际条件/成员短保护下真实比较依赖先登记；实际差异/限制及可靠新结果/受影响旧项同真实事务，真实必要比较结果/处理证据保持；普通待核诊断不阻已经真实闭合的slot释放；与DELETE_TASK串行。 |
+| BT-POSITION / PROGRESS | 原BT位置准入及S窄gate同事务；T旧目标原完整成员/实际观察、P原经济/ACK、S可靠整轮及全部应处理Candidate、T接纳/后序分别可靠，完整实际结果才advance；进度不可领先，当前合法执行以原键核已成效果，不跨进程恢复计算。 |
+| BT-CANCEL | 整批/单项取消原意图与禁止新领取/位置同事务，先核已成初始化及实际旧责任；重启按原取消意图限制范围，不重新执行已开始项。 |
+| BT-END | 正常到期/可靠取消须真实必要原事实及经济闭包；中断/技术失败只核真实已有结果、实际归属和必要共享依赖，原事务/执行者及全部写入路径可靠停止且可永久封闭，失败不补账或重算。S/T/P永久封闭、P唯一实际固定截面（失败可不完整）及T真实截止/未解知识、BT终态/原回执、自有slot及不再需正文自有引用释放同事务；最后子项可靠终结同集合固定task.finished_at/terminal_evidence及适用整批最终回执；已证无本owner数据不造头，未知不放槽。 |
 | SH-CREATE | 原symbol资格、准确cycle、P/S初始化及初始源快照、真实初始化anchor、原分量/回执同事务；不造正式轮/订单。 |
 | SH-START | 同一资格、P早序/S实际控制、原真实firstStartAt/计划不改锚、原START效果同事务。 |
 | SH-FIXATION | 真实原可能F窗口先可靠登记；原实际P/S及必要T/P前序/M短保护内捕获真实F及实际引用，S可靠原F/封闭/未解；F失败/未知保原可能窗口，不移F；正式轮随后独立原ST-49事务，F不因轮失败撤销。 |
@@ -4315,16 +4267,13 @@ BT backtest_operation / SH shadow_operation原DELETE记录的delete_scope/plan�
 | BT-14 | task/run实际固定条件/终态及实际结果引用 |
 | BT-15 | backtest_operation TASK域含DELETE_TASK，原可靠回执只读 |
 | BT-16 | slot/run/reference/S runtime/P capital与初始化根，BT-CLAIM-INIT |
-| BT-17 | run checkpoint/S gate/T模拟事实/P经济、真实固定历史输入，BT-POSITION/CHECKPOINT |
-| BT-18 | 原slot/run及原P/S/T效果/回执，BT-RECOVER |
+| BT-17 | run可靠位置/进度、S gate、T模拟事实/P经济及真实固定历史输入，BT-POSITION/PROGRESS；当前执行内按原键核查 |
 | BT-19 | task/run原取消意图及关闭边界/operation |
 | BT-20 | run终态/slot/reference/P固定经济/S/T封闭及回执，BT-END |
-| BT-21 | 原真实异常影响/四条件、原T1/T2及终态/自有释放 |
 | BT-22 | run真实固定结果及原P/T/S准确引用/覆盖 |
-| BT-23 | task/run原精确排序投影/真实比较知识、case/member |
-| BT-24 | reproduction_case/member及原固定条件/真实原结果，BT-REPRO |
+| BT-23 | task/run原P精确排序投影及实际结果完整性，只限同任务 |
 | BT-25 | 仍可读原固定配置及原源/数据合法性，只读独立新建预填 |
-| BT-26 | 完整task/run及case/member、reference、P/S/T实际依赖与保留，只读 |
+| BT-26 | 完整task/run/reference、P/S/T实际永久封闭/依赖及保留，只读 |
 | BT-27 | task/run/operation、准确本目标reference及P/S/T真实安全集合，HISTORY-DELETE |
 | SH-01 | shadow_active_head/实际cycle及P/S/T真实投影 |
 | SH-02 | MK-12原临时规则及固定实际模型 |
@@ -4358,7 +4307,7 @@ BT backtest_operation / SH shadow_operation原DELETE记录的delete_scope/plan�
 | TR-SH-T01～05、TR-QUERY-SH-T01～02 | T真实门/观察/人工/原收尾、准确查询与通知 |
 | ST-DELETE-T01～04、PF-DELETE-T01～04、TR-DELETE-T01～04 | 各owner真实专属/保留/回执、同库锁核/删除封闭及不可复活 |
 
-原43项跨owner验收及新增12项必须已按实际原ID/原行语义迁入各owner正文，仅统计不能替代保护；BT-08-T09、BT-20-T06、BT-24-T01～06、ST-52-T09等原语义映射见[P04实际验收映射](04-DEVELOPMENT.md#p04-acceptance-mapping)。原D类不关闭。
+原43项跨owner验收及新增12项必须已按实际原ID/原行语义迁入各owner正文，仅统计不能替代保护；BT-08-T09、BT-20-T06～09、确定性工程验证、ST-52-T09等原语义映射见[P04实际验收映射](04-DEVELOPMENT.md#p04-acceptance-mapping)。原D类不关闭。
 
 
 <a id="p04-data-open"></a>
@@ -4378,7 +4327,7 @@ P04已完成正式数据主定义合入，P04设计阶段已获Human正式验收
 | T-ECON原应用 | P实际成员/归属/原事实与原业务边界，S真实管理历史及T实际卖出接纳证据均在同一实际全序保护下复核；P原经济应用、实际分配及首次新建引用、原回执/未解影响同原提交；不得在此事务预写S状态 |
 | 经济后自动初绑 | T从准确原P可靠创建回执续原键；原合法scope/实际生命周期、原固定配置及阶段basis、同事务P当前性及S历史/原键锁核；S可靠原绑定/必要阶段、初绑关键事件及历史头、T对应原接续效果同后续短事务，不重做T-ECON |
 | 原经济ACK与重启 | 准确原经济ACK原条件及事务不变；ACK与初绑独立。原应用/初绑各自原键、新RC查结果及实际旧路径封闭；P仍有待管理影响时沿原交付续办，不能凭ACK或当前行无记录补建 |
-| 结束/删除 | 真实原END/FINAL_SEAL先后与初绑、历史写及未完接续同早序竞争；保原E05和模拟异常四条件、正常闭包/检查点/安全删除；永久封闭不再创建，真实未清及必要旧证据不被误删 |
+| 结束/删除 | 真实原END/FINAL_SEAL先后与初绑、历史写及未完接续同早序竞争；保原E05、Shadow异常四条件、正常闭包/实际进度及安全删除；BT失败终结按R12真实封闭，不补虚拟账本；永久封闭不再创建，真实未清及必要旧证据不被误删 |
 
 主定义见[TR-04](modules/trading/FACTS.md#share-handoff)、[ST-19](modules/strategy/CONTROL.md#share-management-evidence)、[ST-13](modules/strategy/APPLICATION.md#initial-share-binding)、[PF-03](modules/portfolio/ECONOMICS.md#share-allocation-work)。原89详细表不增，仅三个原表增四逻辑字段；真实物理类型、唯一性、索引、事务/锁等待及故障注入均待工程验证。
 
