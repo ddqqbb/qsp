@@ -1,75 +1,20 @@
 # QSP V4｜开发指南与验收
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 本文件不是代码任务授权，也不是测试通过报告；真实账户验证未执行。
+> V4 正式开发设计已获 Human 验收 `HUMAN_PASS`；全部工程与真实账户验证 `NOT_EXECUTED`。本文是实施和验收指南，不授予执行权限，不是测试通过报告。当前授权、停点及固定历史见 [WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 [返回总目录](01-INDEX.md)
 
 | 导航 | 入口 |
 | --- | --- |
-| 文档与开发 | [编制路线](#documentation-roadmap) · [设计准入](#design-gate) · [开发路线](#development-roadmap) · [实施方案](#implementation-plan) |
-| 验收与覆盖 | [V覆盖](#acceptance) · [X联合覆盖](#cross-coverage) · [Market功能验收](#p02-market-verification) · [Strategy功能验收](#p02-strategy-verification) |
-| 工程与后续 | [工程验证](#engineering-checks) · [开放合同](#open-items) · [决议待验](#decision-verification) · [P03数据责任](#p03-data-detail) · [REAL启用](#real-gate) |
-
-<p>&nbsp;</p>
+| 实施 | [开发路线](#development-roadmap) · [任务实施方案](#implementation-plan) · [设计基础](#documentation-roadmap) · [设计准入](#design-gate) |
+| 验收 | [七模块验收及V覆盖](#acceptance) · [X联合覆盖](#cross-coverage) · [详细联合验收](#p05-joint-verification) · [Market](#p02-market-verification) · [Strategy](#p02-strategy-verification) · [Account/Portfolio/Trading](#p03-verification) · [Backtest/Shadow](#p04-verification) · [关键经济与跨模块边界](#p06-fix-verification) |
+| 工程与启用 | [工程验证](#engineering-checks) · [开放合同](#open-items) · [决议待验](#decision-verification) · [核心数据与事务](#p03-data-detail) · [REAL启用](#real-gate) |
 
 ---
-
-<p>&nbsp;</p>
-
-<a id="documentation-roadmap"></a>
-
-## 1. 正式设计基础
-
-P00～P06原手册编制路线已经收口，P01～P06及V4整体设计已获Human验收；原阶段路线及独立审核记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/04-DEVELOPMENT.md#L23-L35)及[WORKFLOW](06-WORKFLOW.md#checkpoint)。七模块现行设计均完整，未来获准开发按[代码开发路线](#development-roadmap)和[实施方案](#implementation-plan)实施。
-P01 定向更新不重做原 P01、不新设阶段编号；本次共同基础定向更新已通过独立审核及 Human 验收，P02 原稿因技术设计深度不足经 ChatGPT 自评需重构，Human 已认可新技术设计标准并授权 P02-RW01 联合重构；本次正式迁移Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS，不是重新选择产品决议。各阶段独立授权；P02 继承原 B/C/P/H、R05 固定 S、R09 单 T 及浮动止盈和公共费用/独立 NAV 的准确经济接口与身份约束；不能提前发明经济规则，依赖合同与 P03 联合收口。Trading、Portfolio、Account 不各自封闭后再拼接。P04 检查共同模拟模型没有真实私有出口或第二资金账本。编制顺序可按依赖调整，不将编号变成审批平台。
-
-本阶段不创建未编制模块空文件，不提前删除 R01～R10 或关闭技术待验；完整共同基础编制与后续模块正式落实分别维护。最终五份基础及七模块按功能目录组织，不限定总文件数，WORKFLOW长期保留，不另建共同合同/接口/前端或审核档案。旧四份共同合同的去向如下；实际编写按功能展开，不机械复制原文件。
-
-| 原主题 | V4 主维护位置 |
-| --- | --- |
-| ORDER-ECONOMICS | Portfolio：公共资产归属与授权、各运行资金、唯一预占、双成本、完整份额经济基准、N2、独立 NAV；Strategy：止盈/止损判据及 H；Trading：原订单/费项及遗留责任。 |
-| ACCOUNT-RECONCILIATION | Account：公共稳定账户、覆盖相关实际资产/外单/未知请求的来源、N3、核对及可靠交付；Portfolio：公共及运行实际经济、授权流与锚；Trading：事实归并和遗留核对。 |
-| MARKET-DATA | Market：symbol/实际用途、时间、质量、可知性、覆盖、共享来源预算与价格政策；共同无损时间表示在 DATABASE。 |
-| SIMULATION | Trading：唯一共同模拟执行、量价、费用及共同处理顺序；Backtest/Shadow：各自 symbol/scope、时钟、资格与编排；Portfolio：唯一独立虚拟经济应用，不接真实资金、凭据或出口。 |
-
-系统级资源全序、通用安全、恢复由 SYSTEM 定义；逻辑身份、数据关系及原子提交集合由 DATABASE 定义。模块对同一规则只引用必要接口与约束。固定V3是原批准继承及历史审查来源；现行正式开发只依据本目录SYSTEM、DATABASE、DEVELOPMENT及实际owner，不依赖V3正文补齐。
-
-<p>&nbsp;</p>
-
----
-
-<p>&nbsp;</p>
-
-<a id="design-gate"></a>
-
-### 正式技术设计准入与导航验收
-
-Human 已认可功能级技术设计标准。每个已编制模块在进入 Codex 独立审核前，应检查下列实际成果（不是要求为简单功能套空章节）：
-
-| 门槛 | 检查对象 / 不合格条件 |
-| --- | --- |
-| 功能可实施 | 每个实际功能有输入输出、准入、状态/决策、复杂流程/算法及异常；不能只列能力名字或要求开发者自行决定业务 |
-| 接口 | 模块功能中有实际候选 Method/URL、请求/响应、字段/条件、业务原因、调用方和保护；SSE有事件/payload/接缝；Java公开与核心组件输入输出明确；共同协议在SYSTEM |
-| 数据与事务 | DATABASE 逐核心表独立锚点、字段/类型/必填/默认、键/关系、索引建议、生命周期；模块写明实际读写及原子集合，物理DDL仍待实施 |
-| 前端 | 页面区域、操作及状态、API映射；错误、未知、受限、重读和本人确认；不重复建设展示/业务权威 |
-| 导航 | INDEX 从功能直达模块、数据表和验收；模块顶部/各重要功能、表清单/逐表、验收组反向链接；相对路径及显式语义锚点真实存在且唯一 |
-| 规则继承 | P01 已验收实质合同、R01～R10、适用原V/X、B/N及全部技术待验保留；不以压缩文字删安全或经济责任 |
-| 轻量与边界 | 无未授权新模块/文件、无重复主定义、无无用通用平台；P03/P04完整经济/执行/模拟已由各现行owner主定义承接，P02实际依赖保持，不伪造工程实现 |
-| 状态与证据 | 自检、独立审核、Human验收、工程实际执行分开；未验源能力/性能/并发不标通过 |
-
-导航自检：从 INDEX 任选一个功能（如策略应用），依次到准确功能/API、表结构及专项验收，再返回总目录；检查全部内部相对链接、显式锚点唯一性、表格列及 Mermaid/代码围栏。结构检查不能代替内容核对或独立审核。七个模块现行主定义及接口均按实际功能导航；未来获准增量只链接真实存在的定义，不造空文件或未来锚点。本独立手册自足，不要求开发者从已落实的PENDING/V3拼出正式接口。
-
-[共同设计](02-SYSTEM.md#http-contract) · [表设计](03-DATABASE.md#table-design) · [编制标准](00-README.md#maintenance)。
-
-<p>&nbsp;</p>
-
----
-
-<p>&nbsp;</p>
 
 <a id="development-roadmap"></a>
 
-## 2. 未来代码开发路线
+## 1. 代码开发路线
 
 以下是整体实施顺序，不是已授权的任务列表。每阶段可以按真实依赖划分若干有意义的任务。
 
@@ -86,17 +31,13 @@ Human 已认可功能级技术设计标准。每个已编制模块在进入 Code
 
 先完成模拟闭环不等于先实现临时账本；D03 从一开始按正式共用经济模型实施，REAL 专属来源与出口隔离。真实账户只读授权不含交易测试。没有证据的相关执行分支保持封闭；独立无依赖任务可继续。
 
-<p>&nbsp;</p>
-
 ---
-
-<p>&nbsp;</p>
 
 <a id="implementation-plan"></a>
 
-## 3. 编码前的任务实施方案
+## 2. 任务实施方案（编码前）
 
-完整 V4 获 Human 验收且代码开发另获授权后，Codex 先提出对应任务实施方案，经 Human 审核认可再编码。普通私有方法、Helper 和局部组件组织不逐个审批。
+V4 正式设计已获 Human 验收。代码开发须另获授权；Codex 先提出任务实施方案，ChatGPT 独立核查方案，经 Human 审核认可再编码。普通私有方法、Helper 和局部组件组织不逐个审批。协作与代码审核按 [WORKFLOW](06-WORKFLOW.md#code-workflow) 执行。
 
 | 方案内容 | 必须说明 |
 | --- | --- |
@@ -109,50 +50,108 @@ Human 已认可功能级技术设计标准。每个已编制模块在进入 Code
 
 V4 正式设计确定业务接口、输入输出、必要错误、事件、公开模块合同、算法、数据及事务；实施方案细化最终DTO类型/序列化、物理表/DDL、SQL、具体类、Vue组件、版本及验证命令。不能把原身份、资金公式、唯一发送/应用、源覆盖、原子性或恢复合同移交 Codex 自行选择。重大实质变化先报告原规则、反例、影响及方案，再取得 Human 确认。实施方案审核与代码验收不同；设计通过不是执行证据。
 
-<p>&nbsp;</p>
+---
+
+<a id="documentation-roadmap"></a>
+
+## 3. 正式设计与实施标准
+
+现行七模块开发设计已获 Human 验收，实施依据为本目录正式主定义。原设计编制、审核及迁移过程仅用于追溯，见 [固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/04-DEVELOPMENT.md#L23-L35) 与 [WORKFLOW 固定基线](06-WORKFLOW.md#history-index)。按[开发路线](#development-roadmap)和[实施方案](#implementation-plan)另行授权实施。
+
+完整继承原 B/C/P/H、R05 固定 S、R09 单 T 及浮动止盈、公共费用/独立 NAV 的准确经济接口与身份约束，不发明或自行更改经济规则。Trading、Portfolio、Account 按真实联合依赖实施，不能各自封闭后再拼接；共同模拟模型不得有真实私有出口或第二资金账本。任务按实际依赖安排，不将编号变成审批平台。
+
+正式手册由五份基础文档、长期 WORKFLOW 及七模块按功能组织，不限定文件总数；不预建空文件、不另建共同合同/接口/前端或审核档案，不关闭技术待验。按[维护原则](00-README.md#maintenance)管理增量决议及实际承接，不机械复制旧文件。下表为现行跨模块主定义归属：
+
+| 业务主题（原共同合同标识） | 正式主定义位置 |
+| --- | --- |
+| ORDER-ECONOMICS | Portfolio：公共资产归属与授权、各运行资金、唯一预占、双成本、完整份额经济基准、N2、独立 NAV；Strategy：止盈/止损判据及 H；Trading：原订单/费项及遗留责任。 |
+| ACCOUNT-RECONCILIATION | Account：公共稳定账户、覆盖相关实际资产/外单/未知请求的来源、N3、核对及可靠交付；Portfolio：公共及运行实际经济、授权流与锚；Trading：事实归并和遗留核对。 |
+| MARKET-DATA | Market：symbol/实际用途、时间、质量、可知性、覆盖、共享来源预算与价格政策；共同无损时间表示在 DATABASE。 |
+| SIMULATION | Trading：唯一共同模拟执行、量价、费用及共同处理顺序；Backtest/Shadow：各自 symbol/scope、时钟、资格与编排；Portfolio：唯一独立虚拟经济应用，不接真实资金、凭据或出口。 |
+
+系统级资源全序、通用安全、恢复由 SYSTEM 定义；逻辑身份、数据关系及原子提交集合由 DATABASE 定义。模块对同一规则只引用必要接口与约束。固定V3是原批准继承及历史审查来源；现行正式开发只依据本目录SYSTEM、DATABASE、DEVELOPMENT及实际owner，不依赖V3正文补齐。
 
 ---
 
-<p>&nbsp;</p>
+<a id="design-gate"></a>
+
+### 正式技术设计准入与导航验收
+
+按 Human 已认可的功能级技术设计标准，新增或修改设计进入独立审核前核下列实际成果；实施方案亦须遵守适用设计合同。不要求简单功能套空章节：
+
+| 门槛 | 检查对象 / 不合格条件 |
+| --- | --- |
+| 功能可实施 | 每个实际功能有输入输出、准入、状态/决策、复杂流程/算法及异常；不能只列能力名字或要求开发者自行决定业务 |
+| 接口 | 模块功能中有正式 Method/URL、请求/响应、字段/条件、业务原因、调用方和保护；SSE有事件/payload/接缝；Java公开与核心组件输入输出明确；共同协议在SYSTEM |
+| 数据与事务 | DATABASE 逐核心表独立锚点、字段/类型/必填/默认、键/关系、索引建议、生命周期；模块写明实际读写及原子集合，物理DDL仍待实施 |
+| 前端 | 页面区域、操作及状态、API映射；错误、未知、受限、重读和本人确认；不重复建设展示/业务权威 |
+| 导航 | INDEX 从功能直达模块、数据表和验收；模块顶部/各重要功能、表清单/逐表、验收组反向链接；相对路径及显式语义锚点真实存在且唯一 |
+| 规则继承 | 已验收共同基础实质合同、R01～R10、适用原V/X、B/N及全部技术待验保留；不以压缩文字删安全或经济责任 |
+| 轻量与边界 | 无未授权新模块/文件、无重复主定义、无无用通用平台；完整经济/执行/模拟由实际owner主定义承接，Market/Strategy实际依赖保持，不伪造工程实现 |
+| 状态与证据 | 自检、独立审核、Human验收、工程实际执行分开；未验源能力/性能/并发不标通过 |
+
+导航自检：从 INDEX 任选一个功能（如策略应用），依次到准确功能/API、表结构及专项验收，再返回总目录；检查全部内部相对链接、显式锚点唯一性、表格列及 Mermaid/代码围栏。结构检查不能代替内容核对或独立审核。七个模块现行主定义及接口均按实际功能导航；未来获准增量只链接真实存在的定义，不造空文件或未来锚点。本独立手册自足，不要求开发者从已落实的PENDING/V3拼出正式接口。
+
+[共同设计](02-SYSTEM.md#http-contract) · [表设计](03-DATABASE.md#table-design) · [编制标准](00-README.md#maintenance)。
+
+---
 
 <a id="acceptance"></a>
 
-## 4. 验收设计与覆盖
+## 4. 验收导航与覆盖
 
 验证层次：U＝纯计算/属性，I＝模块整链，D＝真实 PostgreSQL/事务/并发，R＝操作系统/进程/文件/恢复，E＝API/浏览器，X＝另行授权的准确真实账户来源能力。H2、Mock、静态文档及纸面算例不能代替 D/R/X。
 
-### 当前覆盖清单
+### 七模块验收入口
 
-以下原 V-01～V-20 的责任及展开位置保持。功能详细验收见各owner及本文件原P02表；完整现行联合夹具、精确边界和继承工程责任见 [P05 联合验收](#p05-joint-verification)，全部 NOT_EXECUTED。
+功能验收以实际 owner 为主定义；联合夹具、跨模块验证和技术待验由本文件维护，不重复计数。以下入口按业务模块组织，全部验收及工程仍未执行。
+
+| 模块 | 正式功能验收 | 数据设计与本文件专项 |
+| --- | --- | --- |
+| Market | [功能验收](modules/market/README.md#verification) | [数据](03-DATABASE.md#market-data) · [行情专项](#p02-market-verification) · [共同模拟规则及F](modules/market/README.md#p04-integration) |
+| Strategy | [功能验收](modules/strategy/README.md#verification) | [数据](03-DATABASE.md#strategy-data) · [策略专项](#p02-strategy-verification) · [真实资格、删除与历史](modules/strategy/README.md#p04-integration) |
+| Account | [功能验收](modules/account/README.md#verification) | [数据覆盖](03-DATABASE.md#account-data-coverage) · [核心联合验收](#p03-verification) · [联合V/X](modules/account/README.md#vx-coverage) |
+| Portfolio | [功能验收](modules/portfolio/README.md#verification) | [数据覆盖](03-DATABASE.md#portfolio-data-coverage) · [核心数据与事务](#p03-data-detail) · [虚拟经济、删除与查询](modules/portfolio/README.md#p04-integration) |
+| Trading | [功能验收](modules/trading/README.md#verification) | [数据覆盖](03-DATABASE.md#trading-data-coverage) · [核心联合验收](#p03-verification) · [共同模拟、删除与查询](modules/trading/README.md#p04-integration) |
+| Backtest | [功能验收](modules/backtest/README.md#verification) | [数据](03-DATABASE.md#backtest-data) · [共同模拟验收](#p04-verification) |
+| Shadow | [功能验收](modules/shadow/README.md#verification) | [数据](03-DATABASE.md#shadow-data) · [共同模拟验收](#p04-verification) |
+
+各模块还须按实际依赖执行 [V/X联合夹具](#p05-joint-verification)、[关键经济与跨模块边界](#p06-fix-verification)、[工程验证](#engineering-checks) 及 [开放责任](#open-items)。
+
+现行正式设计保护范围：235功能、3063唯一功能验收（3104实际原验收行、27映射、原32条及ST-41-T07）、158HTTP/SSE、24组143Java方法、89详细表（非最终物理表数）、69详细场景、52原编号NOTE、77非编号待验。统计仅用于核对范围，不代替实际语义、用例及证据。原固定设计验收与历史统计分别见 [WORKFLOW](06-WORKFLOW.md#history-index)。
+
+### V-01～V-20 覆盖清单
+
+以下 V-01～V-20 的责任及验证层次保持。功能详细验收见各 owner 及本文件专项；完整输入、预期、禁止结果、精确边界和继承工程责任见 [联合验收](#p05-joint-verification)，全部 NOT_EXECUTED。主要展开列为导航，不缩小实际联合夹具及原owner责任。
 
 | ID / 层次 | 验证主题 | 主要展开 |
 | --- | --- | --- |
-| V-01 U/I/D/E | 配置合法性、同交易对名称唯一、源永久删除/固定配置/绑定、源与应用独立 | P02 Strategy；P03/P04 复核 |
-| V-02 U/I/D | 指标/三态信号、独立 symbol 输入、形成/完成根、合法起点、可知性及无未来 | P02 Market/Strategy |
-| V-03 U/I/D | 两层组合、权重 UNKNOWN、六机会、firstFill、在途及 VWAP、价格单位与运行隔离 | P02 Strategy；P03 复核 |
-| V-04 I/D/R | 正式轮完整对象集合、必要状态/关键依据及原子提交、同轮资金、原键/迟到及普通轮防重 | P02 Strategy；P04 接续 |
-| V-05 I/D/R | N1、原 Claim/发送 H、控制/方向/结束与发送竞争、统一真实短门、双 JVM/传输重送 | P03 Trading |
-| V-06 U/I/D/E | 原 B、费用异常、唯一预占及两层资金资格、公共来源授权竞争、容量/迟到超目标 | P03 Portfolio |
-| V-07 U/I/D | 运行 USDT/基础资产与公共 BNB、双成本、现金/完整净收益、混合费与原根更正/原保护 | P03 Portfolio/Trading |
-| V-08 I/D/R/E | N3、R/C/G、公共及运行影响头、外单/未知、无待交空窗、预算接续、混用及恢复 | P03 Account 联合 |
-| V-09 I/D/E/R | 运行/暂停及方向控制、人工卖/单撤、独立安全撤核、R05 止损接管及未知 | P03 Trading；P02/P04 复核 |
-| V-10 U/I/D/E | 完整 C/P/T/S/H、FIXED 单 T、TRAILING、止损、精度/尾量/partial/basis 实变阶段处理（J04）、缺证及原保护 | P02/P03 Strategy/Portfolio/Trading；P04 复核 |
-| V-11 U/I/D/R | 独立实际资产 NAV（排除公共 BNB）、合法资金流中性、时间顺序、缺锚、非正及零规模 | P03 Portfolio/Account |
-| V-12 U/I/D | 共同模拟 IOC 唯一目标、GTC 未来、真实零成交、原限价、费用及双时钟 | P03/P04 Trading/模拟 |
-| V-13 I/D/R/E | 同交易对固定数据集、任务确认固定配置、多策略独立回测、复现冲突 | P04 Backtest |
-| V-14 I/D/R/E | 全程序单历史槽、跨 symbol 排队/取消/释放、可信检查点、独立新任务 | P04 Backtest |
-| V-15 I/D/E/R | Shadow 单活动模拟周期、CREATE/START、切版/独立恢复及资格释放 | P04 Shadow |
-| V-16 I/D/E | 已 START 虚拟资金/未来 B/容量调整、竞争及用途/交易对隔离 | P04 Shadow/Portfolio |
-| V-17 I/D/R/E | REAL 结束/冻结摘要/遗留交接与安全清理，数据集删除引用、模拟取消/异常四条件及旧路径封闭 | P03/P04；P05 联合 |
-| V-18 I/R/E | 同源会话/多窗口及 symbol/purpose/scope 隔离、浏览器配对、秘密、真实/模拟出口隔离、文件故障 | P01/P03 系统/Account；P02～P05 复核 |
-| V-19 D/R/E | 共同留存、全程序有界资源、备份/兼容启动、REST/SSE、可信正式状态及共享故障 | P01/P02～P05 |
-| V-20 X/I | 准确账户/权限、交易对及来源覆盖、费用/filters/STP/实际价格能力、外单/遗留核对 | P03/P05，另行授权验证 |
+| V-01 U/I/D/E | 配置合法性、同交易对名称唯一、源永久删除/固定配置/绑定、源与应用独立 | Strategy / Backtest / Shadow |
+| V-02 U/I/D | 指标/三态信号、独立 symbol 输入、形成/完成根、合法起点、可知性及无未来 | Market / Strategy |
+| V-03 U/I/D | 两层组合、权重 UNKNOWN、六机会、firstFill、在途及 VWAP、价格单位与运行隔离 | Strategy / Portfolio |
+| V-04 I/D/R | 正式轮完整对象集合、必要状态/关键依据及原子提交、同轮资金、原键/迟到及普通轮防重 | Strategy / Trading / Backtest / Shadow |
+| V-05 I/D/R | N1、原 Claim/发送 H、控制/方向/结束与发送竞争、统一真实短门、双 JVM/传输重送 | Trading / Account |
+| V-06 U/I/D/E | 原 B、费用异常、唯一预占及两层资金资格、公共来源授权竞争、容量/迟到超目标 | Portfolio / Trading |
+| V-07 U/I/D | 运行 USDT/基础资产与公共 BNB、双成本、现金/完整净收益、混合费与原根更正/原保护 | Portfolio / Trading |
+| V-08 I/D/R/E | N3、R/C/G、公共及运行影响头、外单/未知、无待交空窗、预算接续、混用及恢复 | Account / Portfolio / Trading |
+| V-09 I/D/E/R | 运行/暂停及方向控制、人工卖/单撤、独立安全撤核、R05 止损接管及未知 | Trading / Strategy / Shadow |
+| V-10 U/I/D/E | 完整 C/P/T/S/H、FIXED 单 T、TRAILING、止损、精度/尾量/partial/basis 实变阶段处理（J04）、缺证及原保护 | Strategy / Portfolio / Trading / Backtest / Shadow |
+| V-11 U/I/D/R | 独立实际资产 NAV（排除公共 BNB）、合法资金流中性、时间顺序、缺锚、非正及零规模 | Portfolio / Account / Market |
+| V-12 U/I/D | 共同模拟 IOC 唯一目标、GTC 未来、真实零成交、原限价、费用及双时钟 | Trading / Backtest / Shadow / Market |
+| V-13 I/D/R/E | 同交易对固定数据集、任务确认固定配置、多策略独立回测、复现冲突 | Backtest / Trading |
+| V-14 I/D/R/E | 全程序单历史槽、跨 symbol 排队/取消/释放、可信检查点、独立新任务 | Backtest / Trading |
+| V-15 I/D/E/R | Shadow 单活动模拟周期、CREATE/START、切版/独立恢复及资格释放 | Shadow / Strategy / Trading |
+| V-16 I/D/E | 已 START 虚拟资金/未来 B/容量调整、竞争及用途/交易对隔离 | Shadow / Portfolio |
+| V-17 I/D/R/E | REAL 结束/冻结摘要/遗留交接与安全清理，数据集删除引用、模拟取消/异常四条件及旧路径封闭 | Portfolio / Trading / Backtest / Shadow / Account |
+| V-18 I/R/E | 同源会话/多窗口及 symbol/purpose/scope 隔离、浏览器配对、秘密、真实/模拟出口隔离、文件故障 | SYSTEM / Account / Trading / Shadow；各适用owner |
+| V-19 D/R/E | 共同留存、全程序有界资源、备份/兼容启动、REST/SSE、可信正式状态及共享故障 | SYSTEM；七模块联合 |
+| V-20 X/I | 准确账户/权限、交易对及来源覆盖、费用/filters/STP/实际价格能力、外单/遗留核对 | Account / Trading / Market；另行授权验证 |
 
 X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。按现行已确认规则执行 [完整联合夹具](#p05-joint-verification)；原V3批准历史用于继承核对及追溯，不要求开发者从历史文本拼造现行验收；尚未证完整承接的原责任保持。同用途归档、STOP/ONLY_NEW专属撤核、FIXED双参数、全量普通判断长期保存、运行NAV含公共BNB及Shadow双资格等已明确替代的旧预期不再是现行验收条件，原安全、精度及真实故障责任继续保留。
 
 <a id="cross-coverage"></a>
 
-| ID | 联合行为（本次定向覆盖） | 验证入口 |
+| ID | 联合行为 | 验证入口 |
 | --- | --- | --- |
 | X-01 | 原轮唯一/必要可靠提交、历史检查点、实时栅栏 | V-04/14/15 |
 | X-02 | 原买入快照固定、合格旧份额当前卖绑定、原订单依据 | V-01/10 |
@@ -186,11 +185,13 @@ X-01～X-31 是原联合覆盖事项，不新增 Human 决议或测试平台。�
 | X-30 | logicalBuy 锁、锁中切版、旧单、费用更正及H真实阶段 | V-01/10 |
 | X-31 | REAL 运行 USDT/基础资产和公共 BNB 与模拟虚拟经济隔离、SH 流及零锚 | V-11/16/18 |
 
-多交易对补充场景以 V-01～V-20 对应实际责任承接，不强行新增编号：源归属/跨币种拒绝、真实订单复合身份及公共/运行资金竞争、公共 BNB 原币与完整经济、独立 NAV、REAL 结束/E05/冻结与安全删除、多窗口隔离、共享资源及备份。P02 适用功能级验收见下文，P03/P04 各 owner 继续补完整输入、预期与禁止结果，P05 联合核对；保留 V/X 稳定验证入口。
+多交易对补充场景以 V-01～V-20 对应实际责任承接，不强行新增编号：源归属/跨币种拒绝、真实订单复合身份及公共/运行资金竞争、公共 BNB 原币与完整经济、独立 NAV、REAL 结束/E05/冻结与安全删除、多窗口隔离、共享资源及备份。完整输入、预期及禁止结果见各 owner、下文专项及联合夹具；设计已承接，实际工程验证仍开放。保留 V/X 稳定验证入口。
 
 <a id="p05-joint-verification"></a>
 
-### P05 联合验收的现行完整夹具（全部 NOT_EXECUTED）
+## 5. 详细联合与专项验收（全部 NOT_EXECUTED）
+
+### 跨模块联合夹具
 
 沿原V/X及owner原验收编号执行，不新增重复功能ID、测试平台或编号。以下为完整现行共同输入/断言与真实跨owner组合，正式owner业务主定义为准。每次执行保规范/代码/环境版本、完整输入、原scope/operation/request/order/fillRoot/application/修订、原业务时钟、故障注入点及真实先后、预期与实值、禁止行为计数、提交后各owner查询及失败/未覆盖范围。只存hash或手拼DTO不能证明纵向链。D真实PostgreSQL/事务/并发，R真实进程/文件/恢复，U/I/E不得代D/R/X；X独立准确授权，只读不含试单试撤。原决议与后来已确认替代按现行规则，不同时验两套冲突行为。全部尚未工程执行。
 
@@ -438,7 +439,7 @@ REAL最终结束须真实旧本地路径/必要原责任可靠保护，远端未
 
 ### 关键合同的验收格式
 
-以下为已批准设计的代表性精确场景，后续在对应主题扩充完整边界。所有场景状态均 NOT_EXECUTED。
+以下为已批准设计的代表性精确场景，按对应主题与完整夹具共同执行，不以示例代替完整边界。所有场景状态均 NOT_EXECUTED。
 
 | 场景 | 明确预期及禁止结果 |
 | --- | --- |
@@ -469,15 +470,11 @@ REAL最终结束须真实旧本地路径/必要原责任可靠保护，远端未
 
 精确公式、取整、边界等规则的唯一主定义在所属模块或 DATABASE。这里保留测试输入及可判定结果，不将验收样例当成另一套算法。完整测试证据包含原 scope/operation/request/fillRoot/application/修订、环境、注入顺序及出口/应用计数。
 
-<p>&nbsp;</p>
-
 ---
-
-<p>&nbsp;</p>
 
 <a id="p02-market-verification"></a>
 
-### P02 Market 功能级验收（全部 NOT_EXECUTED）
+### Market 专项验收（全部 NOT_EXECUTED）
 
 规范：[Market](modules/market/README.md)，数据：[Market](03-DATABASE.md#market-data)。实际27项详细场景（原21项及后加夹具）完整保留并按功能分组；源适配必须保存实际端点、版本、单位、页链、覆盖和真实响应证据，不能以静态样例替代 B-03。
 
@@ -565,9 +562,9 @@ REAL最终结束须真实旧本地路径/必要原责任可靠保护，远端未
 
 <a id="p02-strategy-verification"></a>
 
-### P02 Strategy 功能级验收（全部 NOT_EXECUTED）
+### Strategy 专项验收（全部 NOT_EXECUTED）
 
-规范：[Strategy](modules/strategy/README.md)，数据：[Strategy](03-DATABASE.md#strategy-data)。原31项详细场景保留并按功能分组，新增接口、事务及事件场景；真实 PostgreSQL 与模块公开调用证明并发/原子性。P03/P04仍补实际资金/执行/模拟整链，旧经济用例未替代部分继续有效。
+规范：[Strategy](modules/strategy/README.md)，数据：[Strategy](03-DATABASE.md#strategy-data)。42项详细场景（原31项及新增接口、事务、事件场景）按功能分组，全部保留。真实 PostgreSQL 与模块公开调用证明并发/原子性；实际资金/执行/模拟整链见对应owner及联合夹具，旧经济用例未替代部分继续有效。
 
 <a id="verify-strategy-library"></a>
 
@@ -712,19 +709,85 @@ REAL最终结束须真实旧本地路径/必要原责任可靠保护，远端未
 
 
 
-原 B-01～B-05、N1/N2/N3、52项编号NOTE、全部适用 V/X 不关闭。真实工程阶段须保存原输入、固定内容/版本、scope、原操作/轮/候选/请求/事实修订、注入点、实际 owner 查询及禁止结果计数。尤其真实纵向链原持久 Fill → Portfolio 一次经济应用/份额 → Strategy 固定输入 → 原轮可靠提交，不用手拼 DTO 或静态算例冒充。P02 自检不是独立审核，以上夹具未执行。
-
-<p>&nbsp;</p>
+原 B-01～B-05、N1/N2/N3、52项编号NOTE、全部适用 V/X 不关闭。真实工程阶段须保存原输入、固定内容/版本、scope、原操作/轮/候选/请求/事实修订、注入点、实际 owner 查询及禁止结果计数。尤其真实纵向链原持久 Fill → Portfolio 一次经济应用/份额 → Strategy 固定输入 → 原轮可靠提交，不用手拼 DTO 或静态算例冒充。静态自检不是独立审核，以上夹具未执行。
 
 ---
 
-<p>&nbsp;</p>
+Market/Strategy 原69项详细场景及V/X保持；原接口验收基线见固定历史，不替代现行主定义。S02 A-01、S03 A-01、IND/SIG、120条、OPT-01/02最新规则见 [同源应用A-01](modules/strategy/APPLICATION.md#a01-application-effect)、[固定间隔A-01](modules/strategy/CONTROL.md#a01-evaluation-interval)、[IND/SIG](modules/strategy/CONFIG.md#component-registry)、[打印](modules/strategy/HISTORY.md#print-cache)、[分页](modules/strategy/HISTORY.md#history-pagination)、[SSE](modules/strategy/HISTORY.md#stream-seam)；原五组Strategy Java/23方法、Market三组/14方法保留。工程联测OPT-03必要变化及可信进度同事务（含证据变化）、OPT-04等价复用与调用数、OPT-05共享调度/固定计划及资源、OPT-07单一权威及轻量实现；不得以性能改善推断安全通过。实际PG故障、真实来源/经济及SSE重读收敛仍待验。 J04仅定向替换已确认旧转换预期；J08～J10附属验收归实际P/T/A，不重复计。相关[联合验收](modules/account/README.md#joint-closure)及[固定验收记录](06-WORKFLOW.md#p03-human-pass)保持。全部原工程验证责任仍开放。
 
-P02 统一验收入口：[Market](modules/market/README.md#verification) 22功能/103项/27原场景；[Strategy](modules/strategy/README.md#verification) 59功能/436项/42原场景。全部539项NOT_EXECUTED，原69项详细场景及V/X保留。S02 A-01、S03 A-01、IND/SIG、120条、OPT-01/02最新规则见 [同源应用A-01](modules/strategy/APPLICATION.md#a01-application-effect)、[固定间隔A-01](modules/strategy/CONTROL.md#a01-evaluation-interval)、[IND/SIG](modules/strategy/CONFIG.md#component-registry)、[打印](modules/strategy/HISTORY.md#print-cache)、[分页](modules/strategy/HISTORY.md#history-pagination)、[SSE](modules/strategy/HISTORY.md#stream-seam)；原五组Strategy Java/23方法、Market三组/14方法保留。工程联测OPT-03必要变化及可信进度同事务（含证据变化）、OPT-04等价复用与调用数、OPT-05共享调度/固定计划及资源、OPT-07单一权威及轻量实现；不得以性能改善推断安全通过。实际PG故障、真实来源/经济及SSE重读收敛仍待验。 P03定向合入保原81/539/37HTTP及8组37方法、69场景/52NOTE，J04只准确替换已确认旧转换预期及引用，J08～J10附属验收归原P/T/A不重复计。[P03联合入口](modules/account/README.md#joint-closure)：109功能2194验收、84HTTP含5SSE、12组71方法（含S附属10）；全部NOT_EXECUTED，P03设计阶段HUMAN_PASS，准确设计验收范围及审核证据见[P03正式验收记录](06-WORKFLOW.md#p03-human-pass)；全部原工程验证责任仍开放。
+<a id="p03-verification"></a>
+
+### Account、Portfolio、Trading 验收入口（全部 NOT_EXECUTED）
+
+三模块功能验收及数据覆盖见[七模块验收入口](#acceptance)，核心经济、执行和账户整链按实际依赖组合。原P03分模块统计见[固定记录](https://github.com/ddqqbb/qsp/blob/714cc6b736390b3ec2e773a764471a4aa359a00f/docs/04-DEVELOPMENT.md#L987-L993)。
+
+原P02/P03验收基线、69场景、52NOTE及V/X保持，阶段统计见固定记录。获准的32条功能验收定向变化（24 ST、5 PF、3 TR）按实际owner正文及固定MIG-4映射（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/P02-INTEGRATION-P03.md#acceptance-preservation`；现行：[Strategy/TAKE-PROFIT verification](modules/strategy/TAKE-PROFIT.md#verification)、[Strategy/APPLICATION verification](modules/strategy/APPLICATION.md#verification)、[Strategy/EVALUATION verification](modules/strategy/EVALUATION.md#verification)、[Strategy/HISTORY st-54](modules/strategy/HISTORY.md#st-54)、[Strategy/STOP-LOSS st-45](modules/strategy/STOP-LOSS.md#st-45)、[Strategy/CONTROL st-21](modules/strategy/CONTROL.md#st-21)、[Portfolio/POSITION pf-11](modules/portfolio/POSITION.md#pf-11)、[Portfolio/CAPITAL pf-38](modules/portfolio/CAPITAL.md#pf-38)、[Portfolio/DECISION-INPUT pf-33](modules/portfolio/DECISION-INPUT.md#pf-33)、[Portfolio/ECONOMICS pf-28](modules/portfolio/ECONOMICS.md#pf-28)、[Trading/EXECUTION tr-06](modules/trading/EXECUTION.md#tr-06)、[Trading/SIMULATION tr-14](modules/trading/SIMULATION.md#tr-14)）追溯，原首列/V/X不变。联合实际覆盖见[Account联合收口](modules/account/README.md#joint-closure)、[联合V/X](modules/account/README.md#vx-coverage)及[DATABASE联合原子集合](03-DATABASE.md#joint-atomic-sets)。不将合成断言或静态文档检查等同独立审核或实际Java/PG/来源/账户、恢复、性能通过；所有原NOTE及B/N/SEC和E05-N04开放。代码与真实账户均须另获明确授权。
+
+<a id="p03-data-detail"></a>
+
+### 核心数据与事务验证
+
+唯一DATABASE的逻辑与详细表设计不是物理DDL。Account/Portfolio/Trading正式详细数据及联合设计明确原QSP正常request、REAL/SHADOW原买入快照条件必有，BT原固定配置不造快照；已证外部不伪造请求/快照，疑似QSP未证保原责任。五类真实经济根、源/事实/目标/已消费修订及准确回执独立；真实无Fill责任效果用原责任键分支不造第六根，实际完整原子集合、公共/运行资本全序、来源及交接后的安全保留见[DATABASE](03-DATABASE.md#data-semantics)及[联合数据和事务](03-DATABASE.md#joint-atomic-sets)。J04方案B已取消历史H转换，真实实变且原责任及新basis可信才新阶段，原精度/冻结/原单保护和实际后继、未知恢复待工程验证。正式数据设计不是物理DDL或工程通过。P04-A01方案A已HUMAN_CONFIRMED，可靠结束BT完整任务/Shadow历史周期整体删除按[正式共同合同](02-SYSTEM.md#simulation-history-deletion)、[BT-26/27](modules/backtest/RESULT.md#bt-26)、[SH-17/18](modules/shadow/RESULT.md#sh-17)及唯一DATABASE，不套REAL E05；原未解/必要证据与独立对象保护。
+
+实际账户未连接不统一阻断无依赖文档及工程范围。V4 须明确适用来源映射所需字段、范围、时间、身份、完整性和失败边界；缺关键语义的分支不能宣称可安全实施。公开资料、静态分析或样本仅证明其实际覆盖能力，不代替准确账户/环境验证。B-01～04 P0、B-05 重要异常的责任不因阶段进展自动关闭。
+
+---
+
+<a id="p04-verification"></a>
+
+### Backtest、Shadow 与共同模拟验收（全部 NOT_EXECUTED）
+
+功能、数据及跨owner专项见[七模块验收入口](#acceptance)。共同模拟原55项跨owner增补：Market 5、Portfolio 17、Strategy 16、Trading 17、Account 0；按实际owner验收及原映射执行。原分模块统计见[固定记录](https://github.com/ddqqbb/qsp/blob/714cc6b736390b3ec2e773a764471a4aa359a00f/docs/04-DEVELOPMENT.md#L1013-L1023)。
+
+原P04验收覆盖保持，具体批准证据见[P04固定验收](06-WORKFLOW.md#p04-human-pass)。原阶段24组140方法仅属历史统计；现行24组143方法，见[关键经济和跨模块边界](#p06-fix-verification)及[当前验收范围](#acceptance)。全部实际用例NOT_EXECUTED；静态自检、合成参考和设计验收不等于工程通过，工程另授权。
+
+<a id="p04-acceptance-mapping"></a>
+
+### 模拟历史删除验收与原规则承接（P04-A01）
+
+以下映射不改原验收ID；数据集正文删除和可靠终结原验收仍保持原语义，整体历史删除是独立本人操作；整体模拟历史删除验收按实际owner主定义，不重复计数。
+
+| 原验收/正文 | 现行精确语义与处理 |
+| --- | --- |
+| BT-08-T09 原历史结果、复现冲突及证据依赖 | 原文不变；本用例仅BT-08数据集正文删除不删历史，必要依赖阻删。BT-27独立新授权，不能混计或改BT-08。 |
+| BT-20-T06 未初始化可靠取消/失败、task部分结束 | 原文不变；终结不会自动删历史，不造本金。随后独立BT-27仍要全体可靠终结及全部真实安全条件。 |
+| BT-24-T01～06 | 原等价性、实际经济结果、双边冲突、真实核查/排行保护不变；必须保留的冲突及原处理证据不可删，BT-26/27新用例补删除竞争与全任务阻断。 |
+| BT-15-T01～03、SH-07-T01～03 | 原文保持同键可靠结果、异内容冲突、准确归属及GET零写；增加删除kind的覆盖由BT-27/SH-18新验收承担，不修改原未知规则。 |
+| ST-52-T09 原固定历史按实际保留可读，只按有证清理结果显示，不扩展REAL例外 | 原文保持；P04-A01独立删除不是扩展REAL例外。ST-DELETE覆盖实际模拟专属历史删除和原可取性。 |
+| BT-22/23/25及SH-14/15/16原全部结果、比较、复制、显示验收 | 保持未依法删除的真实固定结果和可靠查询；合法删除后新验收检验不可取，原独立复制成果不动。不修改经济/真实覆盖/固定终态。 |
+| ST-13-T08 原源删除、固定快照、同键及后清理；ST-15/16复制 | 保真实原操作及独立源，快照仍按scope/真实必要证据；只在独立P04-A01整体删除后原历史不可取。 |
+| 原R08 NOTE-04、F03/F04、V/X及全部原技术待验 | 保原历史确认和技术验证，定向承接本新产品决议；不降低原源/快照独立、三用途隔离、原效果或恢复。 |
+
+整体模拟历史删除对应BT-26/27的24项、SH-17/18的21项（合计45）、S/P/T各4项跨owner（12）；原230/43与2733完整保持，原43增补对应实际行已正式承接（原4B定向重放）。不重复计为新功能。后续维护或实施发现其他原验收明确与P04-A01已确认语义冲突，须给实际原行及等价定向映射（不只数量）；新A/B及超白名单独立确认。
+
+P04原43项增补与新增12项验收的真实落点见[唯一DATABASE表级覆盖](03-DATABASE.md#p04-data-coverage)及各owner README。原69详细场景、52NOTE、V-01～20、X-01～31及全部原B/N/SEC、F03/F04/F05、P02-PRE-N06、R01～R10、H-A、N1/N2/N3、P04-1～3/4A全部NOTE及P03历史审核保留；没有因正式合入关闭工程责任。
+
+### 模拟与全系统联合工程验证
+
+真实Java/PG同库传播、空键排他、新RC及完整成员、真实原操作/删除/复现/读者竞争与故障、数据集文件可靠发布及读pin/清理/备份恢复、真实公开输入/费单位/精度、共同模拟及虚拟经济纵向闭包、历史钟/检查点、Shadow实际F窗口/早序/三许可/全未结/异常四条件、所有模拟真实私有/凭据/发撤/REAL门0、LAB-08/09实际共享有界资源与原效果优先、页面/分页/SSE/打印，均需真实工程证据。原实验有限条件不作生产证明，不重复实验。LAB-11/12/13实施参考保持。联合覆盖原V/X及原D类在获准工程阶段验证，不自动启动后续。
+
+<a id="p06-fix-verification"></a>
+
+### 关键经济与跨模块边界验收
+
+以下为原验收的必要定点补充，不另计功能级ID；[现行验收范围](#acceptance)全部保持，原组3个窄方法使历史140方法增至143。全部工程NOT_EXECUTED。使用实际owner真实合同及原V/X/技术待验，不以有限静态参考代同库事务、真实恢复/实现或独立复核。原首审及复核证据按[固定记录](06-WORKFLOW.md#p06-review-fix)追溯。
+
+| 定点分支 | 实际输入及期望 | 关联实际原验收 |
+| --- | --- | --- |
+| 原业务时刻历史 | 当前FIXED但原时刻前曾建epoch（含未激活/后续结束）、原SELL已T-ACCEPT后零成交撤单、仅未接纳Candidate；分别验证原适用管理边界，前两不得以当前空epoch/订单终态证明从未管理；仅候选不是实际接纳；有证完整从未管理且原其他条件均满足才准归并。历史缺页/时间并列不可确定/旧记录不兼容保UNKNOWN和实际资产/影响，不猜归并或新建；已证原分配更正不重选 | PF-14、ST-19、ST-13、TR-04、TR-05原验收 |
+| 真实成员及最终保护 | 准备后增加候选share、原归属/绑定/管理头变、实际卖出接纳先发生、两个原分配竞争；按实际全序同事务核完整P成员/S历史/T接纳，变化退出重备，不信自报布尔或跨事务Locked；独立已成事实继续 | PF-14、PF-37、TR-05原验收 |
+| P后S初绑 | 原根可靠新建多share、归并/重送/同键异内容；P先可靠成立，按真实创建键及原买入/BT固定配置一一初绑；FIXED无epoch，TRAILING确证完整basis才未激活无H，未证保限制；初绑不造观察/候选/止损触发、轮、容量、人工许可或新经济；后续改绑后重试仅返回原结果 | ST-13、ST-40、PF-03/14、TR-04原验收 |
+| 分段提交/未知 | P提交前断、P COMMIT未知或可靠后崩溃、经济ACK先完成或丢失、S/T接续提交前失败/COMMIT未知、已成S后重启；每次沿实际原键/依赖及可靠回执核结果，新RC等待及旧路径封闭；不重复经济/初绑，不令ACK证明S已成、不以缺行补建；独立已成资产继续，原根未证不得发依赖动作 | TR-04、PF-03、ST-13、ST-51原验收 |
+| P后继待证 | 原T ACK完成后P独立后继费项/补价更正产生原管理待证；实际P未解影响仍可由T原键扫描，准确后继依赖独立，旧ACK不清新影响；有证创建新share才追加实际创建引用，普通修订不重绑 | PF-03/25、TR-04原验收 |
+| 三用途保护与终结 | REAL暂停/结束竞争、BT旧epoch/错position/phase及checkpoint、SH旧栅栏/终结竞争；实际原资格锁核，已成历史保持；未证依赖不推进，原合法旧事实接续与交易许可分离。永久封闭后无新管理写，REAL旧根归原公共责任，模拟异常四条件/正常闭包保持，未清实际依赖阻删；不提前放槽/资格，不以ACK当完整检查点 | PF-45、TR-26/17、ST-BT/SH原验收、BT-18、SH-11、P04-A01原验收 |
+| 原预占释放四分支（TR-06-T16） | B=1000，可靠零成交/零费且原责任全部核清则释放1000；实际消费200且余责/费用核清则释放800；未证仅按实际已证未用及原关闭条件；迟到/异常真实事实及原差额/保护，不补买、不虚构净量 | TR-06-T16原ID |
+| Shadow引用 | SH实际正式引用BT RESULT相对路径，去除已陈旧Blob括注，原独立结果语义和引用保持 | 原SH合同 |
+
+P06首审原样本缺失9行、未指定参数9行单列于[WORKFLOW](06-WORKFLOW.md#p06-review-fix)，原样本与参数缺口仍不冒称已复算或闭合，不造确定值；所有原P0/D及原V/X/精确夹具保持。
 
 <a id="engineering-checks"></a>
 
-## 5. 工程验证要求
+## 6. 工程验证要求
 
 | 范围 | 必须取得的证据 |
 | --- | --- |
@@ -738,15 +801,11 @@ P02 统一验收入口：[Market](modules/market/README.md#verification) 22功�
 
 缺 Docker 或测试依赖时准确记录阻断及独立可执行范围，不跳过后宣称整套通过；替代真实 PostgreSQL 环境须注明差异，不冒称已执行 Testcontainers 或多进程故障。测试状态仅在真实证据充足后更新；规则、代码或环境变化使旧证据不适用时重新验证，不在手册累计执行日志。不能只保存 hash 没有实际夹具。
 
-<p>&nbsp;</p>
-
 ---
-
-<p>&nbsp;</p>
 
 <a id="open-items"></a>
 
-## 6. 当前开放合同与待验
+## 7. 开放合同与技术待验
 
 状态含义：PRODUCT_CONFIRMED 是已确认产品；CONTRACT_OPEN 只表示准确来源能力或合同证据尚缺；ACCOUNT_UNVERIFIED 是真实账户未验；IMPLEMENTATION_UNVERIFIED / NOT_EXECUTED 是工程未执行。已确定设计不因未测试变成待选产品。
 
@@ -762,7 +821,7 @@ P02 统一验收入口：[Market](modules/market/README.md#verification) 22功�
 
 ### 已确认决议的技术待验承接
 
-现行R01～R10及P04-A01主定义由SYSTEM、DATABASE与正式owner维护，原历史固定追溯。本处为原编号及原要求的正式联合承接入口，不形成第二份长期NOTE台账。P05-3实际合入已获Human认可，P05-CLOSE-PRE核准R01～R10及P04-A01共11项原决议设计承接移除资格并获Human认可，原临时正文按条件移除，见[WORKFLOW收口记录](06-WORKFLOW.md#p05-close)及原固定历史（历史出处：`ddqqbb/qsp@9c5333f0dbb8901e0abbb11a54b644eb3ac1c892:docs/V4.0/05-PENDING.md`）；P05-CLOSE成果已获Human认可，P05设计阶段HUMAN_PASS，见[P05正式验收记录](06-WORKFLOW.md#p05-human-pass)，不以候选或历史导航代当前正式主定义。全部工程NOT_EXECUTED；原B-01～04 P0、B-05重要异常、原账户/安全/来源未证及真实启用门槛保持。后续专项技术NOTE沿实际owner和WORKFLOW完整记录，不以设计覆盖代实际验收。
+R01～R10及P04-A01的正式主定义由SYSTEM、DATABASE及实际owner维护。这里维护原编号、原要求与现行联合验收，不另建NOTE台账。11项原临时决议已按确认条件完成设计承接并移除；原确认及移除依据见[WORKFLOW收口记录](06-WORKFLOW.md#p05-close)、[P05固定验收](06-WORKFLOW.md#p05-human-pass)及[原固定决议](https://github.com/ddqqbb/qsp/blob/9c5333f0dbb8901e0abbb11a54b644eb3ac1c892/docs/V4.0/05-PENDING.md)。全部工程NOT_EXECUTED，B-01～04 P0、B-05重要异常、原账户/安全/来源未证及真实启用门槛保持。专项技术NOTE沿实际owner及WORKFLOW精确责任入口执行，不以设计覆盖代实际验收。表中原阶段标签用于责任追溯，不是现行编制待办或新增授权。
 
 | 责任来源 | 主要验收入口及后续责任 |
 | --- | --- |
@@ -978,97 +1037,11 @@ P02 统一验收入口：[Market](modules/market/README.md#verification) 22功�
 | N4 | V-20；AC-02-T01～T24；AC-04-T01～T32；AC-06-T01～T36；TR-08-T01～T22；TR-09-T01～T24；MK-18-T01～T05；MK-19-T01～T04；MK-20-T01～T05；MK-21-T01～T07 | 独立真实准确账户授权与真实观察证据，当前模型/实际第三资产、filters/STP、历史覆盖/端点/时钟；R03不恢复ONLY_NEW特殊功能，读授权不试单撤。 | ACCOUNT_UNVERIFIED / CONTRACT_OPEN |
 | H-A | V-05/09/20；TR-08-T01～T22；TR-09-T01～T24；AC-03-T01～T32；MK-22-T01～T06 | TR-08-T13/T22的最后检查后暂停、实际不可撤回接受超过deadline、预算窗/来源修订变化、异步队列/早日志不等H；实际条件接受点须受连续门与真实limiter保护，不能证就禁真实H，保持旧可能责任。 | NOT_EXECUTED；真实H边界待证 |
 
-全部原P0、D及真实启用门槛保持。后续原owner技术NOTE及WORKFLOW实际阶段记录全部保留。任何未证实际条件不得以设计认可、离线实验、另一运行或局部工程结果替代。
-
-<a id="p03-verification"></a>
-
-### P03 正式功能验收入口（全部 NOT_EXECUTED）
-
-| owner | 原功能验收主定义 | 共同覆盖 |
-| --- | --- | --- |
-| Portfolio | [51功能及770项原验收](modules/portfolio/README.md#verification) | [数据覆盖](03-DATABASE.md#portfolio-data-coverage) |
-| Trading | [37功能及865项原验收](modules/trading/README.md#verification) | [数据覆盖](03-DATABASE.md#trading-data-coverage) |
-| Account | [21功能及559项原验收](modules/account/README.md#verification) | [数据覆盖](03-DATABASE.md#account-data-coverage) |
-
-P03 109功能2194验收、84HTTP含5SSE、12组71方法（含Strategy附属10）保持。P02原539验收及69详细场景、52NOTE、V-01～20、X-01～31全部保留；获准的32条功能验收定向变化（24 ST、5 PF、3 TR）按实际owner正文及固定MIG-4映射（历史出处：`ddqqbb/qsp@55a53827a6fac77d4669298df36f5e7a16420a54:docs/V4.0/_draft/P02-INTEGRATION-P03.md#acceptance-preservation`；现行：[Strategy/TAKE-PROFIT verification](modules/strategy/TAKE-PROFIT.md#verification)、[Strategy/APPLICATION verification](modules/strategy/APPLICATION.md#verification)、[Strategy/EVALUATION verification](modules/strategy/EVALUATION.md#verification)、[Strategy/HISTORY st-54](modules/strategy/HISTORY.md#st-54)、[Strategy/STOP-LOSS st-45](modules/strategy/STOP-LOSS.md#st-45)、[Strategy/CONTROL st-21](modules/strategy/CONTROL.md#st-21)、[Portfolio/POSITION pf-11](modules/portfolio/POSITION.md#pf-11)、[Portfolio/CAPITAL pf-38](modules/portfolio/CAPITAL.md#pf-38)、[Portfolio/DECISION-INPUT pf-33](modules/portfolio/DECISION-INPUT.md#pf-33)、[Portfolio/ECONOMICS pf-28](modules/portfolio/ECONOMICS.md#pf-28)、[Trading/EXECUTION tr-06](modules/trading/EXECUTION.md#tr-06)、[Trading/SIMULATION tr-14](modules/trading/SIMULATION.md#tr-14)）追溯，原首列/V/X不变。联合实际覆盖见[Account联合收口](modules/account/README.md#joint-closure)、[联合V/X](modules/account/README.md#vx-coverage)及[DATABASE联合原子集合](03-DATABASE.md#joint-atomic-sets)。不将合成断言、文档自检或本次迁移等同独立审核或实际Java/PG/来源/账户、恢复、性能通过；所有原NOTE及B/N/SEC和E05-N04开放。原P04/P05设计已正式完成并获Human验收，后续代码及真实账户仍须另获明确授权。
-
-<a id="p03-data-detail"></a>
-
-### P03 详细数据、验收及工程责任
-
-P01候选表示例不是物理DDL。P03 Account/Portfolio/Trading详细候选及联合数据设计明确原QSP正常request、REAL/SHADOW原买入快照条件必有，BT原固定配置不造快照；已证外部不伪造请求/快照，疑似QSP未证保原责任。五类真实经济根、源/事实/目标/已消费修订及准确回执独立；真实无Fill责任效果用原责任键分支不造第六根，实际完整原子集合、公共/运行资本全序、来源及交接后的安全保留见[DATABASE](03-DATABASE.md#data-semantics)及[联合数据和事务](03-DATABASE.md#joint-atomic-sets)。J04方案B已取消历史H转换，真实实变且原责任及新basis可信才新阶段，原精度/冻结/原单保护和实际后继、未知恢复待工程验证。候选不是DDL或工程通过。P04-A01方案A已HUMAN_CONFIRMED，可靠结束BT完整任务/Shadow历史周期整体删除按[正式共同合同](02-SYSTEM.md#simulation-history-deletion)、[BT-26/27](modules/backtest/RESULT.md#bt-26)、[SH-17/18](modules/shadow/RESULT.md#sh-17)及唯一DATABASE，不套REAL E05；原未解/必要证据与独立对象保护。
-
-实际账户未连接不统一阻断无依赖文档及工程范围。V4 须明确适用来源映射所需字段、范围、时间、身份、完整性和失败边界；缺关键语义的分支不能宣称可安全实施。公开资料、静态分析或样本仅证明其实际覆盖能力，不代替准确账户/环境验证。B-01～04 P0、B-05 重要异常的责任不因阶段进展自动关闭。
-
-<p>&nbsp;</p>
-
----
-
-<p>&nbsp;</p>
-
-<a id="p04-verification"></a>
-
-### P04正式联合验收（全部NOT_EXECUTED）
-
-| owner | 完整本owner功能/验收 | 数据及联合入口 |
-| --- | --- | --- |
-| Backtest | [27功能167验收23HTTP](modules/backtest/README.md#verification) | [详细数据](03-DATABASE.md#backtest-data) |
-| Shadow | [18功能108验收14HTTP](modules/shadow/README.md#verification) | [详细数据](03-DATABASE.md#shadow-data) |
-| Market | 原22功能103验收保持，新增5项 | [规则及F](modules/market/README.md#p04-integration) |
-| Portfolio | 原51功能770验收保持，新增17项 | [虚拟经济/删除/查询](modules/portfolio/README.md#p04-integration) |
-| Strategy | 原59功能436验收保持，新增16项 | [真实资格/删除/历史](modules/strategy/README.md#p04-integration) |
-| Trading | 原37功能865验收保持，新增17项 | [共同模拟/删除/查询](modules/trading/README.md#p04-integration) |
-| Account | 原21功能559验收保持，无新增 | [原联合收口](modules/account/README.md#joint-closure) |
-
-P04合计45功能275本owner验收37HTTP及55跨owner增补、32公开Java方法（4新窄组）；原190功能2733验收、121HTTP/SSE、20组108方法保持。合计235功能3063验收158HTTP/SSE、24组140方法、89详细表。全部实际原用例仍NOT_EXECUTED，不把联合静态自检、合成参考或文档合入标工程通过。P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；后续工程另授权。
-
-<a id="p04-acceptance-mapping"></a>
-
-### P04-A01原验收及实际语义映射
-
-以下映射不改原验收ID；数据集正文删除和可靠终结原验收仍保持原语义，整体历史删除是独立本人操作；P04新验收按实际owner主定义，不重复计数。
-
-| 原验收/正文 | 现行精确语义与处理 |
-| --- | --- |
-| BT-08-T09 原历史结果、复现冲突及证据依赖 | 原文不变；本用例仅BT-08数据集正文删除不删历史，必要依赖阻删。BT-27独立新授权，不能混计或改BT-08。 |
-| BT-20-T06 未初始化可靠取消/失败、task部分结束 | 原文不变；终结不会自动删历史，不造本金。随后独立BT-27仍要全体可靠终结及全部真实安全条件。 |
-| BT-24-T01～06 | 原等价性、实际经济结果、双边冲突、真实核查/排行保护不变；必须保留的冲突及原处理证据不可删，BT-26/27新用例补删除竞争与全任务阻断。 |
-| BT-15-T01～03、SH-07-T01～03 | 原文保持同键可靠结果、异内容冲突、准确归属及GET零写；增加删除kind的覆盖由BT-27/SH-18新验收承担，不修改原未知规则。 |
-| ST-52-T09 原固定历史按实际保留可读，只按有证清理结果显示，不扩展REAL例外 | 原文保持；P04-A01独立删除不是扩展REAL例外。ST-DELETE覆盖实际模拟专属历史删除和原可取性。 |
-| BT-22/23/25及SH-14/15/16原全部结果、比较、复制、显示验收 | 保持未依法删除的真实固定结果和可靠查询；合法删除后新验收检验不可取，原独立复制成果不动。不修改经济/真实覆盖/固定终态。 |
-| ST-13-T08 原源删除、固定快照、同键及后清理；ST-15/16复制 | 保真实原操作及独立源，快照仍按scope/真实必要证据；只在独立P04-A01整体删除后原历史不可取。 |
-| 原R08 NOTE-04、F03/F04、V/X及全部原技术待验 | 保原历史确认和技术验证，定向承接本新产品决议；不降低原源/快照独立、三用途隔离、原效果或恢复。 |
-
-本批新验收只增BT-26/27的24项、SH-17/18的21项（合计45）、S/P/T各4项跨owner（12），原230/43与2733完整保持；原43增补对应候选实际行由4B定向重放。不提前混计为正式功能。实际移植时凡发现其他原验收明确要求与P04-A01已确认语义冲突，必须给实际原行及等价定向映射（不只数量）；新A/B及超白名单独立确认。
-
-P04原43项增补与新增12项验收的真实落点见[唯一DATABASE表级覆盖](03-DATABASE.md#p04-data-coverage)及各owner README。原69详细场景、52NOTE、V-01～20、X-01～31及全部原B/N/SEC、F03/F04/F05、P02-PRE-N06、R01～R10、H-A、N1/N2/N3、P04-1～3/4A全部NOTE及P03历史审核保留；没有因正式合入关闭工程责任。
-
-### P04工程与全系统联合验证
-
-真实Java/PG同库传播、空键排他、新RC及完整成员、真实原操作/删除/复现/读者竞争与故障、数据集文件可靠发布及读pin/清理/备份恢复、真实公开输入/费单位/精度、共同模拟及虚拟经济纵向闭包、历史钟/检查点、Shadow实际F窗口/早序/三许可/全未结/异常四条件、所有模拟真实私有/凭据/发撤/REAL门0、LAB-08/09实际共享有界资源与原效果优先、页面/分页/SSE/打印，均需真实工程证据。原实验有限条件不作生产证明，不重复实验。LAB-11/12/13实施参考保持。联合覆盖原V/X及原D类在P05和工程阶段继续，不自动启动后续。
-
-<a id="p06-fix-verification"></a>
-
-## P06-FIX 定点联合验收（原ID及原用例保留）
-
-本批原独立REWORK_REQUIRED + INCOMPLETE历史不改；原235功能、3063定义及27映射行、158HTTP/SSE、89表保持。原24组140方法保留、原组三窄方法增至143；以下为原验收的必要定点补充，不另计功能级ID；全部工程NOT_EXECUTED。使用实际owner真实合同及原V/X/技术待验，不以有限静态参考代同库事务、真实恢复/实现或独立复核。
-
-| 定点分支 | 实际输入及期望 | 关联实际原验收 |
-| --- | --- | --- |
-| 原业务时刻历史 | 当前FIXED但原时刻前曾建epoch（含未激活/后续结束）、原SELL已T-ACCEPT后零成交撤单、仅未接纳Candidate；分别验证原适用管理边界，前两不得以当前空epoch/订单终态证明从未管理；仅候选不是实际接纳；有证完整从未管理且原其他条件均满足才准归并。历史缺页/时间并列不可确定/旧记录不兼容保UNKNOWN和实际资产/影响，不猜归并或新建；已证原分配更正不重选 | PF-14、ST-19、ST-13、TR-04、TR-05原验收 |
-| 真实成员及最终保护 | 准备后增加候选share、原归属/绑定/管理头变、实际卖出接纳先发生、两个原分配竞争；按实际全序同事务核完整P成员/S历史/T接纳，变化退出重备，不信自报布尔或跨事务Locked；独立已成事实继续 | PF-14、PF-37、TR-05原验收 |
-| P后S初绑 | 原根可靠新建多share、归并/重送/同键异内容；P先可靠成立，按真实创建键及原买入/BT固定配置一一初绑；FIXED无epoch，TRAILING确证完整basis才未激活无H，未证保限制；初绑不造观察/候选/止损触发、轮、容量、人工许可或新经济；后续改绑后重试仅返回原结果 | ST-13、ST-40、PF-03/14、TR-04原验收 |
-| 分段提交/未知 | P提交前断、P COMMIT未知或可靠后崩溃、经济ACK先完成或丢失、S/T接续提交前失败/COMMIT未知、已成S后重启；每次沿实际原键/依赖及可靠回执核结果，新RC等待及旧路径封闭；不重复经济/初绑，不令ACK证明S已成、不以缺行补建；独立已成资产继续，原根未证不得发依赖动作 | TR-04、PF-03、ST-13、ST-51原验收 |
-| P后继待证 | 原T ACK完成后P独立后继费项/补价更正产生原管理待证；实际P未解影响仍可由T原键扫描，准确后继依赖独立，旧ACK不清新影响；有证创建新share才追加实际创建引用，普通修订不重绑 | PF-03/25、TR-04原验收 |
-| 三用途保护与终结 | REAL暂停/结束竞争、BT旧epoch/错position/phase及checkpoint、SH旧栅栏/终结竞争；实际原资格锁核，已成历史保持；未证依赖不推进，原合法旧事实接续与交易许可分离。永久封闭后无新管理写，REAL旧根归原公共责任，模拟异常四条件/正常闭包保持，未清实际依赖阻删；不提前放槽/资格，不以ACK当完整检查点 | PF-45、TR-26/17、ST-BT/SH原验收、BT-18、SH-11、P04-A01原验收 |
-| 原预占释放四分支（TR-06-T16） | B=1000，可靠零成交/零费且原责任全部核清则释放1000；实际消费200且余责/费用核清则释放800；未证仅按实际已证未用及原关闭条件；迟到/异常真实事实及原差额/保护，不补买、不虚构净量 | TR-06-T16原ID |
-| Shadow引用 | SH实际正式引用BT RESULT相对路径，去除已陈旧Blob括注，原独立结果语义和引用保持 | 原SH合同 |
-
-P06首审原样本缺失9行、未指定参数9行单列于[WORKFLOW](06-WORKFLOW.md#p06-review-fix)，本批不复算、不关闭、不造确定值；所有原P0/D及原V/X/精确夹具保持。
+全部原P0、D及真实启用门槛保持。原owner技术NOTE及[WORKFLOW专项责任](06-WORKFLOW.md#checkpoint)和固定记录全部保持。任何未证实际条件不得以设计认可、离线实验、另一运行或局部工程结果替代。
 
 <a id="real-gate"></a>
 
-## 7. REAL 启用与最终验收
+## 8. REAL 启用与最终验收
 
 四层前置分别成立：
 
@@ -1081,4 +1054,4 @@ P06首审原样本缺失9行、未指定参数9行单列于[WORKFLOW](06-WORKFLO
 
 只读账户验证不包含试单/试撤，实际测试另获授权。缺证不凭文档通过、模拟收益或本人点击强行变成可靠；未通过的独立范围保持可解释限制。main 集成、真实操作及版本迁移均另行授权。
 
-原 P01 已完成 Human 阶段验收，历史批准及原审核基线保留；本次定向更新经 Codex 独立审核 PASS_WITH_NOTES、N01/N02 最小修订及 ChatGPT 定点复核后获 Human 正式验收 HUMAN_PASS（见 [README](00-README.md#current-work)），不以原 PASS 覆盖新设计，也不将收口自检冒称新增独立审核。验收范围为 R01～R10 适用共同合同、清晰导航、数据骨架、实际冲突消除、原安全成果和全部待验责任；不要求七模块提前完成，不关闭技术待验。P02 已获 Human 授权完成技术设计重编及正式迁移，Codex独立审核PASS_WITH_NOTES、三项P2收口及ChatGPT最终定点复核PASS，Human正式验收HUMAN_PASS；验收基线 `0aef202a692f9a393ef09852b6b11569278c1f09`，专项审查PASS_WITH_NOTES获认可，后续注意事项见 [WORKFLOW](06-WORKFLOW.md#p02-preacceptance-notes)；原P02验收当时不自动授权P03；后续P03～P06设计已经分别获明确授权及Human验收，不关闭技术待验。P06现已完成V4最终独立设计审核及Human整体正式验收，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)；B01历史证据限制、原NOTE、全部P0/D及真实启用门槛保持。
+原共同基础及R01～R10定向验收见[README固定记录入口](00-README.md#current-work)，原P02～P06独立设计验收与审核记录见[WORKFLOW固定基线](06-WORKFLOW.md#history-index)及[P02验收注意事项](06-WORKFLOW.md#p02-preacceptance-notes)。原验收基线各自独立，不以原PASS覆盖新设计，不将自检冒称新增独立审核。全部原有效合同、B01历史证据限制、原NOTE、P0/D及实际启用门槛保持；实际授权和当前停点以[WORKFLOW](06-WORKFLOW.md#checkpoint)为准。
