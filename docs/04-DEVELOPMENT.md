@@ -482,7 +482,7 @@ REAL最终结束须真实旧本地路径/必要原责任可靠保护，远端未
 
 #### 时间、根质量、固定输入及用途隔离
 
-[设计](modules/market/INPUT.md#mk-13) · [固定值/Java](modules/market/INPUT.md#input-api) · [数据](03-DATABASE.md#table-market-kline-15m)
+[设计](modules/market/INPUT.md#mk-13) · [固定值/Java](modules/market/INPUT.md#input-api) · [数据](03-DATABASE.md#table-market-kline)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |
@@ -518,7 +518,7 @@ REAL最终结束须真实旧本地路径/必要原责任可靠保护，远端未
 
 #### 普通持久化、缓存及失效恢复
 
-[存储](modules/market/INPUT.md#mk-15) · [恢复](modules/market/SOURCE.md#mk-12) · [完成根](03-DATABASE.md#table-market-kline-15m) · [质量](03-DATABASE.md#table-market-quality-issue)
+[存储](modules/market/INPUT.md#mk-15) · [恢复](modules/market/SOURCE.md#mk-12) · [完成根](03-DATABASE.md#table-market-kline) · [质量](03-DATABASE.md#table-market-quality-issue)
 
 | 原验收入口 | 场景及输入 / 操作 | 必须得到的结果 / 禁止结果 |
 | --- | --- | --- |

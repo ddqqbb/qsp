@@ -7,7 +7,7 @@
 | 数据专题 | 导航 |
 | --- | --- |
 | 共同身份、精确数值及时间 | [数据语义](#data-semantics) · [核心关系](#relationships) |
-| Market | [表清单](#market-data) · [15m完成根](#table-market-kline-15m) · [来源控制](#table-market-source-control) · [质量依据](#table-market-quality-issue) |
+| Market | [表清单](#market-data) · [15m完成根](#table-market-kline) · [来源控制](#table-market-source-control) · [质量依据](#table-market-quality-issue) |
 | Strategy | [表清单](#strategy-data) · [源配置](#table-strategy-config) · [快照](#table-strategy-snapshot) · [运行头](#table-strategy-runtime) · [份额](#table-strategy-share-state) · [计算状态](#table-strategy-calc-state) · [关键轮](#table-strategy-key-round) · [候选](#table-strategy-candidate) · [关键事件](#table-strategy-key-event) · [原操作](#table-strategy-operation) |
 | P03 详细数据 | [共同表示](#p03-common-data) · [Account](#account-data) · [Portfolio](#portfolio-data) · [Trading](#trading-data) · [遗留订单](#legacy-data) · [联合键](#joint-data-keys) · [全局ER](#joint-core-er) |
 | P04 详细数据 | [Backtest](#backtest-data) · [Shadow](#shadow-data) · [固定值与文件](#p04-data-shapes) · [联合数据](#p04-relationships) · [原子集合](#p04-atomic-sets) · [功能覆盖](#p04-data-coverage) |
@@ -868,15 +868,15 @@ erDiagram
 
 | 候选表 | 中文含义 | 用途 |
 | --- | --- | --- |
-| [market_kline_15m](#table-market-kline-15m) | 15m 完成根及可信修订 | 普通长期可信完成行情、准确根与内容身份 |
+| [market_kline](#table-market-kline) | 15m 完成根及可信修订 | 普通长期可信完成行情、准确根与内容身份 |
 | [market_source_control](#table-market-source-control) | 来源控制 | 按真实限流作用域持久等待/暂停及必要证据 |
 | [market_quality_issue](#table-market-quality-issue) | 必要质量/更正依据 | 有实际依赖的冲突、失效、覆盖/更正与恢复证明；可并入核心根或轻量关联对象 |
 
 普通需求、在途获取、连接、1s、形成根、实时成交/报价、当前 BNB 值、展示 MA 为有界临时对象；不建普通长期细行情/逐 GET 任务/下载进度/WS 会话表。被业务正式引用的实际价格和固定行情由消费 owner 按其留存合同可靠保存，普通缓存失效不破坏该内容。Backtest 独立数据集正文和管理信息由 Backtest 保存。
 
-<a id="table-market-kline-15m"></a>
+<a id="table-market-kline"></a>
 
-#### market_kline_15m — 可信完成根及必要修订
+#### market_kline — 可信完成根及必要修订
 
 | 字段 | 建议 PostgreSQL 类型 | 必填 / 默认 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
@@ -970,7 +970,7 @@ erDiagram
 
 ```mermaid
 erDiagram
-    market_kline_15m o|--o{ market_quality_issue : root_or_range_issue
+    market_kline o|--o{ market_quality_issue : root_or_range_issue
     market_source_control o|--o{ market_quality_issue : applicable_source
 ```
 
@@ -995,7 +995,7 @@ erDiagram
 | 原逻辑买入、原请求/快照条件与容量 | [logicalBuy](#table-portfolio-logical-buy)、[共同语义](#p03-common-data)、[份额](#table-portfolio-share)：原冻结B、真实买入依据与原请求关联，不因部分成交、配置改变或切版改写；每笔未清logicalBuy仅占一格，可因迟到高于目标，不能以occupied≤target拒事实；新配置正整数最小1，历史原值不静默改。 |
 | 预占、负担与经济根 | [reservation](#table-portfolio-reservation)、[分量](#table-portfolio-reservation-component)、[liability](#table-portfolio-liability)、[联合键](#joint-data-keys)：同一原责任/多实际资产分量，运行与公共按真实占用并集；原已消费分量/迟到更正不因交接复用或重立根；固定R非实际冻结/返款，公共BNB不设订单硬预占。 |
 | 独立NAV及风险、冻结摘要 | [NAV](#table-portfolio-nav-state)、[风险](#table-portfolio-risk-state)、[冻结摘要](#table-portfolio-end-snapshot)、[实际观察](#table-portfolio-cycle-asset-reference)：实际资金流前锚、零规模/非正保护；公共BNB不入运行NAV；冻结交还前真实时点与可信估值、剩余双成本及必要原证据，不扣未来卖费、不以后来价格替代；未启动不虚构成绩，已结束摘要不被后续事实改写。 |
-| 周期资格、交接及明细/摘要独立删除 | [活动资格](#table-real-active-key)、[周期](#table-real-cycle)、[联合安全保留](#joint-atomic-sets)：未知不释放、无可信初始化不虚造资本/摘要；实际清理后不强制永久保留旧capitalScope，安全证据未承接不删；摘要删除不级联公共责任。 |
+| 周期资格、交接及明细/摘要独立删除 | [活动资格](#table-portfolio-real-active-head)、[周期](#table-portfolio-real-cycle)、[联合安全保留](#joint-atomic-sets)：未知不释放、无可信初始化不虚造资本/摘要；实际清理后不强制永久保留旧capitalScope，安全证据未承接不删；摘要删除不级联公共责任。 |
 | Trading原事实、Claim及遗留责任 | [请求](#table-trading-request)、[Claim](#table-trading-dispatch-claim)、[Fill](#table-trading-fill)、[遗留待办](#table-trading-legacy-pending-order)：原请求/取消唯一Claim，Permit仅原调用内存；已证外部事实可无QSP请求、疑似未证不可改标；外部终态不证明Fill/fee齐全，后证orderId补同一原遗留，不建第二待办或永久完成历史；安全留存不能仅靠hash/时间/最大ID，保原事实与必要已应用分量和证据。 |
 
 <a id="p03-common-data"></a>
@@ -1067,7 +1067,7 @@ erDiagram
 | [account_acquisition_demand](#table-account-acquisition-demand) | 原合法有限需求与登记 | 原requestAcquisition及内部/本人合法需求，原operation关联及登记结果；不为每次点击建独立任务。 |
 | [account_acquisition_work](#table-account-acquisition-work) | 单账户有限原work | AC-05实际工作及当前范围/执行代次/续接；同一真实账户单active work。 |
 | [account_acquisition_slice](#table-account-acquisition-slice) | 原有限执行片及持久计量 | 复用AC-05计量、原比较计数及真实共享边界；不建每GET预算日志。 |
-| [account_acquisition](#table-account-acquisition) | 原私有获取尝试与T-PAGE原结果 | 可靠READ_HANDOFF原尝试、真实时点、预算及可能在途、原获取回执。 |
+| [account_acquisition_attempt](#table-account-acquisition-attempt) | 原私有获取尝试与T-PAGE原结果 | 可靠READ_HANDOFF原尝试、真实时点、预算及可能在途、原获取回执。 |
 | [account_observation](#table-account-observation) | 原不可变观察及解释修订 | 原外部响应/流事件/实际证据，保持安全可复核原值，不是Trading事实或经济账。 |
 | [account_delivery](#table-account-delivery) | 原固定目标可靠待交与ACK | AC-01跨提交实际原交付；原接收与运输确认，不是经济应用。 |
 | [account_external_flow](#table-account-external-flow) | 真实无Fill来源身份 | A原来源归一及原证据后继，P唯一经济应用及授权。 |
@@ -1452,9 +1452,9 @@ AC-05实际工作及当前范围/执行代次/续接；同一真实账户单acti
 
 ---
 
-<a id="table-account-acquisition"></a>
+<a id="table-account-acquisition-attempt"></a>
 
-#### account_acquisition — 原私有获取尝试与T-PAGE原结果
+#### account_acquisition_attempt — 原私有获取尝试与T-PAGE原结果
 
 可靠READ_HANDOFF原尝试、真实时点、预算及可能在途、原获取回执。
 
@@ -1852,9 +1852,9 @@ erDiagram
   account_identity o|--o{ account_acquisition_work : actual_owner
   account_acquisition_work o|--o{ account_acquisition_demand : joins
   account_acquisition_work ||--o{ account_acquisition_slice : slices
-  account_acquisition_slice ||--o{ account_acquisition : attempts
+  account_acquisition_slice ||--o{ account_acquisition_attempt : attempts
   account_source_head ||--o{ account_observation : source
-  account_acquisition o|--o{ account_observation : observed
+  account_acquisition_attempt o|--o{ account_observation : observed
   account_observation ||--o{ account_delivery : fixed_target
   account_identity ||--o{ account_external_flow : source_identity
   account_external_flow ||--o{ account_flow_alias : proved_alias
@@ -1920,11 +1920,11 @@ AC-01/05/06内部分页默认100/最大200；AC-12/18/19 HTTP默认/上限100，
 
 | 功能 | 实际候选表/原数据落点 | 原责任 |
 | --- | --- | --- |
-| [AC-01](modules/account/SOURCE.md#ac-01) | [account_source_head](#table-account-source-head)、[account_observation](#table-account-observation)、[account_source_coverage](#table-account-source-coverage)、[account_acquisition](#table-account-acquisition)、[account_delivery](#table-account-delivery) | T-PAGE、固定目标和原ACK；旧修订不清新 |
+| [AC-01](modules/account/SOURCE.md#ac-01) | [account_source_head](#table-account-source-head)、[account_observation](#table-account-observation)、[account_source_coverage](#table-account-source-coverage)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_delivery](#table-account-delivery) | T-PAGE、固定目标和原ACK；旧修订不清新 |
 | [AC-02](modules/account/SECURITY.md#ac-02) | [account_identity](#table-account-identity)、[account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_operation](#table-account-operation)、[account_observation](#table-account-observation)、[account_source_head](#table-account-source-head) | 稳定身份、验证原结果、原能力/影响独立 |
 | [AC-03](modules/account/SECURITY.md#ac-03) | [account_identity](#table-account-identity)、[account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_source_head](#table-account-source-head)、[account_observation](#table-account-observation)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction) | 精确真实执行依据；无材料表/许可写 |
 | [AC-04](modules/account/SOURCE.md#ac-04) | [account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_observation](#table-account-observation)、[account_external_flow](#table-account-external-flow)、[account_flow_alias](#table-account-flow-alias)、[account_delivery](#table-account-delivery) | 实际来源能力、R/C/G及真实流身份 |
-| [AC-05](modules/account/SOURCE.md#ac-05) | [account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_acquisition](#table-account-acquisition)、[account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_operation](#table-account-operation) | 原单work/单在途/计量/读取交接 |
+| [AC-05](modules/account/SOURCE.md#ac-05) | [account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_operation](#table-account-operation) | 原单work/单在途/计量/读取交接 |
 | [AC-06](modules/account/RECONCILIATION.md#ac-06) | [account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_operation](#table-account-operation)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_reconciliation_evidence](#table-account-reconciliation-evidence)、[account_observation](#table-account-observation) | 比较尝试、同RR本地及外部边界、锁外纯比较 |
 | [AC-07](modules/account/RECONCILIATION.md#ac-07) | [account_reconciliation_result](#table-account-reconciliation-result)、[account_reconciliation_difference](#table-account-reconciliation-difference)、[account_attribution_candidate](#table-account-attribution-candidate)、[account_reconciliation_evidence](#table-account-reconciliation-evidence)、[account_operation](#table-account-operation)、[account_restriction](#table-account-restriction)、[account_observation](#table-account-observation)、[account_delivery](#table-account-delivery) | 可靠发布/原解释、同根后继及原回执 |
 | [AC-08](modules/account/SECURITY.md#ac-08) | [account_secret_store](#table-account-secret-store)、[account_credential](#table-account-credential)、[account_operation](#table-account-operation) | 认证文件和DB独立可靠阶段、原栅栏与不可复用ref |
@@ -1937,9 +1937,9 @@ AC-01/05/06内部分页默认100/最大200；AC-12/18/19 HTTP默认/上限100，
 | [AC-15](modules/account/SECURITY.md#ac-15) | [account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_operation](#table-account-operation)、[account_source_head](#table-account-source-head)、[account_acquisition_work](#table-account-acquisition-work)、[account_restriction](#table-account-restriction) | 可靠撤资格与实际发布、保原责任 |
 | [AC-16](modules/account/SECURITY.md#ac-16) | [account_operation](#table-account-operation)、[account_credential](#table-account-credential)、[account_secret_store](#table-account-secret-store) | 同一删除操作与原停用阶段、真实文件缺失知识 |
 | [AC-17](modules/account/SOURCE.md#ac-17) | [account_operation](#table-account-operation)、[account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work) | 本人原需求登记/共享及可靠回执 |
-| [AC-18](modules/account/SOURCE.md#ac-18) | [account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_acquisition](#table-account-acquisition)、[account_source_coverage](#table-account-source-coverage)、[account_delivery](#table-account-delivery)、[account_reconciliation_result](#table-account-reconciliation-result) | 概览/实际进度与真实原结果独立 |
+| [AC-18](modules/account/SOURCE.md#ac-18) | [account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_source_coverage](#table-account-source-coverage)、[account_delivery](#table-account-delivery)、[account_reconciliation_result](#table-account-reconciliation-result) | 概览/实际进度与真实原结果独立 |
 | [AC-19](modules/account/RECONCILIATION.md#ac-19) | [account_reconciliation_difference](#table-account-reconciliation-difference)、[account_attribution_candidate](#table-account-attribution-candidate)、[account_reconciliation_evidence](#table-account-reconciliation-evidence)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_operation](#table-account-operation)、[account_observation](#table-account-observation)、[account_delivery](#table-account-delivery) | 原差异/证据/候选/确认回执与原后继 |
-| [AC-20](modules/account/RECONCILIATION.md#ac-20) | [account_identity](#table-account-identity)、[account_secret_store](#table-account-secret-store)、[account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_acquisition](#table-account-acquisition)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction) | 真实已有A证据及保护；无A第二灾后决定 |
+| [AC-20](modules/account/RECONCILIATION.md#ac-20) | [account_identity](#table-account-identity)、[account_secret_store](#table-account-secret-store)、[account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction) | 真实已有A证据及保护；无A第二灾后决定 |
 | [AC-21](modules/account/SOURCE.md#ac-21) | [account_source_head](#table-account-source-head)、[account_operation](#table-account-operation)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction)、[account_binding](#table-account-binding)、[account_acquisition_work](#table-account-acquisition-work) | 既有owner变化提示，无持久SSE或新业务写 |
 
 <a id="mig1-closure"></a>
@@ -1984,8 +1984,8 @@ MIG-PRE-N01～08全部继承：本稿共同身份/精度/原键及A逐表和实�
 
 | 候选表 | 中文含义 | 真实用途 |
 | --- | --- | --- |
-| [real_active_key](#table-real-active-key) | REAL稳定活动资格 | 稳定账户与symbol的唯一活动资格及空闲边界，不另建资格历史平台。 |
-| [real_cycle](#table-real-cycle) | REAL周期及原可靠生命周期 | P唯一REAL周期权威；S主控制、T真实出口独立。 |
+| [portfolio_real_active_head](#table-portfolio-real-active-head) | REAL稳定活动资格 | 稳定账户与symbol的唯一活动资格及空闲边界，不另建资格历史平台。 |
+| [portfolio_real_cycle](#table-portfolio-real-cycle) | REAL周期及原可靠生命周期 | P唯一REAL周期权威；S主控制、T真实出口独立。 |
 | [portfolio_public_capital](#table-portfolio-public-capital) | 稳定账户公共资本头 | 共享P资本资源及实际局部头，资产数量由归属分量表达，不复制第二钱包。 |
 | [portfolio_capital](#table-portfolio-capital) | 独立运行资本、现金分类及未来设置 | 每准确scope的资本资源；M/Q由ownership表达，名义本金与现金分类分别。 |
 | [portfolio_asset_ownership](#table-portfolio-asset-ownership) | 实际资产归属分量 | P已应用数量与A真实观察独立；公共未分配/公共BNB/运行/未证归属分别。 |
@@ -2012,9 +2012,9 @@ MIG-PRE-N01～08全部继承：本稿共同身份/精度/原键及A逐表和实�
 
 选表依据：稳定键与周期历史独立，公共/运行资本为实际共享保护资源，归属用单一资产分量；来源/认领多对多；原reservation头与多asset分量；独立实际负担与未定位影响区别；根/当前分量/精确原回执/必要效果支持真实前序与安全留存；logicalBuy/share/allocation身份不同，分配金额复用原component；NAV当前、真实观察、合法流锚及风险独立；原操作参与和不可变摘要/多资产参考有各自生命周期。无按接口、纯计算或展示对象建表。
 
-<a id="table-real-active-key"></a>
+<a id="table-portfolio-real-active-head"></a>
 
-#### real_active_key — REAL稳定活动资格
+#### portfolio_real_active_head — REAL稳定活动资格
 
 稳定账户与symbol的唯一活动资格及空闲边界，不另建资格历史平台。
 
@@ -2030,15 +2030,15 @@ MIG-PRE-N01～08全部继承：本稿共同身份/精度/原键及A逐表和实�
 
 **P04模拟用途/关系及安全保留补充：** 原真实E04/账户观察/公共与REAL资格，不用于模拟。整体删除：全部排除，不能经模拟删除访问修改。
 
-**键、关联及索引：** PK(account_id,symbol)，条件UQ(owner_run_id)，实际账户/symbol与real_cycle一致；索引owner_run_id。无行时须原共同门、实际稳定键及真实DB约束，NULL不证明旧操作未成。
+**键、关联及索引：** PK(account_id,symbol)，条件UQ(owner_run_id)，实际账户/symbol与portfolio_real_cycle一致；索引owner_run_id。无行时须原共同门、实际稳定键及真实DB约束，NULL不证明旧操作未成。
 
 **生命周期、可靠效果及安全保留：** 真实CREATE同事务取得owner，ENDING仍持，可靠END_FINALIZE才释放并推进实际边界。稳定键/必要原空闲及未知证据保留，不因停用、重启、清理或窗口关闭释放。
 
 **主定义与验收定位：** [PF-39](modules/portfolio/LIFECYCLE.md#pf-39)、[PF-40](modules/portfolio/LIFECYCLE.md#pf-40)、[PF-41](modules/portfolio/LIFECYCLE.md#pf-41)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[PF-46](modules/portfolio/QUERY.md#pf-46)；原功能实际验收完整保留，纯计算/只读仅依赖已有依据，见[逐功能覆盖](#portfolio-data-coverage)。
 
-<a id="table-real-cycle"></a>
+<a id="table-portfolio-real-cycle"></a>
 
-#### real_cycle — REAL周期及原可靠生命周期
+#### portfolio_real_cycle — REAL周期及原可靠生命周期
 
 P唯一REAL周期权威；S主控制、T真实出口独立。
 
@@ -2167,7 +2167,7 @@ P唯一REAL周期权威；S主控制、T真实出口独立。
 
 删除仅当原所有实际责任/依赖可靠闭合。保已有capital最小永久封闭头(scope,symbol,必要旧epoch、revision/impact或membership实际必要修订、simulation_seal_evidence、history_delete_ref/body_state及必要原回执)；可靠DELETING已全部目标封闭后仅原授权清理事务可逐片清除；DELETED时初始根/本金、初始B/target、分类/当前设置、原固定配置/模型引用、stats、原经济/容量历史值、sim_final_result_id及正文等无必要字段实际清，原正常必填约束在此明确删除分支不适用（原身份/必要封闭及可靠证据仍必）。不得清实际需要的原操作内容；未初始化不造P墓碑行。原风险/经济/资金写门内先核scope永久封闭，查无不重建资本。原REAL约束不变。
 
-**键、关联及索引：** PK(purpose,business_run_id)，REAL准确关联real_cycle；模拟仅合法独立scope。索引(account_id,symbol,purpose,business_run_id)。Integer为精确整数候选，位宽待验；不设occupied<=target/所有经济值非负约束拒真实事实。聚合如持久化须同实际原分量事务。
+**键、关联及索引：** PK(purpose,business_run_id)，REAL准确关联portfolio_real_cycle；模拟仅合法独立scope。索引(account_id,symbol,purpose,business_run_id)。Integer为精确整数候选，位宽待验；不设occupied<=target/所有经济值非负约束拒真实事实。聚合如持久化须同实际原分量事务。
 
 **生命周期、可靠效果及安全保留：** 合法初始化才建；原调资/设置/经济效果各走真实原事务，ENDING保责任。END后旧资本不作活动投影，不清零造新NAV锚；必要安全证据保留，已证旧纯展示明细可清。
 
@@ -2884,7 +2884,7 @@ P自有原命令及真实跨owner参与，不另建全局操作平台。
 
 **P04模拟用途/关系及安全保留补充：** 原真实E04/账户观察/公共与REAL资格，不用于模拟。整体删除：全部排除，不能经模拟删除访问修改。
 
-**键、关联及索引：** PK(snapshot_id)，UQ(business_run_id)、UQ原最终operation规范键；原real_cycle关系。时长及计数精确非负整数，实际时序可证才计算；冻结内容不可UPDATE。
+**键、关联及索引：** PK(snapshot_id)，UQ(business_run_id)、UQ原最终operation规范键；原portfolio_real_cycle关系。时长及计数精确非负整数，实际时序可证才计算；冻结内容不可UPDATE。
 
 **生命周期、可靠效果及安全保留：** 仅END_FINALIZE同原子集合保存真实截止交还前值；未START不造绩效，晚事实不改。独立本人SUMMARY_DELETE，不自动30日删或级联公共责任；必要安全依据同事务最小承接。
 
@@ -2923,10 +2923,10 @@ R01/E04多资产观察摘要，不是P运行经济或A全响应镜像。
 
 ```mermaid
 erDiagram
-    real_active_key o|--o{ real_cycle : protects
-    real_cycle o|--o| portfolio_capital : original_scope
-    real_cycle ||--o| portfolio_end_snapshot : freezes
-    real_cycle ||--o{ portfolio_cycle_asset_reference : references
+    portfolio_real_active_head o|--o{ portfolio_real_cycle : protects
+    portfolio_real_cycle o|--o| portfolio_capital : original_scope
+    portfolio_real_cycle ||--o| portfolio_end_snapshot : freezes
+    portfolio_real_cycle ||--o{ portfolio_cycle_asset_reference : references
     portfolio_public_capital o|--o{ portfolio_asset_ownership : real_account
     portfolio_capital o|--o{ portfolio_asset_ownership : run
     portfolio_capital o|--o{ portfolio_logical_buy : original_scope
@@ -2952,7 +2952,7 @@ ER表示实际逻辑关联，不是物理FK/级联指令；稳定活动键可有
 
 | 原接缝 | P实际落点及责任 |
 | --- | --- |
-| A [account_identity](#table-account-identity) | real_active_key/real_cycle/public_capital及REAL归属；原accountRef指实际exchange/environment/UID命名空间及有证稳定身份，不用Key、昵称、当前run。 |
+| A [account_identity](#table-account-identity) | portfolio_real_active_head/portfolio_real_cycle/public_capital及REAL归属；原accountRef指实际exchange/environment/UID命名空间及有证稳定身份，不用Key、昵称、当前run。 |
 | A [account_external_flow](#table-account-external-flow)、[account_flow_alias](#table-account-flow-alias) | EXTERNAL_FLOW唯一原账户域/sourceFlowRef；别名归一权威在A，未证原流不凭金额/时间建root。 |
 | A [account_observation](#table-account-observation)、[account_delivery](#table-account-delivery) | ObservationRef+sourceRevision+固定目标及实际子范围；P原接收/应用/消费/未解独立。原目标实际接收及必要责任可靠承接才独立ACK，不以旧ACK清后继。 |
 | A [account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction)、[account_mixing_release](#table-account-mixing-release) | 原核清、差异、实际原因及代次引用；P提供实际公共截面及原经济/占用/来源/消费证据。ST-22真实A/P/S原事务，逐scope原混用效果独立于P风险、S主控制。 |
@@ -3011,13 +3011,13 @@ ExactRatio及decimal-r01沿原精确约定（34位HALF_EVEN仅规定边界一次
 | PF-16 人工锁 | 原logicalBuy、实际全部影响及相关S/T真实保护；同一P操作可靠更新原锁/修订/影响及回执，后到继承，不复制锁或改H。 |
 | PF-17/18 观察/更正 | 实际资产/负担/价格/真实观察/流及完整有序闭包；原合法观察或T-ECON/资金流事务保存实际必要nav_observation、nav_state/flow锚、risk及影响/回执；缺证不造峰值/负U/重设1。 |
 | PF-19 锁存/恢复 | 真实阈值及触发证据随实际经济/NAV及头；本人恢复核当次原因代次/真实当前依据，risk_state与原operation同事务，不清S/A/T独立保护。 |
-| PF-39/40 CREATE | 原稳定活动键（含空闲/未知保护）、P/S早序、A/T、公共/拟运行资本及末端；S真实初始结果与active_key/real_cycle、capital/ownership、一次认领、INITIAL_BASELINE/NAV首锚/风险配置/期初参考、P分量及T原结果同一外层。无半周期。 |
+| PF-39/40 CREATE | 原稳定活动键（含空闲/未知保护）、P/S早序、A/T、公共/拟运行资本及末端；S真实初始结果与active_key/portfolio_real_cycle、capital/ownership、一次认领、INITIAL_BASELINE/NAV首锚/风险配置/期初参考、P分量及T原结果同一外层。无半周期。 |
 | PF-40 START | 原待START及真实必要当前性；S实际首次启动与P周期、唯一firstStartedAt/原计划引用/回执同外层，不再认领、不重设NAV或清风险。 |
 | PF-41 END_ENTRY/核对 | 原资格、本人操作/S封闭、必要A/T/P保护；原S栅栏、T禁止及P ENDING/保护修订与回执同外层，仍占资格；有限核对沿原合法work，不提前交还/冻结。 |
 | PF-42/43 END_FINALIZE | 实际完整经济成员/真实截止/本人最终确认、S最终终止、T真实责任；同外层一次snapshot及期末参考、原真实资产/来源交接、同一reservation固定R/独立D、原已应用/未解/实际交接、T必要legacy、P ENDED/活动键释放及P/T原回执。不得先freeze/释放后补。 |
 | PF-44 遗留ADJUST/COMPLETE | 原T当次待办、A/T前序及P固定R/真实消费/来源/影响完整集合；同外层P实际固定控制/资格投影/回执，T对应待办调整或安全删除与原结果；不重新应用Fill、不返已耗。 |
 | PF-45 DETAIL_CLEANUP | 原可靠ENDED、曾冻结/交接、旧路径封闭、真实DeleteSet/ProtectedSet及原各owner锁核；仅删已证安全旧专属、承接必要原值、原清理回执同外层，不动当前公共原责任。 |
-| PF-45 SUMMARY_DELETE | 独立本人原操作及真实原摘要/曾生成证明，必要安全依据承接；同外层独立删摘要及纯展示附属、real_cycle可用性及原回执；不附带明细清理或级联。 |
+| PF-45 SUMMARY_DELETE | 独立本人原操作及真实原摘要/曾生成证明，必要安全依据承接；同外层独立删摘要及纯展示附属、portfolio_real_cycle可用性及原回执；不附带明细清理或级联。 |
 | 原公共截面/ST-22混用解除 | 实际同RR必要账户成员/经济/来源/占用/应用及A/T证据，新RC早序及A→P真实锁核。ST-22同A逐scope解除及S本人结果，P只实际参与，不另写解除或清P风险。 |
 | TR-36灾后 | P原稳定键/必要scope及S早序→A/T→P资本/末端，实际完整成员、旧路径/来源/应用及安全保留；P仅真实证据不写第二解除/生命周期/经济，T唯一真实守卫及决定。 |
 | PF-33～37、46～49、50 GET、51 SSE | 实际同RR必要范围/原scope/权限/版本；prepare/quote/solve只读或纯计算，verifyCurrent原真实保护核依赖。GET/HEAD/SSE/预览业务写0，不造work、观察、应用、预占、恢复、清理或交易。 |
@@ -3078,14 +3078,14 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 | [PF-36](modules/portfolio/DECISION-INPUT.md#pf-36) | [portfolio_application_component](#table-portfolio-application-component)、[portfolio_share](#table-portfolio-share) | 最低保护价纯计算 |
 | [PF-37](modules/portfolio/DECISION-INPUT.md#pf-37) | [portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_risk_state](#table-portfolio-risk-state) | 实际依赖/完整成员及原本笔 |
 | [PF-38](modules/portfolio/CAPITAL.md#pf-38) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_operation](#table-portfolio-operation) | 原T-ACCEPT最小事务参与 |
-| [PF-39](modules/portfolio/LIFECYCLE.md#pf-39) | [real_active_key](#table-real-active-key)、[real_cycle](#table-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 唯一活动资格/原周期 |
-| [PF-40](modules/portfolio/LIFECYCLE.md#pf-40) | [real_active_key](#table-real-active-key)、[real_cycle](#table-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_funding_flow](#table-portfolio-funding-flow)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 初始经济、来源、首锚与首次START |
-| [PF-41](modules/portfolio/LIFECYCLE.md#pf-41) | [real_active_key](#table-real-active-key)、[real_cycle](#table-real-cycle)、[portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_operation](#table-portfolio-operation) | ENDING单向且保资格 |
-| [PF-42](modules/portfolio/LIFECYCLE.md#pf-42) | [real_cycle](#table-real-cycle)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_share](#table-portfolio-share)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 交还前不可变摘要 |
-| [PF-43](modules/portfolio/LIFECYCLE.md#pf-43) | [real_active_key](#table-real-active-key)、[real_cycle](#table-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_funding_flow](#table-portfolio-funding-flow)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot) | 公共交接及同一原责任 |
+| [PF-39](modules/portfolio/LIFECYCLE.md#pf-39) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 唯一活动资格/原周期 |
+| [PF-40](modules/portfolio/LIFECYCLE.md#pf-40) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_funding_flow](#table-portfolio-funding-flow)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 初始经济、来源、首锚与首次START |
+| [PF-41](modules/portfolio/LIFECYCLE.md#pf-41) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_operation](#table-portfolio-operation) | ENDING单向且保资格 |
+| [PF-42](modules/portfolio/LIFECYCLE.md#pf-42) | [portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_share](#table-portfolio-share)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 交还前不可变摘要 |
+| [PF-43](modules/portfolio/LIFECYCLE.md#pf-43) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_funding_flow](#table-portfolio-funding-flow)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot) | 公共交接及同一原责任 |
 | [PF-44](modules/portfolio/LIFECYCLE.md#pf-44) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 固定R独立本人ADJUST/COMPLETE |
-| [PF-45](modules/portfolio/LIFECYCLE.md#pf-45) | [real_active_key](#table-real-active-key)、[real_cycle](#table-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_funding_flow](#table-portfolio-funding-flow)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 原明细/摘要独立安全清理 |
-| [PF-46](modules/portfolio/QUERY.md#pf-46) | [real_active_key](#table-real-active-key)、[real_cycle](#table-real-cycle)、[portfolio_capital](#table-portfolio-capital)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 原周期及冻结摘要只读 |
+| [PF-45](modules/portfolio/LIFECYCLE.md#pf-45) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_funding_flow](#table-portfolio-funding-flow)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 原明细/摘要独立安全清理 |
+| [PF-46](modules/portfolio/QUERY.md#pf-46) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_capital](#table-portfolio-capital)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 原周期及冻结摘要只读 |
 | [PF-47](modules/portfolio/QUERY.md#pf-47) | [portfolio_reservation](#table-portfolio-reservation)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | logicalBuy/share真实详情 |
 | [PF-48](modules/portfolio/QUERY.md#pf-48) | [portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_funding_flow](#table-portfolio-funding-flow)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot) | 原经济、资金流、NAV历史 |
 | [PF-49](modules/portfolio/QUERY.md#pf-49) | [portfolio_capital](#table-portfolio-capital)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation) | P原本人操作结果 |
@@ -4027,7 +4027,7 @@ HTTP默认/上限100及各实际用途保持，动态keyset单页真实、跨页
 | 原身份/关联 | 联合规范及权威 |
 | --- | --- |
 | StableAccountKey | [account_identity](#table-account-identity)唯一有证exchange/environment/UID命名空间及稳定身份，account_id无损指代完整域；binding/credential独立。T真实request/Order/Fill/Claim及P公共/周期核同域。未证身份隔离，公共不造run。 |
-| scope及活动资格 | scope=(purpose,business_run_id)，symbol为不可变核对条件，REAL原稳定账户；[real_active_key](#table-real-active-key)=(account_id,symbol)，[real_cycle](#table-real-cycle)独有可靠生命周期，T/S引用；未知/空闲真实保护独立于有无行；模拟P04独立。 |
+| scope及活动资格 | scope=(purpose,business_run_id)，symbol为不可变核对条件，REAL原稳定账户；[portfolio_real_active_head](#table-portfolio-real-active-head)=(account_id,symbol)，[portfolio_real_cycle](#table-portfolio-real-cycle)独有可靠生命周期，T/S引用；未知/空闲真实保护独立于有无行；模拟P04独立。 |
 | S源/应用/轮/候选 | [strategy_config](#table-strategy-config)源与revision、[strategy_snapshot](#table-strategy-snapshot)实际固定快照、[strategy_candidate](#table-strategy-candidate)准确(scope,candidateId)及round/subject；T AcceptanceKey(scope,sourceKind,真实candidateId或manualOperationId)恰一，同一原源唯一intent/request，不回写S消费状态。 |
 | 原接纳及P占用 | [trading_request](#table-trading-request)保intentId/requestId及原接纳结果；[portfolio_reservation](#table-portfolio-reservation)按准确执行域/request规范键唯一，reservationId只P权威。原request_ref不随交接/取消/Claim重建；[portfolio_logical_buy](#table-portfolio-logical-buy)按(scope,logicalBuyId)与原买入request/AcceptanceKey映射，冻结B不等当前B。 |
 | 份额及授权 | [portfolio_share](#table-portfolio-share)=(scope,shareId)、原logicalBuy/买入依据；[trading_request_subject](#table-trading-request-subject)仅真实原授权成员，[portfolio_share_allocation](#table-portfolio-share-allocation)拥有实际成交分配；[strategy_share_state](#table-strategy-share-state)拥有当前绑定/epoch/H/固定S/trigger。原买入依据与本次卖出固定依据独立，人工不造自动快照，BT固定子运行内容不造REAL/SHADOW快照。 |
@@ -4039,7 +4039,7 @@ HTTP默认/上限100及各实际用途保持，动态keyset单页真实、跨页
 | 来源及交接 | [portfolio_funding_source](#table-portfolio-funding-source)、[portfolio_funding_allocation](#table-portfolio-funding-allocation)真实来源根/子身份及实际认领/释放/交接。END仅沿原真实来源及原操作/实际子关系承接类别，不为纯交接造外部根或F；多来源按真实有证关系，未知限制。 |
 | 原遗留 | [trading_legacy_pending_order](#table-trading-legacy-pending-order)原责任键，QSP原request/clientOrderId或已证外部真实order，后证orderId只补关系；[portfolio_reservation_component](#table-portfolio-reservation-component)固定R与真实消费独立，T原交接值只历史。删除待办后保原不可复用身份/迟到关系及必要防重。 |
 | 操作域及分量 | A [account_operation](#table-account-operation)、P [portfolio_operation](#table-portfolio-operation)、T [trading_operation](#table-trading-operation)、S [strategy_operation](#table-strategy-operation)各自原域+operationId，kind/目标核对，真实外层与参与回执对应；不新增全局操作表。 |
-| Market原证据 | [market_kline_15m](#table-market-kline-15m)、[market_source_control](#table-market-source-control)、[market_quality_issue](#table-market-quality-issue)原根/源/质量。T/P/S只保实际用途所需PriceEvidence/FixedInput、真实可知性/时点及原值/可靠引用；临时fixedContentId与正式datasetId/事实根不同，不建永久行情镜像。 |
+| Market原证据 | [market_kline](#table-market-kline)、[market_source_control](#table-market-source-control)、[market_quality_issue](#table-market-quality-issue)原根/源/质量。T/P/S只保实际用途所需PriceEvidence/FixedInput、真实可知性/时点及原值/可靠引用；临时fixedContentId与正式datasetId/事实根不同，不建永久行情镜像。 |
 
 #### 16.2 两级固定交付、原成员与回执
 
@@ -4082,17 +4082,17 @@ erDiagram
     account_identity ||--o{ account_binding : actual_account
     account_binding o|--o{ account_credential : actual_credentials
     account_secret_store ||--o{ account_credential : nonsecret_store
-    account_identity ||--o{ real_active_key : actual_scope_key
-    real_active_key o|--o{ real_cycle : history
+    account_identity ||--o{ portfolio_real_active_head : actual_scope_key
+    portfolio_real_active_head o|--o{ portfolio_real_cycle : history
     account_identity o|--o{ trading_request : real_domain
-    real_cycle o|--o{ trading_request : original_run
-    real_cycle o|--o| portfolio_capital : actual_capital
+    portfolio_real_cycle o|--o{ trading_request : original_run
+    portfolio_real_cycle o|--o| portfolio_capital : actual_capital
     account_identity ||--o| portfolio_public_capital : public_scope
     portfolio_public_capital o|--o{ portfolio_asset_ownership : real_asset_scope
     portfolio_capital o|--o{ portfolio_asset_ownership : actual_ownership
     strategy_config o|--o{ strategy_snapshot : original_source
     strategy_runtime o|--o{ strategy_snapshot : fixed_run_config
-    real_cycle o|--o| strategy_runtime : real_control
+    portfolio_real_cycle o|--o| strategy_runtime : real_control
     strategy_runtime ||--o{ strategy_calc_state : trusted_calc
     strategy_runtime ||--o{ strategy_key_round : actual_key_round
     strategy_key_round ||--|{ strategy_candidate : actual_subjects
@@ -4108,7 +4108,7 @@ erDiagram
     portfolio_share o|--o{ trading_request_subject : actual_share_ref
 ```
 
-仅REAL关联A/real_cycle；模拟各原scope关联真实P04编排owner。一个实际活动键当前至多一owner、历史可多；未知CREATE无正常周期但保原键。STAGED可未绑定，原绑定/凭据历史按MIG-1。正常可靠T-ACCEPT必同一P reservation；可空关系仅不同分支/真实异常或安全保留，不允许正常半接纳。S源删除不破坏真实固定快照；J04方案B不建立历史H转换。旧cap/share/runtime可安全清理时保必要原关系，不因ER强留无用展示或删公共。
+仅REAL关联A/portfolio_real_cycle；模拟各原scope关联真实P04编排owner。一个实际活动键当前至多一owner、历史可多；未知CREATE无正常周期但保原键。STAGED可未绑定，原绑定/凭据历史按MIG-1。正常可靠T-ACCEPT必同一P reservation；可空关系仅不同分支/真实异常或安全保留，不允许正常半接纳。S源删除不破坏真实固定快照；J04方案B不建立历史H转换。旧cap/share/runtime可安全清理时保必要原关系，不因ER强留无用展示或删公共。
 
 #### 17.2 来源、原事实及经济应用
 
@@ -4148,8 +4148,8 @@ A固定目标→T真实子范围及原T→P回执关系依16.2/16.3；未定位�
 ```mermaid
 erDiagram
     market_source_control o|--o{ market_quality_issue : actual_source
-    market_kline_15m o|--o{ market_quality_issue : root_or_range
-    market_kline_15m o|--o{ strategy_key_round : necessary_input
+    market_kline o|--o{ market_quality_issue : root_or_range
+    market_kline o|--o{ strategy_key_round : necessary_input
     market_quality_issue o|--o{ trading_fact_revision : actual_basis_ref
     market_source_control o|--o{ trading_sim_observation : fixed_evidence
     trading_request ||--o| trading_sim_order : sim_request
@@ -4161,9 +4161,9 @@ erDiagram
     portfolio_capital o|--o| portfolio_nav_state : independent_nav
     portfolio_nav_state o|--o{ portfolio_nav_observation : necessary_basis
     portfolio_capital o|--o| portfolio_risk_state : separate_latch
-    real_cycle ||--o| portfolio_end_snapshot : freezes
-    real_cycle ||--o{ portfolio_cycle_asset_reference : initial_final_ref
-    real_cycle o|--o{ trading_legacy_pending_order : original_scope
+    portfolio_real_cycle ||--o| portfolio_end_snapshot : freezes
+    portfolio_real_cycle ||--o{ portfolio_cycle_asset_reference : initial_final_ref
+    portfolio_real_cycle o|--o{ trading_legacy_pending_order : original_scope
     trading_legacy_pending_order o|--o| portfolio_reservation : same_reservation
     portfolio_reservation ||--o{ portfolio_reservation_component : resources
     trading_impact_head ||--o{ trading_protection : actual_causes
@@ -4277,7 +4277,7 @@ C类轻量化：Intent/OriginalRequest同表双原身份；保真实必要接收
 <a id="p04-market-fields"></a>
 ### Market、Account及跨用途保护
 
-Market原三表及公开输入权威保持；不新增逐秒普通行情表、规则work表、发布日志表或删除引用账。MK-12实际公开规则准备原临时有界工作；M的LIVE诊断头/实际F固定引用是真实不可变发布证据，S runtime只保当前必要引用/原值及原范围。原market_kline_15m/market_source_control/market_quality_issue的共享实际输入及质量不受模拟删除；必要正式实际依据保独立可读原值/可靠引用，不以普通缓存或数据文件裸路径承担长期必要安全证据。M自己的实际消费者/固定页释放沿MK-10/11/16原合法责任，旧scope已封不新登记，不删除其他需求。Account全部原表不改、不参与模拟实际写或删除，模拟真实私有/凭据/真实发撤/REAL门为0。
+Market原三表及公开输入权威保持；不新增逐秒普通行情表、规则work表、发布日志表或删除引用账。MK-12实际公开规则准备原临时有界工作；M的LIVE诊断头/实际F固定引用是真实不可变发布证据，S runtime只保当前必要引用/原值及原范围。原market_kline/market_source_control/market_quality_issue的共享实际输入及质量不受模拟删除；必要正式实际依据保独立可读原值/可靠引用，不以普通缓存或数据文件裸路径承担长期必要安全证据。M自己的实际消费者/固定页释放沿MK-10/11/16原合法责任，旧scope已封不新登记，不删除其他需求。Account全部原表不改、不参与模拟实际写或删除，模拟真实私有/凭据/真实发撤/REAL门为0。
 
 <a id="p04-relationships"></a>
 ## P04 真实核心关系、数据成员及删除保留

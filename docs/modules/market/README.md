@@ -53,7 +53,7 @@ REST 前缀：`/api/market/{symbol}`。前九项为 HTTP/SSE，其余为 Java/�
 
 | 已有候选表 / 临时对象 | 权威与读写入口 |
 | --- | --- |
-| [market_kline_15m][kline] | INPUT [MK-15](INPUT.md#storage-write)：完成根唯一原身份/修订、同值复用、可靠更正；CHART/SOURCE 通过既有 Market 能力读取。 |
+| [market_kline][kline] | INPUT [MK-15](INPUT.md#storage-write)：完成根唯一原身份/修订、同值复用、可靠更正；CHART/SOURCE 通过既有 Market 能力读取。 |
 | [market_source_control][source-table] | SOURCE [MK-08](SOURCE.md#mk-08)、[MK-12](SOURCE.md#source-restrictions)：真实sourceKey限制、控制修订及必要原回执同事务。 |
 | [market_quality_issue][issue] | INPUT [失效及恢复](INPUT.md#storage-recovery)、PRICE [MK-22](PRICE.md#mk-22)：实际范围/原内容/证据/恢复依据；原失效不能因普通保存失败而放行。 |
 | 需求/工作/连接/1s/形成根/当前价/固定临时块 | 有界内存及临时内容，不新增永久任务、价格、指标或订阅表；原消费者持久保存必要实际正式依据。 |
@@ -95,7 +95,7 @@ D 类继续开放：[R06][r06] 全部技术待验、F02-N01～N05、F05-N04/N07/
 [http]: ../../02-SYSTEM.md#http-contract
 [security]: ../../02-SYSTEM.md#security
 [data]: ../../03-DATABASE.md#data-semantics
-[kline]: ../../03-DATABASE.md#table-market-kline-15m
+[kline]: ../../03-DATABASE.md#table-market-kline
 [source-table]: ../../03-DATABASE.md#table-market-source-control
 [issue]: ../../03-DATABASE.md#table-market-quality-issue
 [v-input]: ../../04-DEVELOPMENT.md#verify-market-input

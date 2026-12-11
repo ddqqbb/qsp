@@ -104,7 +104,7 @@ API 前缀：`/api/market/{symbol}`。所有下列路径均相对此前缀。
 | 顺序 | 后端处理 |
 | --- | --- |
 | 1. 固定视图 | 校验范围/游标后固定查询、实际内容及发布边界；不可变头或有证有界读视图，不能证明快照与游标接缝则重读。 |
-| 2. 读取 | 先兼容内存，缺段 SELECT [market_kline_15m][kline]，按准确来源语义、symbol、根及有证当前修订，结合 [market_quality_issue][quality-table] 排除失效。30天前按需读库，不扩大常驻缓存。只读事务内取必要视图，外部IO不入事务。 |
+| 2. 读取 | 先兼容内存，缺段 SELECT [market_kline][kline]，按准确来源语义、symbol、根及有证当前修订，结合 [market_quality_issue][quality-table] 排除失效。30天前按需读库，不扩大常驻缓存。只读事务内取必要视图，外部IO不入事务。 |
 | 3. 组织结果 | 使用 [INPUT][input-quality] 核证的实际完成/覆盖及字段质量，浏览器不选择冲突赢家；缺根/影响覆盖的冲突列缺口，独立零量证据不因缺承接价被丢弃。FORMING 仅内存，更新顺序按 [MK-14](INPUT.md#mk-14)。 |
 | 4. 分页与异常 | 临时固定引用有界、结束/过期释放，不建永久读快照。资源不足明确受限，不缩范围；DB失败保可信内存子范围及真实原因，全无可靠读取503。失效走 INPUT 隔离，不在读入口补取或恢复写。 |
 
@@ -198,7 +198,7 @@ Vue + ECharts：参考 Binance 的布局与交互，不复刻平台；固定 sym
 
 | 对象 | 读写及可靠边界 |
 | --- | --- |
-| [market_kline_15m][kline] | SELECT覆盖；INPUT 按准确根键/内容修订写可信 CLOSED。同内容复用、异值冲突不覆盖、有证更正才更新权威头。必要根头/修订与质量依据同一有界本地事务。 |
+| [market_kline][kline] | SELECT覆盖；INPUT 按准确根键/内容修订写可信 CLOSED。同内容复用、异值冲突不覆盖、有证更正才更新权威头。必要根头/修订与质量依据同一有界本地事务。 |
 | [market_quality_issue][quality-table] | 冲突/失效先隔离并保存必要依据；写失败不继续用旧头；异常重启保守重核实际可能范围。 |
 | [market_source_control][source-table] | SOURCE 读真实 sourceKey 并可靠合并限制；不按页面、symbol 或 Key 拆池。 |
 | demand/work/requestId | 内存原子登记、关联、去重和实际状态更新；无永久普通任务/逐根操作账本。 |
@@ -403,7 +403,7 @@ sequenceDiagram
 [security]: ../../02-SYSTEM.md#security
 [coordination]: ../../02-SYSTEM.md#coordination
 [resources]: ../../02-SYSTEM.md#resources
-[kline]: ../../03-DATABASE.md#table-market-kline-15m
+[kline]: ../../03-DATABASE.md#table-market-kline
 [quality-table]: ../../03-DATABASE.md#table-market-quality-issue
 [source-table]: ../../03-DATABASE.md#table-market-source-control
 [input-quality]: INPUT.md#mk-13

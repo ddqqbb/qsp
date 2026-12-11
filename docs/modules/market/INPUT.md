@@ -197,7 +197,7 @@ aggregate15m(B, cutoff, fixedSeconds, policy):
 
 | 保存位置 | 内容及生命周期 |
 | --- | --- |
-| market_kline_15m | 长期保存实际取得、合格完成根及必要内容修订，按完整逻辑根唯一当前头；不主动补全部历史，不按天过期/冷热归档，不随 REAL 结束删除。 |
+| market_kline | 长期保存实际取得、合格完成根及必要内容修订，按完整逻辑根唯一当前头；不主动补全部历史，不按天过期/冷热归档，不随 REAL 结束删除。 |
 | market_quality_issue | 必要冲突、失效、更正及恢复范围证据；可用真实轻量关联，非永久逐包审计。 |
 | market_source_control | 实际来源等待/暂停、控制修订及必要回执由 SOURCE 保存。本功能只核实际状态，不改源控制授权。 |
 | 普通内存 | 每个实际需要普通15m缓存的symbol，最近30×24h已有可信完成根（最多2880时间位置），独立当前形成根、必要临时块/1s/引用及价格头。Java原生有界集合，不引入Redis/Caffeine/时序库或独立缓存服务。 |
@@ -467,7 +467,7 @@ M04 已统一需求/工作、固定截取、cancelWork 和实际证据品种/消
 
 [data]: ../../03-DATABASE.md#data-semantics
 [db-market]: ../../03-DATABASE.md#market-data
-[kline]: ../../03-DATABASE.md#table-market-kline-15m
+[kline]: ../../03-DATABASE.md#table-market-kline
 [issue]: ../../03-DATABASE.md#table-market-quality-issue
 [resources]: ../../02-SYSTEM.md#resources
 [http]: ../../02-SYSTEM.md#http-contract
