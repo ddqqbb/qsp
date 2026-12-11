@@ -14,6 +14,7 @@ QSP 是本人在本机使用的 Binance 多交易对 USDT 计价现货自动交�
 | [02-SYSTEM](02-SYSTEM.md) | 系统架构、共同协议、精度、生命周期、事务、安全及恢复。 |
 | [03-DATABASE](03-DATABASE.md) | 唯一详细数据设计、字段、键、约束、关系及持久化合同。 |
 | [04-DEVELOPMENT](04-DEVELOPMENT.md) | [设计准入](04-DEVELOPMENT.md#design-gate)、[开发路线](04-DEVELOPMENT.md#development-roadmap)、实施方案、联合验收及工程待验。 |
+| [05-PENDING](05-PENDING.md) | 当前待完成完整承接及验收的实质决议；完成后依维护原则清理。 |
 | [06-WORKFLOW](06-WORKFLOW.md) | 协作流程、决议与授权、Git 同步、当前停点及固定历史追溯。 |
 | `modules/{module}/` | 各业务 owner 的功能、接口、算法、页面行为及功能验收；从 INDEX 进入实际模块。 |
 

@@ -1,6 +1,6 @@
 # QSP V4｜Trading · 共同模拟执行
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 PF-32方案A及全部原技术待验保持。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 PF-32方案A及全部原技术待验保持。
 
 <a id="functions"></a>
 
@@ -49,7 +49,7 @@
 | 固定模型 | 合法已知参考建立固定LIMIT；建单后合法完整1s有效新成交close作限价代理，买X≤限价、卖X≥限价且原保护满足时原合法委托全成，成交价始终原限价。IOC唯一首目标、GTC后续合法秒；无排队、滑点、参与率、冲击、流动性partial，不代表真实成交率或收益。无成交承接旧close不造执行价。 |
 | 运行依据 | 原可靠初始化/固定配置、执行资格、实际模型/程序/评估anchor与interval及版本、输入固定范围及合法时钟；BT固定历史起点/截止、数据集与程序版本；Shadow准确CREATE/START及实际控制/恢复。场内模型、费率、filters、评估计划不可变；合法已START资金/未来B/容量调整、策略应用独立按原合同，不改旧订单。 |
 
-Trading唯一拥有intent/request/simOrder、观察与Fill/fee/交付；Portfolio唯一拥有虚拟资金、占用、logicalBuy容量、份额及经济应用；Strategy唯一拥有原正式判断、自动控制、H及必要状态；Market提供合法输入；BT/Shadow只编排各自任务/场次、时钟与控制。不得反向读编排模块私表或另建钱包/撮合引擎。只共享兼容只读输入和纯计算代码，三个用途、不同symbol/运行不共享可变资金、订单、许可、经济、H、指标状态、计数或恢复。拒REAL scope及真实accountRef/credentialRef/订单ID/clientOrderId/Claim/Permit/签名等真实引用；异常、人工、取消、恢复及读取路径同样，真实私有读/发/撤/密钥、REAL_WRITE_INTERLOCK调用均0。允许Market合法公开输入，无REAL账户不限制独立模拟。
+Trading唯一拥有intent/request/simOrder、观察与Fill/fee/交付；Portfolio唯一拥有虚拟资金、占用、logicalBuy容量、份额及经济应用；Strategy唯一拥有原正式判断、自动控制、H及必要状态；Market提供合法输入；BT/Shadow只编排各自任务/场次、时钟与控制。不得反向读编排模块私表或另建钱包/撮合引擎。只共享兼容只读输入和纯计算代码，三个用途、不同symbol/运行不共享可变资金、订单、许可、经济、H、指标状态、计数或恢复。拒REAL scope及真实accountRef/activationId/订单ID/clientOrderId/Claim/Permit/签名等真实引用；异常、人工、取消、恢复及读取路径同样，真实私有读/发/撤/密钥、REAL_WRITE_INTERLOCK调用均0。允许Market合法公开输入，无REAL账户不限制独立模拟。
 
 <a id="simulation-api"></a>
 
@@ -161,7 +161,7 @@ Shadow普通重启不恢复旧自动Candidate、不补旧未建单或目标，�
 
 | 编号及原联合覆盖 | 夹具/分支 | 期望 |
 | --- | --- | --- |
-| TR-14-T01 · V-12/18 X-31 | REAL scope、模拟携account/credential/真实order/Claim | 拒错域，真实私有读/发撤/密钥/REAL门0 |
+| TR-14-T01 · V-12/18 X-31 | REAL scope、模拟携account/activation/真实order/Claim | 拒错域，真实私有读/发撤/密钥/REAL门0 |
 | TR-14-T02 · V-12/13/18 X-07/31 | 同裸ID不同symbol、BT子运行、Shadow/REAL | 原身份独立，父任务/其它scope不可替代 |
 | TR-14-T03 · V-12/13/15 X-14 | 多symbol固定baseAsset/USDT，旧BTCUSDT假设 | 实际symbol固定规则、买费基础资产 |
 | TR-14-T04 · V-12/13/15 X-14 | rb/rs缺、0、5%、超界、费用单位缺 | 缺证/非法拒；0明示，5%精确0.05，单位非step |

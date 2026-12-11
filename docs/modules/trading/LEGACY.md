@@ -1,6 +1,6 @@
 # Trading｜REAL遗留订单待办及原责任交接
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 原E05-N01～05全部待验保持。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 原E05-N01～05全部待验保持。
 
 ## 功能目录
 
@@ -298,4 +298,4 @@ LegacyResolutionResult：原OperationView、稳定原责任及legacyId/实际当
 | J09-4-N02 | P固定保留与真实消费独立物理表示、实际目标/并集/来源及原根已应用；本人确认/真实当前性、P/T真实同库事务/实际全序/完整成员、故障/未知/发布与并发新运行；真实Java/PG/ArchUnit/性能待验。 |
 | J09-4-N03 | 实际待办安全删除与必要原事实/身份/来源/回执/防重承载、真实后继与同legacyId当次责任竞争、原完成结果不清新责任、真实保留及资源；J09-5/J10/P04/P05实际衔接和工程待验。 |
 
-完整继承J09-PRE-N01～08、J09-1～3全部前置及各批NOTE、J09-4-PRE-N01～06、J01～J08全部原前置/批次NOTE、R01～R10、P01/P02 HUMAN_PASS及原539验收/52NOTE/69场景、UX/PERF/SEAM/OPT、B-01～05/N1/N2/N3、V-01～20/X-01～31、SEC、E05-N01～05/F05-N01～08、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED及全部原待验。J09 A-01仅收口targetCapacity=0取值，真实表示/历史兼容及原容量责任保持；A-03不扩大运行中参数权限；原A-02单向结束及冻结成绩保持。J09-4 A-01方案A落实，不新增R11或未确认A/B。C类采用原责任实际修订区分真实当次成员、窄接口及原查询定向复用；不承诺实际物理DDL/安全证据足以清除历史。全部工程NOT_EXECUTED。待Human认可本批与NOTE及实际同步；不自动启动J09-5、J10、Codex、正式迁移、P04/P05、代码或真实账户操作。
+完整继承J09-PRE-N01～08、J09-1～3全部前置及各批NOTE、J09-4-PRE-N01～06、J01～J08全部原前置/批次NOTE、R01～R10、P01/P02 HUMAN_PASS及原539验收/52NOTE/69场景、UX/PERF/SEAM/OPT、B-01～05/N1/N2/N3、V-01～20/X-01～31、SEC、E05-N01～05/F05-N01～08、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED及全部原待验。J09 A-01仅收口targetCapacity=0取值，真实表示/历史兼容及原容量责任保持；A-03不扩大运行中参数权限；原A-02单向结束及冻结成绩保持。J09-4 A-01方案A落实，不新增R11或未确认A/B。C类采用原责任实际修订区分真实当次成员、窄接口及原查询定向复用；不承诺实际物理DDL/安全证据足以清除历史。全部工程NOT_EXECUTED。待Human认可本批与NOTE及实际同步；不自动启动J09-5、J10、Codex、正式迁移、P04/P05、代码或真实账户操作。

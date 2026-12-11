@@ -1,6 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 <a id="reading"></a>
 
@@ -130,8 +130,8 @@
 | 模块 | 功能、原验收与导航 |
 | --- | --- |
 | Portfolio | [51功能/770验收/27HTTP含2SSE](modules/portfolio/README.md#functions)，[数据](03-DATABASE.md#portfolio-data) |
-| Trading | [37功能/865验收/43HTTP含2SSE](modules/trading/README.md#functions)，[数据](03-DATABASE.md#trading-data) |
-| Account | [21功能/559验收/14HTTP含1SSE](modules/account/README.md#functions)，[数据](03-DATABASE.md#account-data)，[联合收口](modules/account/README.md#joint-closure) |
+| Trading | [37功能/865验收/41HTTP含2SSE](modules/trading/README.md#functions)，[数据](03-DATABASE.md#trading-data) |
+| Account | [19功能/520验收/11HTTP含1SSE](modules/account/README.md#functions)，[数据](03-DATABASE.md#account-data)，[联合收口](modules/account/README.md#joint-closure) |
 
 
 <a id="p04-modules"></a>
@@ -143,7 +143,7 @@
 
 P04：45功能275本owner验收、37HTTP、55跨owner增补、32Java方法（4新增窄组，原M/T组定向增补），无新增SSE。M5、P17、S16、T17项增补见各owner README#p04-integration及[联合验收](04-DEVELOPMENT.md#p04-verification)；[整体删除](02-SYSTEM.md#simulation-history-deletion)、[实际数据关系](03-DATABASE.md#p04-relationships)、[原子集合](03-DATABASE.md#p04-atomic-sets)。
 
-当前正式设计合计235功能、3063项功能级验收（原2733+275+55），158 HTTP/SSE（原121+37，原7 SSE保持），24组143Java方法（原24组140方法+P06原组三个窄方法），89张详细设计表（原77+12，非最终物理表数）。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
+当前正式设计合计233功能、3024项功能级验收，153 HTTP/SSE（7 SSE），24组146Java方法，87张详细设计表（非最终物理表数）。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
 
 P06-F01定点接缝：[S真实管理历史](modules/strategy/CONTROL.md#share-management-evidence)、[P真实管理分配及创建回执](modules/portfolio/ECONOMICS.md#share-allocation-work)、[T→P→S可靠初绑](modules/trading/FACTS.md#share-handoff)、[S自动初绑](modules/strategy/APPLICATION.md#initial-share-binding)、[定点联合验收](04-DEVELOPMENT.md#p06-fix-verification)。三原组增3方法，原功能、HTTP/SSE、验收及详细表数保持；独立定点复核及覆盖收口已完成，F01设计层RESOLVED，P06 HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)。
 

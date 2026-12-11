@@ -1,6 +1,6 @@
 # Account｜原观察与可靠来源交付
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。
 
 ## 功能目录
 
@@ -38,7 +38,7 @@ Account只保存实际外部观察、覆盖、来源及影响权威，不认定T
 | --- | --- |
 | SourceScope | exchange/environment/stableAccountIdentity、sourceKind、实际asset/symbol集合或明确未知范围、能力修订；不以当前runId限外单 |
 | AcquisitionKey | 准确账户及原acquisitionId；真实获取前固定；pageRangeKey为规范端点/参数/边界，不含签名、重试次数；流使用稳定epoch/原观察身份及来源可证序 |
-| ObservationRef | Account自有稳定观察ID及准确sourceRevision；原获取、原响应正文或可信可读引用、原业务时间/单位、实际观察接收时间、binding/credential修订、适配版本 |
+| ObservationRef | Account自有稳定观察ID及准确sourceRevision；原获取、原响应正文或可信可读引用、原业务时间/单位、实际观察接收时间、binding/activation修订、适配版本 |
 | Coverage | R必要范围、C已证明完整范围、G缺口及续接依据；均含准确来源/能力、半开时间或有证ID边界 |
 | DeliveryKey | observationRef + sourceRevision + 固定目标（TRADING或PORTFOLIO）；一观察多个目标须按实际可证分量分别交付，不重复同一经济效果 |
 | DeliveryItem | deliveryKey、实际原内容或可靠引用、原范围及影响；无Fill流保sourceFlowRef及有证别名；不造Fill |
@@ -92,7 +92,7 @@ Trading可靠T-MERGE覆盖全部该delivery所需接收范围后，或Portfolio�
 
 内部 planRequiredCoverage / prepareSourcePage / ingestPrivateObservation；只由Account原合法来源工作调用（AC-05）、原AC-02有限验证或已证私有流接收。AC-04定义实际来源范围、能力、覆盖计算及事实接入，不直接做外部核清比较，不另起工作/经济权威。依赖[AC-02/03](SECURITY.md#ac-02)、[AC-01](#ac-01)、[Trading原事实](../trading/FACTS.md#tr-01)、[TR-12](../trading/EXECUTION.md#tr-12)、[PF-04](../portfolio/ECONOMICS.md#pf-04)、[SYSTEM](../../02-SYSTEM.md#coordination)、[DATABASE](../../03-DATABASE.md#account-data)、[R10资金](../../01-INDEX.md#joint-capital)及[原E05](../../01-INDEX.md#joint-legacy)。固定V3 账户核对（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md`；现行：[Account/SOURCE required-coverage](#required-coverage)、[Account/SOURCE coverage-algorithm](#coverage-algorithm)、[Account/SOURCE ac-05](#ac-05)）、ACCOUNT（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/modules/ACCOUNT.md`；现行：[Account/SECURITY ac-02](SECURITY.md#ac-02)、[Account/SECURITY ac-03](SECURITY.md#ac-03)）、经济（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/contracts/ORDER-ECONOMICS.md`；现行：[Portfolio/ECONOMICS pf-01](../portfolio/ECONOMICS.md#pf-01)、[Portfolio/ECONOMICS pf-20](../portfolio/ECONOMICS.md#pf-20)）、TRADING（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/modules/TRADING.md`；现行：[Trading/FACTS tr-01](../trading/FACTS.md#tr-01)、[Trading/EXECUTION tr-12](../trading/EXECUTION.md#tr-12)）及VERIFICATION（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/VERIFICATION.md`；现行：[04-DEVELOPMENT p05-joint-verification](../../04-DEVELOPMENT.md#p05-joint-verification)、[04-DEVELOPMENT real-gate](../../04-DEVELOPMENT.md#real-gate)）的有效N1/N2/N3语义保持；单BTC及BNB旧运行NAV按R10替换。
 
-只使用准确专属Spot子账户、真实环境、当前合法READ及原允许凭据，STAGED仅AC-02本人有限验证例外；无主账户Key、试单/试撤、自动划转/提现、借READ开其他产品交易。所有模拟真实解析凭据/私有调用/Claim/Permit/发送H为0。Account拥有原来源和影响，不认定订单最终责任/Portfolio归属及经济；不反向读T/P私表。独立公共范围无需活动运行；既有E05本人按需核对走同一工作，不增加遗留专属监控/定时查单或旧周期发撤入口。
+只使用准确专属Spot子账户、真实环境、当前合法READ及原允许凭据，当次合法内存候选仅AC-02本人有限验证例外；无主账户Key、试单/试撤、自动划转/提现、借READ开其他产品交易。所有模拟真实解析凭据/私有调用/Claim/Permit/发送H为0。Account拥有原来源和影响，不认定订单最终责任/Portfolio归属及经济；不反向读T/P私表。独立公共范围无需活动运行；既有E05本人按需核对走同一工作，不增加遗留专属监控/定时查单或旧周期发撤入口。
 
 <a id="required-coverage"></a>
 
@@ -212,7 +212,7 @@ Account接收的流/REST经AC-01同一T-PAGE，真实order/Fill/fee目标TRADING
 
 | 类型 | 输入/输出字段 |
 | --- | --- |
-| AcquisitionDemand | 稳定account/environment、实际REAL scope/symbol或PUBLIC_ACCOUNT、caller及原合法purpose（原请求/取消/核查或真实执行依据，实际owner身份可信）、原demandId/operationId、准确原责任/原Candidate/实际依据引用、所需原R分量/范围及原因、expected binding/credential/能力/相关头（不得传任意URL/凭据/请求参数）；无活动运行可公共；跨旧周期仅原合法公共核查。 |
+| AcquisitionDemand | 稳定account/environment、实际REAL scope/symbol或PUBLIC_ACCOUNT、caller及原合法purpose（原请求/取消/核查或真实执行依据，实际owner身份可信）、原demandId/operationId、准确原责任/原Candidate/实际依据引用、所需原R分量/范围及原因、expected binding/activation/能力/相关头（不得传任意URL/凭据/请求参数）；无活动运行可公共；跨旧周期仅原合法公共核查。 |
 | AcquisitionReceipt | 原demandId、准确登记内容及可靠回执/修订、workId或已证已有满足依据/后续续接引用，REGISTERED/JOINED/ALREADY_REGISTERED/ALREADY_STORED/DEFERRED/REJECTED/CONFLICT/RESULT_UNKNOWN及准确原因。DEFERRED仅表示尚未进入可执行有限计划，保原需求/责任，不猜已登记；登记结果未知查原键。 |
 | AcquisitionRead | 准确原账户/caller及demandId或该原需求合法关联workId，选有界范围/游标/limit（沿AC-01本地读取默认100/最大200候选），不可窥视其他用途/无关对象；原引用不存在或不可读与未发/无事实分开。 |
 | AcquisitionView | 原需求登记结果/实际固定R及修订、work/slice身份和进度/状态、已处理范围及C/G/未解原因、原可靠观察/回执/源及影响头引用、实际已耗/剩余预算、notBefore/未知等待、必要待交引用、独立读取状态。可显示原N3结论引用/未证，不由本接口计算/发布核清；大集合有界，不以截断页作完整。 |
@@ -232,9 +232,9 @@ Trading调用顺序：TR-12先读自身原事实/原回执、AC-01已存观察/�
 | slice | 原sliceId/workId/代次、真实开始及单调期限/进程代次、已耗数据页尝试、全部私有读尝试、累计时间、比较次数、原页重试计数、旧G预留、失败/退避级别、source预算已占和保守边界、实际notBefore及未知等待；重启旧期限未知按原耗尽/未知保护，不恢复旧剩余额度。 |
 | acquisition/原交接 | 固定acquisitionId及pageRangeKey、原work/slice/真实授权/凭据、实际尝试序及已耗计量、真实requestStart（实际外部获取开始的单调时刻及epoch；尚未发生不能伪造）、实际交接知识、来源结果/失败或缺口、原T-PAGE回执及续接；同一实际尝试不再次出站。 |
 
-准确稳定账户最多一项active work、一个私有网络请求在途（源订阅长连接不是无限请求；实际订阅控制、读取和必要认证请求计入）。原未证STAGED通过本人原验证操作/预期绑定的同一共享协调资源，若与现绑定可能同一账户不能另发普通work；真实稳定身份确认后关联准确原工作/消耗而非清零。登记在共同顺序短事务内核原合法owner/原操作、实际账户/work修订/已有可靠证据；同合法重叠需求可共享兼容范围及已存结果，不重启slice或预算。不同需求不能让原固定work无限膨胀：若新必要分区超16、范围/能力不兼容或当前执行集合已固定，则保原需求关联或准确DEFERRED/原G/责任，待原有界工作合法续接/终止后按真实必要优先及最早旧G规划下一有限工作；不直接新建并行worker、不以无限队列持久保存重复点击。重复合并按真实原身份与范围，不因一个需求满足/终止而丢失其他原需求或更早G。实际存储/回执按必要责任安全留存，可清理边界见 [Account/RECONCILIATION real-reconciliation-cleanup](RECONCILIATION.md#real-reconciliation-cleanup)、[Trading/LIFECYCLE real-cleanup-plan](../trading/LIFECYCLE.md#real-cleanup-plan)、[02-SYSTEM retention](../../02-SYSTEM.md#retention)，不删除未清依据。
+准确稳定账户最多一项active work、一个私有网络请求在途（源订阅长连接不是无限请求；实际订阅控制、读取和必要认证请求计入）。原未证激活候选通过本人原验证操作/预期绑定的同一共享协调资源，若与现绑定可能同一账户不能另发普通work；真实稳定身份确认后关联准确原工作/消耗而非清零。登记在共同顺序短事务内核原合法owner/原操作、实际账户/work修订/已有可靠证据；同合法重叠需求可共享兼容范围及已存结果，不重启slice或预算。不同需求不能让原固定work无限膨胀：若新必要分区超16、范围/能力不兼容或当前执行集合已固定，则保原需求关联或准确DEFERRED/原G/责任，待原有界工作合法续接/终止后按真实必要优先及最早旧G规划下一有限工作；不直接新建并行worker、不以无限队列持久保存重复点击。重复合并按真实原身份与范围，不因一个需求满足/终止而丢失其他原需求或更早G。实际存储/回执按必要责任安全留存，可清理边界见 [Account/RECONCILIATION real-reconciliation-cleanup](RECONCILIATION.md#real-reconciliation-cleanup)、[Trading/LIFECYCLE real-cleanup-plan](../trading/LIFECYCLE.md#real-cleanup-plan)、[02-SYSTEM retention](../../02-SYSTEM.md#retention)，不删除未清依据。
 
-原触发：首次STAGED、启动/日常周期、私有流重连或已知缺口、原未决请求/取消/差异、原本人核对及灾后合法恢复；共享协调入口不等每种触发必须立即联网。常规公共核对覆盖必要遗留影响，但E05本人按需准确核对之外不为遗留订单设专属实时监控/周期任务。真实读仅合法身份/权限、预算、源控制及原保护允许。未能可靠登记原结果或获取/限制发布时，不开新外部扫描，保依赖动作限制。普通重启不产生新自动买卖/撤单。
+原触发：首次激活有限验证、启动/日常周期、私有流重连或已知缺口、原未决请求/取消/差异、原本人核对及灾后合法恢复；共享协调入口不等每种触发必须立即联网。常规公共核对覆盖必要遗留影响，但E05本人按需准确核对之外不为遗留订单设专属实时监控/周期任务。真实读仅合法身份/权限、预算、源控制及原保护允许。未能可靠登记原结果或获取/限制发布时，不开新外部扫描，保依赖动作限制。普通重启不产生新自动买卖/撤单。
 
 <a id="acquisition-budget"></a>
 
@@ -257,7 +257,7 @@ Trading调用顺序：TR-12先读自身原事实/原回执、AC-01已存观察/�
 
 ### 4. READ_HANDOFF 及原可靠保存
 
-1. 门外选当前work/slice及真实所需PagePlan，先读已存证据，核实际合法范围、能力、时间/预算和工作代次，取得AC-02/08原保护短期读取材料及实际签名时钟/受控HTTPS或已证Spot WS订阅入口。普通需当前稳定身份/绑定/credential/READ，STAGED仅本人原有限验证，不要求已ACTIVE；无任意URL/方法，私有读不经AC-03 Trading写材料公开入口。禁止代理隐藏重试/redirect等绕原计划，签名及读取不产生Claim/Permit/H。
+1. 门外选当前work/slice及真实所需PagePlan，先读已存证据，核实际合法范围、能力、时间/预算和工作代次，取得AC-02/08原保护短期读取材料及实际签名时钟/受控HTTPS或已证Spot WS订阅入口。普通需当前稳定身份、绑定、实际内存激活代次及READ；仅AC-13当次合法内存候选可按AC-02有限验证，不要求已有激活槽；无任意URL/方法，私有读不经AC-03 Trading写材料公开入口。禁止代理隐藏重试/redirect等绕原计划，签名及读取不产生Claim/Permit/H。
 2. 实际交接前在原REAL门内，按SYSTEM原操作→必要scope/control→Account实际来源资源及门→limiter顺序，核当前work/slice/执行代次、原授权/绑定/凭据/READ/时钟、期限、同账户无在途、原页尝试/全部预算/旧G预留、来源等待与实际共享计量。范围或头变化退出重准备。可靠记录唯一acquisitionId、真实规范pageRangeKey、原上下文、预算已占/在途责任及原获取尝试；提交明确可靠且原调用仍在同一连续保护内才固定一次真实READ_HANDOFF，释放门后有界网络等待（≤min(5s,剩余slice时间)）；实际requestStart在真实获取开始时记录，不能用准备或落库时间代替。实际交接前仍核期限/凭据/等待及计量，不将已准入计划留给可重领worker。若底层无法证明记录/预算/交接边界连续则不出站，保未知或有证未交接状态；实际Java/PG/limiter线性化待验。DB写锁不跨网络/门外I/O。
 3. 交接记录COMMIT未知先保原键/预算及可能在途、限制新相关读取/动作；查原排他、等待旧事务及执行者实际结局、新READ COMMITTED完整记录并可靠封旧迟到路径，查无不证明未取。已证未交接的本地失败不复活旧尝试；保守已记消耗不因超时/重启返还（仅真实有证从未占用按原共享合同处理，不增加slice次数）。已合法读交接后停用/换钥仍接纳同账户真实晚事实，不刷新新权限/当前性；停用先于交接拒新请求。网络超时不证明旧回调已封闭；未证在途封闭不并发重取。终止旧实际请求且封闭可继续出站/旧回调的路径后，才允许按原预算有界新尝试用新acquisitionId；已合法迟到真实事实仍按原上下文保存，不让旧执行者推进当前work或覆盖新头。
 4. 门外校验完整真实响应/原参数及实际身份、能力、单位、覆盖/影响、实际限制；429/418/权限/来源失效按真实影响先收紧，不因后来普通成功清其他限制。调用AC-01 persistPage（AC-04 PreparedPage）：同一T-PAGE可靠提交原内容/C/G及可靠续接、固定目标pendingDelivery、来源/影响头、原获取回执，并在同一原子集合更新准确work/slice该尝试的保存进度/失败/未完范围。无内容的真实失败也可靠保存准确原获取结果/G/限制和计量，不虚构空页覆盖/成功响应；实际限制发布按原共同顺序。原获取已耗计数不得在T-PAGE再重复扣。旧work/代次晚回仅接收合法历史事实/相应影响，当前R/C/G仅按实际可证同语义关系更新，不以旧执行进度推进新work。未知查原acquisitionId完整结果，不先重下网络；原同内容可重交同一原获取输入，异内容冲突；若响应丢失，保G/未知影响及原责任，只有实际封闭并符合预算才新获取，不以重新获取立新经济根。
@@ -289,7 +289,7 @@ Trading调用顺序：TR-12先读自身原事实/原回执、AC-01已存观察/�
 | AC-05-T04 · V-05/08/19 X-03/27 | 原demand同键同/异内容、登记COMMIT未知 | 原回执或冲突，未知查原键，不换键发网 |
 | AC-05-T05 · V-08/19 X-22/28 | 多symbol/页面/重连/原请求共享重叠范围 | 一项active work及实际共享预算，重复不重置 |
 | AC-05-T06 · V-08/19 X-22/25 | 16范围满、新非兼容需求/旧G | 固定原范围，准确延后/续接，不并行或丢需求 |
-| AC-05-T07 · V-08/18/20 X-25 | 无活动运行公共需求、STAGED与当前同账户候选 | 原合法有限验证/公共工作，共享资源不双开 |
+| AC-05-T07 · V-08/18/20 X-25 | 无活动运行公共需求、当前槽与同账户激活候选 | 原合法有限验证/公共工作，共享资源不双开 |
 | AC-05-T08 · V-08/17/20 X-25/27 | E05本人核对与普通公共核对 | 复用原work，无遗留专属轮询/新增发撤 |
 | AC-05-T09 · V-08/19 X-22/28 | 8页已耗、第9页及失败/重试 | 不出站，失败/未知同样计数 |
 | AC-05-T10 · V-08/19 X-22/28 | 8页+4非页已耗、第13私有读 | 不读，非页/订阅必要请求计入 |
@@ -305,7 +305,7 @@ Trading调用顺序：TR-12先读自身原事实/原回执、AC-01已存观察/�
 | AC-05-T20 · V-05/19/20 X-03/22 | 429/418 Retry-After较长/未知、后来普通成功 | 取较晚等待，未知不猜解除，不绕限制 |
 | AC-05-T21 · V-08/19 X-22/27 | 同slice两次比较仍变头/缺边界，第三次 | 保STALE_INPUT/BOUNDARY_UNPROVEN及原work，次合法slice可续 |
 | AC-05-T22 · V-05/08/18 X-03/27 | READ_HANDOFF材料准备成功但停用先/交接先 | 先停用拒新读；先交接晚事实照存，不刷新新资格 |
-| AC-05-T23 · V-05/18/20 X-03/25 | STAGED本人原验证与普通读，未证READ/错域 | 仅原有限验证例外，不授Claim/Permit/H |
+| AC-05-T23 · V-05/18/20 X-03/25 | 候选本人原有限验证与普通读，未证READ/错域 | 仅原有限验证例外，不授Claim/Permit/H |
 | AC-05-T24 · V-05/08/19 X-03/27 | 原获取登记/预算记录各写点失败/COMMIT未知 | 未证不出站，原键/计量/在途保护，查原完整集合 |
 | AC-05-T25 · V-05/19/20 X-03/22 | 门内等待预算/文件/联网、逆取limiter/后序锁 | 退出准备，按全序，真实交接边界未证不取 |
 | AC-05-T26 · V-05/08/19 X-03/27 | 已计额度但未交接/未知，网络失败、重启 | 保原消耗，不能用原尝试重取；封闭后合法新ID |
@@ -318,7 +318,7 @@ Trading调用顺序：TR-12先读自身原事实/原回执、AC-01已存观察/�
 | AC-05-T33 · V-08/19 X-22/27 | 旧work代次晚回、不同当前R/新Key | 保合法历史事实/影响，不推进新work或刷新当前性 |
 | AC-05-T34 · V-08/20 X-25/27 | slice结束/work终止失败/STORED/T-ECON/RECONCILED | 各层独立，终止/ACK不授核清、释放或真实许可 |
 | AC-05-T35 · V-05/08/19/20 X-03/26 | requestStart后5s/60s/5min、晚落库/旧Key、时钟不明 | 原AC-03严格边界，缺当前性不放行 |
-| AC-05-T36 · V-05/08/18/19 X-03/31 | 真实只读恢复、灾后旧ACTIVE、模拟、原未知请求 | 无Claim/Permit/H/发撤；已证事实照处理，不重建基线 |
+| AC-05-T36 · V-05/08/18/19 X-03/31 | 真实只读恢复、灾后历史激活回执、模拟、原未知请求 | 无Claim/Permit/H/发撤；已证事实照处理，不重建基线 |
 | AC-05-T37 · V-08/19/20 X-22/25 | 私有WS签名订阅、普通认证方法、权限/断线重连与流接收 | 原Key能力待证、请求共享预算/流有界，不多开池或自动换密钥体系 |
 | AC-05-T38 · V-08/11/20 X-25/28 | 合法本人核对、重复命令、真实已发生流/Fill | 可补记原真实效果，不自动发撤/改本金或以GET触发 |
 
@@ -331,7 +331,7 @@ AC-04/05新增2功能70验收（32+38），在原AccountSourceDeliveryApi四方�
 | 原实际覆盖（保持不替换） | 本批承接 |
 | --- | --- |
 | AC-01-T01、AC-01-T02、AC-01-T03、AC-01-T04、AC-01-T05、AC-01-T06、AC-01-T07、AC-01-T08、AC-01-T09、AC-01-T10 | 原T-PAGE、可靠观察/覆盖/待交/影响与ACK保持；AC-04/05补实际获取及持久续接 |
-| AC-02-T08、AC-02-T09、AC-02-T10、AC-02-T14、AC-02-T16、AC-02-T18、AC-02-T23、AC-02-T24；AC-03-T02、AC-03-T03、AC-03-T14、AC-03-T17、AC-03-T18、AC-03-T19、AC-03-T28、AC-03-T32 | STAGED/同UID/旧Key、权限当前性及原读写保护 |
+| AC-02-T08、AC-02-T09、AC-02-T10、AC-02-T14、AC-02-T16、AC-02-T18、AC-02-T23、AC-02-T24；AC-03-T02、AC-03-T03、AC-03-T14、AC-03-T17、AC-03-T18、AC-03-T19、AC-03-T28、AC-03-T32 | 激活候选/同UID/旧Key、权限当前性及原读写保护 |
 | TR-05-T15、TR-09-T09、TR-09-T11、TR-09-T13、TR-09-T14、TR-09-T20、TR-09-T23；TR-12-T05、TR-12-T10、TR-12-T13、TR-12-T14、TR-12-T15、TR-12-T34 | 原未知/准确R、同账户work/共享预算、READ_HANDOFF与实际消费接缝 |
 | TR-03-T01、PF-04-T03、PF-05-T01、PF-05-T02、PF-05-T07、PF-06-T06、PF-07-T01、PF-20-T04、PF-20-T08、PF-20-T10、PF-33-T07、PF-37-T06 | 原事实归一、无Fill流直接交付、公共范围及两层资金/影响、不填未知费 |
 | 固定V3 AC-T04～08/12～16、V-08/18/19/20、X-25/27/28/31、N1/N2/N3 | 原全链、R/C/G、旧G/预算/恢复及真实能力责任保持；SEC与N3工程均未关闭 |
@@ -361,7 +361,7 @@ J08-PRE-N01～08、J08-1-N01～03及全部原保护标识/待验继续继承，t
 | QueryMeta / FactPart / Page | 沿J10-1/2原无损精确表示、TimeUs、Decimal/ExactRatio及不透明Id/Revision；实际asOf仅读取边界，来源requestStart/epoch、业务时间、received/known、发布时点及各自实际修订分开。KNOWN零、空、false须证，UNKNOWN/CONFLICT/PARTIAL/UNAVAILABLE及合法删除/不适用分开；有界覆盖与真实缺口附Reason。 |
 | 历史可用性 | 实际仍可读原记录及有证当前关系；旧历史原时点、实际可用性及当前影响独立。保J09-5/PF-45必要防重、来源及原回执，不为查询新增长久完整历史、逐项墓碑或归档平台。仅原清理证据覆盖才标实际已证安全移除。 |
 
-同源精确Host、合法Origin、有效session及真实对象访问权；GET/HEAD正常同源可无Origin，明确跨源/null拒，POST（含只读预览）须精确存在的Origin、JSON、CSRF及原合法本人确认。错误按SYSTEM，结构/范围400、安全401/403、查无404（不证未成或无责任）、真实冲突409、确定不适用422、暂限/不可用429/503，有证才notBefore；未知写效果按原operationId，202待核，禁止盲换键。所有入口只REAL，模拟在真实账户/凭据/文件解析之前拒绝；无实际账户授权不读取真实私有源。普通业务读及预览不解密、不取网、不登记新work/attempt、不应用/归并、不发布比较/恢复、不发撤或清理。输出安全必要非秘密值/证据引用，不返回Key/Secret、master、签名/完整请求URL、敏感原始响应、锁对象、可重放认证材料；无任意端点代理或诊断导出。
+同源精确Host、合法Origin、有效session及真实对象访问权；GET/HEAD正常同源可无Origin，明确跨源/null拒，POST（含只读预览）须精确存在的Origin、JSON、CSRF及原合法本人确认。错误按SYSTEM，结构/范围400、安全401/403、查无404（不证未成或无责任）、真实冲突409、确定不适用422、暂限/不可用429/503，有证才notBefore；未知写效果按原operationId，202待核，禁止盲换键。所有入口只REAL，模拟在真实账户/凭据解析之前拒绝；无实际账户授权不读取真实私有源。普通业务读及预览不解密、不取网、不登记新work/attempt、不应用/归并、不发布比较/恢复、不发撤或清理。输出安全必要非秘密值/证据引用，不返回Key/Secret、master、签名/完整请求URL、敏感原始响应、锁对象、可重放认证材料；无任意端点代理或诊断导出。
 
 共同GET默认/上限100（新增HTTP候选上限；原AC-01/05内部默认100/最大200不改）。实际资源不足可缩页并给真实原因，limit+1或实际等价有证才提供nextCursor；cursor绑定账户/环境、真实对象族/原引用、筛选及稳定排序键，动态keyset同页准确，无跨HTTP固定快照。每个HTTP独立真实短只读RR或有证等价截面；同页批读必要关系，不跨owner私表/逐行N+1；不同owner/跨GET实际时点及头独立，不能称同一核清截面。当前性真实失效不待通知。UI普通5秒、同资源一GET在途，自动/SSE补读/本人刷新/重挂共享预算、退避及真实范围；隐藏列表/详情按需、过期窗口及已知旧修订响应丢弃，读失败保最后可信内容/真实时点并标未核，不把空页当全清。原有界本人结果观察与普通显示独立；耗尽不因刷新/重连/会话恢复重开，不自动重提POST。SSE仅变化提示，缺口有限重读，J10-6实际目录及事件；不新增SSE。
 
@@ -381,7 +381,7 @@ PublicReconcileReceipt：原operationId/原完整规范内容关联及真实目�
 
 ### 2. 真实需求与原有界组织
 
-1. A先核有效本人及准确历史/当前公共目标，先查原同键完整规范内容/可靠回执，同内容原结果优先（不因后来停用/绑定变化而改写），异内容拒。原未知按SYSTEM原排他、实际旧事务/执行者及迟到路径封闭、新RC完整结果核查，不能因GET查无或按钮再点换键逃未知。新合法操作才核当前原身份及实际影响，未证稳定账户拒新私有核对（初始STAGED有限验证仍AC-14独立入口）；无活动运行合法。对已停用/解绑历史，有权已存事实处理与新私有读分别核，必要现有READ缺证则明确限制，不借本人核对恢复Key/读取或新绑定。
+1. A先核有效本人及准确历史/当前公共目标，先查原同键完整规范内容/可靠回执，同内容原结果优先（不因后来停用/绑定变化而改写），异内容拒。原未知按SYSTEM原排他、实际旧事务/执行者及迟到路径封闭、新RC完整结果核查，不能因GET查无或按钮再点换键逃未知。新合法操作才核当前原身份及实际影响，未证稳定账户拒新私有核对（首次身份有限验证仅AC-13统一激活内部合法调用）；无活动运行合法。对已停用/解绑历史，有权已存事实处理与新私有读分别核，必要现有READ缺证则明确限制，不借本人核对恢复Key/读取或新绑定。
 2. Account读取已存原来源、实际R/C/G/影响、原待交及可核旧工作，按AC-04固定已有明确必要范围及真实尚未知集合。原公共USDT、BNB、全部实际相关基础资产及外单/跨symbol共享影响、真实来源流和未清范围不能只依当前交易对或近期历史。A不能凭自己的待交/订单观察或余额判断T/P实际全部成员；若T/P必要范围尚未核实，记录原真实未证需求及影响，不声称完整。原已可靠存储的事实先由各原owner有界消费，不为读取已有内容重新访问网络。
 3. 复用Account内部原AC-05登记（与requestAcquisition同一协调函数），短事务按原共同顺序及原operation、必要Account资源核实际合法需求、原已存结果、原工作/计量及限制，稳定demandId由原本人operation与固定真实用途派生/关联，实际可靠需求/工作关联及原本人回执复用原AC-05登记事务及原规范内容（不是另建回执实体），同一实际A可靠提交；已有原工作按真实兼容范围JOIN/续接，不建独立本人任务。若已有足够证据或暂不能合法新读取，保真实已有满足/实际受限需求及原因，不伪造获取/比较成功。登记未知查原demandId/原operation实际完整结果；不先联网、不把未可靠原需求交后台。
 4. 原真实工作（含Account内部本人触发、无需Trading预先demandId）由Trading原readComparisonWork发现需补齐实际范围或比较的原工作，详见[AC-19必要原接缝](RECONCILIATION.md#public-reconciliation-seam)。在实际已有合法需求下，T门外通过同库短RR读取自身原全部必要请求/Claim/可能H/订单/取消/Fill/fee/E05及非DB可能责任，原P readAccountReconciliationBasis按本次真实公共核查需求取得必要成员/资产/来源/占用/影响（复用原真实work引用，尚未开始比较不得造attempt；实际A已存范围用原readImpact及原需求/work读）。确定还需的真实R，按AC-05原requestAcquisition登记准确T补充需求及原关联，实际完整范围仍由A根据真实来源能力固定；补范围以真实父需求/工作、固定范围与实际依赖的可证稳定关联复用原demandId语义，重复发现同一真实范围不另立新需求，实际新范围/后继按原AC-05真实新需求及预算接续；尚不兼容或已固定work则保续接/DEFERRED，不并开工作。补范围只为真实原合法work，不调用beginComparisonAttempt冒充纯发现/计划；未证完整成员/可能范围保UNKNOWN/G。真正进入比较才计原attempt。Account不回调T/P、不读其私表；P不反向查T。
@@ -426,7 +426,7 @@ PublicReconcileReceipt：原operationId/原完整规范内容关联及真实目�
 | GET /api/account/reconciliation | PublicAccountTarget；symbol?/asset?仅显示筛选（实际有权范围） | PublicReconciliationView：真实当前已知需求/来源及核清摘要、实际原引用/覆盖/限制 |
 | GET /api/account/reconciliation/progress | PublicAccountTarget；selector=DEMAND/WORK/RESULT（恰一准确demandId/workId/resultRef及实际所需原修订）；part=SUMMARY/COVERAGE/ACQUISITIONS/DELIVERIES（默认SUMMARY）；cursor?/limit?仅分量页 | ProgressView或QueryPage<ProgressPart>，真实原身份、准确所属范围及独立阶段/证据 |
 
-无真实需求/work时概览准确区分确证没有、当前不可读、未证身份/覆盖；不为GET创建或选择虚假work。selector按实际有权原关联定位，DEMAND通过其原可靠回执/实际合法work关联读取，不能以任意workId查另一账户/用途或以最新work替旧需求。RESULT只读其实际保存的核清结论及可证原工作/来源关联（若有），不要求旧work仍完整保存；已合法不可取标原因，不生成新记录。公共AC-17或原后台/合法公共核对、E05原关联按真实有权范围可读；精确遗留原操作继续TR-18 LEGACY域，不从progress推原本人结果；STAGED未证身份验证仍AC-12/14原VERIFY域，不混入公共。普通GET/HEAD无实际源请求或重新比较。
+无真实需求/work时概览准确区分确证没有、当前不可读、未证身份/覆盖；不为GET创建或选择虚假work。selector按实际有权原关联定位，DEMAND通过其原可靠回执/实际合法work关联读取，不能以任意workId查另一账户/用途或以最新work替旧需求。RESULT只读其实际保存的核清结论及可证原工作/来源关联（若有），不要求旧work仍完整保存；已合法不可取标原因，不生成新记录。公共AC-17或原后台/合法公共核对、E05原关联按真实有权范围可读；精确遗留原操作继续TR-18 LEGACY域，不从progress推原本人结果；候选未证身份验证仍AC-12/14原VERIFY域，不混入公共。普通GET/HEAD无实际源请求或重新比较。
 
 | DTO分量 | 真实字段与权威 |
 | --- | --- |
@@ -481,19 +481,19 @@ PublicReconcileReceipt：原operationId/原完整规范内容关联及真实目�
 
 ### 1. 入口及准确范围
 
-GET /api/account/events（SSE）：view=INSTALLATION/ACCOUNT必填。INSTALLATION仅当前实际受控安装/存储及服务端合法environment的安全非秘密通知，不要求已证UID、绑定或运行；若有多个合法可访问历史环境须精确核允许environment，不能任意指定路径/存储。ACCOUNT须准确有权稳定accountRef、实际environment及原身份；绑定/Key代次变更不换稳定域，历史合法原身份不被当前指针替换。两个选择不混流；公共首页/Account区域按实际需要订阅，固定交易对窗口不订阅公共全账户业务流。无会话不开放通知。cursor?/Last-Event-ID绑定真实session/安装或账户/环境/筛选/epoch；换范围不移植，未知按有界重读。正常同源SSE可缺Origin，有跨源、非法/null拒；错误400/401/403/422/429/503按SYSTEM；无真实可用范围/资源时不返回假READY。200 text/event-stream，event、id、data={revision?,payload}（非运行，symbol/scope不适用省略），revision仅A真实适用修订，若不可证省略。payload仅本表固定resourceKinds及必要安全的原对象/实际范围/Reason，有界摘要，不泄漏他环境或无权对象存在。不得输出API Key/Secret、密文/master、签名/URL、文件路径/nonce、认证记录、内部锁、完整原确认、TTY配对码或可重建认证材料；不把错误/诊断作为秘密旁路。安全相关响应沿AC-12原no-store，实际浏览器缓存/日志仍待验。
+GET /api/account/events（SSE）：view=INSTALLATION/ACCOUNT必填。INSTALLATION仅当前实际受控安装/存储及服务端合法environment的安全非秘密通知，不要求已证UID、绑定或运行；若有多个合法可访问历史环境须精确核允许environment，不能任意指定路径/存储。ACCOUNT须准确有权稳定accountRef、实际environment及原身份；绑定/Key代次变更不换稳定域，历史合法原身份不被当前指针替换。两个选择不混流；公共首页/Account区域按实际需要订阅，固定交易对窗口不订阅公共全账户业务流。无会话不开放通知。cursor?/Last-Event-ID绑定真实session/安装或账户/环境/筛选/epoch；换范围不移植，未知按有界重读。正常同源SSE可缺Origin，有跨源、非法/null拒；错误400/401/403/422/429/503按SYSTEM；无真实可用范围/资源时不返回假READY。200 text/event-stream，event、id、data={revision?,payload}（非运行，symbol/scope不适用省略），revision仅A真实适用修订，若不可证省略。payload仅本表固定resourceKinds及必要安全的原对象/实际范围/Reason，有界摘要，不泄漏他环境或无权对象存在。不得输出API Key/Secret、加密凭据记录、密码、签名/URL、派生材料、内部锁、完整原确认、TTY配对码或可重建认证材料；不把错误/诊断作为秘密旁路。安全相关响应沿AC-12原no-store，实际浏览器缓存/日志仍待验。
 
 ### 2. 事件及实际补读
 
 | event / 合法域 | resourceKinds与权威GET |
 | --- | --- |
-| account.security.changed / INSTALLATION或准确ACCOUNT | SECURITY；AC-12 OVERVIEW及实际已打开CREDENTIALS/CREDENTIAL/BINDING，真实已存存储知识、身份/关系/绑定/凭据、有限验证及资格影响分开；尚未知UID的STAGED仅安装域，不能归入当前账户。仅提示已存技术知识/真实限制变化，不为SSE现场文件诊断或解密。 |
+| account.security.changed / INSTALLATION或准确ACCOUNT | SECURITY；AC-12安全状态及原操作结果；真实当前槽、绑定、候选原验证/操作知识、权限、实际安全限制分开；尚未知UID的候选仅安装域，不能归入当前账户。仅提示实际权威变化，不为SSE取证或解密。 |
 | account.source.changed / ACCOUNT | RECONCILIATION / PROGRESS；AC-18实际当前来源/R/C/G/工作与待交，按需读实际原demandId/workId/resultRef及修订；已存≠已交≠应用≠核清。 |
 | account.reconciliation.changed / ACCOUNT | RECONCILIATION / DIFFERENCES / PROGRESS；AC-18/19按真实原结论/差异/证据引用及修订重读，仅已有安全信息，不自动归属、重试核清或读其他owner。 |
 | account.protection.changed / INSTALLATION或ACCOUNT | SECURITY / RECONCILIATION / DIFFERENCES（按实际域及有证影响）；A自身真实身份/能力/来源/混用等原因及实际缺证。安装域仅SECURITY的本安装合法非秘密失效；持续混用解除仍原ST-21/22独立流程，TR-36灾后实际守卫由T，NAV由P，A不发布统一READY。 |
 | resetRequired / 实际域 | {reason,currentCursor?}；使实际受影响当前可见资源待核并按共同预算重读。 |
 
-原AC-05单账户active work、单私有请求在途、R/C/G、8数据页/12全部读/30s、16范围/24h、旧G预留/累计共享预算及实际退避严格保持；SSE不建立需求、工作、页尝试、验证、核对、签名或来源预算，不因重复通知、断线、会话恢复或换钥补开任何工作。仅已有可靠事实/真实保护知识及原权威发布之后提示；实际结果未知如实待核，不把已存观察、文件最后已知状态、原验证成功或ACK视为真实当前许可。无新绑定/解密/重建master/密文操作；账户读取及后台原合法获取独立，SSE丢失不删除原待交或刷新requestStart/时效。
+原AC-05单账户active work、单私有请求在途、R/C/G、8数据页/12全部读/30s、16范围/24h、旧G预留/累计共享预算及实际退避严格保持；SSE不建立需求、工作、页尝试、验证、核对、签名或来源预算，不因重复通知、断线、会话恢复或换钥补开任何工作。仅已有可靠事实/真实保护知识及原权威发布之后提示；实际结果未知如实待核，不把已存观察、历史激活回执、原验证成功或ACK视为真实当前许可。无激活、停用、解绑、解密或候选重建；账户读取及后台原合法获取独立，SSE丢失不删除原待交或刷新requestStart/时效。
 
 ### 3. 有界接缝及独立原操作
 
@@ -505,12 +505,12 @@ GET /api/account/events（SSE）：view=INSTALLATION/ACCOUNT必填。INSTALLATIO
 
 | 编号及原映射 | 输入/操作 | 必须结果及禁止 |
 | --- | --- | --- |
-| AC-21-T01 · V-18/20 X-25/31 | INSTALLATION尚无UID/绑定，STAGED未验证 | 合法非秘密状态；不造UID、不归入当前账户 |
+| AC-21-T01 · V-18/20 X-25/31 | INSTALLATION尚无UID/绑定，候选尚未验证 | 合法非秘密状态；不造UID、不归入当前账户 |
 | AC-21-T02 · V-18/20 X-25 | ACCOUNT错accountRef/environment、换Key及旧合法历史 | 准确原稳定域，不随当前绑定重定向 |
 | AC-21-T03 · V-18/19 | 公共首页与固定窗口、不同流筛选游标 | 不向固定窗口推全账户业务；错范围拒 |
 | AC-21-T04 · V-18/19 X-31 | Host/Origin/session、合法缺Origin、配对替换/到期 | 合法只读；失效立即停通知，不续会话 |
-| AC-21-T05 · V-18/20 X-31 | 安全事件/错误/诊断尝试返回Secret、密文、路径、签名 | 敏感输出0，必要脱敏引用，不建秘密日志 |
-| AC-21-T06 · V-18/20 | STAGED、CURRENT、文件最后已知、验证及绑定变化 | 各实际分量独立，未知不成READY |
+| AC-21-T05 · V-18/20 X-31 | 安全事件/错误/诊断尝试返回Secret、加密记录、密码、签名 | 敏感输出0，必要脱敏引用，不建秘密日志 |
+| AC-21-T06 · V-18/20 | 候选有限验证、当前槽、原操作结果及绑定变化 | 各实际分量独立，未知不成READY |
 | AC-21-T07 · V-08/20 X-24/31 | 新观察、R/C/G缺口、已存待交、ACK晚 | 实际覆盖/原引用及待核，不推RECONCILED |
 | AC-21-T08 · V-08/19 X-22 | 多页面订阅/重连/重复通知 | 无新获取、页、私有请求、重置work预算 |
 | AC-21-T09 · V-08/19/20 | 实际来源到期、换Key、GET成功、heartbeat | 不刷新原requestStart/epoch/证据年龄 |
@@ -525,7 +525,7 @@ GET /api/account/events（SSE）：view=INSTALLATION/ACCOUNT必填。INSTALLATIO
 | AC-21-T18 · V-05/18/19 X-18 | 原安全/核对/E03观察耗尽、重连/重配 | 不续原观察、不重复提交，原键保留 |
 | AC-21-T19 · V-04/18/19 X-22 | GET/HEAD/SSE/关闭页面 | 业务写/解密/文件诊断/取证/发撤0；合法后台不停止 |
 | AC-21-T20 · V-18/20 X-31 | 模拟客户端试图取得REAL秘密或通知 | 无真实域准入，不借模拟状态暴露账户 |
-| AC-21-T21 · V-17/18/20 X-25 | 解绑/停用/删除旧密文，原历史结果可读 | 历史结果与当前能力独立，不恢复资格 |
+| AC-21-T21 · V-17/18/20 X-25 | 解绑/停用/进程重启，原历史结果可读 | 历史结果与当前能力独立，不恢复资格 |
 | AC-21-T22 · V-18/19 X-22 | 本人首页无绑定、真空与读取失败 | 可信空与未知分开；不造账户/零余额 |
 
 [返回本模块功能与接口目录](README.md#functions)。

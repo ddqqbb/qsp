@@ -1,6 +1,6 @@
 # Account｜功能与接口目录
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。
 
 <a id="functions"></a>
 
@@ -9,21 +9,19 @@
 | 主定义 | 实际候选HTTP Method / URL 或内部/公开调用 | 主定义验收 |
 | --- | --- | --- |
 | [AC-01 原观察可靠保存及交付](SOURCE.md#ac-01) | readPending / readObservation / readImpact / acknowledge | 10（AC-01-T01～T10） |
-| [AC-02 稳定身份及有限真实资格验证](SECURITY.md#ac-02) | validateStaged / publishCapabilityEvidence | 24（AC-02-T01～T24） |
+| [AC-02 稳定身份及有限真实资格验证](SECURITY.md#ac-02) | AC-13内部有限验证 / publishCapabilityEvidence | 24（AC-02-T01～T24） |
 | [AC-03 真实执行依据及受保护短期签名材料](SECURITY.md#ac-03) | readExecutionBasis / prepareSigningMaterial / verifyExecutionBasis | 32（AC-03-T01～T32） |
 | [AC-04 真实来源能力、必要覆盖及原观察接入](SOURCE.md#ac-04) | 原真实来源/覆盖/观察接入 | 32（AC-04-T01～T32） |
 | [AC-05 新外部获取公开入口及持久有界工作](SOURCE.md#ac-05) | requestAcquisition / readAcquisition | 38（AC-05-T01～T38） |
 | [AC-06 一致本地截面与可靠外部逻辑边界](RECONCILIATION.md#ac-06) | 原截面/比较准备 | 36（AC-06-T01～T36） |
 | [AC-07 可靠核清发布、动作适用性及受控归属](RECONCILIATION.md#ac-07) | 原发布/核清/归属 | 40（AC-07-T01～T40） |
-| [AC-08 本机认证密文、自动解锁及可靠文件操作](SECURITY.md#ac-08) | 原秘密存储及可靠文件stage/delete | 38（AC-08-T01～T38） |
-| [AC-09 凭据暂存/激活/换钥、停用删除及安全解绑](SECURITY.md#ac-09) | 原绑定事务 | 38（AC-09-T01～T38） |
+| [AC-08 内存凭据与认证解密安全](SECURITY.md#ac-08) | Account内部内存槽及准入 | 27（AC-08-T01～T02、T10～T20、T23～T26、T28～T31、T33～T38） |
+| [AC-09 持久绑定与内存激活生命周期](SECURITY.md#ac-09) | AccountBindingApi及停用保护 | 38（AC-09-T01～T38） |
 | [AC-10 持续混用保护](RECONCILIATION.md#ac-10) | lockMixingRelease / releaseMixing | 36（AC-10-T01～T36） |
 | [AC-11 分层恢复](RECONCILIATION.md#ac-11) | 原分层恢复与真实独立保护 | 38（AC-11-T01～T38） |
 | [AC-12 安全状态、准确身份及原本人操作结果](SECURITY.md#ac-12) | `GET /api/account/security`；`GET /api/account/security/operations/{operationId}` | 18（AC-12-T01～T18） |
-| [AC-13 本人凭据暂存及可靠STAGED入口](SECURITY.md#ac-13) | `POST /api/account/credentials/stage` | 19（AC-13-T01～T19） |
-| [AC-14 本人有限验证及原验证结果](SECURITY.md#ac-14) | `POST /api/account/credentials/{credentialRef}/verify` | 18（AC-14-T01～T18） |
-| [AC-15 本人停用绑定或准确凭据](SECURITY.md#ac-15) | `POST /api/account/bindings/{bindingRef}/disable`；`POST /api/account/credentials/{credentialRef}/disable` | 16（AC-15-T01～T16） |
-| [AC-16 本人删除本地密文](SECURITY.md#ac-16) | `POST /api/account/credentials/{credentialRef}/delete` | 16（AC-16-T01～T16） |
+| [AC-13 本人激活或更新密钥](SECURITY.md#ac-13) | `POST /api/account/security/activate` | 25（AC-13-T01～T03、T06～T08、T10～T16、T18～T29） |
+| [AC-15 本人停用](SECURITY.md#ac-15) | `POST /api/account/security/disable` | 16（AC-15-T01～T16） |
 | [AC-17 公共本人按需核对及原需求登记](SOURCE.md#ac-17) | `POST /api/account/reconciliation/reconcile` | 20（AC-17-T01～T20） |
 | [AC-18 公共核对状态、来源及真实工作进度](SOURCE.md#ac-18) | `GET /api/account/reconciliation`；`GET /api/account/reconciliation/progress` | 20（AC-18-T01～T20） |
 | [AC-19 差异、证据、归属候选及原本人结果](RECONCILIATION.md#ac-19) | `GET /api/account/reconciliation/differences`；`GET /api/account/reconciliation/differences/{differenceRef}`；`GET /api/account/reconciliation/operations/{operationId}` | 24（AC-19-T01～T24） |
@@ -40,10 +38,10 @@
 | --- | --- |
 | [AccountSourceDeliveryApi](SOURCE.md#ac-01)（6） | `readPending`；`readObservation`；`readImpact`；`acknowledge`；`requestAcquisition`；`readAcquisition` |
 | [AccountExecutionApi](SECURITY.md#ac-03)（3） | `readExecutionBasis`；`prepareSigningMaterial`；`verifyExecutionBasis` |
-| [AccountBindingApi](SECURITY.md#binding-change-api)（4） | `prepareBindingChange`；`lockBindingChange`；`commitBindingChange`；`readBindingChangeBasis` |
+| [AccountBindingApi](SECURITY.md#binding-change-api)（7） | `beginActivation`；`cancelActivation`；`prepareBindingChange`；`lockBindingChange`；`commitBindingChange`；`completeBindingPublication`；`readBindingChangeBasis` |
 | [AccountReconciliationApi](RECONCILIATION.md#reconciliation-api)（13） | `readComparisonWork`；`beginComparisonAttempt`；`readComparisonBasis`；`evaluateComparison`；`lockComparisonForPublish`；`publishComparison`；`readReconciliationResult`；`resolveAttribution`；`lockMixingRelease`；`releaseMixing`；`readRealReconciliationCleanupBasis`；`lockRealReconciliationCleanup`；`commitRealReconciliationCleanup` |
 
-源获取两方法见[AC-05](SOURCE.md#ac-05)，原绑定只读第4方法见[AC-12](SECURITY.md#ac-12)，核清组后续[混用](RECONCILIATION.md#mixing-release-api)、[清理](RECONCILIATION.md#real-reconciliation-cleanup)及[AC-20](RECONCILIATION.md#ac-20)原固定灾后用途，原签名/调用资格保持。A无业务模块依赖，不反向调用P/T/S或读取其私表。
+源获取两方法见[AC-05](SOURCE.md#ac-05)，原绑定只读方法见[AC-12](SECURITY.md#ac-12)，核清组后续[混用](RECONCILIATION.md#mixing-release-api)、[清理](RECONCILIATION.md#real-reconciliation-cleanup)及[AC-20](RECONCILIATION.md#ac-20)原固定灾后用途，原签名/调用资格保持。A无业务模块依赖，不反向调用P/T/S或读取其私表。
 
 <a id="common-contracts"></a>
 
@@ -59,7 +57,7 @@
 
 | 首页区域 | 实际入口及必要显示 |
 | --- | --- |
-| 本机本人会话及安全 | 原SYSTEM精确同源配对、会话/退出/TTY码；无session只引导，不读敏感业务。AC-12 OVERVIEW（可无已证账户），凭据/绑定/文件最后已知/权限/证据独立；AC-13暂存、AC-14有限验证、AC-15停用、AC-16密文删除是各自独立本人动作；TR-33/34绑定/可信同账户换钥/安全解绑。秘密仅AC-13受保护输入，不回显、不写URL、持久表单、日志/SSE或浏览器持久存储；不以可解密、验证或ACTIVE表示可交易。停用、解绑、密文删除与清结分离，不强制停用前先核清。 |
+| 本机本人会话及安全 | 原SYSTEM精确同源配对、会话/退出/TTY码；无session只引导。AC-12真实绑定、当前内存激活、权限/证据、原结果独立；未激活显示激活，已激活显示更新与停用，解绑为次要入口且保TR-34实际影响确认。AC-13完整加密记录及密码输入，同一流程内必要真实身份/影响确认，秘密不回显、不保存；停用即时撤使用资格，重启须完整重新输入。浏览器关闭不影响有效槽。不以激活表示REAL启用。 |
 | 公共资产、未分配、BNB | PF-05～07真实观察/实际归属/未分配/未知/原负担及可授权资格；公共BNB原量、可信现估值、简单低余额提示及各活动周期实际消耗/历史费值。提示只读不作交易许可。实际已知储备量为0明确“无BNB储备”；正量按纯显示工程初值0.01 BNB作低余额提示（0＜量＜0.01，等于阈值不标低，精确十进制）；真实未知/冲突不填0、不显示正常。该C类候选展示阈值不进入资金资格、支付能力、费用或后端风控，不新增持久配置/业务状态；实际显示以PF-07原lowBalanceHint的非许可含义，真实支付仍原owner。超真实响应预算显示部分/未核，不称全量；旧周期从原冻结摘要取费用，不新增跨周期报表、趋势或预计剩余时长。 |
 | 来源、核对、差异、E03 | AC-17本人有限核对登记、AC-18原工作/进度、AC-19差异/证据/候选；R/C/G、已存待交、T归并、P应用、ACK和核清独立。订单归T TR-35、无Fill流归P PF-50；真实准确候选/原修订预览与本人确认，系统唯一有证普通遗漏沿原链，不逐笔审批、不任填成本、不接受全部差异。隐藏进度按需，重复点击/重连不重开预算。 |
 | 活动周期及待恢复 | PF-46公共活动列表可多symbol，分列实际生命周期与独立控制；仅可见准确活动运行按[ST-18 CONTROL_SUMMARY](../strategy/CONTROL.md#st-18-control-summary)有界读取真实恢复门及控制摘要；未读/读取失败/未知不猜false，待START/ENDING不误作恢复。进入对应固定窗口依ST-21/22原预览与本人确认；不为每行开独立轮询/连接，不新增全局启动/批量恢复。 |
@@ -85,11 +83,11 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | 功能正文 | 功能 | 主定义验收 |
 | --- | --- | --- |
 | [RECONCILIATION](RECONCILIATION.md) | 6 | 198 |
-| [SECURITY](SECURITY.md) | 9 | 219 |
+| [SECURITY](SECURITY.md) | 7 | 180 |
 | [SOURCE](SOURCE.md) | 6 | 142 |
-| 合计 | 21 | 559 |
+| 合计 | 19 | 520 |
 
-原537项主定义验收保持，本批AC-21新增22项，不重复计映射引用。真实账户身份/权限/来源/覆盖、源工作及外部逻辑边界、同库事务、实际秘密及安全恢复、E03/混用/灾后均待工程证据；全部NOT_EXECUTED。
+按实际当前主定义统计；AC-21原22项保持，不重复计映射引用。真实账户身份/权限/来源/覆盖、源工作及外部逻辑边界、同库事务、实际秘密及安全恢复、E03/混用/灾后均待工程证据；全部NOT_EXECUTED。
 
 <a id="java-joint"></a>
 
@@ -98,10 +96,10 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | owner | 功能 | 验收 | 候选HTTP（含SSE） | Java公开组/方法 |
 | --- | --- | --- | --- | --- |
 | [Portfolio](../portfolio/README.md#functions) | 51 | 770 | 27（2） | 6 / 28 |
-| [Trading](../trading/README.md#functions) | 37 | 865 | 43（2） | 1 / 7 |
-| Account | 21 | 559 | 14（1） | 4 / 26 |
+| [Trading](../trading/README.md#functions) | 37 | 865 | 41（2） | 1 / 7 |
+| Account | 19 | 520 | 11（1） | 4 / 29 |
 | Strategy P03必要附属接缝 | 不重复计功能 | 不重复计验收 | 0新增 | 1 / 10 |
-| 合计 | 109 | 2194 | 84（5） | 12 / 71 |
+| 合计 | 107 | 2155 | 79（5） | 12 / 74 |
 
 原P02 Market/Strategy 81功能、37HTTP含2 SSE、8组37公开方法及539验收独立保持，不重复计入P03。J10-6新增PF-51/TR-37/AC-21三功能67验收、五SSE；ST-18/19最小只读接缝不增ST号、HTTP、Java公开方法/组、表、服务或第二业务权威。前述P/T/A实际方法见各README主定义；Strategy P03的独立附属组见[原实际合同](../strategy/CONTROL.md#real-runtime-participation)：
 
@@ -124,7 +122,7 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | J03/J04 完整经济与H/S | [PF-20～32](../portfolio/ECONOMICS.md#pf-20)、[J04实际H](../strategy/TAKE-PROFIT.md#st-41)、[P02止盈](../strategy/TAKE-PROFIT.md#economic-basis)、[止损](../strategy/STOP-LOSS.md#st-42)。完整B/C/Q/q及尾量、真实混合费/历史值、双成本/P最低情景、精确解、固定S/H01/H02，J04方案B真实阶段、PF-32方案A原订单保护。显示/舍入不回流；实际精度及真实来源待验。 |
 | J05/J06 正式轮到真实唯一出口 | [PF-33～37](../portfolio/DECISION-INPUT.md#pf-33)、[PF-38](../portfolio/CAPITAL.md#pf-38)、[TR-05～12](../trading/EXECUTION.md#tr-05)、[ST-47～51](../strategy/EVALUATION.md#st-47)。同轮完整对象、轮初本金、原固定Candidate、原接纳原子预占、唯一Claim/不可重建Permit/H及后继、已证确定未用才释放。原共同锁序/旧执行者/未知守卫不减；J06-5-N02设计接缝AC-05已落实，真实工程仍开放。 |
 | J07 R05及唯一模拟 | [TR-13](../trading/EXECUTION.md#tr-13)、[TR-14～17](../trading/SIMULATION.md#tr-14)。原止盈责任可靠解除后才发不重叠固定S；模拟原目标秒/原限价、全成或零成、费用/检查点/旧路径和独立虚拟经济，REAL出口/秘密0。BT/Shadow实际编排、终止/恢复及历史删除见[Backtest](../backtest/README.md#functions)、[Shadow](../shadow/README.md#functions)，全部工程待验。 |
-| J08 原安全/N3/混用 | [AC-02/03](SECURITY.md#ac-02)、[AC-04/05](SOURCE.md#ac-04)、[AC-06/07](RECONCILIATION.md#ac-06)、[AC-08/09](SECURITY.md#ac-08)、[AC-10/11](RECONCILIATION.md#ac-10)、[原恢复增补](../strategy/CONTROL.md#st-21-22-mixing-recovery)。原稳定身份、秘密、R/C/G及共享预算、同库RR/新RC/外部真实逻辑边界与原影响、混用仅准确原因；ACCOUNT_UNVERIFIED / CONTRACT_OPEN及SECRET_STORAGE_UNVERIFIED、真实能力/文件/OS/事务待验不关闭。 |
+| J08 原安全/N3/混用 | [AC-02/03](SECURITY.md#ac-02)、[AC-04/05](SOURCE.md#ac-04)、[AC-06/07](RECONCILIATION.md#ac-06)、[AC-08/09](SECURITY.md#ac-08)、[AC-10/11](RECONCILIATION.md#ac-10)、[原恢复增补](../strategy/CONTROL.md#st-21-22-mixing-recovery)。原稳定身份、秘密、R/C/G及共享预算、同库RR/新RC/外部真实逻辑边界与原影响、混用仅准确原因；ACCOUNT_UNVERIFIED / CONTRACT_OPEN及CREDENTIAL_MEMORY_UNVERIFIED、真实能力/文件/OS/事务待验不关闭。 |
 | J09 CREATE/START→END→E05→清理 | [PF-39～45](../portfolio/LIFECYCLE.md#pf-39)、[TR-18～22/26/27](../trading/LIFECYCLE.md#tr-18)、[TR-23～25](../trading/LEGACY.md#tr-23)、[S参与](../strategy/CONTROL.md#real-runtime-participation)。唯一活动键、独立START、单向结束/真实截止、不可变交还前摘要、原公共来源/同一占用、必要遗留建立、原根已应用及后继、真实终态与安全保留后独立清理。E05-N04不关闭、不保证清空旧历史。 |
 | J10 权威读/本人操作/灾后/展示 | [P功能](../portfolio/README.md#functions)、[T功能](../trading/README.md#functions)、[A功能](#functions)。准确稳定身份、实际可知范围及原结果；独立owner事实/外部边界与当前性不互证。真实灾后守卫先禁、实际证据闭包及发布独立；REST权威、SSE提示、原控制摘要、5s及全局资源。界面不隐式业务写/取证/恢复。 |
 | 原共同安全及工程 | [SYSTEM](../../02-SYSTEM.md#security)、[开发验收](../../04-DEVELOPMENT.md)、[联合导航](../../01-INDEX.md#joint-contract-navigation)。真实Java/PG/FK/RR/RC/全序/发布未知、来源/权限/精度/OS/秘密/文件/恢复、会话/SSE/实时资源/备份均未执行；P01/P02原设计验收保持。 |
@@ -167,10 +165,10 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | V-02 | 7 / 10 / 0 | [PF-35](../portfolio/DECISION-INPUT.md#pf-35)、[PF-37](../portfolio/DECISION-INPUT.md#pf-37)、[TR-06](../trading/EXECUTION.md#tr-06)、[TR-07](../trading/EXECUTION.md#tr-07) |
 | V-03 | 27 / 10 / 0 | [PF-08](../portfolio/CAPITAL.md#pf-08)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06) |
 | V-04 | 54 / 65 / 1 | [PF-08](../portfolio/CAPITAL.md#pf-08)、[PF-38](../portfolio/CAPITAL.md#pf-38)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06)、[AC-21](SOURCE.md#ac-21) |
-| V-05 | 102 / 279 / 130 | [PF-06](../portfolio/CAPITAL.md#pf-06)、[PF-07](../portfolio/CAPITAL.md#pf-07)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| V-05 | 102 / 279 / 127 | [PF-06](../portfolio/CAPITAL.md#pf-06)、[PF-07](../portfolio/CAPITAL.md#pf-07)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | V-06 | 167 / 87 / 10 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | V-07 | 179 / 123 / 16 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-07](../portfolio/CAPITAL.md#pf-07)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[TR-05](../trading/EXECUTION.md#tr-05)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
-| V-08 | 269 / 360 / 336 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| V-08 | 269 / 360 / 331 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | V-09 | 56 / 113 / 18 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06)、[AC-07](RECONCILIATION.md#ac-07)、[AC-10](RECONCILIATION.md#ac-10) |
 | V-10 | 184 / 80 / 0 | [PF-07](../portfolio/CAPITAL.md#pf-07)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06) |
 | V-11 | 166 / 28 / 46 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[TR-05](../trading/EXECUTION.md#tr-05)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
@@ -180,17 +178,17 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | V-15 | 8 / 53 / 9 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-34](../portfolio/DECISION-INPUT.md#pf-34)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06)、[AC-10](RECONCILIATION.md#ac-10)、[AC-11](RECONCILIATION.md#ac-11) |
 | V-16 | 3 / 3 / 0 | [PF-09](../portfolio/CAPITAL.md#pf-09)、[PF-11](../portfolio/POSITION.md#pf-11)、[TR-14](../trading/SIMULATION.md#tr-14)、[TR-15](../trading/SIMULATION.md#tr-15) |
 | V-17 | 198 / 272 / 24 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[TR-05](../trading/EXECUTION.md#tr-05)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
-| V-18 | 126 / 185 / 227 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
-| V-19 | 132 / 261 / 231 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
-| V-20 | 60 / 114 / 231 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| V-18 | 126 / 185 / 193 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| V-19 | 132 / 261 / 203 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| V-20 | 60 / 114 / 222 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | X-01 | 25 / 36 / 0 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06) |
 | X-02 | 17 / 8 / 0 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-10](../trading/EXECUTION.md#tr-10) |
-| X-03 | 82 / 291 / 128 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| X-03 | 82 / 291 / 125 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | X-04 | 25 / 74 / 0 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06) |
 | X-05 | 4 / 27 / 14 | [PF-34](../portfolio/DECISION-INPUT.md#pf-34)、[PF-37](../portfolio/DECISION-INPUT.md#pf-37)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06)、[AC-10](RECONCILIATION.md#ac-10)、[AC-11](RECONCILIATION.md#ac-11) |
 | X-06 | 12 / 11 / 0 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06) |
 | X-07 | 7 / 33 / 0 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-35](../portfolio/DECISION-INPUT.md#pf-35)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06) |
-| X-08 | 40 / 104 / 76 | [PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[PF-34](../portfolio/DECISION-INPUT.md#pf-34)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-19](RECONCILIATION.md#ac-19)、[AC-20](RECONCILIATION.md#ac-20) |
+| X-08 | 40 / 104 / 49 | [PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[PF-34](../portfolio/DECISION-INPUT.md#pf-34)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-19](RECONCILIATION.md#ac-19)、[AC-20](RECONCILIATION.md#ac-20) |
 | X-09 | 0 / 0 / 0 | 本阶段无直接编号映射；保原DEVELOPMENT对应P02/P04/P05责任 |
 | X-10 | 0 / 4 / 0 | [TR-19](../trading/LIFECYCLE.md#tr-19)、[TR-14](../trading/SIMULATION.md#tr-14) |
 | X-11 | 0 / 26 / 0 | [TR-14](../trading/SIMULATION.md#tr-14)、[TR-15](../trading/SIMULATION.md#tr-15) |
@@ -204,15 +202,15 @@ AC-12原安全/凭据/绑定操作域，AC-19原核对/E03域。TR-33/34虽由T�
 | X-19 | 0 / 5 / 0 | [TR-17](../trading/SIMULATION.md#tr-17) |
 | X-20 | 0 / 0 / 0 | 本阶段无直接编号映射；保原DEVELOPMENT对应P02/P04/P05责任 |
 | X-21 | 0 / 2 / 0 | [TR-17](../trading/SIMULATION.md#tr-17) |
-| X-22 | 53 / 110 / 89 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| X-22 | 53 / 110 / 87 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | X-23 | 0 / 1 / 0 | [TR-17](../trading/SIMULATION.md#tr-17) |
 | X-24 | 77 / 99 / 14 | [PF-07](../portfolio/CAPITAL.md#pf-07)、[PF-08](../portfolio/CAPITAL.md#pf-08)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[TR-05](../trading/EXECUTION.md#tr-05)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
-| X-25 | 140 / 171 / 243 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| X-25 | 140 / 171 / 233 | [PF-05](../portfolio/CAPITAL.md#pf-05)、[PF-06](../portfolio/CAPITAL.md#pf-06)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | X-26 | 23 / 36 / 38 | [PF-07](../portfolio/CAPITAL.md#pf-07)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-06](../trading/EXECUTION.md#tr-06)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
-| X-27 | 134 / 290 / 154 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| X-27 | 134 / 290 / 150 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | X-28 | 81 / 38 / 44 | [PF-06](../portfolio/CAPITAL.md#pf-06)、[PF-01](../portfolio/ECONOMICS.md#pf-01)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[TR-09](../trading/EXECUTION.md#tr-09)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 | X-29 | 7 / 2 / 0 | [PF-24](../portfolio/ECONOMICS.md#pf-24)、[PF-41](../portfolio/LIFECYCLE.md#pf-41)、[TR-16](../trading/SIMULATION.md#tr-16)、[TR-17](../trading/SIMULATION.md#tr-17) |
 | X-30 | 29 / 25 / 0 | [PF-38](../portfolio/CAPITAL.md#pf-38)、[PF-33](../portfolio/DECISION-INPUT.md#pf-33)、[TR-05](../trading/EXECUTION.md#tr-05)、[TR-07](../trading/EXECUTION.md#tr-07) |
-| X-31 | 16 / 71 / 49 | [PF-10](../portfolio/CAPITAL.md#pf-10)、[PF-38](../portfolio/CAPITAL.md#pf-38)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
+| X-31 | 16 / 71 / 45 | [PF-10](../portfolio/CAPITAL.md#pf-10)、[PF-38](../portfolio/CAPITAL.md#pf-38)、[TR-33](../trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](../trading/ACCOUNT-BINDING.md#tr-34)、[AC-06](RECONCILIATION.md#ac-06)、[AC-07](RECONCILIATION.md#ac-07) |
 
 以上是实际首列直接映射，非去除未编号场景的覆盖结论；相同验收可映射多个ID，故各列行数不可相加作为验收总数。原P03临时稿联合编制完成后已另获Human授权完成正式迁移及独立审核，现行P03 HUMAN_PASS见[正式验收记录](../../06-WORKFLOW.md#p03-human-pass)；P04～P06设计验收已完成，全部工程继续NOT_EXECUTED。

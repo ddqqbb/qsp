@@ -1,6 +1,6 @@
 # QSP V4｜数据库设计
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 本文件是唯一DATABASE，定义现行详细数据合同，不是完整物理表清单、DDL 或已迁移 schema；全部数据身份、精度、关系、约束、事务及技术待验保持。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。 本文件是唯一DATABASE，定义现行详细数据合同，不是完整物理表清单、DDL 或已迁移 schema；全部数据身份、精度、关系、约束、事务及技术待验保持。
 
 [返回总目录](01-INDEX.md)
 
@@ -22,7 +22,7 @@
 
 ## 1. 设计原则
 
-PostgreSQL 保存正式业务事实及可靠事务；独立数据集正文、秘密文件等需要可靠保存的文件与数据库引用共同构成持久化集合。每一业务对象归属唯一 owner，集中设计不产生第八个模块，也不开放跨 owner 仓储、生成表或 SQL。
+PostgreSQL 保存正式业务事实及可靠事务；独立数据集正文等需要可靠保存的文件与数据库引用共同构成持久化集合。每一业务对象归属唯一 owner，集中设计不产生第八个模块，也不开放跨 owner 仓储、生成表或 SQL。
 
 - 核心身份、关系、业务含义、必要唯一性与原子性在本文件集中维护。
 - 公式、资格和状态变化的详细语义由实际业务 owner 定义；页面展示、接口普通 DTO、临时变量不作为集中数据库字段字典。
@@ -984,7 +984,7 @@ erDiagram
 
 ## 5. P03 详细数据及跨 owner 收口
 
-本节为 Account/Portfolio/Trading 正式逐表主定义及真实跨 owner 关系、原子集合。65张详细候选表、1118个字段（A 21/313、P 25/441、T 19/364）与Market三表、Strategy九表共同组成77张详细候选表，不是最终物理表数量。子节保留原候选P03 §1～19编号供历史NOTE追溯；本节与上文同一DATABASE，不并列维护原P01的三owner字段骨架。P04实际详细表及原S/P/T定向增补见本唯一DATABASE各实际主定义；原77张是P01～P03固定设计历史统计，不含P04新增。
+本节为 Account/Portfolio/Trading 正式逐表主定义及真实跨 owner 关系、原子集合。63张P03详细设计表（A 19、P 25、T 19），与Market三表、Strategy九表共同组成75张基础详细设计表；P04及后续增补以本唯一DATABASE当前实际字段为准，不是最终物理表数量。子节保留原候选P03 §1～19编号供历史NOTE追溯；本节与上文同一DATABASE，不并列维护原P01的三owner字段骨架。P04实际详细表及原S/P/T定向增补见本唯一DATABASE各实际主定义；原77张是P01～P03固定设计历史统计，不含P04新增。
 
 **原P01骨架的实质保护落点（不是额外表规格）：**
 
@@ -1008,7 +1008,7 @@ erDiagram
 
 | 逻辑身份 | 候选持久表达及唯一性 | 禁止替代 |
 | --- | --- | --- |
-| StableAccountKey / accountRef | Account拥有的稳定不透明内部ID，唯一关联实际exchange/environment/UID命名空间/有证平台稳定账户身份；真实专属Spot子账户、关系及实际权限证据独立；accountRef不随Key、绑定或交易对变化。历史合法同身份复用；未证UID仅隔离STAGED原操作/实际环境。 | 昵称、Key尾号、裸UID跨环境、当前binding或runId；未知不分配已确认账户、不自动领资产。 |
+| StableAccountKey / accountRef | Account拥有的稳定不透明内部ID，唯一关联实际exchange/environment/UID命名空间/有证平台稳定账户身份；真实专属Spot子账户、关系及实际权限证据独立；accountRef不随Key、绑定或交易对变化。历史合法同身份复用；未证UID仅隔离候选原操作/实际环境。 | 昵称、Key尾号、裸UID跨环境、当前binding或runId；未知不分配已确认账户、不自动领资产。 |
 | REAL scope / active key | (purpose=REAL,businessRunId)，原symbol及实际accountRef/environment；唯一活动资格键(StableAccountKey,symbol)，Portfolio负责原可靠占用、代次及释放。新CREATE未知先保准确稳定键及原操作。 | 不以无行、暂停、重启、窗口关闭或结束未知释放；旧账户/周期不路由当前新周期。 |
 | 模拟scope | (SHADOW或BACKTEST,businessRunId)，原固定symbol/模型/固定配置引用；BT准确子运行，不是父任务。无真实账户/Key/Claim/公共BNB。 | 不为统一表填虚构REAL身份；P04真实生命周期及整体删除见本库[详细关系](#p04-relationships)、[实际原子集合](#p04-atomic-sets)。 |
 | REAL Order / Fill | TR-01：RealOrderKey=(真实交易所/environment/稳定账户,symbol,orderId)；RealFillRoot=(同真实账户域,symbol,tradeId)，核实际orderId；同根不同orderId为冲突。clientOrderId在原同账户环境终生不可复用，原请求无orderId仍保责任。 | 不将orderId追加到Fill唯一键制造第二成交；不以接收/页/Key或新run作事实根。 |
@@ -1035,7 +1035,7 @@ erDiagram
 | Mono | BIGINT单调刻度+真实processEpoch、明确原单位；仅同实际epoch有证可比，跨重启/未知不复活期限。业务UTC与接收/获取/发布/ACK时点分开。 |
 | Ref / Evidence | JSONB带类型、原owner/实际对象族/准确原身份与修订、范围、实际完整内容或可靠可读引用及Reason；必要检索/唯一键/关系提取为显式列。只放实际业务必要内容，不能仅hash、最大ID或可淘汰缓存指针；禁止跨owner私表读写。 |
 | Range / Parts | JSONB结构化实际scope/资产/symbol/源边界及准确可证分量；时间区间半开[from,to)，ID区间仅有证同域使用；未知集合/顺序/边界单列Reason，不用空数组冒充完整。需要大集合的按实际子身份分行、有界读；不把无界历史塞单行。 |
-| 保密边界 | Key/Secret/master、明文或敏感hash、签名URL、签名、短期材料、Permit、内部锁对象均不进DB/普通结果/日志；文件认证用原非秘密身份及实际证据，非任意可恢复秘密材料。 |
+| 保密边界 | Key/Secret、密码、加密凭据、派生材料或敏感hash、签名URL、签名、短期材料、Permit、内部锁对象均不进DB/普通结果/日志；实际激活用原非秘密身份及真实准入证据，非任意可恢复秘密材料。 |
 
 以下逐字段表使用“必”=适用该行实际存在时必填，“条件”=原用途/真实证据成立时才必填，“可空”=真实不适用或缺证（须附准确知识/Reason），默认无业务值除非明确原合同。不通过SQL默认时间、空集合或零替代真实证据。复用词典不重复精度、所有键的业务含义；具体PK列候选为ID或复合键，外部身份不使用随机ID代唯一语义。
 
@@ -1046,7 +1046,7 @@ erDiagram
 - 不为跨owner共同资源新建全局revision/全局操作状态机。原各owner保护实际失效先于新动作；原可靠DB提交与实际门内头发布独立。不能可靠保存/发布已知限制时先禁止依赖新增路径。COMMIT未知保持原键/责任；取同一排他、真实封闭旧事务/执行者/迟到路径后以新的RC查询完整结果（获取等待与读结果不得依旧语句快照）。仅查无、超时、404、锁空、心跳、旧备份或恢复当前余额不证未成。
 - T-PAGE保存原观察/覆盖/固定待交/影响/获取回执；T-MERGE归并事实/待交同事务P影响登记；T-ECON应用准确差额及原回执；目标可靠接收后释放锁再原ACK。原经济权威在P、事实在T、外部观察/身份/来源在A；A不反查T/P/S，不在本批建立额外数据库或事务协调模块。
 - J10共同GET/HEAD/SSE只读，普通5s刷新不补取证、登记需求、解密、恢复或清理；现有动态keyset、各默认/上限及只读RR保真实页面范围。不能把显示分页、缓存/局部证据用作最终完整集合。普通源时效不因读取/落库/ACK/换钥刷新；后台原责任独立。临时传输数据不持久化。
-- 灾后沿J10-5 B01方案A：真实数据/旧路径/连续性/不可复用及全部必要责任和唯一出口不能证即保客观禁写，A仅给自身证据；T拥有真实出口和独立解除原结果。无独立防回退账本，不许以本稿数据库约束宣称任意静默回退可检测。实际真实账户及秘密状态仍ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED。
+- 灾后沿J10-5 B01方案A：真实数据/旧路径/连续性/不可复用及全部必要责任和唯一出口不能证即保客观禁写，A仅给自身证据；T拥有真实出口和独立解除原结果。无独立防回退账本，不许以本稿数据库约束宣称任意静默回退可检测。实际真实账户及秘密状态仍ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_SAFETY_UNVERIFIED。
 
 <a id="account-data"></a>
 <a id="account-candidates"></a>
@@ -1058,10 +1058,8 @@ erDiagram
 | 候选表 | 中文含义 | 真实用途 |
 | --- | --- | --- |
 | [account_identity](#table-account-identity) | 稳定账户身份 | AC-02唯一真实账户；与绑定、Key、安装及工作分离。 |
-| [account_secret_store](#table-account-secret-store) | 本机存储非秘密身份 | AC-08原真实安装/数据/存储及master技术结果，关联密文文件而非保存密钥。 |
-| [account_binding](#table-account-binding) | 稳定账户绑定关系 | AC-09唯一原未解绑关系及当前使用指针；DISABLED仍占原关系。 |
-| [account_credential](#table-account-credential) | 不可复用凭据引用及文件状态 | AC-08/09实际文件引用、STAGED/CURRENT/DISABLED及删除知识；无密文或明文列。 |
-| [account_operation](#table-account-operation) | Account原操作与可靠分量回执 | 复用A原操作/内部准确原结果，承载stage、verify、binding、disable/delete、核对登记、比较尝试、E03、混用分量、A清理参与等；不另建通用日志/验证表。 |
+| [account_binding](#table-account-binding) | 稳定账户绑定关系 | AC-09唯一持久未解绑关系及原修订；停用不释放绑定。 |
+| [account_operation](#table-account-operation) | Account原操作与可靠分量回执 | 非秘密安装/data登记、激活、停用、解绑及原核对/比较/E03/混用/清理回执；不保存凭据。 |
 | [account_source_head](#table-account-source-head) | 原来源分区、影响与等待头 | A原实际来源、能力、范围、影响修订及持久私有等待；非全局READY/独立limiter。 |
 | [account_source_coverage](#table-account-source-coverage) | R/C/G原范围及续接证据 | AC-04原分区范围、完整覆盖、缺口及撤回；精确实际子区间分行。 |
 | [account_acquisition_demand](#table-account-acquisition-demand) | 原合法有限需求与登记 | 原requestAcquisition及内部/本人合法需求，原operation关联及登记结果；不为每次点击建独立任务。 |
@@ -1103,46 +1101,11 @@ AC-02唯一真实账户；与绑定、Key、安装及工作分离。
 
 | 设计项 | 定义 |
 | --- | --- |
-| 主键及唯一性 | PK(account_id)；UQ(exchange,environment,uid_namespace,external_uid)，仅有证稳定身份入本表；未知STAGED保原操作/观察隔离。UQ域需源能力实证，真实冲突不能自动归并。 |
+| 主键及唯一性 | PK(account_id)；UQ(exchange,environment,uid_namespace,external_uid)，仅有证稳定身份入本表；未证候选保原操作/观察隔离。UQ域需源能力实证，真实冲突不能自动归并。 |
 | 关系与必要索引 | 按真实域唯一查及accountRef查；历史绑定/流/源/work引用本ID；新身份解析及单work保护使用已有稳定身份资源；不跨owner私表。 |
 | 创建、更新及清理 | 稳定身份首次有证后建立；换钥/解绑/再绑定不重建或重置经济；身份证据后继按原revision及影响发布；有必要历史及原防重责任继续保留。 |
 
-功能与验收：[AC-02](modules/account/SECURITY.md#ac-02) · [AC-09](modules/account/SECURITY.md#ac-09) · [AC-14](modules/account/SECURITY.md#ac-14) · [PF-01](modules/portfolio/ECONOMICS.md#pf-01)。全部NOT_EXECUTED。
-
-<p>&nbsp;</p>
-
----
-
-<a id="table-account-secret-store"></a>
-
-#### account_secret_store — 本机存储非秘密身份
-
-AC-08原真实安装/数据/存储及master技术结果，关联密文文件而非保存密钥。
-
-| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
-| --- | --- | --- | --- |
-| store_id | ID | 必；不可复用 | 稳定storeRef |
-| installation_id | ID | 必 | 实际安装身份 |
-| data_identity | Ref | 必 | 实际数据身份/受控秘密根及文件系统身份的安全后端引用 |
-| store_revision | Rev | 必 | 真实存储及技术保护修订 |
-| active_relation | Enum | 必 | 原活动存储、原可靠封闭/未知；未知不得开第二存储 |
-| format_version | INTEGER | 必；原v1 | QSPCRED1认证格式标识 |
-| algorithm_id | INTEGER | 必；原1 | AES-256-GCM唯一原配置 |
-| key_id | BYTEA | 条件；32字节 | 原SHA-256(master)非秘密关联；仅原已登记预期或实际认证值，非明文hash |
-| master_init_operation | Ref | 条件 | 原初始化操作及其准确预期keyId/实际阶段 |
-| master_outcome | Enum | 必 | 原技术知识：预期/已证可靠/UNKNOWN/不可用；不造可用master |
-| file_identity_evidence | Evidence | 条件 | 可靠无覆盖发布、同步/权限/原实际文件身份及回读依据；不外泄路径 |
-| publication_generation | Rev | 必 | 原文件发布/取用栅栏实际代次 |
-| closure_evidence | Evidence | 条件 | 旧存储/旧执行路径封闭与实际不确定边界 |
-| updated_at | TimeUs | 必 | 实际可靠状态边界 |
-
-| 设计项 | 定义 |
-| --- | --- |
-| 主键及唯一性 | PK(store_id)；原安装/data实际同域最多一个活动/未证封闭存储占资格（候选条件唯一），未知仍阻新；不可用不等空。初始化原操作唯一关联预期keyId；新keyId不得覆写已成立原master。 |
-| 关系与必要索引 | 索引(installation_id,active_relation)、master_init_operation；原credential引用store。实际OS终生FileLock及原数据身份独立，不由DB唯一代替。 |
-| 创建、更新及清理 | 仅原可信空存储首次初始化或本人明确独立新存储授权；预期→文件可靠发布→DB技术结果各阶段；旧不可用不重建；非秘密引用及原操作安全保留，实际文件独立管理。 |
-
-功能与验收：[AC-08](modules/account/SECURITY.md#ac-08) · [AC-13](modules/account/SECURITY.md#ac-13) · [AC-20](modules/account/RECONCILIATION.md#ac-20)。全部NOT_EXECUTED。
+功能与验收：[AC-02](modules/account/SECURITY.md#ac-02) · [AC-09](modules/account/SECURITY.md#ac-09) · [AC-13](modules/account/SECURITY.md#ac-13) · [PF-01](modules/portfolio/ECONOMICS.md#pf-01)。全部NOT_EXECUTED。
 
 <p>&nbsp;</p>
 
@@ -1152,73 +1115,30 @@ AC-08原真实安装/数据/存储及master技术结果，关联密文文件而�
 
 #### account_binding — 稳定账户绑定关系
 
-AC-09唯一原未解绑关系及当前使用指针；DISABLED仍占原关系。
+AC-09唯一持久业务绑定；不保存或表达当前内存凭据。绑定仍存在且内存未激活为正常状态。
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
 | binding_id | ID | 必；不可复用 | 原bindingRef |
-| installation_id | ID | 必 | 实际本程序安装域 |
+| installation_id | ID | 必 | 实际本程序安装域及已核非秘密安装/data身份 |
 | account_id | ID | 必 | 有证稳定身份 |
-| binding_revision | Rev | 必 | 实际绑定关系修订 |
-| lifecycle | Enum | 必 | ACTIVE/DISABLED/DETACHED；原结果未知以实际保护独立表达 |
-| current_credential_ref | TEXT | 条件 | 真实当前使用指针或原保留停用指针，允许不适用；非当前可用布尔 |
-| current_credential_revision | Rev | 条件 | 准确原凭据版本/关系依据 |
+| binding_revision | Rev | 必 | 实际绑定及安全保护修订 |
+| lifecycle | Enum | 必 | BOUND/DETACHED；未知以实际保护独立表达，不编码为不存在 |
 | expected_relation_evidence | Evidence | 必 | 实际专属关系、环境与本人原确认引用 |
-| usage_generation | Rev | 必 | 原当前使用/工作/材料准入栅栏 |
+| usage_generation | Rev | 必 | 持久关系/工作准入修订；与实际内存激活代次分别核，不表示已激活 |
 | initial_bind_operation | Ref | 必 | 本原绑定建立确认 |
-| last_change_operation | Ref | 条件 | 原可靠变更/停用/解绑回执 |
+| last_change_operation | Ref | 条件 | 原可靠变更/停用/解绑非秘密回执 |
 | detached_at | TimeUs | 条件 | 仅可靠安全解绑后真实边界 |
 | closure_evidence | Evidence | 条件 | 实际终结、真实范围及未决保护/核清证据引用 |
 | updated_at | TimeUs | 必 | 可靠关系变更时点 |
 
 | 设计项 | 定义 |
 | --- | --- |
-| 主键及唯一性 | PK(binding_id)；同实际程序域至多一尚未可靠DETACHED的绑定（含DISABLED及未知占用）；同账户可有历史多次绑定；current指针必须核准确store、account、credential及真实修订；不得仅按ACTIVE唯一。 |
-| 关系与必要索引 | 索引(installation_id,lifecycle)、(account_id,binding_id)、current_credential_ref；FK本A稳定身份，原credential关系不允许无证跨环境；初次无绑定的竞争在原安装/身份稳定资源及共同门保护。 |
-| 创建、更新及清理 | INITIAL_BIND建立；可信同UID换钥同一事务切指针/撤旧资格/原影响与回执；停用不等解绑；DETACHED仅原完整退出确认可靠成立；保历史身份及必要旧指针/回执。 |
+| 主键及唯一性 | PK(binding_id)；同实际程序域至多一尚未可靠DETACHED的绑定（含未激活及未知占用）；同账户可有历史多次绑定；初次绑定竞争沿实际安装/data身份稳定资源及共同门、原操作排他保护，不能以查无当前槽或无绑定行断言允许新账户。 |
+| 关系与必要索引 | 索引(installation_id,lifecycle)、(account_id,binding_id)；FK本A稳定身份。绑定与安装/data身份及实际原确认的关联须证；不跨环境替换。 |
+| 创建、更新及清理 | 本人合法激活可首次建立BOUND；同UID/环境激活或更新只修改真实安全修订及原回执，保稳定身份及关系；停用仅撤实际使用资格、可靠登记相关工作/影响及回执，不解绑；DETACHED仅原完整退出确认可靠成立。历史身份、必要安全原操作及真实未清责任保留。当前内存激活由AC-08实际槽唯一权威，禁止从本行推断或恢复。 |
 
 功能与验收：[AC-09](modules/account/SECURITY.md#ac-09) · [TR-33/34](modules/trading/ACCOUNT-BINDING.md#tr-33) · [AC-12/15](modules/account/SECURITY.md#ac-12)。全部NOT_EXECUTED。
-
-<p>&nbsp;</p>
-
----
-
-<a id="table-account-credential"></a>
-
-#### account_credential — 不可复用凭据引用及文件状态
-
-AC-08/09实际文件引用、STAGED/CURRENT/DISABLED及删除知识；无密文或明文列。
-
-| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
-| --- | --- | --- | --- |
-| credential_ref | TEXT | 必；不可复用后端路径段 | 原opaque ref；固定原文件名规则，前端不传路径 |
-| credential_revision | Rev | 必 | 原认证文件不可变版本；不得为停用改写AAD原版本 |
-| store_id | ID | 必 | 真实原存储 |
-| installation_id | ID | 必 | 准确原安装 |
-| exchange | TEXT | 必 | 原认证域 |
-| environment | TEXT | 必 | 原认证域 |
-| key_id | BYTEA | 必；32字节 | 原实际认证记录关联摘要 |
-| stage_operation_id | TEXT | 必 | 唯一原stage键关联 |
-| account_id | ID | 条件 | 仅原可靠有证归属，尚未证可空 |
-| binding_id | ID | 条件 | 真实原关系；历史不得迁到另一账户 |
-| lifecycle | Enum | 必 | STAGED/CURRENT/DISABLED；预留未成仅operation内，不以虚构STAGED占位 |
-| relationship_revision | Rev | 必 | 可变关联/使用/状态修订，与不可变文件revision分离 |
-| use_fence | Rev | 必 | 实际文件发布/材料使用准入代次 |
-| file_state | Enum | 必 | PRESENT_PROVEN/UNKNOWN/DELETE_PENDING/DELETED_PROVEN |
-| authenticated_file_ref | Evidence | 条件 | 原认证格式、实际文件身份/可靠发布与回读证据；非可重放认证材料 |
-| last_verification_ref | Ref | 条件 | 原验证回执及真实适用性，不等当前授权 |
-| disabled_operation_ref | Ref | 条件 | 原撤使用资格与对应真实栅栏 |
-| delete_operation_ref | Ref | 条件 | 原唯一删除操作/停用阶段与真实缺失证据 |
-| file_evidence_at | TimeUs | 条件 | 最后已存技术知识时点，不作现场检查 |
-| closure_evidence | Evidence | 条件 | 旧发布、取用、迟到DB路径实际封闭或缺证 |
-
-| 设计项 | 定义 |
-| --- | --- |
-| 主键及唯一性 | PK(credential_ref)；UQ(stage_operation_id在实际A原本人操作域)；精确(file ref,原revision,store,installation,environment,keyId)固定。原当前指针+实际CURRENT集合在同事务核唯一（候选同实际程序域条件UQ）；不可恢复旧DISABLED引用。 |
-| 关系与必要索引 | 索引(store_id,credential_ref)、(account_id,binding_id,lifecycle)、(binding_id,lifecycle)；与绑定当前指针互核，真实必要FK非循环级联。预留ref由原操作的唯一约束保不复用，不能因未生成credential行就重分配。 |
-| 创建、更新及清理 | 可靠发布文件且新RC原STAGED提交才建立；验证不自动激活；停用可靠封口后独立文件删除、目录同步及短事务记录DELETED_PROVEN；历史ref与原安全责任保留。 |
-
-功能与验收：[AC-08](modules/account/SECURITY.md#ac-08) · [AC-13～16](modules/account/SECURITY.md#ac-13)。全部NOT_EXECUTED。
 
 <p>&nbsp;</p>
 
@@ -1228,38 +1148,38 @@ AC-08/09实际文件引用、STAGED/CURRENT/DISABLED及删除知识；无密文�
 
 #### account_operation — Account原操作与可靠分量回执
 
-复用A原操作/内部准确原结果，承载stage、verify、binding、disable/delete、核对登记、比较尝试、E03、混用分量、A清理参与等；不另建通用日志/验证表。
+复用A原操作/内部准确原结果，承载非秘密安装/data身份登记、激活或更新、停用、解绑、核对登记、比较尝试、E03、混用分量、A清理参与等；不另建通用日志、凭据档案、验证表或持久候选。
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
-| operation_domain | Enum | 必 | 原实际操作域；本人安全/核对原键共享既有冲突语义，内部获取/比较等原身份不可由客户端选择逃冲突 |
+| operation_domain | Enum | 必 | 原实际操作域；本人安全/核对原键共享既有冲突语义，内部安装/获取/比较等原身份不可由客户端选择逃冲突 |
 | operation_id | TEXT | 必 | 真实原逻辑操作键（本人原operationId或合法内部原键） |
-| kind | Enum | 必；不可变 | 原动作类型，不参加本人同键异内容规避唯一 |
-| account_id | ID | 条件 | 原可靠账户；无UID安全/有限验证可空 |
-| installation_id | ID | 条件 | 安装/存储动作真实域 |
+| kind | Enum | 必；不可变 | 原动作类型；INSTALLATION_IDENTITY为固定内部用途，ACTIVATE、DISABLE、DETACH为本人安全动作，不参加本人同键异内容规避唯一 |
+| account_id | ID | 条件 | 原可靠账户；未证身份的首次激活有限验证可空 |
+| installation_id | ID | 条件 | 安装及安全动作真实域 |
 | environment | TEXT | 必 | 原真实环境 |
-| target_identity | Ref | 必 | 准确原store/binding/credential/work/差异候选/原因/原scope等目标及原修订；非运行不造scope |
-| canonical_nonsecret_content | Evidence | 必 | 真实完整规范非秘密内容/可靠确认引用；stage禁止明文及明文hash |
-| reserved_credential_ref | TEXT | 条件；唯一 | stage原可靠预留不可复用ref；非STAGED行 |
-| reserved_credential_revision | Rev | 条件 | 预留原不可变文件版本 |
-| execution_generation | Ref | 条件 | 实际原执行代次及适用原准入/封闭 |
-| phase_evidence | Evidence | 条件 | 原master预期/发布、stage预留/可靠发布/DB、delete停用/封闭/文件/DB或实际原阶段，分量实际结果非新业务状态机 |
-| result_knowledge | Enum | 必 | 原可靠已成/明确拒绝/未定/未知；实际外层提交与发布条件独立 |
+| target_identity | Ref | 必 | 准确非秘密安装/data身份、binding、实际激活代次、work/差异候选/原因/原scope等目标及原修订；非运行不造scope |
+| canonical_nonsecret_content | Evidence | 必 | 真实完整规范非秘密内容/可靠确认引用；绝不存输入加密记录、密码、明文、派生密钥、其hash或可重建材料 |
+| activation_id | ID | 条件；唯一；不可复用 | 原ACTIVATE操作唯一非秘密候选及实际可能激活代次；由后端分配，不由秘密派生，存在不代表当前可用 |
+| execution_generation | Ref | 条件 | 实际原执行代次（含准确processEpoch）及适用原准入/封闭 |
+| phase_evidence | Evidence | 条件 | 非秘密安装身份登记、验证证据/本人确认、外层COMMIT及实际发布/撤销结果，或其他原阶段；分量知识不是内存槽或新业务状态机 |
+| result_knowledge | Enum | 必 | 原可靠已成/明确拒绝/未定/未知；实际外层提交与实际内存准入发布条件独立 |
 | receipt | Evidence | 条件 | 原安全/VerificationReceipt/BindingChangeReceipt/AttributionReceipt等实际原非秘密内容或准确分量引用 |
 | work_ref | Ref | 条件 | 原需求/work/attempt真实引用（如适用），不造新工作 |
 | attempt_id | ID | 条件；唯一 | 实际已计量比较尝试原身份，原work/slice与序关联 |
 | observed_at | TimeUs | 条件 | 原验证/确认实际证据或业务时点；不作为源新鲜度 |
 | committed_effect_ref | Ref | 条件 | 本owner实际原可靠分量与外层原子集合依据/实际发布知识 |
-| closure_evidence | Evidence | 条件 | 旧执行者/文件/DB/获取迟到路径封闭与必要防重 |
+| closure_evidence | Evidence | 条件 | 旧执行者/DB/获取/候选及实际交接迟到路径封闭与必要防重 |
 | revision | Rev | 必 | 原操作实际结果/阶段修订 |
 
 | 设计项 | 定义 |
 | --- | --- |
-| 主键及唯一性 | PK(原operation_domain,operation_id)；本人键按原共同实际域唯一，不把kind、target或当前Key加为另键；UQ(reserved_credential_ref)适用stage，UQ(attempt_id)适用比较；跨owner原同一操作分量关联准确原外层域，不重复建立本人回执权威。 |
+| 主键及唯一性 | PK(原operation_domain,operation_id)；本人键按原共同实际域唯一，不把kind、target或激活代次加为另键；UQ(activation_id)适用ACTIVATE，UQ(attempt_id)适用比较；内部INSTALLATION_IDENTITY在真实程序/data域为固定不可复用登记键，按真实data身份条件唯一；不允许通过不同环境、安装ID或重启复制该程序的另一真实出口资格。跨owner原同一操作分量关联准确原外层域，不重复建立本人回执权威。 |
 | 关系与必要索引 | 按原本人operationId+实际域查询，(account_id,kind,operation_id)、(installation_id,kind,operation_id)、work/attempt必要索引；绑定/E03由T/P编排但A原分量/原A回执仍唯一；ST-22混用分量关联原S operation，TR-36独立解除回执T唯一。 |
-| 创建、更新及清理 | 原合法命令在实际事务登记/完成；敏感stage同键等价仅显式原命令安全认证内存核实际秘密，密文失效时不能证等价；已知历史原回执独立当前目标；不为GET复原已删显示，不删未清/防重必需记录。 |
+| 安装/data身份 | 复用非秘密本机安装配置中的不可复用installationId及实际data身份、当前数据库/固定数据目录真实对应；仅唯一合法FileLock进程在可证新建、没有旧经济/操作及未知残留的合法初始化路径可靠登记内部固定键，记录实际data身份、schema及可信初始依据。不要求先有绑定/UID或输入秘密；不通过普通GET创建，不以空槽或缺行重建。现有库登记缺失/冲突、克隆/回退或实际连续性不证，禁止新私有交接及真实发撤，沿原灾后保护核实；不自动用新身份覆盖原记录。此登记是非秘密关联，不替代真实OS排他及原灾后证据。 |
+| 创建、更新及清理 | 原合法命令登记/完成；ACTIVATE先可靠登记唯一activation_id及原执行代次，门外认证解密/有限验证，可靠正向关系及原回执由同一实际A/T/P外层事务承接；实际内存安装/撤销及独立短RC结果登记按AC-08核证，登记可靠且最终实际准入条件有证才开放新槽；历史安装回执不证明当前准入。停用先撤实际资格再可靠登记原结果，失败/未知不恢复旧代次；已知历史原回执独立当前状态。INPUT原非秘密规范内容固定，CONFIRM/CANCEL真实阶段规范内容与原确认引用在phase_evidence独立按原键保留，不覆盖INPUT；敏感等价仅在当前一次性原输入尚可比较时核，消费后无证拒秘密重提，不重做。保不可复用激活代次、实际未知及防重所需最小原结果/身份，不为GET重建显示或恢复秘密。 |
 
-功能与验收：[AC-08/09](modules/account/SECURITY.md#ac-08) · [AC-12](modules/account/SECURITY.md#ac-12) · [AC-17](modules/account/SOURCE.md#ac-17) · [AC-06/07](modules/account/RECONCILIATION.md#ac-06) · [AC-10](modules/account/RECONCILIATION.md#ac-10)。全部NOT_EXECUTED。
+功能与验收：[AC-08/09](modules/account/SECURITY.md#ac-08) · [AC-12/13/15](modules/account/SECURITY.md#ac-12) · [AC-17](modules/account/SOURCE.md#ac-17) · [AC-06/07](modules/account/RECONCILIATION.md#ac-06) · [AC-10](modules/account/RECONCILIATION.md#ac-10)。全部NOT_EXECUTED。
 
 <p>&nbsp;</p>
 
@@ -1276,7 +1196,7 @@ A原实际来源、能力、范围、影响修订及持久私有等待；非全�
 | source_head_id | ID | 必 | 实际稳定分区/保护资源键内部引用 |
 | owner_domain | Enum | 必 | 真实账户来源、隔离验证来源、实际A私有来源等待维度；互斥，不造UID |
 | account_id | ID | 条件 | 有证账户来源必有；隔离域非必 |
-| isolation_ref | Ref | 条件 | 未知STAGED/原预期绑定及合法验证域，独立于已证账户 |
+| isolation_ref | Ref | 条件 | 未证候选/原预期绑定及合法验证域，独立于已证账户 |
 | source_partition_key | TEXT | 必 | 规范真实sourceKind、实际过滤/asset/symbol/方向、源能力语义及环境；等待域真实共享sourceKey/维度，不以账户/Key分池 |
 | environment | TEXT | 条件 | 实际适用环境；等待共享实际域证据独立 |
 | scope_range | Range | 必 | 真实准确范围/不可缩小未知范围；不以当前run限外单 |
@@ -1353,7 +1273,7 @@ AC-04原分区范围、完整覆盖、缺口及撤回；精确实际子区间分
 | --- | --- | --- | --- |
 | demand_id | ID | 必 | 原稳定需求ID |
 | account_id | ID | 条件 | 已证真实账户；未知验证仅隔离域 |
-| isolation_ref | Ref | 条件 | 真实STAGED/预期关系/原有限验证 |
+| isolation_ref | Ref | 条件 | 真实候选/预期关系/原有限验证 |
 | caller_owner | Enum | 必 | 实际合法A内部或T原后端，不允许模拟/P私有取证 |
 | purpose | Enum | 必 | 实际原合法用途 |
 | original_ref | Ref | 必 | 原operation/请求/取消/核对/验证实际身份及原确认 |
@@ -1373,7 +1293,7 @@ AC-04原分区范围、完整覆盖、缺口及撤回；精确实际子区间分
 | 关系与必要索引 | 索引(account_id,work_id,demand_id)、真实原operation/责任、未满足/续接；原需求关联work必须真实兼容，不把不存在/未可靠登记work填值。 |
 | 创建、更新及清理 | 仅合法原显式入口/实际后台触发登记；兼容JOIN复用已耗计量，不因关闭页或重复登记新起；真实未成保原责任，安全保留必要登记与原后继。 |
 
-功能与验收：[AC-05](modules/account/SOURCE.md#ac-05) · [AC-14](modules/account/SECURITY.md#ac-14) · [AC-17/18](modules/account/SOURCE.md#ac-17)。全部NOT_EXECUTED。
+功能与验收：[AC-05](modules/account/SOURCE.md#ac-05) · [AC-13](modules/account/SECURITY.md#ac-13) · [AC-17/18](modules/account/SOURCE.md#ac-17)。全部NOT_EXECUTED。
 
 <p>&nbsp;</p>
 
@@ -1389,7 +1309,7 @@ AC-05实际工作及当前范围/执行代次/续接；同一真实账户单acti
 | --- | --- | --- | --- |
 | work_id | ID | 必；不可复用 | 原有界工作 |
 | account_id | ID | 条件 | 准确已证稳定账户 |
-| isolation_ref | Ref | 条件 | 原未证STAGED有限验证及预期同账户关联 |
+| isolation_ref | Ref | 条件 | 原未证候选有限验证及预期同账户关联 |
 | execution_generation | Ref | 必 | 真实原执行者/代次及合法当前路径 |
 | work_revision | Rev | 必 | 实际工作/范围/结果修订 |
 | holds_active_slot | Bool | 必；实际资格 | 原尚未实际封闭的active work/可能在途责任仍占；不得由时间自动释放 |
@@ -1468,7 +1388,7 @@ AC-05实际工作及当前范围/执行代次/续接；同一真实账户单acti
 | page_range_key | TEXT | 必 | 完整规范端点/参数/范围/能力语义，不含签名/重试次数/Key尾号 |
 | attempt_no | INTEGER | 必；1或2适用页 | 原同slice同页首试/唯一再试 |
 | source_head_id | ID | 条件 | 实际来源分区或等待/能力依据 |
-| authorization_context | Evidence | 必 | 实际合法原用途、绑定/credential与代次、实际权限/范围、完整原非秘密依据 |
+| authorization_context | Evidence | 必 | 实际合法原用途、绑定/activation与代次、实际权限/范围、完整原非秘密依据 |
 | budget_charge | Evidence | 必 | 真实获准尝试计量、各共享维度及原计量身份 |
 | holds_inflight | Bool | 必 | 原已占或可能在途；未知不并开 |
 | handoff_knowledge | Enum | 必 | 真实已交接/有证未交接/UNKNOWN分量，非H/Claim |
@@ -1481,11 +1401,11 @@ AC-05实际工作及当前范围/执行代次/续接；同一真实账户单acti
 
 | 设计项 | 定义 |
 | --- | --- |
-| 主键及唯一性 | PK(acquisition_id)；同(slice_id,page_range_key,attempt_no)唯一，页首试+一次再试；同已证真实账户最多一仍占在途（候选条件UQ）；未证STAGED以真实可能共享账户及原资源保护，不把隔离key当第二池。旧未知未封不释放，原acquisition不重出站。 |
+| 主键及唯一性 | PK(acquisition_id)；同(slice_id,page_range_key,attempt_no)唯一，页首试+一次再试；同已证真实账户最多一仍占在途（候选条件UQ）；未证激活候选以真实可能共享账户及原资源保护，不把隔离key当第二池。旧未知未封不释放，原acquisition不重出站。 |
 | 关系与必要索引 | 索引(work_id,slice_id,acquisition_id)、(slice_id,page_range_key,attempt_no)、(account_id,holds_inflight)；原观察引用真实获取；实际stream接收不计为网络请求，但订阅控制实际获准尝试仍本原工作计量。 |
 | 创建、更新及清理 | 原预算及可能在途可靠登记后同调用连续保护才一次READ_HANDOFF；网络门外；T-PAGE原内容与工作进度原子更新，不再扣同一预算；失败/未知/晚响应保原身份，旧代次不推进当前work。安全保留必要获取结果及封闭证据。 |
 
-功能与验收：[AC-01](modules/account/SOURCE.md#ac-01) · [AC-05交接](modules/account/SOURCE.md#read-handoff) · [AC-14](modules/account/SECURITY.md#ac-14) · [AC-18](modules/account/SOURCE.md#ac-18)。全部NOT_EXECUTED。
+功能与验收：[AC-01](modules/account/SOURCE.md#ac-01) · [AC-05交接](modules/account/SOURCE.md#read-handoff) · [AC-13](modules/account/SECURITY.md#ac-13) · [AC-18](modules/account/SOURCE.md#ac-18)。全部NOT_EXECUTED。
 
 <p>&nbsp;</p>
 
@@ -1502,7 +1422,7 @@ AC-05实际工作及当前范围/执行代次/续接；同一真实账户单acti
 | observation_id | ID | 必；稳定 | 原ObservationRef身份 |
 | source_revision | Rev | 必 | 准确该原观察修订；解释后继不改原原始内容 |
 | account_id | ID | 条件 | 有证原稳定账户；未证阶段隔离 |
-| isolation_ref | Ref | 条件 | 原STAGED验证/未证来源域 |
+| isolation_ref | Ref | 条件 | 原候选验证/未证来源域 |
 | source_head_id | ID | 必 | 真实原来源/能力分区 |
 | acquisition_id | ID | 条件 | 实际原网络获取（解释后继引用同原获取），流接收无假acquisition |
 | stream_origin | Ref | 条件 | 原流epoch/实际原接收身份及有证源序，和获取互斥原来源形态 |
@@ -1513,7 +1433,7 @@ AC-05实际工作及当前范围/执行代次/续接；同一真实账户单acti
 | source_time_evidence | Evidence | 必 | 实际原业务时间/单位/可能区间及可知时点，缺证有Reason |
 | received_at | TimeUs | 条件 | 实际接收时点 |
 | request_start_ref | Ref | 条件 | 真实原获取Mono/epoch；解释/落库/ACK不刷新 |
-| binding_credential_ref | Ref | 条件 | 原合法交接实际凭据/绑定/能力/适配版本 |
+| binding_activation_ref | Ref | 条件 | 原合法交接实际凭据/绑定/能力/适配版本 |
 | attribution_operation_ref | Ref | 条件 | 真实解释后继原确认/有证自动归属及实际后继依据 |
 | knowledge | Enum | 必 | 真实值/部分/未知/冲突/不可用分量 |
 | coverage_impact_ref | Evidence | 条件 | 原已证C/G及实际影响/固定交付子范围 |
@@ -1843,9 +1763,9 @@ AC-10/ST-22原逐运行实际解除、原因生效代次及可证作用范围；
 ```mermaid
 erDiagram
   account_identity ||--o{ account_binding : identifies
-  account_secret_store ||--o{ account_credential : holds_ref
-  account_identity o|--o{ account_credential : proved_owner
-  account_binding o|--o{ account_credential : actual_relation
+
+
+
   account_identity o|--o{ account_operation : original_domain
   account_identity o|--o{ account_source_head : source_scope
   account_source_head ||--o{ account_source_coverage : R_C_G
@@ -1866,18 +1786,19 @@ erDiagram
   account_restriction ||--o{ account_mixing_release : exact_scope
 ```
 
-图为实际逻辑关系（观察及结果/差异/候选引用均含准确修订），非物理FK/删除级联。未知STAGED关联用原隔离域（未证账户没有identity行）；源等待可有实际无账户共享维度，待交必须有证真实稳定身份。候选原operation是实际阶段/回执关联，并非根表；所有原引用在对应表逐项核。同owner准确复合引用优先，跨owner只经实际公开契约和可靠原引用；原外部流→P原EXTERNAL_FLOW、A交付→T归并→P经济应用、原混用解除→S本人原回执均不造新owner或反向依赖。T/P的实际表和全局核心ER由MIG-2/3另行核定。
+图为实际逻辑关系（观察及结果/差异/候选引用均含准确修订），非物理FK/删除级联。未证候选关联用原隔离域（未证账户没有identity行）；源等待可有实际无账户共享维度，待交必须有证真实稳定身份。候选原operation是实际阶段/回执关联，并非根表；所有原引用在对应表逐项核。同owner准确复合引用优先，跨owner只经实际公开契约和可靠原引用；原外部流→P原EXTERNAL_FLOW、A交付→T归并→P经济应用、原混用解除→S本人原回执均不造新owner或反向依赖。T/P的实际表和全局核心ER由MIG-2/3另行核定。
 
-#### 秘密文件与DB的独立可靠边界
+#### 内存激活与可靠DB效果的独立边界
 
-[AC-08](modules/account/SECURITY.md#ac-08)为唯一协议，数据设计只承接非秘密引用与原阶段。固定后端受控 `secrets/master.key` 与 `secrets/items/<credentialRef>.enc`；真实安装/store/data身份、原预期keyId、认证格式版本/算法、ref/不可变credentialRevision/stageOperationId及exchange/environment与实际文件一致。master实际32字节；QSPCRED1版本1/算法1、全新安全随机12字节nonce、128位tag、完整64KiB上限及原真实GCM每key认证加密调用2^32边界；文件头/AAD/密文/原秘密内容按原格式，不把nonce/ciphertext/tag或Key/Secret/明文hash复制到PG。候选表内key_id为master非秘密关联摘要，不替代文件认证，不向浏览器暴露。实际文件安全引用只能在受控后端使用；真实路径/权限/权限等价性、安全目录句柄、CREATE_NEW、可靠无覆盖发布、文件及父目录同步、认证回读须工程验证。无新增随机IV持久账本/计量方案、自动换主密钥或秘密平台。
+[AC-08](modules/account/SECURITY.md#ac-08)唯一秘密安全协议。QSP持久层仅存非秘密安装/data身份、原操作、不可复用activationId、绑定修订、原观察/能力/来源/影响及真实结果知识；实际密码、加密记录、明文API凭据、派生材料和敏感摘要均禁止持久化。实际内存槽为空或一套准确当前凭据，候选仅同本人命令短期内存；绑定存在不证明激活，历史成功不恢复秘密。
 
-| 原阶段 | 持久事实 / 实际保护 |
+| 实际阶段 | 可靠事实与保护 |
 | --- | --- |
-| 首次master | 原可信空存储及唯一FileLock；门外生成实际候选master及keyId，释放文件互斥后以短事务可靠登记A操作+store的预期keyId/执行代次（尚非可用master）；再按原固定候选与真实准入在门外受控无覆盖发布/同步/回读；新短事务存真实master技术结果。候选字节丢失不得以新master冒充原操作；仅原明确失败、真实空及旧路径封闭才可合法重启原首次流程。 |
-| STAGE | 原operation可靠预留唯一ref/revision与文件准入；门外按原格式安全密文发布、同步及认证回读；新RC原credential STAGED、原认证引用、影响和原回执同提交。未成不创建STAGED、CURRENT或普通READ；文件可靠但DB未知只核原键/原文件，不重复加密。 |
-| 停用与删除 | 原可靠撤使用/发布资格及相关栅栏/影响/原停用阶段先成；门外真实旧发布/迟到DB路径封闭及在途I/O结束，准确文件删除/目录同步/实际可访问缺失证据；新RC原删除结果及历史ref/原回执。原deleteOperationId唯一，停用阶段非第二次本人操作，不要求先清旧单。 |
-| 未知与备份 | 文件与DB不声称跨系统ACID；未证实际路径/文件或旧执行者则保未知、拒新取用。维护停机一致备份按SYSTEM及AC-08原manifest/权限，恢复不自动重建master、旧身份或授权；灾后先禁发撤。 |
+| 安装/data身份 | 合法唯一FileLock进程，准确非秘密安装及实际数据库身份，原INSTALLATION_IDENTITY固定内部登记及旧连续性核证；不要求已有绑定或凭据。旧库缺证不自动重建。 |
+| 激活 | 原ACTIVATE操作可靠登记不可复用activationId及执行代次；门外AC-08认证解密、AC-02有限验证、AC-05真实预算、原本人确认；最终A/T/P新RC同一实际关系/影响/工作修订及原回执。明确COMMIT后共同门内按AC-08核准并安装实际槽，独立短RC登记真实安装结果、核最终实际准入；历史安装效果和实际当前准入独立。未知禁相关新交接，原键核查，不持久化候选。 |
+| 停用 | 实际共同门下先原子撤当前及候选准入；再尝试原A关系保护修订/工作限制及可靠回执。写失败、回滚/未知不得复活旧槽；原结果与实际停止使用分别表达。合法已交接事实及经济责任保持。 |
+| 解绑 | 原完整清结、本人确认及新RC同一可靠DETACHED/实际影响与回执；外层明确COMMIT后共同门内按AC-08撤实际相关槽和候选并独立短RC登记真实撤销结果。未知保可能原关系、禁新相关交接。 |
+| 启停与备份 | 内存槽不能由持久记录恢复；重启须新本人激活，灾后先禁发撤；一致备份只含非秘密数据及独立数据集/原身份责任证据。 |
 
 <a id="account-transactions"></a>
 
@@ -1887,12 +1808,12 @@ erDiagram
 
 | 原功能/边界 | 真实读取/锁核 | 同一实际可靠写入集合及独立后续 |
 | --- | --- | --- |
-| AC-08/13 master/STAGE各阶段 | 原operation、实际store/绑定/准入、真实执行代次/原ref；门外文件互斥实际认证/发布 | 预期/预留原operation/store独立可靠阶段；文件非DB；最终STAGED=credential+原操作/影响/必要头。阶段未知保原键/关闭证据，不将文件存在当成功。 |
-| AC-02/14有限验证 | 原STAGED、真实授权/原身份/来源/共享预算及工作代次 | 原demand/work/slice/acquisition按AC-05；原可靠观察/C/G/能力/影响/待交与实际VerificationReceipt及原验证修订/工作结果相符；未证身份隔离。可靠部分验证不是通过。 |
-| AC-03实际只读/材料/锁核 | 当前实际identity/binding/credential、source_head/真实观察、适用N3及原因/实际时效 | A无普通材料写、无签名/Permit记录；T-CLAIM及H由T；材料门外短期内存，本次最终短核A头及真实时钟。 |
-| AC-09/TR-33/34绑定/换钥/解绑 | T实际同RR门外准备→原操作/scope→A锁身份/存储/绑定/credential/来源/完整影响→T/P原完整实际集合 | 同一外层新RC A原绑定/指针、旧准入/相关修订/工作封口/影响、原可靠回执；不写P/S/T经济/控制。解绑仅实际完整退出有证，停用/缺READ不等解绑。 |
-| AC-15停用 | 原本人准确目标/关系/实际范围或保守未知；A原使用/发布及工作准入 | 同一A可靠事务撤资格、原binding/credential/相关work/执行栅栏、影响头及原回执；不要求T/P全清。真实发布先于新READ_HANDOFF/H，合法旧交接在先保责任。 |
-| AC-16删除 | 原deleteOperationId、已可靠停用阶段/全部旧文件路径真实封闭 | 原停用阶段先可靠，门外真实文件删除/目录同步/核缺失，新RC原credential文件知识及原操作回执；不删历史身份/原责任/master。 |
+| AC-08/13激活登记 | 原operation、真实安装/data身份、原绑定及实际准入、执行代次 | A可靠登记不可复用activationId及原操作，门外认证解密；未证不新私有交接，候选不持久化。 |
+| AC-02/13有限验证 | 原候选代次、真实授权/原身份/来源/共享预算及工作代次 | 原demand/work/slice/acquisition按AC-05；原可靠观察/C/G/能力/影响/待交与实际VerificationReceipt及原验证修订/工作结果相符；未证身份隔离。可靠部分验证不是通过。 |
+| AC-03实际只读/材料/锁核 | 当前实际identity/binding/activation、source_head/真实观察、适用N3及原因/实际时效 | A无普通材料写、无签名/Permit记录；T-CLAIM及H由T；材料门外短期内存，本次最终短核A头及真实时钟。 |
+| AC-09/TR-33/34激活/解绑 | T同RR准备→原操作/scope→A安装/data、身份/绑定/实际候选或槽/来源/完整影响→T/P实际完整集合 | 同一外层新RC A持久绑定、安全修订、旧工作准入及影响、原回执；明确COMMIT后共同门内按AC-08安装新槽或撤销，独立短RC登记真实效果，最终核实际准入；未知保限制；不写P/S/T经济或控制。解绑仅全部必要清结有证。 |
+| AC-08发布结果登记 | 原关系事务已实际明确COMMIT、同调用证明、连续共同门及原操作排他、准确实际安装/撤销与内存头修订；外层DB锁全部释放 | 独立短RC仅在account_operation可靠登记已发生实际安装/撤销、原关系效果引用及原非秘密回执；不重复写关系/经济。可靠登记并最终核准才开放新槽；未知收紧并不复活。 |
+| AC-15停用 | 实际本人准确目标、原准入头及真实可能影响范围；先撤实际当前及候选准入 | 再尝试A可靠操作、工作/影响/关系安全修订及回执；DB失败或未知不恢复旧槽，不要求T/P清结，交接在先保真实责任。 |
 | AC-05/17需求登记 | 原demand/operation完整规范内容、实际合法域、原work/真实R/C/G及相容性 | 同一原A事务需求登记/实际共享关联/固定有限work与原回执（本人AC-17同原operation）；尚未可靠登记不报APPLIED。 |
 | AC-05 READ_HANDOFF | 真实原work/slice/代次、原授权、源头、期限、单在途、实际页/读/共享预算及等待；共同门→limiter | 实际原acquisition唯一尝试、slice计量及可能在途/原工作保护同事务；可靠连续同调用才交接一次。旧epoch/未知预算、未封旧路径不另出站。 |
 | AC-01/04/05 T-PAGE | 原获取/流身份/合法晚响应、原规范内容/实际源能力/真实范围与头 | 原观察及实际可靠内容、C增量/G/续接、固定目标delivery、source/impact头、必要有证流/别名及原获取回执、work/slice进度同提交；失败不造空页，计量不重复扣。旧执行代次晚事实不推进当前资格。 |
@@ -1902,44 +1823,42 @@ erDiagram
 | AC-07/19 E03原A观察/无Fill归属 | 原实际候选完整性/原目标与证据、原操作、A→适用T/P及末端原root | A原归属解释/后继sourceRevision、固定目标delivery及实际影响、原操作/回执；引用原真实获取及原始内容，不能造新acquisitionId/原流/Fill或C增量。实际应用与ACK后续独立。 |
 | AC-07/19 E03直接T事实 | 真实无A观察的原T可靠事实、A原解释与实际目标及当前性 | A真实解释/影响与原回执+T原归并/事实待交+P实际影响登记同一外层事务；无假观察/ACK，无第二运输责任；不能独立成功。 |
 | AC-10/ST-22混用解除 | 原S本人操作/scope/control→A原因/代次/停止/核清及真实范围锁→P真实经济/消费及可证T影响、四条件 | A逐scope解除证明及实际影响、A原分量回执+S原可靠控制/必要事件/原回执同事务；仅混用效果不改控制代次、方向、普通门或P风险，其他运行/新代次仍受限。 |
-| AC-11/20恢复与灾后 | 各owner原持久证据/同RR准备/新RC短核真实必要集合、源与文件及旧路径；真实外部边界独立 | A仅已有真实证据/准确原合法工作或保护续接；AC-20 DISASTER_RELEASE_PREPARE/CHECK不写独立A解除回执或清原原因。T真实守卫及TR-36原解除决定/发布独立；未证保持禁写。 |
+| AC-11/20恢复与灾后 | 各owner原持久证据/同RR准备/新RC短核真实必要集合、来源、实际准入及旧路径；真实外部边界独立 | A仅已有真实证据/准确原合法工作或保护续接；AC-20 DISASTER_RELEASE_PREPARE/CHECK不写独立A解除回执或清原原因。T真实守卫及TR-36原解除决定/发布独立；未证保持禁写。 |
 | TR-26/PF-45的A旧专属清理 | 原可靠ENDED、准确旧scope专属可删集合，A前序锁及全部当前原共享引用/待交/来源/安全实际保护，再T/P短核 | 同一外层可靠事务只删确证可删旧专属核对明细/必要安全承接与A分量回执；源/账户/工作/覆盖/混用/实际防重保留，未知保原记录，禁止cascade破坏公共责任。 |
 | AC-12/18/19/21 GET/HEAD/SSE | 实际准确目标、访问及只读短RR或有证等价，分页/实际来源与历史可用性分开 | A业务写0，取证/解密/恢复/新work/清理0。SSE临时游标/队列无持久表；原可靠结果读取不重开观察预算。 |
 
 #### 4.1 实际稳定资源及有界读取
 
-A资源位置按实际稳定安装/存储、稳定账户、绑定/credential、source分区及工作/原观察、实际影响/核清/原因等本次完整必要资源确定稳定顺序；不能把本表排列当全程序新的业务全序。原操作排他和前序scope/control在A之前；同层稳定键排序须按本次所有实际资源可证固定，涉及新成员/范围、未证身份或需补前序则退出重取。对于无现存原identity/绑定/工作行，依实际原安装/稳定源资源、共同门及必要DB唯一/封闭证据序列化，不以查无/SELECT FOR UPDATE空行提供保护。实际未知阶段保资格占用/可能在途；条件唯一仅约束持久结构，不证明网络路径已封闭或对外实际效果。
+A资源位置按实际稳定安装/data、稳定账户、绑定/activation、source分区及工作/原观察、实际影响/核清/原因等本次完整必要资源确定稳定顺序；不能把本表排列当全程序新的业务全序。原操作排他和前序scope/control在A之前；同层稳定键排序须按本次所有实际资源可证固定，涉及新成员/范围、未证身份或需补前序则退出重取。对于无现存原identity/绑定/工作行，依实际原安装/稳定源资源、共同门及必要DB唯一/封闭证据序列化，不以查无/SELECT FOR UPDATE空行提供保护。实际未知阶段保资格占用/可能在途；条件唯一仅约束持久结构，不证明网络路径已封闭或对外实际效果。
 
 AC-01/05/06内部分页默认100/最大200；AC-12/18/19 HTTP默认/上限100，原AC-21/共同SSE每连接≤128条且≤256KiB及全局总量。按实际原稳定ID/复合键、真实scope/修订/筛选keyset，单页真实一致；未知非区间G单列；不靠分页全集证明最终安全。能力/余额/费用/原观察读取批量取实际必要引用，无N+1；普通概览不加载全原观察或历史比较。原获取8页/12读/30s、单次≤min(5s,剩余)、16端点范围/24h、旧G预留2页、实际已知IP剩余20%每slice累计及每次复核、同页一次再试、1/2/4/8/16/32/60s真实等待及每slice最多2比较尝试不改。持久表不会自动证明真实时限、共享限流或出站线性化；源/身份/实际保护不足时禁止依赖新动作。
 
 <a id="account-data-coverage"></a>
 
-### P03 §5. 21项实际功能数据落点与验收导航
+### P03 §5. 19项实际功能数据落点与验收导航
 
-下表只做真实表级导航，不重复写2,194项或新增功能验收。Account 21/559全部原用例与实际V/X引用保留，原P/T/S及P02联合验收独立。正式合入时按实际表锚点建立反向链接，并按MIG-2/3跨owner原关系定向核实，当前不修改原模块正文。
+下表只做真实表级导航；现行Account功能的实际验收由模块正文定义。P/T/S及其他联合验收独立，跨owner真实关系及稳定引用不变。
 
 | 功能 | 实际候选表/原数据落点 | 原责任 |
 | --- | --- | --- |
 | [AC-01](modules/account/SOURCE.md#ac-01) | [account_source_head](#table-account-source-head)、[account_observation](#table-account-observation)、[account_source_coverage](#table-account-source-coverage)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_delivery](#table-account-delivery) | T-PAGE、固定目标和原ACK；旧修订不清新 |
-| [AC-02](modules/account/SECURITY.md#ac-02) | [account_identity](#table-account-identity)、[account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_operation](#table-account-operation)、[account_observation](#table-account-observation)、[account_source_head](#table-account-source-head) | 稳定身份、验证原结果、原能力/影响独立 |
-| [AC-03](modules/account/SECURITY.md#ac-03) | [account_identity](#table-account-identity)、[account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_source_head](#table-account-source-head)、[account_observation](#table-account-observation)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction) | 精确真实执行依据；无材料表/许可写 |
+| [AC-02](modules/account/SECURITY.md#ac-02) | [account_identity](#table-account-identity)、[account_binding](#table-account-binding)、[account_operation](#table-account-operation)、[account_observation](#table-account-observation)、[account_source_head](#table-account-source-head) | 稳定身份、验证原结果、原能力/影响独立 |
+| [AC-03](modules/account/SECURITY.md#ac-03) | [account_identity](#table-account-identity)、[account_binding](#table-account-binding)、[account_source_head](#table-account-source-head)、[account_observation](#table-account-observation)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction) | 精确真实执行依据；无材料表/许可写 |
 | [AC-04](modules/account/SOURCE.md#ac-04) | [account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_observation](#table-account-observation)、[account_external_flow](#table-account-external-flow)、[account_flow_alias](#table-account-flow-alias)、[account_delivery](#table-account-delivery) | 实际来源能力、R/C/G及真实流身份 |
 | [AC-05](modules/account/SOURCE.md#ac-05) | [account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_operation](#table-account-operation) | 原单work/单在途/计量/读取交接 |
 | [AC-06](modules/account/RECONCILIATION.md#ac-06) | [account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_operation](#table-account-operation)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_reconciliation_evidence](#table-account-reconciliation-evidence)、[account_observation](#table-account-observation) | 比较尝试、同RR本地及外部边界、锁外纯比较 |
 | [AC-07](modules/account/RECONCILIATION.md#ac-07) | [account_reconciliation_result](#table-account-reconciliation-result)、[account_reconciliation_difference](#table-account-reconciliation-difference)、[account_attribution_candidate](#table-account-attribution-candidate)、[account_reconciliation_evidence](#table-account-reconciliation-evidence)、[account_operation](#table-account-operation)、[account_restriction](#table-account-restriction)、[account_observation](#table-account-observation)、[account_delivery](#table-account-delivery) | 可靠发布/原解释、同根后继及原回执 |
-| [AC-08](modules/account/SECURITY.md#ac-08) | [account_secret_store](#table-account-secret-store)、[account_credential](#table-account-credential)、[account_operation](#table-account-operation) | 认证文件和DB独立可靠阶段、原栅栏与不可复用ref |
-| [AC-09](modules/account/SECURITY.md#ac-09) | [account_binding](#table-account-binding)、[account_identity](#table-account-identity)、[account_credential](#table-account-credential)、[account_operation](#table-account-operation)、[account_source_head](#table-account-source-head)、[account_acquisition_work](#table-account-acquisition-work)、[account_restriction](#table-account-restriction) | 可信绑定/换钥/停用/解绑及独立原安全结果 |
+| [AC-08](modules/account/SECURITY.md#ac-08) | [account_operation](#table-account-operation)、[account_binding](#table-account-binding) | 非秘密安装/data身份及不可复用代次、实际内存准入、可靠结果及未知；无秘密持久层 |
+| [AC-09](modules/account/SECURITY.md#ac-09) | [account_binding](#table-account-binding)、[account_identity](#table-account-identity)、[account_operation](#table-account-operation)、[account_source_head](#table-account-source-head)、[account_acquisition_work](#table-account-acquisition-work)、[account_restriction](#table-account-restriction) | 可信绑定/换钥/停用/解绑及独立原安全结果 |
 | [AC-10](modules/account/RECONCILIATION.md#ac-10) | [account_restriction](#table-account-restriction)、[account_mixing_release](#table-account-mixing-release)、[account_operation](#table-account-operation)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_source_head](#table-account-source-head) | 原因/代次/逐scope真实解除及四条件 |
-| [AC-11](modules/account/RECONCILIATION.md#ac-11) | [account_operation](#table-account-operation)、[account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_delivery](#table-account-delivery)、[account_source_head](#table-account-source-head)、[account_restriction](#table-account-restriction)、[account_secret_store](#table-account-secret-store)、[account_reconciliation_result](#table-account-reconciliation-result) | 复用各实际原对象恢复，无第二恢复平台 |
-| [AC-12](modules/account/SECURITY.md#ac-12) | [account_operation](#table-account-operation)、[account_secret_store](#table-account-secret-store)、[account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_identity](#table-account-identity) | 原安全非秘密查询及原结果 |
-| [AC-13](modules/account/SECURITY.md#ac-13) | [account_operation](#table-account-operation)、[account_secret_store](#table-account-secret-store)、[account_credential](#table-account-credential) | 唯一原stage键、预留、文件及STAGED |
-| [AC-14](modules/account/SECURITY.md#ac-14) | [account_operation](#table-account-operation)、[account_credential](#table-account-credential)、[account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work)、[account_observation](#table-account-observation)、[account_source_head](#table-account-source-head)、[account_identity](#table-account-identity) | 有限验证登记、隔离/实际证据及原验证回执 |
-| [AC-15](modules/account/SECURITY.md#ac-15) | [account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_operation](#table-account-operation)、[account_source_head](#table-account-source-head)、[account_acquisition_work](#table-account-acquisition-work)、[account_restriction](#table-account-restriction) | 可靠撤资格与实际发布、保原责任 |
-| [AC-16](modules/account/SECURITY.md#ac-16) | [account_operation](#table-account-operation)、[account_credential](#table-account-credential)、[account_secret_store](#table-account-secret-store) | 同一删除操作与原停用阶段、真实文件缺失知识 |
+| [AC-11](modules/account/RECONCILIATION.md#ac-11) | [account_operation](#table-account-operation)、[account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_delivery](#table-account-delivery)、[account_source_head](#table-account-source-head)、[account_restriction](#table-account-restriction)、[account_reconciliation_result](#table-account-reconciliation-result) | 复用各实际原对象恢复，无第二恢复平台 |
+| [AC-12](modules/account/SECURITY.md#ac-12) | [account_operation](#table-account-operation)、[account_binding](#table-account-binding)、[account_identity](#table-account-identity) | 原安全非秘密查询及原结果 |
+| [AC-13](modules/account/SECURITY.md#ac-13) | [account_operation](#table-account-operation)、[account_binding](#table-account-binding)、[account_identity](#table-account-identity)、[account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work)、[account_observation](#table-account-observation)、[account_source_head](#table-account-source-head) | 激活登记/有限验证/本人确认、可靠原关系及实际内存发布 |
+| [AC-15](modules/account/SECURITY.md#ac-15) | [account_binding](#table-account-binding)、[account_operation](#table-account-operation)、[account_source_head](#table-account-source-head)、[account_acquisition_work](#table-account-acquisition-work)、[account_restriction](#table-account-restriction) | 可靠撤资格与实际发布、保原责任 |
 | [AC-17](modules/account/SOURCE.md#ac-17) | [account_operation](#table-account-operation)、[account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work) | 本人原需求登记/共享及可靠回执 |
 | [AC-18](modules/account/SOURCE.md#ac-18) | [account_acquisition_demand](#table-account-acquisition-demand)、[account_acquisition_work](#table-account-acquisition-work)、[account_acquisition_slice](#table-account-acquisition-slice)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_source_coverage](#table-account-source-coverage)、[account_delivery](#table-account-delivery)、[account_reconciliation_result](#table-account-reconciliation-result) | 概览/实际进度与真实原结果独立 |
 | [AC-19](modules/account/RECONCILIATION.md#ac-19) | [account_reconciliation_difference](#table-account-reconciliation-difference)、[account_attribution_candidate](#table-account-attribution-candidate)、[account_reconciliation_evidence](#table-account-reconciliation-evidence)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_operation](#table-account-operation)、[account_observation](#table-account-observation)、[account_delivery](#table-account-delivery) | 原差异/证据/候选/确认回执与原后继 |
-| [AC-20](modules/account/RECONCILIATION.md#ac-20) | [account_identity](#table-account-identity)、[account_secret_store](#table-account-secret-store)、[account_binding](#table-account-binding)、[account_credential](#table-account-credential)、[account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction) | 真实已有A证据及保护；无A第二灾后决定 |
+| [AC-20](modules/account/RECONCILIATION.md#ac-20) | [account_identity](#table-account-identity)、[account_binding](#table-account-binding)、[account_source_head](#table-account-source-head)、[account_source_coverage](#table-account-source-coverage)、[account_acquisition_attempt](#table-account-acquisition-attempt)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction) | 真实已有A证据及保护；无A第二灾后决定 |
 | [AC-21](modules/account/SOURCE.md#ac-21) | [account_source_head](#table-account-source-head)、[account_operation](#table-account-operation)、[account_reconciliation_result](#table-account-reconciliation-result)、[account_restriction](#table-account-restriction)、[account_binding](#table-account-binding)、[account_acquisition_work](#table-account-acquisition-work) | 既有owner变化提示，无持久SSE或新业务写 |
 
 <a id="mig1-closure"></a>
@@ -1952,15 +1871,15 @@ AC-01/05/06内部分页默认100/最大200；AC-12/18/19 HTTP默认/上限100，
 
 本批不预设最终表数。表级候选取实际原逻辑需要，允许同owner等价物理合并/拆分，只要原身份/精度/唯一/原子集合/有界访问/必要保留及防重不减。避免新验证表、比较尝试表、原阶段任务表、全账户统一状态镜像、每GET永久预算账、每事件全量历史、永久SSE账本、独立防回退账本、重复资金账/全局操作日志、预览/临时锁表、第二签名/恢复平台。显式字段只提取实际查找、键约束、关系及可靠状态；复用原固定不可变值/可靠引用，原证据未能可靠复用时保实际必要内容，不以hash代替。
 
-本批选择的Account内部表名、字段及候选类型、同owner索引/原键表达属C类；对真实同账户/未知STAGED、原操作同键异内容、原文件不可复用、原精确键及实际边界只落实已确认规则，不变更安全/经济或产品选择。实际需要改变原单绑定/单work、保留或安全设计时须另获A/B授权。无新增实质A/B选择。本稿不宣称物理DDL一定等价实现，实际来源能力及稳定外部ID域、PG同库传播/唯一约束/锁核/故障及OS/文件/真实资源仍D待验。B-01～05、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、J06-5-N02、E05-N04和所有旧NOTE不关闭。
+本批选择的Account内部表名、字段及候选类型、同owner索引/原键表达属C类；对真实同账户/未证候选、原操作同键异内容、原激活代次不可复用、原精确键及实际边界只落实已确认规则，不变更安全/经济或产品选择。实际需要改变原单绑定/单work、保留或安全设计时须另获A/B授权。无新增实质A/B选择。本稿不宣称物理DDL一定等价实现，实际来源能力及稳定外部ID域、PG同库传播/唯一约束/锁核/故障及OS/文件/真实资源仍D待验。B-01～05、B-02 ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_SAFETY_UNVERIFIED、J06-5-N02、E05-N04和所有旧NOTE不关闭。
 
 #### 6.2 本批保护范围与前置落点
 
-MIG-PRE-N01～08全部继承：本稿共同身份/精度/原键及A逐表和实际事务覆盖N01～03；N04 J04方案B（原H转换的已确认替换）、N05 J08～J10正式Strategy公开及共同接缝、N06页面及DTO/SSE资源、N07正式路径/导航、N08原验收及后续审核边界均保为后续相应批责任，不提前修改已验收P02或正式DATABASE。P03原109功能2194验收、84HTTP、12组71方法；Account21功能559验收14HTTP/4组26方法；原P02 81功能539验收、69详细场景/52NOTE、V-01～20、X-01～31、R01～R10、B/N/SEC、UX/PERF/SEAM/OPT、J01～J10全部已认可合同及J10-6-N01～03/J10-N01～02/P03-N01～02保持；原H方案B、固定S/H01/H02/PF-32方案A、J09 A-01～03及J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容保持。全部工程NOT_EXECUTED。MIG-2/3需以本稿共同键和候选A关系对齐P/T及联合原子集合，MIG-4/5及Codex另授权。
+MIG-PRE-N01～08全部继承：本稿共同身份/精度/原键及A逐表和实际事务覆盖N01～03；N04 J04方案B（原H转换的已确认替换）、N05 J08～J10正式Strategy公开及共同接缝、N06页面及DTO/SSE资源、N07正式路径/导航、N08原验收及后续审核边界均保为后续相应批责任，不提前修改已验收P02或正式DATABASE。P03原109功能2194验收、84HTTP、12组71方法；Account原21功能559验收14HTTP/4组26方法（固定历史验收，现行统计见INDEX）；原P02 81功能539验收、69详细场景/52NOTE、V-01～20、X-01～31、R01～R10、B/N/SEC、UX/PERF/SEAM/OPT、J01～J10全部已认可合同及J10-6-N01～03/J10-N01～02/P03-N01～02保持；原H方案B、固定S/H01/H02/PF-32方案A、J09 A-01～03及J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容保持。全部工程NOT_EXECUTED。MIG-2/3需以本稿共同键和候选A关系对齐P/T及联合原子集合，MIG-4/5及Codex另授权。
 
 | 新NOTE | 必须保留的实际责任 |
 | --- | --- |
-| MIG-1-N01 | 稳定账户/未证隔离、单绑定/单当前Key、原stage/文件技术身份、原获取/work/单在途与实际PG约束和门内连续发布须实证；原文件/OS/秘密、来源与真实权限仍D待验，不改既定安全选择。 |
+| MIG-1-N01 | 稳定账户/未证隔离、单绑定/单当前Key、原激活代次及实际准入、原获取/work/单在途与实际PG约束和门内连续发布须实证；原内存/OS/秘密、来源与真实权限仍D待验，不改既定安全选择。 |
 | MIG-1-N02 | 原SourceScope/R/C/G、真实流别名、原观察修订/固定目标ACK、核清真实边界与原解释/作用范围/安全保留、混用逐运行原原因代次及实际原回执；MIG-2/3核实际P/T表及跨owner复合身份、完整原子集合和无反向依赖。未证保责任/E05-N04，不建第二权威。 |
 | MIG-1-N03 | 候选表和字段/索引不等物理DDL、接口/来源/资源性能验证或正式迁移；MIG-2～5按独立授权完成真实合入、原验收语义及完整路径自检，独立Codex审核及Human设计验收另获授权。 |
 
@@ -3117,7 +3036,7 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 | MIG-2-N02 | 稳定活动资格空键与未知、真实同库事务/成员/保护发布、原回执及交接固定R、安全保留；MIG-3对齐T实际表键、A/T/P/S完整原子集合及MIG-1-N02，E05-N04与B01原责任开放。 |
 | MIG-2-N03 | 候选字段/索引/ER非物理DDL；有界集合/实际SQL及资源、最小安全保留、原全验收语义/实际链接/正式合入及独立审核、P04模拟责任按相应授权与实际证据。 |
 
-原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L3120)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_SAFETY_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L3120)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 
 ---
@@ -3266,7 +3185,7 @@ REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permi
 | fixed_content_ref | Ref | 必 | 原固定request/cancel完整规范正文 |
 | payload_version | TEXT | 必 | 原规范版本 |
 | payload_hash | TEXT | 必 | 辅助核内容，不代原键 |
-| credential_ref | Ref | 必 | A原非秘密凭据及绑定/使用修订引用 |
+| activation_ref | Ref | 必 | A原非秘密凭据及绑定/使用修订引用 |
 | claim_dependencies | Evidence | 必 | 原真实核准各owner当前依据及实际责任 |
 | impact_registration_ref | Ref | 条件 | 实际必要P影响登记/原责任保护；有证T-only无经济影响不造 |
 | claim_evidence | Evidence | 必 | 原插入可靠效果及真实调用关系 |
@@ -4026,7 +3945,7 @@ HTTP默认/上限100及各实际用途保持，动态keyset单页真实、跨页
 
 | 原身份/关联 | 联合规范及权威 |
 | --- | --- |
-| StableAccountKey | [account_identity](#table-account-identity)唯一有证exchange/environment/UID命名空间及稳定身份，account_id无损指代完整域；binding/credential独立。T真实request/Order/Fill/Claim及P公共/周期核同域。未证身份隔离，公共不造run。 |
+| StableAccountKey | [account_identity](#table-account-identity)唯一有证exchange/environment/UID命名空间及稳定身份，account_id无损指代完整域；binding/activation独立。T真实request/Order/Fill/Claim及P公共/周期核同域。未证身份隔离，公共不造run。 |
 | scope及活动资格 | scope=(purpose,business_run_id)，symbol为不可变核对条件，REAL原稳定账户；[portfolio_real_active_head](#table-portfolio-real-active-head)=(account_id,symbol)，[portfolio_real_cycle](#table-portfolio-real-cycle)独有可靠生命周期，T/S引用；未知/空闲真实保护独立于有无行；模拟P04独立。 |
 | S源/应用/轮/候选 | [strategy_config](#table-strategy-config)源与revision、[strategy_snapshot](#table-strategy-snapshot)实际固定快照、[strategy_candidate](#table-strategy-candidate)准确(scope,candidateId)及round/subject；T AcceptanceKey(scope,sourceKind,真实candidateId或manualOperationId)恰一，同一原源唯一intent/request，不回写S消费状态。 |
 | 原接纳及P占用 | [trading_request](#table-trading-request)保intentId/requestId及原接纳结果；[portfolio_reservation](#table-portfolio-reservation)按准确执行域/request规范键唯一，reservationId只P权威。原request_ref不随交接/取消/Claim重建；[portfolio_logical_buy](#table-portfolio-logical-buy)按(scope,logicalBuyId)与原买入request/AcceptanceKey映射，冻结B不等当前B。 |
@@ -4080,8 +3999,8 @@ HTTP默认/上限100及各实际用途保持，动态keyset单页真实、跨页
 ```mermaid
 erDiagram
     account_identity ||--o{ account_binding : actual_account
-    account_binding o|--o{ account_credential : actual_credentials
-    account_secret_store ||--o{ account_credential : nonsecret_store
+
+
     account_identity ||--o{ portfolio_real_active_head : actual_scope_key
     portfolio_real_active_head o|--o{ portfolio_real_cycle : history
     account_identity o|--o{ trading_request : real_domain
@@ -4108,7 +4027,7 @@ erDiagram
     portfolio_share o|--o{ trading_request_subject : actual_share_ref
 ```
 
-仅REAL关联A/portfolio_real_cycle；模拟各原scope关联真实P04编排owner。一个实际活动键当前至多一owner、历史可多；未知CREATE无正常周期但保原键。STAGED可未绑定，原绑定/凭据历史按MIG-1。正常可靠T-ACCEPT必同一P reservation；可空关系仅不同分支/真实异常或安全保留，不允许正常半接纳。S源删除不破坏真实固定快照；J04方案B不建立历史H转换。旧cap/share/runtime可安全清理时保必要原关系，不因ER强留无用展示或删公共。
+仅REAL关联A/portfolio_real_cycle；模拟各原scope关联真实P04编排owner。一个实际活动键当前至多一owner、历史可多；未知CREATE无正常周期但保原键。候选可未绑定，原绑定/凭据历史按MIG-1。正常可靠T-ACCEPT必同一P reservation；可空关系仅不同分支/真实异常或安全保留，不允许正常半接纳。S源删除不破坏真实固定快照；J04方案B不建立历史H转换。旧cap/share/runtime可安全清理时保必要原关系，不因ER强留无用展示或删公共。
 
 #### 17.2 来源、原事实及经济应用
 
@@ -4189,9 +4108,9 @@ Market关系仅真实原用途证据（合法临时细根/成交价、源/质量
 | S源保存/删除/固定配置 | 原sourceKey/名称唯一、原操作及源修订/固定依据竞争；先可靠固定的快照/BT配置保真实内容，源删/迟到保存不复活原身份。 |
 | S正式轮/Candidate | 实际原expectedSubjects/原轮/固定输入及全部依赖、可信前态，S calc/share/runtime/关键事件及进度；有Candidate才完整关键轮及候选同事务，普通封闭不强制一轮一回执；无T消费副本。 |
 | S应用/改绑/控制 | S实际源/固定快照/准确所选份额、P必要公开经济及实际控制/绑定/执行代次、原回执；原已固定T请求/B/阶段历史不改。J04 KEEP/NEW_STAGE/END/RESTRICTED原规则见[ST-41](modules/strategy/TAKE-PROFIT.md#st-41)，按已确认方案B合入。 |
-| A master/STAGE文件 | 原预留/非秘密store/credential及操作可靠阶段→门外文件互斥认证/发布→STAGED及原回执。文件非DB，未知保原键及旧路径。 |
-| A验证/停用/删除 | STAGED原有限取证及实际身份/权限/范围；停用先可靠撤资格/工作栅栏及真实发布，删除门外文件及独立原知识回执；不删历史身份/责任，不要求停用先T/P全清。 |
-| TR-33/34 绑定/换钥/解绑 | T同RR准备、新RC A→T→P实际完整成员，A关系/指针/栅栏/影响及可靠回执、实际发布，T/P/S仅证据；换Key不重建经济，解绑真实全部必要闭合。 |
+| A激活登记及有限验证 | 非秘密安装/data身份、原ACTIVATE/不可复用activationId可靠登记，门外解密及实际有限读取、原能力/观察/影响与原验证回执；候选仅内存。 |
+| A停用 | 先原子撤实际当前及候选准入，再登记原工作/影响及回执；DB失败/未知不恢复，合法旧交接事实及责任保持。 |
+| TR-33/34激活/解绑 | T同RR准备、新RC A→T→P完整成员，A持久关系/安全修订/影响及原回执，明确COMMIT后共同门内按AC-08安装准确新槽或撤销，独立短RC登记真实效果，最终核实际准入；T/P/S仅证据，同UID不重建经济，解绑须全部必要清结。 |
 | A需求/READ_HANDOFF | A原work/demand/slice/计量、原稳定账户/单在途，原获取身份及可能责任可靠，门→limiter实际预算；网络门外，不是T Claim/H。 |
 | T-PAGE | A真实原观察、R/C/G/续接/固定目标待交、真实影响/获取回执及原进度同提交。失败不造空页；旧Key晚事实不刷新权限。 |
 | T-MERGE/T-RECEIPT | T原接收/实际子范围、order/Fill/fee/版本、待交、T头及P PF-02同事务登记原影响；响应/真实本地结局同入口，不半提交。 |
@@ -4245,7 +4164,7 @@ REAL共同全序：REAL_WRITE_INTERLOCK→原operation排他→scope/control（�
 
 > 以下原NOTE及轻量化、数据约束继续有效；其中已完成的批次编制、候选和授权停点为历史。工程责任仍开放，实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
-Trading 19候选表364逐表字段；Account 21表313字段；Portfolio 25表441字段（MIG-2原437字段及MIG-3联合补充4字段，MIG-4已收敛于两表唯一字段与条件键）。三owner累计65表1118字段定义，不增物理表数承诺。109功能2194原验收及84HTTP含5SSE/12组71方法保持；原P02 Market三表/Strategy九表仅引用，未计P03统计。全部工程NOT_EXECUTED。
+原P03固定验收与MIG数据统计由[WORKFLOW固定基线](06-WORKFLOW.md#history-index)保留。现行Account逐表及联合合同以本文件实际定义、[模块目录](01-INDEX.md#planned-modules)及R11适用范围为准，不把历史统计当当前实现要求。全部工程NOT_EXECUTED。
 
 | 已认可前置NOTE | 实际落点 |
 | --- | --- |
@@ -4266,7 +4185,7 @@ Trading 19候选表364逐表字段；Account 21表313字段；Portfolio 25表441
 
 C类轻量化：Intent/OriginalRequest同表双原身份；保真实必要接收/版本/待交关系，非通用事件平台；不设第二发送状态/Permit/Claim租约、每单监控/恢复任务、独立接管或第二经济/绑定、专属灾后恢复/防回退账本、永久完成遗留史、每秒任务/总检查点、持久SSE/预览。等价组织及16.3原无Fill承载澄清仅候选，不改正式DATABASE或业务正文；实质业务/安全/留存取舍须A/B另确认。
 
-原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、MIG-2-PRE-N01～08/MIG-2-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L4269)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+原109功能2194验收84HTTP含5SSE/12组71方法、P01/P02 HUMAN_PASS及539验收/69场景/52NOTE、R01～R10、MIG-PRE-N01～08、MIG-1-N01～03、MIG-2-PRE-N01～08/MIG-2-N01～03、J01～J10原全部前置和NOTE、J10-6-N01～03/J10-N01～02/P03-N01～02、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J04方案B/固定S/H01/H02/PF-32方案A、J09 A-01～03/J09-4 A-01、J10-5 B01方案A、targetCapacity实际表示/历史兼容、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_SAFETY_UNVERIFIED、E05-N04及全部原技术待验保持。全部工程NOT_EXECUTED；P03设计阶段已HUMAN_PASS。原编制及授权记录见[固定历史](https://github.com/ddqqbb/qsp/blob/c514e3177955b9b0c743d89d83672e7038ea97ee/docs/03-DATABASE.md#L4269)，当前实际状态见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 <p>&nbsp;</p>
 
@@ -4521,4 +4440,4 @@ P04已完成正式数据主定义合入，P04设计阶段已获Human正式验收
 
 Flyway 是 schema 迁移权威；jOOQ 从迁移后的实际结构生成。V1 的表、迁移编号或历史运行不是 V4 新库的自动基线，升级及数据迁移另行授权。已有正式事实不因改 schema 删除。
 
-文件正文、manifest、可靠发布、密文及数据库引用需要明确原身份、未知回执和故障证据；不能把跨文件/数据库写冒充单一 ACID 事务。Account 和 Backtest 分别细化自身协议。共同留存及一致备份见 [SYSTEM §8](02-SYSTEM.md)。
+数据集正文、manifest、可靠发布及数据库引用需要明确原身份、未知回执和故障证据；不能把跨文件/数据库写冒充单一 ACID 事务。Backtest细化自身文件协议；Account内存凭据与DB效果的独立边界见本库及AC-08。共同留存及一致备份见 [SYSTEM §8](02-SYSTEM.md)。

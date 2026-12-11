@@ -1,6 +1,6 @@
 # Portfolio｜公共资产、资金来源及运行资本
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
 
 ## 功能目录
 
@@ -18,7 +18,7 @@ PF-05～08为候选只读HTTP，PF-09为本人资金预览/确认，PF-10为内�
 
 ## 共同输入及查询约束
 
-Portfolio唯一拥有实际经济归属、资金来源及授权，Account唯一拥有外部观察/覆盖；Trading唯一拥有订单/Fill/fee。公共范围固定REAL的exchange/environment/stableAccountIdentity，不以bindingRevision、credentialRevision或symbol代替；同UID换Key不重建公共基线。模拟没有公共真实资产，不调用Account或真实凭据。
+Portfolio唯一拥有实际经济归属、资金来源及授权，Account唯一拥有外部观察/覆盖；Trading唯一拥有订单/Fill/fee。公共范围固定REAL的exchange/environment/stableAccountIdentity，不以bindingRevision、activationId或symbol代替；同UID换Key不重建公共基线。模拟没有公共真实资产，不调用Account或真实凭据。
 
 公开查询经原本人会话及安全校验，仅公共首页/适用本人操作读取准确当前绑定或明确历史身份的合法范围；不得接受任意账户切换或模拟伪造真实查询。accountRef使用后端稳定opaque身份，响应标实际账户/环境；无绑定、身份未证、实际数据不可读分别表达，不返回假零。普通GET不获取Binance私有来源、不改账、授权、恢复、初始化、刷新价格时效或生成交易许可。共享同资源权威GET、SSE提示/5s展示/手动重读共预算，隐藏详情按需读取（PERF-01）；具体SSE目录见 [PF-51](QUERY.md#pf-51)。
 
@@ -504,11 +504,11 @@ AC-07的无Fill流修正目标owner为Portfolio；内部职责resolveExternalFlo
 
 ### 1. 原方法及用途精化
 
-沿[原readAccountReconciliationBasis/verifyAccountReconciliationBasis](#n3-public-basis)、[AC-09](../account/SECURITY.md#binding-change-api)及[TR-33/34](../trading/ACCOUNT-BINDING.md#binding-common)。原PublicReconciliationDemand/Recheck实际用途区分INITIAL_BIND/SAME_ACCOUNT_SWITCH/DETACH三固定语义，复用原签名和原类型的实际动作/原操作字段，新增仅条件化用途/真实非秘密上下文，不改变原N3比较、归属、无Fill流或其他调用资格。仅Trading真实本人绑定编排可使用本分支；原非秘密预览上下文/原本人operation（确认）与实际原账户、用途、预期绑定修订及真实T/A证据固定，不伪造AC-05 work/AC-06 attempt/虚拟run、虚假订单或资金操作。
+沿[原readAccountReconciliationBasis/verifyAccountReconciliationBasis](#n3-public-basis)、[AC-09](../account/SECURITY.md#binding-change-api)及[TR-33/34](../trading/ACCOUNT-BINDING.md#binding-common)。原PublicReconciliationDemand/Recheck实际用途区分ACTIVATE/DETACH两固定用途（ACTIVATE由A实际关系区分首次、重新激活或更新），复用原签名和原类型的实际动作/原操作字段，新增仅条件化用途/真实非秘密上下文，不改变原N3比较、归属、无Fill流或其他调用资格。仅Trading真实本人绑定编排可使用本分支；原非秘密预览上下文/原本人operation（确认）与实际原账户、用途、预期绑定修订及真实T/A证据固定，不伪造AC-05 work/AC-06 attempt/虚拟run、虚假订单或资金操作。
 
 | 原分量 | 本批实际需要 |
 | --- | --- |
-| PublicReconciliationDemand | 准确已证REAL StableAccountKey/environment及PUBLIC_ACCOUNT，原动作与合法预览/原operation，原A真实身份/关系和适用证据引用、T实际相关责任/影响及实际必要范围；真实成员及完整性要求、同库实际短read-only RR。首次无CURRENT/活动run/已建公共基线可合法；身份未证不以假UID查P。 |
+| PublicReconciliationDemand | 准确已证REAL StableAccountKey/environment及PUBLIC_ACCOUNT，原动作与合法预览/原operation，原A真实身份/关系和适用证据引用、T实际相关责任/影响及实际必要范围；真实成员及完整性要求、同库实际短read-only RR。首次无当前激活/活动run/已建公共基线可合法；身份未证不以假UID查P。 |
 | PublicReconciliationBasis | 原真实P活动资格/周期成员（含待START/ENDING/原创建或结束未知）、必要公共及全部相关运行资本/原资产数量及来源/同一原reservation/遗留固定保留及真实负担、实际已应用/消费/未解、原历史/退出相关证据及P自己的实际头/成员/真实范围。原P经济权威、T订单/Claim及A外部证据独立；P无T/S反向调用。初始确证未建基线/无成员与旧历史未知/存储不可读分开。 |
 | PublicReconciliationRecheck | 固定实际Binding用途、原准备截面、原operation/真实本人确认上下文、实际原A/T前序保护和当前依赖、必要P资源/成员及原影响/头、新RC实际事务及共同门连续保护。P在原资本/必要末端资源位置核自己的权威集合及实际证据，不获取已越过的早序资源。 |
 | PublicReconciliationCheck | 原CURRENT/STALE_INPUT/UNKNOWN/REJECTED及实际原因/未证范围、真实P核准分量和实际保护证据；CURRENT仅P实际准备/依赖真实当前性，不等解绑清结、全账户RECONCILED或许可，不把本方法变成写经济/释放/绑定提交。 |
@@ -516,7 +516,7 @@ AC-07的无Fill流修正目标owner为Portfolio；内部职责resolveExternalFlo
 ### 2. 真实成员、锁核及经济保护
 
 1. 在T原短read-only RR中读取P自有PF-39真实活动资格/成员、原公共归属/资金、真实原影响及全部本用途所需实际范围；无独立RR/事务外缓存拼页、不把PF-46/05或J10-2遗留展示页当全集、不要求为绑定新增虚拟资本/公共基线。按实际需要批量取得原稳定键/原责任及可靠等价完整性证据；真实资源不足则范围UNKNOWN。T的非DB可能责任及实际A来源当前性来自其原权威有证引用，P不能代证。
-2. 正向INITIAL_BIND/SAME_ACCOUNT_SWITCH只读/锁核实际本地成员与必要原经济/来源/占用/应用及保护可解释性；原外部事实或经济尚未全部核清可真实保留限制（允许原有证同账户新Key恢复读取），不要求全部当前经济值为正或所有远端责任为零。必要本地集合/保护不证则不准正向变更；有证未建基线不自动初始化。DETACH必须能证明实际原受管资产/资金/尾量、公共BNB实际退出范围、原必要占用/遗留固定保留、消费/未反映负担/来源及原成员/影响的可靠清结和真实同一适用边界，原已证独立无关非受管资产可保留；不新增dust阈值、不以内部分配改名替代原合法退出，不强制回算冻结旧成绩。T/A实际原事实及外部覆盖须另核，P不能从零余额或自己无行证明全清。
+2. 正向ACTIVATE只读/锁核实际本地成员与必要原经济/来源/占用/应用及保护可解释性；原外部事实或经济尚未全部核清可真实保留限制（允许原有证同账户新Key恢复读取），不要求全部当前经济值为正或所有远端责任为零。必要本地集合/保护不证则不准正向变更；有证未建基线不自动初始化。DETACH必须能证明实际原受管资产/资金/尾量、公共BNB实际退出范围、原必要占用/遗留固定保留、消费/未反映负担/来源及原成员/影响的可靠清结和真实同一适用边界，原已证独立无关非受管资产可保留；不新增dust阈值、不以内部分配改名替代原合法退出，不强制回算冻结旧成绩。T/A实际原事实及外部覆盖须另核，P不能从零余额或自己无行证明全清。
 3. 实际最终事务由T按SYSTEM共同门→原操作→必要scope/control→A→T→P资本→实际末端；原绑定操作不改变P/S生命周期/控制，不复用PF-39专用CREATE/START/END动作冒充锁准入。共同门连续保护原PF-39实际成员变化及本动作所有相关写者，必要早序资源在早序合法取得；P verify在原P实际资本及末端位置，锁核准确准备所用全部相关实际成员/原资格及头、实际原资产/来源/保护与原应用/消费、原当前性及可靠完整性（包括无行、新成员及原实际未存影响覆盖）。仅核已有行revision不足，实际相关成员变化必须同门/有证真实保护；若需要早序额外保护且不能通过已有合法接缝证实，则退出重准备/UNKNOWN，不后序补锁、不扫无限全集、不假装已核清。实际共同门及所有相关写者、事务传播和隔离级别、范围完整性必须工程证明。
 4. P返回实际已核中立事实/引用及限制供T在原A已获前序保护内调用commitBindingChange；P无绑定/资金写、无新经济应用或释放，不建立第二reservation或授权，不因换Key/绑定/解绑/后继重置公共BNB/基线、原稳定身份、原经济根、已应用分量、来源资格或旧不可复用证据。实际晚到有证原事实仍按原AC-01/TR-03/PF-03真实归属及影响，旧历史不变；不把当前A新关系或新Key当经济根身份。原未知或保护发布缺证保实际范围，不能从P内部CURRENT宣称A外层成功。停用/删除不经本正向锁核作为前置，避免缺证阻断安全撤销资格。数据复用原公开两方法及原实际P对象，无新增表/服务/接口，联合验证及全部旧责任保留。
 

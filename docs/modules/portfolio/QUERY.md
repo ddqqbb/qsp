@@ -1,6 +1,6 @@
 # Portfolio｜权威查询、周期历史及原本人操作结果
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。
 
 ## 功能目录
 
@@ -263,7 +263,7 @@ TR-18原GET /api/trading/real-cycles/operations/{operationId}及其原生命周�
 
 - J10-1-N01：真实稳定账户/用途/对象归属和原活动键覆盖、终态/曾生成/删除证据、实际原历史可用性、同库读取与清理竞争、原真实缺失/原回执安全承载待Java/PG/真实场景验证；E05-N04保持。不得因查询新设额外强制永久历史。
 - J10-1-N02：实际有界分页SQL/索引/同页RR或等价、精确序列化、同页关联/分量聚合、查询资源及前端陈旧响应、实际P/A/M引用和T/S页面组合、5秒共预算、SSE缺口及打印隔离待验；J10-2/6、P04/P05及实施承接。 原J10-2/6及P04/P05设计承接已完成，真实浏览器、PG和资源证据仍待验。
-- J10-1-N03：原本人操作域/回执原子性与未知、真实旧执行者封闭及原保留、原结果观察预算和会话恢复、模拟实际入口及固定用途隔离待验；J10后批/P04/P05及独立审核/正式迁移不提前开始。保R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、全部J01～J09及J10-PRE、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、SECRET_STORAGE_UNVERIFIED、targetCapacity实际表示/历史兼容及所有原开放责任。无新增R11，不提前关闭D类。
+- J10-1-N03：原本人操作域/回执原子性与未知、真实旧执行者封闭及原保留、原结果观察预算和会话恢复、模拟实际入口及固定用途隔离待验；J10后批/P04/P05及独立审核/正式迁移不提前开始。保R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景/539验收、全部J01～J09及J10-PRE、UX/PERF/SEAM/OPT、B/N/V/X/SEC、E05/F05、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED、targetCapacity实际表示/历史兼容及所有原开放责任。无新增R11，不提前关闭D类。
 
 以上为实际候选功能合同；所有新验收NOT_EXECUTED。独立审核、正式迁移、工程测试及真实账户操作不在本批授权。
 

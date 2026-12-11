@@ -1,6 +1,6 @@
 # Trading｜原执行事实与身份
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 不据此启用真实出口。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R11变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 不据此启用真实出口。
 
 ## 功能目录
 
@@ -26,7 +26,7 @@ Trading唯一拥有原请求、订单、Fill及费用事实。Account保存外�
 | 输入 | 类型/必要性 | 含义 |
 | --- | --- | --- |
 | executionDomain | REAL / SIMULATED，必填 | 与实际入口及purpose一致；不由调用者任意改写 |
-| sourceContext | 固定类型，必填 | REAL：交易所/environment/稳定账户、来源类型、端点或流epoch、实际获取/观察身份及binding/credential修订；模拟：scope、固定模型与原观察身份 |
+| sourceContext | 固定类型，必填 | REAL：交易所/environment/稳定账户、来源类型、端点或流epoch、实际获取/观察身份及binding/activation修订；模拟：scope、固定模型与原观察身份 |
 | rawEvidence | 有界不可变正文或可读引用，必填 | 原值、实际单位、覆盖/完整性、来源适配版本；hash仅完整性辅助 |
 | originalAssociation | 原关联或缺证描述，必填 | 已证原请求、订单、运行或公共归属；未知不强填当前scope |
 | observedAt/receivedAt | 时间证据 | 实际观察/接收时间；缺值如实表达，不作成交时间 |
@@ -40,7 +40,7 @@ Trading唯一拥有原请求、订单、Fill及费用事实。Account保存外�
 
 | 对象 | 业务键/关系 | 保护 |
 | --- | --- | --- |
-| RealAccountKey | exchange + environment + stableAccountIdentity | 稳定UID及账户类别/主子关系证据；bindingRevision/credentialRevision非经济身份 |
+| RealAccountKey | exchange + environment + stableAccountIdentity | 稳定UID及账户类别/主子关系证据；bindingRevision/activationId非经济身份 |
 | RunScope | purpose + businessRunId | 固定symbol及base/quote；REAL另固定RealAccountKey |
 | Intent | scope + candidateId 或 scope + manualOperationId，各自唯一 | 来源互斥；一intent一原request；接纳前候选非订单 |
 | OriginalRequest | 原requestId及准确scope | 固定原payload、量价、类型、原依据、原占用；REAL clientOrderId在同账户环境终身不复用 |
@@ -50,7 +50,7 @@ Trading唯一拥有原请求、订单、Fill及费用事实。Account保存外�
 | SimObservationKey | scope + simOrderId + targetInterval | 原观察、可知性、处理顺序、结果；同目标不可重撮合 |
 | SimFillRoot | scope + simOrderId + 原合法成交观察身份 | 全成/零成模型；无成交不生成Fill；不伪造exchange tradeId |
 
-REAL与SIMULATED使用可区分的根类型，不比较裸ID。真实订单/成交身份不含runId、绑定或凭据修订；原运行归属作为独立不可随意改写的关联。已证外部订单可无QSP request；未证原QSP请求的查无结果不可当外部订单证明。未知发送尚无远端orderId时保原clientOrderId、原请求、可能责任和已知证据，不造交易所订单号。
+REAL与SIMULATED使用可区分的根类型，不比较裸ID。真实订单/成交身份不含runId、绑定或激活代次；原运行归属作为独立不可随意改写的关联。已证外部订单可无QSP request；未证原QSP请求的查无结果不可当外部订单证明。未知发送尚无远端orderId时保原clientOrderId、原请求、可能责任和已知证据，不造交易所订单号。
 
 真实交易所ID的准确唯一范围及同根映射仍须B-02真实来源验证；上述采用原批准V3的tradeId根并核orderId，不在未证来源冲突时启用新的替代键。
 
