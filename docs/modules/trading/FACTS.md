@@ -60,7 +60,7 @@ REAL与SIMULATED使用可区分的根类型，不比较裸ID；真实自身订�
 | --- | --- |
 | OrderFact | RealOrderKey/SimOrderKey或准确待核原关联；方向、原委托量价/类型、外部状态、已证累计量/余量、原clientId及别名、外部时间、覆盖和来源；未知字段不填0 |
 | FillFact | 根、原order关联、方向、实际名义成交数量、实际成交价、实际quote、businessAt、业务顺序及来源；quote采用实际可靠来源，不拿近似乘积覆盖原值 |
-| Association | 原scope/公共或待核归属、logicalBuy/share分配依据、原request/快照适用性；未证不伪造 |
+| Association | 原scope来源/当前运行、独立遗留、公共或待核归属；实际原request/有证legacyId、独立P资产/保护映射（由P核），仅活动适用logicalBuy/share分配及原快照；未证不伪造 |
 | FactEvidence | 实际原值、来源身份/修订、适配版本、时间单位、已证范围及冲突/后继依据 |
 
 1. 核入口执行域、稳定账户/模拟scope、symbol及原来源上下文。不同UID/environment隔离；旧同UID Key晚响应可提供历史事实，不能刷新当前凭据资格。模拟拒真实凭据、账户、订单及Claim/Permit。
@@ -166,10 +166,10 @@ Trading负责后续经济工作主动调用Portfolio公开入口；Portfolio不�
 
 ### 2. T-MERGE 处理
 
-1. 门外准备TR-01/02归一结果，确定原观察/请求/事实、已有修订、实际影响及所需资源。原输入身份固定；直接响应/流使用原请求或来源原观察上下文及有证内容身份，不用接收时间或随机ID创造经济根。尚不能定位Fill时以准确原请求/观察责任身份登记可能影响，后续有证关联原根，不能当作虚构Fill。
-2. REAL短门按SYSTEM全序取得原操作、实际scope/control、适用Account来源/影响、Trading原请求/事实、Portfolio公共及运行资本、末端原根等必要资源；仅模拟自身scope等价顺序。核固定输入及实际当前头，集合变更退出重取；网络/分页/大计算门外。Account来源即使历史修订已过期也不能丢真实迟到事实，当前性只决定实际新资格及证据适用性。
+1. 门外准备TR-01/02归一结果，确定原观察/请求/事实、已有修订、实际影响及所需资源。REAL原身份若已交接，按[TR-23](LEGACY.md#legacy-late-evidence)和[DATABASE](../../03-DATABASE.md#legacy-data)定位实际独立责任/原根、原行存续归属及必要后继资源；原scope仅来源，不要求旧周期实体存续。原输入身份固定；直接响应/流使用原请求或来源原观察上下文及有证内容身份，不用接收时间或随机ID创造经济根。尚不能定位Fill时以准确原请求/观察责任身份登记可能影响，后续有证关联原根，不能当作虚构Fill。
+2. REAL短门按SYSTEM全序取得原操作、实际scope/control、适用Account来源/影响、Trading原请求/事实、实际独立遗留稳定键及成员、Portfolio公共/运行及必要遗留资产责任、末端原根等必要资源；仅模拟自身scope等价顺序。核固定输入及实际当前头，集合变更退出重取；网络/分页/大计算门外。Account来源即使历史修订已过期也不能丢真实迟到事实，当前性只决定实际新资格及证据适用性。
 3. 同一原操作排他下以新RC视图查原接收结果；同键同内容复用原结果，异内容保冲突证据及影响。按TR-01/02识别真实根、补全、后继、冲突及旧祖先；不因订单终态、超预占或旧周期结束拒收真实已发生事实。纯重复无新经济效果，新的真实完整性/归属/责任变化仍是必要影响。
-4. 在同一PostgreSQL事务保存T原观察接收范围、自身原订单/Fill/fee及必要真实事实修订、实际经济待交、自身头和原回执；P registerPendingImpact同事务登记准确原根/修订或真实未决责任及影响。仅已证普通外部相关占用等事实证据按实际相关影响更新，不产生虚构经济待交或QSP成本；疑似自身归属未证的实际影响保留。登记失败或实际完整性不证不得半提交；不先T后异步P补保护。普通无关外部活动不生成交易事实账。无实际新效果重复仅必要接收证据。
+4. 在同一PostgreSQL事务保存T原观察接收范围、自身原订单/Fill/fee及必要真实事实修订、实际经济待交、真实独立责任及必要原行存续归属/成员、自身头和原回执；P registerPendingImpact同事务登记准确原根/修订或真实未决责任及影响。仅已证普通外部相关占用等事实证据按实际相关影响更新，不产生虚构经济待交或QSP成本；疑似自身归属未证的实际影响保留。登记失败或实际完整性不证不得半提交；不先T后异步P补保护。普通无关外部活动不生成交易事实账。无实际新效果重复仅必要接收证据。
 5. T-MERGE可靠后释放事务及业务锁，Account来源按AC-01准确接收范围ACK；直接/模拟来源无Account ACK。Portfolio经济应用由后续有界工作消费原EconomicDelivery，当前不宣称T-ECON已完成。旧运输ACK不释放资金、容量或订单；真实原事实始终可读。
 
 ### 3. 未知及直接来源的失败保护
@@ -205,7 +205,7 @@ T-MERGE提交未知保原输入、原待交、可能责任及受影响范围；�
 
 ### 1. 内部调用
 
-Trading内部 deliverEconomicFacts / recoverEconomicDelivery；通过PortfolioEconomicDeliveryApi的[PF-03](../portfolio/ECONOMICS.md#pf-03) applyEconomicFacts/readEconomicReceipt主动交付及查回，不新增Trading公开接口组或HTTP。输入为TR-03可靠EconomicDelivery原键、准确事实修订、PF-02影响回执、实际事实/证据及原scope/account关联；输出为原交付准确可靠接收/应用/未解结果及运输ACK状态。Trading不计算经济目标或清Portfolio业务pending。
+Trading内部 deliverEconomicFacts / recoverEconomicDelivery；通过PortfolioEconomicDeliveryApi的[PF-03](../portfolio/ECONOMICS.md#pf-03) applyEconomicFacts/readEconomicReceipt主动交付及查回，不新增Trading公开接口组或HTTP。输入为TR-03可靠EconomicDelivery原键、准确事实修订、PF-02影响回执、实际事实/证据及原scope来源/account、实际独立遗留责任映射；P独立核当前归属，不以T旧scope或legacy引用代P权威；输出为原交付准确可靠接收/应用/未解结果及运输ACK状态。Trading不计算经济目标或清Portfolio业务pending。
 
 ### 2. 可靠交付及ACK
 
@@ -214,16 +214,16 @@ Trading内部 deliverEconomicFacts / recoverEconomicDelivery；通过PortfolioEc
 3. 若对应交付的全部必要事实已可靠接收/记录且未解责任由Portfolio可靠持有，可结束该准确运输待交；实际已应用分量及未解范围仍分别保存/展示。若部分接收、无法证明影响承接、STALE_INPUT或RESULT_UNKNOWN则保对应待交。不能用APPLIED笼统清其他根或更新修订。
 4. 经济ACK（Trading自身短事务）核原交付键、准确事实依赖及Portfolio可靠回执，保存已接收/应用范围、原回执引用及运输结果并仅终结该对应待交；同键同回执幂等，异内容待核。按共同资源顺序，不持Portfolio私锁反取Trading；ACK在T-ECON事务释放后独立完成。不修改Portfolio经济、原订单、实际预占或容量，不替Account核清。
 5. ACK丢失/提交未知沿原ACK身份及共同排他查可靠结果，必要时重复原确认，不再执行经济增量。应用未知先查原T-ECON结果；查无须原操作排他、等待旧事务、封闭迟到路径后才能判未生效，再由原键合法续办；不新建Fill/经济根，不重发交易请求。已证实际应用但ACK晚，按准确原回执识别已完成分量，未解影响及新修订仍保护。
-6. 原事实、必要交付与回执在实际恢复/防重/遗留责任仍依赖时不得删除；安全清理按PF-01/E05及J09。普通GET/SSE不恢复、不重提，不显示运输ACK为交易成功或净收益已核清。
+6. 原事实、必要交付与回执在实际恢复/防重/遗留责任仍依赖时不得删除；END时真实必要原行迁属独立遗留或共享实际责任，不依赖旧周期专属详情；安全清理按PF-01/E05及J09。普通GET/SSE不恢复、不重提，不显示运输ACK为交易成功或净收益已核清。
 
 <a id="share-handoff"></a>
 ### TR-04 附属｜真实管理证据、经济后初绑及可靠接续（P06-F01）
 
 不改变T-MERGE、T-ECON、准确经济ACK原提交集合及真实源/经济根。复用现有EconomicDelivery、PF-03原回执与S权威状态/关键事件，T唯一组织原成交交付及合法后续初绑，不新增协调器、任务表、T公开组或HTTP。
 
-**管理分配前置。** 原BUY事实、实际迟到/更正或后继补证确需PF-14管理判断时，T门外通过P readShareAllocationWork(MANAGEMENT_BASIS)固定全部真实可能归并成员/原创建、经济前序、原时刻及相关头；经S readShareManagement(PREPARE)取得真实初始/历史绑定、实际epoch首建及相关管理边界的完整证据。T以自身trading_request_subject、原request/真实T-ACCEPT回执及实际生效先后取得准确份额的历史卖出接纳证明/覆盖；后来撤销或零成交不抹去，只有完整有证原范围才允许证明此前从未接纳，Candidate不算。不可用当前活动单列表、最大revision、收消息时点或空行证明从未管理。原业务时序不明且各可行结果不等价则保UNKNOWN；确证原分配的后继更正不重新选择份额。
+**管理分配前置。** 仅尚实际适用原运行管理分配的BUY事实、迟到/更正或后继补证确需PF-14管理判断时，T门外通过P readShareAllocationWork(MANAGEMENT_BASIS)固定全部真实可能归并成员/原创建、经济前序、原时刻及相关头；经S readShareManagement(PREPARE)取得真实初始/历史绑定、实际epoch首建及相关管理边界的完整证据。T以自身trading_request_subject、原request/真实T-ACCEPT回执及实际生效先后取得准确份额的历史卖出接纳证明/覆盖；后来撤销或零成交不抹去，只有完整有证原范围才允许证明此前从未接纳，Candidate不算。不可用当前活动单列表、最大revision、收消息时点或空行证明从未管理。原业务时序不明且各可行结果不等价则保UNKNOWN；确证原分配的后继更正不重新选择份额。
 
-T-ECON最终仍由原真实调用路径按SYSTEM全序组织：REAL共同门→原交付/应用排他→P原稳定scope（SHARE_HANDOFF）→S readShareManagement(CHECK_LOCKED)同scope/control保护→适用A/T事实及原接纳范围→P资本→实际末端稳定全序。BT沿原实际槽/子run及S gate，SH沿P早序guard及S control，不取REAL门/Account。所有相关S管理变化与T适用卖出接纳、终结/清理必须遵同一实际早序保护；T最终核真实T成员/头，P readShareAllocationWork(CHECK_LOCKED)核自身完整候选、分配/前序及头，P在同一T-ECON核实实际管理输入与真实保护，执行原PF-03/14/25差额，不以T自报布尔替代。准备集合或依赖变化退出重备；无证负判断不猜，独立已证资产照存及实际未解影响保留，不能用无证管理状态拒收真实事实。T-ACCEPT实际卖出同原request/subject/接纳回执保其历史边界，零成交核清亦不删仍被迟到/更正依赖的证据。
+T-ECON最终仍由原真实调用路径按SYSTEM全序组织：原管理适用的REAL共同门→原交付/应用排他→P原稳定scope（SHARE_HANDOFF）→S readShareManagement(CHECK_LOCKED)同scope/control保护→适用A/T事实及原接纳范围→P资本→实际末端稳定全序。BT沿原实际槽/子run及S gate，SH沿P早序guard及S control，不取REAL门/Account。所有相关S管理变化与T适用卖出接纳、终结/清理必须遵同一实际早序保护；T最终核真实T成员/头，P readShareAllocationWork(CHECK_LOCKED)核自身完整候选、分配/前序及头，P在同一T-ECON核实实际管理输入与真实保护，执行原PF-03/14/25差额，不以T自报布尔替代。准备集合或依赖变化退出重备；无证负判断不猜，独立已证资产照存及实际未解影响保留，不能用无证管理状态拒收真实事实。T-ACCEPT实际卖出同原request/subject/接纳回执保其历史边界，零成交核清亦不删仍被迟到/更正依赖的证据。可靠END后走独立遗留/实际公共路径：按原稳定键及必要实际受影响活动早序核交接与真实封闭，不要求旧P周期行或S管理史存续；原T事实、A来源、独立P资产/原占用/应用及末端资源仍按原共同全序取得。管理旧prepared在交接后失效并重准备；不调用旧scope SHARE_HANDOFF/旧S CHECK_LOCKED以取得真实事实应用资格，不创建旧share或初绑。交接或原归属不证时保实际影响及原事实、只应用独立已证分量。
 
 **持久接续及恢复。** 仅对可能有管理分配/首次创建的真实原交付，在原T-MERGE同事务令EconomicDelivery的share_handoff进入待核（独立于transport_knowledge）；后续P独立补证确有PF-14待核由原PF-03持久影响通过PENDING_PAGE发现，原T根/交付关联须可恢复，即使ACK已完成也按原键合法接续，不为此造新事实版本。正常扫描以准确scope及实际稳定有界游标遍历经济待交、share_handoff未闭合和PENDING_PAGE，公平保旧项；模拟只由合法BT槽/SH实际编排驱动，禁止自主推进已封闭位置。不存在应管理创建的可靠完整证据才可关闭相应接续。
 
@@ -231,7 +231,7 @@ T-ECON最终仍由原真实调用路径按SYSTEM全序组织：REAL共同门→�
 2. 读取准确可靠P回执中的本次全部实际首次创建引用及管理未解范围。用现有share_handoff保存每个实际原创建键、原P回执/分配引用和未完/已知效果或未知，归并/重复或已证原分配更正不另造初绑。不得凭P应用APPLIED/ALREADY_APPLIED或仅某个share存在将所有成员标完成。经济运输ACK依TR-04原第3～5步独立完成；ACK提交先于S、晚于S或丢失均不改变S接续发现及未解经济保护，不把初绑完成设为经济ACK新前提。实际PENDING_PAGE后继可恢复原交付管理接续；仅真正无待证管理/创建且该实际范围均已准确完成/可靠封闭才清对应share_handoff待办，不清别的原根或后继。保实际必要原键/回执及防重，普通无管理事实无新增写。
 3. 每个真实新share按(scope,shareId,creationAllocationRef)原键门外读CREATION_POINT及S原固定配置/适用basis，按上述全序在独立后续短事务取得原交付/初绑排他及适用P/S早序、T原交付范围、P当前归属/经济及末端资源；适用A前序必须在T之前取得。P CHECK_LOCKED提供同一真实事务证据；S经initializeShareBinding按[ST-13](../strategy/APPLICATION.md#initial-share-binding)写自己原绑定/适用阶段/原关键事件/初绑身份。T原行及实际接续成员早已按序保护，可同外层保存对应可靠S回执引用/完成效果，外层COMMIT可靠才生效；若S原结果已成仅回收原效果，不重建/覆盖后来合法改绑。原P经济不在该后续事务重做。初绑所需依据缺证保真实待接续及相关限制，不能因为ACK已成或S状态不存在而新造配置、H、轮/触发或许可。
 4. 原T-ECON未知、初绑事务请求未到/COMMIT响应丢失、T接续记录未知、旧worker迟到、集合/归属变化分别按原应用键或初绑键及真实资源排他等待旧事务、另发新RC查完整效果，原查无与旧路径实际封闭独立；原登记/封闭自身未知不推进。已成经济与已成初绑分别复用；只续已证未完原合法部分，不用后继修订或重启新键重立原经济/绑定，不借旧scope/代次恢复旧交易。普通GET/SSE/readExecutionProgress只报告，不执行恢复。
-5. 真实结束竞争遵各原owner生命周期：原END/FINAL_SEAL实际封闭新管理写及所有接续旧路径，真实未成/未知及实际影响保原结果/证据；REAL E05不额外要求所有外部未清先结束，已可靠结束后只按公共事实/原责任处理，不创建旧S/P份额。BT/SH合法正常前序/执行进度或栅栏/必要终结必须核实际接续结果，不得将ACK当全闭包；原允许缺估值等情形不新增阻断，只有真实终结证明不再适用管理、无待执行旧路径且原正常条件成立，才按真实原终结记录不再适用而非伪造初绑成功。SH异常仍须原四条件及真实完整未解；SH受损未解不得据永久封闭直接删除。BT失败只核实际归属、原事务和全部旧执行/写入路径的可靠封闭，保存真实原已成效果与必要未知，按BT-20终结；不修复虚拟账本，满足真实依赖与整体范围条件后可依BT-26/27删除。原已成历史、未解依赖、实际防重及旧路径证据按TR-26/PF-45或P04-A01保留，无必要且合法可删后可精简，不新增永久历史账本。
+5. 真实结束竞争遵各原owner生命周期：原END/FINAL_SEAL实际封闭新管理写及所有接续旧路径，真实未成/未知及实际影响保原结果/证据；REAL E05不额外要求所有外部未清先结束，已可靠结束后只按独立遗留/公共实际事实及原责任处理，不创建旧S/P份额。BT/SH合法正常前序/执行进度或栅栏/必要终结必须核实际接续结果，不得将ACK当全闭包；原允许缺估值等情形不新增阻断，只有真实终结证明不再适用管理、无待执行旧路径且原正常条件成立，才按真实原终结记录不再适用而非伪造初绑成功。SH异常仍须原四条件及真实完整未解；SH受损未解不得据永久封闭直接删除。BT失败只核实际归属、原事务和全部旧执行/写入路径的可靠封闭，保存真实原已成效果与必要未知，按BT-20终结；不修复虚拟账本，满足真实依赖与整体范围条件后可依BT-26/27删除。原已成历史、未解依赖、实际防重及旧路径证据按TR-26/PF-45或P04-A01保留，无必要且合法可删后可精简，不新增永久历史账本。
 
 ### 3. 数据与验收
 

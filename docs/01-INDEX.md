@@ -107,7 +107,7 @@
 
 <a id="joint-legacy"></a>
 
-- **E05遗留订单与安全清理**：[TR-23](modules/trading/LEGACY.md#tr-23)～[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-31](modules/trading/QUERY.md#tr-31)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)～[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[AC-22](modules/account/RECOVERY.md#ac-22)。
+- **E05独立遗留订单、资产交接与安全清理**：[TR-23](modules/trading/LEGACY.md#tr-23)～[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-31](modules/trading/QUERY.md#tr-31)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)～[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[AC-22](modules/account/RECOVERY.md#ac-22)。
 
 <a id="joint-reconciliation"></a>
 
@@ -143,7 +143,7 @@
 
 原P04固定验收基线：45功能275本owner验收、37HTTP、55跨owner增补、32Java方法（4新增窄组，原M/T组定向增补），无新增SSE；R12现行BT+SH为42功能261本owner验收、35HTTP、31项原P04范围Java方法。M5、P17、S16、T17项增补见各owner README#p04-integration及[联合验收](04-DEVELOPMENT.md#p04-verification)；[整体删除](02-SYSTEM.md#simulation-history-deletion)、[实际数据关系](03-DATABASE.md#p04-relationships)、[原子集合](03-DATABASE.md#p04-atomic-sets)。
 
-R13-2专项设计合计222功能、2841项功能级验收，138 HTTP/SSE（7 SSE），23组135Java方法，72张详细设计表（非最终物理表数）。原193项退役验收见[逐项处置](04-DEVELOPMENT.md#r13-2-acceptance-disposition)，不重计联合验证行。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
+R13-2固定验收基线为222功能、2841项功能级验收、138 HTTP/SSE（7 SSE）、23组135Java方法、72张详细设计表。R13-3保持原功能/接口及验收身份，重构遗留实际存续归属并增加[独立遗留资产表](03-DATABASE.md#table-portfolio-legacy-asset)，现73张详细设计表（均非最终物理表数）；R13-3实际联合自检及正式交付见[WORKFLOW](06-WORKFLOW.md#checkpoint)。原193项退役验收见[逐项处置](04-DEVELOPMENT.md#r13-2-acceptance-disposition)，不重计联合验证行。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
 
 P06-F01定点接缝：[S真实管理历史](modules/strategy/CONTROL.md#share-management-evidence)、[P真实管理分配及创建回执](modules/portfolio/ECONOMICS.md#share-allocation-work)、[T→P→S可靠初绑](modules/trading/FACTS.md#share-handoff)、[S自动初绑](modules/strategy/APPLICATION.md#initial-share-binding)、[定点联合验收](04-DEVELOPMENT.md#p06-fix-verification)。三原组增3方法，原功能、HTTP/SSE、验收及详细表数保持；独立定点复核及覆盖收口已完成，F01设计层RESOLVED，P06 HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)。
 

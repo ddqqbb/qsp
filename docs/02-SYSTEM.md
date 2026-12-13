@@ -128,7 +128,7 @@ flowchart TD
     SIM --> P
 ```
 
-业务流不构成反向代码依赖。Trading 将真实自身订单/Fill/fee观察归并为自身事实，再转换为 Portfolio 自有应用命令；原应用回执与公开证据保持原身份。Account 仅负责真实账户及按需读取和必要自身来源可靠交付；普通外部资产不建立流水、经济根、归属候选或人工确认，不向Portfolio直交普通资产变化。Trading 组织真实动作实际依赖取证，不承担通用资金划转。公共Account页面经各owner公开查询/合法命令组合，不使Account后端反向调用T/P；Portfolio页面直接调用Strategy公开控制能力，不反向导入Strategy。结束交接仍沿允许依赖及同库公开入口，P拥有自身经济权威、T拥有自身事实与遗留责任、A提供实际资源及必要来源证据，见[TR-18～27](modules/trading/LIFECYCLE.md#tr-18)、[PF-39～45](modules/portfolio/LIFECYCLE.md#pf-39)及[StrategyRealLifecycleApi](modules/strategy/CONTROL.md#real-runtime-participation)。S仅依赖P/M，普通恢复独立；真实T编排绑定/解绑及灾后，禁止反向私表或第二owner。
+业务流不构成反向代码依赖。Trading 将真实自身订单/Fill/fee观察归并为自身事实，再转换为 Portfolio 自有应用命令；原应用回执与公开证据保持原身份。Account 仅负责真实账户及按需读取和必要自身来源可靠交付；普通外部资产不建立流水、经济根、归属候选或人工确认，不向Portfolio直交普通资产变化。Trading 组织真实动作实际依赖取证，不承担通用资金划转。公共Account页面经各owner公开查询/合法命令组合，不使Account后端反向调用T/P；Portfolio页面直接调用Strategy公开控制能力，不反向导入Strategy。结束交接仍沿允许依赖及同库公开入口，P拥有自身经济及独立遗留资产权威、T拥有自身事实与独立遗留订单责任、A提供实际资源及必要来源证据，见[TR-18～27](modules/trading/LIFECYCLE.md#tr-18)、[PF-39～45](modules/portfolio/LIFECYCLE.md#pf-39)及[StrategyRealLifecycleApi](modules/strategy/CONTROL.md#real-runtime-participation)。S仅依赖P/M，普通恢复独立；真实T编排绑定/解绑及灾后，禁止反向私表或第二owner。
 
 <p>&nbsp;</p>
 
@@ -156,9 +156,9 @@ flowchart TD
 
 初始化与首次启动是独立确认操作。创建准确周期时原子取得该交易对活动资格、一次分配有证公共可用实际 USDT 本金、建立独立初始状态和固定依据，初始受管基础资产为零；不将旧持仓、原授权、旧 NAV/H、计数、控制或公共 BNB 重新认领。可信初始权益满足原正值条件才建立固定正初始权益 E0；初始化后 REAL/Shadow 本金固定，禁止人工增减本金或减少留存盈利。首次启动另核准确身份、当前控制、资金、行情、来源及执行保护。待启动属于活动周期；重复操作或未知查原键。
 
-本人结束准确 REAL 周期时先可靠封闭新自动/人工交易、旧发送/计算/恢复及迟到写路径；有限核对当前可证资产、订单、成交、费用及估值，预览真实影响及未知并确认。不要求先清仓、撤单或完整远端核清；已越发送 H 的原责任不得抹掉。可靠结束须一致固定截止点、冻结交还前摘要、将全部剩余资产和未清责任交公共范围、释放该周期活动资格并保存回执；结束失败或未知不释放资格。公共 BNB 不参与交接；可靠结束后可独立初始化新周期，旧历史/待办不单独阻碍新周期，但共享影响无法区分时限制实际依赖动作。
+本人结束准确 REAL 周期时先可靠封闭新自动/人工交易、旧发送/计算/恢复及迟到写路径；有限核对当前可证资产、订单、成交、费用及估值，预览真实影响及未知并确认。不要求先清仓、撤单或完整远端核清；已越发送 H 的原责任不得抹掉。可靠结束须一致固定截止点、冻结交还前摘要、将可靠可释放现金交普通公共、实际剩余受管基础资产（含无挂单）和未清订单/未知迁独立遗留责任，必要原事实/应用/保护保持原键独立存续、释放该周期活动资格并保存回执；结束失败或未知不释放资格。公共 BNB 不参与交接；可靠结束后可独立初始化新周期，旧历史/独立遗留不单独阻碍新周期；实际遗留资产及订单保护仍排除普通公共资格，但共享影响无法区分时限制实际依赖动作。
 
-旧订单由本人在 Binance 处理，QSP 只按需核对并确认完成，不新增遗留发撤改、批量执行或专属轮询；常规公共核对与最终执行资格仍核所有可能影响受管资产的外单、未知请求及来源，不限活动 symbol。结束后的已证非受管事实只处理当前公共影响，不重算冻结成绩；实际影响活动运行则按原正确性合同处理。未知归属不能按当前 symbol 或查不到本地订单猜成外单。历史清理与结束分开，清理失败不撤销已结束状态。完整资金、结束摘要及 E05 详细规则按 [R01](01-INDEX.md#joint-real)、[R10](01-INDEX.md#joint-real)，现见[Portfolio REAL周期](modules/portfolio/LIFECYCLE.md#pf-39)、[Trading REAL生命周期](modules/trading/LIFECYCLE.md#tr-18)及[遗留责任](modules/trading/LEGACY.md#tr-23)。
+R13-3仅完成独立遗留存储与交接；原本人在Binance处理、QSP按需核对原订单仍按适用合同，实际遗留本人卖出/撤单/取消/归还由R13-4落实，本批不增加发撤改/批量执行或专属轮询；实际执行前的必要证据及资格仍核所有可能影响受管资产的相关外单、未知请求及来源，不限活动 symbol。结束后有证原事实按独立遗留或实际公共归属处理当前真实影响，无旧周期专属历史存活依赖，不重算冻结成绩；实际影响活动运行则按原正确性合同处理。未知归属不能按当前 symbol 或查不到本地订单猜成外单。历史清理与结束分开，清理失败不撤销已结束状态。完整资金、结束摘要及 E05 详细规则按 [R01](01-INDEX.md#joint-real)、[R10](01-INDEX.md#joint-real)，现见[Portfolio REAL周期](modules/portfolio/LIFECYCLE.md#pf-39)、[Trading REAL生命周期](modules/trading/LIFECYCLE.md#tr-18)及[遗留责任](modules/trading/LEGACY.md#tr-23)。
 
 ### 两类模拟的共同生命周期边界
 
@@ -210,7 +210,7 @@ REAL 与 Shadow 按准确运行各自持有运行/暂停主控制、独立买入
 
 Portfolio 统一拥有公共实际资产归属及各运行经济；不创建各币种钱包、第二账本或公共第二份订单预占。实际余额、所属现金、本金分类、留存盈利、待分类、未分配、可授权量与占用必须区分。R13-1：每个 REAL/Shadow 周期仅在唯一初始化时建立本金及固定可信正初始权益 E0，之后不提供人工增加本金、减少本金或减少留存盈利；Backtest 原固定本金不变。活动运行只能使用本轮可信可周转本金，真实本金回收、留存盈利不直接复投、费用及完整经济按原规则。已可靠解除全部必要责任的普通公共实际 USDT 不按历史用途或来源分组；新周期初始化同一共享资本核真实余额、受管归属（含待START、ENDING及遗留）、占用/负担并集及有证重合，按 PF-05/PF-40实际证据一次分配，不借用其他运行资产、不以非USDT估值授权。普通外部资产无经济流水及归属确认；真实自身事实/未知保原责任，普通未分配变化不自动改变运行 NAV，不按比例分摊。具体见[Portfolio资金](modules/portfolio/CAPITAL.md#pf-05)及[初始化](modules/portfolio/LIFECYCLE.md#pf-40)；真实自身事实及实际资产证据按R13-2主定义；后续遗留结构另按获准R13后续批次。
 
-T-ACCEPT 和实际真实发送前按各自边界复核运行资金/容量/经济与公共实际余额、来源、占用及费用支付能力。真实执行仍核准确交易对/filters、相关反向单、STP、遗留/外单的实际占用及来源；专属账户或不同 symbol 不单独证明互不影响。一笔原责任一份预占；真实 locked 与同一原责任占用按可证并集，不能双扣或漏扣独立负担。已知超预占实际事实照存，未知按可能范围保护。遗留订单的原占用随责任交接公共范围，不产生第二冻结。公共 BNB 取Account最新可靠实际截面，不建公共经济基线，区分 free/locked 和未清负担；原币实际费用仅应用一次，不因创建/结束/清理周期重复认领，不建逐单 BNB 硬预占或自动补币。BNB 不足本身不阻断有证普通收费路径；全部可信可达收费情景、可靠上界、混合费及支付能力仍须核。完整经济历史费等值不虚扣 USDT；运行实际资产 NAV 排除公共 BNB，固定正E0，v=E/E0，H_nav沿真实观察，非正权益及未知保护，完整利润、现金盈利与 NAV 不混用。详细经济见 [R10](01-INDEX.md#joint-fees) 及 [独立 NAV](01-INDEX.md#joint-nav)及[Portfolio风险与NAV](modules/portfolio/RISK.md#pf-17)。无全局用户控制不取消共享客观保护。
+T-ACCEPT 和实际真实发送前按各自边界复核运行资金/容量/经济与公共实际余额、来源、占用及费用支付能力。真实执行仍核准确交易对/filters、相关反向单、STP、遗留/外单的实际占用及来源；专属账户或不同 symbol 不单独证明互不影响。一笔原责任一份预占；真实 locked 与同一原责任占用按可证并集，不能双扣或漏扣独立负担。已知超预占实际事实照存，未知按可能范围保护。原订单占用随独立遗留或真实公共责任交接，不产生第二冻结；无挂单独立遗留资产也须按实际归属、占用及负担并集保护。公共 BNB 取Account最新可靠实际截面，不建公共经济基线，区分 free/locked 和未清负担；原币实际费用仅应用一次，不因创建/结束/清理周期重复认领，不建逐单 BNB 硬预占或自动补币。BNB 不足本身不阻断有证普通收费路径；全部可信可达收费情景、可靠上界、混合费及支付能力仍须核。完整经济历史费等值不虚扣 USDT；运行实际资产 NAV 排除公共 BNB，固定正E0，v=E/E0，H_nav沿真实观察，非正权益及未知保护，完整利润、现金盈利与 NAV 不混用。详细经济见 [R10](01-INDEX.md#joint-fees) 及 [独立 NAV](01-INDEX.md#joint-nav)及[Portfolio风险与NAV](modules/portfolio/RISK.md#pf-17)。无全局用户控制不取消共享客观保护。
 
 ### 资源全序
 
@@ -219,14 +219,14 @@ REAL 相关短操作按下列顺序获得必要资源：
 ```text
 REAL_WRITE_INTERLOCK
   → 原操作排他
-  → scope / control（实际P稳定活动资格键及必要S同键控制，P先S，跨键稳定顺序）
+  → scope / control（实际P稳定资格/原责任所需早序键及必要S同键控制，P先S，跨键稳定顺序；可靠结束后的独立遗留不要求旧活行）
   → Account 来源 / 影响资源
-  → Trading 原请求 / 事实资源
-  → Portfolio 公共及运行资本资源
+  → Trading 原请求 / 事实及实际独立订单责任资源
+  → Portfolio 公共、运行资本及实际独立遗留资产/保护资源
   → 实际 logicalBuy / share / application / flow 及 S 源/应用等末端资源（原实际全序）
 ```
 
-公共与运行资本同层按稳定身份全序取得该动作必要集合；同一账户共享资源不按币种拆成独立保护门。停用、保护、确认、恢复、经济处理及发送路径都遵循此顺序，不逆序补锁、不持后序锁再取前序锁。所需集合变化先退出，再重新固定输入。 实际相关写者及成员变化受真实资源保护；锁空不证空，缺成员/原范围/前态退出重准备。P早序与资本分开，S早序不得提前锁源/快照，P资本不得提前锁末端flow；各公开Locked仅本次真实同库新RC有效。
+公共、运行资本及独立遗留资产/保护成员同层按稳定身份全序取得该动作必要集合；同一账户共享资源不按币种拆成独立保护门。停用、保护、确认、恢复、经济处理及发送路径都遵循此顺序，不逆序补锁、不持后序锁再取前序锁。所需集合变化先退出，再重新固定输入。 实际相关写者及成员变化受真实资源保护；锁空不证空，缺成员/原范围/前态退出重准备。P早序与资本分开，S早序不得提前锁源/快照，P资本不得提前锁末端flow；各公开Locked仅本次真实同库新RC有效。
 
 REAL_WRITE_INTERLOCK 是全程序统一公平短互斥门，不是业务许可。网络、文件 I/O、分页和大计算在门外；数据库写锁不跨外部请求。Market 在门内只发布本模块不可变价格/质量证据头，不调用下游；动作最终核版本与时间有效性，即使无新消息也不能越过到期。真实发送与 limiter 短锁按门→limiter 单向排序。
 
@@ -244,13 +244,13 @@ Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投
 
 新投影/ACK 只证明准确消费的原修订；旧 ACK 不清新 pending，完成一个根不等于其他根已清。准确回执已证某修订全部应用时，不因运输 ACK 尚在途无条件冻结。唯有可证变化只是本笔预占时，才能用 ownReservationIncluded 派生新适用依据，不忽略其他事实变化。新源/价格保护先可靠生效则后到 T-ACCEPT/H 见新头；H 在先保原责任。外部响应尚未核验保存不能冒称已发布事实。
 
-跨周期交接、遗留核对及清理同样按准确原根及已应用分量处理。Account 可靠新观察、Trading 归并、Portfolio 公共/运行经济影响的依赖修订均须及时失效，不能通过转为公共归属或删除明细重立经济根或丢来源授权。普通外部实际资产变化仅更新实际证据或使相关证据失效，不建差异账、不虚造遗留订单。有关事务骨架见 [DATABASE](03-DATABASE.md#transactions)，具体来源覆盖见 [Account/SOURCE required-coverage](modules/account/SOURCE.md#required-coverage)、[Account/SOURCE coverage-algorithm](modules/account/SOURCE.md#coverage-algorithm)、[Account/SOURCE ac-05](modules/account/SOURCE.md#ac-05)；最小安全保留见 [Account/RECOVERY real-source-cleanup](modules/account/RECOVERY.md#real-source-cleanup)、[Portfolio/LIFECYCLE real-cleanup-p-retention](modules/portfolio/LIFECYCLE.md#real-cleanup-p-retention)、[Trading/LIFECYCLE real-cleanup-plan](modules/trading/LIFECYCLE.md#real-cleanup-plan)，实际验证仍待工程证据。
+跨周期交接、遗留核对及清理同样按准确原根及已应用分量处理。Account 可靠新观察、Trading 归并、Portfolio 公共/运行经济影响的依赖修订均须及时失效，不能通过转为独立遗留/公共归属或删除明细重立经济根或丢来源授权。普通外部实际资产变化仅更新实际证据或使相关证据失效，不建差异账、不虚造遗留订单。有关事务骨架见 [DATABASE](03-DATABASE.md#transactions)，具体来源覆盖见 [Account/SOURCE required-coverage](modules/account/SOURCE.md#required-coverage)、[Account/SOURCE coverage-algorithm](modules/account/SOURCE.md#coverage-algorithm)、[Account/SOURCE ac-05](modules/account/SOURCE.md#ac-05)；最小安全保留见 [Account/RECOVERY real-source-cleanup](modules/account/RECOVERY.md#real-source-cleanup)、[Portfolio/LIFECYCLE real-cleanup-p-retention](modules/portfolio/LIFECYCLE.md#real-cleanup-p-retention)、[Trading/LIFECYCLE real-cleanup-plan](modules/trading/LIFECYCLE.md#real-cleanup-plan)，实际验证仍待工程证据。
 
 ### 实际份额管理历史及经济后初绑（P06-F01）
 
 保持原T-MERGE→T-ECON及经济ACK真实合同。T按原业务时刻取得S实际管理历史与T真实卖出接纳历史、P实际完整候选及归属前序；在同一T-ECON实际全序中核保护、成员、各头及覆盖，P决定实际归并/新建。不能由当前绑定、空epoch、终态或查无推历史否定；管理未证保实际资产及原待证影响，不猜归并/新建。原经济可靠创建新share先成立，S依据真实原买入/固定配置和创建身份独立短事务自动初绑；T现有持久经济交付承接初绑恢复，原准确经济ACK与该接续完成独立。P独立补证仍需新管理判断时保原影响及交付引用，由T原持久扫描接续，不反向依赖。只有可靠创建、真实初始绑定/必要阶段成立及实际原动作前提均已核，才允许依赖该状态的新Candidate/执行；真实已成事实继续，不由GET补建、不强制全局冻结。
 
-REAL按原写门→原交付/应用或初绑稳定排他→原P稳定周期SHARE_HANDOFF早序→S scope/control→实际适用A/T及P资本→实际末端资源全序；BT按原slot/position/phase及S gate，SH按P早序guard/S control及原epoch/栅栏，均实际核合法原责任，不使用REAL账户或写门。S管理史及T实际卖出接纳所有相关写、生命周期/终结及安全清理按同一实际早序保护，最终保护贯穿对应可靠提交。集合变化退出重备；不持后序反取、无新锁序、独立许可不变。T-ECON先提交，初绑独立后续短事务；两者各自原键/未知/新RC及旧路径封闭，T接续知识非S权威。可靠终结后无新管理写，仍保原真实责任及依赖证据，不改变原E05、Shadow异常四条件及安全删除；BT失败终结不补经济/初绑，仍须真实永久封闭及共享依赖核证。详见[TR-04](modules/trading/FACTS.md#share-handoff)、[ST-19](modules/strategy/CONTROL.md#share-management-evidence)、[ST-13](modules/strategy/APPLICATION.md#initial-share-binding)、[PF-03](modules/portfolio/ECONOMICS.md#share-allocation-work)。
+仍适用原管理判断的REAL按原写门→原交付/应用或初绑稳定排他→原P稳定周期SHARE_HANDOFF早序→S scope/control→实际适用A/T及P资本→实际末端资源全序；BT按原slot/position/phase及S gate，SH按P早序guard/S control及原epoch/栅栏，均实际核合法原责任，不使用REAL账户或写门。S管理史及T实际卖出接纳所有相关写、生命周期/终结及安全清理按同一实际早序保护，最终保护贯穿对应可靠提交。集合变化退出重备；不持后序反取、无新锁序、独立许可不变。T-ECON先提交，初绑独立后续短事务；两者各自原键/未知/新RC及旧路径封闭，T接续知识非S权威。可靠终结后无新管理写，仍保原真实责任及依赖证据。已可靠END的REAL原根后继只核独立交接/封闭、原根、真实资源及影响：早序取必要稳定键/实际受影响活动保护，不要求旧周期/旧S管理实体或其活跃资格；A、T、P及实际末端仍依原全序。交接前准备的管理分支在交接后必须重准备，不创建旧份额/初绑，真实未知按可能范围保护。不改变原E05、Shadow异常四条件及安全删除；BT失败终结不补经济/初绑，仍须真实永久封闭及共享依赖核证。详见[TR-04](modules/trading/FACTS.md#share-handoff)、[ST-19](modules/strategy/CONTROL.md#share-management-evidence)、[ST-13](modules/strategy/APPLICATION.md#initial-share-binding)、[PF-03](modules/portfolio/ECONOMICS.md#share-allocation-work)。
 
 <a id="operation-recovery"></a>
 
@@ -475,7 +475,7 @@ SSE 事件线协议使用 event:<type>、id:<opaque cursor>、data:JSON，数据
 | 普通正式判断 | 完整执行合法正式轮，不保存逐轮完整普通判断或最新完整普通判断副本；可靠保存必要连续状态、原轮防重复、可信进度/未完阶段与实时栅栏。无动作/UNKNOWN 成功轮仍封闭原责任。 |
 | 关键行为及正式事实 | 产生 Candidate 的完整判断及实际依据；其他关键行为必要证据、当前状态、H/止损计划/有效触发、快照/绑定、实际订单/Fill/费项、经济及更正、控制、恢复及未知责任。共享固定实际内容可去重，不能只存 hash/缓存指针。 |
 | Market 与数据集 | 按交易对实际需求的普通 15m 可信完成根长期保存；普通形成根/1s/报价/展示指标不建长期普通表。合法数据集正文删除不删必要正式事实及墓碑，显示不能保证完整复现。 |
-| 已结束 REAL | 冻结结束快照与公共未清责任独立。本人按需清理仅限可靠结束、全部必要交接、旧路径封闭、现有公共/活动依赖及重复事实处理有证安全的明细。未清遗留订单无需先全部处理，但不能丢当前必要责任、来源授权、隔离、防重或共享证据；缺证保原记录或暂缓删除。摘要可独立删除，不级联删待办/公共依据，不随以后成交/价格/更正改成绩。 |
+| 已结束 REAL | 冻结结束快照与独立遗留资产/订单及实际公共未清责任独立。本人按需清理仅限可靠结束、全部必要交接、旧路径封闭、现有公共/活动依赖及重复事实处理有证安全的明细。未清独立遗留资产/订单无需先全部处理，必要责任在交接时真实迁属，不能丢当前必要责任、来源授权、隔离、防重或共享证据；缺证保原记录或暂缓删除。摘要可独立删除，不级联删独立遗留/公共依据；完整删除执行及最终安全保留另R13-6，不随以后成交/价格/更正改成绩。 |
 | Backtest / Shadow 历史 | 可靠终态与整体删除分离，依现行[共同删除主定义](#simulation-history-deletion)一次准确影响确认实际清除完整任务及所有子运行或完整周期的无必要专属历史，保最小原身份/终态/不可复活/原操作及删除回执/真实必要共享证据。两用途未结束、实际写路径或真实依赖未知不删；BT失败虚拟结果不完整不独立阻删，Shadow原受损未解保护保持。独立数据集、源策略、其他运行及REAL/公共不动；无单项/批量/强制/TTL/归档。 |
 
 P01 原独立普通结束摘要仅在结果已核清、问题解除且无引用时可按原默认可配置 30×24h 有界清理；该例外不适用于 REAL 冻结周期摘要、遗留责任、关键正式事实、模拟历史或必要防重/恢复证据。不建设独立清理平台或永久逐笔归档。

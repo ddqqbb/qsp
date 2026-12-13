@@ -58,7 +58,7 @@
 | 公共资产、未分配、BNB | PF-05～07真实观察/实际归属/未分配/未知/原负担及可授权资格；公共BNB原量、可信现估值、简单低余额提示及各活动周期实际消耗/历史费值。提示只读不作交易许可。实际已知储备量为0明确“无BNB储备”；正量按纯显示工程初值0.01 BNB作低余额提示（0＜量＜0.01，等于阈值不标低，精确十进制）；真实未知/冲突不填0、不显示正常。该C类候选展示阈值不进入资金资格、支付能力、费用或后端风控，不新增持久配置/业务状态；实际显示以PF-07原lowBalanceHint的非许可含义，真实支付仍原owner。超真实响应预算显示部分/未核，不称全量；旧周期从原冻结摘要取费用，不新增跨周期报表、趋势或预计剩余时长。 |
 | 实际资产、明确刷新及原结果 | PF-05/07显示最近可靠实际资产、受管归属、已证缺口、实际占用及未证范围；AC-17本人明确刷新实际资产、AC-18准确原刷新结果。普通GET/SSE/5秒显示不触发私有网读；不显示普通外部变化流水、人工变化确认、差异归属候选或全面核对进度。真实自身事实沿AC-01→TR-03→PF-02/03，ACK与经济应用独立，相关未证依赖受限。 |
 | 活动周期及待恢复 | PF-46公共活动列表可多symbol，分列实际生命周期与独立控制；仅可见准确活动运行按[ST-18 CONTROL_SUMMARY](../strategy/CONTROL.md#st-18-control-summary)有界读取真实恢复门及控制摘要；未读/读取失败/未知不猜false，待START/ENDING不误作恢复。进入对应固定窗口依ST-21/22原预览与本人确认；不为每行开独立轮询/连接，不新增全局启动/批量恢复。 |
-| 历史及遗留 | PF-46原HISTORY/冻结摘要、TR-31原当前遗留、TR-24/25显式核对及独立处理，明细清理/独立摘要删除沿TR-26/27。已ENDED不等无公共责任；旧成绩不随晚事实或当前价格改写。 |
+| 历史及遗留 | PF-46原HISTORY/冻结摘要、TR-31原当前遗留、TR-24/25显式核对及独立处理，明细清理/独立摘要删除沿TR-26/27。已ENDED不等无独立遗留资产/订单或公共责任；旧成绩不随晚事实或当前价格改写。 |
 | 客观保护/灾后 | TR-36准确安装/数据身份、原因/证据、独立解除及原结果；无可信账户也可核合法安装范围。真实必要证据缺失继续客观禁写，真实发撤0；解除不自动清其他限制/风险或恢复运行。 |
 
 <a id="workspace-entry"></a>
@@ -122,7 +122,7 @@ R13-2 Account现行目录：16功能、408个主定义验收、7个HTTP/SSE（1 
 | J05/J06 正式轮到真实唯一出口 | [PF-33～37](../portfolio/DECISION-INPUT.md#pf-33)、[PF-38](../portfolio/CAPITAL.md#pf-38)、[TR-05～12](../trading/EXECUTION.md#tr-05)、[ST-47～51](../strategy/EVALUATION.md#st-47)。同轮完整对象、轮初本金、原固定Candidate、原接纳原子预占、唯一Claim/不可重建Permit/H及后继、已证确定未用才释放。原共同锁序/旧执行者/未知守卫不减；J06-5-N02设计接缝AC-05已落实，真实工程仍开放。 |
 | J07 R05及唯一模拟 | [TR-13](../trading/EXECUTION.md#tr-13)、[TR-14～17](../trading/SIMULATION.md#tr-14)。原止盈责任可靠解除后才发不重叠固定S；模拟原目标秒/原限价、全成或零成、费用/执行进度/旧路径和独立虚拟经济，REAL出口/秘密0。BT实际编排与统一终结、Shadow终止/恢复及各自历史删除见[Backtest](../backtest/README.md#functions)、[Shadow](../shadow/README.md#functions)，全部工程待验。 |
 | J08 原安全及现行实际证据 | [AC-02/03](SECURITY.md#ac-02)、[AC-04/05](SOURCE.md#ac-04)、[AC-08/09](SECURITY.md#ac-08)、[AC-22](RECOVERY.md#ac-22)、[AC-11](RECOVERY.md#ac-11)、[普通恢复](../strategy/CONTROL.md#ordinary-recovery-boundary)。原稳定身份、秘密、必要R/C/G、共享预算、同库RR/新RC及完整实际依赖、未知和实际缺口保护；ACCOUNT_UNVERIFIED / CONTRACT_OPEN及CREDENTIAL_MEMORY_UNVERIFIED、真实能力/文件/OS/事务待验不关闭。 |
-| J09 CREATE/START→END→E05→清理 | [PF-39～45](../portfolio/LIFECYCLE.md#pf-39)、[TR-18～22/26/27](../trading/LIFECYCLE.md#tr-18)、[TR-23～25](../trading/LEGACY.md#tr-23)、[S参与](../strategy/CONTROL.md#real-runtime-participation)。唯一活动键、独立START、单向结束/真实截止、不可变交还前摘要、原公共来源/同一占用、必要遗留建立、原根已应用及后继、真实终态与安全保留后独立清理。E05-N04不关闭、不保证清空旧历史。 |
+| J09 CREATE/START→END→E05→清理 | [PF-39～45](../portfolio/LIFECYCLE.md#pf-39)、[TR-18～22/26/27](../trading/LIFECYCLE.md#tr-18)、[TR-23～25](../trading/LEGACY.md#tr-23)、[S参与](../strategy/CONTROL.md#real-runtime-participation)。唯一活动键、独立START、单向结束/真实截止、不可变交还前摘要、可靠释放现金/独立遗留资产及订单、同一原占用和必要真实原行/应用迁属、原根已应用及后继不依赖旧专属详情、真实终态与安全保留后独立清理。E05-N04不关闭、不保证清空旧历史。 |
 | J10 权威读/本人操作/灾后/展示 | [P功能](../portfolio/README.md#functions)、[T功能](../trading/README.md#functions)、[A功能](#functions)。准确稳定身份、实际可知范围及原结果；独立owner事实/外部边界与当前性不互证。真实灾后守卫先禁、实际证据闭包及发布独立；REST权威、SSE提示、原控制摘要、5s及全局资源。界面不隐式业务写/取证/恢复。 |
 | 原共同安全及工程 | [SYSTEM](../../02-SYSTEM.md#security)、[开发验收](../../04-DEVELOPMENT.md)、[联合导航](../../01-INDEX.md#joint-contract-navigation)。真实Java/PG/FK/RR/RC/全序/发布未知、来源/权限/精度/OS/秘密/文件/恢复、会话/SSE/实时资源/备份均未执行；P01/P02原设计验收保持。 |
 

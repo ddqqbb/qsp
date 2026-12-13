@@ -124,6 +124,6 @@ P06-FIX原PortfolioEconomicDeliveryApi必要读取/锁核方法保持；R13-2现
 <a id="p04-integration"></a>
 ## P04联合增补
 
-原P04整合基线为51功能、770项原验收、27HTTP含2SSE、六组28方法；R13-1固定历史基线49功能、770项主定义验收、24HTTP含2SSE；R13-2候选47功能、737项主定义验收、21HTTP含2SSE、7组40方法；P04新增两个窄生命周期组14方法（共八组42方法），新增PF-BT 5、PF-SH 5、PF-QUERY-BT 1、PF-QUERY-SH 2、PF-DELETE 4，共17项跨owner增补验收。除R13-1/R13-2已明确退出PF号及实际资源接口替换外的原身份、经济权威、五个DecisionInput及REAL 15方法不改变，不新增HTTP/SSE。
+原P04整合基线为51功能、770项原验收、27HTTP含2SSE、六组28方法；R13-1固定历史基线49功能、770项主定义验收、24HTTP含2SSE；R13-2候选47功能、737项主定义验收、21HTTP含2SSE、7组40方法；P04新增两个窄生命周期组14方法（共八组42方法），新增PF-BT 5、PF-SH 5、PF-QUERY-BT 1、PF-QUERY-SH 2、PF-DELETE 4，共17项跨owner增补验收。除R13-1/R13-2已明确退出PF号及实际资源接口替换外的原身份、经济权威、五个DecisionInput及REAL 15方法不改变，不新增HTTP/SSE。R13-3由PF-43承接独立遗留资产实际归属（含无挂单）、同一原reservation/应用根迁属及公共可用量隔离；独立存储主定义见[独立遗留资产表](../../03-DATABASE.md#table-portfolio-legacy-asset)，不复制旧成本或余额。
 
 [历史资格及虚拟经济](LIFECYCLE.md#portfolio-backtest-lifecycle) · [实时早序及虚拟经济](LIFECYCLE.md#portfolio-shadow-lifecycle) · [原删除参与](LIFECYCLE.md#portfolio-simulation-delete) · [模拟真实查询](QUERY.md#simulation-history-query)。全部NOT_EXECUTED；原D类及P04联合验证保持。

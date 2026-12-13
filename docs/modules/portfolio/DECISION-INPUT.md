@@ -84,7 +84,7 @@ PF-33、PF-34及后续原纯计算复用同一个经济事实对象；不复制P
 
 Trading在既有T-ACCEPT同事务向Portfolio原预占/经济作用提供真实原请求固定身份/必要授权及资源事实（实际写调用见 [Trading/EXECUTION acceptance-transaction](../trading/EXECUTION.md#acceptance-transaction)、[Portfolio/CAPITAL pf-38-transaction](CAPITAL.md#pf-38-transaction)）；其后相关原请求/订单/费用/取消/可能责任变更须按TR-03/PF-02同事务可靠登记影响，T-ECON按实际原根/责任消费准确证据，并以现有原预占/经济投影、可靠回执及必要引用提供上述所需事实。不得先有Trading新责任而Portfolio显示可靠无责任；未处理或未定位范围保UNKNOWN，不能由Portfolio私下查询Trading或等待SSE。无Fill但影响责任的原变化同样适用原交接；有证不影响经济的普通重复无需虚构应用。原单完整正文仍由Trading保存，Portfolio只保必要经济责任/授权关联及可核证据；不复制订单轨迹。原数据字段、写入、撤核及来源设计已由 [03-DATABASE portfolio-data](../../03-DATABASE.md#portfolio-data)、[Trading/EXECUTION acceptance-transaction](../trading/EXECUTION.md#acceptance-transaction)、[Trading/EXECUTION tr-13](../trading/EXECUTION.md#tr-13)、[Account/SOURCE ac-04](../account/SOURCE.md#ac-04)、[Account/SOURCE ac-05](../account/SOURCE.md#ac-05) 定义；真实能力及工程仍待验，缺证不能承诺可交易。
 
-REAL Account已存待交的来源/缺口及影响通过现有readImpact按准确资源读取；Portfolio自有PF-02影响头承接Trading事实，已证精确消费及未解分量区分。T-PAGE后、T-MERGE后及T-ECON前各窗口即时限制实际依赖；已可靠应用且运输ACK晚可凭准确回执核已清分量，旧ACK不清新pending或其他根。直接响应/流归并失败/未知的原可能责任与客观保护沿TR-03，不从未可靠落库的无记录推断已清；不能可靠保护时停依赖新增动作。准确作用范围包含相关公共共享资产/跨运行/遗留责任，不按symbol天然隔离；独立有证无关事实不被全局冻结。
+REAL Account已存待交的来源/缺口及影响通过现有readImpact按准确资源读取；Portfolio自有PF-02影响头承接Trading事实，已证精确消费及未解分量区分。T-PAGE后、T-MERGE后及T-ECON前各窗口即时限制实际依赖；已可靠应用且运输ACK晚可凭准确回执核已清分量，旧ACK不清新pending或其他根。直接响应/流归并失败/未知的原可能责任与客观保护沿TR-03，不从未可靠落库的无记录推断已清；不能可靠保护时停依赖新增动作。准确作用范围包含相关公共共享资产/跨运行/独立遗留资产及订单责任（含无挂单，不依赖旧活动scope），不按symbol天然隔离；独立有证无关事实不被全局冻结。
 
 PF-14实际管理历史/成员/原时刻证据由Trading按[TR-04](../trading/FACTS.md#share-handoff)及[ST-19](../strategy/CONTROL.md#share-management-evidence)组织，同原T-ECON最终保护；P只消费准确证据，曾建立epoch（含未激活/已结束）或已开始卖出仍有效，缺当前行不证明历史否定。新share由P可靠成立后独立[ST-13初绑](../strategy/APPLICATION.md#initial-share-binding)，所需P创建及当前经济依据由[PF-03 readShareAllocationWork](ECONOMICS.md#share-allocation-work)提供，非PortfolioDecisionInput第六方法。PF-33/34保真实份额及必要经济/归属和影响知识，S/T独立核准确初绑及实际当前绑定/阶段；S未证或旧初绑结果不代现行依据，不能以P CURRENT/经济ACK授依赖新动作，不因此隐去实际对象。PF-37最终实际依赖仍全量锁核，变化退出重备。原经济、真实迟到事实及已证独立路径不因初绑未完被拒收；不反向读S/T、不猜H。
 
@@ -496,7 +496,7 @@ CURRENT的含义是准备好的**实际事实及其已表达限制仍适用**，
 | 原接管/安全撤核/本人准确单撤 | 分别核实际原授权及原责任、相关经济/来源/影响、取消对象及必要时效；R05条件性替换不是真实预占，PF-32确证失效不等同取消许可，本人单撤不套T/F或新买B；Trading核各自授权、客观禁写及原取消身份，E05原限制。 |
 | 已发生事实、历史查询 | 原事实/实际经济/原未知责任独立可靠处理；不以旧资格失效拒收迟到Fill或重写真实历史。普通查询不调用最终核查写路径、不开门、不触发恢复或发撤。 |
 
-真实资源由实际共同保护和所有依赖共同确定；公共USDT/BNB及其他同资产相关外单、遗留、流及未知归属可跨symbol/运行影响，不能按每运行独立而遗漏公共层。Scope隔离保证事实不混入，非公共安全隔离证明。必要新资源、成员或覆盖边界变化先退出重取，即使当前数值相同、数量恰好相等或hash相同也不据此证明原先后/依赖仍适用。已证无关根、资产、历史范围或字段变化不机械令所有动作失败。没有证据缩小影响时保护实际可能范围；不以缺证伪造全局停止用户开关，也不以独立可证结论绕过共同缺证。
+真实资源由实际共同保护和所有依赖共同确定；公共USDT/BNB及其他同资产相关外单、独立遗留资产与订单、真实未反映负担及未知归属可跨symbol/运行影响，不能按每运行独立而遗漏公共层。Scope隔离保证事实不混入，非公共安全隔离证明。必要新资源、成员或覆盖边界变化先退出重取，即使当前数值相同、数量恰好相等或hash相同也不据此证明原先后/依赖仍适用。已证无关根、资产、历史范围或字段变化不机械令所有动作失败。没有证据缩小影响时保护实际可能范围；不以缺证伪造全局停止用户开关，也不以独立可证结论绕过共同缺证。
 
 <a id="handoff-currentness"></a>
 

@@ -9,7 +9,7 @@
 | 共同身份、精确数值及时间 | [数据语义](#data-semantics) · [核心关系](#relationships) |
 | Market | [表清单](#market-data) · [15m完成根](#table-market-kline) · [来源控制](#table-market-source-control) · [质量依据](#table-market-quality-issue) |
 | Strategy | [表清单](#strategy-data) · [源配置](#table-strategy-config) · [快照](#table-strategy-snapshot) · [运行头](#table-strategy-runtime) · [份额](#table-strategy-share-state) · [计算状态](#table-strategy-calc-state) · [关键轮](#table-strategy-key-round) · [候选](#table-strategy-candidate) · [关键事件](#table-strategy-key-event) · [原操作](#table-strategy-operation) |
-| P03 详细数据 | [共同表示](#p03-common-data) · [Account](#account-data) · [Portfolio](#portfolio-data) · [Trading](#trading-data) · [遗留订单](#legacy-data) · [联合键](#joint-data-keys) · [全局ER](#joint-core-er) |
+| P03 详细数据 | [共同表示](#p03-common-data) · [Account](#account-data) · [Portfolio](#portfolio-data) · [Trading](#trading-data) · [遗留订单](#legacy-data) · [独立遗留资产](#table-portfolio-legacy-asset) · [联合键](#joint-data-keys) · [全局ER](#joint-core-er) |
 | P04 详细数据 | [Backtest](#backtest-data) · [Shadow](#shadow-data) · [固定值与文件](#p04-data-shapes) · [联合数据](#p04-relationships) · [原子集合](#p04-atomic-sets) · [功能覆盖](#p04-data-coverage) |
 | 事务与物理实施 | [原子集合总览](#transactions) · [P02 数据操作](#p02-data-operations) · [31项联合原子集合](#joint-atomic-sets) |
 
@@ -107,9 +107,11 @@ flowchart TD
     A -->|已存资产证据，不是经济应用| C
     C -->|合法授权| P
     P -->|可靠结束交接| C
-    O -->|未清原责任| LEG["Trading：遗留订单待办"]
+    O -->|未清原责任| LEG["Trading：独立遗留订单"]
     L -->|同一原占用转归属| C
-    LEG -->|关联原责任及核清| C
+    LEG -->|同一原保护及事实| C
+    P -->|剩余受管基础资产| LA["Portfolio：独立遗留资产"]
+    LA -->|实际独立归属及影响| C
     P -->|冻结交还前结果| SUM["REAL 周期摘要"]
     M["Market：symbol 行情及价格证据"] --> J
     M --> E
@@ -969,10 +971,10 @@ erDiagram
 | REAL Order / Fill | TR-01：RealOrderKey=(真实交易所/environment/稳定账户,symbol,orderId)；RealFillRoot=(同真实账户域,symbol,tradeId)，核实际orderId；同根不同orderId为冲突。clientOrderId在原同账户环境终生不可复用，原请求无orderId仍保责任。 | 不将orderId追加到Fill唯一键制造第二成交；不以接收/页/Key或新run作事实根。 |
 | 模拟成交 | SimFillRoot=(scope,simOrderId,原合法成交观察身份)；原全成/零成且不造真实tradeId。 | 不混真实根或消费公共资金。 |
 | 当前实际资产 | A按实际合法触发可靠保存最后完整截面，真实free/locked及完整性/时间/依赖独立于P归属。 | 不保存普通外部流水/变化历史，不由余额差推经济或认领；不定期读取。 |
-| P经济根 | REAL_FILL/SIM_FILL/INITIAL_BASELINE三类互斥；运行唯一初始化，真实自身Fill跨旧周期及公共交接原身份不变。 | 不以(scope,root)重复应用，普通公共资产/BNB不建经济根。 |
+| P经济根 | REAL_FILL/SIM_FILL/INITIAL_BASELINE三类互斥；运行唯一初始化，真实自身Fill跨旧周期、独立遗留及公共交接原身份不变。 | 不以(scope,root)重复应用，普通公共资产/BNB不建经济根。 |
 | 应用及分量 | 实际经济根下ComponentKey为稳定经济语义+准确原对象/资产/分配子身份；源/事实/目标/已消费修订、已应用精确分量独立。只对新可信目标减旧已应用分量；未知不先撤0。 | 运输ACK、最大revision、历史删除或归属转移不产生新经济根。 |
 | 原请求与原买入依据 | PF-01条件表及TR-01/05：正常REAL/SHADOW QSP自动买入保实际request与不可变buy_snapshot；BT保实际模拟request及固定子运行配置，不造snapshot；后续卖出仍保原买入关联，原卖出request独立；有证外部事实可不适用；疑似QSP未知为缺证。 | 不因缺字段拒存已发生原事实，不填当前配置、裸ID、默认B或伪造外部归属。 |
-| 原接纳、Claim、占用 | 原候选或本人操作恰一唯一AcceptanceKey、原intent/request、唯一REAL request/cancel Claim、同一原reservation跨公共交接。Claim不可重领，Permit只同原调用内存。 | 不建通用资源授权令牌或第二占用；不把occupied≤target作为约束拒真实迟到。 |
+| 原接纳、Claim、占用 | 原候选或本人操作恰一唯一AcceptanceKey、原intent/request、唯一REAL request/cancel Claim、同一原reservation跨独立遗留/公共交接。Claim不可重领，Permit只同原调用内存。 | 不建通用资源授权令牌或第二占用；不把occupied≤target作为约束拒真实迟到。 |
 | 源观察/交付/原结果 | 原获取尝试acquisitionId、实际非网络流接收身份、ObservationRef+sourceRevision、DeliveryKey=(原观察,准确修订,固定目标)。原操作按真实原域及稳定键，原目标/内容为核对条件而非换键逃冲突。 | 同一原观察解释后继不造网络调用，不凭单子项ACK整页，HTTP/ACK/SSE不证明实际结果。 |
 
 实际主定义：[PF-01～04](modules/portfolio/ECONOMICS.md#pf-01)、[PF-39](modules/portfolio/LIFECYCLE.md#pf-39)、[TR-01](modules/trading/FACTS.md#tr-01)、[TR-05/08](modules/trading/EXECUTION.md#tr-05)、[AC-01](modules/account/SOURCE.md#ac-01)、[AC-02](modules/account/SECURITY.md#ac-02)。P/T实际原身份引用及原关系见[联合数据键](#joint-data-keys)，不能把候选内部ID当事实原键。
@@ -1375,8 +1377,9 @@ MIG-1-N01～03（含MIG-1-N03：候选数据结构/字段/索引不等实际DDL�
 | [portfolio_real_cycle](#table-portfolio-real-cycle) | REAL周期及原可靠生命周期 | P唯一REAL周期权威；S主控制、T真实出口独立。 |
 | [portfolio_public_capital](#table-portfolio-public-capital) | 稳定账户公共资本头 | 共享P资本资源及实际局部头，资产数量由归属分量表达，不复制第二钱包。 |
 | [portfolio_capital](#table-portfolio-capital) | 独立运行资本、现金分类及未来设置 | 每准确scope的资本资源；M/Q由ownership表达，名义本金与现金分类分别。 |
-| [portfolio_asset_ownership](#table-portfolio-asset-ownership) | 实际资产归属分量 | P已应用数量与A真实观察独立；公共未分配/公共BNB/运行/未证归属分别。 |
-| [portfolio_reservation](#table-portfolio-reservation) | 原请求唯一预占 | 一笔原request一份原责任，跨公共交接不换ID。 |
+| [portfolio_asset_ownership](#table-portfolio-asset-ownership) | 实际运行及必要公共归属分量 | P已应用数量与A真实观察独立；独立遗留资产不在本表重复计量。 |
+| [portfolio_legacy_asset](#table-portfolio-legacy-asset) | 独立遗留资产 | 真实结束后仍受管的实际原币资产及必要未知，含无挂单；不依赖旧周期实体，不作第二公共钱包。 |
+| [portfolio_reservation](#table-portfolio-reservation) | 原请求唯一预占 | 一笔原request一份原责任，跨独立遗留/公共交接不换ID。 |
 | [portfolio_reservation_component](#table-portfolio-reservation-component) | 实际资源分量及独立固定R | 多asset/用途实际分量，真实消费与E05固定控制独立。 |
 | [portfolio_liability](#table-portfolio-liability) | 独立实际未反映负担 | 有证尚未反映的真实负担，独立D只计未被L/R覆盖部分。 |
 | [portfolio_application](#table-portfolio-application) | 三类实际经济根及应用头 | 真实唯一原根，不复制T事实或依当前scope生成。 |
@@ -1557,7 +1560,7 @@ P唯一REAL周期权威；S主控制、T真实出口独立。
 
 #### portfolio_asset_ownership — 实际资产归属分量
 
-P仅拥有实际运行归属、当前必要已交接保护归属或未证责任分量；A实际公共余额独立。普通未分配及公共BNB不保存P余额镜像。
+P仅拥有实际运行归属、必要公共责任或未证分量；R13-3独立遗留资产的实际归属由portfolio_legacy_asset唯一保存，不在本表重复计量。A实际公共余额独立，普通未分配及公共BNB不保存P余额镜像。
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
@@ -1583,14 +1586,48 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 
 **主定义与验收定位：** [PF-03](modules/portfolio/ECONOMICS.md#pf-03)、[PF-05](modules/portfolio/CAPITAL.md#pf-05)、[PF-07](modules/portfolio/CAPITAL.md#pf-07)、[PF-08](modules/portfolio/CAPITAL.md#pf-08)、[PF-10](modules/portfolio/CAPITAL.md#pf-10)、[PF-17](modules/portfolio/RISK.md#pf-17)、[PF-20](modules/portfolio/ECONOMICS.md#pf-20)、[PF-25](modules/portfolio/ECONOMICS.md#pf-25)、[PF-38](modules/portfolio/CAPITAL.md#pf-38)、[PF-40](modules/portfolio/LIFECYCLE.md#pf-40)、[PF-42](modules/portfolio/LIFECYCLE.md#pf-42)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)；原功能实际验收完整保留，纯计算/只读仅依赖已有依据，见[逐功能覆盖](#portfolio-data-coverage)。
 
+<a id="table-portfolio-legacy-asset"></a>
+
+#### portfolio_legacy_asset — 独立遗留资产实际归属
+
+P唯一拥有结束后仍受管的实际原币资产（含无挂单、未完全退出的持仓与实际未知），不复制旧份额、成本/NAV或公共实际余额。实际独立订单及可能H在T遗留订单责任域；同一原reservation和原应用/负担不在本表另计R。旧运行实际归属退出与本表建立同TR-22原子集合。
+
+| 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
+| --- | --- | --- | --- |
+| legacy_asset_id | ID | 必；不可复用 | P独立资产责任稳定身份，不要求同名T订单 |
+| account_id | ID | 必 | 准确交易所/environment/稳定真实账户域 |
+| origin_scope_key | Ref | 必；值身份，非活行外键 | 原已结束REAL scope；不依赖原real_cycle/策略/份额实体 |
+| symbol | TEXT | 必 | 原准确symbol及真实资产关联；不取当前同symbol运行 |
+| asset | TEXT | 必 | 实际原币，本阶段主要为实际剩余基础资产 |
+| applied_quantity | Decimal | 条件 | 可靠已归属原币数量；有符号异常如实保，未知不填0 |
+| quantity_knowledge | Evidence | 必 | 已知小计、真实归属/覆盖、未知范围、实际可比依据；潜在未成买单不计现有数量 |
+| original_end_key | Ref | 必；值身份 | 原END_FINALIZE稳定键及实际规范交接依据 |
+| ended_at | TimeUs | 必 | 同原唯一可靠交接截止 |
+| initial_asset_basis | Evidence | 必 | 交接时实际原币归属、未清范围、原可靠应用及必要迁属映射；非当前量或收益权威 |
+| origin_application_refs | Evidence | 必 | 必要原根/分量、已应用及待交/影响独立可核身份；不依赖旧周期经济历史 |
+| current_responsibility_refs | Evidence | 条件 | 实际关联T订单legacyId、同一原reservation/独立负担及影响；无挂单可空，不复制R |
+| observation_ref | Ref | 条件 | A真实资产证据的稳定独立引用/可知范围，非归属权威 |
+| responsibility_revision | Rev | 必 | 实际归属/保护成员/必要影响修订 |
+| effect_receipt_ref | Ref | 必 | P实际交接或原差额应用真实分量回执，独立可核 |
+| updated_at | TimeUs | 必 | P实际可靠效果时点，不替业务时点 |
+
+**P04模拟用途/关系及安全保留补充：** 仅REAL独立遗留；BACKTEST/SHADOW不读写、不迁入、不删除。公共BNB原币费用及已可靠释放普通USDT不建立独立遗留余额；真实未清现金/费用责任用原reservation/liability/impact。
+
+**键、关联及索引：** PK(legacy_asset_id)，UQ(account_id,origin_scope_key,asset)，symbol按原scope核；稳定原键含无行须真实锁核，原scope及原操作键为值或独立真实证据，无原周期实体FK/CASCADE。索引(account_id,asset,legacy_asset_id)、(account_id,symbol,legacy_asset_id)及真实原责任映射。多订单对应同一实际资产不复制归属；同币种不同原scope独立。尚无资产但未清买单有可能取得时，原交接固定真实责任键及必要映射，真实后继时在同键保护下建立/更新；完全无资产及责任不建空记录；若真实后继在原完成后才证实仍有资产，按可靠原scope来源及同一实际稳定键建立或更新，不能凭无挂单、旧完成回执或普通余额差推定新资产归属。
+
+**生命周期、可靠效果及安全保留：** END同一真实P事务从RUN实际归属转出，独立LEGACY归属建立，真实总量守恒。后续原根依PF-03/43差额更新实际量、成员/影响头，旧卖单可靠释放净款归普通公共；缺口不改写内部归属。不自动卖出、返还、解除R或删除。R13-4/5/6完成实际操作、尾量经济及完整删除；本阶段解除对原周期专属历史的存活依赖，不提前删未证数据。
+
+**主定义与验收定位：** [PF-03](modules/portfolio/ECONOMICS.md#pf-03)、[PF-05](modules/portfolio/CAPITAL.md#pf-05)、[PF-10](modules/portfolio/CAPITAL.md#pf-10)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)；独立成员、PG约束、实际交接及故障均D待验。
+
 <a id="table-portfolio-reservation"></a>
 
 #### portfolio_reservation — 原请求唯一预占
 
-一笔原request一份原责任，跨公共交接不换ID。
+一笔原request一份原责任，跨独立遗留/公共交接不换ID；原scope与storage_owner分别保存。
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 同一原预占及组件，实际遗留或真实共享责任；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | reservation_id | ID | 必；不可复用 | 原预占身份 |
 | purpose | Enum | 必 | 原运行用途 |
 | business_run_id | ID | 必 | 原scope非当前归属 |
@@ -1600,7 +1637,7 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 | acceptance_ref | Ref | 必 | 原AcceptanceKey及可靠原接纳 |
 | logical_buy_id | ID | 条件 | 原适用logicalBuy，卖出按真实分配 |
 | original_demand | Evidence | 必 | 原完整B或固定卖量及实际必要费用责任 |
-| ownership_kind | Enum | 必 | 原运行或已证公共交接 |
+| ownership_kind | Enum | 必 | 原运行/独立遗留/已证公共责任；实际归属与storage_owner一致核对 |
 | handover_ref | Ref | 条件 | 原结束及T遗留/实际P交接证据 |
 | responsibility_revision | Rev | 必 | 实际责任/消费修订 |
 | closure_evidence | Evidence | 条件 | 全部实际关闭及旧路径封闭 |
@@ -1611,7 +1648,7 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 
 **键、关联及索引：** PK(reservation_id)，UQ原执行域+准确原request规范键；scope、AcceptanceKey为核对条件。索引(account_id,ownership_kind,reservation_id)、(scope,logical_buy_id)，T物理键MIG-3联核。
 
-**生命周期、可靠效果及安全保留：** T-ACCEPT同事务创建；T-ECON/原可靠关闭更新；Candidate/Claim/取消不建第二预占。END仅同一ID转公共，清理须保原消费、固定R及防重。
+**生命周期、可靠效果及安全保留：** T-ACCEPT同事务创建；T-ECON/原可靠关闭更新；Candidate/Claim/取消不建第二预占。END仅同一ID迁属独立遗留或实际公共责任，清理须保原消费、固定R及防重。
 
 **主定义与验收定位：** [PF-10](modules/portfolio/CAPITAL.md#pf-10)、[PF-12](modules/portfolio/POSITION.md#pf-12)、[PF-13](modules/portfolio/POSITION.md#pf-13)、[PF-14](modules/portfolio/POSITION.md#pf-14)、[PF-16](modules/portfolio/POSITION.md#pf-16)、[PF-33](modules/portfolio/DECISION-INPUT.md#pf-33)、[PF-37](modules/portfolio/DECISION-INPUT.md#pf-37)、[PF-38](modules/portfolio/CAPITAL.md#pf-38)、[PF-41](modules/portfolio/LIFECYCLE.md#pf-41)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)、[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[PF-47](modules/portfolio/QUERY.md#pf-47)；原功能实际验收完整保留，纯计算/只读仅依赖已有依据，见[逐功能覆盖](#portfolio-data-coverage)。
 
@@ -1656,11 +1693,12 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 实际独立未反映负担；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | liability_id | ID | 必 | 原责任子身份 |
 | responsibility_key | TEXT | 必 | 实际原根/请求/未定位影响规范键 |
 | asset | TEXT | 条件 | 已证币种或实际未知范围 |
 | account_id | ID | REAL必 | 原账户 |
-| scope_ref | Ref | 条件 | 有证所属scope或公共/待核 |
+| scope_ref | Ref | 条件 | 有证原scope或实际公共/待核来源；独立遗留归属依storage_owner及准确资产/订单责任映射 |
 | origin_ref | Ref | 必 | 真实事实/原责任及业务边界 |
 | known_amount | Decimal | 条件 | 实际未反映负担值/已知小计 |
 | coverage_evidence | Evidence | 必 | 与已反映资产及L/R覆盖、可能范围 |
@@ -1685,6 +1723,7 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 原唯一应用根及必要实际分量/效果；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | root_id | ID | 必；不可复用 | P稳定定位非业务键替代 |
 | root_kind | Enum | 必 | REAL_FILL / SIM_FILL / INITIAL_BASELINE三类互斥 |
 | origin_key | TEXT | 必 | 无损规范原复合身份 |
@@ -1725,8 +1764,9 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
 | effect_parent_kind | Enum | 必；ROOT/RESPONSIBILITY恰一 | 实际承载父分支，不是新增经济根或业务状态 |
-| root_id | ID | ROOT必；RESPONSIBILITY不适用 | 现行四类application之一 |
+| root_id | ID | ROOT必；RESPONSIBILITY不适用 | 现行三类application之一 |
 | responsibility_key | TEXT | RESPONSIBILITY必；ROOT无 | 准确原执行域及原稳定责任规范身份，不含接收批/归属/版本 |
+| storage_owner | Ref | REAL的RESPONSIBILITY分支必；ROOT随实际父根；模拟沿原scope | 无Fill原责任分量独立存续归属；实际原规范键、应用前值、原回执及依赖不换；见[独立归属闭包](#legacy-data) |
 | component_key | TEXT | 必 | 经济语义+实际原对象/asset/分配子身份 |
 | component_kind | Enum | 必 | 资产、费、双成本、分类、消费、统计、NAV非加法语义 |
 | asset | TEXT | 条件 | 实际原币/计价单位 |
@@ -1736,7 +1776,7 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 | logical_buy_id | ID | 条件 | 真实关系 |
 | share_id | ID | 条件 | 准确份额 |
 | allocation_id | ID | 条件 | 真实分配子身份 |
-| current_ownership_ref | Ref | 条件 | 实际当前公共/运行/待核归属 |
+| current_ownership_ref | Ref | 条件 | 实际当前运行、独立遗留资产legacyAssetId、实际公共责任或待核归属的类型化准确键；非原scope活行依赖 |
 | target_decimal | Decimal | 条件 | 可信十进制目标 |
 | target_ratio | Ratio | 条件 | 可信精确派生目标 |
 | target_state | Parts | 条件 | 非加法目标及前序 |
@@ -1755,7 +1795,7 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 
 **P04模拟用途/关系及安全保留补充：** ROOT/RESPONSIBILITY真实互斥原键、scope/对象及原实际已应用分量；无Fill真实责任原responsibility_key不造第六根。整体删除：由真实root/责任、scope及完整成员核专属；原已应用和共享依赖不丢，必要最小原实际值保，不按root ID猜。
 
-**键、关联及索引：** ROOT分支UQ(root_id,component_key)并关联原application；RESPONSIBILITY分支UQ(responsibility_key,component_key)，准确原责任域/对象与真实证据核对。物理候选非空类型化parent_key+component_key PK或内部稳定ID及两分支条件UQ、互斥CHECK；NULL不得绕键。按语义择Decimal/Ratio/Parts，known须真实值/证据，final⇒known。原ROOT索引(scope,root_id,component_key)、(scope,logical_buy_id,root_id)、(scope,share_id,root_id)、(allocation_id,root_id)保留，责任分支准确responsibility_key及相关scope/原对象索引。原scope与当前归属独立，未知不覆盖历史applied。
+**键、关联及索引：** ROOT分支UQ(root_id,component_key)并关联原application；RESPONSIBILITY分支UQ(responsibility_key,component_key)，准确原责任域/对象与真实证据核对。物理候选非空类型化parent_key+component_key PK或内部稳定ID及两分支条件UQ、互斥CHECK；NULL不得绕键。按语义择Decimal/Ratio/Parts，known须真实值/证据，final⇒known。独立REAL原归属按storage_owner及必要当前资产/订单规范键检索，实际ROOT子分量随真实父根；RESPONSIBILITY分支用自身storage_owner，不从旧scope活行求存续。原ROOT索引(scope,root_id,component_key)、(scope,logical_buy_id,root_id)、(scope,share_id,root_id)、(allocation_id,root_id)保留，责任分支准确responsibility_key及相关scope/原对象索引。原scope与当前归属独立，未知不覆盖历史applied。
 
 **生命周期、可靠效果及安全保留：** 同T-ECON实际投影、消费、未解及回执可靠提交。新可信目标减原已应用值；非加法核前序。旧值被质疑保历史应用，不撤0；同修订或有证旧祖先不重复应用；交接/清理不丢防重。 RESPONSIBILITY仅已证无Fill原责任效果（适用占用、责任、容量），不造资产流、成本/收益/NAV流或第六经济根；原已应用真实ROOT消费不得重复作为责任分支效果。真实后继保已应用/原映射，换父键不重置0；未证根仅receipt/impact，后证根可靠转接无空窗；E05固定R不随普通责任闭包改变。
 
@@ -1769,6 +1809,7 @@ P仅拥有实际运行归属、当前必要已交接保护归属或未证责任�
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 原实际分量回执及必要共享依据；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | receipt_id | ID | 必；不可复用 | 实际可靠原回执 |
 | receipt_key | TEXT | 必 | 原交付/实际原处理身份及准确依赖组合 |
 | root_id | ID | 条件 | 有证真实root |
@@ -1839,12 +1880,13 @@ P06-F01：created_share_refs与实际share/首次分配、原应用影响及回�
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 真实原未应用影响及实际独立范围；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | impact_id | ID | 必 | 可靠原影响身份 |
 | impact_key | TEXT | 必 | 原执行域+根/真实责任及准确依赖/影响身份 |
 | root_id | ID | 条件 | 已证原经济根 |
 | responsibility_ref | Ref | 必 | 实际原责任/源/事实 |
 | account_id | ID | REAL相关必 | 稳定账户 |
-| scope_ref | Ref | 条件 | 真实scope或公共/待核 |
+| scope_ref | Ref | 条件 | 原真实scope来源或公共/待核；实际独立遗留影响按storage_owner及原范围核 |
 | affected_range | Range | 必 | 实际可能依赖资产/范围及成员 |
 | dependency_refs | Evidence | 必 | 原source/fact及实际登记内容 |
 | pending_parts | Parts | 必 | 未解分量和原因 |
@@ -2085,6 +2127,7 @@ P自有原命令及真实跨owner参与，不另建全局操作平台。
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 实际必要独立操作/共享安全依据；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | operation_record_id | ID | 必 | 本P原结果定位 |
 | operation_domain | TEXT | 必 | 真实原操作域 |
 | operation_id | TEXT | 必 | 原不可复用operationId/实际合法原处理身份 |
@@ -2201,6 +2244,7 @@ erDiagram
     portfolio_real_cycle ||--o| portfolio_end_snapshot : freezes
     portfolio_real_cycle ||--o{ portfolio_cycle_asset_reference : references
     portfolio_public_capital o|--o{ portfolio_asset_ownership : real_account
+    portfolio_public_capital ||--o{ portfolio_legacy_asset : real_legacy_assets
     portfolio_capital o|--o{ portfolio_asset_ownership : run
     portfolio_capital o|--o{ portfolio_logical_buy : original_scope
     portfolio_logical_buy ||--o{ portfolio_share : original_buy
@@ -2308,12 +2352,12 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 | 功能 | 实际候选数据位置（原关联） | 原责任 |
 | --- | --- | --- |
 | [PF-01](modules/portfolio/ECONOMICS.md#pf-01) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component) | 五类原根与条件字段 |
-| [PF-02](modules/portfolio/ECONOMICS.md#pf-02) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 准确待应用影响及原责任转接 |
-| [PF-03](modules/portfolio/ECONOMICS.md#pf-03) | [portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 新旧目标差额、消费与回执 |
-| [PF-05](modules/portfolio/CAPITAL.md#pf-05) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact) | 公共实际资产、初始化可用资源及基线/归属 |
+| [PF-02](modules/portfolio/ECONOMICS.md#pf-02) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation)、[portfolio_legacy_asset](#table-portfolio-legacy-asset) | 准确待应用影响及原责任转接 |
+| [PF-03](modules/portfolio/ECONOMICS.md#pf-03) | [portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_legacy_asset](#table-portfolio-legacy-asset)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 新旧目标差额、消费与回执 |
+| [PF-05](modules/portfolio/CAPITAL.md#pf-05) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_legacy_asset](#table-portfolio-legacy-asset)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact) | 公共实际资产、初始化可用资源及基线/归属 |
 | [PF-07](modules/portfolio/CAPITAL.md#pf-07) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component) | 公共BNB原币/历史值独立 |
 | [PF-08](modules/portfolio/CAPITAL.md#pf-08) | [portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application_component](#table-portfolio-application-component) | 运行现金分类及真实可周转 |
-| [PF-10](modules/portfolio/CAPITAL.md#pf-10) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact) | 同一原预占及两层实际并集 |
+| [PF-10](modules/portfolio/CAPITAL.md#pf-10) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_legacy_asset](#table-portfolio-legacy-asset)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact) | 同一原预占及两层实际并集 |
 | [PF-11](modules/portfolio/POSITION.md#pf-11) | [portfolio_capital](#table-portfolio-capital)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_operation](#table-portfolio-operation) | 未来B与合法目标容量 |
 | [PF-12](modules/portfolio/POSITION.md#pf-12) | [portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_logical_buy](#table-portfolio-logical-buy) | 原请求、冻结B及容量 |
 | [PF-13](modules/portfolio/POSITION.md#pf-13) | [portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy) | 完整责任关闭及迟到恢复 |
@@ -2323,12 +2367,12 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 | [PF-17](modules/portfolio/RISK.md#pf-17) | [portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state) | 独立E/E0/v/H_nav与实际观察 |
 | [PF-18](modules/portfolio/RISK.md#pf-18) | [portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state) | 实际前序、非正/未知及更正 |
 | [PF-19](modules/portfolio/RISK.md#pf-19) | [portfolio_capital](#table-portfolio-capital)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation) | 独立风险与实际统计 |
-| [PF-20](modules/portfolio/ECONOMICS.md#pf-20) | [portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | 实际原币资产向量及费用 |
+| [PF-20](modules/portfolio/ECONOMICS.md#pf-20) | [portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_legacy_asset](#table-portfolio-legacy-asset)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | 实际原币资产向量及费用 |
 | [PF-21](modules/portfolio/ECONOMICS.md#pf-21) | [portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | 净到账与精确双成本 |
 | [PF-22](modules/portfolio/ECONOMICS.md#pf-22) | [portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | 原分配及费用量化守恒 |
 | [PF-23](modules/portfolio/ECONOMICS.md#pf-23) | [portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | 实际消耗及双成本结转 |
 | [PF-24](modules/portfolio/ECONOMICS.md#pf-24) | [portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | 本金回收/现金盈利/完整净收益 |
-| [PF-25](modules/portfolio/ECONOMICS.md#pf-25) | [portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation) | 原前序与完整后继闭包 |
+| [PF-25](modules/portfolio/ECONOMICS.md#pf-25) | [portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_legacy_asset](#table-portfolio-legacy-asset)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation) | 原前序与完整后继闭包 |
 | [PF-26](modules/portfolio/ECONOMICS.md#pf-26) | [portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | 真实Q/C/B及尾量 |
 | [PF-27](modules/portfolio/ECONOMICS.md#pf-27) | [portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_share](#table-portfolio-share) | 收费情景及有限上界，纯准备 |
 | [PF-28](modules/portfolio/ECONOMICS.md#pf-28) | [portfolio_application_component](#table-portfolio-application-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share) | 有效阈值与统一ExitQuote，纯计算 |
@@ -2341,19 +2385,19 @@ PF-45及E05-N04：仍需当前公共/活动责任、原来源、迟到事实、�
 | [PF-35](modules/portfolio/DECISION-INPUT.md#pf-35) | [portfolio_application_component](#table-portfolio-application-component)、[portfolio_share](#table-portfolio-share) | 给定价格纯计算 |
 | [PF-36](modules/portfolio/DECISION-INPUT.md#pf-36) | [portfolio_application_component](#table-portfolio-application-component)、[portfolio_share](#table-portfolio-share) | 最低保护价纯计算 |
 | [PF-37](modules/portfolio/DECISION-INPUT.md#pf-37) | [portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_risk_state](#table-portfolio-risk-state) | 实际依赖/完整成员及原本笔 |
-| [PF-38](modules/portfolio/CAPITAL.md#pf-38) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_operation](#table-portfolio-operation) | 原T-ACCEPT最小事务参与 |
+| [PF-38](modules/portfolio/CAPITAL.md#pf-38) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_legacy_asset](#table-portfolio-legacy-asset)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_operation](#table-portfolio-operation) | 原T-ACCEPT最小事务参与 |
 | [PF-39](modules/portfolio/LIFECYCLE.md#pf-39) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 唯一活动资格/原周期 |
 | [PF-40](modules/portfolio/LIFECYCLE.md#pf-40) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 初始经济、来源、首锚与首次START |
 | [PF-41](modules/portfolio/LIFECYCLE.md#pf-41) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_operation](#table-portfolio-operation) | ENDING单向且保资格 |
-| [PF-42](modules/portfolio/LIFECYCLE.md#pf-42) | [portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_share](#table-portfolio-share)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 交还前不可变摘要 |
-| [PF-43](modules/portfolio/LIFECYCLE.md#pf-43) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot) | 公共交接及同一原责任 |
-| [PF-44](modules/portfolio/LIFECYCLE.md#pf-44) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 固定R独立本人ADJUST/COMPLETE |
-| [PF-45](modules/portfolio/LIFECYCLE.md#pf-45) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 原明细/摘要独立安全清理 |
+| [PF-42](modules/portfolio/LIFECYCLE.md#pf-42) | [portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_share](#table-portfolio-share)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference)、[portfolio_legacy_asset](#table-portfolio-legacy-asset) | 交还前不可变摘要 |
+| [PF-43](modules/portfolio/LIFECYCLE.md#pf-43) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_legacy_asset](#table-portfolio-legacy-asset)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot) | 独立遗留资产/订单及可靠公共释放、同一原责任迁属 |
+| [PF-44](modules/portfolio/LIFECYCLE.md#pf-44) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_legacy_asset](#table-portfolio-legacy-asset)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_operation](#table-portfolio-operation) | 固定R独立本人ADJUST/COMPLETE |
+| [PF-45](modules/portfolio/LIFECYCLE.md#pf-45) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_reservation](#table-portfolio-reservation)、[portfolio_reservation_component](#table-portfolio-reservation-component)、[portfolio_liability](#table-portfolio-liability)、[portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference)、[portfolio_legacy_asset](#table-portfolio-legacy-asset) | 原明细/摘要独立安全清理 |
 | [PF-46](modules/portfolio/QUERY.md#pf-46) | [portfolio_real_active_head](#table-portfolio-real-active-head)、[portfolio_real_cycle](#table-portfolio-real-cycle)、[portfolio_capital](#table-portfolio-capital)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_end_snapshot](#table-portfolio-end-snapshot)、[portfolio_cycle_asset_reference](#table-portfolio-cycle-asset-reference) | 原周期及冻结摘要只读 |
 | [PF-47](modules/portfolio/QUERY.md#pf-47) | [portfolio_reservation](#table-portfolio-reservation)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation) | logicalBuy/share真实详情 |
 | [PF-48](modules/portfolio/QUERY.md#pf-48) | [portfolio_application](#table-portfolio-application)、[portfolio_application_component](#table-portfolio-application-component)、[portfolio_economic_receipt](#table-portfolio-economic-receipt)、[portfolio_application_effect](#table-portfolio-application-effect)、[portfolio_logical_buy](#table-portfolio-logical-buy)、[portfolio_share](#table-portfolio-share)、[portfolio_share_allocation](#table-portfolio-share-allocation)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_nav_observation](#table-portfolio-nav-observation)、[portfolio_end_snapshot](#table-portfolio-end-snapshot) | 原经济、资金流、NAV历史 |
 | [PF-49](modules/portfolio/QUERY.md#pf-49) | [portfolio_capital](#table-portfolio-capital)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_operation](#table-portfolio-operation) | P原本人操作结果 |
-| [PF-51](modules/portfolio/QUERY.md#pf-51) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_risk_state](#table-portfolio-risk-state) | 权威变化通知，不建持久SSE |
+| [PF-51](modules/portfolio/QUERY.md#pf-51) | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_capital](#table-portfolio-capital)、[portfolio_pending_impact](#table-portfolio-pending-impact)、[portfolio_nav_state](#table-portfolio-nav-state)、[portfolio_risk_state](#table-portfolio-risk-state)、[portfolio_legacy_asset](#table-portfolio-legacy-asset) | 权威变化通知，不建持久SSE |
 
 <a id="mig2-closure"></a>
 
@@ -2403,7 +2447,7 @@ T唯一原request/order/Fill/fee、真实执行责任及原待交权威；A原�
 | [trading_request](#table-trading-request) | 原Intent及OriginalRequest | Intent与原请求严格一对一且同一T-ACCEPT可靠成立；同一候选物理行承载两个独立原身份及接纳回执，不能独立提交半个Intent。 |
 | [trading_request_subject](#table-trading-request-subject) | 原请求的真实份额及固定授权关联 | 需要检索原单的准确逻辑买入/份额关系、原固定授权范围及实际多值关联（仅原合同实际适用）；不保存P实际成本分配第二权威。 |
 | [trading_dispatch_claim](#table-trading-dispatch-claim) | 真实原唯一持久Claim | REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permit和实际H是独立真实技术边界，不是持久许可。 |
-| [trading_exchange_order](#table-trading-exchange-order) | 真实交易所订单事实 | 只有真实orderId可靠成立才有订单对象；未知发送保原request而非虚假单号。原scope及公共交接与真实订单身份独立。 |
+| [trading_exchange_order](#table-trading-exchange-order) | 真实交易所订单事实 | 只有真实orderId可靠成立才有订单对象；未知发送保原request而非虚假单号。原scope及独立遗留/公共交接与真实订单身份独立。 |
 | [trading_order_alias](#table-trading-order-alias) | 实际有证原订单别名及关联 | 真实多别名和后继关系需可核；原QSP唯一clientOrderId归request，外部clientId的可复用/作用域不能假设等同QSP。 |
 | [trading_fill](#table-trading-fill) | 真实或模拟原成交事实 | 同一原真实/模拟Fill根唯一；交易事实在T，实际经济应用在P。 |
 | [trading_fee_item](#table-trading-fee-item) | 原Fill逐项费用事实 | 原币逐费项及实际覆盖/后继；P负责完整经济、历史估值和实际差额。 |
@@ -2430,6 +2474,7 @@ Intent与原请求严格一对一且同一T-ACCEPT可靠成立；同一候选物
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 独立订单必要原请求及固定内容；原subject/Claim随真实父根或实际安全共享；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | request_id | ID | 必；不可复用 | 原唯一OriginalRequest身份 |
 | intent_id | ID | 必；不可复用 | 原Intent身份，一对一 |
 | purpose | Enum | 必 | REAL/SHADOW/BACKTEST |
@@ -2547,10 +2592,11 @@ REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permi
 
 #### trading_exchange_order — 真实交易所订单事实
 
-只有真实orderId可靠成立才有订单对象；未知发送保原request而非虚假单号。原scope及公共交接与真实订单身份独立。
+只有真实orderId可靠成立才有订单对象；未知发送保原request而非虚假单号。原scope及独立遗留/公共交接与真实订单身份独立。
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 真实订单当前独立责任；别名随实际根；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | account_id | ID | 必；有证 | 真实稳定账户域 |
 | symbol | TEXT | 必 | 真实交易对 |
 | order_id | TEXT | 必 | 原真实orderId无损 |
@@ -2622,6 +2668,7 @@ REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permi
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 原唯一真实Fill根及必要费/版本；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | fill_id | ID | 必；不可复用 | T稳定内部定位，非原业务根替代 |
 | execution_domain | Enum | 必 | REAL/SIMULATED |
 | origin_key | TEXT | 必 | 无损规范RealFillRoot或SimFillRoot |
@@ -2634,7 +2681,7 @@ REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permi
 | sim_order_id | ID | 模拟必；REAL无 | 原simOrder |
 | sim_observation_ref | Ref | 模拟必；REAL无 | 原唯一合法成交观察身份 |
 | request_ref | Ref | 条件 | 真实原QSP请求及原关联知识 |
-| association_evidence | Evidence | 必 | 原scope/公共/待核、原买入依据及实际关系 |
+| association_evidence | Evidence | 必 | 原scope来源、实际独立遗留/公共/待核、原买入必要规范依据及实际关系 |
 | side | Enum | 条件 | 真实方向及覆盖 |
 | gross_quantity | Decimal | 条件 | 实际名义毛基础资产成交量 |
 | execution_price | Decimal | 条件 | 真实成交价或合法模拟原限价 |
@@ -2694,6 +2741,7 @@ REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permi
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 对应真实事实根的独立版本；共享实际原接收保持；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | fact_revision_id | ID | 必 | 实际可靠版本定位 |
 | execution_domain | Enum | 必 | REAL/SIMULATED |
 | fact_family | Enum | 必 | 原order/Fill/fee/请求或取消责任/实际模拟观察等真实对象族 |
@@ -2727,6 +2775,7 @@ REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permi
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 必要原接收及真实多根共享依据；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | merge_receipt_id | ID | 必；不可复用 | 原可靠归并结果身份 |
 | input_key | TEXT | 必 | 原真实输入规范键，重送不变 |
 | source_kind | Enum | 必 | A_DELIVERY/直接响应/直接流/合法模拟/实际原责任效果等既有原入口 |
@@ -2789,11 +2838,12 @@ T持久原交付与P可靠应用独立；可扫描实际待交，原事实或无
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 原待交及ACK所属独立原根；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | delivery_id | ID | 必；不可复用 | 本原交付稳定定位 |
 | delivery_key | TEXT | 必 | 原实际事实根/责任及准确版本、固定目标 |
 | execution_domain | Enum | 必 | REAL/SIMULATED |
 | account_id | ID | REAL适用必 | 原真实稳定账户 |
-| scope_ref | Ref | 条件 | 真实原运行/公共/待核 |
+| scope_ref | Ref | 条件 | 真实原运行来源、公共/待核；独立遗留路由及实际范围按storage_owner、原交付与真实关系核 |
 | target_owner | Enum | 必；固定PORTFOLIO | 不按retry改目标 |
 | fact_family | Enum | 必 | 实际原事实族或无Fill原责任 |
 | fact_key | TEXT | 必 | 准确原事实根或稳定责任键，非虚假Fill |
@@ -2831,6 +2881,7 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 同一目标订单独立责任；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | cancel_operation_id | ID | 必；不可复用 | 原取消唯一身份 |
 | cancel_key | TEXT | 必 | 真实本人原操作或自动原授权/目标稳定动作键 |
 | execution_domain | Enum | 必 | REAL/SIMULATED |
@@ -2978,11 +3029,38 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 **主定义与验收定位：** [TR-12](modules/trading/EXECUTION.md#tr-12)、[TR-14](modules/trading/SIMULATION.md#tr-14)、[TR-15](modules/trading/SIMULATION.md#tr-15)、[TR-16](modules/trading/SIMULATION.md#tr-16)、[TR-17](modules/trading/SIMULATION.md#tr-17)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-28](modules/trading/QUERY.md#tr-28)、[TR-29](modules/trading/QUERY.md#tr-29)、[TR-37](modules/trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
 
 <a id="legacy-data"></a>
+
+### R13-3 独立责任的实际存续归属与引用闭包
+
+原purpose及businessRunId/原scope不变（REAL仍REAL、模拟仍模拟），真实原订单/Fill/root/ComponentKey/operation/Claim键及原已应用值不变。storage_owner为既有T/P根行的实际存续归属字段，不是第四用途、第二运行或通用管理服务；新建实际REAL根时按真实原责任赋初始RUN/REAL_SHARED或已有可靠独立责任键；迁属只在真实END、真正后继事实/应用或原合法COMPLETE的实际事务中更新。没有继续责任的旧历史不迁属。共享根只一份，按真实独立需要保留，不按订单/资产复制；独立证据不能依赖待删除原周期专属实体。具体删除执行及最小安全保留最终处置归R13-6。
+
+| storage_owner分支 | 规范键及边界 |
+| --- | --- |
+| RUN | 原真实scope；运行及其专属历史原行受原结束/删除合同保护。模拟仍按原scope，不要求另存本字段。 |
+| LEGACY_ORDER | 同一真实稳定账户下T独立legacyId；适用必要T原事实及P同一订单保护/应用分量的存续归属。 |
+| LEGACY_ASSET | 同一真实稳定账户下P独立legacyAssetId；适用无订单或实际资产特有的P归属/应用/负担，以及仅该独立资产实际需要的T原事实根；T仍拥有T事实，不读取P私表。 |
+| REAL_SHARED | 同一稳定真实账户及实际规范原根/操作键；仅真实独立安全/防重、独立公共影响或多个责任共同需要同一原证据时使用，不为全历史设永久归档。 |
+
+storage_owner为真实适用根的带类型稳定键（REAL适用根必填，RUN按原scope确定；真实原身份尚未定位或原公共操作未成不造scope，以实际稳定账户及真实原接收/操作/影响身份、真实必要独立保护形成REAL_SHARED；真实身份待核不得猜账户。模拟仍沿原scope，不新增遗留归属依赖），与原身份、经济归属、当前资格分开。原scope、旧份额、旧固定授权、原接纳/终止键中必须保留的内容用独立真实规范值或可核独立对象；其中trading_request的candidate_id/manual_operation_id、round_subject_ref、original_buy_ref/sell_basis_ref保原来源身份，source_content/authorization_basis、canonical_payload及实际必要接纳/发送/关闭依据须能由独立根及其必要子事实核实；不得依赖原Candidate、策略快照、logicalBuy/share的存活来核旧真实订单/差额，也不复制完整旧管理历史；转属后无必需活旧实体的FK/读取/级联依赖。可选历史详情允许不可取，不作真实许可前提。实际仍须活对象的引用必须同事务迁属或由真正独立共享证据承接；同根父子保持真实FK关系。实际原根继续为多个遗留责任所需则保同一REAL_SHARED根及真实关系；原订单COMPLETE而同一遗留资产仍需其真实根时，在原可靠事务及全序锁核中按实际存续责任转属或继续共享，不复制/重立根，不清资产。原历史成本/份额专属效果不进入当前遗留数量或许可。全部实际成员、锁键、原行/子分量与闭包在TR-22门外准备、门内原全序核并保存；无法真实完成保ENDING，原不可复用安全责任不因迁属缩减。
+
+| 原实际持久成员 | 必要独立承接及不可做事项 |
+| --- | --- |
+| trading_request / request_subject / dispatch_claim | 必要原request/Claim不换原键、固定内容或发送知识；实际必要原固定授权值在独立request证据可核，旧candidate/strategy/share只作来源；无需要的旧subject不迁属。Claim随实际request/cancel或独立真实安全根，不能重领；不迁Permit。 |
+| trading_exchange_order / order_alias / fill / fee_item | 真实复合身份、同根后继及逐费知识不变；order/fill根及实际必要子事实迁属，别名/费用随真实父根；不要求旧运行存在。 |
+| trading_fact_revision / merge_receipt / merge_part / economic_delivery | 必要修订、交付保原真实版本、输入/分量及ACK；单根随责任，多根共有原接收证据用REAL_SHARED同一根；不重置已消费或让旧ACK清新影响。 |
+| trading_cancel_operation / trading_operation / protection | 必要取消随同一目标订单，不造第二占用；真实原操作、未解及安全证据按独立责任/共享键承载；原结束操作不由当前活动scope查证；不复制整个旧操作史。 |
+| portfolio_reservation / reservation_component / liability | 原唯一占用、真实消费/固定R及实际独立未反映负担按LEGACY_ORDER/LEGACY_ASSET或真实共享键迁属；组件随原reservation，不另T-ACCEPT。 |
+| portfolio_application / application_component / economic_receipt / application_effect / pending_impact | 原唯一经济根、ComponentKey、目标/已应用值、真实回执、待交/影响迁属或由真实共享原根承载；不拆根/复制分量；明确实际资产/订单映射。旧运行成本、收益、份额、NAV等历史专属效果不参与结束后新应用。 |
+| portfolio_legacy_asset / portfolio_public_capital | 独立P资产仅由本表及真实P应用更新；公共资本头覆盖真实成员/影响；普通公共余额仍A给出。 |
+| Account实际源、观察、待交及必要限制 | 按真实稳定账户及原事实/工作身份保独立来源；不因结束清仍有依赖的观察、原交付或未知；普通外部活动不造遗留或经济根。 |
+
+根归属字段以逐表定义为准；子表按实际父根、共享成员或原规范引用闭包确定生命周期。必要独立根实际支持storage_owner及准确原责任键的检索与锁核，相关子表按实际父键/关系取得完整成员；索引/约束与资源实测仍D待验，不为每个字段机械增索引。原运行身份索引不能单独作为清理成员全集；按storage_owner及实际依赖核专属成员，原scope只作来源筛选。现阶段不得提前执行完整删除。
+
 <a id="table-trading-legacy-pending-order"></a>
 
 #### trading_legacy_pending_order — 当前E05遗留订单原责任
 
-当前必要遗留待办，原request或已证外部订单责任唯一；P拥有真实原固定保留。
+独立必要遗留订单及可能发送责任；原request或已证外部订单唯一，P拥有真实资产及同一固定保留。本表为T独立存续根，不要求原周期实体存在。
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
@@ -2990,18 +3068,20 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 | account_id | ID | 必 | 原真实稳定账户域 |
 | symbol | TEXT | 必 | 原交易对 |
 | responsibility_key | TEXT | 必 | 实际原订单责任稳定键，QSP原request为先，外部有证order为准 |
-| original_scope_ref | Ref | 必 | 原可靠结束周期来源 |
+| original_scope_ref | Ref | 必；值身份 | 原可靠结束REAL scope来源，非活行FK或级联依赖 |
 | request_id | ID | 条件 | 真实原QSP request，外部不造 |
 | original_client_order_id | TEXT | 条件 | 原实际clientOrderId，未证orderId仍保 |
 | order_id | TEXT | 条件 | 真实有证orderId，后证补同一责任 |
 | original_order_terms | Evidence | 必 | 实际已证原方向/量价/类型及缺证 |
 | claim_sending_ref | Ref | 条件 | 真实原Claim/发送知识及可能责任 |
 | cancel_refs | Range | 条件 | 真实原取消关系/未决及必要证据，不复制订单 |
-| fact_basis_ref | Evidence | 必 | 原已知实际成交/余量/费/状态及原版本/覆盖 |
+| fact_basis_ref | Evidence | 必 | 原已知实际成交/余量/费/状态及版本/覆盖；必要T原行已独立迁属或由独立共享owner承载 |
+| independent_member_basis | Evidence | 必 | 原请求/Claim/订单/别名/Fill/逐费/修订/交付/取消及原规范必要值、归属迁移与可核闭包；无旧周期专属详情依赖 |
+| legacy_asset_refs | Evidence | 条件 | P独立legacyAssetId或真实后继资产稳定键；不造持仓，不计量P资产 |
 | portfolio_protection_ref | Evidence | 必 | 原P reservation/component或实际D/UNKNOWN影响及准确引用 |
 | initial_handover_protection | Evidence | 必 | 原交接时实际固定保留值/范围或UNKNOWN、来源及回执，只读历史 |
-| end_entry_operation_ref | Ref | 必 | 原END_ENTRY |
-| final_operation_ref | Ref | 必 | 原END_FINALIZE及原完整交接 |
+| end_entry_operation_ref | Ref | 必；值或独立证据 | 原END_ENTRY及实际封闭依据 |
+| final_operation_ref | Ref | 必；值或独立证据 | 原END_FINALIZE及原完整交接，无旧操作详情活行依赖 |
 | ended_at | TimeUs | 必 | 同原唯一真实截止 |
 | handover_evidence | Evidence | 必 | 实际原成员/交接/已应用及未清真实关系 |
 | responsibility_revision | Rev | 必 | 实际当前待办及原事实关系修订 |
@@ -3012,7 +3092,7 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 
 **键、关联及索引：** PK(legacy_id)，UQ(account_id,symbol,responsibility_key)，有证QSP条件UQ(request_id)，有证order条件UQ(account_id,symbol,order_id)；须实际原责任映射/锁核所有别名及竞争，未证保限制，不能因填后证order_id新建另一legacy。若真实复合身份冲突，保原观察和未解，不靠UQ强行合并。索引(account_id,symbol,legacy_id)、request/order/client实际关系、真实原scope。P固定R/消费/当前资格读原P公开方法；T原交接值为历史引用非第二权威。
 
-**生命周期、可靠效果及安全保留：** TR-22同真实最终交接原子集合建立必要待办，后续真实晚事实更新同一原责任，不自动解除/缩R或删待办。TR-24原显式核对/预览不改R；TR-25本人ADJUST同P实际固定控制及原T回执，COMPLETE有证全清安全删除，不维持完成逐笔遗留史。已删除后仍需的原request/Claim/订单根/别名、P已应用/来源/真实原回执保其原对象或同事务安全承接；不复活旧出口。
+**生命周期、可靠效果及安全保留：** TR-22同一最终原子集合建立独立订单并将必要原事实行、原应用及保护迁属；晚事实更新同一原责任，不自动解除R。TR-24/25原适用订单合同保持，本批不新增资产操作或完整删除执行合同。未来R13-6须核实际安全条件，不先删原根/Claim/别名、P已应用或必要影响；旧出口不可复活。
 
 **主定义与验收定位：** [TR-01](modules/trading/FACTS.md#tr-01)、[TR-03](modules/trading/FACTS.md#tr-03)、[TR-04](modules/trading/FACTS.md#tr-04)、[TR-09](modules/trading/EXECUTION.md#tr-09)、[TR-11](modules/trading/EXECUTION.md#tr-11)、[TR-12](modules/trading/EXECUTION.md#tr-12)、[TR-18](modules/trading/LIFECYCLE.md#tr-18)、[TR-20](modules/trading/LIFECYCLE.md#tr-20)、[TR-21](modules/trading/LIFECYCLE.md#tr-21)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)、[TR-24](modules/trading/LEGACY.md#tr-24)、[TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-28](modules/trading/QUERY.md#tr-28)、[TR-29](modules/trading/QUERY.md#tr-29)、[TR-30](modules/trading/QUERY.md#tr-30)、[TR-31](modules/trading/QUERY.md#tr-31)、[TR-33](modules/trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](modules/trading/ACCOUNT-BINDING.md#tr-34)、[TR-36](modules/trading/EXECUTION.md#tr-36)、[TR-37](modules/trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
 
@@ -3024,6 +3104,7 @@ T原操作域及真实外层结果，不复制A安全/核清、P经济或S控制
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 实际必要独立操作/共享安全依据；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | operation_record_id | ID | 必 | T原结果稳定定位 |
 | operation_domain | TEXT | 必 | 真实原域（准确运行/REAL初始化公共/LEGACY/灾后等原域） |
 | operation_id | TEXT | 必；不可复用 | 原本人或合法实际原操作身份 |
@@ -3098,6 +3179,7 @@ T原操作域及真实外层结果，不复制A安全/核清、P经济或S控制
 
 | 字段 | 建议类型 | 必填 / 条件 / 约束 | 业务含义 |
 | --- | --- | --- | --- |
+| storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 实际独立未清影响/保护，非旧运行活资格；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | protection_ref | ID | 必 | 实际原保护/影响稳定身份 |
 | protection_key | TEXT | 必 | 真实原原因/原责任/实际恢复关联规范键 |
 | protection_kind | Enum | 必 | 既有实际T原影响/未知执行/真实灾后客观保护用途 |
@@ -3213,7 +3295,7 @@ TR-14～17：buildAtUs为真实受保护合法生效时点，整数微秒ceil到
 | TR-19 START | P同周期唯一首次时点、S真实首次anchor/原控制及T原回执；不重新认领或清风险。 |
 | TR-20 END_ENTRY | 原本人确认、P ENDING及S真实栅栏/T禁止旧推进、回执同事务，仍占资格。 |
 | TR-21 | 原有限核对，真实同RR固定实际完整T/P/S/A，最终预览不冻结/交接。 |
-| TR-22/23 END_FINALIZE | 唯一真实截止、S终止、P冻结/归属来源/同一预占转公共及活动释放、T必要遗留/原回执同事务；T在P暂定结果后用已持T资源写，不反取。 |
+| TR-22/23 END_FINALIZE | 唯一真实截止、S终止、P冻结/可靠释放公共资金及独立遗留资产、同一预占及必要根实际迁属、T独立订单及活动释放/原回执同事务；T在P暂定结果后用已持T资源写，不反取。 |
 | TR-24 | 本人原显式核对及合法A需求，真实后续原链；预览不调整R。 |
 | TR-25 | P实际固定R/实际公共可用量/回执，T同一待办调整或安全删及原结果同外层，不重跑Fill/返已耗。 |
 | TR-26 | 真实ENDED/曾冻结/交接/旧路径，A/T/P/S真实DeleteSet/ProtectedSet、必要安全承接及原回执同外层。Claim/不可复用/当前公共依赖不删。 |
@@ -3297,7 +3379,7 @@ HTTP默认/上限100及各实际用途保持，动态keyset单页真实、跨页
 | A资产/真实自身事实 | A实际完整截面为资源证据；真实自身事实经固定T待交/准确ACK，T-MERGE+P原待影响后T-ECON。仅运行初始化原键，不为普通外部活动另立根。 |
 | P应用及消费 | [portfolio_application_component](#table-portfolio-application-component)原稳定ComponentKey/实际子身份、准确source/fact/target/consumed；[portfolio_economic_receipt](#table-portfolio-economic-receipt)准确原交付/操作与依赖、接收/应用/未解范围，T仅真实P回执引用。无Fill责任效果见16.3。 |
 | 初始本金及交接 | [portfolio_public_capital](#table-portfolio-public-capital)、[portfolio_asset_ownership](#table-portfolio-asset-ownership)、[portfolio_capital](#table-portfolio-capital)同原事务建立一次实际初始归属及初始权益。END按真实资产、余责及原操作交接，未知保限制，不另造根或实际资产。 |
-| 原遗留 | [trading_legacy_pending_order](#table-trading-legacy-pending-order)原责任键，QSP原request/clientOrderId或已证外部真实order，后证orderId只补关系；[portfolio_reservation_component](#table-portfolio-reservation-component)固定R与真实消费独立，T原交接值只历史。删除待办后保原不可复用身份/迟到关系及必要防重。 |
+| 原遗留 | [trading_legacy_pending_order](#table-trading-legacy-pending-order)独立原订单责任，后证orderId只补关系；[portfolio_legacy_asset](#table-portfolio-legacy-asset)独立实际资产（含无挂单）；[portfolio_reservation_component](#table-portfolio-reservation-component)固定R与真实消费独立。必要原行按[独立归属闭包](#legacy-data)迁属，无原周期活行依赖；原不可复用、迟到关系及防重保持。 |
 | 操作域及分量 | A [account_operation](#table-account-operation)、P [portfolio_operation](#table-portfolio-operation)、T [trading_operation](#table-trading-operation)、S [strategy_operation](#table-strategy-operation)各自原域+operationId，kind/目标核对，真实外层与参与回执对应；不新增全局操作表。 |
 | Market原证据 | [market_kline](#table-market-kline)、[market_source_control](#table-market-source-control)、[market_quality_issue](#table-market-quality-issue)原根/源/质量。T/P/S只保实际用途所需PriceEvidence/FixedInput、真实可知性/时点及原值/可靠引用；临时fixedContentId与正式datasetId/事实根不同，不建永久行情镜像。 |
 
@@ -3349,6 +3431,7 @@ erDiagram
     portfolio_real_cycle o|--o| portfolio_capital : actual_capital
     account_identity ||--o| portfolio_public_capital : public_scope
     portfolio_public_capital o|--o{ portfolio_asset_ownership : real_asset_scope
+    portfolio_public_capital ||--o{ portfolio_legacy_asset : real_legacy_assets
     portfolio_capital o|--o{ portfolio_asset_ownership : actual_ownership
     strategy_config o|--o{ strategy_snapshot : original_source
     strategy_runtime o|--o{ strategy_snapshot : fixed_run_config
@@ -3417,7 +3500,7 @@ erDiagram
     portfolio_capital o|--o| portfolio_risk_state : separate_latch
     portfolio_real_cycle ||--o| portfolio_end_snapshot : freezes
     portfolio_real_cycle ||--o{ portfolio_cycle_asset_reference : initial_final_ref
-    portfolio_real_cycle o|--o{ trading_legacy_pending_order : original_scope
+    trading_legacy_pending_order }o..o{ portfolio_legacy_asset : actual_responsibility_keys
     trading_legacy_pending_order o|--o| portfolio_reservation : same_reservation
     portfolio_reservation ||--o{ portfolio_reservation_component : resources
     trading_impact_head ||--o{ trading_protection : actual_causes
@@ -3472,7 +3555,7 @@ Market关系仅真实原用途证据（合法临时细根/成交价、源/质量
 
 #### 18.1 实际稳定资源及完整成员
 
-REAL共同全序：REAL_WRITE_INTERLOCK→原operation排他→scope/control（实际P稳定资格键及S同键控制，P先S、跨键稳定原序）→A来源/影响（实际身份/绑定/工作/观察/核清）→T原request/事实/取消/Claim/遗留/原影响→P公共及运行资本（同层稳定身份）→实际logicalBuy/share/application及S源/应用原末端全序。门→limiter，文件互斥不反取门，Market仅发布自有头。实际资源按原用途，非每动作锁全表；不后序补前序，集合变化退出重取。模拟scope/控制/事实/虚拟资本本地等价顺序，不取REAL门/A。
+REAL共同全序：REAL_WRITE_INTERLOCK→原operation排他→scope/control（实际P稳定资格键及S同键控制，P先S、跨键稳定原序）→A来源/影响（实际身份/绑定/工作/观察/核清）→T原request/事实/取消/Claim/遗留/原影响→P公共、运行及独立遗留资产/保护成员（同层稳定身份）→实际logicalBuy/share/application及S源/应用原末端全序。门→limiter，文件互斥不反取门，Market仅发布自有头。实际资源按原用途，非每动作锁全表；不后序补前序，集合变化退出重取。模拟scope/控制/事实/虚拟资本本地等价顺序，不取REAL门/A。
 
 | 实际集合 | 完整性及空边界必须证明 |
 | --- | --- |

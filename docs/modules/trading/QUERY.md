@@ -235,27 +235,27 @@ UNRESOLVED为实际已可靠建立的原request中仍有未清/可能发送/取�
 | GET /api/trading/legacy-orders | PublicLegacyReadTarget；symbol?、side?（原可靠方向）、cursor?/limit? | QueryPage<LegacyOrderView>；仅实际当前必要待办，准确账户/环境及实际范围 |
 | GET /api/trading/legacy-orders/{legacyId} | PublicLegacyReadTarget、准确legacyId；symbol?（若传必须一致） | LegacyOrderDetail：当前待办及实际原事实/真实P原保护分量、原当次责任及真实核对引用 |
 
-原Account公共区域入口不建立Account→T/P后端依赖；T唯一当前遗留待办owner，P唯一公共资产/当前固定保留及经济权威，A唯一真实来源及核清。依据[TR-23](LEGACY.md#tr-23)、[TR-24](LEGACY.md#legacy-user-contract)、[TR-25](LEGACY.md#tr-25)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[PF-44](../portfolio/LIFECYCLE.md#pf-44)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[E05](../../01-INDEX.md#joint-legacy)。不提供完成历史列表、全账户外单浏览、批量处置或遗留发撤改。
+原Account公共区域入口不建立Account→T/P后端依赖；T唯一当前独立遗留订单owner，P唯一独立遗留资产/实际公共资源/固定保留及经济权威；无挂单资产不虚造T待办，A唯一真实来源及核清。依据[TR-23](LEGACY.md#tr-23)、[TR-24](LEGACY.md#legacy-user-contract)、[TR-25](LEGACY.md#tr-25)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[PF-44](../portfolio/LIFECYCLE.md#pf-44)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[E05](../../01-INDEX.md#joint-legacy)。不提供完成历史列表、全账户外单浏览、批量处置或遗留发撤改。
 
 | DTO | 必须表达 |
 | --- | --- |
-| LegacyOrderView.identity | legacyId、稳定原责任身份、准确REAL accountRef/environment/symbol、不可变原scope/交接及endedAt、原requestId/clientOrderId?及已证orderId/orderRef?、实际当次责任revision及必要真实成员/原回执引用。未知发送无真实orderId时保实际原请求；真实后继以同一有证原身份及当次修订区分，不因当前运行替换来源。 |
-| order / stages | 原side、原固定委托量价/类型、实际已存成交/真实未成交/状态及覆盖、可能发送知识及原取消/未解原因、必要实际费用/经济应用/核清及原引用，遵循共同真实分量；不要求所有原历史细节仍可读。旧摘要删除、无当前活动周期/无当前READ不自动消除遗留。 |
+| LegacyOrderView.identity | legacyId、稳定原责任身份、准确REAL accountRef/environment/symbol、不可变原scope来源值/独立交接及endedAt、原requestId/clientOrderId?及已证orderId/orderRef?、实际当次责任revision及必要真实成员/原回执引用。未知发送无真实orderId时保实际原请求；真实后继以同一有证原身份及当次修订区分，不因当前运行替换来源。 |
+| order / stages | 原side、原固定委托量价/类型、实际已存成交/真实未成交/状态及覆盖、可能发送知识及原取消/未解原因、必要实际费用/经济应用/核清及原引用，遵循共同真实分量；读取已迁属独立真实事实及必要共享依据，不要求原周期、旧明细或原摘要存在。旧摘要删除、无当前活动周期/无当前READ不自动消除遗留。 |
 | handoverReference | 真实原交接时保留值/资产及原实际引用、原确定时间/实际覆盖（可读才有）；只作历史原交接事实，不充当前额度。 |
-| protection | [PF-44批量只读](../portfolio/LIFECYCLE.md#legacy-protection-read)真实当前原P分量：逐asset/component实际固定R或无固定保留的有证语义/UNKNOWN、原消费与可靠解除、独立D/待核影响、实际L及有证同一责任重合I（仅实际可准确定位时）、P头/分量修订、原应用/消费、真实资产归属、剩余责任及实际公共资源保护的必要证据/限制引用及实际覆盖（按原PF-44有证范围返回，不按历史资金来源分类，不计算新周期可授权量）。分量不可归到单笔时不按比例分摊公共locked、余额或额度；不把P未知补成0/原交接额，不用T当次名义余量重算。 |
+| protection | [PF-44批量只读](../portfolio/LIFECYCLE.md#legacy-protection-read)真实当前原P分量：逐asset/component实际固定R或无固定保留的有证语义/UNKNOWN、原消费与可靠解除、独立D/待核影响、实际L及有证同一责任重合I（仅实际可准确定位时）、P头/分量修订、原应用/消费、真实独立遗留资产legacyAssetId及其实际归属关联（多订单共同资产不重复计量）、剩余责任及实际公共资源保护的必要证据/限制引用及实际覆盖（按原PF-44有证范围返回，不按历史资金来源分类，不计算新周期可授权量）。分量不可归到单笔时不按比例分摊公共locked、余额或额度；不把P未知补成0/原交接额，不用T当次名义余量重算。 |
 | LegacyOrderDetail | 上述及实际有证关联原订单/请求/取消、当前当次成员/必要原应用及未清证据、真实历史可用性，已有原本人reconcile/ADJUST/COMPLETE操作引用及已存结果知识/真实观察边界（适用有权且可读）；原获取进度/核清由A权威查询或原TR-24实际回执引用，J10-4补实际本人入口，不假称T查询会取证或刷新。只返回必要有界摘要/原引用；完整逐Fill/fee沿原可访问关联TR-30，若旧明细不再可取保真实原因；不另建公共逐笔成交账。 |
 
-原P保护读返回的是当前已可靠保存的本地权威分量，外部观察是否真实当前及相关完整性仍分别标明；显示R=60、实际已证L=40不推自动可释放20。P当前固定R、已消费/独立负担、外部L、同责重合I、其它公共/活动责任、实际归属及公共可用量独立；真实占用并集以PF-10/PF-44为主定义，实际新周期初始化可用量以PF-05/PF-40为主定义。T不重新计算、跨行求和重复占用或凭当前单笔保护读推断新周期可授权额；已可靠释放资产按实际归属成为普通公共资产，不附历史来源用途。
+原P保护读返回的是当前已可靠保存的本地权威分量，外部观察是否真实当前及相关完整性仍分别标明；显示R=60、实际已证L=40不推自动可释放20。P当前固定R、已消费/独立负担、外部L、同责重合I、其它公共/活动/独立遗留责任、实际归属及公共可用量独立；真实占用并集以PF-10/PF-44为主定义，实际新周期初始化可用量以PF-05/PF-40为主定义。T不重新计算、跨行求和重复占用或凭当前单笔保护读推断新周期可授权额；已可靠释放资产按实际归属成为普通公共资产，不附历史来源用途。
 
 ### 2. 实际顺序及同库短读取接缝
 
 1. 验证本人准确公共账户范围、symbol筛选及目标。只读实际当前legacy_pending_order，按原stable legacyId升序（不以可变状态、保留额或新证据时点排序）；游标绑定公共账户/环境、symbol/side及排序键。方向缺证在无side筛选时可显实际未知，筛选时标覆盖缺口。点读无需先查列表；本次当前对象确证不存在时404（原可靠结果另查TR-18 LEGACY域），实际数据不可读/覆盖未证不冒称空。无可靠已结束交接或真正后继的对象不能被查询新建/补建。
-2. T开启普通同库短read-only RR，在同一实际截面读取本页/单项的稳定原责任、真实当次修订/成员及原交接/后继依据、原P reservation/component或真实原负担/影响引用，实际必要T事实及已存证据。固定本页准确去重主体（最多100，实际预算可少；空页不调用P）；完全相同的原主体/当次修订/实际P引用才去重，有真实别名或引用冲突按实际范围保留而非猜合并。为读取P经济字段最多调用一次原PortfolioRealLifecycleApi.readLegacyProtectionViews(LegacyProtectionRead)，不向P提交自由筛选的账户全集/应锁集合/ADJUST或COMPLETE动作/预览/本人操作号或假核清work。P输入为真实后端已校范围及中立原身份、实际原引用和当次责任证据；P独立验证自身原公共归属/原引用及匹配性，不能把T传入金额当P权威。
+2. T开启普通同库短read-only RR，在同一实际截面读取本页/单项的稳定原责任、真实当次修订/成员及原交接/后继依据、原P reservation/component或真实原负担/影响引用，实际必要T事实及已存证据。固定本页准确去重主体（最多100，实际预算可少；空页不调用P）；完全相同的原主体/当次修订/实际P引用才去重，有真实别名或引用冲突按实际范围保留而非猜合并。为读取P经济字段最多调用一次原PortfolioRealLifecycleApi.readLegacyProtectionViews(LegacyProtectionRead)，不向P提交自由筛选的账户全集/应锁集合/ADJUST或COMPLETE动作/预览/本人操作号或假核清work。P输入为真实后端已校范围及中立原身份、实际原引用和当次责任证据；P独立验证自身独立遗留/实际公共归属、原引用及匹配性，不能把T传入金额当P权威。
 3. P在同一真实RR中批量读取自己原已可靠保存的当前实际保留/消费/独立负担及必要证据，返回每个真实请求主体的准确对应结果及自身修订、覆盖/Reason。T核真实返回的稳定原身份、当次关联、原引用与实际读取边界。P实际匹配/覆盖未证或关联冲突时，独立真实T字段仍可显示，P受影响字段UNKNOWN/CONFLICT；只在有证匹配时显示实际P值。不能以T交接金额、旧P回执、当前资产合计或另一责任的金额代替；同一公共影响涉及多个待办时只显示各自有证对应和共享影响引用，不重复计入。实际外部L及必要来源覆盖的当前性依原AC-03/07真实requestStart等适用规则，P本地读取时间不能刷新源时效。无原reservation但P有证真实独立D/UNKNOWN的原责任仍显示，不强制造正R或虚假T-ACCEPT。
 4. 实际同一数据库read-only RR事务传播、P参加caller连接/截面须工程证实（禁止REQUIRES_NEW、异步、事务外缓存补页及跨owner私表）；同页T/P共同截面不可证明时，不宣称组合一致。若真实读取失败导致事务无法继续则有界退出并返回实际503/读失败；允许已可靠完整读到的独立T分量以真实单独截面及P不可用返回PARTIAL（不得把不同截面拼作同一），不以回退后旧额度冒充当前。不能为达成组合一致持真实写门、获取写锁、等待网络或扩大读取到全账户全部原责任。无全账户完整性或最终确认保证。
 5. 原reconcile为显式TR-24本人POST，原P调整/完成为独立原预览及TR-25本人确认；GET只显示当前真实待办、必要原因与已有证据引用，不调用prepareLegacyResolution、commitLegacyResolution、readActualResourceBasis虚构动作、获取、比较、修复或释放，不返回新的确认摘要、应锁集合、候选调整目标或可执行授权。普通列表不运行每笔完整预览或后台核对；按钮按UX-03进入原合法流程，原权限/依赖/确认在各原命令重新核。无“任填额度”“全部核对完成”“批量释放”或隐式确认。
 6. 并发COMPLETE/安全清理：单页同一可靠读取边界，已读到删除前真实数据须保asOf及修订，后续真实变化重读；已可靠完成者从当前列表移除，原操作结果仍可按原域查询，旧回执不证明当前无责任。真实后继产生新必要责任时同一有证legacyId对应新的实际当次revision/成员，不能由GET复活或恢复旧R；仅重复/祖先或已核清独立费用差额不造待办。前端按稳定legacyId识别、当次责任及P分量修订更新，不让旧列表/完成结果覆盖真实后来责任；动态分页允许本次遗漏在已浏览位置出现的后继，刷新重读而不追逐条补偿。
-7. 数据复用legacy_pending_order、原事实/原操作及P原reservation/impact/来源/已应用安全关联；不新增保留账、同步缓存、永久已处理待办史或遗留任务中心。实际索引为稳定账户/环境及symbol（适用）+legacyId、有证原责任/原P引用键；原唯一性、物理安全保留、同库RR、真实批读资源及并发清理/后继待验。P附属合同与本功能联合验收，不新增PF编号或原PF-44验收变更。
+7. 数据使用独立trading_legacy_pending_order、已迁属实际原事实/原操作及P独立资产/原reservation/impact/已应用关联；按独立键读取，不要求活旧周期。现有TR-31仅订单接口，独立无挂单资产的实际操作及对应页面接口另R13-4；不新增保留账、同步缓存、永久已处理待办史或遗留任务中心。实际索引为稳定账户/环境及symbol（适用）+legacyId、有证原责任/原P引用键；原唯一性、物理安全保留、同库RR、真实批读资源及并发清理/后继待验。P附属合同与本功能联合验收，不新增PF编号或原PF-44验收变更。
 
 ### 3. 验收（全部 NOT_EXECUTED）
 
