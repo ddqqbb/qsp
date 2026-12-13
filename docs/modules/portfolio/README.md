@@ -48,7 +48,7 @@
 | [PF-41 REAL结束中生命周期及经济责任保持](LIFECYCLE.md#pf-41) | commitRealEndEntry / readRealEndBasis | 22（PF-41-T01～T22） |
 | [PF-42 交还前经济及不可变结束摘要](LIFECYCLE.md#pf-42) | prepareRealEndHandover | 22（PF-42-T01～T22） |
 | [PF-43 公共资产、原来源及同一责任交接](LIFECYCLE.md#pf-43) | commitRealEnd | 24（PF-43-T01～T24） |
-| [PF-44 公共遗留固定保留调整、解除及实际责任及公共可用量](LIFECYCLE.md#pf-44) | prepareLegacyResolution / commitLegacyResolution / readLegacyProtectionViews | 26（PF-44-T01～T26） |
+| [PF-44 公共遗留固定保留调整、解除、整笔归还及实际公共可用量](LIFECYCLE.md#pf-44) | prepareLegacyResolution / commitLegacyResolution / readLegacyProtectionViews / readLegacyAssetPage | 31（PF-44-T01～T31） |
 | [PF-45 旧经济明细及冻结摘要安全清理](LIFECYCLE.md#pf-45) | readRealCleanupBasis / lockRealCleanupEvidence / commitRealCleanup | 28（PF-45-T01～T28） |
 | [PF-46 REAL活动周期、历史周期及冻结摘要查询](QUERY.md#pf-46) | `GET /api/portfolio/real-cycles`；`GET /api/portfolio/runs/{purpose}/{businessRunId}/cycle` | 17（PF-46-T01～T17） |
 | [PF-47 logicalBuy、share及实际持仓详情](QUERY.md#pf-47) | `GET /api/portfolio/runs/{purpose}/{businessRunId}/logical-buys`；`GET /api/portfolio/runs/{purpose}/{businessRunId}/shares`；`GET /api/portfolio/runs/{purpose}/{businessRunId}/shares/{shareId}` | 18（PF-47-T01～T18） |
@@ -68,11 +68,11 @@
 | [PortfolioDecisionInput](DECISION-INPUT.md#read-contract)（5） | `readRoundBasis`；`readApplicationBasis`；`quoteExit`；`solvePrice`；`verifyCurrent` |
 | [PortfolioOrderAcceptanceApi](CAPITAL.md#pf-38)（1） | `reserveForAcceptance` |
 | [PortfolioActualResourceApi](CAPITAL.md#actual-resource-api)（2） | `readActualResourceBasis`；`verifyActualResourceBasis` |
-| [PortfolioRealLifecycleApi](LIFECYCLE.md#real-cycle-api)（15） | `readRealCycleBasis`；`lockRealCycleScope`；`lockRealCycleCapital`；`commitRealCreate`；`commitRealStart`；`commitRealEndEntry`；`readRealEndBasis`；`prepareRealEndHandover`；`commitRealEnd`；`prepareLegacyResolution`；`commitLegacyResolution`；`readRealCleanupBasis`；`lockRealCleanupEvidence`；`commitRealCleanup`；`readLegacyProtectionViews` |
+| [PortfolioRealLifecycleApi](LIFECYCLE.md#real-cycle-api)（16） | `readRealCycleBasis`；`lockRealCycleScope`；`lockRealCycleCapital`；`commitRealCreate`；`commitRealStart`；`commitRealEndEntry`；`readRealEndBasis`；`prepareRealEndHandover`；`commitRealEnd`；`prepareLegacyResolution`；`commitLegacyResolution`；`readRealCleanupBasis`；`lockRealCleanupEvidence`；`commitRealCleanup`；`readLegacyProtectionViews`；`readLegacyAssetPage` |
 | [PortfolioBacktestLifecycleApi](LIFECYCLE.md#portfolio-backtest-lifecycle)（6） | `initializeBacktestCapital`；`observeBacktestNav`；`readBacktestEndBasis`；`sealBacktestCapital`；`readBacktestHistoryDeleteBasis`；`participateBacktestHistoryDelete` |
 | [PortfolioShadowLifecycleApi](LIFECYCLE.md#portfolio-shadow-lifecycle)（7） | `readShadowBasis`；`lockShadowScope`；`initializeShadowCapital`；`transitionShadowCapital`；`observeShadowNav`；`readShadowHistoryDeleteBasis`；`participateShadowHistoryDelete` |
 
-生命周期后续扩展见[结束](LIFECYCLE.md#end-lifecycle-api)、[最终交接](LIFECYCLE.md#real-final-end-api)、[遗留](LIFECYCLE.md#legacy-resolution-api)、[清理](LIFECYCLE.md#real-cleanup-p-api)、[遗留只读](LIFECYCLE.md#legacy-protection-read)及[ST-18/19原CONTROL展示](QUERY.md#real-control-display)、[ST-11 REAL应用页APPLICATION展示](QUERY.md#real-application-display)。均复用readRealCycleBasis：原十五方法签名及既有用途保持；APPLICATION仅有界真实成员及同页基础事实，CONTROL保原身份页/点，摘要不取份额。展示PAGE/POINT不能作正式经济、本人选择或写保护依据。经济交付追加方法见[PF-03](ECONOMICS.md#pf-03)，五个原经济输入见PF-33～37；不扩PF-33/PF-34用途、不新增第六个经济输入或第二账本。P不反向依赖S/T，浏览器仅REST；SHADOW实际展示按[模拟真实查询](QUERY.md#simulation-history-query)。
+生命周期后续扩展见[结束](LIFECYCLE.md#end-lifecycle-api)、[最终交接](LIFECYCLE.md#real-final-end-api)、[遗留](LIFECYCLE.md#legacy-resolution-api)、[清理](LIFECYCLE.md#real-cleanup-p-api)、[遗留只读](LIFECYCLE.md#legacy-protection-read)及[ST-18/19原CONTROL展示](QUERY.md#real-control-display)、[ST-11 REAL应用页APPLICATION展示](QUERY.md#real-application-display)。均复用readRealCycleBasis：原运行读取签名及既有用途保持；R13-4独立资产页/点读另用既有生命周期组新readLegacyAssetPage，prepare/commitLegacyResolution承接整笔RETURN；APPLICATION仅有界真实成员及同页基础事实，CONTROL保原身份页/点，摘要不取份额。展示PAGE/POINT不能作正式经济、本人选择或写保护依据。经济交付追加方法见[PF-03](ECONOMICS.md#pf-03)，五个原经济输入见PF-33～37；不扩PF-33/PF-34用途、不新增第六个经济输入或第二账本。P不反向依赖S/T，浏览器仅REST；SHADOW实际展示按[模拟真实查询](QUERY.md#simulation-history-query)。
 
 <a id="common-contracts"></a>
 
@@ -96,7 +96,7 @@
 | 运行控制/应用 | 直接调用[ST-18～24](../strategy/CONTROL.md#st-18)、[ST-11～17](../strategy/APPLICATION.md#st-11)，不由P后端反向调用S。集中暂停、方向、选源、应用及恢复；原各独立确认保留，应用不恢复，初始化已固定初始策略不重复应用。分列主控制、方向、原恢复门、风险/客观限制。 |
 | 风险/收益 | PF-19/08及PF-48按需历史，实际权益/独立NAV/回撤、现金盈利和完整收益分别；公共BNB不进NAV，不复活四项已取消风控。风险恢复PF-19、普通恢复ST-21/22、灾后公共首页TR-36及实际资产缺口各自独立。 |
 | 人工卖/撤 | TR-10/11原准确份额/订单预览及本人确认；真实低价提醒、锁/数量/费/禁写等后端重核，无全局或批量交易。 |
-| 结束/清理 | TR-20单向END_ENTRY，TR-21有限核对及最终只读预览，TR-22独立本人最终确认；END中仍占资格，可靠摘要/交接后才释放。TR-26明细安全清理、TR-27摘要独立删除分开；GET不触发。公共遗留到准确旧待办。 |
+| 结束/清理 | TR-20单向END_ENTRY，TR-21有限核对及最终只读预览，TR-22独立本人最终确认；END中仍占资格，可靠摘要/交接后才释放。TR-26明细安全清理、TR-27摘要独立删除分开；GET不触发。公共遗留至独立资产/订单；资产由P实际归属，整笔归还与订单完成独立，不复制余额、预占或旧管理权威。 |
 | 原本人结果 | PF-49仅BUY_SETTINGS/MANUAL_LOCK/RISK_RECOVERY；CREATE/START/END/清理归TR-18，应用/控制归ST-24，人工卖撤归TR-32。保原operationId/目标/kind和有限观察，不以旧结果授当前许可。 |
 | 临时打印 | 仅实际REAL（Shadow P04接线），默认关，原[ST-56～59](../strategy/HISTORY.md#st-56)实际显式登记/释放、GET/SSE；最多120条完整PrintBlock，整块FIFO、全局字节预算，向上查看不强制滚底/可返回最新，超大摘要/缺口提示，不补印/重放、不造未证成交。关页不停止后台；Backtest打印0。 |
 
@@ -111,11 +111,11 @@
 | [CAPITAL](CAPITAL.md) | 5 | 72 |
 | [DECISION-INPUT](DECISION-INPUT.md) | 5 | 97 |
 | [ECONOMICS](ECONOMICS.md) | 16 | 203 |
-| [LIFECYCLE](LIFECYCLE.md) | 7 | 169 |
+| [LIFECYCLE](LIFECYCLE.md) | 7 | 174 |
 | [POSITION](POSITION.md) | 6 | 69 |
 | [QUERY](QUERY.md) | 5 | 91 |
 | [RISK](RISK.md) | 3 | 36 |
-| 合计 | 47 | 737 |
+| 合计 | 47 | 742 |
 
 R13-1：PF-06原10项按PF-05-T10～T19承接，PF-09原13项按PF-40-T23～T35定向替换；原PF-51的24项保持（含ST-18/19真实P窄展示接缝）；不重复计映射引用。实际共同合同及开放责任见[P03联合收口](../account/README.md#joint-closure)、[V/X联合索引](../account/README.md#vx-coverage)、[开放NOTE](../account/README.md#joint-notes)。全部工程NOT_EXECUTED，真实精度、来源、PG事务、当前性、浏览器、资源及后续P04/P05责任保持。
 
@@ -124,6 +124,8 @@ P06-FIX原PortfolioEconomicDeliveryApi必要读取/锁核方法保持；R13-2现
 <a id="p04-integration"></a>
 ## P04联合增补
 
-原P04整合基线为51功能、770项原验收、27HTTP含2SSE、六组28方法；R13-1固定历史基线49功能、770项主定义验收、24HTTP含2SSE；R13-2候选47功能、737项主定义验收、21HTTP含2SSE、7组40方法；P04新增两个窄生命周期组14方法（共八组42方法），新增PF-BT 5、PF-SH 5、PF-QUERY-BT 1、PF-QUERY-SH 2、PF-DELETE 4，共17项跨owner增补验收。除R13-1/R13-2已明确退出PF号及实际资源接口替换外的原身份、经济权威、五个DecisionInput及REAL 15方法不改变，不新增HTTP/SSE。R13-3由PF-43承接独立遗留资产实际归属（含无挂单）、同一原reservation/应用根迁属及公共可用量隔离；独立存储主定义见[独立遗留资产表](../../03-DATABASE.md#table-portfolio-legacy-asset)，不复制旧成本或余额。
+原P04整合基线为51功能、770项原验收、27HTTP含2SSE、六组28方法；R13-1固定历史基线49功能、770项主定义验收、24HTTP含2SSE；R13-2候选47功能、737项主定义验收、21HTTP含2SSE、7组40方法；P04新增两个窄生命周期组14方法（共八组42方法），新增PF-BT 5、PF-SH 5、PF-QUERY-BT 1、PF-QUERY-SH 2、PF-DELETE 4，共17项跨owner增补验收。至R13-3，除R13-1/R13-2已明确退出PF号及实际资源接口替换外的原身份、经济权威、五个DecisionInput及REAL 15方法保持；R13-4的窄只读方法增量见下述现行口径，不新增P HTTP/SSE。R13-3由PF-43承接独立遗留资产实际归属（含无挂单）、同一原reservation/应用根迁属及公共可用量隔离；独立存储主定义见[独立遗留资产表](../../03-DATABASE.md#table-portfolio-legacy-asset)，不复制旧成本或余额。
+
+R13-4现行47功能、742项主定义验收、21HTTP含2SSE、八组43方法（REAL组16，新增readLegacyAssetPage；原prepare/commitLegacyResolution、reserveForAcceptance及实际资源接口扩准确独立目标）。P原17项跨owner增补验收保持，T独立资产页面入口不计P重复HTTP。
 
 [历史资格及虚拟经济](LIFECYCLE.md#portfolio-backtest-lifecycle) · [实时早序及虚拟经济](LIFECYCLE.md#portfolio-shadow-lifecycle) · [原删除参与](LIFECYCLE.md#portfolio-simulation-delete) · [模拟真实查询](QUERY.md#simulation-history-query)。全部NOT_EXECUTED；原D类及P04联合验证保持。

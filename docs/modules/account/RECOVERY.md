@@ -36,6 +36,8 @@ account_asset_balance按稳定账户/asset保存当前可靠同截面free/locked
 
 Read含真实稳定账户/environment、合法用途、原准确scope/责任/操作或无运行公共域、真正需要asset/symbol及事实/能力范围、真实同库RR上下文及原引用；Basis含A自有实际身份/当前激活、权限/规则/费用和资产截面中实际所需分量、真实观察/覆盖/未存或待交影响、相关限制及真实缺证、最早必要期限、成员/资源引用。Check绑定准确实际准备、原操作及真实外层保护；用途为与原非发单准备对应的INIT/START/BINDING/END/LEGACY_CHECK、DISASTER_RELEASE_CHECK（对应DISASTER_RELEASE_PREPARE）或P自有合法ECONOMIC_EVIDENCE非交易事务；PUBLIC_ASSET_VIEW仅只读，不取得执行锁核资格。T实际发单/取消材料及H最终核验仍AC-03，不扩此组用途。结果按实际CURRENT/STALE/UNVERIFIED/CONFLICT/UNAVAILABLE和独立范围，不返回整账户已核清布尔。发单实际材料及最终核验仍AC-03；非下单用途不造ExecutionDemand/Claim。A不读取P/T/S私表；T固定自己真实责任及P实际资源依据（PF-05/10/38及[公开资源接缝](../portfolio/CAPITAL.md#actual-resource-api)），同库真实短RR/新RC分别用于准备及最终核验，不以页面分页/已读行/最大revision作完整集合。网络、完整准备、大算在门外；真实完整成员或保护变化退出重取。
 
+R13-4：LEGACY_CHECK以真实独立资产/订单及原scope来源值为依据，供订单按需核查、实际RETURN、未发送请求本地取消及原ADJUST/COMPLETE所需非交易核验；实际SELL/CANCEL仍沿AC-03的真实执行目标及权限材料，二者不可互代。RETURN仅变更P内部归属、不触发真实写出，不以TRADE或签名材料作为纯本地归还的当然前提；所有实际影响范围的身份、实际资产、未清责任、原证据及客观保护仍须有证。已有效证据复用；预览和普通读取不联网，只有本人发起实际资产操作后的PREPARE_EVIDENCE/CONFIRM必要补证或订单核查沿AC-05；资产无独立核查按钮/命令。
+
 ### 3. 实际缺口及动作边界
 
 P按[PF-05](../portfolio/CAPITAL.md#pf-05)及PF-10精确核同一实际依赖边界：A_actual=free+locked，K为QSP当前应保护的实际归属及必要独立责任，不是初始本金、成本、普通外部历史或公共BNB曾有余额。真实可比时缺口max(0,K−A_actual)，另核实际占用并集O=L+R−I+D及有证重合；缺证不填0或猜差额。缺口与实际可用被占、证据未知分开，按资产及受影响实际依赖限制。新买不得增加缺口币种持仓或借他方资金；完整策略卖出需求只在真实资源足额时执行，不自动缩量。人工明确合法部分卖出仅P证明完整他方责任后实际本笔安全可卖范围，独立费用/占用/原规则仍核；不能为了卖出自动减记所属资产或占用。USDT、BNB和其他币种按真实支付依赖处理，不全账户冻结。准确取消、独立真实事实接纳/经济应用、实际刷新继续，仍受各自独立身份/灾后/真实目标等保护。资产恢复后仅下一次实际核验重判当前资源，不自动补发/恢复旧候选、解除人工暂停/NAV锁存/灾后、增改本金或持仓。无持久资产缺口业务状态机、混用解除、人工认领或全局READY。

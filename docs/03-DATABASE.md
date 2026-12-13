@@ -1608,14 +1608,16 @@ P唯一拥有结束后仍受管的实际原币资产（含无挂单、未完全�
 | current_responsibility_refs | Evidence | 条件 | 实际关联T订单legacyId、同一原reservation/独立负担及影响；无挂单可空，不复制R |
 | observation_ref | Ref | 条件 | A真实资产证据的稳定独立引用/可知范围，非归属权威 |
 | responsibility_revision | Rev | 必 | 实际归属/保护成员/必要影响修订 |
-| effect_receipt_ref | Ref | 必 | P实际交接或原差额应用真实分量回执，独立可核 |
+| effect_receipt_ref | Ref | 必 | P实际交接、原差额应用或整笔RETURN真实分量回执，独立可核 |
+| return_effect_ref | Ref | 已可靠归还且后继核对仍需时 | 原P operation真实RETURN分量回执及实际根/公共归属映射索引，不能只保最新一次而丢仍必要旧根映射；实际完整映射在原operation/effect内，不复制历史归还流水 |
 | updated_at | TimeUs | 必 | P实际可靠效果时点，不替业务时点 |
 
 **P04模拟用途/关系及安全保留补充：** 仅REAL独立遗留；BACKTEST/SHADOW不读写、不迁入、不删除。公共BNB原币费用及已可靠释放普通USDT不建立独立遗留余额；真实未清现金/费用责任用原reservation/liability/impact。
 
 **键、关联及索引：** PK(legacy_asset_id)，UQ(account_id,origin_scope_key,asset)，symbol按原scope核；稳定原键含无行须真实锁核，原scope及原操作键为值或独立真实证据，无原周期实体FK/CASCADE。索引(account_id,asset,legacy_asset_id)、(account_id,symbol,legacy_asset_id)及真实原责任映射。多订单对应同一实际资产不复制归属；同币种不同原scope独立。尚无资产但未清买单有可能取得时，原交接固定真实责任键及必要映射，真实后继时在同键保护下建立/更新；完全无资产及责任不建空记录；若真实后继在原完成后才证实仍有资产，按可靠原scope来源及同一实际稳定键建立或更新，不能凭无挂单、旧完成回执或普通余额差推定新资产归属。
+RETURN可靠归还后同一稳定原币责任键可保0且无当前责任（列表排除），以后真实新余责按同键/实际修订承接；历史原RETURN回执只证明当次效果，不能清新责任。所有仍有后继/防重作用的实际根映射按原effect/receipt安全保留；最终安全删除执行归R13-6。普通公共可用量按受管归属退出及实际占用并集重算有证投影，不保存第二公共余额或新投资经济根。
 
-**生命周期、可靠效果及安全保留：** END同一真实P事务从RUN实际归属转出，独立LEGACY归属建立，真实总量守恒。后续原根依PF-03/43差额更新实际量、成员/影响头，旧卖单可靠释放净款归普通公共；缺口不改写内部归属。不自动卖出、返还、解除R或删除。R13-4/5/6完成实际操作、尾量经济及完整删除；本阶段解除对原周期专属历史的存活依赖，不提前删未证数据。
+**生命周期、可靠效果及安全保留：** END同一真实P事务从RUN实际归属转出，独立LEGACY归属建立，真实总量守恒。后续原根依PF-03/43差额更新实际量、成员/影响头，旧及新遗留卖单可靠释放净款归普通公共；缺口不改写内部归属。本人SELL仅原T-ACCEPT占用、不虚减数量；RETURN仅PF-44真实整笔原币归属转公共，同事务保存原效果/实际根映射；原已应用不重置。零量且无当前实际资产责任不列当前列表，不自动删、不自动卖出/返还/解除R。真正后继按原根/实际效果映射，完整删除执行留R13-6、尾量经济留R13-5。
 
 **主定义与验收定位：** [PF-03](modules/portfolio/ECONOMICS.md#pf-03)、[PF-05](modules/portfolio/CAPITAL.md#pf-05)、[PF-10](modules/portfolio/CAPITAL.md#pf-10)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)；独立成员、PG约束、实际交接及故障均D待验。
 
@@ -1629,13 +1631,14 @@ P唯一拥有结束后仍受管的实际原币资产（含无挂单、未完全�
 | --- | --- | --- | --- |
 | storage_owner | Ref | REAL适用根必；模拟沿原scope、不新增必填依赖 | 同一原预占及组件，实际遗留或真实共享责任；见[独立归属闭包](#legacy-data)，不得以原scope活行决定存续 |
 | reservation_id | ID | 必；不可复用 | 原预占身份 |
-| purpose | Enum | 必 | 原运行用途 |
-| business_run_id | ID | 必 | 原scope非当前归属 |
+| purpose | Enum | 必 | 原三用途（新遗留本人卖单固定REAL） |
+| business_run_id | ID | 必 | 原scope来源值，独立LEGACY新单沿真实originScopeKey，不作活行FK |
+| authorization_target | Ref | REAL新遗留本人卖单必；原RUN按真实scope | 类型化RUN或LEGACY_ASSET(legacyAssetId)原真实授权对象，非当前storage_owner |
 | symbol | TEXT | 必 | 原symbol |
 | account_id | ID | REAL必；模拟无 | 真实账户域 |
 | request_ref | Ref | 必 | T原唯一request及intent |
 | acceptance_ref | Ref | 必 | 原AcceptanceKey及可靠原接纳 |
-| logical_buy_id | ID | 条件 | 原适用logicalBuy，卖出按真实分配 |
+| logical_buy_id | ID | 条件 | 原适用logicalBuy，运行卖出按真实分配；独立遗留卖出无logicalBuy |
 | original_demand | Evidence | 必 | 原完整B或固定卖量及实际必要费用责任 |
 | ownership_kind | Enum | 必 | 原运行/独立遗留/已证公共责任；实际归属与storage_owner一致核对 |
 | handover_ref | Ref | 条件 | 原结束及T遗留/实际P交接证据 |
@@ -1646,9 +1649,9 @@ P唯一拥有结束后仍受管的实际原币资产（含无挂单、未完全�
 
 **P04模拟用途/关系及安全保留补充：** 原request唯一预占，scope准确；模型引用及真实原责任/执行/关闭；BT正常固定GTC仍保历史R。整体删除：可靠永久封闭的旧专属R可清，未清原责任阻；不释放为活动资本。
 
-**键、关联及索引：** PK(reservation_id)，UQ原执行域+准确原request规范键；scope、AcceptanceKey为核对条件。索引(account_id,ownership_kind,reservation_id)、(scope,logical_buy_id)，T物理键MIG-3联核。
+**键、关联及索引：** PK(reservation_id)，UQ原执行域+准确原request规范键；原scope来源、实际authorization_target及AcceptanceKey为核对条件。索引(account_id,ownership_kind,reservation_id)、(scope,logical_buy_id)，T物理键MIG-3联核。
 
-**生命周期、可靠效果及安全保留：** T-ACCEPT同事务创建；T-ECON/原可靠关闭更新；Candidate/Claim/取消不建第二预占。END仅同一ID迁属独立遗留或实际公共责任，清理须保原消费、固定R及防重。
+**生命周期、可靠效果及安全保留：** T-ACCEPT同事务创建；T-ECON/原可靠关闭更新；Candidate/Claim/取消不建第二预占。END仅同一ID迁属独立遗留或实际公共责任；新LEGACY_ASSET本人SELL在唯一T-ACCEPT建立本次唯一reservation及T独立订单，不另冻结。P实际独立资产关联和本次原授权可核，无旧运行容量/本金/份额写。清理须保原消费、固定R及防重。
 
 **主定义与验收定位：** [PF-10](modules/portfolio/CAPITAL.md#pf-10)、[PF-12](modules/portfolio/POSITION.md#pf-12)、[PF-13](modules/portfolio/POSITION.md#pf-13)、[PF-14](modules/portfolio/POSITION.md#pf-14)、[PF-16](modules/portfolio/POSITION.md#pf-16)、[PF-33](modules/portfolio/DECISION-INPUT.md#pf-33)、[PF-37](modules/portfolio/DECISION-INPUT.md#pf-37)、[PF-38](modules/portfolio/CAPITAL.md#pf-38)、[PF-41](modules/portfolio/LIFECYCLE.md#pf-41)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)、[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[PF-47](modules/portfolio/QUERY.md#pf-47)；原功能实际验收完整保留，纯计算/只读仅依赖已有依据，见[逐功能覆盖](#portfolio-data-coverage)。
 
@@ -1671,8 +1674,8 @@ P唯一拥有结束后仍受管的实际原币资产（含无挂单、未完全�
 | responsibility_evidence | Evidence | 必 | 实际余责/费/可能H/关闭及归属 |
 | locked_overlap_evidence | Evidence | 条件 | 实际L与同责I映射、原观察时点 |
 | cash_classification_ref | Ref | 条件 | 实际所属资产及现金分类关系（不作历史来源凭证） |
-| legacy_fixed_amount | Decimal | 条件 | 原可靠交接固定R，未知非0 |
-| legacy_fixed_evidence | Evidence | 条件 | 原交接值及ADJUST/COMPLETE真实效果 |
+| legacy_fixed_amount | Decimal | 条件 | 原可靠交接或新独立遗留SELL本次唯一预占初始固定R，未知非0 |
+| legacy_fixed_evidence | Evidence | 条件 | 原交接或本次T-ACCEPT固定值及ADJUST/COMPLETE真实效果 |
 | legacy_fixed_revision | Rev | 条件 | 固定控制独立修订 |
 | component_revision | Rev | 必 | 实际责任/消费修订 |
 | last_effect_ref | Ref | 条件 | 原目标与可靠回执 |
@@ -1681,7 +1684,7 @@ P唯一拥有结束后仍受管的实际原币资产（含无挂单、未完全�
 
 **键、关联及索引：** PK(reservation_id,component_key)，键包含实际asset/role/子身份；索引(asset,reservation_id,component_key)及真实归属连接。同边界L/R/I/D去重需证据；无逐单BNB硬预占。
 
-**生命周期、可靠效果及安全保留：** T-ECON实际消费不自动改已交接固定R；仅END初设及本人ADJUST/COMPLETE更新固定控制。终态/ACK/已消费不等解除；超额真实事实及独立D另保，R释放非返款。
+**生命周期、可靠效果及安全保留：** T-ECON实际消费不自动改已交接固定R；仅END或新独立遗留SELL原T-ACCEPT初设及本人ADJUST/COMPLETE更新固定控制。终态/ACK/已消费不等解除；超额真实事实及独立D另保，R释放非返款。
 
 **主定义与验收定位：** [PF-10](modules/portfolio/CAPITAL.md#pf-10)、[PF-13](modules/portfolio/POSITION.md#pf-13)、[PF-20](modules/portfolio/ECONOMICS.md#pf-20)、[PF-23](modules/portfolio/ECONOMICS.md#pf-23)、[PF-25](modules/portfolio/ECONOMICS.md#pf-25)、[PF-37](modules/portfolio/DECISION-INPUT.md#pf-37)、[PF-38](modules/portfolio/CAPITAL.md#pf-38)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)、[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)；原功能实际验收完整保留，纯计算/只读仅依赖已有依据，见[逐功能覆盖](#portfolio-data-coverage)。
 
@@ -1776,7 +1779,7 @@ P唯一拥有结束后仍受管的实际原币资产（含无挂单、未完全�
 | logical_buy_id | ID | 条件 | 真实关系 |
 | share_id | ID | 条件 | 准确份额 |
 | allocation_id | ID | 条件 | 真实分配子身份 |
-| current_ownership_ref | Ref | 条件 | 实际当前运行、独立遗留资产legacyAssetId、实际公共责任或待核归属的类型化准确键；非原scope活行依赖 |
+| current_ownership_ref | Ref | 条件 | 实际当前运行、独立遗留资产legacyAssetId、实际公共责任或待核归属的类型化准确键；非原scope活行依赖；RETURN以真实P原效果及必要分量归属映射承接，保原ComponentKey/已应用值 |
 | target_decimal | Decimal | 条件 | 可信十进制目标 |
 | target_ratio | Ratio | 条件 | 可信精确派生目标 |
 | target_state | Parts | 条件 | 非加法目标及前序 |
@@ -2139,8 +2142,9 @@ P自有原命令及真实跨owner参与，不另建全局操作平台。
 | original_target | Evidence | 必 | 真实目标、完整规范内容/原授权 |
 | dependency_refs | Evidence | 必 | 实际影响及原依赖 |
 | result_knowledge | Enum | 必 | 原可靠结果知识 |
-| effect_ref | Ref | 条件 | 真实资金/设置/锁/风险/生命周期/清理效果 |
-| receipt_content | Evidence | 条件 | 实际前后/必要依据及原未解 |
+| effect_ref | Ref | 条件 | 真实资金/设置/锁/风险/生命周期/遗留RETURN/清理效果 |
+| legacy_return_basis | Evidence | 原参与用途RETURN必；其余无 | 准确独立assetId及原scope/账户/原币、实际归属前后及本次全量Q、原应用root/ComponentKey实际已应用值与归还分量到公共的可核关系、必要共享/仍存责任及实际依赖修订；与T原LEGACY操作回执同事务，按原operation及分量索引，不用仅hash或最新回执替代必要旧映射 |
+| receipt_content | Evidence | 条件 | 实际前后/必要依据及原未解；RETURN保真实整笔原币量、实际归属前后、必要原根/分量及公共效果映射 |
 | outer_operation_ref | Ref | 条件 | 真实T/S/A外层操作关联 |
 | effect_at | TimeUs | 条件 | 可靠实际效果边界 |
 | revision | Rev | 必 | 实际原结果知识修订 |
@@ -2151,7 +2155,7 @@ P自有原命令及真实跨owner参与，不另建全局操作平台。
 
 **键、关联及索引：** PK(operation_record_id)，UQ(operation_domain,operation_id,participant_key)；自有命令participant_key固定，kind/目标是核对条件；外层仅实际原稳定分量，不独立成功。索引(scope,operation_id)、真实outer_operation键。
 
-**生命周期、可靠效果及安全保留：** PF-49只BUY_SETTINGS/MANUAL_LOCK/RISK_RECOVERY；CREATE/START/END/遗留/清理归T，ST-22归S，E03原解释归A。P实际参与同外层事务；同键可靠历史优先，未知核原键/封闭/新RC，不换键。
+**生命周期、可靠效果及安全保留：** PF-49只BUY_SETTINGS/MANUAL_LOCK/RISK_RECOVERY；CREATE/START/END/遗留（含RETURN）/清理归T，ST-22归S，E03原解释归A。P实际参与同外层事务；同键可靠历史优先，未知核原键/封闭/新RC，不换键。
 
 **主定义与验收定位：** [PF-02](modules/portfolio/ECONOMICS.md#pf-02)、[PF-03](modules/portfolio/ECONOMICS.md#pf-03)、[PF-11](modules/portfolio/POSITION.md#pf-11)、[PF-16](modules/portfolio/POSITION.md#pf-16)、[PF-19](modules/portfolio/RISK.md#pf-19)、[PF-38](modules/portfolio/CAPITAL.md#pf-38)、[PF-39](modules/portfolio/LIFECYCLE.md#pf-39)、[PF-40](modules/portfolio/LIFECYCLE.md#pf-40)、[PF-41](modules/portfolio/LIFECYCLE.md#pf-41)、[PF-42](modules/portfolio/LIFECYCLE.md#pf-42)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)、[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[PF-49](modules/portfolio/QUERY.md#pf-49)；原功能实际验收完整保留，纯计算/只读仅依赖已有依据，见[逐功能覆盖](#portfolio-data-coverage)。
 
@@ -2273,7 +2277,7 @@ ER表示实际逻辑关联，不是物理FK/级联指令；稳定活动键可有
 | [TR-01](modules/trading/FACTS.md#tr-01)、[TR-03](modules/trading/FACTS.md#tr-03)、[TR-04](modules/trading/FACTS.md#tr-04) | 原RealFillRoot、orderId核对及T事实修订；P原根/分量/影响/回执；T待交及P经济应用分开，P不复制T订单/Fill账。 |
 | [TR-05](modules/trading/EXECUTION.md#tr-05)、[TR-12](modules/trading/EXECUTION.md#tr-12) | 原AcceptanceKey→唯一intent/request→同一reservation/分量→适用logicalBuy；Claim、Permit、取消及真实出口归T，P不重领，只核实际原资源/责任及原消费关闭。 |
 | [TR-18](modules/trading/LIFECYCLE.md#tr-18)、[TR-19](modules/trading/LIFECYCLE.md#tr-19)、[TR-20](modules/trading/LIFECYCLE.md#tr-20)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23) | 原T编排，P稳定活动键/生命周期/资本/来源/首锚/冻结/交接，同真实S初始/终止及T原结果/必要待办事务；无半周期。 |
-| [TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-27](modules/trading/LIFECYCLE.md#tr-27) | 原本人ADJUST/COMPLETE及DETAIL_CLEANUP/SUMMARY_DELETE，P实际固定R、来源/消费、真实安全范围及原P分量回执；T原待办/外层结果独立，不凭查无或R=0判断原结果。 |
+| [TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-27](modules/trading/LIFECYCLE.md#tr-27) | 原本人ADJUST/COMPLETE、实际独立资产RETURN及DETAIL_CLEANUP/SUMMARY_DELETE，P实际固定R、来源/消费、真实安全范围及原P分量回执；T原待办/外层结果独立，不凭查无或R=0判断原结果。 |
 | [TR-03/04](modules/trading/FACTS.md#tr-03)、[PF-03](modules/portfolio/ECONOMICS.md#pf-03) | 自身真实事实及必要未知先可靠归并/影响，再原根经济；已证无QSP责任的普通外部活动不进入经济根，必要相关占用证据仅用于实际资格。 |
 | [TR-36](modules/trading/EXECUTION.md#tr-36)、[P早序](modules/portfolio/LIFECYCLE.md#disaster-cycle-check) | P实际必要周期成员（待START/ENDING/原创建或结束未知及确证空），稳定键/资本/末端真实保护；P提供实际证据不写第二灾后解除，保T唯一出口。 |
 | [J04](modules/strategy/TAKE-PROFIT.md#st-41)、[PF-32](modules/portfolio/ECONOMICS.md#pf-32)、[PF-33～37](modules/portfolio/DECISION-INPUT.md#pf-33) | P真实经济定义、前后实变及更正闭包，S唯一绑定/H/epoch/固定S/止损权威。无历史H转换/a,b/第二S状态。原整单M0/p0/q0来自T真实固定授权，P原单R_done/Cr来自真实分配及精确经济，qr由T实际事实证明。 |
@@ -2327,6 +2331,7 @@ ExactRatio及decimal-r01沿原精确约定（34位HALF_EVEN仅规定边界一次
 | PF-41 END_ENTRY/核对 | 原资格、本人操作/S封闭、必要A/T/P保护；原S栅栏、T禁止及P ENDING/保护修订与回执同外层，仍占资格；有限核对沿原合法work，不提前交还/冻结。 |
 | PF-42/43 END_FINALIZE | 实际完整经济成员/真实截止/本人最终确认、S最终终止、T真实责任；同外层一次snapshot及期末参考、原真实资产归属交接、同一reservation固定R/独立D、原已应用/未解/实际交接、T必要legacy、P ENDED/活动键释放及P/T原回执。不得先freeze/释放后补。 |
 | PF-44 遗留ADJUST/COMPLETE | 原T当次待办、A/T前序及P固定R/真实消费/归属/影响完整集合；同外层P实际固定控制/资格投影/回执，T对应待办调整或安全删除与原结果；不重新应用Fill、不返已耗。 |
+| PF-44 独立资产RETURN | 真正该笔资产/真实相关订单闭包、归属/影响/实际根及公共资格按同一原全序；P整笔原币转归普通公共、必要原根/已应用分量/原归属效果映射及P原分量回执，T原本人操作结果同外层；不造订单、Fill、转账、公共余额镜像或旧收益，不改其它固定R。 |
 | PF-45 DETAIL_CLEANUP | 原可靠ENDED、曾冻结/交接、旧路径封闭、真实DeleteSet/ProtectedSet及原各owner锁核；仅删已证安全旧专属、承接必要原值、原清理回执同外层，不动当前公共原责任。 |
 | PF-45 SUMMARY_DELETE | 独立本人原操作及真实原摘要/曾生成证明，必要安全依据承接；同外层独立删摘要及纯展示附属、portfolio_real_cycle可用性及原回执；不附带明细清理或级联。 |
 | 实际公共资源核验/普通ST-22恢复 | 实际必要A/T/P及S按原共同锁序；P真实归属/占用和A实际证据各自核，普通恢复不消除独立客观资源、风险、未知或灾后限制。 |
@@ -2478,7 +2483,9 @@ Intent与原请求严格一对一且同一T-ACCEPT可靠成立；同一候选物
 | request_id | ID | 必；不可复用 | 原唯一OriginalRequest身份 |
 | intent_id | ID | 必；不可复用 | 原Intent身份，一对一 |
 | purpose | Enum | 必 | REAL/SHADOW/BACKTEST |
-| business_run_id | ID | 必 | 准确scope，BT准确子运行 |
+| business_run_id | ID | 必 | 准确原scope，BT准确子运行；新LEGACY本人SELL取可靠P originScopeKey值，非活行FK |
+| authorization_target | Ref | REAL新遗留本人卖单必；原运行按真实scope | RUN或LEGACY_ASSET(legacyAssetId)实际原固定授权对象；独立遗留仅MANUAL_EXIT SELL LIMIT GTC |
+| manual_operation_domain | TEXT | 本人适用必 | 原运行本人操作域或LEGACY原域，实际原操作键；kind/target不另成幂等键 |
 | symbol | TEXT | 必；不可变 | 原固定交易对 |
 | account_id | ID | REAL必；模拟无 | A真实稳定账户域，环境/exchange由有证身份核 |
 | source_kind | Enum | 必 | 原CANDIDATE或MANUAL，执行域另核 |
@@ -2498,7 +2505,7 @@ Intent与原请求严格一对一且同一T-ACCEPT可靠成立；同一候选物
 | payload_hash | TEXT | 必 | 原非秘密业务正文完整性辅助，非身份/等价证明 |
 | rule_basis | Evidence | 必 | 真实tick/step、filters、合法参考/时钟及原固定证据 |
 | authorization_basis | Evidence | 必 | 原本人确认或原策略固定授权、真实必要保护 |
-| original_buy_ref | Ref | 适用时必 | 原logicalBuy/冻结B/原买入快照或BT固定配置 |
+| original_buy_ref | Ref | 运行适用时必；独立遗留无 | 原logicalBuy/冻结B/原买入快照或BT固定配置 |
 | sell_basis_ref | Ref | 自动卖出必；人工不造 | 原固定卖出依据、原Q/C/q/B、T_eff/F_eff或固定S及计划触发 |
 | model_basis_ref | Ref | 模拟必；REAL不适用 | 原固定模拟条件/版本，无真实账户权限 |
 | reservation_ref | Ref | 可靠接纳必 | P同一原reservation，适用logicalBuy及真实P参与回执 |
@@ -2516,9 +2523,9 @@ Intent与原请求严格一对一且同一T-ACCEPT可靠成立；同一候选物
 
 P04原source_content/round_subject_ref/authorization_basis承载真实BT原位置/业务子序及P实际稳定祖先引用；原scope/原固定配置与SH买入实际快照条件严格核，不增每轮ID表。
 
-**键、关联及索引：** PK(request_id)，UQ(intent_id)。条件UQ(scope,candidate_id)或(scope,manual_operation_id)，来源恰一、类型不可互换；原kind/目标/symbol及真实账户为核对条件，不能通过换kind或重新拟价改原接纳。REAL条件UQ(account_id,client_order_id)，account_id无损指代已证真实exchange/environment/UID域；实际QSP clientOrderId不可复用，即使详情清理仍保必要原键/规范关联。索引(scope,accepted_at DESC,request_id)、(scope,实际未清责任,request_id)、(account_id,实际原责任,request_id)、实际原logicalBuy/share关联列。真实订单映射须可靠一对一；原拟ID不表示已成。依原真实源长度字符/DB约束D待验。
+**键、关联及索引：** PK(request_id)，UQ(intent_id)。条件UQ(scope,candidate_id)、原运行UQ(scope,manual_operation_id)或新独立遗留UQ(manual_operation_domain,manual_operation_id)（独立LEGACY固定域，不按目标或mode拆分），分支互斥且实际非空；来源恰一、类型不可互换；原kind/目标/symbol及真实账户为核对条件，不能通过换kind或重新拟价改原接纳。REAL条件UQ(account_id,client_order_id)，account_id无损指代已证真实exchange/environment/UID域；实际QSP clientOrderId不可复用，即使详情清理仍保必要原键/规范关联。索引(scope,accepted_at DESC,request_id)、(scope,实际未清责任,request_id)、(account_id,实际原责任,request_id)、实际原logicalBuy/share关联列、独立遗留授权target/request及真实原LEGACY操作键。真实订单映射须可靠一对一；原拟ID不表示已成。依原真实源长度字符/DB约束D待验。
 
-**生命周期、可靠效果及安全保留：** 仅原T-ACCEPT同T/P完整原子集合创建；竞争中第一可靠结果固定业务正文，后来同原源返回原结果而非重新定价/重复预占。原接纳回执与后续真实发送及订单独立；原固定内容/源不可改。真实发撤响应只沿统一T-MERGE更新实际知识；未Claim/未知不自动补发。SIM正常建单与本行同事务。保原不可复用、实际未清和可靠原结果；安全清理只去无必要展示值，不能删原键让第二接纳或Claim成立。
+**生命周期、可靠效果及安全保留：** 仅原T-ACCEPT同T/P完整原子集合创建；竞争中第一可靠结果固定业务正文，后来同原源返回原结果而非重新定价/重复预占。原接纳回执与后续真实发送及订单独立；原固定内容/源不可改。独立遗留新卖单与唯一P reservation、真实授权subject、T独立legacyId及原回执同一T-ACCEPT，原scope仅来源，不产生旧运行/S资格或已发送事实。真实发撤响应只沿统一T-MERGE更新实际知识；未Claim/未知不自动补发。SIM正常建单与本行同事务。保原不可复用、实际未清和可靠原结果；安全清理只去无必要展示值，不能删原键让第二接纳或Claim成立。
 
 **主定义与验收定位：** [TR-01](modules/trading/FACTS.md#tr-01)、[TR-05](modules/trading/EXECUTION.md#tr-05)、[TR-06](modules/trading/EXECUTION.md#tr-06)、[TR-07](modules/trading/EXECUTION.md#tr-07)、[TR-08](modules/trading/EXECUTION.md#tr-08)、[TR-09](modules/trading/EXECUTION.md#tr-09)、[TR-10](modules/trading/EXECUTION.md#tr-10)、[TR-11](modules/trading/EXECUTION.md#tr-11)、[TR-12](modules/trading/EXECUTION.md#tr-12)、[TR-13](modules/trading/EXECUTION.md#tr-13)、[TR-14](modules/trading/SIMULATION.md#tr-14)、[TR-15](modules/trading/SIMULATION.md#tr-15)、[TR-16](modules/trading/SIMULATION.md#tr-16)、[TR-17](modules/trading/SIMULATION.md#tr-17)、[TR-18](modules/trading/LIFECYCLE.md#tr-18)、[TR-20](modules/trading/LIFECYCLE.md#tr-20)、[TR-21](modules/trading/LIFECYCLE.md#tr-21)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)、[TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-28](modules/trading/QUERY.md#tr-28)、[TR-29](modules/trading/QUERY.md#tr-29)、[TR-32](modules/trading/QUERY.md#tr-32)、[TR-33](modules/trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](modules/trading/ACCOUNT-BINDING.md#tr-34)、[TR-36](modules/trading/EXECUTION.md#tr-36)、[TR-37](modules/trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
 
@@ -2533,7 +2540,8 @@ P04原source_content/round_subject_ref/authorization_basis承载真实BT原位�
 | request_id | ID | 必 | 原request |
 | subject_key | TEXT | 必 | 原授权子身份，稳定且可核 |
 | purpose | Enum | 必 | 原运行用途 |
-| business_run_id | ID | 必 | 原准确scope |
+| business_run_id | ID | 必 | 原准确scope；独立遗留为原来源值，无活行依赖 |
+| legacy_asset_ref | Ref | 独立遗留SELL必；运行无 | 准确P legacyAssetId及原币归属固定授权对象；不存第二实际数量权威 |
 | logical_buy_id | ID | 条件 | 适用真实原logicalBuy |
 | share_id | ID | 条件 | 准确原份额，BUY新建时无share |
 | original_role | Enum | 必 | 原新买/原退出/合法本人选择实际用途 |
@@ -2546,7 +2554,7 @@ P04原source_content/round_subject_ref/authorization_basis承载真实BT原位�
 
 **P04模拟用途/关系及安全保留补充：** 原request父键与scope/实际份额固定授权；不跨scope。整体删除：按真实父及专属成员清，保真实必要引用。
 
-**键、关联及索引：** PK(request_id,subject_key)，准确原scope和request一致；同scope真实P logicalBuy/share引用，跨owner非私表FK。索引(scope,logical_buy_id,request_id)、(scope,share_id,request_id)及原固定授权/subject。单一常见subject可与request同表有证合并；多值行只限实际存在的原授权成员，不新增跨share或自动部分卖出功能。原实际经济分配归P。
+**键、关联及索引：** PK(request_id,subject_key)，准确原scope和request一致；运行同scope真实P logicalBuy/share引用；独立遗留仅真实legacyAssetId且logical_buy_id/share_id不填，原单一固定授权subject、实际精确数量及本人确认与父request一致，禁止旧logicalBuy/share作为授权，跨owner非私表FK。索引(scope,logical_buy_id,request_id)、(scope,share_id,request_id)及原固定授权/subject。单一常见subject可与request同表有证合并；多值行只限实际存在的原授权成员，不新增跨share或自动部分卖出功能。原实际经济分配归P。
 
 **生命周期、可靠效果及安全保留：** T-ACCEPT同原请求可靠固定；真实历史前序与后继关系按事实保留，不能重写原授权或以新份额替旧范围。普通退出复核、PF-32/R05及查询读原关系；结束及清理保仍需实际归属、同原保护、防重的最小证据。
 
@@ -2565,7 +2573,8 @@ REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permi
 | request_id | ID | ORDER必；与cancel_operation_id恰一 | 原请求 |
 | cancel_operation_id | ID | CANCEL必；与request_id恰一 | 原取消 |
 | purpose | Enum | 必；固定REAL | 真实原scope |
-| business_run_id | ID | 必 | 原运行 |
+| business_run_id | ID | 必 | 原运行或独立LEGACY原scope来源值，非活行FK |
+| authorization_target_ref | Ref | 独立遗留原新单/撤单必 | 从真实request/cancel固定授权取准确LEGACY_ASSET或LEGACY_ORDER原对象，不改变dispatch_key唯一性 |
 | symbol | TEXT | 必 | 原固定交易对 |
 | account_id | ID | 必 | 真实稳定账户环境 |
 | call_identity | TEXT | 必 | 本次合法原执行调用标识 |
@@ -2582,7 +2591,7 @@ REAL一request或cancel一份不可重领Claim；原OS终生排他、内存Permi
 
 **P04模拟用途/关系及安全保留补充：** 真实账户/REAL/E05原权威及安全留存。整体删除：模拟删除不读写清理；原Claim不删、真实clientOrderId不可复用。
 
-**键、关联及索引：** PK(dispatch_key)，条件UQ(request_id)/UQ(cancel_operation_id)（两互斥分支，核完整原域/原对象）；同层稳定原资源排他。只插入，不upsert替换，不设置lease/expiry/reclaim，不删除原Claim或允许再次领取。索引(account_id,dispatch_key)、实际原request/cancel键。不得从查到行、可靠回读或commit历史推出原调用明确知道自己COMMIT成功。
+**键、关联及索引：** PK(dispatch_key)，条件UQ(request_id)/UQ(cancel_operation_id)（两互斥分支，核完整原域/原对象）；同层稳定原资源排他。独立遗留与运行使用同一唯一Claim约束/真实出口，不因原scope来源或授权目标标签拆dispatch键。只插入，不upsert替换，不设置lease/expiry/reclaim，不删除原Claim或允许再次领取。索引(account_id,dispatch_key)、实际原request/cancel键。不得从查到行、可靠回读或commit历史推出原调用明确知道自己COMMIT成功。
 
 **生命周期、可靠效果及安全保留：** 仅合法原正常调用在REAL门及真实前序保护内T-CLAIM，实际必要P影响同事务；明确COMMIT成功且仍同一调用，才在内存创建唯一OneShotPermit；DB锁释放但共同门保护连续至真实H或退出。Permit不序列化/重建，CAS不是H；签名、密钥、签名URL、短期材料不入库。失败/未知/重启只核原键，不能重领；H后任何传输异常保可能已发，原事实仍接纳。Claim本行不写可重领状态，实际结果在request/cancel及真实T-RECEIPT。
 
@@ -2886,7 +2895,8 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 | cancel_key | TEXT | 必 | 真实本人原操作或自动原授权/目标稳定动作键 |
 | execution_domain | Enum | 必 | REAL/SIMULATED |
 | purpose | Enum | 必 | 准确原scope |
-| business_run_id | ID | 必 | 原运行 |
+| business_run_id | ID | 必 | 原运行或准确独立遗留原scope来源值，非活行FK |
+| legacy_order_ref | Ref | 独立遗留本人MANUAL_SINGLE必；运行无 | 准确独立legacyId/当次责任及真实原目标orderKey，非第二取消目标 |
 | symbol | TEXT | 必 | 原固定symbol |
 | account_id | ID | REAL必；模拟无 | 原真实稳定账户域 |
 | target_order_key | TEXT | 必 | 已证真实RealOrderKey或SimOrderKey |
@@ -3032,7 +3042,7 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 
 ### R13-3 独立责任的实际存续归属与引用闭包
 
-原purpose及businessRunId/原scope不变（REAL仍REAL、模拟仍模拟），真实原订单/Fill/root/ComponentKey/operation/Claim键及原已应用值不变。storage_owner为既有T/P根行的实际存续归属字段，不是第四用途、第二运行或通用管理服务；新建实际REAL根时按真实原责任赋初始RUN/REAL_SHARED或已有可靠独立责任键；迁属只在真实END、真正后继事实/应用或原合法COMPLETE的实际事务中更新。没有继续责任的旧历史不迁属。共享根只一份，按真实独立需要保留，不按订单/资产复制；独立证据不能依赖待删除原周期专属实体。具体删除执行及最小安全保留最终处置归R13-6。
+原purpose及businessRunId/原scope不变（REAL仍REAL、模拟仍模拟），真实原订单/Fill/root/ComponentKey/operation/Claim键及原已应用值不变。storage_owner为既有T/P根行的实际存续归属字段，不是第四用途、第二运行或通用管理服务；新建实际REAL根时按真实原责任赋初始RUN/REAL_SHARED或已有可靠独立责任键；新本人遗留卖单在T-ACCEPT直接以独立LEGACY_ORDER及必要LEGACY_ASSET责任赋初始真实归属；迁属只在真实END、真正后继事实/应用、原合法COMPLETE或RETURN实际事务中更新。没有继续责任的旧历史不迁属。共享根只一份，按真实独立需要保留，不按订单/资产复制；独立证据不能依赖待删除原周期专属实体。具体删除执行及最小安全保留最终处置归R13-6。
 
 | storage_owner分支 | 规范键及边界 |
 | --- | --- |
@@ -3045,13 +3055,13 @@ storage_owner为真实适用根的带类型稳定键（REAL适用根必填，RUN
 
 | 原实际持久成员 | 必要独立承接及不可做事项 |
 | --- | --- |
-| trading_request / request_subject / dispatch_claim | 必要原request/Claim不换原键、固定内容或发送知识；实际必要原固定授权值在独立request证据可核，旧candidate/strategy/share只作来源；无需要的旧subject不迁属。Claim随实际request/cancel或独立真实安全根，不能重领；不迁Permit。 |
+| trading_request / request_subject / dispatch_claim | 必要原request/Claim不换原键、固定内容或发送知识；实际必要原固定授权值在独立request证据可核，旧candidate/strategy/share只作来源；无需要的旧subject不迁属。新遗留SELL的真实独立资产subject及新原request保实际合法来源、独立目标及固定内容，不创建旧份额。Claim随实际request/cancel或独立真实安全根，不能重领；不迁Permit。 |
 | trading_exchange_order / order_alias / fill / fee_item | 真实复合身份、同根后继及逐费知识不变；order/fill根及实际必要子事实迁属，别名/费用随真实父根；不要求旧运行存在。 |
 | trading_fact_revision / merge_receipt / merge_part / economic_delivery | 必要修订、交付保原真实版本、输入/分量及ACK；单根随责任，多根共有原接收证据用REAL_SHARED同一根；不重置已消费或让旧ACK清新影响。 |
 | trading_cancel_operation / trading_operation / protection | 必要取消随同一目标订单，不造第二占用；真实原操作、未解及安全证据按独立责任/共享键承载；原结束操作不由当前活动scope查证；不复制整个旧操作史。 |
-| portfolio_reservation / reservation_component / liability | 原唯一占用、真实消费/固定R及实际独立未反映负担按LEGACY_ORDER/LEGACY_ASSET或真实共享键迁属；组件随原reservation，不另T-ACCEPT。 |
-| portfolio_application / application_component / economic_receipt / application_effect / pending_impact | 原唯一经济根、ComponentKey、目标/已应用值、真实回执、待交/影响迁属或由真实共享原根承载；不拆根/复制分量；明确实际资产/订单映射。旧运行成本、收益、份额、NAV等历史专属效果不参与结束后新应用。 |
-| portfolio_legacy_asset / portfolio_public_capital | 独立P资产仅由本表及真实P应用更新；公共资本头覆盖真实成员/影响；普通公共余额仍A给出。 |
+| portfolio_reservation / reservation_component / liability | 原唯一占用、真实消费/固定R及实际独立未反映负担按LEGACY_ORDER/LEGACY_ASSET或真实共享键迁属；组件随原reservation，旧迁属不另T-ACCEPT；新本人SELL只本次真实唯一reservation及初始R。 |
+| portfolio_application / application_component / economic_receipt / application_effect / pending_impact | 原唯一经济根、ComponentKey、目标/已应用值、真实回执、待交/影响迁属或由真实共享原根承载；不拆根/复制分量；明确实际资产/订单映射。旧运行成本、收益、份额、NAV等历史专属效果不参与结束后新应用。RETURN同实际P/T原操作保真实根及已应用分量的公共归属效果映射，不重立根；真新增未归还资产另按实际独立键，未证保影响。 |
+| portfolio_legacy_asset / portfolio_public_capital | 独立P资产仅由本表、真实P应用及PF-44实际RETURN更新；公共资本头覆盖真实成员/影响；普通公共余额仍A给出。 |
 | Account实际源、观察、待交及必要限制 | 按真实稳定账户及原事实/工作身份保独立来源；不因结束清仍有依赖的观察、原交付或未知；普通外部活动不造遗留或经济根。 |
 
 根归属字段以逐表定义为准；子表按实际父根、共享成员或原规范引用闭包确定生命周期。必要独立根实际支持storage_owner及准确原责任键的检索与锁核，相关子表按实际父键/关系取得完整成员；索引/约束与资源实测仍D待验，不为每个字段机械增索引。原运行身份索引不能单独作为清理成员全集；按storage_owner及实际依赖核专属成员，原scope只作来源筛选。现阶段不得提前执行完整删除。
@@ -3068,8 +3078,9 @@ storage_owner为真实适用根的带类型稳定键（REAL适用根必填，RUN
 | account_id | ID | 必 | 原真实稳定账户域 |
 | symbol | TEXT | 必 | 原交易对 |
 | responsibility_key | TEXT | 必 | 实际原订单责任稳定键，QSP原request为先，外部有证order为准 |
+| responsibility_origin | Enum | 必 | HANDOVER（原结束交接及其真实后继）或 LEGACY_MANUAL_EXIT（新本人独立SELL原接纳及其真实后继）；非第四用途或第二订单类型 |
 | original_scope_ref | Ref | 必；值身份 | 原可靠结束REAL scope来源，非活行FK或级联依赖 |
-| request_id | ID | 条件 | 真实原QSP request，外部不造 |
+| request_id | ID | QSP原责任必；新LEGACY_MANUAL_EXIT必 | 真实原QSP request，外部不造 |
 | original_client_order_id | TEXT | 条件 | 原实际clientOrderId，未证orderId仍保 |
 | order_id | TEXT | 条件 | 真实有证orderId，后证补同一责任 |
 | original_order_terms | Evidence | 必 | 实际已证原方向/量价/类型及缺证 |
@@ -3077,22 +3088,23 @@ storage_owner为真实适用根的带类型稳定键（REAL适用根必填，RUN
 | cancel_refs | Range | 条件 | 真实原取消关系/未决及必要证据，不复制订单 |
 | fact_basis_ref | Evidence | 必 | 原已知实际成交/余量/费/状态及版本/覆盖；必要T原行已独立迁属或由独立共享owner承载 |
 | independent_member_basis | Evidence | 必 | 原请求/Claim/订单/别名/Fill/逐费/修订/交付/取消及原规范必要值、归属迁移与可核闭包；无旧周期专属详情依赖 |
-| legacy_asset_refs | Evidence | 条件 | P独立legacyAssetId或真实后继资产稳定键；不造持仓，不计量P资产 |
+| legacy_asset_refs | Evidence | 新LEGACY_MANUAL_EXIT必；原交接按实际 | P独立legacyAssetId或真实后继资产稳定键；不造持仓，不计量P资产 |
 | portfolio_protection_ref | Evidence | 必 | 原P reservation/component或实际D/UNKNOWN影响及准确引用 |
-| initial_handover_protection | Evidence | 必 | 原交接时实际固定保留值/范围或UNKNOWN、来源及回执，只读历史 |
-| end_entry_operation_ref | Ref | 必；值或独立证据 | 原END_ENTRY及实际封闭依据 |
-| final_operation_ref | Ref | 必；值或独立证据 | 原END_FINALIZE及原完整交接，无旧操作详情活行依赖 |
-| ended_at | TimeUs | 必 | 同原唯一真实截止 |
-| handover_evidence | Evidence | 必 | 实际原成员/交接/已应用及未清真实关系 |
+| initial_protection_basis | Evidence | 必 | HANDOVER原实际交接固定值/范围或UNKNOWN；新SELL本次唯一预占初始R及接纳回执，均非当前数量权威 |
+| end_entry_operation_ref | Ref | HANDOVER必；值或独立证据 | 原END_ENTRY及实际封闭依据 |
+| final_operation_ref | Ref | HANDOVER必；值或独立证据 | 原END_FINALIZE及原完整交接，无旧操作详情活行依赖 |
+| acceptance_ref | Ref | LEGACY_MANUAL_EXIT必 | 本次新原T-ACCEPT及真实P独立资产可靠建立依据；不得虚构END_ENTRY/END_FINALIZE |
+| ended_at | TimeUs | 必 | 原scope真实结束截止；新SELL取独立资产原真实截止，不当新订单建立时点 |
+| origin_evidence | Evidence | 必 | 按responsibility_origin承载真实交接或新独立资产授权/接纳、成员/已应用及未清真实关系 |
 | responsibility_revision | Rev | 必 | 实际当前待办及原事实关系修订 |
 | pending_range | Range | 必 | 真实尚需核对范围/影响及必要后继 |
-| latest_operation_ref | Ref | 条件 | 原本人reconcile/ADJUST真实结果引用 |
+| latest_operation_ref | Ref | 条件 | 原本人reconcile/ADJUST/撤单/取消等真实结果引用 |
 
 **P04模拟用途/关系及安全保留补充：** 真实账户/REAL/E05原权威及安全留存。整体删除：模拟删除不读写清理；原Claim不删、真实clientOrderId不可复用。
 
-**键、关联及索引：** PK(legacy_id)，UQ(account_id,symbol,responsibility_key)，有证QSP条件UQ(request_id)，有证order条件UQ(account_id,symbol,order_id)；须实际原责任映射/锁核所有别名及竞争，未证保限制，不能因填后证order_id新建另一legacy。若真实复合身份冲突，保原观察和未解，不靠UQ强行合并。索引(account_id,symbol,legacy_id)、request/order/client实际关系、真实原scope。P固定R/消费/当前资格读原P公开方法；T原交接值为历史引用非第二权威。
+**键、关联及索引：** PK(legacy_id)，UQ(account_id,symbol,responsibility_key)，有证QSP条件UQ(request_id)，有证order条件UQ(account_id,symbol,order_id)；须实际原责任映射/锁核所有别名及竞争，未证保限制，不能因填后证order_id新建另一legacy。若真实复合身份冲突，保原观察和未解，不靠UQ强行合并。索引(account_id,symbol,legacy_id)、request/order/client实际关系、真实原scope。P固定R/消费/当前资格读原P公开方法；T原初始保护值为历史引用非第二权威；HANDOVER与LEGACY_MANUAL_EXIT条件必填及互斥CHECK，原新订单必须真实QSP request、准确P legacyAssetId与接纳，旧交接引用不得伪造；两来源同一原责任/复合订单UQ及真实目标排他，不按来源拆键。
 
-**生命周期、可靠效果及安全保留：** TR-22同一最终原子集合建立独立订单并将必要原事实行、原应用及保护迁属；晚事实更新同一原责任，不自动解除R。TR-24/25原适用订单合同保持，本批不新增资产操作或完整删除执行合同。未来R13-6须核实际安全条件，不先删原根/Claim/别名、P已应用或必要影响；旧出口不可复活。
+**生命周期、可靠效果及安全保留：** TR-22同一最终原子集合建立独立订单并将必要原事实行、原应用及保护迁属；晚事实更新同一原责任，不自动解除R。新本人SELL在TR-05唯一T-ACCEPT同P唯一R、原request及回执原子建立；TR-24/25实际本人撤单、未H取消、核查、ADJUST/COMPLETE均按准确原责任，普通应用/ACK不自动解除R；资产RETURN独立，不级联清本表或伪造订单。完整删除执行合同留R13-6。未来R13-6须核实际安全条件，不先删原根/Claim/别名、P已应用或必要影响；旧出口不可复活。
 
 **主定义与验收定位：** [TR-01](modules/trading/FACTS.md#tr-01)、[TR-03](modules/trading/FACTS.md#tr-03)、[TR-04](modules/trading/FACTS.md#tr-04)、[TR-09](modules/trading/EXECUTION.md#tr-09)、[TR-11](modules/trading/EXECUTION.md#tr-11)、[TR-12](modules/trading/EXECUTION.md#tr-12)、[TR-18](modules/trading/LIFECYCLE.md#tr-18)、[TR-20](modules/trading/LIFECYCLE.md#tr-20)、[TR-21](modules/trading/LIFECYCLE.md#tr-21)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)、[TR-24](modules/trading/LEGACY.md#tr-24)、[TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-28](modules/trading/QUERY.md#tr-28)、[TR-29](modules/trading/QUERY.md#tr-29)、[TR-30](modules/trading/QUERY.md#tr-30)、[TR-31](modules/trading/QUERY.md#tr-31)、[TR-33](modules/trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](modules/trading/ACCOUNT-BINDING.md#tr-34)、[TR-36](modules/trading/EXECUTION.md#tr-36)、[TR-37](modules/trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
 
@@ -3108,10 +3120,11 @@ T原操作域及真实外层结果，不复制A安全/核清、P经济或S控制
 | operation_record_id | ID | 必 | T原结果稳定定位 |
 | operation_domain | TEXT | 必 | 真实原域（准确运行/REAL初始化公共/LEGACY/灾后等原域） |
 | operation_id | TEXT | 必；不可复用 | 原本人或合法实际原操作身份 |
-| operation_kind | Enum | 必 | 已确定原用途，非绕同键维度 |
+| operation_kind | Enum | 必 | 已确定原用途，LEGACY含reconcile/ADJUST/COMPLETE/CANCEL_ORDER/CANCEL_UNSENT/资产PREPARE_EVIDENCE/SELL/RETURN，非绕同键维度 |
 | account_id | ID | REAL适用条件 | 真实稳定账户；安装级可无 |
 | purpose | Enum | 条件 | 实际运行用途 |
 | business_run_id | ID | 条件 | 准确原scope，CREATE未成/公共不造 |
+| legacy_target_ref | Ref | LEGACY域必 | 准确LEGACY_ORDER(legacyId)或LEGACY_ASSET(legacyAssetId)恰一及原来源scope值、当次责任/资产修订；不以目标kind拆原操作键 |
 | symbol | TEXT | 条件 | 原实际symbol，不适用省略 |
 | original_target | Evidence | 必 | 完整规范非秘密目标/本人确认及必要实际期望修订 |
 | dependency_refs | Evidence | 必 | 原真实确认影响、固定实际前序/成员/范围 |
@@ -3130,9 +3143,9 @@ T原操作域及真实外层结果，不复制A安全/核清、P经济或S控制
 
 **P04模拟用途/关系及安全保留补充：** 原域/键/准确scope、本人MANUAL_EXIT/MANUAL_CANCEL及实际BT/SH结束/删除参与引用（外层归BT/SH），原真实结果同提交。整体删除：原本人及参与可靠效果最小原值保，实际历史不可取不改原效果。
 
-**键、关联及索引：** PK(operation_record_id)，UQ(operation_domain,operation_id)，domain按各原主定义的真实身份规范（REAL_CREATE公共原域不依赖新run，后成scope为核对/关联；LEGACY保原域及原目标；灾后原installation/data及真实保护域）；kind/目标/期望版本为核对条件而非换键。索引(scope,operation_id)、实际公共原账户/legacy/原protection稳定关联键；不把当前Key/当前run替原历史。真实T接收可用原merge_receipt，无重复通用原操作记录。
+**键、关联及索引：** PK(operation_record_id)，UQ(operation_domain,operation_id)，domain按各原主定义的真实身份规范（REAL_CREATE公共原域不依赖新run，后成scope为核对/关联；LEGACY保原域及原目标，资产/订单及phase/kind均仅核对条件；灾后原installation/data及真实保护域）；kind/目标/期望版本为核对条件而非换键。索引(scope,operation_id)、实际公共原账户/legacy/原protection稳定关联键；不把当前Key/当前run替原历史。真实T接收可用原merge_receipt，无重复通用原操作记录。
 
-**生命周期、可靠效果及安全保留：** 原TR-32仅MANUAL_EXIT/MANUAL_CANCEL；TR-18原周期/准备/LEGACY域及独立清理，TR-36原灾后域。TR-33/34绑定原A安全operation权威，T只核真实必要原参与/归并引用，不存第二本人结果。预览0持久写。原T操作可靠结果同外层实际各owner集合提交，未知保持原键/旧路径封闭/新RC；实际发布独立。删除显示不改原可靠效果。
+**生命周期、可靠效果及安全保留：** 原TR-32仅MANUAL_EXIT/MANUAL_CANCEL；TR-18原周期/准备/LEGACY域（含独立资产/订单实际操作）及独立清理，TR-36原灾后域。TR-33/34绑定原A安全operation权威，T只核真实必要原参与/归并引用，不存第二本人结果。预览0持久写。原T操作可靠结果同外层实际各owner集合提交，未知保持原键/旧路径封闭/新RC；实际发布独立。删除显示不改原可靠效果。
 
 **主定义与验收定位：** [TR-05](modules/trading/EXECUTION.md#tr-05)、[TR-08](modules/trading/EXECUTION.md#tr-08)、[TR-09](modules/trading/EXECUTION.md#tr-09)、[TR-10](modules/trading/EXECUTION.md#tr-10)、[TR-11](modules/trading/EXECUTION.md#tr-11)、[TR-12](modules/trading/EXECUTION.md#tr-12)、[TR-13](modules/trading/EXECUTION.md#tr-13)、[TR-14](modules/trading/SIMULATION.md#tr-14)、[TR-15](modules/trading/SIMULATION.md#tr-15)、[TR-16](modules/trading/SIMULATION.md#tr-16)、[TR-17](modules/trading/SIMULATION.md#tr-17)、[TR-18](modules/trading/LIFECYCLE.md#tr-18)、[TR-19](modules/trading/LIFECYCLE.md#tr-19)、[TR-20](modules/trading/LIFECYCLE.md#tr-20)、[TR-21](modules/trading/LIFECYCLE.md#tr-21)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)、[TR-24](modules/trading/LEGACY.md#tr-24)、[TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-29](modules/trading/QUERY.md#tr-29)、[TR-31](modules/trading/QUERY.md#tr-31)、[TR-32](modules/trading/QUERY.md#tr-32)、[TR-33](modules/trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](modules/trading/ACCOUNT-BINDING.md#tr-34)、[TR-36](modules/trading/EXECUTION.md#tr-36)、[TR-37](modules/trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
 
@@ -3254,7 +3267,7 @@ erDiagram
 | [TR-13](modules/trading/EXECUTION.md#tr-13)、[PF-32](modules/portfolio/ECONOMICS.md#pf-32) | 原整单M0/p0/q0/Q0/C0/B及原固定卖出/费用/保护范围。qr由T真实名义未成交事实、R_done/Cr由P原分配/经济；不以Q/step、普通BNB现价、partial或当前H重定。条件性替换仅原真实同责范围及假设，不新预占；原闭包后新合法轮/接纳才新止损。 |
 | [TR-14](modules/trading/SIMULATION.md#tr-14)～[TR-17](modules/trading/SIMULATION.md#tr-17) | 固定模型及合法参考、真实buildAtUs/唯一首目标、原观察/全成或零成、模拟费用及合法业务时序；无真实账户/Claim，P04独立编排与终态保持。 |
 | [TR-18](modules/trading/LIFECYCLE.md#tr-18)～[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23) | T原外层本人operation、实际P/S分量回执及同一真实截止/原责任映射；P唯一周期/经济/摘要，S真实栅栏。未知保原键/资格；后证orderId仍同一遗留。 |
-| [TR-24](modules/trading/LEGACY.md#tr-24)、[TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-27](modules/trading/LIFECYCLE.md#tr-27) | 本人按需核对及ADJUST/COMPLETE、独立清理，P固定R与实际消费独立，T保真实原引用及安全防重，不留额外完成遗留史。 |
+| [TR-24](modules/trading/LEGACY.md#tr-24)、[TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-27](modules/trading/LIFECYCLE.md#tr-27) | 本人按需核对、ADJUST/COMPLETE、准确单撤/未H本地取消、新遗留SELL/整笔RETURN及独立清理，P固定R与实际消费独立，T保真实原引用及安全防重，不留额外完成遗留史。 |
 | [TR-33](modules/trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](modules/trading/ACCOUNT-BINDING.md#tr-34) | T实际编排同RR/新RC完整相关责任，A原绑定、凭据及原回执权威；不复制A安全或因换Key重立经济。 |
 | [TR-36](modules/trading/EXECUTION.md#tr-36) | 灾后复用原保护/operation，真实连续性、原不可复用及实际决定/守卫发布独立，B01方案A不新增防回退账本。 |
 
@@ -3405,7 +3418,7 @@ HTTP默认/上限100及各实际用途保持，动态keyset单页真实、跨页
 
 责任键无损规范真实原执行域（REAL稳定账户或模拟scope）和原request/实际reservation责任或真实无根影响身份，不含接收批、当前归属、版本；original_object_ref核原对象/证据，effect的dependency_evidence核原receipt真实responsibility_ref。真实父分支恰一，ROOT关联原application，NULL不得绕条件唯一。receipt既有root_id可空且无根必有真实responsibility_ref，实际原delivery/依赖及接收/应用/未解范围保持；pending_impact继续准确原根或责任+版本登记。
 
-无Fill责任效果仅有证占用/实际责任/容量等原合同适用分量，不造资产流、成本/收益或NAV流。P据原真实消费/已应用及完整前序独立推导，T不传任意释放量。原Fill特有实际资产/双成本仍真实ROOT分支；同一原reservation实际消费及释放由同一权威在真实事务处理，已在原根可靠应用的分量不能在责任分支重做；需要真实后继时保实际已应用值及原关联、独立分量或有证原效果承接，不因换父键从0重算。未证等价/前序保限制。仅接收未证根的事实只保receipt/impact，不造可应用效果；后证根时可靠转接原未解及准确登记，无空窗，不能再次释放已应用责任。真实迟到仍可恢复同原logicalBuy原容量，普通原闭包不自动改E05固定R，仍须原ADJUST/COMPLETE。此为C类等价澄清，仅两既有表各补两字段（4个候选字段）、原root_id条件及唯一性分支，不新增表或安全决策。实际PF-03承载/完整原子集合若不能证明则保限制并报告，不能扩接口或伪造原根。
+无Fill责任效果仅有证占用/实际责任/容量等原合同适用分量，不造资产流、成本/收益或NAV流。P据原真实消费/已应用及完整前序独立推导，T不传任意释放量。原Fill特有实际资产/双成本仍真实ROOT分支；同一原reservation实际消费及释放由同一权威在真实事务处理，已在原根可靠应用的分量不能在责任分支重做；需要真实后继时保实际已应用值及原关联、独立分量或有证原效果承接，不因换父键从0重算。未证等价/前序保限制。仅接收未证根的事实只保receipt/impact，不造可应用效果；后证根时可靠转接原未解及准确登记，无空窗，不能再次释放已应用责任。适用仍活动运行的真实迟到才可恢复同原logicalBuy原容量；独立遗留只按实际独立归属/保护，不恢复旧容量，普通原闭包不自动改E05固定R，仍须原ADJUST/COMPLETE。此为C类等价澄清，仅两既有表各补两字段（4个候选字段）、原root_id条件及唯一性分支，不新增表或安全决策。实际PF-03承载/完整原子集合若不能证明则保限制并报告，不能扩接口或伪造原根。
 
 #### 16.4 原条件关系及安全删除
 
@@ -3546,6 +3559,7 @@ Market关系仅真实原用途证据（合法临时细根/成交价、源/质量
 | END_ENTRY | 原确认/真实早序，P ENDING、S实际栅栏、T禁止旧推进及回执同事务；仍占原资格，保实际晚事实。 |
 | END_FINALIZE | 本人最终确认/唯一真实截止，S终止、P冻结/全部实际资产归属及同一占用交接/活动释放、T必要遗留及回执同外层；P暂定真实效果传T已持资源，不先释放后补。 |
 | E05 ADJUST/COMPLETE | 原当次真实责任、固定R/消费/归属及完整实际A/T/P集合，P实际固定控制/资格及回执、T调整/安全删待办及原结果同事务；不重跑Fill/返已耗。 |
+| R13-4 遗留SELL/撤单/未H取消/RETURN | 新SELL原T-ACCEPT：T新唯一原request/授权/独立订单及P唯一reservation、初始R/必要影响与原回执；实际H仍唯一Claim/Permit。撤单按原T取消登记/目标排他/N1；未H本地取消按TR-12真实封闭及原责任闭包，固定R独立。RETURN按PF-44整笔实际归属/原已应用分量及必要效果映射/P分量回执/T原本人操作同外层。分别核实际结果/未知，不以ACK、查无、R=0或余额相等证明结果。 |
 | 独立清理 | DETAIL_CLEANUP与SUMMARY_DELETE各原本人操作，实际ENDED/曾冻结/交接/旧路径、各owner真实DeleteSet/ProtectedSet、必要安全承接及回执同外层；不动当前公共/活动依赖。 |
 | 实际资产及交易资源核验 | AC-22可靠当前资产及必要事实影响，T/P按实际完整范围及归属/占用/真实依赖锁外准备、新RC共同短核；余额不足仅限制相关动作，未知不配平。 |
 | ST-22普通恢复 | 原本人operation/scope/control及实际所需独立保护核验；不改变A/T/P客观限制、实际资产归属或旧订单/Claim。 |
@@ -3815,6 +3829,7 @@ P04已完成正式数据主定义合入，P04设计阶段已获Human正式验收
 | 初始化本金及容量变更/关闭 | 共用公共及运行资本资源；一次初始化实际归属、固定初始权益、真实资金分类、影响头及回执一致。已可靠初始化的周期不人工增减本金或减少留存盈利。关闭的完整有证责任集合、当前依赖、投影及释放/回执不能拆成两个放行步骤；另一运行仅能从已可靠公共可用资产独立初始化。 |
 | REAL 可靠结束交接 | 先可靠封闭旧路径并固定必要证据；原截止点、交还前不可变摘要、公共资产归属/原占用转移及必要遗留待办/影响、准确活动资格释放与原回执可靠一致。不得先释放资格或删除旧依据再交接，未知保原责任。 END_ENTRY同外层P ENDING、S原栅栏、T禁旧推进及回执，仍占资格；END_FINALIZE同一真实截止，S终止/P冻结及同一资产/来源/占用交接/释放资格/T必要遗留及原结果全成全败。 |
 | 遗留核对并确认 | 准确原身份及证据核清，公共原根尚未应用影响/实际归属、确定无剩余责任的占用解除、待办删除及原回执可靠衔接，无重复应用或释放空窗。仍有效/缺证不强制解除。 普通事实/核对不自动变已交接固定R；ADJUST与COMPLETE独立本人明确确认，P固定控制及消费/实际归属独立，T同一待办更新/安全删及原回执同外层，不退已耗资产。 |
+| 遗留独立本人操作 | 真正独立资产/订单目标及原操作域防重，新SELL同一接纳原子集合和真实唯一出口；准确单撤/未H取消实际关闭与R解除分离；RETURN整笔实际原币归属退出和公共有证影响/真实后继分量映射/原回执同库，全程不依赖旧周期活行、份额、成本或S。各分支逐写点故障、原未知及实际受影响范围保持。 |
 | 旧 REAL 明细/摘要清理 | 独立原清理操作、可靠结束/摘要保存与全部必要交接证据、待删范围及安全引用/防重检查、迟到路径封闭、保留集合与结果回执；不能删除现有公共/活动依赖。清理未知查原操作，失败不恢复旧周期；摘要独立删除不级联待办及安全依据。 S实际DETAIL_CLEANUP仅安全DeleteSet/ProtectedSet及原分量，SUMMARY_DELETE不附带S写，必要只读锁核；禁止级联当前公共、共享快照及真实Claim/不可复用键。 |
 | Backtest 任务及历史槽 | 原任务确认固定 symbol/数据集/公共条件及各独立子运行配置、引用/队列及回执；领取/取消/可靠结束按准确原执行资格、旧路径与必要事实核查，全程序只一历史推进者，未知不提前放槽。 |
 | Backtest 数据集正文删除 | 准确原文件身份、无活动引用、原保存终结/迟到封闭、必要墓碑及可靠回执；文件发布/删除与数据库引用可靠衔接，不冒称跨文件 ACID。 |

@@ -9,11 +9,11 @@
 | [TR-28 实际订单列表与详情](#tr-28) | GET runs/orders；GET runs/orders/{orderRef} |
 | [TR-29 原请求与真实执行阶段](#tr-29) | GET runs/requests；GET runs/requests/{requestId} |
 | [TR-30 实际Fill及逐项fee](#tr-30) | GET runs/orders/{orderRef}/fills；GET runs/orders/{orderRef}/fills/{fillRef} |
-| [TR-31 当前遗留待办列表与详情](#tr-31) | GET /api/trading/legacy-orders；GET /api/trading/legacy-orders/{legacyId} |
+| [TR-31 当前独立遗留资产及订单列表与详情](#tr-31) | GET /api/trading/legacy-orders；GET /api/trading/legacy-orders/{legacyId}；GET /api/trading/legacy-assets；GET /api/trading/legacy-assets/{legacyAssetId} |
 | [TR-32 Trading原本人操作结果](#tr-32) | GET runs/operations/{operationId} |
 | [TR-37 Trading权威变化通知](#tr-37) | GET /api/trading/public/events；GET runs/events（SSE） |
 
-9新增GET；原21个候选HTTP（20 POST、1 GET）继续由[TR-10/11](EXECUTION.md#manual-operation)、[TR-18～22/26/27](LIFECYCLE.md#tr-18)、[TR-24/25](LEGACY.md#tr-24)主定义。原TR-18结果入口及LEGACY域不复制。0新增POST/SSE/Trading公开Java方法或组/持久表；只在原PortfolioRealLifecycleApi追加1个必要的[PF-44遗留原保护批量只读](../portfolio/LIFECYCLE.md#legacy-protection-read)方法。真实接口总目录、SSE事件及页面联合收口见 [Trading/README functions](README.md#functions)、[Trading/QUERY tr-37](#tr-37)。
+原J10-2 9新增GET；R13-4新增2资产GET及1个P原组只读方法，新增2实际资产动作POST见TR-24/25；原21个候选HTTP（20 POST、1 GET）继续由[TR-10/11](EXECUTION.md#manual-operation)、[TR-18～22/26/27](LIFECYCLE.md#tr-18)、[TR-24/25](LEGACY.md#tr-24)主定义。原TR-18结果入口及LEGACY域不复制。0新增POST/SSE/Trading公开Java方法或组/持久表；只在原PortfolioRealLifecycleApi追加1个必要的[PF-44遗留原保护批量只读](../portfolio/LIFECYCLE.md#legacy-protection-read)方法。真实接口总目录、SSE事件及页面联合收口见 [Trading/README functions](README.md#functions)、[Trading/QUERY tr-37](#tr-37)。
 
 <a id="query-common"></a>
 
@@ -26,7 +26,7 @@
 | 类型 | 传输及校验 |
 | --- | --- |
 | RunReadTarget | 路径purpose、businessRunId；query symbol必填；REAL accountRef必填（实际稳定opaque账户身份，后端解析准确exchange/environment/StableAccountKey）；历史按原稳定身份核本人访问权，不要求当前活动、当前Key或当前READ/TRADE。SHADOW/BACKTEST只允许自身准确虚拟scope及实际子运行，不接受真实accountRef。 |
-| PublicLegacyReadTarget | REAL稳定accountRef必填；symbol可选（固定交易对窗口如有原合法入口必须传该symbol，公共Account区域可读取本人授权的多symbol当前遗留）。点读legacyId须核实际账户/环境及传入symbol；原scope仅为来源，不造公共虚拟run；不因当前未绑定或新同symbol运行重定向。 |
+| PublicLegacyReadTarget | REAL稳定accountRef必填；symbol可选（固定交易对窗口如有原合法入口必须传该symbol，公共Account区域可读取本人授权的多symbol当前遗留）。点读legacyId或legacyAssetId须核实际账户/环境及传入symbol；原scope仅为来源，不造公共虚拟run；不因当前未绑定或新同symbol运行重定向。 |
 | OriginalRequestRef | 原scope+requestId，REAL另核稳定账户/环境/symbol及原clientOrderId关联。source为真实Candidate或原本人操作，二者不互换；拟生成ID不是可靠原请求。 |
 | orderRef | 可逆或可证等价的opaque真实订单定位，REAL严格绑定RealOrderKey=exchange/environment/stableAccountIdentity/symbol/orderId，模拟绑定scope+simOrderId；解码后仍核原对象归属/关系与授权。复用TR-11单张取消orderRef语义；裸orderId、clientOrderId、requestId、legacyId不能冒作orderRef；未知发送无orderId时只有真实原请求/可能责任引用，不为之分配虚假交易所单号或新映射表。 |
 | fillRef | 原真实RealFillRoot=(RealAccountKey,symbol,tradeId)或SimFillRoot=(scope,simOrderId,原合法成交观察身份)的不透明准确定位，核实际orderRef和原scope关系；同根不同orderId是冲突，不能把orderId并入真实FillRoot制造第二成交。 |
@@ -226,7 +226,7 @@ UNRESOLVED为实际已可靠建立的原request中仍有未清/可能发送/取�
 
 <a id="tr-31"></a>
 
-## TR-31 当前遗留待办列表与详情
+## TR-31 当前独立遗留资产及订单列表与详情
 
 ### 1. 入口、原对象与响应
 
@@ -234,16 +234,18 @@ UNRESOLVED为实际已可靠建立的原request中仍有未清/可能发送/取�
 | --- | --- | --- |
 | GET /api/trading/legacy-orders | PublicLegacyReadTarget；symbol?、side?（原可靠方向）、cursor?/limit? | QueryPage<LegacyOrderView>；仅实际当前必要待办，准确账户/环境及实际范围 |
 | GET /api/trading/legacy-orders/{legacyId} | PublicLegacyReadTarget、准确legacyId；symbol?（若传必须一致） | LegacyOrderDetail：当前待办及实际原事实/真实P原保护分量、原当次责任及真实核对引用 |
+| GET /api/trading/legacy-assets | PublicLegacyReadTarget；symbol?、cursor?/limit? | QueryPage<LegacyAssetView>；P真实独立遗留资产，不要求T待办 |
+| GET /api/trading/legacy-assets/{legacyAssetId} | PublicLegacyReadTarget、准确legacyAssetId；symbol?（若传必须一致） | LegacyAssetDetail：当前实际原币归属、保护及必要已存关联订单摘要 |
 
-原Account公共区域入口不建立Account→T/P后端依赖；T唯一当前独立遗留订单owner，P唯一独立遗留资产/实际公共资源/固定保留及经济权威；无挂单资产不虚造T待办，A唯一真实来源及核清。依据[TR-23](LEGACY.md#tr-23)、[TR-24](LEGACY.md#legacy-user-contract)、[TR-25](LEGACY.md#tr-25)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[PF-44](../portfolio/LIFECYCLE.md#pf-44)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[E05](../../01-INDEX.md#joint-legacy)。不提供完成历史列表、全账户外单浏览、批量处置或遗留发撤改。
+原Account公共区域入口不建立Account→T/P后端依赖；T唯一当前独立遗留订单owner，P唯一独立遗留资产/实际公共资源/固定保留及经济权威；无挂单资产不虚造T待办，A唯一真实来源及核清。依据[TR-23](LEGACY.md#tr-23)、[TR-24](LEGACY.md#legacy-user-contract)、[TR-25](LEGACY.md#tr-25)、[PF-43](../portfolio/LIFECYCLE.md#pf-43)、[PF-44](../portfolio/LIFECYCLE.md#pf-44)、[PF-10](../portfolio/CAPITAL.md#pf-10)、[E05](../../01-INDEX.md#joint-legacy)。不提供完成历史列表、全账户外单浏览、批量处置或任意外单发撤改；独立本人操作沿TR-24/25。
 
 | DTO | 必须表达 |
 | --- | --- |
-| LegacyOrderView.identity | legacyId、稳定原责任身份、准确REAL accountRef/environment/symbol、不可变原scope来源值/独立交接及endedAt、原requestId/clientOrderId?及已证orderId/orderRef?、实际当次责任revision及必要真实成员/原回执引用。未知发送无真实orderId时保实际原请求；真实后继以同一有证原身份及当次修订区分，不因当前运行替换来源。 |
+| LegacyOrderView.identity | legacyId、稳定原责任身份、准确REAL accountRef/environment/symbol、不可变原scope来源值、responsibilityOrigin及独立交接或新SELL接纳证据、原endedAt、原requestId/clientOrderId?及已证orderId/orderRef?、实际当次责任revision及必要真实成员/原回执引用。未知发送无真实orderId时保实际原请求；真实后继以同一有证原身份及当次修订区分，不因当前运行替换来源。 |
 | order / stages | 原side、原固定委托量价/类型、实际已存成交/真实未成交/状态及覆盖、可能发送知识及原取消/未解原因、必要实际费用/经济应用/核清及原引用，遵循共同真实分量；读取已迁属独立真实事实及必要共享依据，不要求原周期、旧明细或原摘要存在。旧摘要删除、无当前活动周期/无当前READ不自动消除遗留。 |
-| handoverReference | 真实原交接时保留值/资产及原实际引用、原确定时间/实际覆盖（可读才有）；只作历史原交接事实，不充当前额度。 |
+| originReference | 真实原交接或新独立SELL原接纳时保留值/资产及原实际引用、原确定时间/实际覆盖（可读才有）；只作历史原交接/接纳事实，不充当前额度。 |
 | protection | [PF-44批量只读](../portfolio/LIFECYCLE.md#legacy-protection-read)真实当前原P分量：逐asset/component实际固定R或无固定保留的有证语义/UNKNOWN、原消费与可靠解除、独立D/待核影响、实际L及有证同一责任重合I（仅实际可准确定位时）、P头/分量修订、原应用/消费、真实独立遗留资产legacyAssetId及其实际归属关联（多订单共同资产不重复计量）、剩余责任及实际公共资源保护的必要证据/限制引用及实际覆盖（按原PF-44有证范围返回，不按历史资金来源分类，不计算新周期可授权量）。分量不可归到单笔时不按比例分摊公共locked、余额或额度；不把P未知补成0/原交接额，不用T当次名义余量重算。 |
-| LegacyOrderDetail | 上述及实际有证关联原订单/请求/取消、当前当次成员/必要原应用及未清证据、真实历史可用性，已有原本人reconcile/ADJUST/COMPLETE操作引用及已存结果知识/真实观察边界（适用有权且可读）；原获取进度/核清由A权威查询或原TR-24实际回执引用，J10-4补实际本人入口，不假称T查询会取证或刷新。只返回必要有界摘要/原引用；完整逐Fill/fee沿原可访问关联TR-30，若旧明细不再可取保真实原因；不另建公共逐笔成交账。 |
+| LegacyOrderDetail | 上述及实际有证关联原订单/请求/取消、当前当次成员/必要原应用及未清证据、真实历史可用性，已有原本人reconcile/ADJUST/COMPLETE/CANCEL_ORDER/CANCEL_UNSENT及相关资产实际操作引用及已存结果知识/真实观察边界（适用有权且可读）；原获取进度/核清由A权威查询或原TR-24实际回执引用，J10-4补实际本人入口，不假称T查询会取证或刷新。只返回必要有界摘要/原引用；完整逐Fill/fee沿原可访问关联TR-30，若旧明细不再可取保真实原因；不另建公共逐笔成交账。 |
 
 原P保护读返回的是当前已可靠保存的本地权威分量，外部观察是否真实当前及相关完整性仍分别标明；显示R=60、实际已证L=40不推自动可释放20。P当前固定R、已消费/独立负担、外部L、同责重合I、其它公共/活动/独立遗留责任、实际归属及公共可用量独立；真实占用并集以PF-10/PF-44为主定义，实际新周期初始化可用量以PF-05/PF-40为主定义。T不重新计算、跨行求和重复占用或凭当前单笔保护读推断新周期可授权额；已可靠释放资产按实际归属成为普通公共资产，不附历史来源用途。
 
@@ -255,7 +257,16 @@ UNRESOLVED为实际已可靠建立的原request中仍有未清/可能发送/取�
 4. 实际同一数据库read-only RR事务传播、P参加caller连接/截面须工程证实（禁止REQUIRES_NEW、异步、事务外缓存补页及跨owner私表）；同页T/P共同截面不可证明时，不宣称组合一致。若真实读取失败导致事务无法继续则有界退出并返回实际503/读失败；允许已可靠完整读到的独立T分量以真实单独截面及P不可用返回PARTIAL（不得把不同截面拼作同一），不以回退后旧额度冒充当前。不能为达成组合一致持真实写门、获取写锁、等待网络或扩大读取到全账户全部原责任。无全账户完整性或最终确认保证。
 5. 原reconcile为显式TR-24本人POST，原P调整/完成为独立原预览及TR-25本人确认；GET只显示当前真实待办、必要原因与已有证据引用，不调用prepareLegacyResolution、commitLegacyResolution、readActualResourceBasis虚构动作、获取、比较、修复或释放，不返回新的确认摘要、应锁集合、候选调整目标或可执行授权。普通列表不运行每笔完整预览或后台核对；按钮按UX-03进入原合法流程，原权限/依赖/确认在各原命令重新核。无“任填额度”“全部核对完成”“批量释放”或隐式确认。
 6. 并发COMPLETE/安全清理：单页同一可靠读取边界，已读到删除前真实数据须保asOf及修订，后续真实变化重读；已可靠完成者从当前列表移除，原操作结果仍可按原域查询，旧回执不证明当前无责任。真实后继产生新必要责任时同一有证legacyId对应新的实际当次revision/成员，不能由GET复活或恢复旧R；仅重复/祖先或已核清独立费用差额不造待办。前端按稳定legacyId识别、当次责任及P分量修订更新，不让旧列表/完成结果覆盖真实后来责任；动态分页允许本次遗漏在已浏览位置出现的后继，刷新重读而不追逐条补偿。
-7. 数据使用独立trading_legacy_pending_order、已迁属实际原事实/原操作及P独立资产/原reservation/impact/已应用关联；按独立键读取，不要求活旧周期。现有TR-31仅订单接口，独立无挂单资产的实际操作及对应页面接口另R13-4；不新增保留账、同步缓存、永久已处理待办史或遗留任务中心。实际索引为稳定账户/环境及symbol（适用）+legacyId、有证原责任/原P引用键；原唯一性、物理安全保留、同库RR、真实批读资源及并发清理/后继待验。P附属合同与本功能联合验收，不新增PF编号或原PF-44验收变更。
+7. 数据使用独立trading_legacy_pending_order、已迁属实际原事实/原操作及P独立资产/原reservation/impact/已应用关联；按独立键读取，不要求活旧周期。独立资产读取及实际操作沿本节及TR-24/25；不新增保留账、同步缓存、永久已处理待办史或遗留任务中心。实际索引为稳定账户/环境及symbol（适用）+legacyId、有证原责任/原P引用键；原唯一性、物理安全保留、同库RR、真实批读资源及并发清理/后继待验。P附属合同与本功能联合验收，不新增PF编号；R13-4新PF-44验收与本节独立资产查询联合。
+
+<a id="legacy-asset-query"></a>
+
+R13-4资产列表/详情：T在本人真实稳定账户/environment及可选symbol的授权范围内，以PortfolioRealLifecycleApi.readLegacyAssetPage一次同库短read-only RR调用P拥有的独立资产当前集合，输入准确范围、点读id或稳定assetId游标、limit≤100及真实读取上下文。点读不依赖订单列表，P不接收任意动作或外部读范围；T按实际本页已证关联引用有界批读自身当前订单/事实摘要，不能从T订单反推P资产集合。原资产已耗尽/归还且可靠无实际资产责任不列当前资产，实际未知/仍有责任不可当零隐藏；不存在404不证原操作未成。P/T实际同一RR不证按PARTIAL或503，不跨owner私表、拼缓存或扫描整个账户。
+
+LegacyAssetView：准确legacyAssetId、accountRef/environment、symbol、asset、originScopeKey、真实归属数量及知识、已存有证可卖数量/必要占用/实际缺口（未知明确Reason、时点及来源覆盖）、assetRevision/实际保护修订、必要关联T责任引用及读取asOf。LegacyAssetDetail增加真实必要关联订单摘要、实际未核分量及原真实已存操作引用；不显示旧成本/NAV或复制公共余额。不由普通读取求新的卖出上界、触发核查、补证、签名、归还或写效果；未存有证值显示待核，按钮实际许可由TR-24/25重新判断。
+
+订单列表按真实状态提供撤单、取消、核查、处理完成的只读提示及Reason，ADJUST仅详情有证时展示；资产只卖出/归还，不单设核查。页面组件复用原人工卖出及确认、TR-18 LEGACY原结果；原订单和独立资产归属分开显示、同一资产多订单不重复汇总。GET/普通刷新/SSE/切页签不触发私有获取。真实后继或RETURN/SELL实际效果改变权威修订时按原有界重读，旧可靠结果与当前新责任独立，不自动执行。
+
 
 ### 3. 验收（全部 NOT_EXECUTED）
 
@@ -283,6 +294,10 @@ UNRESOLVED为实际已可靠建立的原request中仍有未清/可能发送/取�
 | TR-31-T20 · V-08/17 X-25/27 | 旧留存费/根仅用于公共防重，实际详情不可取 | 不重建旧投资明细/成本，必要安全原证据保留。 |
 | TR-31-T21 · V-18/19 X-18/22 | 同资源5秒/SSE/手动、关页重挂 | 共享预算，0新获取、归并、经济写、恢复、发撤、清理。 |
 | TR-31-T22 · V-08/17/19 X-25/27 | P读取保护映射、E05实际归属/剩余责任及实际消耗；历史回款与其它活动保护并存 | 只读真实引用和分量，不按历史用途重建资金来源资格，不算可授权额、不重复消费或改实际归属，不凭单笔读解除他方保护。 |
+| TR-31-T23 · V-17/18/20 X-25/31 | 独立资产无挂单、旧周期明细已删、错账户 | P实际独立资产可读且范围准确，不造T待办、活旧run或权限。 |
+| TR-31-T24 · V-08/19 X-25/22 | 资产分页、点读、T关联多订单/同RR未证 | 一次P有界读及T真实关联；不重复数量、不跨owner私表，局部/错误准确。 |
+| TR-31-T25 · V-08/17 X-25/27 | 未证可卖量、归还后0且无责、真正后继 | 真实未知不填0；当前列表不含已可靠无责任资产，后继读真实新责任，旧结果不覆盖。 |
+| TR-31-T26 · V-18/19 X-18/22 | 页签切换、普通GET/刷新/SSE | 资产无独立核查命令，不新取私有证据，不启动操作，原有界读。 |
 
 <a id="tr-32"></a>
 
@@ -370,13 +385,13 @@ TR-18已有GET /api/trading/real-cycles/operations/{operationId}（原生命周�
 | --- | --- |
 | trading.orders.changed / RUN | ORDERS / FILLS；TR-28/30实际orderRef、fillRef及有界必要原修订；订单观察、逐Fill/费及P实际应用独立，不把通知累计量逆造成交或零余量。 |
 | trading.requests.changed / RUN | REQUESTS / ORDERS；TR-29/28真实原request及可能责任、实际取消阶段；Candidate、接纳、Claim/H、受理、成交、归并、应用和ACK均独立。无可靠orderId不造orderRef；不为内部自动Claim生成本人结果。 |
-| trading.legacy.changed / ACCOUNT | LEGACY_ORDERS；TR-31原待办及保护分量；ADJUST/COMPLETE实际结果以原TR-18域回执和当前TR-31独立读。固定窗口仅其合法原symbol过滤；不把遗留旧原scope投向当前新周期。 |
+| trading.legacy.changed / ACCOUNT | LEGACY_ORDERS / LEGACY_ASSETS（仅T自身实际订单/责任及操作相关失效提示）；TR-31原待办/资产及保护分量；所有独立实际操作结果以原TR-18域回执和当前TR-31独立读。固定窗口仅其合法原symbol过滤；不把遗留旧原scope投向当前新周期。 |
 | trading.lifecycle.changed / ACCOUNT | LIFECYCLE_CONTEXT；实际原CREATE/START/END/cleanup准备或T侧责任变化的提示；页面按准确原上下文读TR-18原结果（只在原合法有限观察或本人显式查看），生命周期与冻结摘要继续PF-46权威，必要当前T视图按需读。没有可靠run不造身份；P实际生命周期通知由PF-51发布。 |
 | trading.facts.changed / ACCOUNT | 实际相关自身订单/事实及责任影响；提示原权威必要重读，不将A资产刷新或P应用当T归并。 |
 | trading.protection.changed / INSTALLATION或ACCOUNT或准确RUN | DISASTER_PROTECTION（TR-36）；仅实际可访问原因/本范围影响提示。公共客观禁写实际范围不明时保本范围相关保护待核，禁止借通知解除；固定窗口相关显示复用原T/P/S准确scope的实际限制，需操作/查看公共灾后原因进入公共首页TR-36，不在固定窗口读取全安装原因列表，不向窗口交付其他symbol详情。 |
 | resetRequired / 实际域 | 原原因/currentCursor?，标实际受影响可见权威资源待核及有界重读。 |
 
-T只发布自有真实原请求、事实、待办、实际责任及保护知识变化；未可靠归并的源观察不当T已成，数据库提交/真实守卫发布未知不发布可靠解除成功。可靠历史回执优先于后来状态，旧解除回执不能清新原因。真实H唯一出口及原发撤/保护条件独立于SSE，灾后禁写期间真实发撤仍0，晚事实依真实原身份合法读存。正常后端事实/经济待交按原TR-03/04继续，不依赖浏览器订阅、ACK或消息是否成功。
+T只发布自有真实原请求、事实、待办、实际责任及保护知识变化；P独立资产变化沿PF-51实际P资源通知，页面重读TR-31资产权威，不以T通知代P实际头；未可靠归并的源观察不当T已成，数据库提交/真实守卫发布未知不发布可靠解除成功。可靠历史回执优先于后来状态，旧解除回执不能清新原因。真实H唯一出口及原发撤/保护条件独立于SSE，灾后禁写期间真实发撤仍0，晚事实依真实原身份合法读存。正常后端事实/经济待交按原TR-03/04继续，不依赖浏览器订阅、ACK或消息是否成功。
 
 ### 3. 发布、恢复及页面调用
 

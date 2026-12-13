@@ -9,13 +9,14 @@
 | R13-PRE A03/A04 | 原来源/人工资金流相关提案 | 作废，不恢复 |
 | R13-PRE A02、B01～B03 | 仍适用的已确认原则 | 保持，按后续获准批次展开 |
 | R13-2 | Account及真实资产重构 | HUMAN_PASS；联合静态自检PASS_WITH_NOTES、N01 CLOSED、实际SYNC_PASS及固定验收基线已Human认可 |
-| R13-3 | 独立遗留数据与实际交接 | HUMAN_CONFIRMED实施授权；设计联合静态自检PASS_WITH_NOTES，待正式同步回读及Human阶段认可 |
+| R13-3 | 独立遗留数据与实际交接 | HUMAN_PASS；实际SYNC_PASS及固定验收基线已Human认可 |
+| R13-4 / A01、B01 | 遗留实际本人操作及轻量页面 | A01=A、B01=A及核查优化均HUMAN_CONFIRMED；24路径正文已编制，联合静态自检PASS_WITH_NOTES；最终正常非强制同步及完整远端回读为交付门槛，Human阶段认可待 |
 
 ## 专项分阶段承接
 
 初始基线 main `3652160b96cad218d5d47738524bd995023dbc2b`，Root Tree `b1be835620c8744f6e7ac3b4c1a34727bab1d3d9`。专项分支 `docs/r13`。R13-1仅固定本金、公共实际可用、实际初始化归属、固定E0及相关owner、数据、接口、验收；唯一有效主定义见[索引](01-INDEX.md)、[资本](modules/portfolio/CAPITAL.md#pf-05)、[NAV](modules/portfolio/RISK.md#pf-17)、[初始化](modules/portfolio/LIFECYCLE.md#pf-40)。原历史确认/验收按固定Git正文保留，不在此建立重复规格。
 
-R13-2 Account及真实资产完整成果已获Human最终认可，固定docs/r13 HEAD `1e39603925fde9bab011fe99b9b22caf81afd054`、Root `c32b0ceae89fba9c23fbe56ff5aa000ed5d87812`、Docs `45ac66f82be9be6473f2a7383b9c8740cb7e13f2`、最终联合核查证据Blob `5c35b45fe63115c354a8f0e2d55d013ddd5eb47a`；不另做状态同步。R13-3已获27路径实施授权，编制独立遗留订单/无挂单资产及原必要行迁属、真实END原子交接和后继事实路由；须联合核查、白名单保护、原HEAD保护、唯一父提交、非强制同步与完整回读后正式交付。R13-4 遗留操作、R13-5 不可交易尾量、R13-6 完整删除、R13-FINAL 联合收口均未启动并须另行授权。保实际自身事实、必要资源及原安全、E05固定保留/遗留和历史删除安全、真实订单及尾量责任；普通外部资产流水、人工变化确认、归属候选及混用解除已退出。禁止提前删除必要安全依据、恢复退役资金分类或人工调资、启用代码/DDL/真实交易。
+R13-2 Account及真实资产完整成果已获Human最终认可，固定docs/r13 HEAD `1e39603925fde9bab011fe99b9b22caf81afd054`、Root `c32b0ceae89fba9c23fbe56ff5aa000ed5d87812`、Docs `45ac66f82be9be6473f2a7383b9c8740cb7e13f2`、最终联合核查证据Blob `5c35b45fe63115c354a8f0e2d55d013ddd5eb47a`；不另做状态同步。R13-3独立存储及真实END交接已获Human最终认可，固定HEAD `0e2628bc6732ecc80ddee1f8667e1990f6f69005`、Root `567742cf64b0e528b1d7c2b8fe276a46b1ef4189`、Docs `0a06df061db7e869e07668e5e58b9cd163b3882d`，联合核查Blob `8a81fb979fa50c9cd3c322614933004895d5130e`、实际同步回读Blob `4fb8704808a1f02b97384f08e35095671a102b1f`。R13-4仅本人独立遗留卖出/准确撤单/确证未H取消/整笔RETURN及既有核查/ADJUST/COMPLETE实际接缝，A01=A、B01=A，不建资产独立核查/定时任务。R13-5 不可交易尾量、R13-6 完整删除、R13-FINAL 联合收口未启动并须另行授权。保实际自身事实、必要资源及原安全、E05固定保留/遗留和历史删除安全、真实订单及尾量责任；普通外部资产流水、人工变化确认、归属候选及混用解除已退出。禁止提前删除必要安全依据、恢复退役资金分类或人工调资、启用代码/DDL/真实交易。
 
 ### R13-1-N01：跨owner接缝定点闭合
 

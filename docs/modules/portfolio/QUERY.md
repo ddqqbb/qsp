@@ -53,7 +53,7 @@ PF-46仅REAL。PF-47/48共享原经济事实类型及准确用途隔离；REAL�
 | GET /api/portfolio/real-cycles | accountRef、view=ACTIVE/HISTORY必填；symbol?（固定窗口必填），cursor?、limit? | RealCyclePage：QueryMeta+Page<RealCycleListItem>，实际所读资格/历史覆盖 |
 | GET runs/cycle | RunReadTarget且purpose=REAL；referencePhase?=INITIAL/FINAL、referenceCursor?、referenceLimit?（有phase才允许，默认/上限100） | RealCycleView：原周期、真实生命周期/活动资格、历史可用性、冻结摘要可用性及适用的原摘要；可选原账户观察资产页 |
 
-复用[PF-39](LIFECYCLE.md#pf-39) RealCycleKey/RealActiveKey/RealCycleBasis及原PortfolioRealLifecycleApi.readRealCycleBasis；[PF-41](LIFECYCLE.md#pf-41)原ENDING，[PF-42](LIFECYCLE.md#real-end-snapshot) FrozenRealEndSnapshot，[PF-43](LIFECYCLE.md#pf-43)真实公共交接，[PF-45](LIFECYCLE.md#real-cleanup-summary-proof)生成/清理证据。内部读复用相同权威P逻辑，不扩展14方法组或从S控制推断。
+复用[PF-39](LIFECYCLE.md#pf-39) RealCycleKey/RealActiveKey/RealCycleBasis及原PortfolioRealLifecycleApi.readRealCycleBasis；[PF-41](LIFECYCLE.md#pf-41)原ENDING，[PF-42](LIFECYCLE.md#real-end-snapshot) FrozenRealEndSnapshot，[PF-43](LIFECYCLE.md#pf-43)真实公共交接，[PF-45](LIFECYCLE.md#real-cleanup-summary-proof)生成/清理证据。内部读复用相同权威P逻辑，不扩展该原读取方法或从S控制推断。
 
 | DTO字段 | 必填及语义 |
 | --- | --- |
@@ -300,7 +300,7 @@ ApplicationShareFacts为P自有只读值；FactPart使用已有value/availabilit
 3. 未选页、锁定/受限页内成员及缺S状态的P真实份额仍按同一成员口径返回。原买入未首Fill可只有logicalBuy，不为它造share；确定有合法空页须有本次真实范围证据。真实成员不可定位时标覆盖缺口，不伪造ID；整页读取失败不得作为成功空页，沿共同错误合同返回不可读，客户端保原最后可信显示而不把它当当前值。
 4. S只对该P页身份批量读取自己的绑定/快照、H/止损和控制。缺S行或相关关系不可证时保留原P成员与独立已知P值，S字段无值并标UNKNOWN/原因，不补建S行、不填默认快照/H、不漏份额。能证明P/S同库一致读才声明共同读边界；否则分别保实际读时点/修订，基础资格所需一致性不足时UNKNOWN，不拼成许可。有证不合格者表达INELIGIBLE；所需P/S条件均可信且满足ST-12基础准入时可表达ELIGIBLE，不以永久UNKNOWN代替已承诺的正常功能。
 5. 页面成员集合和本人selectedShareIds严格分离。GET不建立、改写或扩展选择；ST-12/13仍按本人完整明确选择重新走PF-34及实际目标、当前性、原事务，不将本页或跨页显示拼成确认依据，不将空选择解释为全部持仓。任何展示分量均不得被CREATE/START/END、ST-49、T-ACCEPT/H、原恢复/清理等写保护消费为完整资格。
-6. 原ST-18 FULL/ST-19 POINT身份展示、CONTROL_SUMMARY零份额读取、原十五方法及全部正式用途保持。SHADOW的ST-11功能承诺及原验收不删除，实际同形只读接线已在 [模拟读取及APPLICATION_PAGE](#simulation-history-query) 定义，使用 [readShadowBasis](LIFECYCLE.md#portfolio-shadow-lifecycle)；本REAL追加用途仍拒绝模拟身份，不借此开启真实账户。联合验收见原PF-51-T20～23及[ST-11](../strategy/APPLICATION.md#st-11)；控制摘要仍见[ST-18窄摘要](../strategy/CONTROL.md#st-18-control-summary)。
+6. 原ST-18 FULL/ST-19 POINT身份展示、CONTROL_SUMMARY零份额读取、原读取签名及全部正式用途保持。SHADOW的ST-11功能承诺及原验收不删除，实际同形只读接线已在 [模拟读取及APPLICATION_PAGE](#simulation-history-query) 定义，使用 [readShadowBasis](LIFECYCLE.md#portfolio-shadow-lifecycle)；本REAL追加用途仍拒绝模拟身份，不借此开启真实账户。联合验收见原PF-51-T20～23及[ST-11](../strategy/APPLICATION.md#st-11)；控制摘要仍见[ST-18窄摘要](../strategy/CONTROL.md#st-18-control-summary)。
 
 <a id="pf-51"></a>
 
@@ -321,13 +321,15 @@ cursor?与Last-Event-ID沿SYSTEM/ST-59；合法同源Host、有效session、Orig
 
 | event / 合法域 | payload.resourceKinds及实际补读入口 |
 | --- | --- |
-| portfolio.public.changed / PUBLIC | ASSETS / BNB；按真实P归属/占用、真实经济应用或必要影响重读PF-05/07（初始化可用量随实际资产视图重读）；A实际观察、T归并、P应用及ACK独立；普通外部余额不产生P经济根；共享影响只能标本窗口实际依赖或必要不含他symbol的摘要。 |
+| portfolio.public.changed / PUBLIC | ASSETS / BNB / LEGACY_ASSETS；按真实P独立遗留归属/占用、RETURN及必要影响变化，TR-31重读独立资产页/详情；其余按真实P归属/占用、真实经济应用或必要影响重读PF-05/07（初始化可用量随实际资产视图重读）；A实际观察、T归并、P应用及ACK独立；普通外部余额不产生P经济根；共享影响只能标本窗口实际依赖或必要不含他symbol的摘要。 |
 | portfolio.cycles.changed / PUBLIC或准确RUN | REAL_CYCLES / CYCLE；重读PF-46实际列表或原周期；只读原资格及终态，不从通知新建/启动/释放。真实CREATE无已证run时只提示准确公共范围，不造run。 |
 | portfolio.run.changed / RUN | CAPITAL / BUY_SETTINGS / POSITION / RISK；按实际影响重读PF-08/11/47/19；必要经济头及应用影响变化、未存可能影响造成不可证时提示真实待核范围，不冒称经济已应用。 |
 | portfolio.history.changed / RUN | ECONOMIC_HISTORY / POSITION / CYCLE；PF-48/47/46有界重读已打开的实际资源。明细清理或摘要删除不改变其它保留事实；不从事件重建历史。 |
 | resetRequired / 两域 | {reason,currentCursor?}；按实际订阅范围使有关已展示权威资源待核，有界补读。 |
 
 只由P真实自有经济/影响/生命周期/风险/清理等已有可靠状态及实际安全失效知识发布，不消费A/T/S事件来复制权威；其他owner各自原事实传播路径不变。无需为每分量/原根/GET/每轮普通判断发一条事件，不新增P业务写、表、公开Java方法或回执。公共BNB和共享资本变化可能影响多个运行，按实际有证依赖通知；不能缩小则让本合法范围相关视图待核，不能输出其他窗口身份或推全部禁用。普通自然时效失效即使未收到事件，也按原真实时钟/GET当前性及后端保护独立生效。源事实、原经济应用及运输ACK不是同一阶段，通知和页面不改变原根/已应用分量。
+
+R13-4独立遗留资产变化由P既有PUBLIC事件通知LEGACY_ASSETS（T订单及原操作变化仍由TR-37通知）。只提示真实受影响合法范围，不增加SSE端点或资产核查任务。跨owner读取仍以TR-31实际同一有证RR截面为准，普通刷新、切页签及通知补读不申请新私有来源或触发实际动作。
 
 <a id="p03-stream-seam"></a>
 
