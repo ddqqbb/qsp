@@ -120,7 +120,7 @@ flowchart TD
     S --> T["Trading：订单及执行事实"]
     T --> P["Portfolio：一次经济应用"]
     A["Account：来源观察与核对"] --> T
-    A -->|无 Fill 外部流| P
+    A -->|普通外部资产变化（非经济根）| P
     T --> EX["Binance REAL 出口"]
     EX --> A
     BT["Backtest 历史编排"] --> SIM["Trading 模拟能力"]
@@ -128,7 +128,7 @@ flowchart TD
     SIM --> P
 ```
 
-业务流不构成反向代码依赖。Trading 将原观察归并为自身事实，再转换为 Portfolio 自有应用命令；原应用回执及公开快照交 Account 核对。无 Fill 外部流由 Portfolio 通过 Account 公开来源/待交能力直接消费，提交后确认对应回执；Account 不回调 Portfolio、不反向改账。Trading 不承担通用资金划转协调。公共 Account 页面经各 owner 公开查询/命令作只读组合及受保护操作，不使 Account 后端反向调用 Trading/Portfolio；Portfolio 页面直接调用 Strategy 公开控制能力，不反向导入 Strategy。跨 owner 结束交接沿既有允许依赖方向、同库公开入口及共同事务组织，Portfolio 负责自身经济权威、Trading 负责原订单事实与遗留责任，Account 提供来源核清；具体编排由[TR-18～27](modules/trading/LIFECYCLE.md#tr-18)、[PF-39～45](modules/portfolio/LIFECYCLE.md#pf-39)及[StrategyRealLifecycleApi](modules/strategy/CONTROL.md#real-runtime-participation)承担，不另设协调模块或在 common/infra/根包隐藏业务。 S仅依赖P/M，ST-21/22混用解除经P参与及A前序，真实T编排绑定/解绑、E03及灾后见各原功能，禁止反向私表或第二owner。
+业务流不构成反向代码依赖。Trading 将真实自身订单/Fill/fee观察归并为自身事实，再转换为 Portfolio 自有应用命令；原应用回执与公开证据保持原身份。Account 仅负责真实账户及按需读取和必要自身来源可靠交付；普通外部资产不建立流水、经济根、归属候选或人工确认，不向Portfolio直交普通资产变化。Trading 组织真实动作实际依赖取证，不承担通用资金划转。公共Account页面经各owner公开查询/合法命令组合，不使Account后端反向调用T/P；Portfolio页面直接调用Strategy公开控制能力，不反向导入Strategy。结束交接仍沿允许依赖及同库公开入口，P拥有自身经济权威、T拥有自身事实与遗留责任、A提供实际资源及必要来源证据，见[TR-18～27](modules/trading/LIFECYCLE.md#tr-18)、[PF-39～45](modules/portfolio/LIFECYCLE.md#pf-39)及[StrategyRealLifecycleApi](modules/strategy/CONTROL.md#real-runtime-participation)。S仅依赖P/M，普通恢复独立；真实T编排绑定/解绑及灾后，禁止反向私表或第二owner。
 
 <p>&nbsp;</p>
 
@@ -180,7 +180,7 @@ REAL 与 Shadow 按准确运行各自持有运行/暂停主控制、独立买入
 | T-ECON | Portfolio 对原经济根可靠分量及差额完成一次经济应用 |
 | Account 核清 | 准确身份、来源覆盖、事实、经济及当前依赖均证实；不自动解除其他保护 |
 
-模拟使用正式轮、接纳及经济应用，但不生成真实 Claim/Permit/H，不核真实账户，接纳后由 Trading 共同模拟执行模型产生事实。N1 完整协议归 [Trading](modules/trading/EXECUTION.md#tr-08)，N2 归 [Portfolio](modules/portfolio/README.md#functions)，N3 归 [Account](modules/account/RECONCILIATION.md#ac-06)；P03已编制，真实工程及来源证据待验。模拟观察的精确规则归 Trading，Backtest/Shadow 各自编排时钟与控制。
+模拟使用正式轮、接纳及经济应用，但不生成真实 Claim/Permit/H，不核真实账户，接纳后由 Trading 共同模拟执行模型产生事实。N1 完整协议归 [Trading](modules/trading/EXECUTION.md#tr-08)，N2 归 [Portfolio](modules/portfolio/README.md#functions)，N3 归 [Account实际证据与来源](modules/account/RECOVERY.md#ac-22)；P03已编制，真实工程及来源证据待验。模拟观察的精确规则归 Trading，Backtest/Shadow 各自编排时钟与控制。
 
 正式轮固定完整应评估对象、一致实际输入及可信前态，锁外纯计算、最终当前性复核并一次短事务提交必要可信状态、关键行为、Candidate 及原轮身份/进度/恢复依据。凡实际产生 Candidate 保留该轮完整判断及实际依据；普通无动作轮不保存完整判断但仍可靠封闭原轮和必要状态。不能提前发布未证成功的候选或状态，不能让过期计算晚到覆盖。先旧仓后新买、轮初资金、每轮最多一项新逻辑买入、不消费轮中新回款、不在同轮退出新买份额保持。候选匹配 symbol/scope、控制代次、快照及目标事实；REAL/Shadow 最迟到下一计划评估点前有效，漏轮不延长；暂停、关闭对应方向、应用或相关保护可提前失效。Backtest 按历史时钟及当前合法执行可靠进度，不套现实墙钟 TTL。恢复许可不复活失效候选；已生效旧订单不因候选过期失效。
 
@@ -192,6 +192,12 @@ REAL 与 Shadow 按准确运行各自持有运行/暂停主控制、独立买入
 
 <p>&nbsp;</p>
 
+<a id="actual-account-resource"></a>
+
+### R13-2 真实账户证据与实际资源约束
+
+纯策略轮、公开行情、普通页面GET/HEAD/SSE、外部普通余额事件不触发私有资产读取。实际真实交易候选形成、合法本人明确资产刷新、必要初始化/绑定验证/原责任核查及灾后证据才按真实依赖发起有界读取；同次合法可复用证据须仍适用。源事件可使相关证据失效，不作为普通资产流水或自动账务。真实资产总量/可用量/locked、P实际受管归属、实际占用与必要负担独立核；只在必要边界可比时判实际不足，否则UNKNOWN。缺口按asset及共享实际依赖限制动作，不按比例减少各运行资产、不自动降低自动订单数量、不借其它运行资源；准确取消及独立有证的退出另核自身必要条件。余额恢复仅重新具备实际证据，不清人工锁、普通恢复、风险、原未知或灾后禁写，不复活失效候选/Permit。真实订单、Fill、fee及其可靠归并/经济差额/回执继续沿原根；普通外部转入转出不改固定本金、NAV、真实归属或历史成绩。最终实际资格核验、共同全序、当前性与唯一H保持，见[AC-22](modules/account/RECOVERY.md#ac-22)、[实际动作](modules/trading/EXECUTION.md#real-evidence-orchestration)、[实际资源](modules/portfolio/CAPITAL.md#actual-resource-api)。
+
 <a id="coordination"></a>
 
 ## 4. 共同资源顺序、可靠交接与未知恢复
@@ -202,9 +208,9 @@ REAL 与 Shadow 按准确运行各自持有运行/暂停主控制、独立买入
 
 ### 公共资产与两层资金资格
 
-Portfolio 统一拥有公共实际资产归属及各运行经济；不创建各币种钱包、第二账本或公共第二份订单预占。实际余额、所属现金、本金分类、留存盈利、待分类、未分配、可授权量与占用必须区分。R13-1：每个 REAL/Shadow 周期仅在唯一初始化时建立本金及固定可信正初始权益 E0，之后不提供人工增加本金、减少本金或减少留存盈利；Backtest 原固定本金不变。活动运行只能使用本轮可信可周转本金，真实本金回收、留存盈利不直接复投、费用及完整经济按原规则。已可靠解除全部必要责任的普通公共实际 USDT 不按历史用途或来源分组；新周期初始化同一共享资本核真实余额、受管归属（含待START、ENDING及遗留）、占用/负担并集及有证重合，按 PF-05/PF-40实际证据一次分配，不借用其他运行资产、不以非USDT估值授权。原实际外部事实/未知保真实归属及限制，普通未分配变化不自动改变运行 NAV，不按比例分摊。具体见[Portfolio资金](modules/portfolio/CAPITAL.md#pf-05)及[初始化](modules/portfolio/LIFECYCLE.md#pf-40)；外部事实组织及后续遗留结构另按R13后续批次。
+Portfolio 统一拥有公共实际资产归属及各运行经济；不创建各币种钱包、第二账本或公共第二份订单预占。实际余额、所属现金、本金分类、留存盈利、待分类、未分配、可授权量与占用必须区分。R13-1：每个 REAL/Shadow 周期仅在唯一初始化时建立本金及固定可信正初始权益 E0，之后不提供人工增加本金、减少本金或减少留存盈利；Backtest 原固定本金不变。活动运行只能使用本轮可信可周转本金，真实本金回收、留存盈利不直接复投、费用及完整经济按原规则。已可靠解除全部必要责任的普通公共实际 USDT 不按历史用途或来源分组；新周期初始化同一共享资本核真实余额、受管归属（含待START、ENDING及遗留）、占用/负担并集及有证重合，按 PF-05/PF-40实际证据一次分配，不借用其他运行资产、不以非USDT估值授权。普通外部资产无经济流水及归属确认；真实自身事实/未知保原责任，普通未分配变化不自动改变运行 NAV，不按比例分摊。具体见[Portfolio资金](modules/portfolio/CAPITAL.md#pf-05)及[初始化](modules/portfolio/LIFECYCLE.md#pf-40)；真实自身事实及实际资产证据按R13-2主定义；后续遗留结构另按获准R13后续批次。
 
-T-ACCEPT 和实际真实发送前按各自边界复核运行资金/容量/经济与公共实际余额、来源、占用及费用支付能力。真实执行仍核准确交易对/filters、相关反向单、STP、遗留/外单的实际占用及来源；专属账户或不同 symbol 不单独证明互不影响。一笔原责任一份预占；真实 locked 与同一原责任占用按可证并集，不能双扣或漏扣独立负担。已知超预占实际事实照存，未知按可能范围保护。遗留订单的原占用随责任交接公共范围，不产生第二冻结。公共 BNB 首次可信账户基线纳入，区分 free/locked 和未清负担；原币实际费用仅应用一次，不因创建/结束/清理周期重复认领，不建逐单 BNB 硬预占或自动补币。BNB 不足本身不阻断有证普通收费路径；全部可信可达收费情景、可靠上界、混合费及支付能力仍须核。完整经济历史费等值不虚扣 USDT；运行实际资产 NAV 排除公共 BNB，固定正E0，v=E/E0，H_nav沿真实观察，非正权益及未知保护，完整利润、现金盈利与 NAV 不混用。详细经济见 [R10](01-INDEX.md#joint-fees) 及 [独立 NAV](01-INDEX.md#joint-nav)及[Portfolio风险与NAV](modules/portfolio/RISK.md#pf-17)。无全局用户控制不取消共享客观保护。
+T-ACCEPT 和实际真实发送前按各自边界复核运行资金/容量/经济与公共实际余额、来源、占用及费用支付能力。真实执行仍核准确交易对/filters、相关反向单、STP、遗留/外单的实际占用及来源；专属账户或不同 symbol 不单独证明互不影响。一笔原责任一份预占；真实 locked 与同一原责任占用按可证并集，不能双扣或漏扣独立负担。已知超预占实际事实照存，未知按可能范围保护。遗留订单的原占用随责任交接公共范围，不产生第二冻结。公共 BNB 取Account最新可靠实际截面，不建公共经济基线，区分 free/locked 和未清负担；原币实际费用仅应用一次，不因创建/结束/清理周期重复认领，不建逐单 BNB 硬预占或自动补币。BNB 不足本身不阻断有证普通收费路径；全部可信可达收费情景、可靠上界、混合费及支付能力仍须核。完整经济历史费等值不虚扣 USDT；运行实际资产 NAV 排除公共 BNB，固定正E0，v=E/E0，H_nav沿真实观察，非正权益及未知保护，完整利润、现金盈利与 NAV 不混用。详细经济见 [R10](01-INDEX.md#joint-fees) 及 [独立 NAV](01-INDEX.md#joint-nav)及[Portfolio风险与NAV](modules/portfolio/RISK.md#pf-17)。无全局用户控制不取消共享客观保护。
 
 ### 资源全序
 
@@ -234,11 +240,11 @@ BT：原operation/业务原键 → 实际必要单历史槽短资源（队列/�
 
 各 owner 只推进自身事实与影响头；同库事务经公开入口参与。源事实和待交必须可靠保存，通知丢失可扫描原待办。内存事件、日志、HTTP 成功、SSE 或运输 ACK 不证明经济应用。
 
-Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投影尚旧时，依赖旧头的资金、容量、风险和真实许可立即失效，不能出现两个 owner 均无 pending 的空窗。Trading 直收响应/私有流及 Account 回补均经 T-MERGE 同事务通过 Portfolio 公开入口登记其自有原根/修订待应用影响；登记失败，归并不提交。Portfolio 不需要反向查询 Trading 私表。原子提交集合见 [DATABASE](03-DATABASE.md#transactions)。 A固定DeliveryKey=(ObservationRef,sourceRevision,targetOwner)、T实际子范围接收及T固定经济交付原键分别；完整必要子范围及未解责任可靠承接才可对应ACK，不能以数量/最大号证完整。直接T事实E03不造A观察/ACK；无Fill责任效果沿真实责任键与P准确回执，不造第六经济根。J04真实实变/历史更正原影响可靠发布即限制旧H/旧Candidate，不能等待S新阶段或SSE；真实经济与S阶段可分原事务。
+Account T-PAGE 已存待交、Trading T-MERGE 已归并未应用、Portfolio 投影尚旧时，依赖旧头的资金、容量、风险和真实许可立即失效，不能出现两个 owner 均无 pending 的空窗。Trading 直收响应/私有流及 Account 回补均经 T-MERGE 同事务通过 Portfolio 公开入口登记其自有原根/修订待应用影响；登记失败，归并不提交。Portfolio 不需要反向查询 Trading 私表。原子提交集合见 [DATABASE](03-DATABASE.md#transactions)。 A固定DeliveryKey=(ObservationRef,sourceRevision,targetOwner)、T实际子范围接收及T固定经济交付原键分别；完整必要子范围及未解责任可靠承接才可对应ACK，不能以数量/最大号证完整。直接T自身事实不造A观察/ACK；普通外部资产变化不生成经济根、P待交或虚构Fill。J04真实实变/历史更正原影响可靠发布即限制旧H/旧Candidate，不能等待S新阶段或SSE；真实经济与S阶段可分原事务。
 
 新投影/ACK 只证明准确消费的原修订；旧 ACK 不清新 pending，完成一个根不等于其他根已清。准确回执已证某修订全部应用时，不因运输 ACK 尚在途无条件冻结。唯有可证变化只是本笔预占时，才能用 ownReservationIncluded 派生新适用依据，不忽略其他事实变化。新源/价格保护先可靠生效则后到 T-ACCEPT/H 见新头；H 在先保原责任。外部响应尚未核验保存不能冒称已发布事实。
 
-跨周期交接、遗留核对及清理同样按准确原根及已应用分量处理。Account 可靠新观察、Trading 归并、Portfolio 公共/运行经济影响的依赖修订均须及时失效，不能通过转为公共归属或删除明细重立经济根或丢来源授权。非订单公共差异沿原 Account/Portfolio；不虚造遗留订单。有关事务骨架见 [DATABASE](03-DATABASE.md#transactions)，具体来源覆盖见 [Account/SOURCE required-coverage](modules/account/SOURCE.md#required-coverage)、[Account/SOURCE coverage-algorithm](modules/account/SOURCE.md#coverage-algorithm)、[Account/SOURCE ac-05](modules/account/SOURCE.md#ac-05)；最小安全保留见 [Account/RECONCILIATION real-reconciliation-cleanup](modules/account/RECONCILIATION.md#real-reconciliation-cleanup)、[Portfolio/LIFECYCLE real-cleanup-p-retention](modules/portfolio/LIFECYCLE.md#real-cleanup-p-retention)、[Trading/LIFECYCLE real-cleanup-plan](modules/trading/LIFECYCLE.md#real-cleanup-plan)，实际验证仍待工程证据。
+跨周期交接、遗留核对及清理同样按准确原根及已应用分量处理。Account 可靠新观察、Trading 归并、Portfolio 公共/运行经济影响的依赖修订均须及时失效，不能通过转为公共归属或删除明细重立经济根或丢来源授权。普通外部实际资产变化仅更新实际证据或使相关证据失效，不建差异账、不虚造遗留订单。有关事务骨架见 [DATABASE](03-DATABASE.md#transactions)，具体来源覆盖见 [Account/SOURCE required-coverage](modules/account/SOURCE.md#required-coverage)、[Account/SOURCE coverage-algorithm](modules/account/SOURCE.md#coverage-algorithm)、[Account/SOURCE ac-05](modules/account/SOURCE.md#ac-05)；最小安全保留见 [Account/RECOVERY real-source-cleanup](modules/account/RECOVERY.md#real-source-cleanup)、[Portfolio/LIFECYCLE real-cleanup-p-retention](modules/portfolio/LIFECYCLE.md#real-cleanup-p-retention)、[Trading/LIFECYCLE real-cleanup-plan](modules/trading/LIFECYCLE.md#real-cleanup-plan)，实际验证仍待工程证据。
 
 ### 实际份额管理历史及经济后初绑（P06-F01）
 
@@ -538,7 +544,7 @@ REAL/Shadow 临时判断打印默认关闭，按准确运行及实际展示需�
 
 全程序总资源有界：实际 CPU、内存（普通行情/引用/修订、解压及历史块、运行状态、打印）、连接/订阅、请求/事务、SSE、磁盘及来源预算共同受限。先保障实时必要行情、正式保存、真实事实、控制、风险及恢复；普通展示、历史图表及回测历史负载使用剩余资源，在可靠边界等待或降速。没有人为固定币种数量上限，不自动暂停其他运行让路，不以少保存必要证据、跳轮/跳秒、缩短合法历史或降精度换性能。新运行资源不足不冒称就绪，现有运行依赖失效按实际范围受限。
 
-Market 按实际需求及 symbol 建立、共享和释放合法兼容公开输入；恢复正式需求独立于图表。实际进入 Market 才准备最近 1000 个完成位置及当前形成根；按需普通内存窗口 30×24h（最多 2880 完成位置），优先本地已有内容，准确缺口；无需求可释放普通缓存，在用固定内容不受损。普通刷新/重挂/重连不隐式下载；每批历史及浏览器窗口有界，详细设计见 [Market](modules/market/INPUT.md#mk-15)（P02 设计阶段HUMAN_PASS），实际跨owner入口见 [R06联合导航](01-INDEX.md#joint-market)。不把展示历史扩大为正式计算起点，公共 BNB 和非受管资产只按必要估值/费用/外部流需求取证，不建完整策略缓存。
+Market 按实际需求及 symbol 建立、共享和释放合法兼容公开输入；恢复正式需求独立于图表。实际进入 Market 才准备最近 1000 个完成位置及当前形成根；按需普通内存窗口 30×24h（最多 2880 完成位置），优先本地已有内容，准确缺口；无需求可释放普通缓存，在用固定内容不受损。普通刷新/重挂/重连不隐式下载；每批历史及浏览器窗口有界，详细设计见 [Market](modules/market/INPUT.md#mk-15)（P02 设计阶段HUMAN_PASS），实际跨owner入口见 [R06联合导航](01-INDEX.md#joint-market)。不把展示历史扩大为正式计算起点，公共 BNB 和非受管资产只按实际必要估值/自身真实费用依赖取得价格证据；不为普通外部流水取证，不建完整策略缓存。
 
 保留待验资源初值：历史块 64MiB（计解压/对象开销），列表/描述符每页 100 项，单 SSE 连接≤128 条且≤256KiB。单项初值不代替全程序总量控制；总体容量、分配及实际性能经实施和验证确定。磁盘满明确受限，不自动删正式依据。
 

@@ -41,7 +41,7 @@ Trading拥有遗留待办及真实订单/未知请求/取消关联；Portfolio�
 | 已受理仍有效/partial | 建必要原待办，实际原委托、已知Fill/fee、真实余量/可能影响及P一份原保留/负担。 |
 | 取消已H/未知或目标订单真实结局仍未清 | 保同一目标订单责任及各原取消/结果/撤中Fill；不因取消已登记/ACK/终态强行解除，不新建取消独立经济占用。 |
 | 目标终态但费用、资产归属、原消费/实际公共影响未清 | 必要原订单待办或有证等价独立原公共责任，按实际未清范围保全；无须等待仅影响旧成本/历史BNB等值的无关分量，不为此继续维护旧绩效。 |
-| 非订单公共流/差异、归属或来源未证 | 原AC-01/07、PF-02/03/04真实待核及影响；不虚构遗留订单身份。必要本地可保全证据缺失不最终交接。 |
+| 非订单公共流/差异、归属或来源未证 | 原AC-01/07、PF-02/03真实待核及影响；不虚构遗留订单身份。必要本地可保全证据缺失不最终交接。 |
 
 实际初始额度基于交接时真实未清责任、已可靠消费、源归属及必要范围，由P按PF-43计算并作为同一原reservation/真实负担的公共实际保护。本人不逐笔填写。未知量可保真实未知/相关资源保护（不填0或擅定额度），有证未用解除只走原TR-12/PF-03链。卖单保护实际基础资产/买单USDT，实际未核费按原独立负担及原币事实；公共BNB无逐单硬预占。真实已经消费部分不保为仍存在余额；交接后固定内部保留不自动随真实消费缩减，常规实际事实/公共影响继续，超额度按真实未反映范围立即保护，不虚增资产或把固定保留当交易所冻结。真实locked与同一原保留有证重合只扣一次，原PF-10并集；无证不猜重合或授权量。
 
@@ -100,7 +100,7 @@ Trading拥有遗留待办及真实订单/未知请求/取消关联；Portfolio�
 
 ## TR-24 遗留本人按需核对及实际影响预览
 
-> J09-4 DOCS_ONLY，父基线 8573548b（历史出处：`ddqqbb/qsp@8573548b9b8d0397833e2c379882ad57be3106ee`）。Human正式认可J09-3及N01～03、J09-4前置PASS_WITH_NOTES/PRE-N01～06、A-01 HUMAN_CONFIRMED方案A及三文件授权。原TR-23只定义初始建立，本节为实际后续处理。依据E02（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e02`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](LIFECYCLE.md#real-final-transaction)）/E03（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e03`；现行：[Account/SOURCE public-reconciliation-http](../account/SOURCE.md#public-reconciliation-http)、[Account/RECONCILIATION ac-19](../account/RECONCILIATION.md#ac-19)、[Trading/EXECUTION tr-35](EXECUTION.md#tr-35)、[Portfolio/ECONOMICS pf-50](../portfolio/ECONOMICS.md#pf-50)）/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e05`；现行：[Trading/LEGACY tr-23](#tr-23)、[Trading/LEGACY tr-25](#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](LIFECYCLE.md#tr-26)、[Account/RECONCILIATION real-reconciliation-cleanup](../account/RECONCILIATION.md#real-reconciliation-cleanup)）、[PF-43/44](../portfolio/LIFECYCLE.md#pf-44)、[TR-01～04](FACTS.md#tr-01)、[TR-12](EXECUTION.md#tr-12)、[AC-01/05](../account/SOURCE.md#ac-05)、[AC-06/07](../account/RECONCILIATION.md#ac-06)及[SYSTEM](../../02-SYSTEM.md#coordination)。只REAL公共原责任，不重新管理旧周期，不提供遗留发撤改或新真实发送资格。全部NOT_EXECUTED。
+> J09-4 DOCS_ONLY，父基线 8573548b（历史出处：`ddqqbb/qsp@8573548b9b8d0397833e2c379882ad57be3106ee`）。Human正式认可J09-3及N01～03、J09-4前置PASS_WITH_NOTES/PRE-N01～06、A-01 HUMAN_CONFIRMED方案A及三文件授权。原TR-23只定义初始建立，本节为实际后续处理。依据E02（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e02`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](LIFECYCLE.md#real-final-transaction)）/E03（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e03`；现行：[Account/SOURCE ac-17](../account/SOURCE.md#ac-17)、[Account/RECOVERY ac-22](../account/RECOVERY.md#ac-22)、[Trading实际证据](EXECUTION.md#real-evidence-orchestration)、[Portfolio/ECONOMICS pf-03](../portfolio/ECONOMICS.md#pf-03)）/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e05`；现行：[Trading/LEGACY tr-23](#tr-23)、[Trading/LEGACY tr-25](#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](LIFECYCLE.md#tr-26)、[Account/RECOVERY real-source-cleanup](../account/RECOVERY.md#real-source-cleanup)）、[PF-43/44](../portfolio/LIFECYCLE.md#pf-44)、[TR-01～04](FACTS.md#tr-01)、[TR-12](EXECUTION.md#tr-12)、[AC-01/05](../account/SOURCE.md#ac-05)、[AC-22](../account/RECOVERY.md#ac-22)及[SYSTEM](../../02-SYSTEM.md#coordination)。只REAL公共原责任，不重新管理旧周期，不提供遗留发撤改或新真实发送资格。全部NOT_EXECUTED。
 
 <a id="legacy-user-contract"></a>
 
@@ -127,13 +127,13 @@ Trading拥有遗留待办及真实订单/未知请求/取消关联；Portfolio�
 ### 2. 本人按需核对实际链（不新建获取机制）
 
 1. T核可靠结束/原交接或可靠后继身份及当前必要待办，读原request/clientOrderId/Claim与实际发送知识、准确复合orderId、目标及各取消、原事实/实际覆盖、原未存/待交/原操作结果和P原保留引用。未知orderId保准确origClientOrderId及原request，后证补同一legacyId及实际有证别名（TR-23）；冲突不强合并，不以当前symbol、时间/金额、查无或一个取消ACK判身份/终态。旧明细或摘要缺失不能凭空猜，若必要原证据仍可核则照常处理。已无待办不复活原责任；可靠原操作结果优先于新待办/当前行不存在；异键无当前必要待办不自动取网或重建。
-2. 先按[TR-12](EXECUTION.md#tr-12)原本地可靠事实/关闭/未知核查与AC-01 readPending/readObservation/readImpact、PF-03 readEconomicReceipt消费已存证据，核真实完整必要成员/原提交及实际影响。已证事实照TR-03/04及PF-02/03/04，真实可关闭原本地执行责任仍按TR-12；**E05固定保留不因普通关闭或事实应用自动解除**（PF-44）。旧发送/计算/取消新路径已封闭不等远端未成；原可能H、原迟到路径或本地COMMIT未知按原操作核真实结局。已可靠本地输入处理不消耗新私有读预算，仍按原有界批次（TR-12候选每批100原责任键）及资源上限。
-3. 只有实际必要证据不足，门外按AC-05原requestAcquisition(AcquisitionDemand)登记准确PUBLIC_ACCOUNT/真实旧原责任的合法本人核对需求，以本原operation派生稳定demandId及固定实际用途/原责任引用、账户/环境、准确symbol/orderId或origClientOrderId、实际R分量/范围及原因和expected真实头。AC-05公开接口已经编制，TR-12早期未编制表述为历史；不把readObservation/readAcquisition当联网入口。按AC-04实际能力及原R/C/G覆盖，必要范围含该原单/相关取消、全部所需成交与逐费、真实共享资产/locked、外单与流/原影响；不请求无关整个账户历史，不漏久远GTC、无orderId未知及实际跨symbol共享影响。能力/ID唯一域/分页/覆盖缺证则保未知，空短页、最大ID、120s重叠或余额匹配均不证完整/未发。
-4. 沿AC-05同账户一项active work、一个私有网络请求在途；slice最多8数据页/12次全部私有读/30s，单次≤min(5s,剩余时间)，work至多16端点范围/每范围≤24h；最早旧G预留2页、原已知IP剩余预算20%共享各维度、原页再试至多1次、跨slice退避及429/418/未知等待、每slice最多2次比较尝试、实际计量/期限/原READ_HANDOFF全部原合同继承。原常规30s周期及最小1s、近期120s回读仍原公共工作，不作为legacy专属轮询/迟到上限。原预算为工程待验初值。重复本人点击合并兼容原work及需求，不增加并行任务/重置slice、旧G、失败或notBefore；新合法独立需求才由原协调器接续，非无限排队/重试。不得在共同门/DB写锁内等待网络、解密或预算；不借读材料发送/撤单。
-5. 原reconcile操作固定完整非秘密内容、原当次责任及准确需求关系；可靠登记或既有证据满足时回原结果/实际work引用，AC-05登记未知查同demandId及原操作，不能因T结果记录失败而另建需求或重置预算。T原本人登记回执可在A原可靠登记回读后按原操作可靠续接（不虚构跨独立提交原子性）；中途关闭页面/重启不自动确认，合法原有界工作及真实事实仍按原合同接续。登记与work/slice/事实保存/经济应用/N3结果分开。普通readAcquisition/GET/HEAD/SSE/结果查询只读原已存进度，不能触发补登记、未知核查或执行；实际未知由原合法有界工作/准确原本人命令续核。
-6. 真实来源经AC-01 T-PAGE→TR-01/02归一→TR-03 T-MERGE同事务P registerPendingImpact→TR-04/PF-03原T-ECON；无Fill流按PF-04直接P。原实际晚响应/流仍接收同根，不虚造Fill、费或来源。原归属及原已应用量依PF-43，旧scope已结束只核真实公共/实际受影响活动经济；不回算冻结摘要/H/成本，不以当前活动symbol改归属。ACK各自准确接收/已应用范围，旧ACK不清新头。新事实与实际可能影响必须即时可靠保护；不能保则停依赖新增动作，不等本人核对或确认。实际责任后继见TR-25。
-7. 复用AC-06/07原N3编排（[实际T调用](EXECUTION.md#n3-local-orchestration)）：以原work/slice尝试固定必要A/T/P同RR截面，实际外部同逻辑边界/有证事件桥及成员覆盖，锁外evaluateComparison，新RC按原全序核实际成员/时效并可靠publishComparison。readReconciliationResult及原A公开源/影响作为准确实际所需证据，不要求无关全账户RECONCILED或全账户暂停；缺证不能缩小实际影响范围时保共享限制。相应本地应用/实际闭包仍独立核，不能以工作完成、终态、余额一致或核清枚举代P实际责任。无需新A/P比较方法；P原readAccountReconciliationBasis/verifyAccountReconciliationBasis继续既有用途。
-8. E03协助沿[AC-07原归属修正](../account/RECONCILIATION.md#attribution-resolution)：唯一可证事实自动沿原链补记/可靠解释；多个真实合法归属候选仅本人受保护确认实际选择，T或P实际目标owner按原事务办理。J10通用E03本人HTTP另编，不在本批新增或以遗留确认替代；可读原差异、预期/观察/差额/原因、证据及影响，未具备实际入口的缺证保持待核。归属确认只证明解释，不自动清事实/经济/遗留责任。禁止任意余额配平、虚构费用、猜未匹配QSP原请求为外单、接受全部差异或强制释放。
+2. 先按[TR-12](EXECUTION.md#tr-12)原本地可靠事实/关闭/未知核查与AC-01 readPending/readObservation/readImpact、PF-03 readEconomicReceipt消费已存证据，核真实完整必要成员/原提交及实际影响。已证事实照TR-03/04及PF-02/03，真实可关闭原本地执行责任仍按TR-12；**E05固定保留不因普通关闭或事实应用自动解除**（PF-44）。旧发送/计算/取消新路径已封闭不等远端未成；原可能H、原迟到路径或本地COMMIT未知按原操作核真实结局。已可靠本地输入处理不消耗新私有读预算，仍按原有界批次（TR-12候选每批100原责任键）及资源上限。
+3. 只有实际必要证据不足，门外按AC-05原requestAcquisition(AcquisitionDemand)登记准确PUBLIC_ACCOUNT/真实旧原责任的合法本人核对需求，以本原operation派生稳定demandId及固定实际用途/原责任引用、账户/环境、准确symbol/orderId或origClientOrderId、实际R分量/范围及原因和expected真实头。AC-05公开接口已经编制，TR-12早期未编制表述为历史；不把readObservation/readAcquisition当联网入口。按AC-04实际能力及原R/C/G覆盖，必要范围含该原单/相关取消、全部所需成交与逐费、真实共享资产/locked、相关外单及原影响；不请求无关整个账户历史，不漏久远GTC、无orderId未知及实际跨symbol共享影响。能力/ID唯一域/分页/覆盖缺证则保未知，空短页、最大ID、120s重叠或余额匹配均不证完整/未发。
+4. 沿AC-05同实际账户一项active read job、一个在途请求；实际必要读取轮8页/12私有读/30s、单次≤min(5s,剩余)，最多16必要范围/每时间范围≤24h；确有最早自身事实缺口保2页，真实已知IP剩余预算20%及原真实等待/退避、原页最多再试一次，相关头变化最多两次有界重取。无周期余额读取或逐遗留轮询、无普通外部历史追踪。重复点击复用兼容原需求/真实计量，不重置预算；独立实际需要才依法接续。门内不联网、不等待预算、不借读材料发撤。
+5. 原reconcile操作固定完整非秘密内容、原当次责任及准确需求关系；可靠登记或既有证据满足时回原结果/实际work引用，AC-05登记未知查同demandId及原操作，不能因T结果记录失败而另建需求或重置预算。T原本人登记回执可在A原可靠登记回读后按原操作可靠续接（不虚构跨独立提交原子性）；中途关闭页面/重启不自动确认，合法原有界工作及真实事实仍按原合同接续。登记与实际read job/事实保存/经济应用/当前证据分开。普通readAcquisition/GET/HEAD/SSE/结果查询只读原已存进度，不能触发补登记、未知核查或执行；实际未知由原合法有界工作/准确原本人命令续核。
+6. 真实来源经AC-01 T-PAGE→TR-01/02归一→TR-03 T-MERGE同事务P registerPendingImpact→TR-04/PF-03原T-ECON。原实际晚响应/流仍接收同根，不虚造Fill、费或来源。原归属及原已应用量依PF-43，旧scope已结束只核真实公共/实际受影响活动经济；不回算冻结摘要/H/成本，不以当前活动symbol改归属。ACK各自准确接收/已应用范围，旧ACK不清新头。新事实与实际可能影响必须即时可靠保护；不能保则停依赖新增动作，不等本人核对或确认。实际责任后继见TR-25。
+7. 复用[实际证据编排](EXECUTION.md#real-evidence-orchestration)：T固定准确原责任、A最新可靠实际资产及必要自身事实、P readActualResourceBasis/verifyActualResourceBasis核实际归属/占用/费用/已应用及必要未知影响。实际同RR准备、锁外判断、最终新RC原全序核真实完整必要成员、依赖及时效。不要求普通外部历史或全面比较；已证无关不扩大限制，终态/工作结束/余额相等不能代P真实原责任闭合。
+8. 真实自身事实按稳定身份可靠归并及差额应用；已证普通外部活动不建经济根或新遗留待办，真正相关外部占用仍影响实际资格。疑似自身原请求/费用关系未证保真实未决及影响，不提供人工归属候选、任意余额配平、虚构费用、接受全部差异或强制释放。
 
 <a id="legacy-resolution-preview"></a>
 
@@ -148,7 +148,7 @@ Trading拥有遗留待办及真实订单/未知请求/取消关联；Portfolio�
 | 终态但实际费、原消费、真实来源/归属、必要公共或原本地结果未证 | 继续待核；独立已证事实先应用，不能由本人点击覆盖未知。仅历史成本/BNB历史等值缺证且不影响实际当前责任则不阻。 |
 | 原待办完成后真实后继、旧重复或新人工外单 | 按TR-25原身份/实际影响区分；不将独立外单并为旧单延续，不从新run容量扣旧身份。 |
 
-预览在短寿命read-only RR固定同库A已存适用依据、T原责任/成员及P prepareLegacyResolution（PF-44）所需P真实前态/实际资源集合，锁外准备完整真实确认内容（P纯计算不联网，必须基于同RR固定不可变事实）；不跨本人交互持事务/锁。普通N3比较尝试计量仍归AC-06原工作，已存预览不另发起比较/发布。P给出真实候选效果、保留变化、占用及实际公共可用量；T核真实终态/必要余责、身份/覆盖、实际闭包和安全依据，组合准确confirmable，缺证逐原因表达。不能以P准备成功代T/A真实责任核清，不能将全部资产估值当可授权金额。
+预览在短寿命read-only RR固定同库A已存适用依据、T原责任/成员及P prepareLegacyResolution（PF-44）所需P真实前态/实际资源集合，锁外准备完整真实确认内容（P纯计算不联网，必须基于同RR固定不可变事实）；不跨本人交互持事务/锁。已存预览不发起实际获取或发布新事实。P给出真实候选效果、保留变化、占用及实际公共可用量；T核真实终态/必要余责、身份/覆盖、实际闭包和安全依据，组合准确confirmable，缺证逐原因表达。不能以P准备成功代T/A真实责任核清，不能将全部资产估值当可授权金额。
 
 绑定同源本人session、期限、稳定账户/环境、symbol/原scope、legacyId及当次真实责任修订、mode、完整实际影响（逐资产原保留前后、必要未清/解除/真实来源、实际待办更新或删除）和原证据/成员依赖。沿原TR-18共同预览规则复用可验证摘要+可核真实内容/有界临时引用，不立持久草稿/审批队列或仅hash证据。实质影响、必要身份/源/集合、责任或本人选择变化重预览；原5s余额/锁定、60s权限等实际适用证据时效独立按AC-03/07真实requestStart及真实时钟核，不把预览期限当来源有效期。纯刷新若同实质确认内容且真实最新依赖充分可用，不因无关显示变化机械重确认；普通预览/确认不得隐式申请新私有读，过期缺证提示本人按需核对。
 
@@ -170,8 +170,8 @@ Account公共区域统一展示遗留单列表/详情的必要已存信息（实
 | TR-24-T10 · V-08/20 X-25/27 | 旧GTC/同asset跨symbol/短页/旧G | 核实际必要范围，不以时间/截断/余额相等冒充覆盖。 |
 | TR-24-T11 · V-07/08 X-24/27 | T-PAGE/T-MERGE/T-ECON及ACK各阶段 | 原影响无空窗、准确回执；运输成功非经济或核清。 |
 | TR-24-T12 · V-08/17 X-08/28 | 旧scope实际晚Fill/fee、更正 | 公共/实际活动差额，冻结摘要及旧H不动。 |
-| TR-24-T13 · V-08/19 X-25/27 | N3同RR/事件桥缺证/真实范围可缩小 | 缺必要证据保限制，有证无关不全局冻结。 |
-| TR-24-T14 · V-08/20 X-25/27 | 唯一可证修正、多真实候选、无证候选 | 原E03路径，确认不代经济及E05完成，无任意改账。 |
+| TR-24-T13 · V-08/19 X-25/27 | 实际资产/自身事实范围与P归属缺证，范围可缩小 | 保相关限制，有证无关不全局冻结。 |
+| TR-24-T14 · V-08/20 X-25/27 | 唯一可证自身事实更正、身份未证、已证普通外部活动 | 原自身身份及差额处理；未证保责任；普通外部不入经济，不任意改账或自动完成E05。 |
 | TR-24-T15 · V-06/08/17 X-25/27 | 全成/零撤/partial余撤，必要责任均清 | 可预览COMPLETE，未确认不释放。 |
 | TR-24-T16 · V-06/08/17 X-25/27 | 仍有效/partial余单、实际必要证据充分 | 仅可预览有证ADJUST，不自动改固定额。 |
 | TR-24-T17 · V-05/08/17 X-03/27 | 可能H/撤中/终态未清、原本地提交未知 | 保原保护，先真实原核查，不直接完成。 |
@@ -191,9 +191,9 @@ Account公共区域统一展示遗留单列表/详情的必要已存信息（实
 
 | Method / URL（候选） | 请求 / 响应 |
 | --- | --- |
-| POST /api/trading/legacy-orders/{legacyId}/resolution | LegacyResolutionCommand → LegacyResolutionResult；仅本人确认准确ADJUST或COMPLETE。独立于reconcile及E03归属选择，不借任一操作隐式授权。 |
+| POST /api/trading/legacy-orders/{legacyId}/resolution | LegacyResolutionCommand → LegacyResolutionResult；仅本人确认准确ADJUST或COMPLETE。独立于reconcile，不借任一操作隐式授权。 |
 
-LegacyResolutionCommand：原operationId、LegacyTarget、expectedResponsibilityRevision、mode、准确previewBasis及本人明确确认的规范实际影响引用/内容（服务端可核原真实内容），无用户指定额度/资金分类/忽略缺证字段。复用TR-24共同HTTP安全及真实身份；同键固定完整规范内容/目标/当次责任/mode，冲突不覆盖。mode必须与原确认一致，ADJUST/COMPLETE不互相替换，同一次确认不包含新资金授权、订单发送/取消、E03新选择或旧历史清理。
+LegacyResolutionCommand：原operationId、LegacyTarget、expectedResponsibilityRevision、mode、准确previewBasis及本人明确确认的规范实际影响引用/内容（服务端可核原真实内容），无用户指定额度/资金分类/忽略缺证字段。复用TR-24共同HTTP安全及真实身份；同键固定完整规范内容/目标/当次责任/mode，冲突不覆盖。mode必须与原确认一致，ADJUST/COMPLETE不互相替换，同一次确认不包含新资金授权、订单发送/取消或旧历史清理。
 
 LegacyResolutionResult：原OperationView、稳定原责任及legacyId/实际当次责任修订、实际mode、原P分量回执、原保留/真实占用前后及必要实际影响/资格、T对应待办更新/删除结果及必要原安全引用、实际业务结果及独立当前性。APPLIED仅本次原本人确认可靠实际生效；ALREADY_APPLIED复用原结果（原成功内容不改）；NO_CHANGE仅无实际可调整变化，待办仍存；PENDING/RESULT_UNKNOWN/STALE_INPUT/NOT_PROVEN/CONFLICT等沿共同HTTP准确表达，不显示未知为完成。T真实已应用结果只在同一外层可靠COMMIT及必要保护有证后发布。后续当前待办可能真实出现新责任，不能覆盖原可靠历史结果或以原结果当当前许可。
 
@@ -207,7 +207,7 @@ LegacyResolutionResult：原OperationView、稳定原责任及legacyId/实际当
 2. ADJUST仅真实仍有必要责任且P已证候选目标、实际拟调整分量及相关公共/来源充分，独立本人确认才准。T不指定或二次计算额度，P按PF-44决定实际前后；不借中间调整将整笔原固定保留归零、不自动清待办。若P无可证变化则准确NO_CHANGE；其它未解责任保持实际保护。若全部必要责任已核清改走独立COMPLETE预览确认，不将ADJUST自动升级。无原固定额的原实际D/UNKNOWN照实，不造正数或解除未证负担。
 3. COMPLETE须原准确目标订单真实终态（或有证无远端责任）、原可能H与所有必要本地路径/取消结局可靠、真实Fill及逐费/实际净款、准确原归属、原应用及必要公共/实际受影响活动影响、实际资产归属及公共责任和完整成员充分，实际无必要剩余责任；仅历史成本/历史BNB等值无关缺证不阻。必要本地COMMIT未知先核；已证独立应用及运输ACK迟到不等未清。实际新后继/缺证不得强制完成，普通查询成功、工作结束、终态、余额相等和本人承诺不替代证据。
 4. 删除前固定实际必要安全保留集合：原稳定请求/复合order与有证别名（clientOrderId终身不复用）、原可靠交接/真实归属、当次责任及原操作/原事实及真实修订、P同一原占用及已应用/消费/来源剩余、实际必要后继识别和防重依据、必要已知独立公共影响及原回执。若待办中某必要依据尚无其它实际可靠可核承载，必须在同事务以原T/P事实、原应用/影响或原操作/必要安全引用可靠保全，确实不能保全则不删除、不完成。不是只存hash/最大ID/时间戳，也不复制完整旧投资成本或建已处理遗留表；不借本次确认删原必要历史。J09-5另核旧明细及摘要独立安全清理。
-5. 当前性核准按真实相关范围及原时效：门外取TR-24真实预览及P prepareLegacyResolution、完整原成员和应锁集合，实质变化重预览，非相关显示或同内容的真实新证据刷新不必重选；最终须真当前，不因用户点击、页面仍开或原N3标签自动延长。真实源/影响及原应用未证或实际无法短时锁核退出，不持门等网络/用户或扫描整个历史。
+5. 当前性核准按真实相关范围及原时效：门外取TR-24真实预览及P prepareLegacyResolution、完整原成员和应锁集合，实质变化重预览，非相关显示或同内容的真实新证据刷新不必重选；最终须真当前，不因用户点击、页面仍开或旧实际资产证据自动延长。真实源/影响及原应用未证或实际无法短时锁核退出，不持门等网络/用户或扫描整个历史。
 
 <a id="legacy-confirm-transaction"></a>
 
@@ -217,7 +217,7 @@ LegacyResolutionResult：原OperationView、稳定原责任及legacyId/实际当
 | --- | --- |
 | 1. 原共同门及operation | REAL_WRITE_INTERLOCK→准确原operation排他，新RC；查原完整规范内容及结果，可靠历史优先。若需等待原事务退出共同门后按原核查；不换键、不给新原确认覆盖未知。 |
 | 2. scope/control | 取得实际必要原scope及受影响范围的早序资源，核真实原已可靠ENDED/交接（或实际可核原安全依据）、旧写/发撤路径封闭；无活动run合法，不要求旧周期活动键或阻同symbol新run；实际受影响运行按原保护，S无新方法/旧管理写。 |
-| 3. Account | 在原A资源位置锁核AC-01 readImpact/readObservation、AC-07 readReconciliationResult实际适用结果及必要原当前性/源/身份/成员证据；使用原真实短核，不伪装COMPARISON/ATTRIBUTION调用lockComparisonForPublish、不新发布无关比较或联网。缺实际A证据保UNKNOWN。 |
+| 3. Account | 原A资源位置按AC-01必要readImpact/readObservation及AC-22 verifyAccountEvidence核实际身份、资产、必要自身事实/覆盖、时效、影响及范围。缺证保UNKNOWN；不联网、不生成比较或外部归属。 |
 | 4. Trading | 取得原request/clientOrderId/复合order及有证别名、目标各取消、事实/经济交付、legacyId/稳定原责任唯一键（包括无行/别名竞争）、真实当次责任及必要成员/影响资源；核实际完整覆盖、可能H/未存或本地结果、原事实/回执、删除安全集合及本人确认当前性。新成员或资源变化退出重取。 |
 | 5. Portfolio | 在已保持真实早序资源下调用PF-44 commitLegacyResolution，同一实际新RC按P公共/相关运行资本及末端全序锁核真实P原占用/固定保留、已应用/消费、独立负担、原来源/归属/实际影响和所需全部末端；仅实际已证必要P目标，P内部暂定结果，不反取前序或独立COMMIT。 |
 | 6. T实际待办/原结果 | 按P本事务真实分量回执，在已持有T资源内核同一原责任/当次成员/mode/实际效果；ADJUST仅更新当前待办真实必要状态/引用（P额度为权威，不造第二余额/占用）；COMPLETE安全保全必要依据并删准确当次待办、保存T原结果及影响/真实成员修订。NO_CHANGE保原待办及独立责任。必要P/T映射或实际原回执不齐则回滚，不后取T前序锁。 |
@@ -245,7 +245,7 @@ LegacyResolutionResult：原OperationView、稳定原责任及legacyId/实际当
 | 真实有证后继但仅当前独立经济差额，已可靠处理且无必要余责 | 原同根差额及实际影响/来源，保持已处理；不为已核清分量造当前待办或旧绩效。 |
 | 真实后继产生新的必要未清原订单责任 | T-MERGE同事务PF-02先可靠登记实际新影响/保护及原身份、T实际必要当前待办保持或恢复；由实际原T/P影响和后续PF-03证实真实必要占用/负担，不自动恢复旧固定额。 |
 | 真实身份/后继/覆盖冲突或未证 | 保原真实可能责任和影响/缺证；若能定位实际原必要待办则保，不能辨认则走原事实/公共影响待核，不猜单号/金额或强行合并。 |
-| 本人在Binance撤旧后另建新人工单，或非订单公共差异 | 新实际独立外单/原AC-01/PF-04差异，常规公共核查及真实执行资格仍核占用；不冒称旧单延续、不加入旧遗留单或旧策略。 |
+| 本人在Binance撤旧后另建新人工单，或普通公共资产变化 | 新独立外单仅在真正必要范围核占用/影响，普通余额变化由A最新实际资产证据体现；不冒称旧单延续、不加入旧遗留或策略。 |
 
 恢复当前待办只为真实新必要未清订单责任，不因收到旧事件、相同数值的纯重复、旧操作查询或当前账面差异自动恢复。沿原T-MERGE同事务在T早序稳定原责任/别名键（含无现存行）下核已有原完成操作/原根/真实后继及当前必要待办，实际新必要范围有证才保持/恢复同一legacyId对应原身份（以原可靠完成操作/保留的真实映射定位；未证不能猜ID），实际新责任修订/成立边界及必要原成员必须与过去已完成范围可区分（C类复用实际事实/影响及必要当次修订，不建新代次平台）。必要P实际影响登记失败则整个归并不提交，已发生事实仍保待交/原可能影响。P按同一原reservation/真实负担引用及已应用分量继续保护，不重新T-ACCEPT、不复制第二原预占、无可信固定额时沿真实D/UNKNOWN保护而非猜旧额度；实际独立真实费/资产消费即使超原额度照存并限制相关资源。若实际根/旧已应用/原安全依据无法充分核，保真实可能范围不宣布无责任/不重复应用，保原证据及后续D验证。
 
@@ -255,7 +255,7 @@ LegacyResolutionResult：原OperationView、稳定原责任及legacyId/实际当
 
 | 编号及原映射 | 输入/竞争 | 必须结果及禁止 |
 | --- | --- | --- |
-| TR-25-T01 · V-17/18/19 X-25/27 | 本人reconcile/E03已成，未另确认 | 不自动调整/解除固定保留或删除待办；真实事实及待核依据照原链更新。 |
+| TR-25-T01 · V-17/18/19 X-25/27 | 本人reconcile已成，未另确认 | 不自动调整/解除固定保留或删除待办；真实事实及待核依据照原链更新。 |
 | TR-25-T02 · V-18/20 X-25/31 | 错身份/会话/CSRF/模拟、仅知legacyId | 拒不合法确认，不授交易权。 |
 | TR-25-T03 · V-17/19 X-03/27 | 实际预览ADJUST却提交COMPLETE或任填金额 | 拒不一致/非法内容，不自动升级。 |
 | TR-25-T04 · V-06/08/17 X-25/27 | 仍有实际责任，充分证据及本人ADJUST | 同一P实际保留调整，T保待办及必要保护。 |
@@ -281,7 +281,7 @@ LegacyResolutionResult：原OperationView、稳定原责任及legacyId/实际当
 | TR-25-T24 · V-08/17/19 X-08/27 | 真实新必要未清责任、同一legacyId | T-MERGE同原P影响保护，真实新当次责任，非第二预占/旧额恢复。 |
 | TR-25-T25 · V-08/17/19 X-03/27 | 旧确认与新必要后继实际竞争 | 按真实先后；旧历史回执不能删后继/重复释放。 |
 | TR-25-T26 · V-08/17 X-25/27 | 未证身份/后继/防重、实际独立可能请求 | 保真实可能范围，不猜归属、不盲重放或强合并。 |
-| TR-25-T27 · V-08/17/20 X-25/28 | 外部人工新单/非订单流、同symbol新周期 | 真实独立影响及原来源，非旧待办延续/新周期旧成本。 |
+| TR-25-T27 · V-08/17/20 X-25/28 | 外部人工新单/普通余额变化、同symbol新周期 | 真实独立影响及原来源，非旧待办延续/新周期旧成本。 |
 | TR-25-T28 · V-17/19 X-08/22 | 重启、未知恢复、GET/清理失败 | 原结果及保护，不自动调整/确认或复活旧周期。 |
 | TR-25-T29 · V-08/19 X-22/27 | 实际全集超时/资源、无关运行同时处理 | 退出重准备，不半解除、不全局暂停或全账户无限扫。 |
 | TR-25-T30 · V-17/18/19 X-22/31 | 批量处理、强制解除、专属监控、签名/发撤改 | 新真实出口0、无新增任务/审批平台，原公共核对保持。 |
@@ -294,7 +294,7 @@ LegacyResolutionResult：原OperationView、稳定原责任及legacyId/实际当
 
 | 编号 | 后续真实工程及衔接责任 |
 | --- | --- |
-| J09-4-N01 | AC-01/05～07实际来源能力/覆盖/有限预算/当前性与原TR-12本地闭包；真实逐费、partial、取消、无orderId及别名、E03合法归属、实际N2/N3与既有B-02/J08限制；真实可用性及资源待验。 |
+| J09-4-N01 | AC-01/05/22实际来源能力/覆盖/有限预算/当前性与原TR-12本地闭包；真实逐费、partial、取消、无orderId及别名、真实自身原关联、实际N2/N3与既有B-02/J08限制；真实可用性及资源待验。 |
 | J09-4-N02 | P固定保留与真实消费独立物理表示、实际目标/并集/来源及原根已应用；本人确认/真实当前性、P/T真实同库事务/实际全序/完整成员、故障/未知/发布与并发新运行；真实Java/PG/ArchUnit/性能待验。 |
 | J09-4-N03 | 实际待办安全删除与必要原事实/身份/来源/回执/防重承载、真实后继与同legacyId当次责任竞争、原完成结果不清新责任、真实保留及资源；J09-5/J10/P04/P05实际衔接和工程待验。 |
 

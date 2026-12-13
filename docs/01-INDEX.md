@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | Market | [公开行情与价格证据](modules/market/README.md#functions) | [数据](03-DATABASE.md#market-data) |
 | Strategy | [策略、正式判断与控制](modules/strategy/README.md#functions) | [数据](03-DATABASE.md#strategy-data) |
-| Account | [账户、来源、核清与安全](modules/account/README.md#functions) | [数据](03-DATABASE.md#account-data) |
+| Account | [账户、按需资产、真实来源与安全](modules/account/README.md#functions) | [数据](03-DATABASE.md#account-data) |
 | Portfolio | [公共资金、运行经济与风险](modules/portfolio/README.md#functions) | [数据](03-DATABASE.md#portfolio-data) |
 | Trading | [接纳、执行、事实与生命周期](modules/trading/README.md#functions) | [数据](03-DATABASE.md#trading-data) |
 | Backtest | [独立历史数据集与任务](modules/backtest/README.md#functions) | [数据](03-DATABASE.md#backtest-data) |
@@ -63,7 +63,7 @@
 
 <a id="joint-real"></a>
 
-- **REAL周期与结束**：[PF-39](modules/portfolio/LIFECYCLE.md#pf-39)～[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[TR-18](modules/trading/LIFECYCLE.md#tr-18)～[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[ST-20](modules/strategy/CONTROL.md#st-20)～[ST-24](modules/strategy/CONTROL.md#st-24)、[AC-06](modules/account/RECONCILIATION.md#ac-06)～[AC-07](modules/account/RECONCILIATION.md#ac-07)。
+- **REAL周期与结束**：[PF-39](modules/portfolio/LIFECYCLE.md#pf-39)～[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[TR-18](modules/trading/LIFECYCLE.md#tr-18)～[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[ST-20](modules/strategy/CONTROL.md#st-20)～[ST-24](modules/strategy/CONTROL.md#st-24)、[AC-22](modules/account/RECOVERY.md#ac-22)。
 
 <a id="joint-source-config"></a>
 
@@ -95,23 +95,23 @@
 
 <a id="joint-capital"></a>
 
-- **公共资金与运行授权**：[PF-05](modules/portfolio/CAPITAL.md#pf-05)～[PF-13](modules/portfolio/POSITION.md#pf-13)、[PF-38](modules/portfolio/CAPITAL.md#pf-38)～[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)、[TR-05](modules/trading/EXECUTION.md#tr-05)～[TR-09](modules/trading/EXECUTION.md#tr-09)、[AC-04](modules/account/SOURCE.md#ac-04)～[AC-07](modules/account/RECONCILIATION.md#ac-07)。
+- **公共资金与运行授权**：[PF-05](modules/portfolio/CAPITAL.md#pf-05)～[PF-13](modules/portfolio/POSITION.md#pf-13)、[PF-38](modules/portfolio/CAPITAL.md#pf-38)～[PF-44](modules/portfolio/LIFECYCLE.md#pf-44)、[TR-05](modules/trading/EXECUTION.md#tr-05)～[TR-09](modules/trading/EXECUTION.md#tr-09)、[AC-04](modules/account/SOURCE.md#ac-04)、[AC-22](modules/account/RECOVERY.md#ac-22)。
 
 <a id="joint-fees"></a>
 
-- **公共BNB与真实费用**：[MK-20](modules/market/PRICE.md#mk-20)～[MK-22](modules/market/PRICE.md#mk-22)、[PF-07](modules/portfolio/CAPITAL.md#pf-07)、[PF-20](modules/portfolio/ECONOMICS.md#pf-20)～[PF-32](modules/portfolio/ECONOMICS.md#pf-32)、[TR-01](modules/trading/FACTS.md#tr-01)～[TR-04](modules/trading/FACTS.md#tr-04)、[AC-06](modules/account/RECONCILIATION.md#ac-06)～[AC-07](modules/account/RECONCILIATION.md#ac-07)。
+- **公共BNB与真实费用**：[MK-20](modules/market/PRICE.md#mk-20)～[MK-22](modules/market/PRICE.md#mk-22)、[PF-07](modules/portfolio/CAPITAL.md#pf-07)、[PF-20](modules/portfolio/ECONOMICS.md#pf-20)～[PF-32](modules/portfolio/ECONOMICS.md#pf-32)、[TR-01](modules/trading/FACTS.md#tr-01)～[TR-04](modules/trading/FACTS.md#tr-04)、[AC-22](modules/account/RECOVERY.md#ac-22)。
 
 <a id="joint-nav"></a>
 
-- **独立NAV与风险**：[PF-17](modules/portfolio/RISK.md#pf-17)～[PF-19](modules/portfolio/RISK.md#pf-19)、[PF-04](modules/portfolio/ECONOMICS.md#pf-04)、[PF-40](modules/portfolio/LIFECYCLE.md#pf-40)、[PF-50](modules/portfolio/ECONOMICS.md#pf-50)。
+- **独立NAV与风险**：[PF-17](modules/portfolio/RISK.md#pf-17)～[PF-19](modules/portfolio/RISK.md#pf-19)、[PF-01～03](modules/portfolio/ECONOMICS.md#pf-01)、[PF-40](modules/portfolio/LIFECYCLE.md#pf-40)、[实际资产证据](modules/account/RECOVERY.md#ac-22)。
 
 <a id="joint-legacy"></a>
 
-- **E05遗留订单与安全清理**：[TR-23](modules/trading/LEGACY.md#tr-23)～[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-31](modules/trading/QUERY.md#tr-31)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)～[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[AC-06](modules/account/RECONCILIATION.md#ac-06)～[AC-07](modules/account/RECONCILIATION.md#ac-07)。
+- **E05遗留订单与安全清理**：[TR-23](modules/trading/LEGACY.md#tr-23)～[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-31](modules/trading/QUERY.md#tr-31)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)～[PF-45](modules/portfolio/LIFECYCLE.md#pf-45)、[AC-22](modules/account/RECOVERY.md#ac-22)。
 
 <a id="joint-reconciliation"></a>
 
-- **来源、归属、影响和恢复**：[AC-01](modules/account/SOURCE.md#ac-01)～[AC-21](modules/account/SOURCE.md#ac-21)、[TR-01](modules/trading/FACTS.md#tr-01)～[TR-04](modules/trading/FACTS.md#tr-04)、[TR-35](modules/trading/EXECUTION.md#tr-35)～[TR-36](modules/trading/EXECUTION.md#tr-36)、[PF-01](modules/portfolio/ECONOMICS.md#pf-01)～[PF-04](modules/portfolio/ECONOMICS.md#pf-04)、[PF-50](modules/portfolio/ECONOMICS.md#pf-50)。
+- **按需资产、真实事实及独立恢复**：[AC-01](modules/account/SOURCE.md#ac-01)、[AC-04](modules/account/SOURCE.md#ac-04)、[AC-05](modules/account/SOURCE.md#ac-05)、[AC-17](modules/account/SOURCE.md#ac-17)～[AC-18](modules/account/SOURCE.md#ac-18)、[AC-22](modules/account/RECOVERY.md#ac-22)、[AC-11](modules/account/RECOVERY.md#ac-11)、[AC-20](modules/account/RECOVERY.md#ac-20)、[TR-01～04](modules/trading/FACTS.md#tr-01)、[TR-36](modules/trading/EXECUTION.md#tr-36)、[PF-01～03](modules/portfolio/ECONOMICS.md#pf-01)。普通外部资产流水、差异确认、归属候选及混用解除已退出本阶段主定义。
 
 <a id="joint-backtest"></a>
 
@@ -129,9 +129,9 @@
 
 | 模块 | 功能、原验收与导航 |
 | --- | --- |
-| Portfolio | [49功能/770验收/24HTTP含2SSE](modules/portfolio/README.md#functions)，[数据](03-DATABASE.md#portfolio-data) |
-| Trading | [37功能/865验收/41HTTP含2SSE](modules/trading/README.md#functions)，[数据](03-DATABASE.md#trading-data) |
-| Account | [19功能/520验收/11HTTP含1SSE](modules/account/README.md#functions)，[数据](03-DATABASE.md#account-data)，[联合收口](modules/account/README.md#joint-closure) |
+| Portfolio | [47功能/737验收/21HTTP含2SSE](modules/portfolio/README.md#functions)，[数据](03-DATABASE.md#portfolio-data) |
+| Trading | [36功能/841验收/38HTTP含2SSE](modules/trading/README.md#functions)，[数据](03-DATABASE.md#trading-data) |
+| Account | [16功能/408验收/7HTTP含1SSE](modules/account/README.md#functions)，[数据](03-DATABASE.md#account-data)，[联合收口](modules/account/README.md#joint-closure) |
 
 
 <a id="p04-modules"></a>
@@ -143,7 +143,7 @@
 
 原P04固定验收基线：45功能275本owner验收、37HTTP、55跨owner增补、32Java方法（4新增窄组，原M/T组定向增补），无新增SSE；R12现行BT+SH为42功能261本owner验收、35HTTP、31项原P04范围Java方法。M5、P17、S16、T17项增补见各owner README#p04-integration及[联合验收](04-DEVELOPMENT.md#p04-verification)；[整体删除](02-SYSTEM.md#simulation-history-deletion)、[实际数据关系](03-DATABASE.md#p04-relationships)、[原子集合](03-DATABASE.md#p04-atomic-sets)。
 
-R13-1专项候选设计合计228功能、3010项功能级验收，148 HTTP/SSE（7 SSE），24组145Java方法，82张详细设计表（非最终物理表数）。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
+R13-2专项设计合计222功能、2841项功能级验收，138 HTTP/SSE（7 SSE），23组135Java方法，72张详细设计表（非最终物理表数）。原193项退役验收见[逐项处置](04-DEVELOPMENT.md#r13-2-acceptance-disposition)，不重计联合验证行。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
 
 P06-F01定点接缝：[S真实管理历史](modules/strategy/CONTROL.md#share-management-evidence)、[P真实管理分配及创建回执](modules/portfolio/ECONOMICS.md#share-allocation-work)、[T→P→S可靠初绑](modules/trading/FACTS.md#share-handoff)、[S自动初绑](modules/strategy/APPLICATION.md#initial-share-binding)、[定点联合验收](04-DEVELOPMENT.md#p06-fix-verification)。三原组增3方法，原功能、HTTP/SSE、验收及详细表数保持；独立定点复核及覆盖收口已完成，F01设计层RESOLVED，P06 HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)。
 

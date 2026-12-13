@@ -149,7 +149,7 @@ control 中 revision 为读到的实际运行头，不必因普通轮导致页�
 
 S先核准确P scope/symbol及实际归属/生命周期：REAL按原[REAL生命周期只读](#real-runtime-participation)，SHADOW按[原P虚拟生命周期只读](../portfolio/LIFECYCLE.md#portfolio-shadow-lifecycle)的readShadowBasis(use=LIFECYCLE)，不带成员参数、不调用REAL分支；S仅读取自身实际控制及恢复知识，GET业务写0；模拟历史按[原实际可用性](HISTORY.md#simulation-history-query)核证，DELETING不返回半份完整历史、DELETED准确不可取；SUMMARY不读取P份额集合、不扫描S份额、历史、计划进度或触发正式轮，不调用PF-33正式经济输入或PF-34应用准备。P/S独立实际头、时点及必要缺证保持，不能从P可靠已START推S RUNNING或从S恢复门推真实生命周期；UNKNOWN不是false，待START/ENDING/ENDED不展示可普通恢复，原START/结束操作及结果独立。S无法证明当前或P/S关系缺证返回实际部分/不可用与Reason，不造默认控制/方向。完整FULL与ST-19点读沿原实际P成员页/点、同页S批读和原安全/可用性；不为显示建立P→S反向依赖或第二状态权威。
 
-公共首页仅对已展示的真实活动周期按准确运行身份调度摘要读，按资源键复用结果、一GET在途、5s/本人刷新/SSE补读共享预算，限制并发/总量；不为每行创建独立轮询或永久订阅，不要求跨窗口绝对物理唯一；未读取的页/摘要、缺证及读取失败明确未核，不将当前页当全账户已恢复。若实际订阅ST-59准确scope，仅用于已显示所需变化提示，公共首页不为所有运行开流、不登记ST-56打印需求；REST独立有界读取即可。进入对应固定交易对窗口后按原ST-21预览及ST-22本人确认，准确普通恢复与混用独立效果按[原专项](#st-21-22-mixing-recovery)，无全局/批量恢复、无自动点击或自动START。旧页或响应不得替代新周期，原后端实际准入与P/T/A真实限制独立。
+公共首页仅对已展示的真实活动周期按准确运行身份调度摘要读，按资源键复用结果、一GET在途、5s/本人刷新/SSE补读共享预算，限制并发/总量；不为每行创建独立轮询或永久订阅，不要求跨窗口绝对物理唯一；未读取的页/摘要、缺证及读取失败明确未核，不将当前页当全账户已恢复。若实际订阅ST-59准确scope，仅用于已显示所需变化提示，公共首页不为所有运行开流、不登记ST-56打印需求；REST独立有界读取即可。进入对应固定交易对窗口后按原ST-21预览及ST-22本人确认，准确普通恢复按[ST-21](#st-21)/[ST-22](#st-22)，不以资产刷新或缺口消失代替本人恢复，无全局/批量恢复、无自动点击或自动START。旧页或响应不得替代新周期，原后端实际准入与P/T/A真实限制独立。
 
 本兼容投影REAL沿原[Portfolio窄展示合同](../portfolio/QUERY.md#real-control-display)及PF-51联合验收，SHADOW沿[原模拟查询合同](../portfolio/QUERY.md#simulation-history-query)及ST-QUERY-SH/PF-QUERY-SH实际验收，不增ST号、HTTP/SSE、Java方法或表、服务；原43验收ID及未变覆盖保持，实际P/S一致读及浏览器资源待验。
 
@@ -307,7 +307,7 @@ T-ACCEPT 不等于发送，Strategy 不拥有实际 Claim/Permit、订单终态�
 | --- | --- |
 | expectedControlGeneration | Revision 必有；准确原代次 |
 | ResumePreview | {scope,symbol,control:ControlView?,confirmable:Boolean,previewBasis?,restrictions:Reason[],effects:ResumeEffects,readAt:TimeUs} |
-| ResumeEffects | {mainControlBefore?,mainControlAfter?,buyEnabled?,sellEnabled?,schedule:ScheduleView,roundClosure,willClearRecoveryGate?,actualImpactSummary,keptRestrictions[],keptResponsibilities[]}；只说明已证效果、限制及原责任，不承诺立即成交/全局就绪。 原混用解除分量表达准确原因/代次/修订、作用域、停止及核清证据、保持项、实际普通恢复选择及缺证；仅混用效果保持主控制。 |
+| ResumeEffects | {mainControlBefore?,mainControlAfter?,buyEnabled?,sellEnabled?,schedule:ScheduleView,roundClosure,willClearRecoveryGate?,actualImpactSummary,keptRestrictions[],keptResponsibilities[]}；只说明已证效果、限制及原责任，不承诺立即成交/全局就绪。 |
 
 <a id="resume-basis"></a>
 ### 预览依据与准入
@@ -316,46 +316,28 @@ T-ACCEPT 不等于发送，Strategy 不拥有实际 Claim/Permit、订单终态�
 | --- | --- |
 | 已 START、PAUSED、无未完正式轮且相关依据可信 | 可预览本人恢复主控制，方向保持 |
 | 重启后原 RUNNING/PAUSED、recoveryRequired | 逐准确运行本人恢复；若为PAUSED明确恢复表示转RUNNING，不静默恢复；仍须可靠原轮/状态/旧路径及保护 |
-| 已 RUNNING 且不需普通恢复 | 无实际混用解除请求或真实效果时按原NO_CHANGE，不清限制；已START REAL存在准确持续混用且原四项条件齐备时可原ST-21直接准备本人确认，无需先暂停，见下文。 |
+| 已 RUNNING 且不需普通恢复 | 原准入与确认有效时NO_CHANGE，不清任何独立限制；实际资产缺口仅在后续合法动作按真实证据重新判定。 |
 | 待启动 | 提示原所属 owner 首次 START，不由本入口启动 |
 | 原提交/控制/必要恢复依据未知或旧路径未封 | 相关依赖不具确认资格，按原恢复核；不覆盖原未知 |
 | 结束中、结束后、原资格未知或灾后禁写等实际阻断 | 不确认非法恢复；独立已证业务保留 |
 | 局部可证暂缺输入、方向关闭或独立受限 | 区分实际恢复必需前提与单个后续动作限制；符合原恢复门且可证的局部等待仍显示真实原因，不能为获“全绿”解除原保护，也不以普通瞬时输入替代必需恢复证据 |
 
 1. 只读核当前原 lifecycle、控制/执行/应用修订、已固定实际配置及算法可解释性、固定计划/原调度栅栏、原轮可信前态及原未决；不重新取最新源参数。原应用 NO_CHANGE 不影响固定计划；当前原快照与实际份额必要依据按准确修订。
-2. 经允许方向的已保存可靠公开依据核适用恢复条件（原身份/权限、资金/风险、真实事实与待交影响、经济/H/计数及必要行情等按实际范围；模拟不读真实账户/密钥）。实际旧订单/费用依赖未清时不得假设已清；有证无关原因不扩成全局禁令。独立风险/客观禁写的解除仍按其 owner 原授权。预览不联网抓取、不调用实际核对或修复写。
+2. 经允许方向的已保存可靠公开依据核适用恢复条件（原身份/权限、资金/风险、真实事实与待交影响、经济/H/计数及必要行情等按实际范围；模拟不读真实账户/密钥）。实际旧订单/费用依赖未清时不得假设已清；有证无关原因不扩成全局禁令。独立风险/客观禁写的解除仍按其 owner 原授权。预览仅依已存证据，不联网、不新登记Account资产获取或修复写；普通恢复不要求无关资产足额，不替代后续实际交易取证。
 3. 绑定本人会话、期限、准确scope/symbol、动作、预期控制代次、实际应用/执行/恢复依据、固定计划、原轮封闭与实际必要依赖修订、真实影响摘要（含原方向、恢复门及原限制/责任）。复用 [APPLICATION 预览](APPLICATION.md#preview-basis) 的有界临时引用或等价完整可验证摘要，不仅凭 hash；不存永久预览表、草稿、预占或跨确认锁。
 4. 全部实际恢复必需前提可证才 confirmable=true 并给可核 previewBasis；证据缺失或预览已失效返回实际原因，不冒称可确认。页面显示恢复后仍关闭的方向、计划不可更改、已有责任继续及限制；不把恢复说成保证新订单。真正影响变化须重新预览本人确认，不强制无关高频显示变化使预览失效；最终必要价格/依据时效仍重核。
 
-### 持续混用解除的原预览及确认依据（J08-5 A-01）
 
-<a id="st-21-22-mixing-recovery"></a>
+<a id="ordinary-recovery-boundary"></a>
 
+普通恢复与实际资产限制独立。已存真实资产截面仅供相应实际依赖判断；下一次合法交易意图才经Trading按需取证和最终锁核（[TR实际取证](../trading/EXECUTION.md#real-evidence-orchestration)及[AC-22](../account/RECOVERY.md#ac-22)）。普通控制预览/确认不触发资产读取，不写A/P/T自有保护；缺口恢复不解除普通恢复门。已退出的J08-5 A-01持续混用解除不再是现行业务，原独立保护、可靠原回执、真实旧路径封闭、原子性及同库锁序仍按现行各owner合同，历史出处及验收迁移见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。
 
-
-原POST /control/resume-preview、POST /control/resume、StrategyControlApi原方法及原OperationView、ControlView与原operation查询保持。用户已START且RUNNING、无普通恢复门但存在实际持续混用原因时，允许为准确运行准备原恢复预览并明确确认混用解除，无需先暂停；四项原条件必须齐备。此时仅混用原因解除，不改变主控制、买卖方向、固定计划、普通恢复门、控制/执行代次（无实际控制改变不推进）、原轮、H/触发、经济/订单、NAV锁存、身份隔离、灾后禁写或其他未解保护。无实际混用解除请求或无真实效果时原RUNNING且不需恢复及同值NO_CHANGE保持；准确A-01效果是原恢复命令的明确独立效果，不能用NO_CHANGE清原因，也不把混用设为普通重启门、暂停或全局用户开关。
-
-| 原实际状态/选择 | 准确混用/普通恢复效果 |
-| --- | --- |
-| RUNNING且无普通恢复门，存在实际可解除混用原因 | 原预览显示准确原因及范围、四条件和保持项；本人明确确认后，仅实际该运行混用解除。 |
-| 原PAUSED或普通recoveryRequired | 原ST-21/22普通恢复语义与前提不变；如同次另明确确认准确混用效果且两套实际前提分别成立，按同一可靠事务分别表达原普通恢复效果及混用解除；不能由混用效果自动清原门或改变模式。仅普通恢复合法且混用未可解除时按原合同预览/确认普通恢复，混用原因继续。 |
-| 待START/结束中/已结束、作用域或原前态未知 | 不借此启动/复活；J09原生命周期责任保持。 |
-| 无准确原因、未证停止或必要核清、相关原模式/其他保护不允许、确认缺失 | 不解除。RUNNING无门且无实际恢复效果时，原合法NO_CHANGE不清任何限制；有待核如实显示，不能显示全绿。 |
-| 客观禁写、灾后、身份隔离或真实基础不可信 | 原保护保留；普通resume不得解除客观禁写，实际发撤0。 |
-| SHADOW/BACKTEST | 不调用REAL混用读写、不解析真实秘密或取REAL门；原用途恢复保持。 |
-
-
-ST-21仍只读。通过[PortfolioControlRecoveryApi.readMixingRecoveryBasis](../portfolio/CAPITAL.md#mixing-recovery-participation)取得P自有固定事实，不直接导入Account/Trading类型。复用原ResumePreview/ResumeEffects/previewBasis及原Reason/actualImpactSummary/keptRestrictions，增加实际逻辑分量：准确可解除原因身份、代次/修订及受影响scope/共享范围、停止/核清及必要证据引用和缺证、原实际影响、是否仅混用效果或独立原普通恢复效果、保持项。与原session/期限/预期控制代次/原计划/原前态及完整实际依赖一起绑定；不只存hash，不建永久预览表；普通没有混用的原调用不额外制造账户请求。若无可证解除条件不提供该效果确认，允许原独立普通恢复按原合同。页面明确显示实际原因/范围与残留限制，不承诺马上新买或全部恢复。
-
-ST-22沿原请求operationId、expectedControlGeneration、previewBasis及原有效本人POST；实际选择/效果绑定在原受保护预览确认依据，禁止后台自动确认、调用者布尔值冒充本人授权。原同键同内容的可靠OperationView优先返回；异内容或scope冲突409。旧预览若实质原因/依赖/原控制/成员/期限变化，未生效请求须重新预览确认；不借同一预览确认后来的新混用代次。实际确认不自动新取网络证据。
-
-联合验收唯一归[AC-10-T25～36](../account/RECONCILIATION.md#ac-10)，不另建ST编号或接口。
 
 ### 验收
 
 | 用例（原覆盖） | 输入 / 操作 | 必须结果 / 禁止 |
 | --- | --- | --- |
-| ST-21-T01 · V-09/18 / X-05/18 | PAUSED、已RUN且无门（无混用或实际混用候选）、待START、结束、错scope | 准确普通恢复/无变化或原四条件的混用-only预览/首次START提示或拒绝；不获全局资格 |
+| ST-21-T01 · V-09/18 / X-05/18 | PAUSED、已RUN且无门、待START、结束、错scope；资产不足或已恢复 | 准确普通恢复/无变化/首次START提示或拒绝；不获全局资格，不自动解除独立限制 |
 | ST-21-T02 · V-05/09/15 / X-05/18 | 原轮未决、恢复前态缺证、原未知责任、隔离/灾后及无关输入不足 | 实际依赖受限；不猜状态，不全局一刀切，不以可读代恢复证据 |
 | ST-21-T03 · V-09/18 / X-05 | 原计划、方向、控制/应用/必要事实变化；过期/错会话/篡改 | 影响依据绑定准确，变化重新预览；不可借旧确认或改计划 |
 | ST-21-T04 · V-09/15/18 / X-18 | 普通单进程未知、全重启多运行、已锁份额与已证旧单 | 两类恢复门分离；每个REAL/Shadow独立确认；原锁及原单责任如实；预览业务写0 |
@@ -367,7 +349,7 @@ ST-22沿原请求operationId、expectedControlGeneration、previewBasis及原有
 
 **P04正式用途补充：** SH全程序重启后仅本人普通恢复解除本scope新自动门及适用主控，不补漏轮、不清P风险/其他限制或复活触发；已合法旧单未来秒观察及独立本人操作仍按各owner原条件。详见[SH-11](../shadow/EXECUTION.md#sh-11)。
 
-**POST `/control/resume`** — 本人针对 ST-21 的准确预览确认一次；按实际明确选择完成原普通恢复及/或准确持续混用解除的合法效果，不自动重做历史或清客观保护。
+**POST `/control/resume`** — 本人针对 ST-21 的准确预览确认一次；仅执行原普通恢复的合法效果，不自动重做历史、读取账户或清客观保护。
 
 ### 请求 / 响应
 
@@ -377,30 +359,19 @@ ST-22沿原请求operationId、expectedControlGeneration、previewBasis及原有
 | expectedControlGeneration | Revision 必有，与实际预览/当前代次核 |
 | previewBasis | 不透明受保护依据必有；绑定原真实影响及本人确认 |
 
-响应 OperationView，target=CONTROL_RESUME，data 为原可靠 ControlView（不代表目前仍在该状态）。确认必须经有效本人 POST；后端公开 Java 调用不能绕过真实用户授权。 原回执data兼容表达实际混用解除的准确原因/范围/代次、保持限制及原普通恢复分量（若实际选择且有证），不增第二结果权威。
+响应 OperationView，target=CONTROL_RESUME，data 为原可靠 ControlView（不代表目前仍在该状态）。确认必须经有效本人 POST；后端公开 Java 调用不能绕过真实用户授权。
 
 ### 处理及数据
 
-依[共同控制事务](#control-transaction)，可靠同键原结果优先；未生效重核实际lifecycle/资格、本人确认、原计划/实际旧路径及适用独立效果的全部原前提。普通恢复须原PAUSED或recoveryRequired及原合法条件，才设置RUNNING并解除本次确认的普通恢复门，保存必要代次/栅栏/事件及回执；混用-only不要求先暂停，不改主控制/方向/普通门/计划/控制或执行代次，按下述同库参与处理。已选实际效果任一必要条件变化整体回滚、409重预览，不部分冒充确认成功。保持interval、anchor、应用/绑定、真实经济及原订单，不清其它保护，不自动START、evaluate或重做历史。
+依[共同控制事务](#control-transaction)，可靠同键原结果优先；未生效重核实际lifecycle/资格、本人确认、原计划/实际旧路径及普通恢复全部前提。原PAUSED或recoveryRequired且条件真实成立，才设置RUNNING并解除本次确认的普通恢复门，保存必要代次/栅栏/事件及回执；实际必要条件变化整体回滚、409重预览。保持interval、anchor、应用/绑定、真实经济及原订单，不清独立风险、身份/灾后、原未知或实际资源不足，不自动START、evaluate或重做历史。不得把一次资产刷新、缺口消失或本人声明当恢复门解除、发单资格或原请求已闭合。
 
-原实际已经 RUNNING 且无恢复门、无实际混用解除请求或无真实效果且原准入与确认有效时，可靠 NO_CHANGE 仅原回执，不再发授权或清任何限制。存在实际恢复门时即便原 mainControl=RUNNING 仍是实际恢复效果，不能误作 NO_CHANGE；若原 PAUSED，本次本人明确恢复转 RUNNING，不另造自动重启模式。暂停或恢复与方向变化、正式轮/接纳、结束及原事实变更按实际提交先后裁决，不凭 UI 或旧内存头放行。 仅混用真实解除为APPLIED原效果，不以NO_CHANGE清原因，不推进没有真实变化的控制/执行代次。
-<a id="mixing-control-transaction"></a>
-
-### 持续混用解除的原共同事务
-
-1. 门外固定准确实际影响及资源。REAL按[共同资源全序](../../02-SYSTEM.md#coordination)和[原控制事务](CONTROL.md#control-transaction)取得REAL_WRITE_INTERLOCK→原operation排他→准确scope/control，核真实生命周期、本人确认及原控制/必要保护、原实际轮/旧路径及普通恢复（若明确选择）的独立前提；不把混用-only变成补轮或原门解除。
-2. 在取得P资源之前调用P participateMixingRecovery，由P完成A前序锁核、P实际必要事实/经济及T可证影响核验、A准确解除；没有P足够证明则保限制，不反查Account/Trading私表。整个实际新RC同一事务，P/A内部结果暂定，S只拥有原控制/确认及原回执，A拥有原因及解除；不跨用户确认持锁，不异步在S成功后补A解除，不另开事务或倒序补锁。
-3. 仅混用效果：S原控制及方向、原recoveryRequired与其它保护不动；保存原CONTROL_RESUME可靠回执及必要准确关键事件/实际效果引用（原合同要求的实质事件，不复制普通轮），A原解除和影响头同提交。若同次本人明确选择并独立具备原普通恢复条件，才按原ST-22产生原控制变化、必要代次/栅栏/事件和回执，混用效果不能代替它。若实际已选混用效果但最终必要条件变化，整次实际确认不能部分冒充成功，按原原子事务回滚并重预览；原本人可另外明确选择仍合法的普通恢复。
-4. 原操作回执附准确已解除原因/范围及保留限制，可靠外层COMMIT及实际保护头发布后才报成功。未知保准确受影响限制，原S operation与A同事务分量证据共同核查，旧执行者封闭后新RC，不以查无当未生效；同键已成立返回历史原结果，不再次解除。S不直接删除A原因、重置风险/追踪、释放占用、调用真实发送或重领Claim。
-5. 原正式轮/接纳/H继续沿实际原依据及P原影响/当前性、A/T各自保护；旧已失效候选/触发、Claim/Permit不得因解除复活。用户退出/页面刷新/SSE不调用确认；一次运行确认不为其他symbol/旧新周期授权。原后续新合法轮、控制、实际资金与交易完整合取保持。
-
-联合验收见AC-10-T25～36；原ST-21/22及全43原验收ID/未变责任保持。实际P/A同库事务传播、真实共同门/原操作/会话/故障回读、ArchUnit依赖无环仍待实际工程证据验证（原P02定向迁移及P03设计验收已完成），不声称已通过。
+原实际已经 RUNNING 且无恢复门、原准入与确认有效时，可靠 NO_CHANGE 仅原回执，不再发授权或清任何限制。存在实际恢复门时即便原 mainControl=RUNNING 仍是实际恢复效果，不能误作 NO_CHANGE；若原 PAUSED，本次本人明确恢复转 RUNNING，不另造自动重启模式。暂停或恢复与方向变化、正式轮/接纳、结束及原事实变更按实际提交先后裁决，不凭 UI 或旧内存头放行。
 
 
 <a id="recovery-boundary"></a>
 | 恢复类别 | 保留行为 |
 | --- | --- |
-| 全程序重启 | 启动前核数据/安装/兼容及原真实出口，先保恢复门和原旧资格封闭；已生效旧责任继续，旧未接纳Candidate和未完自动触发失效。各REAL/Shadow 独立本人恢复，不以重新登录、解密、Market 恢复、账户核清或程序健康自动恢复。 |
+| 全程序重启 | 启动前核数据/安装/兼容及原真实出口，先保恢复门和原旧资格封闭；已生效旧责任继续，旧未接纳Candidate和未完自动触发失效。各REAL/Shadow 独立本人恢复，不以重新登录、解密、Market 恢复、账户资产刷新或程序健康自动恢复。 |
 | 单进程普通提交未知/短断线 | 同原身份有界核查，原授权及必要保护仍适用且实际可证时按当前合法点续评估，不要求逐轮本人确认；不清既有本人恢复门或客观禁写。 |
 | BACKTEST | 原已开始未可靠结束的子运行在重启后由BT-20失败终结；仅可靠未开始且旧尝试封闭的队列项可领取。不使用本命令/真实资格，当前合法执行不跳秒/正式点。 |
 | 灾后/旧库/关键源损坏 | 保护先于真实出口，保现场及独立已证读取/事实接续；真实发撤禁止，按原owner另行核证与本人确认，不经本resume解除。 |
@@ -412,11 +383,11 @@ ST-22沿原请求operationId、expectedControlGeneration、previewBasis及原有
 | 用例（原覆盖） | 输入 / 操作 | 必须结果 / 禁止 |
 | --- | --- | --- |
 | ST-22-T01 · V-09/10 / X-05 | PAUSED双关/单关→恢复、曾错过H/止损触价 | RUN保持方向、只新合法观察，不补H/触发/旧候选，不发撤 |
-| ST-22-T02 · V-09/18 / X-05/18 | 已RUN无恢复门（无实际混用效果/有准确可解除原因）、重启RUN有门、重启PAUSED、同键重送 | 已知同值NO_CHANGE不新授权；真实普通门解除或经原确认的混用解除为独立实际效果；混用-only不改控制或代次；本人明确逐运行确认，原回执不被后来状态覆盖 |
+| ST-22-T02 · V-09/18 / X-05/18 | 已RUN无恢复门、重启RUN有门、重启PAUSED、同键重送、资产缺口消失 | 已知同值NO_CHANGE不新授权；真实普通门解除须本人明确逐运行确认，原回执不被后来状态覆盖；资产缺口消失不改变原门/代次或复活旧资格 |
 | ST-22-T03 · V-05/09/18 / X-03/05 | preview后控制/执行/应用/计划或必要依据变化、过期、未知旧轮 | 409重预览或实际受限，不能沿旧确认/缺证继续，不造新计划 |
 | ST-22-T04 · V-09/15/18 / X-05/18 | REAL/Shadow重启与短断线、BT同次合法执行及中断失败、客观灾后禁写 | 分层恢复独立；BT中断仅核结果及失败封闭，不全局恢复、重领真实请求、补旧模拟秒或绕保护 |
 | ST-22-T05 · V-05/09 / X-03/05 | resume与pause/方向/结束/正式轮竞争，回执写失败/ACK丢 | 确定实际先后，旧代次拒；实际效果及回执一致，未知禁依赖动作不换键 |
-| ST-22-T06 · V-09/10/15 / X-05/18 | 原风险、人工锁、卖出占用、经济不兼容及有效旧订单 | 仅解除明确选择且实际成立的普通恢复门及/或准确混用原因；H独立冻结及原单继续，不清风险/占用，不误报可交易 |
+| ST-22-T06 · V-09/10/15 / X-05/18 | 原风险、人工锁、卖出占用、经济不兼容、资产缺口/恢复及有效旧订单 | 仅解除明确确认且实际成立的普通恢复门；H独立冻结及原单继续，不清风险/占用/未知，不误报可交易 |
 
 ---
 
@@ -600,7 +571,7 @@ Strategy仍仅依赖Portfolio/Market；不导入Account/Trading类型、不直�
 
 1. T在门外通过StrategyConfigApi.readConfig/validate固定已保存准确源及完整配置/格式/组件版本、本人选源原修订与实际影响；普通预览不fix、不建snapshot。最终S在原scope/control位置先核实际拟scope无旧runtime/候选/未知，并依真实P锁核证据保证准确CREATE而非普通应用。A/T/P前序核后，在末端与源保存/删除共用原源排他调用fixSavedConfig(symbol,id,expectedRevision)，核原实际内容/版本及合法性；若实质变化/删除先生效拒旧确认，源固定先可靠成立后原删改不破坏已固定内容。不可用当前同名源、后来配置或hash替代，门内不做大验证/取行情；完整必要资源事先固定，变化退出全序。
 2. 复用strategy_snapshot（原sourceStrategyId/name/revision、symbol、真实完整fixedConfig、formatVersion/algorithmVersions、原applyOperationId及固定时点）及strategy_runtime（scope/symbol、唯一当前snapshot指针、application/control/执行代次、固定interval/计划身份、实际可信初始化及原回执）。新run首个snapshot仅一次，不与其他run复用snapshot身份；同源同内容普通重复应用仍沿S02原规则。首个snapshot及实际指针、真实初始化原固定事实与P初始经济/T回执同事务，无独立strategy初始化命令/快照HTTP。
-3. 初始方向true/true，待START通过P独立生命周期隔离全部新正式轮/自动/人工发撤。main_control在尚未首次START阶段仅作内部无自动推进的初始控制值（候选组织PAUSED，不把待START展示成已启动暂停），本人首次START明确启动才设RUNNING；原待START合法方向/应用及资金配置修改保持，START不把方向重设双开。计划固定实际正intervalUs（默认15000000仅新初始化省略值，精确微秒），分配本run稳定计划身份，scheduleRevision按实际计划建立，anchorAt缺省UNESTABLISHED而非0/创建时刻；不得存在原正式进度/未完轮/Candidate/机会累计/追踪份额。新空初始状态须有证，不为不存在share预建H/止损/指标递推结果；计算状态按首次合法正式输入建立，不能预造旧数据。新周期执行/控制原代次唯一、真实不继承旧许可，初始原恢复依据只表达尚未START与实际限制；不是解除风险、混用、灾后或其他原运行恢复门。
+3. 初始方向true/true，待START通过P独立生命周期隔离全部新正式轮/自动/人工发撤。main_control在尚未首次START阶段仅作内部无自动推进的初始控制值（候选组织PAUSED，不把待START展示成已启动暂停），本人首次START明确启动才设RUNNING；原待START合法方向/应用及资金配置修改保持，START不把方向重设双开。计划固定实际正intervalUs（默认15000000仅新初始化省略值，精确微秒），分配本run稳定计划身份，scheduleRevision按实际计划建立，anchorAt缺省UNESTABLISHED而非0/创建时刻；不得存在原正式进度/未完轮/Candidate/机会累计/追踪份额。新空初始状态须有证，不为不存在share预建H/止损/指标递推结果；计算状态按首次合法正式输入建立，不能预造旧数据。新周期执行/控制原代次唯一、真实不继承旧许可，初始原恢复依据只表达尚未START与实际限制；不是解除风险、灾后或其他原运行恢复门。
 4. 同事务只存必要原固定/控制实际依据及原strategy_operation分量回执，原operationId与T/P原操作关联；不另立跨owner回执平台。S内返回非最终成功；外层失败整个CREATE无S/P新效果；未知保准确原身份和锁核证据，原S与P/T全部结果可靠一致才可进入后续。缺运行头不能由GET/恢复补建。
 
 <a id="real-first-start-anchor"></a>
@@ -609,9 +580,9 @@ Strategy仍仅依赖Portfolio/Market；不导入Account/Trading类型、不直�
 
 1. 只对准确P原完整待START的实际REAL scope核S当前头/现行应用snapshot（可能经原待START合法应用改变）、真实固定interval和计划身份、实际当前版本支持、原控制/方向与实际恢复/限制、无已成START/旧未决推进；不得重读源策略或要求原source仍存在，不重初始化指标/H/机会或资金。原待START合法方向设置保持。若源后来删除/编辑，原固定内容仍能独立使用；实际固定版本不兼容如实拒依赖启动，不静默升级。
 2. 门外预览只读现行固定内容及实际计划、当前方向/实际保持项；T按真实依赖取A/T/P证据并锁核。在同一事务中，由T与S使用原系统可信业务UTC微秒时点（同次本人START实际生效边界，不用客户端时间、查询/ACK、事务开始时间代替实际资格），固定唯一firstStartAt和真实anchor=该次有证START业务时点；原interval不改，计划身份/修订只作本次实际锚建立所需推进，不生成第二固定计划。具体真实时间与COMMIT/线性化连续性待工程证据：若实际边界/时间不证，不发布可调度资格；可靠已成但响应/发布未知按原键查，不重取anchor；不能证明未生效且封旧路径不得重新提交。T/P保存同一实际START时点及S不可变计划引用，P生命周期与S主控制RUNNING、原必要执行/控制代次和可靠回执同事务；S不自行提前开调度。
-3. 原CREATE/START仅一次；首次START不解除原独立风险锁存、持续混用、账户/灾后禁写或其他实际门，不以同一按钮替代ST-22或风险恢复。S当前性合取真实P生命周期、原S控制/应用/计划及实际其他依赖；START原可靠成立后按已保存P/S实际头激活原共享有界调度，不在DB门内注册外部任务/联网，不以异步通知作为唯一事实，不为每个symbol新线程。原业务失败/未知或必要发布未证时不启动；重启发现可靠START必须按原普通重启本人恢复（未START仍待START，不误当恢复）；若START实际结果未知先核原键，不能借普通resume补第一次anchor。
+3. 原CREATE/START仅一次；首次START不解除原独立风险锁存、账户/灾后禁写或其他实际门，不以同一按钮替代ST-22或风险恢复。S当前性合取真实P生命周期、原S控制/应用/计划及实际其他依赖；START原可靠成立后按已保存P/S实际头激活原共享有界调度，不在DB门内注册外部任务/联网，不以异步通知作为唯一事实，不为每个symbol新线程。原业务失败/未知或必要发布未证时不启动；重启发现可靠START必须按原普通重启本人恢复（未START仍待START，不误当恢复）；若START实际结果未知先核原键，不能借普通resume补第一次anchor。
 4. 实际计划点 point(n)=anchor+n×interval，n≥0，精确UTC微秒。仅真实有证的当前合法窗口、原生命周期/控制/恢复、实际原前态及行情/输入准入符合ST-46才触发新轮；不补CREATE至START间的点，也不补已错过的合法点；不强制墙钟相位或为调度延迟更换anchor。不把START响应、GET/SSE、页面进入、行情回调当一次正式轮。必要合法Market需求通过原MK-10实际owner按用途登记/共享，合法输入固定仍ST-47/MK-16，样本不足按原三态/限制而非预造历史判断；实际取证失败不改变已可靠START时点、原计划/控制或赋交易许可。
-5. 普通暂停/方向、应用、风险/混用恢复不改固定interval/anchor；可靠START原回执优先且不复活后来失效原轮；结束A-02单向封闭见本合同后续END_ENTRY/END_FINALIZE，清理独立，不提供撤回。原正式CONTROL与APPLICATION/EVALUATION及原H/止损全部保护。
+5. 普通暂停/方向、应用、风险恢复不改固定interval/anchor；可靠START原回执优先且不复活后来失效原轮；结束A-02单向封闭见本合同后续END_ENTRY/END_FINALIZE，清理独立，不提供撤回。原正式CONTROL与APPLICATION/EVALUATION及原H/止损全部保护。
 
 联合验收编号见[PF-39/40](../portfolio/LIFECYCLE.md#pf-39)及[TR-18/19](../trading/LIFECYCLE.md#tr-18)，不重复计S功能及验收。实际S早序与末端锁、P/S/T同库传播、源删除竞争、原anchor真实时钟/持久化、实际共享调度和旧路径、ArchUnit、正式迁移及P04适配均NOT_EXECUTED。
 
@@ -646,7 +617,7 @@ S仍只依赖P/Market；T组织原本人结束命令，P持久生命周期权威
 
 ### 3. 原未知、重启及最终预览接缝
 
-同一可靠END_ENTRY原S回执只返回历史结果，不重复推进代次；实质原写失败/未知依SYSTEM原排他、旧事务/执行路径真实封闭和新RC核P/S/T原子集合。实际已成但必要发布未证先限制新动作，查原结果及真实保护；不据原S单行成功或查无断P/T。普通重启恢复已可靠ENDING为仅继续原结束责任，普通ST-21/22、J08-5混用恢复、应用、方向、人工锁及START不能恢复旧运行；初次进入未知先查原操作，不以普通重启本人恢复消去它。无真实必要证据不得假恢复或新建周期。
+同一可靠END_ENTRY原S回执只返回历史结果，不重复推进代次；实质原写失败/未知依SYSTEM原排他、旧事务/执行路径真实封闭和新RC核P/S/T原子集合。实际已成但必要发布未证先限制新动作，查原结果及真实保护；不据原S单行成功或查无断P/T。普通重启恢复已可靠ENDING为仅继续原结束责任，普通ST-21/22、应用、方向、人工锁及START不能恢复旧运行；初次进入未知先查原操作，不以普通重启本人恢复消去它。无真实必要证据不得假恢复或新建周期。
 
 readRealEndClosure的真实本地完整性与T发送闭包、P资本/责任保持及A实际未解影响共同组成TR-21最终预览。S不对外部H是否发生、订单终态、经济归属或实际可交接性作替代判定；可证旧S路径封闭与已可靠原结果是该真实分量，最终新RC需重核实际当前栅栏/成员/原未决及发布。全部工程NOT_EXECUTED，原ST-20～24/46～51、J04及正式P02所有原验收不改；最终结束实际事务见后续END_FINALIZE，不从本附属方法推导已交接。
 
@@ -727,7 +698,7 @@ RealRecoveryClosureBasis readRealRecoveryClosure(RealRecoveryClosureDemand input
 1. 只读方法参加T caller同一真实短read-only RR，读取原P公开生命周期及S自有实际安全证据、可信不可变内容或可靠可核引用；不读A/T私表或导入A/T类型，S仍只依赖P/M。原P生命周期是唯一资格权威；历史已结束/安全清理后只在原可靠终止/封闭及必要留存证据有证时返回该准确原scope的实际证明，不重建旧runtime。原运行未START且真实未创建正式轮/anchor有证时不补造旧轮；未知实际创建/START/结束或本次必要旧路径未证不得填空。
 2. 对重启后的真实已START运行，核实际旧执行路径、候选/旧触发/迟到提交与恢复路径确已不可继续原未授权推进，原普通逐运行本人恢复门仍可靠存在（不能由旧备份中旧恢复成功、心跳消失、interrupt/Future.cancel证明）。实际旧正式轮未知/未完须沿原ST-51及可靠旧路径处理；无需强制所有历史普通轮成功或重建全历史，只要真实本次依赖所需原状态、旧路径及防重/可能责任能充分证明。原已越原执行边界的T事实仍归原T/P处理，不由S宣称未H/已释放。已可靠ENDED只保真实必要原终止及防重证据。真正合法当前计划/控制和原状态仍按其实际条件；本批不停止或复活其它独立真实运行/模拟。
 3. 本人最终确认由T先按原REAL共同门→原operation→必要P/S scope/control取得实际早序。P同键真实资格保护后S锁核真实准备内容、原控制/计划/应用/执行/恢复头、实际必要成员与旧路径；实际保护持续至T外层COMMIT及头发布。必要不可变引用及真实安全前序须有证不受后续未锁写者改变；不能仅凭已读版本或缓存，实际相关写者不受原早序/共同门保护或还需未知前序/末端资源时退出UNKNOWN，不借清理锁/假结束补锁。真实范围或时效变化退出重准备，门内不读网/文件、分页、重算历史或持锁等本人。
-4. S本批不保存解除回执、不写mainControl、buyEnabled/sellEnabled、controlGeneration/applicationRevision/executionEpoch、原固定plan/anchor、H、原恢复门或历史冻结依据。真实灾后解除不替代原ST-21/22；原重启后各真实运行独立本人恢复、混用四条件、PF-19风险等仍按既有owner办理。任何原Candidate/触发/旧Claim/Permit均不因解除复活，不补停机旧轮/秒/H，不自动START、resume、撤单或评估。模拟不调用本真实方法、真实凭据/门/发撤0。
+4. S本批不保存解除回执、不写mainControl、buyEnabled/sellEnabled、controlGeneration/applicationRevision/executionEpoch、原固定plan/anchor、H、原恢复门或历史冻结依据。真实灾后解除不替代原ST-21/22；原重启后各真实运行独立本人恢复、PF-19风险等仍按既有owner办理。任何原Candidate/触发/旧Claim/Permit均不因解除复活，不补停机旧轮/秒/H，不自动START、resume、撤单或评估。模拟不调用本真实方法、真实凭据/门/发撤0。
 5. 数据只读原runtime/control/plan/应用/轮及原安全留存和可靠旧路径证据，不持久化第二恢复状态、原运行副本或永久全景快照；真实缺损不从冻结摘要、旧日志、当前价格重建旧H或计划。实际S控制/真实同库事务与P早序/原旧执行者隔离、旧备份缺失、真实成员保护及工程性能保持D类；原P04/P05设计已完成，实际工程另行授权。原九项其它方法及未变CONTROL规则保持。
 
 

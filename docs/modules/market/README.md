@@ -31,7 +31,7 @@ REST 前缀：`/api/market/{symbol}`。前九项为 HTTP/SSE，其余为 Java/�
 | [MK-18 当前真实成交价](PRICE.md#mk-18) | MarketPriceApi.readPrice（CURRENT_TRADE / SIMULATION_REFERENCE） |
 | [MK-19 执行买卖报价](PRICE.md#mk-19) | readPrice（EXECUTION_ASK / EXECUTION_BID） |
 | [MK-20 公共BNB当前估值及预计费](PRICE.md#mk-20) | readPrice（PUBLIC_BNB_CURRENT / REAL_BNB_EXIT_FEE_CURRENT） |
-| [MK-21 BNB历史费及适用外部流](PRICE.md#mk-21) | preparePriceEvidence / readPrice（REAL_BNB_FEE_HISTORY / REAL_BNB_FLOW_HISTORY） |
+| [MK-21 BNB历史费用估值](PRICE.md#mk-21) | preparePriceEvidence / readPrice（REAL_BNB_FEE_HISTORY） |
 | [MK-22 价格失效及可靠更正](PRICE.md#mk-22) | readHead / 内部发布头 |
 
 <a id="contracts"></a>

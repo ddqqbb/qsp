@@ -42,7 +42,6 @@
 | [TR-32 Trading原本人操作结果](QUERY.md#tr-32) | `GET /api/trading/runs/{purpose}/{businessRunId}/operations/{operationId}` | 15（TR-32-T01～T15） |
 | [TR-33 统一激活或更新的跨owner安全编排](ACCOUNT-BINDING.md#tr-33) | AC-13统一入口（不重复计HTTP） | 22（TR-33-T01～T22） |
 | [TR-34 安全解绑](ACCOUNT-BINDING.md#tr-34) | `POST /api/trading/account-binding/detach/preview`；`POST /api/trading/account-binding/detach` | 22（TR-34-T01～T22） |
-| [TR-35 订单、Fill及费用的E03受控归属与原归并结果](EXECUTION.md#tr-35) | `POST /api/trading/account-attribution/preview`；`POST /api/trading/account-attribution/confirm`；`GET /api/trading/reconciliation/effects` | 24（TR-35-T01～T24） |
 | [TR-36 灾后客观禁写的独立查询、预览、本人解除及原结果](EXECUTION.md#tr-36) | `GET /api/trading/disaster-protection`；`POST /api/trading/disaster-protection/release-preview`；`POST /api/trading/disaster-protection/release`；`GET /api/trading/disaster-protection/operations/{operationId}` | 40（TR-36-T01～T40） |
 | [TR-37 Trading权威变化通知（SSE）](QUERY.md#tr-37) | `GET /api/trading/public/events`（SSE）；`GET /api/trading/runs/{purpose}/{businessRunId}/events`（SSE） | 21（TR-37-T01～T21） |
 
@@ -79,8 +78,8 @@ P06-F01实际接缝见[TR-04管理历史及初绑](FACTS.md#share-handoff)：原
 | CREATE/START/结束/清理 | TR-18～22/26/27在[Portfolio页面](../portfolio/README.md#pages)调用；T组织原事务，P周期/经济权威。END_ENTRY单向、原最终交接、独立明细/摘要安全清理及本人确认保持；旧scope不重定向。 |
 | 遗留待办 | 公共首页TR-31列表/点读、TR-24原显式核对与只读影响预览、TR-25 ADJUST/COMPLETE独立本人确认。真实订单仍由本人在Binance处理，不增加遗留发撤改、批量或专属轮询。旧原责任/后继/固定保留与当前周期独立。 |
 | 激活/更新及解绑 | Account公共页调用AC-13统一激活及TR-34解绑入口，T编排A/T/P必要真实影响及保护，A唯一原回执；停用由A直接承接。不借此改经济/控制。 |
-| E03受控归属与效果 | Account公共页原真实订单/Fill/fee差异仅走TR-35；无Fill流走PF-50。核准确原差异/候选/修订及原根，拒任填成本、批量接受差异或配平；实际效果独立。 |
-| 灾后独立保护 | 公共首页TR-36真实安装/数据身份、原因/证据、独立预览与本人确认、原结果；必要真实旧路径封闭、原不可复用及安全连续性/实际发布证据缺失继续禁写。解除准确原因不恢复运行/NAV/混用或自动发撤；固定窗口只显示准确scope的原真实限制，进入首页看公共原因。 |
+| 自身真实事实及实际资产依赖 | 只处理真实QSP原订单/Fill/fee及必要实际外单占用/STP/未知；普通外部历史不入投资账，不设归属候选或人工变化确认。实际合法交易意图才按需要取证并独立核实际资源；详见[实际取证](EXECUTION.md#real-evidence-orchestration)。 |
+| 灾后独立保护 | 公共首页TR-36真实安装/数据身份、原因/证据、独立预览与本人确认、原结果；必要真实旧路径封闭、原不可复用及安全连续性/实际发布证据缺失继续禁写。解除准确原因不恢复运行/NAV或自动发撤；固定窗口只显示准确scope的原真实限制，进入首页看公共原因。 |
 
 <a id="operation-routing"></a>
 
@@ -93,7 +92,6 @@ P06-F01实际接缝见[TR-04管理历史及初绑](FACTS.md#share-handoff)：原
 | MANUAL_EXIT/MANUAL_CANCEL | TR-32 GET /api/trading/runs/{purpose}/{businessRunId}/operations/{operationId}；kind及原目标，MANUAL_CANCEL另核原orderRef。 |
 | DISASTER_RELEASE | TR-36原独立结果，准确原protectionRef/revision、原installationRef/dataRef及适用账户。 |
 | 激活/更新、停用及解绑 | AC-12 GET /api/account/security/operations/{operationId}，原kind/实际原目标，A原同库回执。 |
-| E03归属 | AC-19 GET /api/account/reconciliation/operations/{operationId}，原kind、实际difference/result/candidate引用及修订；T/P效果独立。 |
 | 资金/策略 | 原PF-49及ST-08/24按准确域；不以T结果替原owner。 |
 
 保原operationId/目标及真实未知；有限原结果观察与普通5s展示、SSE、刷新分离，不扫描全回执、不换键盲提交。TR-37按实际可见需求订阅：固定窗口不收全安装流/其他币种业务，不调用全安装灾后列表；公共首页分别核账户/遗留/灾后实际范围。关闭页面只释放展示，真实事实、控制、保护及交易不依赖通知。所有读取复用[PF-51共同接缝](../portfolio/QUERY.md#p03-stream-seam)，一GET在途、实际预算及退避，旧响应/缺口保真实未核，不把不同owner读拼为原子事实。
@@ -105,19 +103,19 @@ P06-F01实际接缝见[TR-04管理历史及初绑](FACTS.md#share-handoff)：原
 | 功能正文 | 功能 | 主定义验收 |
 | --- | --- | --- |
 | [ACCOUNT-BINDING](ACCOUNT-BINDING.md) | 2 | 44 |
-| [EXECUTION](EXECUTION.md) | 11 | 288 |
+| [EXECUTION](EXECUTION.md) | 10 | 264 |
 | [FACTS](FACTS.md) | 4 | 37 |
 | [LEGACY](LEGACY.md) | 3 | 76 |
 | [LIFECYCLE](LIFECYCLE.md) | 7 | 168 |
 | [QUERY](QUERY.md) | 6 | 112 |
 | [SIMULATION](SIMULATION.md) | 4 | 140 |
-| 合计 | 37 | 865 |
+| 合计 | 36 | 841 |
 
-原844项主定义验收保持，本批TR-37新增21项，不重复计映射引用。真实N1唯一出口、原T-MERGE/T-ECON/ACK、原经济作用、R05接管、E05遗留、原未知和清理，以及P04模拟编排/终止/恢复仍按原合同待验。见[P03联合收口](../account/README.md#joint-closure)、[V/X联合索引](../account/README.md#vx-coverage)、[开放NOTE](../account/README.md#joint-notes)。全部工程NOT_EXECUTED。
+R13-2退出TR-35的24项E03业务验收，实际适用原安全责任按[处置映射](../../04-DEVELOPMENT.md#r13-2-acceptance-disposition)承接。真实N1唯一出口、原T-MERGE/T-ECON/ACK、原经济作用、R05接管、E05遗留、原未知和清理，以及P04模拟编排/终止/恢复仍按原合同待验。见[P03联合收口](../account/README.md#joint-closure)、[V/X联合索引](../account/README.md#vx-coverage)、[开放NOTE](../account/README.md#joint-notes)。全部工程NOT_EXECUTED。
 
 <a id="p04-integration"></a>
 ## P04联合增补
 
-当前37功能、865项主定义验收、41HTTP含2SSE及原公开组/方法保持；TradingSimulationApi原七方法增两个删除参与方法（九方法），无新组/HTTP/SSE。TR-BT 4、TR-SH 5、TR-QUERY-BT 2、TR-QUERY-SH 2、TR-DELETE 4，共17项跨owner增补验收，单列。
+R13-2候选36功能、841项主定义验收、38HTTP含2SSE及原公开组/方法保持；TradingSimulationApi原七方法增两个删除参与方法（九方法），无新组/HTTP/SSE。TR-BT 4、TR-SH 5、TR-QUERY-BT 2、TR-QUERY-SH 2、TR-DELETE 4，共17项跨owner增补验收，单列。
 
 [BT实际模拟资格](SIMULATION.md#trading-backtest-execution) · [SH实际模拟资格](SIMULATION.md#trading-shadow-execution) · [原删除参与](SIMULATION.md#trading-simulation-delete) · [实际模拟查询](QUERY.md#simulation-history-query)。真实模型、原事实/经济、旧路径与全部原D类保持，全部NOT_EXECUTED。

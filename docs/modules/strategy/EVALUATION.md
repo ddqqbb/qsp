@@ -121,7 +121,7 @@ liveCurrentPoint(t) = A + floorDiv(t-A, I) * I, when t >= A
 
 **P04正式用途补充：** BT RoundTrigger实际historyContext含固定完整配置/版本、真实HistoryInput及合法allowedFrom/knownThrough、原gate/plan/epoch/position与planBacktestInput实际需求；不预热/未来或替换输入。SH真实首次固定F由M短保护捕获并经S原可能窗口可靠登记，门外固定同F实际输入/页和轮初P经济，不移F。具体DTO及真实约束见[BT](CONTROL.md#strategy-backtest-lifecycle)、[SH](CONTROL.md#strategy-shadow-lifecycle)。
 
-**prepareRoundInput(RoundTrigger, 原合法准入上下文) → RoundInput或实际受限原因** — evaluate内部入口。准确固定旧份额、配置、实际经济/影响、Market及可信前态。纯准备不提交正式轮/订单/经济事实/控制；实际旧事实由原owner先可靠处理，来源准备沿明确需求/工作能力。无跨模块通用快照服务。
+**prepareRoundInput(RoundTrigger, 原合法准入上下文) → RoundInput或实际受限原因** — evaluate内部入口。准确固定旧份额、配置、实际经济/影响、Market及可信前态。纯准备不提交正式轮/订单/经济事实/控制；实际旧事实由原owner先可靠处理，只消费已可靠保存的必要事实，不因纯策略轮触发Account实际资产读取。无跨模块通用快照服务。
 
 <a id="round-input"></a>
 ### 逻辑输入及返回对象
@@ -135,7 +135,7 @@ liveCurrentPoint(t) = A + floorDiv(t-A, I) * I, when t >= A
 | currentBuyFixedRef / perShareSellFixedRef | REAL/Shadow真实现行buy snapshot、各旧share自身sell snapshot/绑定修订；BT原子运行（sub-run）固定内容/算法/格式及公共条件，不造应用快照或真实开关；不读源行替代。 |
 | Market input | 实际DemandKey/required paths、allowedFrom、同一LiveCutoff或HistoryInput、MarketSnapshot/PriceEvidence及实际值/可靠原固定页块、覆盖/可知性/质量/版本、适用policy/priceRevision/qualityRevision、缺证分量及原因。 |
 | Portfolio RoundEconomicBasis | 原DecisionDemand对应真实完整对象、经济/容量/资金/事实及影响修订、余量、原B/C/Q/q/W（实际需要）、费用情景、实际原责任/占用/锁、原机会事实/ownKey及必要公开依据；各分量覆盖独立，实际字段见 [Portfolio/DECISION-INPUT pf-33](../portfolio/DECISION-INPUT.md#pf-33)、[Portfolio/DECISION-INPUT pf-37](../portfolio/DECISION-INPUT.md#pf-37)、[Portfolio/LIFECYCLE portfolio-backtest-lifecycle](../portfolio/LIFECYCLE.md#portfolio-backtest-lifecycle)、[Portfolio/LIFECYCLE portfolio-shadow-lifecycle](../portfolio/LIFECYCLE.md#portfolio-shadow-lifecycle)。 |
-| roundInitialCapital | 固定时已核清的运行可周转本金及实际分类/来源/占用/修订，不是Account free、预计回款、留存盈利、虚拟公共余额或后来资金头；缺证不填0。 |
+| roundInitialCapital | 固定时已核清的运行可周转本金及实际现金分类/占用/归属及修订，不是Account free、预计回款、留存盈利、虚拟公共余额或后来资金头；缺证不填0。 |
 | previousState / dependencies | 可信指标StateKey/完成/种子/格式/修订、各share绑定/H/计划/trigger、原待交/执行/控制修订及各实际依赖值/用途/证据/当前性条件；不复制无关完整历史。 |
 | availability / reasons | 实际各对象及依赖缺证、受限、非法身份/完整性原因；部分可用不报全就绪。原完整对象或基本身份未证时不返回可供伪完整计算的RoundInput。 |
 
@@ -144,10 +144,10 @@ liveCurrentPoint(t) = A + floorDiv(t-A, I) * I, when t >= A
 <a id="economic-frontier"></a>
 ### 原合法前序及经济事实截面
 
-1. 实际准入/固定输入前，原owner处理已发生且合法需先处理的事实及经济。REAL消费可靠发布实际订单/Fill/fee/原来源及经济应用，不把未核验外部响应当事实。Shadow/BT先合法旧订单观察及已成经济，再固定正式轮；逐秒观察非额外轮。具体Trading/Portfolio/Account真实写及模拟观察/建单/检查点归P03/P04，Strategy不反向查私表或要求全账户网络取数完成才允许无关独立路径。
+1. 实际准入/固定输入前，原owner处理已发生且合法需先处理的事实及经济。REAL消费可靠发布实际订单/Fill/fee/原来源及经济应用，不把未核验外部响应当事实。Shadow/BT先合法旧订单观察及已成经济，再固定正式轮；逐秒观察非额外轮。具体Trading/Portfolio/Account真实写及模拟观察/建单/检查点归P03/P04，Strategy不反向查私表。纯策略轮只读已存经济、事实和必要证据；不触发账户余额读取或等待无关全账户取数。新候选不等真实交易资格，Trading在真实动作准备时按实际依赖刷新必要资产并最终核验。
 2. 通过原`PortfolioDecisionInput.readRoundBasis(scope,DecisionDemand)`读取。以有证旧share集合/归属、当前绑定及实际需求组织必要字段；可先读原对象/事实头，再据配置收集必要经济/行情依赖。若分次有界读取，须同一可证一致经济/对象截面，核原修订/覆盖/影响头，原截面无法取得则按实际缺证或终止该次准备，不拼最新分页和旧头。此为既有能力的逻辑组织，不增第二读取服务/永久快照表。 实际Portfolio PF-33/37按[原公开经济输入](../portfolio/DECISION-INPUT.md#pf-33)，保真实固定截面/完整expectedSubjects、轮初资金及各原影响；展示PAGE/POINT不能代正式轮完整成员。
 3. 轮初本金在该实际固定经济边界确定，快照前已可靠应用且完成原分类/资金保护的回款按原规则可用；固定后回款不增加本轮买资格。真实后到Fill/费/资金照实归owner并使相关旧依赖待复核，不冻结事实至下轮、不回写轮初本金、不借未来回款。
-4. [SYSTEM可靠交接][coordination]：Account T-PAGE、Trading T-MERGE、Portfolio T-ECON实际待交影响按原公开入口发布。实际未清影响使依赖旧正常投影失效；准确修订已证全部应用不因运输ACK在途一概冻结，旧ACK不清新pending，完成一根不证明其余均清。真实公共BNB、账户及跨运行影响按实际范围；无证缩范围时保守限制相关依赖，有证无关路径继续。不自行同步订单/事实账本或用读失败代覆盖证明。
+4. [SYSTEM可靠交接][coordination]：Account T-PAGE、Trading T-MERGE、Portfolio T-ECON实际待交影响按原公开入口发布。实际未清影响使依赖旧正常投影失效；准确修订已证全部应用不因运输ACK在途一概冻结，旧ACK不清新pending，完成一根不证明其余均清。真实公共BNB、资产缺证/实际缺口及跨运行影响按实际范围；无证缩范围时保守限制相关依赖，有证无关路径继续。不自行同步订单/事实账本或用读失败代覆盖证明。
 5. 各share经济、H兼容、止损计划/trigger、原旧责任按实际固定basis；S04～06原预测P、费用情景、精确价格求解、机会事实、接管条件分别复用。实际需要调用原quoteExit/solvePrice门外纯计算，不为关闭机会/止损强取独有字段，但共同保护及原旧责任需求保持。完整收费/模型外费、W与logicalBuy VWAP、原B/容量/真实替换可行性沿 [原经济事实合同](../portfolio/DECISION-INPUT.md#read-contract)、[费用覆盖](../portfolio/ECONOMICS.md#pf-27) 及 [条件性接管](../trading/EXECUTION.md#tr-13) 继续实际工程待验。
 
 P06-F01补充：原P实际新share已可靠成立但[初绑](APPLICATION.md#initial-share-binding)尚未可靠闭合时，ST-47保该真实旧对象及准确缺证原因，不能从当前应用、空state或P经济ACK构造绑定/阶段，不漏该对象或伪造完整正常轮；必要初绑先由TR-04原合法接续完成，ST-49在原S scope/control及P实际当前性保护下核准确对象/初绑身份及当前绑定/阶段，变化退出重备。未证不得发实际依赖该绑定/阶段的新Candidate或执行，独立既成事实及原有独立合法保护不误伤；初绑不是正式轮、不会补过去H/触发，也不能把本轮新增仓插入本轮。
@@ -204,7 +204,7 @@ RoundInput固定后不变；新头只用于判断旧依据实际适用性，不�
 | ST-47-T05 · V-02/04 / X-07/10 | 起点内外缓存、BT12:07非整桶、未满N、缺根/冲突、极大N/k | 合法起点/网格/覆盖，不预热/跳根/暗减，区分不足与缺口，不用最终15m倒推。 |
 | ST-47-T06 · V-02/04/20 / X-07/26 | LIVE同轮freeze/readPrice、后续BNB、源早发布晚、另一epoch/未来内容 | 同LiveCutoff及原修订，晚/未来不进入旧轮；原截取缺证不切新，消费/证据symbol准确。 |
 | ST-47-T07 · V-02/04/12/13 / X-07/10 | BT固定dataset/块、无接收记录、后来补齐、Shadow实际栅栏、零成交 | 固定历史及HISTORICAL_AVAILABLE_AT_CLOSE，不造LIVE序/取实时缓存；Shadow不补秒，零成交非执行价/缺根。 |
-| ST-47-T08 · V-02/04 / X-07 | 同异参数/position/前态/epoch、多itemId、关信号/机会、独立旧仓需求 | 按需取数、等价同轮复用且节点独立，不跨scope、不污染完成头；停用不取独有依赖。 |
+| ST-47-T08 · V-02/04 / X-07 | 同异参数/position/前态/epoch、多itemId、关信号/机会、独立旧仓需求 | 按策略实际需求读取已存经济及行情（纯轮不触发账户资产取证）、等价同轮复用且节点独立，不跨scope、不污染完成头；停用不取独有依赖。 |
 | ST-47-T09 · V-02/04/20 / X-07/26 | R、ask/bid、BNB当前/历史费、自然到期、固定S | 各用途政策独立，不跨用/猜盘口TTL；H01不为重价强求bid，实际必要保护仍核。 |
 | ST-47-T10 · V-04/12/13/19 / X-07/22 | 缺页/CONTENT_GONE、错需求/游标、资源不足、缓存淘汰 | 核原页/覆盖，不换新/填空；真实受限，不隐式取数/降精度，必要证据保护。 |
 | ST-47-T11 · V-01/04/10 / X-01/02/30 | 原绑定/H/止损/指标缺证、不兼容版本、NO_CHANGE、源改删 | 原固定依据及实际状态，不猜初始/清H/重算S；独立可信路径保持，不用新源/预览。 |

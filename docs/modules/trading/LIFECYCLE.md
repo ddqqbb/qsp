@@ -19,7 +19,7 @@
 
 当前J09完整功能及接口以[整体联合收口](#j09-5-closure)为准；下方6候选HTTP为J09-1当批历史计数，原正文保持。
 
-6候选HTTP（实际操作4、显式取证1、原结果查询1），不新增SSE/Trading公开Java组。普通活动周期列表/页面查询统一J10，当前按[PF-39](../portfolio/LIFECYCLE.md#pf-39)权威内部读取；原ST-18只读控制/计划按真实生命周期投影。实际P经济[PF-40](../portfolio/LIFECYCLE.md#pf-40)、S初始/计划[专项](../strategy/CONTROL.md#real-runtime-participation)为本批必要实际公开主定义。依据：[R01](../../01-INDEX.md#joint-real)、[R03](../../01-INDEX.md#joint-control)、[R10](../../01-INDEX.md#joint-contract-navigation)、[R10资金](../../01-INDEX.md#joint-capital)、[E02/E05](../../01-INDEX.md#joint-real)、[SYSTEM生命周期](../../02-SYSTEM.md#real-lifecycle)/[模块边界](../../02-SYSTEM.md#module-boundaries)/[全序](../../02-SYSTEM.md#coordination)/[HTTP](../../02-SYSTEM.md#http-contract)/[安全](../../02-SYSTEM.md#security)/[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、固定V3 SYSTEM（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/SYSTEM.md`；现行：[02-SYSTEM real-lifecycle](../../02-SYSTEM.md#real-lifecycle)、[02-SYSTEM coordination](../../02-SYSTEM.md#coordination)）、ACCOUNT（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/modules/ACCOUNT.md`；现行：[Account/SECURITY ac-02](../account/SECURITY.md#ac-02)、[Account/SECURITY binding-lifecycle](../account/SECURITY.md#binding-lifecycle)）、原N3（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md`；现行：[Account/RECONCILIATION ac-06](../account/RECONCILIATION.md#ac-06)、[Account/SOURCE ac-04](../account/SOURCE.md#ac-04)）、原经济（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/contracts/ORDER-ECONOMICS.md`；现行：[Portfolio/LIFECYCLE pf-39](../portfolio/LIFECYCLE.md#pf-39)、[Portfolio/CAPITAL pf-05](../portfolio/CAPITAL.md#pf-05)、[03-DATABASE joint-atomic-sets](../../03-DATABASE.md#joint-atomic-sets)）。只在R01/R10准确替代范围内变更原V3单活动REAL/三资产初始管理规则。
+6候选HTTP（实际操作4、显式取证1、原结果查询1），不新增SSE/Trading公开Java组。普通活动周期列表/页面查询统一J10，当前按[PF-39](../portfolio/LIFECYCLE.md#pf-39)权威内部读取；原ST-18只读控制/计划按真实生命周期投影。实际P经济[PF-40](../portfolio/LIFECYCLE.md#pf-40)、S初始/计划[专项](../strategy/CONTROL.md#real-runtime-participation)为本批必要实际公开主定义。依据：[R01](../../01-INDEX.md#joint-real)、[R03](../../01-INDEX.md#joint-control)、[R10](../../01-INDEX.md#joint-contract-navigation)、[R10资金](../../01-INDEX.md#joint-capital)、[E02/E05](../../01-INDEX.md#joint-real)、[SYSTEM生命周期](../../02-SYSTEM.md#real-lifecycle)/[模块边界](../../02-SYSTEM.md#module-boundaries)/[全序](../../02-SYSTEM.md#coordination)/[HTTP](../../02-SYSTEM.md#http-contract)/[安全](../../02-SYSTEM.md#security)/[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)、固定V3 SYSTEM（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/SYSTEM.md`；现行：[02-SYSTEM real-lifecycle](../../02-SYSTEM.md#real-lifecycle)、[02-SYSTEM coordination](../../02-SYSTEM.md#coordination)）、ACCOUNT（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/modules/ACCOUNT.md`；现行：[Account/SECURITY ac-02](../account/SECURITY.md#ac-02)、[Account/SECURITY binding-lifecycle](../account/SECURITY.md#binding-lifecycle)）、原N3（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md`；现行：[Account/RECONCILIATION ac-06](../account/RECOVERY.md#ac-22)、[Account/SOURCE ac-04](../account/SOURCE.md#ac-04)）、原经济（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/contracts/ORDER-ECONOMICS.md`；现行：[Portfolio/LIFECYCLE pf-39](../portfolio/LIFECYCLE.md#pf-39)、[Portfolio/CAPITAL pf-05](../portfolio/CAPITAL.md#pf-05)、[03-DATABASE joint-atomic-sets](../../03-DATABASE.md#joint-atomic-sets)）。只在R01/R10准确替代范围内变更原V3单活动REAL/三资产初始管理规则。
 
 <a id="tr-18"></a>
 
@@ -46,11 +46,11 @@
 
 ### 2. 真实证据准备（显式命令与只读预览分离）
 
-CREATE尚无run时，以AC-04准确PUBLIC_ACCOUNT和真实拟symbol/asset、原初始基线或资金授权必要范围；不能伪造REAL run、Candidate、请求或orderId。START按实际已有run及公共必要范围。复用原合法获取，不把GET/preview或用户反复点击变成自动新读。实际可用旧证据直接使用。
+CREATE尚无run，按AC-04真实PUBLIC_ACCOUNT及拟symbol/asset的实际资金授权/必要权限与责任范围；不伪造run、Candidate或orderId。START按真实已有run及必要依赖。普通GET/预览只读已存，明确evidence或真实确认实际需要时按AC-05共享获取。
 
-- POST evidence是本人显式准备合法初始化/首次启动依据的原操作；T核准确账户及合法范围/原内容、真实缺证，门外调用[AC-05 requestAcquisition/readAcquisition](../account/SOURCE.md#ac-05)（合法公共核对/实际执行依据需求），原R含身份/实际绑定/权限、真实symbol规则、必要资产/来源/旧外单/未知/遗留、实际核清必要分量及真实影响。按Account能力证明实际范围，不能以拟建symbol当全部公共集合。只在当前合法绑定及读权限、原AC-05共享预算/等待允许时取证；AC-02有限验证只在AC-13本人激活流程内部依法执行，不由CREATE激活Key。账户能力不明则沿AC-13及原实际来源保护合同处理。原注册不触发真实写、签名材料/Claim/Permit/H，重复请求共享兼容原work；不得开并行私有池、重置slice/旧G/退避或为每币种/每预览新worker。预算、自然到期及真实requestStart依原AC-03/05/07，B-02未证照实限制。
-- 已可靠获取沿[AC-01](../account/SOURCE.md#ac-01)和[TR-03/04](FACTS.md#tr-03)/[PF-02/03/04](../portfolio/ECONOMICS.md#pf-02)真实交付、经济应用、准确ACK，T以[原N3编排](EXECUTION.md#n3-local-orchestration)完成AC-06/07实际同RR/新RC比较。首次公共基线可用AC-06初始取证供PF-05/01可靠初始根，基线可靠后按新头核必要资金资格；不循环要求有已START run，不把work登记/比较纯结果/ACK/空外单/余额相等冒充RECONCILED。旧待办及实际共享影响依原合同处理；独立已证事实不等待CREATE/START。
-- 使用AC-07 readReconciliationResult(ReconciliationQuery)准确原目的/账户/范围及实际证据分量，AC-01 readImpact/readObservation必要引用；Account提供当前身份/绑定/能力/覆盖/影响及原核清证据，T/P自行核实际成员、原责任/未存影响、消费/资源当前性。非下单的CREATE/START不构造虚假ExecutionDemand BUY/SELL/CANCEL或原请求，也不调用prepareSigningMaterial。可从已保存真实能力/规则/权限等实际原证据引用核相应启动必要条件，不能仅有摘要/无凭据材料就声称有权限。若原公开结果不能提供实际必要分量/锁核证据，保持UNKNOWN/不准本次动作，列真实工程验证，不用未定义Account方法、反向私表或假数据补齐；本批复用的明确AC-07实际分量和最终短核合同即主调用。真正拟下单时仍由TR-05～09独立调用AC-03核该动作实际费用/规则及权限等。
+- POST evidence为本人明确初始化/首次启动证据准备；T核实际账户/用途/原操作及必要范围，门外AC-05 requestAcquisition/readAcquisition按需取得身份、权限、规则、资产、必要自身事实、相关占用/遗留/未知影响。资产仅AC-22可靠完整截面，不建公共经济初始根；兼容需求共享，原实际预算及严格requestStart/epoch时效保持。不解密/激活、创建请求或发撤，不为普通浏览或每币起worker。
+- 已可靠自身事实沿AC-01→TR-03/04→PF-02/03及准确ACK；A实际资产证据AC-22独立，T按[实际证据编排](EXECUTION.md#real-evidence-orchestration)与P真实资源计算核实际授权。已读、事实归并、经济应用及实际未清范围分开；不循环要求已START run或公共经济基线，不以余额相等/空单证明责任已清。
+- 使用AC-22 readAccountEvidence(INIT/START)读取实际身份、绑定、资产/能力/权限及必要事实覆盖/影响；T/P依各自权威及真实完整必要集合核当前性。非下单用途不构造虚假ExecutionDemand BUY/SELL/CANCEL、请求或签名材料。必要条件未证不授权；真正拟下单按TR-05～09及AC-03独立核实际动作。
 - Market仅实际需要且原用途实际允许时在合法显式准备/原运行需求入口用[MK-10 register/release](../market/SOURCE.md#mk-10)准确symbol、purpose/ownerContext及所需公开证据用途建立有界临时需求（未建run仅限原MK-10实际合法非运行公共证据用途/原事实补证，绑定真实consumerId，不造运行或为拟配置新建普通策略持续需求；CREATE拟建symbol的真实身份/规则优先沿原AC证据；待START已具准确scope才由实际运行owner登记真正需要的策略输入）。不为未初始化所有币种订阅、为非受管资产估值建完整策略行情、为页面常驻轮询私有源。原MarketInputApi及MarketPriceApi公开读、固定输入、实际质量头/自然到期沿[MK-16](../market/INPUT.md#freeze)/[MK-18/22](../market/PRICE.md#mk-18)，需要实际新读走原显式准备及预算，GET/预览不登记需求；需要结束/不再使用释放临时引用，创建成功后实际合法待START/运行owner按实际所需登记共享，不把临时准备引用当固定计划或交易许可。初始Q=0且无依价负担不要求当前无关估值；START按真实必要输入/实际资源及原合法样本不足边界。真实Market源能力与Account私有规则分开。
 - 原登记同键同内容可靠复用，异内容冲突；登记未知查原键，不无限重开。evidence使用同原operation派生的准确实际AC需求键及必要MK需求键，原AC登记回执和MK临时需求独立如实表达；不要求跨网络/内存与DB虚构全成原子性，不因已登记一项把另一项待核当成功。若可靠AC登记已有结果，后续仅查该原需求/合法续接，不能以MK失败或普通重复提交重开AC预算；临时需求已释放不复活，确需后续准备按原新的合法明确需求及现有预算，非未知重放。A/T/P实际work进度由已有只读结果及必要原引用表达，普通原结果查询无业务写/获取/调度/解密。实际只需要补证时无活动资格、预占、资金或配置变化。用户离开不产生CREATE/START；原合法有界work按自身条件接续/结束，不新建初始化长任务。
 
@@ -74,13 +74,13 @@ CREATE尚无run时，以AC-04准确PUBLIC_ACCOUNT和真实拟symbol/asset、原�
 | --- | --- |
 | 1. 原短门 | REAL_WRITE_INTERLOCK→原CREATE operation排他，新RC，先核原完整结果/异内容；锁不可得或需要等待旧事务，退出共同门，在适当原排他下等待并重取全序。原提交不明不能换键。 |
 | 2. scope/control | P lockRealCycleScope在稳定RealActiveKey/拟scope位置核无未可靠结束周期及原未知；S lockRealLifecycleControl在准确拟scope/control位置核无既存/迟到路径，均仅锁核本事务；不能因无现存行失去稳定键保护。 |
-| 3. Account | 在A资源位置调用AC-07 readReconciliationResult及AC-01 readImpact等实际原短核能力，核准确绑定/真实能力/来源及影响、必要范围/修订/真实时效；初始取证与已可靠公共基线关系准确。不得用原lockComparisonForPublish伪装本次CREATE为比较/归属写，不触发外部获取或A业务更新。 |
+| 3. Account | A资源位置verifyAccountEvidence(INIT)及必要源/影响保护，核实际身份/绑定、资产/能力/权限、范围、版本及时效；不建立比较、外部归属或公共经济根，不在门内取网。 |
 | 4. Trading | 在T资源位置核自己实际公共/原请求、外单/可能H、旧遗留及必要事实/未存影响、原交付/完整成员头及实际当前性，准备已核中立P证据。源/P头变化、成员不能短核或有实际未知影响则退出，不能扫大集合持门；没有旧运行不等无外单或遗留。 |
 | 5. Portfolio | lockRealCycleCapital核P真实公共/拟运行资本、归属/占用/未清责任、实际初始E0/原参数及必要完整头，原A/T已核证据同事务传递，不反向读T；不能证当前或实际公共可用量不足不提交。 |
 | 6. 末端资源 | 完整所需末端集合预先固定，遵原logicalBuy/share/application末端稳定顺序；新run没有旧share。S initializeRealRuntime经ST-17原源排他核实际源及固定内容，建立初始snapshot/runtime/plan、原S分量回执；P commitRealCreate以已经保护的真实P资本及相应末端原根/实际初始化归属资源写实际唯一活动资格/周期/完整初始经济及原P分量。必须所有必要早序资源保持至真实COMMIT；P资本锁核阶段不得先占需在S源/应用之后取得的末端应用分量锁，实际成员/顺序无法证明即退出重取；不持后序补取前序。 |
 | 7. 回执与提交 | T保存原operation固定内容、真实新scope及P/S可靠分量/原实际createAt、原必要影响及准确结果。同一数据库连接及新RC外层一成全成，P/S方法不得各开REQUIRES_NEW/异步提交。真实外层COMMIT及相关依赖保护头可证发布前不显示已初始化/可用资金。仅可靠成功后由合法owner接续必要Market需求；不在短门中联网/解密/文件/调度等待。 |
 
-实际需要长时间或不完整数据、时效即将到期时退出并按原有界准备重核，不能把未证结论当放行；真实提交时效/成员及控制发布竞争须工程验证。本人CREATE确认未可靠成效时，任何失败不得留下半套P资本/活动资格或孤立S snapshot；原公共已证事实与公共基线、原独立获取不被业务回滚抹掉。真实原资格/新影响在原锁内保持，禁止原T接纳/H或S正式轮依赖半套数据。若实际写/回执或发布未知，按下节核，不重做初始化、本金归属/快照/固定初始权益，不以旧余额/查询查无判失败。
+实际需要长时间或不完整数据、时效即将到期时退出并按原有界准备重核，不能把未证结论当放行；真实提交时效/成员及控制发布竞争须工程验证。本人CREATE确认未可靠成效时，任何失败不得留下半套P资本/活动资格或孤立S snapshot；原公共实际资产证据及自身事实、原独立获取不被业务回滚抹掉。真实原资格/新影响在原锁内保持，禁止原T接纳/H或S正式轮依赖半套数据。若实际写/回执或发布未知，按下节核，不重做初始化、本金归属/快照/固定初始权益，不以旧余额/查询查无判失败。
 
 <a id="real-operation-result"></a>
 
@@ -101,8 +101,8 @@ CREATE尚无run时，以AC-04准确PUBLIC_ACCOUNT和真实拟symbol/asset、原�
 | TR-18-T02 · V-08/18/20 X-25/31 | 无绑定、未激活或仅候选、UID/权限未知、模拟访问 | 不冒称资格、不激活Key/测试发撤；模拟真实入口0。 |
 | TR-18-T03 · V-08/19 X-22/25 | 首次公共无run，显式evidence、旧外单/遗留 | PUBLIC_ACCOUNT准确范围，不造request/run；复用AC-05。 |
 | TR-18-T04 · V-08/19 X-22/25 | 重复/共享工作、预算耗尽/旧G/登记未知 | 同原work/预算，旧未完保留；不新池/重开slice。 |
-| TR-18-T05 · V-08/11 X-25/28 | 初始取证、公共基线未可靠保存 | 不循环要求run、不当当前完整N3；P原基线先可靠。 |
-| TR-18-T06 · V-08/20 X-25/27 | AC-07实际权限/来源分量不足、无合法原单 | 不造ExecutionDemand、假请求/订单或READY；保缺证。 |
+| TR-18-T05 · V-08/11 X-25/28 | 首次实际资产未可靠取得、尚无运行 | 不循环要求run；缺证不授权，实际截面不建P公共经济根。 |
+| TR-18-T06 · V-08/20 X-25/27 | AC-22实际权限/资产/必要事实不足、无原单 | 不造ExecutionDemand、假请求/订单或READY；保缺证。 |
 | TR-18-T07 · V-02/18/19 X-07/22 | 公共价格需要准备、页刷新/预览及释放 | 仅原显式有限需求；无隐式获取/全币种订阅。 |
 | TR-18-T08 · V-01/06/11 X-13/25/27 | 参数合法及非法、缺回撤、0容量、interval省略/非法 | 精确校验；合法默认仅interval；不静默改参数。 |
 | TR-18-T09 · V-01/04/18 X-13/18 | 错源/版本、已删除或真实源配置变更 | 只读预览不fix，确认过期拒或重预览。 |
@@ -124,7 +124,7 @@ CREATE尚无run时，以AC-04准确PUBLIC_ACCOUNT和真实拟symbol/asset、原�
 
 ### 1. 入口与合同
 
-POST cycles/{businessRunId}/start/preview 与 POST cycles/{businessRunId}/start；准确REAL scope、accountRef/symbol原归属，使用TR-18共用安全/原operation结果查询及显式evidence准备。没有新初始化/恢复入口；原ST-21/22、PF-19、AC-10/11完全独立。
+POST cycles/{businessRunId}/start/preview 与 POST cycles/{businessRunId}/start；准确REAL scope、accountRef/symbol原归属，使用TR-18共用安全/原operation结果查询及显式evidence准备。没有新初始化/恢复入口；原ST-21/22、PF-19、AC-11/22完全独立。
 
 | 类型 | 必须字段及语义 |
 | --- | --- |
@@ -138,15 +138,15 @@ POST cycles/{businessRunId}/start/preview 与 POST cycles/{businessRunId}/start�
 ### 2. 启动前置及影响预览
 
 1. P唯一活动资格及准确原待START完整CREATE证据可信；原首次启动未成立且无其它原启动/结束未知或旧推进路径。S读当前实际runtime/应用快照与格式/算法支持、实际固定计划interval及身份，尚未建立anchor；核原控制/方向及待启动合法变更、无旧正式轮/候选/请求（有实际冲突/未证则不能猜空）。START不重新读源策略或重建快照，原源合法已删除不阻当时已固定且可解释的当前snapshot；实际版本不兼容须如实待核，不能静默迁移。本人原CREATED不等START；历史原已START异键不得二次启动。
-2. A当前实际稳定身份/环境/合法绑定及必要能力、来源/真实核清范围及适用客观保护，T实际共同真实出口安全基础/原责任、P实际资金/归属、原来源及风险经济基础、S固定执行条件与Market必要实际合法输入路径均按原R01、SYSTEM、AC-03/07/10/11、PF-17～19及N1/N2/N3实际合取。需要当前许可/规则、余额/锁定等分量时用原实际时效；不要求先试单/试撤，或先有正在执行原订单。不可把缺证的真实启动必要基础说成可启动，原灾后禁写/数据与身份/原生命周期损坏及真实出口基础未证保持，不通过START解除。
-3. 区分本次实际启动必需的可靠基础（准确身份/当前绑定及权限、运行/固定依据、实际资金/归属和原保护可证明，真实启用的必要环境与实际行情路径）与各后续具体动作自身独立限制。原CREATE初始有证正E0及原后续合法变化必须可解释；待START原本金固定，未来配置合法变化以现值核，不增减本金。B暂不能足额或没有可用新容量不是要求重新初始化/缩B的理由；真实已知实际非正NAV、回撤锁存、混用等原独立原因如实保持，不能通过START借用资金、假造正NAV或恢复这些原因。若实际条件使本次必要身份/归属/启动资格不成立则不启动；已可靠独立可启动的原合法运行只在相关后续实际保护允许时执行。不会将独立局部限制当全局READY，不提前替具体BUY/SELL/取消核全部收费情景、价格、STP等，也不降低原实际真实出口每笔完整合取。已知实际归属合法但样本/指标暂不足，按ST-46合法缺证正式判断/必要等待，不制造历史预热、旧Candidate或要求等策略必然买入。基础事实/合法输入路径本身未证则保对应限制。
-4. 使用TR-18显式合法evidence及原work/Market需求（门外），预览本身只读；显示实际方向及保持项、固定interval及将在可靠START时建立一次anchor、原资金/当前风险及不承诺立即交易。绑定原本人会话/真实期限、准确原scope、实际当前P资格、S控制/应用/计划、A/T/P实际必要依赖/头和实际影响。实质变化重新预览，无关显示变化不机械冲突；最后实际时效/保护必核。不会因CREATE、GET/页面开关、普通重启/混用解除自动START。
+2. A当前实际稳定身份/环境/合法绑定及必要能力、来源/真实必要事实范围及适用客观保护，T实际共同真实出口安全基础/原责任、P实际资金/归属、原来源及风险经济基础、S固定执行条件与Market必要实际合法输入路径均按原R01、SYSTEM、AC-03/11/22、PF-17～19及N1/N2/N3实际合取。需要当前许可/规则、余额/锁定等分量时用原实际时效；不要求先试单/试撤，或先有正在执行原订单。不可把缺证的真实启动必要基础说成可启动，原灾后禁写/数据与身份/原生命周期损坏及真实出口基础未证保持，不通过START解除。
+3. 区分本次实际启动必需的可靠基础（准确身份/当前绑定及权限、运行/固定依据、实际资金/归属和原保护可证明，真实启用的必要环境与实际行情路径）与各后续具体动作自身独立限制。原CREATE初始有证正E0及原后续合法变化必须可解释；待START原本金固定，未来配置合法变化以现值核，不增减本金。B暂不能足额或没有可用新容量不是要求重新初始化/缩B的理由；真实已知实际非正NAV、回撤锁存、实际资源缺口等原独立原因如实保持，不能通过START借用资金、假造正NAV或恢复这些原因。若实际条件使本次必要身份/归属/启动资格不成立则不启动；已可靠独立可启动的原合法运行只在相关后续实际保护允许时执行。不会将独立局部限制当全局READY，不提前替具体BUY/SELL/取消核全部收费情景、价格、STP等，也不降低原实际真实出口每笔完整合取。已知实际归属合法但样本/指标暂不足，按ST-46合法缺证正式判断/必要等待，不制造历史预热、旧Candidate或要求等策略必然买入。基础事实/合法输入路径本身未证则保对应限制。
+4. 使用TR-18显式合法evidence及原work/Market需求（门外），预览本身只读；显示实际方向及保持项、固定interval及将在可靠START时建立一次anchor、原资金/当前风险及不承诺立即交易。绑定原本人会话/真实期限、准确原scope、实际当前P资格、S控制/应用/计划、A/T/P实际必要依赖/头和实际影响。实质变化重新预览，无关显示变化不机械冲突；最后实际时效/保护必核。不会因CREATE、GET/页面开关、普通重启/资产补足自动START。
 
 <a id="real-start-transaction"></a>
 
 ### 3. START真实事务及启动后责任
 
-同TR-18原共同门/原operation→scope/control→Account→Trading→Portfolio→末端稳定序。门外准备完整实际必要集合及实际证据；以新RC先查原可靠operation结果，再P lockRealCycleScope和S lockRealLifecycleControl核原待START、唯一资格、S当前固定应用/控制/方向/计划及实际旧路径；A原AC-07/01按实际范围锁核当前来源/影响/权限/时效；T核实际真实出口/责任/事实/未存影响及原必要成员；P lockRealCycleCapital核当前真实经济及启动必要资金/风险依据。相关新事实/来源、控制、改绑、资金变动或原结束先生效则重核/重预览，不在门内重新获取或做大计算；缺证不走半启动。全部前序必要保护已证，实际S startRealRuntime保存原本人START真实业务时点anchor、固定interval、实际运行控制/必要代次及分量回执；P commitRealStart在同一事务推进原待START到可靠已START、保存同一firstStartedAt/计划引用及实际原回执/影响；T保存原operation完整结果。保原scope/资金/初始经济、应用、原方向设置、原固定interval及原限制，不重新初始或清原风险/混用/灾后/恢复责任。所有实际锁保持至可靠COMMIT与实际保护发布，不跨owner开独立事务；实际锚选择/提交线性化由真实时钟及工程证据保证，不用客户端或后来ACK/重启时点补造；时间未知不发布调度资格。
+同TR-18原共同门/原operation→scope/control→Account→Trading→Portfolio→末端稳定序。门外准备完整实际必要集合及实际证据；以新RC先查原可靠operation结果，再P lockRealCycleScope和S lockRealLifecycleControl核原待START、唯一资格、S当前固定应用/控制/方向/计划及实际旧路径；A原AC-22/01按实际范围锁核当前来源/影响/权限/时效；T核实际真实出口/责任/事实/未存影响及原必要成员；P lockRealCycleCapital核当前真实经济及启动必要资金/风险依据。相关新事实/来源、控制、改绑、资金变动或原结束先生效则重核/重预览，不在门内重新获取或做大计算；缺证不走半启动。全部前序必要保护已证，实际S startRealRuntime保存原本人START真实业务时点anchor、固定interval、实际运行控制/必要代次及分量回执；P commitRealStart在同一事务推进原待START到可靠已START、保存同一firstStartedAt/计划引用及实际原回执/影响；T保存原operation完整结果。保原scope/资金/初始经济、应用、原方向设置、原固定interval及原限制，不重新初始或清原风险/实际资产限制/灾后/恢复责任。所有实际锁保持至可靠COMMIT与实际保护发布，不跨owner开独立事务；实际锚选择/提交线性化由真实时钟及工程证据保证，不用客户端或后来ACK/重启时点补造；时间未知不发布调度资格。
 
 START与初始化、当前合法配置/来源影响、方向/应用/暂停、后续结束的真实先后以共同门和原准确资源决定；START与结束竞态原单向A-02保护：已可靠进入结束或结果未知不准启动；结束操作见[TR-20](#tr-20)及[TR-21](#tr-21)、[TR-22](#tr-22)。可靠首次START后的原动作许可仍按T-ACCEPT/Claim/H各自实时当前性及PF-33/37、真实Account/Market、原S控制/候选完全核；START不生成任何订单/预占/Claim/Permit/签名材料/H，不开启遗留出口，不新增自动撤单。
 
@@ -164,7 +164,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | TR-19-T04 · V-01/04/19 X-01/13 | 原固定版本不支持、anchor/计划异常缺失 | 实际缺证拒，不静默迁移/用15s重建已存在计划。 |
 | TR-19-T05 · V-06/08/20 X-25/27 | 权限/绑定/来源失效、真实出口基础未证 | 原必要启动前提不成立不启动，不试单/假证。 |
 | TR-19-T06 · V-06/11/17 X-25/28 | 待START尝试调本金及合法B/容量调整 | 不接受调本金；合法B/容量用当前值，原本金及E0保持，不重复初始化。 |
-| TR-19-T07 · V-06/09/11 X-18/28 | 原风险锁存、混用/非正/灾后及独立保护 | START不解除，不借此取得实际违规新动作资格。 |
+| TR-19-T07 · V-06/09/11 X-18/28 | 原风险锁存、实际资源缺口/非正/灾后及独立保护 | START不解除，不借此取得实际违规新动作资格。 |
 | TR-19-T08 · V-02/04/20 X-07/10/22 | 合法行情路径但样本不足/来源缺证分别 | 样本不足按真实缺证/等待；必要来源路径未证保限制，不补历史。 |
 | TR-19-T09 · V-09/17/18 X-05/18 | 待START合法方向改变、本人首次启动 | RUNNING真实生效但方向保持，不重置双开。 |
 | TR-19-T10 · V-04/05/18 X-03/18 | 预览只读/重送/实质修订变/错会话 | 不固定anchor，不隐式读写/授权；过期重预览。 |
@@ -188,7 +188,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | 编号 | 后续真实工程及衔接责任 |
 | --- | --- |
 | J09-1-N01 | 稳定账户/environment/symbol活动唯一、无现存行锁/原未知及真实P/S/T同库RC、实际共同资源全序、源删/保存/配置/绑定/启动竞争、COMMIT/实际保护发布/旧路径、物理约束与ArchUnit；原B-04/E05-N01/F05-N03/07及J09-PRE-N01/03/08保持。 |
-| J09-1-N02 | AC-01～07实际公开证据分量及真实初始化/START适用范围、真实权限/端点/资产/外单/遗留/未存影响及N3、公共初始根/来源授权唯一/真实并集/精确NAV/首锚、期初观察及资源；ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED、B-02/B-05/J06-5-N02及全部J08工程继续开放。 |
+| J09-1-N02 | AC-01～05及AC-22实际公开证据分量及真实初始化/START适用范围、真实权限/端点/资产/外单/遗留/未存影响及N3、实际资金授权及运行唯一初始化/真实并集/精确NAV/首锚、期初观察及资源；ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED、B-02/B-05/J06-5-N02及全部J08工程继续开放。 |
 | J09-1-N03 | A-01/A-03统一参数边界及原显式验收映射、历史值/实际表示能力、原固定计划首次真实anchor/COMMIT时序/重启、共享Market准备和调度/性能、原P02定向正式迁移、P04固定条件适配、J09-2～5与J10/P05的可靠结束/遗留/清理/查询。A-02不提前落正文；原运行中风险配置权限不扩大。 |
 
 继承J09-PRE-N01～08、J08全部前置及各批NOTE（含A-01恢复）、J01～J07全部NOTE、R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景、UX/PERF/SEAM/OPT、B-01～04 P0/B-05、N1/N2/N3、V-01～20/X-01～31、SEC、E05-N01～05/F05-N01～08、J04方案B/固定S/H01/H02/PF-32方案A及P04责任。targetCapacity=0原取值选择已由Human J09 A-01明确；仅收口取值选择，实际验证/历史值保护不关闭。所有工程NOT_EXECUTED。无新增R11或未确认实质A/B，未启动J09-2～5、J10、Codex、正式迁移、P04、代码或真实账户操作。
@@ -198,7 +198,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 
 ## TR-20 REAL结束进入及实际旧路径封闭
 
-> J09-2 DOCS_ONLY，父基线 181999e0（历史出处：`ddqqbb/qsp@181999e0343bb0fd593bcc8d09c5adfaf687fab5`）。Human已认可J09-1 4功能74验收、自检及实际同步、J09-1-N01～03；认可J09-2定点前置PASS_WITH_NOTES、J09-2-PRE-N01～06、PF-41/TR-20/21及最小P/T/S接缝和四文件白名单。A-02单向结束正式生效；本节只完成结束进入及本地封闭，不编制最终确认写入、冻结、公共交接、E05待办、释放资格或清理。原TR-18/19及40验收完整保持；全部NOT_EXECUTED。依据R01（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r01`；现行：[02-SYSTEM real-lifecycle](../../02-SYSTEM.md#real-lifecycle)、[Portfolio/LIFECYCLE pf-39](../portfolio/LIFECYCLE.md#pf-39)、[Trading/LIFECYCLE tr-18](#tr-18)）、R03（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r03`；现行：[Strategy/CONTROL control-semantics](../strategy/CONTROL.md#control-semantics)、[Strategy/CONTROL order-boundary](../strategy/CONTROL.md#order-boundary)）、E02（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e02`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](#real-final-transaction)）/E04（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e04`；现行：[Portfolio/LIFECYCLE real-end-snapshot](../portfolio/LIFECYCLE.md#real-end-snapshot)、[Portfolio/LIFECYCLE real-end-cutoff](../portfolio/LIFECYCLE.md#real-end-cutoff)、[Trading/LIFECYCLE tr-22](#tr-22)）/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e05`；现行：[Trading/LEGACY tr-23](LEGACY.md#tr-23)、[Trading/LEGACY tr-25](LEGACY.md#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](#tr-26)、[Account/RECONCILIATION real-reconciliation-cleanup](../account/RECONCILIATION.md#real-reconciliation-cleanup)）、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)/[全序](../../02-SYSTEM.md#coordination)/[未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE](../../03-DATABASE.md#transactions)、固定V3 Trading N1（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/modules/TRADING.md`；现行：[Trading/EXECUTION n1-claim-h](EXECUTION.md#n1-claim-h)）、固定V3来源（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md`；现行：[Account/SOURCE ac-04](../account/SOURCE.md#ac-04)、[Account/SOURCE ac-05](../account/SOURCE.md#ac-05)）。保原TR-08～13/N1真实H、三类取消、R05及PF-32，R01/R10已替代V3旧单活动REAL/STOP规则部分不复活。
+> J09-2 DOCS_ONLY，父基线 181999e0（历史出处：`ddqqbb/qsp@181999e0343bb0fd593bcc8d09c5adfaf687fab5`）。Human已认可J09-1 4功能74验收、自检及实际同步、J09-1-N01～03；认可J09-2定点前置PASS_WITH_NOTES、J09-2-PRE-N01～06、PF-41/TR-20/21及最小P/T/S接缝和四文件白名单。A-02单向结束正式生效；本节只完成结束进入及本地封闭，不编制最终确认写入、冻结、公共交接、E05待办、释放资格或清理。原TR-18/19及40验收完整保持；全部NOT_EXECUTED。依据R01（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r01`；现行：[02-SYSTEM real-lifecycle](../../02-SYSTEM.md#real-lifecycle)、[Portfolio/LIFECYCLE pf-39](../portfolio/LIFECYCLE.md#pf-39)、[Trading/LIFECYCLE tr-18](#tr-18)）、R03（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r03`；现行：[Strategy/CONTROL control-semantics](../strategy/CONTROL.md#control-semantics)、[Strategy/CONTROL order-boundary](../strategy/CONTROL.md#order-boundary)）、E02（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e02`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](#real-final-transaction)）/E04（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e04`；现行：[Portfolio/LIFECYCLE real-end-snapshot](../portfolio/LIFECYCLE.md#real-end-snapshot)、[Portfolio/LIFECYCLE real-end-cutoff](../portfolio/LIFECYCLE.md#real-end-cutoff)、[Trading/LIFECYCLE tr-22](#tr-22)）/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e05`；现行：[Trading/LEGACY tr-23](LEGACY.md#tr-23)、[Trading/LEGACY tr-25](LEGACY.md#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](#tr-26)、[Account/RECONCILIATION real-reconciliation-cleanup](../account/RECOVERY.md#real-source-cleanup)）、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)/[全序](../../02-SYSTEM.md#coordination)/[未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE](../../03-DATABASE.md#transactions)、固定V3 Trading N1（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/modules/TRADING.md`；现行：[Trading/EXECUTION n1-claim-h](EXECUTION.md#n1-claim-h)）、固定V3来源（历史出处：`ddqqbb/qsp@d6932fe28e0678db858b5ad14aea20b545ca5d7e:docs/V3.0/contracts/ACCOUNT-RECONCILIATION.md`；现行：[Account/SOURCE ac-04](../account/SOURCE.md#ac-04)、[Account/SOURCE ac-05](../account/SOURCE.md#ac-05)）。保原TR-08～13/N1真实H、三类取消、R05及PF-32，R01/R10已替代V3旧单活动REAL/STOP规则部分不复活。
 
 ### 1. API、本人确认及实际数据
 
@@ -227,7 +227,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 1. 读真实PF-39/41周期、S实际控制/计划/当前待核原状态、T原请求/订单及P真实经济证据；可在实际短寿命同库RR中用P readRealEndBasis(INITIAL_IMPACT)、S readRealEndClosure初步用途、A已存原证据及T自有事实准备，门外计算。初次预览不要求完整远端核清、不为安全收紧要求全部当前行情/余额/费用/正常交易资格。可知已有持仓/原可能责任和实际未知、拟停止的动作、后续有限核对及最终独立确认，真实表达是否有本地未知；明示现有订单仍可能成交、结束后自行在Binance处理、不会自动清仓/撤单/划转。预览前还可取消且当前运行仍按原合法规则进行。
 2. 核准确P稳定活动owner及实际原生命周期、当前绑定/数据身份与原scope关系、实际S/T可建立的真实禁止范围；若绑定停用/实际READ或TRADE缺证但本地原身份及保护可靠，允许执行结束保护收紧，不以此恢复凭据或新读取。若数据/安装/原scope不可信，不能把灾后或错误身份状态猜成原活动run；原客观禁写保持，实际依赖保护可收紧，必要本地证据不足时不报可靠进入。真实CREATE/START结果未知须先查原完整P/S/T效果及原scope，不能凭拟run执行结束或释放资格。
 3. 显示真实已知资产/原订单、实际责任未核程度（初步展示可有截断及显式覆盖，不能冒称全部）；固定本人选择原scope及不可撤回效果、真实当前依赖和必要确认影响。正常行情价格仅作当前参考，实质身份/控制/资产归属/实际责任和确认后果改变须重预览，独立无关显示波动不机械冲突；最终原必要资源和可靠保护仍短核。只读预览不登记AC/MK工作、不解密、不持锁等待用户，不占原活动或资金、不先暂停。退出弹窗不改变后台。
-4. 一旦原本人END_ENTRY可靠生效，只允许继续原结束操作，不提供撤回、恢复旧周期或自动最终确认。此时重复同键返回原可靠结果；异键再次进入仅准确返回原已进入/原operation引用或真实冲突/待核，不另建立新进入时点/第二轮有限核对。原已可靠结束历史/原结束最终结果未知仍不复活；普通暂停/方向/风险/混用恢复不是结束进入。
+4. 一旦原本人END_ENTRY可靠生效，只允许继续原结束操作，不提供撤回、恢复旧周期或自动最终确认。此时重复同键返回原可靠结果；异键再次进入仅准确返回原已进入/原operation引用或真实冲突/待核，不另建立新进入时点/第二轮有限核对。原已可靠结束历史/原结束最终结果未知仍不复活；普通暂停/方向/风险/普通恢复不是结束进入。
 
 <a id="end-entry-transaction"></a>
 
@@ -239,7 +239,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | --- | --- |
 | REAL_WRITE_INTERLOCK→原operation | 核本人原有效确认及原可靠回执/异内容；原旧相竞事务未结束或实际资源锁不可短得，则退出共同门按原操作排他/真实旧路径有界等待、重取全序和新RC。不按超时夺门/删OS锁，不长持门等线程或网络。 |
 | scope/control | P lockRealCycleScope(END_ENTRY)核准确稳定活动键/原可靠前态及真实原相竞操作；S lockRealLifecycleControl(END_ENTRY)锁核原运行头/控制与实际原待核路径。原CREATE/START成功/未知、应用/控制/其它本人操作的真实先后必须可证；未证保护先收紧，不编造成功。 |
-| Account | 需要A资源时在原位置核AC-01 readImpact及AC-07 readReconciliationResult的已存实际身份/影响和保护；不要求正向RECONCILED/当前权限/余额。A独立真实读和事实链不被结束禁写阻断；不得伪造执行请求或在门内取数、调用比较写作结束锁。 |
+| Account | 必要时A位置核AC-01 readImpact及AC-22真实已存身份/影响和客观保护；END_ENTRY不要求实际资产充足或当前READ/TRADE。A独立事实链继续；不伪执行请求或在门内取数。 |
 | Trading | 在真实T资源位置固定本scope禁止全部新接纳、Claim、H及旧计算/恢复/替换路径的实际保护；复用P生命周期及实际统一门/原T最终复核、原请求/取消/事实资源、必要原未决及影响。保证每条真实出口都核准确原scope及结束栅栏；不从只关闭Strategy判断推断人工/安全取消也已封闭，不以等待通知实现禁止。实际已发生或可能H的原身份、原占用及可能影响保留。 |
 | Portfolio资本及末端 | lockRealCycleCapital(END_ENTRY)只核本次可靠保护所需实际P资源及影响，不为保护收紧做大计算/全历史扫描。S sealRealRuntimeForEnd在原早序/必要末端保护下写原控制/执行栅栏、旧资格失效及原S分量；P commitRealEndEntry在原已持资源下写同一原ENDING及实际资格/影响修订、endEnteredAt及P回执；T写本次本人原可靠结果/实际保护、必要真实责任影响（若有实际原责任变化，仍TR-03/PF-02同事务登记；不造虚假根）。需要末端资源时按原logicalBuy/share/application/flow稳定全序预定；集合变化退出重取，不能先取得P末端再逆序取S前序/其它owner。 |
 | 原子提交与发布 | 同一实际数据库新RC事务及实际必要共同保护覆盖P/S/T全体，内部回执只是暂定，外层可靠COMMIT及保护头发布有证才报进入完成。P原活动owner不变，初始/实际资产、资金分类、预占、全部既成事实均保持；不保存最终结束截止/摘要/交还/释放资格。已可靠进入但本地未决/远端未核另表达。 |
@@ -250,7 +250,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 
 ### 4. 旧路径封闭、实际责任分类及本地续核
 
-可靠进入结束中只保证真实新推进禁止及原结果可靠，并不保证所有此前本地结局、远端订单/费用已经核清。停止新正式轮/H行情推进，关闭所有新自动/人工买卖、本人单撤、PF-32独立保护撤核、R05接管撤核和替换、旧启动/应用/控制/风险及混用恢复等实际依赖新动作。原操作查询/原事实补记、真实经济应用和必要保护/封闭续核不是被禁止的新交易；不能以结束封闭拒收已发生真实事实。
+可靠进入结束中只保证真实新推进禁止及原结果可靠，并不保证所有此前本地结局、远端订单/费用已经核清。停止新正式轮/H行情推进，关闭所有新自动/人工买卖、本人单撤、PF-32独立保护撤核、R05接管撤核和替换、旧启动/应用/控制/风险及普通恢复等实际依赖新动作。原操作查询/原事实补记、真实经济应用和必要保护/封闭续核不是被禁止的新交易；不能以结束封闭拒收已发生真实事实。
 
 | 原责任实际阶段 | 结束栅栏及后续本地/远端责任 |
 | --- | --- |
@@ -303,7 +303,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | TR-20-T18 · V-05/10/17 X-04/30 | R05已触发、旧止盈撤中、替换尚未接纳 | 不补替换、不复活旧trigger，原S及事实/占用保持。 |
 | TR-20-T19 · V-07/08/17 X-24/27 | 撤中Fill、晚Fee、更正、终态缺证 | 原事实/经济继续，不以结束拒收或强制清结。 |
 | TR-20-T20 · V-06/08/17 X-25/27 | T-MERGE/P影响、P应用未知及旧ACK | 原链可靠无空窗、不重复释放/提前资金授权。 |
-| TR-20-T21 · V-05/09/17 X-05/18 | 结束中人工/方向/应用/风险/混用恢复、旧ST-22 | 所有依赖新效果拒，独立已证事实继续。 |
+| TR-20-T21 · V-05/09/17 X-05/18 | 结束中人工/方向/应用/风险/普通恢复、旧ST-22 | 所有依赖新效果拒，独立已证事实继续。 |
 | TR-20-T22 · V-17/19 X-03/22 | 本地100责任键截断、新成员或头变 | 保覆盖及原续接，不能声明全集已封闭。 |
 | TR-20-T23 · V-17/18/19 X-18/22 | 关页、重启、真实数据损坏/旧JVM | 保结束或准确原未知，保护先行，无自动最终确认/恢复。 |
 | TR-20-T24 · V-05/08/17 X-25/27 | 其它交易对、共享来源/BNB、独立账户工作 | 不机械全局停止，保实际依赖及活动成员。 |
@@ -330,19 +330,19 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | FinalImpactRequest | 精确原scope/symbol/accountRef、endEntryOperationId、expectedLifecycleRevision及本次实际已知必要依赖；只接受原可靠ENDING或准确未知的只读解释，不传新截止时点/金额、强制放弃责任、冻结/授权字段。 |
 | FinalEndPreview | 原身份及实际已存结束进入结果、真实EndingProgress、同一实际本地读边界/asOf及各源观察时点、actualLocalClosure/成员完整性、实际交还前P清点、T订单/取消/可能H及原保护、A核对覆盖/缺口、适用估值与原证据、拟公共归属/原责任保留的说明、真实保持项/unknownParts、confirmable/previewBasis/有效条件及reasons。不是E04冻结摘要，不实际移动任何资产或解除/新增占用。 |
 
-所有状态按真实证据表达：禁止新执行已可靠与本地旧效果闭合分别；远端核清N3及事实/应用消费分别；有限核对达到实际上限不等其它任一成功。本人最终确认尚未发生即保持ENDING和原活动资格。
+所有状态按真实证据表达：禁止新执行已可靠与本地旧效果闭合分别；远端必要责任证据及事实/应用消费分别；有限核对达到实际上限不等其它任一成功。本人最终确认尚未发生即保持ENDING和原活动资格。
 
 <a id="end-bounded-review"></a>
 
 ### 2. 一次有限核对的实际组织（不等待远端全部核清）
 
-依据E02“结束前一次有限核对”及原[AC-05](../account/SOURCE.md#ac-05)、[AC-06/07](../account/RECONCILIATION.md#ac-06)、[TR-12](EXECUTION.md#bounded-original-check)，C类组织为可靠进入后一次结束专用准备机会，复用现有共享工作及有界预算，既不为结束不断重开slice，也不禁止其它独立合法工作。门外准备，所有原实际读/写仍走各owner原许可。具体上限是原候选待验政策，不新增已证性能保证。
+依据E02“结束前一次有限核对”及原[AC-05](../account/SOURCE.md#ac-05)、[AC-22](../account/RECOVERY.md#ac-22)、[TR-12](EXECUTION.md#bounded-original-check)，C类组织为可靠进入后一次结束专用准备机会，复用现有共享工作及有界预算，既不为结束不断重开slice，也不禁止其它独立合法工作。门外准备，所有原实际读/写仍走各owner原许可。具体上限是原候选待验政策，不新增已证性能保证。
 
-1. 只有原可靠END_ENTRY及真实保护发布后，正常T原有界后台按准确scope/原进入操作发现需要本次有限核对，先核本次reviewKey原可靠结果/原登记和进度；原操作/准确实际资源排他下记录唯一原机会及真实单调开始边界，重送/重启不重新领取。没有必须新获取的实际证据时可用已存实际当前/历史观察及原合法核清/缺口完成本次机会，不为了形式强制联网。获取/比较与本地封闭可独立有界推进，必要本地闭包仍需有证才能最终预览可确认。
-2. 确需远端补证时仅一次合法原AC-05需求登记/共享（requestAcquisition，原demandId由本endEntryOperationId的固定真实需求身份关联；同键复用），真实R由稳定账户/环境、准确结束中scope、原订单/orderId/origClientOrderId/可能H及取消、实际必要资产/锁定、旧G、成交/费用/流与其它可能共享影响决定。不能只取当前symbol的openOrders，也不为结束扫无关账户全生涯；固定原能力/范围及真实缺口，16端点/每范围≤24h的原限制和实际必要久远未清单保持，不用时间截断旧责任。复用真实已存A/T/P原依赖及T原完整成员；无独立READ/数据/身份或预算/合法能力不足就实际表达不可取，不通过停止交易来恢复读取资格、绕实际内存准入或候选有限用途或调用虚假新单写接口。
-3. 本次结束专用机会只使用**一个实际合法slice的兼容范围及剩余预算**（可共享已在途工作；无需为本次等待时刻创造新工作）。当前确能依法安排首个有限slice才申请，已等待/不兼容/额度耗尽且不能进入本次有限机会则真实DEFERRED/UNAVAILABLE。一次原机会自实际开始至最多30s（不超过所用slice真实剩余时限，若选择新slice须其真实合法起始；不延长原slice、不把登记排队时间当新预算）。真实证据不足、不能可靠计时/原epoch变化、旧路径未证或到限，结束专用机会停止新增出站并标实际缺证/未知，不等下一slice才显示最终影响。AC原实际work若有其它独立常规/未清责任需求可继续原合法续接，不能因结束终止或删除其G；本次仅有限用途的需求按AC-05已有真实失败/不可取得终止及未完范围记录，不因END专用需求单独重开下一slice。T使用现有AC-05固定用途/范围、原工作和实际终止证据，不新增Account字段/API或任意取消共享work；不要求Account反向读取T的结束进度/定时器，T本地到限本身也不是Account实际停止出站的证据。若实际公开能力不能证明专用需求受原有限终止约束，则只共享已有合法工作或保缺证，不单独新建会持续取证的专用工作；列工程NOTE，不能伪造获取或超白名单。窗口结束后晚到真实数据仍保存/归并，专用机会不因晚响应/用户重试/页刷新而复活。
-4. 严格沿AC-05原真实计量：同稳定账户单active work/单网络请求在途；单slice最多8数据页/12次全部私有读/30s，单次≤min(5s,原剩余时间,本次机会剩余时间)，每slice最多2次实际比较；最早旧G至少2页、通常30s周期/最小1s、120s仅重叠、已知IP剩余累计至多20%，共享实际公共/私有/真实写限制；同slice同原页最多再试一次，原跨slice 1/2/4/8/16/32/60s及实际Retry-After/429/418保持，不因结束插队或开新key清零。实际已耗/失败/未知不退款；原work、G、等待及真实计数仍由A权威。获取预算不包括无限本地长算，实际已收事实持久保存/原未知核查可独立继续。原可靠登记结果未知查原demand及旧路径，不换键再次登记或重新开始结束机会；原READ_HANDOFF未知仍按AC-05保在途，不把超时作未读或终结外部原请求。
-5. 已存AC-01观察/待交→TR-03/04/PF-02/03/04及原准确ACK；直接T真实响应仍原T-RECEIPT。原N3比较只按真实原work/slice剩余计量及AC-06同库RR、AC-07最终新RC，在可用实际范围完成或准确失败/未决；不是结束专项另算两个比较。P/T/A当前性及真实逻辑边界、实际成员/归属/经济应用与真实时效独立，不能从一次请求成功/空单/余额相等/核对工作结束推完整。保旧请求/可能发送及原未应用真实分量，实际确定未用仍沿TR-20原TR-12闭包；不借核清自动解除混用/风险、改资金或新增取消/卖单。
+1. 可靠END_ENTRY及真实保护发布后，一次实际有限核验机会按原reviewKey可靠登记及时间边界；重送/重启不重复领取。必要已存证据充分则直接使用，不为形式联网。必要实际资产/自身事实、本地封闭及经济应用分别有界处理。
+2. 确需补证时一次合法AC-05实际需求登记/共享，原demandId由endEntryOperationId准确固定身份派生；真实R为原稳定账户、结束scope、原订单/可能H/取消及必要资产/锁定、相关遗留/外单占用、成交/费用及影响。保久远GTC、共享必要范围，不扫普通外部历史。身份/权限/预算未证如实缺证。
+3. 结束专用机会仅一次实际有限读取轮的兼容范围及剩余预算，最多30s（不超过已有合法轮剩余）；无证兼容、预算/等待不允许或旧路径未封即DEFERRED/UNAVAILABLE。到限结束本专用机会，不单独开启下一轮；共享其他真实未清责任需求可继续，不因END删其G。晚事实仍接纳，不由重试或重挂复活专用机会。
+4. AC-05同账户一项active read job、一个私有在途；单轮8页/12私有读/30s、单次≤min(5s,实际剩余)，确有最早自身事实缺口保2页，真实已知IP剩余20%及实际等待/退避，原页最多再试一次，相关头变化最多两次有界重取。失败/未知照计、不重置。无定期余额或普通重叠回读。原登记未知查同键及真实旧路径；不以超时证明未读/旧响应封闭。已存自身事实本地处理独立。
+5. AC-01必要观察/待交→TR-03/04/PF-02/03及准确ACK，直接T事实原T-RECEIPT。A最新可靠实际资产/真实来源、T/P自身责任/经济已应用/实际归属及占用分别核；实际成员、观察可比性/时效与必要旧路径独立。一次读成功/余额相等/工作结束不证明责任闭合。确定未用仍TR-12，不自动解除风险/恢复/灾后或新增买卖取消。
 6. 估值仅实际需要时利用原MK-10合法运行/公共证据需求及MK-18/22实际当前价；确有缺证时在同一次有限机会内走原明确合法Market preparePriceEvidence及真实来源/预算（不套AC私有额度、不等待其全部网络成功），无合龄证据如实标未知。仅有证Q=0且无依价负担不取无关价。已关闭不再使用的策略需求不复活，保合法经济/原事实用途，临时需求按原MK-10释放，不停共享消费者；普通预览不登记/准备/取网，最终实际截止的价格在J09-3按原时效另核，不由本次有限窗口保证未来价格。
 7. 机会实际结束或有证无需取证后记录准确原review结局、真实时点/预算引用、已存当前/最后可信证据、实际未知范围、原登记结果及实际保护；独立工作及本地已收事实继续。专用登记/进度提交未知先查原键/真实旧路径，禁止第二次机会；真实登记未知但已证专用机会不可继续新增出站时，可如实表达该原核对知识未知、保原在途/G及实际影响，不强制等待远端结局。若本次有限机会的本地操作仍可能生成未受保护的新调用或丢失必要责任，先核真实保护/原操作；任何未证本地必要封闭不由时间到限豁免。重启保已耗和真实原机会，旧epoch不恢复剩余时限；不能由页面刷新重开。此处不自动最终确认，不因等待太久释放活动资格。
 
@@ -350,9 +350,9 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 
 ### 3. 最终影响准备、完整性及预览准入
 
-以可靠原ENDING/真实进入保护及实际本地封闭依据为首要前提；本次有限核对结束/无法继续只是允许展示真实未知，不需要A当前全部RECONCILED。最终预览本身只读，不触发S/P/T旧写核查或新的取证，需处理实际未决的由原合法后台/原键续核。若用户在ENDING中离开很久，回到界面使用当前已有真实事实重新预览，不重新登记原有限机会，不冻结旧预览数值。
+以可靠原ENDING/真实进入保护及实际本地封闭依据为首要前提；本次有限核对结束/无法继续只是允许展示真实未知，不需要A当前全账户全面核对。最终预览本身只读，不触发S/P/T旧写核查或新的取证，需处理实际未决的由原合法后台/原键续核。若用户在ENDING中离开很久，回到界面使用当前已有真实事实重新预览，不重新登记原有限机会，不冻结旧预览数值。
 
-1. T在同一实际短寿命read-only REPEATABLE READ读取准确原scope及原结束operation、P readRealCycleBasis/readRealEndBasis(FINAL_IMPACT)、S readRealEndClosure、A AC-01已存来源/影响及AC-07 readReconciliationResult的实际适用分量，并取T自身原请求/Claim/cancel/真实事实/交付/实际封闭和原必要成员。固定真实原内容/可靠不可变引用、完整性与所有实际相关头、原保护/未决/实际源时点；DB同截面不等外部逻辑边界、未存响应或门外执行者已证。门外核实际时间/真实非DB头及有证旧路径、必要价格和原依赖，计算准备值；不跨RR拼页、长期持读快照/共同门、不读其它owner私表、不在此调用readRoundBasis正向交易投影代完整清点。实际超过原有界资源/时限，准确未证及可续的只读详情，不拿展示页数量或最大ID推全集。
+1. T在同一实际短寿命read-only REPEATABLE READ读取准确原scope及原结束operation、P readRealCycleBasis/readRealEndBasis(FINAL_IMPACT)、S readRealEndClosure、A AC-01已存来源/影响及AC-22 readAccountEvidence的实际适用分量，并取T自身原请求/Claim/cancel/真实事实/交付/实际封闭和原必要成员。固定真实原内容/可靠不可变引用、完整性与所有实际相关头、原保护/未决/实际源时点；DB同截面不等外部逻辑边界、未存响应或门外执行者已证。门外核实际时间/真实非DB头及有证旧路径、必要价格和原依赖，计算准备值；不跨RR拼页、长期持读快照/共同门、不读其它owner私表、不在此调用readRoundBasis正向交易投影代完整清点。实际超过原有界资源/时限，准确未证及可续的只读详情，不拿展示页数量或最大ID推全集。
 2. 确认准入条件（合取）：准确原本人可访问稳定身份、可靠ENDING及原新动作禁止/实际旧计算/发送/恢复/本地迟到效果封闭有证；原本地相竞提交、可能写入及原必要经济/交付的本地事务效果实际已查证且全部必要原成员/可转接责任能够完整保全（T-PAGE/T-MERGE/T-ECON本地COMMIT未知不能凭接收成功带过，须核实际原子效果、准确已应用分量及待交/未消费证据；已证可靠承接的缺证目标/远端事实未知可继续保真实未决，不强求计算成完整经济值）；本次有限核对机会实际有证结束/已尽或不可取得（非须全部成功）；原清点及影响可明确表达实际已知/未知和必要保留，原后续最终操作的必要责任范围可证。无此本地基础、实际身份错误或必要资源/保护未证时confirmable=false及准确Reason。远端发送/受理、剩余成交/费用/估值/当前账户余额未知不单独否定；真实原身份/实际可能责任、原占用、已应用/未应用范围及保全路径必须可证，不能以本人同意接受远端未知豁免本地证据。非订单差异保原A/P待核范围，不伪造遗留订单；可能外部H无orderId但原准确clientOrderId与实际原责任完整保全时可以预览，不据此宣称其未发送。
 3. 展示E04实际字段的**拟结束影响**，由PF-41 readRealEndBasis提供唯一P经济依据，T提供实际未处理订单/原可能发送/取消/事实与原P占用关联，S提供必要本地封闭；A原实际公共Spot参考观察（初期原值和当前/最后可信期末参考、总/可用/冻结、真实观察时点及覆盖）与本运行资产/成绩分开。区分真实运行USDT/基础资产、初始本金/现金分类及流、已实现完整净收益、实际剩余logicalBuy去重笔数/数量/总双成本、按合法当前成交估值的市值/估值盈亏（未扣未来卖费）、NAV收益/最大可信回撤、公共BNB不入NAV及原本期已证BNB费、实际已知买/卖单/未知请求/取消及原占用/影响。未知数量/归属/费/价不填0；可信已知小计与完整值分开。原createAt/firstStartedAt?、endEnteredAt如实保，未START不造时长/成绩，最终结束时间、时长及最终快照待 [TR-22实际最终事务](#real-final-transaction) 可靠提交。当前原观察价严格<3s、自然到期、真实非未来/可知/用途及质量；历史值只作明确参考，不据后来行情填旧时点。无真实必要价格时不额外取价；必要价格缺证展示未知。A余额/锁定当前性严格<5s、权限60s、费/filters5min原候选仅用于其实际适用分量；缺当前可记录最后可信观察及真实时点，不能冒称新。
 4. 最终预览明确“剩余资产将退出本周期管理并保原未清公共责任；公共BNB不参与交还；此处只展示拟交接，不解除占用或允许新周期授权，不自动清仓/撤单/划转”。实际尚未发生交接，不计算最终E05固定保留数量、建立遗留待办、改变实际归属或冻结旧成绩。可显示真实已有原占用/资产/未知范围，不能把拟交回总额当可用本金；不逐笔向本人征集保留额度或处理旧单，最终整体确认由 [TR-22最终事务](#real-final-transaction) 承担。
@@ -384,7 +384,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | TR-21-T09 · V-08/19 X-03/22 | 原登记COMMIT未知、旧READ_HANDOFF在途/超时 | 同原键核、保在途/G及影响，不二次登记/并发取。 |
 | TR-21-T10 · V-08/19 X-22/25 | 机会真实期限到、旧epoch未知、晚真实响应 | 不继续专用出站/重置时限；晚事实仍依法归原根。 |
 | TR-21-T11 · V-08/19 X-22/25 | 共享work需继续、专用范围无法证明有限终止 | 不取消共享责任；只共享有界已有工作或准确缺证，不建无限专用work。 |
-| TR-21-T12 · V-08/11/20 X-25/28 | T-PAGE/T-MERGE/T-ECON及ACK、N3比较失败 | 按真实各层证据/回执，未清不假完整、无丢事实/重复应用。 |
+| TR-21-T12 · V-08/11/20 X-25/28 | T-PAGE/T-MERGE/T-ECON及ACK、实际证据获取失败 | 按真实各层证据/回执，未清不假完整、无丢事实/重复应用。 |
 | TR-21-T13 · V-07/11/20 X-24/26 | 有真实合龄估值、Q0/未知、价格过期/自然到期 | 原MK政策及实际用途，不取无关价、不借后来价。 |
 | TR-21-T14 · V-08/17/19 X-08/27 | RR跨owner截面、截断页/实际本地集合变化 | 同实际RR及真实成员证据，不跨RR拼页或持门大算。 |
 | TR-21-T15 · V-05/17 X-03/18 | S/T未来出口未封、原本地提交/保护未知 | 最终confirmable=false；不以远端数据齐替本地证明。 |
@@ -393,7 +393,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | TR-21-T18 · V-07/11/17 X-24/28 | 已知余量、多share/尾量、成本、已实现净收益/现金盈利 | 复用P原精确口径、真实去重与缺证；不虚构收益或交易。 |
 | TR-21-T19 · V-08/11/17 X-25/26 | 期末账户最新不可取、历史可信参考及公共BNB | 真实观察时点/覆盖及缺证，与运行成绩区分。 |
 | TR-21-T20 · V-17/19 X-08/18 | 待START直接结束、已有start时间及结束进入时间 | 如实时间及未启动；不填最终截止/时长或冻结摘要。 |
-| TR-21-T21 · V-05/08/17 X-03/27 | 预览后迟到Fill/费/归属/占用或实际新未知 | 实质确认影响变化重新预览，不用旧总额/hash或旧N3。 |
+| TR-21-T21 · V-05/08/17 X-03/27 | 预览后迟到Fill/费/归属/占用或实际新未知 | 实质确认影响变化重新预览，不用旧总额/hash或旧实际资产证据。 |
 | TR-21-T22 · V-07/11/17 X-24/26 | 只有有效市场价格波动、已告知截止估值动态；有效变缺证 | 普通显示波动不机械冲突；完整性实变重预览，实际截止时效另核。 |
 | TR-21-T23 · V-17/18/19 X-03/18 | 错会话/过期摘要/原操作内容篡改 | 拒无真实确认依据，不能任意提交/清除责任。 |
 | TR-21-T24 · V-17/19 X-08/18 | 最终预览成功、本人未确认、关闭页面/长时间等待 | 无自动最终结束；不冻结、不交还、不释放资格。 |
@@ -410,7 +410,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | 编号 | 后续真实工程及衔接责任 |
 | --- | --- |
 | J09-2-N01 | P原活动键、S真实栅栏/T所有新出口、实际原操作和共同门/新RC、原未决/旧执行者/OS唯一出口、H真实不可撤回边界、原三类取消/R05及故障；实际封闭与未知、保护发布和多JVM/ArchUnit验证。 |
-| J09-2-N02 | 一次结束专用有限机会、真实AC-05共享预算/终止及实际旧G/读交接/晚事实，N3本地完整成员及真实外部覆盖，TR-12真实确定未用及T-MERGE/PF-02/T-ECON/ACK无空窗；若实际不能证明仅一次专用取证，保缺证、不得扩接口或重复出站；B-02/J08实际来源及安全待验。 |
+| J09-2-N02 | 一次结束专用有限机会、真实AC-05共享预算/终止及实际旧G/读交接/晚事实，实际必要本地成员及真实外部覆盖，TR-12真实确定未用及T-MERGE/PF-02/T-ECON/ACK无空窗；若实际不能证明仅一次专用取证，保缺证、不得扩接口或重复出站；B-02/J08实际来源及安全待验。 |
 | J09-2-N03 | PF-41真实交还前经济/NAV/估值/当前性、最终确认的实际实质影响/未知及成员与真实截止重核、实际资源/一致截面、J09-3全体原子交接及E05遗留/后续清理；P02定向迁移、J10/P04/P05仍开放。 |
 
 全部J09-PRE-N01～08、J09-1-N01～03、J09-2-PRE-N01～06、J08各批及其全部前置NOTE、J01～J07全部NOTE，R01～R10、P01/P02 HUMAN_PASS、原52NOTE/69场景、UX/PERF/SEAM/OPT、B-01～04 P0/B-05、N1/N2/N3、V-01～20/X-01～31、SEC、E05-N01～05/F05-N01～08、J04方案B/固定S/H01/H02/PF-32方案A、J06-5-N02、ACCOUNT_UNVERIFIED / CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED及P04责任保持。A-01目标容量最小1及A-03初始回撤阈值已定，仅原取值选择收口，真实历史兼容/参数表示及全部原工程仍开放；A-02按本批准确落实进入及不可撤回，最终交接另授权。本批全部NOT_EXECUTED，不新增R11或未确认实质A/B，不自动启动J09-3～5、J10、Codex、正式迁移、P04、代码或真实账户操作。
@@ -420,7 +420,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 
 ## TR-22 本人最终结束及可靠原子交接
 
-> J09-3 DOCS_ONLY，父基线 ad84f47a（历史出处：`ddqqbb/qsp@ad84f47ac1b4db69376925e97909b593d4cf94e5`）。Human认可J09-2 PF-41/TR-20/21、S实际接缝、自检/同步及J09-2-N01～03；认可J09-3前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43、TR-22/23、P/T/S/A最小接缝及五文件白名单。原TR-18～21及92验收逐字保持。依据R01（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r01`；现行：[02-SYSTEM real-lifecycle](../../02-SYSTEM.md#real-lifecycle)、[Portfolio/LIFECYCLE pf-39](../portfolio/LIFECYCLE.md#pf-39)、[Trading/LIFECYCLE tr-18](#tr-18)）、E02（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e02`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](#real-final-transaction)）/E04（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e04`；现行：[Portfolio/LIFECYCLE real-end-snapshot](../portfolio/LIFECYCLE.md#real-end-snapshot)、[Portfolio/LIFECYCLE real-end-cutoff](../portfolio/LIFECYCLE.md#real-end-cutoff)、[Trading/LIFECYCLE tr-22](#tr-22)）/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e05`；现行：[Trading/LEGACY tr-23](LEGACY.md#tr-23)、[Trading/LEGACY tr-25](LEGACY.md#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](#tr-26)、[Account/RECONCILIATION real-reconciliation-cleanup](../account/RECONCILIATION.md#real-reconciliation-cleanup)）、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)/[共同全序](../../02-SYSTEM.md#coordination)/[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)；实际P[PF-42](../portfolio/LIFECYCLE.md#pf-42)/[PF-43](../portfolio/LIFECYCLE.md#pf-43)，S[最终管理终止](../strategy/CONTROL.md#real-final-runtime)，T[TR-23](LEGACY.md#tr-23)。本批不编制遗留本人核对/解除/删除、历史清理或正式迁移。全部NOT_EXECUTED。
+> J09-3 DOCS_ONLY，父基线 ad84f47a（历史出处：`ddqqbb/qsp@ad84f47ac1b4db69376925e97909b593d4cf94e5`）。Human认可J09-2 PF-41/TR-20/21、S实际接缝、自检/同步及J09-2-N01～03；认可J09-3前置PASS_WITH_NOTES、J09-3-PRE-N01～06、PF-42/43、TR-22/23、P/T/S/A最小接缝及五文件白名单。原TR-18～21及92验收逐字保持。依据R01（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r01`；现行：[02-SYSTEM real-lifecycle](../../02-SYSTEM.md#real-lifecycle)、[Portfolio/LIFECYCLE pf-39](../portfolio/LIFECYCLE.md#pf-39)、[Trading/LIFECYCLE tr-18](#tr-18)）、E02（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e02`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](#real-final-transaction)）/E04（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e04`；现行：[Portfolio/LIFECYCLE real-end-snapshot](../portfolio/LIFECYCLE.md#real-end-snapshot)、[Portfolio/LIFECYCLE real-end-cutoff](../portfolio/LIFECYCLE.md#real-end-cutoff)、[Trading/LIFECYCLE tr-22](#tr-22)）/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#e05`；现行：[Trading/LEGACY tr-23](LEGACY.md#tr-23)、[Trading/LEGACY tr-25](LEGACY.md#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](#tr-26)、[Account/RECONCILIATION real-reconciliation-cleanup](../account/RECOVERY.md#real-source-cleanup)）、[SYSTEM](../../02-SYSTEM.md#real-lifecycle)/[共同全序](../../02-SYSTEM.md#coordination)/[原未知](../../02-SYSTEM.md#operation-recovery)、[DATABASE原子集合](../../03-DATABASE.md#transactions)；实际P[PF-42](../portfolio/LIFECYCLE.md#pf-42)/[PF-43](../portfolio/LIFECYCLE.md#pf-43)，S[最终管理终止](../strategy/CONTROL.md#real-final-runtime)，T[TR-23](LEGACY.md#tr-23)。本批不编制遗留本人核对/解除/删除、历史清理或正式迁移。全部NOT_EXECUTED。
 
 ### 1. 最终确认HTTP及原结果
 
@@ -446,8 +446,8 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 ### 2. 准备、准入及实际确认当前性
 
 1. 原本人最终确认独立于进入结束；只对准确原可靠ENDING及唯一活动owner、原endEntryOperationId生效。J09 A-02单向不可撤回；无本人本次最终确认不自动交接。原已可靠完成的同键先返原结果；其它在途/未知最终键必须先查原真实效果及旧路径，不能并行开始第二次。若原CREATE/START/END_ENTRY实际本地前态不明，不假造结束对象。
-2. 复用TR-21实际一次有限核对终止/真实不可取证据，不重新开专用slice或等待全账户RECONCILED。必须真实证明当前本地身份/必要成员、旧计算/真实H及其它推进路径封闭、原本地相竞提交实际效果、已应用/待交/原未清关系及保全；包括无orderId未知请求、同目标原取消、仍有效订单、可能费用/归属及实际公共共享影响。原可靠已存但远端未完全核清、目标未知或可信旧账户观察可按实际未知交接，不能用本人接受缺证豁免本地身份/成员/责任保护。停用/READ/TRADE不足及灾后客观禁写保持；不因无法取最新资产/价而机械要求正向交易许可。必要本地完整性或原保护未证则保ENDING。
-3. 门外在同一实际短寿命只读RR内固定P readRealEndBasis(FINALIZE_PREPARE)、S readRealEndClosure(FINALIZE_PREPARE)、A原readObservation/readImpact/readReconciliationResult实际源与影响/观察/覆盖，T实际原事实、完整本地原请求/Claim/取消、可能H及原交付/保全范围。核全部相关成员/原真实身份、既有原应用/未解、真实非DB未存响应/旧执行者边界；不可假设RR外部原子或将不同RR/分页拼成完整集合。关闭RR后T按TR-23 prepareLegacyHandover准备实际原责任候选及准确必要资源，调用P prepareRealEndHandover以真实中立值/引用（不传T算的目标余额/保留量）。门外准备实际经济、身份映射及必要全序；实际原P固定保留范围用于拟待办，不能先写P预占或另建legacy预占。若实际依赖/完整性不足保原因，不无限重试。
+2. 复用TR-21实际一次有限核对终止/真实不可取证据，不重新开专用slice或等待全账户全面核对。必须真实证明当前本地身份/必要成员、旧计算/真实H及其它推进路径封闭、原本地相竞提交实际效果、已应用/待交/原未清关系及保全；包括无orderId未知请求、同目标原取消、仍有效订单、可能费用/归属及实际公共共享影响。原可靠已存但远端未完全核清、目标未知或可信旧账户观察可按实际未知交接，不能用本人接受缺证豁免本地身份/成员/责任保护。停用/READ/TRADE不足及灾后客观禁写保持；不因无法取最新资产/价而机械要求正向交易许可。必要本地完整性或原保护未证则保ENDING。
+3. 门外在同一实际短寿命只读RR内固定P readRealEndBasis(FINALIZE_PREPARE)、S readRealEndClosure(FINALIZE_PREPARE)、A原readObservation/readImpact/readAccountEvidence实际源与影响/观察/覆盖，T实际原事实、完整本地原请求/Claim/取消、可能H及原交付/保全范围。核全部相关成员/原真实身份、既有原应用/未解、真实非DB未存响应/旧执行者边界；不可假设RR外部原子或将不同RR/分页拼成完整集合。关闭RR后T按TR-23 prepareLegacyHandover准备实际原责任候选及准确必要资源，调用P prepareRealEndHandover以真实中立值/引用（不传T算的目标余额/保留量）。门外准备实际经济、身份映射及必要全序；实际原P固定保留范围用于拟待办，不能先写P预占或另建legacy预占。若实际依赖/完整性不足保原因，不无限重试。
 4. 最终确认复核原TR-21绑定真实会话、期限、原进入/实际scope、成员、原归属/数量/来源/占用/原应用分量、保护及实际未知范围。实质变化（包括新已知/未知、具体责任改变、原确认内容完整性下降）须重新预览及本人确认；不能沿旧签名摘要直接提交。普通合法动态估值变化且原实际确认效果及完整性等价不机械冲突；最终适用价和真实截止另核。若原有效估值到期且当前无合格值，以新的真实缺证重预览，原已确认缺证仍一致才可冻结未知。不得用固定预览时点、旧最后可信价或未来价格替实际截止；不为确认再触发专用获取。真实新数据由原独立常规事实/合法行情用途提供，不自动最终确认。无关他run显示波动不扩大实际确认范围。保护资源及原必要依赖需最终实际短核，不能把纯准备DTO当授权。
 5. 最终执行前真实T原责任及原P未清占用的必要集合必须完整有证；已知本地原事务实际结局未证先恢复核查，外部晚响应可仍在途，但原身份/可能影响、实际已存/未存范围及交接后的事实路径要保全。若影响不能精确缩至单资产/单单，保实际可能公共范围的真实限制；不能通过丢未知对象、截断到100键或合并不同原请求来完成最终提交。实际大集合/时限/锁保护不支持时保ENDING，报告D类实际限制，不增加固定产品容量上限、拆开原子交接或长时间持锁。
 
@@ -461,7 +461,7 @@ START与初始化、当前合法配置/来源影响、方向/应用/暂停、后
 | --- | --- |
 | 原共同门→最终原operation排他 | 核原会话及真实本人最终确认、规范内容及原可靠结果；必要旧事务/锁不可短得先退出共同门、按原真实排他等待并核旧路径，再按全序开新RC，不能按超时夺门。原操作结局未证保可能责任，不开启另键。 |
 | scope/control | P lockRealCycleScope(END_FINALIZE)在稳定RealActiveKey/原scope位置核准确ENDING、原进入/最终operation、唯一活动owner及实际原资格代次；S lockRealLifecycleControl(END_FINALIZE)锁核原真实执行/控制/计划及实际完整封闭。仍持原终生OS出口及实际禁止前提，不从仅S PAUSED或P单行状态猜封闭。 |
-| Account | 在原A资源位置读并锁核必要AC-01 readImpact/readObservation及AC-07 readReconciliationResult的真实已存源/身份、观察/影响/覆盖、实际前提及当前性；不伪造拟订单、比较写入或要求当前N3全清。实际已有未知或历史观察按真实确认范围，后续实际依赖保限制；不联网、解密或启动获取。 |
+| Account | A资源位置核AC-01必要真实来源/影响及AC-22 read/verifyAccountEvidence实际适用已存分量；不要求余额充足、全部远端订单/费用齐全或普通外部历史。已知未清与未知按实际确认范围保必要责任；不联网、解密或启动获取。 |
 | Trading | 取得全部实际原请求/Claim/取消/订单/事实/交付及T遗留实际身份唯一键所需保护（含缺行的稳定责任键、真实成员/影响头）。核原H未来路径已经可靠封闭、所有本地原事务结果、T完整成员及原保全、已存/未存实际影响。TR-23预定实际legacyId及原责任映射，核可能已有同原记录/冲突/原实际当前性，持保护至外层提交；此时不宣称待办建立或资金释放。准备后出现实际新增必要资源退出重取，不能持P后序补T。 |
 | Portfolio资本及末端 | lockRealCycleCapital(END_FINALIZE)按稳定顺序核实际P公共/运行资本、全部必要归属/来源/同一reservation、原已应用分量/未清/影响及准备依赖。所需logicalBuy/share/application/flow等末端资源由实际owner按预先固定稳定全序取得，不能逆序补锁。P/S/T实际集合与原本人确认内容一致才进入最终效果；任何原必要前提不证或实变退出，保ENDING并重准备/重确认。 |
 | 截止与S参与 | 已取得实际必要资源且各保护连续，真实可信UTC业务时钟确定唯一endedAt及当时实际可知边界，核原MK-18/22实际价格/质量/非未来及最坏年龄<3s，必要A证据按实际时效，确认未知范围/动态估值规则。门内仅有界标量与真实头/时间核，不能扫历史重算；若实际截面/时间不能证则不提交。S finalizeRealRuntimeEnd用该同一截止、真实早序及末端保护保存旧阶段终止/栅栏、原分量回执及必要证据。 |
@@ -500,7 +500,7 @@ P06-F01：REAL最终交接实际S/P/T范围包含原份额初绑/管理证据未
 | TR-22-T04 · V-17/18/19 X-03/18 | 错session/过期/篡改preview、前端传截止/额度 | 拒不合法原确认，不信自报值或锁。 |
 | TR-22-T05 · V-05/08/17 X-03/27 | 最终确认后Fill/费、归属、占用、成员或未知实变 | 真实当前性拒旧依据并重预览。 |
 | TR-22-T06 · V-07/11/17 X-24/26 | 仅合法动态价变化、价格到期/完整性变化 | 合法普通波动不机械冲突；缺证实变重预览，截止另核。 |
-| TR-22-T07 · V-05/08/17 X-03/25 | 本地封闭可靠，远端账户/终态/费用未知 | 可据准确确认保真实未清；不强求完整N3或开启新专用核对。 |
+| TR-22-T07 · V-05/08/17 X-03/25 | 本地封闭可靠，远端账户/终态/费用未知 | 可据准确确认保真实未清；不强求全面外部核对或开启新专用核对。 |
 | TR-22-T08 · V-05/17/19 X-03/18 | 本地旧轮/T-ACCEPT/H后续路径、原T-ECON结局未证 | 不最终提交，必须真实本地保护/实际效果可核。 |
 | TR-22-T09 · V-08/17/19 X-08/27 | RR完整成员或不同RR/截断页、未存响应范围不证 | 真实截面及外部未知分离，未证本地保全拒。 |
 | TR-22-T10 · V-05/17 X-03/18 | 真实全序、新RC/实际锁集合变化及门内等待 | 退出重取，不逆序/补锁/联网或持门等用户。 |
@@ -537,7 +537,7 @@ P06-F01：REAL最终交接实际S/P/T范围包含原份额初绑/管理证据未
 
 ## TR-26 本人旧REAL明细安全清理
 
-> J09-5 DOCS_ONLY，父基线 46259424（历史出处：`ddqqbb/qsp@46259424145700bb5bbab902073f0c6bcc083ea9`）。Human正式认可J09-4成果及N01～03、J09-5前置PASS_WITH_NOTES/PRE-N01～08及五文件授权。依据R01（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r01`；现行：[02-SYSTEM real-lifecycle](../../02-SYSTEM.md#real-lifecycle)、[Portfolio/LIFECYCLE pf-39](../portfolio/LIFECYCLE.md#pf-39)、[Trading/LIFECYCLE tr-18](#tr-18)）、R07（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r07`；现行：[Strategy/HISTORY retention-contract](../strategy/HISTORY.md#retention-contract)、[Strategy/EVALUATION retention-matrix](../strategy/EVALUATION.md#retention-matrix)）、E02/E04/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r10-real-end`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](#real-final-transaction)、[Portfolio/LIFECYCLE real-end-snapshot](../portfolio/LIFECYCLE.md#real-end-snapshot)、[Portfolio/LIFECYCLE real-end-cutoff](../portfolio/LIFECYCLE.md#real-end-cutoff)、[Trading/LIFECYCLE tr-22](#tr-22)、[Trading/LEGACY tr-23](LEGACY.md#tr-23)、[Trading/LEGACY tr-25](LEGACY.md#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](#tr-26)、[Account/RECONCILIATION real-reconciliation-cleanup](../account/RECONCILIATION.md#real-reconciliation-cleanup)）、[SYSTEM](../../02-SYSTEM.md#coordination)/[留存](../../02-SYSTEM.md#retention)、[DATABASE](../../03-DATABASE.md#transactions)、[PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-23～25](LEGACY.md#tr-23)、[S参与](../strategy/CONTROL.md#real-runtime-cleanup)及[A参与](../account/RECONCILIATION.md#real-reconciliation-cleanup)。只可靠结束的REAL旧明细，不改原CREATE/START/ENDING/最终结束/遗留合同，不扩展模拟历史删除，不新增R11。全部NOT_EXECUTED。
+> J09-5 DOCS_ONLY，父基线 46259424（历史出处：`ddqqbb/qsp@46259424145700bb5bbab902073f0c6bcc083ea9`）。Human正式认可J09-4成果及N01～03、J09-5前置PASS_WITH_NOTES/PRE-N01～08及五文件授权。依据R01（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r01`；现行：[02-SYSTEM real-lifecycle](../../02-SYSTEM.md#real-lifecycle)、[Portfolio/LIFECYCLE pf-39](../portfolio/LIFECYCLE.md#pf-39)、[Trading/LIFECYCLE tr-18](#tr-18)）、R07（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r07`；现行：[Strategy/HISTORY retention-contract](../strategy/HISTORY.md#retention-contract)、[Strategy/EVALUATION retention-matrix](../strategy/EVALUATION.md#retention-matrix)）、E02/E04/E05（历史出处：`ddqqbb/qsp@6d8178073b3fa7a51794b3bd5ffc76ad9fa756e9:docs/V4.0/05-PENDING.md#r10-real-end`；现行：[Portfolio/LIFECYCLE real-end-atomic-handover](../portfolio/LIFECYCLE.md#real-end-atomic-handover)、[Trading/LIFECYCLE real-final-transaction](#real-final-transaction)、[Portfolio/LIFECYCLE real-end-snapshot](../portfolio/LIFECYCLE.md#real-end-snapshot)、[Portfolio/LIFECYCLE real-end-cutoff](../portfolio/LIFECYCLE.md#real-end-cutoff)、[Trading/LIFECYCLE tr-22](#tr-22)、[Trading/LEGACY tr-23](LEGACY.md#tr-23)、[Trading/LEGACY tr-25](LEGACY.md#tr-25)、[Portfolio/LIFECYCLE pf-44](../portfolio/LIFECYCLE.md#pf-44)、[Portfolio/LIFECYCLE pf-45](../portfolio/LIFECYCLE.md#pf-45)、[Trading/LIFECYCLE tr-26](#tr-26)、[Account/RECONCILIATION real-reconciliation-cleanup](../account/RECOVERY.md#real-source-cleanup)）、[SYSTEM](../../02-SYSTEM.md#coordination)/[留存](../../02-SYSTEM.md#retention)、[DATABASE](../../03-DATABASE.md#transactions)、[PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-23～25](LEGACY.md#tr-23)、[S参与](../strategy/CONTROL.md#real-runtime-cleanup)及[A参与](../account/RECOVERY.md#real-source-cleanup)。只可靠结束的REAL旧明细，不改原CREATE/START/ENDING/最终结束/遗留合同，不扩展模拟历史删除，不新增R11。全部NOT_EXECUTED。
 
 <a id="real-cleanup-http"></a>
 
@@ -565,7 +565,7 @@ P06-F01：REAL最终交接实际S/P/T范围包含原份额初绑/管理证据未
 ### 2. 准入、实际候选及必须保留
 
 1. 先核真实原PF-39/41～43、TR-20～22原可靠ENDED/完整原子集合/唯一截止、原不可变摘要曾可靠生成、原全部剩余资产及必要责任已可靠交接公共、活动资格已可靠释放、S实际最终终止及原旧交易/计算/恢复/迟到业务写路径永久封闭。摘要仍存在不是必要条件：若此前本人合法删除且可靠原生成/删除、结束/交接证据可核，按PF-45继续；查无或读取失败不能当已生成、已结束或合法删除。可靠结束/本地交接未证或真实必要旧路径未封闭则拒清理，不自动结束/回滚交接/释放资格。原可靠已成历史优先，不能以当前没有active row判成功。真实已发生的晚事实仍须接纳，旧管理/真实发撤出口永久禁止并非封闭真实输入。
-2. 不要求无旧资产、所有订单均终态/遗留已处理、全部费用/NAV/旧成绩核清、当前外部账户完整RECONCILED或暂停所有symbol。只要求本地可靠终止、全部必要责任有实际承接，且待删范围的重复/后继、公共及活动依赖真实有证安全。远端未解、实际旧待办、原固定保留、来源未知及未清公共影响可独立存在；保它们及必要原事实，不让清理过程解除或扩大限制。若原可能本地提交/归属映射影响本次安全集合仍未知，保对应记录；实际整体准入未证不清理。旧独立未清不等旧周期复活，也不自动阻新同symbol周期。
+2. 不要求无旧资产、所有订单均终态/遗留已处理、全部费用/NAV/旧成绩核清、当前外部账户全量核对或暂停所有symbol。只要求本地可靠终止、全部必要责任有实际承接，且待删范围的重复/后继、公共及活动依赖真实有证安全。远端未解、实际旧待办、原固定保留、来源未知及未清公共影响可独立存在；保它们及必要原事实，不让清理过程解除或扩大限制。若原可能本地提交/归属映射影响本次安全集合仍未知，保对应记录；实际整体准入未证不清理。旧独立未清不等旧周期复活，也不自动阻新同symbol周期。
 3. T拥有原请求、Claim/H可能发送知识、实际订单/Fill/逐费及取消、原归并/经济待交及实际遗留；按准确旧scope与真实复合身份固定候选，不按裸orderId、symbol、当前Key、时间或已知列表推全集。P/S/A分别通过公开入口提供自有实际候选/真实依赖及应保；不能跨owner私表访问/删除、不能把Portfolio归属转公共当原事实身份改变或让Account反向协调。
 4. 对每个候选对象固定其真实所有权、实际内容/修订、必要引用/消费者、是否仍承担实际原执行/恢复/未决/防重/来源及已应用量；有证与当前所有相关实际依赖无关，才列本次删除候选。原必要安全值可用已有真实原记录/可核不变引用保全，不能用仅hash或“原记录删了”代证明。依实际类型已知关系及完整成员核必要引用闭包，任一必要记录所依赖的原证据随之保留；不能证完整引用/后继/覆盖则保对应记录或其不可分割集合。实际物理FK/锁/引用未证也暂缓相应删除；不建通用GC/永久逐笔归档。
 5. 待办独立于旧历史及摘要，TR-23～25任何当前待办或其实际未清P占用、必要原根/已应用/真实身份/后继及原回执都不在本次删除范围。完成待办已删不是原订单历史可全删的证明；缺真实源覆盖/实际后继及不可复用证据继续保原记录，E05-N04开放。非订单公共差异仍A/P原机制，不借旧清理清全账户。
@@ -586,7 +586,7 @@ T同时固定P必要原应用/来源、A原观察/真实工作、S原固定/终�
 
 ### 3. 预览、实际有界集合及共享引用
 
-1. 门外固定真实原operation候选范围及全部相关owner的短寿命read-only RR；T读取自有原事实/操作/影响/待办及实际成员，通过PF-45 readRealCleanupBasis、S readRealRuntimeCleanupBasis、A readRealReconciliationCleanupBasis读取各自实际值/必要引用、完整候选及安全依赖、真实应锁资源和缺证。保持同一实际数据库连接/事务；固定的不可变内容或可靠原引用后立即结束RR，锁外准备实际集合及计算。真实非DB旧执行/未存事实/来源及引用保护需原真实边界，RR不证明所有未来变化。不能用分页截断或分别多个RR拼完整候选/保护全集。
+1. 门外固定真实原operation候选范围及全部相关owner的短寿命read-only RR；T读取自有原事实/操作/影响/待办及实际成员，通过PF-45 readRealCleanupBasis、S readRealRuntimeCleanupBasis、A readRealSourceCleanupBasis读取各自实际值/必要引用、完整候选及安全依赖、真实应锁资源和缺证。保持同一实际数据库连接/事务；固定的不可变内容或可靠原引用后立即结束RR，锁外准备实际集合及计算。真实非DB旧执行/未存事实/来源及引用保护需原真实边界，RR不证明所有未来变化。不能用分页截断或分别多个RR拼完整候选/保护全集。
 2. 优先按真实对象族/稳定原键组织有界集合读取（沿原共享资源及候选批读，不强制逐行N+1或扫所有账户/旧scope）；计算明确的安全候选及保护/真实关联依赖，固定实际末端资源顺序及各owner删除依赖。只有有证候选不再需要且删除后真实引用安全，才进入DeleteSet；优先保已存必要原记录，允许确定不改变原业务效果的必要等价引用承接（以原实际值/身份/回执为依据）。不能证依赖/保留闭包或实际锁序时该组保留。对实际有限资源，若能证明一组独立有界安全子集，预览准确展示该组及未纳入范围，不能证独立则不给确认。无固定产品删除条数上限、无长RR、无限递归/历史重放、持久后台分批任务；真实可用资源预算、最大可执行集合及物理FK/SQL/性能D。
 3. 预览绑定本人session/期限、模式、原准确scope/可靠终止/曾冻结及实际清理状态、各owner实际DeleteSet/ProtectedSet/未纳入及原因、完整实际值/引用/成员与应锁集合、原实际安全保护。使用原共同可验证摘要+可核内容/有界临时引用，不造持久草稿或只存hash。预览不持业务锁跨本人确认，不在查询时隐式取证、重算旧经济/评估/保存状态。实质范围、身份、真实依赖/引用或保护变化重预览并确认；有证无关变化不机械要求重新确认，最终真实当前性必须核。预览不要求无关新外部行情/费率/读取的时效；实际本次使用的来源/权限/当前性证据仍按原适用规则，不延长或伪造新鲜度。
 4. S原源策略不删；旧快照/关键轮/指标/H/应用等仅在实际无依赖时进入安全集合，其他REAL/SHADOW/BT及共享固定内容保持。旧快照复制与清理使用相同snapshot末端资源：清理先可靠成，后来的复制核原快照不可取而拒；复制先可靠创建独立新源，清理不删新源或改变原已成立配置。A仅该旧scope专属且不再必要的业务核对明细，不能按symbol、旧Key、scope删共享原观察/覆盖/工作/待交/权限或来源。Market不是删除参与者，不删已保存15m历史/共享行情；已结束旧打印及不再需要的准确固定引用依ST-56/57/MK-10/16/17原owner安全释放，不以释放临时引用作为明细可删证明。当前其他消费者继续。
@@ -604,11 +604,11 @@ P06-F01：实际DeleteSet/ProtectedSet含T原卖出接纳历史、原根/交付�
 | --- | --- |
 | 1. 共同门及原操作 | REAL_WRITE_INTERLOCK→原cleanup operation排他→新RC核同键原完整规范内容及原结果；若需等待旧事务，退出共同门在原排他下等待并重新取得原全序。 |
 | 2. scope/control | P lockRealCycleScope(DETAIL_CLEANUP)及S lockRealLifecycleControl(DETAIL_CLEANUP)核旧真实ENDED、终止/封闭、原生成/交接、实际当前旧scope及必要稳定活动键保护（不得改新owner、不要求空闲）。需关联其他运行仅实际必要范围早序，不能全局暂停。 |
-| 3. Account前序 | A lockRealReconciliationCleanup在原Account来源/影响资源层取得该操作全部实际A需要的原身份、源/影响、工作/回执/引用及拟删除A资源，核实际成员/保护及真实当前性；不伪装原N3 COMPARISON/ATTRIBUTION，不联网。A实际不需删除但有必要安全依赖也核相应保护。 |
+| 3. Account前序 | A lockRealSourceCleanup在原Account来源/影响资源层取得该操作全部实际A需要的原身份、源/影响、工作/回执/引用及拟删除A资源，核实际成员/保护及真实当前性；不启动全面比较或外部归属，不联网。A实际不需删除但有必要安全依赖也核相应保护。 |
 | 4. Trading前序 | T取得原请求/Claim/可能H/真实复合order/Fill/逐费/取消/原待交及legacy稳定身份与完整实际成员、未存事实/原保护、原结果及当前引用所需资源，核旧路径封闭及原真实保护连续。不得仅以当前待办列表、查无行或已读修订证明全集；实际稳定键/成员插入、别名及引用竞争必须受保护。 |
 | 5. Portfolio资本 | P lockRealCycleCapital(DETAIL_CLEANUP)在实际公共及相关资本位置取得必要原归属/占用/来源/影响及成员保护，核准确原交接及当前真实依赖；不改余额、资本或资格，不提前取末端资源。 |
 | 6. 实际末端资源 | 对门外固定的全部必要logicalBuy/share/application/flow、S快照/应用/原状态/关键历史、原引用及适用摘要等末端资源，按SYSTEM原共同稳定全序（同层真实资源族及稳定身份；必须与既有写者/源复制同一实际排序）逐实际资源段调用P lockRealCleanupEvidence、S lockRealRuntimeCleanupEvidence及T自有必要末端锁核。可按全序连续同owner资源段有界批量，不能因owner合并跳过跨owner顺序。A所有所需资源在前序已取得。新成员/实际段变化退出重取；实际锁序/隐式FK锁/写者一致性未证不执行。 |
-| 7. 可靠清理写入 | 全部所需实际保护已取得且最终核真实完整集合、原值/修订、原确认实际效果及必要引用安全后，按已固定实际引用依赖的安全删除顺序调用S commitRealRuntimeCleanup、A commitRealReconciliationCleanup、P commitRealCleanup及T自有实际删除/保留。方法调用先后依据真实依赖而非本表列名，所有已锁资源保持到外层提交，不能在写阶段再取任何前序或未知资源。T保存完整原操作实际结果及各owner分量回执，实际必要安全保留、删除结果、原清理状态/影响及回执同一外层可靠COMMIT。 |
+| 7. 可靠清理写入 | 全部所需实际保护已取得且最终核真实完整集合、原值/修订、原确认实际效果及必要引用安全后，按已固定实际引用依赖的安全删除顺序调用S commitRealRuntimeCleanup、A commitRealSourceCleanup、P commitRealCleanup及T自有实际删除/保留。方法调用先后依据真实依赖而非本表列名，所有已锁资源保持到外层提交，不能在写阶段再取任何前序或未知资源。T保存完整原操作实际结果及各owner分量回执，实际必要安全保留、删除结果、原清理状态/影响及回执同一外层可靠COMMIT。 |
 
 末端实际稳定顺序沿原全序组织，不为清理建立通用锁服务；各owner窄锁核只接受原操作实际已固定的自有资源段。各owner的实际删除命令使用完整本owner确认集合，删除顺序以实际已证关系在门外准备（被引用对象必须在合法移除不必要引用之后删除，当前保留引用不得悬空）；优先采用可证依赖的owner整块顺序。若实际跨owner关系不能按现有窄入口安全完成整块顺序、隐式FK仍需未取得锁或真实依赖闭包无法证，保原相应记录或重准备可证独立集合，不为清空历史新增任意分段写/跨owner CASCADE。实际物理引用及其顺序D类。可证等价安全承接须在删除前或同一受保护事务内真实完成并核实际结果，不复制全部旧账。外层任何必要实际命中/保留映射/原回执不符或失败则全部回滚，无半清理。
 
@@ -718,12 +718,12 @@ P06-F01：实际DeleteSet/ProtectedSet含T原卖出接纳历史、原根/交付�
 | J09-2 [PF-41](../portfolio/LIFECYCLE.md#pf-41)、[TR-20/21](#tr-20)、[S结束进入](../strategy/CONTROL.md#real-end-runtime-participation) | 3 / 74 | 单向ENDING、真实旧路径封闭、原可靠本地责任及一次有限核对/最终预览。 |
 | J09-3 [PF-42/43](../portfolio/LIFECYCLE.md#pf-42)、[TR-22](#tr-22)、[TR-23](LEGACY.md#tr-23)、[S最终终止](../strategy/CONTROL.md#real-final-runtime) | 4 / 92 | 本人最终确认、真实截止及不可变交还前摘要、实际全部资产/同一原占用/来源/未清及遗留公共交接、活动资格释放。 |
 | J09-4 [PF-44](../portfolio/LIFECYCLE.md#pf-44)、[TR-24/25](LEGACY.md#tr-24) | 3 / 80 | A-01核对与调整分离、独立完成确认、原占用/真实来源/待办/回执原子性、真实后继。 |
-| J09-5 [PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-26/27](#tr-26)、[S专项](../strategy/CONTROL.md#real-runtime-cleanup)、[A专项](../account/RECONCILIATION.md#real-reconciliation-cleanup) | 3 / 80 | 独立本人明细/摘要清理、原可靠生成/终态、必要安全依据、同库原子清理及真实迟到/后继。 |
+| J09-5 [PF-45](../portfolio/LIFECYCLE.md#pf-45)、[TR-26/27](#tr-26)、[S专项](../strategy/CONTROL.md#real-runtime-cleanup)、[A专项](../account/RECOVERY.md#real-source-cleanup) | 3 / 80 | 独立本人明细/摘要清理、原可靠生成/终态、必要安全依据、同库原子清理及真实迟到/后继。 |
 | 合计 | 17 / 400 | 17候选HTTP、原生命周期P14/S9方法及原A组增3（相对J08完成态J09共增26方法）；无新全局READY或额外业务owner。 |
 
 原J09 A-01/02/03及J09-4 A-01均HUMAN_CONFIRMED、实际落实（容量正整数最小1、单向结束、初始回撤阈值本人必填、核对与固定保留确认分离）。旧targetCapacity=0仅取值未决收口，实际表示/历史兼容及容量/原已接纳责任仍待验；回撤阈值不扩大运行中编辑。全部实际合同沿原R01/R07/R10及原P/T/S/A唯一权威、同库事务和真实共同全序。J09清理保原已发生经济及公共影响不重算旧成绩，不允许借清理放宽来源、重复认领或恢复原交易；真实安全最小保留不能仅由静态设计证明。J10仍负责P03普通查询/页面组合及原本人通用Account核对、受控归属等实际入口，P04两个模拟用途及其独立整体历史删除、P05联合工程另行授权。此收口非P03整体验收、Codex独立审核或正式迁移。
 
-P03累计83功能1662验收（P45/655、T27/645、A11/362）、35候选HTTP/12组68候选公开Java方法，按原不变基线及本批实际差量。原P02 Market/Strategy正式81功能539验收、全部原业务正文及P01/P02 HUMAN_PASS保持。原Account四组22候选方法为J08当批历史值，实际A新增后25；PortfolioRealLifecycleApi现14、StrategyRealLifecycleApi现9、AccountReconciliationApi现13，既有方法/接口组不减少。
+原J09当批统计及历史验收见固定历史。现行Account真实证据及清理参与按AC-22 AccountEvidenceApi；R13-2退出原比较与归属接口；P/S原生命周期必要方法不变，原适用安全责任保持。
 
 | 编号 | 后续真实工程与衔接责任 |
 | --- | --- |

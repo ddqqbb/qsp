@@ -114,7 +114,7 @@ P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原
 | --- | --- |
 | 源配置、组件、精度及版本 | [CONFIG](CONFIG.md#strategy-config)、[注册](CONFIG.md#component-registry)、[校验](CONFIG.md#validation)、[BUY精度](BUY.md#precision)。完整合法配置、同symbol名称唯一、原版本固定；保存/删除不改原运行；无静默升级。 |
 | 固定配置、应用及原份额 | [APPLICATION](APPLICATION.md#snapshot-contract)、[A-01](APPLICATION.md#a01-application-effect)、[事务](APPLICATION.md#application-transaction)、[晚到成交](APPLICATION.md#late-fill)。同源同完整配置/格式/算法版本复用现行；原快照名称/来源修订保持；真实X→Y→X/不同源生成新快照，旧订单/买入依据独立。 |
-| 控制及调度 | [CONTROL](CONTROL.md#control-semantics)、[A-01](CONTROL.md#a01-evaluation-interval)、[封闭](CONTROL.md#round-closure)、[EVALUATION计划](EVALUATION.md#schedule-contract)。初始化固定间隔默认15s，运行内不改；暂停/方向/恢复门分开，实际旧责任不凭页面或通知结束。 [REAL生命周期](CONTROL.md#real-runtime-participation)、[混用恢复](CONTROL.md#st-21-22-mixing-recovery)、[控制摘要](CONTROL.md#st-18-control-summary)复用原P/T/A/S职责，不新增HTTP或第二权威。 |
+| 控制及调度 | [CONTROL](CONTROL.md#control-semantics)、[A-01](CONTROL.md#a01-evaluation-interval)、[封闭](CONTROL.md#round-closure)、[EVALUATION计划](EVALUATION.md#schedule-contract)。初始化固定间隔默认15s，运行内不改；暂停/方向/恢复门分开，实际旧责任不凭页面或通知结束。 [REAL生命周期](CONTROL.md#real-runtime-participation)、[独立普通恢复](CONTROL.md#ordinary-recovery-boundary)、[控制摘要](CONTROL.md#st-18-control-summary)复用原P/T/A/S职责，不新增HTTP或第二权威。 |
 | 组件与六机会 | [BUY固定输入](BUY.md#input-position)、[复用](BUY.md#reuse-identity)、[连续状态](BUY.md#state-contract)、[组合](BUY.md#group-algorithm)、[机会事实](BUY.md#opportunity-facts)、[本笔](BUY.md#opportunity-own-key)、[复核](EVALUATION.md#opportunity-recheck)。两层组合三态、六机会合取、真实首成交/在途/VWAP及本笔恰一次；不同合法起点/前态不可混用。 |
 | 完整经济、止盈及H | [TAKE-PROFIT经济](TAKE-PROFIT.md#economic-basis)、[阈值](TAKE-PROFIT.md#thresholds)、[执行保护](TAKE-PROFIT.md#execution-protection)、[H](TAKE-PROFIT.md#tracking-state)、[兼容](TAKE-PROFIT.md#compatibility-algorithm)。FIXED单T，TRAILING原A/F/D或r、独立冻结及[J04方案B](TAKE-PROFIT.md#st-41)真实阶段处理；取消历史正仿射转换，OPT-09已确认。 |
 | 固定止损及接管 | [STOP-LOSS计划](STOP-LOSS.md#plan-lifecycle)、[触发](STOP-LOSS.md#trigger-validity)、[接管](STOP-LOSS.md#takeover-flow)、[闭包](STOP-LOSS.md#takeover-closure)。固定S/有效触发与实际原请求责任区分，先证替换可行，不重叠占用、不盲撤/重发；H01/H02保持。 |
@@ -128,9 +128,9 @@ P06-FIX仅在上述原两组增补2项后端窄方法，当前8组48方法（原
 | owner / 共用入口 | 实际接缝及剩余责任 |
 | --- | --- |
 | [Market](../market/README.md#contracts) | SOURCE需求与工作、INPUT固定内容/LiveCutoff及合法起点、PRICE用途/实际价格头；共享兼容只读证据不共享交易状态；最终核真实依赖和时效。MK-06必要完成根/更正/质量不因OPT-02减少。 |
-| Portfolio（P03） | 提供真实轮初资金、份额、成本B/C/Q/q、完整经济P、原逻辑买入/firstFill/pending/VWAP及容量/费用事实，唯一预占及经济原根；Strategy不复制账本。[PF-33～37](../portfolio/DECISION-INPUT.md#functions)五方法、[PF-32](../portfolio/ECONOMICS.md#pf-32)整单保护、[P窄展示](../portfolio/QUERY.md#real-control-display)、[P恢复参与](../portfolio/CAPITAL.md#mixing-recovery-participation)已定候选合同；实际事务、原阶段/固定S及原保护对应待验。 |
+| Portfolio（P03） | 提供真实轮初资金、份额、成本B/C/Q/q、完整经济P、原逻辑买入/firstFill/pending/VWAP及容量/费用事实，唯一预占及经济原根；Strategy不复制账本。[PF-33～37](../portfolio/DECISION-INPUT.md#functions)五方法、[PF-32](../portfolio/ECONOMICS.md#pf-32)整单保护、[P窄展示](../portfolio/QUERY.md#real-control-display)、[实际P资源证据](../portfolio/CAPITAL.md#actual-resource-api)由Trading实际动作使用；纯策略仅消费已存依据；实际事务、原阶段/固定S及原保护对应待验。 |
 | Trading（P03） | 原Candidate接纳/复核、唯一请求/Claim/Permit、真实H出口、原订单/Fill/费用/取消及交付；建议非许可。未交接/可能发/已发、撤中partial及未知各按原责任，实际纵向链待验。 |
-| Account（P03，经合法依赖） | 实际来源/覆盖、真实账户及公共BNB、遗留核对和灾后禁写；Strategy不反向访问Account/私表，实际缺证限制其真实依赖。 |
+| Account（P03，经合法依赖） | 实际来源/必要自身事实覆盖、真实账户及公共BNB、实际资产缺口和灾后禁写；Strategy不反向访问Account/私表，纯策略轮不触发私有资产读取，真实交易动作由Trading按需核验，实际缺证限制其真实依赖。 |
 | Backtest/Shadow（P04） | 原固定内容、独立历史/实时钟、原初始化/START/终结及共同模拟；BT执行进度不得领先真实完整事实，已开始中断不续跑，不重撮合，Shadow不补过去，模拟私有/密钥/发撤0。整体历史删除按[P04-A01](../../02-SYSTEM.md#simulation-history-deletion)已确认方案A及[BT-26/27](../backtest/RESULT.md#bt-26)、[SH-17/18](../shadow/RESULT.md#sh-17)正式落实，实际工程待验，不套REAL安全清理。 |
 | [SYSTEM](../../02-SYSTEM.md) / [DATABASE](../../03-DATABASE.md#strategy-data) | 共同安全、无损数值、实际资源全序/短门、事务及恢复；现有9张Strategy候选表，不增状态/打印/工作流表。本次正式迁移统一实际相对链接及已确认的旧冲突。 |
 

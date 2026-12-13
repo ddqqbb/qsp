@@ -295,6 +295,9 @@ REAL/Shadow须已START且RUNNING、自动卖出开启、无相关人工锁及实
 
 **prepareTakeoverBasis / recheckStrategyBasis（内部）** — 在现有STOP_LOSS Candidate及原Trading请求/取消合同中附实际接管依据，不是新的交易类型、独立撤单Candidate、公开手工触发接口或持久接管任务。继承 [R05][r05]、[实际接管合同](../trading/EXECUTION.md#tr-13)、[CONTROL原订单边界](CONTROL.md#order-boundary)、[S05原订单保护](TAKE-PROFIT.md#execution-protection)。仅准确同share的QSP FIXED/TRAILING自动止盈责任可接管；目标是可靠终结该责任，再由新的合法正式轮决定是否建立固定S止损单。每份额同一时刻最多一项未结自动卖出责任（含已接纳未发、可能已发、已生效、撤中及未核清）。不同时占用、不cancelReplace、不将接管与新卖出合为一项原子外部动作。
 
+纯策略计划、触发及接管依据准备只消费已存经济和实际原责任，不为固定S/触发/普通轮触发真实资产获取。形成实际取消或替换卖出意图后，Trading按各自真实动作依赖取得及核验证据（[AC-22](../account/RECOVERY.md#ac-22)、[TR-13](../trading/EXECUTION.md#tr-13)）；准确取消不机械要求无关余额，替换卖出仍需实际足额并证明全部他方责任。缺口/未知不得自动缩减完整策略卖出、不改固定S、不制造新触发或释放原占用。
+
+
 ### 输入 / 输出
 
 | 逻辑对象 | 实际合同 |

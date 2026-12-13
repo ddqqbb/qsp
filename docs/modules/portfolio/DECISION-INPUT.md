@@ -14,7 +14,7 @@
 | [PF-36](#pf-36) | solvePrice(ShareEconomicBasis, ProtectionTarget) → ProtectionPrice | 固定目标及实际用途域的有证最低保护价 |
 | [PF-37](#pf-37) | verifyCurrent(DecisionDependency) → BasisCheck | 原动作实际经济依赖、影响和当前适用性复核 |
 
-原 [PortfolioDecisionInput](../strategy/TAKE-PROFIT.md#economic-api) 一组五项方法保持；PF-33～37已完整展开原五项方法；本批仅新增原最后一项当前性合同及联合衔接，不新增第六方法、REST/SSE、写入口、独立表或通用经济服务。共用数据形状为设计级逻辑合同，不强制每对象一类/一表。经济公式唯一主定义仍为 [ECONOMICS PF-01～04](ECONOMICS.md#pf-01)、[PF-20～32](ECONOMICS.md#pf-20)；[CAPITAL](CAPITAL.md#pf-05)、[POSITION](POSITION.md#pf-11)、[RISK](RISK.md#pf-17) 分别拥有资金/占用、份额/容量、NAV/风险。Strategy消费事实，不复制经济账；Trading负责接纳、原请求、实际执行及事实，Account/Market各守唯一权威。
+原 [PortfolioDecisionInput](../strategy/TAKE-PROFIT.md#economic-api) 一组五项方法保持；PF-33～37已完整展开原五项方法；本批仅新增原最后一项当前性合同及联合衔接，不新增第六方法、REST/SSE、写入口、独立表或通用经济服务。共用数据形状为设计级逻辑合同，不强制每对象一类/一表。经济公式唯一主定义仍为 [ECONOMICS PF-01～03](ECONOMICS.md#pf-01)、[PF-20～32](ECONOMICS.md#pf-20)；[CAPITAL](CAPITAL.md#pf-05)、[POSITION](POSITION.md#pf-11)、[RISK](RISK.md#pf-17) 分别拥有资金/占用、份额/容量、NAV/风险。Strategy消费事实，不复制经济账；Trading负责接纳、原请求、实际执行及事实，Account/Market各守唯一权威。
 
 <p>&nbsp;</p>
 
@@ -42,7 +42,7 @@ Strategy为正式轮、受控应用的实际调用者；Trading为接纳/执行�
 | ReadBoundary | 实际业务时点/时间区间（TimeUs）、可知截止、已可靠应用的经济截面、实际采集边界及必要时钟/栅栏证据；LIVE经济边界与Market LiveCutoff分别固定，不假定同一序列；BT固定历史钟，Shadow实际处理栅栏。 |
 | FactPart&lt;T&gt; | value或真实已知部分、实际覆盖范围/截止、可信性、精确证据/依赖、reasons；可证0/false/空集合才返回该值为可信；未请求/不适用与UNKNOWN分别表达，非新增持久状态机。必要值缺证不填默认值，诊断旧值明确非当前可信。 |
 | EconomicReadEvidence | basisRef（本次不可变值/可靠原引用的身份）、ReadBoundary、准确资源/事实根/实际范围、各适用修订与原证据、原待交/未解影响及已证消费范围；真实值或可读可靠引用不可缺，hash仅辅助。 |
-| DecisionDependency（共用读取输出，完整核查见[PF-37](#pf-37)） | 准确scope/symbol、subject/action及原身份、所核对象/资源集合与完整性、原资本/容量/经济/归属/影响/消费修订、适用Account来源/覆盖与Market价格/质量依赖、时效及实际必要原因；原控制/绑定/Trading前态由实际owner组合核查。不是全局版本或新授权头；最终核查按PF-37。 |
+| DecisionDependency（共用读取输出，完整核查见[PF-37](#pf-37)） | 准确scope/symbol、subject/action及原身份、所核对象/资源集合与完整性、原资本/容量/经济/归属/影响/消费修订、适用Account已存实际证据/必要自身事实覆盖与Market价格/质量依赖、时效及实际必要原因；原控制/绑定/Trading前态由实际owner组合核查。不是全局版本或新授权头；最终核查按PF-37。 |
 | ResultDisposition | AVAILABLE（实际所需分量已证）、PARTIAL（集合/结构可证且部分分量真实缺证）、UNAVAILABLE（必要整体不可证）、REJECTED（非法调用/身份等），为候选逻辑结果，不要求新增DB枚举。每项实际依赖仍有FactPart；STALE_INPUT、RESOURCE_LIMIT、SCOPE_MISMATCH等沿共用Reason表达。无结果不等于无事实。 |
 
 数值沿[DATABASE无损语义](../../03-DATABASE.md#data-semantics)及PF-26/28：原Decimal、精确派生ExactRatio及适用decimal-r01投影/版本，时间UTC微秒、外部身份无损；不以展示舍入或double替代。诊断值不参与正向资格，可信局部结论也不能掩盖实际未解影响。所有返回均为固定不可变输入，后续新事实只影响其当前适用性，不能回填原轮。读取无业务写、预占、独立提交、行情/账户网络请求、恢复或状态推进；不为读取建立永久快照库。
@@ -159,7 +159,7 @@ FORMAL_ROUND的对象预读可返回已证完整成员和截面证据，未读�
 
 首成交时点与业务日、原接纳、ACK及应用时点分离；迟到更早Fill可修正当前真实事实，不能重写旧轮。已证他笔违例等真实独立事实可支持FALSE，否则必要证据不足UNKNOWN，由Strategy计算；不把不可读集合当空。Candidate阶段无实际占位，已接纳本笔仅按有证同一原request/logicalBuy映射排除自己，不能排除同价他笔、把首成交后余在途丢失或重申请容量；最终原本笔例外沿PF-10及J05-3，不由读时自动取得。
 
-轮初资金取本次真实固定边界的已核清可周转本金（PF-08/10），不是总现金/free、盈利、待分类、未来回款或本轮新买后的值。固定后真实回款/新事实立即处理及影响旧依据，不回填轮初本金或让本轮买使用后来回款。新买完整固定B、运行/公共两层资格、实际资产归属、未清责任及占用并集核；目标容量与真实占用、已接纳本笔、迟到责任独立，保3/2的真实责任，不据容量满撤已合法接纳L3。J09 A-01新配置正整数≥1、拒0；原历史兼容及实际表示保持，实际已接纳及迟到责任不改。PF-19风险锁存/非正及未知按原实际范围限制，不恢复已删日统计/浮亏四项门槛；独立可信卖出不被无关买入限制连带。
+轮初资金取本次真实固定边界的已核清可周转本金（PF-08/10），不是总现金/free、盈利、待分类、未来回款或本轮新买后的值。固定后真实回款/新事实立即处理及影响旧依据，不回填轮初本金或让本轮买使用后来回款。新买完整固定B、运行/公共两层资格、实际资产归属、未清责任及占用并集核；纯策略、普通查询及PF-33～37已存依据读取不发起Account资产取证；实际动作资格由Trading按实际依赖取得资产证据，再沿[AC-22](../account/RECOVERY.md#ac-22)和[PortfolioActualResourceApi](CAPITAL.md#actual-resource-api)核最终完整实际资源及缺口，目标容量与真实占用、已接纳本笔、迟到责任独立，保3/2的真实责任，不据容量满撤已合法接纳L3。J09 A-01新配置正整数≥1、拒0；原历史兼容及实际表示保持，实际已接纳及迟到责任不改。PF-19风险锁存/非正及未知按原实际范围限制，不恢复已删日统计/浮亏四项门槛；独立可信卖出不被无关买入限制连带。
 
 <a id="bounded-read"></a>
 
@@ -511,9 +511,9 @@ CURRENT的含义是准备好的**实际事实及其已表达限制仍适用**，
 | 普通新行情/质量失效/可靠历史更正 | MK-22按实际用途/依赖范围、原值及适用头判断，不用最新值替原观察；真正必要失效先发布，后到原边界不可沿旧依据；已证仍适用或无关继续。 |
 | 自然到期/未知时钟 | 即使无消息、revision不变、无计时任务也核真实时效；不能证明必要实际合法时点则受限，不借旧轮evaluationAt或调用开始时刻越界。 |
 
-源运输ACK与业务责任独立，[PF-02/03](ECONOMICS.md#pf-02)、[TR-03/04](../trading/FACTS.md#tr-03)、[AC-01](../account/SOURCE.md#ac-01) 原回执、known/final、准确实际消费范围保持；Portfolio不扫描Trading私表补事实，不用全局pending数或较大revision代替实际原根及影响证据。Account→Portfolio原readImpact在P私锁之前准备并按全序锁核；Trading直收须经现有T-MERGE/登记影响，不能靠另一个当前性扫描平台补空窗。
+源运输ACK与业务责任独立，[PF-02/03](ECONOMICS.md#pf-02)、[TR-03/04](../trading/FACTS.md#tr-03)、[AC-01](../account/SOURCE.md#ac-01) 原回执、known/final、准确实际消费范围保持；Portfolio不扫描Trading私表补事实，不用全局pending数或较大revision代替实际原根及影响证据。必要Account readImpact及readAccountEvidence仅取已存证据，在P私锁之前准备；实际交易在T外层按AC-03/22及PortfolioActualResourceApi全序锁核；Trading直收须经现有T-MERGE/登记影响，不能靠另一个当前性扫描平台补空窗。
 
-[MK-22价格短门](../market/PRICE.md#price-interlock) 与[PRICE时效](../market/PRICE.md#time-proof)保持：REAL CURRENT_TRADE最坏年龄严格小于3s，预计BNB当前费值严格小于5s，执行ask/bid各自真实适用政策待验，不统一套TTL；历史实际费/流按原目标合法最近价和最坏年龄≤60s及真实覆盖/同刻证明，历史证据不会因现在墙钟较晚自动过期，另核可靠更正和适用质量。当前BNB价不能重估旧历史费。原固定S/原授权历史建计划证据与当前新动作实际必要费用/支付分别核。LIVE Candidate最迟下一原计划评估点严格前，漏轮不延期、等于边界不合格；BT按固定历史位置/阶段、Shadow合法实际处理栅栏，不能用机器墙钟假过期/复活或读取未来秒。普通新价如原政策证明历史固定观察仍适用，可保其事实；实际新动作所需当前价格自然到期不得沿旧资格继续。
+[MK-22价格短门](../market/PRICE.md#price-interlock) 与[PRICE时效](../market/PRICE.md#time-proof)保持：REAL CURRENT_TRADE最坏年龄严格小于3s，预计BNB当前费值严格小于5s，执行ask/bid各自真实适用政策待验，不统一套TTL；历史实际费按原目标合法最近价和最坏年龄≤60s及真实覆盖/同刻证明，历史证据不会因现在墙钟较晚自动过期，另核可靠更正和适用质量。当前BNB价不能重估旧历史费。原固定S/原授权历史建计划证据与当前新动作实际必要费用/支付分别核。LIVE Candidate最迟下一原计划评估点严格前，漏轮不延期、等于边界不合格；BT按固定历史位置/阶段、Shadow合法实际处理栅栏，不能用机器墙钟假过期/复活或读取未来秒。普通新价如原政策证明历史固定观察仍适用，可保其事实；实际新动作所需当前价格自然到期不得沿旧资格继续。
 
 <a id="own-reservation"></a>
 
@@ -524,7 +524,7 @@ CURRENT的含义是准备好的**实际事实及其已表达限制仍适用**，
 1. 真正新接纳：从真实完整当前占用/容量集合及原轮初B核新需求；仅拟Candidate身份无真实预占/容量，不能把自己从他笔集合排除或预先造logicalBuy。原接纳同事务原请求、唯一预占、适用新logicalBuy/容量与回执，可靠后才成立。
 2. 已接纳：核准确scope/candidateId或本人原操作→原request/intent→唯一reservation及适用logicalBuy/share、资产/归属/原固定B或卖出量价、可靠原T-ACCEPT结果。确证存在且本笔原未消费/未解除覆盖足额、实际原资源与其他责任均可证；已消费部分不能加回，实际超预占照存。单一reservationId、余额差相等、调用方布尔标记不能证明同一笔。
 3. 以PF-10两层同一实际资产占用并集原公式O=L+R−I+D分别核当前真实责任，其中I为准确同责任已证重合。不得从free重复扣locked，不能无证加回整个B或双加本地预占与交易所锁定。仅实际本笔对应的未清资源可以在核其自身资格时按原语义计一次；不改变实际可用余额、账本、原预占或他笔可用量，不创建第二预占。
-4. 只有对本次所需依赖的**唯一有证变化为本笔预占所致**、原事实与实际数值结论、其他所有适用依赖/原保护仍成立时，才派生ownReservationIncluded适用依据，保原与当前修订、真实变化分量、准确本笔映射及实际资源证据，供原边界最终核。若同时有相关其他费/价格/flow/风险/归属/责任变化，必须门外按实际最新合法依据复核；不能用本笔例外掩盖该变化。已证无关变化按第2节独立处理，不将其混为本笔预占。
+4. 只有对本次所需依赖的**唯一有证变化为本笔预占所致**、原事实与实际数值结论、其他所有适用依赖/原保护仍成立时，才派生ownReservationIncluded适用依据，保原与当前修订、真实变化分量、准确本笔映射及实际资源证据，供原边界最终核。若同时有相关其他费/价格/真实经济/风险/归属/责任变化，必须门外按实际最新合法依据复核；不能用本笔例外掩盖该变化。已证无关变化按第2节独立处理，不将其混为本笔预占。
 5. 已可靠接纳的原logicalBuy已占一次容量；后续真实迟到责任导致3/2、target降低或已首成多share不为本笔重新申请新槽，容量满不单独撤销该已接纳原责任。新的相关事实仍需实际当前性/资金/机会/控制/费用等复核；这不是ownReservationIncluded放行所有变化。原六机会准确当前复核按PF-15/BUY原集合运算，排除有证同一本笔而非所有pending/同价他笔，已首成余在途不丢。J09 A-01新配置正整数≥1；原本笔/迟到责任及实际表示、历史兼容保持。
 6. 原映射、结局、占用/释放或重合不明时UNKNOWN保可能责任，沿原键查证；不创建新request/ownKey、不猜未占位、不释放原占用或重领Claim/Permit。原历史Candidate、原B、原轮初事实及已固定量价不改；复核只返回派生适用依据，不给独立交易许可。
 

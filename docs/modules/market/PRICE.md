@@ -10,7 +10,7 @@
 | [MK-18 当前真实成交价](#mk-18) | MarketPriceApi.readPrice（CURRENT_TRADE / SIMULATION_REFERENCE） |
 | [MK-19 执行买卖报价](#mk-19) | readPrice（EXECUTION_ASK / EXECUTION_BID） |
 | [MK-20 公共BNB当前估值及预计费](#mk-20) | readPrice（PUBLIC_BNB_CURRENT / REAL_BNB_EXIT_FEE_CURRENT） |
-| [MK-21 BNB历史费用及适用外部流估值](#mk-21) | preparePriceEvidence / readPrice（REAL_BNB_FEE_HISTORY / REAL_BNB_FLOW_HISTORY） |
+| [MK-21 BNB历史费用估值](#mk-21) | preparePriceEvidence / readPrice（REAL_BNB_FEE_HISTORY） |
 | [MK-22 价格失效及可靠更正](#mk-22) | readHead / 内部 publishPriceQualityHead |
 
 五项均为后端功能，不新增 HTTP。图表显示值由 [CHART](CHART.md#mk-01) 与 [SOURCE MK-07](SOURCE.md#mk-07) 负责；SOURCE 管需求、公开来源、共享预算及连接；INPUT 管时间归一、行情合法性、不可变内容、固定输入和必要质量保存。本文件统一定义价格用途、证据及有效性，不重建获取/缓存/订单/经济模块。
@@ -42,7 +42,7 @@ interface MarketPriceApi {
 | PriceDependency | symbol（证据品种）, purpose, kind, policyRevision, ownerContext:ConsumerContext, evidenceId, factRef?, target:TimeInterval, affectedRange（实际最近性/尾部及其他必要覆盖）, priceRevision, qualityRevision；绑定本次实际证据及其头，历史不得只查symbol最新价。 |
 | PriceHead | symbol, purpose, kind, policyRevision, priceRevision, qualityRevision, currentEvidenceRef?（适用原头的实际内容/可靠引用）, availability:InputAvailability, applicableTimePolicy（足以精确复核年龄/有效期的实际原时点、区间/时钟及版本依据）, actualCutoff?, affectedRange, reason?。与所查依赖身份一致；当前内容可共享，历史按原证据/目标及适用质量头，不能换当前价。 |
 
-PricePurpose：CURRENT_TRADE、EXECUTION_ASK、EXECUTION_BID、SIMULATION_REFERENCE、PUBLIC_BNB_CURRENT、REAL_BNB_EXIT_FEE_CURRENT、REAL_BNB_FEE_HISTORY、REAL_BNB_FLOW_HISTORY 及实际其他估值用途（明确政策及原目标，不用任意字符串绕验证）。CURRENT_TRADE、SIMULATION_REFERENCE 与BNB四个用途均配TRADE；EXECUTION_ASK/BID 只配BEST_ASK/BEST_BID。错配直接拒绝，不自动降级到另一用途。历史原事实身份含原owner提供的准确资产/数量事实归属、原业务时点、来源及修订；Market 不从余额推断时点、不读取私表。target 必须是该用途实际估值/观察/原事实目标，不允许调用者以伪造旧时点规避当前价到期。LIVE 无可证真实截取不得声称已知；HISTORY 补证必须在实际本次证据获取/核验截止内使用合法内容。
+PricePurpose：CURRENT_TRADE、EXECUTION_ASK、EXECUTION_BID、SIMULATION_REFERENCE、PUBLIC_BNB_CURRENT、REAL_BNB_EXIT_FEE_CURRENT、REAL_BNB_FEE_HISTORY 及实际其他估值用途（明确政策及原目标，不用任意字符串绕验证）。CURRENT_TRADE、SIMULATION_REFERENCE 与BNB三个用途均配TRADE；EXECUTION_ASK/BID 只配BEST_ASK/BEST_BID。错配直接拒绝，不自动降级到另一用途。历史原事实身份含原owner提供的准确资产/数量事实归属、原业务时点、来源及修订；Market 不从余额推断时点、不读取私表。target 必须是该用途实际估值/观察/原事实目标，不允许调用者以伪造旧时点规避当前价到期。LIVE 无可证真实截取不得声称已知；HISTORY 补证必须在实际本次证据获取/核验截止内使用合法内容。
 
 统一 [SOURCE 需求身份](SOURCE.md#demand-contract)：PriceRequest/PriceEvidenceDemand/PriceDependency 的 symbol 是实际证据品种，ownerContext=ConsumerContext 含消费scope及固定 consumerSymbol；有 demandId 时须核准确 DemandKey 的原消费者/用途/证据品种。公共BNB/其他必要估值是原明确用途例外，不能借此跨币种策略/订单/资金；独立公共估值或原事实补证不造运行。无已有需求时只读已有合法证据，仍核原实际用途及事实归属，不建立新需求。
 
@@ -201,18 +201,17 @@ R05 固定S已建立后，普通BNB市价变化或原计划已覆盖收费情景
 ---
 
 <a id="mk-21"></a>
-## MK-21 BNB历史费用及适用外部流估值
+## MK-21 BNB历史费用估值
 
-**preparePriceEvidence / readPrice(purpose=REAL_BNB_FEE_HISTORY / REAL_BNB_FLOW_HISTORY)**
+**preparePriceEvidence / readPrice(purpose=REAL_BNB_FEE_HISTORY)**
 
-实际fee与外部流由原owner提供有证业务发生/生效边界；本功能返回该原目标的最近合法BNBUSDT真实成交价值，不从余额变动或后来核清时点猜原时间。
+实际自身fee由原owner提供有证业务发生边界；本功能返回该原目标的最近合法BNBUSDT真实成交价值，不从余额变动或后来核清时点猜原时间。
 
 ### 请求 / 结果
 
 | 用途 | 原目标及缺证影响 |
 | --- | --- |
 | REAL_BNB_FEE_HISTORY | 原Fill/fee的实际事实身份、费资产BNB、原业务时刻及精度/顺序/修订；支持实际费用历史价值与原fillRoot/application完整成本、净收益。仅等值缺证，已证原币费数量与归属仍可可靠应用。 |
-| REAL_BNB_FLOW_HISTORY | 实际适用公共外部流的原流身份、业务生效可能区间、来源与原顺序/修订；如确有运行所属资产、未反映负担或实际NAV观察的历史估值依赖，保准确原目标及真实归属，不扩大本用途至其他资产或不适用历史价政策。真实外部流照存，必要价值或实际依赖待核；公共BNB流不直接改变运行E/E0/v/H_nav。 |
 
 两类都使用 bnb-price-r01 历史≤60秒。Market不决定真实资产归属、初始化本金资格、经济应用或实际跨源事实先后，不以目标用途相同或symbol相同就直接复用另一次历史价；只有重新核各目标、非未来、最近性、时距及覆盖成立才复用实际证据。
 
@@ -276,10 +275,10 @@ Market 仅临时持有实际需求、固定价格/候选及必要质量头，复
 - 原币费数量和归属已证可先应用；未知费资产/数量与仅缺历史等值不同，按实际影响保护。现金本金/盈利分类仅在其实际USDT负担等必要依据已核清时继续，完整economicCost、净收益/P/H待核，不虚扣USDT。
 - 例：原实际BNB买费0.01，历史价300→400，完整费值3→4，原币费已应用，原根经济价值差额+1，新增ΔBNB=0、真实ΔUSDT=0；若已部分退出由Portfolio沿原双成本结转及剩余/后继闭包处理，不能再扣币或再扣1USDT。实际卖费按原时点历史价计完整净收益，不代现金回款。
 - 公共BNB不计任何运行NAV；纯BNB历史费值更正不改变其实际资产NAV，不二次扣资产。若实际影响运行所属资产、归属、尚未反映负担或原合法估值观察，则沿原准确根及[PF-17/18](../portfolio/RISK.md#pf-17)必要实际闭包处理。公共当前储备价值波动、其他周期消耗不自动改变本运行E或固定E0，不形成运行本金调整。
-- 适用外部流历史价更正沿原真实EXTERNAL_FLOW及其实际已应用分量/后继处理，不另立初始化或其它经济根；仅实际影响运行资产、负担或原合法估值观察时，由Portfolio按[PF-18](../portfolio/RISK.md#pf-18)从最早受影响的有证边界重算必要后继E、v=E/E0、H_nav/DD及最大可信回撤，固定正E0不变。不能以价格值唯一代替资产/费用/观察先后证明；必要前序缺证保实际事实与依赖待核，不用当前价重建历史峰值、不补造观察、不新建转账/重复加币。
+- 普通外部资产变化只由A最新可靠实际资产证据体现，不产生历史估值工作或P经济根。自身真实费价更正沿原Fee/Fill关系及PF-03；仅真实影响运行资产、负担或原合法估值观察时，由P按PF-18从最早受影响有证边界重算必要后继E、固定E0下的v及H_nav/DD/最大可信回撤。不以价格唯一证明实际资产/费用/观察先后，不用当前价补历史、不造观察或转账。
 - 已结束REAL冻结成绩/原结束摘要不重算，不追补只影响旧成绩的历史价；仍有公共或活动运行实际影响按准确原根处理（R10-E04/E05）。补证与安全处置责任由原owner明确提供，不让Market自行遍历旧周期或建立历史估值维护任务。后来历史补证不证明旧正式轮当时已知，不补旧H/止损/Shadow成交；实际更正影响由Market可靠发布，Portfolio提供真实经济变化/闭包，Strategy按[J04](../strategy/TAKE-PROFIT.md#st-41)判断KEEP/NEW_STAGE/END/RESTRICTED；不转换旧H，不自动清零/比例缩放，不因补证重算旧正式轮或冻结成绩。
 
-具体原fee/flow身份结构、实际费用/经济修订、原根差额原子提交、可靠交付及来源闭包由 [Portfolio/ECONOMICS pf-01](../portfolio/ECONOMICS.md#pf-01)、[Portfolio/ECONOMICS pf-03](../portfolio/ECONOMICS.md#pf-03)、[Trading/FACTS tr-03](../trading/FACTS.md#tr-03)、[Account/SOURCE ac-01](../account/SOURCE.md#ac-01) 承接；本功能不预建经济表或替代 N2/N3 责任。
+具体原自身fee/Fill身份结构、实际费用/经济修订、原根差额原子提交、可靠交付及来源闭包由 [Portfolio/ECONOMICS pf-01](../portfolio/ECONOMICS.md#pf-01)、[Portfolio/ECONOMICS pf-03](../portfolio/ECONOMICS.md#pf-03)、[Trading/FACTS tr-03](../trading/FACTS.md#tr-03)、[Account/SOURCE ac-01](../account/SOURCE.md#ac-01) 承接；本功能不预建经济表或替代 N2/N3 责任。
 
 ### 验收
 
@@ -291,7 +290,7 @@ Market 仅临时持有实际需求、固定价格/候选及必要质量头，复
 | MK-21-T04 · V-11/20 / X-26/28 | 所有可行最近候选均300且合龄；同值但跨源流/费先后不明 | 仅VALUE_UNIQUE_ORDER_UNPROVEN，保完整实际候选及证明；B-05实际资产/费用及估值观察先后、固定E0下的高点/回撤和风险依赖继续独立核，不冒称顺序或用同一终值证明全闭包。 |
 | MK-21-T05 · V-20 / X-26 | 同一实际BNB成交分别请求当前、历史fee、历史flow不同目标；已保存原值/读失败/补证 | 各用途独立核，readPrice不隐式联网；明确准备走原预算；不以最新价、另一目标结果、旧引用丢失后新值代原证据。 |
 | MK-21-T06 · V-07/10/11/20 / X-24/26 | 实际费0.01、历史价300→400、原币已应用、部分退出、仅缺历史值 | 3→4，完整经济差额+1，新增实物ΔBNB/USDT均0；已证原币/现金分量不被否定；后继闭包由原owner核，不重复计费。 |
-| MK-21-T07 · V-07/10/11/20 / X-24/26/28 | 公共BNB当前值波动、他周期消耗、外部流/历史更正、旧周期结束冻结 | 独立运行NAV排除公共BNB；仅实际运行资产、负担或原估值观察确受影响才进入固定E0的必要闭包；真实流照存，不造本金、不修改E0、不重复应用；冻结成绩不追补，当前公共责任仍可靠核。 |
+| MK-21-T07 · V-07/10/11/20 / X-24/26/28 | 公共BNB当前值波动、他周期消耗、普通外部资产变化及自身真实费价更正、旧周期结束冻结 | 独立运行NAV排除公共BNB；普通变化无历史估值根；仅实际资产/负担/原估值观察受影响才按固定E0必要闭包，不重复扣费或改本金；冻结成绩不追补。 |
 
 ---
 
