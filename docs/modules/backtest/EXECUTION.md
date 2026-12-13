@@ -1,6 +1,6 @@
 # Backtest / EXECUTION — 单历史槽、共同模拟编排及终止
 
-> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更已获Human验收HUMAN_PASS（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。
 
 <a id="functions"></a>
 ## 功能目录
@@ -37,7 +37,7 @@ HTTP前缀 /api/backtest/{symbol}；后台功能不开放浏览器触发历史�
 
 1. 检查真实本机单安装执行能力（复用SYSTEM原程序启动/关闭边界；模拟不取得真实交易专用门/Claim或第二OS交易锁）。原slot空且可靠、无旧实际执行者可继续推进时，按TASK固定FIFO选择第一个合格未终结子项。队头存在未证领取/原效果则核原责任，不跳过未知槽。已证未初始化的取消项可依BT-19处理。门外核原条件、可读固定输入、版本/模型/实际资源；资源暂限不更改原选择或假失败。若可靠确认输入/版本无法合法执行，按BT-20可靠失败/待核区分，不用当前策略或重新获取数据集修复。
 2. 同一短RC事务取得原领取/初始化键、singleton历史槽、task/run、dataset引用及实际S早序资源，再P本scope资本及末端资源。锁后以新RC核真实槽/旧路径、原取消/顺序、全部固定条件及自有引用，未证或不适用退出。领取与取消同门：取消先可靠封闭则不初始化；领取先可靠成立则后续取消收口已成初始化。为该run唯一initKey及稳定原grant/epoch建立S runtime和P独立经济（[S](../strategy/CONTROL.md#strategy-backtest-lifecycle)、[P](../portfolio/LIFECYCLE.md#portfolio-backtest-lifecycle)实际接口）；初始历史钟为range.from、第一计划点anchor、初始进度为未完成首边界，不造第一轮/订单。固定源来自BT确认的原全文，不再调用fixSavedConfig。
-3. P一次建立独立虚拟本金X、USDT=X/base=0、初始B/target/risk、确证空资产负担/订单/预占/logicalBuy/share及容量=0、首锚E0=U=X、v=H_nav=1、DD=0；PF-01 INITIAL_BASELINE原根唯一，非充值/收益/Fill/公共资金认领。无价依赖时不取价格。S无snapshot、无真实方向开关，固定实际配置/计划/可信头及合法初始空状态，不预造指标/H/计数或触发交易。P/S原分量回执与BT ACTIVE/slot owner/init receipt、原初始进度及原数据引用同库同事务可靠成立。
+3. P一次建立独立虚拟本金X、USDT=X/base=0、初始B/target/risk、确证空资产负担/订单/预占/logicalBuy/share及容量=0、首锚E0=X、v=H_nav=1、DD=0；PF-01 INITIAL_BASELINE原根唯一，非充值/收益/Fill/公共资金认领。无价依赖时不取价格。S无snapshot、无真实方向开关，固定实际配置/计划/可信头及合法初始空状态，不预造指标/H/计数或触发交易。P/S原分量回执与BT ACTIVE/slot owner/init receipt、原初始进度及原数据引用同库同事务可靠成立。
 4. 未证初始化提交不调用Trading/Strategy正式轮；核相同原键与全体P/S/BT实际原子效果，不凭P行、runtime或空slot单独确认。已可靠成功复用原本金/锚、固定条件及身份；原未成且全部旧路径封闭才同原键续办，不产生第二原初始化或新run。独立可靠失败若有真实部分/冲突，保实际未知而非直接释放。
 5. 槽释放仅BT-20可靠终结及准确原封闭集合；重启先核原槽及原终态，已经开始而未可靠终结的run进入失败终结，不重新领取或初始化该run；只有实际可靠未开始且旧尝试封闭的排队项才允许领取。独立普通失败只有真实原槽及必要责任可靠终结才下一项；不把槽释放等同数据引用/历史删除。
 

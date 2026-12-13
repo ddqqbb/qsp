@@ -1,6 +1,6 @@
 # Strategy / HISTORY — 关键历史及临时观察
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 R07、R01/R10原安全清理保持；OPT-01/02已确认的展示取舍定向替代原分页/通知要求，其他合同保持。见[留存](#retention-contract)、[留存矩阵](EVALUATION.md#retention-matrix)、[优化](../../06-WORKFLOW.md#s08-opt)。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更已获Human验收HUMAN_PASS；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 R07、R01/R10原安全清理保持；OPT-01/02已确认的展示取舍定向替代原分页/通知要求，其他合同保持。见[留存](#retention-contract)、[留存矩阵](EVALUATION.md#retention-matrix)、[优化](../../06-WORKFLOW.md#s08-opt)。
 
 <a id="functions"></a>
 ## 功能目录
@@ -45,7 +45,7 @@
 | 普通H观察及峰值推进 | 当前可信H、真实峰值/激活及必要原basis/观察/中断证据；不保全量P/H曲线。原历史更正涉及已舍弃观察时不凭查无断无影响；按[ST-40/41](TAKE-PROFIT.md#tracking-commit)实际兼容和限制，P03进一步简化专项保持。 |
 | 产生任一Candidate的可靠正式轮 | [strategy_key_round][key-round]保存完整实际输入、准确全部对象、所有Decision及实际必要依据、真实提交证明；[strategy_candidate][candidate]每原subject至多一项。多候选共享同轮实际依据；过期、失效、拒绝、未成单不删原历史。 |
 | 其他关键行为 | [strategy_key_event][key-event]保存实际原事件及自身必要证据（H激活/必要冻结解除/真实阶段变化、止损计划建立/实变/有效触发/真实失效、重要限制/未知及可靠解除、实际应用/控制/恢复等）。无Candidate可有事件而无整轮；重复相同原因不逐轮写，原操作回执仍由原[APPLICATION](APPLICATION.md#application-transaction)/[CONTROL](CONTROL.md#st-24)保存及引用。 |
-| 原实际业务事实 | 各owner保存订单/原请求/取消/Fill/费及经济/来源、原资金流和NAV/高点/回撤、模拟逐秒观察/成交、数据集及防重/待交/未决；R07不授权删其他模块事实。Strategy不复制账本或将信号/Candidate当成交。 |
+| 原实际业务事实 | 各owner保存订单/原请求/取消/Fill/费及经济/来源、初始化及NAV/高点/回撤、模拟逐秒观察/成交、数据集及防重/待交/未决；R07不授权删其他模块事实。Strategy不复制账本或将信号/Candidate当成交。 |
 | 必要当前状态及恢复 | 原固定快照及绑定、指标种子/完成态/序列、H、S/L/plan/trigger、调度及执行/控制代次、原可信进度/未完阶段/封闭栅栏等沿S01～07。历史精简不减少这些内容的可靠提交；当前状态从ST-18/19读，不从打印或过去历史猜取当前资格。 |
 
 原实际完整值可通过可靠保存的共用不可变内容及真实引用去重；仅hash、显示文本或可能被淘汰的普通Market缓存指针不足。必要实际值/版本/前态及引用按[ST-47](EVALUATION.md#input-currentness)和[原恢复留存](EVALUATION.md#recovery-retention)保护。源策略删除/改名、应用变更、后来算法不兼容不修改原历史固定内容；原配置依据取[APPLICATION快照](APPLICATION.md#snapshot-contract)或BT任务固定内容，历史不要求用当前程序重新执行才可读。不得为了少留历史抑制合法Candidate、缩小真实对象集合、减少正式计算或合并不同实际责任。

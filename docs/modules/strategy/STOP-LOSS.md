@@ -1,6 +1,6 @@
 # Strategy / STOP-LOSS — 独立预定价格止损
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 R05保持HUMAN_CONFIRMED，包括H01固定价格优先及H02按明确失效边界保留有效触发；见[固定触发](#st-42)、[接管](#st-45)、[精确保护](../portfolio/ECONOMICS.md#pf-31)。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更已获Human验收HUMAN_PASS；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 R05保持HUMAN_CONFIRMED，包括H01固定价格优先及H02按明确失效边界保留有效触发；见[固定触发](#st-42)、[接管](#st-45)、[精确保护](../portfolio/ECONOMICS.md#pf-31)。
 
 <a id="functions"></a>
 ## 功能目录

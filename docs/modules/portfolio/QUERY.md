@@ -8,7 +8,7 @@
 | --- | --- |
 | [PF-46 REAL活动周期、历史周期及冻结摘要查询](#pf-46) | GET /api/portfolio/real-cycles；GET runs/cycle |
 | [PF-47 logicalBuy、share及实际持仓详情](#pf-47) | GET runs/logical-buys；GET runs/shares；GET runs/shares/{shareId} |
-| [PF-48 必要资金流、经济及NAV历史](#pf-48) | GET runs/economic-history；GET runs/economic-history/{kind}/{recordId} |
+| [PF-48 必要经济及NAV历史](#pf-48) | GET runs/economic-history；GET runs/economic-history/{kind}/{recordId} |
 | [PF-49 Portfolio原本人操作结果](#pf-49) | GET runs/operations/{operationId} |
 | [PF-51 Portfolio权威变化通知](#pf-51) | GET /api/portfolio/public/events；GET runs/events（SSE） |
 
@@ -152,7 +152,7 @@ view含义：POSITION为有证真实余量>0（含尾量）及不能排除实际
 
 <a id="pf-48"></a>
 
-## PF-48 必要资金流、经济及NAV历史
+## PF-48 必要经济及NAV历史
 
 ### 1. 查询范围与接口
 
@@ -160,16 +160,15 @@ view含义：POSITION为有证真实余量>0（含尾量）及不能排除实际
 
 | 入口 | 请求 | 响应 |
 | --- | --- | --- |
-| GET runs/economic-history | RunReadTarget；kind必填 FUNDING_FLOW / ECONOMIC_APPLICATION / NAV_OBSERVATION；from?/to?（原businessAt半开）；logicalBuyId?/shareId?仅ECONOMIC_APPLICATION且核原实际关系；cursor?、limit? | Page<EconomicHistoryItem>，QueryMeta+真实历史可用性/覆盖 |
+| GET runs/economic-history | RunReadTarget；kind必填 ECONOMIC_APPLICATION / NAV_OBSERVATION；from?/to?（原businessAt半开）；logicalBuyId?/shareId?仅ECONOMIC_APPLICATION且核原实际关系；cursor?、limit? | Page<EconomicHistoryItem>，QueryMeta+真实历史可用性/覆盖 |
 | GET runs/economic-history/{kind}/{recordId} | RunReadTarget；准确实际对象族及recordId；logicalBuyId?/shareId?仅ECONOMIC_APPLICATION且与列表相同实际筛选语义；componentCursor?/componentLimit?（默认/上限100）仅该kind必要原经济分量详情 | EconomicHistoryDetail：该原记录实际字段及必要原引用；适用分量有界Page，不在单响应装载无限集合 |
 
-recordId为原已保存对象的稳定不透明身份（原流根/原经济根及实际适用分量对象/原NAV观察ID的可逆或可证等价准确定位，不另建映射表）；kind区分真实对象族，必须与scope/symbol及实际原归属共同解析。原修订不是新的根；只有原实际展示用途要求并实际保存独立更正记录才返回原独立记录及关联，不能把每次重送、应用修订/累计目标当新交易。时间缺证保实际可证范围，不以接收、提交或现在时间伪造业务发生时刻。原资金流与其对应经济应用可分别引用同一原根，不把两个视图相加。
+recordId为原已保存对象的稳定不透明身份（原经济根及实际适用分量对象/原NAV观察ID的可逆或可证等价准确定位，不另建映射表）；kind区分真实对象族，必须与scope/symbol及实际原归属共同解析。原修订不是新的根；只有原实际展示用途要求并实际保存独立更正记录才返回原独立记录及关联，不能把每次重送、应用修订/累计目标当新交易。时间缺证保实际可证范围，不以接收、提交或现在时间伪造业务发生时刻。应用及NAV观察分别展示，不把两个视图相加。
 
 | kind及实际数据来源 | 列表字段及详情 |
 | --- | --- |
-| FUNDING_FLOW，[PF-09](CAPITAL.md#pf-09)、[PF-17/18](RISK.md#pf-17)原合法授权及流锚 | 原AUTHORIZATION_FLOW/适用实际原资金流身份、原本人操作引用、原业务时点及分类、真实有符号F及实际原资产/来源类别（合法范围）、已证实际前后E/U/v/H_nav或合法零锚、原应用/流修订、未证原因。只显示真实发生/可靠保存的原流，不把预览、失败、归属待定、费用更正、预占释放或公共资金移动造成本金流；真实发生但缺锚可展示事实及待核分量，不补造NAV。 |
 | ECONOMIC_APPLICATION，[PF-01～04](ECONOMICS.md#pf-01)、[PF-20～25](ECONOMICS.md#pf-20) | 实际原root/ComponentKey及原关联（Fill/request/share/logicalBuy/适用无Fill流）、实际业务/可知时点、已证目标及实际应用修订/必要原分量、真实已应用差额或原实际金额、待分类/未解及实际前序依据。实际买入净到账/双成本、退出量/成本结转、原币fee影响、现金本金回收/留存盈利、完整已实现净盈利按原用途及已存值分列。累计目标与本次差额明确标型，不将两者合计；未应用真实事实仅标已知引用/真实缺口，不把T逐Fill事实复制为P历史。详情按原实际适用范围分页原经济分量，必要值/关联可证；Trading事实、Account真实外部观察由各owner查询。 |
-| NAV_OBSERVATION，[PF-17](RISK.md#pf-17)/[PF-18](RISK.md#pf-18)原实际观察/流锚 | 原观察/合法边界身份、实际业务时间/可知时间、触发用途、E/U/v/H_nav/DD及最大可信回撤适用证据、合法零规模及原锚、原价格/实际影响、原观察及可靠更正投影的真实区别与依据。仅原实际保存的合法观察/流边界；原历史当时知识与后来可靠替代投影分别标时点、版本和可用性，不回写旧判断，不补停机轮/行情高点；未可靠保存的普通轮不生成历史记录。 |
+| NAV_OBSERVATION，[PF-17](RISK.md#pf-17)/[PF-18](RISK.md#pf-18)原实际观察 | 原观察/合法边界身份、实际业务时间/可知时间、触发用途、E/E0/v/H_nav/DD及最大可信回撤适用证据、固定初始权益依据、原价格/实际影响、原观察及可靠更正投影的真实区别与依据。仅原实际保存的合法观察边界；原历史当时知识与后来可靠替代投影分别标时点、版本和可用性，不回写旧判断，不补停机轮/行情高点；未可靠保存的普通轮不生成历史记录。 |
 
 各字段复用原精确FactPart，不要求保存新字段用于历史；详情原引用仅可访问本人准确scope且适用的原数据。recordId无任意SQL/实体名，kind不扩展为通用日志浏览器。原实际无Fill归属更正如已可靠归入该运行且有真实展示用途才展示其P经济分量，不把当前公共外部差异全量复制给运行窗口。
 
@@ -177,9 +176,9 @@ recordId为原已保存对象的稳定不透明身份（原流根/原经济根�
 
 1. 验证原scope及对象族，实际from/to为TimeUs且from<to（同时有时），同一查询仅一个kind；允许无端点仍按实际索引和有限页，不无界返回。业务日统计仍PF-19 Asia/Shanghai，真实businessAt归日，不按浏览器时区、接收或fee补录日重分；BT/Shadow时钟沿原事实，P04再核实际入口。列表businessAt降序、recordId升序，原同刻tie-break只作显示，真正经济顺序仍原证据；实际业务时间缺证不能假排序，明确未纳入排序覆盖的缺口，已知真实ID按详情读取。
 2. 原经济应用根及修订从原已保存目标/差额及必要真实引用读取，禁止仅看最后余额推应用成功、按最大revision删除原根、把修订分量当重复成本。对一个root的多个关联share，只在真实分配关系符合筛选时返回其实际适用范围，不把整个跨share金额当该share；同根多组件用实际原身份及分量键稳定分页，分量归属缺证不凑齐。点读沿列表真实筛选（如有）携带同一logicalBuyId/shareId；两者同时提供须核实际归属且取交集。不带筛选为该scope下实际完整原对象（仍有界），不是列表单share小计；响应明确echo筛选/实际成员覆盖。detail组件按原稳定ComponentKey及必要原子身份升序（不依赖当前金额/修订），游标绑定同一原root、kind、scope、symbol、筛选及真实组件键，动态keyset；单次完整性与跨页无固定快照区分。原前序/实际完整总值只能读已可靠保存或有证等价聚合，不全量回放。
-3. NAV观察仅返回原已存事实或可靠更正结果；E=M+Q×p−L原口径，公共BNB不计，已反映负担不重复扣；合法零规模时E=U=0但当前v不作0/0，原正v/H_nav是接续锚而非当前交易许可；非正E/v及DD≥100%等有符号真实值不裁剪。资金流前后净值、风险锁存与完整交易净利润各独立。GET不能因缺值重跑PF-18、改资金流分母、求当前P/H、构造NAV采样或风险清除。
+3. NAV观察仅返回原已存事实或可靠更正结果；E=M+Q×p−L原口径，公共BNB不计，已反映负担不重复扣；v=E/E0，固定可信E0>0，非正E/v及DD≥100%等真实值不裁剪；缺证不造0。实际净值、风险锁存与完整交易净利润各独立。GET不能因缺值重跑PF-18、修改初始权益、求当前P/H、构造NAV采样或风险清除。
 4. 活动期必要安全数据留存责任不因只读页面改变。可靠ENDED只允许实际仍存并可证属于原历史的值，明确非当前；后来真实公共影响不回填旧收益、旧NAV、旧成本、原结束时知识。若原保留只服务公共/活动防重，不能拿该公共影响当旧成绩；没有实际显示用途不返回原内部保护细节。合法明细清理后，历史列表与详情分别按实际可用性，冻结摘要用PF-46独立读取。旧曲线和历史收益没有恢复义务；不能要求为了展示额外保存原全部观察、逐笔归档或保全历史删去的原记录。
-5. 数据复用原portfolio_application、portfolio_nav、原资金流/分配及必要原关系；建议以原scope+实际对象族/业务时点/稳定键范围索引及可证同页批量读；不新增历史表、重复经济投影、通用事件溯源、收益排行、累计手续费报表、永久账户级绩效或导出任务。页面默认近100条真实记录，隐藏详情按需打开；不强制NAV绘制连续曲线，不通过图表暗示缺失历史为直线或零。业务写0，实际大数据、闭包与来源能力待验。
+5. 数据复用原portfolio_application、portfolio_nav、原实际分配及必要原关系；建议以原scope+实际对象族/业务时点/稳定键范围索引及可证同页批量读；不新增历史表、重复经济投影、通用事件溯源、收益排行、累计手续费报表、永久账户级绩效或导出任务。页面默认近100条真实记录，隐藏详情按需打开；不强制NAV绘制连续曲线，不通过图表暗示缺失历史为直线或零。业务写0，实际大数据、闭包与来源能力待验。
 
 ### 3. 验收（全部 NOT_EXECUTED）
 
@@ -187,14 +186,14 @@ recordId为原已保存对象的稳定不透明身份（原流根/原经济根�
 | --- | --- | --- |
 | PF-48-T01 · V-01/18 X-13/25 | 错scope/account/kind及裸recordId复用 | 实际原对象族与归属校验，无越权查询。 |
 | PF-48-T02 · V-18/19 X-22 | 半开范围端点、同时间、非法游标 | 原业务时间筛选/稳定tie-break；非真实因果。 |
-| PF-48-T03 · V-06/11 X-25/27 | 预览、失败、授权真实流、旧原流 | 只显示可靠实际流，非失败/预占/资金移动。 |
-| PF-48-T04 · V-06/11 X-25/28 | 减盈利、资金增减与交易盈利 | 原真实F及类别独立，不改完整历史收益。 |
-| PF-48-T05 · V-11/17 X-25/28 | 已发生原流但流前锚未证 | 保存实际事实与缺证，不以后来v补分母。 |
-| PF-48-T06 · V-06/11 X-25/28 | 原目标10→12、重送12 | 目标与差额2分列，重送非新流/新盈利。 |
+| PF-48-T03 · V-06/11 X-25/27 | 初始化预览、失败、可靠初始化、实际成交应用 | 仅可靠实际经济根和适用观察，预览/失败/预占不是经济事件；不重复初始化。 |
+| PF-48-T04 · V-06/11 X-25/28 | 正常本金回收、留存盈利及完整净收益 | 实际现金分类与交易净收益分开，运行中不产生人工本金调整事件。 |
+| PF-48-T05 · V-11/17 X-25/28 | 历史真实观察或更正缺必要初始权益/价格/时序依据 | 保存实际事实与缺证，不以后来余额补初始权益。 |
+| PF-48-T06 · V-06/11 X-25/28 | 原目标10→12、重送12 | 目标与差额2分列，重送非新应用/新盈利。 |
 | PF-48-T07 · V-11 X-25/28 | 一根跨两share且选择单share、点读及组件游标 | 列表及详情同一筛选，仅实际分配范围；错筛选游标拒，不将全额重复记入。 |
 | PF-48-T08 · V-11/18 X-25/28 | 逐费/资产已应用与缺历史价值 | 已知量、现金分类、完整净收益分别显示，T事实独立。 |
 | PF-48-T09 · V-11/17 X-25/28 | 原NAV观察、后来可信更正、同刻先后未证 | 原时点与替代依据分开，不任选真实先后。 |
-| PF-48-T10 · V-11 X-25/28 | E=U=0合法零规模或E非正 | 不除0；保原锚/真实有符号值及限制。 |
+| PF-48-T10 · V-11 X-25/28 | 固定正E0，E=0或E<0；必要估值缺证 | 真实v=0或负值及回撤≥100%如实，缺证不造0，不重置E0。 |
 | PF-48-T11 · V-11 X-25/28 | 公共BNB价变、历史BNB费补值 | 不虚减运行NAV；完整收益按原独立口径。 |
 | PF-48-T12 · V-04/11/18 X-08/22 | 无原普通轮/H记录、停机空档、原数据缺失 | 不补历史、不生成连续曲线/零值/新正式轮。 |
 | PF-48-T13 · V-11/18 X-25/28 | 迟到业务日首Fill/fee更正 | 原businessAt及归日，当前统计与历史知识分开。 |
@@ -209,18 +208,17 @@ recordId为原已保存对象的稳定不透明身份（原流根/原经济根�
 
 ### 1. 入口、原域及DTO
 
-GET runs/operations/{operationId}；RunReadTarget；kind=FUNDING / BUY_SETTINGS / MANUAL_LOCK / RISK_RECOVERY必填，MANUAL_LOCK另需原logicalBuyId，其他kind不接受该字段。operationId为原本人实际确认键（非previewId、requestId、当前session或新UUID）。kind和原目标只用于准确定位并验证已有原回执域，不改变原操作唯一性、规范内容比较或原键冲突语义；不得通过kind/目标切换将同原键异内容转为新命令。当前无此类已允许操作的purpose拒绝，不自动新建回执。适用原REAL/SHADOW命令前提仍各自原合同；历史查询不要求目标当前合格、活动、已START或当前TRADE/READ可用，但须真实历史身份和访问授权。
+GET runs/operations/{operationId}；RunReadTarget；kind=BUY_SETTINGS / MANUAL_LOCK / RISK_RECOVERY必填，MANUAL_LOCK另需原logicalBuyId，其他kind不接受该字段。operationId为原本人实际确认键（非previewId、requestId、当前session或新UUID）。kind和原目标只用于准确定位并验证已有原回执域，不改变原操作唯一性、规范内容比较或原键冲突语义；不得通过kind/目标切换将同原键异内容转为新命令。当前无此类已允许操作的purpose拒绝，不自动新建回执。适用原REAL/SHADOW命令前提仍各自原合同；历史查询不要求目标当前合格、活动、已START或当前TRADE/READ可用，但须真实历史身份和访问授权。
 
 | kind / 原入口 | data实际原回执 |
 | --- | --- |
-| FUNDING — [PF-09](CAPITAL.md#pf-09) | FundingReceipt：原action/amount、真实实际认领/释放、流根、原资产/类别及NAV前后值/合法零锚、原结果与依赖修订（依法仍保留者）。 |
 | BUY_SETTINGS — [PF-11](POSITION.md#pf-11) | BuySettingsReceipt：原实际前后futureBudget/targetCapacity、原设置修订及原结果；不返回当前配置作为原结果。 |
 | MANUAL_LOCK — [PF-16](POSITION.md#pf-16) | ManualLockReceipt：准确原logicalBuy、目标locked、原实际前后锁/修订/影响范围及原结果；后来份额/卖出绑定与当前锁独立。 |
 | RISK_RECOVERY — [PF-19](RISK.md#pf-19) | RiskRecoveryReceipt：准确原风险原因/当次修订、原本人确认的实际解除效果及原回执；不将当前重新锁存改写为原失败或当前可交易。 |
 
 返回SYSTEM OperationView={operationId,symbol,scope,target,status,data?,reasons[],revision?,resultKnown}；data为原对应回执（保原精确语义与实际可用性），可附其独立receiptDetailsAvailability及原可靠引用，已证删除的显示分量不重建。不新增结果包装或状态机；原ALREADY_APPLIED/可靠重复映射原已证结果，STALE_INPUT/CONFLICT等按原明确结果/Reason表达，不改变原POST契约或把查询当重新执行。原回执事实状态和当前读到的知识/数据可用性分开：200可读原已知拒绝/未知等，202仅实际处理中/待核，resultKnown=false；真实无记录可404且不证明未成，429/503不可读取亦不判原结果。实际原结果可靠、显示明细依法删去时保原结果已知及真实可取范围；无充分原结果证据不伪造成功或拒绝。
 
-TR-18原GET /api/trading/real-cycles/operations/{operationId}及其原生命周期/准备/结束/清理/遗留操作域按原[TR-18](../trading/LIFECYCLE.md#real-operation-result)/[TR-25](../trading/LEGACY.md#tr-25)/[TR-27](../trading/LIFECYCLE.md#tr-27)维护，P分量回执不是完整跨owner结果。不得将它们转成PF-49的FUNDING或其它kind，不在P反向查T原回执。S本人命令仍由S原结果权威；T/A入口已在 [Trading/QUERY query-common](../trading/QUERY.md#query-common)、[Account/SOURCE public-reconciliation-http](../account/SOURCE.md#public-reconciliation-http)、[Account/SECURITY security-personal-http](../account/SECURITY.md#security-personal-http) 正式定义，不由P重复实现。
+TR-18原GET /api/trading/real-cycles/operations/{operationId}及其原生命周期/准备/结束/清理/遗留操作域按原[TR-18](../trading/LIFECYCLE.md#real-operation-result)/[TR-25](../trading/LEGACY.md#tr-25)/[TR-27](../trading/LIFECYCLE.md#tr-27)维护，P分量回执不是完整跨owner结果。不得将它们转成PF-49的任一kind，不在P反向查T原回执。S本人命令仍由S原结果权威；T/A入口已在 [Trading/QUERY query-common](../trading/QUERY.md#query-common)、[Account/SOURCE public-reconciliation-http](../account/SOURCE.md#public-reconciliation-http)、[Account/SECURITY security-personal-http](../account/SECURITY.md#security-personal-http) 正式定义，不由P重复实现。
 
 ### 2. 原结果读取与异常
 
@@ -228,7 +226,7 @@ TR-18原GET /api/trading/real-cycles/operations/{operationId}及其原生命周�
 2. 只在原真实可靠提交/原明确拒绝（或可靠NO_CHANGE）已证且必要分量及实际保护符合原合同的情况下表达对应status；部分回执、业务效果不明、实际旧执行者未证或真实头发布未证按原待核/限制。原HTTP超时后数据库暂查无、旧RC/RR无结果、线程未见、当前余额相等、现配置正好目标值均不足以证明原未成或已成。原读能取得的真实PENDING/RESULT_UNKNOWN可显示并保原键；存储不可用仅准确读取错误，保调用方未知。
 3. 普通GET/HEAD不取得原操作写排他、等待并核封闭旧写路径、调恢复事务、写回执、登记来源、补应用经济或重新本人确认。真实恢复按SYSTEM原同键排他、旧路径封闭、新RC完整核结果及真实依赖，由原owner的合法恢复机制另行处理，不在查询内部调用；同一原可靠结果重复读只返回原结果。原命令同键同内容/异内容规则仍原合同，GET没有规范命令内容，不能凭查询参数作为重送确认。
 4. 实际原本人命令后UI保准确原scope/kind/operationId及目标；仅按原有界操作结果观察（SYSTEM窗口规则）查原键，显示原已成/拒绝/待核与当前状态的区别。观察预算耗尽停自动观察，保原键及真实未知；普通5秒展示、SSE重连、本人普通刷新、会话恢复、换窗不重开已耗尽预算或自动发原POST/新键。本人明确查看原结果可按共同读预算读取已保存结果，不重新启动原观察/核清工作。可靠原结果返回后按需刷新PF-08/11/47/19当前视图，刷新结果不改原结果；可靠结果不等恢复交易或原保护已解除。
-5. 数据只复用PF-09/11/16/19原操作回执、原规范内容与必要原确认/分量/作用域证据；原实际唯一性、与原写提交原子性及安全保留见原合同。查询DTO不返回完整本人确认秘密/CSRF/内存锁对象或其它敏感内部材料，不另建永久原结果日志/通用跨owner查询服务。历史清理按PF-45保护原结果必要证据；真实安全用途已无且原合同允许的显示明细可不可取，仍保应有原结果/防重/稳定身份；不为恢复显示复活旧对象或额外留一整份回执副本。
+5. 数据只复用PF-11/16/19原操作回执、原规范内容与必要原确认/分量/作用域证据；原实际唯一性、与原写提交原子性及安全保留见原合同。查询DTO不返回完整本人确认秘密/CSRF/内存锁对象或其它敏感内部材料，不另建永久原结果日志/通用跨owner查询服务。历史清理按PF-45保护原结果必要证据；真实安全用途已无且原合同允许的显示明细可不可取，仍保应有原结果/防重/稳定身份；不为恢复显示复活旧对象或额外留一整份回执副本。
 
 ### 3. 验收（全部 NOT_EXECUTED）
 
@@ -236,7 +234,7 @@ TR-18原GET /api/trading/real-cycles/operations/{operationId}及其原生命周�
 | --- | --- | --- |
 | PF-49-T01 · V-01/18 X-13/25 | 错scope、账户、kind、logicalBuyId及无session | 原域与访问校验，不泄露他原结果。 |
 | PF-49-T02 · V-17/18 X-03/25 | 原同键不同目标/内容、GET换kind | 不变原冲突/唯一性，查域不能新执行。 |
-| PF-49-T03 · V-06/11/17 X-25/27 | 原可靠调资，后来余额变化/新周期 | 返回原实际流及前后值，不改原结果。 |
+| PF-49-T03 · V-06/11/17 X-25/27 | 可靠初始化原操作误查PF-49、后续余额变化/新周期 | 不适用PF-49，查原生命周期owner，不造P独立调资回执或改变初始化结果。 |
 | PF-49-T04 · V-04/17/18 X-13/25 | 原设置成功，后来调整/容量超目标 | 原设置回执与当前值分开，不改容量。 |
 | PF-49-T05 · V-04/17/18 X-13/25 | 原人工锁成功，后来份额/锁变化 | 原目标与原影响，非当前状态或再次锁定。 |
 | PF-49-T06 · V-11/17 X-25/28 | 原风险恢复成功，后来再次锁存 | 原可靠解除效果，不授当前恢复/交易。 |
@@ -323,7 +321,7 @@ cursor?与Last-Event-ID沿SYSTEM/ST-59；合法同源Host、有效session、Orig
 
 | event / 合法域 | payload.resourceKinds及实际补读入口 |
 | --- | --- |
-| portfolio.public.changed / PUBLIC | ASSETS / FUNDING_ELIGIBILITY / BNB；按真实影响重读PF-05/06/07（PF-06准确拟建/活动用途条件仍独立）；共享影响只能标本窗口实际依赖或必要不含他symbol的摘要。 |
+| portfolio.public.changed / PUBLIC | ASSETS / BNB；按真实影响重读PF-05/07（初始化可用量随实际资产视图重读）；共享影响只能标本窗口实际依赖或必要不含他symbol的摘要。 |
 | portfolio.cycles.changed / PUBLIC或准确RUN | REAL_CYCLES / CYCLE；重读PF-46实际列表或原周期；只读原资格及终态，不从通知新建/启动/释放。真实CREATE无已证run时只提示准确公共范围，不造run。 |
 | portfolio.run.changed / RUN | CAPITAL / BUY_SETTINGS / POSITION / RISK；按实际影响重读PF-08/11/47/19；必要经济头及应用影响变化、未存可能影响造成不可证时提示真实待核范围，不冒称经济已应用。 |
 | portfolio.history.changed / RUN | ECONOMIC_HISTORY / POSITION / CYCLE；PF-48/47/46有界重读已打开的实际资源。明细清理或摘要删除不改变其它保留事实；不从事件重建历史。 |
@@ -381,9 +379,9 @@ cursor?与Last-Event-ID沿SYSTEM/ST-59；合法同源Host、有效session、Orig
 <a id="simulation-history-query"></a>
 ## P04附属｜真实模拟经济读取、页面成员与历史可用性
 
-PF-08资本、PF-19 GET风险、PF-47持仓/份额、PF-48经济历史支持已实际初始化的BACKTEST子scope。RunReadTarget purpose=BACKTEST，businessRunId为真实子运行、symbol核原P资本/固定依据及自有实际关系，不接受accountRef或父taskId；P不访问BT/S/T私表。原未初始化子项无P资产，返回准确不可取/不适用，B详情负责NOT_INITIALIZED，不造空资产行。终态由原P永久封闭及实际不可变EndBasis（原BT终结事务）表达，原截止资本/风险/持仓/预占及经济值按原固定事实/证据读取；原尚未可靠终结保当前实际截面/未知，不能凭P空行或显示值推BT已结束。已结束RETAINED只读真实历史，缺证/未存不重建；不套REAL公共交还/遗留或安全清理例外。PF-19原统计/回撤值及真实观察覆盖、实际固定历史时点同原结果；所有写类PF-09/11/16/19恢复、PF-49本人操作不对BACKTEST新增能力，PF-46仍REAL，PF-51不要求BT新订阅。原精确FactPart、同页一致性、有界分页/只读不取当前行情、不触发经济/恢复保持。BT的终态读取与固定经济值通过PortfolioBacktestLifecycleApi.readBacktestEndBasis及原封闭结果引用，重复读不更新原值。
+PF-08资本、PF-19 GET风险、PF-47持仓/份额、PF-48经济历史支持已实际初始化的BACKTEST子scope。RunReadTarget purpose=BACKTEST，businessRunId为真实子运行、symbol核原P资本/固定依据及自有实际关系，不接受accountRef或父taskId；P不访问BT/S/T私表。原未初始化子项无P资产，返回准确不可取/不适用，B详情负责NOT_INITIALIZED，不造空资产行。终态由原P永久封闭及实际不可变EndBasis（原BT终结事务）表达，原截止资本/风险/持仓/预占及经济值按原固定事实/证据读取；原尚未可靠终结保当前实际截面/未知，不能凭P空行或显示值推BT已结束。已结束RETAINED只读真实历史，缺证/未存不重建；不套REAL公共交还/遗留或安全清理例外。PF-19原统计/回撤值及真实观察覆盖、实际固定历史时点同原结果；所有写类PF-11/16/19恢复、PF-49本人操作不对BACKTEST新增能力，PF-46仍REAL，PF-51不要求BT新订阅。原精确FactPart、同页一致性、有界分页/只读不取当前行情、不触发经济/恢复保持。BT的终态读取与固定经济值通过PortfolioBacktestLifecycleApi.readBacktestEndBasis及原封闭结果引用，重复读不更新原值。
 
-PF-08/19及PF-47/48/49适用于实际SHADOW原虚拟scope（symbol准确、不带accountRef），按P自有真实窄生命周期投影及实际固定依据/原成员校验，P不反查Shadow/S/T私表。待START只显示实际已有初始经济/配置；已START按原P事实，ENDING/未知真实限制；SEALED仅历史已存事实/原固定EndBasis，不能把读结果当可交易或回到当前价格；原操作历史有权可读独立于当前阶段。写类PF-09/11/16/19沿[LIFECYCLE实际早序门](LIFECYCLE.md#portfolio-shadow-lifecycle)及独立本人前提，PF-49原查询不触发写。PF-46仍REAL，Shadow周期由SH-01/14/15。
+PF-08/19及PF-47/48/49适用于实际SHADOW原虚拟scope（symbol准确、不带accountRef），按P自有真实窄生命周期投影及实际固定依据/原成员校验，P不反查Shadow/S/T私表。待START只显示实际已有初始经济/配置；已START按原P事实，ENDING/未知真实限制；SEALED仅历史已存事实/原固定EndBasis，不能把读结果当可交易或回到当前价格；原操作历史有权可读独立于当前阶段。写类PF-11/16/19沿[LIFECYCLE实际早序门](LIFECYCLE.md#portfolio-shadow-lifecycle)及独立本人前提，PF-49原查询不触发写。PF-46仍REAL，Shadow周期由SH-01/14/15。
 PortfolioShadowLifecycleApi.readShadowBasis使用：
 - LIFECYCLE只读准确原身份/生命周期投影/原固定依据与适用epoch及Reason，不扫份额。
 - CONTROL_PAGE/POINT沿原PF-47 POSITION或历史实际可读成员，默认/最大100，PAGE稳定(logicalBuyId,shareId)，POINT准确shareId，返回DisplayShareIdentity（scope/symbol/shareId/logicalBuyId/成员关系修订、实际可用性）；仅ST-18 FULL与ST-19点读，不用于正式全集。CONTROL_SUMMARY不读成员。

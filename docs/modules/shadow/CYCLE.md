@@ -100,7 +100,7 @@ RuleWorkView及SimulationRuleBasis完整沿BT-10：实际公开Spot能力、LIMI
 
 1. 先核同原operation可靠结果/实际未决，门外准备实际原确认及固定条件、真实源/规则/时钟/资源依据。服务端按原可靠登记建立不可复用runId、原initKey=准确run初始化身份；无可靠结果不得先启动M运行工作/任何交易。
 2. 按[Shadow实际全序](EXECUTION.md#shadow-order)同一短RC事务：原CREATE排他→Shadow symbol稳定活动头（空键实际唯一/排他；合法无行可在稳定键保护内一次建立）→拟run的实际P早序scope保护→S早序runtime/control→P资本及必要末端→S源/固定内容。等待旧事务后新RC核原完整结果、真实symbol唯一空资格及expectedQualificationRevision、原必要来源/规则与真实确认、拟scope无旧初始化/责任，实际时钟可信。任何原已有活动/未核保护/确认变化拒新CREATE；不能跨用户等待或网络/分页/大计算持门。活动头保空修订，旧预览不能在另周期结束后复活。
-3. 在同一事务通过[P](../portfolio/LIFECYCLE.md#portfolio-shadow-lifecycle)/[S](../strategy/CONTROL.md#strategy-shadow-lifecycle)实际接口建立P初始虚拟经济与原INITIAL_BASELINE、独立资产/分类、首锚及初始配置；S以ST-17在原源锁内核准确已保存源修订/实际内容与预览一致，创建唯一初始应用快照、原runtime/计划anchor（原CREATE真实业务时点）/空可信状态及默认方向true/true，生命周期待START，主控制内部PAUSED且显示待启动。P新run原本金X、实际USDT=X、base=0、无公共资金/源认领，实际有证空仓/订单/预占/容量、E0=U=X、v=H_nav=1、DD=0；无Fill/fee、收益/流、H、旧机会或候选。S不复制旧运行状态，P不存策略正文。Shadow保存实际owner/head、cycle=PENDING_START、固定完整模型及初始P/S引用、原操作与回执；所有必要效果同一可靠COMMIT，P/S内部回执未外层成立前不授读写资格。来源改删竞争按ST-17，源固定成功后原源删改不改变快照。
+3. 在同一事务通过[P](../portfolio/LIFECYCLE.md#portfolio-shadow-lifecycle)/[S](../strategy/CONTROL.md#strategy-shadow-lifecycle)实际接口建立P初始虚拟经济与原INITIAL_BASELINE、独立资产/分类、首锚及初始配置；S以ST-17在原源锁内核准确已保存源修订/实际内容与预览一致，创建唯一初始应用快照、原runtime/计划anchor（原CREATE真实业务时点）/空可信状态及默认方向true/true，生命周期待START，主控制内部PAUSED且显示待启动。P新run原本金X、实际USDT=X、base=0、无公共资金/公共归属分配，实际有证空仓/订单/预占/容量、E0=X、v=H_nav=1、DD=0；无Fill/fee、收益、H、旧机会或候选。S不复制旧运行状态，P不存策略正文。Shadow保存实际owner/head、cycle=PENDING_START、固定完整模型及初始P/S引用、原操作与回执；所有必要效果同一可靠COMMIT，P/S内部回执未外层成立前不授读写资格。来源改删竞争按ST-17，源固定成功后原源删改不改变快照。
 4. 提交未知保原键及实际可能资格，按原排他、旧事务结束、新RC核真实Shadow头、P初始根/资本、S快照/runtime及原回执完整原子集合；不凭余额/单行/超时断未成、不重复注入本金或建另一周期。真实无效果且迟到旧执行者实际封闭、原预览仍适用方可同键合法续；否则重看真实条件，本人明确新意图才新键。
 5. 可靠成立后原后台按R06/MK-10/11明确登记此scope必要公开输入需求（SH-08），在实际有证需要时准备，无真实源/订单；初始待START仅合法准备/管理/展示，禁止正式轮、自动/人工发撤及运行中资金设置。通知丢失从原可靠周期有界扫描/复用原需求身份，关页不停后台；未知旧路径不能靠新通知复活。初始化真实缺证或失败保原效果知识，不自动释放有证原资格。
 
@@ -143,7 +143,7 @@ RuleWorkView及SimulationRuleBasis完整沿BT-10：实际公开Spot能力、LIMI
 | SH-06-T02 | START与结束/应用/方向或其它START竞争 | 真实先后/修订、原确认重核，已成原效果不倒改。 |
 | SH-06-T03 | START提交未知/响应丢失/重启 | 原键和P/S/Shadow完整集合，未知无交易、不重置计划。 |
 | SH-06-T04 | 无样本但其它必要条件成立、方向关闭 | 合法START并真实等待，保方向/风险，不强制新轮或订单。 |
-| SH-06-T05 | 待启动调用恢复/人工卖/调资、历史run | 拒绕START及准确用途；原合法待START应用/方向不被误禁。 |
+| SH-06-T05 | 待启动调用恢复/人工卖/改变固定本金、历史run | 拒绕START及准确用途；原合法待START应用/方向不被误禁。 |
 
 ---
 
@@ -169,4 +169,4 @@ RuleWorkView及SimulationRuleBasis完整沿BT-10：实际公开Spot能力、LIMI
 
 原CREATE可靠集合：活动头+cycle+P/S初始化及原回执；原START：同一资格核、cycle实际START、P窄资格/S真实控制与计划栅栏及回执；END由EXECUTION负责准确关闭及最终释放。规则工作/预览/显示临时资源不建永久表。P04-A01方案A已HUMAN_CONFIRMED；可靠终态不自动删除，实际整体历史删除按[共同安全合同](../../02-SYSTEM.md#simulation-history-deletion)及相应RESULT功能。原必要保留责任及独立对象不变。
 
-原SH-A01～13、A06-F01、A09-R01及SH-E01=B按R10单资格及R03/R07/R08现行替代准确承接；F04-N01/02/04/05/06、V-09/11/12/15/16/17/18/19及原全套验收待验不关闭。实际公开规则及费用单位、跨owner同库RC、真实时钟/锁/未知/安全和资源未工程验证。P04独立审核及定点复核已完成，后续工程不自动授权。
+原SH-A01～13、A06-F01、A09-R01按R10单资格及R03/R07/R08现行替代准确承接；原SH-E01=B的运行中调资本金规则由R13-1 A05正式退出，初始化后固定本金；F04-N01/02/04/05/06、V-09/11/12/15/16/17/18/19及原全套验收待验不关闭。实际公开规则及费用单位、跨owner同库RC、真实时钟/锁/未知/安全和资源未工程验证。P04独立审核及定点复核已完成，后续工程不自动授权。

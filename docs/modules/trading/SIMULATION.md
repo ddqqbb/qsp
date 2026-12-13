@@ -1,6 +1,6 @@
 # QSP V4｜Trading · 共同模拟执行
 
-> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 PF-32方案A及全部原技术待验保持。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更已获Human验收HUMAN_PASS（见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 适用[共同设计](../../02-SYSTEM.md)及[唯一DATABASE](../../03-DATABASE.md)；J04 A-01方案B、J09 A-01及原历史兼容规则不因历史措辞重新开启。 新targetCapacity正整数最小1，旧值不静默改写。 PF-32方案A及全部原技术待验保持。
 
 <a id="functions"></a>
 
@@ -321,7 +321,7 @@ SimObservationKey沿[TR-01](FACTS.md#tr-01)为scope+simOrderId+targetInterval，
 | TR-15-T20 · V-06/09/12 X-27 | X满足但实际数量/费用/原保护缺证 | 不缩量/伪称不符，不猜取消/释放 |
 | TR-15-T21 · V-05/09/12/15 X-05/17 | 关卖/暂停、已接纳旧单、Candidate到期/切版 | 旧单观察资格独立，不恢复自动候选或重挂 |
 | TR-15-T22 · V-07/09/10/12 X-04/30 | 真实更正确证原经济/数量失效与普通估值 | PF-32独立授权、UNKNOWN非确证，固定S保持 |
-| TR-15-T23 · V-06/12/16 X-03/27/31 | 本笔有证reservation、容量已满、他笔/减资 | 本笔不双扣/重占，独立责任与实际资源仍核 |
+| TR-15-T23 · V-06/12/16 X-03/27/31 | 本笔有证reservation、容量已满、其它真实占用竞争 | 本笔不双扣/重占，独立责任与实际资源仍核 |
 | TR-15-T24 · V-05/09/12 X-03/17 | 原取消先、合法观察先、同业务边界 | 原可靠事实及原固定先后，非按价格择序 |
 | TR-15-T25 · V-06/12/19 X-17/22/27 | 同scope多单、相同秒、线程反序、调用者择单、同固定回测条件新run随机ID | 原稳定可复现顺序和互斥资源，不按利润或随机ID改变相对序 |
 | TR-15-T26 · V-05/08/12 X-03/17 | 同目标同源重送/异内容、待核补证、已封闭 | 原键核查，冲突保护，已闭不重撮合 |
@@ -747,7 +747,7 @@ J07-1原[R05接管](EXECUTION.md#tr-13)与本文件TR-14～17共同构成实际�
 | V-07/08/12、X-24/27 固定费、原事实/一次经济 | PF-27-T12、TR-03-T02、TR-04-T02、PF-02-T01、PF-03-T01/T09/T13；TR-16-T04～T09/T21～T26；TR-17-T29/T30 | 精确费用/原模型、唯一根、T-MERGE/T-ECON/ACK实际故障 |
 | V-03/04/12、X-01/06/11/29 正式前序/业务日/firstFill | ST-47-T03/T15、ST-48-T02/T14、PF-15-T01；TR-16-T19/T20/T28；TR-17-T02/T03/T04/T25/T26/T31 | 真实时序/经济/轮边界、可信状态、机会及实际业务时间 |
 | V-13/14、X-10～14/23 BT固定条件/历史槽/当前合法执行及确定性验证 | MK-16-T01/T06、ST-47-T05/T07；TR-14-T08/T19/T30；TR-15-T10/T25/T31；TR-17-T05～T10/T27/T32/T33/T38/T42 | P04实际数据集/任务/槽/引用、固定前态、真实可复现排序 |
-| V-15/16/17、X-15～21 Shadow控制/恢复/调资/终结 | ST-20-T05、TR-11-T26、PF-12-T07；TR-14-T06/T25/T26；TR-15-T21/T23/T24；TR-17-T17/T18/T34/T35/T39～T41 | P04单活动资格、初始化/START、三许可、SH-E01、终结及原四条件 |
+| V-15/16/17、X-15～21 Shadow控制/恢复/固定本金/终结 | ST-20-T05、TR-11-T26、PF-12-T07；TR-14-T06/T25/T26；TR-15-T21/T23/T24；TR-17-T17/T18/T34/T35/T39～T41 | P04单活动资格、初始化/START、三许可、A05固定本金、终结及原四条件 |
 | V-18/19、X-22/31 隔离/资源/保留/只读 | MK-10-T01/T04、TR-01-T04、PF-03-T13；TR-14-T01/T32/T33；TR-15-T01/T30；TR-16-T29/T30；TR-17-T01/T36/T37/T42～T44 | 实际公开编排/来源能力、三用途真实出口0、有界资源/安全留存；E05/J08/J09/10/P04～05 |
 
 P04后续执行接缝明确保留：BT数据集正文/清单/引用/统一队列及全程序单历史槽、子运行固定条件/程序/评估计划及确定性顺序、可靠进度、取消/失败终结及结果；Shadow每symbol单活动资格、初始化/START、真实运行控制/恢复三许可、应用/资金调整及原单合法观察、正常/异常结束与终态/资格释放。实际编排owner证据与原scope短保护、Market独立零成交投影、真实时间/PG事务、共同资源及安全留存未获工程证据前不得声称已实现或放行。J08真实Account来源获取公开接缝不因共同模拟编制收口而关闭，targetCapacity=0原规则核对继续开放。 以上为J07当批历史接缝清单；现行BT/SH生命周期和共同模拟已完成设计验收，AC-05实际来源获取公开接缝已定义，targetCapacity取值按Human确认J09 A-01（新配置正整数最小1，历史兼容及实际表示仍待验）。见 [Backtest/EXECUTION bt-16](../backtest/EXECUTION.md#bt-16)、[Shadow/EXECUTION sh-08](../shadow/EXECUTION.md#sh-08)、[Trading/SIMULATION trading-backtest-execution](#trading-backtest-execution)、[Trading/SIMULATION trading-shadow-execution](#trading-shadow-execution)、[Account/SOURCE ac-05](../account/SOURCE.md#ac-05)、[Portfolio/POSITION j09-a01-capacity](../portfolio/POSITION.md#j09-a01-capacity)。全部工程NOT_EXECUTED。

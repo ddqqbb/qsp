@@ -1,6 +1,6 @@
 # Strategy / CONTROL — 运行控制、可信状态与恢复
 
-> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更单独待验收；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 S03 A-01方案A已获Human确认并落实；本文件为正式控制主定义，不新增R编号。
+> V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更已获Human验收HUMAN_PASS；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](../../06-WORKFLOW.md#checkpoint)。 原已确认规则、安全、留存、接口及技术待验保持。 S03 A-01方案A已获Human确认并落实；本文件为正式控制主定义，不新增R编号。
 
 <a id="functions"></a>
 ## 功能目录
