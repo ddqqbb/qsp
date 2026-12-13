@@ -93,7 +93,7 @@ V4设计已验收，但正式工程尚未启动。实际任务遵循[开发路�
 | 已完成 | 原P01～P06及V4整体设计、正式main迁移、V4-DOCS-CLEANUP-024、V4-WORKFLOW-CLEANUP、V4-README-CLEANUP、V4-DEVELOPMENT-CLEANUP及V4-TABLE-NAMING-025及V4-R11均HUMAN_PASS；R12亦已获Human最终验收HUMAN_PASS；原固定设计、审核、迁移与维护验收各自独立。 |
 | 工程 | 全部NOT_EXECUTED；尚未启动正式代码开发，无活动工程任务、无真实账户或交易授权。 |
 | 开放责任 | [验收设计](04-DEVELOPMENT.md#acceptance)、[当前开放合同](04-DEVELOPMENT.md#open-items)、[原决议及NOTE](04-DEVELOPMENT.md#decision-verification)、[B/N/SEC/H-A](04-DEVELOPMENT.md#p05-open-gates)、[P06定点验收](04-DEVELOPMENT.md#p06-fix-verification)、[REAL门槛](04-DEVELOPMENT.md#real-gate)。B-01～04 P0、B-05重要异常、ACCOUNT_UNVERIFIED、CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED及全部原D保持；缺证限制实际依赖，不自动关闭。 |
-| 下一步 | R13-PRE-R1已Human认可；R13-1固定本金及公共资金专项授权范围正文已编制，退役主定义及链接定向净化；全局静态自检有R13-1-N01两份超白名单文件旧口径待独立确认（见05-PENDING），联合最终闭合尚未完成。实际同步回读证据随本阶段交付，待Human认可及接缝授权。停止于R13-1，不启动R13-2～6/FINAL、main合入、Codex、代码、DDL或真实账户操作。见[临时决议](05-PENDING.md)。 |
+| 下一步 | R13-1原授权范围实际成果已获Human认可；N01经独立授权完成两目标文件定点正文净化与候选Blob静态核查，保原验收映射及安全责任。定点自检PASS_WITH_NOTES（N01-NOTE01见05-PENDING），最终阶段Human认可及后续批次授权尚待完成，实际同步回读证据随交付。停止于R13-1，不启动R13-2～6/FINAL、main合入、Codex、代码、DDL或真实账户操作。 |
 
 R13-1专项设计范围：228功能、3010唯一验收（原27映射、原32及ST-41-T07仍按实际适用语义保护）、148HTTP/SSE、24组145Java方法、82详细表（非最终物理表数）、69场景、52原NOTE、77非编号待验、V-01～20、X-01～31、原决议及安全合同。保持精确原语义、用例和实际owner，不以数量证明等价。
 
@@ -102,6 +102,10 @@ R13-1专项设计范围：228功能、3010唯一验收（原27映射、原32及S
 R12 Backtest轻量化已获Human认可HUMAN_PASS。本次仅同步原待验收说明，不新发独立审核结论；原R12设计固定正文见[3652160](https://github.com/ddqqbb/qsp/tree/3652160b96cad218d5d47738524bd995023dbc2b/docs)。原一次执行、已开始未可靠终结跨进程失败终结、可靠未开始队列、失败历史整体删除及最小安全证据规则保持；无真实工程通过声明。
 
 R13-PRE-R1定向修订、联合准备自检PASS_WITH_NOTES及PRE-R1-N01～03已Human认可，A05固定周期本金、A01来源确认退出、A03/A04作废、A02/B01～B03保持。R13-1直接以现有owner正式正文重构；PF-06的10条由PF-05-T10～T19实际承接、PF-09的13条由PF-40-T23～T35定向映射；原入口及三张来源/认领/资金流表退役，不提供兼容入口。现有现金本金回收、留存盈利禁复投、实际初始化防重、共享占用与固定E0 NAV/观察更正继续有效。R12最小状态收口不扩大其它变更。31业务路径、13状态路径按本次明确授权，实际变动及Git证据随交付。
+
+### R13-1-N01 定点闭合记录
+
+Human已正式认可原R13-1授权范围实际成果（固定专项HEAD [da1e92ba](https://github.com/ddqqbb/qsp/commit/da1e92ba4b69435c594e040b390a1e83bdb0eae6)、Root Tree 3253c3f75881aa0974d1b1b8f19d03a996d1f152；30业务文件及13状态文件、23项验收映射、三表三HTTP退出、R12 HUMAN_PASS收口），授权仅Market/PRICE、Trading/QUERY及05-PENDING、06-WORKFLOW。N01两业务文件固定行重放实际8+4行，原文件408/430行保持；139条原验收行的ID及原映射保持，其中三条定向修改实际输入/预期；主定义和显式锚保持，未新增业务功能或接口。原BNB历史60秒政策、同时间完整候选及顺序缺证、B-05真实高点/回撤观察闭包、真实遗留固定R/消费/解除及L/I/D、只读与原本人确认分离均保留。两候选Blob完整正文回读一致。N01-NOTE01：PF-44批量只读DTO尚有“原来源及剩余资格”旧措辞，保持该非授权文件原Blob，后续含该路径的获准批次承接；不以旧措辞恢复退役资金来源合同。R13-1最终闭合认可与R13-2授权仍由Human决定；无独立Codex或工程通过声明。
 
 
 ### R11最小验收收口
