@@ -17,7 +17,7 @@
 | [PF-10 一份原预占、实际占用并集及两层资金资格](CAPITAL.md#pf-10) | prepareResourceBasis / evaluateResourceEligibility / applyReservationTarget | 15（PF-10-T01～T15） |
 | [PF-11 未来买入预算B及目标容量配置](POSITION.md#pf-11) | `GET /api/portfolio/runs/{purpose}/{businessRunId}/buy-settings`；`POST /api/portfolio/runs/{purpose}/{businessRunId}/buy-settings/preview`；`POST /api/portfolio/runs/{purpose}/{businessRunId}/buy-settings` | 9（PF-11-T01～T09） |
 | [PF-12 原logicalBuy建立、原预算冻结及容量占用](POSITION.md#pf-12) | prepareLogicalBuy / establishLogicalBuy | 13（PF-12-T01～T13） |
-| [PF-13 容量可靠关闭及迟到责任恢复](POSITION.md#pf-13) | resolveCapacityResponsibility | 12（PF-13-T01～T12） |
+| [PF-13 容量可靠关闭及迟到责任恢复](POSITION.md#pf-13) | resolveCapacityResponsibility | 16（PF-13-T01～T16） |
 | [PF-14 实际份额建立、归并及剩余数量](POSITION.md#pf-14) | prepareShareAllocation / applyShareTarget | 12（PF-14-T01～T12） |
 | [PF-15 firstFill、logicalBuy VWAP、share W及有效在途事实](POSITION.md#pf-15) | projectBuyFacts / prepareOpportunityFacts | 12（PF-15-T01～T12） |
 | [PF-16 logicalBuy人工锁及后续到账继承](POSITION.md#pf-16) | `POST /api/portfolio/runs/{purpose}/{businessRunId}/logical-buys/{logicalBuyId}/manual-lock/preview`；`POST /api/portfolio/runs/{purpose}/{businessRunId}/logical-buys/{logicalBuyId}/manual-lock` | 11（PF-16-T01～T11） |
@@ -28,7 +28,7 @@
 | [PF-21 买入净到账、双成本及实际历史费用价值](ECONOMICS.md#pf-21) | P内部实际经济计算/原事务（见主定义） | 12（PF-21-T01～T12） |
 | [PF-22 原份额精确分配及真实费用量化守恒](ECONOMICS.md#pf-22) | P内部实际经济计算/原事务（见主定义） | 12（PF-22-T01～T12） |
 | [PF-23 实际退出消耗及双成本精确结转](ECONOMICS.md#pf-23) | P内部实际经济计算/原事务（见主定义） | 12（PF-23-T01～T12） |
-| [PF-24 逐Fill本金回收、现金盈利及完整实际净收益](ECONOMICS.md#pf-24) | P内部实际经济计算/原事务（见主定义） | 12（PF-24-T01～T12） |
+| [PF-24 逐Fill本金回收、现金盈利及完整实际净收益](ECONOMICS.md#pf-24) | P内部实际经济计算/原事务（见主定义） | 18（PF-24-T01～T18） |
 | [PF-25 真实费用/成本/分配更正及完整后继经济闭包](ECONOMICS.md#pf-25) | P内部实际经济计算/原事务（见主定义） | 14（PF-25-T01～T14） |
 | [PF-26 完整份额经济基准、真实尾量及预计完整P](ECONOMICS.md#pf-26) | P内部实际经济计算/原事务（见主定义） | 12（PF-26-T01～T12） |
 | [PF-27 全部可信可达收费情景、混合费用及有限上界](ECONOMICS.md#pf-27) | P内部实际经济计算/原事务（见主定义） | 14（PF-27-T01～T14） |
@@ -126,6 +126,9 @@ P06-FIX原PortfolioEconomicDeliveryApi必要读取/锁核方法保持；R13-2现
 
 原P04整合基线为51功能、770项原验收、27HTTP含2SSE、六组28方法；R13-1固定历史基线49功能、770项主定义验收、24HTTP含2SSE；R13-2候选47功能、737项主定义验收、21HTTP含2SSE、7组40方法；P04新增两个窄生命周期组14方法（共八组42方法），新增PF-BT 5、PF-SH 5、PF-QUERY-BT 1、PF-QUERY-SH 2、PF-DELETE 4，共17项跨owner增补验收。至R13-3，除R13-1/R13-2已明确退出PF号及实际资源接口替换外的原身份、经济权威、五个DecisionInput及REAL 15方法保持；R13-4的窄只读方法增量见下述现行口径，不新增P HTTP/SSE。R13-3由PF-43承接独立遗留资产实际归属（含无挂单）、同一原reservation/应用根迁属及公共可用量隔离；独立存储主定义见[独立遗留资产表](../../03-DATABASE.md#table-portfolio-legacy-asset)，不复制旧成本或余额。
 
-R13-4现行47功能、742项主定义验收、21HTTP含2SSE、八组43方法（REAL组16，新增readLegacyAssetPage；原prepare/commitLegacyResolution、reserveForAcceptance及实际资源接口扩准确独立目标）。P原17项跨owner增补验收保持，T独立资产页面入口不计P重复HTTP。
+R13-4固定基线47功能、742项主定义验收、21HTTP含2SSE、八组43方法（REAL组16，新增readLegacyAssetPage；原prepare/commitLegacyResolution、reserveForAcceptance及实际资源接口扩准确独立目标）。P原17项跨owner增补验收保持，T独立资产页面入口不计P重复HTTP。
 
 [历史资格及虚拟经济](LIFECYCLE.md#portfolio-backtest-lifecycle) · [实时早序及虚拟经济](LIFECYCLE.md#portfolio-shadow-lifecycle) · [原删除参与](LIFECYCLE.md#portfolio-simulation-delete) · [模拟真实查询](QUERY.md#simulation-history-query)。全部NOT_EXECUTED；原D类及P04联合验证保持。
+
+
+R13-5现行主定义验收752项，PF-13新增4、PF-24新增6，功能及接口身份不变。实际退出见[数量条件](../portfolio/POSITION.md#tail-eligibility)和[非成交结算](../portfolio/ECONOMICS.md#tail-settlement)。

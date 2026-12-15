@@ -93,7 +93,7 @@ V4设计已验收，但正式工程尚未启动。实际任务遵循[开发路�
 | 已完成 | 原P01～P06及V4整体设计、正式main迁移、V4-DOCS-CLEANUP-024、V4-WORKFLOW-CLEANUP、V4-README-CLEANUP、V4-DEVELOPMENT-CLEANUP及V4-TABLE-NAMING-025及V4-R11均HUMAN_PASS；R12亦已获Human最终验收HUMAN_PASS；原固定设计、审核、迁移与维护验收各自独立。 |
 | 工程 | 全部NOT_EXECUTED；尚未启动正式代码开发，无活动工程任务、无真实账户或交易授权。 |
 | 开放责任 | [验收设计](04-DEVELOPMENT.md#acceptance)、[当前开放合同](04-DEVELOPMENT.md#open-items)、[原决议及NOTE](04-DEVELOPMENT.md#decision-verification)、[B/N/SEC/H-A](04-DEVELOPMENT.md#p05-open-gates)、[P06定点验收](04-DEVELOPMENT.md#p06-fix-verification)、[REAL门槛](04-DEVELOPMENT.md#real-gate)。B-01～04 P0、B-05重要异常、ACCOUNT_UNVERIFIED、CONTRACT_OPEN、CREDENTIAL_MEMORY_UNVERIFIED及全部原D保持；缺证限制实际依赖，不自动关闭。 |
-| 下一步 | R13-1及N01、R13-2及N01、R13-3均已获Human最终认可。R13-4 A01=A、B01=A及遗留管理优化已Human确认，获24路径完整实施授权；24路径正文已编制，联合静态自检PASS_WITH_NOTES；正式正常非强制同步和全文回读为交付门槛，交付后待Human阶段认可。不启动R13-5/6/FINAL、main合入、Codex、代码、DDL或真实账户操作。 |
+| 下一步 | R13-1～4 HUMAN_PASS。R13-5方案及实施获准，按[本批边界](#r13-five)完成交付后停待Human阶段认可。R13-6、R13-FINAL、main合入、Codex和全部工程均未授权。 |
 
 R13-1专项设计范围：228功能、3010唯一验收（原27映射、原32及ST-41-T07仍按实际适用语义保护）、148HTTP/SSE、24组145Java方法、82详细表（非最终物理表数）、69场景、52原NOTE、77非编号待验、V-01～20、X-01～31、原决议及安全合同。保持精确原语义、用例和实际owner，不以数量证明等价。
 
@@ -136,6 +136,12 @@ R13-3正式固定验收：[HEAD 0e2628b](https://github.com/ddqqbb/qsp/commit/0e
 
 联合静态自检PASS_WITH_NOTES：24份实际正文；52文件保持，28非目标原Blob/mode不变，零新增/删除/超白名单。实际核算增23主定义验收，现222功能、2809主定义＋55原跨owner＝2864功能验收、142HTTP/SSE（7 SSE）、23组136Java方法、73详细表。原2786主定义ID及V/X映射保持，193条原退役处置映射逐行保持且目标有效，6134处相对引用零失效。逐实际主定义交叉核对A证据与权限、T真实独立目标/来源及原T-ACCEPT/Claim/Permit/H、原单撤/确证未H关闭、P唯一预占/固定R/实际消费及归还同库原子性、真实根差额及后继、缺口/未知/本人确认/结果复用，保原E05-N01～05、全部适用P0/D/NOTE及工程启用门槛。联合结构证据Blob `4f175b4534b19c06bd16e93bb3377a87cfec2746` 固定核查候选 `42ad4b8fa839e4b46131c483dcc74fc83c6df661`；最终仅定点澄清同一P窄接口的mode类型联合及目录历史口径、承接本核查状态，须另以实际最终Tree/证据、正式唯一父/原HEAD保护、正常非强制同步及全文回读验收。全部工程NOT_EXECUTED，不宣称Codex独立审核或已同步。
 
+<a id="r13-five"></a>
+### R13-5 数量尾量与三用途经济
+
+R13-4正式HUMAN_PASS。固定唯一父 `6cac9a179c6fb3fd1bc2620ed6ee55d017a69091`，Root `17e80ecbddb0ddfefe065d6f72e6e6c6d75c7852`，Docs `dd0a1e776af087a4b73dce7c58647ae10b6db491`。原24路径联合静态自检PASS_WITH_NOTES（证据 `e7343fe26499a79d555cb548136e95bb228c53bb`）、正式SYNC_PASS及24份回读（证据 `173f84236a11c0ba746ddebce50a6796737c1d73`）已获Human认可。
+
+Human确认R13-5-A01=A、B01=A，授权38路径上限内必要正文及C类净化、联合静态自检、无阻断后原HEAD保护正常非强制快进及全部目标回读。承接PRE A02和原有效决议，见[独立数量条件](modules/portfolio/POSITION.md#tail-eligibility)与[非成交结算](modules/portfolio/ECONOMICS.md#tail-settlement)。保护原222功能、2864验收身份及适用语义、193退役映射、接口及73表。新增18项见[联合验收](04-DEVELOPMENT.md#tail-review)。不扩大本人操作或真实出口，不提前实施完整删除。33份必要正文，19份非目标保持；联合静态自检PASS_WITH_NOTES，保原P0/D/NOTE、三用途真实顺序、精度、来源、故障及启用门槛，交付证据随实际Git回读，静态自检不代表独立审核或Human阶段认可。全部工程NOT_EXECUTED。
 
 ### R11最小验收收口
 

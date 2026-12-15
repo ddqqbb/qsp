@@ -23,7 +23,7 @@
 | [TR-13 R05止损接管实际执行](EXECUTION.md#tr-13) | prepareTakeover / executeOriginalTakeover / recheckRegisteredTakeover | 32（TR-13-T01～T32） |
 | [TR-14 共同模拟可靠建单](SIMULATION.md#tr-14) | TradingSimulationApi.acceptCandidate / readAcceptanceOutcome | 34（TR-14-T01～T34） |
 | [TR-15 合法目标观察、限价代理与原观察责任](SIMULATION.md#tr-15) | observeTarget / readObservationOutcome | 32（TR-15-T01～T32） |
-| [TR-16 固定模拟成交费用与原事实可靠经济交付](SIMULATION.md#tr-16) | 原模拟费用及可靠经济交付 | 30（TR-16-T01～T30） |
+| [TR-16 固定模拟成交费用与原事实可靠经济交付](SIMULATION.md#tr-16) | 原模拟费用及可靠经济交付 | 34（TR-16-T01～T34） |
 | [TR-17 共同顺序、可信检查点及原责任恢复](SIMULATION.md#tr-17) | readExecutionProgress / reconcileOriginal / closeExecutionForEnd | 44（TR-17-T01～T44） |
 | [TR-18 REAL初始化准备、CREATE及原结果](LIFECYCLE.md#tr-18) | `POST /api/trading/real-cycles/evidence`；`POST /api/trading/real-cycles/create/preview`；`POST /api/trading/real-cycles/create`；`GET /api/trading/real-cycles/operations/{operationId}` | 20（TR-18-T01～T20） |
 | [TR-19 独立首次START](LIFECYCLE.md#tr-19) | `POST /api/trading/real-cycles/{businessRunId}/start/preview`；`POST /api/trading/real-cycles/{businessRunId}/start` | 20（TR-19-T01～T20） |
@@ -32,7 +32,7 @@
 | [TR-22 本人最终结束及可靠原子交接](LIFECYCLE.md#tr-22) | `POST /api/trading/real-cycles/{businessRunId}/end/finalize` | 24（TR-22-T01～T24） |
 | [TR-23 E05遗留待办初始建立](LEGACY.md#tr-23) | prepareLegacyHandover / persistLegacyHandover | 24（TR-23-T01～T24） |
 | [TR-24 遗留本人按需核对及独立遗留操作预览](LEGACY.md#tr-24) | `POST /api/trading/legacy-orders/{legacyId}/reconcile`；`POST /api/trading/legacy-orders/{legacyId}/resolution/preview`；`POST /api/trading/legacy-assets/{legacyAssetId}/action/preview` | 28（TR-24-T01～T28） |
-| [TR-25 本人独立遗留操作确认及可靠闭包](LEGACY.md#tr-25) | `POST /api/trading/legacy-orders/{legacyId}/resolution`；`POST /api/trading/legacy-assets/{legacyAssetId}/action` | 38（TR-25-T01～T38） |
+| [TR-25 本人独立遗留操作确认及可靠闭包](LEGACY.md#tr-25) | `POST /api/trading/legacy-orders/{legacyId}/resolution`；`POST /api/trading/legacy-assets/{legacyAssetId}/action` | 42（TR-25-T01～T42） |
 | [TR-26 本人旧REAL明细安全清理](LIFECYCLE.md#tr-26) | `POST /api/trading/real-cycles/{businessRunId}/cleanup/preview`；`POST /api/trading/real-cycles/{businessRunId}/cleanup` | 34（TR-26-T01～T34） |
 | [TR-27 本人独立删除冻结摘要](LIFECYCLE.md#tr-27) | `POST /api/trading/real-cycles/{businessRunId}/summary/delete/preview`；`POST /api/trading/real-cycles/{businessRunId}/summary/delete` | 18（TR-27-T01～T18） |
 | [TR-28 实际订单列表与详情](QUERY.md#tr-28) | `GET /api/trading/runs/{purpose}/{businessRunId}/orders`；`GET /api/trading/runs/{purpose}/{businessRunId}/orders/{orderRef}` | 18（TR-28-T01～T18） |
@@ -118,6 +118,9 @@ R13-2退出TR-35的24项E03业务验收，实际适用原安全责任按[处置�
 
 R13-2候选36功能、841项主定义验收、38HTTP含2SSE及原公开组/方法保持；TradingSimulationApi原七方法增两个删除参与方法（九方法），无新组/HTTP/SSE。TR-BT 4、TR-SH 5、TR-QUERY-BT 2、TR-QUERY-SH 2、TR-DELETE 4，共17项跨owner增补验收，单列。
 
-R13-4现行36功能、859项主定义验收、42HTTP含2SSE；不新增Trading公开Java组/方法。两资产GET及两资产POST在TR-24/25/31，原订单resolution扩展准确撤单/本地取消，原结果/通知复用；原17项跨owner增补验收保持。
+R13-4固定基线36功能、859项主定义验收、42HTTP含2SSE；不新增Trading公开Java组/方法。两资产GET及两资产POST在TR-24/25/31，原订单resolution扩展准确撤单/本地取消，原结果/通知复用；原17项跨owner增补验收保持。
 
 [BT实际模拟资格](SIMULATION.md#trading-backtest-execution) · [SH实际模拟资格](SIMULATION.md#trading-shadow-execution) · [原删除参与](SIMULATION.md#trading-simulation-delete) · [实际模拟查询](QUERY.md#simulation-history-query)。真实模型、原事实/经济、旧路径与全部原D类保持，全部NOT_EXECUTED。
+
+
+R13-5现行主定义验收867项，TR-16及TR-25各新增4，功能及接口身份不变。实际退出见[数量条件](../portfolio/POSITION.md#tail-eligibility)和[非成交结算](../portfolio/ECONOMICS.md#tail-settlement)。

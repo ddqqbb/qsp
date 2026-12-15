@@ -61,7 +61,7 @@ PF-33、PF-34及后续原纯计算复用同一个经济事实对象；不复制P
 | shareRevision / basisRef | Revision / EconomicReadEvidence引用；必有实际可证版本或明确UNKNOWN，含原数量/分配/成本及必要定义修订，不只留最新数字。 |
 | B | FactPart&lt;ExactRatio&gt;；原logicalBuy冻结名义预算，实际适用金额换算需正值；非futureBudget或实际quote。 |
 | C / cashCost | 两独立FactPart&lt;ExactRatio&gt;；C为完整剩余economicCost（含已证历史BNB买费价值），cashCost只在实际需要现金分类/相关经济证据时提供，不代C；未证分量不猜0。 |
-| Q / q / tail | 各FactPart&lt;ExactRatio&gt;；Q为完整实际净量含尾量，q为按真实step对齐全量候选，tail=Q−q；合法性/可用性另核，不以free/未占用量缩Q/q、不自动拆单或核销尾量。q=0不造自动退出P。 |
+| Q / q / tail | 各FactPart&lt;ExactRatio&gt;；Q为完整实际净量含尾量，q为按真实step对齐全量候选，tail=Q−q；合法性/可用性另核，不以free/未占用量缩Q/q、不自动拆单或核销尾量。q=0不造自动退出P。 可靠尾量退出以P新归属/经济头为准，旧basis立即失效，退出量不再进入activeRefs、P或新动作；已成事实与历史报价不改。 |
 | W | FactPart&lt;ExactRatio&gt;；实际止损需要时为该share真实毛量加权买入价（PF-15），非logicalBuy VWAP或经济成本均价。无关功能不强求。 |
 | rules | FactPart：实际step/tick、适用filters及修订、必要价格域/单位；仅已证适用规则可消费，动态执行约束独立。 |
 | feeCoverage | FactPart：PF-27原FeeCoverageBasis/FeeScenario/BoundEvidence、完整覆盖、实际适用价格域及支付证据、原规则/来源/时效；预计费与实际feeItem及历史价值分开。 |

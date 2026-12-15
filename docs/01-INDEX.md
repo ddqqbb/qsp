@@ -145,8 +145,11 @@
 
 R13-2固定验收基线为222功能、2841项功能级验收、138 HTTP/SSE（7 SSE）、23组135Java方法、72张详细设计表。R13-3保持原功能/接口及验收身份，重构遗留实际存续归属并增加[独立遗留资产表](03-DATABASE.md#table-portfolio-legacy-asset)，现73张详细设计表（均非最终物理表数）；R13-3实际联合自检及正式交付见[WORKFLOW](06-WORKFLOW.md#checkpoint)。原193项退役验收见[逐项处置](04-DEVELOPMENT.md#r13-2-acceptance-disposition)，不重计联合验证行。原P01～P03固定验收基线保持，P04设计阶段已获Human正式验收HUMAN_PASS，见[P04正式验收记录](06-WORKFLOW.md#p04-human-pass)；全部工程NOT_EXECUTED。
 
-R13-3固定正式验收已获Human认可HUMAN_PASS。R13-4现行设计：222功能、2864功能级验收（2809主定义＋55原跨owner）、142HTTP/SSE（7 SSE）、23组136Java公开方法、73详细表。新增23项主定义验收及4实际资产HTTP、P原REAL生命周期组新增1只读方法，无新表/组/功能编号或第四用途。实际联合自检和正式交付见[WORKFLOW](06-WORKFLOW.md#checkpoint)，全部工程NOT_EXECUTED。
+R13-3固定正式验收已获Human认可HUMAN_PASS。R13-4固定验收设计：222功能、2864功能级验收（2809主定义＋55原跨owner）、142HTTP/SSE（7 SSE）、23组136Java公开方法、73详细表。新增23项主定义验收及4实际资产HTTP、P原REAL生命周期组新增1只读方法，无新表/组/功能编号或第四用途。实际联合自检和正式交付见[WORKFLOW](06-WORKFLOW.md#checkpoint)，全部工程NOT_EXECUTED。
 
 P06-F01定点接缝：[S真实管理历史](modules/strategy/CONTROL.md#share-management-evidence)、[P真实管理分配及创建回执](modules/portfolio/ECONOMICS.md#share-allocation-work)、[T→P→S可靠初绑](modules/trading/FACTS.md#share-handoff)、[S自动初绑](modules/strategy/APPLICATION.md#initial-share-binding)、[定点联合验收](04-DEVELOPMENT.md#p06-fix-verification)。三原组增3方法，原功能、HTTP/SSE、验收及详细表数保持；独立定点复核及覆盖收口已完成，F01设计层RESOLVED，P06 HUMAN_PASS，见[正式验收记录](06-WORKFLOW.md#p06-v4-human-pass)。
 
 [联合主定义导航](#joint-contract-navigation) · [联合验收](04-DEVELOPMENT.md#p05-joint-verification) · [原待验承接](04-DEVELOPMENT.md#decision-verification) · [P03 数据责任](04-DEVELOPMENT.md#p03-data-detail)
+
+
+R13-4已获HUMAN_PASS。R13-5现行设计保持222功能、142 HTTP/SSE（7 SSE）、23组136 Java公开方法及73详细表。主定义2827项＋原跨owner 55项＝2882项。按[余量条件](modules/portfolio/POSITION.md#tail-eligibility)、[经济结算](modules/portfolio/ECONOMICS.md#tail-settlement)、[遗留资产](modules/portfolio/LIFECYCLE.md#legacy-tail)及[联合验收](04-DEVELOPMENT.md#tail-review)查阅。
