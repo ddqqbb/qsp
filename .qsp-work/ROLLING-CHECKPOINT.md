@@ -1,6 +1,6 @@
 # QSP V4｜滚动工作记录
 
-> 2026-12-15；R13-1～4 HUMAN_PASS；R13-5已获正式实施授权，阶段成果待Human认可。专用维护分支：work/checkpoint。供当前R13及以后开发手册专项复用，不是正式设计、第二业务权威、产品新决议或工程授权。正式正文、Human最新明确授权及固定Git证据优先。仅在实际获准工作中更新，不后台自动运行。
+> 2026-12-15；R13-1～4 HUMAN_PASS；R13-5正式同步及完整回读已交付，待Human阶段认可。专用维护分支：work/checkpoint。供当前R13及以后开发手册专项复用，不是正式设计、第二业务权威、产品新决议或工程授权。正式正文、Human最新明确授权及固定Git证据优先。仅在实际获准工作中更新，不后台自动运行。
 
 ## 1. 新会话恢复
 
@@ -14,10 +14,14 @@
 - R13-3 遗留独立存储及实际原子交接：HUMAN_PASS，联合静态自检PASS_WITH_NOTES，实际正式同步SYNC_PASS。Human已明确认可完整交付及中断恢复。
 - R13-4 遗留实际操作：HUMAN_PASS，完整正文、联合静态自检PASS_WITH_NOTES、正式SYNC_PASS及24份全文回读已获Human正式认可；R13-5当前边界见第5节；R13-6/FINAL未启动、未授权。
 - 全部工程NOT_EXECUTED。禁止未另行授权的main合入、Codex、代码、DDL或真实账户操作。
-- R13-3 HUMAN_PASS已在R13-4正式正文承接；R13-4 HUMAN_PASS不单独产生正式状态提交，下一次获准WORKFLOW/PENDING时自然承接。当前正式正文仍为原交付状态，不是业务设计遗漏。
+- R13-4 HUMAN_PASS已在R13-5的WORKFLOW及PENDING自然承接，无单独正式状态提交。
 - 原R13-4实施授权已完成，不扩展至后续阶段。
 
-### 当前固定R13-4正式设计验收基线
+### 当前R13-5正式交付（尚待Human阶段认可）
+
+docs/r13 HEAD `8b9ee41c7bf4dd73b9e1d86a4dd3a38a52e6fe8c`，Root Tree `7353f08995840ffdc9be565f25768aa1d8e4d77a`，Docs Tree `60eec570bb4cced75b2e00bd4c39ba5f1f5dfe23`。唯一父为下列R13-4正式验收HEAD。静态证据 `d528253851ed3eae583c687a9e1f620148e6c19a`，正式快进与回读证据 `caceedd73af07b98cfe755932225966c2c2dbeda`。下次优先核这组对象及最新授权，禁止重推。
+
+### R13-4正式设计验收基线（历史）
 
 | 对象 | SHA |
 | --- | --- |
@@ -57,7 +61,7 @@
 
 ## 5. 当前检查点（按真实进度滚动覆盖）
 
-- 本轮衔接031。来源 work/checkpoint HEAD `2a7e60ba9d43365fed3e80b7d1adf5ab216b9898`，Blob `ea467fa90c88fd7bbca63fb03d33b1ce46258c76`。分支及固定提交全文一致，唯一父e180fdc64b91f89616c8ccf2fb11a28a950d9e58；临时树只比R13-3增加本记录，其余52文件Blob/mode相同。正式分支HEAD、唯一父、Root及Docs、52文件递归未截断，第2节两证据Blob实读，24项身份/全文回读记录与现树一致。main `3652160b96cad218d5d47738524bd995023dbc2b`、docs/replan `fe3d571955e99f49e40866791649253514a9fa5b`、qsp-v1 `d813604e99ee8dca3e5bb22ba01203cdb81f98b7`、test/ui-demo `ae52728e6bd120a57afd20d0ae65043adcf52dce`保持。已读两分支入口、WORKFLOW/PENDING，R13-4阶段认可依031明确Human及本次指令，按第2节自然承接。衔接PASS，未重做R13-4自检或重推。
+- 实施前衔接031。来源 work/checkpoint HEAD `2a7e60ba9d43365fed3e80b7d1adf5ab216b9898`，Blob `ea467fa90c88fd7bbca63fb03d33b1ce46258c76`。分支及固定提交全文一致，唯一父e180fdc64b91f89616c8ccf2fb11a28a950d9e58；临时树只比R13-3增加本记录，其余52文件Blob/mode相同。正式分支HEAD、唯一父、Root及Docs、52文件递归未截断，第2节两证据Blob实读，24项身份/全文回读记录与现树一致。main `3652160b96cad218d5d47738524bd995023dbc2b`、docs/replan `fe3d571955e99f49e40866791649253514a9fa5b`、qsp-v1 `d813604e99ee8dca3e5bb22ba01203cdb81f98b7`、test/ui-demo `ae52728e6bd120a57afd20d0ae65043adcf52dce`保持。已读两分支入口、WORKFLOW/PENDING，R13-4阶段认可依031明确Human及本次指令，后续已自然承接。衔接PASS，未重做R13-4自检或重推。
 - 031末讨论保留至R13-6另行确认：建议最终处理与完整安全删除结合，不新增独立删除按钮或已处理历史页面，不无理由永久保留已无实际责任的数据；仍有实际责任或必要共享安全依据不得误删。尚未正式确认或授权，不在R13-5提前实施。
 - R13-6、R13-FINAL、main合入、Codex、代码、DDL、真实账户及资金操作均未授权、未启动。全部工程NOT_EXECUTED。
 
@@ -69,6 +73,6 @@
 - R13-5-A01确认A：活动按独立可卖share整份余量，不跨份额拼量；可再归并/到账未证保留，含首笔到账即不足；人工锁生效时暂不自动转出。遗留按真实账户＋原scope＋asset独立整笔，不拆订单，不承袭旧管理。订单完成不代尾量核验，不自动调整R/完成/删除；正常可交易遗留仍本人操作。原合法经济交付、责任闭包、补证和正常截止有界复核，复用有效证据，仅沿原获准用途，不定时、不借普通轮/GET/预览取证。缺口、可能H、订单/取消/费用/占用/未应用或必要归属未清保受影响责任。退出后按原完整集合核容量，旧候选失效、初绑不悬空、不复活H/S。
 - R13-5-B01确认A：P沿原应用、原分配及操作回执记录独立非成交退出效果。以原scope及share创建分配或独立遗留资产、真实取得批次及稳定效果键定位，覆盖全部实际原根和成员，修订不换键。保三类经济根，不向RESPONSIBILITY塞损益；同库全序锁核、原键防重、提交未知核原结果、修订按真实前序差额，新增到账独立核。活动余现金成本计未回收，完整经济成本负值一次入退出损益，与逐Fill收益分列并汇总，不双扣或重分类。退出生效业务日，补正回原日；无现金流、假成交或本金/E0变动。NAV仅移出受管量，风险按真实观察；正常截止先核再冻结，未证REAL安全交接，遗留只改归属不改旧成绩。SH正常原核撤、BT保原截止GTC，失败/异常封闭不补账。TR-16例成交+10、余成本0.5，符合退出才合计9.5；PF-26例余经济成本9027/10009，同价同费退出后合计10.985。
 - 授权上限38路径，仅必要才改，所有名称加.md。docs/{01-INDEX,02-SYSTEM,03-DATABASE,04-DEVELOPMENT,05-PENDING,06-WORKFLOW}；docs/modules/下account/{README,RECOVERY,SECURITY,SOURCE}，portfolio/{README,CAPITAL,DECISION-INPUT,ECONOMICS,LIFECYCLE,POSITION,QUERY,RISK}，trading/{README,ACCOUNT-BINDING,EXECUTION,FACTS,LEGACY,LIFECYCLE,QUERY,SIMULATION}，strategy/{README,APPLICATION,BUY,CONTROL,STOP-LOSS,TAKE-PROFIT}，shadow及backtest各{README,EXECUTION,RESULT}。六模块README及策略CONTROL仅必要目录/管理接续。其余14及所有未改Blob/mode保护。
-- 最新Human明确认可衔接PASS、定点PASS_WITH_NOTES/F01～07、CHECKPOINT_SYNC_PASS及0fdcb606eabe0122db8ad7f2fc50f46b003e434c第5节完整方案。正式授权以上38路径上限，按005/008/025/026、固定第2节唯一父基线、原决议完整编制R13-5、C类优化净化、自然承接R13-4 HUMAN_PASS。保护原222功能/2864验收身份和适用语义/193退役映射、接口、73表、P0/D/NOTE、工程门槛和全部未改Blob/mode，新增验收完整映射。实际检查点同步；联合静态自检通过无阻断、预期HEAD保护后正常非强制快进docs/r13，完整回读全部目标正文/Blob、父及Tree。新增A/B或超范围另确认。交付后停待Human阶段认可；禁令不变。
-- R13-5正式候选 8b9ee41c7bf4dd73b9e1d86a4dd3a38a52e6fe8c，唯一父 6cac9a179c6fb3fd1bc2620ed6ee55d017a69091，Root 7353f08995840ffdc9be565f25768aa1d8e4d77a，Docs 60eec570bb4cced75b2e00bd4c39ba5f1f5dfe23。联合静态自检PASS_WITH_NOTES，证据Blob d528253851ed3eae583c687a9e1f620148e6c19a 实读一致。33份目标候选全文与Blob逐份回读，38上限内未改account/strategy/shadow/backtest各README及strategy/CONTROL，19非目标Blob/mode保持。222功能、2827主定义+55跨owner=2882，保原2864身份/映射，PF-13-T03/TR-25-T38定向澄清，新增PF-13+4/PF-24+6/TR-16+4/TR-25+4；193退役映射原行及目标保持。原142HTTP/SSE、23组136方法及73表保持，原6134链接及锚点保护，41新增全部有效。保真实来源/精度、并发/故障、迟到/恢复、P0/D/NOTE等全部工程门槛。R13-4 HUMAN_PASS已在本候选承接。
-- 同步前检查点。下一步先核远端，尚未正式更新或正式回读；若远端已等于候选只续核，不重推。
+- 最新Human明确认可衔接PASS、定点PASS_WITH_NOTES/F01～07、CHECKPOINT_SYNC_PASS及0fdcb606eabe0122db8ad7f2fc50f46b003e434c第5节完整方案。正式授权以上38路径上限，按005/008/025/026、固定第2节R13-4唯一父基线、原决议完整编制R13-5、C类优化净化、自然承接R13-4 HUMAN_PASS。保护原222功能/2864验收身份和适用语义/193退役映射、接口、73表、P0/D/NOTE、工程门槛和全部未改Blob/mode，新增验收完整映射。实际检查点同步；联合静态自检通过无阻断、预期HEAD保护后正常非强制快进docs/r13，完整回读全部目标正文/Blob、父及Tree。新增A/B或超范围另确认。交付后停待Human阶段认可；禁令不变。
+- R13-5已交付正式提交 8b9ee41c7bf4dd73b9e1d86a4dd3a38a52e6fe8c，唯一父 6cac9a179c6fb3fd1bc2620ed6ee55d017a69091，Root 7353f08995840ffdc9be565f25768aa1d8e4d77a，Docs 60eec570bb4cced75b2e00bd4c39ba5f1f5dfe23。联合静态自检PASS_WITH_NOTES，证据Blob d528253851ed3eae583c687a9e1f620148e6c19a 实读一致。33份目标候选全文与Blob逐份回读，38上限内未改account/strategy/shadow/backtest各README及strategy/CONTROL，19非目标Blob/mode保持。222功能、2827主定义+55跨owner=2882，保原2864身份/映射，PF-13-T03/TR-25-T38定向澄清，新增PF-13+4/PF-24+6/TR-16+4/TR-25+4；193退役映射原行及目标保持。原142HTTP/SSE、23组136方法及73表保持，原6134链接及锚点保护，41新增全部有效。保真实来源/精度、并发/故障、迟到/恢复、P0/D/NOTE等全部工程门槛。R13-4 HUMAN_PASS已在本提交承接。
+- SYNC_PASS。正式预期父保护且force=false，ahead 1/behind 0，仅一提交33文件。docs/r13分支实际全文及Blob 33/33一致，共1660924字符。提交、唯一父、Root及Docs、全部文件Blob/mode、其余原分支均复核一致。同步前检查点 4d6e3383d5a1dba1a317a301676ed171322c422b。本次实施授权已执行完，停待Human阶段认可，绝不自动启动R13-6或其它禁项。全部工程NOT_EXECUTED。
