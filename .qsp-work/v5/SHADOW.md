@@ -2,7 +2,9 @@
 
 ## 01 当前停点
 
-**模块讨论未启动，等本人指示。** 已有周期、调度与结果设计见 main 的 `docs/modules/shadow/` 下 CYCLE、EXECUTION、RESULT，模拟成交看 Trading 的 SIMULATION。以下仅收录此前确定的共用边界及候选。
+**窗口 A · 第二阶段 · 整体业务核查中**　[共同入口](../ROLLING-CHECKPOINT.md#进度与分工) · [正式功能目录](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/shadow/README.md)
+
+本人选择 A 认可 [Trading 阶段小结](TRADING.md#模块小结)，授权进入 Shadow 整体业务梳理。核对创建与启动、行情与模拟执行、暂停、断线与重启、结束、历史查询和删除。以下保留既有决议和候选。
 
 ## 02 已确认设计
 
