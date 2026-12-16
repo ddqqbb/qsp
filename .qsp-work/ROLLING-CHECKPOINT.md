@@ -8,9 +8,9 @@
 | --- | --- | --- | --- |
 | [行情 Market](v5/MARKET.md) | 小结已认可 | — | A |
 | [策略 Strategy](v5/STRATEGY.md) | 六项调整已确认，[小结已认可](v5/STRATEGY.md#模块小结) | A | A |
-| [交易 Trading](v5/TRADING.md) | 整体业务核查中 | A | A |
+| [交易 Trading](v5/TRADING.md) | 整体核查完成，[两项人工操作调整待本人决定](v5/TRADING.md#待确认的调整) | A | A |
 | [资金与持仓 Portfolio](v5/PORTFOLIO.md) | 未启动 | B | A |
-| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 三项调整已确认，[小结待本人认可](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#模块小结) | B | B |
+| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 原三项已确认，[补充四项待本人决定](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#待确认的调整) | B | B |
 | [实时模拟 Shadow](v5/SHADOW.md) | 未启动 | A | A |
 | [历史回测 Backtest](v5/BACKTEST.md) | 未启动 | B | A |
 
@@ -30,11 +30,13 @@
 
 </details>
 
-**跨窗口决议**　本人已确认[使用策略时的两项校验](v5/STRATEGY.md#使用策略时的两项校验)。启用的金额止损须小于单笔预算，新建时单笔预算可等于初始本金，不能超过。A 后续在 Trading、Shadow 核对，B 接手 Portfolio 时承接本金与预算规则，在 Backtest 核对多策略整批确认。交接前以 Strategy 记录为准，不重复征询。
+**跨窗口决议**　本人已确认[使用策略时的两项校验](v5/STRATEGY.md#使用策略时的两项校验)。启用的金额止损须小于单笔预算，新建时单笔预算可等于初始本金，不能超过。A 已在 Trading 核对，后续在 Shadow 核对，B 接手 Portfolio 时承接本金与预算规则，在 Backtest 核对多策略整批确认。交接前以 Strategy 记录为准，不重复征询。
+
+**正在协调**　[Account 补充方案](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#待确认的调整)由 B 集中征询。A 已核对[交易准备与恢复的影响](v5/TRADING.md#账户与恢复)。A 的两项建议均不扩大私有读取或恢复权限。双方确认跨模块结论前复核对方有效文件。
 
 ## 双窗口启动
 
-恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 小结已获本人认可，已按本人选择 A 启动 Trading 整体业务梳理。Shadow 未启动。窗口 B 的 Account 三项调整已确认，模块小结待本人认可，仍由 B 独写。两窗口按各自有效记录继续。
+恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 小结已获本人认可。Trading 已完成 36 项功能及重点业务场景梳理，等本人集中决定单张撤单与人工卖出提醒两项，再提交模块小结。Shadow 未启动。窗口 B 继续独写 Account，原三项已确认，补充四项未定。两窗口按各自有效记录继续。
 
 > dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 
