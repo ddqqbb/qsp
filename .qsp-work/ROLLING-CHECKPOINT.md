@@ -7,7 +7,7 @@
 | 模块工作记录 | 当前进度 | 负责窗口 | 有效分支 |
 | --- | --- | --- | --- |
 | [行情 Market](v5/MARKET.md) | 小结已认可 | — | A |
-| [策略 Strategy](v5/STRATEGY.md) | 四项调整已确认，[小结待本人认可](v5/STRATEGY.md#模块小结) | A | A |
+| [策略 Strategy](v5/STRATEGY.md) | 原四项已确认，[补查两项待本人决定](v5/STRATEGY.md#待确认的调整) | A | A |
 | [交易 Trading](v5/TRADING.md) | 未启动 | A | A |
 | [资金与持仓 Portfolio](v5/PORTFOLIO.md) | 未启动 | B | A |
 | [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 三项调整已确认，[小结待本人认可](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#模块小结) | B | B |
@@ -30,9 +30,11 @@
 
 </details>
 
+**跨窗口待定**　A 提出了[两项使用策略时的校验](v5/STRATEGY.md#待确认的调整)，涉及每笔预算、金额止损和初始本金。B 后续梳理 Portfolio、Backtest 时从此处核对最终取舍。未确认前不改变现有规则或模块分工。
+
 ## 双窗口启动
 
-恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 业务调整已确认，模块小结待本人认可。窗口 B 的 Account 三项调整已确认，模块小结待本人认可，仍由 B 独写。两窗口按各自有效记录继续。
+恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 原四项调整已确认，补充场景核查完成，两项候选待本人决定，小结暂缓。窗口 B 的 Account 三项调整已确认，模块小结待本人认可，仍由 B 独写。两窗口按各自有效记录继续。
 
 > dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 
