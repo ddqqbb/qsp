@@ -10,8 +10,8 @@
 | [策略 Strategy](v5/STRATEGY.md) | 六项调整已确认，[小结已认可](v5/STRATEGY.md#模块小结) | A | A |
 | [交易 Trading](v5/TRADING.md) | 两项调整已确认，[小结已认可](v5/TRADING.md#模块小结) | A | A |
 | [资金与持仓 Portfolio](v5/PORTFOLIO.md) | 未启动 | B | A |
-| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 原三项已确认，[补充四项待本人决定](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#待确认的调整) | B | B |
-| [实时模拟 Shadow](v5/SHADOW.md) | 整体核查完成，[三项建议待本人决定](v5/SHADOW.md#待确认的调整) | A | A |
+| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 原三项和补充一已确认，[补充二至四讨论中](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#待确认的调整) | B | B |
+| [实时模拟 Shadow](v5/SHADOW.md) | 三项调整已确认，[小结待本人认可](v5/SHADOW.md#模块小结) | A | A |
 | [历史回测 Backtest](v5/BACKTEST.md) | 未启动 | B | A |
 
 点击模块名打开有效记录。**A** 为 `work/checkpoint`，**B** 为 `work/checkpoint-b`。两窗口共用 A 的本入口。负责窗口和有效分支可能不同，读写前核对有效分支。
@@ -32,13 +32,13 @@
 
 **跨窗口决议**　本人已确认[使用策略时的两项校验](v5/STRATEGY.md#使用策略时的两项校验)。启用的金额止损须小于单笔预算，新建时单笔预算可等于初始本金，不能超过。A 已在 Trading 和 Shadow 核对，B 接手 Portfolio 时承接本金与预算规则，在 Backtest 核对多策略整批确认。交接前以 Strategy 记录为准，不重复征询。
 
-**正在协调**　[Account 补充方案](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#待确认的调整)由 B 集中征询。A 已核对[交易准备与恢复的影响](v5/TRADING.md#账户与恢复)。A 的[两项实盘人工操作决议](v5/TRADING.md#本轮已确认的调整)适用于受管活动订单及相应遗留操作，不扩大私有读取或恢复权限。B 接手 Portfolio 时沿用撤单后余量和锁定规则，区分一次性低价提醒与必要的交易前复核。
+**正在协调**　B 已记录本人认可的[密钥权限决议](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#激活后的密钥权限)。A 已核对[交易准备与恢复的影响](v5/TRADING.md#账户与恢复)。[补充二至四](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#待确认的调整)由 B 继续逐项讨论。B 接手 Portfolio 时承接[实盘人工操作](v5/TRADING.md#本轮已确认的调整)的撤单后余量和锁定规则，区分一次性提醒与必要交易核验。
 
-Shadow 的[三项建议](v5/SHADOW.md#待确认的调整)仅涉及模拟用途，未决定前维持现行规则，不改实盘及回测。双方确认跨模块结论前复核对方有效文件。
+**Shadow 跨模块决议**　本人已认可[三项调整](v5/SHADOW.md#本轮已确认的调整)。新建模拟周期以首次启动时间安排策略判断。模拟卖出低价提醒只在生成确认单时判断一次。可靠异常结束后，符合条件的专属虚拟历史可整周期删除。B 接手 Portfolio 时核对初始权益、占用和清理依赖。实盘与回测规则不变。两窗口确认跨模块结论前复核对方有效文件。
 
 ## 双窗口启动
 
-恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。本人选择 A 认可 Trading 阶段小结，授权进入 Shadow。窗口 A 已核对 Shadow 全部 18 项功能，等本人决定判断时间、人工低价提醒和异常周期删除三项，再提交模块小结。窗口 B 继续独写 Account，原三项已确认，补充四项未定。两窗口按各自有效记录继续。
+恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。本人选择 A 认可 Shadow 三项调整，窗口 A 已提交模块小结，待本人认可。窗口 B 继续独写 Account，补充一已确认，补充二至四待逐项讨论。Portfolio 和 Backtest 未启动。第二阶段仍在进行。
 
 > dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 
@@ -55,7 +55,7 @@ Shadow 的[三项建议](v5/SHADOW.md#待确认的调整)仅涉及模拟用途�
 
 - 仓库 `ddqqbb/qsp`。唯一正式手册为 `main/docs/`，固定提交 [3bcec0c](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)。两条工作分支继承的 docs 是冻结副本，不作设计依据，不修改、不合入正式分支。
 - R13 第一至第五阶段均获本人验收，专项已阶段性收尾，整体未最终验收，原后续实施计划停止。main 已快进并回读，本人已删除 `docs/r13`，已核原 R13-5 验收提交仍在 main 历史中。具体结论、候选与未验责任按主题纳入模块，既有设计允许重新审视。讨论记录不改变正式规则。
-- 本人已认可上述双窗口分工，已认可 Market、Strategy、Trading 阶段小结。A 已启动 Shadow，B 继续 Account 业务梳理。分工不自动启动后续模块。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
+- 本人已认可上述双窗口分工，已认可 Market、Strategy、Trading 阶段小结。已认可 Shadow 三项调整，小结待本人认可。B 继续 Account 业务梳理。分工不自动启动后续模块。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
 
 ## 两窗口的业务梳理方式
 
