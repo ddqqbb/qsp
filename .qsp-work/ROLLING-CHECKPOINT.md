@@ -6,7 +6,7 @@
 
 - 仓库 `ddqqbb/qsp`。唯一正式手册为 `main/docs/`，固定提交 [3bcec0c](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)。两条工作分支继承的 docs 是冻结副本，不作设计依据，不修改、不合入正式分支。
 - R13 第一至第五阶段均获本人验收，专项已阶段性收尾，整体未最终验收，原后续实施计划停止。main 已快进并回读，原专项分支尚未删除。具体结论、候选与未验责任按主题纳入模块，既有设计允许重新审视。讨论记录不改变正式规则。
-- 本次授权止于整理工作记录、准备两窗口及恢复核查。未授权创建 `docs/v5`、启动新模块、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不保密钥或账户数据。
+- 本次授权止于整理工作记录、准备两窗口及恢复核查。未授权创建 `docs/v5`、启动新模块、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
 
 ## 进度与分工
 
@@ -23,6 +23,14 @@ A、B 始终从 `work/checkpoint` 读取本文件。表中 A 指 `work/checkpoin
 | Backtest 历史回测 | 未启动 | — | A | `v5/BACKTEST.md` |
 
 六阶段依次为产品定位与原则（基本认可）、业务梳理与取舍（当前）、完整业务流程、技术架构与数据设计、正式手册、联合核查及最终验收。业务梳理最后核对跨模块一致性。
+
+## 双窗口启动
+
+两个分支以 [同一初始版本](https://github.com/ddqqbb/qsp/tree/112be08cb6c3a2c458c03a7f5bee1cc8bee45731/.qsp-work) 建立，八份记录均已回读。按 A、B 分别核过恢复路径，七份模块文件一致。B 中的入口副本不维护。新会话可直接发送下面对应的一行。
+
+> dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
+
+> dq，承接 QSP V5 窗口 B。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 
 ## 共同原则
 
