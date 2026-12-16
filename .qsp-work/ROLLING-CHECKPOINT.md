@@ -7,8 +7,8 @@
 | 模块工作记录 | 当前进度 | 负责窗口 | 有效分支 |
 | --- | --- | --- | --- |
 | [行情 Market](v5/MARKET.md) | 小结已认可 | — | A |
-| [策略 Strategy](v5/STRATEGY.md) | 六项调整已确认，[更新后的小结待本人认可](v5/STRATEGY.md#模块小结) | A | A |
-| [交易 Trading](v5/TRADING.md) | 未启动 | A | A |
+| [策略 Strategy](v5/STRATEGY.md) | 六项调整已确认，[小结已认可](v5/STRATEGY.md#模块小结) | A | A |
+| [交易 Trading](v5/TRADING.md) | 整体业务核查中 | A | A |
 | [资金与持仓 Portfolio](v5/PORTFOLIO.md) | 未启动 | B | A |
 | [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 三项调整已确认，[小结待本人认可](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#模块小结) | B | B |
 | [实时模拟 Shadow](v5/SHADOW.md) | 未启动 | A | A |
@@ -34,7 +34,7 @@
 
 ## 双窗口启动
 
-恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 六项业务调整已确认，已重新提交模块小结，待本人认可。Trading、Shadow 未启动。窗口 B 的 Account 三项调整已确认，模块小结待本人认可，仍由 B 独写。两窗口按各自有效记录继续。
+恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 小结已获本人认可，已按本人选择 A 启动 Trading 整体业务梳理。Shadow 未启动。窗口 B 的 Account 三项调整已确认，模块小结待本人认可，仍由 B 独写。两窗口按各自有效记录继续。
 
 > dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 
@@ -51,7 +51,7 @@
 
 - 仓库 `ddqqbb/qsp`。唯一正式手册为 `main/docs/`，固定提交 [3bcec0c](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)。两条工作分支继承的 docs 是冻结副本，不作设计依据，不修改、不合入正式分支。
 - R13 第一至第五阶段均获本人验收，专项已阶段性收尾，整体未最终验收，原后续实施计划停止。main 已快进并回读，本人已删除 `docs/r13`，已核原 R13-5 验收提交仍在 main 历史中。具体结论、候选与未验责任按主题纳入模块，既有设计允许重新审视。讨论记录不改变正式规则。
-- 本人已认可上述双窗口分工，已分别启动 A 的 Strategy 和 B 的 Account 业务梳理。分工不自动启动后续模块。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
+- 本人已认可上述双窗口分工，已认可 Market、Strategy 阶段小结，已启动 A 的 Trading 和 B 的 Account 业务梳理。分工不自动启动后续模块。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
 
 ## 两窗口的业务梳理方式
 

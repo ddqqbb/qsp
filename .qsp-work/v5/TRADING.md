@@ -2,7 +2,9 @@
 
 ## 01 当前停点
 
-**模块讨论未启动，等本人指示。** main 的 `docs/modules/trading/` 下 EXECUTION、FACTS、LIFECYCLE、LEGACY、QUERY 和 SIMULATION 为现行依据。以下完整删除方案及相关简化均未实施。删除的用户入口及资格见 Portfolio。
+**窗口 A · 第二阶段 · 整体业务核查中**　[共同入口](../ROLLING-CHECKPOINT.md#进度与分工) · [正式功能目录](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/trading/README.md)
+
+本人已认可 [Strategy 小结](STRATEGY.md#模块小结)，授权从策略候选、本人操作和运行生命周期到订单、成交、费用、遗留及清理整体梳理 Trading。先核正常、部分成交、结果未知、撤单与恢复等场景，再合并提交有实质收益的调整。只维护工作记录。以下完整删除方案及相关简化均未实施。删除的用户入口及资格见 Portfolio。
 
 ## 02 已确认设计
 
@@ -34,7 +36,7 @@
 
 ## 03 待讨论事项
 
-本模块没有新增已启动的取舍。整周期删除、部分清理和遗留人工调整的候选均集中于 Portfolio。严重故障后接续范围集中于 Account。候选未确认时继续保持现有保护。
+正在核查，尚未提交新取舍。整周期删除、部分清理和遗留人工调整的候选均集中于 Portfolio。严重故障后接续范围集中于 Account。候选未确认时继续保持现有保护。
 
 ## 04 跨模块影响及待验
 
