@@ -1332,7 +1332,7 @@ erDiagram
 | 完整资产可靠发布 | A同真实短事务核原job/在途/绑定/来源/影响及必要当前性，整体替换account_asset_balance及source_head元数据，相关可靠原结果同成；缺证/未知保最后可靠值及真实限制。普通GET不取证。 |
 | T-PAGE必要自身事实 | A原准确获取/流观察、必要R/C/G、固定T待交、真实头/未存保护及可靠结果同事务；后续T-MERGE与P影响原子，不从普通资产变化推经济。 |
 | A运输ACK | 按原DeliveryKey核完整真实T接收子范围/可靠回执，准确ACK同提交；旧ACK不清新后继，非P经济完成。 |
-| 真实实际资格/恢复/清理 | 原真实A资源短锁核，T原事实、P实际归属与S控制依原共同顺序；A不独立解除其它owner。原E05清理必要A保护/原作用范围由AC-11、AC-20、AC-22及原来源清理接口承接，不提前实现R13-6。 |
+| 真实实际资格/恢复/清理 | 原真实A资源短锁核，T原事实、P实际归属与S控制依原共同顺序；A不独立解除其它owner。原E05清理必要A保护/原作用范围由AC-11、AC-20、AC-22及原来源清理接口承接，完整删除交由 V5 设计，当前清理范围不扩大。 |
 
 <a id="account-data-coverage"></a>
 
@@ -1615,9 +1615,9 @@ P唯一拥有结束后仍受管的实际原币资产（含无挂单、未完全�
 **P04模拟用途/关系及安全保留补充：** 仅REAL独立遗留；BACKTEST/SHADOW不读写、不迁入、不删除。公共BNB原币费用及已可靠释放普通USDT不建立独立遗留余额；真实未清现金/费用责任用原reservation/liability/impact。
 
 **键、关联及索引：** PK(legacy_asset_id)，UQ(account_id,origin_scope_key,asset)，symbol按原scope核；稳定原键含无行须真实锁核，原scope及原操作键为值或独立真实证据，无原周期实体FK/CASCADE。索引(account_id,asset,legacy_asset_id)、(account_id,symbol,legacy_asset_id)及真实原责任映射。多订单对应同一实际资产不复制归属；同币种不同原scope独立。尚无资产但未清买单有可能取得时，原交接固定真实责任键及必要映射，真实后继时在同键保护下建立/更新；完全无资产及责任不建空记录；若真实后继在原完成后才证实仍有资产，按可靠原scope来源及同一实际稳定键建立或更新，不能凭无挂单、旧完成回执或普通余额差推定新资产归属。
-RETURN可靠归还后同一稳定原币责任键可保0且无当前责任（列表排除），以后真实新余责按同键/实际修订承接；历史原RETURN回执只证明当次效果，不能清新责任。所有仍有后继/防重作用的实际根映射按原effect/receipt安全保留；最终安全删除执行归R13-6。普通公共可用量按受管归属退出及实际占用并集重算有证投影，不保存第二公共余额或新投资经济根。
+RETURN可靠归还后同一稳定原币责任键可保0且无当前责任（列表排除），以后真实新余责按同键/实际修订承接；历史原RETURN回执只证明当次效果，不能清新责任。所有仍有后继/防重作用的实际根映射按原effect/receipt安全保留；最终安全删除的执行方案交由 V5 核定。普通公共可用量按受管归属退出及实际占用并集重算有证投影，不保存第二公共余额或新投资经济根。
 
-**生命周期、可靠效果及安全保留：** END同一真实P事务从RUN实际归属转出，独立LEGACY归属建立，真实总量守恒。后续原根依PF-03/43差额更新实际量、成员/影响头，旧及新遗留卖单可靠释放净款归普通公共；缺口不改写内部归属。本人SELL仅原T-ACCEPT占用、不虚减数量；RETURN仅PF-44真实整笔原币归属转公共，同事务保存原效果/实际根映射；原已应用不重置。零量且无当前实际资产责任不列当前列表，不自动删、卖出或解除R；本人RETURN与独立核清后的尾量退出互斥。真正后继按原根/实际效果映射，完整删除执行留R13-6，尾量见[退出效果](#tail-effect)。
+**生命周期、可靠效果及安全保留：** END同一真实P事务从RUN实际归属转出，独立LEGACY归属建立，真实总量守恒。后续原根依PF-03/43差额更新实际量、成员/影响头，旧及新遗留卖单可靠释放净款归普通公共；缺口不改写内部归属。本人SELL仅原T-ACCEPT占用、不虚减数量；RETURN仅PF-44真实整笔原币归属转公共，同事务保存原效果/实际根映射；原已应用不重置。零量且无当前实际资产责任不列当前列表，不自动删、卖出或解除R；本人RETURN与独立核清后的尾量退出互斥。真正后继按原根/实际效果映射，完整删除的执行方案转交 V5，尾量见[退出效果](#tail-effect)。
 
 **主定义与验收定位：** [PF-03](modules/portfolio/ECONOMICS.md#pf-03)、[PF-05](modules/portfolio/CAPITAL.md#pf-05)、[PF-10](modules/portfolio/CAPITAL.md#pf-10)、[PF-43](modules/portfolio/LIFECYCLE.md#pf-43)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)；独立成员、PG约束、实际交接及故障均D待验。
 
@@ -3051,7 +3051,7 @@ P06-F01：T-MERGE真实适用管理交付同事务登记待核；每次原应用
 
 ### R13-3 独立责任的实际存续归属与引用闭包
 
-原purpose及businessRunId/原scope不变（REAL仍REAL、模拟仍模拟），真实原订单/Fill/root/ComponentKey/operation/Claim键及原已应用值不变。storage_owner为既有T/P根行的实际存续归属字段，不是第四用途、第二运行或通用管理服务；新建实际REAL根时按真实原责任赋初始RUN/REAL_SHARED或已有可靠独立责任键；新本人遗留卖单在T-ACCEPT直接以独立LEGACY_ORDER及必要LEGACY_ASSET责任赋初始真实归属；迁属只在真实END、真正后继事实/应用、原合法COMPLETE或RETURN实际事务中更新。没有继续责任的旧历史不迁属。共享根只一份，按真实独立需要保留，不按订单/资产复制；独立证据不能依赖待删除原周期专属实体。具体删除执行及最小安全保留最终处置归R13-6。
+原purpose及businessRunId/原scope不变（REAL仍REAL、模拟仍模拟），真实原订单/Fill/root/ComponentKey/operation/Claim键及原已应用值不变。storage_owner为既有T/P根行的实际存续归属字段，不是第四用途、第二运行或通用管理服务；新建实际REAL根时按真实原责任赋初始RUN/REAL_SHARED或已有可靠独立责任键；新本人遗留卖单在T-ACCEPT直接以独立LEGACY_ORDER及必要LEGACY_ASSET责任赋初始真实归属；迁属只在真实END、真正后继事实/应用、原合法COMPLETE或RETURN实际事务中更新。没有继续责任的旧历史不迁属。共享根只一份，按真实独立需要保留，不按订单/资产复制；独立证据不能依赖待删除原周期专属实体。具体删除步骤及最小安全保留范围交由 V5 核定。
 
 | storage_owner分支 | 规范键及边界 |
 | --- | --- |
@@ -3113,7 +3113,7 @@ storage_owner为真实适用根的带类型稳定键（REAL适用根必填，RUN
 
 **键、关联及索引：** PK(legacy_id)，UQ(account_id,symbol,responsibility_key)，有证QSP条件UQ(request_id)，有证order条件UQ(account_id,symbol,order_id)；须实际原责任映射/锁核所有别名及竞争，未证保限制，不能因填后证order_id新建另一legacy。若真实复合身份冲突，保原观察和未解，不靠UQ强行合并。索引(account_id,symbol,legacy_id)、request/order/client实际关系、真实原scope。P固定R/消费/当前资格读原P公开方法；T原初始保护值为历史引用非第二权威；HANDOVER与LEGACY_MANUAL_EXIT条件必填及互斥CHECK，原新订单必须真实QSP request、准确P legacyAssetId与接纳，旧交接引用不得伪造；两来源同一原责任/复合订单UQ及真实目标排他，不按来源拆键。
 
-**生命周期、可靠效果及安全保留：** TR-22同一最终原子集合建立独立订单并将必要原事实行、原应用及保护迁属；晚事实更新同一原责任，不自动解除R。新本人SELL在TR-05唯一T-ACCEPT同P唯一R、原request及回执原子建立；TR-24/25实际本人撤单、未H取消、核查、ADJUST/COMPLETE均按准确原责任，普通应用/ACK不自动解除R；资产RETURN独立，不级联清本表或伪造订单。完整删除执行合同留R13-6。未来R13-6须核实际安全条件，不先删原根/Claim/别名、P已应用或必要影响；旧出口不可复活。
+**生命周期、可靠效果及安全保留：** TR-22同一最终原子集合建立独立订单并将必要原事实行、原应用及保护迁属；晚事实更新同一原责任，不自动解除R。新本人SELL在TR-05唯一T-ACCEPT同P唯一R、原request及回执原子建立；TR-24/25实际本人撤单、未H取消、核查、ADJUST/COMPLETE均按准确原责任，普通应用/ACK不自动解除R；资产RETURN独立，不级联清本表或伪造订单。完整删除方案转交 V5。须核清实际安全条件，不先删原根/Claim/别名、P已应用或必要影响；旧出口不可复活。
 
 **主定义与验收定位：** [TR-01](modules/trading/FACTS.md#tr-01)、[TR-03](modules/trading/FACTS.md#tr-03)、[TR-04](modules/trading/FACTS.md#tr-04)、[TR-09](modules/trading/EXECUTION.md#tr-09)、[TR-11](modules/trading/EXECUTION.md#tr-11)、[TR-12](modules/trading/EXECUTION.md#tr-12)、[TR-18](modules/trading/LIFECYCLE.md#tr-18)、[TR-20](modules/trading/LIFECYCLE.md#tr-20)、[TR-21](modules/trading/LIFECYCLE.md#tr-21)、[TR-22](modules/trading/LIFECYCLE.md#tr-22)、[TR-23](modules/trading/LEGACY.md#tr-23)、[TR-24](modules/trading/LEGACY.md#tr-24)、[TR-25](modules/trading/LEGACY.md#tr-25)、[TR-26](modules/trading/LIFECYCLE.md#tr-26)、[TR-27](modules/trading/LIFECYCLE.md#tr-27)、[TR-28](modules/trading/QUERY.md#tr-28)、[TR-29](modules/trading/QUERY.md#tr-29)、[TR-30](modules/trading/QUERY.md#tr-30)、[TR-31](modules/trading/QUERY.md#tr-31)、[TR-33](modules/trading/ACCOUNT-BINDING.md#tr-33)、[TR-34](modules/trading/ACCOUNT-BINDING.md#tr-34)、[TR-36](modules/trading/EXECUTION.md#tr-36)、[TR-37](modules/trading/QUERY.md#tr-37)；对应原功能及全部实际验收保持；只读/纯计算/编排关联不意味着新增本表业务写，见[37功能导航](#trading-data-coverage)。
 

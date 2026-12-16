@@ -1,6 +1,6 @@
 # QSP V4｜总目录与功能导航
 
-> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12变更已获Human验收HUMAN_PASS（见[WORKFLOW](06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
+> 原V4正式开发设计已获Human验收 `HUMAN_PASS`，正式迁移已收口；R12 及 R13-1～5 各阶段已获 Human 验收，R13 整体未最终验收（见[WORKFLOW](06-WORKFLOW.md#checkpoint)）；全部工程 `NOT_EXECUTED`。实际授权、固定验收基线及原历史证据见[WORKFLOW](06-WORKFLOW.md#checkpoint)。
 
 <a id="reading"></a>
 
@@ -152,4 +152,4 @@ P06-F01定点接缝：[S真实管理历史](modules/strategy/CONTROL.md#share-ma
 [联合主定义导航](#joint-contract-navigation) · [联合验收](04-DEVELOPMENT.md#p05-joint-verification) · [原待验承接](04-DEVELOPMENT.md#decision-verification) · [P03 数据责任](04-DEVELOPMENT.md#p03-data-detail)
 
 
-R13-4已获HUMAN_PASS。R13-5现行设计保持222功能、142 HTTP/SSE（7 SSE）、23组136 Java公开方法及73详细表。主定义2827项＋原跨owner 55项＝2882项。按[余量条件](modules/portfolio/POSITION.md#tail-eligibility)、[经济结算](modules/portfolio/ECONOMICS.md#tail-settlement)、[遗留资产](modules/portfolio/LIFECYCLE.md#legacy-tail)及[联合验收](04-DEVELOPMENT.md#tail-review)查阅。
+R13-1～5 各阶段均已获 HUMAN_PASS。R13-5现行设计保持222功能、142 HTTP/SSE（7 SSE）、23组136 Java公开方法及73详细表。主定义2827项＋原跨owner 55项＝2882项。按[余量条件](modules/portfolio/POSITION.md#tail-eligibility)、[经济结算](modules/portfolio/ECONOMICS.md#tail-settlement)、[遗留资产](modules/portfolio/LIFECYCLE.md#legacy-tail)及[联合验收](04-DEVELOPMENT.md#tail-review)查阅。
