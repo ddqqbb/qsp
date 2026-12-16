@@ -7,7 +7,7 @@
 | 模块工作记录 | 当前进度 | 负责窗口 | 有效分支 |
 | --- | --- | --- | --- |
 | [行情 Market](v5/MARKET.md) | 小结已认可 | — | A |
-| [策略 Strategy](v5/STRATEGY.md) | 梳理中，集中审议改动 | A | A |
+| [策略 Strategy](v5/STRATEGY.md) | 整体核查完成，[两组建议待本人确认](v5/STRATEGY.md#待确认的调整) | A | A |
 | [交易 Trading](v5/TRADING.md) | 未启动 | A | A |
 | [资金与持仓 Portfolio](v5/PORTFOLIO.md) | 未启动 | B | A |
 | [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 待本人启动 | B | B |
@@ -30,7 +30,7 @@
 
 ## 双窗口启动
 
-恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 已进入 Strategy。窗口 B 已分配 Account，待本人发起讨论。
+恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 已完成 Strategy 整体业务核查，等本人集中决定调整范围，再提交模块小结。窗口 B 已分配 Account，待本人发起讨论。
 
 > dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 
