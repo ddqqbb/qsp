@@ -7,14 +7,16 @@
 | 模块工作记录 | 当前进度 | 负责窗口 | 有效分支 |
 | --- | --- | --- | --- |
 | [行情 Market](v5/MARKET.md) | 小结已认可 | — | A |
-| [策略 Strategy](v5/STRATEGY.md) | 整体核查完成，[两组建议待本人确认](v5/STRATEGY.md#待确认的调整) | A | A |
+| [策略 Strategy](v5/STRATEGY.md) | 四项调整已确认，[小结待本人认可](v5/STRATEGY.md#模块小结) | A | A |
 | [交易 Trading](v5/TRADING.md) | 未启动 | A | A |
 | [资金与持仓 Portfolio](v5/PORTFOLIO.md) | 未启动 | B | A |
-| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 待本人启动 | B | B |
+| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 整体核查完成，三项待本人决定 | B | B |
 | [实时模拟 Shadow](v5/SHADOW.md) | 未启动 | A | A |
 | [历史回测 Backtest](v5/BACKTEST.md) | 未启动 | B | A |
 
 点击模块名打开有效记录。**A** 为 `work/checkpoint`，**B** 为 `work/checkpoint-b`。两窗口共用 A 的本入口。负责窗口和有效分支可能不同，读写前核对有效分支。
+
+**跨模块决议**　Market、Backtest 中提到的 EMA 初始化长度已在 [Strategy 确认](v5/STRATEGY.md#ema-初始化)。后续按该处的取数、缺口和固定数据集边界执行，不重复讨论。
 
 <details>
 <summary>六阶段进度</summary>
@@ -30,7 +32,7 @@
 
 ## 双窗口启动
 
-恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 已完成 Strategy 整体业务核查，等本人集中决定调整范围，再提交模块小结。窗口 B 已分配 Account，待本人发起讨论。
+恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 业务调整已确认，模块小结待本人认可。窗口 B 已启动 Account，待本人集中决定三项建议。两窗口按各自有效记录继续。
 
 > dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 
@@ -47,7 +49,7 @@
 
 - 仓库 `ddqqbb/qsp`。唯一正式手册为 `main/docs/`，固定提交 [3bcec0c](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)。两条工作分支继承的 docs 是冻结副本，不作设计依据，不修改、不合入正式分支。
 - R13 第一至第五阶段均获本人验收，专项已阶段性收尾，整体未最终验收，原后续实施计划停止。main 已快进并回读，本人已删除 `docs/r13`，已核原 R13-5 验收提交仍在 main 历史中。具体结论、候选与未验责任按主题纳入模块，既有设计允许重新审视。讨论记录不改变正式规则。
-- 本人已认可上述双窗口分工并启动 A 的 Strategy 业务讨论。分工不自动启动后续模块。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
+- 本人已认可上述双窗口分工，已分别启动 A 的 Strategy 和 B 的 Account 业务梳理。分工不自动启动后续模块。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
 
 ## 两窗口的业务梳理方式
 
