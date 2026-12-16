@@ -10,7 +10,7 @@
 | [策略 Strategy](v5/STRATEGY.md) | 四项调整已确认，[小结待本人认可](v5/STRATEGY.md#模块小结) | A | A |
 | [交易 Trading](v5/TRADING.md) | 未启动 | A | A |
 | [资金与持仓 Portfolio](v5/PORTFOLIO.md) | 未启动 | B | A |
-| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 整体核查完成，三项待本人决定 | B | B |
+| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 三项调整已确认，[小结待本人认可](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#模块小结) | B | B |
 | [实时模拟 Shadow](v5/SHADOW.md) | 未启动 | A | A |
 | [历史回测 Backtest](v5/BACKTEST.md) | 未启动 | B | A |
 
@@ -32,7 +32,7 @@
 
 ## 双窗口启动
 
-恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 业务调整已确认，模块小结待本人认可。窗口 B 已启动 Account，待本人集中决定三项建议。两窗口按各自有效记录继续。
+恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。窗口 A 的 Strategy 业务调整已确认，模块小结待本人认可。窗口 B 的 Account 三项调整已确认，模块小结待本人认可，仍由 B 独写。两窗口按各自有效记录继续。
 
 > dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 

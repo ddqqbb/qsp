@@ -14,15 +14,16 @@
 | [行情不足时的判断](#行情不足时的判断) | ✅ 已确认 | 缺行情的信号记为未知，保留原权重。 |
 | [人工锁定与解锁](#人工锁定与解锁) | ✅ 已确认 | 解锁后重新判断，旧峰值不能沿用，仍适用的止损价保留。 |
 | [实时判断日志](#实时判断日志) | ✅ 已确认 | 实盘和模拟可并排，切换不改变各自开关。 |
+| [运行边界](#容易误解的运行边界) | 沿用 | 持续买入、换策暂停、止盈换算、跳过回吐区间与止损未成交。 |
 | [其余功能](#直接保留的功能) | 沿用 | 分八组核对策略库、运行控制、买卖判断、执行边界和历史。 |
 
 ## 模块小结
 
-**本人已确认两组共四项调整。** 策略库负责保存配置，实盘和实时模拟使用应用快照，回测使用确认时固定的配置。删源不停止交易，复制不继承授权，换策只影响后续新买入。EMA 首次按 6N 准备，之后按原起点接续。区分历史确实不足与中间缺根。
+**本人已确认两组共四项调整。** 策略库负责保存配置，实盘和实时模拟使用应用快照，回测使用确认时固定的配置。删源不停止交易，复制不继承授权，换策只改变后续新买入的策略，换策前暂停对旧仓的影响另见[运行边界](#容易误解的运行边界)。EMA 首次按 6N 准备，之后按原起点接续。区分历史确实不足与中间缺根。
 
 策略模块继续负责运行控制、正式判断及其必要依据。交易模块接纳并执行合法候选，资金与持仓模块核实归属、成本和占用。普通策略轮不触发私有余额读取。三种运行共用判断规则，各自固定输入、时间和状态。
 
-本轮没有剩余的 Strategy 业务取舍。**模块小结待本人认可**。正式手册仍以 [main 固定版本][baseline] 为准，尚未实施这些调整。
+本轮提出的四项调整均已决定。**模块小结待本人认可**。本次按功能核对现行业务、V5 调整与主要依赖，未穷尽并发、故障及组合情形。正式手册仍以 [main 固定版本][baseline] 为准，尚未实施这些调整。
 
 ## 策略管理与切换
 
@@ -139,11 +140,27 @@
 
 **等价整理（C）**　并排比较、快照和确认内容可复用参数展示，分开标明源修订与快照当时版本。同轮相同输入及可信前态可复用计算，保留每个信号的独立结果和权重。六项限制共用可核事实。次数和附近数量按逻辑买入去重，本笔只计一次，冷却和价差不与本笔冲突。执行时按当前事实重新核。
 
+## 容易误解的运行边界
+
+以下是既有规则的合并说明，未改变交易行为。
+
+| 场景 | 既有规则及影响 |
+| --- | --- |
+| 同一根 K 线信号持续满足 | [双均线][repeat]比较当前值，不要求再次交叉。每轮最多产生一个新买入候选，后续轮仍可再买。六项机会限制均可选，始终保留资金、容量等保护。[当前桶次数][bucket]限制的是当前 15 分钟时间桶内的逻辑买入，计入有效未首成交和本次拟买，并不按信号来源 K 线去重。 |
+| 为换策暂停后又取消换策 | [暂停][pause]一旦生效，旧仓保留原卖出配置、可信峰值及仍适用的固定止损价，但未完成的[自动止损触发][trigger]失去新执行资格。取消换策不撤销暂停，恢复后须重新判断。已发订单仍可能成交，未清请求按原身份核查。 |
+| 金额止盈与部分成交 | [金额阈值][amount]按份额完整剩余经济成本与原买入预算之比换算。例如原预算 1,000 USDT、当前完整成本 500、固定目标 20，有效目标为 10。不按当前市值换算，不在未结订单上逐笔改价。 |
+| 两轮之间利润快速回落 | [浮动止盈][trail]只在正式判断时净利润处于最低盈利至回吐线之间才满足收益条件。已激活，峰值 35、有效回吐额 10、有效最低盈利 5，下一轮直接到 4 就不触发浮动止盈。不补做中间触价，止损另判。 |
+| 跌破固定止损价 | [止损执行][limit]按原止损价提交限价单。触发、订单建立、成交分别确认。若行情一直低于限价，可能长期无法成交。 |
+
+**后续验证**　联核持续信号与在途去重、暂停与已发或未发订单竞争、部分成交后余量及费用更正、跳过回吐区间和止损未成交。人工解锁还需核实首次合法判断按新依据处理，不能沿用旧峰值，也不能因旧峰值失效而抹去已进入追踪的历史。
+
+[回到功能表](#策略工作记录)
+
 ## 核查进度
 
 2026-12-16 · A 已按 [main 3bcec0c][baseline] 的策略目录及八份功能正文核对 ST-01～59 和对应验收入口。本人选择 A，确认[本轮提案](https://github.com/ddqqbb/qsp/blob/85bbf048d832b9abfdf7078be2cd25f39be1a7b3/.qsp-work/v5/STRATEGY.md#待确认的调整)的管理三项和 EMA 6N 方案，仅作 V5 业务决议。已提交模块小结，等本人认可，未启动 Trading 或 Shadow。
 
-本次核对 A `85bbf04` 的入口及六份有效记录、B `eecad6d` 的 Account（Blob `7cba2945c79b050227facf7d518b84f33d138a61`）。B 的三项建议仍由 B 处理，不改变本模块已确认的普通取证和恢复边界。后续协作从共同入口复核最新位置及版本。
+本次复核 A `6f20b70` 的共同入口和六份有效记录、B `466b15a` 的 Account（Blob `3b16e2da57ee5e68cc1c1c50c80c0c613573765f`）。Account 三项调整已确认，未改变普通策略轮、预览及普通重启边界。后续协作从共同入口复核最新位置及版本。
 
 <details>
 <summary>跨模块核查与工程待验</summary>
@@ -184,3 +201,10 @@
 [pf]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/portfolio/DECISION-INPUT.md#pf-34
 [lock]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/portfolio/POSITION.md#pf-16
 [manage]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/strategy/CONTROL.md#share-management-evidence
+[repeat]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/strategy/BUY.md#st-27
+[bucket]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/strategy/BUY.md#st-33
+[pause]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/strategy/CONTROL.md#st-20
+[trigger]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/strategy/STOP-LOSS.md#st-44
+[amount]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/strategy/TAKE-PROFIT.md#thresholds
+[trail]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/strategy/TAKE-PROFIT.md#st-39
+[limit]: https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/strategy/STOP-LOSS.md#fixed-execution
