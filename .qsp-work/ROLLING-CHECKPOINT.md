@@ -1,24 +1,24 @@
 # QSP V5｜双窗口工作入口
 
-**第二阶段 · 业务梳理**　2026-12-16　 [新会话启动词](#双窗口启动) · [协作分级](#两窗口的业务梳理方式) · [正式基线](#正式基线与授权)
+**第二阶段 · 业务梳理**　2026-12-17　 [新会话启动词](#双窗口启动) · [协作分级](#两窗口的业务梳理方式) · [正式基线](#正式基线与授权)
 
 ## 进度与分工
 
-**窗口 A 已暂停，保留主窗口协调职责。** 本人已认可 Market、Strategy、Trading、Shadow 四个模块的阶段小结。A 保留整体进度、共同入口及跨窗口协调与交接职责，等待本人后续指示。窗口 B 按原分工继续。
+**七个模块中，已有六个模块的阶段小结获本人认可。** A 已接收 Account、Portfolio，继续暂停业务梳理，保留整体进度、共同入口和跨窗口协调职责。**Backtest 由 B 独写**，本人已授权 B 在交接回读完成后复核入口，直接进入整体业务梳理。
 
 | 模块工作记录 | 当前进度 | 负责窗口 | 有效分支 |
 | --- | --- | --- | --- |
 | [行情 Market](v5/MARKET.md) | 小结已认可 | — | A |
 | [策略 Strategy](v5/STRATEGY.md) | 六项调整已确认，[小结已认可](v5/STRATEGY.md#模块小结) | A | A |
 | [交易 Trading](v5/TRADING.md) | 两项调整已确认，[小结已认可](v5/TRADING.md#模块小结) | A | A |
-| [资金与持仓 Portfolio](v5/PORTFOLIO.md) | 未启动 | B | A |
-| [账户 Account](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md) | 原三项和补充一已确认，[补充二至四讨论中](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#待确认的调整) | B | B |
+| [资金与持仓 Portfolio](v5/PORTFOLIO.md) | [小结已认可](v5/PORTFOLIO.md#模块小结)，A 已接收 | B | A |
+| [账户 Account](v5/ACCOUNT.md) | [小结已认可](v5/ACCOUNT.md#模块小结)，A 已接收 | B | A |
 | [实时模拟 Shadow](v5/SHADOW.md) | 三项调整已确认，[小结已认可](v5/SHADOW.md#模块小结) | A | A |
-| [历史回测 Backtest](v5/BACKTEST.md) | 未启动 | B | A |
+| [历史回测 Backtest](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/BACKTEST.md) | 底稿一致，已切至 B，已授权启动 | B | B |
 
-点击模块名打开有效记录。**A** 为 `work/checkpoint`，**B** 为 `work/checkpoint-b`。两窗口共用 A 的本入口。负责窗口和有效分支可能不同，读写前核对有效分支。
+点击模块名打开有效记录。**A** 为 `work/checkpoint`，**B** 为 `work/checkpoint-b`。两窗口共用 A 的本入口。Account、Portfolio 保留 B 交付原文，B 已停写。各模块中交付时的「待交接」、早期分工及 Backtest 底稿的「等本人指示」仅反映当时状态，当前进度与授权以本入口及本人最新指示为准。
 
-**跨模块决议**　Market、Backtest 中提到的 EMA 初始化长度已在 [Strategy 确认](v5/STRATEGY.md#ema-初始化)。后续按该处的取数、缺口和固定数据集边界执行，不重复讨论。
+**Backtest 承接**　[EMA 首次初始化](v5/STRATEGY.md#ema-初始化)已确认以 6N 根为目标，按已定短历史和缺口规则处理。只用固定数据集中截至历史判断点可知的行情，依 [Market 的首根补齐边界](v5/MARKET.md#三种运行方式的当前-k-线)核对。按[两项校验](v5/STRATEGY.md#使用策略时的两项校验)逐策略核对，启用的金额止损须小于单笔预算，新建时单笔预算不超过初始本金。多策略整批确认，不跳项。核对[模拟撮合](v5/TRADING.md#模拟执行)、独立虚拟资金和截止结算，不沿用实盘或实时模拟的删除资格。
 
 <details>
 <summary>六阶段进度</summary>
@@ -32,24 +32,32 @@
 
 </details>
 
-**跨窗口决议**　本人已确认[使用策略时的两项校验](v5/STRATEGY.md#使用策略时的两项校验)。启用的金额止损须小于单笔预算，新建时单笔预算可等于初始本金，不能超过。A 已在 Trading 和 Shadow 核对，B 接手 Portfolio 时承接本金与预算规则，在 Backtest 核对多策略整批确认。交接前以 Strategy 记录为准，不重复征询。
+**账户与交易**　已按 [Account 小结](v5/ACCOUNT.md#模块小结)对齐 [Trading 的账户与恢复](v5/TRADING.md#账户与恢复)。固定一个专属子账户，只可同账户换钥。主动停用后须重新激活并逐周期恢复。按需取证、单张撤单及止损接管分别核验。精简普通刷新记录时保留未结事实及必要证据。
 
-**正在协调**　B 已记录本人认可的[密钥权限决议](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#激活后的密钥权限)。A 已核对[交易准备与恢复的影响](v5/TRADING.md#账户与恢复)。[补充二至四](https://github.com/ddqqbb/qsp/blob/work/checkpoint-b/.qsp-work/v5/ACCOUNT.md#待确认的调整)由 B 继续逐项讨论。B 接手 Portfolio 时承接[实盘人工操作](v5/TRADING.md#本轮已确认的调整)的撤单后余量和锁定规则，区分一次性提醒与必要交易核验。
+**实盘与遗留**　已核对[撤单余量及一次性低价提醒](v5/TRADING.md#本轮已确认的调整)、[锁定和单份全量](v5/PORTFOLIO.md#人工锁与解锁)与[实扣 BNB 折算](v5/MARKET.md#实盘实扣-bnb-手续费的历史折算)。[交易清理](v5/TRADING.md#周期与遗留清理)已与 [Portfolio 的盈利统计与历史清理](v5/PORTFOLIO.md#盈利统计与历史清理)对齐。清明细保留两图，整删同时移除本周期成绩。独立遗留、真实未清责任和[共享证据](v5/ACCOUNT.md#周期清理与共享证据)按实际依赖处理。
 
-**Shadow 跨模块决议**　本人已认可[三项调整](v5/SHADOW.md#本轮已确认的调整)。新建模拟周期以首次启动时间安排策略判断。模拟卖出低价提醒只在生成确认单时判断一次。可靠异常结束后，符合条件的专属虚拟历史可整周期删除。B 接手 Portfolio 时核对初始权益、占用和清理依赖。实盘与回测规则不变。两窗口确认跨模块结论前复核对方有效文件。
+**实时模拟**　已核对 [Shadow 三项决议](v5/SHADOW.md#本轮已确认的调整)与 [Portfolio 的模拟边界](v5/PORTFOLIO.md#实盘和模拟的边界)。创建固定初始权益并占用模拟资格，首次启动确定判断计划。每张卖出确认单只判断一次低价提醒。可靠异常结束后，符合条件的专属虚拟历史可整周期删除。
 
 ## 双窗口启动
 
-恢复时先只读核对基线、分工、进度和授权，按本人最新指示继续。本人选择 A，认可 Shadow 阶段小结并暂停窗口 A，保留主窗口协调职责。A 未启动四模块联合核查或下一阶段。窗口 B 继续独写 Account，补充一已确认，补充二至四待逐项讨论。Portfolio 和 Backtest 未启动。第二阶段仍在进行。
+恢复时先只读核对实际远端 HEAD、正式基线、有效文件、分工及授权。B 只在自己的分支维护 Backtest，跨模块依据从上表的有效分支读取。A 不代 B 启动。第二阶段仍在进行，阶段末一致性核对及后续阶段均未启动。
 
 > dq，承接 QSP V5 窗口 A。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
 
-> dq，承接 QSP V5 窗口 B。请从 GitHub 的 ddqqbb/qsp 读取 work/checkpoint 分支的 .qsp-work/ROLLING-CHECKPOINT.md，按窗口分工只读恢复，核对 main 和实际有效记录，简报停点及授权后等我指示。
+> dq，承接 QSP V5 窗口 B。请先读取 GitHub ddqqbb/qsp 的 work/checkpoint 分支 .qsp-work/ROLLING-CHECKPOINT.md。只读核对 main、两窗口实际 HEAD、Account 和 Portfolio 的交接结果、Backtest 有效位置和最新记录。本人已授权交接后进入 Backtest 整体业务梳理，无冲突就按当前停点继续，不重复征询启动。仅在 work/checkpoint-b 维护 Backtest 工作记录，不修改正式手册或启动其他阶段。
 
 <details>
-<summary>分支初始化与 Account 交接依据</summary>
+<summary>双窗口交接依据 · 2026-12-17</summary>
 
-两个分支以 [同一初始版本](https://github.com/ddqqbb/qsp/tree/112be08cb6c3a2c458c03a7f5bee1cc8bee45731/.qsp-work) 建立，八份记录均已回读。已核过两窗口恢复路径。B 中的入口副本不维护。Account 交接时已在两分支核对全文及同一 Blob `6d44c213a6bf7ae9de7671817b114d0cb5840043`，后续由 B 独写。Portfolio、Backtest 待各自接手时再切换有效分支。
+两分支由[同一初始版本](https://github.com/ddqqbb/qsp/tree/112be08cb6c3a2c458c03a7f5bee1cc8bee45731/.qsp-work)建立。B 的入口副本不维护。本次核对 [A 交接前版本](https://github.com/ddqqbb/qsp/tree/30a249524657427d2069ce21989d20aed1f1cb93/.qsp-work)和 [B 指定交付版本](https://github.com/ddqqbb/qsp/tree/45248d5e9246ab5dd11732b75e8758537e5c2de7/.qsp-work/v5)（`45248d5e9246ab5dd11732b75e8758537e5c2de7`）。仅接收以下两个文件，逐份沿用 B 的原始 Blob，未合并分支。
+
+| 记录 | 核对结果 | Blob |
+| --- | --- | --- |
+| [Account 交付稿](https://github.com/ddqqbb/qsp/blob/45248d5e9246ab5dd11732b75e8758537e5c2de7/.qsp-work/v5/ACCOUNT.md) | 与 B `215bda8` 同版，归 A 保管 | `9c79a1793df006a377a188913ecfd30ee4b9dc4d` |
+| [Portfolio 交付稿](https://github.com/ddqqbb/qsp/blob/45248d5e9246ab5dd11732b75e8758537e5c2de7/.qsp-work/v5/PORTFOLIO.md) | 与本人认可的业务正文一致，归 A 保管 | `88ffe33dc4edbde145f265dbb5f52383cf53b1db` |
+| [Backtest 底稿](https://github.com/ddqqbb/qsp/blob/45248d5e9246ab5dd11732b75e8758537e5c2de7/.qsp-work/v5/BACKTEST.md) | A、B 全文及 Blob 一致，切换有效位置，底稿未改 | `ef2b4d7105ca784e18c4d8c034eeef5b0b9c6a53` |
+
+另由 A 定点对齐 Trading 的账户及周期清理说明并更新本入口。回读后由 B 按「进度与分工」表中的有效版本继续。后续 B 更新 Backtest 后不再要求两端底稿保持相同。
 
 </details>
 
@@ -57,7 +65,7 @@
 
 - 仓库 `ddqqbb/qsp`。唯一正式手册为 `main/docs/`，固定提交 [3bcec0c](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)。两条工作分支继承的 docs 是冻结副本，不作设计依据，不修改、不合入正式分支。
 - R13 第一至第五阶段均获本人验收，专项已阶段性收尾，整体未最终验收，原后续实施计划停止。main 已快进并回读，本人已删除 `docs/r13`，已核原 R13-5 验收提交仍在 main 历史中。具体结论、候选与未验责任按主题纳入模块，既有设计允许重新审视。讨论记录不改变正式规则。
-- 本人已认可双窗口分工及上述四个模块的阶段小结。A 已暂停，B 继续 Account 业务梳理。分工不自动启动后续模块。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
+- 本人已认可 Market、Strategy、Trading、Shadow、Account、Portfolio 的阶段小结，授权本次交接和 B 后续的 Backtest 业务梳理。A 交接后继续暂停，保留主窗口协调职责。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
 
 ## 两窗口的业务梳理方式
 
