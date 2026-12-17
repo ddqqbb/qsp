@@ -1,26 +1,28 @@
 # QSP V5｜双窗口工作入口
 
-**第二阶段 · 业务梳理**　2026-12-17　 [新会话启动词](#双窗口启动) · [协作分级](#两窗口的业务梳理方式) · [正式基线](#正式基线与授权)
+**第二阶段 · 业务梳理**　2026-12-17　 [最新决议](#系统初始化与数据清理) · [新会话启动词](#双窗口启动) · [协作分级](#两窗口的业务梳理方式) · [正式基线](#正式基线与授权)
 
 ## 进度与分工
 
 **七大模块的阶段小结均已获本人认可（7/7）。** 窗口 A 已接收 Account、Portfolio、Backtest，七份有效记录都在 `work/checkpoint`。窗口 B 已停写。A 保留主窗口协调职责。**当前停在第二阶段末联合核查之前，第二阶段整体尚未验收，第三阶段未启动。**
 
+**最新进展**　本人已正式认可[系统初始化与数据清理](#系统初始化与数据清理)。本次只同步工作记录并回读，完成后等待本人决定下一步。
+
 | 模块工作记录 | 当前进度 | 梳理窗口 | 有效分支 |
 | --- | --- | --- | --- |
 | [行情 Market](v5/MARKET.md) | 小结已认可 | — | A |
-| [策略 Strategy](v5/STRATEGY.md) | 六项调整已确认，[小结已认可](v5/STRATEGY.md#模块小结) | A | A |
-| [交易 Trading](v5/TRADING.md) | 两项调整已确认，[小结已认可](v5/TRADING.md#模块小结) | A | A |
+| [策略 Strategy](v5/STRATEGY.md) | [小结已认可](v5/STRATEGY.md#模块小结)，补充[策略导入导出](v5/STRATEGY.md#导出和导入策略) | A | A |
+| [交易 Trading](v5/TRADING.md) | [小结已认可](v5/TRADING.md#模块小结)，补充[实盘客户订单号](v5/TRADING.md#实盘客户订单号) | A | A |
 | [资金与持仓 Portfolio](v5/PORTFOLIO.md) | [小结已认可](v5/PORTFOLIO.md#模块小结)，A 已接收 | B | A |
-| [账户 Account](v5/ACCOUNT.md) | [小结已认可](v5/ACCOUNT.md#模块小结)，A 已接收 | B | A |
+| [账户 Account](v5/ACCOUNT.md) | [小结已认可](v5/ACCOUNT.md#模块小结)，A 补充[初始化后激活](v5/ACCOUNT.md#系统初始化后激活) | B | A |
 | [实时模拟 Shadow](v5/SHADOW.md) | 三项调整已确认，[小结已认可](v5/SHADOW.md#模块小结) | A | A |
 | [历史回测 Backtest](v5/BACKTEST.md) | 三项调整已确认，[小结已认可](v5/BACKTEST.md#模块小结)，A 已接收 | B | A |
 
-点击模块名打开有效记录。**A** 为 `work/checkpoint`，**B** 为 `work/checkpoint-b`。两窗口共用 A 的本入口。B 的三份交付稿保留原文和原始 Blob。「停写待交接」等字样是交付时的状态，最新分工、交接结果和授权以本入口及本人最新指示为准。
+点击模块名打开有效记录。**A** 为 `work/checkpoint`，**B** 为 `work/checkpoint-b`。两窗口共用 A 的本入口。B 的三份原稿及 Blob 见下方交接依据。交接后由 A 维护有效版本。「停写待交接」等字样是交付时的状态，最新分工、交接结果和授权以本入口及本人最新指示为准。
 
 **Backtest 三项决议**　新建任务默认[测试整个数据集](v5/BACKTEST.md#选定数据集后的回测区间)，按需展开调整区间。复用旧设置保留原测试范围。[买入信号统计](v5/BACKTEST.md#在结果中说明买入信号表现)区分满足、不满足、未知和未计算，实际买入笔数另列。[单项卖出统计](v5/BACKTEST.md#卖出表现与期末持仓)按止盈、止损区分成交笔数、成交净损益和期末挂单，另按挂单情况列期末持仓。统计不改变交易或排名。
 
-**本次交接核对**　[回测历史](v5/BACKTEST.md#固定输入与历史时点)仅限同一固定数据集中当时可知的部分。起点前历史只供指标使用，依 [Market 首根补齐](v5/MARKET.md#三种运行方式的当前-k-线)和 [Strategy 的 EMA 6N 目标](v5/STRATEGY.md#ema-初始化)处理，正式起点不移动。新建按[预算和金额止损](v5/STRATEGY.md#使用策略时的两项校验)逐策略校验、整批确认。核对了 [Trading 模拟撮合](v5/TRADING.md#模拟执行)、[独立资金](v5/PORTFOLIO.md#实盘和模拟的边界)与[截止结算](v5/BACKTEST.md#取消和截止)。回测不读真实账户，不套用 Shadow 的恢复及清理条件。[整任务与数据集分别删除](v5/BACKTEST.md#两类删除)，不单删子运行。
+**Backtest 交接核对**　[回测历史](v5/BACKTEST.md#固定输入与历史时点)仅限同一固定数据集中当时可知的部分。起点前历史只供指标使用，依 [Market 首根补齐](v5/MARKET.md#三种运行方式的当前-k-线)和 [Strategy 的 EMA 6N 目标](v5/STRATEGY.md#ema-初始化)处理，正式起点不移动。新建按[预算和金额止损](v5/STRATEGY.md#使用策略时的两项校验)逐策略校验、整批确认。核对了 [Trading 模拟撮合](v5/TRADING.md#模拟执行)、[独立资金](v5/PORTFOLIO.md#实盘和模拟的边界)与[截止结算](v5/BACKTEST.md#取消和截止)。回测不读真实账户，不套用 Shadow 的恢复及清理条件。[整任务与数据集分别删除](v5/BACKTEST.md#两类删除)，不单删子运行。
 
 <details>
 <summary>六阶段进度</summary>
@@ -34,11 +36,28 @@
 
 </details>
 
-**账户与交易**　已按 [Account 小结](v5/ACCOUNT.md#模块小结)对齐 [Trading 的账户与恢复](v5/TRADING.md#账户与恢复)。固定一个专属子账户，只可同账户换钥。主动停用后须重新激活并逐周期恢复。按需取证、单张撤单及止损接管分别核验。精简普通刷新记录时保留未结事实及必要证据。
+**账户与交易**　已按 [Account 小结](v5/ACCOUNT.md#模块小结)对齐 [Trading 的账户与恢复](v5/TRADING.md#账户与恢复)。同一套数据固定一个专属子账户，只可同账户换钥。主动停用后须重新激活并逐周期恢复。按需取证、单张撤单及止损接管分别核验。精简普通刷新记录时保留未结事实及必要证据。
 
 **实盘与遗留**　已核对[撤单余量及一次性低价提醒](v5/TRADING.md#本轮已确认的调整)、[锁定和单份全量](v5/PORTFOLIO.md#人工锁与解锁)与[实扣 BNB 折算](v5/MARKET.md#实盘实扣-bnb-手续费的历史折算)。[交易清理](v5/TRADING.md#周期与遗留清理)已与 [Portfolio 的盈利统计与历史清理](v5/PORTFOLIO.md#盈利统计与历史清理)对齐。清明细保留两图，整删同时移除本周期成绩。独立遗留、真实未清责任和[共享证据](v5/ACCOUNT.md#周期清理与共享证据)按实际依赖处理。
 
 **实时模拟**　已核对 [Shadow 三项决议](v5/SHADOW.md#本轮已确认的调整)与 [Portfolio 的模拟边界](v5/PORTFOLIO.md#实盘和模拟的边界)。创建固定初始权益并占用模拟资格，首次启动确定判断计划。每张卖出确认单只判断一次低价提醒。可靠异常结束后，符合条件的专属虚拟历史可整周期删除。
+
+## 系统初始化与数据清理
+
+**2026-12-17 · 本人选择 A，正式认可本轮方案。** 适用于本人主动放弃整套本地业务数据、从头使用 QSP。需要保留策略时，可先导出，初始化后再导入。实盘另行激活、创建周期和授权启动。
+
+| 功能 | 已确认的处理 |
+| --- | --- |
+| [导出和导入策略](v5/STRATEGY.md#导出和导入策略) | 可手动导出、导入已保存的源策略。未导出的策略随库清空。 |
+| 主动初始化 | 提示不可逆及原账户责任，由本人明确确认。后台业务进程停止后直接清空，不做业务校验，不要求先结束周期、任务或结清遗留、挂单、成交及费用，不连接 Binance，不要求数据库备份。 |
+| 清空范围 | 清空七模块全部本地业务表，重置自增编号，删除 QSP 管理的本地行情、回测数据集等业务文件及缓存。账户绑定、历史安全记录、回执和旧授权一并清除。保留程序、表结构和必要初始配置。无回收站、撤销或初始化历史。 |
+| [初始化后激活](v5/ACCOUNT.md#系统初始化后激活) | 原来的子账户或其他符合要求的专属子账户均可按首次使用激活。 |
+| 原账户未清事项 | 初始化不会撤单、卖出或转移 Binance 资产。原委托仍可能成交。QSP 放弃本地追踪，本人自行处理原订单、成交、费用、资产及遗留。即使再次使用原账户，也不自动接管旧责任。 |
+| [实盘客户订单号](v5/TRADING.md#实盘客户订单号) | 本人选 B，24 位纯数字（日期时间 12 位、随机数字 12 位）。接受跨库极低概率重号，保留正常运行防重。 |
+
+**适用边界**　日常删除、结束周期、停用、重启及已知故障仍按各模块规则处理。空表或身份缺失本身不能证明本人主动初始化。本轮没有一并批准四项日常清理建议（回测与模拟历史、实盘防重记录、账户安全回执、回测数据集残留）。单独清理仍按原决议执行。
+
+**待验**　正式编制时按本次范围调整系统、数据、模块与验收说明。工程须验证停机后无旧写入或发撤、清空不误删外部策略文件、断电或部分失败不误报成功、旧会话和迟到请求不能在新库生效。保留原专项结论、适用审核说明、故障保护及[实盘启用门槛](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md#real-gate)。
 
 ## 双窗口启动
 
@@ -51,9 +70,9 @@
 <details>
 <summary>双窗口交接依据 · 2026-12-17</summary>
 
-两分支由[同一初始版本](https://github.com/ddqqbb/qsp/tree/112be08cb6c3a2c458c03a7f5bee1cc8bee45731/.qsp-work)建立。B 的入口副本不维护。A 在[上次交接](https://github.com/ddqqbb/qsp/commit/16f1ed55e6f379fb218bcc07adb9fb601d0bf97a)接收了 [B `45248d5`](https://github.com/ddqqbb/qsp/tree/45248d5e9246ab5dd11732b75e8758537e5c2de7/.qsp-work/v5) 的 Account、Portfolio 并对齐 Trading。本次仅接收 [B 最终交付](https://github.com/ddqqbb/qsp/commit/615a6516d6bb146ad300ad24da39a44756ee419e)（`615a6516d6bb146ad300ad24da39a44756ee419e`）的 Backtest，更新本入口。两次均按文件接收，未合并工作分支。
+两分支由[同一初始版本](https://github.com/ddqqbb/qsp/tree/112be08cb6c3a2c458c03a7f5bee1cc8bee45731/.qsp-work)建立。B 的入口副本不维护。A 在[上次交接](https://github.com/ddqqbb/qsp/commit/16f1ed55e6f379fb218bcc07adb9fb601d0bf97a)接收了 [B `45248d5`](https://github.com/ddqqbb/qsp/tree/45248d5e9246ab5dd11732b75e8758537e5c2de7/.qsp-work/v5) 的 Account、Portfolio 并对齐 Trading。随后仅接收 [B 最终交付](https://github.com/ddqqbb/qsp/commit/615a6516d6bb146ad300ad24da39a44756ee419e)（`615a6516d6bb146ad300ad24da39a44756ee419e`）的 Backtest，更新本入口。两次均按文件接收，未合并工作分支。
 
-| 记录 | 核对结果 | Blob |
+| 记录 | 交接时核对结果 | 交接时 Blob |
 | --- | --- | --- |
 | [Account 交付稿](https://github.com/ddqqbb/qsp/blob/45248d5e9246ab5dd11732b75e8758537e5c2de7/.qsp-work/v5/ACCOUNT.md) | 与 B `215bda8` 同版，归 A 保管 | `9c79a1793df006a377a188913ecfd30ee4b9dc4d` |
 | [Portfolio 交付稿](https://github.com/ddqqbb/qsp/blob/45248d5e9246ab5dd11732b75e8758537e5c2de7/.qsp-work/v5/PORTFOLIO.md) | 与本人认可的业务正文一致，归 A 保管 | `88ffe33dc4edbde145f265dbb5f52383cf53b1db` |
@@ -67,7 +86,7 @@
 
 - 仓库 `ddqqbb/qsp`。唯一正式手册为 `main/docs/`，固定提交 [3bcec0c](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)。两条工作分支继承的 docs 是冻结副本，不作设计依据，不修改、不合入正式分支。
 - R13 第一至第五阶段均获本人验收，专项已阶段性收尾，整体未最终验收，原后续实施计划停止。main 已快进并回读，本人已删除 `docs/r13`，已核原 R13-5 验收提交仍在 main 历史中。具体结论、候选与未验责任按主题纳入模块，既有设计允许重新审视。讨论记录不改变正式规则。
-- 本人已认可 Market、Strategy、Trading、Shadow、Account、Portfolio、Backtest 七份阶段小结。本轮授权限 Backtest 交接、相关依赖核对、共同入口与进度更新、同步回读、汇报及下一步建议。阶段末联合核查和第三阶段均未获启动授权。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
+- 本人已认可 Market、Strategy、Trading、Shadow、Account、Portfolio、Backtest 七份阶段小结。本轮授权仅限 A 更新本入口及 Strategy、Account、Trading 的相关工作记录，在 `work/checkpoint` 实际同步并回读。未授权执行初始化、清空任何数据或变更账户。阶段末联合核查和第三阶段均未获启动授权。未授权创建 `docs/v5`、修改正式手册、独立审核、代码、DDL、实验、真实账户、行情接入或交易。工作分支只写获准的 `.qsp-work/` 文件，不写入密钥或私有账户数据。
 
 ## 两窗口的业务梳理方式
 
