@@ -1,12 +1,12 @@
 # QSP V5｜共同工作入口
 
-**第四阶段 · 第 01 组已验收 · 第 02 组待整体验收**　[第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · [本组八项](v5/tech/02-FOUNDATION.md#index) · [两项已确认取舍](v5/tech/02-FOUNDATION.md#choices) · [客户订单号最新决议](#client-order-id) · [第 01 组验收](#stage4-group01) · [分组与下一步](#04-当前未完成事项及下一步) · [第三阶段整体小结](#第三阶段整体小结) · [七组流程](#03-第三阶段七组流程导航) · [七个模块](#进度与分工) · [全局决议](#06-最新有效全局决议) · [验收与交接](#07-已完成阶段验收及交接依据) · [正式基线](#08-正式基线及保留责任) · [同步方式](#同步方式) · [新会话启动词](#新会话启动词)
+**第四阶段 · 第 01、02 组已验收 · 第 03 组未启动**　[第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · [第 02 组验收](#stage4-group02) · [两项已确认取舍](v5/tech/02-FOUNDATION.md#choices) · [客户订单号最新决议](#client-order-id) · [第 01 组验收](#stage4-group01) · [分组与下一步](#04-当前未完成事项及下一步) · [第三阶段整体小结](#第三阶段整体小结) · [七组流程](#03-第三阶段七组流程导航) · [七个模块](#进度与分工) · [全局决议](#06-最新有效全局决议) · [验收与交接](#07-已完成阶段验收及交接依据) · [正式基线](#08-正式基线及保留责任) · [同步方式](#同步方式) · [新会话启动词](#新会话启动词)
 
 ## 01 当前工作状态及授权
 
-**2026-12-18 · 本人选择 A，认可第四阶段第 02 组「共同数据与安全基础」的两项技术取舍。** ① 实盘客户订单号按[最新简化方案](#client-order-id)仅在各自订单表内唯一。② [并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)沿用业务对象自身的资格、修订和业务原键。A 主责，B 停写。第二、第三阶段及第四阶段第 01 组验收继续有效，保留全部适用责任及待验。
+**2026-12-18 · 本人选择 A，正式验收通过第四阶段第 02 组「共同数据与安全基础」全部成果（`HUMAN_PASS`）。** 保留[全部适用责任及待验](#08-正式基线及保留责任)。第二、第三阶段及第四阶段第 01 组验收继续有效。A 主责，B 已交接并停写。
 
-**本次范围**　以[第 02 组初稿 7fbfa90](https://github.com/ddqqbb/qsp/commit/7fbfa90dfa999bc3c477031c06e3b39204b8a5a2) 为父提交，仅在 `work/checkpoint` 完善 `.qsp-work/ROLLING-CHECKPOINT.md` 和 `.qsp-work/v5/tech/02-FOUNDATION.md`。按授权完成静态自检、正常非强制快进同步及两份全文回读，提交本组整体小结供本人验收后停止。
+**本次范围**　以[第 02 组验收基线 a5a6dbd](https://github.com/ddqqbb/qsp/commit/a5a6dbd9208142efd5b6a538dc7d94886d51e7ef) 为唯一父提交，仅在 `work/checkpoint` 更新 `.qsp-work/ROLLING-CHECKPOINT.md` 和 `.qsp-work/v5/tech/02-FOUNDATION.md`，登记本组 `HUMAN_PASS`。正常非强制快进同步并逐份全文回读后停止。
 
 **保护范围**　不启动第 03 组及以后工作，不复开第二、第三阶段核查。第 01 组技术记录、七份模块、七组业务流程、`main`、`work/checkpoint-b` 与所有其他非目标文件和分支保持不动。不创建 `docs/v5`，不改正式手册，不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作。未授权执行初始化、清空数据或停机。
 
@@ -17,7 +17,7 @@
 | 一 | 产品定位与总体原则 | 基本认可 |
 | 二 | 七大模块业务梳理与取舍 | [整体验收](#第二阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
-| 四 | 技术架构与数据设计 | 进行中 · [第 01 组](#stage4-group01) `HUMAN_PASS` · [第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · 待本人验收 |
+| 四 | 技术架构与数据设计 | 进行中 · [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02) `HUMAN_PASS` · 第 03 组未启动 |
 | 五 | V5 正式开发手册编制 | 未启动 |
 | 六 | 联合核查及最终验收 | 未启动 |
 
@@ -48,7 +48,7 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary)待本人验收。[八项共同基础](v5/tech/02-FOUNDATION.md#index)已按[两项决议](v5/tech/02-FOUNDATION.md#choices)完善，含[十二个边界场景及待验](v5/tech/02-FOUNDATION.md#checks)。dq 设计静态自检 `PASS_WITH_NOTES`。第 02 组和第四阶段尚未整体验收，第 03 组未授权、未启动。各记录的历史停点以本入口及本人最新指示为准。
+**当前停点**　[第 02 组共同数据与安全基础](v5/tech/02-FOUNDATION.md#summary)已整体验收通过，见[验收依据及保留责任](#stage4-group02)。实盘客户订单号[仅在各自订单表内唯一](#client-order-id)。[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)沿用业务对象自身的资格、修订和业务原键。第四阶段尚未整体验收。第 03 组未授权、未启动，等待本人后续指示。各记录的历史停点以本入口及本人最新指示为准。
 
 ### 第四阶段工作方式与顺序
 
@@ -57,7 +57,7 @@
 | 顺序 | 工作范围 | 当前进度 |
 | --- | --- | --- |
 | [01 总体技术架构](v5/tech/01-ARCHITECTURE.md) | 技术栈、进程、分工、调用、页面通信、数据访问、调度、工程组织 | [整体小结](v5/tech/01-ARCHITECTURE.md#summary) · `HUMAN_PASS` |
-| [02 共同数据与安全基础](v5/tech/02-FOUNDATION.md) | 身份、编号与表内唯一、精度、时钟、事务、并发、安全授权和未知恢复 | [整体小结](v5/tech/02-FOUNDATION.md#summary) · 待本人验收 |
+| [02 共同数据与安全基础](v5/tech/02-FOUNDATION.md) | 身份、编号与表内唯一、精度、时钟、事务、并发、安全授权和未知恢复 | [整体小结](v5/tech/02-FOUNDATION.md#summary) · `HUMAN_PASS` |
 | 03 行情与策略 | 行情获取与存储、指标、配置、正式判断及控制 | 未启动 |
 | 04 交易、账户与资金 | 真实证据、发撤、成交、费用、预占、份额、双成本与净值 | 未启动 |
 | 05 实盘生命周期与遗留 | 创建、启动、结束、冻结、独立交接和两端清理 | 未启动 |
@@ -264,6 +264,16 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 </details>
 
 ## 07 已完成阶段验收及交接依据
+
+<a id="stage4-group02"></a>
+
+### 第四阶段第 02 组整体验收
+
+**2026-12-18 · 共同数据与安全基础已获本人正式验收（`HUMAN_PASS`）。** 固定验收基线为 `work/checkpoint` 的 [a5a6dbd9208142efd5b6a538dc7d94886d51e7ef](https://github.com/ddqqbb/qsp/blob/a5a6dbd9208142efd5b6a538dc7d94886d51e7ef/.qsp-work/v5/tech/02-FOUNDATION.md#summary)。
+
+- **验收范围**　[八项共同基础](v5/tech/02-FOUNDATION.md#index)、[两项已确认取舍](v5/tech/02-FOUNDATION.md#choices)、[十二个边界场景及待验责任](v5/tech/02-FOUNDATION.md#checks)和[整体小结](v5/tech/02-FOUNDATION.md#summary)。
+- **送审依据**　dq 设计静态自检 `PASS_WITH_NOTES`，送审稿已同步并全文回读 `SYNC_PASS`。当时入口 Blob `f86688fe6ffff8c8356dbbb087e5c4c2c86b97cc`，本组记录 Blob `f8e8f57552af36d89b1907bc803ac26d211568c9`。
+- **保留责任**　[全部适用责任及待验](#08-正式基线及保留责任)继续有效。本次只验收第 02 组技术设计。独立审核、工程验证及实盘启用门槛仍须分别满足。
 
 <a id="stage4-group01"></a>
 
