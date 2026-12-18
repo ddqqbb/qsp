@@ -1,14 +1,14 @@
 # QSP V5｜共同工作入口
 
-**第四阶段 · 第 01～03 组已验收 · 第 04 组未启动**　[第 03 组验收](#stage4-group03) · [第 03 组整体小结](v5/tech/03-MARKET-STRATEGY.md#summary) · [八项设计](v5/tech/03-MARKET-STRATEGY.md#index) · [边界与待验](v5/tech/03-MARKET-STRATEGY.md#checks) · [第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · [第 02 组验收](#stage4-group02) · [两项已确认取舍](v5/tech/02-FOUNDATION.md#choices) · [客户订单号最新决议](#client-order-id) · [第 01 组验收](#stage4-group01) · [分组与下一步](#04-当前未完成事项及下一步) · [第三阶段整体小结](#第三阶段整体小结) · [七组流程](#03-第三阶段七组流程导航) · [七个模块](#进度与分工) · [全局决议](#06-最新有效全局决议) · [验收与交接](#07-已完成阶段验收及交接依据) · [正式基线](#08-正式基线及保留责任) · [同步方式](#同步方式) · [新会话启动词](#新会话启动词)
+**第四阶段 · 第 01～03 组已验收 · 第 04 组待本人验收**　[第 04 组整体小结](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#summary) · [八项设计](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#index) · [边界与待验](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#checks) · [第 03 组验收](#stage4-group03) · [第 03 组整体小结](v5/tech/03-MARKET-STRATEGY.md#summary) · [第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · [第 02 组验收](#stage4-group02) · [两项已确认取舍](v5/tech/02-FOUNDATION.md#choices) · [客户订单号最新决议](#client-order-id) · [第 01 组验收](#stage4-group01) · [分组与下一步](#04-当前未完成事项及下一步) · [第三阶段整体小结](#第三阶段整体小结) · [七组流程](#03-第三阶段七组流程导航) · [七个模块](#进度与分工) · [全局决议](#06-最新有效全局决议) · [验收与交接](#07-已完成阶段验收及交接依据) · [正式基线](#08-正式基线及保留责任) · [同步方式](#同步方式) · [新会话启动词](#新会话启动词)
 
 ## 01 当前工作状态及授权
 
-**2026-12-18 · 本人选择 A，正式验收通过第四阶段第 03 组「行情与策略」全部成果（`HUMAN_PASS`）。** 保留[全部适用责任及待验](#08-正式基线及保留责任)。第二、第三阶段及第四阶段第 01、02 组验收继续有效。A 主责，B 已交接并停写。
+**2026-12-18 · 本人选择 A，正式启动第四阶段第 04 组「交易、账户与资金」。** A 主责，B 已交接并停写。第二、第三阶段及第四阶段第 01～03 组验收继续有效。保留[全部适用责任及待验](#08-正式基线及保留责任)。
 
-**本次范围**　以[第 03 组验收基线 0dfddfb](https://github.com/ddqqbb/qsp/commit/0dfddfb0b6dcd45dd7b7c42ce288a0dd3b28e6be) 为唯一父提交，仅在 `work/checkpoint` 更新 `.qsp-work/ROLLING-CHECKPOINT.md` 和 `.qsp-work/v5/tech/03-MARKET-STRATEGY.md`，登记本组 `HUMAN_PASS`。正常非强制快进同步并逐份全文回读后停止。
+**本次范围**　以[第 03 组验收登记提交 2509f0d](https://github.com/ddqqbb/qsp/commit/2509f0de11403a829324435934daba9521132bd1) 为唯一父提交，仅在 `work/checkpoint` 更新 `.qsp-work/ROLLING-CHECKPOINT.md`，新增 `.qsp-work/v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md`。按授权编制、维护两份记录，正常非强制快进同步并逐份全文回读，提交本组小结后停止。
 
-**保护范围**　不启动第 04 组及以后工作，不复开第二、第三阶段核查。第 01、02 组技术记录、七份模块、七组业务流程、`main`、`work/checkpoint-b` 与所有其他非目标文件和分支保持不动。不创建 `docs/v5`，不改正式手册，不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作。未授权执行初始化、清空数据或停机。
+**保护范围**　不启动第 05 组及以后工作，不复开第二、第三阶段核查。第 01～03 组技术记录、七份模块、七组业务流程、`main`、`work/checkpoint-b` 与所有其他非目标文件和分支保持不动。不创建 `docs/v5`，不改正式手册，不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作。未授权执行初始化、清空数据或停机。
 
 ## 02 六阶段整体进度
 
@@ -17,7 +17,7 @@
 | 一 | 产品定位与总体原则 | 基本认可 |
 | 二 | 七大模块业务梳理与取舍 | [整体验收](#第二阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
-| 四 | 技术架构与数据设计 | 进行中 · [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03) `HUMAN_PASS` · 第 04 组未启动 |
+| 四 | 技术架构与数据设计 | 进行中 · [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03) `HUMAN_PASS` · [第 04 组](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#summary) 待本人验收 |
 | 五 | V5 正式开发手册编制 | 未启动 |
 | 六 | 联合核查及最终验收 | 未启动 |
 
@@ -48,7 +48,7 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[第 03 组行情与策略](v5/tech/03-MARKET-STRATEGY.md#summary)已整体验收通过，见[验收依据及保留责任](#stage4-group03)。第四阶段尚未整体验收。第 04 组未授权、未启动，等待本人后续指示。[第 02 组](#stage4-group02)的实盘客户订单号[仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。各记录的历史停点以本入口及本人最新指示为准。
+**当前停点**　[第 04 组交易、账户与资金](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#summary)已编制，dq 设计静态自检 `PASS_WITH_NOTES`。提交[八项技术设计](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#index)、[存储分工与清理](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#storage)、[二十个场景及待验](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#checks)及整体小结，等待本人验收。第 05 组未授权、未启动。第四阶段尚未整体验收。[第 02 组](#stage4-group02)的实盘客户订单号[仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。各记录的历史停点以本入口及本人最新指示为准。
 
 ### 第四阶段工作方式与顺序
 
@@ -59,7 +59,7 @@
 | [01 总体技术架构](v5/tech/01-ARCHITECTURE.md) | 技术栈、进程、分工、调用、页面通信、数据访问、调度、工程组织 | [整体小结](v5/tech/01-ARCHITECTURE.md#summary) · `HUMAN_PASS` |
 | [02 共同数据与安全基础](v5/tech/02-FOUNDATION.md) | 身份、编号与表内唯一、精度、时钟、事务、并发、安全授权和未知恢复 | [整体小结](v5/tech/02-FOUNDATION.md#summary) · `HUMAN_PASS` |
 | [03 行情与策略](v5/tech/03-MARKET-STRATEGY.md) | 行情获取与存储、指标、配置、正式判断及控制 | [整体小结](v5/tech/03-MARKET-STRATEGY.md#summary) · `HUMAN_PASS` |
-| 04 交易、账户与资金 | 真实证据、发撤、成交、费用、预占、份额、双成本与净值 | 未启动 |
+| [04 交易、账户与资金](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md) | 真实证据、发撤、成交、费用、预占、份额、双成本与净值 | [整体小结](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#summary) · 待本人验收 |
 | 05 实盘生命周期与遗留 | 创建、启动、结束、冻结、独立交接和两端清理 | 未启动 |
 | 06 回测与实时模拟 | 共用模拟能力、独立时序、任务、周期、结果及清理 | 未启动 |
 | 07 系统运行与恢复 | 页面衔接、资源、初始化、启停、备份和故障恢复 | 未启动 |
@@ -274,6 +274,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 - **验收范围**　[八项技术设计](v5/tech/03-MARKET-STRATEGY.md#index)、[十七个边界场景及待验](v5/tech/03-MARKET-STRATEGY.md#checks)和[整体小结](v5/tech/03-MARKET-STRATEGY.md#summary)。
 - **送审依据**　dq 设计静态自检 `PASS_WITH_NOTES`，送审稿已同步并全文回读 `SYNC_PASS`。当时入口 Blob `fc58e9c8ef70258d3a5f8d5d897b19add218a97f`，本组记录 Blob `a8e6c3b93c24da9dd4790fab0ebb44e5fb8cd30d`。
 - **保留责任**　[全部适用责任及待验](#08-正式基线及保留责任)继续有效。本次只验收第 03 组技术设计。保留行情来源与时效、计算精度、隔离与恢复、交易与经济一致性、回测集中增量审核及资源上限等责任。独立审核、工程验证和实盘启用门槛仍须分别满足。
+- **验收登记及回读**　`SYNC_PASS`。登记提交 [2509f0d](https://github.com/ddqqbb/qsp/commit/2509f0de11403a829324435934daba9521132bd1) 的唯一父提交为上述验收基线，仅改共同入口和第 03 组记录。登记时入口 Blob `2a44ab58a589684abaa4bb4068010e0a92d40ba2`，第 03 组 Blob `3131ecdf61467710dd4d39aa4250912071b111c6`。
 
 <a id="stage4-group02"></a>
 
