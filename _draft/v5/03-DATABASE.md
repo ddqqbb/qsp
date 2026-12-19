@@ -1,6 +1,6 @@
 # QSP V5｜共同数据与事务
 
-[索引](01-INDEX.md) · [结构](#schema) · [数据身份](#identity) · [主键与归属](#keys) · [客户号](#client-id) · [数值](#values) · [时钟](#time) · [提交](#atomic) · [锁序](#locks) · [恢复](#unknown) · [清理](#lifetime) · [初始化](#reset)
+[索引](01-INDEX.md) · [结构](#schema) · [七模块分卷](#volumes) · [数据身份](#identity) · [主键与归属](#keys) · [客户号](#client-id) · [数值](#values) · [时钟](#time) · [提交](#atomic) · [锁序](#locks) · [恢复](#unknown) · [清理](#lifetime) · [初始化](#reset)
 
 同一个业务事实只能有一个负责方。先确定真实身份、作用范围和必须一起成立的结果，再决定如何分表。所有查询必须能区分未知、已证未发生、已经发生但未处理、已处理但未确认。
 
@@ -29,6 +29,38 @@
 - 字段给类型、精度、单位、空值含义、原值及修订来源。枚举须约束合法域。结构化配置使用有版本和字段规则的 JSONB，解析前识别重复键，不能靠任意 JSON 规避身份及关系约束。
 - 索引从实际查找路径推导。原操作按域和键，任务按可处理状态与稳定次序，历史按作用域、业务时刻及稳定次键，清理按引用方向和责任定位。唯一约束已有的索引不重复建立。验证真实执行计划、返回上限及锁范围。
 - 同一模块同寿命的强关联优先用准确外键或复合约束。跨模块通过公开方法参与核对和提交，禁止读写他方私表。独立存续对象保留足够原值和关系，不能仅留摘要或必须访问已删对象的指针。
+
+<a id="volumes"></a>
+
+### 按事实定位数据分卷
+
+| 分卷 | 唯一写入责任 | 跨范围重点 | 约束检查 |
+| --- | --- | --- | --- |
+| [Market](database/MARKET.md#ownership) | 完成根、准备控制与质量问题 | [清行情](database/MARKET.md#clear)不清独立集和受保护输入 | [验收](database/MARKET.md#verify) |
+| [Strategy](database/STRATEGY.md#ownership) | 源配置、快照、控制、轮与历史 | [原应用](database/STRATEGY.md#snapshot)被引用时不能随源删除 | [验收](database/STRATEGY.md#verify) |
+| [Account](database/ACCOUNT.md#ownership) | 固定身份、实际观察与来源限制 | [清理](database/ACCOUNT.md#cleanup)先核旧读、待交与实际保护 | [验收](database/ACCOUNT.md#verify) |
+| [Portfolio](database/PORTFOLIO.md#ownership) | 资产、预占、份额、经济分量、风险与实盘资格 | [清理](database/PORTFOLIO.md#cleanup)分用途，并核现归属和最后依赖 | [验收](database/PORTFOLIO.md#verify) |
+| [Trading](database/TRADING.md#ownership) | 原请求、真实与模拟订单、成交、费用和交付 | [清理](database/TRADING.md#cleanup)区分未清真实责任和已封闭的虚拟单 | [验收](database/TRADING.md#verify) |
+| [Backtest](database/BACKTEST.md#ownership) | 独立数据集、引用、任务、子运行与历史槽 | [实际引用](database/BACKTEST.md#reference)决定正文能否退出，按任务核全体子项 | [验收](database/BACKTEST.md#verify) |
+| [Shadow](database/SHADOW.md#ownership) | 模拟资格、周期和操作 | [原周期](database/SHADOW.md#cycle)结束与删除分别核实 | [验收](database/SHADOW.md#verify) |
+
+**沿一次写入核数据寿命**　先按[真实作用域](#keys)确定对象和原操作，再按[同成同败范围](#atomic)核事务及[锁顺序](#locks)。共有业务表由原模块定义一次。按用途核字段是否适用、固定来源、唯一条件及禁止引用。系统不为聚合页面复制原账。安装和当前数据身份按[单一位置](#identity)另管。
+
+- 真实观察、订单与经济效果分别核实际来源、归并根和已应用分量。跨提交的待交、未应用及原回执各按真实前序消除，不能随普通刷新结果一起丢弃。
+- 回测、模拟共用的运行、订单、资产和判断数据按用途及完整运行原键隔离。整批或整周期清理以前，分别核历史槽、模拟活动资格、永久封闭、独立正文和实际读者。
+- 实盘结束后按[最后依赖](modules/trading/CLEANUP.md#release)核历史与独立遗留。日常删除按[各自范围](#lifetime)办理。[放弃整套数据](system/RESET.md#reset)只走[统一清空](#reset)，本目录不能充当实际清表名单。
+
+### 只在内存的状态
+
+| 定位 | 保存范围 | 释放与失效 |
+| --- | --- | --- |
+| `bootId` | 数据身份引用、生命周期、物理排他句柄、实际在途及停止条件 | 本机旧能力和句柄封闭再退出，不能用进程状态证明业务结果 |
+| 本人会话和账户候选 | 唯一会话代次、预会话、防伪、尝试及期限。Account 自管候选和密钥代次 | 依置换、到期、撤销、停用及停机的实际范围释放，无会话表 |
+| `windowId` 与窗口代次 | 会话、数据、固定币种、订阅、流位置、缺口及积压 | 失权即拒绝交付，按原需求释放，不重建打印历史 |
+| 资源键与原操作定位 | 在途、读取代次、待重读变化、失败等待和观察余量 | 不跨范围共用。回收不重给权限或预算。未清业务由原模块接续 |
+| 原工作及执行代次 | 截止、持有者、引用、实占与预留 | 真正退出或可靠移交再释放，重启不恢复内存发撤调用 |
+
+恢复优先复用归属、未清状态、稳定键及原队列顺序。仅在真实执行计划表明必要时为未交或未应用集合增加条件索引，核漏读和写入代价。故障与资源诊断限制访问、条数、总字节及寿命。不得输出完整请求响应、秘密、全量资产或判断日志档案，诊断不能证明业务提交。
 
 <a id="identity"></a>
 

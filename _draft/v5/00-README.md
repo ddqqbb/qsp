@@ -1,6 +1,6 @@
 # QSP V5｜项目与开发手册
 
-[设计取舍](#principles) · [阅读指南](#reading) · [功能与任务索引](01-INDEX.md) · [系统](02-SYSTEM.md) · [数据](03-DATABASE.md) · [开发与验证](04-DEVELOPMENT.md) · [协作与交付](06-WORKFLOW.md)
+[设计取舍](#principles) · [阅读指南](#reading) · [正文与验收](#guide) · [功能与任务索引](01-INDEX.md) · [系统](02-SYSTEM.md) · [数据](03-DATABASE.md) · [开发与验证](04-DEVELOPMENT.md) · [协作与交付](06-WORKFLOW.md)
 
 QSP 是本人在本机使用的 Binance 现货工具。本人选择交易对、制定策略、分配资金并决定何时运行。系统按获准范围处理判断、交易和记录，始终能说明一笔资产由谁管理、一项操作推进到了哪里、还有哪些事实待核。
 
@@ -58,6 +58,24 @@ QSP 是本人在本机使用的 Binance 现货工具。本人选择交易对、�
 | 决定谁可做什么及如何交付 | [协作与交付](06-WORKFLOW.md) | 决策人、任务范围、执行回执、审核、合并与停止条件 |
 
 功能正文负责使用条件、页面行为、业务算法、具体接口及就地验收。详细数据按模块归卷，共同规则集中定义。联合验证只补跨功能风险。索引用于定位，不重复定义字段或另立验收口径。
+
+<a id="guide"></a>
+
+### 从正文到可核的结果
+
+[系统运行](02-SYSTEM.md#functions)负责本机入口和各模块共用的运行条件。启动后从[首页](system/WORKSPACE.md#home)进入固定交易对窗口。发生中断先看[原操作](system/UPDATES.md#read)及[重启接续](system/RECOVERY.md#restart)。[系统初始化](system/RESET.md#reset)会放弃整套本地业务数据。
+
+| 业务正文 | 主要任务 | 数据定义 |
+| --- | --- | --- |
+| [Market](modules/market/README.md#functions) | 完成根、准备控制与质量问题 | [Market 分卷](database/MARKET.md#ownership) |
+| [Strategy](modules/strategy/README.md#functions) | 源配置、快照、控制、轮与历史 | [Strategy 分卷](database/STRATEGY.md#ownership) |
+| [Account](modules/account/README.md#functions) | 固定身份、实际观察与来源限制 | [Account 分卷](database/ACCOUNT.md#ownership) |
+| [Portfolio](modules/portfolio/README.md#functions) | 资产、预占、份额、经济分量、风险与实盘资格 | [Portfolio 分卷](database/PORTFOLIO.md#ownership) |
+| [Trading](modules/trading/README.md#functions) | 原请求、真实与模拟订单、成交、费用和交付 | [Trading 分卷](database/TRADING.md#ownership) |
+| [Backtest](modules/backtest/README.md#functions) | 独立数据集、引用、任务、子运行与历史槽 | [Backtest 分卷](database/BACKTEST.md#ownership) |
+| [Shadow](modules/shadow/README.md#functions) | 模拟资格、周期和操作 | [Shadow 分卷](database/SHADOW.md#ownership) |
+
+开发一个功能，从[功能索引](01-INDEX.md#owners)进入正文，核页面、调用、数据与就地验收，再沿[共同数据分工](03-DATABASE.md#volumes)查跨模块交接。验证完整结果时按目的选择[业务流程](verification/INTEGRATION.md#entry)、[经济算例](verification/ECONOMICS.md#capital)、[回测与模拟](verification/SIMULATION.md#isolation)、[安全与恢复](verification/SAFETY.md#process)或[工程及启用证据](verification/ENGINEERING.md#evidence)。开发范围、测试结果及实际授权分别确认。
 
 <a id="authority"></a>
 

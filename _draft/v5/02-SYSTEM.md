@@ -1,8 +1,41 @@
 # QSP V5｜系统架构与共同协议
 
-[索引](01-INDEX.md) · [模块边界](#modules) · [运行](#runtime) · [本机访问](#access) · [HTTP](#http) · [原结果](#operation) · [通知](#events) · [资源](#resources) · [真实出口](#handoff) · [恢复](#recovery)
+[索引](01-INDEX.md) · [系统功能](#functions) · [模块边界](#modules) · [运行](#runtime) · [本机访问](#access) · [HTTP](#http) · [原结果](#operation) · [通知](#events) · [资源](#resources) · [真实出口](#handoff) · [恢复](#recovery)
 
 **运行边界**　一个本机业务进程、一个 PostgreSQL、一个同源站点。页面负责显示和表达本人意图，后台按有效授权独立推进。能打开页面、能处理已发生的事实、能作新判断、能向交易所发送是四种独立能力。
+
+<a id="functions"></a>
+
+## 系统功能目录
+
+系统正文定义入口、执行次序与就地验收。共同协议集中在本页。启动装配、环境、会话和调度不另成业务模块。页面组合只调各方公开入口，不能以系统名义跨表读写。
+
+| 功能 | 使用位置和结果 | 检查 |
+| --- | --- | --- |
+| [SYS-01　程序启动与环境识别](system/STARTUP.md#start) | 本机启动，核进程、安装、数据和能力 | [验收](system/STARTUP.md#verify-start) |
+| [SYS-02　本机配对及本人会话](system/WORKSPACE.md#session) | 引导、配对、读取唯一会话及退出 | [验收](system/WORKSPACE.md#verify-session) |
+| [SYS-03　公共首页与系统状态](system/WORKSPACE.md#home) | 查看各项状态与当前可用入口 | [验收](system/WORKSPACE.md#verify-home) |
+| [SYS-04　固定交易对工作窗口](system/WORKSPACE.md#window) | 按交易对打开、切换及释放本窗口资源 | [验收](system/WORKSPACE.md#verify-window) |
+| [SYS-05　页面按需更新与操作结果](system/UPDATES.md#read) | 合并读取并按原键观察结果 | [验收](system/UPDATES.md#verify-read) |
+| [SYS-06　实时通知与断流处理](system/UPDATES.md#stream) | 单窗订阅、缺口处理及降级 | [验收](system/UPDATES.md#verify-stream) |
+| [SYS-07　后台任务调度](system/RESOURCES.md#schedule) | 按原记录与时钟唤醒工作 | [验收](system/RESOURCES.md#verify-schedule) |
+| [SYS-08　资源预算与来源限制](system/RESOURCES.md#capacity) | 核关键预留、来源等待和实际余量 | [验收](system/RESOURCES.md#verify-capacity) |
+| [SYS-09　正常退出与执行封闭](system/RECOVERY.md#stop) | 终止新使用并证明本机旧路径已停 | [验收](system/RECOVERY.md#verify-stop) |
+| [SYS-10　重启与业务责任接续](system/RECOVERY.md#restart) | 区分事实接续与新的运行许可 | [验收](system/RECOVERY.md#verify-restart) |
+| [SYS-11　严重故障限制及解除](system/RECOVERY.md#fault) | 封闭风险，沿 Trading 单项核查与解除 | [验收](system/RECOVERY.md#verify-fault) |
+| [SYS-12　系统初始化与重新使用](system/RESET.md#reset) | 本人一次确认，放弃全部业务数据后退出 | [验收](system/RESET.md#verify-reset) |
+
+**系统 HTTP 对照**　以 `/api/system` 为前缀。只读、命令和事件均按[同源条件](#access)和[请求解析](#http)校验。
+
+| 资源 | 方法及去向 | 返回边界 |
+| --- | --- | --- |
+| `/pairing`、`/pair` | 前者 GET 引导，后者 POST [配对](system/WORKSPACE.md#session) | 预会话只用于配对，成功后取得本人会话 |
+| `/session`、`/logout` | 前者 GET 状态，后者 POST 退出 | 代次、期限与防伪上下文，退出只影响原会话 |
+| `/status` | GET [当前环境](system/WORKSPACE.md#home) | 当前能力、已证状态、限制与原因。业务明细向所属模块读取 |
+| `/windows/{windowId}/events` | GET [唯一 SSE](#events) | 仅交付已核准订阅，不能建立业务需求 |
+| `/initialization` | GET 查看，POST [确认](03-DATABASE.md#reset) | 固定目标与确认上下文，接纳后仅原连接接收必要结果 |
+
+启动、调度、停机和重启按本机生命周期处理。业务命令及原结果仍由各方定义。故障解除走[交易保护](modules/trading/RECOVERY.md#release)，没有额外通用的重发、恢复或解除入口。
 
 <a id="stack"></a>
 

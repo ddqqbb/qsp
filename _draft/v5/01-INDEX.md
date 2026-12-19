@@ -1,6 +1,6 @@
 # QSP V5｜功能与任务索引
 
-[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [Strategy 策略](#strategy) · [Account 账户](#account) · [Portfolio 资金及持仓](#portfolio) · [Trading 交易](#trading) · [Backtest 历史回测](#backtest) · [Shadow 实时模拟](#shadow) · [功能编号](#ids) · [开发与交付](#delivery)
+[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [系统运行](#system) · [Market 行情](#market) · [Strategy 策略](#strategy) · [Account 账户](#account) · [Portfolio 资金及持仓](#portfolio) · [Trading 交易](#trading) · [Backtest 历史回测](#backtest) · [Shadow 实时模拟](#shadow) · [功能编号](#ids) · [开发与交付](#delivery)
 
 先找负责这项事实的模块，再读对应的调用、数据和验收。这里集中导航，规则以链接指向的正文为准。
 
@@ -30,7 +30,7 @@
 
 | 范围 | 编号前缀 | 从此处定位 |
 | --- | --- | --- |
-| 系统共同能力 | `SYS` | [进程及会话](02-SYSTEM.md#access) · [共同协议](02-SYSTEM.md#http) · [调度](02-SYSTEM.md#resources) |
+| [系统共同能力](#system) | `SYS` | [进程及会话](02-SYSTEM.md#access) · [共同协议](02-SYSTEM.md#http) · [调度](02-SYSTEM.md#resources) |
 | [Market 行情](#market) | `MK` | [可知范围](02-SYSTEM.md#runtime) · [价格时效](03-DATABASE.md#time) · [图表](02-SYSTEM.md#events) |
 | [Strategy 策略](#strategy) | `ST` | [输入与候选](02-SYSTEM.md#calls) · [判断计划](02-SYSTEM.md#runtime) · [精度](03-DATABASE.md#values) |
 | [Account 账户](#account) | `AC` | [实际身份](03-DATABASE.md#keys) · [凭据](02-SYSTEM.md#access) · [观察交付](03-DATABASE.md#atomic) |
@@ -38,6 +38,27 @@
 | [Trading 交易](#trading) | `TR` | [原请求](03-DATABASE.md#client-id) · [唯一交出](02-SYSTEM.md#handoff) · [冻结与交接](03-DATABASE.md#atomic) |
 | [Backtest 历史回测](#backtest) | `BT` | [历史时钟](02-SYSTEM.md#runtime) · [数据集与任务清理](03-DATABASE.md#lifetime) · [集中验证](04-DEVELOPMENT.md#cases) |
 | [Shadow 实时模拟](#shadow) | `SH` | [观察与运行隔离](02-SYSTEM.md#runtime) · [重启许可](02-SYSTEM.md#recovery) · [活动资格](03-DATABASE.md#keys) |
+
+<a id="system"></a>
+
+### 系统　共同运行能力
+
+[系统目录及入口](02-SYSTEM.md#functions) · [数据边界](03-DATABASE.md#volumes) · [联合场景](04-DEVELOPMENT.md#cases) · [执行证据](verification/ENGINEERING.md#evidence)
+
+| 功能与正文 | 共同依据 | 就地验收 |
+| --- | --- | --- |
+| [SYS-01　程序启动与环境识别](system/STARTUP.md#start) | [安装及数据身份](03-DATABASE.md#identity) | [验收](system/STARTUP.md#verify-start) |
+| [SYS-02　本机配对及本人会话](system/WORKSPACE.md#session) | [会话与权限](02-SYSTEM.md#access) | [验收](system/WORKSPACE.md#verify-session) |
+| [SYS-03　公共首页与系统状态](system/WORKSPACE.md#home) | [业务归属](02-SYSTEM.md#modules) | [验收](system/WORKSPACE.md#verify-home) |
+| [SYS-04　固定交易对工作窗口](system/WORKSPACE.md#window) | [运行原键](03-DATABASE.md#keys) | [验收](system/WORKSPACE.md#verify-window) |
+| [SYS-05　页面按需更新与操作结果](system/UPDATES.md#read) | [原结果](02-SYSTEM.md#operation) | [验收](system/UPDATES.md#verify-read) |
+| [SYS-06　实时通知与断流处理](system/UPDATES.md#stream) | [窗口事件](02-SYSTEM.md#events) | [验收](system/UPDATES.md#verify-stream) |
+| [SYS-07　后台任务调度](system/RESOURCES.md#schedule) | [业务调用](02-SYSTEM.md#calls) | [验收](system/RESOURCES.md#verify-schedule) |
+| [SYS-08　资源预算与来源限制](system/RESOURCES.md#capacity) | [共用额度](02-SYSTEM.md#resources) | [验收](system/RESOURCES.md#verify-capacity) |
+| [SYS-09　正常退出与执行封闭](system/RECOVERY.md#stop) | [交出时点](02-SYSTEM.md#handoff) | [验收](system/RECOVERY.md#verify-stop) |
+| [SYS-10　重启与业务责任接续](system/RECOVERY.md#restart) | [原提交](03-DATABASE.md#unknown) | [验收](system/RECOVERY.md#verify-restart) |
+| [SYS-11　严重故障限制及解除](system/RECOVERY.md#fault) | [故障边界](02-SYSTEM.md#recovery) | [验收](system/RECOVERY.md#verify-fault) |
+| [SYS-12　系统初始化与重新使用](system/RESET.md#reset) | [清空事务](03-DATABASE.md#reset) | [验收](system/RESET.md#verify-reset) |
 
 <a id="market"></a>
 
