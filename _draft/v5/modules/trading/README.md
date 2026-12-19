@@ -61,6 +61,13 @@
 | [TR-49 彻底删除已结束周期](CLEANUP.md#entire) | 整次成功或全不删，另一端仍可用 | [验收](CLEANUP.md#verify-entire) |
 | [TR-50 释放最后一处遗留依赖](CLEANUP.md#release) | 核两端结清、晚写和共享依据 | [验收](CLEANUP.md#verify-release) |
 | [TR-51 跨生命周期查原操作](QUERY.md#original) | 无周期号、已删或独立遗留按原域查 | [验收](QUERY.md#verify-original) |
+| [TR-52 固定本场模拟规则](SIMULATION.md#model) | 共用模型与真实交易隔离 | [验收](SIMULATION.md#verify-model) |
+| [TR-53 接纳模拟限价单](SIMULATION.md#build) | 量价、首目标和预占一并生效 | [验收](SIMULATION.md#verify-build) |
+| [TR-54 按目标秒观察成交](SIMULATION.md#observe) | 旧单顺序、全成和零成 | [验收](SIMULATION.md#verify-observe) |
+| [TR-55 交付模拟成交与费用](SIMULATION.md#settle) | 量化、原根及回执 | [验收](SIMULATION.md#verify-settle) |
+| [TR-56 撤销与封闭模拟订单](SIMULATION.md#close) | 撤单、接管与两种截止 | [验收](SIMULATION.md#verify-close) |
+
+**模拟调用。** [回测](../backtest/EXECUTION.md#position)和[实时模拟](../shadow/EXECUTION.md#dispatch)分别组织原位置或真实固定与旧单顺序。Trading 只经 [SIMULATED](SIMULATION.md#model) 校验模型、建单、观察和封闭。与实盘共用受约束的原事实和结果方法，不分配客户号、认领或 H。
 
 <a id="http"></a>
 

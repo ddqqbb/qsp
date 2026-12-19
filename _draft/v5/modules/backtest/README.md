@@ -1,0 +1,63 @@
+# Backtest｜独立历史回测
+
+[功能目录](#functions) · [页面协议](#http) · [原结果](#receipt) · [数据分卷](../../database/BACKTEST.md#ownership) · [开发与验证](#delivery) · [全局索引](../../01-INDEX.md#backtest)
+
+在交易对窗口先保存独立数据集。选一批策略、一次确认公共条件，每份策略有独立的本金、判断和成绩。全程序按可靠登记顺序一次执行一个历史子项。任务与原文件分别保留、分别清理。
+
+**边界。** 本模块组织原获取、文件、队列、历史时钟、统计与任务终结。只经普通 Java 方法使用 Market 的公开值、Strategy 的配置与判断、Trading 的[模拟订单](../trading/SIMULATION.md#model)、Portfolio 的[虚拟资本](../portfolio/SIMULATION.md#initialize)。沿[允许依赖](../../02-SYSTEM.md#modules)执行。不调用 Shadow 或 Account，不经间接路径取密钥、私有余额、签名、真实发撤资格、公共资金或遗留。无真实账户也可用。
+
+<a id="functions"></a>
+
+## 功能目录
+
+| 功能 | 查阅重点 | 验收 |
+| --- | --- | --- |
+| [BT-01 查看数据集](DATASET.md#list) | 区分保存结果与当前文件可用性 | [验收](DATASET.md#verify-list) |
+| [BT-02 创建独立历史数据集](DATASET.md#create) | 按明确秒区间登记一次原获取 | [验收](DATASET.md#verify-create) |
+| [BT-03 核验并发布完整数据集](DATASET.md#publish) | 分块落盘、完整清单及断电处理 | [验收](DATASET.md#verify-publish) |
+| [BT-04 整理数据集名称和说明](DATASET.md#metadata) | 只变显示信息 | [验收](DATASET.md#verify-metadata) |
+| [BT-05 取得固定历史输入](DATASET.md#access) | 排队引用、实际读者与逐块检查 | [验收](DATASET.md#verify-access) |
+| [BT-06 选择测试范围和策略](TASK.md#select) | 默认整段、固定顺序与共同设置 | [验收](TASK.md#verify-select) |
+| [BT-07 确认并登记多策略任务](TASK.md#register) | 全批验证、持久引用与一次回执 | [验收](TASK.md#verify-register) |
+| [BT-08 查看任务与子运行进度](TASK.md#progress) | 按原顺序定位各项及未决 | [验收](TASK.md#verify-progress) |
+| [BT-09 领取并初始化子运行](TASK.md#claim) | 全程序一个历史槽、每项独立本金 | [验收](TASK.md#verify-claim) |
+| [BT-10 取消单项或整批任务](TASK.md#cancel) | 登记意图与实际停止分开 | [验收](TASK.md#verify-cancel) |
+| [BT-11 推进历史时间](EXECUTION.md#clock) | 秒边界、计划点与允许输入 | [验收](EXECUTION.md#verify-clock) |
+| [BT-12 完成历史位置与正式轮](EXECUTION.md#position) | 固定顺序处理旧单、经济、判断及接纳 | [验收](EXECUTION.md#verify-position) |
+| [BT-13 处理资源让出与执行中断](EXECUTION.md#failure) | 同次执行和进程重启分别处理 | [验收](EXECUTION.md#verify-failure) |
+| [BT-14 终结子运行](EXECUTION.md#finish) | 最后旧观察、截止和唯一结局 | [验收](EXECUTION.md#verify-finish) |
+| [BT-15 查看单项成绩](RESULT.md#detail) | 判断结果可信范围与期末资产 | [验收](RESULT.md#verify-detail) |
+| [BT-16 统计买入信号与实际买入](RESULT.md#buys) | 一轮一类、首成交去重 | [验收](RESULT.md#verify-buys) |
+| [BT-17 统计卖出表现和剩余持仓](RESULT.md#sells) | 按原用途核成交与期末挂单 | [验收](RESULT.md#verify-sells) |
+| [BT-18 比较同一任务的策略](RESULT.md#compare) | 按完整精确值稳定排序 | [验收](RESULT.md#verify-compare) |
+| [BT-19 复用原测试设置](RESULT.md#reuse) | 独立预填并重新校验 | [验收](RESULT.md#verify-reuse) |
+| [BT-20 删除完整回测任务](CLEANUP.md#task) | 连同全部子项，保独立数据集 | [验收](CLEANUP.md#verify-task) |
+| [BT-21 删除数据集正文](CLEANUP.md#body) | 保护实际读者及已独立保存的结果 | [验收](CLEANUP.md#verify-body) |
+
+<a id="http"></a>
+
+## 页面协议
+
+`D` 表示 `/api/backtest/{symbol}/datasets`，`J` 表示 `/api/backtest/{symbol}/tasks`。`datasetId,taskId,runId` 分别定位原集、整批和原任务下的子运行。子项须属于路径任务。`scope={purpose:BACKTEST,businessRunId:runId}`，不能用任务号建立运行。固定段 `datasets,tasks,operations,preview,runs,result,comparison,reuse-settings,metadata,cancel,delete` 按完整路径优先。
+
+- 路径仅规范交易对、合法域和不透明 UUID。拒绝二次解码、保留字冲突、跨币跨用途、错父项和正文与路径不符。找不到、过期或无权不改投。按[本机访问](../../02-SYSTEM.md#access)核 Host、精确来源、本人会话、窗口和对象权限，全部 POST 含预览按 JSON、防伪和字段约束处理。
+- 按[无损协议](../../03-DATABASE.md#values)传整数、修订、精确金额及 UTC 微秒字符串。区间左闭右开，布尔严格取值。GET、HEAD 和预览仅读本地已知及必要依赖，不隐式外查、推进、修复或清理。预览可作有界只读核实，无永久业务效果。
+- 复合读取用同一只读 REPEATABLE READ 截面或准确可核修订。`Page<T>` 的 `limit` 默认及上限 100、最少 1，`cursor` 绑定作用域、筛选、排序、读取修订及完整末键。失效 409 后重新定位。显示原业务时点、读取时间、覆盖及缺项。打开、恢复可见、本人刷新或操作后按需读取，一资源至多一笔在途。保留上次可信值及时间，旧响应不覆盖新值。不订阅回测流。无普通定时轮询。
+
+<a id="receipt"></a>
+
+## 原结果
+
+GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取 DATASET 或 TASK，两域各按原键定位。创建前即有原操作号，响应丢失无需先知道新对象 ID。
+
+1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本窗口的新集或所选原集上的新任务，元数据、取消、删除按原对象。元数据编辑用元数据修订，确认任务用原正文修订，取消和整删用任务成员及影响修订，删正文核正文及引用修订。`expectedRevision` 对应主对象，其他原版本与目标集合绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、数据身份、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
+2. 核读取权后先查原键、目标、规范内容与效果，同键同内容返回原结果或未决，异内容冲突。新意图才核当前准入，另核业务来源和修订。遵循[原结果](../../02-SYSTEM.md#operation)。`OperationView.data` 按功能列实际对象、`appliedParts[],pendingParts[],observedAt`。登记任务和执行完成分开，取消意图和实际停止分开。原结果与当前对象另读。
+3. `APPLIED / NO_CHANGE / REJECTED` 对应 `resultKnown=true`，`PENDING / RESULT_UNKNOWN` 为 false。200 仍看实际状态，202 处理中或待核，409 冲突，422 明确不合格，429/503 仅给有据等待。按原域有界观察，断线、超时、404 和 5xx 不证明未成。重挂不重置期限。[核原提交](../../03-DATABASE.md#unknown)由后端在旧路径封住后执行，页面查询不触发恢复。
+
+<a id="delivery"></a>
+
+## 开发与验证
+
+前端可先用同名数据集、部分损坏、混合终态与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、量价、观察、经济分量和统计。不能只看余额或摘要。
+
+按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时任务身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。

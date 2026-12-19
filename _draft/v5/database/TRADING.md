@@ -1,6 +1,6 @@
 # Trading｜请求、发撤、交易事实与交付数据
 
-[模块目录](../modules/trading/README.md#functions) · [字段与用途](#ownership) · [请求](#request) · [对象](#subject) · [认领](#claim) · [订单](#order) · [别名](#alias) · [成交](#fill) · [费用](#fee) · [修订](#revision) · [接收](#merge) · [子项](#part) · [经济交付](#delivery) · [取消](#cancel) · [原操作](#operation) · [影响](#impact) · [独立保护](#protection) · [独立订单](#legacy-order) · [并发](#atomic) · [清理](#cleanup) · [数据验收](#verify)
+[模块目录](../modules/trading/README.md#functions) · [字段与用途](#ownership) · [请求](#request) · [对象](#subject) · [认领](#claim) · [订单](#order) · [别名](#alias) · [成交](#fill) · [费用](#fee) · [修订](#revision) · [接收](#merge) · [子项](#part) · [经济交付](#delivery) · [取消](#cancel) · [原操作](#operation) · [影响](#impact) · [独立保护](#protection) · [独立订单](#legacy-order) · [模拟单](#sim-order) · [逐秒观察](#sim-observation) · [覆盖](#sim-coverage) · [并发](#atomic) · [清理](#cleanup) · [数据验收](#verify)
 
 <a id="ownership"></a>
 
@@ -173,7 +173,7 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
 | `cancel_operation_id,target_domain,target_key,origin,origin_key` | id、key、key、TEXT、key | 主键 cancel_operation_id，原域、原因和原授权业务键唯一。目标核准确原单，与当前持有者分开 |
-| `authorization,confirmed_remaining?,registered_remaining,target_revision` | basis、amount?、amount、rev | MANUAL 保原确认余量及原条件，PROTECTION 保确证更正及原保护，TAKEOVER 保计划、触发及替换假设。登记时实际正余量，禁止扩大确认 |
+| `authorization,confirmed_remaining?,registered_remaining,target_revision` | basis、amount?、amount、rev | MANUAL 保原确认余量及原条件，PROTECTION 保确证更正及原保护，TAKEOVER 保计划、触发及替换假设。END 仅 SHADOW 正常结束，保原结束授权、准确原单和全体影响依据。登记时实际正余量，禁止扩大确认 |
 | `registered_at_us,open_responsibility,outcome,revision` | us、flag、basis、rev | 原交出、撤单结果、目标实际处置、成交覆盖与待核。全部适用余责已清才可关闭此次排他 |
 
 对 `open_responsibility=true` 的 `(target_domain,target_key)` 条件唯一，目标键规范到同一原订单，不含不同取消原因、操作者或转交后的持有人。核原单排他及条件唯一。按目标与登记时点、原操作和未决查。实盘认领按本次取消 ID。SHADOW 只用模拟目标及其真实处理先后，无实盘 Claim。回测无本人撤。共同规则见[单张撤单](../modules/trading/CANCEL.md#register)。
@@ -240,9 +240,50 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 
 **争用与寿命。** 有行核版本，无行在原责任及真实别名同一保护下裁决。补别名、处置、完成与新归并同序。完成移除当前行，有必要的成立及完成依据沿原事实修订和操作保留。仍可证原身份的新未清责任以可靠前序为下界推进，不能删行后从 1 匹配旧确认。无可靠前序先限制影响，不凭客户号复造。保留用途全清后不留空待办或永久身份档案。
 
+<a id="sim-order"></a>
+
+## 18　trading_sim_order　模拟建单与待观察位置
+
+仅 BACKTEST、SHADOW。`scope` 含用途及准确子运行或周期。`(scope,sim_order_id id)` 主键，`request_id id` 唯一且按同一 scope、交易对及来源关联[原请求](#request)。原来源一对一，原域固定 SIMULATED。按运行、未结状态、下一目标、稳定祖先序查。
+
+| 字段 | 类型 | 规则 |
+| --- | --- | --- |
+| `symbol,source_ref,model_ref,model_basis,reference_basis` | TEXT、key、key、basis、basis | [模型](../modules/trading/SIMULATION.md#model)、原建议或本人授权、必要参考原值及可知性、规则与控制修订。禁止真实账户和实盘号码 |
+| `side,source_kind,time_in_force,price,quantity,remaining` | TEXT、TEXT、TEXT、amount、amount、amount | 与请求一致，仅限价。买 IOC、卖 GTC。原量正，原未成量按事实保存，实际可撤量与已撤分开。无部分成交 |
+| `build_at_us,first_target_from,first_target_to,build_basis` | us、us、us、basis | [实际建单](../modules/trading/SIMULATION.md#build)生效及首个完整目标。核整秒、差一秒、首目标不早于生效且不能再提前一秒 |
+| `ancestor_key,order_version,sequence_basis` | key、rev、basis | 建单时序、计划点、原位置、祖先及子序、算法版本，实时含实际处理序。随机身份不裁定先后 |
+| `state,next_target_from?,previous_observation_id?,outcome,revision` | TEXT、us?、id?、basis、rev | 区分待观察、原目标未决、全成、零成结束、已撤、受限及截止封闭。保回执、实际余量、影响及限制。只有可继续才有下一目标，首查无前项 |
+
+与请求、对象、预占、适用冻结及可靠回执同成。不得写真实订单、认领或别名。已证全成余量为零。仅按余量、未见目标或封闭不能证明撤清或可释放。取消按[单撤](#cancel)同一目标唯一排他。
+
+<a id="sim-observation"></a>
+
+## 19　trading_sim_observation　一个原单的一次目标
+
+`observation_id id` 主键，`(scope,sim_order_id,target_from_us)` 唯一并按同一运行关联模拟单。索引按运行、目标及原序查。受保护的原目标键只允许原结果或有证的后序推进。
+
+| 字段 | 类型 | 必要依据 |
+| --- | --- | --- |
+| `target_from_us,target_to_us,coverage_id` | us、us、id | 整秒半开、恰一秒。首目标遵守原建单。IOC 不换秒，GTC 不回看已封范围 |
+| `input_basis?,sequence_basis,protection_basis,member_order` | basis?、basis、basis、key | [实际输入](../modules/trading/SIMULATION.md#observe)的原秒及修订、成交类型、收盘、质量、来源、完成和可知边界。实时时序含接收、核验发布及实际 F 关系。缺输入必须有隔离原因 |
+| `before_qty,after_qty,conclusion,reason?,effective_at_us?` | amount、amount、TEXT、TEXT?、us? | 核原量、先后、是否成交、缺口与生效时点。触价未证保护不可记普通零成。原结果未决不推进到有利秒 |
+| `fill_id?,delivery_basis?,closure_basis?,revision` | id?、basis?、basis?、rev | 只有全成有原成交和费用交付依据。分开存已成、应用、回执及封闭依据。未决与终态互斥 |
+
+全成对原单条件唯一，原观察至多一[成交根](#fill)。同次记观察、订单、覆盖、成交、[原币费用](#fee)、[经济待交](#delivery)及 Portfolio 待核影响。仅未成观察不造费用。模拟原键含用途、运行、交易对、模拟单及观察，不能套实盘外部号。经济应用已成只补必要原回执。
+
+<a id="sim-coverage"></a>
+
+## 20　trading_sim_coverage　已处理、未决及缺口
+
+`coverage_id id` 主键。`(scope,coverage_kind,coverage_key)` 非空唯一，按运行、原对象及时间范围查。保 `symbol,sim_order_id?,from_us,to_us,member_basis,sequence_basis,predecessor_ref?,outcome_refs,gaps,pending,closure_basis?,revision`。原单覆盖必有本域原单，整组须有完整成员及真实顺序。时间为 us 范围，引用为原键，范围、影响、结果与缺项为 basis，首段可无前序。已证观察、确定错过、待核、截止封闭分开。
+
+- 相邻同类范围只有全部成员、原序及逐秒证据可核才合并。不能跨缺口、吞未决或仅存最大秒。单个计划点不证明错过。新输入不能越过真实封闭边界。
+- [截止请求](../modules/trading/SIMULATION.md#close)核建单、观察、取消、交付和原回执。回测保历史挂单及占用，模拟正常结束逐单核清，异常或失败保真实未知及永久封闭。旧单终态与运行停止分开。
+- 清理按[原运行](#cleanup)连同对应请求、取消及适用事实处理。范围、未用引用、实际读者与永久封闭未证不删。不得更改同币其他运行。
+
 <a id="atomic"></a>
 
-## 18　写入和恢复边界
+## 21　写入和恢复边界
 
 按[实际锁序](../03-DATABASE.md#locks)先核原操作和资格，再取来源、交易对象、资本和末端。相同层按完整稳定键。首次无行用稳定父对象或唯一键裁决，不能靠两次普通查空。等待后复读成员和依赖。需更早保护或成员变更退出重新准备。写锁内不做联网、文件工作、完整求解、长等待。
 
@@ -263,19 +304,19 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 
 <a id="cleanup"></a>
 
-## 19　按真实使用关系保留和清除
+## 22　按真实使用关系保留和清除
 
 1. `inspectOrderHistory` 枚举原操作、请求、对象、认领、取消、订单和别名、逐笔、费项及修订，沿接收与经济交付核每项来源、前序、可迟到路径、真实使用者和保护头。与其他模块在同一实际截面核双向关系。只有最后使用者消失且已封闭旧执行才回收。
 2. 原周期和独立遗留分别核权。转交后真实未清订单、原位识别、预占和事实版本必须能独立使用，不能级联删除或要求旧周期长期在场。撤核、费用、交付或真实路径未清，不删仍需的请求与 Claim。只清明细保护日值、两图和冻结摘要。
 3. 共用页和事实按真实分量拆分，必要原证据不能拆则保最小依赖并列明未完成范围。接收和应用各自确认，清理不能先毁上游用于核查的最后证据。灾后保护、账户安全及实际限流按各自责任保留。
-4. 虚拟数据仅随所属任务或周期合法范围清理，真实终态、旧执行停止和必要回执由原持有者保证。不同用途和同币新运行互不级联。
-5. 两端结清且无依赖后清除无用专属明细、关联和回执，不建永久号码、逐笔、已删标记或永久删除回执。后来无可靠关联的消息先核影响，不复活旧授权、不自动判外单。主动初始化另按[专属业务清空](../03-DATABASE.md#reset)。
+4. 虚拟数据仅随所属任务或周期合法范围清理，真实终态、旧执行停止和必要回执由原持有者保证。已可靠失败或异常结束的专属虚拟事实按[清理例外](../03-DATABASE.md#lifetime)办理，保留必要原操作和删除证据。不同用途和同币新运行互不级联。
+5. 实盘两端结清且无依赖后清除无用专属明细、关联和回执，不建永久号码、逐笔、已删标记或永久删除回执。后来无可靠关联的消息先核影响，不复活旧授权、不自动判外单。主动初始化另按[专属业务清空](../03-DATABASE.md#reset)。
 
 `eraseOrderHistory` 仅在[组织方同次提交](../modules/trading/CLEANUP.md#commit)内核真实依赖并删除本方已确认无用的成员。`checkLastUse` 含原别名、认领、事实根、交付分量、回执和相竞晚写。清理结果仍未明保最小恢复依据，实际终局无用途后随最后解除清除，禁止另建永久删除凭据。
 
 <a id="verify"></a>
 
-## 20　数据验收
+## 23　数据验收
 
 - 在隔离结构核同来源不同操作、同号码不同来源、两次认领、三类撤单同目标、首次空集合竞争。分别证明业务唯一、准确拒绝及实际保护，没有重复效果或隐藏发送。撤单确认前后单向减少只按原单真实对应处理。
 - 真实和模拟同裸号、同账户跨币、换钥前后、客户号删后相同、同 tradeId 异 orderId，核各域真实唯一和冲突。拒绝跨域引用、真实必填缺失及虚拟填入签名域。
@@ -285,3 +326,5 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 - 同一进入丢响应、刷新及重启不产生第二个核对键。新建预览不占用位置。原请求已交接仍为同一行同一客户号。
 - 真实单号后补与同一责任并发完成，必须核稳定键和别名实际版本。完成后新责任不可重用旧确认。新卖单重号整次拒绝，原资产与保护不动。
 - 两端整清后按真实原键、别名、请求、主体、Claim、取消、交付与操作反查，核实没有无用专属记录。旧号晚到不误认同号新请求。
+
+- 同一模拟原单重复提交相同目标、相邻合法秒并发、观察与单撤竞争，核 IOC 一次、GTC 原序、唯一全成与原费用。封闭未证时禁止重观察及提前释放。删除与旧写竞争时核原作用域和实际剩余。

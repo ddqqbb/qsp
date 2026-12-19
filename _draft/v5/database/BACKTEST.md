@@ -1,0 +1,105 @@
+# Backtest｜数据集、任务与唯一历史槽
+
+[功能目录](../modules/backtest/README.md#functions) · [字段](#ownership) · [数据集](#dataset) · [文件块](#block) · [引用](#reference) · [操作](#operation) · [任务](#task) · [子运行](#run) · [历史槽](#slot) · [验证](#verify)
+
+<a id="ownership"></a>
+
+## 1　字段与关系
+
+仅 Backtest 读写本卷私有表。数据集与任务能各自保留，原文件归 Backtest。Strategy、Trading 和 Portfolio 以同一 `(BACKTEST,business_run_id)`、交易对、版本和业务原键通过公开方法参与。固定配置、成绩和必要原据不硬连可改删的策略或文件正文。
+
+- 依[共同数据](../03-DATABASE.md#schema)，`id` 为 UUID，`us` 为 UTC Unix 微秒 BIGINT，时长用正微秒 BIGINT，`rev` 为正 BIGINT 修订，`n` 为非负 BIGINT。序号从 1 起，先查范围再运算。`amount` 为无损 NUMERIC，`ratio` 用整数分子与正整数分母。币、交易对、名称、受限状态用 TEXT，布尔为 BOOLEAN。`?` 仅所列条件可空，未列默认非空。
+- `key` 为有类型的非空原键，组合展开成确定列。`basis` 为带格式版本和列明成员的 JSONB，按[原值规则](../03-DATABASE.md#values)拒绝重复键和有损转换，排他、关联、检索及排序键独立成列。同寿命子项按主键或完整复合外键约束。跨寿命保独立身份与必要原据，禁止连带删除。
+- 各行核数据身份和适用修订。未知用知识状态、原因、范围和原证据表示。可清正文须有明确封闭和保留状态，最小存根不伪装可运行、可复制或完整历史。索引按下列方向核执行计划，已有唯一索引不重复建。
+
+<a id="dataset"></a>
+
+## 2　backtest_dataset　一次原获取与保存结局
+
+[保存](../modules/backtest/DATASET.md#create)按 `dataset_id id` 主键。`save_operation_id id` 在 DATASET 域唯一，`acquisition_id id` 唯一。它们与服务端分配的独立文件域同次登记。同名同区间允许另建。
+
+| 列 | 约束 |
+| --- | --- |
+| `symbol,base_asset,quote_asset,name,description?` | 规范 USDT 现货、非空名称，可无说明。只整理后两项 |
+| `from_us,to_us,created_at` 为 us | 整秒半开请求不可改，至少一秒，原创建时间与来源时点分开 |
+| `save_state,body_state` | 按[双状态](../modules/backtest/DATASET.md#list)约束。原成功须有已证全覆盖和发布，删除不改原结局。保存中不能删 |
+| `metadata_revision,body_revision,reference_revision,execution_epoch` 为 rev | 显示、文件现状、真实引用和执行代次分开。只在各自实变时推进 |
+| `source_plan,progress,quality` 为 basis | 来源、格式、字段、预算、原游标、下块号、连续完成边界、实存行数及字节、缺口和限制。最远收到位置不能代替可靠边界 |
+| `content_identity? key,manifest? basis,closure? basis` | 仅已发布有内容身份。清单列全体原块、次序、长度、校验、覆盖与完成依据。封闭后保原保存结果、必要质量及删除依据 |
+
+按交易对、保存或文件状态、创建时间和身份查。发布后内容不可替换。清正文不删原身份，移除无用清单和进度，独立保有原范围、来源、内容与质量依据和必要回执。
+
+<a id="block"></a>
+
+## 3　backtest_dataset_block　原块与发布
+
+主键 `(dataset_id id,block_no n)`，归准确原集。文件身份唯一，原集内按起秒索引。原获取、固定块及内容键、格式与内容修订、`from_us,to_us`、`row_count,byte_count`、校验值与算法、受控相对名和暂存名、块状态、质量、原预期和发布依据、清理证据按[发布规则](../modules/backtest/DATASET.md#publish)保有。
+
+- 同一序号只接同一内容。区间不重叠、落在原集内，发布全体时连续，行数等于秒数且实际逐秒核验。序号、原范围、校验和路径均不能独立授权覆盖。
+- 先登记预期，可靠发布才有发布证据，清理阶段才有清理进度。实际写入、文件及目录同步在库锁外。登记未知保原预期。失败也能对应已知残留，实际清理已证且必要依据独立后才移除。
+
+<a id="reference"></a>
+
+## 4　backtest_dataset_reference　持久依赖与短读者
+
+`(dataset_id,content_identity,consumer_kind,consumer_key)` 非空主键。内容身份与原集核对。`consumer_kind` 区分子运行、实际读者和仍持有证据的使用者。排队项必有准确任务及子项，读者必有实际读者键。另存 `symbol,from_us,to_us,fields,dependency,execution_ref,acquired_at,state,release_at?,release_basis?`。字段、实际依赖、执行及句柄证据为 basis 或稳定原键，区间和时点用 us。仅已证释放才有末两值。
+
+按原集、状态与反向消费方索引。获取及释放与头引用修订同次生效。[开读](../modules/backtest/DATASET.md#access)与封删互斥，权限不得超过原范围，逐块核版本。实际句柄结束、原写封闭及依据独立分别核。引用解除后保所需释放证据，不能依靠内存计数清未决。
+
+<a id="operation"></a>
+
+## 5　backtest_operation　原操作与清理进度
+
+`(operation_domain,operation_id id)` 主键。DATASET 限创建、元数据与正文删除，TASK 限登记、取消及整批删除。按交易对、目标与未完状态查。`action,symbol,target_key,command,expected_revision?,confirmation?,status,parts,observed_at,revision` 分别存动作、原对象或创建前目标、规范内容、适用修订与确认、[原状态](../modules/backtest/README.md#receipt)、各方实际效果及回执、可靠时点和修订。命令、确认及分量为 basis。未决保原进度、影响和旧路径，不能换目标重用。
+
+仅清理操作持 `delete_scope,preserve_basis,delete_phase,delete_progress`。存完整成员及版本、保留计划、封闭、已证片、下一稳定键与未决，依[共同事务](../03-DATABASE.md#lifetime)及[文件清理](../modules/backtest/CLEANUP.md#body)分别办理。完成后缩至可核同键内容、原结局、防重与释放证明。不能借保留操作重建已删成绩。
+
+<a id="task"></a>
+
+## 6　backtest_task　整批公共条件
+
+`task_id id` 主键，原 TASK 创建操作与 `queue_order n` 各唯一。按交易对、数据集、创建时间及身份查，领取按可靠登记序。与[全部子项及引用](../modules/backtest/TASK.md#register)同次登记。
+
+| 固定列 | 取值与用途 |
+| --- | --- |
+| `symbol,created_at,dataset_id,content_identity,input_basis` | 准确原集、实际清单依据、版本、质量及可知假设。内容独立保全后不依赖文件存在 |
+| `from_us,to_us,interval_us,schedule_anchor,schedule_revision` | 测试区间、正微秒间隔、起点 A、计划修订。按[历史钟](../modules/backtest/EXECUTION.md#clock)核范围和点数 |
+| `initial_usdt,budget,target_capacity,drawdown_limit,buy_fee_rate,sell_fee_rate` | 前两项正 USDT amount，容量正 n，后三项为计算比例 amount，另保原百分数和转换依据 |
+| `model_identity,model_basis` | 原键与[固定规则](../modules/trading/SIMULATION.md#model)的全部输入、版本、能力、精度来源和假设。无真实账户 |
+| `member_revision,member_count,cancel_basis?,end_basis?,deletion_state` | 原成员版本及正数、实际取消范围与效果、全体可靠终结依据、清理状态。任务阶段从全体派生 |
+
+原公共参数只一份。单项停止不改其他项。整删后只保必要原据，原数据集和槽不随之删除。
+
+<a id="run"></a>
+
+## 7　backtest_run　子项、统计与结果
+
+`business_run_id id` 主键，`task_id id` 指向本任务。`(task_id,ordinal)`、`(task_id,source_id)` 分别唯一。按任务原序、队列阶段、原执行及终态查。源为独立固定输入，不能级联源库。
+
+| 字段组 | 条件 |
+| --- | --- |
+| `symbol,ordinal,source_id,source_revision,source_name,config_basis` | 与父币相同，正序号。完整节点、参数、格式与算法版本按原配置保全，不另建 Strategy 应用快照 |
+| `phase,init_key?,init_receipts?,execution_epoch?,grant_revision?,reference_key` | QUEUED、ACTIVE、CLOSING、TERMINAL。初始化键为 id，有值唯一。执行代次和授予修订为 rev，回执 basis 同记关联的 Strategy 执行身份。只有实际初始化有完整授予、原执行者、代次和各方回执。未领可直接取消 |
+| `completed_through?,current_position?,position_phase?,execution_basis` | 前两项 us，分别可靠完成边界及当前准入位置。阶段含旧观察、经济、正式轮、接纳、进度或终结。保原执行及待核键，不提供跨进程续算 |
+| `buy_true,buy_false,buy_unknown,buy_not_evaluated,counted_round_key?,count_coverage` | 四个 n，有证空计数起步。原轮键仅已计才有。覆盖 basis 明示未初始化及不完整。与[原轮](../modules/backtest/RESULT.md#buys)同次推进。首成交和卖出从实际原据核 |
+| `cancel_basis?,cutoff_at?,terminal_at?,terminal_kind?,terminal_reason?,closure_evidence?,result_coverage?,unresolved_effects?` | 意图与实际停止分开。截止和终结为 us。可靠终结才有完成、取消、失败之一及封闭证明，按实存未决范围。未启动不造截止行情 |
+| `final_result_id?,result_basis?,comparison_return?,comparison_max_drawdown?` | 可靠结果身份有值唯一，固定各方成员、版本、原用途成交及经济引用。只投影两个有据 ratio 和修订，缺证为空。按[准确排序](../modules/backtest/RESULT.md#compare)同修订有界取全任务比较 |
+
+原结果从[同一终结提交](../modules/backtest/EXECUTION.md#finish)取得。不可重写、单删或经独立文件删除而失效。整任务删除才清专属内容。
+
+<a id="slot"></a>
+
+## 8　backtest_history_slot　全程序一个历史执行位置
+
+`slot_key` 单值主键。`last_queue_order n` 初值零，`grant_revision,execution_epoch` 为 rev。持有的 `task_id,business_run_id,symbol` 同有或同空，归属以准确原授予、执行者、释放、资格知识与封闭 basis 核实。未知禁止再授予。空闲仍保登记序与修订。首次占用由非空唯一键裁决。
+
+1. [共同锁序](../03-DATABASE.md#locks)下只短用槽。登记递增顺序，领取按顺序和序号，仅原授予可初始化、推进和释放。槽不等于线程、连接或文件锁。
+2. `dispatchHistory` 在[资源上限](../02-SYSTEM.md#resources)内给必要实时工作留余量。更早保护不足释放重取。大计算及文件在短事务外。等原事务和旧执行停止，按[原结果](../03-DATABASE.md#unknown)核同一连接提交的实际分量。原授予不明不能移交。
+3. 封闭终结与释放按实际本项一次完成。清历史不删槽、不借当前槽覆盖旧证明。
+
+<a id="verify"></a>
+
+## 数据验收
+
+- 并发登记和领取跨币任务，核严格登记序、单授予、单初始根、取消优先及原提交未知。切断文件同步、块登记、清单发布和引用释放，逐一核实际内容及保护。
+- 在原轮计数、经济回执、终结、分片清理前后中断，核无重复、无错放，任务与原集可分别清理。验证超大集合按全体比较和稳定分页，空值、零值、同分及已删项分开。

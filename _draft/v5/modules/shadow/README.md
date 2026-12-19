@@ -1,0 +1,56 @@
+# Shadow｜实时模拟
+
+[功能目录](#functions) · [页面协议](#http) · [原结果](#receipt) · [数据分卷](../../database/SHADOW.md#ownership) · [开发与验证](#delivery) · [全局索引](../../01-INDEX.md#shadow)
+
+在交易对窗口用公开实时行情和虚拟本金观察一份策略，支持本人干预。创建固定本场条件并占本币模拟资格，首次启动才有判断时间表。本人可查看原操作、结束本场并独立查看历史。
+
+**边界。** 本模块组织交易对活动资格、周期、实际处理顺序、恢复与结束。只经普通 Java 方法使用 Market 的公开值、Strategy 的配置与判断、Trading 的[模拟订单](../trading/SIMULATION.md#model)、Portfolio 的[虚拟资本](../portfolio/SIMULATION.md#initialize)。沿[允许依赖](../../02-SYSTEM.md#modules)执行。不调用 Backtest 或 Account，不经间接路径取密钥、私有余额、签名、真实发撤资格、公共资金或遗留。无真实账户也可用。
+
+<a id="functions"></a>
+
+## 功能目录
+
+| 功能 | 查阅重点 | 验收 |
+| --- | --- | --- |
+| [SH-01 查看实时模拟资格](CYCLE.md#current) | 同币唯一活动位置 | [验收](CYCLE.md#verify-current) |
+| [SH-02 确认创建模拟周期](CYCLE.md#create) | 固定模型、独立应用和本金 | [验收](CYCLE.md#verify-create) |
+| [SH-03 首次启动实时模拟](CYCLE.md#start) | 首启核实际方向和计划起点 | [验收](CYCLE.md#verify-start) |
+| [SH-04 控制模拟运行与切换策略](CYCLE.md#control) | 核原轮、旧仓与自动权限 | [验收](CYCLE.md#verify-control) |
+| [SH-05 取得本轮实时输入](EXECUTION.md#inputs) | 前序及第一次实际固定 | [验收](EXECUTION.md#verify-inputs) |
+| [SH-06 推进模拟交易和持仓](EXECUTION.md#dispatch) | 旧单先于新轮，核初绑和风险 | [验收](EXECUTION.md#verify-dispatch) |
+| [SH-07 办理人工操作与风险恢复](EXECUTION.md#manual) | 锁整笔、卖单份、单撤及独立许可 | [验收](EXECUTION.md#verify-manual) |
+| [SH-08 观察当前周期与判断日志](EXECUTION.md#monitor) | 读取当前业务、通知和临时打印 | [验收](EXECUTION.md#verify-monitor) |
+| [SH-09 断线与重启后接续](EXECUTION.md#restart) | 自动、旧单、人工分别核权 | [验收](EXECUTION.md#verify-restart) |
+| [SH-10 正常结束模拟周期](ENDING.md#normal) | 逐单关闭、保留余仓并封闭执行 | [验收](ENDING.md#verify-normal) |
+| [SH-11 确认异常结束](ENDING.md#abnormal) | 仅受损周期在四项条件齐备时办理 | [验收](ENDING.md#verify-abnormal) |
+| [SH-12 查找已结束周期](RESULT.md#history) | 按真实终态和结束时点读 | [验收](RESULT.md#verify-history) |
+| [SH-13 查看固定成绩与干预记录](RESULT.md#detail) | 区分有据结果、受限和未知 | [验收](RESULT.md#verify-detail) |
+| [SH-14 删除完整模拟周期](RESULT.md#delete) | 单独确认，保新周期及必要证据 | [验收](RESULT.md#verify-delete) |
+
+<a id="http"></a>
+
+## 页面协议
+
+`C` 表示 `/api/shadow/{symbol}/cycles`。按方法及完整路径先认 `cycles,operations,current,history,preview,start,end,delete`。当前和历史固定段永不作为周期 ID。`runId` 即 `scope={purpose:SHADOW,businessRunId:runId}` 的原周期。跨模块沿 [Strategy](../strategy/README.md#http)、[Trading](../trading/README.md#http)、[Portfolio](../portfolio/README.md#http) 的原路径和身份。
+
+- 路径仅规范交易对、合法域和不透明 UUID。拒绝二次解码、保留字冲突、跨币跨用途、错父项和正文与路径不符。找不到、过期或无权不改投。按[本机访问](../../02-SYSTEM.md#access)核 Host、精确来源、本人会话、窗口和对象权限，全部 POST 含预览按 JSON、防伪和字段约束处理。
+- 按[无损协议](../../03-DATABASE.md#values)传整数、修订、精确金额及 UTC 微秒字符串。区间左闭右开，布尔严格取值。GET、HEAD 和预览仅读本地已知及必要依赖，不隐式外查、推进、修复或清理。预览可作有界只读核实，无永久业务效果。
+- 复合读取用同一只读 REPEATABLE READ 截面或准确可核修订。`Page<T>` 的 `limit` 默认及上限 100、最少 1，`cursor` 绑定作用域、筛选、排序、读取修订及完整末键。失效 409 后重新定位。显示原业务时点、读取时间、覆盖及缺项。打开、恢复可见、本人刷新或操作后按需读取，一资源至多一笔在途。保留上次可信值及时间，旧响应不覆盖新值。必要通知复用[窗口流](EXECUTION.md#monitor)。无普通定时轮询。
+
+<a id="receipt"></a>
+
+## 原结果
+
+GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向、换策、人工锁、卖出、撤单和回撤恢复查原负责方。创建前即有原操作号，响应丢失无需先知道新对象 ID。
+
+1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本币空闲资格，其余指向原周期并带 scope。`expectedRevision` 对应创建前空闲资格、首启或结束前周期、历史删除前历史修订，其他原版本与成员绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、数据身份、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
+2. 核读取权后先查原键、目标、规范内容与效果，同键同内容返回原结果或未决，异内容冲突。新意图才核当前准入，另核业务来源和修订。遵循[原结果](../../02-SYSTEM.md#operation)。`OperationView.data` 按功能列实际对象、`appliedParts[],pendingParts[],observedAt`。创建、启动与资格释放分开，停止与可靠结束分开。原结果与当前对象另读。
+3. `APPLIED / NO_CHANGE / REJECTED` 对应 `resultKnown=true`，`PENDING / RESULT_UNKNOWN` 为 false。200 仍看实际状态，202 处理中或待核，409 冲突，422 明确不合格，429/503 仅给有据等待。按原域有界观察，断线、超时、404 和 5xx 不证明未成。重挂不重置期限。[核原提交](../../03-DATABASE.md#unknown)由后端在旧路径封住后执行，页面查询不触发恢复。
+
+<a id="delivery"></a>
+
+## 开发与验证
+
+前端可先用待启、双关、已暂停、重启待恢复、原单待核、异常不完整等本地样例走实际路径。后端分活动头、输入固定、模拟接纳、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。
+
+按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时周期身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。

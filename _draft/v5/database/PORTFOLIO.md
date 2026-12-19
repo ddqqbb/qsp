@@ -43,11 +43,23 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `scope, symbol, account_id?` | scope、key、id? | scope 主键。仅实盘必有真实账户。按真实账户和交易对反查所有仍有责任的周期 |
-| `initial_usdt, buy_budget, capacity, drawdown_pct` | amount、amount、count、amount | 仅[实际创建](../modules/portfolio/CAPITAL.md#initial)写入。X ≥ B > 0，容量正，阈值为 (0,100] 人类百分数。风险状态核同一配置 |
+| `initial_usdt, buy_budget, capacity, drawdown_pct` | amount、amount、count、amount | 仅在实盘[实际创建](../modules/portfolio/CAPITAL.md#initial)或[虚拟初始化](../modules/portfolio/SIMULATION.md#initialize)写入。X ≥ B > 0，容量正，阈值为 (0,100] 人类百分数。风险状态核同一配置 |
 | `principal_cash, retained_profit, unclassified_cash, classification_basis` | ratio、ratio、ratio、basis | USDT。本金现金、已证留存和待分类独立，实际异常差额及尚未分配范围单列。不能将待分类当本金 |
 | `initial_application_id, last_effect_id?, member_revision, impact_revision, revision` | id、id?、rev | 唯一期初根，适用时的最近真实效果及所属成员、影响、资本版本。效果引用不代替全部前序 |
 
 已用名额按[逻辑买入](#buy)求取，可周转数按[资本规则](../modules/portfolio/CAPITAL.md#available)派生。已划归资产仍须与同一边界的实际归属对齐。运行设置不可原地变更。历史清理前核无当前义务和未迁出的依据。
+
+### 虚拟运行专用字段
+
+只适用 BACKTEST 和 SHADOW，实盘以下字段全空。模拟 `account_id` 必空。原运行有且仅有一个 [INITIAL_BASELINE](#application)，不建立实际账户对应关系，不进入实盘日值、冻结与遗留表。
+
+| 字段 | 类型 | 用途 |
+| --- | --- | --- |
+| `virtual_init_key,model_ref,grant_basis` | key、key、basis | 本用途及运行内原初始化唯一。回测绑定槽授予和子项，实时模拟绑定创建与本币资格。保持原模型版本和初始回执。与运行方固定比例按原人类百分数精确换算核对 |
+| `virtual_result_id?,virtual_cutoff_us?,virtual_close_kind?` | id?、us?、TEXT? | 原运行一次可靠封闭才有结果标识及类型。截止按已证时刻，失败或异常缺失须保范围和原因。未初始化不建本行 |
+| `virtual_result?,virtual_coverage?,virtual_closure?` | basis?、basis?、basis? | 与结果标识同有。固定[经济结果](../modules/portfolio/SIMULATION.md#result)、有据原成员和修订、缺口、估值依赖、未决及旧写永久停止依据。精确分量用规范分数，大集合引用本运行不再变化的实际子项 |
+
+`sealBacktestCapital` 或 `sealShadowCapital` 只在所属运行方的唯一终结事务内填一次，结果身份有值唯一。核[模拟成交根](#application)、原预占、逻辑笔、份额、双成本、尾量、风险及使用者。不能把未证费用或回执补零。大集合按原范围稳定反查，保固定时点的数据，不依赖可覆盖的当前头。
 
 <a id="asset"></a>
 
@@ -211,7 +223,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `observation_id, scope, trigger_kind, trigger_key` | id、scope、TEXT、key | 主键 `observation_id`，原运行、触发类型和原触发键唯一。`INITIAL / PLAN / ECONOMIC / PRE_HANDOFF`。原计划位置、经济效果或实际检查必须可定位 |
+| `observation_id, scope, trigger_kind, trigger_key` | id、scope、TEXT、key | 主键 `observation_id`，原运行、触发类型和原触发键唯一。`INITIAL / PLAN / ECONOMIC / PRE_HANDOFF / VIRTUAL_CUTOFF`。PRE_HANDOFF 限实盘，VIRTUAL_CUTOFF 仅限有合法截止观察的虚拟运行，失败及未启动不补造。原计划位置、经济效果或实际检查必须可定位 |
 | `business_at_us, known_through_us, predecessor_id?, input_basis` | us、us、id?、basis | 原边界、可知截止、可信前序及 Q、M、p、L 各分量和来源修订。首次无前序。先后未明时保候选关系和缺口，不擅自串联 |
 | `original_result, effective_result, correction_basis?, revision` | basis、basis、basis?、rev | 原可知结论和当前有证投影，含精确权益、净值、高点、两项回撤及缺项。仅实际更正有更正依据，保真实修订与必要前态 |
 
@@ -354,7 +366,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 - **仍有使用者。** 通过原请求、根及分量、实际承担者、分配前序、效果与交付引用双向核对。各持有方在原作用失效且无在途依赖后释放自己所持引用。新增使用、改变接手方和清理都须核同一范围修订。身份、授权、已用量、必要后继及旧执行无法核清时不删相关依据。
 - **实盘结束。** 先固定截止前成绩，后续由真实接手者承担。资本分类、容量、买入、份额、两种成本、观察与风险明细随原历史处理。公共资源、独立资产、原预占、真实负担和待解影响随现行责任走。需要跨期延续的原应用、分量、效果、回执和必要对应保一份，核可独立还原后才解除原明细依赖。不得复制整套历史到遗留。
 - **两端独立。** 清明细保原周期摘要和日值，彻底删除再清该周期成绩。遗留未清不靠原周期行存活。遗留自身处理完成且无真实依赖后可实删，不改旧成绩。原周期与遗留先删哪一端都不能跨删另一端，不留无用途空行、永久订单号或逐次清理档案。
-- **其他用途。** 回测整任务和实时模拟整周期分别核停止、最后使用者及自身归属范围，连同可清的专属虚拟事实和引用处理。不级联其他运行、独立数据集、已另存策略、账户安全或共享限制。日常清理不替代[本人主动初始化](../03-DATABASE.md#reset)。
+- **其他用途。** 回测整任务和实时模拟整周期分别核停止、最后使用者及自身归属范围，连同可清的专属虚拟事实和引用处理。已可靠失败或异常结束者可按[虚拟历史规则](../03-DATABASE.md#lifetime)清理不完整专属账，必须证明永久封闭、准确分离及必要保留。不级联其他运行、独立数据集、已另存策略、账户安全或共享限制。日常清理不替代[本人主动初始化](../03-DATABASE.md#reset)。
 
 `inspectCapitalHistory` 按[完整范围](../modules/trading/CLEANUP.md#inspect)列精确键、前后继、使用者、修订和实际保留原因。`eraseCapitalHistory` 在对应保护下先落实必要迁属，再按强引用先子后父删除已确认范围。`checkLastUse` 与晚到应用、实际归还、调整、订单完成和同币竞争者核同一真实键。任何应留分量无法续办或两图效果不符均回滚。
 

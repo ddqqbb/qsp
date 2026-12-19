@@ -8,6 +8,8 @@
 
 ## TR-01　生成自动买入委托
 
+**本文件的用途约束。** 以下买一、卖一、真实资产、公共 BNB、Account 和发送保护限实盘。两种模拟沿[固定模型与建单](SIMULATION.md#build)使用所属运行的合法参考、虚拟可用量与费用单位，仍复用下列网格、保护目标及适用的本人确认。不得为取得模拟输入调用实盘路径。
+
 `prepareAutoBuy(scope,symbol,candidateId,asOf,dependencies) → OrderPlan`。核唯一买入位置、预算 B、原应用、计划、当前方向和实际执行。只用当前[有效卖一](../market/PRICE.md#book) a，模拟取所属运行交来的合法参考。取档前核原点 o 与正步长 d，向下取 `o + floor((x−o)/d) × d`，向上同理用 ceil。仅在有效网格定义域内取正档。以整数或精确比值判档，不先舍入除法结果。
 
 1. 价格 `p=floorGrid(a)`。以实际价格档向下对齐，取不到合法正档失败。机会用 a，不能换成 p。
@@ -101,6 +103,8 @@ R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒
 <a id="accept"></a>
 
 ## TR-05　接纳并预占原请求
+
+**先分执行域。** BACKTEST、SHADOW 的自动请求用 [acceptCandidate](SIMULATION.md#build)，SHADOW 本人限价沿[同一确认](#manual)进入模拟建单。复用原来源、适用保护、占用和结果核对，只查本运行冲突、固定模型和允许输入。可靠接纳与模拟建单同成。以下账户、号码、签名和交出步骤只适用实盘。
 
 `acceptOriginalRequest(source,authorization,plan,dependencies) → AcceptanceOutcome`。稳定来源为原运行候选或本人确认的原意图，核目标和业务域，不以随机操作号代替。`OrderPlan` 给 `scope,symbol,sourceRef,subject,side,type,timeInForce,price,quantity,resourcePlan,protection?,ruleRefs,feeCoverage,validity`，实盘另固定账户身份、适用防自成交模式。签名、会话或临时票据正文不落业务记录。
 

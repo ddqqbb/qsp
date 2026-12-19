@@ -20,7 +20,7 @@
 
 核原运行可推进、买卖控制、旧执行已隔离和上一轮结果。旧先行事实缺失先交还原负责方，影响不明不得沿用上一次正常结论。按原键和实际头修订排他登记，已有原结果走 [ST-23](#commit)。不得用先占一个位置越过前序。临时等准备不构成已判断。
 
-`RoundOutcome={key,stage,evaluatedAtUs?,knownThrough?,progressRevision?,roundId?,candidateRefs?,reasons[]}`。`WAITING` 为仍可在原边界内准备，`INELIGIBLE` 为本次无资格，`COMMITTED` 为已证完成，`UNKNOWN` 要求查原结果。只有有候选的正式轮带整轮 ID。返回时间不能改变实际生效时间。
+`RoundOutcome={key,stage,evaluatedAtUs?,knownThrough?,progressRevision?,roundId?,candidateRefs?,buyClass?,reasons[]}`。`WAITING` 为仍可在原边界内准备，`INELIGIBLE` 为本次无资格，`COMMITTED` 为已证完成，`UNKNOWN` 要求查原结果。只有有候选的正式轮带整轮 ID。仅 BACKTEST 本次正式提交向同一外层返回 `buyClass=TRUE / FALSE / UNKNOWN / NOT_EVALUATED`，未知信号与未决提交分开。按原键复核以运行前序及已提交计数头为准，不依赖旧轮仍有详情。返回时间不能改变实际生效时间。
 
 <a id="verify-schedule"></a>
 
@@ -53,6 +53,8 @@
 <a id="commit"></a>
 
 ## ST-23　提交整轮与核清未知结果
+
+**两种模拟的外层事务。** [Backtest](../backtest/EXECUTION.md#position) 先保护原槽、子项、位置阶段及计数前序。Strategy 返回当次最终组合和是否求值，Backtest 在同一连接按[四类计数](../backtest/RESULT.md#buys)推进一次，任一失败与整轮同回滚。无候选也保必要原键与统计前序。提交未知核两方，不能单补计数。[Shadow](../shadow/EXECUTION.md#inputs) 先保待固定影响，按首次实际截取核原发布序与旧单，不能重选 F 或沿用回测计数。Strategy 不反向调用运行方。
 
 提交按[同库原子边界](../../03-DATABASE.md#atomic)和[锁序](../../03-DATABASE.md#locks)。取得所属资格、控制和实际资源保护后，复读原进度与本次排他、计划及时限、执行代次、应用和算态、整套成员与相关影响头。用 `verifyCurrent` 和行情依赖修订核提交所需依据。事务内只比对已准备的有限内容，不执行下载、完整指标重算、网络或等待页面。
 
@@ -89,7 +91,7 @@
 
 `CandidateView` 含 `scope,symbol,roundId,candidateId,kind,objectRef,scheduledAtUs,evaluatedAtUs,validity,applicationRef,controlGeneration,executionEpoch,basis,dependencies`。种类 `BUY / FIXED_PROFIT / TRAILING_PROFIT / STOP / TAKEOVER`。买入给本轮位置、预算及机会依据，退出给原份额、阶段、保护目标或 S，接管加原自动止盈身份及替换检查。详细历史走 [ST-34](HISTORY.md#detail)。
 
-新接纳只认当前有效原建议，实时截止不含下点，回测核同一历史位置和执行阶段。原控制失效不能开回续用。已接纳的自动新单在 H 仍须处于原窗口。另核原方向关断史、授权连续性、实际资源及当前条件，已登记的[接管撤单](../trading/CANCEL.md#takeover)按自身授权运行。自身合法预占或冻结须准确对应，不能误作他笔冲突。信号不重算。Trading 对同一来源最多[接纳一次](../trading/EXECUTION.md#accept)，不得从 Strategy 的有效标志推出支付、撤单或发送许可。
+新接纳只认当前有效原建议，实时截止不含下点，回测核同一历史位置和执行阶段。原控制失效不能开回续用。实盘已接纳的自动新单在 H 仍须处于原窗口。模拟在实际建单生效时核相应用途的时间与许可。另核原方向关断史、授权连续性、实际资源及当前条件，已登记的[接管撤单](../trading/CANCEL.md#takeover)按自身授权运行。自身合法预占或冻结须准确对应，不能误作他笔冲突。信号不重算。Trading 对同一来源最多[接纳一次](../trading/EXECUTION.md#accept)，不得从 Strategy 的有效标志推出支付、撤单或发送许可。
 
 <a id="verify-candidates"></a>
 

@@ -1,6 +1,6 @@
 # QSP V5｜功能与任务索引
 
-[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [Strategy 策略](#strategy) · [Account 账户](#account) · [Portfolio 资金及持仓](#portfolio) · [Trading 交易](#trading) · [功能编号](#ids) · [开发与交付](#delivery)
+[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [Strategy 策略](#strategy) · [Account 账户](#account) · [Portfolio 资金及持仓](#portfolio) · [Trading 交易](#trading) · [Backtest 历史回测](#backtest) · [Shadow 实时模拟](#shadow) · [功能编号](#ids) · [开发与交付](#delivery)
 
 先找负责这项事实的模块，再读对应的调用、数据和验收。这里集中导航，规则以链接指向的正文为准。
 
@@ -36,8 +36,8 @@
 | [Account 账户](#account) | `AC` | [实际身份](03-DATABASE.md#keys) · [凭据](02-SYSTEM.md#access) · [观察交付](03-DATABASE.md#atomic) |
 | [Portfolio 资金及持仓](#portfolio) | `PF` | [资本与资格](03-DATABASE.md#keys) · [经济分量](03-DATABASE.md#values) · [保护顺序](03-DATABASE.md#locks) |
 | [Trading 交易](#trading) | `TR` | [原请求](03-DATABASE.md#client-id) · [唯一交出](02-SYSTEM.md#handoff) · [冻结与交接](03-DATABASE.md#atomic) |
-| Backtest 历史回测 | `BT` | [历史时钟](02-SYSTEM.md#runtime) · [数据集与任务清理](03-DATABASE.md#lifetime) · [集中验证](04-DEVELOPMENT.md#cases) |
-| Shadow 实时模拟 | `SH` | [观察与运行隔离](02-SYSTEM.md#runtime) · [重启许可](02-SYSTEM.md#recovery) · [活动资格](03-DATABASE.md#keys) |
+| [Backtest 历史回测](#backtest) | `BT` | [历史时钟](02-SYSTEM.md#runtime) · [数据集与任务清理](03-DATABASE.md#lifetime) · [集中验证](04-DEVELOPMENT.md#cases) |
+| [Shadow 实时模拟](#shadow) | `SH` | [观察与运行隔离](02-SYSTEM.md#runtime) · [重启许可](02-SYSTEM.md#recovery) · [活动资格](03-DATABASE.md#keys) |
 
 <a id="market"></a>
 
@@ -176,6 +176,10 @@
 | [PF-39 核算遗留固定保护及实际负担](modules/portfolio/LEGACY.md#protection) | [预占分量](database/PORTFOLIO.md#component) | [验收](modules/portfolio/LEGACY.md#verify-protection) |
 | [PF-40 核实整笔转属、耗尽及尾量](modules/portfolio/LEGACY.md#return) | [转属依据](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-return) |
 | [PF-41 应用交接后的真实差额](modules/portfolio/LEGACY.md#late) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/LEGACY.md#verify-late) |
+| [PF-42 建立独立虚拟资本](modules/portfolio/SIMULATION.md#initialize) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-initialize) |
+| [PF-43 核定虚拟委托占用](modules/portfolio/SIMULATION.md#reserve) | [预占分量](database/PORTFOLIO.md#component) | [验收](modules/portfolio/SIMULATION.md#verify-reserve) |
+| [PF-44 结算虚拟成交与尾量](modules/portfolio/SIMULATION.md#settle) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/SIMULATION.md#verify-settle) |
+| [PF-45 固定模拟经济结果](modules/portfolio/SIMULATION.md#result) | [截止截面](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-result) |
 
 <a id="trading"></a>
 
@@ -236,6 +240,64 @@
 | [TR-49 彻底删除已结束周期](modules/trading/CLEANUP.md#entire) | [整删结果](database/TRADING.md#operation) | [验收](modules/trading/CLEANUP.md#verify-entire) |
 | [TR-50 释放最后一处遗留依赖](modules/trading/CLEANUP.md#release) | [存续边界](database/TRADING.md#legacy-order) | [验收](modules/trading/CLEANUP.md#verify-release) |
 | [TR-51 跨生命周期查原操作](modules/trading/QUERY.md#original) | [原结果](database/TRADING.md#operation) | [验收](modules/trading/QUERY.md#verify-original) |
+| [TR-52 固定本场模拟规则](modules/trading/SIMULATION.md#model) | [原接纳](database/TRADING.md#request) | [验收](modules/trading/SIMULATION.md#verify-model) |
+| [TR-53 接纳模拟限价单](modules/trading/SIMULATION.md#build) | [模拟单](database/TRADING.md#sim-order) | [验收](modules/trading/SIMULATION.md#verify-build) |
+| [TR-54 按目标秒观察成交](modules/trading/SIMULATION.md#observe) | [逐秒观察](database/TRADING.md#sim-observation) | [验收](modules/trading/SIMULATION.md#verify-observe) |
+| [TR-55 交付模拟成交与费用](modules/trading/SIMULATION.md#settle) | [交付](database/TRADING.md#delivery) | [验收](modules/trading/SIMULATION.md#verify-settle) |
+| [TR-56 撤销与封闭模拟订单](modules/trading/SIMULATION.md#close) | [覆盖](database/TRADING.md#sim-coverage) | [验收](modules/trading/SIMULATION.md#verify-close) |
+
+<a id="backtest"></a>
+
+### Backtest　历史回测
+
+[模块入口](modules/backtest/README.md#functions) · [页面接口](modules/backtest/README.md#http) · [原结果](modules/backtest/README.md#receipt) · [数据分卷](database/BACKTEST.md#ownership) · [数据验收](database/BACKTEST.md#verify) · [开发与验证](modules/backtest/README.md#delivery)
+
+| 功能与正文 | 数据依据 | 就地验收 |
+| --- | --- | --- |
+| [BT-01 查看数据集](modules/backtest/DATASET.md#list) | [集合](database/BACKTEST.md#dataset) | [验收](modules/backtest/DATASET.md#verify-list) |
+| [BT-02 创建独立历史数据集](modules/backtest/DATASET.md#create) | [原获取](database/BACKTEST.md#dataset) | [验收](modules/backtest/DATASET.md#verify-create) |
+| [BT-03 核验并发布完整数据集](modules/backtest/DATASET.md#publish) | [原块](database/BACKTEST.md#block) | [验收](modules/backtest/DATASET.md#verify-publish) |
+| [BT-04 整理数据集名称和说明](modules/backtest/DATASET.md#metadata) | [元数据](database/BACKTEST.md#dataset) | [验收](modules/backtest/DATASET.md#verify-metadata) |
+| [BT-05 取得固定历史输入](modules/backtest/DATASET.md#access) | [真实引用](database/BACKTEST.md#reference) | [验收](modules/backtest/DATASET.md#verify-access) |
+| [BT-06 选择测试范围和策略](modules/backtest/TASK.md#select) | [批次条件](database/BACKTEST.md#task) | [验收](modules/backtest/TASK.md#verify-select) |
+| [BT-07 确认并登记多策略任务](modules/backtest/TASK.md#register) | [登记](database/BACKTEST.md#task) | [验收](modules/backtest/TASK.md#verify-register) |
+| [BT-08 查看任务与子运行进度](modules/backtest/TASK.md#progress) | [子运行](database/BACKTEST.md#run) | [验收](modules/backtest/TASK.md#verify-progress) |
+| [BT-09 领取并初始化子运行](modules/backtest/TASK.md#claim) | [执行槽](database/BACKTEST.md#slot) | [验收](modules/backtest/TASK.md#verify-claim) |
+| [BT-10 取消单项或整批任务](modules/backtest/TASK.md#cancel) | [原操作](database/BACKTEST.md#operation) | [验收](modules/backtest/TASK.md#verify-cancel) |
+| [BT-11 推进历史时间](modules/backtest/EXECUTION.md#clock) | [位置](database/BACKTEST.md#run) | [验收](modules/backtest/EXECUTION.md#verify-clock) |
+| [BT-12 完成历史位置与正式轮](modules/backtest/EXECUTION.md#position) | [进度](database/BACKTEST.md#run) | [验收](modules/backtest/EXECUTION.md#verify-position) |
+| [BT-13 处理资源让出与执行中断](modules/backtest/EXECUTION.md#failure) | [槽与代次](database/BACKTEST.md#slot) | [验收](modules/backtest/EXECUTION.md#verify-failure) |
+| [BT-14 终结子运行](modules/backtest/EXECUTION.md#finish) | [截止](database/BACKTEST.md#run) | [验收](modules/backtest/EXECUTION.md#verify-finish) |
+| [BT-15 查看单项成绩](modules/backtest/RESULT.md#detail) | [结果](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-detail) |
+| [BT-16 统计买入信号与实际买入](modules/backtest/RESULT.md#buys) | [统计](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-buys) |
+| [BT-17 统计卖出表现和剩余持仓](modules/backtest/RESULT.md#sells) | [结果依据](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-sells) |
+| [BT-18 比较同一任务的策略](modules/backtest/RESULT.md#compare) | [比较](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-compare) |
+| [BT-19 复用原测试设置](modules/backtest/RESULT.md#reuse) | [固定条件](database/BACKTEST.md#task) | [验收](modules/backtest/RESULT.md#verify-reuse) |
+| [BT-20 删除完整回测任务](modules/backtest/CLEANUP.md#task) | [删除进度](database/BACKTEST.md#operation) | [验收](modules/backtest/CLEANUP.md#verify-task) |
+| [BT-21 删除数据集正文](modules/backtest/CLEANUP.md#body) | [文件清理](database/BACKTEST.md#block) | [验收](modules/backtest/CLEANUP.md#verify-body) |
+
+<a id="shadow"></a>
+
+### Shadow　实时模拟
+
+[模块入口](modules/shadow/README.md#functions) · [页面接口](modules/shadow/README.md#http) · [原结果](modules/shadow/README.md#receipt) · [数据分卷](database/SHADOW.md#ownership) · [数据验收](database/SHADOW.md#verify) · [开发与验证](modules/shadow/README.md#delivery)
+
+| 功能与正文 | 数据依据 | 就地验收 |
+| --- | --- | --- |
+| [SH-01 查看实时模拟资格](modules/shadow/CYCLE.md#current) | [活动头](database/SHADOW.md#head) | [验收](modules/shadow/CYCLE.md#verify-current) |
+| [SH-02 确认创建模拟周期](modules/shadow/CYCLE.md#create) | [创建](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-create) |
+| [SH-03 首次启动实时模拟](modules/shadow/CYCLE.md#start) | [启动](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-start) |
+| [SH-04 控制模拟运行与切换策略](modules/shadow/CYCLE.md#control) | [控制边界](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-control) |
+| [SH-05 取得本轮实时输入](modules/shadow/EXECUTION.md#inputs) | [执行资格](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-inputs) |
+| [SH-06 推进模拟交易和持仓](modules/shadow/EXECUTION.md#dispatch) | [执行依据](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-dispatch) |
+| [SH-07 办理人工操作与风险恢复](modules/shadow/EXECUTION.md#manual) | [操作域](database/SHADOW.md#operation) | [验收](modules/shadow/EXECUTION.md#verify-manual) |
+| [SH-08 观察当前周期与判断日志](modules/shadow/EXECUTION.md#monitor) | [当前状态](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-monitor) |
+| [SH-09 断线与重启后接续](modules/shadow/EXECUTION.md#restart) | [代次](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-restart) |
+| [SH-10 正常结束模拟周期](modules/shadow/ENDING.md#normal) | [结束意图](database/SHADOW.md#operation) | [验收](modules/shadow/ENDING.md#verify-normal) |
+| [SH-11 确认异常结束](modules/shadow/ENDING.md#abnormal) | [异常关联](database/SHADOW.md#operation) | [验收](modules/shadow/ENDING.md#verify-abnormal) |
+| [SH-12 查找已结束周期](modules/shadow/RESULT.md#history) | [终态](database/SHADOW.md#cycle) | [验收](modules/shadow/RESULT.md#verify-history) |
+| [SH-13 查看固定成绩与干预记录](modules/shadow/RESULT.md#detail) | [截止依据](database/SHADOW.md#cycle) | [验收](modules/shadow/RESULT.md#verify-detail) |
+| [SH-14 删除完整模拟周期](modules/shadow/RESULT.md#delete) | [删除进度](database/SHADOW.md#operation) | [验收](modules/shadow/RESULT.md#verify-delete) |
 
 <a id="ids"></a>
 

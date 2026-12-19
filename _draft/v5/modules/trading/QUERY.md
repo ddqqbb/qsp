@@ -38,7 +38,9 @@
 | 入口 | 可选筛选 | 返回 |
 | --- | --- | --- |
 | GET `T/orders` | `requestId?,logicalBuyId?,shareId?,side?,activeOnly?,fromUs?,toUs?,cursor?,limit?` | `Page<OrderItem>`。按订单原业务时点和本地 orderRef 稳定倒序，缺时点另标未核，不编造原时间 |
-| GET `T/orders/{orderRef}` | 取消记录续读 `cursor?,limit?` | `OrderDetail`，含同单 `Page<CancelItem>`，按登记时点及取消键倒序 |
+| GET `T/orders/{orderRef}` | 取消记录续读 `cursor?,limit?`，模拟可另选 `section` | `OrderDetail`，含同单 `Page<CancelItem>`，按登记时点及取消键倒序 |
+
+**模拟详情。** 原用途及运行内 `orderRef` 只解析为准确 `simOrderId`，核请求、交易对和权限。附模型、建单时点及原序、首目标两端、当前待观察、截止和限制。`section` 缺省取取消记录，模拟可用 `OBSERVATIONS` 或 `COVERAGE`。按[原观察](../../database/TRADING.md#sim-observation)目标起点及原序、[覆盖](../../database/TRADING.md#sim-coverage)起点及身份稳定分页。游标另绑分区和修订，分段明确缺口。列合法输入、收盘与成交分类、发布及固定顺序、结论、量价、余量、业务生效、成交费用及交付引用。真实外部号、认领和传输字段不适用。历史挂单不代表仍可执行。读空不能据此确认撤清或零成。
 
 `OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。外单不作本运行的单展示，可在受影响项目显示冲突及可见范围。查询结果不能直接用作执行冲突的全部成员。
 

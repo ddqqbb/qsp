@@ -33,7 +33,9 @@
 
 ## TR-11　登记和执行唯一取消
 
-`registerCancel(target,origin,authorization,expected,dependencies) → CancelOutcome`。原目标含真实账户域、交易对、已证订单身份和原请求。模拟使用独立域。原键由本人操作、确切更正影响或已核原触发的接管授权给出。
+`registerCancel(target,origin,authorization,expected,dependencies) → CancelOutcome`。实盘目标含真实账户域、交易对、已证订单身份和原请求。原键由本人操作、确切更正影响或已核原触发的接管授权给出。
+
+**模拟域。** 目标为原 scope、交易对、模拟订单及原请求。核[观察先后与接管](SIMULATION.md#close)，共用同单唯一撤核。SHADOW 本人单撤或[正常结束](../shadow/ENDING.md#normal)逐单关闭分别绑定原确认或 `END` 的结束操作及准确原单。已有撤核先核其结局，不另起并行责任。BACKTEST 允许合法自动接管，不提供本人撤单，截止不自动撤。模拟无账户、真实交出或网络重试。以下交出要求限实盘。
 
 | 来源 | 成立条件 | 交出前再核 |
 | --- | --- | --- |
