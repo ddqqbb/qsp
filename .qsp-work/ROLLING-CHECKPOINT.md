@@ -1,6 +1,6 @@
 # QSP V5｜共同工作入口
 
-**第五阶段第 01 批已整体验收 · 第 02 批未启动**　[第 01 批验收及六份候选](#v5-batch01) · [当前授权](#01-当前工作状态及授权) · [八批安排](#v5-plan) · [首批六文件](#v5-first) · [目录与深度](#v5-format) · [六项调整](#v5-repos) · [并行与协作](#v5-parallel) · [保留待验](#stage4-notes) · [新会话启动词](#新会话启动词)
+**第五阶段第 02 批 Market 已交付 · 待本人验收**　[第 02 批候选及自检](#v5-batch02) · [第 01 批验收及六份候选](#v5-batch01) · [当前授权](#01-当前工作状态及授权) · [八批安排](#v5-plan) · [首批六文件](#v5-first) · [目录与深度](#v5-format) · [六项调整](#v5-repos) · [并行与协作](#v5-parallel) · [保留待验](#stage4-notes) · [新会话启动词](#新会话启动词)
 
 <details>
 <summary>第二至第四阶段成果、验收及工作入口导航</summary>
@@ -11,11 +11,11 @@
 
 ## 01 当前工作状态及授权
 
-**2026-12-19 · 第五阶段第 01 批「总体基础及共同规范」已获本人正式整体验收（`HUMAN_PASS`）。** 本人已认可[六项工程及前端调整](#v5-repos)、[整体并行开发方案及八项协作安排](#v5-parallel)及[第五阶段八批编制安排](#v5-plan)。窗口 A（dq）主责。[本批六份候选](#v5-batch01)静态自检 `PASS_WITH_NOTES`，实际同步及全文回读 `SYNC_PASS`。B 已完成交接、停写休息。
+**2026-12-19 · 第五阶段第 02 批「Market 行情」已交付，待本人整体验收。** [第 01 批](#v5-batch01)已获本人正式认可（`HUMAN_PASS`）。本人已认可[六项工程及前端调整](#v5-repos)、[整体并行开发方案及八项协作安排](#v5-parallel)及[第五阶段八批编制安排](#v5-plan)。窗口 A（dq）主责。[本批五份新增和一份更新](#v5-batch02)静态自检 `PASS_WITH_NOTES`，候选实际同步及全文回读 `SYNC_PASS`。B 已完成交接、停写休息。
 
-**本次授权仅限验收登记**　本人选择 A，授权窗口 A 以 [dd24de0](https://github.com/ddqqbb/qsp/commit/dd24de03ec73b4eaabf9b0e0b0c6344278e70f60) 为唯一父提交，仅更新 `ddqqbb/qsp` 的 `work/checkpoint` 分支 `.qsp-work/ROLLING-CHECKPOINT.md`，登记[第 01 批整体验收](#v5-batch01) `HUMAN_PASS`。核实预期 HEAD、唯一父提交、Tree、Blob、完整差异与非目标保护，正常非强制快进同步并全文回读后停止。
+**本次授权仅限第 02 批编制及交付**　本人选择 A，授权窗口 A 在 `ddqqbb/qsp` 以 [docs/v5 的 99bf1b4](https://github.com/ddqqbb/qsp/commit/99bf1b4df99ac3ac571a53432621e28cc76959c7) 为基线，仅在 `_draft/v5/` 新增 Market 模块四份正文和一份数据分卷，更新 `01-INDEX.md`。以 [work/checkpoint 的 51fae99](https://github.com/ddqqbb/qsp/commit/51fae99dbd2c3db16785b03594cb9d5d10f8fa63) 为基线，仅维护 `.qsp-work/ROLLING-CHECKPOINT.md`。执行完整编制、静态自检、预期 HEAD 与唯一父提交核对、Tree 与 Blob 核对、完整差异及非目标保护、非强制快进同步与全文回读，提交本人验收后停止。
 
-**保护范围**　不修改 `docs/v5` 的六份候选，不启动第 02 批或第六阶段，不重开第二至第四阶段核查。不得另建仓库或分支，不合并，不替换正式手册。保护 `main`、两工作分支的非目标内容、全部既有模块、流程、技术记录及其他分支。不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作，不执行初始化、清空数据或停机。
+**保护范围**　保护第 01 批其余五份候选，不代本人验收，不启动第 03 批或第六阶段，不重开第二至第四阶段核查。不得另建仓库或分支，不合并，不替换正式手册。保护 `main`、两工作分支的非目标内容、全部既有模块、流程、技术记录及其他分支。不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作，不执行初始化、清空数据或停机。
 
 ## 02 六阶段整体进度
 
@@ -25,7 +25,7 @@
 | 二 | 七大模块业务梳理与取舍 | [整体验收](#第二阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
-| 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS`（交付 1/8，验收 1/8） · 02～08 未启动 |
+| 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) 待本人验收（交付 2/8，验收 1/8） · 03～08 未启动 |
 | 六 | 联合核查及最终验收 | 未启动 |
 
 ## 03 第三阶段七组流程导航
@@ -55,9 +55,40 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　本人已正式验收[第 01 批 99bf1b4](https://github.com/ddqqbb/qsp/tree/99bf1b4df99ac3ac571a53432621e28cc76959c7/_draft/v5)。第五阶段已验收 **1/8 批**。第 02 批 Market 暂未启动，须另获本人明确授权。各记录的历史停点以本入口及本人最新指示为准。
+**当前停点**　[第 02 批 d999746 功能索引](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/01-INDEX.md#market)已交付，等待本人整体验收。第五阶段已交付 **2/8 批**，已验收 **1/8 批**。验收登记及第 03 批 Strategy 基础分别以本人明确授权为准。各记录的历史停点以本入口及本人最新指示为准。
 
 **前阶段依据**　[第四阶段整体验收](#stage4-acceptance)基线 `30189ae`，验收登记 [95da82f](https://github.com/ddqqbb/qsp/blob/95da82fa300be67ffb77e3d5afeec66315fb5d69/.qsp-work/ROLLING-CHECKPOINT.md) 已 `SYNC_PASS`，Root Tree `c2d706434ba4e91f70819c10e48a2e1721efb51a`，入口 Blob `32d8cacea38aae28e2b0397030f3729e32bcdbfe`。沿用[第四阶段整体小结](#stage4-summary)、[八个方向联合核查](#stage4-joint)、[编制注意及工程待验](#stage4-notes)和[全部适用责任](#08-正式基线及保留责任)。[客户订单号仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。
+
+<a id="v5-batch02"></a>
+
+### 第 02 批｜Market 行情 · 已交付待本人验收
+
+**2026-12-19 · 候选交付**　[提交 d999746](https://github.com/ddqqbb/qsp/commit/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb)，唯一父提交 `99bf1b4df99ac3ac571a53432621e28cc76959c7`。从[功能索引](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/01-INDEX.md#market)或[模块入口](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/modules/market/README.md#functions)查阅。前五份为新增，末份更新。仅限 `docs/v5` 的 `_draft/v5/`，未替换正式手册。
+
+| 候选文件 | 主要内容 | 行数 | Blob |
+| --- | --- | --- | --- |
+| [modules/market/README.md](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/modules/market/README.md) | MK-01～04 · 交易对状态、图表与实时更新、准备及取消、本地历史整清 | 148 | `874f8c49da5bdc973447ec2f58925b9e2283b163` |
+| [modules/market/SOURCE.md](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/modules/market/SOURCE.md) | MK-05～07 · 共享与补缺、来源限制与恢复、公开规则和模拟准备 | 133 | `8493352e9190d47499bceb4513c5bfc4d6cfe896` |
+| [modules/market/INPUT.md](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/modules/market/INPUT.md) | MK-08～11 · K 线、形成根与指标历史、固定输入、独立数据集交接 | 143 | `d0c6cd81efc898b2bbda47af0ec7783da70f316a` |
+| [modules/market/PRICE.md](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/modules/market/PRICE.md) | MK-12～15 · 成交与模拟参考、执行报价、BNB 三用途、复核及更正 | 142 | `65f17fe87f1f96a49c81434f65a78ace5b2d3b3c` |
+| [database/MARKET.md](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/database/MARKET.md) | 三表字段、约束、归并发布、清理事务及数据验收 | 154 | `53be8cbce85fc4f2d426549001e1b55208983eb7` |
+| [01-INDEX.md](https://github.com/ddqqbb/qsp/blob/d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb/_draft/v5/01-INDEX.md#market) | 更新 · 15 项功能分别直达正文、数据依据和就地验收 | 84 | `3a31c66bc16f5c31351807fab07a63bfb8b2eef7` |
+
+**作者静态自检 `PASS_WITH_NOTES`**　核对[Market 业务](v5/MARKET.md)、[行情与策略准备](v5/flows/02-PREPARATION.md)、[各运行流程](#03-第三阶段七组流程导航)、[来源](v5/tech/03-MARKET-STRATEGY.md#source)、[存储](v5/tech/03-MARKET-STRATEGY.md#storage)、[运行输入](v5/tech/03-MARKET-STRATEGY.md#inputs)、[交易与资金](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md)、[回测与模拟](v5/tech/06-BACKTEST-SHADOW.md)、[运行与恢复](v5/tech/07-SYSTEM-RECOVERY.md)、[正式 Market](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/modules/market) 及[共同规范](#v5-batch01)的适用要求。未发现本批交付阻断。
+
+- **结构与调用**　六份共 804 行、99,094 字节。本批 236 处链接、35 张表格。用回读原文复核全部 11 份候选，313 处链接可定位，90 个显式锚点均被引用，73 张表格渲染与行列一致。15 个前后端共用功能号均有就地验收。5 个 GET、5 个 POST，`chart` 复用窗口 SSE。只读不补数，沿用 `OperationView`，区分准备已登记与数据就绪。回测、实时模拟复用公开规则准备，各自固定依据。
+- **历史与运行**　同源两窗在相容且页界允许时共享补缺，缺 4、5、12、13 时共补四个位置，取消一方不撤另一方。12:07 开始最多使用 12:00 起已知的 420 秒前段辅助指标，不读未来终值或前移交易。EMA25 首次准备目标 150 根，区分短历史和中间缺口。分清普通历史、每轮固定输入、模拟首次截取和独立回测数据集。按交易对清理复核成员及使用代次，阻止迟到写回，提交未知不自动重删。
+- **价格与经济**　区分基础币真实成交、执行盘口、模拟参考。基础币成交最坏年龄严格小于 3 秒，公共 BNB 储备与预计卖费严格小于 5 秒。实扣费用从原费用所在秒的前一秒向前选已完成且有成交的最近可信秒线，按秒起点计最坏时距不超过 60 秒，中间仅可跳过已证零成交秒。0.01 BNB 的可靠原价从 300 更正至 500 时，经济价值只增 2 USDT，实际余额和已冻结成绩不变。接纳与真实交出分别复核。
+- **待验与交接**　[原专项及开放责任](#08-正式基线及保留责任)与[编制注意](#stage4-notes)继续有效。B-03（P0）、F02-N01～N05、F05-N04/N07/N08、P02-PRE-N02 等适用责任保留。实际端点、时间精度、分页覆盖与最近性、盘口时效连续性、限制和重连、并发发布及最终交出、数据库故障与恢复、浏览器及全程序资源上限仍需工程证据。后续批次按范围接续指标及正式判断、资金费用与遗留、两种模拟和系统联验。静态算例未作工程测试，独立审核、回测集中增量审核和实盘启用仍各有门槛。
+
+<details>
+<summary>第 02 批 GitHub 同步及保护依据</summary>
+
+- **候选 `SYNC_PASS`**　`docs/v5` HEAD `d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb`，Root Tree `4af07c59b039437816599c194f66eca7cd93e1af`，`_draft/v5` Tree `fcbc9545f5198d124c83474799741c69a7d6e445`，`modules/market` Tree `2a317e6415deddce1b96e9ba85fea33183a3bd55`，`database` Tree `1569506d3cbb255f4d0805196a296c764468b22b`。绑定预期旧值正常快进，前后核对唯一父、完整树和[六文件差异](https://github.com/ddqqbb/qsp/compare/99bf1b4df99ac3ac571a53432621e28cc76959c7...d999746ad7f9e8ac6faf8a3f3ad449a2d5c91abb)。共增加 746 行、删除 2 行，模式均为 `100644`。按固定提交和分支逐份回读六份全文，逐字节与预期核对，Blob 一致。
+- **非目标保护**　候选分支其余 57 份文件的 Blob 和模式均未变，包括第 01 批另外五份及正式基线原有 52 份文件。`main` 仍为 `3bcec0c4c8760149f607e9c4f32d6f7835e87071`，正式 `docs` Tree `e51b10ff130a3e312d726dee19201e37b3efcaa4`。窗口 B 和其他分支未参与。
+- **工作基线**　[第 01 批验收登记 51fae99](https://github.com/ddqqbb/qsp/blob/51fae99dbd2c3db16785b03594cb9d5d10f8fa63/.qsp-work/ROLLING-CHECKPOINT.md#v5-batch01) 的唯一父提交为 `dd24de03ec73b4eaabf9b0e0b0c6344278e70f60`，Root Tree `42e1a1f254ae4c017b8c4dec6bd515409281a7d4`，入口 Blob `b51ea56a10aaf80ddba3451607178a1daf775914`，已核验收登记及回读。保护 `.qsp-work/v5` Tree `db432ab6f90def465692170eb582a9689117610c`，只更新本入口。本次交付登记的实际提交与回读结果随交付回报。
+
+</details>
 
 <a id="v5-batch01"></a>
 
@@ -103,7 +134,7 @@
 | 批次 | 获准后的编制范围 | 交付重点 |
 | --- | --- | --- |
 | [01 总体基础及共同规范](#v5-first) | 仅六份顶层文件 | 确定项目、索引、架构、数据、开发和协作共同规则，暂不展开七模块正文 |
-| 02 Market | 交易对、来源、存储、历史准备与补缺、K 线、实时价格、质量与过期、断线、三种运行供给、BNB 费用估值、清理 | 首个完整模块样稿，含数据分卷、接口、验收和索引。本人查阅后沿用成熟写法 |
+| [02 Market](#v5-batch02) | 交易对、来源、存储、历史准备与补缺、K 线、实时价格、质量与过期、断线、三种运行供给、BNB 费用估值、清理 | 首个完整模块样稿，含数据分卷、接口、验收和索引。本人查阅后沿用成熟写法 |
 | 03 Strategy 基础 | 配置与校验、新建编辑删除、复制比较、JSON、指标声明与历史需求、EMA 初始化、策略应用与切换、固定依据、独立运行控制 | 明确 Market 调用，依赖持仓及交易的正式判断归第 05 批 |
 | 04 Account 与 Portfolio | 固定子账户、密钥、激活换钥停用、权限、资产观察与交易前核验、来源交付。公共与运行归属、授权本金、占用容量、持仓份额、双成本、收益净值、风控及清理基础 | 区分实际资产证据与业务资金归属 |
 | 05 正式判断及交易执行 | Strategy 正式判断、候选与接纳、请求与 24 位客户号、唯一发撤、成交与费用、资金持仓应用、人工锁定和整笔全量卖出、止损接管、未知与恢复 | 同批核对 Strategy、Trading、Account、Portfolio 的事务及经济一致性 |
