@@ -223,9 +223,20 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `observation_id, scope, trigger_kind, trigger_key` | id、scope、TEXT、key | 主键 `observation_id`，原运行、触发类型和原触发键唯一。`INITIAL / PLAN / ECONOMIC / PRE_HANDOFF / VIRTUAL_CUTOFF`。PRE_HANDOFF 限实盘，VIRTUAL_CUTOFF 仅限有合法截止观察的虚拟运行，失败及未启动不补造。原计划位置、经济效果或实际检查必须可定位 |
+| `observation_id, scope, trigger_kind, trigger_key` | id、scope、TEXT、key | 主键 `observation_id`，唯一 `(scope,trigger_kind,trigger_key)`。按下表限定用途和原触发，不能用可变输入、时间戳或价格替代原键 |
 | `business_at_us, known_through_us, predecessor_id?, input_basis` | us、us、id?、basis | 原边界、可知截止、可信前序及 Q、M、p、L 各分量和来源修订。首次无前序。先后未明时保候选关系和缺口，不擅自串联 |
 | `original_result, effective_result, correction_basis?, revision` | basis、basis、basis?、rev | 原可知结论和当前有证投影，含精确权益、净值、高点、两项回撤及缺项。仅实际更正有更正依据，保真实修订与必要前态 |
+
+| 触发种类 | `trigger_key` 的构成 | 用途与边界 |
+| --- | --- | --- |
+| `INITIAL` | 本运行原初始经济根的身份 | 原运行建立初值一次。首次启动、恢复均不重开 |
+| `PLAN` | 原评估计划修订与原计划位置 | 仅实际成立的计划观察。位置取原计划点，不取本次唤醒时刻 |
+| `ECONOMIC` | 原经济效果引用及实际生效分量身份 | 按真实变化定位。一次共同生效的分量按该组原效果核，不按投递次数拆分 |
+| `PRE_DISPATCH` | 原发单 `(NEW,requestId)` 与该次必要风险检查的原业务位置 | 仅 REAL 原运行[发单前](../modules/trading/DISPATCH.md#claim)。同一请求仅一个检查位置时直接由原发单键确定。不同必要位置须能由原业务依据区分，重读、换调用、重启或重试不另编号 |
+| `REAL_CUTOFF` | `finalOperationRef`，即原 `(REAL_LIFECYCLE,operationId)`，核 `FINAL_END` 与原周期 | 仅已启动 REAL，[最终交接](../modules/portfolio/RESULTS.md#freeze)在本周期唯一成立的截止。进入结束操作、发单检查、遗留接手均不能代替 |
+| `VIRTUAL_CUTOFF` | 原虚拟运行的合法截止依据，含原终结位置 | 仅有合法截止观察的回测子运行或实时模拟周期。失败及未启动不补造 |
+
+同键同内容只取原结果，不能因后来价格不同覆盖原输入。原内容冲突先保留差异并限制依赖结论，可靠更正沿原观察修订，不作新触发。不同原键即使同刻、同价也保留各自依据。两类实盘观察均不因查询、撤单、独立遗留处置或虚拟运行而建立。虚拟运行的必要风险复核沿[原运行规则](../modules/portfolio/SIMULATION.md#result)核对应的实际触发，不把复读或每秒到期单独记为计划。
 
 按运行、原时间及稳定 ID 查，沿前序和实际影响引用核[更正](../modules/portfolio/RISK.md#history)。排序键不裁决真实先后。相同值可共用有证引用，原观察及其价格依据不能丢。无逐行情档案，冻结后按真实用途清理。
 

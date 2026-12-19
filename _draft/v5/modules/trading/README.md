@@ -111,6 +111,25 @@
 
 ## 原操作与业务阶段
 
+<a id="domains"></a>
+
+### 本人命令如何定位
+
+提交前，页面按本次命令保留 `operationId`、所属域、原 `target` 及适用的交易对和运行。由页面自动带回查询条件，本人不输入编号。写入时后端从已核准的入口和动作确定 `operationDomain`，不接受页面另选写入域。下表的目标是提交时的 `target.objectRef`，后来取得的订单号、周期号或接手方不能替换它。
+
+| 操作域 | 动作 | 原目标 | [原结果入口](QUERY.md#original) |
+| --- | --- | --- | --- |
+| `RUN_TRADE` | `MANUAL_EXIT`、`CANCEL_ORDER` | 分别为 `shareId`、`orderRef` | T，仅原 REAL 或 SHADOW |
+| `REAL_LIFECYCLE` | `PREPARE_REAL`、`CREATE_REAL` | 原 `symbol`。准备首启还在原内容中绑定 `cycleId` | T0。已证关联原周期时也可用 T 的 REAL 路径 |
+| `REAL_LIFECYCLE` | `FIRST_START`、`ENTER_END`、`FINAL_END`、`CLEAN_HISTORY` | 原 `cycleId` | T 的 REAL 路径或 T0 |
+| `LEGACY_ORDER` | `PREPARE_ORDER`、`CANCEL_ORDER`、`CANCEL_UNSENT`、`ADJUST`、`COMPLETE` | `legacyId` | T0 |
+| `LEGACY_ASSET` | `PREPARE_ASSET`、`SELL`、`RETURN` | `legacyAssetId` | T0 |
+| `DISASTER` | `RELEASE_PROTECTION` | `protectionId` | D，固定域 |
+
+活动单撤与遗留单撤虽同名，前者核运行内原单，后者核独立订单责任。原操作随原域查询，交接不改域。自动候选及其受理、发撤认领和经济应用按各自业务身份核查，不能借本人命令入口取得执行权。
+
+### 命令效果与当前进展
+
 按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,protectionId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。解除保护需核实际解除效果。
 
 1. 先认证及核访问域、格式和原身份，查同域原操作、原业务来源和规范内容。同键同内容返回原效果并标当前变化，无需再消耗确认。内容含原目标、量价、确认依据、接受项及预期修订。同键不同内容冲突。不同键也不得重复利用同一确认或候选。

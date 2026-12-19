@@ -8,11 +8,15 @@
 
 ## TR-20　查原请求和本人操作
 
-| 入口 | 可选筛选 | 返回 |
+| 入口 | 查询参数（另带 T 的 `symbol`） | 返回 |
 | --- | --- | --- |
 | GET `T/requests` | `candidateId?,operationId?,logicalBuyId?,shareId?,side?,pendingOnly?,fromUs?,toUs?,cursor?,limit?` | `RequestList={requests:Page<RequestItem>,sourceOutcome?,coverage,reasons[]}`，按本地接纳时点、请求 ID 倒序。多份关联只列一次 |
 | GET `T/requests/{requestId}` | 无 | `RequestDetail`。只查同一用途、运行和交易对的原请求 |
-| GET `T/operations/{operationId}` | 无 | [OperationView](README.md#receipt)，本域本人卖出或单撤的原操作。已知周期的实盘生命周期操作也由此读，按[准确原域](#original)核原目标及本周期实际关联。含分量效果、未决和相关引用 |
+| GET `T/operations/{operationId}` | 必填 `operationDomain,action,objectRef`，按[本人操作域](README.md#domains)取原值 | [OperationView](README.md#receipt)。核原运行、目标及[实际关联](#original)，给分量效果、未决和相关引用 |
+
+`T/requests` 的 `operationId` 仅在本运行的 `RUN_TRADE` 内筛选直接关联的请求，不能用该筛选取回生命周期操作或替代原结果查询。
+
+查询本人原结果时，`operationId` 取路径原号，`action,objectRef` 分别取原 `target` 的两项。路径的用途和运行号共同确定 `scope`。例如同一周期、同一操作号，人工卖出带 `RUN_TRADE`、`MANUAL_EXIT` 和原份额，进入结束带 `REAL_LIFECYCLE`、`ENTER_END` 和原周期。
 
 `RequestItem` 含 `requestId,sourceKind,sourceRef,intentId,acceptedAtUs,side,type,timeInForce,quantity,price,logicalBuyId?,shareId?,dispatch,externalState,orderRef?,pendingParts`。`side=BUY / SELL`，`pendingOnly` 为布尔，按真实未清范围筛。按原候选查询须先核该候选在本域，不能用裸 ID 穿透另一运行。原自动来源有已证拒绝但无原请求时，在 `sourceOutcome` 给原受理依据和原因，不造请求行。
 
@@ -30,6 +34,8 @@
 **验收**
 
 同一交易对两个运行的同名筛选不得串单。客户号冲突原操作显示已拒，不能多一张请求。已接纳、认领提交不明且没有外部订单号时仍可定位，占用可见。实际发撤后页面断线重开不新增传输。
+
+同一 REAL 周期上述两次操作分别返回各自效果。去掉域、改用同名遗留撤单或错用另一周期均不能取回原结果。只换目标再提交同域同号命令不得新增效果。
 
 <a id="orders"></a>
 
@@ -83,9 +89,13 @@
 
 ## TR-51　跨生命周期查原操作
 
-GET `T0/operations/{operationId}` 查[实盘生命周期或独立动作](README.md#real)的本人原结果。适合创建尚无周期号、原周期已清、首页独立责任及清理结果。查询参数 `operationDomain,action,objectRef` 核原规范目标，原域含交易对时另核 `symbol`。无周期号用当时的拟建交易对和原操作，不能用查到的当前同币周期替代。已有原周期时生命周期操作沿 [T 的原操作](#requests) 在 REAL 下读取，创建另核实际建立的周期。T 由路径、会话与原操作定位，不要求附加域参数。两个入口均按原域和原目标读取同一份结果，不因切入口新建回执。已知运行内交易仍用 T，灾后保护走 [D](RECOVERY.md#disaster)。不跨域搜索。
+GET `T0/operations/{operationId}` 查实盘生命周期或独立遗留的本人原结果。与 [T](#requests) 同样必传查询参数 `operationDomain,action,objectRef`，原域涉及交易对时另传 `symbol`。用[入口与动作对照](README.md#domains)核准组合。T0 不要求运行路径，不接受活动交易或灾后操作。[D](RECOVERY.md#disaster) 由路径确定唯一域和动作，按原操作号读取并核原保护对象及权限，不另传域。
 
-`readOperation` 先核本机有效会话、安装、原账户域、本人访问资格和完整原键。只返回本地 [OperationView](README.md#receipt) 或明确错误。分列原动作实际效果、已核范围、仍待核、原时点和当前处置进展。未有可返回的原操作时只给有权范围内不可查的原因，不拼造操作结果。GET 不加锁推进恢复、不外查、不再次清理。
+- **创建尚无号。** 用 T0、原拟建交易对和原操作查。取得周期号后，T 的 REAL 路径必须核创建实际产生的周期，`objectRef` 仍为原交易对。准备首启核原内容中的周期，准备创建不能凭同币关联到后来建立的周期。
+- **已有周期或已清理。** 生命周期操作在 T、T0 均可查时，同一原键只读同一份回执。原周期已删时按 T0 核存续依据，不能用当前活动周期代答。独立遗留只核原责任成立依据和目标，不要求旧周期仍在。
+- **定位失败。** 缺必填项、重复歧义参数或非法组合按格式错误处理。会话或权限不足先拒绝。按域与操作号唯一定位后再核动作、目标、适用的账户、交易对及运行。无权对象不得泄露。有权范围内已证内容冲突返回 409，当前无可查原据返回 404。404 不证明原操作未生效。禁止按最新时间、同名动作、其他域或当前持有者另找结果。
+
+`readOperation` 先核本机有效会话、安装、数据身份、本人访问资格和完整原键。实盘核稳定账户，SHADOW 只核原虚拟范围，不取真实账户。只返回本地 [OperationView](README.md#receipt) 或明确错误。分列原动作实际效果、已核范围、仍待核、原时点和当前处置进展。未有可返回的原操作时只给有权范围内不可查的原因，不拼造操作结果。GET 不加锁推进恢复、不外查、不再次清理。
 
 **后台如何证实原提交。** `resolveOriginal` 按[原结果未知](../../03-DATABASE.md#unknown)核原内容、原保护和可能两侧。封闭原执行者与迟到写，证明原事务已终结。原键和全部影响按共同排他保护，尚无行的位置用真实唯一占位或稳定上级隔离新增，占位不证明成功。等锁后另发 READ COMMITTED 语句查各方，不沿用等待语句的旧截面。超出短门先退出，按全序重取。
 
@@ -104,4 +114,5 @@ GET `T0/operations/{operationId}` 查[实盘生命周期或独立动作](README.
 **验收**
 
 - 首次创建断线未得周期号，原键查到已分配及应用，不重建。最终提交丢回包后已有后续成交，按同一原截止和接手证据核结果，不取现余额代替。
+- 先用 T0 查创建，再以实际周期经 T 查同一操作。两次原效果及创建依据一致，换当前同币新周期不命中。跨域同号、同域异目标、错币及 D 与 T 互投均不得返回无关回执或增加一次执行。
 - 整删回包丢失且可靠依据已合法清尽，404、空表和待办消失都不足以断定原命令成功或允许重做。新周期同币、订单同号、旧库回退均不续用旧执行权。数据身份存疑转[灾后保护](RECOVERY.md#disaster)。
