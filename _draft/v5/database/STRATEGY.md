@@ -1,12 +1,12 @@
 # Strategy｜策略数据与事务
 
-[模块目录](../modules/strategy/README.md#functions) · [源](#source) · [快照](#snapshot) · [操作](#operation) · [运行](#runtime) · [计算](#calc) · [并发](#transitions) · [清理](#observation) · [验收](#verify)
+[模块目录](../modules/strategy/README.md#functions) · [源](#source) · [快照](#snapshot) · [操作](#operation) · [运行](#runtime) · [计算](#calc) · [份额](#share) · [正式轮](#round) · [候选](#candidate) · [关键事件](#event) · [并发](#transitions) · [清理](#observation) · [验收](#verify)
 
 <a id="ownership"></a>
 
 ## 1　谁持有实际内容
 
-Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调用](../02-SYSTEM.md#modules)参与同一动作，不访问私表。使用[业务 Schema 与约束规范](../03-DATABASE.md#schema)。这里定义配置、应用、控制和连续计算的数据，正式交易事实、资金账及任务生命周期仍由各自业务负责。
+Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调用](../02-SYSTEM.md#modules)参与同一动作，不访问私表。使用[业务 Schema 与约束规范](../03-DATABASE.md#schema)。这里定义配置、应用、控制、连续计算和正式判断的数据，正式交易事实、资金账及任务生命周期仍由各自业务负责。
 
 | 数据 | 真实关系与用途 | 生命周期 |
 | --- | --- | --- |
@@ -15,6 +15,10 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 | `strategy_operation` | 原命令、实际目标、原内容与效果 | 保留核原结果和阻挡迟到请求的必要依据 |
 | `strategy_runtime` | 每个运行至多一个策略头，指向本运行应用或回测固定项 | 跟随准确周期或子运行，旧执行必须可靠封闭 |
 | `strategy_calc_state` | 每个可信计算身份一份必要连续进度 | 重建和清理按原依据、代次、真实引用处理 |
+| `strategy_share_state` | 每个实际份额的原绑定、阶段、计划与触发 | 保管理事实和实际未清依赖，按原归属释放 |
+| `strategy_key_round` | 产生过候选的完整一轮 | 原建议过期不单独清 |
+| `strategy_candidate` | 按本轮唯一买入位置或实际份额给不可变建议 | 随准确原轮及真实引用管理 |
+| `strategy_key_event` | 必要关键变化与前后依据 | 与原控制、原操作或原轮共同解释 |
 
 ### 字段通则
 
@@ -143,9 +147,75 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 
 **正式推进。** 计算在事务外。按同一运行保护重核原输入、状态版本、控制、应用、原轮及真实更正，再与可靠轮次进度同次提交。只推进连续完成位置及必要种子，同格相同输入不重复累加。缺口不跳格。更早查询不回退头部，形成值不覆盖完成值。更正时保留原有判断的当时证据，受影响的新计算沿原起点可靠重建或限制使用。原事务待核时不第二次推进。
 
+<a id="share"></a>
+
+## 7　strategy_share_state　份额管理与卖出阶段
+
+主键 `(scope,share_id)`。按 `(scope,logical_buy_id,share_id)` 查同笔全体，按原应用查使用者。管理前核 [Portfolio 份额](PORTFOLIO.md#share) 的实际归属和完整成员，不能以这里已有的行数决定全部份额。按[初绑与阶段](../modules/strategy/EXIT.md#binding)维护。
+
+| 字段 | 类型 | 内容与限制 |
+| --- | --- | --- |
+| `scope,symbol,logical_buy_id,share_id` | 运行键、TEXT、id、id | 非空且固定。不能借用同名交易对其他用途的买入 |
+| `snapshot_id,fixed_config_ref` | id?、evidence? | 实盘和模拟用原买入快照，回测用原固定子项。二选一，不跟随当前指向 |
+| `binding_ref,bound_at_us,management_history` | evidence、us、evidence | 原请求、原应用版本、真实分配与经济回执、初绑修订、后续阶段和整笔锁影响的可查顺序。初绑内容不可覆盖 |
+| `stage_id,tracking_state,tracking_basis` | id、TEXT、evidence | INACTIVE、ACTIVE、ENDED。原数量、成本及归属版本、冻结前后依据、控制代次与实际前序。阶段重开另取 ID |
+| `peak_num,peak_den,peak_basis` | NUMERIC?、NUMERIC?、evidence? | 当前激活时成组三项必有，正净峰的精确比值，记录原轮、观察证据、费用情景及状态前序。旧峰失效仅保管理依据 |
+| `freeze_causes` | evidence | 独立原因集合，含准确占用请求、锁定代次、未清范围及解除证据。无冻结用已核空集。本人暂停保原适用状态 |
+| `plan_id,stop_price,plan_basis` | id?、NUMERIC?、evidence? | 已建固定计划三项同有，正价，核网格、W、L、q、原情景、最低性证明、静态限制、适用与失效。未能建立的原因随状态保留 |
+| `trigger_id,trigger_basis` | id?、evidence? | 成对。含原计划、原轮键、观察与时点、控制、阶段、有效性、原处置及失效依据。有效触发必须有适用计划 |
+| `last_change,revision` | evidence、rev | 原效果及前后修订，按期望值更新。重放不覆盖后续状态 |
+
+正式轮改峰、计划或触发先核实际阶段和完整前态。接纳卖出同次登记冻结，实际原单终结按[真实后果](../modules/trading/RECOVERY.md#closure)核解除，冻结中不丢原止损接管所需依据。整笔锁与到账竞争先取共同原买入保护，再取本表实际成员。未具备可靠绑定时保护原分配，不能当作无管理范围。
+
+<a id="round"></a>
+
+## 8　strategy_key_round　有候选的正式轮
+
+`round_id` 为主键，唯一 `(scope,schedule_revision,scheduled_at_us)`。按 `(scope,evaluated_at_us,round_id)` 稳定检索。按份额查询用实际成员关系，先筛再分页，必要时为已验证的成员查询加索引。没有候选的轮不建本行，按[可信进度](#runtime)及关键变化核实。
+
+| 字段 | 类型 | 内容与限制 |
+| --- | --- | --- |
+| `round_id,scope,symbol` | id、运行键、TEXT | 原轮不可变。对下游关联同时校验运行和交易对 |
+| `schedule_revision,scheduled_at_us,evaluated_at_us` | rev、us、us | 原计划、点和实际判断，回测取历史时钟。不得由插入时刻回填 |
+| `execution_epoch,control_generation,application_revision` | id、rev、rev | 成立时实际执行、控制及应用，旧仓各自绑定另列 |
+| `known_boundary,input_basis` | evidence、evidence | 前序处理、可知截止、固定需求、精确输入及质量。实时含发布头和实际先后，模拟含首次截取，回测含数据集版本、历史位置和阶段 |
+| `member_basis,decision_basis` | evidence、evidence | 完整有序旧仓及修订、轮初资本和限制、逐份观察与结果、唯一买入位、组合及机会、未命中和未知原因 |
+| `state_transition,result_basis` | evidence、evidence | 算态及份额必要前后依据、建议身份集合、关键变化、实际生效与期限依据及对应进度版本 |
+
+与进度、全部实际状态和建议在[一次提交](../modules/strategy/ROUND.md#commit)内成立。逐项核集合无缺、无多、无重。内容大时在准备阶段落实有保留保证的不可变原引用，事务内只核及挂接准确版本。不能只留当前可变快照名、过期缓存键或摘要。
+
+<a id="candidate"></a>
+
+## 9　strategy_candidate　原建议
+
+主键 `(scope,candidate_id)`。按 `(scope,round_id)` 及原对象查。约束每个原轮只有一个买入位置，每份至多一个退出或接管。用买入行的原轮条件唯一与非买入行的原轮加份额条件唯一实现，不利用空值互异绕过。父轮同域、同代次、同交易对。
+
+| 字段 | 类型 | 内容与限制 |
+| --- | --- | --- |
+| `scope,symbol,candidate_id,round_id` | 运行键、TEXT、id、id | 只关联完整已成轮，不能跨域替换 |
+| `kind,share_id` | TEXT、id? | BUY 时无份额。FIXED_PROFIT、TRAILING_PROFIT、STOP、TAKEOVER 必给实际份额 |
+| `application_ref,object_basis,decision` | evidence、evidence、evidence | 原应用或绑定、阶段、控制、买入预算与机会或退出精确目标，止损含原计划、S 与触发，接管另含原请求及替换假设 |
+| `valid_before_us,historical_phase` | us?、evidence? | 实时用途给下一点排他截止，回测给同次执行、位置及阶段，按用途二选一 |
+| `dependency_revisions` | evidence | 原控制、方向关断历史、输入、成本、占用及影响范围，供当前性检查 |
+
+无交易状态副本，不靠修改截止续期。[原请求](TRADING.md#request)按准确来源防再次接纳。候选失效以实际控制、执行、阶段和期限判断。原建议的历史读取与当前资格分别返回。
+
+<a id="event"></a>
+
+## 10　strategy_key_event　关键业务变化
+
+| 字段 | 类型 | 内容与限制 |
+| --- | --- | --- |
+| `event_id,scope,symbol` | id、运行键、TEXT | 主键 event_id，核原归属 |
+| `category,change_kind,subject_key` | TEXT、TEXT、TEXT | [关键事件类别](../modules/strategy/HISTORY.md#history)及具体变化，稳定对象为原运行、整笔作用域或份额 |
+| `origin_key,business_at_us,effect_revision` | TEXT、us、rev | 原操作、真实效果或原轮键，业务时点及原对象生效修订。无整轮行仍能核原键 |
+| `before_basis,after_basis` | evidence?、evidence | 初建才可无前值。动作、影响成员、应用和控制依据、实际前后阶段、原因和关联 |
+
+唯一 `(scope,subject_key,origin_key,change_kind,effect_revision)`。按 `(scope,business_at_us,event_id)` 及对象检索。与所述变化同写，控制关闭后重开保留中间事实。普通无变化观察和临时打印不建行。
+
 <a id="transitions"></a>
 
-## 7　控制、应用和并发
+## 11　控制、应用和并发
 
 同一操作由有权组织各参与模块的业务入口办理。遵循[锁序](../03-DATABASE.md#locks)，原查询后等待过保护要用新语句重读。跨模块通过同一连接完成，禁止将需要一起提交的效果分发给其他线程。
 
@@ -161,7 +231,7 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 
 <a id="observation"></a>
 
-## 8　观察、依赖与清理
+## 12　观察、依赖与清理
 
 - [临时打印](../modules/strategy/CONTROL.md#print)只用有界内存。需求归本人会话、窗口代次、准确运行和订阅。后端只保有效需求与当前发送所需内容。浏览器每页每运行最多 120 条，不落日志表。释放、短断与超限均不能改变正式状态。
 - 原买入绑定、正式判断、关键事件及订单所需的应用和计算依据须可独立核实。源删除后不因失去源行而删除快照或原结果。已有快照不单独删除。实盘冻结、旧单及遗留继续需要的依据先由实际承接方完整接收，不能仅留必须回查旧周期的 ID。
@@ -170,7 +240,7 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 
 <a id="verify"></a>
 
-## 9　数据验收
+## 13　数据验收
 
 | 输入或时序 | 必须观察到 | 禁止结果 |
 | --- | --- | --- |
@@ -183,3 +253,6 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 | 清理与引用迟到、旧窗口重连 | 依赖完整才释放。旧运行不能再写或混入新日志 | 以空缓存证明无引用或从打印恢复正式事实 |
 
 工程验证须覆盖实际 PostgreSQL 的字符比较、JSONB 及数值往返、唯一性竞争、同一连接、事务未知、锁等待与执行计划。另核跨进程隔离、时钟及来源、真实资源、故障恢复和[实盘启用条件](../04-DEVELOPMENT.md#real-gate)。
+- 同一原轮并发提交、跨点、原响应丢失分别核进度、算态、整轮及事件的一致性。无候选已成不能因无整轮行再次加峰。
+- 同份止盈及接管竞争只能保一个建议。跨域关联、同轮两行空份额买入、缺父轮或缺成员均拒绝。原建议过期仍可查。
+- 锁与新份额到账竞争后无遗漏。冻结期间部分成交、计划实变、解锁及迟到初绑均不得恢复失效峰值。清理后旧回调不能重新建立份额状态。

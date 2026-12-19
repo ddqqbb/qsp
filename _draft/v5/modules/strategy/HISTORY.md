@@ -1,0 +1,58 @@
+# Strategy｜正式历史与候选追溯
+
+[功能目录](README.md#functions) · [查看正式轮与关键事件](#history) · [追溯候选及清理判断依据](#detail)
+
+[运行协议 R](README.md#http) · [当前状态](CONTROL.md#state) · [临时打印](CONTROL.md#print) · [交易结果](../trading/QUERY.md#requests)
+
+<a id="history"></a>
+
+## ST-33　查看正式轮与关键事件
+
+从运行打开「判断历史」，默认读最近 100 条关键记录。先看当时计划、方向、适用策略和结果，再按原轮或份额展开。页面明确当前保留范围、缺项和读取时间。普通无变化轮没有可还原的完整正文，不能用现价、当前开关或今天的配置补成历史。
+
+| 读取 | 参数 | 数据 |
+| --- | --- | --- |
+| GET `R/history` | `fromUs?,toUs?,category?,shareId?,cursor?,limit?` | `Page<HistoryItem>`。按业务时间、记录类和记录 ID 稳定倒序，时间左闭右开。类别为 ROUND、BINDING、CONTROL、TRACKING、PLAN、TRIGGER。未给取全部 |
+| GET `R/history/rounds/{roundId}` | 原轮 ID，长成员可续读 `cursor?,limit?` | `RoundDetail`，固定头、唯一买入位置、`Page<ShareDecision>`、总成员覆盖及各自建议引用 |
+| GET `R/history/events/{eventId}` | 原事件 ID | `EventDetail`，该关键变化的原对象、真实原因与前后依据 |
+
+`HistoryItem={kind,id,category,businessAtUs,scope,symbol,objectRef,summary,readAtUs,coverage,reasons[]}`。`kind=ROUND / EVENT` 决定详情路径。按份额筛选，整轮只要包含该份就返回一次，详情仍可查全部。事件按本份或准确包含本份的作用范围命中。禁止先限前 100 条再过滤。跨页核同一稳定范围及修订，内容已合法清理要标明，不能改查同号别域。
+
+- `RoundDetail` 给 `roundId,key,evaluatedAtUs,knownThrough,inputRefs,applicationRef,executionEpoch,control,initialResources,previousProgress,signal,opportunities,buyDecision,shares,coverage,readAtUs,reasons`。显示信号成员、未知、权重、首成与价差证据，方向、预算、容量、风险和不成立原因分别展示。只保留实际使用过的输入。
+- `ShareDecision` 含 `logicalBuyId,shareId,bindingRef,stageRef,basis,observation?,profit?,tracking,stop,decision,candidateId?,reasons`。给实际前态、冻结、更新、保护值和依赖证据，分别表示没有启用、缺依据、未达标、被限制和已有建议。
+- `EventDetail` 给 `eventId,category,objectRef,businessAtUs,origin,prior,current,revision,relatedRefs,reasons,readAtUs`。由控制、绑定、激活、冻结及解除、阶段中止、计划、触发及失效等关键变化产生。无整轮详情时仍可有准确的原轮键或原操作。普通峰值维护保必要来源及前序，不逐报价建事件。
+
+列表只读本地已保留内容。详情缺页不报完整。一次提交有多个候选也只列一个整轮。无权限、原对象不在此域、游标已失效、所需内容不可取按原协议分别处理。缺证据不等于没有执行过。
+
+<a id="verify-history"></a>
+
+**验收**
+
+同一轮两份退出、一笔买入未达标，列表一行整轮，展开可解释三项。一次无候选激活仍查得事件，普通无变化轮不增加整轮正文。只选某份时不串入同币另一周期。第 101 条能续读，读失败不覆盖上次有效时点。
+
+<a id="detail"></a>
+
+## ST-34　追溯候选及清理判断依据
+
+GET `R/candidates/{candidateId}` 只读原运行内单项。返回 [CandidateView](ROUND.md#candidates) 的原文、`originalDecision,roundRef,relatedEvents,availability,checkedAtUs,coverage,reasons`。`availability` 为当前判断依据仍适用、已失效或不可核，说明实际时点。历史端不能触发新计算、续期或消费。后续由页面以同一范围和 `candidateId` 查 [Trading 原请求](../trading/QUERY.md#requests)，有权才展开，Strategy 不反向取订单。
+
+### 沿事实解释
+
+| 问题 | 可用证据和限制 |
+| --- | --- |
+| 为什么没有判断 | 看计划、运行控制、实际前序、等待和进度。缺少保留依据时只陈述能证明的部分 |
+| 判断后为什么没发 | 看原候选、实际限制、接纳回执及是否已取得交出证据。没有订单行不能证明没发 |
+| 为什么当时能卖、现在不能 | 比较当时阶段、q、尾量、利润与费用情景和当前占用、锁、缺口。不可用当前估值改写原轮 |
+| 发生了更正 | 原观察、实际更正、当前影响并列。真实经济结果由 [Portfolio](../portfolio/ECONOMICS.md#correction) 提供，不能用当时预计利润入账 |
+
+### 保存与清理
+
+- 有任一正式建议即保存[完整判断](../../database/STRATEGY.md#round)，即使后续过期、拒绝或未成交。无建议只保必要进度、连续状态、关键变化和原结果核查依据。打印开关、断线和刷新不影响留存。
+- 按所属周期或任务的真实清理范围，先核未清原单、成交、费用、经济、管理和历史使用者。需承接的原文先具备独立有效的承接证据，不能依赖将删除的原快照或原轮。最后依赖消失同清专属内容。
+- 清明细不删仍应保留的冻结结果和图。清模拟正文不放开旧执行。无独立删单个事件、改候选、重新绑定旧份额或补买入口。
+
+<a id="verify-detail"></a>
+
+**验收**
+
+原候选过期未接纳、已接纳待核、已成未成交及成交待费用，必须能分别说明各自可证状态。已删源仍可看原应用。已清历史缺正文时不能把缺失写成没有信号。登录失效、只读查询、临时打印中断均不得改变实际候选和原订单。

@@ -1,6 +1,6 @@
 # Portfolio｜逻辑买入、独立份额与尾量
 
-[功能目录](README.md#functions) · [整笔买入](#buys) · [持仓查询](#shares) · [到账分配](#allocation) · [不可交易尾量](#tail) · [成本结转](ECONOMICS.md#exit)
+[功能目录](README.md#functions) · [整笔买入](#buys) · [持仓查询](#shares) · [到账分配](#allocation) · [不可交易尾量](#tail) · [整笔锁定与解锁](#lock) · [成本结转](ECONOMICS.md#exit)
 
 本人在交易对窗口按运行展开一笔买入。上层看原预算、首成交、均价、在途、容量和整笔锁，下层看各份实际数量、成本、策略及未清影响。**整笔只有一个容量，卖出管理按独立份额处理。** 查询走[运行协议](README.md#http)，无隐式取证或写入。
 
@@ -83,3 +83,36 @@
 <a id="verify-tail"></a>
 
 **验收**　零原点、步长 0.01、最低量 0.015，最小合法正量为 0.02。0.019 只进入待核，未清费或人工锁仍阻止退出。0.020 即使名义金额太低也不能据此退出。成交净收益 +10，可靠尾量退出的余经济成本 0.5，合计 +9.5。重复回执仍为 +9.5，不增加可周转现金。
+
+<a id="lock"></a>
+
+## PF-28　锁定或解锁整笔买入
+
+从持仓行点「锁定」或「解锁」直接进入确认。即使从一份进入，目标也始终是 **本运行内这一笔逻辑买入，含全部已有份额和以后到账**。本人若还要停止其他新买入，另用[关买](../strategy/CONTROL.md#control)。锁定不改变原策略、资金归属或容量。
+
+### 预览及确认
+
+使用 [R 运行接口](README.md#http)，限本人有权操作的已启动、未进入结束的 REAL 或 SHADOW。BACKTEST 无入口。`logicalBuyId` 核准确原运行、交易对和实际仍受管对象，不接受份额 ID 代替。锁值 `locked` 为明确布尔，不接受「反转」。
+
+| 入口 | 请求与返回 |
+| --- | --- |
+| POST `R/logical-buys/{logicalBuyId}/manual-lock/preview` | `symbol,scope,expectedRevision,locked`。修订取原整笔行。返回 `previewRef,expiresAtUs,buyRevision,lockRevision,memberRevision,impactRef,currentLocked,locked,shares,pendingBuy,sellResponsibilities,trackingEffects,otherRestrictions,reasons` |
+| POST `R/logical-buys/{logicalBuyId}/manual-lock` | [本人命令](README.md#receipt)，`action=SET_MANUAL_LOCK`、`objectRef=logicalBuyId`、`payload={locked}`。带原整笔预期修订、有效预览及明确确认，`basisRef=previewRef`。返回 `OperationView`，data 另给 `logicalBuyId,locked,lockRevision,affectedShares,continuingOrders` |
+
+展示原委托、未成买入、各份数量及卖出占用、追踪阶段、止损影响、待核范围，明示「已有挂单不会自动撤销」。预览只读，必要时按稳定原引用展示分段明细，服务端始终核全体。订单未明原样标出。范围、现状、实际影响改变或确认到期，重新核对后确认。保护范围和影响可核时，无关信号、报价缺失不拦锁定。查不清受影响对象不得假定为空。
+
+### 谁来写入
+
+1. 实盘由可调用双方的 Trading 入口组织，实时模拟由 Shadow 组织。Portfolio 持有[整笔控制和原结果](../../database/PORTFOLIO.md#buy)，不调用 Strategy 或 Trading。按[共同顺序](../../03-DATABASE.md#locks)先取得原操作、资格、控制和影响保护，后取本笔、准确份额与末端对象。同范围新成员也必须参加，不能先锁持仓再回头等策略控制。
+2. 先核原命令，再对新执行核完整预览和实际成员。`applyManualLock(scope,symbol,logicalBuyId,locked,expected,impactRef)` 按原锁和成员修订条件写。相同目标且已证无效果返回 NO_CHANGE，无新阶段、无重复失效。原键不同内容冲突。
+3. 实变同事务写整笔锁与修订、原买入管理经历、[策略阶段及依据](../strategy/EXIT.md#binding)、必要交易影响头和整笔回执。锁定即停止该笔新的自动管理，废止旧建议、未完自动止损触发、浮动激活和峰值的执行效力。保原绑定、管理历史和仍适用的固定止损价。已接纳未交出的自动路径按原关断历史封闭，已交出继续核原单。
+4. 锁中到账按[实际分份](#allocation)继承锁。原单仍可能成交，原费用、两种成本、净值、回撤和独立安全保护继续。锁不释放预占、不触发尾量退出。本人仍可另办有资格的[人工卖出](../trading/EXECUTION.md#manual)和[单张撤单](../trading/CANCEL.md#manual)。
+5. 解锁仅解除本锁，不触发下单、撤单或旧触发恢复。下一合法轮按原绑定、新余量、成本和当时可信行情重新判断。不得补锁中价格。其他冻结或风险继续。提交不明沿原操作核全体效果，未清期间不放行受影响执行。
+
+<a id="verify-lock"></a>
+
+**验收**
+
+- 同一买入两份，从其中一份锁定，两份都受控。锁中原买单新到账也受锁，另一买入不变。已有卖单随后成交照实入账，未自动撤单或腾名额。
+- 预览后新增一份先提交，旧确认不能覆盖。锁先提交，迟到初绑不能绕过。锁与真实交出竞争按实际先后，关后再开也不能让旧请求获得交出资格。
+- 峰值 35，锁后见 50，解锁下一点利润 8。不能沿用 35 或 50 判断回吐。相同命令重放只查原结果，解锁后原单仍未核清则保持其他限制。

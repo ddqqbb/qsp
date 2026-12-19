@@ -37,6 +37,7 @@
 | [PF-25 维护观察序列与可靠更正](RISK.md#history) | 按真实前序重算高点及最大回撤 | [验收](RISK.md#verify-history) |
 | [PF-26 查看风险并限制买入](RISK.md#drawdown) | 达到阈值即保护，保留独立合法退出 | [验收](RISK.md#verify-drawdown) |
 | [PF-27 确认解除本次回撤限制](RISK.md#recovery) | 核原触发及当前证据，只解除这一项 | [验收](RISK.md#verify-recovery) |
+| [PF-28 锁定或解锁整笔买入](POSITION.md#lock) | 覆盖本笔现有与后续份额，保留在途责任 | [验收](POSITION.md#verify-lock) |
 
 <a id="http"></a>
 
@@ -59,7 +60,7 @@
 
 有业务效果的本人命令携 `operationId,target={action,objectRef},payload,expectedRevision` 及适用的 `previewRef,confirmation={accepted:true,basisRef}`。核原身份和规范内容在前，只有新执行才消费确认及核当前资格。影子与实盘分别授权。预览无预占和写入。`GET R/operations/{operationId}` 查询本模块在该运行的原本人命令。按 `OperationView` 返回 `data={action,originalRevision,appliedParts[],pendingParts[],remainingRestrictions[],observedAt?,currentAvailability}`，必要时可带动作专有字段。
 
-已证成功或无变化 200，待处理或待核 202，格式 400，身份/权限 401/403，当前不可查 404，原意图或版本冲突 409，不符合条件 422，限额或服务不可用 429/503。错误用 `Error`，有据才带 `outcome`。原结果丢失先沿原键查，不能仅据 404、旧回执、超时、空页或当前状态重做。Trading 组织的原命令由它提供总结果，不能从 Portfolio 一项参与效果倒推全体成功。无保留依据时明示不可核。
+已证成功或无变化 200，待处理或待核 202，格式 400，身份/权限 401/403，当前不可查 404，原意图或版本冲突 409，不符合条件 422，限额或服务不可用 429/503。错误用 `Error`，有据才带 `outcome`。原结果丢失先沿原键查，不能仅据 404、旧回执、超时、空页或当前状态重做。[整笔锁](POSITION.md#lock)的本人命令由本模块保存整笔总结果，相关组织方同事务提供各自效果。Trading 自有的交易命令由它提供总结果，不能从 Portfolio 一项参与效果倒推全体成功。无保留依据时明示不可核。
 
 <a id="public"></a>
 

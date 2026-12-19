@@ -1,6 +1,6 @@
 # QSP V5｜功能与任务索引
 
-[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [Strategy 策略](#strategy) · [Account 账户](#account) · [Portfolio 资金及持仓](#portfolio) · [功能编号](#ids) · [开发与交付](#delivery)
+[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [Strategy 策略](#strategy) · [Account 账户](#account) · [Portfolio 资金及持仓](#portfolio) · [Trading 交易](#trading) · [功能编号](#ids) · [开发与交付](#delivery)
 
 先找负责这项事实的模块，再读对应的调用、数据和验收。这里集中导航，规则以链接指向的正文为准。
 
@@ -33,7 +33,7 @@
 | [Strategy 策略](#strategy) | `ST` | [输入与候选](02-SYSTEM.md#calls) · [判断计划](02-SYSTEM.md#runtime) · [精度](03-DATABASE.md#values) |
 | [Account 账户](#account) | `AC` | [实际身份](03-DATABASE.md#keys) · [凭据](02-SYSTEM.md#access) · [观察交付](03-DATABASE.md#atomic) |
 | [Portfolio 资金及持仓](#portfolio) | `PF` | [资本与资格](03-DATABASE.md#keys) · [经济分量](03-DATABASE.md#values) · [保护顺序](03-DATABASE.md#locks) |
-| Trading 交易 | `TR` | [原请求](03-DATABASE.md#client-id) · [唯一交出](02-SYSTEM.md#handoff) · [冻结与交接](03-DATABASE.md#atomic) |
+| [Trading 交易](#trading) | `TR` | [原请求](03-DATABASE.md#client-id) · [唯一交出](02-SYSTEM.md#handoff) · [冻结与交接](03-DATABASE.md#atomic) |
 | Backtest 历史回测 | `BT` | [历史时钟](02-SYSTEM.md#runtime) · [数据集与任务清理](03-DATABASE.md#lifetime) · [集中验证](04-DEVELOPMENT.md#cases) |
 | Shadow 实时模拟 | `SH` | [观察与运行隔离](02-SYSTEM.md#runtime) · [重启许可](02-SYSTEM.md#recovery) · [活动资格](03-DATABASE.md#keys) |
 
@@ -89,6 +89,20 @@
 | [ST-18 暂停与调整买卖方向](modules/strategy/CONTROL.md#control) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-control) |
 | [ST-19 确认恢复与封闭旧执行](modules/strategy/CONTROL.md#resume) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-resume) |
 | [ST-20 观察实时判断日志](modules/strategy/CONTROL.md#print) | [观察与保留](database/STRATEGY.md#observation) | [验收](modules/strategy/CONTROL.md#verify-print) |
+| [ST-21 按原计划进入正式轮](modules/strategy/ROUND.md#schedule) | [原计划](database/STRATEGY.md#runtime) | [验收](modules/strategy/ROUND.md#verify-schedule) |
+| [ST-22 固定整轮输入并逐项判断](modules/strategy/ROUND.md#freeze) | [整轮依据](database/STRATEGY.md#round) | [验收](modules/strategy/ROUND.md#verify-freeze) |
+| [ST-23 提交整轮与核清未知结果](modules/strategy/ROUND.md#commit) | [连续进度](database/STRATEGY.md#runtime) | [验收](modules/strategy/ROUND.md#verify-commit) |
+| [ST-24 交付及复核有效候选](modules/strategy/ROUND.md#candidates) | [建议](database/STRATEGY.md#candidate) | [验收](modules/strategy/ROUND.md#verify-candidates) |
+| [ST-25 判断本轮买入信号](modules/strategy/BUY.md#signal) | [判断依据](database/STRATEGY.md#round) | [验收](modules/strategy/BUY.md#verify-signal) |
+| [ST-26 限制买入间隔与次数](modules/strategy/BUY.md#time) | [机会依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/BUY.md#verify-time) |
+| [ST-27 核买入价差与附近数量](modules/strategy/BUY.md#price) | [机会依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/BUY.md#verify-price) |
+| [ST-28 绑定份额和维护追踪阶段](modules/strategy/EXIT.md#binding) | [份额状态](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-binding) |
+| [ST-29 判断固定止盈](modules/strategy/EXIT.md#fixed) | [原绑定](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-fixed) |
+| [ST-30 判断浮动止盈](modules/strategy/EXIT.md#trailing) | [追踪状态](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-trailing) |
+| [ST-31 建立限价止损计划与触发](modules/strategy/EXIT.md#stop) | [计划与触发](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-stop) |
+| [ST-32 判断止损能否接管](modules/strategy/EXIT.md#takeover) | [接管依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/EXIT.md#verify-takeover) |
+| [ST-33 查看正式轮与关键事件](modules/strategy/HISTORY.md#history) | [事件](database/STRATEGY.md#event) | [验收](modules/strategy/HISTORY.md#verify-history) |
+| [ST-34 追溯候选及清理判断依据](modules/strategy/HISTORY.md#detail) | [保留范围](database/STRATEGY.md#round) | [验收](modules/strategy/HISTORY.md#verify-detail) |
 
 <a id="account"></a>
 
@@ -146,6 +160,42 @@
 | [PF-25　维护观察序列与可靠更正](modules/portfolio/RISK.md#history) | [观察顺序](database/PORTFOLIO.md#observation) | [验收](modules/portfolio/RISK.md#verify-history) |
 | [PF-26　查看风险并限制买入](modules/portfolio/RISK.md#drawdown) | [风险状态](database/PORTFOLIO.md#risk) | [验收](modules/portfolio/RISK.md#verify-drawdown) |
 | [PF-27　确认解除本次回撤限制](modules/portfolio/RISK.md#recovery) | [原操作](database/PORTFOLIO.md#operation) | [验收](modules/portfolio/RISK.md#verify-recovery) |
+| [PF-28 锁定或解锁整笔买入](modules/portfolio/POSITION.md#lock) | [整笔控制](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-lock) |
+
+<a id="trading"></a>
+
+### Trading　交易
+
+[模块入口](modules/trading/README.md#functions) · [页面接口](modules/trading/README.md#http) · [原结果](modules/trading/README.md#receipt) · [数据分卷](database/TRADING.md#ownership) · [数据验收](database/TRADING.md#verify) · [开发与验证](modules/trading/README.md#development)
+
+| 功能与正文 | 数据依据 | 就地验收 |
+| --- | --- | --- |
+| [TR-01 生成自动买入委托](modules/trading/EXECUTION.md#buy) | [请求](database/TRADING.md#request) | [验收](modules/trading/EXECUTION.md#verify-buy) |
+| [TR-02 生成自动退出委托](modules/trading/EXECUTION.md#exit) | [授权对象](database/TRADING.md#subject) | [验收](modules/trading/EXECUTION.md#verify-exit) |
+| [TR-03 预览及确认人工全量卖出](modules/trading/EXECUTION.md#manual) | [本人操作](database/TRADING.md#operation) | [验收](modules/trading/EXECUTION.md#verify-manual) |
+| [TR-04 核实交易条件与冲突](modules/trading/EXECUTION.md#check) | [影响范围](database/TRADING.md#impact) | [验收](modules/trading/EXECUTION.md#verify-check) |
+| [TR-05 接纳并预占原请求](modules/trading/EXECUTION.md#accept) | [原意图](database/TRADING.md#request) | [验收](modules/trading/EXECUTION.md#verify-accept) |
+| [TR-06 确定实盘客户订单号](modules/trading/DISPATCH.md#number) | [客户号](database/TRADING.md#request) | [验收](modules/trading/DISPATCH.md#verify-number) |
+| [TR-07 认领一次发单或撤单](modules/trading/DISPATCH.md#claim) | [唯一认领](database/TRADING.md#claim) | [验收](modules/trading/DISPATCH.md#verify-claim) |
+| [TR-08 复核并向传输层唯一交出](modules/trading/DISPATCH.md#handoff) | [实际交出](database/TRADING.md#claim) | [验收](modules/trading/DISPATCH.md#verify-handoff) |
+| [TR-09 区分交出与外部结果](modules/trading/DISPATCH.md#outcome) | [事实版本](database/TRADING.md#revision) | [验收](modules/trading/DISPATCH.md#verify-outcome) |
+| [TR-10 预览并确认单张撤单](modules/trading/CANCEL.md#manual) | [撤单](database/TRADING.md#cancel) | [验收](modules/trading/CANCEL.md#verify-manual) |
+| [TR-11 登记和执行唯一取消](modules/trading/CANCEL.md#register) | [取消资格](database/TRADING.md#cancel) | [验收](modules/trading/CANCEL.md#verify-register) |
+| [TR-12 保护已失效的自动委托](modules/trading/CANCEL.md#invalid) | [保护](database/TRADING.md#protection) | [验收](modules/trading/CANCEL.md#verify-invalid) |
+| [TR-13 执行止损接管撤单](modules/trading/CANCEL.md#takeover) | [接管登记](database/TRADING.md#cancel) | [验收](modules/trading/CANCEL.md#verify-takeover) |
+| [TR-14 归属订单与合并状态](modules/trading/FACTS.md#orders) | [真实订单](database/TRADING.md#order) | [验收](modules/trading/FACTS.md#verify-orders) |
+| [TR-15 归并逐笔成交及更正](modules/trading/FACTS.md#fills) | [成交](database/TRADING.md#fill) | [验收](modules/trading/FACTS.md#verify-fills) |
+| [TR-16 认列费用与补齐估值](modules/trading/FACTS.md#fees) | [费用](database/TRADING.md#fee) | [验收](modules/trading/FACTS.md#verify-fees) |
+| [TR-17 接收原来源并确认分量](modules/trading/FACTS.md#merge) | [接收](database/TRADING.md#merge) | [验收](modules/trading/FACTS.md#verify-merge) |
+| [TR-18 交付经济影响并核实应用](modules/trading/FACTS.md#delivery) | [经济交付](database/TRADING.md#delivery) | [验收](modules/trading/FACTS.md#verify-delivery) |
+| [TR-19 接续新份额与原绑定](modules/trading/FACTS.md#binding) | [后续效果](database/TRADING.md#delivery) | [验收](modules/trading/FACTS.md#verify-binding) |
+| [TR-20 查原请求和本人操作](modules/trading/QUERY.md#requests) | [原回执](database/TRADING.md#operation) | [验收](modules/trading/QUERY.md#verify-requests) |
+| [TR-21 查看订单与取消进度](modules/trading/QUERY.md#orders) | [订单](database/TRADING.md#order) | [验收](modules/trading/QUERY.md#verify-orders) |
+| [TR-22 查看成交、费用与应用](modules/trading/QUERY.md#fills) | [逐笔费用](database/TRADING.md#fee) | [验收](modules/trading/QUERY.md#verify-fills) |
+| [TR-23 核查未明发撤与订单](modules/trading/RECOVERY.md#unknown) | [认领证据](database/TRADING.md#claim) | [验收](modules/trading/RECOVERY.md#verify-unknown) |
+| [TR-24 接续旧责任与封闭执行](modules/trading/RECOVERY.md#closure) | [实际成员](database/TRADING.md#impact) | [验收](modules/trading/RECOVERY.md#verify-closure) |
+| [TR-25 查看灾后交易保护](modules/trading/RECOVERY.md#disaster) | [独立保护](database/TRADING.md#protection) | [验收](modules/trading/RECOVERY.md#verify-disaster) |
+| [TR-26 确认解除指定灾后保护](modules/trading/RECOVERY.md#release) | [解除依据](database/TRADING.md#protection) | [验收](modules/trading/RECOVERY.md#verify-release) |
 
 <a id="ids"></a>
 

@@ -32,6 +32,20 @@
 | [ST-18 暂停与调整买卖方向](CONTROL.md#control) | 分别控制观察和执行资格 | [验收](CONTROL.md#verify-control) |
 | [ST-19 确认恢复与封闭旧执行](CONTROL.md#resume) | 逐个恢复原运行，保留独立限制 | [验收](CONTROL.md#verify-resume) |
 | [ST-20 观察实时判断日志](CONTROL.md#print) | 分别观察实盘和模拟，只接收新内容 | [验收](CONTROL.md#verify-print) |
+| [ST-21 按原计划进入正式轮](ROUND.md#schedule) | 核时钟、先行事实与旧执行 | [验收](ROUND.md#verify-schedule) |
+| [ST-22 固定整轮输入并逐项判断](ROUND.md#freeze) | 完整成员只截取一次，旧仓在先 | [验收](ROUND.md#verify-freeze) |
+| [ST-23 提交整轮与核清未知结果](ROUND.md#commit) | 同时推进算态、份额、进度和结果 | [验收](ROUND.md#verify-commit) |
+| [ST-24 交付及复核有效候选](ROUND.md#candidates) | 核原建议、失效点和当前控制 | [验收](ROUND.md#verify-candidates) |
+| [ST-25 判断本轮买入信号](BUY.md#signal) | 在唯一买入位置核固定信号和资源 | [验收](BUY.md#verify-signal) |
+| [ST-26 限制买入间隔与次数](BUY.md#time) | 按首成交及有效在途去重 | [验收](BUY.md#verify-time) |
+| [ST-27 核买入价差与附近数量](BUY.md#price) | 核所有参考价，接纳及交出再查机会 | [验收](BUY.md#verify-price) |
+| [ST-28 绑定份额和维护追踪阶段](EXIT.md#binding) | 区分原策略、整笔锁、占用及实变 | [验收](EXIT.md#verify-binding) |
+| [ST-29 判断固定止盈](EXIT.md#fixed) | 按剩余成本核有效目标 | [验收](EXIT.md#verify-fixed) |
+| [ST-30 判断浮动止盈](EXIT.md#trailing) | 同阶段维护净峰和回吐区间 | [验收](EXIT.md#verify-trailing) |
+| [ST-31 建立限价止损计划与触发](EXIT.md#stop) | 证明最低档，区分计划、触发及委托 | [验收](EXIT.md#verify-stop) |
+| [ST-32 判断止损能否接管](EXIT.md#takeover) | 只检查准确原自动止盈的替换条件 | [验收](EXIT.md#verify-takeover) |
+| [ST-33 查看正式轮与关键事件](HISTORY.md#history) | 从原运行查决策和关键变化 | [验收](HISTORY.md#verify-history) |
+| [ST-34 追溯候选及清理判断依据](HISTORY.md#detail) | 按原版本解释建议与实际后续 | [验收](HISTORY.md#verify-detail) |
 
 <a id="http"></a>
 
@@ -159,5 +173,7 @@ POST `S/configs/{strategyId}/delete` 用动作 `DELETE`，带目标 ID、`expect
 <a id="delivery"></a>
 
 ## 开发与验证
+
+[正式轮](ROUND.md#schedule)只在原运行中推进。按[买入](BUY.md#signal)、[逐份退出](EXIT.md#binding)、[正式历史](HISTORY.md#history)分别实现纯判断、原子提交和只读追溯。由 [Trading](../trading/README.md#functions) 接纳及复核。页面分开显示策略判断和后续发撤事实。
 
 前端可以先用本地样例走通空库、比较、整份错误、换策确认和受限提示。后端共用一次配置定义，库管理和文件操作复用校验，指标只接收固定值。用实际接口核精度、身份、并发、原结果和显示时点。参见[界面独立验收](../../04-DEVELOPMENT.md#frontend)与[工程验证](../../04-DEVELOPMENT.md#checks)。
