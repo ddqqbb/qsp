@@ -1,14 +1,14 @@
 # QSP V5｜共同工作入口
 
-**第四阶段 · 第 01～07 组均已验收 · 阶段末联合核查未启动**　[第 07 组验收](#stage4-group07) · [第 07 组整体小结](v5/tech/07-SYSTEM-RECOVERY.md#summary) · [六项设计](v5/tech/07-SYSTEM-RECOVERY.md#index) · [取消整套备份与还原](#backup-decision) · [必要故障恢复](v5/tech/07-SYSTEM-RECOVERY.md#recovery) · [系统初始化](v5/tech/07-SYSTEM-RECOVERY.md#reset) · [数据归属](v5/tech/07-SYSTEM-RECOVERY.md#storage) · [场景与待验](v5/tech/07-SYSTEM-RECOVERY.md#checks) · [第 06 组验收](#stage4-group06) · [第 06 组整体小结](v5/tech/06-BACKTEST-SHADOW.md#summary) · [八项设计](v5/tech/06-BACKTEST-SHADOW.md#index) · [回测结果](v5/tech/06-BACKTEST-SHADOW.md#results) · [模拟恢复](v5/tech/06-BACKTEST-SHADOW.md#restart) · [三种清理](v5/tech/06-BACKTEST-SHADOW.md#cleanup) · [场景与待验](v5/tech/06-BACKTEST-SHADOW.md#checks) · [第 05 组验收](#stage4-group05) · [第 05 组整体小结](v5/tech/05-REAL-LIFECYCLE.md#summary) · [第 04 组验收](#stage4-group04) · [第 04 组整体小结](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#summary) · [第 03 组验收](#stage4-group03) · [第 03 组整体小结](v5/tech/03-MARKET-STRATEGY.md#summary) · [第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · [第 02 组验收](#stage4-group02) · [两项已确认取舍](v5/tech/02-FOUNDATION.md#choices) · [客户订单号最新决议](#client-order-id) · [第 01 组验收](#stage4-group01) · [分组与下一步](#04-当前未完成事项及下一步) · [第三阶段整体小结](#第三阶段整体小结) · [七组流程](#03-第三阶段七组流程导航) · [七个模块](#进度与分工) · [全局决议](#06-最新有效全局决议) · [验收与交接](#07-已完成阶段验收及交接依据) · [正式基线](#08-正式基线及保留责任) · [同步方式](#同步方式) · [新会话启动词](#新会话启动词)
+**第四阶段 · 七组已验收 · 八个方向联合静态核查完成 · 待本人整体验收**　[整体小结](#stage4-summary) · [八个方向](#stage4-joint) · [109 项承接索引](#stage4-coverage) · [边界推演与算例](#stage4-cases) · [编制注意及待验](#stage4-notes) · [第 07 组验收](#stage4-group07) · [第 07 组整体小结](v5/tech/07-SYSTEM-RECOVERY.md#summary) · [六项设计](v5/tech/07-SYSTEM-RECOVERY.md#index) · [取消整套备份与还原](#backup-decision) · [必要故障恢复](v5/tech/07-SYSTEM-RECOVERY.md#recovery) · [系统初始化](v5/tech/07-SYSTEM-RECOVERY.md#reset) · [数据归属](v5/tech/07-SYSTEM-RECOVERY.md#storage) · [场景与待验](v5/tech/07-SYSTEM-RECOVERY.md#checks) · [第 06 组验收](#stage4-group06) · [第 06 组整体小结](v5/tech/06-BACKTEST-SHADOW.md#summary) · [八项设计](v5/tech/06-BACKTEST-SHADOW.md#index) · [回测结果](v5/tech/06-BACKTEST-SHADOW.md#results) · [模拟恢复](v5/tech/06-BACKTEST-SHADOW.md#restart) · [三种清理](v5/tech/06-BACKTEST-SHADOW.md#cleanup) · [场景与待验](v5/tech/06-BACKTEST-SHADOW.md#checks) · [第 05 组验收](#stage4-group05) · [第 05 组整体小结](v5/tech/05-REAL-LIFECYCLE.md#summary) · [第 04 组验收](#stage4-group04) · [第 04 组整体小结](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#summary) · [第 03 组验收](#stage4-group03) · [第 03 组整体小结](v5/tech/03-MARKET-STRATEGY.md#summary) · [第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · [第 02 组验收](#stage4-group02) · [两项已确认取舍](v5/tech/02-FOUNDATION.md#choices) · [客户订单号最新决议](#client-order-id) · [第 01 组验收](#stage4-group01) · [分组与下一步](#04-当前未完成事项及下一步) · [第三阶段整体小结](#第三阶段整体小结) · [七组流程](#03-第三阶段七组流程导航) · [七个模块](#进度与分工) · [全局决议](#06-最新有效全局决议) · [验收与交接](#07-已完成阶段验收及交接依据) · [正式基线](#08-正式基线及保留责任) · [同步方式](#同步方式) · [新会话启动词](#新会话启动词)
 
 ## 01 当前工作状态及授权
 
-**2026-12-19 · 本人选择 A，正式验收通过第四阶段第 07 组「系统运行与恢复」全部成果（`HUMAN_PASS`）。** 窗口 A 主责，B 已交接并停写。第二、第三阶段及第四阶段第 01～06 组验收继续有效。[取消整套备份与还原、保留必要故障恢复](#backup-decision)的决议继续有效。保留[全部适用责任及待验](#08-正式基线及保留责任)。
+**2026-12-19 · 本人选择 A，授权窗口 A 执行第四阶段末八个方向联合核查及整体小结。** 七组技术设计均已逐组验收，第二、第三阶段整体验收继续有效。dq 联合静态核查 `PASS_WITH_NOTES`，本次提交本人整体验收，尚未登记第四阶段整体通过。B 已交接并停写。
 
-**本次范围**　以[第 07 组验收基线 c286513](https://github.com/ddqqbb/qsp/commit/c2865131199679e384bb1c9972a9e482dccd7088) 为唯一父提交，仅在 `work/checkpoint` 更新 `.qsp-work/ROLLING-CHECKPOINT.md` 和 `.qsp-work/v5/tech/07-SYSTEM-RECOVERY.md`，登记本组 `HUMAN_PASS`。正常非强制快进同步并逐份全文回读后停止。
+**本次范围**　以[第 07 组验收登记 fb10f14](https://github.com/ddqqbb/qsp/commit/fb10f144d04344d50d388f61d5e5725960437648) 为唯一父提交，仅在 `work/checkpoint` 维护 `.qsp-work/ROLLING-CHECKPOINT.md`。核对提交、Tree、Blob、修改范围及非目标保护，正常非强制快进同步并全文回读，提交本人验收后停止。
 
-**保护范围**　不启动第四阶段末联合核查、整体小结及后续阶段，不复开第二、第三阶段核查。第 01～06 组技术记录、七份模块、七组业务流程、`main`、`work/checkpoint-b` 与所有其他非目标文件和分支保持不动。不创建 `docs/v5`，不改正式手册，不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作。未授权执行初始化、清空数据或停机。
+**保护范围**　不复开第二、第三阶段核查，不启动第五、第六阶段。第 01～07 组技术记录、七份模块、七组业务流程、`main`、`work/checkpoint-b` 与所有其他非目标文件和分支保持不动。不创建 `docs/v5`，不改正式手册，不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作。未授权执行初始化、清空数据或停机。
 
 ## 02 六阶段整体进度
 
@@ -17,7 +17,7 @@
 | 一 | 产品定位与总体原则 | 基本认可 |
 | 二 | 七大模块业务梳理与取舍 | [整体验收](#第二阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
-| 四 | 技术架构与数据设计 | 进行中 · [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · 阶段末联合核查未启动 |
+| 四 | 技术架构与数据设计 | 进行中 · [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体小结](#stage4-summary)待本人验收 |
 | 五 | V5 正式开发手册编制 | 未启动 |
 | 六 | 联合核查及最终验收 | 未启动 |
 
@@ -48,7 +48,7 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[第 07 组系统运行与恢复](v5/tech/07-SYSTEM-RECOVERY.md#summary)已整体验收通过，见[验收依据及保留责任](#stage4-group07)。第四阶段七组技术设计均已逐组验收，第四阶段尚未整体验收。第四阶段末联合核查及整体小结未授权、未启动，等待本人后续指示。[第 02 组](#stage4-group02)的实盘客户订单号[仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。各记录的历史停点以本入口及本人最新指示为准。
+**当前停点**　第四阶段七组均已逐组验收。[联合核查和整体小结](#stage4-summary)已完成，待本人整体验收。保留[编制注意及工程待验](#stage4-notes)和[全部适用责任](#08-正式基线及保留责任)。第五阶段尚未授权。[第 02 组](#stage4-group02)的实盘客户订单号[仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。各记录的历史停点以本入口及本人最新指示为准。
 
 ### 第四阶段工作方式与顺序
 
@@ -63,9 +63,210 @@
 | [05 实盘生命周期与遗留](v5/tech/05-REAL-LIFECYCLE.md) | 创建、启动、结束、冻结、独立交接与处置、迟到事实和两端清理 | [整体小结](v5/tech/05-REAL-LIFECYCLE.md#summary) · `HUMAN_PASS` |
 | [06 回测与实时模拟](v5/tech/06-BACKTEST-SHADOW.md) | 共用模拟、独立数据集与任务、历史时钟、结果、实时周期与恢复、三种清理 | [整体小结](v5/tech/06-BACKTEST-SHADOW.md#summary) · `HUMAN_PASS` |
 | [07 系统运行与恢复](v5/tech/07-SYSTEM-RECOVERY.md) | 启动与首次使用、浏览器与页面、更新与通知、后台任务与资源、退出重启及必要故障恢复、主动初始化与重新使用 | [整体小结](v5/tech/07-SYSTEM-RECOVERY.md#summary) · `HUMAN_PASS` |
-| 阶段末 | 联合核查及整体小结，提交本人验收 | 未启动 |
+| 阶段末 | [联合核查](#stage4-joint)及[整体小结](#stage4-summary)，提交本人验收 | dq 静态核查 `PASS_WITH_NOTES` · 待本人整体验收 |
 
 **设计深度**　以第五阶段可以据此编制完整手册为准。按功能写明必要 Java 方法、HTTP/SSE 及字段、调用与失败处理，候选表及字段、类型、键、关系、索引建议和生命周期，算法与精度、原子提交及恢复、验收场景与禁止结果。按依赖安排详略，不提前实施物理 DDL、SQL 或代码。正式手册结构留到第五阶段确定。
+
+<a id="stage4-summary"></a>
+
+### 第四阶段整体小结
+
+**dq 联合静态核查 `PASS_WITH_NOTES`，提交本人整体验收。** 七组已认可技术设计覆盖七大模块、七组流程的 109 项业务和跨组共用责任。未发现需要本人新增业务、技术、安全或资金取舍的实质冲突。需在第五阶段统一三处路由匹配边界、操作结果字段与调用名称，明确共表时各用途约束和最新决议的适用范围。工程可行性、实际安全能力及实盘资格仍待验证。
+
+| 查阅重点 | 联合结论 |
+| --- | --- |
+| 程序怎样运行 | 本机单后端、单 PostgreSQL，七模块直接用 Java 方法协作。页面按需读，四类通知按窗口共用连接。系统负责进程、会话与资源，各模块负责本域结果及恢复。 |
+| 谁能动钱 | 实盘只由 Trading 依原授权走唯一出口。Account 证明账户及外部事实来源，Portfolio 管归属、占用和经济应用。真实证据、接纳、发送、成交、记账、结清分别判断。两种模拟没有真实权限。 |
+| 运行怎样结束 | 实盘按同一截止冻结和交接，独立遗留可单独处置。回测、实时模拟分别按历史进度和实时已知条件收尾。普通故障保留原责任，主动初始化按本人一次确认清空，取消整套备份与还原。 |
+| 本阶段交付 | [七组设计](#第四阶段工作方式与顺序)共 54 项，含候选调用、数据、算法、事务、失败恢复和 145 行分组场景。下列[八个方向](#stage4-joint)说明交接，[逐项索引](#stage4-coverage)定位正文，[跨组推演](#stage4-cases)列禁止结果，[保留事项](#stage4-notes)说明后续责任。 |
+
+<details>
+<summary>固定核查输入、统计口径和保护范围</summary>
+
+- **工作基线**　[fb10f144d04344d50d388f61d5e5725960437648](https://github.com/ddqqbb/qsp/blob/fb10f144d04344d50d388f61d5e5725960437648/.qsp-work/ROLLING-CHECKPOINT.md#stage4-group07)，入口 Blob `a9a94c59f9e53d9e59e81300f8b53d0ad5350c76`。七份模块、七份流程与七份技术记录都取同一提交。`v5` Tree `db432ab6f90def465692170eb582a9689117610c`，流程 Tree `bd7ad794514dbbb6475cf88b4590c8d759cbc017`，技术 Tree `68fa9a652fde030b1c35fe260abba7e700abeaf2`。本人最新决议覆盖早期已变更的局部说法，前两阶段只作输入，不重复验收。
+- **正式依据**　只取[正式基线](#08-正式基线及保留责任)的 `main/docs`。核对 [README](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/00-README.md)、[INDEX](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/01-INDEX.md)、[SYSTEM](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/02-SYSTEM.md)、[DATABASE](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/03-DATABASE.md)、[DEVELOPMENT](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md)、[WORKFLOW](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/06-WORKFLOW.md)及相关模块正文、验收和既有待验。工作分支继承的旧手册不作依据。
+- **核对方法**　按[模块取舍](#进度与分工)、[全局决议](#06-最新有效全局决议)和流程逐项正查技术承接，再由技术索引反查入口、数据归属、失败去向与禁止结果。技术组依次 8、8、8、8、8、8、6 项。分组场景依次 [8](v5/tech/01-ARCHITECTURE.md#checks)、[12](v5/tech/02-FOUNDATION.md#checks)、[17](v5/tech/03-MARKET-STRATEGY.md#checks)、[20](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#checks)、[24](v5/tech/05-REAL-LIFECYCLE.md#checks)、[32](v5/tech/06-BACKTEST-SHADOW.md#checks)、[32](v5/tech/07-SYSTEM-RECOVERY.md#checks) 行，按原表计数，含跨组复用。七份技术记录中可定位的相对或固定正式基线行内链接共 512 处，路径和所指锚点未发现失效。未把外站可达性、代码覆盖率或独立测试计入。
+- **本次交付**　只维护共同入口。七份技术记录继续按各自验收提交查阅。同步以实际提交、唯一父提交、Tree、入口 Blob、差异与远端全文回读为准。其余 73 个文件的内容及模式须保持不变。
+
+</details>
+
+<a id="stage4-joint"></a>
+
+### 第四阶段末八个方向联合核查
+
+#### ① 总体架构与模块边界
+
+- **依赖方向**　[模块边界](v5/tech/01-ARCHITECTURE.md#modules)和[实际调用](v5/tech/01-ARCHITECTURE.md#calls)合计 7 个模块、16 条允许的直接依赖，按方向可排出无环顺序。Market、Account 不依赖其他业务模块。Portfolio 只取这两方证据，Strategy 读 Portfolio 和 Market，Trading 可调前四方。Backtest 与 Shadow 各调 Strategy、Trading 的模拟能力、Portfolio 的虚拟能力及 Market，二者不互调。还须验证间接调用、定时任务和失败分支无法从模拟进入真实签名、私有读取或真实资本。
+- **事务组织**　页面地址和表所有者不能代替调用方向。需要多方参与实盘创建、发撤、结束或交接时，由能调用各方的入口组织。Account 固定观察，Trading 合并事实，Portfolio 在同一必要边界登记待处理影响，按原根应用经济差额，Trading 协调 Strategy 完成份额绑定。各方只写自己的表，不由 Portfolio 反查 Trading 或驱动 Strategy。回测由 Backtest 主动按固定内容读行情，Market 不接管任务。
+- **工程边界**　沿[既定技术栈](v5/tech/01-ARCHITECTURE.md#stack)使用 Java 25、Spring Boot / MVC、Vue 3 / TypeScript、Flyway 与 jOOQ。按业务模块组织，系统公共能力不增第八个业务模块。依赖、跨模块访问与真实出口隔离留待工程结构检查。长计算、翻页和网络不能依赖持有数据库写锁来保持有效。
+
+#### ② 业务与技术完整性
+
+| 流程 | 核到的跨组交接 |
+| --- | --- |
+| [01 系统 8 项](v5/flows/01-SYSTEM.md) | 首装、配对、首页与交易对窗口接[页面和会话](v5/tech/07-SYSTEM-RECOVERY.md#browser)，资产由 [Account 与 Portfolio](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#assets) 给证据和归属。刷新、关页、普通重启和主动清空分别处理。 |
+| [02 准备 10 项](v5/flows/02-PREPARATION.md) | [行情](v5/tech/03-MARKET-STRATEGY.md#source)按需补齐，过期仅保留带时点的旧值。[策略](v5/tech/03-MARKET-STRATEGY.md#configs)复制只预填，JSON 整份通过才全部独立新建，失败整份不增，不覆盖、不转移授权。固定配置不因源策略删除而改变。 |
+| [03 回测 13 项](v5/flows/03-BACKTEST.md) | [独立数据集](v5/tech/06-BACKTEST-SHADOW.md#dataset)覆盖、测试区间、策略及规则固定到任务。按子项推进、终止、比较和复制。任务及数据集各查真实依赖，不连删另一方的必要内容。 |
+| [04 实时模拟 15 项](v5/flows/04-SHADOW.md) | [创建与启动](v5/tech/06-BACKTEST-SHADOW.md#cycle)分开，模拟规则、独立虚拟资金、正式轮、实际可见行情及观察有各自依据。控制、换策、手工操作、风险和中断按运行核准。 |
+| [05 实盘准备 15 项](v5/flows/05-REAL-SETUP.md) | [激活和换钥](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#account)固定真实子账户。实际资产、可授权额与缺口分开。创建固定资格和本金，首次启动另行确认，丢响应只核原操作。 |
+| [06 实盘交易 24 项](v5/flows/06-REAL-TRADING.md) | [正式轮](v5/tech/03-MARKET-STRATEGY.md#round)与[接纳、发送](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#orders)分开。逐笔成交、费用、份额、自动保护、人工处置、回撤、控制、历史和异常各核前序。关方向、暂停、人工锁和风险限制各自生效。 |
+| [07 实盘结束 24 项](v5/flows/07-REAL-END.md) | [两次确认](v5/tech/05-REAL-LIFECYCLE.md#end)之间只给一次有限核对。冻结、转移、资格释放同成同败。独立遗留按资产或订单操作，迟到事实找实际接手方，周期和遗留任一端先清均有去向。 |
+
+#### ③ 数据库与数据生命周期
+
+**按数据主责去重共 73 张候选业务表。** 第 03、04、05、06 组各主列 12、42、6、13 张。第 01、02 组给共同规则，第 07 组复用原承载。清空范围外的 [`system_data_identity`](v5/tech/07-SYSTEM-RECOVERY.md#storage) 仅在现有配置需要独立承载时作为单行候选，不能同时维护两份权威状态。数量不预定物理 DDL。
+
+| 归属 | 表数 | 跨组核对结果 |
+| --- | ---: | --- |
+| Market | 3 | 行情、来源控制与质量问题分开。日常整清指定交易对核实际读者、在用区间及接续责任。独立数据集与在线历史分开，清行情不能使已固定回测变样。 |
+| Strategy | 9 | 配置、固定快照、操作、运行与计算状态、份额保护、正式轮、候选和关键事件分责。已使用的依据按原运行或份额保存。可重建缓存和临时打印不另存。 |
+| Account | 8 | 观察和一对一父交付合入 `account_observation`，原观察内容不可变，交付确认另有修订。多来源与多项归并由 Trading 回执及子项承接。验证并发和隔离前保留原分离能力。普通余额刷新只留最近一笔结束结果，未交付和必要安全依据另核。 |
+| Trading | 19 | 15 张交易表、1 张独立遗留订单表、3 张模拟表。接纳、发送占用、交易所订单、逐笔事实及原费用各自有键。模拟按用途、运行、单及目标秒定位观察。 |
+| Portfolio | 24 | 19 张资金持仓表及 5 张实盘生命周期表。资格头与周期、归属与预占、待处理影响与应用及回执分开。冻结摘要、资产参考、独立遗留持有者各有寿命。 |
+| Backtest / Shadow | 7 / 3 | 数据集含文件内容、分块与读者引用。排队任务、单个子运行和历史执行资格分开。模拟当前资格、周期和原操作独立。仅终态并已封闭旧执行才按完整任务或整周期清理。 |
+
+- **键及索引**　按[共同身份](v5/tech/02-FOUNDATION.md#identity)核用途、运行、交易对、原对象及真实账户域。真实订单再按交易对及订单号确定，成交按同域同交易对的 `tradeId` 归并，订单关联冲突先隔离。金额量价和费率无损，净值、分摊及比较保留必要精度，统一 UTC 微秒、有效区间、修订与溢出检查。优先复用唯一键，另核稳定翻页、未清扫描与按实际接手方反查。不可让可删除的旧周期外键阻断独立遗留。
+- **客户号**　[最新决议](#client-order-id)只要求各自订单表内唯一。现方案用 `trading_request` 承载实盘新单，上海时间 `yyyyMMddHHmm` 加 12 位随机数字，24 位 ASCII 数字串，保留前导零。实盘新单必填，客户号单列唯一。移交原单保留原行，遗留新卖单在同表另建，独立订单责任不另登记号码。模拟原请求不配实盘号和发送资格。表内冲突封闭本次接纳，零新增占用、零发送，不换号重试。跨表、删除后、同分钟、回拨与重启均不加发号档案。
+- **日常删除**　按[四项取舍](#四项日常清理)核最后依赖。回测或模拟保最小身份、终态、旧执行已停止的证明与必要回执，数据集清正文及无用分块，保内容依据，已有成绩不变。[实盘清明细](v5/tech/05-REAL-LIFECYCLE.md#cleanup)保日汇总、冻结摘要和两图。彻底删除同次移除专属内容、周期外壳、图 A 与图 B 对应柱。独立遗留不借原周期行续命。任一端先删都只清专属数据，另一端及共享依据按真实需要保留，最后依赖解除再清。缺证或不能一次安全完成则不删，不降级、不留永久逐笔墓碑。
+
+#### ④ 接口与调用一致性
+
+**按显式候选方法和完整路径归并为 140 个模板**，普通 GET 71、POST 68、SSE 1。按路径前缀统计为 Market 10、Strategy 28、Trading 37、Account 6、Portfolio 21、Shadow 12、Backtest 18、系统 8。展开各组简写，同一入口多动作只算一次，事件 GET 单列，不计隐含 HEAD。未发现同方法同模板重复定义。下列边界须在统一编制和工程路由验证时落实。
+
+- **三处匹配交叉**　`GET /api/strategy/library/operations/{operationId}` 的 `library` 可能落入 `{symbol}`。`GET /api/shadow/{symbol}/cycles/current` 及同级 `history` 可能落入 `{runId}`。固定段按本义解析，交易对和 ID 按本域格式及实际授权校验。非法参数、无权或查无结果均不改投其他入口。须用正反例证明解析唯一。
+- **查询范围**　策略轮次、事件、候选沿原运行。成交 `/fills` 挂原订单。创建前后和独立遗留可依 Trading 原操作查相应结果，不强求仍有旧周期。运行内核用途和运行，专用 `REAL` 路径不增第二套通用操作。已删且无依据时明示原结果不可核。行情整清后重读列表只能证明现状，丢响应不能按空列表认定本次成功或自动重清。
+- **返回结构**　沿[共同约定](v5/tech/02-FOUNDATION.md#recovery)统一 `OperationView`。原操作、目标、适用交易对和作用域、`status`、`resultKnown`、`reasons[]`、适用修订与 `data` 分工明确。`APPLIED / NO_CHANGE / REJECTED` 表示已核的本次效果，`PENDING / RESULT_UNKNOWN` 仍查原键。第 04、06 组简写的 `outcome`、分量及观察时点按含义归业务数据，单项原因并入共同原因或对应分量。不能让接纳成功被显示成成交或到账，不能以 404、5xx、超时或一次通知作为重做许可。
+- **调用名称**　对各组显式方法和调用名按短名归并核对。第 02～07 组各取 20、33、74、88、54、49 个组内去重名称，合并 267 个短名，含界面和基础设施调用。短名不等于 Java 签名。第 02 组 `acceptRealOrder`、`claimDispatch`、`mergeFacts`、`applyEffect` 的职责按第 04 组 `acceptOriginalRequest`、`claimOriginal`、`mergeExecutionFacts`、`applyEconomicFacts` 具体化。`runSlice`、`readOutcome` 等同名按所属模块、输入、事务和返回区分，避免重复实现。
+- **通知**　[窗口 SSE](v5/tech/07-SYSTEM-RECOVERY.md#events)复用 `/api/system/windows/{windowId}/events`，按会话、窗口、交易对、订阅代次和适用运行隔离 `chart`、`print`、`positionChanged`、`tradeChanged`。断线重核需要的图表、持仓和交易状态，临时打印只接新消息。有界降级，通知不授予操作权。
+
+#### ⑤ 交易与经济一致性
+
+- **从判断到可交易**　[行情与指标](v5/tech/03-MARKET-STRATEGY.md#inputs)先确定当时可知范围，Strategy 固定本轮前态，先处理原持仓，买入只有一个位置。机会、方向和资金条件分别核。自动买按有效卖一向下取合法价档，按单笔预算 B 向下取数量步，限价 IOC。实际核 B、容量和全部可达费用情景，接纳及交出重核原依据，不追价、不缩单、不预支本轮卖出款。一个逻辑买入只占一个名额，分笔到账各按实际来源管理。
+- **资产到经济结果**　[实际余额](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#assets)与[资金授权](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#capital)分开。实有扣除内部应保护量及确实额外的负担，重合锁定只算一次。缺口只限制真实受影响范围，影响不明才扩大。订单与余额不同步时核具体事实，不按余额差伪造成交。真实成交、模拟成交、初始基准各守原根。每次按已证目标减去同根已应用值办理，未清部分持续保护，已应用丢回执只补确认。现金本金、留存盈利、实际费用、经济成本和净值分别核。
+- **持仓与退出**　[份额](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#shares)按净到账及实际消耗结转。整笔人工锁覆盖后续到账，换策不改旧份额和晚到成交的原依据。活动持仓人工卖出限定选中一份的合法全量，低价提醒每份有效确认单只核一次。本人单撤、止损接管、原自动保护失效单撤的依据相互独立。撤成不自动重挂。尾量按实际可交易性、剩余占用和退出条件处理，未清时不提前释放名额。
+- **截止与接手**　[进入结束](v5/tech/05-REAL-LIFECYCLE.md#end)先封闭旧执行，未清订单或费用有可靠身份、保护和接收方才允许带缺项交接。最终确认在同一事务确定唯一截止、冻结交还前成绩和缺项、处理现金和原币归属、迁移订单与未清影响、释放活动资格。缺接手方或旧路径可能再发，整次不能生效。遗留可以仅有资产或订单。可按规则卖部分或全部合法数量，归还只对整笔剩余原币办理。迟到成交和费用按原根及真实接手方处理，不重画冻结成绩，不挪用同币新周期。
+
+#### ⑥ 并发、安全与故障恢复
+
+- **并发与原结果**　[实盘写序](v5/tech/02-FOUNDATION.md#concurrency)为 `REAL_WRITE_INTERLOCK` → 原操作 → 资格与控制（必要的 Portfolio 资格先于 Strategy）→ Account 来源 → Trading 请求和事实 → Portfolio 资本和归属 → 所需末端对象。同层稳定排序，只取所需，等待后重验。首次写靠业务唯一约束，换操作号不能绕过同一来源。提交未知先封闭旧执行，在 `READ COMMITTED` 下取得原排他后另发新读取语句核实际结果。旧截面、查无一行和旧成功回执都不能代替当前资格。
+- **一次交出**　[实盘发单和撤单](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#handoff)按原动作争用唯一 `DispatchClaim`。仅亲自首次插入且确定提交成功的原调用取得一次不可转交的 `Permit`。释放数据库写锁后，同一短门连续保护到传输不可撤回地接受本次尝试的实际时点 H 或明确退出。H 仍核进程排他、真实身份、控制、实际正文、预算与截止。暂停越界不得交出，已占用、未知、重启、迟到回调或人工恢复均不重领。账户私有读按自己的 `READ_HANDOFF` 记录，不能充当写许可。真实客户端无法排除隐式重送则禁用出口。
+- **权限与普通恢复**　[本机配对](v5/tech/07-SYSTEM-RECOVERY.md#browser)核主机、来源、预会话、防伪、会话和授权代次，换码、旧窗、跨币及重连不能窃取资格。退出浏览器不等于停用密钥。正常同账户换钥和短断恢复按原资格重核。停用后或进程重启须重新激活并逐个恢复原实盘。事实归并、待交经济、回撤保护与新操作各自判断。普通重启、换钥、日常清理、故障恢复均不重置适用限流。
+- **严重故障**　[身份、连续性或出口失证](v5/tech/07-SYSTEM-RECOVERY.md#disaster)时，受影响真实发单、撤单全部禁止，含人工、遗留和自动安全单撤。库不可写也要阻止。依原事实逐项核清，本人逐项确认解除。仅余额和锁定量时效不足才有原许可的一次补读。余额相等、重新配对或换钥均不能代替缺失证据。全部材料同时无痕回退可能无法识别，不能据本地单行状态承诺连续性。
+- **主动初始化**　[一次页面确认](v5/tech/07-SYSTEM-RECOVERY.md#reset)即由当前后端执行，不做业务准入检查、不要求清仓或备份。封闭本机旧执行，按本安装专属业务 Schema 的实际全表和归属序列一次事务清空并置数据身份不可用。随后清受管文件和缓存，核实后发布新身份 `FRESH`，答复退出。重启开放业务前改为 `IN_USE`。不删库、不调用交易所、不承诺跨文件回滚。部分失败或提交未知不报成功、不自动再清。成功后旧限流全部不继承，库外不另存，按正常冷启预算保守起步，外部真实责任和新限制仍存在。
+
+#### ⑦ 三种运行方式与资源
+
+| 运行 | 共享内容 | 不能混用的依据 |
+| --- | --- | --- |
+| [历史回测](v5/tech/06-BACKTEST-SHADOW.md#clock) | 正式策略、模拟限价模型、虚拟经济和风险计算 | 只读固定数据集和当时可知前段。按历史位置先处理旧单、必要经济和风险，再正式判断及提交。子项资金和统计独立，历史执行槽不因回执丢失重复领取。 |
+| [实时模拟](v5/tech/06-BACKTEST-SHADOW.md#recovery) | 同一模拟模型、实时公开输入和已固定策略 | 必须核实际收到、核验发布、真实处理先后和原秒。暂停和重启后分开核自动判断、旧单观察和人工操作。正常及异常结束各有前提，不回补停机成交。 |
+| [实盘](v5/tech/05-REAL-LIFECYCLE.md#start) | 实时公开输入、正式轮和适用的计算规则 | 只认真实账户、真实授权、逐笔成交与实际费项。无论本地秒线是否触价都不能代造真实成交。重启不补旧判断和旧指令，已发生的交易责任继续核。 |
+
+- **资源**　[统一调度](v5/tech/07-SYSTEM-RECOVERY.md#resources)按全程序累计处理器、堆、线程、数据库连接及锁、磁盘、文件句柄、来源预算、浏览器与通知积压。核在用、已承诺、暂存和退出中资源，保控制、停用、真实事实、风险及提交容量，再按余量轮转。多交易对、多窗口共用合法读取不共用授权，不能重置等待或把一方取消扩散到其他读者。资源不足等待、限量或明确受限，不静默缩短指标前段、历史范围或未清订单集合。
+
+#### ⑧ 全局轻量化与开发准备
+
+- **已简化**　[七项取舍](#七项功能简化)分别落在新建表单复制整批或单项并保区间、改名说明不重写参数、按用途取配置、旧仓不改绑、一次准备模拟规则并看确认单、首页按币种展示、浏览器每运行只留 120 条临时打印。单进程、短事务、按需读取和有界通知满足现有设计。不增通用操作流水、跨表号码服务、整账户自动对账、日志补读、[整套备份还原](#backup-decision)或库外限流。
+- **保留分工**　接纳与发送占用、原事实与经济应用、待处理影响与已应用回执、周期资格与冻结历史、独立遗留订单与原币资产都有不同失败时点或清理去向，直接合并会失去恢复依据。能按原键重读的内容不复制，能由现有表承接的状态不建平行台账。
+- **交付深度**　已能按功能查到调用方、共同输入、必要数据与算法、成功条件、失败和清理边界。第五阶段仍须形成唯一可执行的接口与字段约定、结构约束、验收和运行说明。技术候选、统计数和当前工作文件的组织方式均不锁定正式手册格式。
+
+<a id="stage4-coverage"></a>
+
+<details>
+<summary>109 项承接索引 · 按七组流程的原顺序查技术正文</summary>
+
+左列进入该段首项业务流程，右列逐项进入主要技术依据。跨组共用规则和配合方见上文。编号仅表示原索引顺序。
+
+| 流程组 · 项次 | 对应技术设计 |
+| --- | --- |
+| [01 · 01～04](v5/flows/01-SYSTEM.md#启动与首次使用) | [启动与首次使用](v5/tech/07-SYSTEM-RECOVERY.md#startup) · [浏览器配对与退出](v5/tech/07-SYSTEM-RECOVERY.md#browser) · [公共首页](v5/tech/07-SYSTEM-RECOVERY.md#browser) · [查看与刷新资产](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#assets) |
+| [01 · 05～08](v5/flows/01-SYSTEM.md#打开交易对窗口) | [打开交易对窗口](v5/tech/07-SYSTEM-RECOVERY.md#browser) · [页面更新与操作结果](v5/tech/07-SYSTEM-RECOVERY.md#updates) · [关页、停机与恢复](v5/tech/07-SYSTEM-RECOVERY.md#recovery) · [系统初始化与重新使用](v5/tech/07-SYSTEM-RECOVERY.md#reset) |
+| [02 · 01～04](v5/flows/02-PREPARATION.md#首次进入行情) | [首次进入行情](v5/tech/03-MARKET-STRATEGY.md#source) · [查看行情与拖动历史](v5/tech/03-MARKET-STRATEGY.md#source) · [行情过期与断线恢复](v5/tech/03-MARKET-STRATEGY.md#inputs) · [管理本地历史行情](v5/tech/03-MARKET-STRATEGY.md#storage) |
+| [02 · 05～08](v5/flows/02-PREPARATION.md#新建编辑与比较策略) | [新建编辑与比较策略](v5/tech/03-MARKET-STRATEGY.md#configs) · [复制策略与历史快照](v5/tech/03-MARKET-STRATEGY.md#configs) · [导出与导入策略](v5/tech/03-MARKET-STRATEGY.md#configs) · [删除源策略](v5/tech/03-MARKET-STRATEGY.md#configs) |
+| [02 · 09～10](v5/flows/02-PREPARATION.md#准备指标行情) | [准备指标行情](v5/tech/03-MARKET-STRATEGY.md#indicators) · [使用策略与交接](v5/tech/03-MARKET-STRATEGY.md#application) |
+| [03 · 01～04](v5/flows/03-BACKTEST.md#准备独立数据集) | [准备独立数据集](v5/tech/06-BACKTEST-SHADOW.md#dataset) · [选择测试区间](v5/tech/06-BACKTEST-SHADOW.md#task) · [选择策略与测试条件](v5/tech/06-BACKTEST-SHADOW.md#task) · [查看确认单与排队](v5/tech/06-BACKTEST-SHADOW.md#task) |
+| [03 · 05～08](v5/flows/03-BACKTEST.md#查看进度与开始执行) | [查看进度与开始执行](v5/tech/06-BACKTEST-SHADOW.md#task) · [历史时间与正式判断](v5/tech/06-BACKTEST-SHADOW.md#clock) · [模拟交易与资金变化](v5/tech/06-BACKTEST-SHADOW.md#model) · [取消与到期](v5/tech/06-BACKTEST-SHADOW.md#interrupt) |
+| [03 · 09～12](v5/flows/03-BACKTEST.md#中断与失败) | [中断与失败](v5/tech/06-BACKTEST-SHADOW.md#interrupt) · [查看单项结果](v5/tech/06-BACKTEST-SHADOW.md#results) · [比较同一任务的策略](v5/tech/06-BACKTEST-SHADOW.md#results) · [复制回测设置](v5/tech/06-BACKTEST-SHADOW.md#counts) |
+| [03 · 13](v5/flows/03-BACKTEST.md#删除任务或数据集) | [删除任务或数据集](v5/tech/06-BACKTEST-SHADOW.md#cleanup) |
+| [04 · 01～04](v5/flows/04-SHADOW.md#进入实时模拟与查看周期) | [进入实时模拟与查看周期](v5/tech/06-BACKTEST-SHADOW.md#cycle) · [创建周期与配置虚拟资金](v5/tech/06-BACKTEST-SHADOW.md#cycle) · [准备模拟规则与确认创建](v5/tech/06-BACKTEST-SHADOW.md#model) · [首次启动与判断时间表](v5/tech/06-BACKTEST-SHADOW.md#cycle) |
+| [04 · 05～08](v5/flows/04-SHADOW.md#行情准备与正式判断) | [行情准备与正式判断](v5/tech/06-BACKTEST-SHADOW.md#recovery) · [模拟买入与成交费用](v5/tech/06-BACKTEST-SHADOW.md#model) · [持仓与止盈止损](v5/tech/06-BACKTEST-SHADOW.md#model) · [方向开关与暂停恢复](v5/tech/03-MARKET-STRATEGY.md#control) |
+| [04 · 09～12](v5/flows/04-SHADOW.md#换策略与原持仓) | [换策略与原持仓](v5/tech/03-MARKET-STRATEGY.md#application) · [人工操作](v5/tech/06-BACKTEST-SHADOW.md#manual) · [净值回撤与风险恢复](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#risk) · [实时观察与判断日志](v5/tech/03-MARKET-STRATEGY.md#control) |
+| [04 · 13～15](v5/flows/04-SHADOW.md#断线与程序重启) | [断线与程序重启](v5/tech/06-BACKTEST-SHADOW.md#restart) · [正常结束与异常结束](v5/tech/06-BACKTEST-SHADOW.md#end) · [查看历史与整周期删除](v5/tech/06-BACKTEST-SHADOW.md#cleanup) |
+| [05 · 01～04](v5/flows/05-REAL-SETUP.md#进入实盘与查看账户状态) | [进入实盘与查看账户状态](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#account) · [首次激活与固定子账户](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#account) · [重新激活与同账户换钥](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#account) · [停用密钥与恢复](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#account) |
+| [05 · 05～08](v5/flows/05-REAL-SETUP.md#查看与刷新实际资产) | [查看与刷新实际资产](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#assets) · [公共未分配与可授权本金](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#capital) · [资产缺口与操作限制](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#capital) · [进入交易对与查看实盘周期](v5/tech/05-REAL-LIFECYCLE.md#create) |
+| [05 · 09～12](v5/flows/05-REAL-SETUP.md#新建周期与选择策略) | [新建周期与选择策略](v5/tech/05-REAL-LIFECYCLE.md#create) · [本金预算与持仓容量](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#capital) · [回撤保护与判断间隔](v5/tech/05-REAL-LIFECYCLE.md#create) · [确认创建与资金授权](v5/tech/05-REAL-LIFECYCLE.md#create) |
+| [05 · 13～15](v5/flows/05-REAL-SETUP.md#待启动期间的管理) | [待启动期间的管理](v5/tech/05-REAL-LIFECYCLE.md#start) · [首次启动与运行交接](v5/tech/05-REAL-LIFECYCLE.md#start) · [创建与启动结果不明](v5/tech/05-REAL-LIFECYCLE.md#recovery) |
+| [06 · 01～04](v5/flows/06-REAL-TRADING.md#查看当前实盘周期) | [查看当前实盘周期](v5/tech/05-REAL-LIFECYCLE.md#start) · [按计划完成一轮判断](v5/tech/03-MARKET-STRATEGY.md#round) · [买入信号与六项机会限制](v5/tech/03-MARKET-STRATEGY.md#opportunities) · [交易准备与资产核验](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#assets) |
+| [06 · 05～08](v5/flows/06-REAL-TRADING.md#限价买入与预算占用) | [限价买入与预算占用](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#orders) · [接纳请求与实际发撤](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#handoff) · [结果未知与原请求核查](v5/tech/02-FOUNDATION.md#recovery) · [逐笔成交与实际费用](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#facts) |
+| [06 · 09～12](v5/flows/06-REAL-TRADING.md#买入到账与独立份额) | [买入到账与独立份额](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#shares) · [固定止盈与浮动追踪](v5/tech/03-MARKET-STRATEGY.md#results) · [固定限价止损](v5/tech/03-MARKET-STRATEGY.md#results) · [止损接管原自动止盈单](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#takeover) |
+| [06 · 13～16](v5/flows/06-REAL-TRADING.md#原自动卖单保护失效) | [原自动卖单保护失效](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#takeover) · [人工锁定与解锁](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#shares) · [活动持仓人工限价卖出](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#manual) · [本人撤销一张订单](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#cancel) |
+| [06 · 17～20](v5/flows/06-REAL-TRADING.md#卖出结算与本金回收) | [卖出结算与本金回收](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#economics) · [不可交易尾量与容量释放](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#economics) · [净值回撤与风险恢复](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#risk) · [买卖开关与暂停恢复](v5/tech/03-MARKET-STRATEGY.md#control) |
+| [06 · 21～24](v5/flows/06-REAL-TRADING.md#暂停换策与原持仓) | [暂停换策与原持仓](v5/tech/03-MARKET-STRATEGY.md#application) · [查询订单持仓与盈利](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#risk) · [断线换钥停用与重启](v5/tech/07-SYSTEM-RECOVERY.md#recovery) · [严重故障与结束交接](v5/tech/07-SYSTEM-RECOVERY.md#disaster) |
+| [07 · 01～04](v5/flows/07-REAL-END.md#进入结束与第一次确认) | [进入结束与第一次确认](v5/tech/05-REAL-LIFECYCLE.md#end) · [封闭原周期执行](v5/tech/05-REAL-LIFECYCLE.md#end) · [一次有限核对](v5/tech/05-REAL-LIFECYCLE.md#review) · [查看最终交接预览](v5/tech/05-REAL-LIFECYCLE.md#end) |
+| [07 · 05～08](v5/flows/07-REAL-END.md#最终确认与同时交接) | [最终确认与同时交接](v5/tech/05-REAL-LIFECYCLE.md#commit-end) · [冻结交还前的成绩](v5/tech/05-REAL-LIFECYCLE.md#freeze) · [现金持仓与订单去向](v5/tech/05-REAL-LIFECYCLE.md#transfer) · [迟到成交与费用](v5/tech/05-REAL-LIFECYCLE.md#late) |
+| [07 · 09～12](v5/flows/07-REAL-END.md#结束中断与另建周期) | [结束中断与另建周期](v5/tech/05-REAL-LIFECYCLE.md#recovery) · [在首页查看独立遗留](v5/tech/05-REAL-LIFECYCLE.md#legacy) · [按需补齐本笔证据](v5/tech/05-REAL-LIFECYCLE.md#legacy) · [遗留资产限价卖出](v5/tech/05-REAL-LIFECYCLE.md#legacy-sell) |
+| [07 · 13～16](v5/flows/07-REAL-END.md#撤销一张已发订单) | [撤销一张已发订单](v5/tech/05-REAL-LIFECYCLE.md#legacy-order) · [取消确定未发的请求](v5/tech/05-REAL-LIFECYCLE.md#legacy-order) · [调整遗留订单保护额](v5/tech/05-REAL-LIFECYCLE.md#legacy-order) · [确认订单处理完成](v5/tech/05-REAL-LIFECYCLE.md#legacy-order) |
+| [07 · 17～20](v5/flows/07-REAL-END.md#整笔归还剩余原币) | [整笔归还剩余原币](v5/tech/05-REAL-LIFECYCLE.md#return) · [耗尽与不可交易尾量](v5/tech/05-REAL-LIFECYCLE.md#return) · [查看周期历史和原操作](v5/tech/05-REAL-LIFECYCLE.md#charts) · [查看每日收益与跨周期比较](v5/tech/05-REAL-LIFECYCLE.md#charts) |
+| [07 · 21～24](v5/flows/07-REAL-END.md#清理交易明细) | [清理交易明细](v5/tech/05-REAL-LIFECYCLE.md#cleanup) · [彻底删除周期](v5/tech/05-REAL-LIFECYCLE.md#cleanup) · [遗留结清与共享证据清理](v5/tech/05-REAL-LIFECYCLE.md#last-use) · [结果未知与删除后防重](v5/tech/05-REAL-LIFECYCLE.md#recovery) |
+
+</details>
+
+<a id="stage4-cases"></a>
+
+<details>
+<summary>边界推演与算例 · 核对跨组输入、结果和禁止行为</summary>
+
+下列为按设计进行的静态推演及算术复核。数值按各例单独给定，未说明的独立限制均假设已满足。待验初值不作为已测能力。
+
+#### 行情、判断与交易
+
+| 输入或交错 | 应有结果 |
+| --- | --- |
+| [价格时效](v5/tech/03-MARKET-STRATEGY.md#inputs)恰到边界 | 基础成交满 3 秒或当前 BNB 满 5 秒都过期。历史实扣用费用所在秒之前最近有成交且完整可信的 BNBUSDT 秒收盘，从候选秒开始算最坏时距，恰 60 秒可用，多 1 微秒待核。可过已证无成交秒，不越缺行、冲突或未核秒。不拿当秒终价、当前价或逐笔回退。 |
+| [EMA25](v5/tech/03-MARKET-STRATEGY.md#indicators)和权重缺项 | 目标 150 根，25 根种子再推 125 次。确属短历史才从最早连续根起算。24 根加形成值只能有条件给临时值。中间缺一根不能冒充短历史。满足权重 40、未知 20，阈值 40 成立、60 未知、61 不成立。未知不补权、不新买。 |
+| [六项机会](v5/tech/03-MARKET-STRATEGY.md#opportunities)同时开启 | 冷却已满仍核他笔在途。12:14:59 至 12:15:00 跨一根。当前时段和滚动左开右闭窗都合入有效未首成及本笔去重。最小差额恰等可过，附近半径恰等要计数。同笔均价和余单报价都核，笔数只算一次。 |
+| [计划点](v5/tech/05-REAL-LIFECYCLE.md#start)及多窗口 | 10:00:10 首次生效，间隔 15 秒，25 秒前轮未清，26 秒核清，最早 40 秒再判。重开方向、重登和刷新不能恢复已失效候选。两窗同一来源不同操作号只接纳一次。 |
+| [止盈和止损](v5/tech/03-MARKET-STRATEGY.md#results) | 金额止损等于 B 时拒绝。按全量可卖数、含尾量的经济成本和最不利可达费情景求保护。止盈底价合格，按有效买一取最终价后利润仅 0.81 而要求 0.90，仍拒绝。止损须证最低合法保护档 S，0 < S < 毛量加权买价 W，观察价 ≤ S 且严格低于 W 才可触发。价格档收益非单调时不能只查相邻档。 |
+| [人工单撤](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#cancel)及[止损接管](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#takeover) | 预览余 10、确认前成 5、撤中再成 1，则成 6 撤 4。先到撤单回执也要核完 6 的费用和经济。接管仅针对准确原自动止盈单，原 10 撤中成 4，核清后余 6 由后续合法轮另判。不能先撤未知单或在回执到达时直接卖 6。 |
+| [领用与发送](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#handoff)交错 | 同一表内同号并发至多一笔接纳。已登记占用但提交回执丢失，查到占用也无新许可。停用、过期或排他失证先于 H 时不交出。H 在先或顺序不明则核原责任。新旧执行合计至多一次交出，恢复新增零次。 |
+
+#### 成交、资金与生命周期
+
+| 输入或交错 | 应有结果 |
+| --- | --- |
+| [公共可授权额](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#capital) | 实有 10,000，内部保护 6,000，另见锁定 500。与保护重合 500、200、0 时上限依次 4,000、3,700、3,500。最后一种先授权 2,000 后仅余 1,500，另一窗口不能沿用先前上限。 |
+| [双成本与费用更正](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#economics) | 本金 1,000，买 2 单位各 100，另实扣公共 BNB 0.01，历史价 300。现金成本 200，经济成本 203。卖 1 单位得 120，实付 USDT 费 1。净款 119，回收本金 100，留存 19，已实现 17.5，余经济成本 101.5。历史价更正为 500 后总经济成本 205，已实现 16.5，余成本 102.5。已售和剩余各分担新增 1，不再扣币。 |
+| [净值与回撤](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#risk) | 上例现金 919、余量 1、现价 120、无其他负担，权益 1,039，单位净值 1.039。历史 BNB 估值更正不改此处实有权益。另例高点 1,200 至 1,080 恰跌 10%，阈值 10% 即触发。回升 1,140 仍跌 5%，不自动解除，不解除其他限制。 |
+| [原币分摊](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#correction) | 最小单位数按权重 1∶3∶3 分配，3 个为 (1,1,1)，修正至 4 个为 (0,2,2)。沿原成员应用差额 (−1,+1,+1)，合计只增 1，不把新增总数随意补给某一份。 |
+| 本金回收及尾量 | 两笔各结转 500、净款 550 和 450，合计净收益 0，回收本金 950、留存 50，不能据总现金再买 1,000。另例余量 10.5 可挂 10，成 4 撤 6，仍管 6.5。委托余量不能覆盖份额净余。 |
+| [结束核对](v5/tech/05-REAL-LIFECYCLE.md#review)受限 | 同账户只给一次有界机会。至多一轮 30 秒、8 页、12 次私有读、单次至多 5 秒，最多 16 个必要范围，每段至多 24 小时，同时受兼容轮剩余、已知 IP 剩余权重 20% 向下取整及更严限制约束。未知和失败照计。刷新、重启不续额，耗尽不自动结束。 |
+| [冻结与图表](v5/tech/05-REAL-LIFECYCLE.md#charts) | 三日 +20、−5、+10，截止前补第二日费用 1、第三日尾量损益 −0.5，每日合计终点与图 B 同为 23.5，浮盈不并入。截止后才明确的差额转实际责任方。冻结提交未知先查原效果，不能双占资格、双重释放或重画旧图。 |
+| [遗留独立处理](v5/tech/05-REAL-LIFECYCLE.md#legacy-sell)及[最后依赖](v5/tech/05-REAL-LIFECYCLE.md#last-use) | 活动与遗留各 0.04，实有 0.07，保护活动后遗留最多可动 0.03。卖 0.02 后遗留归属 0.02，实有合计 0.05，缺口 0.01 仍在。不可把能动的 0.01 当整笔归还。先删周期仍保原单接手依据，先结清遗留仍保历史所需依据。全部合法删除后无凭据不重做。 |
+
+#### 模拟、资源与恢复
+
+| 输入或交错 | 应有结果 |
+| --- | --- |
+| [建单秒](v5/tech/06-BACKTEST-SHADOW.md#model)和[实时已知时点](v5/tech/06-BACKTEST-SHADOW.md#recovery) | 15.520、16.000 秒建单首目标均为 `[16,17)`，16.000001 秒建单看 `[17,18)`。前者 17.150 收到、17.210 才核验发布，不能进入 17.200 已固定的原轮。若固定点在 16.800，目标尚未结束。暂停没有实际固定点时不凭空截断。 |
+| [回测边界](v5/tech/06-BACKTEST-SHADOW.md#clock)及[成绩](v5/tech/06-BACKTEST-SHADOW.md#results) | 选段 `[A,E)` 起点前的输入仅供适用预热。E 可结最后完整秒的应结旧单，不在 E 新判，不取 E 之后的成交。四类买入计数和等于覆盖内可靠正式轮数。卖出按实际执行统计。不可比项不参与有效排名。甲已完成、乙初始化后中断、丙排队，重启保甲，封闭后乙失败，丙另核取消和领取资格。 |
+| [实时模拟重启](v5/tech/06-BACKTEST-SHADOW.md#restart) | 停机期间触价不补。有效卖单 GTC 110，重启后合法新秒 109 不成，111 且其他保护通过按 110 成。IOC 错过唯一目标不能后移。逐周期确认自动恢复，旧单观察和人工操作分别核。 |
+| [会话与压力](v5/tech/07-SYSTEM-RECOVERY.md#resources) | 配对码 10 分钟，60 秒内失败 5 次等 60 秒。会话闲置 60 分钟、绝对 12 小时，心跳不续。密钥候选全程 120 秒。某维上限 12、已占 7、已准未占 2、保留 2，普通只余 1。列表 100 项、历史块 64 MiB、每连接积压同时不超 128 条和 256 KiB、图表批量 1,000、普通 15 分钟内存窗口 2,880 个完成位置均须按全程序实测。 |
+| [故障与清空](v5/tech/07-SYSTEM-RECOVERY.md#reset) | 普通重启恢复原等待，旧读只能贡献可核事实或更严限制。主动初始化事务已成而文件清理失败时数据身份仍不可用，不自动重清。新身份提交丢响应先核实际状态。成功后重新启动配对，按首次使用，策略可由本人另行导入。旧外部挂单和资金不因本地清空消失。 |
+
+</details>
+
+<a id="stage4-notes"></a>
+
+### 第四阶段编制注意及保留待验
+
+| 去向 | 应继续处理的事项 |
+| --- | --- |
+| 第五阶段正式手册 | 统一固定路径、参数域、错误处理、结果字段、同名调用及事务归属。逐表核用途约束、必填与空值、身份和唯一范围、精度、关联方向、读写索引、清理和断电恢复。对 `trading_request` 同时覆盖实盘必填唯一、模拟无实盘号、遗留原行接手。以最新初始化、表内唯一、取消整套备份还原等决议净化旧说法。保留必要语义，不带入历史追溯号、映射或退役机制。 |
+| [工程待验](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md#engineering-checks) | 真实 PostgreSQL 约束、并发等待和提交未知，进程与旧执行隔离，浏览器会话、秘密、路由和通知，实际线程、内存、连接、来源和文件上限，停机断电、受管路径与初始化部分失败。校验回测同输入复现、中断与清理，模拟秒级先后和重启，多窗口多交易对跨用途隔离。 |
+| [独立审核及开放责任](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md#open-items) | 继续承接 005、008、025、026 和[正式基线及保留责任](#08-正式基线及保留责任)。保留 P0、B-01～05、N1～N3、SEC、H-A、E05、E05-N04、J09、J10、NOTE、V/X、原专项结论、审核说明、回测集中增量审核及[跨域验收](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md#cross-coverage)。R11、R12、R13-1～5 已验收成果继续有效，R13 整体未最终验收，原后续计划停止。 |
+| [实盘启用门槛](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md#real-gate) | 实测真实账户、身份及权限，行情覆盖、时钟误差、精度、实际规则、费率和限额，发撤唯一出口、实际 H 和无隐藏重送，真实成交、费用、经济更正、净值、回撤、独立接手与最后依赖。无法证明安全的实际能力继续禁用。 |
+
+**本次整体验收范围**　七组技术设计、八个方向联合静态核查及整体小结。全部适用责任和未证事项继续保留。未启动第五阶段，未进行独立审核、工程实现或实盘验证。
 
 ### 第三阶段整体小结
 
@@ -285,6 +486,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 - **验收范围**　[六项技术设计](v5/tech/07-SYSTEM-RECOVERY.md#index)、[数据归属与生命周期](v5/tech/07-SYSTEM-RECOVERY.md#storage)、[三十二个边界场景与待验](v5/tech/07-SYSTEM-RECOVERY.md#checks)及[整体小结](v5/tech/07-SYSTEM-RECOVERY.md#summary)。按[本人决议](#backup-decision)取消整套数据备份与还原及其专属验收，保留必要故障恢复和策略 JSON 导入导出。
 - **送审依据**　dq 设计静态自检 `PASS_WITH_NOTES`，送审稿已同步并全文回读 `SYNC_PASS`。当时入口 Blob `1846563321b3a53e13eda1e4e0491e43643baf46`，本组记录 Blob `ad331a2417ec29daef79727fa66ed79edf6b9e8d`。
 - **保留责任**　[全部适用责任及待验](#08-正式基线及保留责任)继续有效。本次验收仅覆盖第 07 组技术设计。进程排他、会话与多窗口隔离、实际资源上限、旧执行封闭、发撤与经济一致性、故障恢复、初始化及断电边界均须工程验证。保留回测集中增量审核、独立审核及实盘启用门槛。
+- **验收登记及回读**　`SYNC_PASS`。登记提交 [fb10f14](https://github.com/ddqqbb/qsp/commit/fb10f144d04344d50d388f61d5e5725960437648) 唯一父提交为上述验收基线，仅改共同入口及第 07 组记录。登记时入口 Blob `a9a94c59f9e53d9e59e81300f8b53d0ad5350c76`，第 07 组 Blob `80fa3c79a64bd64b3db23eb2f0d00c467fee6659`。
 
 <a id="stage4-group06"></a>
 
