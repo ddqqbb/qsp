@@ -1,6 +1,6 @@
 # QSP V5｜共同工作入口
 
-**第六阶段第 01 步联合静态核查已完成 · 报告待本人审阅**　[完整报告](#stage6-step01) · [发现与复核条件](#s6-findings) · [十个方向](#s6-directions) · [逐项承接](#s6-coverage) · [算例](#s6-examples) · [第五阶段整体验收](#stage5-acceptance) · [整体小结](#stage5-summary) · [第 08 批验收及十七份候选](#v5-batch08) · [第 07 批验收及二十六份候选](#v5-batch07) · [第 06 批验收及十八份候选](#v5-batch06) · [第 05 批验收及十八份候选](#v5-batch05) · [第 04 批验收及十二份候选](#v5-batch04) · [第 03 批验收及七份候选](#v5-batch03) · [第 02 批验收及六份候选](#v5-batch02) · [第 01 批验收及六份候选](#v5-batch01) · [当前授权](#01-当前工作状态及授权) · [八批安排](#v5-plan) · [首批六文件](#v5-first) · [目录与深度](#v5-format) · [六项调整](#v5-repos) · [并行与协作](#v5-parallel) · [保留待验](#stage4-notes) · [新会话启动词](#新会话启动词)
+**第六阶段三项定点修正已交付 · 待本人验收**　[修正及回读](#s6-fix) · [完整报告](#stage6-step01) · [发现与复核条件](#s6-findings) · [十个方向](#s6-directions) · [逐项承接](#s6-coverage) · [算例](#s6-examples) · [第五阶段整体验收](#stage5-acceptance) · [整体小结](#stage5-summary) · [第 08 批验收及十七份候选](#v5-batch08) · [第 07 批验收及二十六份候选](#v5-batch07) · [第 06 批验收及十八份候选](#v5-batch06) · [第 05 批验收及十八份候选](#v5-batch05) · [第 04 批验收及十二份候选](#v5-batch04) · [第 03 批验收及七份候选](#v5-batch03) · [第 02 批验收及六份候选](#v5-batch02) · [第 01 批验收及六份候选](#v5-batch01) · [当前授权](#01-当前工作状态及授权) · [八批安排](#v5-plan) · [首批六文件](#v5-first) · [目录与深度](#v5-format) · [六项调整](#v5-repos) · [并行与协作](#v5-parallel) · [保留待验](#stage4-notes) · [新会话启动词](#新会话启动词)
 
 <details>
 <summary>第二至第四阶段成果、验收及工作入口导航</summary>
@@ -11,11 +11,11 @@
 
 ## 01 当前工作状态及授权
 
-**2026-12-19 · 第六阶段第 01 步「全项目联合静态核查」已形成[完整报告](#stage6-step01)，结论为 `REWORK_REQUIRED`。** 待本人审阅，未改候选。第五阶段整体验收 `HUMAN_PASS` 继续有效。本人已认可八批全部成果、[c19dfd3 完整 75 份候选手册](https://github.com/ddqqbb/qsp/blob/c19dfd37a34b749b93be02b933834610df763f85/_draft/v5/00-README.md)及[第五阶段整体小结](#stage5-summary)。各批作者静态自检 `PASS_WITH_NOTES`，候选实际同步及全文回读 `SYNC_PASS`。保留[全部适用责任及待验](#08-正式基线及保留责任)。窗口 A（dq）主责，B 已交接并停写休息。
+**2026-12-19 · 第六阶段[第 01 步报告](#stage6-step01)及三项方案已经本人认可。** [十四份修正成果](#s6-fix)已交付，候选 [2a837f4](https://github.com/ddqqbb/qsp/commit/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24)，作者静态自检 `PASS_WITH_NOTES`，候选 `SYNC_PASS`，待本人验收。第五阶段整体验收 `HUMAN_PASS` 继续有效。本人已认可八批全部成果、[c19dfd3 完整 75 份候选手册](https://github.com/ddqqbb/qsp/blob/c19dfd37a34b749b93be02b933834610df763f85/_draft/v5/00-README.md)及[第五阶段整体小结](#stage5-summary)。各批作者静态自检 `PASS_WITH_NOTES`，候选实际同步及全文回读 `SYNC_PASS`。保留[全部适用责任及待验](#08-正式基线及保留责任)。窗口 A（dq）主责，B 已交接并停写休息。
 
-**本次授权**　本人选择 A，授权主窗口 A 以 [docs/v5 c19dfd3](https://github.com/ddqqbb/qsp/commit/c19dfd37a34b749b93be02b933834610df763f85) 为候选基线，执行十个方向联合静态核查、覆盖核对及必要算例复算。以 [work/checkpoint 9f3fcb5](https://github.com/ddqqbb/qsp/commit/9f3fcb5947a5656e7c46694b348adadef90c1515) 为工作基线，仅维护 `ddqqbb/qsp` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，保护全部非目标，实际同步及全文回读，提交完整报告后停止。
+**本次授权**　本人选择 A，授权主窗口 A 以 [docs/v5 c19dfd3](https://github.com/ddqqbb/qsp/commit/c19dfd37a34b749b93be02b933834610df763f85) 为基线，按三项已认可方案修改指定 14 份候选，完整自检、同步并全文回读。以 [work/checkpoint 09601aa](https://github.com/ddqqbb/qsp/commit/09601aa0af50368b928885f2457ad3ba0aba1fd7) 为工作基线，仅维护 `ddqqbb/qsp` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，提交本人验收后停止。
 
-**保护范围**　`docs/v5` 的 75 份候选保持原样，工作分支只动本入口。保护 `main`、正式手册、其他分支及全部非目标内容，包括七份模块、七组流程、七组技术记录及原验收正文。不启动第六阶段后续步骤及最终验收，不重开已验收成果的专项核查。不建仓建支、不合并或集成。不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作，不执行初始化、清空数据或停机。
+**保护范围**　`docs/v5` 的其余 61 份候选保持原样，工作分支只动本入口。保护 `main`、正式手册、其他分支及全部非目标内容，包括七份模块、七组流程、七组技术记录及原验收正文。不启动第六阶段后续步骤及最终验收，不重开已验收成果的专项核查。不建仓建支、不合并或集成。不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作，不执行初始化、清空数据或停机。
 
 ## 02 六阶段整体进度
 
@@ -26,7 +26,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步全项目联合静态核查](#stage6-step01)已完成 · `REWORK_REQUIRED` · 待本人审阅，未修订候选、未作最终验收 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix)已交付，待本人验收 · 尚未最终验收 |
 
 ## 03 第三阶段七组流程导航
 
@@ -55,9 +55,55 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[第五阶段](#stage5-acceptance)八批及阶段整体验收均已通过。[第六阶段第 01 步报告](#stage6-step01)同步回读后停止。待本人决定[原结果查询、模拟参考与净值观察](#s6-findings)的处理范围。后续工作另获明确授权。候选保留在 `docs/v5` 的 `_draft/v5/`，唯一正式设计基线仍为 `main/docs/`。第六阶段完成并另获本人明确授权后方可替换正式手册及集成主线。历史停点以本入口及本人最新有效指示为准。
+**当前停点**　[第五阶段](#stage5-acceptance)八批及阶段整体验收均已通过。[三项定点修正](#s6-fix)已完成候选同步及全文回读。待本人验收本次成果。后续工作另获明确授权。候选保留在 `docs/v5` 的 `_draft/v5/`，唯一正式设计基线仍为 `main/docs/`。第六阶段完成并另获本人明确授权后方可替换正式手册及集成主线。历史停点以本入口及本人最新有效指示为准。
 
 **前阶段依据**　[第四阶段整体验收](#stage4-acceptance)基线 `30189ae`，验收登记 [95da82f](https://github.com/ddqqbb/qsp/blob/95da82fa300be67ffb77e3d5afeec66315fb5d69/.qsp-work/ROLLING-CHECKPOINT.md) 已 `SYNC_PASS`，Root Tree `c2d706434ba4e91f70819c10e48a2e1721efb51a`，入口 Blob `32d8cacea38aae28e2b0397030f3729e32bcdbfe`。沿用[第四阶段整体小结](#stage4-summary)、[八个方向联合核查](#stage4-joint)、[编制注意及工程待验](#stage4-notes)和[全部适用责任](#08-正式基线及保留责任)。[客户订单号仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。
+
+<a id="s6-fix"></a>
+
+### 第六阶段｜三项定点修正与交付
+
+**2026-12-19 · 主窗口 A（dq）**　本人已认可[第 01 步报告及问题定位](#s6-findings)，先只读完善方案，再明确选择 A，正式认可三项推荐方案并授权实施。本次作者静态自检 `PASS_WITH_NOTES`，候选同步及全文回读 `SYNC_PASS`。**成果待本人验收，项目最终验收未启动。** 下方原报告针对 `c19dfd3`，其当时的结论与停点保留供核查，当前以本节及本人最新指示为准。
+
+#### 三项决议、实施及反例复核
+
+1. **本人原操作唯一定位。** [Trading 对照表](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/trading/README.md#domains)固定五个域、17 个域与动作组合及各自原目标。写入由后端按入口和动作定域。保留原表联合键，T 与 T0 按域、原操作号定位并核动作、目标、适用的交易对、授权与运行，D 固定。核同周期异域同号、同域异内容、两种撤单、创建无号后补号、交接及清理后取回。无证不串查、不推定未生效，不重发、不重删。业务来源、确认及发撤排他不变，与客户订单号无关。
+2. **模拟建单只用紧邻已完成且有成交的合法秒。** [Market 定义](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/market/PRICE.md#sim-reference)在实际使用时刻 t 取整秒下界 E，只核 [E−1 秒,E)，至下一整秒失效。须整段在运行内、覆盖完整、有真实成交且当时可知。零成交、缺行、冲突和迟发布分别判因，均不向前找价。回测按固定集与历史位置，实时模拟分开核原 F 和建单生效，不能补造信号。15.520、16.000、16.000001 秒生效分别取 [14,15)、[15,16)、[15,16)，首目标依次为 [16,17)、[16,17)、[17,18)。原单、估值、实盘时效和 BNB 历史费价各守原规则。
+3. **实盘两种净值观察分开定位。** [原观察表](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/database/PORTFOLIO.md#observation)沿用运行、种类、原触发键唯一。`PRE_DISPATCH` 按原发单和必要检查位置，`REAL_CUTOFF` 按唯一成立的最终交接原操作。相同触发重读，异触发同刻同价也核真实前序。尾量处理后、交还迁属前封闭。权益 1,000 → 1,100 → 1,080 → 1,078 → 1,120，冻结净值 1.12、收益率 12%、当前回撤 0、最大回撤 2%。交还不追加零值。核保护先行、回滚、未知、更正、缺价和未启动，不恢复许可或补造历史。
+
+<details>
+<summary>十四份候选、Git 对象及实际保护范围</summary>
+
+- [候选提交 2a837f4](https://github.com/ddqqbb/qsp/commit/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24)　`2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24`，唯一父 `c19dfd37a34b749b93be02b933834610df763f85`。Root Tree `a2a89159429e1c2c3ed42005aa86d8a29e6b58ce`，[候选目录](https://github.com/ddqqbb/qsp/tree/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5) Tree `624df5089a145afe7f90bcf15a3f800b23c3e316`。变更前 Root Tree `9f732a7c391a0b9d8c035f7f9b53baaf2e99b64a`，候选 Tree `dab59bb7b75b6e0869218f112fc324fe52dc5716`。
+- 按预期 HEAD 非强制快进。只修改下列 14 份，均为 `100644`，实际增加 114 行、删除 13 行。逐文件核实际补丁可还原目标全文，逐层核目录树及全部 113 个非目标 Blob 和 mode，含其余 61 份候选。按固定提交和实际分支分别全文回读全部 75 份，每套 8,895 行、1,046,035 字节，其中目标 1,935 行、228,113 字节。路径、内容及对象一致。
+
+| 范围 | 相对 `_draft/v5/` | 行 | Blob |
+| --- | --- | ---: | --- |
+| 原操作 | [modules/trading/README.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/trading/README.md) | 157 | `440150c81c3bd6e504c85347cf39b03f4e03306b` |
+| 原操作 | [modules/trading/QUERY.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/trading/QUERY.md) | 118 | `1e178d9725cf3a9cc5a14fa42e6530f958323eb8` |
+| 原操作 | [database/TRADING.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/database/TRADING.md) | 336 | `f04f7ddc1075627b4f001fb0ed9cc52b9d60127e` |
+| 原操作 | [verification/INTEGRATION.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/verification/INTEGRATION.md) | 57 | `fd1942bee998b29b455bf7feb400c989161d3afd` |
+| 建单参考 | [modules/market/PRICE.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/market/PRICE.md) | 152 | `d239cc39016c6978549485ac4ce0784412cd0052` |
+| 建单参考 | [modules/trading/SIMULATION.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/trading/SIMULATION.md) | 124 | `ef005def2b5d9a2c82874e2462537b49557513d5` |
+| 建单参考 | [modules/backtest/EXECUTION.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/backtest/EXECUTION.md) | 80 | `15a13c6b1574f8797e5fd1b6beadb8bc9083d7db` |
+| 建单参考 | [modules/shadow/EXECUTION.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/shadow/EXECUTION.md) | 103 | `0045ce2bae6c3e098d50bb959d5d5c1412986237` |
+| 建单参考 | [verification/SIMULATION.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/verification/SIMULATION.md) | 55 | `42571a5e7a4eb600e9a1c0a51f0c5d0486b9990e` |
+| 净值观察 | [modules/portfolio/RISK.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/portfolio/RISK.md) | 84 | `981c8c220704659cf79d3ba80669ef9a63972395` |
+| 净值观察 | [modules/portfolio/RESULTS.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/portfolio/RESULTS.md) | 87 | `2ae7f4b332d0fa92ac3a8c00447808e4c46bb1ea` |
+| 净值观察 | [database/PORTFOLIO.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/database/PORTFOLIO.md) | 405 | `13d537c3463bb1dcbe69c1e6698648fd399ee8a1` |
+| 净值观察 | [modules/trading/DISPATCH.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/trading/DISPATCH.md) | 101 | `4782ebfe35db0dd0ed376a2523b8b69cef362af7` |
+| 净值观察 | [verification/ECONOMICS.md](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/verification/ECONOMICS.md) | 76 | `6e436090c0ab58674a036ebf48f3383a55d40e80` |
+
+- [工作基线 09601aa](https://github.com/ddqqbb/qsp/commit/09601aa0af50368b928885f2457ad3ba0aba1fd7)　`09601aa0af50368b928885f2457ad3ba0aba1fd7`，唯一父 `9f3fcb5947a5656e7c46694b348adadef90c1515`。Root Tree `dca8501bbf9dc798c4677e5450e1b13ca3e4767c`，入口 Blob `bf671c9aaf3e5a647283b89c6bee02505192882c`，V5 记录 Tree `db432ab6f90def465692170eb582a9689117610c`。本次工作分支只维护共同入口，保护其他 73 个 Blob 和 mode。按预期 HEAD 非强制快进，实际提交、差异和固定提交及分支回读结果随交付回执报告，不预填本文件自身提交。
+- [正式基线](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs) `3bcec0c4c8760149f607e9c4f32d6f7835e87071`，Docs Tree `e51b10ff130a3e312d726dee19201e37b3efcaa4`。窗口 B `615a6516d6bb146ad300ad24da39a44756ee419e` 停写。正式手册和未授权分支均不动。
+
+</details>
+
+#### 作者自检与保留
+
+- **全册结构。** 核 209 项功能的索引、正文、数据落点和就近验收，73 张业务表、16 条直接模块依赖无环。原 109 项流程、54 项技术设计、145 行边界记录的 308 项映射均能定位。3,016 处相对引用、637 个显式锚点和 340 张 Markdown 表通过解析、定位和列宽检查，原功能与锚点保留。
+- **接口和算例。** 从修正前后正文分别展开 71 个普通 GET、68 个 POST 和 1 个 SSE，方法和路径集合一致。T 查询补足定位参数，沿用固定段优先和参数域校验。复算原 42 组，另核 18 项定点静态断言。三项发现的反例均有明确判据。联合验收落在[跨模块](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/verification/INTEGRATION.md)、[模拟](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/verification/SIMULATION.md)及[经济](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/verification/ECONOMICS.md)。
+- **保留责任。** 承接[原报告保留范围](#s6-stop)及[正式责任](#08-正式基线及保留责任)，005、008、025、026 和各项原审核说明、回测集中增量审核、工程待验与实盘启用门槛均有效。仍需工程证据证明跨窗口权限、实际并发与提交未知、原时钟及发布先后、真实交出保护、净值更正和交接原子性。未作独立审核或运行验证。停在本次交付，后续登记和最终验收分别另获本人授权。
 
 <a id="stage6-step01"></a>
 
