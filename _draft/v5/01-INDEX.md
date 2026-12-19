@@ -1,6 +1,6 @@
 # QSP V5｜功能与任务索引
 
-[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [功能编号](#ids) · [开发与交付](#delivery)
+[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [功能编号](#ids) · [开发与交付](#delivery)
 
 先找负责这项事实的模块，再读对应的调用、数据和验收。这里集中导航，规则以链接指向的正文为准。
 
@@ -29,13 +29,37 @@
 | 范围 | 编号前缀 | 从此处定位 |
 | --- | --- | --- |
 | 系统共同能力 | `SYS` | [进程及会话](02-SYSTEM.md#access) · [共同协议](02-SYSTEM.md#http) · [调度](02-SYSTEM.md#resources) |
-| Market 行情 | `MK` | [可知范围](02-SYSTEM.md#runtime) · [价格时效](03-DATABASE.md#time) · [图表](02-SYSTEM.md#events) |
+| [Market 行情](#market) | `MK` | [可知范围](02-SYSTEM.md#runtime) · [价格时效](03-DATABASE.md#time) · [图表](02-SYSTEM.md#events) |
 | Strategy 策略 | `ST` | [输入与候选](02-SYSTEM.md#calls) · [判断计划](02-SYSTEM.md#runtime) · [精度](03-DATABASE.md#values) |
 | Account 账户 | `AC` | [实际身份](03-DATABASE.md#keys) · [凭据](02-SYSTEM.md#access) · [观察交付](03-DATABASE.md#atomic) |
 | Portfolio 资金及持仓 | `PF` | [资本与资格](03-DATABASE.md#keys) · [经济分量](03-DATABASE.md#values) · [保护顺序](03-DATABASE.md#locks) |
 | Trading 交易 | `TR` | [原请求](03-DATABASE.md#client-id) · [唯一交出](02-SYSTEM.md#handoff) · [冻结与交接](03-DATABASE.md#atomic) |
 | Backtest 历史回测 | `BT` | [历史时钟](02-SYSTEM.md#runtime) · [数据集与任务清理](03-DATABASE.md#lifetime) · [集中验证](04-DEVELOPMENT.md#cases) |
 | Shadow 实时模拟 | `SH` | [观察与运行隔离](02-SYSTEM.md#runtime) · [重启许可](02-SYSTEM.md#recovery) · [活动资格](03-DATABASE.md#keys) |
+
+<a id="market"></a>
+
+### Market　行情
+
+[模块入口](modules/market/README.md#functions) · [页面接口](modules/market/README.md#http) · [取价方法](modules/market/PRICE.md#api) · [数据分卷](database/MARKET.md#ownership) · [数据验收](database/MARKET.md#verify) · [开发分工](modules/market/README.md#delivery)
+
+| 功能与正文 | 数据依据 | 就地验收 |
+| --- | --- | --- |
+| [MK-01　进入交易对并查看状态](modules/market/README.md#status) | [来源限制](database/MARKET.md#control) | [验收](modules/market/README.md#verify-status) |
+| [MK-02　图表、历史拖动与实时更新](modules/market/README.md#chart) | [历史存储](database/MARKET.md#kline) | [验收](modules/market/README.md#verify-chart) |
+| [MK-03　准备、重试、取消与离开](modules/market/README.md#prepare) | [归并与发布](database/MARKET.md#merge) | [验收](modules/market/README.md#verify-prepare) |
+| [MK-04　本地历史管理](modules/market/README.md#history) | [整清事务](database/MARKET.md#clear) | [验收](modules/market/README.md#verify-history) |
+| [MK-05　按需求获取和补缺](modules/market/SOURCE.md#demand) | [需求寿命](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-demand) |
+| [MK-06　来源限制、断线与恢复](modules/market/SOURCE.md#limits) | [来源控制](database/MARKET.md#control) | [验收](modules/market/SOURCE.md#verify-limits) |
+| [MK-07　公开现货规则与模拟准备](modules/market/SOURCE.md#rules) | [规则留存](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-rules) |
+| [MK-08　K 线校验、合并与更正](modules/market/INPUT.md#normalize) | [同根写入](database/MARKET.md#merge) | [验收](modules/market/INPUT.md#verify-normalize) |
+| [MK-09　形成根与指标历史](modules/market/INPUT.md#formation) | [完成根](database/MARKET.md#kline) | [验收](modules/market/INPUT.md#verify-formation) |
+| [MK-10　固定每轮输入](modules/market/INPUT.md#freeze) | [正式引用](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-freeze) |
+| [MK-11　独立回测数据取得与交接](modules/market/INPUT.md#dataset) | [交接责任](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-dataset) |
+| [MK-12　真实成交与模拟建单参考](modules/market/PRICE.md#trade) | [临时价格](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-trade) |
+| [MK-13　执行买卖报价](modules/market/PRICE.md#book) | [报价保留](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-book) |
+| [MK-14　公共 BNB、预计卖费与实扣费用](modules/market/PRICE.md#bnb) | [更正证据](database/MARKET.md#issue) | [验收](modules/market/PRICE.md#verify-bnb) |
+| [MK-15　复核价格、失效与更正](modules/market/PRICE.md#recheck) | [保护顺序](database/MARKET.md#merge) | [验收](modules/market/PRICE.md#verify-recheck) |
 
 <a id="ids"></a>
 
