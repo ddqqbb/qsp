@@ -1,12 +1,12 @@
 # QSP V5｜共同工作入口
 
-**第四阶段 · 七组已验收 · 八个方向联合静态核查完成 · 待本人整体验收**　[整体小结](#stage4-summary) · [八个方向](#stage4-joint) · [109 项承接索引](#stage4-coverage) · [边界推演与算例](#stage4-cases) · [编制注意及待验](#stage4-notes) · [第 07 组验收](#stage4-group07) · [第 07 组整体小结](v5/tech/07-SYSTEM-RECOVERY.md#summary) · [六项设计](v5/tech/07-SYSTEM-RECOVERY.md#index) · [取消整套备份与还原](#backup-decision) · [必要故障恢复](v5/tech/07-SYSTEM-RECOVERY.md#recovery) · [系统初始化](v5/tech/07-SYSTEM-RECOVERY.md#reset) · [数据归属](v5/tech/07-SYSTEM-RECOVERY.md#storage) · [场景与待验](v5/tech/07-SYSTEM-RECOVERY.md#checks) · [第 06 组验收](#stage4-group06) · [第 06 组整体小结](v5/tech/06-BACKTEST-SHADOW.md#summary) · [八项设计](v5/tech/06-BACKTEST-SHADOW.md#index) · [回测结果](v5/tech/06-BACKTEST-SHADOW.md#results) · [模拟恢复](v5/tech/06-BACKTEST-SHADOW.md#restart) · [三种清理](v5/tech/06-BACKTEST-SHADOW.md#cleanup) · [场景与待验](v5/tech/06-BACKTEST-SHADOW.md#checks) · [第 05 组验收](#stage4-group05) · [第 05 组整体小结](v5/tech/05-REAL-LIFECYCLE.md#summary) · [第 04 组验收](#stage4-group04) · [第 04 组整体小结](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#summary) · [第 03 组验收](#stage4-group03) · [第 03 组整体小结](v5/tech/03-MARKET-STRATEGY.md#summary) · [第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · [第 02 组验收](#stage4-group02) · [两项已确认取舍](v5/tech/02-FOUNDATION.md#choices) · [客户订单号最新决议](#client-order-id) · [第 01 组验收](#stage4-group01) · [分组与下一步](#04-当前未完成事项及下一步) · [第三阶段整体小结](#第三阶段整体小结) · [七组流程](#03-第三阶段七组流程导航) · [七个模块](#进度与分工) · [全局决议](#06-最新有效全局决议) · [验收与交接](#07-已完成阶段验收及交接依据) · [正式基线](#08-正式基线及保留责任) · [同步方式](#同步方式) · [新会话启动词](#新会话启动词)
+**第四阶段 · 技术架构与数据设计已整体验收通过 · 第五阶段未启动**　[第四阶段整体验收](#stage4-acceptance) · [整体小结](#stage4-summary) · [八个方向](#stage4-joint) · [109 项承接索引](#stage4-coverage) · [边界推演与算例](#stage4-cases) · [编制注意及待验](#stage4-notes) · [第 07 组验收](#stage4-group07) · [第 07 组整体小结](v5/tech/07-SYSTEM-RECOVERY.md#summary) · [六项设计](v5/tech/07-SYSTEM-RECOVERY.md#index) · [取消整套备份与还原](#backup-decision) · [必要故障恢复](v5/tech/07-SYSTEM-RECOVERY.md#recovery) · [系统初始化](v5/tech/07-SYSTEM-RECOVERY.md#reset) · [数据归属](v5/tech/07-SYSTEM-RECOVERY.md#storage) · [场景与待验](v5/tech/07-SYSTEM-RECOVERY.md#checks) · [第 06 组验收](#stage4-group06) · [第 06 组整体小结](v5/tech/06-BACKTEST-SHADOW.md#summary) · [八项设计](v5/tech/06-BACKTEST-SHADOW.md#index) · [回测结果](v5/tech/06-BACKTEST-SHADOW.md#results) · [模拟恢复](v5/tech/06-BACKTEST-SHADOW.md#restart) · [三种清理](v5/tech/06-BACKTEST-SHADOW.md#cleanup) · [场景与待验](v5/tech/06-BACKTEST-SHADOW.md#checks) · [第 05 组验收](#stage4-group05) · [第 05 组整体小结](v5/tech/05-REAL-LIFECYCLE.md#summary) · [第 04 组验收](#stage4-group04) · [第 04 组整体小结](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#summary) · [第 03 组验收](#stage4-group03) · [第 03 组整体小结](v5/tech/03-MARKET-STRATEGY.md#summary) · [第 02 组整体小结](v5/tech/02-FOUNDATION.md#summary) · [第 02 组验收](#stage4-group02) · [两项已确认取舍](v5/tech/02-FOUNDATION.md#choices) · [客户订单号最新决议](#client-order-id) · [第 01 组验收](#stage4-group01) · [分组与下一步](#04-当前未完成事项及下一步) · [第三阶段整体小结](#第三阶段整体小结) · [七组流程](#03-第三阶段七组流程导航) · [七个模块](#进度与分工) · [全局决议](#06-最新有效全局决议) · [验收与交接](#07-已完成阶段验收及交接依据) · [正式基线](#08-正式基线及保留责任) · [同步方式](#同步方式) · [新会话启动词](#新会话启动词)
 
 ## 01 当前工作状态及授权
 
-**2026-12-19 · 本人选择 A，授权窗口 A 执行第四阶段末八个方向联合核查及整体小结。** 七组技术设计均已逐组验收，第二、第三阶段整体验收继续有效。dq 联合静态核查 `PASS_WITH_NOTES`，本次提交本人整体验收，尚未登记第四阶段整体通过。B 已交接并停写。
+**2026-12-19 · 本人选择 A，正式认可第四阶段七组技术设计、八个方向联合核查及整体小结（`HUMAN_PASS`）。** [验收依据](#stage4-acceptance)已登记。第二、第三阶段及第四阶段各组验收继续有效，保留[全部适用责任及待验](#stage4-notes)。窗口 A 主责，B 已交接并停写。
 
-**本次范围**　以[第 07 组验收登记 fb10f14](https://github.com/ddqqbb/qsp/commit/fb10f144d04344d50d388f61d5e5725960437648) 为唯一父提交，仅在 `work/checkpoint` 维护 `.qsp-work/ROLLING-CHECKPOINT.md`。核对提交、Tree、Blob、修改范围及非目标保护，正常非强制快进同步并全文回读，提交本人验收后停止。
+**本次范围**　以[第四阶段整体验收基线 30189ae](https://github.com/ddqqbb/qsp/commit/30189aeb928e89502541095e3efeff4a6028c704) 为唯一父提交，仅在 `work/checkpoint` 更新 `.qsp-work/ROLLING-CHECKPOINT.md`，登记第四阶段 `HUMAN_PASS`。核对提交、Tree、Blob、修改范围及非目标保护，正常非强制快进同步并全文回读后停止。
 
 **保护范围**　不复开第二、第三阶段核查，不启动第五、第六阶段。第 01～07 组技术记录、七份模块、七组业务流程、`main`、`work/checkpoint-b` 与所有其他非目标文件和分支保持不动。不创建 `docs/v5`，不改正式手册，不启动独立审核、工程开发、DDL、实验、行情接入、真实账户、交易或资金操作。未授权执行初始化、清空数据或停机。
 
@@ -17,7 +17,7 @@
 | 一 | 产品定位与总体原则 | 基本认可 |
 | 二 | 七大模块业务梳理与取舍 | [整体验收](#第二阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
-| 四 | 技术架构与数据设计 | 进行中 · [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体小结](#stage4-summary)待本人验收 |
+| 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | 未启动 |
 | 六 | 联合核查及最终验收 | 未启动 |
 
@@ -48,7 +48,7 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　第四阶段七组均已逐组验收。[联合核查和整体小结](#stage4-summary)已完成，待本人整体验收。保留[编制注意及工程待验](#stage4-notes)和[全部适用责任](#08-正式基线及保留责任)。第五阶段尚未授权。[第 02 组](#stage4-group02)的实盘客户订单号[仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。各记录的历史停点以本入口及本人最新指示为准。
+**当前停点**　第四阶段[整体验收通过](#stage4-acceptance)，七组技术设计、[八个方向联合核查](#stage4-joint)及[整体小结](#stage4-summary)均已获本人正式认可。保留[编制注意及工程待验](#stage4-notes)和[全部适用责任](#08-正式基线及保留责任)。第五阶段尚未授权、未启动，等待本人后续指示。[第 02 组](#stage4-group02)的实盘客户订单号[仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。各记录的历史停点以本入口及本人最新指示为准。
 
 ### 第四阶段工作方式与顺序
 
@@ -63,7 +63,7 @@
 | [05 实盘生命周期与遗留](v5/tech/05-REAL-LIFECYCLE.md) | 创建、启动、结束、冻结、独立交接与处置、迟到事实和两端清理 | [整体小结](v5/tech/05-REAL-LIFECYCLE.md#summary) · `HUMAN_PASS` |
 | [06 回测与实时模拟](v5/tech/06-BACKTEST-SHADOW.md) | 共用模拟、独立数据集与任务、历史时钟、结果、实时周期与恢复、三种清理 | [整体小结](v5/tech/06-BACKTEST-SHADOW.md#summary) · `HUMAN_PASS` |
 | [07 系统运行与恢复](v5/tech/07-SYSTEM-RECOVERY.md) | 启动与首次使用、浏览器与页面、更新与通知、后台任务与资源、退出重启及必要故障恢复、主动初始化与重新使用 | [整体小结](v5/tech/07-SYSTEM-RECOVERY.md#summary) · `HUMAN_PASS` |
-| 阶段末 | [联合核查](#stage4-joint)及[整体小结](#stage4-summary)，提交本人验收 | dq 静态核查 `PASS_WITH_NOTES` · 待本人整体验收 |
+| 阶段末 | [联合核查](#stage4-joint)及[整体小结](#stage4-summary) | dq 静态核查 `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 
 **设计深度**　以第五阶段可以据此编制完整手册为准。按功能写明必要 Java 方法、HTTP/SSE 及字段、调用与失败处理，候选表及字段、类型、键、关系、索引建议和生命周期，算法与精度、原子提交及恢复、验收场景与禁止结果。按依赖安排详略，不提前实施物理 DDL、SQL 或代码。正式手册结构留到第五阶段确定。
 
@@ -71,7 +71,7 @@
 
 ### 第四阶段整体小结
 
-**dq 联合静态核查 `PASS_WITH_NOTES`，提交本人整体验收。** 七组已认可技术设计覆盖七大模块、七组流程的 109 项业务和跨组共用责任。未发现需要本人新增业务、技术、安全或资金取舍的实质冲突。需在第五阶段统一三处路由匹配边界、操作结果字段与调用名称，明确共表时各用途约束和最新决议的适用范围。工程可行性、实际安全能力及实盘资格仍待验证。
+**dq 联合静态核查 `PASS_WITH_NOTES`，本人整体验收 `HUMAN_PASS`。** 七组已认可技术设计覆盖七大模块、七组流程的 109 项业务和跨组共用责任。未发现需要本人新增业务、技术、安全或资金取舍的实质冲突。需在第五阶段统一三处路由匹配边界、操作结果字段与调用名称，明确共表时各用途约束和最新决议的适用范围。工程可行性、实际安全能力及实盘资格仍待验证。
 
 | 查阅重点 | 联合结论 |
 | --- | --- |
@@ -477,6 +477,16 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 07 已完成阶段验收及交接依据
 
+<a id="stage4-acceptance"></a>
+
+### 第四阶段整体验收
+
+**2026-12-19 · 本人选择 A，正式验收通过（`HUMAN_PASS`）。** 固定验收基线为 `work/checkpoint` 的 [30189aeb928e89502541095e3efeff4a6028c704](https://github.com/ddqqbb/qsp/blob/30189aeb928e89502541095e3efeff4a6028c704/.qsp-work/ROLLING-CHECKPOINT.md#stage4-summary)。
+
+- **验收范围**　[第 01～07 组技术设计](#第四阶段工作方式与顺序)共 54 项、[八个方向联合核查](#stage4-joint)及[整体小结](#stage4-summary)，包括[109 项流程承接索引](#stage4-coverage)和[跨组边界推演与算例](#stage4-cases)。
+- **送审依据**　dq 联合静态核查 `PASS_WITH_NOTES`，送审稿已实际同步并全文回读 `SYNC_PASS`。送审时入口 Blob `69fbf4773aa84a17c1bd34cdc755444e692ee404`，技术目录 Tree `68fa9a652fde030b1c35fe260abba7e700abeaf2`。
+- **保留责任**　[编制注意及保留待验](#stage4-notes)和[全部适用责任](#08-正式基线及保留责任)继续有效，包括回测集中增量审核、独立审核、工程待验及实盘启用门槛。本次验收仅覆盖技术架构与数据设计及本阶段核查成果。仅授权窗口 A 登记、同步并全文回读共同入口，暂不启动第五阶段。
+
 <a id="stage4-group07"></a>
 
 ### 第四阶段第 07 组整体验收
@@ -661,7 +671,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 唯一正式设计基线为 [main/docs/](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)。[README](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/00-README.md) · [INDEX](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/01-INDEX.md) · [DEVELOPMENT](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md) · [WORKFLOW](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/06-WORKFLOW.md)。手册尚未更新的 V5 进度以本入口最新验收记录及本人最新指示为准。
 
-**R11、R12、R13-1～5 已验收成果继续承接。** R13 整体未最终验收，原后续实施计划已停止。第二、第三阶段的 `HUMAN_PASS` 分别限于业务梳理与取舍、完整业务流程。独立审核、工程验证和实盘启用各有条件，均不能以本次记录或静态核查代替。
+**R11、R12、R13-1～5 已验收成果继续承接。** R13 整体未最终验收，原后续实施计划已停止。第二、第三、第四阶段的 `HUMAN_PASS` 分别限于业务梳理与取舍、完整业务流程、技术架构与数据设计及各自的联合核查和小结。独立审核、工程验证和实盘启用各有条件，均不能以本次记录或静态核查代替。
 
 <details>
 <summary>固定基线、未完成的验证和安全责任</summary>
