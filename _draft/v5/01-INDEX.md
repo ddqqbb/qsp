@@ -1,6 +1,6 @@
 # QSP V5｜功能与任务索引
 
-[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [Strategy 策略](#strategy) · [功能编号](#ids) · [开发与交付](#delivery)
+[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [Strategy 策略](#strategy) · [Account 账户](#account) · [Portfolio 资金及持仓](#portfolio) · [功能编号](#ids) · [开发与交付](#delivery)
 
 先找负责这项事实的模块，再读对应的调用、数据和验收。这里集中导航，规则以链接指向的正文为准。
 
@@ -31,8 +31,8 @@
 | 系统共同能力 | `SYS` | [进程及会话](02-SYSTEM.md#access) · [共同协议](02-SYSTEM.md#http) · [调度](02-SYSTEM.md#resources) |
 | [Market 行情](#market) | `MK` | [可知范围](02-SYSTEM.md#runtime) · [价格时效](03-DATABASE.md#time) · [图表](02-SYSTEM.md#events) |
 | [Strategy 策略](#strategy) | `ST` | [输入与候选](02-SYSTEM.md#calls) · [判断计划](02-SYSTEM.md#runtime) · [精度](03-DATABASE.md#values) |
-| Account 账户 | `AC` | [实际身份](03-DATABASE.md#keys) · [凭据](02-SYSTEM.md#access) · [观察交付](03-DATABASE.md#atomic) |
-| Portfolio 资金及持仓 | `PF` | [资本与资格](03-DATABASE.md#keys) · [经济分量](03-DATABASE.md#values) · [保护顺序](03-DATABASE.md#locks) |
+| [Account 账户](#account) | `AC` | [实际身份](03-DATABASE.md#keys) · [凭据](02-SYSTEM.md#access) · [观察交付](03-DATABASE.md#atomic) |
+| [Portfolio 资金及持仓](#portfolio) | `PF` | [资本与资格](03-DATABASE.md#keys) · [经济分量](03-DATABASE.md#values) · [保护顺序](03-DATABASE.md#locks) |
 | Trading 交易 | `TR` | [原请求](03-DATABASE.md#client-id) · [唯一交出](02-SYSTEM.md#handoff) · [冻结与交接](03-DATABASE.md#atomic) |
 | Backtest 历史回测 | `BT` | [历史时钟](02-SYSTEM.md#runtime) · [数据集与任务清理](03-DATABASE.md#lifetime) · [集中验证](04-DEVELOPMENT.md#cases) |
 | Shadow 实时模拟 | `SH` | [观察与运行隔离](02-SYSTEM.md#runtime) · [重启许可](02-SYSTEM.md#recovery) · [活动资格](03-DATABASE.md#keys) |
@@ -89,6 +89,63 @@
 | [ST-18 暂停与调整买卖方向](modules/strategy/CONTROL.md#control) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-control) |
 | [ST-19 确认恢复与封闭旧执行](modules/strategy/CONTROL.md#resume) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-resume) |
 | [ST-20 观察实时判断日志](modules/strategy/CONTROL.md#print) | [观察与保留](database/STRATEGY.md#observation) | [验收](modules/strategy/CONTROL.md#verify-print) |
+
+<a id="account"></a>
+
+### Account　账户
+
+[模块入口](modules/account/README.md#functions) · [页面接口](modules/account/README.md#http) · [原结果](modules/account/README.md#receipt) · [数据分卷](database/ACCOUNT.md#ownership) · [数据验收](database/ACCOUNT.md#verify) · [开发与验证](modules/account/README.md#delivery)
+
+| 功能与正文 | 数据依据 | 就地验收 |
+| --- | --- | --- |
+| [AC-01　查看账户与密钥状态](modules/account/README.md#state) | [固定绑定](database/ACCOUNT.md#binding) | [验收](modules/account/README.md#verify-state) |
+| [AC-02　首次激活与同账户换钥](modules/account/README.md#activate) | [固定绑定](database/ACCOUNT.md#binding) | [验收](modules/account/README.md#verify-activate) |
+| [AC-03　停用当前和候选密钥](modules/account/README.md#disable) | [保护原因](database/ACCOUNT.md#restriction) | [验收](modules/account/README.md#verify-disable) |
+| [AC-04　核原操作与恢复使用](modules/account/README.md#receipt) | [安全回执](database/ACCOUNT.md#operation) | [验收](modules/account/README.md#verify-receipt) |
+| [AC-05　验证离线记录与保护秘密](modules/account/SECURITY.md#secret) | [非秘密身份](database/ACCOUNT.md#identity) | [验收](modules/account/SECURITY.md#verify-secret) |
+| [AC-06　核验专属身份与操作权限](modules/account/SECURITY.md#permission) | [身份证明](database/ACCOUNT.md#identity) | [验收](modules/account/SECURITY.md#verify-permission) |
+| [AC-07　控制私有读取与签名交出](modules/account/SECURITY.md#use) | [来源与影响](database/ACCOUNT.md#head) | [验收](modules/account/SECURITY.md#verify-use) |
+| [AC-08　查看和刷新实际资产](modules/account/SOURCE.md#balance) | [余额截面](database/ACCOUNT.md#balance) | [验收](modules/account/SOURCE.md#verify-balance) |
+| [AC-09　按需取得私有证据](modules/account/SOURCE.md#jobs) | [取证工作](database/ACCOUNT.md#jobs) | [验收](modules/account/SOURCE.md#verify-jobs) |
+| [AC-10　准备并复核交易依据](modules/account/SOURCE.md#execution) | [实际时效](database/ACCOUNT.md#head) | [验收](modules/account/SOURCE.md#verify-execution) |
+| [AC-11　保存来源与核算覆盖](modules/account/SOURCE.md#observe) | [不可变观察](database/ACCOUNT.md#observation) | [验收](modules/account/SOURCE.md#verify-observe) |
+| [AC-12　交付并确认原观察](modules/account/SOURCE.md#handover) | [父交付](database/ACCOUNT.md#observation) | [验收](modules/account/SOURCE.md#verify-handover) |
+
+<a id="portfolio"></a>
+
+### Portfolio　资金及持仓
+
+[模块入口](modules/portfolio/README.md#functions) · [页面接口](modules/portfolio/README.md#http) · [原结果](modules/portfolio/README.md#receipt) · [数据分卷](database/PORTFOLIO.md#ownership) · [数据验收](database/PORTFOLIO.md#verify) · [开发与验证](modules/portfolio/README.md#delivery)
+
+| 功能与正文 | 数据依据 | 就地验收 |
+| --- | --- | --- |
+| [PF-01　查看公共资产与可授权本金](modules/portfolio/README.md#public) | [公共资本](database/PORTFOLIO.md#public) | [验收](modules/portfolio/README.md#verify-public) |
+| [PF-02　核实可用量与资产缺口](modules/portfolio/README.md#eligibility) | [资产归属](database/PORTFOLIO.md#asset) | [验收](modules/portfolio/README.md#verify-eligibility) |
+| [PF-03　查看公共 BNB 与费用保障](modules/portfolio/README.md#bnb) | [实际负担](database/PORTFOLIO.md#liability) | [验收](modules/portfolio/README.md#verify-bnb) |
+| [PF-04　核定授权本金与初始权益](modules/portfolio/CAPITAL.md#initial) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/CAPITAL.md#verify-initial) |
+| [PF-05　查看运行资本与买入资格](modules/portfolio/CAPITAL.md#available) | [现金分类](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/CAPITAL.md#verify-available) |
+| [PF-06　接纳时预占资源](modules/portfolio/CAPITAL.md#reserve) | [原预占](database/PORTFOLIO.md#reservation) | [验收](modules/portfolio/CAPITAL.md#verify-reserve) |
+| [PF-07　消费和释放占用](modules/portfolio/CAPITAL.md#settle) | [资源分量](database/PORTFOLIO.md#component) | [验收](modules/portfolio/CAPITAL.md#verify-settle) |
+| [PF-08　核定和释放持仓容量](modules/portfolio/CAPITAL.md#capacity) | [逻辑买入](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/CAPITAL.md#verify-capacity) |
+| [PF-09　查看逻辑买入与成交依据](modules/portfolio/POSITION.md#buys) | [买入身份](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-buys) |
+| [PF-10　查看持仓份额与可卖量](modules/portfolio/POSITION.md#shares) | [持仓份额](database/PORTFOLIO.md#share) | [验收](modules/portfolio/POSITION.md#verify-shares) |
+| [PF-11　按净到账分份和更正](modules/portfolio/POSITION.md#allocation) | [分配前序](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/POSITION.md#verify-allocation) |
+| [PF-12　办理不可交易尾量](modules/portfolio/POSITION.md#tail) | [退出效果](database/PORTFOLIO.md#effect) | [验收](modules/portfolio/POSITION.md#verify-tail) |
+| [PF-13　接收经济影响与保护资源](modules/portfolio/ECONOMICS.md#pending) | [未清影响](database/PORTFOLIO.md#pending) | [验收](modules/portfolio/ECONOMICS.md#verify-pending) |
+| [PF-14　应用经济事实与查回执](modules/portfolio/ECONOMICS.md#apply) | [经济原根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/ECONOMICS.md#verify-apply) |
+| [PF-15　核算资产变动与买入双成本](modules/portfolio/ECONOMICS.md#cost) | [应用分量](database/PORTFOLIO.md#value) | [验收](modules/portfolio/ECONOMICS.md#verify-cost) |
+| [PF-16　结转卖出成本与回收本金](modules/portfolio/ECONOMICS.md#exit) | [成本结转](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/ECONOMICS.md#verify-exit) |
+| [PF-17　分配费项与更正经济结果](modules/portfolio/ECONOMICS.md#correction) | [经济效果](database/PORTFOLIO.md#effect) | [验收](modules/portfolio/ECONOMICS.md#verify-correction) |
+| [PF-18　查看经济历史与统计收益](modules/portfolio/ECONOMICS.md#results) | [每日收益](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/ECONOMICS.md#verify-results) |
+| [PF-19　固定判断所需经济输入](modules/portfolio/DECISION-INPUT.md#round) | [运行前序](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/DECISION-INPUT.md#verify-round) |
+| [PF-20　固定单份退出依据](modules/portfolio/DECISION-INPUT.md#basis) | [份额依据](database/PORTFOLIO.md#share) | [验收](modules/portfolio/DECISION-INPUT.md#verify-basis) |
+| [PF-21　计算指定价格的保守净收益](modules/portfolio/DECISION-INPUT.md#quote) | [费项与精度](database/PORTFOLIO.md#value) | [验收](modules/portfolio/DECISION-INPUT.md#verify-quote) |
+| [PF-22　求最低合法保护价格](modules/portfolio/DECISION-INPUT.md#solve) | [原量与成本](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/DECISION-INPUT.md#verify-solve) |
+| [PF-23　复核经济依据当前性](modules/portfolio/DECISION-INPUT.md#recheck) | [成员与锁序](database/PORTFOLIO.md#locks) | [验收](modules/portfolio/DECISION-INPUT.md#verify-recheck) |
+| [PF-24　计算权益与单位净值](modules/portfolio/RISK.md#nav) | [净值头](database/PORTFOLIO.md#nav) | [验收](modules/portfolio/RISK.md#verify-nav) |
+| [PF-25　维护观察序列与可靠更正](modules/portfolio/RISK.md#history) | [观察顺序](database/PORTFOLIO.md#observation) | [验收](modules/portfolio/RISK.md#verify-history) |
+| [PF-26　查看风险并限制买入](modules/portfolio/RISK.md#drawdown) | [风险状态](database/PORTFOLIO.md#risk) | [验收](modules/portfolio/RISK.md#verify-drawdown) |
+| [PF-27　确认解除本次回撤限制](modules/portfolio/RISK.md#recovery) | [原操作](database/PORTFOLIO.md#operation) | [验收](modules/portfolio/RISK.md#verify-recovery) |
 
 <a id="ids"></a>
 

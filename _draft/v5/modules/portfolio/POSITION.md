@@ -1,0 +1,85 @@
+# Portfolio｜逻辑买入、独立份额与尾量
+
+[功能目录](README.md#functions) · [整笔买入](#buys) · [持仓查询](#shares) · [到账分配](#allocation) · [不可交易尾量](#tail) · [成本结转](ECONOMICS.md#exit)
+
+本人在交易对窗口按运行展开一笔买入。上层看原预算、首成交、均价、在途、容量和整笔锁，下层看各份实际数量、成本、策略及未清影响。**整笔只有一个容量，卖出管理按独立份额处理。** 查询走[运行协议](README.md#http)，无隐式取证或写入。
+
+<a id="buys"></a>
+
+## PF-09　查看逻辑买入与成交依据
+
+`GET R/logical-buys` 按 `symbol` 及实际运行取 `Page<LogicalBuyView>`。可用 `logicalBuyId` 精确定位，或按 `occupied?,fromUs?,toUs?` 查容量状态及接纳时间。默认按实际接纳时间倒序、逻辑买入 ID 升序稳定翻页。无成交的在途请求也列出。
+
+| 字段 | 来源及用途 |
+| --- | --- |
+| `logicalBuyId,requestRef,buyBasis,buyBudget,acceptedAtUs` | [接纳时](CAPITAL.md#reserve)一次固定，保原应用或回测配置引用。换策略后仍可追原买入 |
+| `firstFillAtUs?,grossQty?,grossQuote?,vwap?,inFlight[],coverage` | 最早实际成交、毛成交量和计价额、整笔毛量加权均价及仍可能成交的各笔固定报价。已证未成交没有均价。缺项注明已知范围 |
+| `occupied,blockingRefs[],manualLock?,lockRevision?,shareCount,revision` | [容量](CAPITAL.md#capacity)、在途或未清原因、整笔锁及实际份额数量。回测不提供人工操作。锁定和交易控制分别判断 |
+
+`projectBuyFacts(scope,symbol,logicalBuyId,cutoff)` 按[真实根及分量](ECONOMICS.md#apply)核已证买入成交的完整集合，使用真实方向和成交量价。`firstFillAtUs` 按实际业务先后取最早时点，迟到更早成交只更正当前依据及原业务日。时间区间重叠无法确定会影响结论时保留不确定性。`vwap=Σ实际买入计价额 ÷ Σ毛买量`，分母须正。保精确比值。不能以净到账、当前余量、委托价格或扣费后的资金成本作分母或分子。
+
+**在途。** 按原请求的接纳、交出、订单及可靠关闭证据确定。已接纳待发、可能已发、部分成交仍有余责等都要核。已证未首成、已有部分成交、已证不会再成、未明分别列示。每项给 `requestRef,limitPrice,remainingGross?,firstFillKnown,mayFill,evidenceRef` 及缺项。未明不按已撤。部分成交同一笔可以同时有均价及在途报价。机会比较核两者，统计笔数按同一逻辑买入去重。可靠卖清不抹去仍在统计窗口的首成交记录。详见[固定输入](DECISION-INPUT.md#round)。
+
+<a id="verify-buys"></a>
+
+**验收**　先成 2 枚各 100，后成 1 枚 110，整笔均价 310/3。手续费或卖出其中 1 枚不重算历史均价。原委托仍可能在 110 成交时保留在途比较依据，同笔不计两次。如果后到的是更早真实首成交，调整原日统计和未来限制，不补判旧轮。
+
+<a id="shares"></a>
+
+## PF-10　查看持仓份额与可卖量
+
+| 路径 | 参数和返回 |
+| --- | --- |
+| `GET R/shares` | `symbol,logicalBuyId?,managed?,cursor?,limit?`。按建立业务时点倒序、稳定份额 ID 升序返回 `Page<ShareView>`，只按实际成员汇总 |
+| `GET R/shares/{shareId}` | 精确核 `scope,symbol,shareId` 及所属买入。返回 `ShareView` 和按原分配顺序的 `Page<AllocationView>`，可带 `cursor?,limit?`。不把交易所订单号当份额号 |
+
+`readShares(scope,symbol,selection,boundary)` 供按页查看或按真实成员批读。按页不会授予完整集合证明。`ShareView` 有 `shareId,logicalBuyId,buyRequestRef,buyBasis,createdAtUs,grossQty,baseBuyFee?,netReceived?,remainingQty?,weightedBuyPrice?,cashCost?,economicCost?,sellQuantity?,unroundedRemainder?,reservedQty?,management,bindingStatus,manualLock?,orderRefs[],blockingRefs[],revision`。已知分量与缺项并列。成本为剩余值，两种单位均为 USDT。数量按基础币。`AllocationView` 给原取得或退出引用、类型、毛量、原币费项、净量、两种成本变动、业务时间和处理顺序。
+
+- `management` 分列是否曾经建立追踪、是否曾经接纳卖出、事实修订和当前受管状态。`bindingStatus` 表达初始绑定是否已证。追踪、止损、冻结和触发详情由 [Strategy 份额状态](../strategy/CONTROL.md#state)按同一身份返回。真实委托、成交和费用从 Trading 原单读取。各自标时点，不能由一方猜另一方。
+- `remainingQty` 为受管净余，`reservedQty` 另列。`sellQuantity` 是按[实际全量网格](DECISION-INPUT.md#basis)算出的拟卖量，条件不成立仍要显示具体受限原因。未对齐部分留在同份内，不能只按委托剩余管理。已有卖出冻结时不新建并行卖单。
+- 人工锁归整笔逻辑买入，包含现有各份及后来到账。本人主动限价卖出只处理选中的一份合法全量，不合并同笔其他份，不因资源不足缩量。锁不自动撤既有订单。解锁不恢复旧峰值或已失效触发。保留[策略控制](../strategy/CONTROL.md#control)和原历史。
+- 持仓通知仅提示变化。原页以 `scope,symbol,revision` 核准后重读受影响集合。无权限、同编号但交易对不同或已清且无依据的原对象，不能用另一周期条目补答。
+
+<a id="verify-shares"></a>
+
+**验收**　受管 10.5、步长 1，可委托 10。实际成交 4，未另扣基础币，撤清委托剩余 6 后仍管 6.5。只清本次占用，不把 0.5 自动转出。持仓可见而策略初绑未证时列真实数量和缺项，查看不产生绑定。并发新增份额时旧页不得作为锁定全体成员的依据。
+
+<a id="allocation"></a>
+
+## PF-11　按净到账分份和更正
+
+`prepareShareAllocation(buyRef,fillRoot,revision,netTarget,managementBasis,prior)` 在写入前取得原买入、原分配及实际管理先后，给出 `allocationKey,mode,shareRef?,amounts,costs,dependencies,missing[]`。Trading 固定真实成交、卖出接纳及适用管理经过，Strategy 提供真实追踪经历，由有权上层组织传入。Portfolio 不反向查询两方。判断对象为**这笔买入的新到账及将要并入的准确份额**。
+
+| 真正发生的情况 | 处理 |
+| --- | --- |
+| 首次可信正净到账 | `NEW` 建立该笔首份，保原买入和原到账分配。只有建议、接纳、挂单均不能建仓 |
+| 同一笔的追加，能证明从未进入追踪、从未开始卖出，管理依据、层次和先后确实兼容 | `MERGE` 增加原份净量及两种成本，更新毛量依据和管理依赖。不得跨买入或按同币种拼份 |
+| 曾建立过追踪阶段，未激活、已结束或已清当前峰值均包括在内 | 后续新到账另建独立份，不能继承已有份的峰值或触发 |
+| 曾接纳卖出，含零成交后撤清 | 后续新到账另成一份。仅有卖出建议尚不构成接纳。已结清的原份不因新到账重新并入 |
+| 实际是原成交或原费用的有证更正 | `CORRECT` 沿[原分配及后继](ECONOMICS.md#correction)重算。不能冒充一次新到账或套用当前持仓比例 |
+| 净量、承担者、原成员、管理经历或先后不明 | `PENDING` 保住已证资产和实际影响。缺失追踪行不能证明从未追踪。等待可靠核对，不猜可合并对象 |
+
+1. `applyShareTarget` 在[原经济提交](ECONOMICS.md#apply)内锁核成员、份额、管理证据及真实前序。按[原分配键](../../database/PORTFOLIO.md#allocation)防重，分别结转实际量和成本。未证部分保保护。净量非正或更正超过真实可承受范围时保原事实和差额，不给虚假正持仓。
+2. 份额原始毛量加权买价 W = 分配给此份的真实买入计价额合计 ÷ 对应毛买量合计。仅相关原取得依据实变才调整。实际消耗和剩余成本另算。同一笔分成不同份，止损各用本份 W。新到账继承整笔当前人工锁及原策略，不能因为换策略或预算变化改绑。
+3. 经济入账确认后，Trading 按原新份额、原买入及可靠结果调用 [initializeShareBinding](../strategy/APPLICATION.md#snapshots)。同内容只初绑一次。若中断，保真实仓、原引用和待办，核原绑定后接续。尚未证实的份额不自动卖，不重复扣款或建份。初始绑定历史、现在的管理状态与执行资格各自保留。
+4. 绑定及管理事实变化由实际组织方提交相应影响和修订。与人工锁、追踪建立或卖出接纳竞争时，按真实生效先后核。先进入管理则不能再沿旧合并计划写入。仅刷新页面、断线或重启不能消除历史经历。
+
+<a id="verify-allocation"></a>
+
+**验收**　甲策略下买 2 枚各 100，开始追踪后暂停换乙并锁此笔，又到账一枚 110。两份 W 为 100、110，均属甲且锁定，容量仍为一笔。若仅有未接纳建议并能证明其他合并条件，则可得一份 W = 310/3。经济提交后初绑前中断，重读应只有原一份，继续初绑不新增经济效果。卖出已撤零成和初次追踪未激活两种经历均须阻止误并。
+
+<a id="tail"></a>
+
+## PF-12　办理不可交易尾量
+
+`resolveTailEligibility(scope,shareId,ruleBasis,closureEvidence)` 仅在到账、相关经济变更、补证、订单或费用核清及合法截止时核实际受影响的份额。先处理有据可合并的新到账。与[完整卖量](DECISION-INPUT.md#basis)使用同一合法数量网格。返回 `remainingQty,minPositiveQty?,status,blockingRefs[],basis`。
+
+1. 对原点 o、正步长 h，在适用合法索引范围内取首个满足 `o+k×h > 0` 且不低于数量下限的量，另核精度等数量约束。规则冲突或最低量未证时保持待核。只有净余 Q 严格满足 `0 < Q < minPositiveQty` 才可能退出。Q 已证为零时无新增尾量损益。
+2. 有合法正量仍管理完整净余。现价、最低名义金额、数量上限、临时锁定、支付能力、余额缺口、界面显示零或暂停均不能单独证明尾量。不得拼仓、补买、虚拟成交或兑换。一个合法整份尚未卖出时不提前剥离其零头。
+3. 原买入不会再改变数量、全部可能到账与订单、撤单、费用、实际归属、双成本、旧执行、待交及占用均有可靠结论，且无人工锁、相关缺口或其他未决，才在原事务重核规则和全部成员。候选或观察本身不清仓。独立遗留按其整笔归属和授权处理，不套用活动周期损益。
+4. `applyTailExit` 以原取得批次、分配和稳定退出效果键沿[原经济根](ECONOMICS.md#apply)唯一应用。实盘原币归公共，模拟只移出本运行受管量。剩余现金成本列未回收，剩余经济成本取负列一次非成交退出损益。原实际成交和手续费不改。没有卖单、回款、转账或新成交根。
+5. 同次处理归属、两种余成本、退出效果、日结果、适用风险和管理终止。由原动作组织方同步封闭该份旧候选及执行资格。再查[整笔能否释放容量](CAPITAL.md#capacity)。若之后有可靠更正，沿原效果与当前接手人核差异，不重复退出或恢复旧卖出许可。
+
+<a id="verify-tail"></a>
+
+**验收**　零原点、步长 0.01、最低量 0.015，最小合法正量为 0.02。0.019 只进入待核，未清费或人工锁仍阻止退出。0.020 即使名义金额太低也不能据此退出。成交净收益 +10，可靠尾量退出的余经济成本 0.5，合计 +9.5。重复回执仍为 +9.5，不增加可周转现金。

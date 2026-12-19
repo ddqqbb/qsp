@@ -1,0 +1,132 @@
+# Account｜账户与密钥
+
+[功能目录](#functions) · [页面协议](#http) · [原结果](#receipt) · [实际资产](SOURCE.md#balance) · [数据分卷](../../database/ACCOUNT.md#ownership) · [开发与验证](#delivery) · [全局索引](../../01-INDEX.md#account)
+
+首页打开「账户与密钥」，可以在尚无实盘周期时激活，已有周期也可从该周期回到同一入口。**一套业务数据只绑定本人一个 Binance 现货专属子账户，多个交易对共用。** 本人先确认真实账户，再在具体交易对另行决定本金和运行。历史回测与实时模拟均可无密钥使用。
+
+<a id="functions"></a>
+
+## 功能目录
+
+| 功能 | 可以做什么 | 检查 |
+| --- | --- | --- |
+| [AC-01 查看账户与密钥状态](#state) | 区分已绑定、实际启用和当前可用范围 | [验收](#verify-state) |
+| [AC-02 首次激活与同账户换钥](#activate) | 核真实身份和影响，确认后分别核绑定与启用 | [验收](#verify-activate) |
+| [AC-03 停用当前和候选密钥](#disable) | 立即封闭新的私有读取和真实发撤 | [验收](#verify-disable) |
+| [AC-04 核原操作与恢复使用](#receipt) | 查原次效果，区分短断、停用、重启和严重故障 | [验收](#verify-receipt) |
+| [AC-05 验证离线记录与保护秘密](SECURITY.md#secret) | 限定输入、认证格式及内存寿命 | [验收](SECURITY.md#verify-secret) |
+| [AC-06 核验专属身份与操作权限](SECURITY.md#permission) | 逐项确认可读、现货交易及禁止权限 | [验收](SECURITY.md#verify-permission) |
+| [AC-07 控制私有读取与签名交出](SECURITY.md#use) | 核实际代次、原动作、限制及生效先后 | [验收](SECURITY.md#verify-use) |
+| [AC-08 查看和刷新实际资产](SOURCE.md#balance) | 看最后可信余额，单独查询本次刷新结果 | [验收](SOURCE.md#verify-balance) |
+| [AC-09 按需取得私有证据](SOURCE.md#jobs) | 共用在途读取和限额，按缺口接续 | [验收](SOURCE.md#verify-jobs) |
+| [AC-10 准备并复核交易依据](SOURCE.md#execution) | 区分判断准备、行动前核验和准确单撤 | [验收](SOURCE.md#verify-execution) |
+| [AC-11 保存来源与核算覆盖](SOURCE.md#observe) | 记录完整范围、缺页、修订和待交影响 | [验收](SOURCE.md#verify-observe) |
+| [AC-12 交付并确认原观察](SOURCE.md#handover) | 按完整子范围确认，复用原接收回执 | [验收](SOURCE.md#verify-handover) |
+
+<a id="http"></a>
+
+## 页面协议
+
+本目录用 `A` 表示 `/api/account`。均按[同源与本人会话](../../02-SYSTEM.md#access)、[请求范围](../../02-SYSTEM.md#http)和[统一结果](../../02-SYSTEM.md#operation)执行。后台 Java 调用使用服务端核实的实际身份，不从浏览器接收访问凭据代次作为权限。
+
+- GET、HEAD 只查现有依据。打开、恢复可见、手动刷新页面和操作完成按需重读。一个资源只保留一个在途读取，核会话、窗口、当次资源及修订，旧响应不覆盖。普通查看不触发私有请求。账户无独立推送、固定轮询或自动续期。
+- POST 限有效本人会话、准确 Host、Origin、JSON、防伪和对象权限。除[秘密输入](SECURITY.md#secret)的特定字段，命令使用 `operationId, target, payload, expectedRevision`。`target={action,exchange,environment,accountRef?}`，首次指本套数据在准许环境的唯一绑定位置，已绑定须传服务端发出的同一 `accountRef`。动作 `ACTIVATE / DISABLE / REFRESH_ASSETS`。不接收虚构运行、客户端声明的余额或权限。不同动作使用各自修订。
+- `?` 为按条件省略。标识、版本、修订、代次、金额和 UTC 微秒时点按[无损表示](../../03-DATABASE.md#values)传字符串。布尔与枚举按原类型。不可知字段省略并列 `reasons[]`，不能把尚未核实解释为否、零或可用。`confirmation={accepted:true,basisRef}` 绑定真实目标、会话、原内容、影响和截止。只确认当前显示的范围。
+- 写入返回 `OperationView`。业务分量放 `data`。已证结果 200，仍处理或未知 202，格式 400，身份或权限 401/403，当前不可取 404，修订、原键或候选冲突 409，条件不成立 422，限额或服务受限 429/503。错误体 `Error` 可带可靠的 `outcome`。安全输入统一给非秘密原因。响应及页面禁止缓存秘密，处理见[输入保护](SECURITY.md#secret)。
+- `{operationId}` 只接受本系统规定的[规范操作标识](../../database/ACCOUNT.md#operation)，单段精确匹配。安全操作与资产刷新分别核本套数据、原域、实际账户、类型和本人权限。无法定位不能改投另一个入口。首次操作绑定位置在后续已绑定时仍可按原键核原授权结果，无权时不泄露目标。
+
+<a id="state"></a>
+
+## AC-01　查看账户与密钥状态
+
+`GET A/security` 取当前安装允许的账户域，已知目标可传 `accountRef` 限定。`readSecurity` 将实际进程头与[绑定及安全依据](../../database/ACCOUNT.md#binding)核到一个可说明的时点。跨读取发生切换时有界重读，不一致显示受限，禁止把两个代次拼成可用状态。
+
+| SecurityView | 来源及显示 |
+| --- | --- |
+| `exchange, environment, accountRef?, uid?, binding, bindingRevision` | `UNBOUND / BOUND / UNPROVEN`。只在确属首次可绑定的环境显示未绑定。标明实盘环境和可核 UID，绝不展示 Key、密码或可恢复片段 |
+| `activation, activationRef?, securityRevision, readAllowed, tradeAllowed, verifiedAtUs?, reasons[]` | `OFF / ACTIVE / RESTRICTED / UNKNOWN` 分开表达实际槽及限制。读、现货交易分别核实，不推导具体单据可发。历史绑定可与未激活同时成立 |
+| `candidate?, disableBasis?, recoveryRequired, restrictions[], readAtUs` | 原会话可见 `candidate={operationId,phase,candidateRef,securityRevision,expiresAtUs,confirmable}`。其他获准视图仅提示验证占用和可停用范围。`disableBasis` 含当前可停用代次集合、修订、确认引用及期限，不含秘密 |
+| `balanceRevision?, balanceObservedAtUs?, refreshRevision, lastRefresh?` | 余额时点与[最近结束的刷新](SOURCE.md#balance)分列。保留旧值时标过期或未核。无余额不能推定零资产 |
+
+`securityRevision` 是服务端对进程、绑定、启用槽、候选、取消和限制版本的联合引用。未绑定时也可定位稳定的初次写入位置。`readAllowed`、`tradeAllowed` 只说明当前账户这一层的资格。判断账户是否可用、某周期是否可执行和这笔动作是否允许分别显示。本人仅查看可用权限时不重新验证密钥。
+
+<a id="verify-state"></a>
+
+**验收**　首次正常安装、已有绑定重启、密钥撤权、源证明缺失四种情况分别显示。只读许可可信时可按获准范围核原单，不能发单或撤单。两个标签页的返回乱序，较旧的激活结果不得盖过停用。反复进入页面，新增私有读取、运行和交易均为零。
+
+<a id="activate"></a>
+
+## AC-02　首次激活与同账户换钥
+
+入口按原状态显示「激活」或「更新密钥」。本人准备好离线记录及独立密码。同一入口先验证再确认，放弃候选不影响仍安全有效的原密钥。保留本套数据期间不提供解绑、改绑或单独重置账户。
+
+| `POST A/security/activate` | 本次 `payload` 与顶层条件 | 结果 |
+| --- | --- | --- |
+| `INPUT` | `phase, relationshipEvidence?`，顶层另传专用 `secretInput={record,password}`。`expectedRevision` 取当前 `securityRevision` | 原键登记与有限验证。可返回 `PENDING`。已可确认时从 `data.candidate` 读取以下确认单 |
+| `CONFIRM` | `phase, candidateRef`，顶层 `previewRef, confirmation, expectedRevision` 用该确认单的引用及安全修订 | 同一原键确认实际绑定和启用。返回绑定、实际安装及当前可用情况 |
+| `CANCEL` | `phase, candidateRef` 和当次候选安全修订，不传新秘密 | 只取消仍有效的原候选，关闭未用能力。已发生的绑定和启用不可由取消反转 |
+
+`phase` 取左列值，三阶段共用一个 `operationId` 和原 `target`。`relationshipEvidence` 只能包含验证实际主子关系所需的非秘密事实、来源、对象及时间。禁止上传主账户凭据。候选尚未得到确认时，通过[原安全操作](#receipt)读取实际进度，候选建立后原有效会话即可读到取消所需的 `candidateRef,securityRevision`。具备确认条件才给 `previewRef`，`confirmation={accepted:true,basisRef}` 中 `basisRef` 对应该确认单。重复输入按[敏感命令](SECURITY.md#secret)处理。
+
+### 从输入到本进程可用
+
+1. `beginActivation` 核真实域、会话、当前资格与有限读取预算，争用唯一候选。对原键先核已有结果。原输入只由当次执行处理，实际分配候选时开始计时。[认证解密](SECURITY.md#secret)和[核验专属资格](SECURITY.md#permission)均在门外完成。当前密钥已不可用时，允许独立验证同一真实账户，无须先用失效旧密钥查清挂单。
+2. Trading 通过 `prepareBindingImpact` 组织读取 Account 的实际证明、所有相关待启动及未结束周期、原发撤、未知请求、挂单和独立遗留。Portfolio 按同一实际账户核资金成员、占用和缺口。包括没有周期的责任。取完整成员及能发现新增或删除的版本。不能按当前页推断影响。未清单据本身不要求先撤，实际身份、范围或安全资格无法确认时不启用相应能力。
+3. 确认单 `candidateRef, previewRef, securityRevision, expiresAtUs, exchange, environment, uid, relationship, permissions[], effects[], missing[], confirmable, reasons[]`。既有运行、订单、保护和需要恢复的范围分列。首次明确提示「保留本套数据期间只能换密钥，不能换账户」。本人核 UID、环境、专属关系和真实权限后确认。等待期间不持业务锁。实质变化重新展示，超出原总期限关闭候选。
+4. 确认由能调用各方的 Trading 入口组织，遵守[共同事务和锁序](../../03-DATABASE.md#locks)。在实际短门和原操作保护下重核本人、候选、停用代次、绑定、全部成员、资格及期限。Account 的 `confirmBinding` 只写[绑定位置及原操作](../../database/ACCOUNT.md#binding)。首次写入以唯一约束裁决，换钥只认同一稳定身份。关系事务可靠提交前不能安装新密钥。
+5. 原调用明确知道关系提交成功并连续持有短门及原排他，才可执行一次 `publishActivation`。再核原进程、候选、版本、会话、期限和取消条件。原子封闭旧准入，安装新槽但暂禁交出。原关系事务结束后以独立短事务登记安装事实、关联修订和回执，登记可靠并再次核实际头后才开放。参见[发布及失败](../../database/ACCOUNT.md#publication)。不在门内联网或等待本人。
+6. 页面分别列 `bindingEffect, installationEffect, currentAccess, appliedParts, pendingParts`。关系成功而安装失败须明确说明「已固定该账户，密钥未启用」，只能同账户重新办理。历史安装已证而当前关闭也应明确显示。未证先限制，查原键，禁止重放发布。正常连续同账户换钥沿用原运行、方向、资金、限额和所有未清责任。旧密钥不可再取得新请求。
+
+<a id="verify-activate"></a>
+
+**验收**
+
+| 场景 | 预期及禁止结果 |
+| --- | --- |
+| 两窗在首次绑定位置分别提交甲和乙 | 只有当前候选及唯一绑定可生效。甲绑定已成、内存启用失败，乙仍不能绑定。身份失证不能当成空位 |
+| 同户更新，密码有误、验证失败或确认前放弃 | 原槽从未失效且无新风险才保留。若新装后登记未知，不回装原密钥，不重做关系 |
+| 仅输入后取消、候选超期或会话失效 | 未成的绑定不产生，原调用迟到不发布。已确认后丢响应按原操作核实，不重复解密或启用 |
+| 旧挂单仍待核或同币已有新运行 | 确认单反映真实影响。换钥不让旧单变成新周期单，不自动恢复暂停、解除回撤或重置限额 |
+
+<a id="disable"></a>
+
+## AC-03　停用当前和候选密钥
+
+本人从密钥状态旁选择「停用」，核实将关闭在用和正在验证的全部相关密钥。只想放弃本次验证时选上面的取消。`POST A/security/disable` 使用 `DISABLE`，`expectedRevision` 及 `confirmation.basisRef` 取当前 `disableBasis` 对应的安全修订、确认引用，`payload={activeRef?,candidateRef?}` 精确标明当时有的对象。验证中即使还无已绑定账户也能停用。影响说明包含未撤挂单仍可成交、后台私有查询停止及恢复要求。
+
+1. `disableNow` 核本人、原操作、当前实际目标和确认。旧按钮不得停用后来启用的另一个代次。已确知同一目标已关闭不重复产生效果。无法判断实际安全范围时先保守禁止可能受影响的交出，不声称本人已确认其他代次。
+2. 在[实际交接保护](SECURITY.md#use)下首先关闭实际准入、递增取消代次、废止未用能力。停用不等完整影响清单、数据库写成或远端返回。已经交出的原动作仍有责任。门外停止不再需要的任务、收回引用并尽力清除材料。停用不吊销交易所密钥，不撤单、不平仓、不改变已有本金和持仓。
+3. 保存本次原范围及结果，`data={accessClosed,receiptRecorded,recoveryRequired,remainingResponsibilities[],reasons[]}`。名单暂不全须注明范围。实际已关闭而登记未知时，明确显示停止使用、回执待核。查询受阻也不得偷偷恢复。已运行实盘的自动执行须封闭，逐运行保留待恢复要求。不能写库时由进程禁用及重启默认禁止共同兜住。
+
+<a id="verify-disable"></a>
+
+**验收**　停用先于读取交出或实际发撤接受点时新增交出为零，含本人单撤和安全撤单。交出在先或顺序未明保留原责任。停用遇数据库不可写、迟到验证成功、旧回执或浏览器重新配对均维持关闭。普通刷新和换钥不能消除已生效的逐周期恢复要求。
+
+<a id="receipt"></a>
+
+## AC-04　核原操作与恢复使用
+
+`GET A/security/operations/{operationId}` 返回该次安全命令的 `OperationView`。`data` 按阶段给 `phase, candidate?, bindingEffect?, installationEffect?, currentAccess?, accessClosed?, receiptRecorded?, recoveryRequired, appliedParts[], pendingParts[], remainingResponsibilities[]`，列明实际已证和待核范围。仅原有效会话持有可用的候选确认引用。历史结果不返回密码、记录、签名或可复用授权。
+
+按[原结果恢复](../../03-DATABASE.md#unknown)核原执行、原事务、内存头及取消代次。关系、安装或关闭分别查实。不能用成功的数据库行恢复内存凭据。超时、404、断线或查无一行都不授予再次执行的资格。已证终结后需要重新激活时由本人用新意图办理。
+
+| 情形 | 可以继续的范围 | 仍要本人处理 |
+| --- | --- | --- |
+| 关闭浏览器、退出会话 | 已获准的后台按原资格继续，失效会话不能确认候选 | 重新配对只恢复页面访问 |
+| 同进程短断或同账户连续换钥 | 原授权、控制、来源和连续性仍可靠，先接续原事实，再从后续合法点继续 | 原暂停及独立风险、权限和故障限制分别处理 |
+| 本人主动停用、程序退出或重启 | 新进程默认无凭据。激活同一账户后可先核原发撤、成交、费用、资产及未清责任 | 原已运行实盘由本人[逐个恢复](../strategy/CONTROL.md#resume)。待启动走首次启动，原暂停保持，结束中仅续结束，已结束不重开 |
+| 进程排他、数据连续性、凭据保护或出口失证 | 所涉发撤全部封闭，含人工、自动安全及遗留。安全允许时只取证和处理已证事实 | Trading 组织逐项解除，证据不足保持禁止。解除一项不恢复运行或下单 |
+
+仅在单项灾后保护的其他条件全部满足、只差余额及锁定量时效时，本人可明确选择一次补读。按原动作唯一登记，门外取一次，失败、未知或再次过期不自动重试。只有时点和取证修订更新、实际内容与影响不变且原确认仍有效才可沿用。实变须本人重看。无此授权的普通刷新不解除保护。
+
+只有[主动初始化完整成功](../../03-DATABASE.md#reset)后才按首次使用，可选择原账户或其他合格专属账户。旧外部责任由本人处理。普通重装、丢库、绑定缺失或回退不得自动解释为首次使用。不以余额相符证明历史连续。
+
+<a id="verify-receipt"></a>
+
+**验收**　三个周期分别为运行、暂停和待启动。重启重新激活后没有一个自动开始。本人仅恢复原运行周期时，其余状态、已关方向、人工锁和独立风险保持。交易所原单在停用期间已成交时核原单及经济影响，不补做旧指令。严重故障仅查到空挂单和当前余额时继续禁止发撤。
+
+<a id="delivery"></a>
+
+## 开发与验证
+
+前端可用近似数据覆盖首次、候选、已绑定未启用、停用回执待核和限制提示。演示不接收真实秘密。后端把身份及内存验证、来源工作和观察交付分开验证。跨模块的实际绑定影响和停用先后须连同 Trading、Portfolio 与运行控制联合验证。[数据验收](../../database/ACCOUNT.md#verify)与[实盘条件](../../04-DEVELOPMENT.md#real-gate)分别取证。
