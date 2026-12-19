@@ -1,6 +1,6 @@
 # Portfolio｜资金、持仓与风险
 
-[功能目录](#functions) · [页面协议](#http) · [原操作](#receipt) · [首页资产](#public) · [实际可用量](#eligibility) · [公共 BNB](#bnb) · [数据分卷](../../database/PORTFOLIO.md#ownership) · [开发与验证](#delivery) · [全局索引](../../01-INDEX.md#portfolio)
+[功能目录](#functions) · [页面协议](#http) · [实盘查询](#real) · [原操作](#receipt) · [首页资产](#public) · [实际可用量](#eligibility) · [公共 BNB](#bnb) · [数据分卷](../../database/PORTFOLIO.md#ownership) · [开发与验证](#delivery) · [全局索引](../../01-INDEX.md#portfolio)
 
 先看首页同一账户实际有哪些资产，再看分别由谁管理、多少还能使用。进入具体交易对后，按原运行查看本金、持仓和收益。**实际有钱不代表某个周期有权使用。只要归属仍在，就不能因暂时查不到余额而从持仓中抹掉它。**
 
@@ -38,12 +38,25 @@
 | [PF-26 查看风险并限制买入](RISK.md#drawdown) | 达到阈值即保护，保留独立合法退出 | [验收](RISK.md#verify-drawdown) |
 | [PF-27 确认解除本次回撤限制](RISK.md#recovery) | 核原触发及当前证据，只解除这一项 | [验收](RISK.md#verify-recovery) |
 | [PF-28 锁定或解锁整笔买入](POSITION.md#lock) | 覆盖本笔现有与后续份额，保留在途责任 | [验收](POSITION.md#verify-lock) |
+| [PF-29 查看当前实盘周期](LIFECYCLE.md#cycles) | 按账户及交易对显示实际资格 | [验收](LIFECYCLE.md#verify-cycles) |
+| [PF-30 占用与释放实盘资格](LIFECYCLE.md#admission) | 核首次竞争、原活动者与空闲修订 | [验收](LIFECYCLE.md#verify-admission) |
+| [PF-31 维护周期状态与实际时点](LIFECYCLE.md#lifecycle) | 核创建、首启、进入及最终生效 | [验收](LIFECYCLE.md#verify-lifecycle) |
+| [PF-32 核定交接时的资产去向](LIFECYCLE.md#transfer) | 区分可交回现金、原币和待核分量 | [验收](LIFECYCLE.md#verify-transfer) |
+| [PF-33 冻结交还前成绩](RESULTS.md#freeze) | 在唯一截止处理适用尾量、权益和缺项 | [验收](RESULTS.md#verify-freeze) |
+| [PF-34 查看已结束周期和冻结详情](RESULTS.md#history) | 区分期初期末参考、原成绩和当前责任 | [验收](RESULTS.md#verify-history) |
+| [PF-35 查看每日已实现收益及累计](RESULTS.md#daily) | 按上海业务日展示单周期两条序列 | [验收](RESULTS.md#verify-daily) |
+| [PF-36 比较同一交易对的已结束周期](RESULTS.md#comparison) | 只取原冻结已实现净收益 | [验收](RESULTS.md#verify-comparison) |
+| [PF-37 查看独立遗留资产](LEGACY.md#assets) | 同源原币合并列示，订单单独定位 | [验收](LEGACY.md#verify-assets) |
+| [PF-38 核定遗留资产合法可卖量](LEGACY.md#quantity) | 核归属和实际供给两层上限 | [验收](LEGACY.md#verify-quantity) |
+| [PF-39 核算遗留固定保护及实际负担](LEGACY.md#protection) | 区分消耗、调整、完成和可用上限 | [验收](LEGACY.md#verify-protection) |
+| [PF-40 核实整笔转属、耗尽及尾量](LEGACY.md#return) | 已清余量一次归公共，责任另核 | [验收](LEGACY.md#verify-return) |
+| [PF-41 应用交接后的真实差额](LEGACY.md#late) | 分清原分量更正与真正新增到账 | [验收](LEGACY.md#verify-late) |
 
 <a id="http"></a>
 
 ## 页面协议
 
-本目录 `P` 表示 `/api/portfolio`，`R` 表示 `/api/portfolio/runs/{purpose}/{businessRunId}`。遵守[对象与路由](../../02-SYSTEM.md#http)、[字段及操作状态](../../02-SYSTEM.md#operation)及[精度](../../03-DATABASE.md#values)。账户资产不构造运行。`R` 中 `REAL / SHADOW` 对应各自周期，`BACKTEST` 对应单个子运行。必须另给规范 `symbol`，服务端核 `scope={purpose,businessRunId}`、真实归属和本人权限。不能改币、错用任务号或把已清对象指向同币新运行。
+本目录 `P` 表示 `/api/portfolio`，`R` 表示 `/api/portfolio/runs/{purpose}/{businessRunId}`。遵守[对象与路由](../../02-SYSTEM.md#http)、[字段及操作状态](../../02-SYSTEM.md#operation)及[精度](../../03-DATABASE.md#values)。账户资产不构造运行。`R` 中 `REAL / SHADOW` 对应各自周期，`BACKTEST` 对应单个子运行。使用 `R` 时必须另给规范 `symbol`，服务端核 `scope={purpose,businessRunId}`、真实归属和本人权限。不能改币、错用任务号或把已清对象指向同币新运行。
 
 | 约定 | 实施要求 |
 | --- | --- |
@@ -53,6 +66,16 @@
 | 数值 | `?` 表示按条件可省略。ID、枚举、游标、整数、UTC 微秒、金额和修订传字符串。数量附币种，报价用 USDT/基础币，精确比值传 `{num,den}`，百分数指人类百分数。展示舍入不得参与计算 |
 | 分页 | 列表接受 `cursor?,limit?`，默认及最多 100 项，最少 1 项。`Page<T>` 的游标绑定对象、用途、筛选、修订和最后完整排序键。实际字节上限可减少页长，失配 409 后重读。查询区间用 `[fromUs,toUs)`，同刻以稳定身份排序。分页小计只代表当前页 |
 | 刷新 | 打开、恢复可见、操作后和本人刷新读取本地。每资源至多一读在途。可见实盘及实时模拟复用[窗口通知](../../02-SYSTEM.md#events)的 `positionChanged`，按准确运行重读资本、逻辑买入、份额和风险。断线重核受影响状态。公共资产和历史页无独立推送或定时轮询 |
+
+<a id="real"></a>
+
+### 实盘查询与处置分工
+
+`PR` 为 `/api/portfolio/runs/REAL/{businessRunId}`，限 R 的真实周期子域，沿用运行读取协议。`P/real/cycles`、`P/real/history` 与 `P/legacy/assets` 由本人账户域定位，不要求活动周期。`P/real/history/comparison` 要求单个规范交易对。`real / cycles / history / comparison / legacy / assets / end-snapshot / daily-results` 按完整方法及固定段匹配，最后才解析规范 UUID。原币按 `legacyAssetId` 取，不能以交易对、币名、原周期或订单号替换。
+
+[活动资格](LIFECYCLE.md#admission)、[冻结和日值](RESULTS.md#freeze)、[独立原币及保护](LEGACY.md#assets)由 Portfolio 给出实际依据。跨模块动作由 [Trading](../trading/README.md#real) 组织。`lockRealCycleScope` 与 `lockRealCycleCapital` 分阶段取得实际保护，中间不得先写资本再反查交易。原操作与本方参与结果同成同败。只对真实共用资源核同一保护，不把交易请求、策略执行或来源获取迁入本模块。
+
+**联查**　同币新周期、原冻结及独立遗留同时存在，三个入口分别定位。错误用途、把订单键给原币路径或以历史摘要要求发单均拒绝。普通重读不触发取证和处置。
 
 <a id="receipt"></a>
 

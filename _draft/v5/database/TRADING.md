@@ -1,6 +1,6 @@
 # Trading｜请求、发撤、交易事实与交付数据
 
-[模块目录](../modules/trading/README.md#functions) · [字段与用途](#ownership) · [请求](#request) · [对象](#subject) · [认领](#claim) · [订单](#order) · [别名](#alias) · [成交](#fill) · [费用](#fee) · [修订](#revision) · [接收](#merge) · [子项](#part) · [经济交付](#delivery) · [取消](#cancel) · [原操作](#operation) · [影响](#impact) · [独立保护](#protection) · [并发](#atomic) · [清理](#cleanup) · [数据验收](#verify)
+[模块目录](../modules/trading/README.md#functions) · [字段与用途](#ownership) · [请求](#request) · [对象](#subject) · [认领](#claim) · [订单](#order) · [别名](#alias) · [成交](#fill) · [费用](#fee) · [修订](#revision) · [接收](#merge) · [子项](#part) · [经济交付](#delivery) · [取消](#cancel) · [原操作](#operation) · [影响](#impact) · [独立保护](#protection) · [独立订单](#legacy-order) · [并发](#atomic) · [清理](#cleanup) · [数据验收](#verify)
 
 <a id="ownership"></a>
 
@@ -35,6 +35,7 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
 | `request_id,intent_id,origin_kind,scope?,symbol,origin_cycle_id?` | id、id、TEXT、scope?、TEXT、id? | 运行新单 RUN 必有原 scope，交接后原值不动。独立新卖单 LEGACY_EXIT 只给真实原周期来源值、不可变原截止和独立授权，不填活动 scope。两种实盘来源都核稳定账户域 |
+| `origin_ended_at_us?,asset_revision?` | us?、rev? | LEGACY_EXIT 必有原截止和来源资产修订，来源唯一键含独立资产、确认身份和 SELL，实际资产与原授权主体一致。仅 SELL LIMIT GTC。运行原单不因交接改写本组字段 |
 | `source_domain,source_key,source_kind,authorization` | key、key、TEXT、basis | 自动 BUY、FIXED_PROFIT、TRAILING_PROFIT、STOP 给候选和控制历史。MANUAL_EXIT 给原确认、风险接受及本人身份。独立新卖出给原资产及该次独立确认。TAKEOVER 不是新卖单 |
 | `account?,client_order_id?,stp_mode?` | account?、TEXT?、TEXT? | 实盘活动与独立新卖出三者必有，模式 EXPIRE_TAKER。虚拟三者均空。客户号见下 |
 | `side,order_type,time_in_force,price,quantity` | TEXT、TEXT、TEXT、amount、amount | 价格、数量均正。仅 BUY LIMIT IOC、SELL LIMIT GTC，与来源一致 |
@@ -187,8 +188,14 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 | `target,original_content,expected_revision,confirmation_ref?` | key、basis、rev、key? | 准确对象、作用范围、规范输入、原授权及期望版本。要求本人确认时必须给原确认身份、风险和依据。禁止留可执行凭据 |
 | `status,result_known,effect_basis,request_id?,cancel_operation_id?` | TEXT、flag、basis、id?、id? | 按[共同五态](../02-SYSTEM.md#operation)约束。给已成、待核、原因及原结果。成功接纳或登记各给对应主项。撞号拒绝两项都空 |
 | `balance_refresh_once?,observed_at_us,revision` | basis?、us、rev | 仅本人明确选择的单项解除可登记唯一补读资格和结果，原范围及实际影响不可丢。记录本次观察和原效果版本 |
+| `origin_cycle_id?,entry_operation_id?,responsibility_key?,established_revision?` | id?、id?、key?、rev? | 按原操作适用。创建前按稳定账户、symbol 与空闲修订定位，成功给周期。最终核原进入键。遗留核原来源与当次成立依据，不从当前活动头推断 |
+| `review_key?,review_generation?,read_work_ref?,review_state?` | id?、rev?、id?、TEXT? | 仅有效进入操作有唯一核对键。登记后代次必有，确用账户工作时保引用。区分待核、在办、已有证据、完成、受限、耗尽及不能继续。终结不能退回 |
+| `review_scope?,review_consumption?,review_progress?,stopped_reason?,inflight_basis?` | basis?、basis?、basis?、TEXT?、basis? | 原机会的范围、剩余额度依据、实耗、覆盖、续点、缺口、停止依据及旧在途接手。开始前先登记，失败未知计消耗，旧时限不跨进程续领 |
+| `cleanup_mode?,selection_basis?,retained_uses?` | TEXT?、basis?、basis? | 历史清理明确 DETAILS 或 ENTIRE，核完整选定成员、内容、修订及应留用途。按现有对象及必要原键可无损还原，不能只记数量或摘要 |
 
 按原命令、来源、请求或撤单反查。共用操作表时，生命周期和独立遗留有各自准确操作域、原目标与主体，实盘进入结束时以原核对键保处理代次、工作引用、范围、预算、进度、停止原因及在途知识。生命周期、单撤、解除各自不用的专属字段留空，不能形成另一套处置权。原确认使用按准确域和原意图排他，避免不同操作号重复消费。预览无记录。原接纳与最终传输分别记录。不能把回滚事务中的拒绝、无响应或其他域结果显示成本次有证拒绝。与原受理责任和迟到风险共同保留。
+
+[原结果](../modules/trading/QUERY.md#original)按安装、稳定账户、实际域、命令及原目标联合核实。创建可无周期号，原确认仍唯一。确证首次尚无头时，以服务端核准的首用条件和对应初始版本作为期望依据，原内容区分首次空位与已有行，不能把缺失的头当作初始版本。进入按账户及周期只容一个可靠成立的进入操作，核对键与原进入一一对应。最终操作另键，按原进入唯一成立。新键不能再消费同一次确认。核对进度可前进，不改进入已成的原结果。与专用核对无关的原命令不得分配机会。使用同一 [Account 读取](../modules/account/SOURCE.md#jobs) 的实际消耗，不建立另一套工作。
 
 <a id="impact"></a>
 
@@ -214,9 +221,28 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 
 按当前原因及范围、原责任、数据身份和实际生效状态查。灾后项与普通交易限制、原单保护失效分别核。不得通过解除灾后项取消其他限制。存储不可靠仍须在真实出口阻断。按[解除](../modules/trading/RECOVERY.md#release)只对本项生效，周期清理不抹灾后保护。
 
+<a id="legacy-order"></a>
+
+## 17　trading_legacy_pending_order　独立订单当次责任
+
+[交接](../modules/trading/HANDOVER.md#orders)、[独立新卖单](../modules/trading/LEGACY.md#sell)及[真实后继](../modules/trading/LATE-FACTS.md#successor)共用。只持当前仍需处理的一笔责任。主键 `legacy_id`，按稳定账户、交易对及 `responsibility_key` 联合唯一。原请求非空唯一，已证真实订单按账户、交易对和交易所订单号条件唯一。另核两者全部实际别名与原使用者。
+
+| 字段 | 类型 | 规则 |
+| --- | --- | --- |
+| `legacy_id,account,symbol,origin_cycle_id,origin_ended_at_us` | id、account、TEXT、id、us | 实盘原来源与截止为不可变值，账户含稳定账户 ID。无旧周期、策略或份额存活要求，不跨域使用 |
+| `responsibility_key,origin_kind,responsibility_revision,established_basis` | key、TEXT、rev、basis | 原受管单交接或 LEGACY_EXIT。核原交接或新接纳、当次成立的原因、证据与事实修订。后继沿可证同一身份使用新修订 |
+| `request_id?,order_id?,side?,original_terms` | id?、TEXT?、TEXT?、basis | 有 QSP 原请求必须引用。无请求必须有已证受管真实订单键。实际单号后得补同一关联，已知方向 BUY 或 SELL。原量价及条款沿原请求或可靠原值，缺项明确 |
+| `dispatch_knowledge,cancel_basis,outstanding_basis` | TEXT、basis、basis | 按原 Claim 和真实交出取知识，核原发撤、成交、费项、待交、处理范围及其版本。可反查所有取消，不能汇成一次撤成标志 |
+| `protection_ref?,legacy_asset_id?,association_basis` | key?、id?、basis | 关联原对象、实际预占及资产。无币买单可无资产。多项按[原主体](#subject)和实际分量核。固定额只在 [Portfolio](PORTFOLIO.md#component) 维护 |
+| `current_operation_ref?,updated_at_us` | key?、us | 当前处置与本次责任版本共同核实，原结果按原操作域查。更新时点不替代修订 |
+
+按 `(account,symbol,side,legacy_id)` 和账户下稳定页键查，按原来源、请求、真实订单、关联资产及处置操作反查。必要原请求与主体按同域强约束保留。没有本地请求的真实受管单不伪造接纳。普通外单不转入。无第二列客户号、发送许可或重复订单账。
+
+**争用与寿命。** 有行核版本，无行在原责任及真实别名同一保护下裁决。补别名、处置、完成与新归并同序。完成移除当前行，有必要的成立及完成依据沿原事实修订和操作保留。仍可证原身份的新未清责任以可靠前序为下界推进，不能删行后从 1 匹配旧确认。无可靠前序先限制影响，不凭客户号复造。保留用途全清后不留空待办或永久身份档案。
+
 <a id="atomic"></a>
 
-## 17　写入和恢复边界
+## 18　写入和恢复边界
 
 按[实际锁序](../03-DATABASE.md#locks)先核原操作和资格，再取来源、交易对象、资本和末端。相同层按完整稳定键。首次无行用稳定父对象或唯一键裁决，不能靠两次普通查空。等待后复读成员和依赖。需更早保护或成员变更退出重新准备。写锁内不做联网、文件工作、完整求解、长等待。
 
@@ -228,13 +254,16 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 | 归并 | 父与子范围、事实和版本、待交及本方影响、Portfolio 待核保护 | 未成由原来源保留。释放归并锁才另办上游确认 |
 | 应用及确认 | 资金方实际分量与回执同写。交易方在随后独立事务核准确版本并确认 | 查资金和份额实际效果，再核传递及初绑，不因旧确认消除新影响 |
 | 封闭或转交 | 原授权、旧路径封闭、实际持有者、原事实、影响、费用和分量后继 | 查实际处置方和前后保护，未明不得双处置或释放 |
+| 创建、首启及进入 | 原操作、资格和控制、适用资本、计划或封闭及进入依据 | 核原建立时点、实际双方效果和核对唯一机会 |
+| 最终交接 | 同一截止、旧执行终止、尾量、冻结、转属、独立订单、活动资格与总结果 | 逐分量查已用及当前接手，不按挂单数量推断 |
+| 遗留处置或历史清理 | 当次责任和实际影响、保护、转属或移除、真实存续及原结果 | 核原键、版本和确认范围，禁止从当前缺行重做 |
 | 单项解除 | 原原因、证据、实际影响与原操作 | 实际生效未证保持禁令，唯一余额补读资格先独立可靠登记 |
 
 [提交未知](../03-DATABASE.md#unknown)先封闭旧尝试，取得同一原键与实际保护后用新语句查完整状态。任何一项不清都保对应责任，不能从缺子行或当前余额推断整次失败。
 
 <a id="cleanup"></a>
 
-## 18　按真实使用关系保留和清除
+## 19　按真实使用关系保留和清除
 
 1. `inspectOrderHistory` 枚举原操作、请求、对象、认领、取消、订单和别名、逐笔、费项及修订，沿接收与经济交付核每项来源、前序、可迟到路径、真实使用者和保护头。与其他模块在同一实际截面核双向关系。只有最后使用者消失且已封闭旧执行才回收。
 2. 原周期和独立遗留分别核权。转交后真实未清订单、原位识别、预占和事实版本必须能独立使用，不能级联删除或要求旧周期长期在场。撤核、费用、交付或真实路径未清，不删仍需的请求与 Claim。只清明细保护日值、两图和冻结摘要。
@@ -242,11 +271,17 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 4. 虚拟数据仅随所属任务或周期合法范围清理，真实终态、旧执行停止和必要回执由原持有者保证。不同用途和同币新运行互不级联。
 5. 两端结清且无依赖后清除无用专属明细、关联和回执，不建永久号码、逐笔、已删标记或永久删除回执。后来无可靠关联的消息先核影响，不复活旧授权、不自动判外单。主动初始化另按[专属业务清空](../03-DATABASE.md#reset)。
 
+`eraseOrderHistory` 仅在[组织方同次提交](../modules/trading/CLEANUP.md#commit)内核真实依赖并删除本方已确认无用的成员。`checkLastUse` 含原别名、认领、事实根、交付分量、回执和相竞晚写。清理结果仍未明保最小恢复依据，实际终局无用途后随最后解除清除，禁止另建永久删除凭据。
+
 <a id="verify"></a>
 
-## 19　数据验收
+## 20　数据验收
 
 - 在隔离结构核同来源不同操作、同号码不同来源、两次认领、三类撤单同目标、首次空集合竞争。分别证明业务唯一、准确拒绝及实际保护，没有重复效果或隐藏发送。撤单确认前后单向减少只按原单真实对应处理。
 - 真实和模拟同裸号、同账户跨币、换钥前后、客户号删后相同、同 tradeId 异 orderId，核各域真实唯一和冲突。拒绝跨域引用、真实必填缺失及虚拟填入签名域。
 - 重复来源、同刻满页、费项拆合、补价和更正乱序，核前序、原值、已用目标与余责。每个交付边界前后中断及重复确认，保护连续，经济总量只变一次。
 - 重启、结束、移交和清理竞争时核双向依赖、旧路径封闭、唯一当前处置权、最后一个使用者、安全保护及冻结成绩。实际数据库约束、执行计划、还原业务先后和传输条件须在工程中分别取证。
+
+- 同一进入丢响应、刷新及重启不产生第二个核对键。新建预览不占用位置。原请求已交接仍为同一行同一客户号。
+- 真实单号后补与同一责任并发完成，必须核稳定键和别名实际版本。完成后新责任不可重用旧确认。新卖单重号整次拒绝，原资产与保护不动。
+- 两端整清后按真实原键、别名、请求、主体、Claim、取消、交付与操作反查，核实没有无用专属记录。旧号晚到不误认同号新请求。

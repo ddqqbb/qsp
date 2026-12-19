@@ -19,6 +19,8 @@
 | 窗口重连、价格过期或临时打印缺口如何显示 | [读取与四类通知](02-SYSTEM.md#events) | [有效期](03-DATABASE.md#time) · [资源限制](02-SYSTEM.md#resources) |
 | 新单撞号、旧单迟到或交给遗留怎么办 | [客户订单号](03-DATABASE.md#client-id) | [业务唯一键](03-DATABASE.md#keys) · [交接事务](03-DATABASE.md#atomic) |
 | 如何验证分摊、补费和有效时点 | [精确表示与算例](03-DATABASE.md#values) | [时间与来源](03-DATABASE.md#time) · [联合场景](04-DEVELOPMENT.md#cases) |
+| 实盘如何创建、启动和结束 | [资格和创建](modules/trading/LIFECYCLE.md#admission) | [进入结束](modules/trading/ENDING.md#entry) · [最终交接](modules/trading/HANDOVER.md#confirm) · [成绩](modules/portfolio/RESULTS.md#freeze) |
+| 处理独立订单、原币与历史 | [遗留订单](modules/trading/LEGACY.md#orders) · [原币](modules/portfolio/LEGACY.md#assets) | [迟到事实](modules/trading/LATE-FACTS.md#route) · [两端清理](modules/trading/CLEANUP.md#inspect) · [查原结果](modules/trading/QUERY.md#original) |
 | 数据库改动、文件引用和历史清理如何处理 | [结构与迁移](03-DATABASE.md#schema) | [文件与清理](03-DATABASE.md#lifetime) · [提交未知](03-DATABASE.md#unknown) |
 | 正常退出、故障恢复和主动初始化有什么区别 | [中断与恢复](02-SYSTEM.md#recovery) | [安装和数据身份](03-DATABASE.md#identity) · [清空及部分失败](03-DATABASE.md#reset) |
 
@@ -161,6 +163,19 @@
 | [PF-26　查看风险并限制买入](modules/portfolio/RISK.md#drawdown) | [风险状态](database/PORTFOLIO.md#risk) | [验收](modules/portfolio/RISK.md#verify-drawdown) |
 | [PF-27　确认解除本次回撤限制](modules/portfolio/RISK.md#recovery) | [原操作](database/PORTFOLIO.md#operation) | [验收](modules/portfolio/RISK.md#verify-recovery) |
 | [PF-28 锁定或解锁整笔买入](modules/portfolio/POSITION.md#lock) | [整笔控制](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-lock) |
+| [PF-29 查看当前实盘周期](modules/portfolio/LIFECYCLE.md#cycles) | [活动资格](database/PORTFOLIO.md#real-head) | [验收](modules/portfolio/LIFECYCLE.md#verify-cycles) |
+| [PF-30 占用与释放实盘资格](modules/portfolio/LIFECYCLE.md#admission) | [唯一头](database/PORTFOLIO.md#real-head) | [验收](modules/portfolio/LIFECYCLE.md#verify-admission) |
+| [PF-31 维护周期状态与实际时点](modules/portfolio/LIFECYCLE.md#lifecycle) | [原周期](database/PORTFOLIO.md#real-cycle) | [验收](modules/portfolio/LIFECYCLE.md#verify-lifecycle) |
+| [PF-32 核定交接时的资产去向](modules/portfolio/LIFECYCLE.md#transfer) | [资产承接](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LIFECYCLE.md#verify-transfer) |
+| [PF-33 冻结交还前成绩](modules/portfolio/RESULTS.md#freeze) | [冻结摘要](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-freeze) |
+| [PF-34 查看已结束周期和冻结详情](modules/portfolio/RESULTS.md#history) | [账户参考](database/PORTFOLIO.md#asset-reference) | [验收](modules/portfolio/RESULTS.md#verify-history) |
+| [PF-35 查看每日已实现收益及累计](modules/portfolio/RESULTS.md#daily) | [实盘日值](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/RESULTS.md#verify-daily) |
+| [PF-36 比较同一交易对的已结束周期](modules/portfolio/RESULTS.md#comparison) | [冻结结果](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-comparison) |
+| [PF-37 查看独立遗留资产](modules/portfolio/LEGACY.md#assets) | [独立原币](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-assets) |
+| [PF-38 核定遗留资产合法可卖量](modules/portfolio/LEGACY.md#quantity) | [原币范围](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-quantity) |
+| [PF-39 核算遗留固定保护及实际负担](modules/portfolio/LEGACY.md#protection) | [预占分量](database/PORTFOLIO.md#component) | [验收](modules/portfolio/LEGACY.md#verify-protection) |
+| [PF-40 核实整笔转属、耗尽及尾量](modules/portfolio/LEGACY.md#return) | [转属依据](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-return) |
+| [PF-41 应用交接后的真实差额](modules/portfolio/LEGACY.md#late) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/LEGACY.md#verify-late) |
 
 <a id="trading"></a>
 
@@ -196,6 +211,31 @@
 | [TR-24 接续旧责任与封闭执行](modules/trading/RECOVERY.md#closure) | [实际成员](database/TRADING.md#impact) | [验收](modules/trading/RECOVERY.md#verify-closure) |
 | [TR-25 查看灾后交易保护](modules/trading/RECOVERY.md#disaster) | [独立保护](database/TRADING.md#protection) | [验收](modules/trading/RECOVERY.md#verify-disaster) |
 | [TR-26 确认解除指定灾后保护](modules/trading/RECOVERY.md#release) | [解除依据](database/TRADING.md#protection) | [验收](modules/trading/RECOVERY.md#verify-release) |
+| [TR-27 查看实盘资格与当前动作](modules/trading/LIFECYCLE.md#admission) | [原操作](database/TRADING.md#operation) | [验收](modules/trading/LIFECYCLE.md#verify-admission) |
+| [TR-28 为创建或首次启动准备依据](modules/trading/LIFECYCLE.md#prepare) | [影响范围](database/TRADING.md#impact) | [验收](modules/trading/LIFECYCLE.md#verify-prepare) |
+| [TR-29 确认创建实盘周期](modules/trading/LIFECYCLE.md#create) | [创建回执](database/TRADING.md#operation) | [验收](modules/trading/LIFECYCLE.md#verify-create) |
+| [TR-30 首次启动实盘判断](modules/trading/LIFECYCLE.md#start) | [首启回执](database/TRADING.md#operation) | [验收](modules/trading/LIFECYCLE.md#verify-start) |
+| [TR-31 确认进入结束](modules/trading/ENDING.md#entry) | [进入依据](database/TRADING.md#operation) | [验收](modules/trading/ENDING.md#verify-entry) |
+| [TR-32 核清旧执行与发撤先后](modules/trading/ENDING.md#paths) | [原交出](database/TRADING.md#claim) | [验收](modules/trading/ENDING.md#verify-paths) |
+| [TR-33 完成一次结束核对](modules/trading/ENDING.md#review) | [核对进度](database/TRADING.md#operation) | [验收](modules/trading/ENDING.md#verify-review) |
+| [TR-34 核对最终交接清单](modules/trading/HANDOVER.md#preview) | [交接成员](database/TRADING.md#impact) | [验收](modules/trading/HANDOVER.md#verify-preview) |
+| [TR-35 确定独立订单与真实接手方](modules/trading/HANDOVER.md#orders) | [独立订单](database/TRADING.md#legacy-order) | [验收](modules/trading/HANDOVER.md#verify-orders) |
+| [TR-36 确认结束并交接](modules/trading/HANDOVER.md#confirm) | [最终回执](database/TRADING.md#operation) | [验收](modules/trading/HANDOVER.md#verify-confirm) |
+| [TR-37 查看独立遗留订单](modules/trading/LEGACY.md#orders) | [订单责任](database/TRADING.md#legacy-order) | [验收](modules/trading/LEGACY.md#verify-orders) |
+| [TR-38 为遗留处置补齐证据](modules/trading/LEGACY.md#prepare) | [补证结果](database/TRADING.md#operation) | [验收](modules/trading/LEGACY.md#verify-prepare) |
+| [TR-39 限价卖出遗留资产](modules/trading/LEGACY.md#sell) | [唯一请求](database/TRADING.md#request) | [验收](modules/trading/LEGACY.md#verify-sell) |
+| [TR-40 撤销已发遗留订单](modules/trading/LEGACY.md#cancel) | [原取消](database/TRADING.md#cancel) | [验收](modules/trading/LEGACY.md#verify-cancel) |
+| [TR-41 取消确定未发的遗留请求](modules/trading/LEGACY.md#unsent) | [封闭证据](database/TRADING.md#claim) | [验收](modules/trading/LEGACY.md#verify-unsent) |
+| [TR-42 确认调整本单保护额](modules/trading/LEGACY.md#adjust) | [保护依据](database/TRADING.md#legacy-order) | [验收](modules/trading/LEGACY.md#verify-adjust) |
+| [TR-43 确认本次订单处理完成](modules/trading/LEGACY.md#complete) | [责任修订](database/TRADING.md#legacy-order) | [验收](modules/trading/LEGACY.md#verify-complete) |
+| [TR-44 确认整笔归还原币](modules/trading/LEGACY.md#return) | [归还回执](database/TRADING.md#operation) | [验收](modules/trading/LEGACY.md#verify-return) |
+| [TR-45 归并跨截止事实](modules/trading/LATE-FACTS.md#route) | [原子范围](database/TRADING.md#part) | [验收](modules/trading/LATE-FACTS.md#verify-route) |
+| [TR-46 接续迟到成交与新责任](modules/trading/LATE-FACTS.md#successor) | [交付与后继](database/TRADING.md#delivery) | [验收](modules/trading/LATE-FACTS.md#verify-successor) |
+| [TR-47 核定周期清理范围](modules/trading/CLEANUP.md#inspect) | [依赖与影响](database/TRADING.md#impact) | [验收](modules/trading/CLEANUP.md#verify-inspect) |
+| [TR-48 清理交易明细](modules/trading/CLEANUP.md#details) | [明细回执](database/TRADING.md#operation) | [验收](modules/trading/CLEANUP.md#verify-details) |
+| [TR-49 彻底删除已结束周期](modules/trading/CLEANUP.md#entire) | [整删结果](database/TRADING.md#operation) | [验收](modules/trading/CLEANUP.md#verify-entire) |
+| [TR-50 释放最后一处遗留依赖](modules/trading/CLEANUP.md#release) | [存续边界](database/TRADING.md#legacy-order) | [验收](modules/trading/CLEANUP.md#verify-release) |
+| [TR-51 跨生命周期查原操作](modules/trading/QUERY.md#original) | [原结果](database/TRADING.md#operation) | [验收](modules/trading/QUERY.md#verify-original) |
 
 <a id="ids"></a>
 
