@@ -1,6 +1,6 @@
 # QSP V5｜功能与任务索引
 
-[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [功能编号](#ids) · [开发与交付](#delivery)
+[项目范围](00-README.md#product) · [按问题查阅](#find) · [按模块查阅](#owners) · [Market 行情](#market) · [Strategy 策略](#strategy) · [功能编号](#ids) · [开发与交付](#delivery)
 
 先找负责这项事实的模块，再读对应的调用、数据和验收。这里集中导航，规则以链接指向的正文为准。
 
@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | 系统共同能力 | `SYS` | [进程及会话](02-SYSTEM.md#access) · [共同协议](02-SYSTEM.md#http) · [调度](02-SYSTEM.md#resources) |
 | [Market 行情](#market) | `MK` | [可知范围](02-SYSTEM.md#runtime) · [价格时效](03-DATABASE.md#time) · [图表](02-SYSTEM.md#events) |
-| Strategy 策略 | `ST` | [输入与候选](02-SYSTEM.md#calls) · [判断计划](02-SYSTEM.md#runtime) · [精度](03-DATABASE.md#values) |
+| [Strategy 策略](#strategy) | `ST` | [输入与候选](02-SYSTEM.md#calls) · [判断计划](02-SYSTEM.md#runtime) · [精度](03-DATABASE.md#values) |
 | Account 账户 | `AC` | [实际身份](03-DATABASE.md#keys) · [凭据](02-SYSTEM.md#access) · [观察交付](03-DATABASE.md#atomic) |
 | Portfolio 资金及持仓 | `PF` | [资本与资格](03-DATABASE.md#keys) · [经济分量](03-DATABASE.md#values) · [保护顺序](03-DATABASE.md#locks) |
 | Trading 交易 | `TR` | [原请求](03-DATABASE.md#client-id) · [唯一交出](02-SYSTEM.md#handoff) · [冻结与交接](03-DATABASE.md#atomic) |
@@ -60,6 +60,35 @@
 | [MK-13　执行买卖报价](modules/market/PRICE.md#book) | [报价保留](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-book) |
 | [MK-14　公共 BNB、预计卖费与实扣费用](modules/market/PRICE.md#bnb) | [更正证据](database/MARKET.md#issue) | [验收](modules/market/PRICE.md#verify-bnb) |
 | [MK-15　复核价格、失效与更正](modules/market/PRICE.md#recheck) | [保护顺序](database/MARKET.md#merge) | [验收](modules/market/PRICE.md#verify-recheck) |
+
+<a id="strategy"></a>
+
+### Strategy　策略
+
+[模块入口](modules/strategy/README.md#functions) · [页面接口](modules/strategy/README.md#http) · [原结果](modules/strategy/README.md#receipt) · [配置示例](modules/strategy/CONFIG.md#example) · [数据分卷](database/STRATEGY.md#ownership) · [数据验收](database/STRATEGY.md#verify) · [开发与验证](modules/strategy/README.md#delivery)
+
+| 功能与正文 | 数据依据 | 就地验收 |
+| --- | --- | --- |
+| [ST-01 查询策略库与详情](modules/strategy/README.md#library) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/README.md#verify-library) |
+| [ST-02 新建与编辑源策略](modules/strategy/README.md#edit) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/README.md#verify-edit) |
+| [ST-03 复制与并排比较](modules/strategy/README.md#copy) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/README.md#verify-copy) |
+| [ST-04 永久删除源策略](modules/strategy/README.md#delete) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/README.md#verify-delete) |
+| [ST-05 导出全部源策略](modules/strategy/README.md#export) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/README.md#verify-export) |
+| [ST-06 整份导入策略](modules/strategy/README.md#import) | [操作回执](database/STRATEGY.md#operation) | [验收](modules/strategy/README.md#verify-import) |
+| [ST-07 组件目录与配置校验](modules/strategy/CONFIG.md#validate) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/CONFIG.md#verify-validate) |
+| [ST-08 编辑信号树与权重](modules/strategy/CONFIG.md#structure) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/CONFIG.md#verify-structure) |
+| [ST-09 设置买入限制与退出条件](modules/strategy/CONFIG.md#conditions) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/CONFIG.md#verify-conditions) |
+| [ST-10 声明需求与准备历史](modules/strategy/INDICATORS.md#requirements) | [连续计算](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-requirements) |
+| [ST-11 计算 EMA 与 SMA](modules/strategy/INDICATORS.md#averages) | [连续计算](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-averages) |
+| [ST-12 判断三类信号](modules/strategy/INDICATORS.md#signals) | [连续计算](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-signals) |
+| [ST-13 组合信号与处理未知](modules/strategy/INDICATORS.md#combine) | [连续计算](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-combine) |
+| [ST-14 选用并固定策略](modules/strategy/APPLICATION.md#fix) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-fix) |
+| [ST-15 查看当前应用与历史快照](modules/strategy/APPLICATION.md#snapshots) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-snapshots) |
+| [ST-16 切换运行策略](modules/strategy/APPLICATION.md#switch) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-switch) |
+| [ST-17 查看运行与份额状态](modules/strategy/CONTROL.md#state) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-state) |
+| [ST-18 暂停与调整买卖方向](modules/strategy/CONTROL.md#control) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-control) |
+| [ST-19 确认恢复与封闭旧执行](modules/strategy/CONTROL.md#resume) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-resume) |
+| [ST-20 观察实时判断日志](modules/strategy/CONTROL.md#print) | [观察与保留](database/STRATEGY.md#observation) | [验收](modules/strategy/CONTROL.md#verify-print) |
 
 <a id="ids"></a>
 
