@@ -51,10 +51,10 @@
 | [SYS-02　本机配对及本人会话](system/WORKSPACE.md#session) | [会话与权限](02-SYSTEM.md#access) | [验收](system/WORKSPACE.md#verify-session) |
 | [SYS-03　公共首页与系统状态](system/WORKSPACE.md#home) | [业务归属](02-SYSTEM.md#modules) | [验收](system/WORKSPACE.md#verify-home) |
 | [SYS-04　固定交易对工作窗口](system/WORKSPACE.md#window) | [运行原键](03-DATABASE.md#keys) | [验收](system/WORKSPACE.md#verify-window) |
-| [SYS-05　页面按需更新与操作结果](system/UPDATES.md#read) | [原结果](02-SYSTEM.md#operation) | [验收](system/UPDATES.md#verify-read) |
+| [SYS-05　页面按需更新与操作结果](system/UPDATES.md#read) | [普通保存](02-SYSTEM.md#edit) · [原结果](02-SYSTEM.md#operation) | [验收](system/UPDATES.md#verify-read) |
 | [SYS-06　实时通知与断流处理](system/UPDATES.md#stream) | [窗口事件](02-SYSTEM.md#events) | [验收](system/UPDATES.md#verify-stream) |
 | [SYS-07　后台任务调度](system/RESOURCES.md#schedule) | [业务调用](02-SYSTEM.md#calls) | [验收](system/RESOURCES.md#verify-schedule) |
-| [SYS-08　资源预算与来源限制](system/RESOURCES.md#capacity) | [共用额度](02-SYSTEM.md#resources) | [验收](system/RESOURCES.md#verify-capacity) |
+| [SYS-08　固定资源上限与来源限制](system/RESOURCES.md#capacity) | [并发及来源上限](02-SYSTEM.md#resources) | [验收](system/RESOURCES.md#verify-capacity) |
 | [SYS-09　正常退出与执行封闭](system/RECOVERY.md#stop) | [交出时点](02-SYSTEM.md#handoff) | [验收](system/RECOVERY.md#verify-stop) |
 | [SYS-10　重启与业务责任接续](system/RECOVERY.md#restart) | [原提交](03-DATABASE.md#unknown) | [验收](system/RECOVERY.md#verify-restart) |
 | [SYS-11　严重故障限制及解除](system/RECOVERY.md#fault) | [故障边界](02-SYSTEM.md#recovery) | [验收](system/RECOVERY.md#verify-fault) |
@@ -70,7 +70,7 @@
 | --- | --- | --- |
 | [MK-01　进入交易对并查看状态](modules/market/README.md#status) | [来源限制](database/MARKET.md#control) | [验收](modules/market/README.md#verify-status) |
 | [MK-02　图表、历史拖动与实时更新](modules/market/README.md#chart) | [历史存储](database/MARKET.md#kline) | [验收](modules/market/README.md#verify-chart) |
-| [MK-03　准备、重试、取消与离开](modules/market/README.md#prepare) | [归并与发布](database/MARKET.md#merge) | [验收](modules/market/README.md#verify-prepare) |
+| [MK-03　按当前范围补缺与手动重试](modules/market/README.md#prepare) | [归并与发布](database/MARKET.md#merge) | [验收](modules/market/README.md#verify-prepare) |
 | [MK-04　本地历史管理](modules/market/README.md#history) | [整清事务](database/MARKET.md#clear) | [验收](modules/market/README.md#verify-history) |
 | [MK-05　按需求获取和补缺](modules/market/SOURCE.md#demand) | [需求寿命](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-demand) |
 | [MK-06　来源限制、断线与恢复](modules/market/SOURCE.md#limits) | [来源控制](database/MARKET.md#control) | [验收](modules/market/SOURCE.md#verify-limits) |

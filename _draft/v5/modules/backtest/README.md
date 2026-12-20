@@ -43,14 +43,15 @@
 - 路径仅规范交易对、合法域和不透明 UUID。拒绝二次解码、保留字冲突、跨币跨用途、错父项和正文与路径不符。找不到、过期或无权不改投。按[本机访问](../../02-SYSTEM.md#access)核 Host、精确来源、本人会话、窗口和对象权限，全部 POST 含预览按 JSON、防伪和字段约束处理。
 - 按[无损协议](../../03-DATABASE.md#values)传整数、修订、精确金额及 UTC 微秒字符串。区间左闭右开，布尔严格取值。GET、HEAD 和预览仅读本地已知及必要依赖，不隐式外查、推进、修复或清理。预览可作有界只读核实，无永久业务效果。
 - 复合读取用同一只读 REPEATABLE READ 截面或准确可核修订。`Page<T>` 的 `limit` 默认及上限 100、最少 1，`cursor` 绑定作用域、筛选、排序、读取修订及完整末键。失效 409 后重新定位。显示原业务时点、读取时间、覆盖及缺项。打开、恢复可见、本人刷新或操作后按需读取，一资源至多一笔在途。保留上次可信值及时间，旧响应不覆盖新值。不订阅回测流。无普通定时轮询。
+- [数据集名称与说明](DATASET.md#metadata)核可写状态及元数据修订，直接返回保存视图，无原操作号。失败按[页面读取](../../system/UPDATES.md#read)处理。
 
 <a id="receipt"></a>
 
 ## 原结果
 
-GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取 DATASET 或 TASK，两域各按原键定位。创建前即有原操作号，响应丢失无需先知道新对象 ID。
+GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取 DATASET 或 TASK，两域各按原键定位。DATASET 只查创建及正文删除，TASK 查登记、取消及整批删除。创建前即有原操作号，响应丢失无需先知道新对象 ID。
 
-1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本窗口的新集或所选原集上的新任务，元数据、取消、删除按原对象。元数据编辑用元数据修订，确认任务用原正文修订，取消和整删用任务成员及影响修订，删正文核正文及引用修订。`expectedRevision` 对应主对象，其他原版本与目标集合绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、数据身份、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
+1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本窗口的新集或所选原集上的新任务，取消、删除按原对象。确认任务用原正文修订，取消和整删用任务成员及影响修订，删正文核正文及引用修订。`expectedRevision` 对应主对象，其他原版本与目标集合绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、数据身份、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
 2. 核读取权后先查原键、目标、规范内容与效果，同键同内容返回原结果或未决，异内容冲突。新意图才核当前准入，另核业务来源和修订。遵循[原结果](../../02-SYSTEM.md#operation)。`OperationView.data` 按功能列实际对象、`appliedParts[],pendingParts[],observedAt`。登记任务和执行完成分开，取消意图和实际停止分开。原结果与当前对象另读。
 3. `APPLIED / NO_CHANGE / REJECTED` 对应 `resultKnown=true`，`PENDING / RESULT_UNKNOWN` 为 false。200 仍看实际状态，202 处理中或待核，409 冲突，422 明确不合格，429/503 仅给有据等待。按原域有界观察，断线、超时、404 和 5xx 不证明未成。重挂不重置期限。[核原提交](../../03-DATABASE.md#unknown)由后端在旧路径封住后执行，页面查询不触发恢复。
 

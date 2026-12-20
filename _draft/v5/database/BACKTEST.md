@@ -27,7 +27,9 @@
 | `source_plan,progress,quality` 为 basis | 来源、格式、字段、预算、已知范围与行数、字节、缺口和限制。下载进度仅供显示，临时目录按原集与获取身份隔离 |
 | `content_identity? key,manifest? basis,closure? basis` | 仅已发布有内容身份。清单列全体原块、次序、长度、校验、覆盖与完成依据。封闭后保原保存结果、必要质量及删除依据 |
 
-按交易对、保存或文件状态、创建时间和身份查。发布后内容不可替换。清正文不删原身份，移除无用清单和进度，独立保有原范围、来源、内容与质量依据和必要回执。
+按交易对、保存或文件状态、创建时间和身份查。下载通过进程内有界队列按登记顺序串行执行，`progress` 内的等候标记供页面读取，开始下载即清除。中断后按[原发布结果](../modules/backtest/DATASET.md#publish)核实，不用队列恢复下载。发布后内容不可替换。清正文不删原身份，移除无用清单和进度，独立保有原范围、来源、内容与质量依据和必要回执。
+
+[整理名称与说明](../modules/backtest/DATASET.md#metadata)与本集封删按原身份互斥。先核可写及 `metadata_revision`，实变仅写相应显示字段并递增该修订。不改 `save_operation_id`、文件、内容身份、引用或任务快照，不写 `backtest_operation`。
 
 <a id="block"></a>
 
@@ -50,7 +52,7 @@
 
 ## 5　backtest_operation　原操作与清理进度
 
-`(operation_domain,operation_id id)` 主键。DATASET 限创建、元数据与正文删除，TASK 限登记、取消及整批删除。按交易对、目标与未完状态查。`action,symbol,target_key,command,expected_revision?,confirmation?,status,parts,observed_at,revision` 分别存动作、原对象或创建前目标、规范内容、适用修订与确认、[原状态](../modules/backtest/README.md#receipt)、各方实际效果及回执、可靠时点和修订。命令、确认及分量为 basis。未决保原进度、影响和旧路径，不能换目标重用。
+`(operation_domain,operation_id id)` 主键。DATASET 限创建与正文删除，TASK 限登记、取消及整批删除。按交易对、目标与未完状态查。`action,symbol,target_key,command,expected_revision?,confirmation?,status,parts,observed_at,revision` 分别存动作、原对象或创建前目标、规范内容、适用修订与确认、[原状态](../modules/backtest/README.md#receipt)、各方实际效果及回执、可靠时点和修订。命令、确认及分量为 basis。未决保原进度、影响和旧路径，不能换目标重用。
 
 仅清理操作持 `delete_scope,preserve_basis,delete_phase,delete_progress`。存完整成员及版本、保留计划、封闭、已证片、下一稳定键与未决，依[共同事务](../03-DATABASE.md#lifetime)及[文件清理](../modules/backtest/CLEANUP.md#body)分别办理。完成后缩至可核同键内容、原结局、防重与释放证明。不能借保留操作重建已删成绩。
 

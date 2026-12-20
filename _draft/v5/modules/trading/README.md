@@ -99,7 +99,7 @@
 | `O` | `T0/legacy/orders/{legacyId}`，独立订单。按原身份、当前当次责任和修订核。不能以订单号、请求或资产键改投 |
 | `L` | `T0/legacy/assets/{legacyAssetId}`，独立资产动作。资产详情从 [Portfolio](../portfolio/LEGACY.md#assets) 读。按原来源和实际资产修订核 |
 
-固定的 `real / start / end / entry / final / history / cleanup / legacy / orders / assets / prepare / preview / confirm / operations` 等先核完整方法、段数及本域，再解析标识。O、L 和无周期的创建不构造运行 `scope`。原来源只用于校验，不从前端取得账户权限。虚拟用途不能命中。入口只有正文列出的 GET、POST，页面打开、恢复可见、手动刷新及操作后读本地。每资源最多一个在途，观察有界并共享退避。过时响应不盖新结果。沿用可见运行的既有通知，不增加订阅、周期轮询或日志补读。
+固定的 `real / start / end / entry / final / history / cleanup / legacy / orders / assets / prepare / preview / confirm / operations` 等先核完整方法、段数及本域，再解析标识。O、L 和无周期的创建不构造运行 `scope`。原来源只用于校验，不从前端取得账户权限。虚拟用途不能命中。入口只有正文列出的 GET、POST，页面打开、恢复可见、手动刷新及操作后读本地。每资源最多一个在途，读取失败或页面断开后由本人[重载或重连](../../system/UPDATES.md#read)。原命令按原键有限观察，遵守已证等待。过时响应不盖新结果。沿用可见运行的既有通知，不增加订阅、周期轮询或日志补读。
 
 - **准备。** 只有 [实盘准备](LIFECYCLE.md#prepare) 和 [本笔补证](LEGACY.md#prepare) 可按对应主动意图申请所需资料，使用 `operationId,target,payload,expectedRevision`。前者按交易对，后者按路径原键及 `PREPARE_ORDER / PREPARE_ASSET` 区分，资产意图置于 `payload`。不消费处置确认，不隐含卖、撤、恢复或清理。
 - **预览和确认。** 预览按实际动作带原对象、输入、所见修订及适用进入键，只算本地影响，给 `previewRef,expiresAtUs,expectedRevision,coverage,missing,blockers` 及完整依据。预览按原值重建或有界临时依据核对，等待本人时不持锁。仅证据换新且实际含义未变可沿用，不延长授权。确认按上述共同命令，`target.objectRef` 取交易对、周期、独立订单或资产原键，动作取各节枚举，业务参数在 `payload`。进入、最终、历史清理均单独授权。过期、跨对象、换模式、同额换成员均不能沿用。

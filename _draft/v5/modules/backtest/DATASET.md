@@ -12,10 +12,10 @@ GET `D` 按窗口交易对列本地登记。可选 `saveState,bodyState,includeD
 
 | 读值 | 本人看什么 |
 | ---|---|
-| `datasetId,symbol,name,description,metadataRevision` | 以身份选取，同名分别显示创建时间、范围和短标识 |
+| `datasetId,symbol,name,description?,metadataRevision` | 以身份选取，同名分别显示创建时间、范围和短标识 |
 | `fromUs,toUs,coveredRanges,missingRanges,source,quality` | 原请求、实际连续位置、未齐或冲突范围、来源及承接价 / 无价情况 |
 | `saveState,bodyState,bodyRevision,contentIdentity?,lastCheckedAt` | 原保存结局、现有可读性和核实时间分别展示 |
-| `rowCount,byteCount,referenceRevision,restrictions,operationId` | 实存进度、当前引用或读者的阻删原因、原操作。未证的剩余字节标未知 |
+| `rowCount,byteCount,waitingForDownload?,referenceRevision,restrictions,operationId` | 实存进度、保存中是否仍在等候下载（仅在 `SAVING` 时给出）、当前引用或读者的阻删原因、原创建操作。未证的剩余字节标未知 |
 
 `SAVING` 对应暂存 `STAGING`，成功 `READY` 才有可用 `AVAILABLE`，失败 `FAILED` 在 `PARTIAL` 下列实际可核的残留和范围，可能为空。现状另分待核 `UNVERIFIED`、受损 `DAMAGED`、删除中 `DELETING`、正文已删 `DELETED`。只读本地状态，不遍历全盘。可选提示仍须[实际检查](#access)。
 
@@ -31,15 +31,15 @@ GET `D` 按窗口交易对列本地登记。可选 `saveState,bodyState,includeD
 
 POST `D`，`target.action=CREATE_DATASET`，目标为本窗口的新集，`payload={name,description?,fromUs,toUs}`。本人核准确范围和预计秒数后提交。名称去两端空白后非空。时间为整秒对齐的 UTC 微秒，显示上海时刻并注明右端不含。要求 `fromUs < toUs ≤ 已证结束秒的右边界`，预先以宽整数算差及秒数，拒绝精度损失、溢出或未来秒。说明已知资源限制，不设总天数上限。
 
-1. `registerDataset` 按[原操作](README.md#receipt)一次登记数据集、独占文件域、原 `acquisitionId`、执行代次、需求及进度。返回原键、集身份和已登记部分。保存未证仍列待办。换窗口、关闭页面不停止。
-2. `saveOriginal` 在事务外按[独立获取](../market/INPUT.md#dataset)调用 `prepareAcquisition`，带原范围、来源政策、字段及预算。仅本次执行使用 `readAcquiredPage` 的游标。受限显示确知等待与原因，不占历史槽。
+1. `registerDataset` 先按[原操作](README.md#receipt)核是否已登记。新建时串行核[队列和磁盘上限](../../system/RESOURCES.md#capacity)。队列满或空间不足返回 503 并说明原因，未接纳不占文件域。通过后一次登记数据集、独占文件域、原 `acquisitionId`、执行代次、需求及进度，提交后入队，返回原键、集身份和已登记部分。换窗口、关闭页面不停止。
+2. 全程序按登记顺序串行下载，等候项在 `SAVING` 进度中注明等待。一次只执行一份，从首取到发布或中断收束，不占回测历史槽，可与一个历史子运行并行。`saveOriginal` 在事务外按[独立获取](../market/INPUT.md#dataset)调用 `prepareAcquisition`，带原范围、来源政策、字段及预算。仅本次执行使用 `readAcquiredPage` 的游标，受限显示确知等待与原因。
 3. 逐页核对并写到本次独占临时目录，可按段报告实得范围。已写且核对的页释放 `releaseFixed`。不能用其他集或普通缓存补空。完整后[一次发布](#publish)，结束按原键 `releaseAcquisition`，不释放他人引用。
 
 <a id="verify-create"></a>
 
 **验收**
 
-已结束至 10:00:01 时 [10:00:00,10:00:01) 是一秒，空段、微秒偏移或含下一未完秒拒绝。提交后断线，同操作只见一套获取。本人明确另建同段产生独立身份、文件及本次新获取。
+已结束至 10:00:01 时 [10:00:00,10:00:01) 是一秒，空段、微秒偏移或含下一未完秒拒绝。提交后断线，同操作只见一套获取。本人另建同段使用独立身份和文件，排到后再获取。两个交易对同时下载，后一份不提前出站。进程中断含等候项均按[发布结果](#publish)核实，不自动重下。
 
 <a id="publish"></a>
 
@@ -62,13 +62,15 @@ POST `D`，`target.action=CREATE_DATASET`，目标为本窗口的新集，`paylo
 
 ## BT-04　整理数据集名称和说明
 
-POST `D/{datasetId}/metadata`，`UPDATE_METADATA`，带预期元数据修订、完整新名称及可选说明。`updateMetadata` 仅在本人有权、未封删且修订仍合时更新显示字段和回执，等值 NO_CHANGE。保存中、失败或受损也可整理。不得传路径、改原范围、来源、内容身份或触发获取。删除中及已删拒绝。
+POST `D/{datasetId}/metadata` 使用[普通保存](../../02-SYSTEM.md#edit)。传 `symbol, expectedRevision, payload={name,description?}`。预期版本取本集 `metadataRevision`。新名称去两端空白后非空，允许同名。说明省略保留原值，空串清空。成功直接返回 `datasetId, name, description?, metadataRevision, changedFields[]`。
+
+`updateMetadata` 在同一事务核本人权限、交易对、集身份、可写状态及元数据修订。保存中、失败或受损仍可整理，删除中及已删拒绝。实变只更新显示信息和元数据修订，等值不涨修订，`changedFields` 为空。不接受路径、范围、来源或内容变更，不触发获取。版本冲突返回 409，保留有权的输入。失败或结果不明时由本人用 [GET 详情](#list) 重读比较，不查回执或自动再存。
 
 <a id="verify-metadata"></a>
 
 **验收**
 
-改名后旧任务仍定位相同内容，持旧元数据修订的第二次改名需重读。等值不涨修订。只改显示名不使相同内容的测试选择失效。
+改名后旧任务仍定位相同内容，旧元数据修订再保存须重读。断线前实变一次，重读只显示当前名称及修订。等值不涨修订。原保存操作不变，无编辑回执。只改显示名不使相同内容的测试选择失效。
 
 <a id="access"></a>
 

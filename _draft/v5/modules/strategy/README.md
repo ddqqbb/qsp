@@ -61,7 +61,7 @@
 
 - **读取。** GET、HEAD 和 SSE 均只读。遵守[会话和权限](../../02-SYSTEM.md#access)、[按需读取](../../02-SYSTEM.md#events)及[资源限制](../../02-SYSTEM.md#resources)。列表返回 `Page<T>`，可传 `cursor?, limit?`，默认及最多 100 项，最少 1 项。游标绑定筛选、排序和读取边界，失效返回 409 后重读。读取不会联网补行情、读取私有余额、切换应用或取得交易许可。
 - **字段。** `?` 表示可缺，按具体用途说明。未经允许不传 null。标识、游标和版本为不透明字符串，修订、代次、整数和金额按[无损表示](../../03-DATABASE.md#values)传字符串，`Us` 时点为 UTC Unix 微秒。开关为布尔，列举值为枚举，列表允许空。未知值不填零，给 `reasons[]`。业务字段不能由 URL、请求体或当前页面互相替换。
-- **写入。** POST 要求本人会话、精确 Origin、JSON、CSRF 和本次权限。持久命令有 `operationId, target, payload`，S、R 带 `symbol`，R 另带 `scope`。其中 `target={action,strategyId?}` 与顶层 `symbol?, scope?` 共同定位。修改、删除、切换带目标源 ID，创建指向本币库，导入指向跨币库。适用的 `expectedRevision, previewRef, confirmation` 放顶层，余下业务字段放 `payload`。预览和临时观察另见相应入口。需确认时 `confirmation={accepted:true,basisRef}`，`basisRef` 取本次删除依据或对应的 `previewRef`。服务端核该不透明引用与实际内容、有效身份和期限，只有新执行才消费确认，原结果重查不再消费。读取和预览不写确认记录或产生授权。文件导入由本人选定文件并明确提交，命令本身表达意图，不另取预览凭据。客户端不能提供授权事实、数据库键生成器或服务器文件路径。
+- **写入。** POST 要求本人会话、精确 Origin、JSON、CSRF 和本次权限。持久命令有 `operationId, target, payload`，S、R 带 `symbol`，R 另带 `scope`。其中 `target={action,strategyId?}` 与顶层 `symbol?, scope?` 共同定位。修改、删除、切换带目标源 ID，创建指向本币库，导入指向跨币库。适用的 `expectedRevision, previewRef, confirmation` 放顶层，余下业务字段放 `payload`。[BASIC](#edit) 为普通保存。预览和临时观察另见相应入口。需确认时 `confirmation={accepted:true,basisRef}`，`basisRef` 取本次删除依据或对应的 `previewRef`。服务端核该不透明引用与实际内容、有效身份和期限，只有新执行才消费确认，原结果重查不再消费。读取和预览不写确认记录或产生授权。文件导入由本人选定文件并明确提交，命令本身表达意图，不另取预览凭据。客户端不能提供授权事实、数据库键生成器或服务器文件路径。
 - **响应。** 持久命令返回[OperationView](../../02-SYSTEM.md#operation)。成功或无变化用 200，处理或待核用 202。结构或类型错 400，会话或权限问题 401/403，当前不可取 404，原键、版本、重名或竞争冲突 409，业务不适用 422，实际额度或服务受限 429/503。错误体用 `Error`，已有原结果放 `outcome`。可定位的错误给[字段路径及原因](CONFIG.md#validate)。页面保留可用输入，不静默覆盖。
 
 <a id="receipt"></a>
@@ -70,7 +70,7 @@
 
 | 读取原结果 | 适用动作 | 结果范围 |
 | --- | --- | --- |
-| GET `S/operations/{operationId}` | `CREATE / SAVE / DELETE` | 原交易对及该次源身份、新修订或删除事实 |
+| GET `S/operations/{operationId}` | `CREATE / SAVE / DELETE` | `SAVE` 仅指 FULL。查原交易对及该次源身份、新修订或删除事实 |
 | GET `L/operations/{operationId}` | `IMPORT` | 原文件级命令和各项实际新增结果 |
 | GET `R/operations/{operationId}` | `SWITCH / PAUSE / DIRECTIONS / RESUME` | 原运行当时的应用或控制结果 |
 
@@ -105,19 +105,20 @@
 
 ## ST-02　新建与编辑源策略
 
-| 入口 | 本次输入 | 成功的 `data` |
+| 入口 | 本次输入 | 成功返回 |
 | --- | --- | --- |
-| POST `S/configs/create` | `CREATE`，`name, description?, config` | `strategyId, name, revision, createdAtUs`，返回新身份 |
-| POST `S/configs/{strategyId}/save` | `SAVE`，目标含 `strategyId`，带源 `expectedRevision`。`mode=BASIC / FULL` | `strategyId, name, revision, changedFields[], savedAtUs`，无变化保留原值，`changedFields` 为空 |
+| POST `S/configs/create` | `CREATE`，`name, description?, config` | `OperationView.data` 给 `strategyId, name, revision, createdAtUs`，返回新身份 |
+| POST `S/configs/{strategyId}/save` | [普通保存](../../02-SYSTEM.md#edit)，`symbol, expectedRevision, payload={mode:BASIC,name?,description?}` | 直接返回 `strategyId, name, revision, changedFields[], savedAtUs` |
+| 同一保存入口 | 完整 `SAVE` 命令，目标含原 `strategyId`，传源 `expectedRevision` 和 `payload={mode:FULL,name,description,config}` | `OperationView.data` 给同样的保存字段，按原键核结果 |
 
 1. 新建填名称和可选说明，按[配置目录](CONFIG.md#validate)设置条件。取消只丢本地草稿。新建和 FULL 均交完整内容，FULL 明确给出名称、说明和配置，清空说明传空串。任何参数变化都用 FULL，包括同时改名。完整校验失败时整次不改。
-2. BASIC 只提交实际编辑的 `name? / description?`，至少一项，不接收 `config`。仅核基础字段、源身份、原修订和原操作。可准确读取但当前算法不支持时仍可整理名称与说明，原参数、版本和限制提示不动。原内容损坏时不以整理操作掩盖缺损。
-3. 按[源写入顺序](../../database/STRATEGY.md#source)核名称、对象和修订。新建生成独立 ID。更新同一源，实际有变修订才前进。已无变化为 `NO_CHANGE`。成功按原 ID 重读。另一窗口抢先修改时保留本地输入，展示冲突，由本人重读后决定。
+2. BASIC 仅传实际编辑的名称、说明，至少一项，清空说明传空串。不接收配置、操作号或其他字段。`saveBasic` 只校验基础字段、本币源身份、写权限和预期修订。可准确读取但当前算法不支持时仍可整理，原参数、版本和限制提示不动。不得掩盖损坏。
+3. 按[源写入顺序](../../database/STRATEGY.md#source)核名称、对象和修订。实变才推进修订并更新保存时间。等值保留原值，`changedFields` 为空。成功按原 ID 重读。两窗冲突返回 409，保留有权的本地输入。BASIC 失败或结果不明，提示本人按[详情](#library)重读比较，不自动重交。FULL 未明查原命令。
 4. 保存不取行情、不试算持仓、不检查运行资金、不创建应用快照。源变化会使依赖原修订的未生效确认失效，已固定的内容不随之改变。
 
 <a id="verify-edit"></a>
 
-**验收**　两窗持修订 7，甲先改名到 8，乙用 7 改参数被拒。甲原键重送仍返回 8。旧算法可以只改说明，混合编辑失败不只存说明。已删除的源不能由迟到保存恢复。
+**验收**　两窗持修订 7，甲先改名到 8，乙用 7 改参数被拒。甲用 7 再保存同名也冲突，用 8 保存同名仍为 8，均无 BASIC 回执。旧算法可以只改说明，混合编辑校验失败整次不变。FULL 原键重送只返原结果。已删除的源不能由迟到保存恢复。
 
 <a id="copy"></a>
 
