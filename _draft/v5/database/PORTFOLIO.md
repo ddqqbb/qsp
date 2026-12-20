@@ -11,7 +11,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | 从哪里开始查 | 真实关系 |
 | --- | --- |
 | [账户与币种](../modules/portfolio/README.md#public) | 公共资本保护头 → 实际归属及承担者 → 仍在保护的预占、负担和未决影响。同一实际资源可有多个观察，只计一份 |
-| [运行与请求](../modules/portfolio/CAPITAL.md#reserve) | 原运行资本 → 逻辑买入及份额。原请求 → 唯一预占 → 资源分量。独立交接变更承担者，不重建请求 |
+| [运行与请求](../modules/portfolio/CAPITAL.md#reserve) | 原运行资本 → 逻辑买入及份额。实盘原请求 → 唯一预占 → 资源分量。独立交接变更承担者，不重建请求 |
 | [事实及修订](../modules/portfolio/ECONOMICS.md#apply) | 原来源 → 待处理影响 → 经济根及分量。每次交付有消费回执和实际效果。多条来源可指向一根 |
 | [取得与消耗](../modules/portfolio/POSITION.md#allocation) | 原成交及分量 ↔ 原分配 ↔ 实际份额。原币量、现金成本和经济成本各自守恒，按真实前序核后继 |
 | [风险与收益](../modules/portfolio/RISK.md#nav) | 运行 → 净值观察、当前可信头及独立风险。实盘按原业务日保存已实现日值，另核结束截止 |
@@ -59,7 +59,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | `virtual_result_id?,virtual_cutoff_us?,virtual_close_kind?` | id?、us?、TEXT? | 原运行一次可靠封闭才有结果标识及类型。截止按已证时刻，失败或异常缺失须保范围和原因。未初始化不建本行 |
 | `virtual_result?,virtual_coverage?,virtual_closure?` | basis?、basis?、basis? | 与结果标识同有。固定[经济结果](../modules/portfolio/SIMULATION.md#result)、有据原成员和修订、缺口、估值依赖、未决及旧写永久停止依据。精确分量用规范分数，大集合引用本运行不再变化的实际子项 |
 
-`sealBacktestCapital` 或 `sealShadowCapital` 只在所属运行方的唯一终结事务内填一次，结果身份有值唯一。核[模拟成交根](#application)、原预占、逻辑笔、份额、双成本、尾量、风险及使用者。不能把未证费用或回执补零。大集合按原范围稳定反查，保固定时点的数据，不依赖可覆盖的当前头。
+`sealBacktestCapital` 或 `sealShadowCapital` 只在所属运行方的唯一终结事务内填一次，结果身份有值唯一。核[模拟成交根](#application)、原动作、逻辑笔、份额、双成本、尾量、风险及使用者。不能把未证费用或回执补零。大集合按原范围稳定反查，保固定时点的数据，不依赖可覆盖的当前头。
 
 <a id="asset"></a>
 
@@ -74,7 +74,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 <a id="reservation"></a>
 
-## 5　portfolio_reservation　原请求预占
+## 5　portfolio_reservation　实盘原请求预占
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
@@ -127,7 +127,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | kind | 必填且在该类唯一 | 互斥与用途 |
 | --- | --- | --- |
 | `REAL_FILL` | `account_id id, symbol, trade_id key` | 不填模拟或初始根定位列。交易对与 tradeId 同根指向不同真实订单时隔离，换钥或迁出不重建 |
-| `SIM_FILL` | `scope, symbol, sim_order_id id, fill_observation_key key` | 仅虚拟运行，不能填真实账户或 tradeId。原合法观察不得用后来读价替代 |
+| `SIM_FILL` | `scope, symbol, trade_key key` | 只用于虚拟运行，完整引用[同域成交](TRADING.md#fill)的原动作键，不能填真实账户或 tradeId，不能换价重算 |
 | `INITIAL_BASELINE` | `scope` | 三种运行均可。成交定位字段全空，期初授权、权益、配置和身份同次固定 |
 
 按现承担者和原来源查。保留足以判定前序和已用目标的实际根。预占、归还、确认、尾量及更正均不新增根。原作用域消失不改变真实成交唯一域。
@@ -149,7 +149,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `receipt_id, delivery_key, consumer_key, dependency_key` | id、key、key、key | 主键 `receipt_id`，后三列唯一。按原交付域及原键、真实消费对象和准确依赖组合查回。多根交付按根或明确子范围分别辨识 |
+| `receipt_id, delivery_key, consumer_key, dependency_key` | id、key、key、key | 主键 `receipt_id`，后三列唯一。按原交付域及原键、真实消费对象和准确依赖组合查回。多根交付按根或明确子范围分别辨识。模拟 delivery_key 直接取本域成交来源键 |
 | `application_id, input_basis, resolution, received_at_us, revision` | id、basis、basis、us、rev | 对应经济根。完整输入及前序、已接收、已用、仍待核范围、接手对象和原效果依据。期初用原初始化身份。无根待办仅登记影响 |
 
 按根及尚待处理范围反查。相同交付重读原结果，确认丢失可单独接续确认。新的依赖组合仍核原根已用值。无差额也可有可靠回执。不能合并相似输入或因上游已见回执就删除承担防重及后继处理的证据。
@@ -172,7 +172,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `buy_id, scope, request_id, accepted_at_us` | id、scope、id、us | 主键 `buy_id`。原运行及买入请求唯一。实际接纳时建，引用原授权与唯一预占 |
+| `buy_id, scope, request_id?, sim_trade_key?, accepted_at_us` | id、scope、id?、key?、us | 主键 `buy_id`。实盘按运行及请求唯一，接纳时引用原授权与预占。模拟按运行及买入动作唯一，成交时建，取原成交业务时点。两键按域二选一并分别条件唯一 |
 | `budget, strategy_basis, first_fill_at_us?, fill_basis` | amount、basis、us?、basis | 冻结预算 B、原应用或回测输入、最早有证成交及毛量价依据。无首成与先后未明分别标识 |
 | `occupied, capacity_basis, manual_lock?, lock_revision?, member_revision, revision` | flag、basis、flag?、rev?、rev、rev | 一笔最多一个容量，保尚未关闭的原因及释放依据。实盘和实时模拟有整笔锁与修订，回测两者都空。成员变化推进整笔版本 |
 | `lock_boundary?, management_basis` | basis?、basis | 有整笔控制的用途记录最近实际锁定代次、原操作、完整作用范围、成员与影响修订，以及最新解锁边界。未锁过或回测无锁边界。管理依据记录真实到账、历史追踪及卖出经历的原引用，不能用当前未激活替代 |
@@ -236,7 +236,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | `REAL_CUTOFF` | `finalOperationRef`，即原 `(REAL_LIFECYCLE,operationId)`，核 `FINAL_END` 与原周期 | 仅已启动 REAL，[最终交接](../modules/portfolio/RESULTS.md#freeze)在本周期唯一成立的截止。进入结束操作、发单检查、遗留接手均不能代替 |
 | `VIRTUAL_CUTOFF` | 原虚拟运行的合法截止依据，含原终结位置 | 仅有合法截止观察的回测子运行或实时模拟周期。失败及未启动不补造 |
 
-同键同内容只取原结果，不能因后来价格不同覆盖原输入。原内容冲突先保留差异并限制依赖结论，可靠更正沿原观察修订，不作新触发。不同原键即使同刻、同价也保留各自依据。两类实盘观察均不因查询、撤单、独立遗留处置或虚拟运行而建立。虚拟运行的必要风险复核沿[原运行规则](../modules/portfolio/SIMULATION.md#result)核对应的实际触发，不把复读或每秒到期单独记为计划。
+同键同内容只取原结果，不能因后来价格不同覆盖原输入。原内容冲突先保留差异并限制依赖结论，可靠更正沿原观察修订，不作新触发。不同原键即使同刻、同价也保留各自依据。两类实盘观察均不因查询、撤单、独立遗留处置或虚拟运行而建立。虚拟运行的必要风险复核沿[原运行规则](../modules/portfolio/SIMULATION.md#result)核对应的实际触发，不把复读记为计划。回测逐点在内存核高点和回撤，按段保必要风险变化、可信头及结果依据，不要求逐轮存行。
 
 按运行、原时间及稳定 ID 查，沿前序和实际影响引用核[更正](../modules/portfolio/RISK.md#history)。排序键不裁决真实先后。相同值可共用有证引用，原观察及其价格依据不能丢。无逐行情档案，冻结后按真实用途清理。
 
@@ -364,8 +364,8 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 动作 | 必须一起核实和改变 |
 | --- | --- |
-| 创建、接纳 | 核实际资格、控制、账户、交易依据及原操作后，锁对应资本及受影响资产。创建一次固定原授权、期初根与净值初值。接纳一次产生请求、必要冻结、预占分量及买入名额，任一失败同次回滚 |
-| 来源影响、应用及补正 | 新影响先与来源归并同成同败。应用锁核实际承担者、原买入与份额、根、前序及后继，原分量、效果、资金、持仓、风险、日值、剩余责任和回执同次提交。交易方稍后核原范围确认，不在持锁时反向调用 |
+| 创建、接纳 | 核实际资格、控制、账户、交易依据及原操作后，锁对应资本及受影响资产。创建一次固定原授权、期初根与净值初值。实盘接纳一次产生请求、必要冻结、预占分量及买入名额，任一失败同次回滚 |
+| 来源影响、应用及补正 | 新影响先与来源归并同成同败。应用锁核实际承担者、原买入与份额、根、前序及后继，原分量、效果、资金、持仓、风险、日值、剩余责任和回执同次提交。实盘交易方稍后核原范围确认，模拟随成交同次签收，不在持锁时反向调用 |
 | 尾量、风险、处置与清理 | 在相应早序保护下核真实成员、实效先后与未清责任。尾量核原分配和处置资格，风险核原观察，交接核截止前成绩与截止后唯一承担者。清理还核原使用方和新增引用 |
 
 末端对实际需要的买入、份额、应用及分量、分配与效果、观察及风险、日值按统一次序和稳定键取得。整笔锁与到账先护原资格及控制，再核买入头和实际成员，与策略控制及交易影响同事务更新，不能从末端反取早序锁。新增、删除和迁移同次推进两端相应成员及影响版本，含原来为空的集合。等待后用新语句重读，核真实前序及依赖当前性。发现更早资源或缺成员则释放并重新准备。不得持写锁等网络、本人、文件或长计算。原事务[提交未知](../03-DATABASE.md#unknown)时先保护并核原结果，不重做全量。

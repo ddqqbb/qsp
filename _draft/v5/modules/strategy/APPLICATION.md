@@ -4,7 +4,7 @@
 
 [ST-14 选用并固定策略](#fix) · [ST-15 查看当前应用与历史快照](#snapshots) · [ST-16 切换运行策略](#switch)
 
-策略库显示今天的源。当前应用说明今后新买入使用哪一份。已有份额和原买单要回到各自买入时的依据。回测始终使用该子运行确认时的固定配置。
+策略库显示今天的源。当前应用说明今后新买入使用哪一份。已有份额和实盘原买单要回到各自买入时的依据。回测始终使用该子运行确认时的固定配置。
 
 <a id="fix"></a>
 
@@ -21,14 +21,14 @@
 | 金额止损 | 三种新建、实盘与模拟换入 | 开启且单位为 USDT 时 `0 < loss < B`。其他分支按[退出配置](CONFIG.md#conditions)核，不能自动改金额、单位或开关 |
 | 判断间隔 | 确认初始条件 | 默认 15 秒，可配置，正且能精确转为微秒。确认后保持原值，恢复或换策均不能修改 |
 
-页面提前标出具体策略、两个冲突值和调整入口，后台用精确值复核。仅为上述数值比较不另查账户、下载行情或增加校验页。换策按该周期已固定的 B，不拿当前剩余现金重定 B。真实可用本金、容量、风险和执行条件在相关动作独立检查。适用性通过不保证每一笔都能形成合法止损限价。
+页面提前标出具体策略、两个冲突值和调整入口，后台用精确值复核。仅为上述数值比较不另查账户、下载行情或增加校验页。换策按该周期已固定的 B，不拿当前剩余现金重定 B。真实可用本金、容量、风险和执行条件在相关动作独立检查。适用性通过不保证每一笔都能形成合法止损价。
 
 ### 各自固定什么
 
 | 本人确认的动作 | 外层负责方及 Strategy 的交付 | 后续使用 |
 | --- | --- | --- |
 | 创建实盘周期 | Trading `confirmCreate` 组织，Portfolio 核资格与资本。Strategy `initializeRealRuntime` 固定独立应用、方向和判断间隔 | 创建后待启动，有实际本金归属，未建立判断起点 |
-| 创建实时模拟 | Shadow `createCycle` 组织，Strategy 固定独立应用、方向和间隔，外层同时固定虚拟经济、规则及模型 | 待启动，不产生模拟订单或真实账户操作 |
+| 创建实时模拟 | Shadow `createCycle` 组织，Strategy 固定独立应用、方向和间隔，外层同时固定虚拟经济、规则及模型 | 待启动，不产生模拟成交或真实账户操作 |
 | 确认回测任务 | Backtest 按本人选择顺序固定同币不重复的源，逐项保留完整内容及顺序，同次登记任务、全部子运行、数据集和模型 | 每个子运行只引用自己的固定配置，独立推进。无实盘或模拟应用快照，无运行中换策 |
 
 回测与实时模拟共用[公开规则准备](../market/SOURCE.md#rules)。缺规则时由本人点「准备规则并查看确认单」，只有原表单与用途仍一致时才展示。回测逐项预告[指标需求与覆盖](INDICATORS.md#requirements)，不因准备不足移动正式起点。任何一项不适用，整批不登记。预览不排队。
@@ -58,7 +58,7 @@
 
 `ApplicationView` 给 `symbol, scope, applicationRevision, snapshotState, snapshot?, control, readAtUs, reasons[]`。`snapshotState=PRESENT / ABSENT / UNKNOWN`，已证存在时给当前快照详情，缺失与未核分别报告。`control` 沿用[运行控制摘要](CONTROL.md#state)。外层创建返回的 `applicationId` 对应该份应用的 `snapshotId`。回测由 Backtest 自己的子运行详情提供固定内容和时点，页面按核准身份组合。Strategy 只持固定引用，不反调 Backtest。缺证要说明缺哪一部分，不能按名称或现存源补回。
 
-**原买入依据。** 按原请求、准确成交与买入应用确定卖出依据。Trading 在经济入账确定真实新份额后，按同次动作的适用责任调用 `initializeShareBinding(scope,symbol,shareId,buyBasis)`。相同初绑内容复用，已有不同绑定时保留限制并核原事实。旧仓和原买单晚到份额不随当前应用变化。份额数量及是否另分由 Portfolio 的真实事实决定。状态从[份额读取](CONTROL.md#state)查看，不在源编辑或切换中重算。
+**原买入依据。** 按实盘原请求或模拟原动作、准确成交与买入应用确定卖出依据。Trading 在经济入账确定真实新份额后，按同次动作的适用责任调用 `initializeShareBinding(scope,symbol,shareId,buyBasis)`。相同初绑内容复用，已有不同绑定时保留限制并核原事实。旧仓和原买单晚到份额不随当前应用变化。份额数量及是否另分由 Portfolio 的真实事实决定。状态从[份额读取](CONTROL.md#state)查看，不在源编辑或切换中重算。
 
 <a id="verify-snapshots"></a>
 
@@ -77,7 +77,7 @@
 | POST `R/application/preview` | 选定后自动调用。`symbol, scope, strategyId, sourceRevision, applicationRevision, controlGeneration`。返回 `current, selected, effect?, affectedRange, reasons[], canConfirm, previewRef?, expiresAtUs?`。不改应用或登记命令 |
 | POST `R/application/confirm` | [持久命令](README.md#http) `SWITCH`，目标含运行和 `strategyId`，`expectedRevision` 为控制代次，`payload={sourceRevision,applicationRevision}`，带 `previewRef, confirmation`。`data` 给 `effect, snapshotId, appliedAtUs, applicationRevision, controlGeneration, mainControl` 和实际限制 |
 
-`current` 取当前应用视图，`selected` 取已保存目标源内容。确认单列当前快照当时的名称和修订、目标源现有版本、预计新建或复用、只对后续新买入生效、原仓和原单保留及实际限制。无法核准时不给可执行的确认依据，无法可靠判断时不填预计效果。不额外要求点预览，不查询全仓来挑选或试算。确认只绑定真实影响，不能提交旧仓清单。
+`current` 取当前应用视图，`selected` 取已保存目标源内容。确认单列当前快照当时的名称和修订、目标源现有版本、预计新建或复用、只对后续新买入生效、原仓和实盘原单保留及实际限制。无法核准时不给可执行的确认依据，无法可靠判断时不填预计效果。不额外要求点预览，不查询全仓来挑选或试算。确认只绑定真实影响，不能提交旧仓清单。
 
 | 实际对照 | 处理 |
 | --- | --- |
@@ -90,7 +90,7 @@
 
 1. 后端在原进程、会话、数据身份和运行内绑定确认单与完整对照、资格、预算、预期修订和期限。禁止仅凭页面返回的 `effect` 判断可以复用。核原结果优先于新执行检查。按[并发保护](../../database/STRATEGY.md#transitions)由实盘的 Trading 或模拟的 Shadow 按原运行组织，Strategy 在同一事务核真实状态和未决轮，重做适用性与版本检查。
 2. 真实变化在一次事务写新快照、更新当前指向及应用修订、废止旧自动资格并更新相应代次、处理受影响的计算依据、必要事件与原回执。不能只改指向。无变化不改时钟、代次或算态。共同输入及可信前态确能兼容才可接续，新需求按[指标规则](INDICATORS.md#requirements)准备。
-3. 可靠结果后重读应用和控制。新应用只供生效后发起的新买入。既有持仓、已交出及未核清的原买单仍追原订单和原快照。不得更换旧份额的卖出依据。不会自动撤单、首次启动、恢复、改变方向、重设间隔或移动计划点。释放旧需求前先查仍需它的使用者。
+3. 可靠结果后重读应用和控制。新应用只供生效后发起的新买入。既有持仓、已交出及未核清的实盘原买单仍追原订单和原快照。不得更换旧份额的卖出依据。不会自动撤单、首次启动、恢复、改变方向、重设间隔或移动计划点。释放旧需求前先查仍需它的使用者。
 
 <a id="verify-switch"></a>
 

@@ -116,14 +116,14 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 | `schedule_interval_us, schedule_anchor_us, schedule_revision` | 正 BIGINT 时长、us?、rev | 新建默认 15,000,000 微秒。实盘和实时模拟首启前锚点空，首次可靠启动才固定。回测为固定测试起点。已有计划不能因换策、暂停、重启等变更 |
 | `lifecycle_ref, recovery_basis` | evidence、evidence? | 真实所属模块及资格、计划、原动作及修订。适用时给恢复要求、原因、仍有效限制、原封闭与本人确认依据。适用却缺证不能当作已解除 |
 | `trusted_progress, pending_round` | evidence?、evidence? | 已有推进时保存准确原轮、计划点、实际结果与前序。未完成或未知时保原轮、阶段、作用范围、版本及恢复引用。不能靠最大时间判定全部已完成 |
-| `realtime_fence, accepted_epoch_seq` | evidence?、evidence? | 实时用途有截取或发布依赖时保实际时点、已接受范围、来源、发布代次、序号、质量与版本。模拟含原待截取范围、实际 F、前序处理及观察边界。回测不伪造实时序 |
+| `realtime_fence, accepted_epoch_seq` | evidence?、evidence? | 实时用途有截取或发布依赖时保实际时点、已接受范围、来源、发布代次、序号、质量与版本。模拟含原待截取范围、实际 F、前序处理及参考可知边界。回测不伪造实时序 |
 | `closed_boundary` | evidence? | 发生封闭时必有。原执行、关断代次、范围、未决、闭合效果及依据。结束另核进入键、最终截止和旧路径不可再写证明 |
 | `simulation_gate, history_body_state, history_delete_ref` | evidence?、TEXT?、evidence? | 模拟任务或周期保所属模块真实资格投影、进度保护和正文状态 RETAINED、DELETING、DELETED。进入删除即存原外层删除身份、修订和封闭依据。实盘不用这组字段 |
 
 - 按主键查运行。按 `(symbol,purpose,business_run_id)` 定位本币状态，按当前快照查真实应用。待核只查 `pending_round` 有值的范围，索引按实际恢复工作量验证。资格唯一由实际生命周期负责方保证，不在此另造活动头。
-- [回测位置](../modules/backtest/EXECUTION.md#position)在 `simulation_gate` 关联原授予、执行代次、当前位置及允许阶段。`trusted_progress` 与子项计数头按同一原轮对齐。原许可未完不能跨位置，正式结果与四类计数不可拆分提交。未领取无头。
+- [回测位置](../modules/backtest/EXECUTION.md#position)在 `simulation_gate` 核原授予、执行代次和段界。段内许可、普通原轮与中间前态只在内存推进。`trusted_progress`、必要关键轮、经济结果及四类计数按同一段末前序提交。不作跨进程续算依据。未领取无头。
 - [实时模拟](../modules/shadow/EXECUTION.md#inputs)在 `pending_round` 先可靠保待截取键、诊断发布位置、已核前序及可能受影响范围。实际 F 与 `accepted_epoch_seq`、输入引用、质量及封闭范围同次固定。截取未知时保原保护，不能清字段重取。只需当前必要依据，无逐轮准备表。
-- 头部到当前快照核完整运行、交易对、快照身份及应用修订。回测引用固定子项，不能跨兄弟运行借用。未决原轮用 `(scope,scheduleRevision,scheduledAtUs)` 识别。提交前同时核控制、原执行和未决前序。回测取消与实时模拟观察均以原外层事实为准。
+- 头部到当前快照核完整运行、交易对、快照身份及应用修订。回测引用固定子项，不能跨兄弟运行借用。未决原轮用 `(scope,scheduleRevision,scheduledAtUs)` 识别。提交前同时核控制、原执行和未决前序。回测取消与实时模拟成交均以原外层事实为准。
 - **模拟正文清除例外。** 由所属模块证实整体删除、可靠终止、执行永久封闭且依赖已清。正常结局全部必要影响已交付。可靠失败的回测或可靠异常结束的实时模拟允许清除不完整专属虚拟事实，仍须核[保留与分离](../03-DATABASE.md#lifetime)。若头行还承担防旧执行责任，保留准确身份、交易对、执行代次、封闭证明、真实生命周期及删除引用、DELETED 与头修订。此时可释放应用指向、控制及方向、计划、进度、输入和普通恢复正文。对这类行按条件约束允许相应列为空，禁止据此再建运行。保留正文时仍须满足上表全部要求。
 
 <a id="calc"></a>
@@ -147,7 +147,7 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 
 **身份与写入。** 以 `scope, symbol, component_id, algorithm_version, n, price_field, parameter_identity, input_sequence, allowed_from_us, first_target_us, origin_us, calculation_epoch` 核完整身份。只将稳定输入序列身份计入，逐次来源修订归前态证据。运行保护内按稳定身份检索、比较实际参数及版本并排除重复创建。对相同身份分配同一代次内稳定状态 ID，主键约束首次占用。按 `(scope,calculation_epoch,component_id,n,price_field)` 取有限候选后逐项精确比较。先锁本运行头，再以新读取语句核相同计算身份。已有则复用，首建才分配 ID。未知或冲突不能改用另一 ID 绕过。不能只靠摘要，也不能将两个起点共享为一个状态。
 
-**正式推进。** 计算在事务外。按同一运行保护重核原输入、状态版本、控制、应用、原轮及真实更正，再与可靠轮次进度同次提交。只推进连续完成位置及必要种子，同格相同输入不重复累加。缺口不跳格。更早查询不回退头部，形成值不覆盖完成值。更正时保留原有判断的当时证据，受影响的新计算沿原起点可靠重建或限制使用。原事务待核时不第二次推进。
+**正式推进。** 回测段内按序计算，只随段末保存必要前态与关键依据。实时计算在事务外。按同一运行保护重核原输入、状态版本、控制、应用、原轮及真实更正，再与可靠轮次进度同次提交。只推进连续完成位置及必要种子，同格相同输入不重复累加。缺口不跳格。更早查询不回退头部，形成值不覆盖完成值。更正时保留原有判断的当时证据，受影响的新计算沿原起点可靠重建或限制使用。原事务待核时不第二次推进。
 
 <a id="share"></a>
 
@@ -159,15 +159,15 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 | --- | --- | --- |
 | `scope,symbol,logical_buy_id,share_id` | 运行键、TEXT、id、id | 非空且固定。不能借用同名交易对其他用途的买入 |
 | `snapshot_id,fixed_config_ref` | id?、evidence? | 实盘和模拟用原买入快照，回测用原固定子项。二选一，不跟随当前指向 |
-| `binding_ref,bound_at_us,management_history` | evidence、us、evidence | 原请求、原应用版本、真实分配与经济回执、初绑修订、后续阶段和整笔锁影响的可查顺序。初绑内容不可覆盖 |
+| `binding_ref,bound_at_us,management_history` | evidence、us、evidence | 实盘原请求或模拟买入成交、原应用版本、真实分配与经济回执、初绑修订、后续阶段和整笔锁影响的可查顺序。初绑内容不可覆盖 |
 | `stage_id,tracking_state,tracking_basis` | id、TEXT、evidence | INACTIVE、ACTIVE、ENDED。原数量、成本及归属版本、冻结前后依据、控制代次与实际前序。阶段重开另取 ID |
 | `peak_num,peak_den,peak_basis` | NUMERIC?、NUMERIC?、evidence? | 当前激活时成组三项必有，正净峰的精确比值，记录原轮、观察证据、费用情景及状态前序。旧峰失效仅保管理依据 |
-| `freeze_causes` | evidence | 独立原因集合，含准确占用请求、锁定代次、未清范围及解除证据。无冻结用已核空集。本人暂停保原适用状态 |
+| `freeze_causes` | evidence | 独立原因集合，含实盘准确占用请求、锁定代次、未清范围及解除证据。无冻结用已核空集。本人暂停保原适用状态 |
 | `plan_id,stop_price,plan_basis` | id?、NUMERIC?、evidence? | 已建固定计划三项同有，正价，核网格、W、L、q、原情景、最低性证明、静态限制、适用与失效。未能建立的原因随状态保留 |
-| `trigger_id,trigger_basis` | id?、evidence? | 成对。含原计划、原轮键、观察与时点、控制、阶段、有效性、原处置及失效依据。有效触发必须有适用计划 |
+| `trigger_id,trigger_basis` | id?、evidence? | 成对。含原计划、原轮键、观察与时点、控制、阶段、有效性、原处置及失效依据。有效触发必须有适用计划。模拟只记录当轮触发依据，不延续触发资格 |
 | `last_change,revision` | evidence、rev | 原效果及前后修订，按期望值更新。重放不覆盖后续状态 |
 
-正式轮改峰、计划或触发先核实际阶段和完整前态。接纳卖出同次登记冻结，实际原单终结按[真实后果](../modules/trading/RECOVERY.md#closure)核解除，冻结中不丢原止损接管所需依据。整笔锁与到账竞争先取共同原买入保护，再取本表实际成员。未具备可靠绑定时保护原分配，不能当作无管理范围。
+正式轮改峰、计划或触发先核实际阶段和完整前态。仅实盘接纳卖出同次登记冻结，实际原单终结按[真实后果](../modules/trading/RECOVERY.md#closure)核解除，冻结中不丢原止损接管所需依据。整笔锁与到账竞争先取共同原买入保护，再取本表实际成员。未具备可靠绑定时保护原分配，不能当作无管理范围。
 
 <a id="round"></a>
 
@@ -190,17 +190,17 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 
 ## 9　strategy_candidate　原建议
 
-主键 `(scope,candidate_id)`。按 `(scope,round_id)` 及原对象查。约束每个原轮只有一个买入位置，每份至多一个退出或接管。用买入行的原轮条件唯一与非买入行的原轮加份额条件唯一实现，不利用空值互异绕过。父轮同域、同代次、同交易对。
+主键 `(scope,candidate_id)`。按 `(scope,round_id)` 及原对象查。约束每个原轮只有一个买入位置，每份至多一个退出或实盘接管。用买入行的原轮条件唯一与非买入行的原轮加份额条件唯一实现，不利用空值互异绕过。父轮同域、同代次、同交易对。
 
 | 字段 | 类型 | 内容与限制 |
 | --- | --- | --- |
 | `scope,symbol,candidate_id,round_id` | 运行键、TEXT、id、id | 只关联完整已成轮，不能跨域替换 |
-| `kind,share_id` | TEXT、id? | BUY 时无份额。FIXED_PROFIT、TRAILING_PROFIT、STOP、TAKEOVER 必给实际份额 |
-| `application_ref,object_basis,decision` | evidence、evidence、evidence | 原应用或绑定、阶段、控制、买入预算与机会或退出精确目标，止损含原计划、S 与触发，接管另含原请求及替换假设 |
+| `kind,share_id` | TEXT、id? | BUY 时无份额。FIXED_PROFIT、TRAILING_PROFIT、STOP、TAKEOVER 必给实际份额，TAKEOVER 仅 REAL |
+| `application_ref,object_basis,decision` | evidence、evidence、evidence | 原应用或绑定、阶段、控制、买入预算与机会或退出精确目标，止损含原计划、S 与触发，实盘接管另含原请求及替换假设 |
 | `valid_before_us,historical_phase` | us?、evidence? | 实时用途给下一点排他截止，回测给同次执行、位置及阶段，按用途二选一 |
 | `dependency_revisions` | evidence | 原控制、方向关断历史、输入、成本、占用及影响范围，供当前性检查 |
 
-无交易状态副本，不靠修改截止续期。[原请求](TRADING.md#request)按准确来源防再次接纳。候选失效以实际控制、执行、阶段和期限判断。原建议的历史读取与当前资格分别返回。
+无交易状态副本，不靠修改截止续期。实盘[原请求](TRADING.md#request)按准确来源防再次接纳。模拟[成交](TRADING.md#fill)按原动作去重，只在当轮执行。候选失效以实际控制、执行、阶段和期限判断。原建议的历史读取与当前资格分别返回。
 
 <a id="event"></a>
 
@@ -225,7 +225,7 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 | --- | --- | --- |
 | 创建或首次启动 | 实盘或实时模拟创建同时固定已选源、应用、运行保护、间隔及外层资格和资本。回测登记仅由 Backtest 固定源内容，领取初始化时才建立运行头并关联原固定子项。首次启动固定实际应用、方向、服务端可靠锚点、必要执行代次及结果 | 创建未知不能再次占资格，首启未知不能重新取锚点或重复分配本金 |
 | 换策 | 原操作 → 资格与控制 → 实际依赖 → 末端应用和源。核待启动或本人暂停、原轮核清及确认。实变写新快照、应用指针和修订、相关代次失效、依据变化及回执 | 不能以新名称判断已换入。复用当前时不改指针、时点和代次 |
-| 暂停、方向和恢复 | 核本人目标、控制代次、生命周期及适用预览。修改对应设置及代次，记录收紧边界、必要触发失效、影响、事件和回执 | 旧计算、未接纳建议和已接纳请求分别核。关后再开不能覆盖关断历史 |
+| 暂停、方向和恢复 | 核本人目标、控制代次、生命周期及适用预览。修改对应设置及代次，记录收紧边界、必要触发失效、影响、事件和回执 | 旧计算、未执行建议、模拟成交和实盘已接纳请求分别核。关后再开不能覆盖关断历史 |
 | 原轮与封闭竞争 | 正式提交前重核原控制、旧执行、计划、固定输入、原状态及前序。封闭先成则禁止旧写。原轮先成则保留原效果 | 不能只查候选是否存在。未知阻止受影响后继，按原轮恢复 |
 | 结束及清理 | 由所属模块核原成员、闭合和必要交付。Strategy 只收束自己的执行及实际依赖 | 封闭不足、引用不清、必要交接未成或原终态提交未知均不能报告全部结束或可删 |
 

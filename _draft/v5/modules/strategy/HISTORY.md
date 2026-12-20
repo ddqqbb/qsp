@@ -34,14 +34,14 @@
 
 ## ST-34　追溯候选及清理判断依据
 
-GET `R/candidates/{candidateId}` 只读原运行内单项。返回 [CandidateView](ROUND.md#candidates) 的原文、`originalDecision,roundRef,relatedEvents,availability,checkedAtUs,coverage,reasons`。`availability` 为当前判断依据仍适用、已失效或不可核，说明实际时点。历史端不能触发新计算、续期或消费。后续由页面以同一范围和 `candidateId` 查 [Trading 原请求](../trading/QUERY.md#requests)，有权才展开，Strategy 不反向取订单。
+GET `R/candidates/{candidateId}` 只读原运行内单项。返回 [CandidateView](ROUND.md#candidates) 的原文、`originalDecision,roundRef,relatedEvents,availability,checkedAtUs,coverage,reasons`。`availability` 为当前判断依据仍适用、已失效或不可核，说明实际时点。历史端不能触发新计算、续期或消费。后续由模拟按原轮及候选查[成交](../trading/QUERY.md#fills)，列参考、实际量价与费用。实盘页面以同一范围和 `candidateId` 查 [Trading 原请求](../trading/QUERY.md#requests)，有权才展开，Strategy 不反向取订单。
 
 ### 沿事实解释
 
 | 问题 | 可用证据和限制 |
 | --- | --- |
 | 为什么没有判断 | 看计划、运行控制、实际前序、等待和进度。缺少保留依据时只陈述能证明的部分 |
-| 判断后为什么没发 | 看原候选、实际限制、接纳回执及是否已取得交出证据。没有订单行不能证明没发 |
+| 实盘判断后为什么没发 | 看原候选、实际限制、接纳回执及是否已取得交出证据。没有订单行不能证明没发 |
 | 为什么当时能卖、现在不能 | 比较当时阶段、q、尾量、利润与费用情景和当前占用、锁、缺口。不可用当前估值改写原轮 |
 | 发生了更正 | 原观察、实际更正、当前影响并列。真实经济结果由 [Portfolio](../portfolio/ECONOMICS.md#correction) 提供，不能用当时预计利润入账 |
 
@@ -55,7 +55,7 @@ GET `R/candidates/{candidateId}` 只读原运行内单项。返回 [CandidateVie
 
 **验收**
 
-原候选过期未接纳、已接纳待核、已成未成交及成交待费用，必须能分别说明各自可证状态。已删源仍可看原应用。已清历史缺正文时不能把缺失写成没有信号。登录失效、只读查询、临时打印中断均不得改变实际候选和原订单。
+实盘原候选过期未接纳、已接纳待核、已成未成交及成交待费用，必须能分别说明各自可证状态。已删源仍可看原应用。已清历史缺正文时不能把缺失写成没有信号。登录失效、只读查询、临时打印中断均不得改变实际候选和原订单。
 
 <a id="real-history"></a>
 

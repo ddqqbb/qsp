@@ -4,7 +4,7 @@
 
 在交易对窗口先保存独立数据集。选一批策略、一次确认公共条件，每份策略有独立的本金、判断和成绩。全程序按可靠登记顺序一次执行一个历史子项。任务与原文件分别保留、分别清理。
 
-**边界。** 本模块组织原获取、文件、队列、历史时钟、统计与任务终结。只经普通 Java 方法使用 Market 的公开值、Strategy 的配置与判断、Trading 的[模拟订单](../trading/SIMULATION.md#model)、Portfolio 的[虚拟资本](../portfolio/SIMULATION.md#initialize)。沿[允许依赖](../../02-SYSTEM.md#modules)执行。不调用 Shadow 或 Account，不经间接路径取密钥、私有余额、签名、真实发撤资格、公共资金或遗留。无真实账户也可用。
+**边界。** 本模块组织原获取、文件、队列、历史时钟、统计与任务终结。只经普通 Java 方法使用 Market 的公开值、Strategy 的配置与判断、Trading 的[模拟直接成交](../trading/SIMULATION.md#model)、Portfolio 的[虚拟资本](../portfolio/SIMULATION.md#initialize)。沿[允许依赖](../../02-SYSTEM.md#modules)执行。不调用 Shadow 或 Account，不经间接路径取密钥、私有余额、签名、真实发撤资格、公共资金或遗留。无真实账户也可用。
 
 <a id="functions"></a>
 
@@ -23,12 +23,12 @@
 | [BT-09 领取并初始化子运行](TASK.md#claim) | 全程序一个历史槽、每项独立本金 | [验收](TASK.md#verify-claim) |
 | [BT-10 取消单项或整批任务](TASK.md#cancel) | 登记意图与实际停止分开 | [验收](TASK.md#verify-cancel) |
 | [BT-11 推进历史时间](EXECUTION.md#clock) | 秒边界、计划点与允许输入 | [验收](EXECUTION.md#verify-clock) |
-| [BT-12 完成历史位置与正式轮](EXECUTION.md#position) | 固定顺序处理旧单、经济、判断及接纳 | [验收](EXECUTION.md#verify-position) |
+| [BT-12 完成历史位置与正式轮](EXECUTION.md#position) | 内存顺序判断、直接结算与分段保存 | [验收](EXECUTION.md#verify-position) |
 | [BT-13 处理资源让出与执行中断](EXECUTION.md#failure) | 同次执行和进程重启分别处理 | [验收](EXECUTION.md#verify-failure) |
-| [BT-14 终结子运行](EXECUTION.md#finish) | 最后旧观察、截止和唯一结局 | [验收](EXECUTION.md#verify-finish) |
+| [BT-14 终结子运行](EXECUTION.md#finish) | 截止、剩余持仓和唯一结局 | [验收](EXECUTION.md#verify-finish) |
 | [BT-15 查看单项成绩](RESULT.md#detail) | 判断结果可信范围与期末资产 | [验收](RESULT.md#verify-detail) |
 | [BT-16 统计买入信号与实际买入](RESULT.md#buys) | 一轮一类、首成交去重 | [验收](RESULT.md#verify-buys) |
-| [BT-17 统计卖出表现和剩余持仓](RESULT.md#sells) | 按原用途核成交与期末挂单 | [验收](RESULT.md#verify-sells) |
+| [BT-17 统计卖出表现和剩余持仓](RESULT.md#sells) | 按原用途核净损益与剩余份额 | [验收](RESULT.md#verify-sells) |
 | [BT-18 比较同一任务的策略](RESULT.md#compare) | 按完整精确值稳定排序 | [验收](RESULT.md#verify-compare) |
 | [BT-19 复用原测试设置](RESULT.md#reuse) | 独立预填并重新校验 | [验收](RESULT.md#verify-reuse) |
 | [BT-20 删除完整回测任务](CLEANUP.md#task) | 连同全部子项，保独立数据集 | [验收](CLEANUP.md#verify-task) |
@@ -58,6 +58,6 @@ GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取
 
 ## 开发与验证
 
-前端可先用同名数据集、部分损坏、混合终态与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、量价、观察、经济分量和统计。不能只看余额或摘要。
+前端可先用同名数据集、部分损坏、混合终态与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、参考价、成交量价、经济分量和统计。不能只看余额或摘要。
 
 按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时任务身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。

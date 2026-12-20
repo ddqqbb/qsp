@@ -33,7 +33,7 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 ## TR-15　归并逐笔成交及更正
 
-真实成交根 `(venue,environment,accountDomain,symbol,tradeId)`，另核 `orderId`。订单号不加入成交根。原业务时间、成交方向、毛量、实际计价额、成交价、适用 maker/taker、交易双方语义、费项覆盖和版本各自可追。原始精度不足以判先后或 ID 作用域未经证实，先限制相关处理。模拟只按自身运行、观察位置和模拟成交身份判重，不伪造真实成交号。
+真实成交根 `(venue,environment,accountDomain,symbol,tradeId)`，另核 `orderId`。订单号不加入成交根。原业务时间、成交方向、毛量、实际计价额、成交价、适用 maker/taker、交易双方语义、费项覆盖和版本各自可追。原始精度不足以判先后或 ID 作用域未经证实，先限制相关处理。模拟只按用途、原运行、交易对及[动作来源](SIMULATION.md#eligibility)判重，不伪造真实成交号。
 
 `classifyFactRevision(root,prior,incoming,coverage)` 按真实身份逐项比较。能证明相等的十进制不同显示形式不产生更正，仍保必要原精度。按原内容、证明和前序裁定，每个分量的覆盖独立。
 

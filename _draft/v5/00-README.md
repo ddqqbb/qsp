@@ -14,7 +14,7 @@ QSP 是本人在本机使用的 Binance 现货工具。本人选择交易对、�
 | --- | --- | --- |
 | 准备行情与策略 | 按需核实 USDT 计价现货，管理 15 分钟行情及必要的 1 秒输入，保存、比较或交换源策略 | 有历史数据不证明当前可以交易。未完成的指标准备不能伪装成信号 |
 | 历史回测 | 对固定数据集按历史时钟测试。每个子运行独立计算、保存结果 | 不引入当时不可知的数据，不访问真实账户 |
-| 实时模拟 | 按实际可知行情和合法观察顺序模拟限价成交，独立管理虚拟资金 | 离线期间不补记模拟成交。与回测共用计算规则，各自持有运行进度 |
+| 实时模拟 | 按固定计划判断，条件满足时直接成交，独立管理虚拟资金 | 离线期间不补记模拟成交。与回测共用计算规则，各自持有运行进度 |
 | 实盘 | 在固定专属子账户内，按交易对和本人授权的本金运行 | 真实委托、成交、费用和资金须有对应证据。模拟结果不能授予实盘资格 |
 | 结束与清理 | 在同一截止冻结成绩，交接未清订单与资产。原历史和独立遗留分别管理 | 清理历史不能遗失当前责任。后来的成交或费用由实际承接者处理 |
 | 重新使用 | 可将全部已保存源策略导出为 JSON。主动初始化会永久清除本套业务数据 | 外部订单仍可能成交。导入策略整份校验、独立新建，不恢复旧授权 |
@@ -71,7 +71,7 @@ QSP 是本人在本机使用的 Binance 现货工具。本人选择交易对、�
 | [Strategy](modules/strategy/README.md#functions) | 源配置、快照、控制、轮与历史 | [Strategy 分卷](database/STRATEGY.md#ownership) |
 | [Account](modules/account/README.md#functions) | 固定身份、实际观察与来源限制 | [Account 分卷](database/ACCOUNT.md#ownership) |
 | [Portfolio](modules/portfolio/README.md#functions) | 资产、预占、份额、经济分量、风险与实盘资格 | [Portfolio 分卷](database/PORTFOLIO.md#ownership) |
-| [Trading](modules/trading/README.md#functions) | 原请求、真实与模拟订单、成交、费用和交付 | [Trading 分卷](database/TRADING.md#ownership) |
+| [Trading](modules/trading/README.md#functions) | 实盘请求和订单、各用途成交、费用和交付 | [Trading 分卷](database/TRADING.md#ownership) |
 | [Backtest](modules/backtest/README.md#functions) | 独立数据集、引用、任务、子运行与历史槽 | [Backtest 分卷](database/BACKTEST.md#ownership) |
 | [Shadow](modules/shadow/README.md#functions) | 模拟资格、周期和操作 | [Shadow 分卷](database/SHADOW.md#ownership) |
 

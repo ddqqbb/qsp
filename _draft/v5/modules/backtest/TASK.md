@@ -18,7 +18,7 @@ POST `J/preview`，`previewTask` 接收以下选择，返回原条件、逐项�
 | --- | --- |
 | `datasetId,contentIdentity,fromUs,toUs` | 原文件完整性、实际测试秒数、[计划点数](EXECUTION.md#clock)、可用前段、质量和限制 |
 | `sources[]` | 本人顺序，至少一份不同身份的同交易对已保存可用源。逐项带 `sourceId,sourceRevision`，核源名、完整参数、格式和算法版本、可执行性及金额止损适用性 |
-| `settings,ruleRef,ruleRevision` | [模型条件](../trading/SIMULATION.md#model)全字段。显示 X、B、容量、费率、回撤、间隔、网格、量价和金额限制、费用单位、规则来源与核实时刻、模型及程序版本。未证当日适用的规则明列本次假设 |
+| `settings,ruleRef,ruleRevision` | [模型条件](../trading/SIMULATION.md#model)全字段。显示 X、B、容量、费率、回撤、间隔、网格、量价和金额限制、费用单位、直接成交假设及止损按固定价可能低估跳跌损失和回撤的提示、规则来源与核实时刻、模型及程序版本。未证当日适用的规则明列本次假设 |
 | `requirements[],issues[],canConfirm`（输出） | Strategy 逐项[声明需求](../strategy/INDICATORS.md#requirements)，Market 核实际覆盖。列全体冲突、起始可算性、临时值和可能未知。合法短样本与坏输入分开 |
 
 `sourceId` 即源库的 `strategyId`。显示将创建的项目数及原顺序。更改实质条件使旧预览失效。任一不合格整批挡住，不自动改参、剔除、拆批或重排。仅当全部合格才给可用凭据。
@@ -54,7 +54,7 @@ GET `J` 按交易对，可筛状态、创建时段、数据集，按创建时间
 | 子项阶段 | 本人可见 |
 | --- | --- |
 | QUEUED | 原序号和策略、等待或受限原因、取消是否已登记 |
-| ACTIVE | 初始化结果、已可靠推进边界、已准入位置及阶段、已成轮数、总计划、资源等待和待核范围 |
+| ACTIVE | 初始化结果、已可靠推进边界、最近可靠段的覆盖、已成轮数、总计划、资源等待和待核范围 |
 | CLOSING | 实际停止位置、已封和未清部分。尚无可靠结局不得显示已结束 |
 | TERMINAL | 完成、取消或失败，准确原因、截止及[结果可用性](RESULT.md#detail)，与读取成功分别显示 |
 
@@ -73,7 +73,7 @@ GET `J` 按交易对，可筛状态、创建时段、数据集，按创建时间
 `claimNext` 在[全程序唯一历史槽](../../database/BACKTEST.md#slot)内按 `queueOrder,ordinal` 取最早合格项。排除可靠终结和已封取消。槽、队头或授予未明先核原键，不能绕过。无抢占租约、插队或每项线程。
 
 - `initializeRun` 核原执行已停止、同一授予代次、队列资格、取消、版本、实际文件和持久引用。预先检查、锁后重核。暂缺资源等待，已证无法执行走[失败收口](EXECUTION.md#failure)。
-- 仅一次 `initKey`，同一事务固定槽授予、执行者和位置，Strategy 引用原固定配置建立运行与计划，Portfolio [初始化独立本金](../portfolio/SIMULATION.md#initialize)。USDT=X，基础币、持仓、占用及回撤为零，初始权益 X，净值与高点为 1。各方原回执、ACTIVE 和首点未完成同时生效。
+- 仅一次 `initKey`，同一事务固定槽授予、执行者和位置，Strategy 引用原固定配置建立运行与计划，Portfolio [初始化独立本金](../portfolio/SIMULATION.md#initialize)。USDT=X，基础币、持仓、已用名额及回撤为零，初始权益 X，净值与高点为 1。各方原回执、ACTIVE 和首点未完成同时生效。
 - 未证提交不准下发首轮。原执行权与临时工作资源分开，实际持有者才可推进或交还。单项可靠终结后再领取下一项。
 
 <a id="verify-claim"></a>
@@ -86,11 +86,11 @@ GET `J` 按交易对，可筛状态、创建时段、数据集，按创建时间
 
 ## BT-10　取消单项或整批任务
 
-POST `J/{taskId}/cancel/preview` 和 POST `J/{taskId}/cancel`，`CANCEL_TASK` 按 `targetKind=TASK` 不带子项，或 `RUN` 必带同批 `runId`。显示实际未完成员、阶段、可靠进度、未决、可能保留的仓和挂单。确认带原范围、修订和接受依据，目标或影响实变重新预览。返回原登记、逐项停止及待核部分。
+POST `J/{taskId}/cancel/preview` 和 POST `J/{taskId}/cancel`，`CANCEL_TASK` 按 `targetKind=TASK` 不带子项，或 `RUN` 必带同批 `runId`。显示实际未完成员、阶段、可靠进度、未决、可能保留的仓和已成交范围。确认带原范围、修订和接受依据，目标或影响实变重新预览。返回原登记、逐项停止及待核部分。
 
-`cancelOriginal` 与领取、位置准入、原终结串行。整批一次封住未完范围，单项只封本项。已成结局保持。已证未初始化且原尝试已封，直接按取消终结，只放本项无依赖引用。已经领取则限制新推进，核已准入的旧观察和经济，以停止实际生效的历史位置为准。不能按点击或回复时钟截断。
+`cancelOriginal` 与领取、段提交和终结串行。整批封住未完范围，单项只封本项。已成结局保持。未初始化且原尝试已封，直接按取消终结，只放本项无依赖引用。已领取则通知停止，按实际可靠段界截断，不能按点击或回复时间推算。
 
-停止先成挡观察，观察已成保事实。只有同一已准入历史边界、先后确不可分且观察本来合法，才让该旧观察先完成。不得新开下一秒。生效后不再进新位置、判断、建单或接纳。由 [finishRun](EXECUTION.md#finish)逐项固定结果，登记成功不代表全部已停。
+段提交在先保留整段。取消先成立时拒绝后续段写入，丢弃未提交计算，停止推进。结果未知先核原效果。由 [finishRun](EXECUTION.md#finish)逐项固定结果，登记成功不代表全部已停。
 
 <a id="verify-cancel"></a>
 

@@ -37,7 +37,7 @@
 | [Portfolio 资金及持仓](#portfolio) | `PF` | [资本与资格](03-DATABASE.md#keys) · [经济分量](03-DATABASE.md#values) · [保护顺序](03-DATABASE.md#locks) |
 | [Trading 交易](#trading) | `TR` | [原请求](03-DATABASE.md#client-id) · [唯一交出](02-SYSTEM.md#handoff) · [冻结与交接](03-DATABASE.md#atomic) |
 | [Backtest 历史回测](#backtest) | `BT` | [历史时钟](02-SYSTEM.md#runtime) · [数据集与任务清理](03-DATABASE.md#lifetime) · [集中验证](04-DEVELOPMENT.md#cases) |
-| [Shadow 实时模拟](#shadow) | `SH` | [观察与运行隔离](02-SYSTEM.md#runtime) · [重启许可](02-SYSTEM.md#recovery) · [活动资格](03-DATABASE.md#keys) |
+| [Shadow 实时模拟](#shadow) | `SH` | [判断与运行隔离](02-SYSTEM.md#runtime) · [重启许可](02-SYSTEM.md#recovery) · [活动资格](03-DATABASE.md#keys) |
 
 <a id="system"></a>
 
@@ -79,7 +79,7 @@
 | [MK-09　形成根与指标历史](modules/market/INPUT.md#formation) | [完成根](database/MARKET.md#kline) | [验收](modules/market/INPUT.md#verify-formation) |
 | [MK-10　固定每轮输入](modules/market/INPUT.md#freeze) | [正式引用](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-freeze) |
 | [MK-11　独立回测数据取得与交接](modules/market/INPUT.md#dataset) | [交接责任](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-dataset) |
-| [MK-12　真实成交与模拟建单参考](modules/market/PRICE.md#trade) | [临时价格](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-trade) |
+| [MK-12　真实成交与模拟判断参考](modules/market/PRICE.md#trade) | [临时价格](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-trade) |
 | [MK-13　执行买卖报价](modules/market/PRICE.md#book) | [报价保留](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-book) |
 | [MK-14　公共 BNB、预计卖费与实扣费用](modules/market/PRICE.md#bnb) | [更正证据](database/MARKET.md#issue) | [验收](modules/market/PRICE.md#verify-bnb) |
 | [MK-15　复核价格、失效与更正](modules/market/PRICE.md#recheck) | [保护顺序](database/MARKET.md#merge) | [验收](modules/market/PRICE.md#verify-recheck) |
@@ -198,7 +198,7 @@
 | [PF-40 核实整笔转属、耗尽及尾量](modules/portfolio/LEGACY.md#return) | [转属依据](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-return) |
 | [PF-41 应用交接后的真实差额](modules/portfolio/LEGACY.md#late) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/LEGACY.md#verify-late) |
 | [PF-42 建立独立虚拟资本](modules/portfolio/SIMULATION.md#initialize) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-initialize) |
-| [PF-43 核定虚拟委托占用](modules/portfolio/SIMULATION.md#reserve) | [预占分量](database/PORTFOLIO.md#component) | [验收](modules/portfolio/SIMULATION.md#verify-reserve) |
+| [PF-43 核定模拟资金与卖出全量](modules/portfolio/SIMULATION.md#eligibility) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-eligibility) |
 | [PF-44 结算虚拟成交与尾量](modules/portfolio/SIMULATION.md#settle) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/SIMULATION.md#verify-settle) |
 | [PF-45 固定模拟经济结果](modules/portfolio/SIMULATION.md#result) | [截止截面](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-result) |
 
@@ -261,11 +261,11 @@
 | [TR-49 彻底删除已结束周期](modules/trading/CLEANUP.md#entire) | [整删结果](database/TRADING.md#operation) | [验收](modules/trading/CLEANUP.md#verify-entire) |
 | [TR-50 释放最后一处遗留依赖](modules/trading/CLEANUP.md#release) | [存续边界](database/TRADING.md#legacy-order) | [验收](modules/trading/CLEANUP.md#verify-release) |
 | [TR-51 跨生命周期查原操作](modules/trading/QUERY.md#original) | [原结果](database/TRADING.md#operation) | [验收](modules/trading/QUERY.md#verify-original) |
-| [TR-52 固定本场模拟规则](modules/trading/SIMULATION.md#model) | [原接纳](database/TRADING.md#request) | [验收](modules/trading/SIMULATION.md#verify-model) |
-| [TR-53 接纳模拟限价单](modules/trading/SIMULATION.md#build) | [模拟单](database/TRADING.md#sim-order) | [验收](modules/trading/SIMULATION.md#verify-build) |
-| [TR-54 按目标秒观察成交](modules/trading/SIMULATION.md#observe) | [逐秒观察](database/TRADING.md#sim-observation) | [验收](modules/trading/SIMULATION.md#verify-observe) |
-| [TR-55 交付模拟成交与费用](modules/trading/SIMULATION.md#settle) | [交付](database/TRADING.md#delivery) | [验收](modules/trading/SIMULATION.md#verify-settle) |
-| [TR-56 撤销与封闭模拟订单](modules/trading/SIMULATION.md#close) | [覆盖](database/TRADING.md#sim-coverage) | [验收](modules/trading/SIMULATION.md#verify-close) |
+| [TR-52 固定本场模拟规则](modules/trading/SIMULATION.md#model) | [模型依据](database/TRADING.md#fill) | [验收](modules/trading/SIMULATION.md#verify-model) |
+| [TR-53 核定模拟成交条件](modules/trading/SIMULATION.md#eligibility) | [原来源](database/TRADING.md#fill) | [验收](modules/trading/SIMULATION.md#verify-eligibility) |
+| [TR-54 按本轮价格直接成交](modules/trading/SIMULATION.md#direct) | [成交](database/TRADING.md#fill) | [验收](modules/trading/SIMULATION.md#verify-direct) |
+| [TR-55 交付模拟成交与费用](modules/trading/SIMULATION.md#settle) | [费用](database/TRADING.md#fee) | [验收](modules/trading/SIMULATION.md#verify-settle) |
+| [TR-56 核实模拟原效果与截止](modules/trading/SIMULATION.md#close) | [截止截面](database/PORTFOLIO.md#capital) | [验收](modules/trading/SIMULATION.md#verify-close) |
 
 <a id="backtest"></a>
 
@@ -277,7 +277,7 @@
 | --- | --- | --- |
 | [BT-01 查看数据集](modules/backtest/DATASET.md#list) | [集合](database/BACKTEST.md#dataset) | [验收](modules/backtest/DATASET.md#verify-list) |
 | [BT-02 创建独立历史数据集](modules/backtest/DATASET.md#create) | [原获取](database/BACKTEST.md#dataset) | [验收](modules/backtest/DATASET.md#verify-create) |
-| [BT-03 核验并发布完整数据集](modules/backtest/DATASET.md#publish) | [原块](database/BACKTEST.md#block) | [验收](modules/backtest/DATASET.md#verify-publish) |
+| [BT-03 核验并发布完整数据集](modules/backtest/DATASET.md#publish) | [整集清单](database/BACKTEST.md#block) | [验收](modules/backtest/DATASET.md#verify-publish) |
 | [BT-04 整理数据集名称和说明](modules/backtest/DATASET.md#metadata) | [元数据](database/BACKTEST.md#dataset) | [验收](modules/backtest/DATASET.md#verify-metadata) |
 | [BT-05 取得固定历史输入](modules/backtest/DATASET.md#access) | [真实引用](database/BACKTEST.md#reference) | [验收](modules/backtest/DATASET.md#verify-access) |
 | [BT-06 选择测试范围和策略](modules/backtest/TASK.md#select) | [批次条件](database/BACKTEST.md#task) | [验收](modules/backtest/TASK.md#verify-select) |

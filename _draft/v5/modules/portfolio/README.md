@@ -52,11 +52,11 @@
 | [PF-40 核实整笔转属、耗尽及尾量](LEGACY.md#return) | 已清余量一次归公共，责任另核 | [验收](LEGACY.md#verify-return) |
 | [PF-41 应用交接后的真实差额](LEGACY.md#late) | 分清原分量更正与真正新增到账 | [验收](LEGACY.md#verify-late) |
 | [PF-42 建立独立虚拟资本](SIMULATION.md#initialize) | 每次合法初始化只有一个期初根 | [验收](SIMULATION.md#verify-initialize) |
-| [PF-43 核定虚拟委托占用](SIMULATION.md#reserve) | 本金、名额、全量和保护 | [验收](SIMULATION.md#verify-reserve) |
+| [PF-43 核定模拟资金与卖出全量](SIMULATION.md#eligibility) | 本金、名额、全量和保护 | [验收](SIMULATION.md#verify-eligibility) |
 | [PF-44 结算虚拟成交与尾量](SIMULATION.md#settle) | 费用、双成本、回款与原回执 | [验收](SIMULATION.md#verify-settle) |
 | [PF-45 固定模拟经济结果](SIMULATION.md#result) | 净值、回撤、期末仓与未知范围 | [验收](SIMULATION.md#verify-result) |
 
-**虚拟资本。** [回测领取](../backtest/TASK.md#claim)或[模拟创建](../shadow/CYCLE.md#create)按原授予调用 [initializeVirtualCapital](SIMULATION.md#initialize)。独立期初、占用、双成本、净值及风险仅以本运行事实为据。禁止分配公共资产、建立真实账户映射或进入实盘遗留。
+**虚拟资本。** [回测领取](../backtest/TASK.md#claim)或[模拟创建](../shadow/CYCLE.md#create)按原授予调用 [initializeVirtualCapital](SIMULATION.md#initialize)。独立期初、名额、双成本、净值及风险仅以本运行事实为据。禁止分配公共资产、建立真实账户映射或进入实盘遗留。
 
 <a id="http"></a>
 

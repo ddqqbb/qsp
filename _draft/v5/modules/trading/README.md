@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [TR-01 生成自动买入委托](EXECUTION.md#buy) | 预算内固定限价和数量 | [验收](EXECUTION.md#verify-buy) |
 | [TR-02 生成自动退出委托](EXECUTION.md#exit) | 逐份核利润底价或固定止损价 | [验收](EXECUTION.md#verify-exit) |
-| [TR-03 预览及确认人工全量卖出](EXECUTION.md#manual) | 指定一份，一次低价提醒 | [验收](EXECUTION.md#verify-manual) |
+| [TR-03 预览及确认人工全量卖出](EXECUTION.md#manual) | 指定一份，实盘低价提醒或模拟确认价 | [验收](EXECUTION.md#verify-manual) |
 | [TR-04 核实交易条件与冲突](EXECUTION.md#check) | 核真实来源、支付、反向单及规则 | [验收](EXECUTION.md#verify-check) |
 | [TR-05 接纳并预占原请求](EXECUTION.md#accept) | 同一事务取得唯一意图和实际资源 | [验收](EXECUTION.md#verify-accept) |
 | [TR-06 确定实盘客户订单号](DISPATCH.md#number) | 本表一次生成，撞号原次失败 | [验收](DISPATCH.md#verify-number) |
@@ -62,12 +62,12 @@
 | [TR-50 释放最后一处遗留依赖](CLEANUP.md#release) | 核两端结清、晚写和共享依据 | [验收](CLEANUP.md#verify-release) |
 | [TR-51 跨生命周期查原操作](QUERY.md#original) | 无周期号、已删或独立遗留按原域查 | [验收](QUERY.md#verify-original) |
 | [TR-52 固定本场模拟规则](SIMULATION.md#model) | 共用模型与真实交易隔离 | [验收](SIMULATION.md#verify-model) |
-| [TR-53 接纳模拟限价单](SIMULATION.md#build) | 量价、首目标和预占一并生效 | [验收](SIMULATION.md#verify-build) |
-| [TR-54 按目标秒观察成交](SIMULATION.md#observe) | 旧单顺序、全成和零成 | [验收](SIMULATION.md#verify-observe) |
+| [TR-53 核定模拟成交条件](SIMULATION.md#eligibility) | 资格、轮初资金和唯一来源 | [验收](SIMULATION.md#verify-eligibility) |
+| [TR-54 按本轮价格直接成交](SIMULATION.md#direct) | 判断参考、固定止损及人工确认 | [验收](SIMULATION.md#verify-direct) |
 | [TR-55 交付模拟成交与费用](SIMULATION.md#settle) | 量化、原根及回执 | [验收](SIMULATION.md#verify-settle) |
-| [TR-56 撤销与封闭模拟订单](SIMULATION.md#close) | 撤单、接管与两种截止 | [验收](SIMULATION.md#verify-close) |
+| [TR-56 核实模拟原效果与截止](SIMULATION.md#close) | 成交签收、余仓及停止 | [验收](SIMULATION.md#verify-close) |
 
-**模拟调用。** [回测](../backtest/EXECUTION.md#position)和[实时模拟](../shadow/EXECUTION.md#dispatch)分别组织原位置或真实固定与旧单顺序。Trading 只经 [SIMULATED](SIMULATION.md#model) 校验模型、建单、观察和封闭。与实盘共用受约束的原事实和结果方法，不分配客户号、认领或 H。
+**模拟调用。** [回测](../backtest/EXECUTION.md#position)和[实时模拟](../shadow/EXECUTION.md#dispatch)按本轮历史位置或实际截取组织。Trading 在 [SIMULATED](SIMULATION.md#model) 域校验模型、直接成交、计费和核实截止。只提供本用途成交及效果查询。SHADOW 另有人工卖出和原操作查询。
 
 <a id="http"></a>
 
@@ -119,7 +119,7 @@
 
 | 操作域 | 动作 | 原目标 | [原结果入口](QUERY.md#original) |
 | --- | --- | --- | --- |
-| `RUN_TRADE` | `MANUAL_EXIT`、`CANCEL_ORDER` | 分别为 `shareId`、`orderRef` | T，仅原 REAL 或 SHADOW |
+| `RUN_TRADE` | `MANUAL_EXIT`、`CANCEL_ORDER` | 分别为 `shareId`、`orderRef` | T，人工卖出限 REAL 或 SHADOW，撤单限 REAL |
 | `REAL_LIFECYCLE` | `PREPARE_REAL`、`CREATE_REAL` | 原 `symbol`。准备首启还在原内容中绑定 `cycleId` | T0。已证关联原周期时也可用 T 的 REAL 路径 |
 | `REAL_LIFECYCLE` | `FIRST_START`、`ENTER_END`、`FINAL_END`、`CLEAN_HISTORY` | 原 `cycleId` | T 的 REAL 路径或 T0 |
 | `LEGACY_ORDER` | `PREPARE_ORDER`、`CANCEL_ORDER`、`CANCEL_UNSENT`、`ADJUST`、`COMPLETE` | `legacyId` | T0 |
@@ -132,7 +132,7 @@
 
 按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,protectionId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。解除保护需核实际解除效果。
 
-1. 先认证及核访问域、格式和原身份，查同域原操作、原业务来源和规范内容。同键同内容返回原效果并标当前变化，无需再消耗确认。内容含原目标、量价、确认依据、接受项及预期修订。同键不同内容冲突。不同键也不得重复利用同一确认或候选。
+1. 先认证及核访问域、格式和原身份，查同域原操作、原业务来源和规范内容。同键同内容返回原效果并标当前变化，无需再消耗确认。内容含原目标、数量及适用的本人限价、确认依据、接受项及预期修订。模拟人工成交价属于原效果，不能作为重放请求的新参数。同键不同内容冲突。不同键也不得重复利用同一确认或候选。
 2. 仅新动作检查当前业务资格、确认及原资源。在保护中复核后以[原操作](../../database/TRADING.md#operation)记录实际效果。失败时展示哪一项未办和对旧责任的影响。过期重新预览不得把结果未明的原单当作已封闭。
 3. 丢响应按 [T 原操作](QUERY.md#requests)、[D 原操作](RECOVERY.md#disaster) 或 [T0 原操作](QUERY.md#original) 查询。权限丢失先恢复合法访问，不能凭 404、超时或页面当前值换身份重做。旧历史已清且无可核原据时明示不可核。
 
@@ -145,7 +145,7 @@
 | 核交易对象 | 向 [Strategy](../strategy/ROUND.md#candidates) 取原建议、方向及控制历史，向 [Portfolio](../portfolio/DECISION-INPUT.md#recheck) 取资源、份额和保护。Trading 不解释信号树、不写成本表 |
 | 核实盘资格 | 用 [Market](../market/PRICE.md#api) 的规则与价格、[Account](../account/SOURCE.md#execution) 的当前真实依据。激活和换钥时 `prepareBindingImpact` 汇合原账户、待启动和未结束周期、可能已发、订单与独立遗留的真实成员和修订，按[原确认](../account/README.md#functions)复核。Account 不接纳订单、不核资金归属 |
 | 组织原子动作 | 实盘按[顺序](../../03-DATABASE.md#locks)先核全部早序保护，同库各方只写自己的对象。实盘[整笔锁](../portfolio/POSITION.md#lock)按其入口组织，自动请求接纳、交易归并和经济交付分别按实际责任组织 |
-| 虚拟运行 | 只暴露受限模拟方法。Shadow、Backtest 在自己的合法时钟和原序调用。虚拟订单和费用用固定模型，不碰 Account、实盘门、真实编号、实盘签名、实有资金和真实遗留。无账户也应能完成模拟 |
+| 虚拟运行 | 只暴露受限模拟方法。Shadow、Backtest 在自己的合法时钟和原序调用。虚拟成交和费用用固定模型，不碰 Account、实盘门、真实编号、实盘签名、实有资金和真实遗留。无账户也应能完成模拟 |
 | 生命周期 | 接收准确运行资格、执行代次与截止。封闭和交接核[原责任](RECOVERY.md#closure)。独立遗留不借用活动运行的接口、控制、授权或资金 |
 
 <a id="development"></a>

@@ -4,7 +4,7 @@
 
 [运行协议 T](README.md#http) · [实际交出](DISPATCH.md#handoff) · [原单结果](QUERY.md#orders)
 
-三种来源各有授权。同一张原单只处理一项未结取消。撤单只能争取取消该单尚未成交的余量，不能撤回已发生的成交。独立遗留按自己的操作范围处理。
+仅实盘适用。三种来源各有授权。同一张原单只处理一项未结取消。撤单只能争取取消该单尚未成交的余量，不能撤回已发生的成交。独立遗留按自己的操作范围处理。
 
 <a id="manual"></a>
 
@@ -14,14 +14,13 @@
 
 | 入口 | 输入和结果 |
 | --- | --- |
-| POST `T/orders/{orderRef}/cancel/preview` | `symbol,scope,expectedRevision`。返回 `previewRef,expiresAtUs,orderRef,orderRevision,origin,accountLabel?,side,price,quantity,executed,remaining,reservations,existingCancel?,impactRef,risks,reasons`。实盘显示脱敏账户和准确外部单依据，模拟显示虚拟域 |
+| POST `T/orders/{orderRef}/cancel/preview` | `symbol,scope,expectedRevision`。返回 `previewRef,expiresAtUs,orderRef,orderRevision,origin,accountLabel?,side,price,quantity,executed,remaining,reservations,existingCancel?,impactRef,risks,reasons`。仅 REAL，显示脱敏账户和准确外部单依据 |
 | POST `T/orders/{orderRef}/cancel` | [确认命令](README.md#receipt)，`action=CANCEL_ORDER,objectRef=orderRef,payload={}`。绑定预览目标及修订。返回 `OperationView`，data 另列 `orderRef,cancelOperationId?,registeredRemaining?,actualCanceled?,pendingEffects` |
 
 **本人同意取消该原单在实际撤成时仍未成交的全部余量。** 实盘预览后仅同一单新增可靠逐笔成交使余量单向下降，且其余必要条件不变，可沿用原确认。保留原确认版本，另记这次核到的真实版本、成交和余量。不能仅凭累计减少、版本更大或相同价格跳过差异验证。
 
 - 目标、归属、授权、范围改变，余量增大、出现新不确定性或确认过期，先核实，必要时重新预览确认。全成或已证不可再撤时不发撤，给实际原因。
 - 已有未清取消先查原动作。取消撤单确认页不改变原单。暂停、关卖和整笔锁不单独禁止本人有资格的单撤。停用、真实交易禁令、原权限和结束边界另核。
-- 实时模拟以真实处理顺序和原观察资格裁定模拟成交与撤销先后，不套用实盘部分成交确认例外。回测没有本人撤单。两者均不进入真实传输。
 
 <a id="verify-manual"></a>
 
@@ -33,9 +32,7 @@
 
 ## TR-11　登记和执行唯一取消
 
-`registerCancel(target,origin,authorization,expected,dependencies) → CancelOutcome`。实盘目标含真实账户域、交易对、已证订单身份和原请求。原键由本人操作、确切更正影响或已核原触发的接管授权给出。
-
-**模拟域。** 目标为原 scope、交易对、模拟订单及原请求。核[观察先后与接管](SIMULATION.md#close)，共用同单唯一撤核。SHADOW 本人单撤或[正常结束](../shadow/ENDING.md#normal)逐单关闭分别绑定原确认或 `END` 的结束操作及准确原单。已有撤核先核其结局，不另起并行责任。BACKTEST 允许合法自动接管，不提供本人撤单，截止不自动撤。模拟无账户、真实交出或网络重试。以下交出要求限实盘。
+`registerCancel(target,origin,authorization,expected,dependencies) → CancelOutcome`。目标含真实账户域、交易对、已证订单身份和原请求。原键由本人操作、确切更正影响或已核原触发的接管授权给出。
 
 | 来源 | 成立条件 | 交出前再核 |
 | --- | --- | --- |

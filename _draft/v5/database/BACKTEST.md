@@ -24,19 +24,19 @@
 | `from_us,to_us,created_at` 为 us | 整秒半开请求不可改，至少一秒，原创建时间与来源时点分开 |
 | `save_state,body_state` | 按[双状态](../modules/backtest/DATASET.md#list)约束。原成功须有已证全覆盖和发布，删除不改原结局。保存中不能删 |
 | `metadata_revision,body_revision,reference_revision,execution_epoch` 为 rev | 显示、文件现状、真实引用和执行代次分开。只在各自实变时推进 |
-| `source_plan,progress,quality` 为 basis | 来源、格式、字段、预算、原游标、下块号、连续完成边界、实存行数及字节、缺口和限制。最远收到位置不能代替可靠边界 |
+| `source_plan,progress,quality` 为 basis | 来源、格式、字段、预算、已知范围与行数、字节、缺口和限制。下载进度仅供显示，临时目录按原集与获取身份隔离 |
 | `content_identity? key,manifest? basis,closure? basis` | 仅已发布有内容身份。清单列全体原块、次序、长度、校验、覆盖与完成依据。封闭后保原保存结果、必要质量及删除依据 |
 
 按交易对、保存或文件状态、创建时间和身份查。发布后内容不可替换。清正文不删原身份，移除无用清单和进度，独立保有原范围、来源、内容与质量依据和必要回执。
 
 <a id="block"></a>
 
-## 3　backtest_dataset_block　原块与发布
+## 3　backtest_dataset_block　已发布清单成员
 
-主键 `(dataset_id id,block_no n)`，归准确原集。文件身份唯一，原集内按起秒索引。原获取、固定块及内容键、格式与内容修订、`from_us,to_us`、`row_count,byte_count`、校验值与算法、受控相对名和暂存名、块状态、质量、原预期和发布依据、清理证据按[发布规则](../modules/backtest/DATASET.md#publish)保有。
+主键 `(dataset_id id,block_no n)`，归准确原集。文件身份唯一，原集内按起秒索引。原获取、固定块及内容键、格式与内容修订、`from_us,to_us`、`row_count,byte_count`、校验值与算法、受控相对名、质量、整集发布依据、清理证据按[发布规则](../modules/backtest/DATASET.md#publish)保有。
 
 - 同一序号只接同一内容。区间不重叠、落在原集内，发布全体时连续，行数等于秒数且实际逐秒核验。序号、原范围、校验和路径均不能独立授权覆盖。
-- 先登记预期，可靠发布才有发布证据，清理阶段才有清理进度。实际写入、文件及目录同步在库锁外。登记未知保原预期。失败也能对应已知残留，实际清理已证且必要依据独立后才移除。
+- 与完整清单及 READY 同次登记。仅供发布后的定位、验证与清理，文件写入和同步在库锁外。失败残留由原集独占目录与操作范围定位。清理已证且必要依据独立后才移除。
 
 <a id="reference"></a>
 
@@ -80,8 +80,8 @@
 | --- | --- |
 | `symbol,ordinal,source_id,source_revision,source_name,config_basis` | 与父币相同，正序号。完整节点、参数、格式与算法版本按原配置保全，不另建 Strategy 应用快照 |
 | `phase,init_key?,init_receipts?,execution_epoch?,grant_revision?,reference_key` | QUEUED、ACTIVE、CLOSING、TERMINAL。初始化键为 id，有值唯一。执行代次和授予修订为 rev，回执 basis 同记关联的 Strategy 执行身份。只有实际初始化有完整授予、原执行者、代次和各方回执。未领可直接取消 |
-| `completed_through?,current_position?,position_phase?,execution_basis` | 前两项 us，分别可靠完成边界及当前准入位置。阶段含旧观察、经济、正式轮、接纳、进度或终结。保原执行及待核键，不提供跨进程续算 |
-| `buy_true,buy_false,buy_unknown,buy_not_evaluated,counted_round_key?,count_coverage` | 四个 n，有证空计数起步。原轮键仅已计才有。覆盖 basis 明示未初始化及不完整。与[原轮](../modules/backtest/RESULT.md#buys)同次推进。首成交和卖出从实际原据核 |
+| `completed_through?,execution_basis` | us 可靠段末边界及原执行、版本与待核键。普通位置、阶段和轮间计算留内存。中断只认可靠提交范围，无跨进程续算 |
+| `buy_true,buy_false,buy_unknown,buy_not_evaluated,counted_round_key?,count_coverage` | 四个 n，有证空计数起步。原轮键仅已计才有。覆盖 basis 明示未初始化及不完整。与[段内计数](../modules/backtest/RESULT.md#buys)和段末进度同次推进。首成交和卖出从实际原据核 |
 | `cancel_basis?,cutoff_at?,terminal_at?,terminal_kind?,terminal_reason?,closure_evidence?,result_coverage?,unresolved_effects?` | 意图与实际停止分开。截止和终结为 us。可靠终结才有完成、取消、失败之一及封闭证明，按实存未决范围。未启动不造截止行情 |
 | `final_result_id?,result_basis?,comparison_return?,comparison_max_drawdown?` | 可靠结果身份有值唯一，固定各方成员、版本、原用途成交及经济引用。只投影两个有据 ratio 和修订，缺证为空。按[准确排序](../modules/backtest/RESULT.md#compare)同修订有界取全任务比较 |
 
@@ -101,5 +101,5 @@
 
 ## 数据验收
 
-- 并发登记和领取跨币任务，核严格登记序、单授予、单初始根、取消优先及原提交未知。切断文件同步、块登记、清单发布和引用释放，逐一核实际内容及保护。
-- 在原轮计数、经济回执、终结、分片清理前后中断，核无重复、无错放，任务与原集可分别清理。验证超大集合按全体比较和稳定分页，空值、零值、同分及已删项分开。
+- 并发登记和领取跨币任务，核严格登记序、单授予、单初始根、取消优先及原提交未知。切断文件同步、目录移动、整集登记和引用释放，逐一核实际内容及保护。
+- 在整段计数、经济回执、终结、分片清理前后中断，核无重复、无错放，任务与原集可分别清理。验证超大集合按全体比较和稳定分页，空值、零值、同分及已删项分开。

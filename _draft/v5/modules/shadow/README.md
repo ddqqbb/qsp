@@ -4,7 +4,7 @@
 
 在交易对窗口用公开实时行情和虚拟本金观察一份策略，支持本人干预。创建固定本场条件并占本币模拟资格，首次启动才有判断时间表。本人可查看原操作、结束本场并独立查看历史。
 
-**边界。** 本模块组织交易对活动资格、周期、实际处理顺序、恢复与结束。只经普通 Java 方法使用 Market 的公开值、Strategy 的配置与判断、Trading 的[模拟订单](../trading/SIMULATION.md#model)、Portfolio 的[虚拟资本](../portfolio/SIMULATION.md#initialize)。沿[允许依赖](../../02-SYSTEM.md#modules)执行。不调用 Backtest 或 Account，不经间接路径取密钥、私有余额、签名、真实发撤资格、公共资金或遗留。无真实账户也可用。
+**边界。** 本模块组织交易对活动资格、周期、实际处理顺序、恢复与结束。只经普通 Java 方法使用 Market 的公开值、Strategy 的配置与判断、Trading 的[直接成交](../trading/SIMULATION.md#model)、Portfolio 的[虚拟资本](../portfolio/SIMULATION.md#initialize)。沿[允许依赖](../../02-SYSTEM.md#modules)执行。不调用 Backtest 或 Account，不经间接路径取密钥、私有余额、签名、真实发撤资格、公共资金或遗留。无真实账户也可用。
 
 <a id="functions"></a>
 
@@ -17,11 +17,11 @@
 | [SH-03 首次启动实时模拟](CYCLE.md#start) | 首启核实际方向和计划起点 | [验收](CYCLE.md#verify-start) |
 | [SH-04 控制模拟运行与切换策略](CYCLE.md#control) | 核原轮、旧仓与自动权限 | [验收](CYCLE.md#verify-control) |
 | [SH-05 取得本轮实时输入](EXECUTION.md#inputs) | 前序及第一次实际固定 | [验收](EXECUTION.md#verify-inputs) |
-| [SH-06 推进模拟交易和持仓](EXECUTION.md#dispatch) | 旧单先于新轮，核初绑和风险 | [验收](EXECUTION.md#verify-dispatch) |
-| [SH-07 办理人工操作与风险恢复](EXECUTION.md#manual) | 锁整笔、卖单份、单撤及独立许可 | [验收](EXECUTION.md#verify-manual) |
+| [SH-06 推进模拟交易和持仓](EXECUTION.md#dispatch) | 先卖后买，核初绑和风险 | [验收](EXECUTION.md#verify-dispatch) |
+| [SH-07 办理人工操作与风险恢复](EXECUTION.md#manual) | 锁整笔、按确认价卖单份及独立许可 | [验收](EXECUTION.md#verify-manual) |
 | [SH-08 观察当前周期与判断日志](EXECUTION.md#monitor) | 读取当前业务、通知和临时打印 | [验收](EXECUTION.md#verify-monitor) |
-| [SH-09 断线与重启后接续](EXECUTION.md#restart) | 自动、旧单、人工分别核权 | [验收](EXECUTION.md#verify-restart) |
-| [SH-10 正常结束模拟周期](ENDING.md#normal) | 逐单关闭、保留余仓并封闭执行 | [验收](ENDING.md#verify-normal) |
+| [SH-09 断线与重启后接续](EXECUTION.md#restart) | 原成交核实、自动与人工分别核权 | [验收](EXECUTION.md#verify-restart) |
+| [SH-10 正常结束模拟周期](ENDING.md#normal) | 核已成事实、保留余仓并封闭执行 | [验收](ENDING.md#verify-normal) |
 | [SH-11 确认异常结束](ENDING.md#abnormal) | 仅受损周期在四项条件齐备时办理 | [验收](ENDING.md#verify-abnormal) |
 | [SH-12 查找已结束周期](RESULT.md#history) | 按真实终态和结束时点读 | [验收](RESULT.md#verify-history) |
 | [SH-13 查看固定成绩与干预记录](RESULT.md#detail) | 区分有据结果、受限和未知 | [验收](RESULT.md#verify-detail) |
@@ -41,7 +41,7 @@
 
 ## 原结果
 
-GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向、换策、人工锁、卖出、撤单和回撤恢复查原负责方。创建前即有原操作号，响应丢失无需先知道新对象 ID。
+GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向、换策、人工锁、卖出和回撤恢复查原负责方。创建前即有原操作号，响应丢失无需先知道新对象 ID。
 
 1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本币空闲资格，其余指向原周期并带 scope。`expectedRevision` 对应创建前空闲资格、首启或结束前周期、历史删除前历史修订，其他原版本与成员绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、数据身份、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
 2. 核读取权后先查原键、目标、规范内容与效果，同键同内容返回原结果或未决，异内容冲突。新意图才核当前准入，另核业务来源和修订。遵循[原结果](../../02-SYSTEM.md#operation)。`OperationView.data` 按功能列实际对象、`appliedParts[],pendingParts[],observedAt`。创建、启动与资格释放分开，停止与可靠结束分开。原结果与当前对象另读。
@@ -51,6 +51,6 @@ GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向
 
 ## 开发与验证
 
-前端可先用待启、双关、已暂停、重启待恢复、原单待核、异常不完整等本地样例走实际路径。后端分活动头、输入固定、模拟接纳、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。
+前端可先用待启、双关、已暂停、重启待恢复、原成交待核、异常不完整等本地样例走实际路径。后端分活动头、输入固定、直接成交、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。
 
 按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时周期身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。

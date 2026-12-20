@@ -56,7 +56,7 @@
 
 ## PF-06　接纳时预占资源
 
-`reserveForAcceptance(scope,symbol,requestRef,sourceRef,side,resourcePlan,dependencies)` 只由交易接纳的外层事务调用。输入含原授权、原业务来源、固定量价、预算或份额、费币路径、必要修订及原预占例外。返回 `reservationId,components[],logicalBuyId?,shareId?,protected,remainingCapacity,revision` 或具体拒绝。未产生实际请求时不得先单独预占。
+`reserveForAcceptance(scope,symbol,requestRef,sourceRef,side,resourcePlan,dependencies)` 只由实盘交易接纳的外层事务调用。输入含原授权、原业务来源、固定量价、预算或份额、费币路径、必要修订及原预占例外。返回 `reservationId,components[],logicalBuyId?,shareId?,protected,remainingCapacity,revision` 或具体拒绝。未产生实际请求时不得先单独预占。
 
 | 真实时点 | 买入 | 卖出 |
 | --- | --- | --- |
@@ -67,7 +67,7 @@
 
 **本笔例外。** 只有同一原请求、同一真实资产和原分量、已证先后且尚未消费的重合部分可在复核中抵消。不能豁免同次运行的其他请求、外部锁定、无法定位的扣费或本笔已产生的真实消耗。比较时保留原保护，无解锁再上锁的空档。只有一个名额的运行已被本笔占用时，复核扣除此笔自身后仍须验证没有其他未结买入占用该名额。
 
-Trading 的 `acceptOriginalRequest` 核实际业务源、原操作及唯一请求。准确插入成功后，本模块分量、交易请求、策略必要冻结和原结果同成同败。实盘按[客户号规则](../../03-DATABASE.md#client-id)办理，同表撞号拒绝时新增预占、容量、发送资格均为零。原键换操作号重放也不得再建。模拟使用本运行模拟请求，无实盘号或真实签名。单撤只保护原单余责，不新增一份相同买卖占用。
+Trading 的 `acceptOriginalRequest` 核实际业务源、原操作及唯一请求。准确插入成功后，本模块分量、交易请求、策略必要冻结和原结果同成同败。实盘按[客户号规则](../../03-DATABASE.md#client-id)办理，同表撞号拒绝时新增预占、容量、发送资格均为零。原键换操作号重放也不得再建。模拟按[当轮核额](SIMULATION.md#eligibility)直接结算。单撤只保护原单余责，不新增一份相同买卖占用。
 
 <a id="verify-reserve"></a>
 

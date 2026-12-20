@@ -8,9 +8,9 @@
 
 ## TR-01　生成自动买入委托
 
-**本文件的用途约束。** 以下买一、卖一、真实资产、公共 BNB、Account 和发送保护限实盘。两种模拟沿[固定模型与建单](SIMULATION.md#build)使用所属运行的合法参考、虚拟可用量与费用单位，仍复用下列网格、保护目标及适用的本人确认。不得为取得模拟输入调用实盘路径。
+**用途约束。** 委托、接纳、买一卖一、真实资产、公共 BNB、Account 和发送保护均限实盘。两种模拟用[原轮直接成交](SIMULATION.md#direct)，只共用精确网格计算及适用的保护条件。实时模拟人工卖出用下列独立输入。
 
-`prepareAutoBuy(scope,symbol,candidateId,asOf,dependencies) → OrderPlan`。核唯一买入位置、预算 B、原应用、计划、当前方向和实际执行。只用当前[有效卖一](../market/PRICE.md#book) a，模拟取所属运行交来的合法参考。取档前核原点 o 与正步长 d，向下取 `o + floor((x−o)/d) × d`，向上同理用 ceil。仅在有效网格定义域内取正档。以整数或精确比值判档，不先舍入除法结果。
+`prepareAutoBuy(scope,symbol,candidateId,asOf,dependencies) → OrderPlan`。核唯一买入位置、预算 B、原应用、计划、当前方向和实际执行。只用当前[有效卖一](../market/PRICE.md#book) a。取档前核原点 o 与正步长 d，向下取 `o + floor((x−o)/d) × d`，向上同理用 ceil。仅在有效网格定义域内取正档。以整数或精确比值判档，不先舍入除法结果。
 
 1. 价格 `p=floorGrid(a)`。以实际价格档向下对齐，取不到合法正档失败。机会用 a，不能换成 p。
 2. 毛委托量 `q=floorQty(B/p)`。核 `q>0`、`q×p≤B`，并证明再加一个数量步会超过预算。名义金额按原精度。另核全部量价规则，不能因最大量、缺口、容量或费率把 q 截小。
@@ -47,14 +47,16 @@ B=1,000，a=100.037，零原点，价格档 0.01、量步 0.001。得 p=100.03�
 
 ## TR-03　预览及确认人工全量卖出
 
-从[持仓](../portfolio/POSITION.md#shares)选准一份活动仓，输入合法正限价 p 和低价提醒阈值 θ。θ 为非负人类百分数，无偏好时建议 5。原量、全量 q 和尾量只读。允许本人确认亏损，不依赖自动信号、自动止盈或解锁。仍须核费用支付及净回款非负，真实异常扣费已经发生时照实接收。不能跨份合并、指定部分、含未来到账或借用此入口处理独立遗留。
+**实时模拟。** 仅 SHADOW 在原 T 域按 [SH-07](../shadow/EXECUTION.md#manual) 选一份。POST `T/manual-exit/preview` 仅收 `symbol,scope,logicalBuyId,shareId,expectedRevision`。返回 `previewRef,expiresAtUs,shareRevision,impactRef,logicalBuyId,shareId,Q,q,tail,reference?,fees,lock,risks,reasons`，量只读，预览价只作说明。POST `T/manual-exit` 沿[确认命令](README.md#receipt)用 `MANUAL_EXIT,objectRef=shareId,payload={logicalBuyId,shareId,quantity}`，数量必须等于原 q。拒绝价格及提醒字段。确认时核权限、版本、实际全量、原锁及费用，按确认时有效参考价[直接成交](SIMULATION.md#direct)。缺价不卖。`OperationView.data` 给 `outcome,fillRef?,price?,quantity?,fees?,reasons`。结果未明按原操作查，不能重取行情改写。BACKTEST 无人工入口。
+
+**实盘。** 从[持仓](../portfolio/POSITION.md#shares)选准一份活动仓，输入合法正限价 p 和低价提醒阈值 θ。θ 为非负人类百分数，无偏好时建议 5。原量、全量 q 和尾量只读。允许本人确认亏损，不依赖自动信号、自动止盈或解锁。仍须核费用支付及净回款非负，真实异常扣费已经发生时照实接收。不能跨份合并、指定部分、含未来到账或借用此入口处理独立遗留。
 
 | [T 入口](README.md#http) | 输入 | 返回 |
 | --- | --- | --- |
 | POST `T/manual-exit/preview` | `symbol,scope,logicalBuyId,shareId,expectedRevision,price,warningPercent`，修订取该份 | `previewRef,expiresAtUs,shareRevision,impactRef,logicalBuyId,shareId,Q,q,tail,price,notional,warningPercent,warning,reference?,lock,application,existingOrders,fees,risks,reasons` |
 | POST `T/manual-exit` | `action=MANUAL_EXIT,objectRef=shareId`。[确认命令](README.md#receipt)，`payload={logicalBuyId,shareId,price,quantity,warningPercent,warningAccepted?}`。quantity 只能原样回传 q | `OperationView`，接纳时给原请求与实际占用，未交出和外部状态另查 |
 
-**只提醒一次。** 生成确认单时只读一次已有的[最新可信成交](../market/PRICE.md#trade) R 和时点，实时模拟用对应合法证据。`p<R` 且 `100×(R−p) ≥ θ×R` 时 `LOW`，必须明确接受低价。仅提醒价无效时 `UNVERIFIED`，单列「本次无法核实偏离」，须明确接受这一项。两种情况 `warningAccepted` 取对应枚举，与依据绑定。其他为 `NONE`，不要求额外接受。不能用买一、成本或旧图代 R。
+**只提醒一次。** 生成确认单时只读一次已有的[最新可信成交](../market/PRICE.md#trade) R 和时点。`p<R` 且 `100×(R−p) ≥ θ×R` 时 `LOW`，必须明确接受低价。仅提醒价无效时 `UNVERIFIED`，单列「本次无法核实偏离」，须明确接受这一项。两种情况 `warningAccepted` 取对应枚举，与依据绑定。其他为 `NONE`，不要求额外接受。不能用买一、成本或旧图代 R。
 
 同一有效确认单不跟踪提醒价。其自然变动、过期不重评，限价、阈值、数量、目标或其他必要影响改变、确认过期则重新预览。取消即不执行。本次确认不含撤单、改策略或解锁。确认后按具体意图再核实际资产、费用、整份量和全部必要交易条件。合法时按原 p、q 生成 SELL LIMIT GTC。提醒豁免不能替代必要取证。
 
@@ -69,13 +71,13 @@ B=1,000，a=100.037，零原点，价格档 0.01、量步 0.001。得 p=100.03�
 
 **验收**
 
-R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒，θ=0 且 p=R 不提醒。无法核偏离时普通接受低价不能代替专项确认。浏览器篡改 q、未清旧单、同份重复确认均不得新占用。锁中卖出后其他份额仍锁定。
+R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒，θ=0 且 p=R 不提醒。无法核偏离时普通接受低价不能代替专项确认。浏览器篡改 q、未清旧单、同份重复确认均不得新占用。锁中卖出后其他份额仍锁定。SHADOW 确认缺价不成交，确认价 102 则按 102 成交且重复原操作不会再卖。
 
 <a id="check"></a>
 
 ## TR-04　核实交易条件与冲突
 
-实盘先核本地资格和可确定的限制，由 Trading 通过 `prepareExecutionBasis` 组织取得 [Account 执行依据](../account/SOURCE.md#execution)、[Market 规则](../market/SOURCE.md#rules)及必要价格，尽量最后核实际余额和锁量。按同一次意图限定范围，全部网络在短保护外。模拟只取实际用途可知的固定模型、规则和虚拟资产。下列检查按接纳和真实交出两个时点独立执行。
+实盘先核本地资格和可确定的限制，由 Trading 通过 `prepareExecutionBasis` 组织取得 [Account 执行依据](../account/SOURCE.md#execution)、[Market 规则](../market/SOURCE.md#rules)及必要价格，尽量最后核实际余额和锁量。按同一次意图限定范围，全部网络在短保护外。下列检查按接纳和真实交出两个时点独立执行。
 
 | 检查 | 输入、判定和返回依据 |
 | --- | --- |
@@ -104,7 +106,7 @@ R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒
 
 ## TR-05　接纳并预占原请求
 
-**先分执行域。** BACKTEST、SHADOW 的自动请求用 [acceptCandidate](SIMULATION.md#build)，SHADOW 本人限价沿[同一确认](#manual)进入模拟建单。复用原来源、适用保护、占用和结果核对，只查本运行冲突、固定模型和允许输入。可靠接纳与模拟建单同成。以下账户、号码、签名和交出步骤只适用实盘。
+本节只处理实盘。BACKTEST 和 SHADOW 由原运行方调用 [executeSimulation](SIMULATION.md#direct)，按本域来源核原成交及经济效果。
 
 `acceptOriginalRequest(source,authorization,plan,dependencies) → AcceptanceOutcome`。稳定来源为原运行候选或本人确认的原意图，核目标和业务域，不以随机操作号代替。`OrderPlan` 给 `scope,symbol,sourceRef,subject,side,type,timeInForce,price,quantity,resourcePlan,protection?,ruleRefs,feeCoverage,validity`，实盘另固定账户身份、适用防自成交模式。签名、会话或临时票据正文不落业务记录。
 

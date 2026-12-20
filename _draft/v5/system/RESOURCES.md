@@ -14,8 +14,8 @@
 | --- | --- | --- |
 | 行情补齐及持续观察 | 相同环境、市场、交易对、粒度、字段、质量、修订和可知条件下合并相容缺段，按各自区间和用途交付。图表、正式输入、独立数据集和模拟接收时序分别校验 | [原需求及进度](../modules/market/SOURCE.md#work)，最后一个临时引用失效才回收 |
 | 真实观察、订单和应用 | 按账户、权限、需求和前序安排有限私有读。原成交、费用更正和经济效果各有身份。无定时查余额或全账户自动对账 | [来源交付](../modules/account/SOURCE.md#handover)、[交易交付](../modules/trading/FACTS.md#delivery)和[待应用](../modules/portfolio/ECONOMICS.md#pending) |
-| 实盘及模拟正式轮 | 同运行不重叠，分别核原计划、必要输入、旧单和未清影响。真实外发只在原调用，模拟按实际接收和核验顺序 | [正式轮](../modules/strategy/ROUND.md#schedule)、[模拟推进](../modules/shadow/EXECUTION.md#dispatch) |
-| 历史回测 | `dispatchHistory` 按 `queueOrder, ordinal` 核唯一历史槽。在完整历史位置让出计算资源，不交给下一子运行插队 | [原领取](../modules/backtest/TASK.md#claim)与[历史位置](../modules/backtest/EXECUTION.md#position) |
+| 实盘及模拟正式轮 | 同运行不重叠，分别核原计划、必要输入、实盘原单和未清影响。真实外发只在原调用，模拟取本轮已核验发布的参考并直接成交 | [正式轮](../modules/strategy/ROUND.md#schedule)、[模拟推进](../modules/shadow/EXECUTION.md#dispatch) |
+| 历史回测 | `dispatchHistory` 按 `queueOrder, ordinal` 核唯一历史槽。内存计算并分段提交，在完整历史位置让出计算资源，不交给下一子运行插队 | [原领取](../modules/backtest/TASK.md#claim)与[历史位置](../modules/backtest/EXECUTION.md#position) |
 | 文件、清理和页面 | 文件持有者核原授权、对象修订、引用与已证进度。仅可替代显示可合并或降级 | 原任务或清理结果。不重开整次删除。页面按[读取范围](UPDATES.md#read)重新取得 |
 
 ### 一次工作从发现到退出

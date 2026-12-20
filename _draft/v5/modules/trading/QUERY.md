@@ -20,7 +20,7 @@
 
 `RequestItem` 含 `requestId,sourceKind,sourceRef,intentId,acceptedAtUs,side,type,timeInForce,quantity,price,logicalBuyId?,shareId?,dispatch,externalState,orderRef?,pendingParts`。`side=BUY / SELL`，`pendingOnly` 为布尔，按真实未清范围筛。按原候选查询须先核该候选在本域，不能用裸 ID 穿透另一运行。原自动来源有已证拒绝但无原请求时，在 `sourceOutcome` 给原受理依据和原因，不造请求行。
 
-详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。实盘有权才展示客户号及外部关联。模拟显示该用途原观察和处理阶段，无真实签名、认领及订单号。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。
+详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。实盘有权才展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。
 
 ### 为什么没成交
 
@@ -44,9 +44,9 @@
 | 入口 | 可选筛选 | 返回 |
 | --- | --- | --- |
 | GET `T/orders` | `requestId?,logicalBuyId?,shareId?,side?,activeOnly?,fromUs?,toUs?,cursor?,limit?` | `Page<OrderItem>`。按订单原业务时点和本地 orderRef 稳定倒序，缺时点另标未核，不编造原时间 |
-| GET `T/orders/{orderRef}` | 取消记录续读 `cursor?,limit?`，模拟可另选 `section` | `OrderDetail`，含同单 `Page<CancelItem>`，按登记时点及取消键倒序 |
+| GET `T/orders/{orderRef}` | 取消记录续读 `cursor?,limit?` | `OrderDetail`，含同单 `Page<CancelItem>`，按登记时点及取消键倒序 |
 
-**模拟详情。** 原用途及运行内 `orderRef` 只解析为准确 `simOrderId`，核请求、交易对和权限。附模型、建单时点及原序、首目标两端、当前待观察、截止和限制。`section` 缺省取取消记录，模拟可用 `OBSERVATIONS` 或 `COVERAGE`。按[原观察](../../database/TRADING.md#sim-observation)目标起点及原序、[覆盖](../../database/TRADING.md#sim-coverage)起点及身份稳定分页。游标另绑分区和修订，分段明确缺口。列合法输入、收盘与成交分类、发布及固定顺序、结论、量价、余量、业务生效、成交费用及交付引用。真实外部号、认领和传输字段不适用。历史挂单不代表仍可执行。读空不能据此确认撤清或零成。
+`T/requests`、`T/orders` 及其子路径只限 REAL。SHADOW 人工卖出查本人原操作。两种模拟都从[成交与费用](#fills)按本运行的实际来源查看。
 
 `OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。外单不作本运行的单展示，可在受影响项目显示冲突及可见范围。查询结果不能直接用作执行冲突的全部成员。
 
@@ -67,15 +67,17 @@
 | 入口 | 可选筛选 | 返回 |
 | --- | --- | --- |
 | GET `T/orders/{orderRef}/fills` | `fromUs?,toUs?,cursor?,limit?` | `Page<FillItem>`，按真实成交时点和 fillRef 稳定升序，同刻不按收到顺序判断业务前后 |
-| GET `T/orders/{orderRef}/fills/{fillRef}` | 费项续读 `cursor?,limit?` | `FillDetail`，核两层身份和真实关联。冲突未核不越单借用 |
+| GET `T/orders/{orderRef}/fills/{fillRef}` | 费项续读 `cursor?,limit?` | `FillDetail`，与上行均仅 REAL。核两层身份和真实关联。冲突未核不越单借用 |
+| GET `T/fills` | `candidateId?,shareId?,action?,fromUs?,toUs?,cursor?,limit?` | 仅 SHADOW、BACKTEST。`Page<FillItem>`，按原成交业务时点及 fillRef 稳定升序 |
+| GET `T/fills/{fillRef}` | 费项续读 `cursor?,limit?` | 仅 SHADOW、BACKTEST。`FillDetail`，核原运行、来源和访问资格 |
 
-`FillItem` 给 `fillRef,orderRef,businessAtUs,side,price,grossQuantity,quoteAmount,liquidity?,factRevision,feeStatus,applicationStatus`。详情给 `tradeId?,sourceRefs,rawTimePrecision,association,correctionRefs,feeItems,deliveryCoverage,receiptRefs,appliedParts,pendingParts,positionRefs`。真实 ID 按来源准确表达。模拟仅给模拟标识和可知时点。不返回其他账户或共用来源页的无关内容。
+`FillItem` 给 `fillRef,orderRef?,businessAtUs,side,price,grossQuantity,quoteAmount,liquidity?,factRevision,feeStatus,applicationStatus`。详情给 `tradeId?,sourceRefs,rawTimePrecision,association,correctionRefs,feeItems,deliveryCoverage,receiptRefs,appliedParts,pendingParts,positionRefs`。真实 ID 按来源准确表达。模拟省略实盘专属字段，另给 `sourceKey,action,shareId?,candidateId?,operationId?,referenceAtUs,referencePrice,stopPrice?,modelRef`、原秒可知依据、费用与经济签收。固定止损分别展示判断价和成交价。不返回其他账户或共用来源页的无关内容。
 
 每一 `FeeItem` 给原稳定费项、承担者、资产、带符号数量、真实时点、修订、估值状态、适用的原秒收盘和等值、关联调整与未解原因。按费项键稳定分页。可核实金额、估值缺口、已接收和实际已用分别说明。核[经济回执](FACTS.md#delivery)和[收益](../portfolio/ECONOMICS.md#results)，不把本页费用小计当作整单，不以预估收益改写已实现值。
 
 ### 刷新和缺口
 
-可见实盘或实时模拟先按需订阅[同一窗口](../../02-SYSTEM.md#events)，再读现状。`tradeChanged` 提示重读相应请求、订单和成交结果，`positionChanged` 提示重读资金、持仓与风险。打印另由本人控制。通知只示变化，不承诺先后和完整交付。普通页面按打开、恢复可见、操作后及本人刷新读取，无独立交易事件流、回放或周期轮询。回测无实时订阅。
+可见实盘或实时模拟先按需订阅[同一窗口](../../02-SYSTEM.md#events)，再读现状。`tradeChanged` 提示按用途重读实盘请求、实盘订单或成交结果，`positionChanged` 提示重读资金、持仓与风险。打印另由本人控制。通知只示变化，不承诺先后和完整交付。普通页面按打开、恢复可见、操作后及本人刷新读取，无独立交易事件流、回放或周期轮询。回测无实时订阅。
 
 每一资源最多一读在途，合并同时到达的刷新意图，断线或缺口按原范围重读。换页、换运行及旧响应按窗口代次、范围和修订核对。无效游标废止重读。失败时能保留的上次可信值须标原时点和缺失范围，失权则清除显示。有证的限流等待在重连、刷新及有限探测间共用。
 
@@ -83,7 +85,7 @@
 
 **验收**
 
-同一成交两份来源只出现一笔，原费用两个明细和汇总不叠扣。BNB 已扣未定价显示原币和缺口，补价后经济应用只变对应项。跨单 fillRef 拒绝。切换周期时旧响应迟到不覆盖当前列表，断线或打印关闭后仍能查正式事实。
+同一成交两份来源只出现一笔，原费用两个明细和汇总不叠扣。BNB 已扣未定价显示原币和缺口，补价后经济应用只变对应项。跨单 fillRef 拒绝。两种模拟用本域 `T/fills` 区分同价不同来源。SHADOW 只查本周期，BACKTEST 只查本子项，访问订单子路径拒绝。切换周期时旧响应迟到不覆盖当前列表，断线或打印关闭后仍能查正式事实。
 
 <a id="original"></a>
 

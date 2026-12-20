@@ -8,17 +8,17 @@
 
 ## PF-09　查看逻辑买入与成交依据
 
-`GET R/logical-buys` 按 `symbol` 及实际运行取 `Page<LogicalBuyView>`。可用 `logicalBuyId` 精确定位，或按 `occupied?,fromUs?,toUs?` 查容量状态及接纳时间。默认按实际接纳时间倒序、逻辑买入 ID 升序稳定翻页。无成交的在途请求也列出。
+`GET R/logical-buys` 按 `symbol` 及实际运行取 `Page<LogicalBuyView>`。可用 `logicalBuyId` 精确定位，或按 `occupied?,fromUs?,toUs?` 查容量状态及接纳时间。默认按实际接纳时间倒序、逻辑买入 ID 升序稳定翻页。实盘列无成交的在途请求。模拟以实际买入成交时点为准。
 
 | 字段 | 来源及用途 |
 | --- | --- |
-| `logicalBuyId,requestRef,buyBasis,buyBudget,acceptedAtUs` | [接纳时](CAPITAL.md#reserve)一次固定，保原应用或回测配置引用。换策略后仍可追原买入 |
+| `logicalBuyId,requestRef?,simTradeKey?,buyBasis,buyBudget,acceptedAtUs` | 实盘[接纳时](CAPITAL.md#reserve)或模拟成交时一次固定，分别给原请求或原成交键，保原应用或回测配置引用。换策略后仍可追原买入 |
 | `firstFillAtUs?,grossQty?,grossQuote?,vwap?,inFlight[],coverage` | 最早实际成交、毛成交量和计价额、整笔毛量加权均价及仍可能成交的各笔固定报价。已证未成交没有均价。缺项注明已知范围 |
 | `occupied,blockingRefs[],manualLock?,lockRevision?,shareCount,revision` | [容量](CAPITAL.md#capacity)、在途或未清原因、整笔锁及实际份额数量。回测不提供人工操作。锁定和交易控制分别判断 |
 
 `projectBuyFacts(scope,symbol,logicalBuyId,cutoff)` 按[真实根及分量](ECONOMICS.md#apply)核已证买入成交的完整集合，使用真实方向和成交量价。`firstFillAtUs` 按实际业务先后取最早时点，迟到更早成交只更正当前依据及原业务日。时间区间重叠无法确定会影响结论时保留不确定性。`vwap=Σ实际买入计价额 ÷ Σ毛买量`，分母须正。保精确比值。不能以净到账、当前余量、委托价格或扣费后的资金成本作分母或分子。
 
-**在途。** 按原请求的接纳、交出、订单及可靠关闭证据确定。已接纳待发、可能已发、部分成交仍有余责等都要核。已证未首成、已有部分成交、已证不会再成、未明分别列示。每项给 `requestRef,limitPrice,remainingGross?,firstFillKnown,mayFill,evidenceRef` 及缺项。未明不按已撤。部分成交同一笔可以同时有均价及在途报价。机会比较核两者，统计笔数按同一逻辑买入去重。可靠卖清不抹去仍在统计窗口的首成交记录。详见[固定输入](DECISION-INPUT.md#round)。
+**在途。** 模拟成交的 `inFlight` 为空，锁预览的 `pendingBuy,sellResponsibilities` 返回无对应责任，仍核未决影响。实盘按原请求的接纳、交出、订单及可靠关闭证据确定。已接纳待发、可能已发、部分成交仍有余责等都要核。已证未首成、已有部分成交、已证不会再成、未明分别列示。每项给 `requestRef,limitPrice,remainingGross?,firstFillKnown,mayFill,evidenceRef` 及缺项。未明不按已撤。部分成交同一笔可以同时有均价及在途报价。机会比较核两者，统计笔数按同一逻辑买入去重。可靠卖清不抹去仍在统计窗口的首成交记录。详见[固定输入](DECISION-INPUT.md#round)。
 
 <a id="verify-buys"></a>
 
@@ -36,8 +36,8 @@
 `readShares(scope,symbol,selection,boundary)` 供按页查看或按真实成员批读。按页不会授予完整集合证明。`ShareView` 有 `shareId,logicalBuyId,buyRequestRef,buyBasis,createdAtUs,grossQty,baseBuyFee?,netReceived?,remainingQty?,weightedBuyPrice?,cashCost?,economicCost?,sellQuantity?,unroundedRemainder?,reservedQty?,management,bindingStatus,manualLock?,orderRefs[],blockingRefs[],revision`。已知分量与缺项并列。成本为剩余值，两种单位均为 USDT。数量按基础币。`AllocationView` 给原取得或退出引用、类型、毛量、原币费项、净量、两种成本变动、业务时间和处理顺序。
 
 - `management` 分列是否曾经建立追踪、是否曾经接纳卖出、事实修订和当前受管状态。`bindingStatus` 表达初始绑定是否已证。追踪、止损、冻结和触发详情由 [Strategy 份额状态](../strategy/CONTROL.md#state)按同一身份返回。真实委托、成交和费用从 Trading 原单读取。各自标时点，不能由一方猜另一方。
-- `remainingQty` 为受管净余，`reservedQty` 另列。`sellQuantity` 是按[实际全量网格](DECISION-INPUT.md#basis)算出的拟卖量，条件不成立仍要显示具体受限原因。未对齐部分留在同份内，不能只按委托剩余管理。已有卖出冻结时不新建并行卖单。
-- 人工锁归整笔逻辑买入，包含现有各份及后来到账。本人主动限价卖出只处理选中的一份合法全量，不合并同笔其他份，不因资源不足缩量。锁不自动撤既有订单。解锁不恢复旧峰值或已失效触发。保留[策略控制](../strategy/CONTROL.md#control)和原历史。
+- `remainingQty` 为受管净余，实盘 `reservedQty` 另列，模拟无此项。`sellQuantity` 是按[实际全量网格](DECISION-INPUT.md#basis)算出的拟卖量，条件不成立仍要显示具体受限原因。未对齐部分留在同份内，不能只按委托剩余管理。已有卖出冻结时不新建并行卖单。
+- 人工锁归整笔逻辑买入，包含现有各份及后来到账。人工卖出只处理选中的一份合法全量，实盘用本人限价，实时模拟用确认时参考价，不合并同笔其他份，不因资源不足缩量。实盘锁不自动撤既有订单。解锁不恢复旧峰值或已失效触发。保留[策略控制](../strategy/CONTROL.md#control)和原历史。
 - 持仓通知仅提示变化。原页以 `scope,symbol,revision` 核准后重读受影响集合。无权限、同编号但交易对不同或已清且无依据的原对象，不能用另一周期条目补答。
 
 <a id="verify-shares"></a>
@@ -99,14 +99,14 @@
 | POST `R/logical-buys/{logicalBuyId}/manual-lock/preview` | `symbol,scope,expectedRevision,locked`。修订取原整笔行。返回 `previewRef,expiresAtUs,buyRevision,lockRevision,memberRevision,impactRef,currentLocked,locked,shares,pendingBuy,sellResponsibilities,trackingEffects,otherRestrictions,reasons` |
 | POST `R/logical-buys/{logicalBuyId}/manual-lock` | [本人命令](README.md#receipt)，`action=SET_MANUAL_LOCK`、`objectRef=logicalBuyId`、`payload={locked}`。带原整笔预期修订、有效预览及明确确认，`basisRef=previewRef`。返回 `OperationView`，data 另给 `logicalBuyId,locked,lockRevision,affectedShares,continuingOrders` |
 
-展示原委托、未成买入、各份数量及卖出占用、追踪阶段、止损影响、待核范围，明示「已有挂单不会自动撤销」。预览只读，必要时按稳定原引用展示分段明细，服务端始终核全体。订单未明原样标出。范围、现状、实际影响改变或确认到期，重新核对后确认。保护范围和影响可核时，无关信号、报价缺失不拦锁定。查不清受影响对象不得假定为空。
+展示各份数量、追踪阶段、止损影响和待核范围。实盘另列原委托、未成买入和卖出占用，明示「已有挂单不会自动撤销」。预览只读，必要时按稳定原引用展示分段明细，服务端始终核全体。订单未明原样标出。范围、现状、实际影响改变或确认到期，重新核对后确认。保护范围和影响可核时，无关信号、报价缺失不拦锁定。查不清受影响对象不得假定为空。
 
 ### 谁来写入
 
 1. 实盘由可调用双方的 Trading 入口组织，实时模拟由 Shadow 组织。Portfolio 持有[整笔控制和原结果](../../database/PORTFOLIO.md#buy)，不调用 Strategy 或 Trading。按[共同顺序](../../03-DATABASE.md#locks)先取得原操作、资格、控制和影响保护，后取本笔、准确份额与末端对象。同范围新成员也必须参加，不能先锁持仓再回头等策略控制。
 2. 先核原命令，再对新执行核完整预览和实际成员。`applyManualLock(scope,symbol,logicalBuyId,locked,expected,impactRef)` 按原锁和成员修订条件写。相同目标且已证无效果返回 NO_CHANGE，无新阶段、无重复失效。原键不同内容冲突。
-3. 实变同事务写整笔锁与修订、原买入管理经历、[策略阶段及依据](../strategy/EXIT.md#binding)、必要交易影响头和整笔回执。锁定即停止该笔新的自动管理，废止旧建议、未完自动止损触发、浮动激活和峰值的执行效力。保原绑定、管理历史和仍适用的固定止损价。已接纳未交出的自动路径按原关断历史封闭，已交出继续核原单。
-4. 锁中到账按[实际分份](#allocation)继承锁。原单仍可能成交，原费用、两种成本、净值、回撤和独立安全保护继续。锁不释放预占、不触发尾量退出。本人仍可另办有资格的[人工卖出](../trading/EXECUTION.md#manual)和[单张撤单](../trading/CANCEL.md#manual)。
+3. 实变同事务写整笔锁与修订、原买入管理经历、[策略阶段及依据](../strategy/EXIT.md#binding)、必要交易影响头和整笔回执。锁定即停止该笔新的自动管理，废止旧建议、未完自动止损触发、浮动激活和峰值的执行效力。保原绑定、管理历史和仍适用的固定止损价。实盘已接纳未交出的自动路径按原关断历史封闭，已交出继续核原单。
+4. 锁中到账按[实际分份](#allocation)继承锁。实盘原单仍可能成交，原费用、两种成本、净值、回撤和独立安全保护继续。锁不释放预占、不触发尾量退出。本人仍可另办有资格的[人工卖出](../trading/EXECUTION.md#manual)，实盘另可办[单张撤单](../trading/CANCEL.md#manual)。
 5. 解锁仅解除本锁，不触发下单、撤单或旧触发恢复。下一合法轮按原绑定、新余量、成本和当时可信行情重新判断。不得补锁中价格。其他冻结或风险继续。提交不明沿原操作核全体效果，未清期间不放行受影响执行。
 
 <a id="verify-lock"></a>

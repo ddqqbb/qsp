@@ -8,7 +8,7 @@
 
 ## PF-13　接收经济影响与保护资源
 
-Trading 接收 [Account 观察](../account/SOURCE.md#handover)或直接响应，按实际订单、成交、费用和修订归并。`registerPendingImpact(origin,revision,root?,affected,predecessor)` 在同一外层事务内接收准确原输入、可能影响的资源和当前接手方。模拟按原合法观察及本运行处理。返回 `impactId,affectedKeys[],impactRevision,unresolved[],existing`。持久位置见[待处理影响](../../database/PORTFOLIO.md#pending)。
+Trading 接收 [Account 观察](../account/SOURCE.md#handover)或直接响应，按实际订单、成交、费用和修订归并。`registerPendingImpact(origin,revision,root?,affected,predecessor)` 在同一外层事务内接收准确原输入、可能影响的资源和当前接手方。实盘登记异步待核。模拟在[本轮或本段](SIMULATION.md#settle)随原成交同步核分量及签收。返回 `impactId,affectedKeys[],impactRevision,unresolved[],existing`。持久位置见[待处理影响](../../database/PORTFOLIO.md#pending)。
 
 1. 先核真实来源身份、内容、覆盖与版本。同修订同内容复用。同修订冲突、前序不明或归属未证保留争议双方，不能选最后到达的值。订单累计差只能指出缺事实，不能均摊制造逐笔成交。
 2. 能定位时按原根、币种、承担对象、分配及实际动作列影响。尚无根时按原来源及真实可能范围保护，不随意分给当前运行。旧单可能跨周期时核真实处置权、独立接手方及公共部分。已有已证事实不得因后来的未证信息被删除。
@@ -28,18 +28,18 @@ Trading 接收 [Account 观察](../account/SOURCE.md#handover)或直接响应，
 | 根 | 真实组成 | 禁止替代 |
 | --- | --- | --- |
 | `REAL_FILL` | 稳定账户域、规范交易对及原 `tradeId`，另证真实 `orderId` 和请求关联 | 当前周期、客户号、来源页号、到达时点或费用版本 |
-| `SIM_FILL` | 用途、准确运行、交易对、模拟单和原合法成交观察 | 同价的另一次观察、真实账户或同币另一运行 |
+| `SIM_FILL` | 用途、准确运行、交易对及[原动作键](../../database/TRADING.md#fill) | 同价异动作、真实账户或同币另一运行 |
 | `INITIAL_BASELINE` | 每个用途及原运行唯一，核定交易对、期初权益、授权及实际配置 | 首次启动、换钥、重启、恢复或新的行情价格 |
 
 预占、释放、余额变化、内部归还都按各自原责任处理。尾量退出沿原分配保存一次效果。均不虚造第四类根。分量键由原根、经济含义、实际币种或精确单位、原分配和稳定承担身份组成。当前接手人变化不使已应用部分归零。
 
 ### 一次可靠应用
 
-`applyEconomicFacts(deliveryRef,root,targetRevision,components,expected,dependencies)` 由 Trading 按准确交付及修订调用。期初根由创建动作在原事务建立。每项给 `componentKey,target?,known,sourceRefs[],businessTime,predecessor,holder,coverage`。先在写锁外准备受影响成员、后继、实际费用及估值，再按[真实或虚拟锁序](../../03-DATABASE.md#locks)处理。参与方法不独立提交。
+`applyEconomicFacts(deliveryRef,root,targetRevision,components,expected,dependencies)` 由 Trading 按准确交付及修订调用。模拟的 `deliveryRef` 直接取本域成交来源键，签收与资金效果一起保存。期初根由创建动作在原事务建立。每项给 `componentKey,target?,known,sourceRefs[],businessTime,predecessor,holder,coverage`。先在写锁外准备受影响成员、后继、实际费用及估值，再按[真实或虚拟锁序](../../03-DATABASE.md#locks)处理。参与方法不独立提交。
 
 1. 先查同交付、消费范围和依赖版本的[原回执](../../database/PORTFOLIO.md#receipt)。同键异内容拒绝或隔离，已可靠接收的同内容返回原范围。不同来源交同一事实仍查[原根前序](../../database/PORTFOLIO.md#application)。已有后继不接受较旧目标覆盖，修订数字本身不是先后证明。
 2. 等待后重新读取完整成员及其版本。核原根、原分配、时钟、真实处置权和正确前序。缺少必要对象或必须逆向补锁则退出重新准备。对每一已证分量求 `delta = target − applied`。首次且确证从未应用才取已用值 0。未知目标不作零，明确撤销才按有证新目标减回。币种不同不得直接作差。
-3. 同次保存目标和已应用值、前后版本、[实际效果](../../database/PORTFOLIO.md#effect)、资产及负担、[预占消费](CAPITAL.md#settle)、[份额](POSITION.md#allocation)、现金分类、双成本、日结果、必要[风险](RISK.md#nav)、剩余未清范围和本次接收回执。可独立成立的部分先成，相互依赖的部分必须一起落地。待分类转已分类只变分类，原资产合计不再增加。
+3. 同次保存目标和已应用值、前后版本、[实际效果](../../database/PORTFOLIO.md#effect)、资产及负担、适用的[实盘预占消费](CAPITAL.md#settle)、[份额](POSITION.md#allocation)、现金分类、双成本、日结果、必要[风险](RISK.md#nav)、剩余未清范围和本次接收回执。可独立成立的部分先成，相互依赖的部分必须一起落地。待分类转已分类只变分类，原资产合计不再增加。
 4. `readEconomicReceipt(deliveryRef,consumerKey,dependencyRevision)` 返回 `receiptRef,root,acceptedParts[],appliedParts[],pendingParts[],effects[],versions,remainingOwner,reasons[]`。失联或提交未知先[封闭旧事务并用新语句核原效果](../../03-DATABASE.md#unknown)。查回部分效果不冒充全成。无可靠前序时保保护，不重放全量。
 5. 应用锁释放后 Trading 核原依赖、准确回执及未解责任的接收人，再在自己的短事务确认。仅消息未确认而真实效果完整时不继续冻结无关动作。部分接收、前序冲突或承接不明时继续待交。通知只唤醒。新份额的[首次策略绑定](POSITION.md#allocation)仍须单独核实。
 
@@ -136,7 +136,7 @@ Trading 接收 [Account 观察](../account/SOURCE.md#handover)或直接响应，
 
 ## PF-18　查看经济历史与统计收益
 
-[运行查询](README.md#http)按该运行保留的真实依据提供明细，禁止从余额或冻结总额倒造逐笔。原成交、委托及原费项在 Trading 的原订单上展开，本模块给对应经济效果。
+[运行查询](README.md#http)按该运行保留的真实依据提供明细，禁止从余额或冻结总额倒造逐笔。实盘原成交、委托及原费项在 Trading 原订单展开，模拟按[原成交](../trading/QUERY.md#fills)展开，本模块给对应经济效果。
 
 | 路径 | 参数和结果 |
 | --- | --- |

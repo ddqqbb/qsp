@@ -50,7 +50,7 @@
 | `chart` | 同一形成根可取最新。完成位置、质量、覆盖或更正存疑，按[图表区间及状态](../modules/market/README.md#chart)重读，不能直接接下一根 |
 | `print` | 只收原运行之后的新内容。标断点，短断保留本页已有条目。按[打印需求](../modules/strategy/CONTROL.md#print)单独开关、释放和回收，后端不缓存补发 |
 | `positionChanged` | 重读该运行资本、[逻辑买入及份额](../modules/portfolio/POSITION.md#buys)和相关风险。不得用差量伪造成交 |
-| `tradeChanged` | 从[原请求和订单](../modules/trading/QUERY.md#requests)重读原单成交、费用及必要原结果。资金是否应用另核 |
+| `tradeChanged` | 实盘从[请求和订单](../modules/trading/QUERY.md#requests)重读，实时模拟从[原成交](../modules/trading/QUERY.md#fills)重读，按用途核费用和原操作。资金是否应用另核 |
 
 `generation`、`epoch`、`sequence` 和业务 `revision` 分开使用。逐订阅核前序与覆盖。进程变化、发布链无法证明、提示乱序漏段、`resetRequired` 或游标不符时仅作废受影响的连续性。无法区分时分别重读相关可恢复范围，打印只标缺口。不能拿连接最后一个序号代替各自已证位置。
 

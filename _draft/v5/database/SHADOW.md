@@ -6,7 +6,7 @@
 
 ## 1　数据边界与字段
 
-仅 Shadow 读写本卷私有表。按 `(SHADOW,business_run_id)`、交易对及执行代次核参与方。Strategy 持应用、计划执行依据、控制、真实固定和关键事实。Trading 持模拟请求、订单、观察和交付。Portfolio 持虚拟资本、仓、风险及固定经济结果。Market 只提供公开输入。跨模块经原方法核同一来源和实际版本，不读他方私表。
+仅 Shadow 读写本卷私有表。按 `(SHADOW,business_run_id)`、交易对及执行代次核参与方。Strategy 持应用、计划执行依据、控制、真实固定和关键事实。Trading 持原动作来源、模拟成交及费用。Portfolio 持虚拟资本、仓、风险及固定经济结果。Market 只提供公开输入。跨模块经原方法核同一来源和实际版本，不读他方私表。
 
 - 依[共同约束](../03-DATABASE.md#schema)，`id` 为 UUID，`us` 为 UTC Unix 微秒 BIGINT，`rev` 为正 BIGINT，初值 1，实变递增禁溢出。`amount` 为无损 NUMERIC。状态、币种、交易对用受约束 TEXT，布尔用 BOOLEAN。`?` 限所列条件为空，其余必填，未知有范围和原因。
 - `key` 是完整有类型的非空原键，复合键展开成列。`basis` 用带格式版本及明确成员的 JSONB，核重复键、[精度](../03-DATABASE.md#values)、边界、证据与依赖寿命。身份、锁、筛选、分页及唯一字段独立成列。同寿命父子约束真实外键与币对，不跨用途或跨寿命级联清除。不能存凭证、原会话或可执行许可。
@@ -44,7 +44,7 @@
 ### 与各方如何同成
 
 1. [首次启动](../modules/shadow/CYCLE.md#start)与 Strategy 原计划、控制和原回执同成。当前方向、暂停、恢复要求和当前应用只取 Strategy，不能由创建值或最近一次原操作推测。快照、原份额及换策不复制到周期表。
-2. [实际固定](../modules/shadow/EXECUTION.md#inputs)沿 Strategy 运行头保待固定、输入边界、执行进度与必要前序，Trading 保[逐单观察](TRADING.md#sim-observation)和缺口。原输入固定未明挡相关动作。重启核旧代、原资格与未决，不能续旧轮。
+2. [实际固定](../modules/shadow/EXECUTION.md#inputs)沿 Strategy 运行头保待固定、输入边界、执行进度与必要前序，Trading 保[成交来源及效果](TRADING.md#fill)。原输入固定未明挡相关动作。重启核旧代、原资格与未决，不能续旧轮。
 3. [正常及异常](../modules/shadow/ENDING.md#abnormal)均须以原资格和实际封闭证明终结。锁后复核全体原成员，各方封执行、留事实及[经济截面](PORTFOLIO.md#capital)，本周期终态、实际覆盖、原回执与活动头释放同事务。异常保真实缺口，不能伪造正常交付。
 4. [整周期清理](../modules/shadow/RESULT.md#delete)仅移除专属内容。最小存根保原身份、准确终态及必要封闭、释放与删除依据。不得从存根还原执行或整套历史。
 
@@ -52,7 +52,7 @@
 
 ## 4　shadow_operation　原本人意图与实际效果
 
-`operation_id id` 在本域主键。`action,symbol,target_key,run_id?,expected_revision,command,confirmation,status,parts,observed_at,revision`。创建前按空闲资格修订定位，成功后关联准确周期。其他操作须有原周期。规范内容、原预览与本人接受项、实际已成和待核分量及回执为 basis，时点用 us，修订用 rev。按交易对、周期、动作和未完范围查。方向、换策、锁、发撤及风险操作仍归各自模块。
+`operation_id id` 在本域主键。`action,symbol,target_key,run_id?,expected_revision,command,confirmation,status,parts,observed_at,revision`。创建前按空闲资格修订定位，成功后关联准确周期。其他操作须有原周期。规范内容、原预览与本人接受项、实际已成和待核分量及回执为 basis，时点用 us，修订用 rev。按交易对、周期、动作和未完范围查。方向、换策、锁、人工卖出及风险操作仍归各自模块。
 
 - [原结果](../modules/shadow/README.md#receipt)与当前状态分开。原键先查本人权限和内容。旧提交不明按[原动作](../03-DATABASE.md#unknown)封住迟到路径，等原事务结束后在原保护和新语句下查真实参与效果。不能用新周期、空页或最大序号推定结果。
 - 结束模式只取 NORMAL、ABNORMAL。已确认正常意图确实无法完成才由独立异常操作关联 `prior_end_operation_id`，保原进度、不能完成原因、实际接受和未清证据。不覆盖正常原回执。
@@ -62,5 +62,5 @@
 
 ## 数据验收
 
-- 同币并发创建、停启竞争、异常释放与新建相遇，分别核持有人、资格修订、唯一资本、应用及唯一起点。中断待固定和首次截取、观察和应用、终态和读取，核原序及旧执行隔离。
+- 同币并发创建、停启竞争、异常释放与新建相遇，分别核持有人、资格修订、唯一资本、应用及唯一起点。中断待固定和首次截取、成交和应用、终态和读取，核原序及旧执行隔离。
 - 损坏虚拟账但停止与范围可靠时，异常结束与删除必须两次不同确认。实际仍有旧写或复制读者时核相应拒绝。新周期活动期间清旧结果不能改变当前控制、资金、资格及行情需求。
