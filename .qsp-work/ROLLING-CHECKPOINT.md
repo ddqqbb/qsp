@@ -1,6 +1,6 @@
 # QSP V5｜共同工作入口
 
-**第六阶段精简方案已认可 · 第 01 批未启动**　[十项决议](#s6-simplify) · [模拟直接成交](#s6-direct) · [三批计划与保护范围](#s6-batches) · [三项修正验收](#s6-fix-acceptance) · [修正及回读](#s6-fix) · [完整报告](#stage6-step01) · [发现与复核条件](#s6-findings) · [十个方向](#s6-directions) · [逐项承接](#s6-coverage) · [算例](#s6-examples) · [第五阶段整体验收](#stage5-acceptance) · [整体小结](#stage5-summary) · [第 08 批验收及十七份候选](#v5-batch08) · [第 07 批验收及二十六份候选](#v5-batch07) · [第 06 批验收及十八份候选](#v5-batch06) · [第 05 批验收及十八份候选](#v5-batch05) · [第 04 批验收及十二份候选](#v5-batch04) · [第 03 批验收及七份候选](#v5-batch03) · [第 02 批验收及六份候选](#v5-batch02) · [第 01 批验收及六份候选](#v5-batch01) · [当前授权](#01-当前工作状态及授权) · [八批安排](#v5-plan) · [首批六文件](#v5-first) · [目录与深度](#v5-format) · [六项调整](#v5-repos) · [并行与协作](#v5-parallel) · [保留待验](#stage4-notes) · [新会话启动词](#新会话启动词)
+**第六阶段精简整改 · 第 01 批待本人验收**　[本批交付及核查](#s6-reduce01) · [52 份候选及同步证据](#s6-reduce01-files) · [十项决议](#s6-simplify) · [模拟直接成交](#s6-direct) · [三批计划与保护范围](#s6-batches) · [三项修正验收](#s6-fix-acceptance) · [修正及回读](#s6-fix) · [完整报告](#stage6-step01) · [发现与复核条件](#s6-findings) · [十个方向](#s6-directions) · [逐项承接](#s6-coverage) · [算例](#s6-examples) · [第五阶段整体验收](#stage5-acceptance) · [整体小结](#stage5-summary) · [第 08 批验收及十七份候选](#v5-batch08) · [第 07 批验收及二十六份候选](#v5-batch07) · [第 06 批验收及十八份候选](#v5-batch06) · [第 05 批验收及十八份候选](#v5-batch05) · [第 04 批验收及十二份候选](#v5-batch04) · [第 03 批验收及七份候选](#v5-batch03) · [第 02 批验收及六份候选](#v5-batch02) · [第 01 批验收及六份候选](#v5-batch01) · [当前授权](#01-当前工作状态及授权) · [八批安排](#v5-plan) · [首批六文件](#v5-first) · [目录与深度](#v5-format) · [六项调整](#v5-repos) · [并行与协作](#v5-parallel) · [保留待验](#stage4-notes) · [新会话启动词](#新会话启动词)
 
 <details>
 <summary>第二至第四阶段成果、验收及工作入口导航</summary>
@@ -11,11 +11,11 @@
 
 ## 01 当前工作状态及授权
 
-**2026-12-20 · 本人选择 A，认可[十项精简决议](#s6-simplify)及[三批实施安排](#s6-batches)。** 窗口 A（dq）主责，B 已交接并停写。当前仅登记决议。候选整改进度 **0/3**，第 01 批和最终验收均未启动。
+**2026-12-20 · 本人选择 A，授权实施第 01 批。** 窗口 A（dq）主责，B 已交接并停写。按[十项精简决议](#s6-simplify)及[三批安排](#s6-batches)，已交付 **1/3**，本轮精简已验收 **0/3**。[第 01 批](#s6-reduce01)待本人验收，第 02、03 批与最终验收均未启动。
 
-**本次授权**　以 [work/checkpoint a8a6d60](https://github.com/ddqqbb/qsp/commit/a8a6d604db7f8ce79eac883b2f11f67b039f6d18) 为唯一父提交，只更新 `ddqqbb/qsp` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，登记决议、保护范围和计划，正常非强制快进同步并全文回读后停止。后续各批另获本人明确授权。
+**本次授权**　以 [docs/v5 2a837f4](https://github.com/ddqqbb/qsp/commit/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24) 为唯一父提交，在 52 份候选路径上限内落实第 01 至 03 项，清理退役逻辑、联合静态自检、正常非强制快进同步及全文回读。工作记录仅以 [work/checkpoint 2eaf4dd](https://github.com/ddqqbb/qsp/blob/2eaf4dd62bc6f66364b9174ff0e840ae27664a8d/.qsp-work/ROLLING-CHECKPOINT.md#s6-simplify) 为父提交维护本入口，保护其他路径。提交本人验收后停止，不启动第 02 批。
 
-**基线与保护**　[第五阶段八批及整体](#stage5-acceptance)、[第六阶段三项定点修正](#s6-fix-acceptance)的 `HUMAN_PASS` 及[全部适用责任和待验](#08-正式基线及保留责任)继续有效。保护 [docs/v5 的 75 份候选](https://github.com/ddqqbb/qsp/tree/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5)、[main 正式手册](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)、其他分支及所有非目标内容，包括七份模块、七组流程、七组技术记录和原验收正文。本次不改候选，不启动分批实施、联合核查或最终验收，不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易或资金操作，不执行初始化、清空数据或停机。
+**基线与保护**　[第五阶段八批及整体](#stage5-acceptance)、[第六阶段三项定点修正](#s6-fix-acceptance)的 `HUMAN_PASS` 及[全部适用责任和待验](#08-正式基线及保留责任)继续有效。[当前候选 d34e125](https://github.com/ddqqbb/qsp/tree/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5) 仅改本批授权文件。保护 [main 正式手册](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)、其他分支和全部非目标内容，包括七份模块、七组流程、七组技术记录和原验收正文。未授权其他批次、阶段末联合核查或最终验收，不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易或资金操作，不执行初始化、清空数据或停机。
 
 ## 02 六阶段整体进度
 
@@ -26,7 +26,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [精简方案](#s6-simplify)已认可，三批均未实施 · 最终验收未启动 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [精简方案](#s6-simplify)已认可，[第 01 批](#s6-reduce01)已交付待验收，第 02、03 批未启动 · 最终验收未启动 |
 
 ## 03 第三阶段七组流程导航
 
@@ -55,15 +55,102 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　本人已认可整改范围和顺序，候选仍为 [docs/v5 2a837f4](https://github.com/ddqqbb/qsp/commit/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24)。下一步等本人授权第 01 批，先核最新分支和本批涉及路径。唯一正式设计基线仍为 `main/docs/`。第六阶段完成并另获本人明确授权后方可替换正式手册及集成主线。
+**当前停点**　[第 01 批候选 d34e125](https://github.com/ddqqbb/qsp/commit/d34e125adfc3d4e748bb220cfe3803df6ebe74a7) 已完成作者静态自检和远端全文回读。下一步仅待本人验收本批。未经新授权不登记本批 `HUMAN_PASS`，不启动第 02 批。唯一正式设计基线仍为 `main/docs/`。第六阶段完成并另获本人明确授权后方可替换正式手册及集成主线。
 
 **前阶段依据**　[第四阶段整体验收](#stage4-acceptance)基线 `30189ae`，验收登记 [95da82f](https://github.com/ddqqbb/qsp/blob/95da82fa300be67ffb77e3d5afeec66315fb5d69/.qsp-work/ROLLING-CHECKPOINT.md) 已 `SYNC_PASS`，Root Tree `c2d706434ba4e91f70819c10e48a2e1721efb51a`，入口 Blob `32d8cacea38aae28e2b0397030f3729e32bcdbfe`。沿用[第四阶段整体小结](#stage4-summary)、[八个方向联合核查](#stage4-joint)、[编制注意及工程待验](#stage4-notes)和[全部适用责任](#08-正式基线及保留责任)。[客户订单号仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。
+
+<a id="s6-reduce01"></a>
+
+### 第六阶段｜精简整改第 01 批交付
+
+**2026-12-20 · 窗口 A（dq）**　已按[本批授权](#01-当前工作状态及授权)完成第 01、02、03 项。作者联合静态自检 `PASS_WITH_NOTES`，候选同步与全文回读 `SYNC_PASS`。**待本人验收。** [原决议](https://github.com/ddqqbb/qsp/blob/2eaf4dd62bc6f66364b9174ff0e840ae27664a8d/.qsp-work/ROLLING-CHECKPOINT.md#s6-direct)中所指旧设计均按其固定提交查阅，现行候选按下表核对。前期验收和历史算例不改写。
+
+| 项次 | 已落实的处理 | 关键边界 |
+| --- | --- | --- |
+| 01　[回测计算](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/EXECUTION.md#position) | 普通位置、指标前态和无动作轮在内存处理，按有界分段保存关键判断、成交、费用、经济、风险、四类计数和进度。按[实际结果](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/RESULT.md#sells)列实买、分类卖出、净损益和余仓 | 已提交整段保留。取消先成立则舍弃未提交计算。先核未知结果，保留已完成子项，已开始未完成者封闭后失败，由本人重做，未领取项仍按原条件排队 |
+| 02　[模拟成交](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/SIMULATION.md#direct) | 沿固定间隔判断，默认 15 秒。自动买入和两类止盈按本轮[合法参考](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/market/PRICE.md#sim-reference)，固定止损按判断价触发、按原止损价全量结算。[人工卖出](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/shadow/EXECUTION.md#manual)仅实时模拟，整笔可锁定和解锁，卖出选中一份的合法全量，按确认时参考成交 | 只认截点已知的紧邻完整成交秒，缺价不补。同轮先处理旧仓再核唯一买入，核方向、机会、风险、预算、容量和精度。不得预支本轮回款或名额。固定止损假设可能低估跳跌损失和回撤 |
+| 03　[数据集下载](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/DATASET.md#publish) | 独占临时目录分块写入，整集核验后统一发布。保留 [backtest_dataset_block](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/database/BACKTEST.md#block) 作已发布清单索引，下载游标只在本次执行使用 | 中断先核发布结果。已成保留，确认未发布记失败，由本人重新下载。未明保持限制，受损不开放。核引用、真实读者和文件归属，残留沿原清理入口处理 |
+
+**关联与保护**
+
+- [原动作键](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/database/TRADING.md#fill)贯通成交、费用、[SIM_FILL](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/database/PORTFOLIO.md#application)和原回执，同一来源只结算一次。移除三张模拟专用表的候选定义，取消模拟建单、撮合、逐单观察、长期预占、撤单、接管、重启续单和期末挂单统计。按[运行查询成交](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/QUERY.md#fills)，核实人工原操作及费用，不再依赖模拟订单号。
+- 实盘发撤、成交、资金保护、[真实五次提交](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/FACTS.md#merge)保留。FACTS.md 只有模拟判重一行描述变化，五次提交及交付确认段逐字一致。旧秒线仍供行情、指标、估值、数据集与必要判断使用。未调整实盘触发节奏，未实施第 04 至 10 项。
+- 全部 75 份候选核 209 个唯一功能编号及索引、正文、数据与验收入口，634 个显式锚点、3,011 处相对引用，失效及同页重复锚点均为零。按七卷具名业务表计，73 减至 70，Trading 19 减至 16。撤下的三张表、模拟委托身份、目标秒、观察及续单方法未在候选中继续使用。非目标的实盘查询和账户 `openOrders` 保留。
+- [算例与待执行场景](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/verification/SIMULATION.md#model)核过整秒边界、迟到价格、同轮资金及名额、关键计数、成交费用与截止。2 枚按 100 买入，费后 1.998 枚，按 110 卖出扣费 0.22，净收 219.56。另例均价 100，1 枚判断价 94、止损价 98、卖费 0.1% 且单位 0.01，按 98 结算净收 97.90，净损益 −2.10。止盈 8 笔净赚 80、止损 3 笔净亏 105，合计 11 笔净亏 25。
+- **待验**　以上为设计静态检查、精确算例和 Git 核对。后续仍需验证实际分段开销、取消与提交竞争、同一连接及数据库回滚、文件同步与断电、原效果重放、行情可知时序、前后端联调和账户隔离。保留[原适用责任](#08-正式基线及保留责任)及所有工程与实盘启用条件。未执行独立审核、程序运行、数据库变更或交易。
+
+<a id="s6-reduce01-files"></a>
+
+<details>
+<summary>第 01 批 · 52 份候选、Git 对象与实际回读</summary>
+
+- [候选提交 d34e125](https://github.com/ddqqbb/qsp/commit/d34e125adfc3d4e748bb220cfe3803df6ebe74a7)　`d34e125adfc3d4e748bb220cfe3803df6ebe74a7`，唯一父 `2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24`。Root Tree `ed55b381a896d396d39876e646a2cfaecf032e00`，[候选子树](https://github.com/ddqqbb/qsp/tree/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5) `a62e97ee9e4ae98b162597a31f85aedbd9ef0671`。按预期 HEAD 非强制快进，增加 410 行、删除 464 行。未新增、删除或移动文件。
+- 逐份核 Git Blob、模式、实际差异及完整补丁还原，逐层复算树。全部 52 份均为 `100644`，其余 75 个文件的 Blob 和模式未变，含未改的 23 份候选。正式 `docs` Tree 仍为 `e51b10ff130a3e312d726dee19201e37b3efcaa4`。
+- 按固定提交及实际分支各全文核对 75 份，每套 8,841 行、1,036,503 字节。其中目标 6,555 行、774,918 字节。路径、全文与 Blob 一致。`main` 保持 `3bcec0c4c8760149f607e9c4f32d6f7835e87071`，`work/checkpoint-b` 保持 `615a6516d6bb146ad300ad24da39a44756ee419e`。
+- [工作基线 2eaf4dd](https://github.com/ddqqbb/qsp/blob/2eaf4dd62bc6f66364b9174ff0e840ae27664a8d/.qsp-work/ROLLING-CHECKPOINT.md)　`2eaf4dd62bc6f66364b9174ff0e840ae27664a8d`，Root Tree `2dc33f9b49e4e11e8491ae75e2ec8fce2743af93`，共同入口原 Blob `e6a7ddba67effb7f684109b9c15f784bfed6e300`。工作分支仅维护此入口，其他 73 个文件及 `.qsp-work/v5` 子树均保护。工作提交本身的实际编号及回读结果随交付报告提供。
+
+| 范围 | 相对 `_draft/v5/` | 行变化 | Blob |
+| --- | --- | ---: | --- |
+| 共同规范 | [00-README.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/00-README.md) | +2 / −2 | `1110740fc1b904bd1535b4945da7c7daf2d229c7` |
+| 共同规范 | [01-INDEX.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/01-INDEX.md) | +9 / −9 | `c0ec02fabc4d339c71c752f86f044a06e6853c90` |
+| 共同规范 | [02-SYSTEM.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/02-SYSTEM.md) | +7 / −6 | `d1e36b3037a4a5a4ac237ad26c9aa77722147da0` |
+| 共同规范 | [03-DATABASE.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/03-DATABASE.md) | +8 / −7 | `4657cd21ac87d01e03c06ca8cee7604e02f24914` |
+| 共同规范 | [04-DEVELOPMENT.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/04-DEVELOPMENT.md) | +4 / −4 | `fb7dd71ea41bbc73fec059d1cce819548e6daeb5` |
+| 数据库 | [database/BACKTEST.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/database/BACKTEST.md) | +8 / −8 | `ab1af19532f482c0bf9d23ff9e8eb378924dcf8e` |
+| 数据库 | [database/PORTFOLIO.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/database/PORTFOLIO.md) | +9 / −9 | `f6f1616ecc165a1dfb34f0220dde5327d79956bc` |
+| 数据库 | [database/SHADOW.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/database/SHADOW.md) | +4 / −4 | `f427801f9f0179f33dcd8bbc1227ce850a1e4bb9` |
+| 数据库 | [database/STRATEGY.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/database/STRATEGY.md) | +13 / −13 | `0d7f60e3865b1d9f523ff2846d37296d91528521` |
+| 数据库 | [database/TRADING.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/database/TRADING.md) | +24 / −62 | `b2365de98360f6a70fcceee931fe53d1b5c48dc9` |
+| Backtest | [modules/backtest/CLEANUP.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/CLEANUP.md) | +3 / −3 | `1740f43c9c3064237d385c87e595106a1db7efad` |
+| Backtest | [modules/backtest/DATASET.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/DATASET.md) | +8 / −9 | `dbdf07a7d568081acd5b4d182695887b1f7bc145` |
+| Backtest | [modules/backtest/EXECUTION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/EXECUTION.md) | +19 / −22 | `ce72c58815378057e09b15d7ddc317a591df4e37` |
+| Backtest | [modules/backtest/README.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/README.md) | +5 / −5 | `3b6c1e4137b5c9ed40757a354eaf23ae6d82ef98` |
+| Backtest | [modules/backtest/RESULT.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/RESULT.md) | +9 / −9 | `cfaafaf3c58111bb968628b4d6a2fa654795992c` |
+| Backtest | [modules/backtest/TASK.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/backtest/TASK.md) | +6 / −6 | `f27a738567291b26815253e405bce78f267dd71b` |
+| Shadow | [modules/shadow/CYCLE.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/shadow/CYCLE.md) | +11 / −11 | `7de8aedff4a2caac2f7a344cf7d1375f29c247e5` |
+| Shadow | [modules/shadow/ENDING.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/shadow/ENDING.md) | +11 / −11 | `27b58c443b1770995d8656658f71134709b96e27` |
+| Shadow | [modules/shadow/EXECUTION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/shadow/EXECUTION.md) | +24 / −27 | `262e8df6a5b958a0c3d222c7ab1b443b836b8da4` |
+| Shadow | [modules/shadow/README.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/shadow/README.md) | +7 / −7 | `8348f5c705d98ba4392835f911c8585c2dc9847d` |
+| Shadow | [modules/shadow/RESULT.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/shadow/RESULT.md) | +5 / −5 | `62b92a6389918a33512623fa0a779ac0da02ecfc` |
+| Market | [modules/market/INPUT.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/market/INPUT.md) | +9 / −9 | `59481472d1936dba396fd53ab94b386288222847` |
+| Market | [modules/market/PRICE.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/market/PRICE.md) | +10 / −10 | `16a671a4d82166dc6d31b94a1103e3f712540a89` |
+| Market | [modules/market/README.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/market/README.md) | +1 / −1 | `c1d0ef9804bd8ff56b502622f34c3b7ec7715eb1` |
+| Market | [modules/market/SOURCE.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/market/SOURCE.md) | +3 / −3 | `529c5da32685a4bbda773975d8e07f238a9d0c58` |
+| Strategy | [modules/strategy/APPLICATION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/strategy/APPLICATION.md) | +6 / −6 | `3a6ead538e1ac7812dc3792e4acda394721b19e7` |
+| Strategy | [modules/strategy/BUY.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/strategy/BUY.md) | +8 / −6 | `11b815be1638e3a92e6843ff0cfd2dad62e91a7a` |
+| Strategy | [modules/strategy/CONTROL.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/strategy/CONTROL.md) | +10 / −10 | `954e97061c112ddb4a4e844a7085e6a816b73af0` |
+| Strategy | [modules/strategy/EXIT.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/strategy/EXIT.md) | +9 / −7 | `50871ab1fe60846426c8ee3717b03be5c3200d8b` |
+| Strategy | [modules/strategy/HISTORY.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/strategy/HISTORY.md) | +3 / −3 | `d73a193d35b0c2d863662cf3d46276f905dbd497` |
+| Strategy | [modules/strategy/INDICATORS.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/strategy/INDICATORS.md) | +2 / −2 | `93577e272e1548acb8c74473cea9de704b45e5e0` |
+| Strategy | [modules/strategy/README.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/strategy/README.md) | +4 / −4 | `28b936d61e211c1ec566e14ca6b863230cb22743` |
+| Strategy | [modules/strategy/ROUND.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/strategy/ROUND.md) | +13 / −13 | `7ede50cf3c25fd1fe76e1792f05989ddb5cac929` |
+| Trading | [modules/trading/CANCEL.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/CANCEL.md) | +3 / −6 | `d70f7c6314608fc2ef769b80827cbaa4317a3bf4` |
+| Trading | [modules/trading/EXECUTION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/EXECUTION.md) | +9 / −7 | `0dbb58d2cea4c545b1e1391e325e6434d28cc469` |
+| Trading | [modules/trading/FACTS.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/FACTS.md) | +1 / −1 | `dce60f34068fd732d9b74c14159e6e343889a11e` |
+| Trading | [modules/trading/QUERY.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/QUERY.md) | +9 / −7 | `78a6e533ba1734267910fc1674d15a79e9319821` |
+| Trading | [modules/trading/README.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/README.md) | +8 / −8 | `41cd0519920c134f9e22ac18ecb3cbddfbeaba8d` |
+| Trading | [modules/trading/SIMULATION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/trading/SIMULATION.md) | +38 / −56 | `6bcf45b68f1aebbcfcb1f4a3b39c9fe984af31ff` |
+| Portfolio | [modules/portfolio/CAPITAL.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/portfolio/CAPITAL.md) | +2 / −2 | `02c92f568e165a5bc7900b1b3d275aa202f4dc5b` |
+| Portfolio | [modules/portfolio/DECISION-INPUT.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/portfolio/DECISION-INPUT.md) | +6 / −6 | `a17952e5859f1751352a51c174d6ee68a2875b97` |
+| Portfolio | [modules/portfolio/ECONOMICS.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/portfolio/ECONOMICS.md) | +5 / −5 | `cc736dd9c020ca810022481bfaa802232ecc1496` |
+| Portfolio | [modules/portfolio/POSITION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/portfolio/POSITION.md) | +8 / −8 | `99926d689b0afc7057890d62eb898d75143d6889` |
+| Portfolio | [modules/portfolio/README.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/portfolio/README.md) | +2 / −2 | `7eb7681969c3e7c11646bdef6b103944657778b1` |
+| Portfolio | [modules/portfolio/RISK.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/portfolio/RISK.md) | +2 / −2 | `758a24195e2e7ddb78f9456a4438ac6f6fc0f7ad` |
+| Portfolio | [modules/portfolio/SIMULATION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/modules/portfolio/SIMULATION.md) | +18 / −19 | `547c0a2c3fa523bcd4349c137a24b890054c3114` |
+| 系统 | [system/RECOVERY.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/system/RECOVERY.md) | +3 / −3 | `873b91b78e59c12253b5e5b3bcbf3bb99a1f3a20` |
+| 系统 | [system/RESOURCES.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/system/RESOURCES.md) | +2 / −2 | `a0379d93b407701043d7d1fa4289a1fe753609d0` |
+| 系统 | [system/UPDATES.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/system/UPDATES.md) | +1 / −1 | `4af9d830675494ae663603273526c1b97b88f9cd` |
+| 联合验收 | [verification/ECONOMICS.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/verification/ECONOMICS.md) | +2 / −1 | `888a11ceeb0fa9f11020cccc7e9d3c4a32f825cf` |
+| 联合验收 | [verification/INTEGRATION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/verification/INTEGRATION.md) | +2 / −1 | `a1cd6e6b481aff1b19cc324e14105b76474fa848` |
+| 联合验收 | [verification/SIMULATION.md](https://github.com/ddqqbb/qsp/blob/d34e125adfc3d4e748bb220cfe3803df6ebe74a7/_draft/v5/verification/SIMULATION.md) | +15 / −14 | `91005fd54587e138b15fa33685b8403115d87720` |
+
+</details>
 
 <a id="s6-simplify"></a>
 
 ### 第六阶段｜精简整改决议
 
-**2026-12-20 · 方案已定，候选待改。** 本节承接[三项定点修正验收登记](https://github.com/ddqqbb/qsp/blob/a8a6d604db7f8ce79eac883b2f11f67b039f6d18/.qsp-work/ROLLING-CHECKPOINT.md#s6-fix-acceptance)。以下决议在各自范围内优先于早期方案。旧版验收和算例按当时版本保留。普通操作失败由本人重试，可重新生成的数据允许重做，已完成成果照常可用。运行保留必要的一致性。真实交易和资金结果未知时先核原操作，不能盲目重试。
+**2026-12-20 · 方案已定，第 01 批已交付待验收。** 本节承接[三项定点修正验收登记](https://github.com/ddqqbb/qsp/blob/a8a6d604db7f8ce79eac883b2f11f67b039f6d18/.qsp-work/ROLLING-CHECKPOINT.md#s6-fix-acceptance)。以下决议在各自范围内优先于早期方案。旧版验收和算例按当时版本保留。普通操作失败由本人重试，可重新生成的数据允许重做，已完成成果照常可用。运行保留必要的一致性。真实交易和资金结果未知时先核原操作，不能盲目重试。
 
 | 项次 | 范围 | 已确认的处理 |
 | --- | --- | --- |
@@ -91,7 +178,7 @@
 | 人工卖出 | 仅实时模拟可用。保留人工锁定和解锁，按本人确认时有效参考价全量卖出，取消指定限价及撤单。回测无人工交易。 |
 
 - **取消的流程**　移除[模拟订单及撮合](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/modules/trading/SIMULATION.md#build)、IOC/GTC 等待、逐秒观察和覆盖、挂单长期预占、撤单及止损接管、重启续单、结束撤单和期末挂单统计。取消逐单观察不影响历史秒线输入、指标计算和数据集完整性检查。
-- **数据与查询**　计划从候选设计移除[三张模拟专用表](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/database/TRADING.md#sim-order) `trading_sim_order`、`trading_sim_observation`、`trading_sim_coverage`。用原运行内的策略判断及对应动作和份额，或本人原操作，定位唯一成交。重复处理不得重复入账或扣费。保留关键判断、买入信号与实买统计、分类卖出笔数及净损益、剩余持仓和必要的清理依据。同步清理旧查询、引用、页面、恢复、算例及验收，不删除实盘共用能力。
+- **数据与查询**　第 01 批已从候选设计移除[三张模拟专用表](https://github.com/ddqqbb/qsp/blob/2a837f41b9e8dcb6e2bbf50957f21b7e8b5a2d24/_draft/v5/database/TRADING.md#sim-order) `trading_sim_order`、`trading_sim_observation`、`trading_sim_coverage`。用原运行内的策略判断及对应动作和份额，或本人原操作，定位唯一成交。重复处理不得重复入账或扣费。保留关键判断、买入信号与实买统计、分类卖出笔数及净损益、剩余持仓和必要的清理依据。同步清理旧查询、引用、页面、恢复、算例及验收，不删除实盘共用能力。
 
 <a id="s6-batches"></a>
 
@@ -99,7 +186,7 @@
 
 | 批次 | 项次 | 获准后联动处理 | 当前状态 |
 | --- | --- | --- | --- |
-| 01 回测与模拟交易 | 01、02、03 | Backtest、Shadow 及 Trading、Portfolio、Strategy、Market 的相关规则，连同数据集、结算、统计与清理 | 待授权 |
+| 01 回测与模拟交易 | 01、02、03 | Backtest、Shadow 及 Trading、Portfolio、Strategy、Market 的相关规则，连同数据集、结算、统计与清理 | [已交付，待本人验收](#s6-reduce01) |
 | 02 系统运行及普通操作 | 04、05、06、10 | 系统资源、页面与连接、行情图表、普通编辑及其失败处理 | 未启动 |
 | 03 账户及安全流程 | 07、08、09 | Account 与实盘控制、故障保护、资产核验及恢复 | 未启动 |
 
@@ -1126,7 +1213,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 06 最新有效全局决议
 
-[六项工程及前端调整](#v5-repos)与[并行开发及八项协作安排](#v5-parallel)已获本人正式认可，按[八批安排](#v5-plan)承接。[第六阶段十项精简决议及保护范围](#s6-simplify)已获本人认可，尚待分批实施。以下为前期有效业务边界，涉及本轮调整时以第六阶段决议为准。跨模块结论和六组边界场景见[联合核查](#第二阶段末联合核查)。
+[六项工程及前端调整](#v5-repos)与[并行开发及八项协作安排](#v5-parallel)已获本人正式认可，按[八批安排](#v5-plan)承接。[第六阶段十项精简决议及保护范围](#s6-simplify)已获本人认可，[第 01 批](#s6-reduce01)已交付待本人验收，余两批未启动。以下为前期有效业务边界，涉及本轮调整时以第六阶段决议为准。跨模块结论和六组边界场景见[联合核查](#第二阶段末联合核查)。
 
 | 功能 | 已确认的边界 |
 | --- | --- |
@@ -1483,7 +1570,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ### 新会话启动词
 
-> dq，承接 QSP V5 主窗口 A。请实际连接 GitHub `ddqqbb/qsp`，先完整读取 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，以此为唯一共同入口。按下方恢复要求只读核对 main、docs/v5、work/checkpoint、work/checkpoint-b 四个远端 HEAD、实际差异、正式基线、有效记录、本人最新决议、验收、分工和授权。先核第 04 节十项精简决议、模拟直接成交规则、保护范围与三批实际进度，保留既有六项调整、八项并行协作安排及第五阶段八批验收依据，按实际提交全文核实当前候选及交付证据，区分已交付、本人验收与正式集成。简报停点及下一步，等我指示。B 保持停写，不沿用历史授权自行启动工作。
+> dq，承接 QSP V5 主窗口 A。请实际连接 GitHub `ddqqbb/qsp`，先完整读取 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，以此为唯一共同入口。按下方恢复要求只读核对 main、docs/v5、work/checkpoint、work/checkpoint-b 四个远端 HEAD、实际差异、正式基线、有效记录、本人最新决议、验收、分工和授权。先核第 04 节最新一批交付及验收证据、十项精简决议、模拟直接成交规则、保护范围与三批实际进度，保留既有六项调整、八项并行协作安排及第五阶段八批验收依据，按实际提交全文核实当前候选及交付证据，区分已交付、本人验收与正式集成。简报停点及下一步，等我指示。B 保持停写，不沿用历史授权自行启动工作。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
