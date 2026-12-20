@@ -42,14 +42,14 @@ GET `U/status` 调 `readAvailability`。返回 `bootId,dataRef?,revision,readAtU
 
 | 本人要看或办理 | 权威来源与操作 |
 | --- | --- |
-| 账户与密钥 | [固定绑定及当前激活](../modules/account/README.md#state)，激活、换钥、放弃候选和停用按原入口。验证中仍可停用 |
-| 公共资产 | [实际证据及归属](../modules/portfolio/README.md#public)。按币展开总量、锁定、保护、可用、未分配、缺口和未清责任。本人明确[刷新实际资产](../modules/account/SOURCE.md#balance)才发起普通刷新，翻页和重读不取私有余额 |
+| 账户与密钥 | [固定绑定和激活](../modules/account/README.md#state)。「换钥」先提示影响，确认前取消不变，确认停用后进入同账户激活。随后放弃或失败保持停用，成功后本人逐周期恢复实盘。验证中可取消候选或停用 |
+| 公共资产 | [实际证据及归属](../modules/portfolio/README.md#public)。按币展开总量、锁定、保护、可用、未分配、缺口和未清责任。本人点击[刷新实际资产](../modules/account/SOURCE.md#balance)才发起普通刷新。进行中或待核只看原进度，不再排队。翻页和重载只读本地 |
 | 活动实盘 | [原周期](../modules/portfolio/LIFECYCLE.md#cycles)与[资格](../modules/trading/LIFECYCLE.md#admission)。列待启、运行、暂停、结束中、待恢复、方向和时点。创建号未知查原操作。没有全局启停或批量恢复 |
 | 实盘历史 | [冻结成绩](../modules/portfolio/RESULTS.md#history)及[比较](../modules/portfolio/RESULTS.md#comparison)。明细和摘要按原资格清理。不能借历史操作同币新周期 |
 | 独立遗留 | [订单](../modules/trading/LEGACY.md#orders)和[原币](../modules/portfolio/LEGACY.md#assets)分栏，按来源和原对象进入。历史已清也可办理有依据的责任，不合并同币对象 |
 | 设置与限制 | [行情管理](../modules/market/README.md#history)、[源策略文件](../modules/strategy/README.md#export)、[限制与解除](RECOVERY.md#fault)、独立的[初始化](RESET.md#reset)。故障提示不代选清空 |
 
-**资产读法。** 实际证据与应保护的业务归属同范围可比才合算。有责任无余额行也展示，不补零。公共未分配、可授权上限及 [BNB 储备](../modules/portfolio/README.md#bnb)按原规则，不按当前页相加。刷新中先查原操作。最近结束结果、最后可信余额和当下交易证据各有时间。外部增减不自动改仓、收益或本金。
+**资产读法。** 实际证据与应保护的业务归属同范围可比才合算。有责任无余额行也展示，不补零。公共未分配、可授权上限及 [BNB 储备](../modules/portfolio/README.md#bnb)按原规则，不按当前页相加。只保留最近一次已结束刷新结果，失败显示原可信余额及其时间，无值显示「未取得」。当前交易证据按实际用途另核。外部增减不自动改仓、收益或本金。
 
 <a id="verify-home"></a>
 

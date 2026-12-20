@@ -136,13 +136,13 @@
 | 功能与正文 | 数据依据 | 就地验收 |
 | --- | --- | --- |
 | [AC-01　查看账户与密钥状态](modules/account/README.md#state) | [固定绑定](database/ACCOUNT.md#binding) | [验收](modules/account/README.md#verify-state) |
-| [AC-02　首次激活与同账户换钥](modules/account/README.md#activate) | [固定绑定](database/ACCOUNT.md#binding) | [验收](modules/account/README.md#verify-activate) |
+| [AC-02　首次激活与停用后换钥](modules/account/README.md#activate) | [固定绑定](database/ACCOUNT.md#binding) | [验收](modules/account/README.md#verify-activate) |
 | [AC-03　停用当前和候选密钥](modules/account/README.md#disable) | [保护原因](database/ACCOUNT.md#restriction) | [验收](modules/account/README.md#verify-disable) |
 | [AC-04　核原操作与恢复使用](modules/account/README.md#receipt) | [安全回执](database/ACCOUNT.md#operation) | [验收](modules/account/README.md#verify-receipt) |
 | [AC-05　验证离线记录与保护秘密](modules/account/SECURITY.md#secret) | [非秘密身份](database/ACCOUNT.md#identity) | [验收](modules/account/SECURITY.md#verify-secret) |
 | [AC-06　核验专属身份与操作权限](modules/account/SECURITY.md#permission) | [身份证明](database/ACCOUNT.md#identity) | [验收](modules/account/SECURITY.md#verify-permission) |
 | [AC-07　控制私有读取与签名交出](modules/account/SECURITY.md#use) | [来源与影响](database/ACCOUNT.md#head) | [验收](modules/account/SECURITY.md#verify-use) |
-| [AC-08　查看和刷新实际资产](modules/account/SOURCE.md#balance) | [余额截面](database/ACCOUNT.md#balance) | [验收](modules/account/SOURCE.md#verify-balance) |
+| [AC-08　查看和刷新实际资产](modules/account/SOURCE.md#balance) | [余额截面](database/ACCOUNT.md#balance) · [刷新结果](database/ACCOUNT.md#operation) | [验收](modules/account/SOURCE.md#verify-balance) |
 | [AC-09　按需取得私有证据](modules/account/SOURCE.md#jobs) | [取证工作](database/ACCOUNT.md#jobs) | [验收](modules/account/SOURCE.md#verify-jobs) |
 | [AC-10　准备并复核交易依据](modules/account/SOURCE.md#execution) | [实际时效](database/ACCOUNT.md#head) | [验收](modules/account/SOURCE.md#verify-execution) |
 | [AC-11　保存来源与核算覆盖](modules/account/SOURCE.md#observe) | [不可变观察](database/ACCOUNT.md#observation) | [验收](modules/account/SOURCE.md#verify-observe) |
@@ -235,7 +235,7 @@
 | [TR-23 核查未明发撤与订单](modules/trading/RECOVERY.md#unknown) | [认领证据](database/TRADING.md#claim) | [验收](modules/trading/RECOVERY.md#verify-unknown) |
 | [TR-24 接续旧责任与封闭执行](modules/trading/RECOVERY.md#closure) | [实际成员](database/TRADING.md#impact) | [验收](modules/trading/RECOVERY.md#verify-closure) |
 | [TR-25 查看灾后交易保护](modules/trading/RECOVERY.md#disaster) | [独立保护](database/TRADING.md#protection) | [验收](modules/trading/RECOVERY.md#verify-disaster) |
-| [TR-26 确认解除指定灾后保护](modules/trading/RECOVERY.md#release) | [解除依据](database/TRADING.md#protection) | [验收](modules/trading/RECOVERY.md#verify-release) |
+| [TR-26 确认解除指定灾后保护](modules/trading/RECOVERY.md#release) | [解除依据](database/TRADING.md#protection) · [账户核验](modules/account/SOURCE.md#balance-check) | [验收](modules/trading/RECOVERY.md#verify-release) |
 | [TR-27 查看实盘资格与当前动作](modules/trading/LIFECYCLE.md#admission) | [原操作](database/TRADING.md#operation) | [验收](modules/trading/LIFECYCLE.md#verify-admission) |
 | [TR-28 为创建或首次启动准备依据](modules/trading/LIFECYCLE.md#prepare) | [影响范围](database/TRADING.md#impact) | [验收](modules/trading/LIFECYCLE.md#verify-prepare) |
 | [TR-29 确认创建实盘周期](modules/trading/LIFECYCLE.md#create) | [创建回执](database/TRADING.md#operation) | [验收](modules/trading/LIFECYCLE.md#verify-create) |

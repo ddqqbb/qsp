@@ -35,7 +35,7 @@
 | [TR-23 核查未明发撤与订单](RECOVERY.md#unknown) | 以原身份求证，禁止未知重发 | [验收](RECOVERY.md#verify-unknown) |
 | [TR-24 接续旧责任与封闭执行](RECOVERY.md#closure) | 逐项判断保护、释放和移交 | [验收](RECOVERY.md#verify-closure) |
 | [TR-25 查看灾后交易保护](RECOVERY.md#disaster) | 定位原原因及影响范围 | [验收](RECOVERY.md#verify-disaster) |
-| [TR-26 确认解除指定灾后保护](RECOVERY.md#release) | 一次核清一项，保留其他限制 | [验收](RECOVERY.md#verify-release) |
+| [TR-26 确认解除指定灾后保护](RECOVERY.md#release) | 只解除已核清的一项，必要时复用[账户核验](../account/SOURCE.md#balance-check) | [验收](RECOVERY.md#verify-release) |
 | [TR-27 查看实盘资格与当前动作](LIFECYCLE.md#admission) | 按交易对区分空闲、已有周期和待核 | [验收](LIFECYCLE.md#verify-admission) |
 | [TR-28 为创建或首次启动准备依据](LIFECYCLE.md#prepare) | 只补本次实际缺项，沿原工作核进度 | [验收](LIFECYCLE.md#verify-prepare) |
 | [TR-29 确认创建实盘周期](LIFECYCLE.md#create) | 本金、应用、资格及回执一起成立 | [验收](LIFECYCLE.md#verify-create) |
@@ -143,7 +143,7 @@
 | Trading 做什么 | 调用与约束 |
 | --- | --- |
 | 核交易对象 | 向 [Strategy](../strategy/ROUND.md#candidates) 取原建议、方向及控制历史，向 [Portfolio](../portfolio/DECISION-INPUT.md#recheck) 取资源、份额和保护。Trading 不解释信号树、不写成本表 |
-| 核实盘资格 | 用 [Market](../market/PRICE.md#api) 的规则与价格、[Account](../account/SOURCE.md#execution) 的当前真实依据。激活和换钥时 `prepareBindingImpact` 汇合原账户、待启动和未结束周期、可能已发、订单与独立遗留的真实成员和修订，按[原确认](../account/README.md#functions)复核。Account 不接纳订单、不核资金归属 |
+| 核实盘资格 | 用 [Market](../market/PRICE.md#api) 的规则与价格、[Account](../account/SOURCE.md#execution) 的当前真实依据。首次激活或停用后激活时 `prepareBindingImpact` 汇合原账户、待启动和未结束周期、可能已发、订单与独立遗留的真实成员和修订，按[激活确认](../account/README.md#activate)复核。Account 不接纳订单、不核资金归属 |
 | 组织原子动作 | 实盘按[顺序](../../03-DATABASE.md#locks)先核全部早序保护，同库各方只写自己的对象。实盘[整笔锁](../portfolio/POSITION.md#lock)按其入口组织，自动请求接纳、交易归并和经济交付分别按实际责任组织 |
 | 虚拟运行 | 只暴露受限模拟方法。Shadow、Backtest 在自己的合法时钟和原序调用。虚拟成交和费用用固定模型，不碰 Account、实盘门、真实编号、实盘签名、实有资金和真实遗留。无账户也应能完成模拟 |
 | 生命周期 | 接收准确运行资格、执行代次与截止。封闭和交接核[原责任](RECOVERY.md#closure)。独立遗留不借用活动运行的接口、控制、授权或资金 |

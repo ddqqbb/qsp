@@ -189,7 +189,7 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 | `operation_domain,operation_id,source_key,action` | key、id、key、TEXT | 前两项联合主键。原业务来源在本域另唯一。本人操作、自动受理、独立保护解除按域核，T 与 D 不互投 |
 | `target,original_content,expected_revision,confirmation_ref?` | key、basis、rev、key? | 准确对象、作用范围、规范输入、原授权及期望版本。要求本人确认时必须给原确认身份、风险和依据。禁止留可执行凭据 |
 | `status,result_known,effect_basis,request_id?,cancel_operation_id?` | TEXT、flag、basis、id?、id? | 按[共同五态](../02-SYSTEM.md#operation)约束。给已成、待核、原因及原结果。成功接纳或登记各给对应主项。撞号拒绝两项都空 |
-| `balance_refresh_once?,observed_at_us,revision` | basis?、us、rev | 仅本人明确选择的单项解除可登记唯一补读资格和结果，原范围及实际影响不可丢。记录本次观察和原效果版本 |
+| `balance_refresh_once?,observed_at_us,revision` | basis?、us、rev | 仅限本人选择补读的单项解除。原操作保本项、范围、许可是否已占用、[账户核验](../modules/account/SOURCE.md#balance-check)的实际读取引用、结果和影响。另记本次观察时间和原效果版本 |
 | `origin_cycle_id?,entry_operation_id?,responsibility_key?,established_revision?` | id?、id?、key?、rev? | 按原操作适用。创建前按稳定账户、symbol 与空闲修订定位，成功给周期。最终核原进入键。遗留核原来源与当次成立依据，不从当前活动头推断 |
 | `review_key?,review_generation?,read_work_ref?,review_state?` | id?、rev?、id?、TEXT? | 仅有效进入操作有唯一核对键。登记后代次必有，确用账户工作时保引用。区分待核、在办、已有证据、完成、受限、耗尽及不能继续。终结不能退回 |
 | `review_scope?,review_consumption?,review_progress?,stopped_reason?,inflight_basis?` | basis?、basis?、basis?、TEXT?、basis? | 原机会的范围、剩余额度依据、实耗、覆盖、续点、缺口、停止依据及旧在途接手。开始前先登记，失败未知计消耗，旧时限不跨进程续领 |
@@ -226,7 +226,7 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 | `detected_at_us,scope_basis,impact_revision,checks` | us、basis、rev、basis | 真实时间、影响成员、旧执行与处置权、数据和来源证据、缺口。范围不明按可能影响扩大 |
 | `blocked_actions,effect_state,release_ref?,effect_basis,revision` | basis、TEXT、key?、basis、rev | 保护中、解除待核、已证解除。禁令与真实生效证据分列。需本人解除时实际原操作与确认依据必有 |
 
-按当前原因及范围、原责任、数据身份和实际生效状态查。灾后项与普通交易限制、原单保护失效分别核。不得通过解除灾后项取消其他限制。存储不可靠仍须在真实出口阻断。按[解除](../modules/trading/RECOVERY.md#release)只对本项生效，周期清理不抹灾后保护。
+按当前原因及范围、原责任、数据身份和实际生效状态查。灾后项与普通交易限制、原单保护失效分别核。不得通过解除灾后项取消其他限制。存储不可靠仍须在真实出口阻断。按[解除](../modules/trading/RECOVERY.md#release)只对本项生效。同一原因和修订下串行核在办操作，另一窗口不能换号并发补读。未决先核原操作。周期清理不抹灾后保护。
 
 <a id="legacy-order"></a>
 
@@ -265,7 +265,7 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 | 创建、首启及进入 | 原操作、资格和控制、适用资本、计划或封闭及进入依据 | 核原建立时点、实际双方效果和核对唯一机会 |
 | 最终交接 | 同一截止、旧执行终止、尾量、冻结、转属、独立订单、活动资格与总结果 | 逐分量查已用及当前接手，不按挂单数量推断 |
 | 遗留处置或历史清理 | 当次责任和实际影响、保护、转属或移除、真实存续及原结果 | 核原键、版本和确认范围，禁止从当前缺行重做 |
-| 单项解除 | 原原因、证据、实际影响与原操作 | 实际生效未证保持禁令，唯一余额补读资格先独立可靠登记 |
+| 单项解除 | 原原因、证据、实际影响与原操作。需补读时先在同一原操作上独立可靠登记本次唯一机会，再调用 Account | 同操作不重领，不另建普通刷新。实际生效未证保持禁令 |
 
 [提交未知](../03-DATABASE.md#unknown)先封闭旧尝试，取得同一原键与实际保护后用新语句查完整状态。任何一项不清都保对应责任，不能从缺子行或当前余额推断整次失败。
 
