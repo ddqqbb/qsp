@@ -47,7 +47,11 @@ B=1,000，a=100.037，零原点，价格档 0.01、量步 0.001。得 p=100.03�
 
 ## TR-03　预览及确认人工全量卖出
 
-**实时模拟。** 仅 SHADOW 在原 T 域按 [SH-07](../shadow/EXECUTION.md#manual) 选一份。POST `T/manual-exit/preview` 仅收 `symbol,scope,logicalBuyId,shareId,expectedRevision`。返回 `previewRef,expiresAtUs,shareRevision,impactRef,logicalBuyId,shareId,Q,q,tail,reference?,fees,lock,risks,reasons`，量只读，预览价只作说明。POST `T/manual-exit` 沿[确认命令](README.md#receipt)用 `MANUAL_EXIT,objectRef=shareId,payload={logicalBuyId,shareId,quantity}`，数量必须等于原 q。拒绝价格及提醒字段。确认时核权限、版本、实际全量、原锁及费用，按确认时有效参考价[直接成交](SIMULATION.md#direct)。缺价不卖。`OperationView.data` 给 `outcome,fillRef?,price?,quantity?,fees?,reasons`。结果未明按原操作查，不能重取行情改写。BACKTEST 无人工入口。
+**实时模拟。** 仅 SHADOW 在原 T 域按 [SH-07](../shadow/EXECUTION.md#manual) 选一份。POST `T/manual-exit/preview` 仅收 `symbol,scope,logicalBuyId,shareId,expectedRevision`。返回 `previewRef,expiresAtUs,shareRevision,impactRef,logicalBuyId,shareId,Q,q,tail,reference?,fees,lock,risks,reasons`，量只读，预览价只作说明。POST `T/manual-exit` 沿[确认命令](README.md#receipt)用 `MANUAL_EXIT,objectRef=shareId,payload={logicalBuyId,shareId,quantity}`，数量必须等于原 q。拒绝价格及提醒字段。BACKTEST 无人工入口。
+
+**人工确认截点。** 服务端先核访问权限和原操作。仅新动作按 [SHADOW 锁序](../../03-DATABASE.md#locks)取得周期、份额等必要保护，重核确认未过期、对象与版本、原锁、实际可卖全量及权限。全部通过后，第一次同时固定本地行情的可知边界与取价时刻，记该时刻为 t。只取一次[模拟参考价](../market/PRICE.md#sim-reference)。页面点击、服务端收件、预览和最终提交的时间均不用于选价。
+
+按该参考核实际费用、风险和成交条件，成立即按原 q [直接成交](SIMULATION.md#direct)。缺价时记录本次不成交及原因，不等行情。`OperationView.data` 给 `outcome,fillRef?,price?,quantity?,fees?,reasons`。结果未明按原操作查，不能重取行情改写。
 
 **实盘。** 从[持仓](../portfolio/POSITION.md#shares)选准一份活动仓，输入合法正限价 p 和低价提醒阈值 θ。θ 为非负人类百分数，无偏好时建议 5。原量、全量 q 和尾量只读。允许本人确认亏损，不依赖自动信号、自动止盈或解锁。仍须核费用支付及净回款非负，真实异常扣费已经发生时照实接收。不能跨份合并、指定部分、含未来到账或借用此入口处理独立遗留。
 
@@ -71,7 +75,7 @@ B=1,000，a=100.037，零原点，价格档 0.01、量步 0.001。得 p=100.03�
 
 **验收**
 
-R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒，θ=0 且 p=R 不提醒。无法核偏离时普通接受低价不能代替专项确认。浏览器篡改 q、未清旧单、同份重复确认均不得新占用。锁中卖出后其他份额仍锁定。SHADOW 确认缺价不成交，确认价 102 则按 102 成交且重复原操作不会再卖。
+R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒，θ=0 且 p=R 不提醒。无法核偏离时普通接受低价不能代替专项确认。浏览器篡改 q、未清旧单、同份重复确认均不得新占用。锁中卖出后其他份额仍锁定。SHADOW 取价前确认已过期或原份已售，不能成交。确认价 102 则按 102 成交，缺价不卖。两种结果重放均不再取价。
 
 <a id="check"></a>
 

@@ -39,9 +39,9 @@ Account 只写本卷八表。数据限于非秘密的身份与资格依据、实
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
 | `slot, data_id` | SMALLINT、id | `slot=1` 为唯一主键，`data_id` 必须等于当前数据身份。整套数据仅一个位置 |
-| `account_id, first_operation, bound_at_us` | id、key、us | 引用稳定身份及首次确认操作。首次绑定后均不可改。该账户可供多个交易对 |
+| `account_id, first_operation, bound_at_us` | id、id、us | 引用稳定身份及首次确认操作，`first_operation` 对应本套数据的 `account_operation.operation_id`。首次绑定后均不可改。该账户可供多个交易对 |
 | `binding_revision, disable_sequence, security_revision` | rev、seq、rev | 关系依据、已登记停用次序与安全影响分别推进。候选尚未绑定时停用仍由内存和原操作负责 |
-| `proof, latest_operation` | evidence、key | 本次资格、本人确认、完整影响及对应关系操作。只保留不可复用的证明 |
+| `proof, latest_operation` | evidence、id | 本次资格、本人确认、完整影响及对应关系操作。`latest_operation` 引用本套数据的 `account_operation.operation_id`。只保留不可复用的证明 |
 
 [确认绑定](../modules/account/README.md#activate)时锁实际唯一位置。尚无行则由稳定数据身份和唯一键裁决首次写，不能靠锁空查询。身份、关系、相关参与方必要效果及原操作关系分量同成同败。唯一冲突后重新核真实对象，不能把竞争失败变成换绑。数据存续期间不释放位置。
 
@@ -64,13 +64,13 @@ Account 只写本卷八表。数据限于非秘密的身份与资格依据、实
 
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
-| `operation_id, data_id, target_key, action` | key、id、key、TEXT | 主键 `operation_id` 在本套数据内唯一，复用先核原域和授权。`ACTIVATE / DISABLE / REFRESH_ASSETS` |
+| `operation_id, data_id, target_key, action` | id、id、key、TEXT | 主键 `operation_id` 在本套数据内唯一，复用先核原域和授权。`ACTIVATE / DISABLE / REFRESH_ASSETS` |
 | `account_id?, phase, expected_basis, request_basis` | id?、TEXT、evidence、evidence | 首绑尚无身份或未绑定即停用可空。其余核实际账户。固定原非秘密输入、成员和预期修订。激活只有一个原键，阶段另记实际输入、确认或取消依据 |
 | `execution_id, boot_id, activation_id?, cancel_sequence?, phase_basis?` | id、id、id?、seq?、evidence? | 真实执行、进程、需要时的唯一激活代次及取消顺序。激活代次有值时唯一。阶段保非秘密验证及实际确认，不存可用候选材料 |
 | `job_id?, registered_at_us, finished_at_us?` | id?、us、us? | 读取关联只在登记实际工作时有值。可靠结束才有结束时间 |
 | `status, result_known, parts, revision` | TEXT、BOOLEAN、evidence、rev | 对应[五种结果](../02-SYSTEM.md#operation)，前三种已证终态为真，待处理及未知为假。保存关系、发布、关闭、余额版本、影响及各自未清范围、原因和真实时点 |
 
-`operation_id` 统一使用规范小写 UUID。`phase` 按动作限定，激活用 `INPUT / CONFIRM / CANCEL`，停用用 `DISABLE`，刷新按[刷新阶段](../modules/account/SOURCE.md#balance)取值。结果在 `parts` 保存，已关闭但回执未知不标可靠成功。
+`operation_id` 和[绑定](#binding)中的两处直接引用均存 UUID。接口统一传规范小写 UUID 字符串。`phase` 按动作限定，激活用 `INPUT / CONFIRM / CANCEL`，停用用 `DISABLE`，刷新按[刷新阶段](../modules/account/SOURCE.md#balance)取值。结果在 `parts` 保存，已关闭但回执未知不标可靠成功。
 
 **普通刷新。** 按本套数据及实际账户查。仅对 `action = 'REFRESH_ASSETS' AND finished_at_us IS NULL` 的行按 `account_id` 设条件唯一索引。进行中和结果未知都占这一位置。只对已绑定账户登记，账户不能为空。
 
@@ -137,7 +137,7 @@ Account 只写本卷八表。数据限于非秘密的身份与资格依据、实
 | --- | --- | --- |
 | `restriction_id, domain_key, cause_key, affected_key` | id、key、key、key | 主键。其余三项联合唯一，含原原因发生身份与受影响的真实能力及范围 |
 | `trigger_basis, started_at_us, state, revision` | evidence、us、TEXT、rev | `BLOCKED / CHECKING / RELEASED`。待核仍限制。时效或新证据使旧资格失效时同次更新相应影响头 |
-| `release_basis?, released_at_us?, operation_id?` | evidence?、us?、key? | 可靠解除才记前两项。本人操作按真实组织方保原操作引用。核原原因和修订，禁止清除后来新触发 |
+| `release_basis?, released_at_us?, operation_id?` | evidence?、us?、key? | 可靠解除才记前两项。本人操作按真实组织方保完整原操作引用，沿用 `key`，不限定为本模块操作号。核原原因和修订，禁止清除后来新触发 |
 
 按真实域、当前生效、受影响范围索引。来源暂时失败按原限额头管理。涉及能力停用、身份、权限和无法可靠使用的独立原因分别保持。跨模块严重故障由 Trading 汇合实际证据，Account 只处理所属分量。库不可写时先在出口禁用，重启不从空缺推定安全。
 
@@ -155,6 +155,7 @@ Account 只写本卷八表。数据限于非秘密的身份与资格依据、实
 
 | 注入点 | 应见结果 |
 | --- | --- |
+| 首次激活、停用后同账户激活、刷新与旧号重放 | 主键及绑定的两处直接引用均为 UUID。首次引用不变，最近引用只随关系操作更新。普通刷新不改变绑定。旧刷新详情已清，重放不再登记。独立保护按原组织方定位 |
 | 两会话首次确认不同 UID，或关系提交后断电 | 至多一份可靠关系。下次不从绑定行恢复密钥。旧候选不可发布 |
 | 停用已关闭实际槽，记录提交未知 | 当前新交出为零，原回执仍待核。迟到成功不开放 |
 | 两窗刷新，同一账户首次结果未明，随后失败 | 新增普通刷新只有一笔，待核不排队。核清失败后可再申请，失败结果与上次可信余额分列。旧请求迟到不重启刷新 |
