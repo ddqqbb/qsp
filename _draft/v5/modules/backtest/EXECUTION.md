@@ -64,7 +64,9 @@
 
 ## BT-14　终结子运行
 
-`prepareFinalResult(scope,cutoff,reason)` 按原许可、[取消顺序](TASK.md#cancel)、可靠段界及经济依据准备截止。自然到 E 时可纳入最后完整秒估值，E 不判断。保留实际余仓、成本和容量，不平仓、不改价、不转遗留。
+`prepareFinalResult(scope,cutoff,reason)` 按原许可、[取消顺序](TASK.md#cancel)、可靠段界及经济依据准备截止。自然结束取 E，已初始化后取消取实际可靠段界，不取点击、回包或未提交的计算位置。保留实际余仓、成本和容量，不平仓、不改价、不转遗留。
+
+有价格依赖时，以该历史截止为 t，按[共同选秒规则](../market/PRICE.md#sim-reference)取固定集内当时可知的紧邻完整成交秒收盘。整秒须在正式测试区间内。E 只作截止观察，不判断、不成交。紧邻秒零成交或缺证时不沿用上轮价格。
 
 1. 到期或本次执行中已初始化取消，先核应结旧事实、费用、经济、回执、尾量及必要绑定，作合法截止风险观察。仅缺必要估值仍可完成并标受限。未初始化取消和技术失败不补造观察，失败保已证范围、未知及原因。
 2. `finishRun` 按唯一原终结键重核意图、执行停止、成员版本和封闭条件。同事务由 Strategy `sealExecution`、Trading [verifySimulationEnd](../trading/SIMULATION.md#close)、Portfolio [sealBacktestCapital](../portfolio/SIMULATION.md#result)固定实际状态，永久封住推进、控制、成交、交付、绑定、入账、回执和发布。未初始化没有相应事实则不造空账。

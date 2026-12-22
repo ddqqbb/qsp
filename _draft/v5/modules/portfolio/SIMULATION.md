@@ -75,12 +75,14 @@ B=500，实际金额 490，轮初 490 不能买。轮初可用 500，成交后�
 | 截止字段 | 必须满足 |
 | --- | --- |
 | `scope,cutoffUs,initialized,mode,initialEquity,asOfUs,coverage,missing` | 明示估值及各分量的原时点，未建立或未运行按实际不适用，不补虚构终值 |
-| `cash,principal,retained,unclassified,quantity,liabilities,price,equity` | E = 所属 USDT + 全部受管基础币 × 合法估价 − 未反映负担。含现金、持仓与受管尾量。费用和成本不重扣，不扣未来卖费。已证无价格依赖才可不取价 |
+| `cash,principal,retained,unclassified,quantity,liabilities,price,equity` | E = 所属 USDT + 全部受管基础币 × [截止估价](RISK.md#nav) − 未反映负担。含现金、持仓与受管尾量。费用和成本不重扣，不扣未来卖费。已证无价格依赖才可不取价 |
 | `nav,navReturn,highNav,drawdown,maxDrawdown` | 按[净值观察](RISK.md#history)核 v=E/E₀，收益率 v−1，高点取原可信高点与 v 的较大者，回撤为高点与 v 的差除以高点。最大回撤含适用期末观察，超过 100% 按实保留 |
 | `tradeNet,nonTradeExit,realizedTotal,unrealized,remainingCosts` | 已实现合计含非成交退出。浮盈亏为受管余量市值减完整余经济成本。已退出量不再估值。预计退出净收益另列 |
 | `tradeCounts,turnover,feesByAsset,positions,capacityUsed` | 逐笔以原成交去重，按原币列费。必要分日按业务时点归上海自然日。按本用途保留可查原证据，不写实盘日表或冻结表 |
 
-仅在初始化、原判断节奏、成交费用等实际经济变化、必要风险检查和合法截止观察，不按秒额外采样。达到或超过阈值锁存停买，限制当轮新买，保合法卖出和既有责任。回升、跨日和重启不解锁。BT 不接受本人解除，SH 按[独立恢复](RISK.md#recovery)。缺估价列可信分量和原时点，不用事后价格。失败或异常保实际范围与未知，不能伪造最后观察。
+仅在初始化、原判断节奏、成交费用等实际经济变化、必要风险检查和合法截止观察，不按秒额外采样。达到或超过阈值锁存停买，限制当轮新买，保合法卖出和既有责任。回升、跨日和重启不解锁。BT 不接受本人解除，SH 按[独立恢复](RISK.md#recovery)。失败或异常保实际范围与未知，不能伪造最后观察。
+
+**余仓与缺价。** 在截止边界核清原成交、费用及尾量。用同一截止估价计算仍受管的余量市值、未实现盈亏及权益，不重估已退出的量。仅缺必要估价时仍列现金、币量、剩余成本和可核实的已实现损益。权益、收益率和相关浮盈亏标未知，缺少必要观察的回撤不补零。最后可信值另标原时点。已证空仓且无其他依价项时，现金和负担均可核实时可独立计算权益。
 
 <a id="verify-result"></a>
 
