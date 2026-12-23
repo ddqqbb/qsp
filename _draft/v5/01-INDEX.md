@@ -173,7 +173,7 @@
 | [PF-15　核算资产变动与买入双成本](modules/portfolio/ECONOMICS.md#cost) | [应用分量](database/PORTFOLIO.md#value) | [验收](modules/portfolio/ECONOMICS.md#verify-cost) |
 | [PF-16　结转卖出成本与回收本金](modules/portfolio/ECONOMICS.md#exit) | [成本结转](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/ECONOMICS.md#verify-exit) |
 | [PF-17　分配费项与更正经济结果](modules/portfolio/ECONOMICS.md#correction) | [经济效果](database/PORTFOLIO.md#effect) | [验收](modules/portfolio/ECONOMICS.md#verify-correction) |
-| [PF-18　查看经济历史与统计收益](modules/portfolio/ECONOMICS.md#results) | [每日收益](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/ECONOMICS.md#verify-results) |
+| [PF-18　统计运行收益与买入表现](modules/portfolio/ECONOMICS.md#results) | [每日收益](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/ECONOMICS.md#verify-results) |
 | [PF-19　固定判断所需经济输入](modules/portfolio/DECISION-INPUT.md#round) | [运行前序](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/DECISION-INPUT.md#verify-round) |
 | [PF-20　固定单份退出依据](modules/portfolio/DECISION-INPUT.md#basis) | [份额依据](database/PORTFOLIO.md#share) | [验收](modules/portfolio/DECISION-INPUT.md#verify-basis) |
 | [PF-21　计算指定价格的保守净收益](modules/portfolio/DECISION-INPUT.md#quote) | [费项与精度](database/PORTFOLIO.md#value) | [验收](modules/portfolio/DECISION-INPUT.md#verify-quote) |
@@ -189,7 +189,7 @@
 | [PF-31 维护周期状态与实际时点](modules/portfolio/LIFECYCLE.md#lifecycle) | [原周期](database/PORTFOLIO.md#real-cycle) | [验收](modules/portfolio/LIFECYCLE.md#verify-lifecycle) |
 | [PF-32 核定交接时的资产去向](modules/portfolio/LIFECYCLE.md#transfer) | [资产承接](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LIFECYCLE.md#verify-transfer) |
 | [PF-33 冻结交还前成绩](modules/portfolio/RESULTS.md#freeze) | [冻结摘要](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-freeze) |
-| [PF-34 查看已结束周期和冻结详情](modules/portfolio/RESULTS.md#history) | [账户参考](database/PORTFOLIO.md#asset-reference) | [验收](modules/portfolio/RESULTS.md#verify-history) |
+| [PF-34 查看已结束周期和冻结详情](modules/portfolio/RESULTS.md#history) | [冻结成绩](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-history) |
 | [PF-35 查看每日已实现收益及累计](modules/portfolio/RESULTS.md#daily) | [实盘日值](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/RESULTS.md#verify-daily) |
 | [PF-36 比较同一交易对的已结束周期](modules/portfolio/RESULTS.md#comparison) | [冻结结果](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-comparison) |
 | [PF-37 查看独立遗留资产](modules/portfolio/LEGACY.md#assets) | [独立原币](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-assets) |
@@ -211,7 +211,7 @@
 | 功能与正文 | 数据依据 | 就地验收 |
 | --- | --- | --- |
 | [TR-01 生成自动买入委托](modules/trading/EXECUTION.md#buy) | [请求](database/TRADING.md#request) | [验收](modules/trading/EXECUTION.md#verify-buy) |
-| [TR-02 生成自动退出委托](modules/trading/EXECUTION.md#exit) | [授权对象](database/TRADING.md#subject) | [验收](modules/trading/EXECUTION.md#verify-exit) |
+| [TR-02 生成自动退出委托](modules/trading/EXECUTION.md#exit) | [请求授权](database/TRADING.md#request) | [验收](modules/trading/EXECUTION.md#verify-exit) |
 | [TR-03 预览及确认人工全量卖出](modules/trading/EXECUTION.md#manual) | [本人操作](database/TRADING.md#operation) | [验收](modules/trading/EXECUTION.md#verify-manual) |
 | [TR-04 核实交易条件与冲突](modules/trading/EXECUTION.md#check) | [影响范围](database/TRADING.md#impact) | [验收](modules/trading/EXECUTION.md#verify-check) |
 | [TR-05 接纳并预占原请求](modules/trading/EXECUTION.md#accept) | [原意图](database/TRADING.md#request) | [验收](modules/trading/EXECUTION.md#verify-accept) |

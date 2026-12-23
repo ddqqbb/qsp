@@ -15,7 +15,7 @@
 | [PF-03 查看公共 BNB 与费用保障](#bnb) | 分开储备、预计费用和已扣费用 | [验收](#verify-bnb) |
 | [PF-04 核定授权本金与初始权益](CAPITAL.md#initial) | 固定原运行配置、实际身份和唯一初始基线 | [验收](CAPITAL.md#verify-initial) |
 | [PF-05 查看运行资本与买入资格](CAPITAL.md#available) | 区分可周转本金、留存盈利和待分类款 | [验收](CAPITAL.md#verify-available) |
-| [PF-06 接纳时预占资源](CAPITAL.md#reserve) | 同原请求占足预算和容量，卖出只保护选中份额 | [验收](CAPITAL.md#verify-reserve) |
+| [PF-06 接纳时预占资源](CAPITAL.md#reserve) | 买入占足预算，由整笔买入占一个名额。卖出保护指定份额 | [验收](CAPITAL.md#verify-reserve) |
 | [PF-07 消费和释放占用](CAPITAL.md#settle) | 核实际消耗、剩余保护及迟到更正 | [验收](CAPITAL.md#verify-settle) |
 | [PF-08 核定和释放持仓容量](CAPITAL.md#capacity) | 一笔买入一个名额，逐项结清后释放 | [验收](CAPITAL.md#verify-capacity) |
 | [PF-09 查看逻辑买入与成交依据](POSITION.md#buys) | 按首成交、毛量均价和在途责任查整笔 | [验收](POSITION.md#verify-buys) |
@@ -27,7 +27,7 @@
 | [PF-15 核算资产变动与买入双成本](ECONOMICS.md#cost) | 分币记实扣，区分净到账、现金和经济价值 | [验收](ECONOMICS.md#verify-cost) |
 | [PF-16 结转卖出成本与回收本金](ECONOMICS.md#exit) | 按真实消耗分摊，分别核现金和净损益 | [验收](ECONOMICS.md#verify-exit) |
 | [PF-17 分配费项与更正经济结果](ECONOMICS.md#correction) | 按原成员和前序重算，核实际受影响的后继 | [验收](ECONOMICS.md#verify-correction) |
-| [PF-18 查看经济历史与统计收益](ECONOMICS.md#results) | 按原业务日汇总，保留缺项及可查询边界 | [验收](ECONOMICS.md#verify-results) |
+| [PF-18 统计运行收益与买入表现](ECONOMICS.md#results) | 随资本视图读取当前统计，按原业务日汇总并列明缺项 | [验收](ECONOMICS.md#verify-results) |
 | [PF-19 固定判断所需经济输入](DECISION-INPUT.md#round) | 取得完整买入、持仓、资金和风险依据 | [验收](DECISION-INPUT.md#verify-round) |
 | [PF-20 固定单份退出依据](DECISION-INPUT.md#basis) | 核原买入、可卖量、费用及实际锁定 | [验收](DECISION-INPUT.md#verify-basis) |
 | [PF-21 计算指定价格的保守净收益](DECISION-INPUT.md#quote) | 比较全部可达收费情景及支付条件 | [验收](DECISION-INPUT.md#verify-quote) |
@@ -43,7 +43,7 @@
 | [PF-31 维护周期状态与实际时点](LIFECYCLE.md#lifecycle) | 核创建、首启、进入及最终生效 | [验收](LIFECYCLE.md#verify-lifecycle) |
 | [PF-32 核定交接时的资产去向](LIFECYCLE.md#transfer) | 区分可交回现金、原币和待核分量 | [验收](LIFECYCLE.md#verify-transfer) |
 | [PF-33 冻结交还前成绩](RESULTS.md#freeze) | 在唯一截止处理适用尾量、权益和缺项 | [验收](RESULTS.md#verify-freeze) |
-| [PF-34 查看已结束周期和冻结详情](RESULTS.md#history) | 区分期初期末参考、原成绩和当前责任 | [验收](RESULTS.md#verify-history) |
+| [PF-34 查看已结束周期和冻结详情](RESULTS.md#history) | 区分交还前冻结成绩、原去向和当前责任 | [验收](RESULTS.md#verify-history) |
 | [PF-35 查看每日已实现收益及累计](RESULTS.md#daily) | 按上海业务日展示单周期两条序列 | [验收](RESULTS.md#verify-daily) |
 | [PF-36 比较同一交易对的已结束周期](RESULTS.md#comparison) | 只取原冻结已实现净收益 | [验收](RESULTS.md#verify-comparison) |
 | [PF-37 查看独立遗留资产](LEGACY.md#assets) | 同源原币合并列示，订单单独定位 | [验收](LEGACY.md#verify-assets) |
@@ -66,7 +66,7 @@
 
 | 约定 | 实施要求 |
 | --- | --- |
-| 访问 | 本机有效会话、准确目标及范围。GET 的筛选和 `symbol` 用查询参数，POST 含 `symbol,scope` 并核同源、JSON、防伪和本人权限。`public / runs` 固定段优先，`purpose` 限三种用途。运行、份额、记录和原操作 ID 须是单段规范 UUID，经济明细还核准确类别。不接受额外路径段、歧义编码或无权改投 |
+| 访问 | 本机有效会话、准确目标及范围。GET 的筛选和 `symbol` 用查询参数，POST 含 `symbol,scope` 并核同源、JSON、防伪和本人权限。`public / runs` 固定段优先，`purpose` 限三种用途。运行、买入、份额和原操作 ID 须是单段规范 UUID。不接受额外路径段、歧义编码或无权改投 |
 | 读取 | GET、HEAD、订阅和预览只读已存依据。多方读同一业务视图时由可调用各方的入口在同一短 `REPEATABLE READ` 截面组装，内存来源另核实际版本。分次响应按各自时点展示，不能假定跨页同一截面。无权或失效时废止旧视图 |
 | 共同字段 | 适用时给 `scope,symbol,readAtUs,revision,coverage,missing[],reasons[]`。`coverage` 取 `COMPLETE / PARTIAL / UNKNOWN`，按字段或分量列缺项和真实截至时点，涉及历史清理另列 `historyAvailable,removedRanges[]`。缺失、实际零和不适用分别表示 |
 | 数值 | `?` 表示按条件可省略。ID、枚举、游标、整数、UTC 微秒、金额和修订传字符串。数量附币种，报价用 USDT/基础币，精确比值传 `{num,den}`，百分数指人类百分数。展示舍入不得参与计算 |

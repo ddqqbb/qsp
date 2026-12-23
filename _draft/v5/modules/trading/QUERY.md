@@ -20,7 +20,7 @@
 
 `RequestItem` 含 `requestId,sourceKind,sourceRef,intentId,acceptedAtUs,side,type,timeInForce,quantity,price,logicalBuyId?,shareId?,dispatch,externalState,orderRef?,pendingParts`。`side=BUY / SELL`，`pendingOnly` 为布尔，按真实未清范围筛。按原候选查询须先核该候选在本域，不能用裸 ID 穿透另一运行。原自动来源有已证拒绝但无原请求时，在 `sourceOutcome` 给原受理依据和原因，不造请求行。
 
-详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。实盘有权才展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。
+详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。`subject` 由[原请求](../../database/TRADING.md#request)直接给出。运行买入返回整笔 `logicalBuyId`，活动卖出同时返回该笔的 `shareId`，交接只改变处置权，不改变这次授权目标。按本人权限展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。
 
 ### 为什么没成交
 
@@ -33,7 +33,7 @@
 
 **验收**
 
-同一交易对两个运行的同名筛选不得串单。客户号冲突原操作显示已拒，不能多一张请求。已接纳、认领提交不明且没有外部订单号时仍可定位，占用可见。实际发撤后页面断线重开不新增传输。
+同一交易对两个运行的同名筛选不得串单。客户号冲突原操作显示已拒，不能多一张请求。已接纳、认领提交不明且没有外部订单号时仍可定位，占用可见。以同一买入下两份分别查原卖出，只命中各自请求。实际发撤后页面断线重开不新增传输。
 
 同一 REAL 周期上述两次操作分别返回各自效果。去掉域、改用同名遗留撤单或错用另一周期均不能取回原结果。只换目标再提交同域同号命令不得新增效果。
 
@@ -50,7 +50,7 @@
 
 `OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。外单不作本运行的单展示，可在受影响项目显示冲突及可见范围。查询结果不能直接用作执行冲突的全部成员。
 
-详情另有 `externalOrderId?,associationEvidence,aliases,originalTerms,actualStatus,fillCoverage,feeCoverage,preventedQty?,actualCanceled?,reservations,subjectRefs,cancels,continuingResponsibilities`。订单时间未知且筛选所需覆盖不能证明时标缺口。余量区分名义未成、当前可撤和实际已撤。占用及[份额](../portfolio/POSITION.md#shares)按原引用查看，禁止由订单列表合计推算余额。
+详情另有 `externalOrderId?,associationEvidence,aliases,originalTerms,actualStatus,fillCoverage,feeCoverage,preventedQty?,actualCanceled?,reservations,subjectRefs,cancels,continuingResponsibilities`。`subjectRefs` 只投影已证原请求的买入及适用份额引用，不由当前持仓拼回授权。订单时间未知且筛选所需覆盖不能证明时标缺口。余量区分名义未成、当前可撤和实际已撤。占用及[份额](../portfolio/POSITION.md#shares)按原引用查看，禁止由订单列表合计推算余额。
 
 `CancelItem` 展示原取消依据、登记时余量、当前进度、实际交出、撤单结果、仍待目标核清的部分。按钮按最新资格提示[本人单撤](CANCEL.md#manual)，提交重新验权。撤单被拒不等于原单终结，撤成也不表示占用已释放或允许立即重挂。
 
@@ -104,9 +104,10 @@ GET `T0/operations/{operationId}` 查实盘生命周期或独立遗留的本人�
 | 原目标 | 必须对上的分量 |
 | --- | --- |
 | 准备、补证 | 本次需求及真实原工作，已耗、已得、仍在途、接收版本与应用分别说明，不能重新领取机会 |
-| 创建、首启 | 空闲修订、实际周期和资格、本金及初始根、期初参考、应用与参与结果。首启另核原创建、真实首刻、同刻计划、方向和发布 |
+| 创建、首启 | 空闲修订、实际周期和资格、本金转属、初始权益及初始根、应用与参与结果。首启另核原创建、真实首刻、同刻计划、方向和发布 |
 | 进入、最终 | 进入核活动资格、原代次封闭、进入键及专用机会。最终核唯一截止、永久停止、尾量、摘要及日值、公共与遗留、订单、消费前序、保护、接手和资格释放 |
-| 遗留发撤和本地处置 | 原责任成立版本、H、真实订单及取消和对应资金。未发取消核永久禁发，调整与完成核负担、固定保护和待办，归还核全部原量、两端和唯一效果 |
+| 周期内发单、撤单 | 发单核原域、来源、意图、请求行内的唯一目标、资源预占、整笔占用或卖出保护。撤单核原取消操作和同一原单。认领、交出和成交分别取证 |
+| 遗留发撤和本地处置 | 独立新卖出的原目标及修订、原责任成立版本、H、真实订单及取消和对应资金。未发取消核永久禁发，调整与完成核负担、固定保护和待办，归还核全部原量、两端和唯一效果 |
 | 历史清理 | 原模式、确认成员、各方实际移除及保留、交接可续办、共享依赖、旧写封闭、日值、摘要、外壳及两图。新周期和后继变动另核次序 |
 
 原提交和原保护不明时保恢复所需最小依据并限制相关动作。可靠成立只回原效果，可靠回滚保原前态。仅确证原未成、迟到路径全封且原授权和内容仍有效，才可按原功能继续。恢复程序不自行补发、重删、换键或重取截止。效果不齐保持待核。经[最后使用](CLEANUP.md#release)合法清尽后，能证当前状态却不能证当次提交时明确「原结果不可核」。无永久删除回执。旧对象消失后旧确认不再可执行。

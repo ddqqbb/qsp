@@ -35,7 +35,7 @@ B=1,000，a=100.037，零原点，价格档 0.01、量步 0.001。得 p=100.03�
 | TRAILING_PROFIT | 同一求解用本份有效最低盈利 F，与有效买一取高后向上对齐 | `P(p) ≥ F`。不用峰值、回吐线或观察利润 |
 | STOP | 只取[已证固定 S](../strategy/EXIT.md#stop)，核原计划、有效触发和当前全量。无需为抬价取买一 | 不因普通 BNB 估值变化重定 S。核实变、现行规则和全部实际支付 |
 
-固定 `SELL,LIMIT,GTC,p,q,shareId,protectionRef`。止盈用 `PROFIT_FLOOR`。求解未知、无解、最终档不符合分别报告。按最终量价重做全覆盖费用、支付及静动态过滤。卖出资格不靠任意截取可用子集。卖完 q 仍有尾量时按[真实尾量](../portfolio/POSITION.md#tail)处理。实质改变先核适用性，不能挪用其他份额的成本。已接纳后只核原委托，不按新买一改价。GTC 不按时间自动结案。
+固定 `SELL,LIMIT,GTC,p,q,logicalBuyId,shareId,protectionRef`。止盈用 `PROFIT_FLOOR`。求解未知、无解、最终档不符合分别报告。按最终量价重做全覆盖费用、支付及静动态过滤。卖出资格不靠任意截取可用子集。卖完 q 仍有尾量时按[真实尾量](../portfolio/POSITION.md#tail)处理。实质改变先核适用性，不能挪用其他份额的成本。已接纳后只核原委托，不按新买一改价。GTC 不按时间自动结案。
 
 <a id="verify-exit"></a>
 
@@ -112,15 +112,15 @@ R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒
 
 本节只处理实盘。BACKTEST 和 SHADOW 由原运行方调用 [executeSimulation](SIMULATION.md#direct)，按本域来源核原成交及经济效果。
 
-`acceptOriginalRequest(source,authorization,plan,dependencies) → AcceptanceOutcome`。稳定来源为原运行候选或本人确认的原意图，核目标和业务域，不以随机操作号代替。`OrderPlan` 给 `scope,symbol,sourceRef,subject,side,type,timeInForce,price,quantity,resourcePlan,protection?,ruleRefs,feeCoverage,validity`，实盘另固定账户身份、适用防自成交模式。签名、会话或临时票据正文不落业务记录。
+`acceptOriginalRequest(source,authorization,plan,dependencies) → AcceptanceOutcome`。稳定来源为原运行候选或本人确认的原意图，核目标和业务域，不以随机操作号代替。`OrderPlan` 给 `scope?,symbol,sourceRef,subject,side,type,timeInForce,price,quantity,resourcePlan,protection?,ruleRefs,feeCoverage,validity`，固定账户身份、适用防自成交模式。运行请求必填 REAL 的 scope。[独立新卖出](LEGACY.md#sell)只用原来源、截止和指定独立资产及其修订。签名、会话或临时票据正文不落业务记录。
 
 1. 准备后按[锁序](../../03-DATABASE.md#locks)先争原键，再取所需早序资格、控制、来源、冲突、资本和实际对象。等待后用新读取核成员、时间、版本及原结果。已成返回原结果，未明先查，不能重新生成请求。范围扩大或缺早序保护退出重备，不逆序补锁。
-2. 确为新请求且 ST、PF、账户和交易条件均可靠时才固定 [TR-06 实盘号码](DISPATCH.md#number)。原来源及 `intentId` 各自唯一。无意图孤行。冲突按命中约束办理。
-3. 同事务写[不可变原请求及对象](../../database/TRADING.md#request)，调用 `reserveForAcceptance`。买入同时建立整笔、完整预算和一个容量。卖出同时建立整份预占、管理经历和 [Strategy 冻结](../strategy/EXIT.md#binding)。核全部保护及当前影响修订，写可靠原回执。任一必要效果未成，全组撤销。
+2. 确为新请求且适用的策略、资金、账户和交易条件均可靠时才固定 [TR-06 实盘号码](DISPATCH.md#number)。服务端在原事务内确定请求和预占 ID。买入为该次原意图分配整笔买入 ID，活动卖出核原买入及选中份额，遗留新卖出核本人确认的单一独立目标。`subject` 须与原意图和资金参数逐项相符。买入只在此处补入新买入 ID，已有卖出对象不得替换。原来源及 `intentId` 各自唯一，冲突按命中约束办理。
+3. 插入[含唯一授权目标的请求](../../database/TRADING.md#request)，在同一事务调用 [reserveForAcceptance](../portfolio/CAPITAL.md#reserve)。买入按同一买入 ID 建立整笔并占一个名额，另占完整预算。活动卖出保护原份合法全量，登记管理经历及 [Strategy 冻结](../strategy/EXIT.md#binding)。遗留新卖出按独立确认办理，不取得原周期的交易资格。核回传标识、保护和影响修订，写可靠原回执。任一必要效果未成，全组撤销。
 4. `readAcceptanceOutcome(domain,sourceRef)` 按原键给 `accepted,known,requestId?,reservationRef?,appliedParts,pendingParts,reasons`，未知时不得解释为否。可靠接纳只允许[原正常调用](DISPATCH.md#claim)继续。提交不明先按[原事务](RECOVERY.md#unknown)核清，不能凭新读到请求补发。
 
 <a id="verify-accept"></a>
 
 **验收**
 
-并发重复通知、本人双击、不同操作号重用确认，各只能有一次原请求、预占和管理效果。首单占用后第二笔不能透支。写冻结失败时无卖出请求和孤立占用。可靠接纳后尚无真实订单号时可查原请求，不得伪造挂单或再次买入。
+并发重复通知、本人双击、不同操作号重用确认，各只能有一次原请求、预占和管理效果。原目标缺失、跨笔换份或独立资产修订失配均拒绝。首单占用后第二笔不能透支。写冻结失败时无卖出请求和孤立占用。可靠接纳后尚无真实订单号时可查原请求，不得伪造挂单或再次买入。

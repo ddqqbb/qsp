@@ -12,7 +12,7 @@
 
 GET `T0/real/{symbol}/admission` 走[实盘协议](README.md#real)。交易对取路径规范值，账户、环境和实际权限由后端确定。`readRealAdmission(accountDomain,symbol)` 在同一短只读截面取 Portfolio 活动头和原周期、Strategy 控制摘要、Trading 创建及结束的原操作、可能影响和缺项。读取不会抢占资格、激活密钥、取余额或创建周期。
 
-`RealAdmission={symbol,accountRef?,admissionRevision?,state,cycleId?,lifecycleRevision?,control?,operationRefs,availableActions,restrictions,readAtUs,coverage,missing,reasons}`。外部只给脱敏账户参考。已绑定而当前未激活仍能按本地读取权查已有状态。没有真实身份或无法证明空闲不返回可执行的空闲资格。
+`RealAdmission={symbol,accountRef?,admissionRevision?,state,cycleId?,lifecycleRevision?,control?,operationRefs,availableActions,restrictions,readAtUs,coverage,missing,reasons}`。外部只给脱敏账户标识。已绑定而当前未激活仍能按本地读取权查已有状态。没有真实身份或无法证明空闲不返回可执行的空闲资格。
 
 | 状态 | 页面动作 | 约束 |
 | --- | --- | --- |
@@ -61,13 +61,13 @@ POST `T0/real/{symbol}/prepare` 用于本人确要创建或首次启动、而已
 
 `proposal={strategyId,sourceRevision,initialUsdt,buyBudget,capacity,drawdownPct,intervalUs?}`。取本币[已保存策略](../strategy/APPLICATION.md#fix)，核版本、整份内容及算法支持。X、B、N、金额止损、初始权益及回撤按 [PF-04](../portfolio/CAPITAL.md#initial)。回撤百分数本人必填，0 < 值 ≤ 100，无默认关闭。间隔只在省略时用 15,000,000 微秒，明确填写须可精确表示为合法正整微秒。空串、零、负数、超界或截位拒绝。
 
-`previewCreate` 返回共同预览和 `admissionRevision,accountLabel,symbol,proposal,source,applicationBasis,initialReference,capitalBefore,capitalAfter,proposedE0,control,dependencies,risks`。本人能看到授权本金、每次预算、最多同时管理的买入笔数、真实上限、其他用途保护、回撤、间隔、初始双开及待启动后果。展示真实缺口和数据时点。由 Portfolio 的 `evaluateInitialCapital` 先证明能够授予 X，不要求备齐 B×N。未确认不得占位或改变源。
+`previewCreate` 返回共同预览和 `admissionRevision,accountLabel,symbol,proposal,source,applicationBasis,capitalBefore,capitalAfter,proposedE0,control,dependencies,risks`。本人能看到授权本金、每次预算、最多同时管理的买入笔数、真实上限、其他用途保护、回撤、间隔、初始双开及待启动后果。展示真实缺口和数据时点。由 Portfolio 的 `evaluateInitialCapital` 先证明能够授予 X，不要求备齐 B×N。未确认不得占位或改变源。
 
 ### 一次创建事务
 
 1. `confirmCreate` 先查[原操作](QUERY.md#original)。只对新意图核会话、预览及来源唯一性，门外准备完整成员和证据。[同一连接](../../03-DATABASE.md#atomic)内按[锁序](../../03-DATABASE.md#locks)取实盘共同门、原键、`lockRealCycleScope`、拟建策略控制，再经 [`verifyAccountEvidence`](../account/SOURCE.md#real-evidence) 核绑定、权限及所有必要来源。
 2. Trading 核实际请求、未明发撤、挂单、外单、独立遗留和待交影响。Portfolio 以 `lockRealCycleCapital` 保护公共、运行及独立资产，按[实际可授权量](../portfolio/README.md#eligibility)复核资本。末端核真实源、应用和期初根。等待后新读实际成员与修订。原确认的资本或应用影响改变，退出重看。
-3. Strategy [initializeRealRuntime](../strategy/CONTROL.md#real-lifecycle) 固定新应用、默认双开、间隔与未启动前态。Portfolio [commitRealCreate](../portfolio/LIFECYCLE.md#lifecycle) 同时写原资格、待启动、X 的转属、期初参考和唯一初始根。Trading 写本人原意图、双方效果、实际创建时间及回执。任一必要部分失败整次不成立。
+3. Strategy [initializeRealRuntime](../strategy/CONTROL.md#real-lifecycle) 固定新应用、默认双开、间隔与未启动前态。Portfolio [commitRealCreate](../portfolio/LIFECYCLE.md#lifecycle) 同时写原资格、待启动、X 的转属和唯一初始根。Trading 写本人原意图、双方效果、实际创建时间及回执。任一必要部分失败整次不成立。
 4. 可靠提交后按实际应用登记行情需求。后续准备失败显示限制，不逆转已成授权。关闭页面、不启动或重启均不退还本金。待启动可在允许范围换策及调方向，不产生正式轮、交易候选、人工发撤、预占或止盈峰值。不能追加、提取、改预算、改容量、改回撤阈值或重设间隔。无需继续时走结束。
 
 <a id="verify-create"></a>

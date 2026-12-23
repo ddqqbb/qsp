@@ -1,6 +1,6 @@
 # Portfolio｜经济应用、双成本与收益
 
-[功能目录](README.md#functions) · [待处理影响](#pending) · [实际应用](#apply) · [买入成本](#cost) · [卖出回收](#exit) · [分配与更正](#correction) · [经济历史](#results) · [数据分卷](../../database/PORTFOLIO.md#application)
+[功能目录](README.md#functions) · [待处理影响](#pending) · [实际应用](#apply) · [买入成本](#cost) · [卖出回收](#exit) · [分配与更正](#correction) · [收益与买入统计](#results) · [数据分卷](../../database/PORTFOLIO.md#application)
 
 **一笔实际成交有一个经济根，原币、数量、成本和收益可以在不同时间取得完整证据。** 已证部分及时入账，未解部分保留真实责任。后到费用、更正、换钥及交接不创造第二笔成交。预计收益与保护价格单独见[判断输入](DECISION-INPUT.md#quote)。
 
@@ -134,16 +134,11 @@ Trading 接收 [Account 观察](../account/SOURCE.md#handover)或直接响应，
 
 <a id="results"></a>
 
-## PF-18　查看经济历史与统计收益
+## PF-18　统计运行收益与买入表现
 
-[运行查询](README.md#http)按该运行保留的真实依据提供明细，禁止从余额或冻结总额倒造逐笔。实盘原成交、委托及原费项在 Trading 原订单展开，模拟按[原成交](../trading/QUERY.md#fills)展开，本模块给对应经济效果。
+本人在[运行资本](CAPITAL.md#available)中选择查看统计，按同一运行和读取截面返回 `statistics`。默认省略，打开统计时使用 `includeStatistics=true`。读取只用本地已有依据，按权限和实际保留范围列缺项。
 
-| 路径 | 参数和结果 |
-| --- | --- |
-| `GET R/economic-history` | `symbol,kind?,fromUs?,toUs?,cursor?,limit?`。返回 `Page<EconomicRow>` 及同筛选的范围、完整性、已清项。按业务时点倒序、种类和稳定记录 ID 升序。缺时点另列未定位范围，不能塞入今日 |
-| `GET R/economic-history/{kind}/{recordId}` | `symbol` 及准确类别与对象。`kind` 仅 `APPLICATION / EFFECT / NAV`，分别读根的经济应用、分量效果或净值观察。不能用同号其他类型代答。按原稳定分量顺序有界读取详情，适用时接受 `cursor?,limit?` |
-
-`EconomicRow` 含 `kind,recordId,sourceRef,businessAtUs?,recordedAtUs,holderRef,knownParts[],pendingParts[],revision,reasons[]`。详情按类型附原费用引用、前后目标与差额、成本与现金分类、用途及[净值输入](RISK.md#nav)，原回执与后继只给有权范围。读取同一短截面。已清明细时列实际可用性，不降级为整账户查询。
+逐笔核实时，从[原成交与费用](../trading/QUERY.md#fills)查费项、实际应用、待处理部分及更正，按该笔关联的[持仓份额](POSITION.md#shares)查成本和未清原因。委托和撤单从实盘[原订单](../trading/QUERY.md#orders)查。已清明细不从余额、日汇总或冻结总额倒推。
 
 `projectStatistics(scope,asOfUs,boundary)` 依 `Asia/Shanghai` 自然日分别核以下量。[资本视图](CAPITAL.md#available)可附 `statistics={day,asOfUs,firstFillCount,buyQuote,tradeNet,nonTradeExit,realizedNet,dailyLoss,unrealized,totalFloatingLoss,coverage,missing[]}`。只对有证字段给完整值。用原分量或可证等价聚合有界读取，不逐次扫全部历史。统计不新增禁止买入条件，也不靠午夜任务重置名额、余额或回撤。
 
@@ -158,4 +153,4 @@ Trading 接收 [Account 观察](../account/SOURCE.md#handover)或直接响应，
 
 <a id="verify-results"></a>
 
-**验收**　三日 +20、−5、+10，累计 +20、+15、+25。截止前补第二日费用 1、第三日尾量损益 −0.5，变为 +20、−6、+9.5，累计终点及该周期对比柱均为 23.5。截止后迟到费用核实际责任方，不改原图。只看第三日仍从 20−6 开始累计。缺第二日时第三日能独立显示，不给完整累计。旧明细已删时查询不会恢复原请求或创建经济效果。
+**验收**　三日 +20、−5、+10，累计 +20、+15、+25。截止前补第二日费用 1、第三日尾量损益 −0.5，变为 +20、−6、+9.5，累计终点及该周期对比柱均为 23.5。截止后迟到费用核实际责任方，不改原图。只看第三日仍从 20−6 开始累计。缺第二日时第三日能独立显示，不给完整累计。分别关闭和打开统计，原资本各值一致，读取不写账。旧明细已删时仍按保留范围查[两图及冻结结果](RESULTS.md#history)，不得恢复原请求或创建经济效果。

@@ -10,7 +10,7 @@
 
 GET `P/real/cycles` 读本人有权查看的当前实盘，参数 `symbol?,cursor?,limit?`。首页可不筛，交易对窗口限定原交易对。按[页面协议](README.md#real)返回 `Page<RealCycleItem>`，按规范交易对、周期 ID 稳定升序。核整页真实覆盖、原活动者和生命周期修订。已结束转[历史](RESULTS.md#history)，未获周期号时走[原操作](../trading/QUERY.md#original)。
 
-`RealCycleItem` 给 `accountRef,symbol,scope,lifecycle,admissionRevision,lifecycleRevision,createdAtUs,firstStartedAtUs?,enteredAtUs?,initialUsdt,capitalRef,coverage,missing,reasons,readAtUs`。账户参考脱敏。按域和阶段决定可用字段。发现活动头与周期矛盾，保留可证项、受影响范围和限制，不把该币当空闲。实际状态不明时返回缺口，不伪造新 scope。页面按原身份分别取[控制摘要](../strategy/CONTROL.md#state)、[资金及可买资格](CAPITAL.md#available)和必要原操作。
+`RealCycleItem` 给 `accountRef,symbol,scope,lifecycle,admissionRevision,lifecycleRevision,createdAtUs,firstStartedAtUs?,enteredAtUs?,initialUsdt,capitalRef,coverage,missing,reasons,readAtUs`。账户标识脱敏。按域和阶段决定可用字段。发现活动头与周期矛盾，保留可证项、受影响范围和限制，不把该币当空闲。实际状态不明时返回缺口，不伪造新 scope。页面按原身份分别取[控制摘要](../strategy/CONTROL.md#state)、[资金及可买资格](CAPITAL.md#available)和必要原操作。
 
 | 页面读到 | 含义 |
 | --- | --- |
@@ -52,14 +52,14 @@ GET `P/real/cycles` 读本人有权查看的当前实盘，参数 `symbol?,curso
 
 | 参与方法 | 原状态 → 目标 | 该次实际效果 |
 | --- | --- | --- |
-| `commitRealCreate` | 已证空闲 → CREATED | 依[初始资本](CAPITAL.md#initial)核 X、B、N、回撤、初始根 E0 和应用依据。占资格、固定原创建时刻及期初资产参考。只建立一个 `INITIAL_BASELINE`，初始 v 与高点为 1，回撤为 0。持仓、订单、已用名额及本周期基础币从空开始。无首启时间 |
+| `commitRealCreate` | 已证空闲 → CREATED | 依[初始资本](CAPITAL.md#initial)核 X、B、N、回撤、初始根 E0 和应用依据。占资格，固定原创建时刻和实际本金转属。只建立一个 `INITIAL_BASELINE`，初始 v 与高点为 1，回撤为 0。持仓、订单、已用名额及本周期基础币从空开始。无首启时间 |
 | `markFirstStarted` | CREATED → STARTED | 固定第一次启动操作与时间，和 Strategy 计划锚点完全相同。原现金、方向、风险和高点不重置 |
 | `enterRealEnd` | CREATED 或 STARTED → ENDING | 固定进入操作及不可撤回时点，保留首启是否发生、实际控制前态、成员和未清。继续持有资格 |
 | `commitRealEnd` | ENDING → ENDED | 按[唯一截止](RESULTS.md#freeze)办理本次允许的尾量及冻结，依 PF-32 转属并释放活动资格。与最终订单和各方回执统一提交 |
 
 共同输入为原稳定域、周期、准确原操作、确认依据、预期修订、受保护实际时点和所需分量。各自返回原前后状态、真实时点、影响成员、资产或冻结引用、效果及修订，写 `portfolio_operation` 参与分量。总结果由组织方保存。不得在内部另开事务、新增异步关键补写或让返回的事务中间值提前使资格可用。
 
-**状态与控制分开。** 暂停、待恢复、方向关闭和风险受限均不另建周期。未启动可直接结束，首启字段始终为空。已结束不再进入活动。账户参考按[真实观测时点](../../database/PORTFOLIO.md#asset-reference)保留，不把整个账户的原币或估值并入初始权益。未决交易的真实影响继续保护，不因周期状态变化重新当作可分配资金。
+**状态与控制分开。** 暂停、待恢复、方向关闭和风险受限均不另建周期。未启动可直接结束，首启字段始终为空。已结束不再进入活动。初始权益按本周期取得的本金及适用负担核定。账户余额用于[核实可授权量](README.md#eligibility)，账户其他资产不计入。未决交易的真实影响继续保护，不因周期状态变化重新当作可分配资金。
 
 <a id="verify-lifecycle"></a>
 
