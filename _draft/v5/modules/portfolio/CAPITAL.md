@@ -56,7 +56,7 @@
 
 ## PF-06　接纳时预占资源
 
-`reserveForAcceptance(scope,symbol,requestRef,sourceRef,side,resourcePlan,dependencies)` 只由[实盘接纳](../trading/EXECUTION.md#accept)的外层事务调用。`resourcePlan` 带本次预占标识、[请求行的目标](../../database/TRADING.md#request)、原授权、固定量价、预算或卖量、费用路径及必要修订。运行请求传准确 scope，独立新卖出时 scope 为空，核稳定账户、原来源和指定独立资产。核对本次请求与上述依据逐项一致，不能先单独预占。
+`reserveForAcceptance(scope,symbol,requestRef,sourceRef,side,resourcePlan,dependencies)` 只由[实盘接纳](../trading/EXECUTION.md#accept)的外层事务调用。`resourcePlan` 带本次预占标识、[请求行的目标](../../database/TRADING.md#request)、原授权、固定量价、预算或卖量、费用路径及必要修订。运行请求传准确 scope，独立新卖出时 scope 为空，核稳定账户、原来源和指定独立份额及整份委托量。核对本次请求与上述依据逐项一致，不能先单独预占。
 
 返回 `reservationId,components[],logicalBuyId?,shareId?,protected,remainingCapacity?,revision` 或具体拒绝。资源分量只记预算、卖出数量和适用费用。运行买入返回整笔 ID，活动卖出回传原买入和份额 ID。遗留新卖出按[独立处置](../trading/LEGACY.md#sell)核实和保护，不返回活动买入、份额或容量，不参与运行策略冻结。下表适用于活动周期。
 
@@ -86,7 +86,7 @@ Trading 的 `acceptOriginalRequest` 核实际业务源、原操作及唯一请�
 - 有可靠实际消耗，按原应用前序将相应预占转已用并更新所属资产。预占减少与现金或份额变化要协调提交。不能既扣本金又按原全额继续扣可用。实付超预期、迟到费用或错属须另列真实差额及保护，不修改原预算平账。
 - 只有可证不会再消耗的量才释放。核原发撤与旧执行、未明在途、订单、成交覆盖、收费和待交影响。单纯拒绝提示、IOC 期限到、撤单回执、一次查无或显示已结束都不足以释放全部。卖出按真实未售部分解除保护，不能把撤量算作收入或新增持仓。
 - 已用和已释放分量各有原目标及证据。可靠更正按实际前序作差，新增负担即时保护，不能用原释放回执再次释放。迟到事实使已用额度超过可用时，保真实结果及缺口并重核受影响的新动作。既有成交不反撤。
-- 独立交接后原预占仍是原请求的一份，当前承担者及固定保护额单列。交易所锁定减少、普通刷新或暂时查不到订单不自动降低本人已确认的保护额。释放一项不推导其他项结清。
+- 独立交接只换原预占的实际承担者。按[当前归属及真实订单占用](LEGACY.md#protection)核同一分量，交易所锁定减少、刷新或暂时查不到订单均不能证明余量可释放。已证消费或解除只记一次，未清费用仍保。
 
 <a id="verify-settle"></a>
 

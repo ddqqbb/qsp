@@ -92,9 +92,9 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | --- | --- | --- |
 | `reservation_id, kind, object_key, unit, part_key` | id、TEXT、key、key、key | 联合主键，引用原预占。种类限 `BUDGET / SELL_QUANTITY / FEE`，分别对应预算、卖出数量、费用。核实际资产、对象和分量。不为公共 BNB 建逐单硬预占。无适用项不建行 |
 | `original, consumed, released, remaining` | ratio | 正常原量为正，其余非负，[四量守恒](../modules/portfolio/CAPITAL.md#settle)，按各自资产与单位核实 |
-| `fixed_protection?, evidence, effect_key?, revision` | ratio?、basis、key?、rev | 仅适用独立遗留固定保护时有非负额。实际重合、消费、确定释放及调整依据分列。只在对应效果存在时指向原效果 |
+| `evidence, effect_key?, revision` | basis、key?、rev | 对应原归属、实际重合、消费、确定释放及未解依据。只在对应效果存在时指向原效果 |
 
-按实际对象、单位及未清分量查。可证未用的预算独立释放。名额只由[整笔买入](#buy)按实际余责决定。已证超额仍保实际消耗，超出原量部分单列负担和缺口，不把原量扩大。固定额、实际锁定和预占按可证重合只保护一次。
+按实际对象、单位及未清分量查。可证未用的预算独立释放。名额只由[整笔买入](#buy)按实际余责决定。已证超额仍保实际消耗，超出原量部分单列负担和缺口，不把原量扩大。实际持仓、锁定和预占按可证重合只保护一次。
 
 <a id="liability"></a>
 
@@ -235,7 +235,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | `PLAN` | 原评估计划修订与原计划位置 | 仅实际成立的计划观察。位置取原计划点，不取本次唤醒时刻 |
 | `ECONOMIC` | 原经济效果引用及实际生效分量身份 | 按真实变化定位。一次共同生效的分量按该组原效果核，不按投递次数拆分 |
 | `PRE_DISPATCH` | 原发单 `(NEW,requestId)` 与该次必要风险检查的原业务位置 | 仅 REAL 原运行[发单前](../modules/trading/DISPATCH.md#claim)。同一请求仅一个检查位置时直接由原发单键确定。不同必要位置须能由原业务依据区分，重读、换调用、重启或重试不另编号 |
-| `REAL_CUTOFF` | `finalOperationRef`，即原 `(REAL_LIFECYCLE,operationId)`，核 `FINAL_END` 与原周期 | 仅已启动 REAL，[最终交接](../modules/portfolio/RESULTS.md#freeze)在本周期唯一成立的截止。进入结束操作、发单检查、遗留接手均不能代替 |
+| `REAL_CUTOFF` | `entryOperationRef`，即原 `(REAL_LIFECYCLE,operationId)`，核 `ENTER_END` 与原周期 | 仅已启动 REAL 在[自动交接](../modules/portfolio/RESULTS.md#freeze)实际成立的唯一截止。进入时不写，重启不换键，发单检查与遗留接手均不能代替 |
 | `VIRTUAL_CUTOFF` | 原虚拟运行的合法截止依据，含原终结位置 | 仅有合法截止观察的回测子运行或实时模拟周期。失败及未启动不补造 |
 
 同键同内容只取原结果，不能因后来价格不同覆盖原输入。原内容冲突先保留差异并限制依赖结论，可靠更正沿原观察修订，不作新触发。不同原键即使同刻、同价也保留各自依据。两类实盘观察均不因查询、撤单、独立遗留处置或虚拟运行而建立。虚拟运行的必要风险复核沿[原运行规则](../modules/portfolio/SIMULATION.md#result)核对应的实际触发，不把复读记为计划。回测逐点在内存核高点和回撤，按段保必要风险变化、可信头及结果依据，不要求逐轮存行。
@@ -266,7 +266,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 按原域、原操作及实际目标反查。参与结果与总结果分开。整笔锁在本人原操作域只设一个总结果，固定原目标、明确锁值、版本、预览范围和确认。核策略、实际交易保护与全部成员效果同成同败，重复读取不重置阶段。回撤恢复只准一个主项，另按原运行及准确触发限制成功解除一次。原结果未知先查实际前序和效果，不能换号解除。可靠结果跟随原责任和查证需要，非永久档案。
 
-创建、首启、进入、最终按原域、周期和实际阶段标识参与键。独立订单调整或完成核当次责任及真实预占分量。归还或尾量核原币来源、对应修订、前后归属及唯一效果。清理按模式和实际范围保必要结果。由 [Trading 原操作](TRADING.md#operation) 组织时只保本方具有核实用途的分量，回执不能替代实际余额、原消费或转属。
+创建、首启按原域和周期定位。进入与交接在同一原操作下以不同阶段标识参与键。独立订单自动核清按责任、成立修订及实际分量定位，不造本人命令。归还或尾量核原币来源、对应修订、前后归属及唯一效果。清理按模式和实际范围保必要结果。由 [Trading 原操作](TRADING.md#operation) 组织时只保本方具有核实用途的分量，回执不能替代实际余额、原消费或转属。
 
 <a id="daily"></a>
 
@@ -304,11 +304,11 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | `lifecycle, lifecycle_revision, admission_at_create` | TEXT、rev、rev | 状态见下。记录创建取得的资格修订。暂停、方向与恢复不另建周期 |
 | `create_operation_ref, created_at_us` | key、us | 唯一原创建、真实创建时点。本金转属、初始权益、应用与原资格一并成立 |
 | `start_operation_ref?, first_started_at_us?, plan_ref?` | key?、us?、key? | 仅已首启有操作和时点。计划据同一时刻成立，清理后只留必要首启原值 |
-| `entry_operation_ref?, entered_at_us?, closure_basis?` | key?、us?、basis? | 已进入必有唯一进入、实际时点和原执行封闭依据。核对机会沿原进入操作 |
-| `final_operation_ref?, ended_at_us?, handover_basis?` | key?、us?、basis? | 仅已结束同有，核同一截止、成绩、资格释放和交接成立。只保当时去向，不跟踪现行处置来改写历史 |
+| `entry_operation_ref?, entered_at_us?, closure_basis?` | key?、us?、basis? | 已进入必有唯一进入、实际时点和原执行封闭依据。按结束中状态与原进入键查续办，直到实际交接 |
+| `ended_at_us?, handover_basis?` | us?、basis? | 仅已结束同有。沿原进入操作核同一截止、报告、资格释放、订单和逐份去向，不跟踪现行处置来改写历史 |
 | `initial_root_ref?, initial_application_ref?, detail_coverage` | key?、key?、basis | 创建时原初始经济根与应用必有。按存续用途查实际前序、可查类别、已清范围和缺证。解除详情依赖前先证结果独立可查 |
 
-原操作引用包括准确操作域及身份。同阶段操作非空条件唯一，不借同一原键成立多次。`CREATED` 无首启、进入和最终。`STARTED` 有首启和计划，无进入及最终。`ENDING` 有进入无最终。`ENDED` 有进入、最终和冻结。后两态允许从未首启，首启操作与时点同有同无。核创建 ≤ 进入 ≤ 截止及适用的创建 ≤ 首启 ≤ 进入，时点同值核真实次序。不能从提交未知的拟写入状态直接放行。
+原操作引用包括准确操作域及身份。同阶段操作非空条件唯一，不借同一原键成立多次。`CREATED` 无首启、进入和最终。`STARTED` 有首启和计划，无进入及最终。`ENDING` 有进入无最终。`ENDED` 有进入、唯一交接及冻结。后两态允许从未首启，首启操作与时点同有同无。核创建 ≤ 进入 ≤ 截止及适用的创建 ≤ 首启 ≤ 进入，时点同值核真实次序。不能从提交未知的拟写入状态直接放行。
 
 按 `(account_id,symbol,ended_at_us,business_run_id)` 支持同币历史和对比，按账户、截止和键取全部历史。活动期参数取资本、风险和应用真实头。清明细后不强引已删控制及资本行。整删移除外壳，不级联任何现行独立责任。
 
@@ -316,11 +316,11 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 ## 23　portfolio_end_snapshot　交还前冻结成绩
 
-[截止核算](../modules/portfolio/RESULTS.md#freeze)只写一份。按实盘周期主键关联同寿命原周期，唯一最终操作与周期相同。金额按 USDT，原币按列示单位，时长为非负微秒。
+[截止核算](../modules/portfolio/RESULTS.md#freeze)只写一份。按实盘周期主键关联同寿命原周期，核原进入键与周期一致，截止参与效果唯一。金额按 USDT，原币按列示单位，时长为非负微秒。
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `business_run_id, final_operation_ref, account_id, symbol` | id、key、id、TEXT | 原周期、最终操作、账户和交易对。按周期取详情，比较按周期索引连接，核同域同截止 |
+| `business_run_id, entry_operation_ref, account_id, symbol` | id、key、id、TEXT | 原周期、原进入操作、账户和交易对。按周期取详情，比较按周期索引连接，核同域同截止 |
 | `created_at_us, first_started_at_us?, entered_at_us, ended_at_us, duration_us?` | us、us?、us、us、count? | 已启动时长等于截止减首启。未启动无时长、运行净值及收益成绩 |
 | `initial_principal, buy_budget, capacity, initial_equity` | amount、amount、count、ratio | 原 X、B、N 和 E₀，按原初始依据，不能随清明细丢失 |
 | `owned_usdt?, cash_principal?, retained_profit?, unclassified?` | amount?、ratio?、ratio?、ratio? | 含锁定的实际所属现金及其分类。真实可交回与未清保护由交接依据分列 |
@@ -335,16 +335,17 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 <a id="legacy-asset"></a>
 
-## 24　portfolio_legacy_asset　独立来源资产
+## 24　portfolio_legacy_asset　独立遗留份额
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `legacy_asset_id, account_id, origin_cycle_id, asset` | id、id、id、TEXT | 首列主键，后三项联合唯一。同一原来源同币只一笔，核真实账户域。不能按交易对跨来源合并 |
-| `symbol, original_end_key, ended_at_us` | TEXT、key、us | 原交易对、交接身份和真实截止为来源值，无原周期、快照、策略或旧份额存活外键 |
+| `legacy_asset_id, account_id, origin_cycle_id, asset` | id、id、id、TEXT | 首列为独立处置主键，稳定账户域、原实盘周期及对应基础币不可变 |
+| `origin_buy_id, origin_share_id, buy_request_id, buy_order_id?` | id、id、id、key? | 前两项与 `account_id, origin_cycle_id` 非空联合唯一。核原整笔、原份、原买入请求与真实分配。已证交易所原买入订单号按账户和交易对定位，未取得时留缺，补号不换份或增行 |
+| `symbol, original_end_key, ended_at_us` | TEXT、key、us | 原交易对、原进入键所指的交接身份和真实截止为来源值，无原周期、快照、策略或旧份额存活外键 |
 | `applied_quantity?, quantity_knowledge, initial_asset_basis` | amount?、TEXT、basis | 实际已证净量、完整性与初始转属或首笔新到的依据。不含预计到账。缺口或带符号异常单列，不能按负量卖出或当作耗尽 |
 | `responsibility_revision, updated_at_us, current_basis` | rev、us、basis | 实际承担版本、变化时点、必要原根、原应用前序、观察及归还或退出依据。已退出的新到账另核新成立依据，不复用旧处置权 |
 
-按账户、交易对及稳定键分页，按原来源和实际资产反查。[原币归属](#asset)持同一承担与分量，投影只计一次。原请求对象和[独立订单](TRADING.md#legacy-order)经实际预占、原币和稳定责任键对应，支持无单资产及多单一币。固定保护只沿[原分量](#component)变动，实际消费不自动降低。真实零量且责任仍在保必要对应，无依赖时实删。迟到更正先核已用和退出承担，只有真正新到按来源唯一位置承接。
+按账户、交易对、原买入订单号和稳定键定位、分页。按 `(account_id,symbol,buy_order_id)` 反查原买入及各份，单号仅作查询依据，同笔多份及同币多笔并存。保存原分配、经济根和必要管理经历的实际值，不依赖原行。与[原币归属](#asset)同一分量只计一次。[订单](TRADING.md#legacy-order)通过原请求、分配和[实际预占](#component)核所占份额，无单余仓也独立存续。零量仍有余责保必要对应，无依赖时实删。迟到事实按[分份规则](../modules/portfolio/LEGACY.md#late)核原根和原分配，锁原买入的成员范围及目标空位，防止并发重复建份或套用已退出身份。
 
 <a id="locks"></a>
 
@@ -369,7 +370,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 - **两端独立。** 清明细保原周期摘要和日值，彻底删除再清该周期成绩。遗留未清不靠原周期行存活。遗留自身处理完成且无真实依赖后可实删，不改旧成绩。原周期与遗留先删哪一端都不能跨删另一端，不留无用途空行、永久订单号或逐次清理档案。
 - **其他用途。** 回测整任务和实时模拟整周期分别核停止、最后使用者及自身归属范围，连同可清的专属虚拟事实和引用处理。已可靠失败或异常结束者可按[虚拟历史规则](../03-DATABASE.md#lifetime)清理不完整专属账，必须证明永久封闭、准确分离及必要保留。不级联其他运行、独立数据集、已另存策略、账户安全或共享限制。日常清理不替代[本人主动初始化](../03-DATABASE.md#reset)。
 
-`inspectCapitalHistory` 按[完整范围](../modules/trading/CLEANUP.md#inspect)列精确键、前后继、使用者、修订和实际保留原因。`eraseCapitalHistory` 在对应保护下先落实必要迁属，再按强引用先子后父删除已确认范围。`checkLastUse` 与晚到应用、实际归还、调整、订单完成和同币竞争者核同一真实键。任何应留分量无法续办或两图效果不符均回滚。
+`inspectCapitalHistory` 按[完整范围](../modules/trading/CLEANUP.md#inspect)列精确键、前后继、使用者、修订和实际保留原因。`eraseCapitalHistory` 在对应保护下先落实必要迁属，再按强引用先子后父删除已确认范围。`checkLastUse` 与晚到应用、实际归还、费用更正、订单自动完成和同币竞争者核同一真实键。任何应留分量无法续办或两图效果不符均回滚。
 
 <a id="verify"></a>
 
@@ -390,6 +391,6 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 工程验证须覆盖真实 PostgreSQL 并发和约束、可表示上界、实际索引和锁范围、长前序及更正成本、断电、恢复、清理和跨模块回执。参见[共同验证](../04-DEVELOPMENT.md#cases)与[实盘启用条件](../04-DEVELOPMENT.md#real-gate)。
 - 整笔锁与到账、交出、解锁并发，核完整成员、原方向关断及新份额继承。相同目标无变化不改峰值，事务回滚无局部失效，旧操作迟到不翻转现锁。回测不能写入锁或本人确认。
 
-- 空闲重现核修订前进。创建、首启、进入、最终逐次核状态与操作约束，未启动直接结束无日值。任一最终写入失败不能孤立释放资格。
+- 空闲重现核修订前进。创建、首启、进入、自动交接逐次核状态与原操作约束，未启动直接结束无日值。任一最终写入失败不能孤立释放资格。
 - 交还前核真实权益，日值完整时与唯一摘要相等。清明细后两图和冻结成绩可独立读，查询不依赖当前账户余额。整删不影响其他周期及独立资产。
-- 两张卖单同一原币只计一份归属。全量归还与晚到更正、新买入净到账争用同一来源，核唯一原效果与后继，旧确认不转走新增量。
+- 同笔两份和另笔同币份额独立，重复插入同一原份必须失败。一份已有卖单不能再次处置。整份归还与迟到更正、新到账竞争，核唯一原效果与后继，旧确认不转走新增量。

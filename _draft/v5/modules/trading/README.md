@@ -40,20 +40,19 @@
 | [TR-28 为创建或首次启动准备依据](LIFECYCLE.md#prepare) | 只补本次实际缺项，沿原工作核进度 | [验收](LIFECYCLE.md#verify-prepare) |
 | [TR-29 确认创建实盘周期](LIFECYCLE.md#create) | 本金、应用、资格及回执一起成立 | [验收](LIFECYCLE.md#verify-create) |
 | [TR-30 首次启动实盘判断](LIFECYCLE.md#start) | 首启才定计划，保留待启动方向 | [验收](LIFECYCLE.md#verify-start) |
-| [TR-31 确认进入结束](ENDING.md#entry) | 不可撤回地封闭原周期新动作 | [验收](ENDING.md#verify-entry) |
+| [TR-31 确认进入结束](ENDING.md#entry) | 一次确认，封闭原执行并授权自动交接 | [验收](ENDING.md#verify-entry) |
 | [TR-32 核清旧执行与发撤先后](ENDING.md#paths) | 分清本地未知、已交出及确证未发 | [验收](ENDING.md#verify-paths) |
-| [TR-33 完成一次结束核对](ENDING.md#review) | 原进入键限定一次机会，查看不重启 | [验收](ENDING.md#verify-review) |
-| [TR-34 核对最终交接清单](HANDOVER.md#preview) | 按完整去向决定哪些未清项可以带走 | [验收](HANDOVER.md#verify-preview) |
+| [TR-33 本地核清结束条件](ENDING.md#review) | 只读进度和阻断，条件恢复自动续办 | [验收](ENDING.md#verify-review) |
+| [TR-34 自动核实交接清单](HANDOVER.md#preview) | 按完整去向决定哪些未清项可以带走 | [验收](HANDOVER.md#verify-preview) |
 | [TR-35 确定独立订单与真实接手方](HANDOVER.md#orders) | 原单、取消、交付和余责逐一对应 | [验收](HANDOVER.md#verify-orders) |
-| [TR-36 确认结束并交接](HANDOVER.md#confirm) | 同一截止冻结、迁属、释放资格 | [验收](HANDOVER.md#verify-confirm) |
-| [TR-37 查看独立遗留订单](LEGACY.md#orders) | 首页独立查订单，批读实际保护 | [验收](LEGACY.md#verify-orders) |
+| [TR-36 自动完成结束交接](HANDOVER.md#confirm) | 同一截止冻结报告、迁属、释放资格并留回执 | [验收](HANDOVER.md#verify-confirm) |
+| [TR-37 查看独立遗留订单](LEGACY.md#orders) | 首页独立查订单，批读实际占用 | [验收](LEGACY.md#verify-orders) |
 | [TR-38 为遗留处置补齐证据](LEGACY.md#prepare) | 按本笔订单或选定资产意图取证 | [验收](LEGACY.md#verify-prepare) |
-| [TR-39 限价卖出遗留资产](LEGACY.md#sell) | 固定本人选量或全部合法量，单次提醒 | [验收](LEGACY.md#verify-sell) |
+| [TR-39 整份限价卖出遗留资产](LEGACY.md#sell) | 单份全量只读，限价与低价提醒 | [验收](LEGACY.md#verify-sell) |
 | [TR-40 撤销已发遗留订单](LEGACY.md#cancel) | 按已证原单撤届时未成余量 | [验收](LEGACY.md#verify-cancel) |
 | [TR-41 取消确定未发的遗留请求](LEGACY.md#unsent) | 先封闭全部旧发送路径再本地取消 | [验收](LEGACY.md#verify-unsent) |
-| [TR-42 确认调整本单保护额](LEGACY.md#adjust) | 仅调整已证差额，核实际可用影响 | [验收](LEGACY.md#verify-adjust) |
-| [TR-43 确认本次订单处理完成](LEGACY.md#complete) | 解除本单固定保护及移除待办 | [验收](LEGACY.md#verify-complete) |
-| [TR-44 确认整笔归还原币](LEGACY.md#return) | 按原来源将全部可靠余量归公共 | [验收](LEGACY.md#verify-return) |
+| [TR-43 核清后自动完成订单](LEGACY.md#complete) | 只解已证占用，保留未处置份额 | [验收](LEGACY.md#verify-complete) |
+| [TR-44 确认整份归还原币](LEGACY.md#return) | 将选中一份的全部可靠余量归公共 | [验收](LEGACY.md#verify-return) |
 | [TR-45 归并跨截止事实](LATE-FACTS.md#route) | 沿真实身份定位原贡献及当前接手方 | [验收](LATE-FACTS.md#verify-route) |
 | [TR-46 接续迟到成交与新责任](LATE-FACTS.md#successor) | 保原根及消费先后，旧授权不复活 | [验收](LATE-FACTS.md#verify-successor) |
 | [TR-47 核定周期清理范围](CLEANUP.md#inspect) | 按真实引用检查完整成员和独立保留 | [验收](CLEANUP.md#verify-inspect) |
@@ -97,15 +96,15 @@
 | `T0` | `/api/trading`。`real/{symbol}` 按单段规范交易对取资格及拟建目标。实际账户、安装、环境由服务端核定。路径和命令有同一字段须完全一致 |
 | `TR` | `/api/trading/runs/REAL/{businessRunId}`，只匹配 T 中 REAL 的相应子路径。GET 用查询参数 `symbol`，POST 带 `symbol,scope`，`cycleId` 即该原运行 ID |
 | `O` | `T0/legacy/orders/{legacyId}`，独立订单。按原身份、当前当次责任和修订核。不能以订单号、请求或资产键改投 |
-| `L` | `T0/legacy/assets/{legacyAssetId}`，独立资产动作。资产详情从 [Portfolio](../portfolio/LEGACY.md#assets) 读。按原来源和实际资产修订核 |
+| `L` | `T0/legacy/assets/{legacyAssetId}`，单份遗留动作。资产详情从 [Portfolio](../portfolio/LEGACY.md#assets) 读。按原买入、单份及实际修订核 |
 
-固定的 `real / start / end / entry / final / history / cleanup / legacy / orders / assets / prepare / preview / confirm / operations` 等先核完整方法、段数及本域，再解析标识。O、L 和无周期的创建不构造运行 `scope`。原来源只用于校验，不从前端取得账户权限。虚拟用途不能命中。入口只有正文列出的 GET、POST，页面打开、恢复可见、手动刷新及操作后读本地。每资源最多一个在途，读取失败或页面断开后由本人[重载或重连](../../system/UPDATES.md#read)。原命令按原键有限观察，遵守已证等待。过时响应不盖新结果。沿用可见运行的既有通知，不增加订阅、周期轮询或日志补读。
+固定的 `real / start / end / entry / history / cleanup / legacy / orders / assets / prepare / preview / confirm / operations` 等先核完整方法、段数及本域，再解析标识。O、L 和无周期的创建不构造运行 `scope`。原来源只用于校验，不从前端取得账户权限。虚拟用途不能命中。入口只有正文列出的 GET、POST，页面打开、恢复可见、手动刷新及操作后读本地。每资源最多一个在途，读取失败或页面断开后由本人[重载或重连](../../system/UPDATES.md#read)。原命令按原键有限观察，遵守已证等待。过时响应不盖新结果。沿用可见运行的既有通知，不增加订阅、周期轮询或日志补读。
 
 - **准备。** 只有 [实盘准备](LIFECYCLE.md#prepare) 和 [本笔补证](LEGACY.md#prepare) 可按对应主动意图申请所需资料，使用 `operationId,target,payload,expectedRevision`。前者按交易对，后者按路径原键及 `PREPARE_ORDER / PREPARE_ASSET` 区分，资产意图置于 `payload`。不消费处置确认，不隐含卖、撤、恢复或清理。
-- **预览和确认。** 预览按实际动作带原对象、输入、所见修订及适用进入键，只算本地影响，给 `previewRef,expiresAtUs,expectedRevision,coverage,missing,blockers` 及完整依据。预览按原值重建或有界临时依据核对，等待本人时不持锁。仅证据换新且实际含义未变可沿用，不延长授权。确认按上述共同命令，`target.objectRef` 取交易对、周期、独立订单或资产原键，动作取各节枚举，业务参数在 `payload`。进入、最终、历史清理均单独授权。过期、跨对象、换模式、同额换成员均不能沿用。
-- **状态。** [创建与首启](LIFECYCLE.md#create)分别生效。[进入结束](ENDING.md#entry)只收紧，原挂单可能成交。[最终交接](HANDOVER.md#confirm)同一截止冻结与迁属。以后只按[现行责任](LEGACY.md#orders)办理，旧周期可按[两项历史选择](CLEANUP.md#inspect)独立清理。活动交易接口不接遗留，原操作可按 [T0](QUERY.md#original) 在准确原域查证。
+- **预览和确认。** 预览按实际动作带原对象、输入及所见修订，只算本地影响，给 `previewRef,expiresAtUs,expectedRevision,coverage,missing,blockers` 及完整依据。预览按原值重建或有界临时依据核对，等待本人时不持锁。仅证据换新且实际含义未变可沿用，不延长授权。确认按上述共同命令，`target.objectRef` 取交易对、周期、独立订单或资产原键，动作取各节枚举，业务参数在 `payload`。结束周期一次确认，独立处置和历史清理分别授权。过期、跨对象、换模式、同额换成员均不能沿用。
+- **状态。** [创建与首启](LIFECYCLE.md#create)分别生效。[进入结束](ENDING.md#entry)封闭原执行，原挂单可能成交。条件具备后[最终交接](HANDOVER.md#confirm)自动按同一截止冻结与迁属。以后只按[现行责任](LEGACY.md#orders)办理，旧周期可按[两项历史选择](CLEANUP.md#inspect)独立清理。活动交易接口不接遗留，原操作可按 [T0](QUERY.md#original) 在准确原域查证。
 
-**联查**　无周期号可查原创建。把 SHADOW 代入 TR、用旧周期替换独立键、预览夹带本人确认、借补证发单或用同一确认重复处置均拒绝。GET 不推进专用核对。
+**联查**　无周期号可查原创建。把 SHADOW 代入 TR、用旧周期替换独立键、预览夹带本人确认、借补证发单或用同一确认重复处置均拒绝。GET 不推进结束或处置。
 
 <a id="receipt"></a>
 
@@ -121,8 +120,8 @@
 | --- | --- | --- | --- |
 | `RUN_TRADE` | `MANUAL_EXIT`、`CANCEL_ORDER` | 分别为 `shareId`、`orderRef` | T，人工卖出限 REAL 或 SHADOW，撤单限 REAL |
 | `REAL_LIFECYCLE` | `PREPARE_REAL`、`CREATE_REAL` | 原 `symbol`。准备首启还在原内容中绑定 `cycleId` | T0。已证关联原周期时也可用 T 的 REAL 路径 |
-| `REAL_LIFECYCLE` | `FIRST_START`、`ENTER_END`、`FINAL_END`、`CLEAN_HISTORY` | 原 `cycleId` | T 的 REAL 路径或 T0 |
-| `LEGACY_ORDER` | `PREPARE_ORDER`、`CANCEL_ORDER`、`CANCEL_UNSENT`、`ADJUST`、`COMPLETE` | `legacyId` | T0 |
+| `REAL_LIFECYCLE` | `FIRST_START`、`ENTER_END`、`CLEAN_HISTORY` | 原 `cycleId` | T 的 REAL 路径或 T0 |
+| `LEGACY_ORDER` | `PREPARE_ORDER`、`CANCEL_ORDER`、`CANCEL_UNSENT` | `legacyId` | T0 |
 | `LEGACY_ASSET` | `PREPARE_ASSET`、`SELL`、`RETURN` | `legacyAssetId` | T0 |
 | `DISASTER` | `RELEASE_PROTECTION` | `protectionId` | D，固定域 |
 
@@ -130,9 +129,9 @@
 
 ### 命令效果与当前进展
 
-按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,protectionId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。解除保护需核实际解除效果。
+按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,protectionId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。`ENTER_END` 的 `APPLIED` 表示已可靠进入。另列原操作下的进度与 `receipt?`，仅交接已证才展示已结束。解除保护需核实际解除效果。
 
-1. 先认证及核访问域、格式和原身份，查同域原操作、原业务来源和规范内容。同键同内容返回原效果并标当前变化，无需再消耗确认。内容含原目标、数量及适用的本人限价、确认依据、接受项及预期修订。模拟人工成交价属于原效果，不能作为重放请求的新参数。同键不同内容冲突。不同键也不得重复利用同一确认或候选。
+1. 先认证及核访问域、格式和原身份，查同域原操作、原业务来源和规范内容。同键同内容返回原效果并标当前变化，无需再消耗确认。内容含原目标、适用的已核定数量与本人限价、确认依据、接受项及预期修订。模拟人工成交价属于原效果，不能作为重放请求的新参数。同键不同内容冲突。不同键也不得重复利用同一确认或候选。
 2. 仅新动作检查当前业务资格、确认及原资源。在保护中复核后以[原操作](../../database/TRADING.md#operation)记录实际效果。失败时展示哪一项未办和对旧责任的影响。过期重新预览不得把结果未明的原单当作已封闭。
 3. 丢响应按 [T 原操作](QUERY.md#requests)、[D 原操作](RECOVERY.md#disaster) 或 [T0 原操作](QUERY.md#original) 查询。权限丢失先恢复合法访问，不能凭 404、超时或页面当前值换身份重做。旧历史已清且无可核原据时明示不可核。
 
