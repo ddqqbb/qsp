@@ -1,6 +1,6 @@
 # QSP V5｜共同工作入口
 
-**第六阶段 · Portfolio 与 Trading 三批均已验收，联合核查及整体小结待本人验收**　[联合小结](#s6-pt-joint) · [V01～V20 结果](#s6-pt-joint-cases) · [回归及保留责任](#s6-pt-joint-notes) · [第三批验收](#s6-pt03-acceptance) · [第三批交付及证据](#s6-pt03) · [第二批验收](#s6-pt02-acceptance) · [第二批交付及证据](#s6-pt02) · [第一批验收](#s6-pt01-acceptance) · [第一批交付及证据](#s6-pt01) · [当前授权](#01-当前工作状态及授权) · [复核报告与选择 C](#s6-pt-review) · [十二项决议](#s6-pt-decisions) · [整份卖出与交接](#s6-pt-limits) · [三批计划](#s6-pt-plan) · [候选范围](#s6-pt-scope) · [专项验收](#s6-pt-checks) · [新会话启动词](#新会话启动词)
+**第六阶段 · Portfolio 与 Trading 三批整改、联合核查及整体小结均已验收**　[本轮联合验收](#s6-pt-joint-acceptance) · [联合小结](#s6-pt-joint) · [V01～V20 结果](#s6-pt-joint-cases) · [回归及保留责任](#s6-pt-joint-notes) · [第三批验收](#s6-pt03-acceptance) · [第三批交付及证据](#s6-pt03) · [第二批验收](#s6-pt02-acceptance) · [第二批交付及证据](#s6-pt02) · [第一批验收](#s6-pt01-acceptance) · [第一批交付及证据](#s6-pt01) · [当前授权](#01-当前工作状态及授权) · [复核报告与选择 C](#s6-pt-review) · [十二项决议](#s6-pt-decisions) · [整份卖出与交接](#s6-pt-limits) · [三批计划](#s6-pt-plan) · [候选范围](#s6-pt-scope) · [专项验收](#s6-pt-checks) · [新会话启动词](#新会话启动词)
 
 <details>
 <summary>第五阶段及第六阶段前期交付、验收与导航</summary>
@@ -20,7 +20,7 @@
 
 **2026-12-23 · 窗口 A（dq）独立负责，窗口 B 已交接并停写。** [八份候选定点修正](#s6-final-acceptance)已验收。本人在 [b79fbb9 全项目最终复核](#s6-pt-review)后选择 **C，暂不进行最终验收，继续讨论其他问题**。随后选择 A，认可 [Portfolio 与 Trading 十二项决议](#s6-pt-decisions)、[整份卖出执行边界](#s6-pt-limits)、[三批整改方案及接口合并](#s6-pt-plan)。第六阶段及 V5 整体设计均未最终验收。
 
-**本次授权**　本人选择 A，授权窗口 A 以 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) 为固定候选基线，完整执行[本轮三批整改八个方向联合静态核查及整体小结](#s6-pt-joint)、[V01～V20 专项核查](#s6-pt-joint-cases)及[适用回归](#s6-pt-joint-notes)。以 [work/checkpoint cc56525](https://github.com/ddqqbb/qsp/blob/cc565251cad5af872014899eb48b782895124852/.qsp-work/ROLLING-CHECKPOINT.md#s6-pt03-acceptance) 为唯一父提交，仅维护共同入口，执行 005、008、025、026，完整自检、实际同步及全文回读。发现问题先报告，提交本人验收后停止。后续决定使用可点击的 A/B/C 选项，标明 dq 推荐项并保留自由输入框。
+**本次授权**　本人选择 A，正式认可 [9b41b11 本轮三批整改联合静态核查及整体小结](#s6-pt-joint-acceptance)，保留全部适用责任及待验。仅授权窗口 A 以 [work/checkpoint c118760](https://github.com/ddqqbb/qsp/blob/c1187607c948321cc3ca0daa5d953d133e016fcf/.qsp-work/ROLLING-CHECKPOINT.md#s6-pt-joint) 为唯一父提交，更新本入口登记本轮联合验收 `HUMAN_PASS`，实际同步并全文回读后停止。暂不启动第六阶段及 V5 整体设计最终复核。后续决定使用可点击的 A/B/C 选项，标明 dq 推荐项并保留自由输入框。
 
 **基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。保护 `docs/v5` 全部内容、`main`、`work/checkpoint-b`、其他分支及所有非目标文件，包括七份模块、七组流程、七组技术记录。原验收正文不改。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
 
@@ -33,7 +33,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，待本人验收 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` |
 
 ## 03 第三阶段七组流程导航
 
@@ -62,7 +62,7 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[前轮十项精简](#s6-simplify)三批均已验收。[本轮十二项](#s6-pt-decisions)中，[第 01 批「基础数据及交易请求精简」](#s6-pt01-acceptance)已获本人验收。[第 02 批「实盘结束及遗留管理重构」](#s6-pt02-acceptance)已获本人验收。[第 03 批「本金保护及净值机制精简」](#s6-pt03-acceptance)已获本人验收，当前固定候选为 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5)。实施 3/3，验收 3/3。[三批联合静态核查及整体小结](#s6-pt-joint)已完成，`PASS_WITH_NOTES`，待本人验收。尚未登记本轮联合验收。第六阶段及 V5 整体设计最终验收仍暂缓。暂不启动最终复核、正式替换或集成。
+**当前停点**　[前轮十项精简](#s6-simplify)三批均已验收。[本轮十二项](#s6-pt-decisions)中，[第 01 批「基础数据及交易请求精简」](#s6-pt01-acceptance)已获本人验收。[第 02 批「实盘结束及遗留管理重构」](#s6-pt02-acceptance)已获本人验收。[第 03 批「本金保护及净值机制精简」](#s6-pt03-acceptance)已获本人验收，当前固定候选为 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5)。实施 3/3，验收 3/3。[三批联合静态核查及整体小结](#s6-pt-joint)结论 `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance)已登记 `HUMAN_PASS`。本轮已收口。第六阶段及 V5 整体设计最终验收仍暂缓。暂不启动最终复核、正式替换或集成。
 
 **前阶段依据**　[第四阶段整体验收](#stage4-acceptance)基线 `30189ae`，验收登记 [95da82f](https://github.com/ddqqbb/qsp/blob/95da82fa300be67ffb77e3d5afeec66315fb5d69/.qsp-work/ROLLING-CHECKPOINT.md) 已 `SYNC_PASS`，Root Tree `c2d706434ba4e91f70819c10e48a2e1721efb51a`，入口 Blob `32d8cacea38aae28e2b0397030f3729e32bcdbfe`。沿用[第四阶段整体小结](#stage4-summary)、[八个方向联合核查](#stage4-joint)、[编制注意及工程待验](#stage4-notes)和[全部适用责任](#08-正式基线及保留责任)。[客户订单号仅在各自订单表内唯一](#client-order-id)，[并发与旧操作保护](v5/tech/02-FOUNDATION.md#concurrency)继续有效。
 
@@ -70,7 +70,7 @@
 
 ### 第六阶段｜Portfolio 与 Trading 三批整改联合静态核查及整体小结
 
-**2026-12-23 · 窗口 A（dq） · `PASS_WITH_NOTES` · 待本人验收。** 固定 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5)，按本人选择 A 完成八个方向、[V01～V20](#s6-pt-joint-cases)及[适用回归](#s6-pt-joint-notes)。十二项决议均有现行依据，三批衔接一致，未发现需要继续整改的阻断问题。原记录中四处已退役编号按下文对应现行责任。结论限于设计静态核查和独立算例，工程待验继续开放。
+**2026-12-23 · 窗口 A（dq） · `PASS_WITH_NOTES` · [本人已验收](#s6-pt-joint-acceptance)。** 固定 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5)，按本人选择 A 完成八个方向、[V01～V20](#s6-pt-joint-cases)及[适用回归](#s6-pt-joint-notes)。十二项决议均有现行依据，三批衔接一致，未发现需要继续整改的阻断问题。原记录中四处已退役编号按下文对应现行责任。结论限于设计静态核查和独立算例，工程待验继续开放。
 
 **整体小结。** 一笔买入只占一个名额，到账可分份，交易和交接逐份追溯。实盘结束只确认一次，按同一截止冻结成绩并交接。订单核清自动完成，剩余份额仍由本人处置。每次买入用初始本金核当前亏损，仅历史回测另算最大回撤。保留本人要求的真实成交五次提交、Account 观察记录、遗留人工限价卖出和分份管理。
 
@@ -141,7 +141,16 @@
 
 **仍待验证。** 保留[全部适用历史责任](#08-正式基线及保留责任)及[原待验范围](#s6-stop)，含 P0、B-01～04、B-05、N1～N3、SEC、H-A、E05、E05-N04、J09、J10、NOTE、V/X 和回测集中增量审核。真实来源及 UID、时钟、费用与支付、PostgreSQL 约束和同连接事务、并发排他、实际交出 H、断电和未知结果、最后依赖清理、初始化隔离、分段排序及前后端联调仍需[工程证据](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/verification/ENGINEERING.md)。独立审核、实盘启用条件及本人授权各自保留。
 
-**本次维护与停点。** [工作基线 cc56525](https://github.com/ddqqbb/qsp/commit/cc565251cad5af872014899eb48b782895124852) 的唯一父提交为 `e2fd02576d18bbdb7f31df1af70ec25a6f1036ea`，Root Tree `c9e985c3441f98dd9079714cfb2d2ca6164220fe`，入口 Blob `3e7cf777a568f352812934bada7659e2ec8b6d5f`。本次仅以该工作基线为父提交维护本入口，保护其余 73 份文件及分组记录 Tree `db432ab6f90def465692170eb582a9689117610c`。候选 Root Tree `4b5ffc122a944a8a5e028b3785185ac80f6e4836`，`_draft/v5` Tree `287ff6dbb7a87241931e8724965f8d0cac4c2d8e`。实际远端提交、差异及全文回读结果随交付回执提供。提交本人验收后停止。三批各自验收有效，本轮联合小结待验收。保留[本人选择 C](#s6-pt-review)，未启动第六阶段及 V5 整体设计最终复核、最终验收、正式集成、独立审核、工程或真实操作。
+**本次维护与停点。** [工作基线 cc56525](https://github.com/ddqqbb/qsp/commit/cc565251cad5af872014899eb48b782895124852) 的唯一父提交为 `e2fd02576d18bbdb7f31df1af70ec25a6f1036ea`，Root Tree `c9e985c3441f98dd9079714cfb2d2ca6164220fe`，入口 Blob `3e7cf777a568f352812934bada7659e2ec8b6d5f`。本次仅以该工作基线为父提交维护本入口，保护其余 73 份文件及分组记录 Tree `db432ab6f90def465692170eb582a9689117610c`。候选 Root Tree `4b5ffc122a944a8a5e028b3785185ac80f6e4836`，`_draft/v5` Tree `287ff6dbb7a87241931e8724965f8d0cac4c2d8e`。实际远端提交、差异及全文回读结果随交付回执提供。提交本人验收后停止。三批各自验收有效，后续[本轮联合验收](#s6-pt-joint-acceptance)已登记。保留[本人选择 C](#s6-pt-review)，未启动第六阶段及 V5 整体设计最终复核、最终验收、正式集成、独立审核、工程或真实操作。
+
+<a id="s6-pt-joint-acceptance"></a>
+
+#### 2026-12-23｜Portfolio 与 Trading 三批整改联合静态核查及整体小结验收
+
+**本人选择 A，正式验收 `HUMAN_PASS`。** 认可固定候选 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) 的[三批联合静态核查及整体小结](#s6-pt-joint)，包括八个方向、[V01～V20 专项核查](#s6-pt-joint-cases)、[适用回归、历史对应及保留责任](#s6-pt-joint-notes)。作者静态结论 `PASS_WITH_NOTES`。三个批次均已分别验收，本轮至此收口。
+
+- [交付记录 c118760](https://github.com/ddqqbb/qsp/blob/c1187607c948321cc3ca0daa5d953d133e016fcf/.qsp-work/ROLLING-CHECKPOINT.md#s6-pt-joint) 已完成 GitHub 同步及固定提交、实际分支两次全文回读，`SYNC_PASS`。唯一父提交 `cc565251cad5af872014899eb48b782895124852`，Root Tree `a6ae5fe94f99d92b7c4c21e88011098fa66fbe52`，入口 Blob `b8a1f24181c93b0dbb14f18497f0262a74f6e273`。该次仅改共同入口，其他 73 份文件的 Blob 和模式不变。
+- 保留[全部适用历史责任及待验](#08-正式基线及保留责任)、工程验证、回测集中增量审核、独立审核及实盘启用条件。本轮验收仅限上述整改联合核查及整体小结。[本人选择 C](#s6-pt-review)继续有效，第六阶段及 V5 整体设计仍未最终验收。本次仅登记本轮联合验收，实际同步并全文回读后停止，暂不启动第六阶段及 V5 整体设计最终复核。
 
 <a id="s6-pt03"></a>
 
@@ -467,7 +476,7 @@
 <a id="s6-pt-checks"></a>
 
 <details>
-<summary>三批专项验收计划 · V01～V20，各批已核适用场景并获验收，完整联查已完成，联合小结待本人验收</summary>
+<summary>三批专项验收计划 · V01～V20，各批已核适用场景并获验收，完整联查及整体小结已获本人验收</summary>
 
 | 场景 | 需验证的结果 |
 | --- | --- |
@@ -1978,7 +1987,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 06 最新有效全局决议
 
-[六项工程及前端调整](#v5-repos)与[并行开发及八项协作安排](#v5-parallel)已获本人正式认可，按[八批安排](#v5-plan)承接。[第六阶段前轮十项精简决议及保护范围](#s6-simplify)已获本人认可，[第 01 批](#s6-reduce01-acceptance)、[第 02 批](#s6-reduce02-acceptance)及[第 03 批](#s6-reduce03-acceptance)均已验收。模拟余仓估值、回测信号统计及止损算例按[八份修正确认规则](#s6-final-rules)执行。本人已认可[本轮十二项决议](#s6-pt-decisions)、[执行边界](#s6-pt-limits)及[三批方案](#s6-pt-plan)。[本轮第 01 批](#s6-pt01-acceptance)已获本人验收。[本轮第 02 批](#s6-pt02-acceptance)已获本人验收，[本轮第 03 批](#s6-pt03-acceptance)已获本人验收。[三批联合核查及整体小结](#s6-pt-joint)待本人验收。旧记录及以下前期边界与其冲突之处，按最新决议处理。未涉及的设计和适用责任继续保留。跨模块结论和六组边界场景见[联合核查](#第二阶段末联合核查)。
+[六项工程及前端调整](#v5-repos)与[并行开发及八项协作安排](#v5-parallel)已获本人正式认可，按[八批安排](#v5-plan)承接。[第六阶段前轮十项精简决议及保护范围](#s6-simplify)已获本人认可，[第 01 批](#s6-reduce01-acceptance)、[第 02 批](#s6-reduce02-acceptance)及[第 03 批](#s6-reduce03-acceptance)均已验收。模拟余仓估值、回测信号统计及止损算例按[八份修正确认规则](#s6-final-rules)执行。本人已认可[本轮十二项决议](#s6-pt-decisions)、[执行边界](#s6-pt-limits)及[三批方案](#s6-pt-plan)。[本轮第 01 批](#s6-pt01-acceptance)已获本人验收。[本轮第 02 批](#s6-pt02-acceptance)已获本人验收，[本轮第 03 批](#s6-pt03-acceptance)已获本人验收。[三批联合核查及整体小结](#s6-pt-joint-acceptance)已获本人验收。旧记录及以下前期边界与其冲突之处，按最新决议处理。未涉及的设计和适用责任继续保留。跨模块结论和六组边界场景见[联合核查](#第二阶段末联合核查)。
 
 | 功能 | 已确认的边界 |
 | --- | --- |
@@ -2335,7 +2344,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ### 新会话启动词
 
-> dq，承接 QSP V5 主窗口 A。请实际连接 GitHub `ddqqbb/qsp`，先完整读取 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，以此为唯一共同入口。按下方恢复要求只读核对 main、docs/v5、work/checkpoint、work/checkpoint-b 四个远端 HEAD、实际差异、正式基线、有效记录、本人最新决议、验收、分工和授权。先核第 01、04 节最新停点，区分 b79fbb9 八份修正验收、全项目复核后本人选择 C、前轮十项已验收与本轮 Portfolio 与 Trading 十二项方案认可。核实本轮第一批 df7dc17 的 16 份候选、交付证据及本人验收 HUMAN_PASS，以及第二批 4295938 的 34 份候选、交付证据及本人验收 HUMAN_PASS，并核实第三批 9b41b11 的 42 份候选、交付证据及本人验收 HUMAN_PASS。实施 3/3，验收 3/3。以 9b41b11 为固定候选的三批联合静态核查及整体小结已完成，结论 PASS_WITH_NOTES，待本人验收。核实共同入口交付提交、八个方向、V01～V20、适用回归及历史对应。第六阶段及 V5 整体设计最终验收仍暂缓。核实整份卖出、接口合并、三批范围和实际进度。保留六项工程及前端调整、八项并行协作安排、第五阶段八批、模拟直接成交和最新估值规则。按实际提交核实候选及交付证据。B 保持停写，简报后等我指示，不沿用历史授权。
+> dq，承接 QSP V5 主窗口 A。请实际连接 GitHub `ddqqbb/qsp`，先完整读取 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，以此为唯一共同入口。按下方恢复要求只读核对 main、docs/v5、work/checkpoint、work/checkpoint-b 四个远端 HEAD、实际差异、正式基线、有效记录、本人最新决议、验收、分工和授权。先核第 01、04 节最新停点，区分 b79fbb9 八份修正验收、全项目复核后本人选择 C、前轮十项已验收与本轮 Portfolio 与 Trading 十二项方案认可。核实本轮第一批 df7dc17 的 16 份候选、交付证据及本人验收 HUMAN_PASS，以及第二批 4295938 的 34 份候选、交付证据及本人验收 HUMAN_PASS，并核实第三批 9b41b11 的 42 份候选、交付证据及本人验收 HUMAN_PASS。实施 3/3，验收 3/3。以 9b41b11 为固定候选的三批联合静态核查及整体小结已完成，结论 PASS_WITH_NOTES，本轮联合验收已登记 HUMAN_PASS。核实共同入口交付提交 c118760 及其后的联合验收记录、八个方向、V01～V20、适用回归及历史对应。第六阶段及 V5 整体设计最终复核暂不启动。第六阶段及 V5 整体设计最终验收仍暂缓。核实整份卖出、接口合并、三批范围和实际进度。保留六项工程及前端调整、八项并行协作安排、第五阶段八批、模拟直接成交和最新估值规则。按实际提交核实候选及交付证据。B 保持停写，简报后等我指示，不沿用历史授权。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
