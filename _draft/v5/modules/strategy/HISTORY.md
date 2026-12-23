@@ -18,7 +18,7 @@
 
 `HistoryItem={kind,id,category,businessAtUs,scope,symbol,objectRef,summary,readAtUs,coverage,reasons[]}`。`kind=ROUND / EVENT` 决定详情路径。按份额筛选，整轮只要包含该份就返回一次，详情仍可查全部。事件按本份或准确包含本份的作用范围命中。禁止先限前 100 条再过滤。跨页核同一稳定范围及修订，内容已合法清理要标明，不能改查同号别域。
 
-- `RoundDetail` 给 `roundId,key,evaluatedAtUs,knownThrough,inputRefs,applicationRef,executionEpoch,control,initialResources,previousProgress,signal,opportunities,buyDecision,shares,coverage,readAtUs,reasons`。显示信号成员、未知、权重、首成与价差证据，方向、预算、容量、风险和不成立原因分别展示。只保留实际使用过的输入。
+- `RoundDetail` 给 `roundId,key,evaluatedAtUs,knownThrough,inputRefs,applicationRef,executionEpoch,control,initialResources,previousProgress,signal,opportunities,buyDecision,shares,coverage,readAtUs,reasons`。显示信号成员、未知、权重、首成与价差证据，方向、预算、容量、[本次本金校验](../portfolio/RISK.md#principal-loss)和不成立原因分别展示。核对原 X、T、可证 E、价格与经济前序引用或缺证范围，只保留实际使用过的输入，不用当前权益替换原证据。
 - `ShareDecision` 含 `logicalBuyId,shareId,bindingRef,stageRef,basis,observation?,profit?,tracking,stop,decision,candidateId?,reasons`。给实际前态、冻结、更新、保护值和依赖证据，分别表示没有启用、缺依据、未达标、被限制和已有建议。
 - `EventDetail` 给 `eventId,category,objectRef,businessAtUs,origin,prior,current,revision,relatedRefs,reasons,readAtUs`。由控制、绑定、激活、冻结及解除、阶段中止、计划、触发及失效等关键变化产生。无整轮详情时仍可有准确的原轮键或原操作。普通峰值维护保必要来源及前序，不逐报价建事件。
 

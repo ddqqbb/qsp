@@ -179,10 +179,9 @@
 | [PF-21　计算指定价格的保守净收益](modules/portfolio/DECISION-INPUT.md#quote) | [费项与精度](database/PORTFOLIO.md#value) | [验收](modules/portfolio/DECISION-INPUT.md#verify-quote) |
 | [PF-22　求最低合法保护价格](modules/portfolio/DECISION-INPUT.md#solve) | [原量与成本](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/DECISION-INPUT.md#verify-solve) |
 | [PF-23　复核经济依据当前性](modules/portfolio/DECISION-INPUT.md#recheck) | [成员与锁序](database/PORTFOLIO.md#locks) | [验收](modules/portfolio/DECISION-INPUT.md#verify-recheck) |
-| [PF-24　计算权益与单位净值](modules/portfolio/RISK.md#nav) | [净值头](database/PORTFOLIO.md#nav) | [验收](modules/portfolio/RISK.md#verify-nav) |
-| [PF-25　维护观察序列与可靠更正](modules/portfolio/RISK.md#history) | [观察顺序](database/PORTFOLIO.md#observation) | [验收](modules/portfolio/RISK.md#verify-history) |
-| [PF-26　查看风险并限制买入](modules/portfolio/RISK.md#drawdown) | [风险状态](database/PORTFOLIO.md#risk) | [验收](modules/portfolio/RISK.md#verify-drawdown) |
-| [PF-27　确认解除本次回撤限制](modules/portfolio/RISK.md#recovery) | [原操作](database/PORTFOLIO.md#operation) | [验收](modules/portfolio/RISK.md#verify-recovery) |
+| [PF-24　计算当前权益与收益率](modules/portfolio/RISK.md#nav) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/RISK.md#verify-nav) |
+| [PF-25　统计历史回测最大回撤](modules/portfolio/RISK.md#history) | [子运行结果](database/BACKTEST.md#run) | [验收](modules/portfolio/RISK.md#verify-history) |
+| [PF-26　按初始本金校验本次买入](modules/portfolio/RISK.md#principal-loss) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/RISK.md#verify-principal-loss) |
 | [PF-28 锁定或解锁整笔买入](modules/portfolio/POSITION.md#lock) | [整笔控制](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-lock) |
 | [PF-29 查看当前实盘周期](modules/portfolio/LIFECYCLE.md#cycles) | [活动资格](database/PORTFOLIO.md#real-head) | [验收](modules/portfolio/LIFECYCLE.md#verify-cycles) |
 | [PF-30 占用与释放实盘资格](modules/portfolio/LIFECYCLE.md#admission) | [唯一头](database/PORTFOLIO.md#real-head) | [验收](modules/portfolio/LIFECYCLE.md#verify-admission) |
@@ -310,7 +309,7 @@
 | [SH-04 控制模拟运行与切换策略](modules/shadow/CYCLE.md#control) | [控制边界](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-control) |
 | [SH-05 取得本轮实时输入](modules/shadow/EXECUTION.md#inputs) | [执行资格](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-inputs) |
 | [SH-06 推进模拟交易和持仓](modules/shadow/EXECUTION.md#dispatch) | [执行依据](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-dispatch) |
-| [SH-07 办理人工操作与风险恢复](modules/shadow/EXECUTION.md#manual) | [操作域](database/SHADOW.md#operation) | [验收](modules/shadow/EXECUTION.md#verify-manual) |
+| [SH-07 办理人工操作](modules/shadow/EXECUTION.md#manual) | [操作域](database/SHADOW.md#operation) | [验收](modules/shadow/EXECUTION.md#verify-manual) |
 | [SH-08 观察当前周期与判断日志](modules/shadow/EXECUTION.md#monitor) | [当前状态](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-monitor) |
 | [SH-09 断线与重启后接续](modules/shadow/EXECUTION.md#restart) | [代次](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-restart) |
 | [SH-10 正常结束模拟周期](modules/shadow/ENDING.md#normal) | [结束意图](database/SHADOW.md#operation) | [验收](modules/shadow/ENDING.md#verify-normal) |

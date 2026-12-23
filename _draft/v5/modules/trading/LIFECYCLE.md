@@ -18,7 +18,7 @@ GET `T0/real/{symbol}/admission` 走[实盘协议](README.md#real)。交易对�
 | --- | --- | --- |
 | FREE | 新建周期，缺准备列具体原因 | 核唯一资格和必要前序。再次空闲仍有新修订 |
 | CREATED | 查创建回执、资金、应用，调整允许的方向与策略，首次启动或进入结束 | 资金已归本周期，无正式轮。不能再建或修改初始授权 |
-| STARTED | 按[控制](../strategy/CONTROL.md#control)分别显示运行、暂停、方向、待恢复和限制 | 暂停、停买、待恢复均占资格。查看历史另走[历史](../portfolio/RESULTS.md#history) |
+| STARTED | 按[控制](../strategy/CONTROL.md#control)分别显示运行、暂停、方向、待恢复和限制 | 暂停、关闭买入、待恢复均占资格。查看历史另走[历史](../portfolio/RESULTS.md#history) |
 | ENDING | 查[原结束进度](ENDING.md#review)、阻断及自动交接结果 | 不恢复、不启动、不新建，不自动撤单 |
 | UNKNOWN | 查原操作、待核原因和有据部分 | 资格、成员或原结果不明不能按空位办理。没有周期号也能查本人原创建 |
 
@@ -59,16 +59,16 @@ POST `T0/real/{symbol}/prepare` 用于本人确要创建或首次启动、而已
 | POST `T0/real/{symbol}/create/preview` | `symbol,expectedRevision,proposal`，预期值指所见空闲资格 | `CreatePreview`，仅本地试算，不建快照或业务行 |
 | POST `T0/real/{symbol}/create` | `action=CREATE_REAL,objectRef=symbol,payload={proposal}`，带原资格、预览及本人确认 | `OperationView`。可靠成功给 `cycleId,createdAtUs,admissionRevision,initialEquity,applicationRef,capitalEffects,restrictions,lifecycle=CREATED` |
 
-`proposal={strategyId,sourceRevision,initialUsdt,buyBudget,capacity,drawdownPct,intervalUs?}`。取本币[已保存策略](../strategy/APPLICATION.md#fix)，核版本、整份内容及算法支持。X、B、N、金额止损、初始权益及回撤按 [PF-04](../portfolio/CAPITAL.md#initial)。回撤百分数本人必填，0 < 值 ≤ 100，无默认关闭。间隔只在省略时用 15,000,000 微秒，明确填写须可精确表示为合法正整微秒。空串、零、负数、超界或截位拒绝。
+`proposal={strategyId,sourceRevision,initialUsdt,buyBudget,capacity,principalLossPct,intervalUs?}`。取本币[已保存策略](../strategy/APPLICATION.md#fix)，核版本、整份内容及算法支持。X、B、N、金额止损、初始权益及本金亏损阈值 T 按 [PF-04](../portfolio/CAPITAL.md#initial)。本金亏损百分数本人必填，0 < 值 ≤ 100，无默认关闭。间隔只在省略时用 15,000,000 微秒，明确填写须可精确表示为合法正整微秒。空串、零、负数、超界或截位拒绝。
 
-`previewCreate` 返回共同预览和 `admissionRevision,accountLabel,symbol,proposal,source,applicationBasis,capitalBefore,capitalAfter,proposedE0,control,dependencies,risks`。本人能看到授权本金、每次预算、最多同时管理的买入笔数、真实上限、其他用途保护、回撤、间隔、初始双开及待启动后果。展示真实缺口和数据时点。由 Portfolio 的 `evaluateInitialCapital` 先证明能够授予 X，不要求备齐 B×N。未确认不得占位或改变源。
+`previewCreate` 返回共同预览和 `admissionRevision,accountLabel,symbol,proposal,source,applicationBasis,capitalBefore,capitalAfter,proposedE0,control,dependencies,risks`。本人能看到授权本金、每次预算、最多同时管理的买入笔数、真实上限、其他用途保护、本金亏损阈值和触线仅放弃本次买入的规则、间隔、初始双开及待启动后果。展示真实缺口和数据时点。由 Portfolio 的 `evaluateInitialCapital` 先证明能够授予 X，不要求备齐 B×N。未确认不得占位或改变源。
 
 ### 一次创建事务
 
 1. `confirmCreate` 先查[原操作](QUERY.md#original)。只对新意图核会话、预览及来源唯一性，门外准备完整成员和证据。[同一连接](../../03-DATABASE.md#atomic)内按[锁序](../../03-DATABASE.md#locks)取实盘共同门、原键、`lockRealCycleScope`、拟建策略控制，再经 [`verifyAccountEvidence`](../account/SOURCE.md#real-evidence) 核绑定、权限及所有必要来源。
 2. Trading 核实际请求、未明发撤、挂单、外单、独立遗留和待交影响。Portfolio 以 `lockRealCycleCapital` 保护公共、运行及独立资产，按[实际可授权量](../portfolio/README.md#eligibility)复核资本。末端核真实源、应用和期初根。等待后新读实际成员与修订。原确认的资本或应用影响改变，退出重看。
 3. Strategy [initializeRealRuntime](../strategy/CONTROL.md#real-lifecycle) 固定新应用、默认双开、间隔与未启动前态。Portfolio [commitRealCreate](../portfolio/LIFECYCLE.md#lifecycle) 同时写原资格、待启动、X 的转属和唯一初始根。Trading 写本人原意图、双方效果、实际创建时间及回执。任一必要部分失败整次不成立。
-4. 可靠提交后按实际应用登记行情需求。后续准备失败显示限制，不逆转已成授权。关闭页面、不启动或重启均不退还本金。待启动可在允许范围换策及调方向，不产生正式轮、交易候选、人工发撤、预占或止盈峰值。不能追加、提取、改预算、改容量、改回撤阈值或重设间隔。无需继续时走结束。
+4. 可靠提交后按实际应用登记行情需求。后续准备失败显示限制，不逆转已成授权。关闭页面、不启动或重启均不退还本金。待启动可在允许范围换策及调方向，不产生正式轮、交易候选、人工发撤、预占或止盈峰值。不能追加、提取、改预算、改容量、改本金亏损阈值或重设间隔。无需继续时走结束。
 
 <a id="verify-create"></a>
 
@@ -82,13 +82,13 @@ X=1,000、B=400、N=5，其他条件具备时允许创建，实际再买仍逐�
 
 | [TR 入口](README.md#real) | 请求与返回 |
 | --- | --- |
-| POST `TR/start/preview` | `symbol,scope,expectedRevision`，核原创建及当前资格。`previewFirstStart` 返回应用、实际方向、风险、原 E0、间隔、未清、必要能力、可启动条件和启动后仍受限事项 |
+| POST `TR/start/preview` | `symbol,scope,expectedRevision`，核原创建及当前资格。`previewFirstStart` 返回应用、实际方向、本金亏损阈值、原 E0、间隔、未清、必要能力、可启动条件和启动后仍受限事项 |
 | POST `TR/start` | `action=FIRST_START,objectRef=cycleId,payload={admissionRevision,controlGeneration,applicationRevision}`，带生命周期预期修订及确认。结果给 `firstStartedAtUs,intervalUs,scheduleRevision,control,nextPointUs?,waitingFor,restrictions` |
 
-本人确认前查看原账户、交易对、策略版本、已授权本金、买卖开关及当前风险。提示成功后无需等待浏览器响应即可开始后台判断。仅准确 CREATED、原创建全部成立、旧启动和进入结束均无未决、无旧计划或迟到执行时可办理。
+本人确认前查看原账户、交易对、策略版本、已授权本金、买卖开关、本金亏损阈值及当前限制。提示成功后无需等待浏览器响应即可开始后台判断。仅准确 CREATED、原创建全部成立、旧启动和进入结束均无未决、无旧计划或迟到执行时可办理。
 
-- 核当前固定应用、方向、账户、权限、资金归属、适用风险、原 E0、合法行情路径、时钟、真实出口和[实盘启用条件](../../04-DEVELOPMENT.md#real-gate)。不重新选最新源。路径可用但个别指标样本不足可标等待，依赖未齐不能据此买入。独立的回撤、方向关闭、资本或容量限制仍有效。
-- `confirmFirstStart` 按创建相同保护顺序重核当前对象和确认。Portfolio 的 `markFirstStarted` 与 Strategy 的 `startRealRuntime` 用同一受保护实际时刻 A。Trading 在同一事务保存结果，可靠提交和相应保护生效后才开放。不得重分 X、重设净值或擅自开回方向。双关不能规避启动条件。
+- 核当前固定应用、方向、账户、权限、资金归属、固定 X 与 T、原 E0、合法行情路径、时钟、真实出口和[实盘启用条件](../../04-DEVELOPMENT.md#real-gate)。不重新选最新源。路径可用但个别指标样本不足可标等待，依赖未齐不能据此买入。方向关闭、资本和容量限制独立生效。启动不预先授予买入许可，每次买入重核当时权益。
+- `confirmFirstStart` 按创建相同保护顺序重核当前对象和确认。Portfolio 的 `markFirstStarted` 与 Strategy 的 `startRealRuntime` 用同一受保护实际时刻 A。Trading 在同一事务保存结果，可靠提交和相应保护生效后才开放。不得重分 X、重设初始权益或擅自开回方向。双关不能规避启动条件。
 - 首点 A，后续按[正式轮](../strategy/ROUND.md#schedule)推进。首段错过不补。关买、关卖或双关仍保允许的正式观察。暂停、换策和恢复用[原控制](../strategy/CONTROL.md#resume)，不新建第二个时间表。停用、[换钥](../account/README.md#activate)或重启后，重新激活原账户，核原责任，由本人逐周期恢复。仅关闭页面或同进程短断未停用且连续性可证时，不另增逐周期确认。旧响应只能证明原事实。
 - 方向关闭不会关闭主判断，重开不复活旧触发。暂停后先核原轮再换策，换入仍暂停。旧仓保原绑定、锁、可信追踪与适用止损。恢复只走原计划下一个合法点。原库回退、执行排他或身份失证按[灾后保护](RECOVERY.md#disaster)限制，不能借强制结束或删除消除。
 - 提交未知按原创建、首启操作、双方时点、计划、控制及实际发布核对。原进入结束先成则禁止再启动。首启先成则旧的未启动结束确认不能沿用。

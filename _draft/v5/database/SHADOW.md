@@ -6,7 +6,7 @@
 
 ## 1　数据边界与字段
 
-仅 Shadow 读写本卷私有表。按 `(SHADOW,business_run_id)`、交易对及执行代次核参与方。Strategy 持应用、计划执行依据、控制、真实固定和关键事实。Trading 持原动作来源、模拟成交及费用。Portfolio 持虚拟资本、仓、风险及固定经济结果。Market 只提供公开输入。跨模块经原方法核同一来源和实际版本，不读他方私表。
+仅 Shadow 读写本卷私有表。按 `(SHADOW,business_run_id)`、交易对及执行代次核参与方。Strategy 持应用、计划执行依据、控制、真实固定和关键事实。Trading 持原动作来源、模拟成交及费用。Portfolio 持虚拟资本、仓、本金校验及固定经济结果。Market 只提供公开输入。跨模块经原方法核同一来源和实际版本，不读他方私表。
 
 - 依[共同约束](../03-DATABASE.md#schema)，`id` 为 UUID，`us` 为 UTC Unix 微秒 BIGINT，`rev` 为正 BIGINT，初值 1，实变递增禁溢出。`amount` 为无损 NUMERIC。状态、币种、交易对用受约束 TEXT，布尔用 BOOLEAN。`?` 限所列条件为空，其余必填，未知有范围和原因。
 - `key` 是完整有类型的非空原键，复合键展开成列。`basis` 用带格式版本及明确成员的 JSONB，核重复键、[精度](../03-DATABASE.md#values)、边界、证据与依赖寿命。身份、锁、筛选、分页及唯一字段独立成列。同寿命父子约束真实外键与币对，不跨用途或跨寿命级联清除。不能存凭证、原会话或可执行许可。
@@ -34,7 +34,7 @@
 | 字段 | 实际要求 |
 | --- | --- |
 | `symbol,base_asset,quote_asset,created_at us,initial_application_id id,init_receipts basis` | 固定币对、实际创建时间、初始应用和 Strategy、Portfolio 原回执。源策略后来改删不影响 |
-| `initial_usdt,budget,target_capacity,drawdown_limit,buy_fee_rate,sell_fee_rate` | 前两项正 USDT amount，容量正 BIGINT，后三项计算比例 amount。原百分数、适用条件与转换依据同存 |
+| `initial_usdt,budget,target_capacity,principal_loss_pct,buy_fee_rate,sell_fee_rate` | 前两项正 USDT amount，容量正 BIGINT。本金亏损阈值为 (0,100] 人类百分数 amount，必填。两项费率为计算比例 amount，保原百分数及转换依据 |
 | `model_identity key,model_basis basis,interval_us` | [本场模型](../modules/trading/SIMULATION.md#model)的规则、来源、时点、量价约束、费用精度、版本及假设。间隔正微秒 BIGINT，运行中不变 |
 | `qualification_revision,execution_epoch,cycle_revision` | 原资格授予、当前合法执行代次与周期修订为 rev。按原授予及各方回执关联 Strategy 执行身份。更换执行者须保原责任。不能用其中一项充当另两项 |
 | `lifecycle,first_start_at?,schedule_anchor?,schedule_revision?,start_basis?` | 待启、已启、ENDING、终态。首启生效后三个计划值同时具备，前两项 us 相等且不早于创建。计划修订为 rev。保原启动及后续依据 |
@@ -52,7 +52,7 @@
 
 ## 4　shadow_operation　原本人意图与实际效果
 
-`operation_id id` 在本域主键。`action,symbol,target_key,run_id?,expected_revision,command,confirmation,status,parts,observed_at,revision`。创建前按空闲资格修订定位，成功后关联准确周期。其他操作须有原周期。规范内容、原预览与本人接受项、实际已成和待核分量及回执为 basis，时点用 us，修订用 rev。按交易对、周期、动作和未完范围查。方向、换策、锁、人工卖出及风险操作仍归各自模块。
+`operation_id id` 在本域主键。`action,symbol,target_key,run_id?,expected_revision,command,confirmation,status,parts,observed_at,revision`。创建前按空闲资格修订定位，成功后关联准确周期。其他操作须有原周期。规范内容、原预览与本人接受项、实际已成和待核分量及回执为 basis，时点用 us，修订用 rev。按交易对、周期、动作和未完范围查。方向、换策、锁、人工卖出仍归各自模块。
 
 - [原结果](../modules/shadow/README.md#receipt)与当前状态分开。原键先查本人权限和内容。旧提交不明按[原动作](../03-DATABASE.md#unknown)封住迟到路径，等原事务结束后在原保护和新语句下查真实参与效果。不能用新周期、空页或最大序号推定结果。
 - 结束模式只取 NORMAL、ABNORMAL。已确认正常意图确实无法完成才由独立异常操作关联 `prior_end_operation_id`，保原进度、不能完成原因、实际接受和未清证据。不覆盖正常原回执。

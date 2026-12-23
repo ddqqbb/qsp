@@ -60,7 +60,7 @@
 | --- | --- | --- |
 | Market | 公开来源、规则、行情准备与补缺、质量、价格证据、当时可知输入 | 无 |
 | Account | 稳定账户身份、凭据、激活权限、私有读取、实际余额、来源覆盖及待交观察 | 无 |
-| Portfolio | 公共资产、运行归属、授权上限、预占与容量、份额、成本与净值、风险、实盘活动资格、遗留资产 | Account、Market |
+| Portfolio | 公共资产、运行归属、授权上限、预占与容量、份额、成本与权益、本金校验、回测回撤统计、实盘活动资格、遗留资产 | Account、Market |
 | Strategy | 源策略、固定应用、指标需求、正式轮、候选、跟踪及控制 | Portfolio、Market |
 | Trading | 原请求、真实发撤、订单成交与费用、模拟执行、实盘生命周期组织及独立遗留订单 | Strategy、Portfolio、Account、Market |
 | Backtest | 独立数据集与文件、排队及历史时钟、子运行、成绩和清理 | Strategy、Trading、Portfolio、Market |
@@ -217,7 +217,7 @@
 | --- | --- | --- |
 | `chart` | Market 依已有图表需求给出周期、根位置、形成或完成、质量及修订 | 同根临时更新可合并。完成根、更正和质量缺口按区间重读，不因重连下载 |
 | `print` | Strategy 只向本人已开启观察的原实盘或模拟运行发送新打印 | 标断点，只收新内容。每页每运行内存最多 120 条完整记录，整条淘汰，过大标明摘要或缺失。无后端回看 |
-| `positionChanged` | Portfolio 给实际可见运行的持仓变化范围和修订 | 按原运行重读资本、逻辑买入、份额及风险。不能推断成交 |
+| `positionChanged` | Portfolio 给实际可见运行的持仓变化范围和修订 | 按原运行重读资本及本金限制、逻辑买入和份额。不能推断成交 |
 | `tradeChanged` | Trading 给原请求、订单、成交或费用的变化提示 | 按用途重读实盘请求、实盘订单或对应成交及结果。不证明已入账 |
 
 `event` 区分类别，`id` 是原订阅范围的游标。`data` 含 `symbol, scope?, subscriptionId, generation, epoch, sequence, revision?, payload`。交付前按模块核权，禁止先混发再由页面过滤。按各自代次、流序和修订核覆盖。`Last-Event-ID` 不能作为四类均已接续的证明。先建立接收边界再读权威视图，或按可证位置接续。心跳只保连接，`resetRequired` 只提示重读。

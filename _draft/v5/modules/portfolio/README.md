@@ -28,15 +28,14 @@
 | [PF-16 结转卖出成本与回收本金](ECONOMICS.md#exit) | 按真实消耗分摊，分别核现金和净损益 | [验收](ECONOMICS.md#verify-exit) |
 | [PF-17 分配费项与更正经济结果](ECONOMICS.md#correction) | 按原成员和前序重算，核实际受影响的后继 | [验收](ECONOMICS.md#verify-correction) |
 | [PF-18 统计运行收益与买入表现](ECONOMICS.md#results) | 随资本视图读取当前统计，按原业务日汇总并列明缺项 | [验收](ECONOMICS.md#verify-results) |
-| [PF-19 固定判断所需经济输入](DECISION-INPUT.md#round) | 取得完整买入、持仓、资金和风险依据 | [验收](DECISION-INPUT.md#verify-round) |
+| [PF-19 固定判断所需经济输入](DECISION-INPUT.md#round) | 取得完整买入、持仓、资金和本金校验依据 | [验收](DECISION-INPUT.md#verify-round) |
 | [PF-20 固定单份退出依据](DECISION-INPUT.md#basis) | 核原买入、可卖量、费用及实际锁定 | [验收](DECISION-INPUT.md#verify-basis) |
 | [PF-21 计算指定价格的保守净收益](DECISION-INPUT.md#quote) | 比较全部可达收费情景及支付条件 | [验收](DECISION-INPUT.md#verify-quote) |
 | [PF-22 求最低合法保护价格](DECISION-INPUT.md#solve) | 核价格网格、最低性和最终档位 | [验收](DECISION-INPUT.md#verify-solve) |
 | [PF-23 复核经济依据当前性](DECISION-INPUT.md#recheck) | 等待后核实际成员和修订，拒绝过时资格 | [验收](DECISION-INPUT.md#verify-recheck) |
-| [PF-24 计算权益与单位净值](RISK.md#nav) | 沿本运行真实资产和负担核当前观察 | [验收](RISK.md#verify-nav) |
-| [PF-25 维护观察序列与可靠更正](RISK.md#history) | 按真实前序重算高点及最大回撤 | [验收](RISK.md#verify-history) |
-| [PF-26 查看风险并限制买入](RISK.md#drawdown) | 达到阈值即保护，保留独立合法退出 | [验收](RISK.md#verify-drawdown) |
-| [PF-27 确认解除本次回撤限制](RISK.md#recovery) | 核原触发及当前证据，只解除这一项 | [验收](RISK.md#verify-recovery) |
+| [PF-24 计算当前权益与收益率](RISK.md#nav) | 按本运行资产、负担和价格核算 | [验收](RISK.md#verify-nav) |
+| [PF-25 统计历史回测最大回撤](RISK.md#history) | 按真实前序和截止估值计算，供排名使用 | [验收](RISK.md#verify-history) |
+| [PF-26 按初始本金校验本次买入](RISK.md#principal-loss) | 达到阈值放弃本次买入，下次重新判断 | [验收](RISK.md#verify-principal-loss) |
 | [PF-28 锁定或解锁整笔买入](POSITION.md#lock) | 覆盖本笔现有与后续份额，保留在途责任 | [验收](POSITION.md#verify-lock) |
 | [PF-29 查看当前实盘周期](LIFECYCLE.md#cycles) | 按账户及交易对显示实际资格 | [验收](LIFECYCLE.md#verify-cycles) |
 | [PF-30 占用与释放实盘资格](LIFECYCLE.md#admission) | 核首次竞争、原活动者与空闲修订 | [验收](LIFECYCLE.md#verify-admission) |
@@ -54,9 +53,9 @@
 | [PF-42 建立独立虚拟资本](SIMULATION.md#initialize) | 每次合法初始化只有一个期初根 | [验收](SIMULATION.md#verify-initialize) |
 | [PF-43 核定模拟资金与卖出全量](SIMULATION.md#eligibility) | 本金、名额、全量和保护 | [验收](SIMULATION.md#verify-eligibility) |
 | [PF-44 结算虚拟成交与尾量](SIMULATION.md#settle) | 费用、双成本、回款与原回执 | [验收](SIMULATION.md#verify-settle) |
-| [PF-45 固定模拟经济结果](SIMULATION.md#result) | 净值、回撤、期末仓与未知范围 | [验收](SIMULATION.md#verify-result) |
+| [PF-45 固定模拟经济结果](SIMULATION.md#result) | 权益、收益率、回测最大回撤、期末仓与未知范围 | [验收](SIMULATION.md#verify-result) |
 
-**虚拟资本。** [回测领取](../backtest/TASK.md#claim)或[模拟创建](../shadow/CYCLE.md#create)按原授予调用 [initializeVirtualCapital](SIMULATION.md#initialize)。独立期初、名额、双成本、净值及风险仅以本运行事实为据。禁止分配公共资产、建立真实账户映射或进入实盘遗留。
+**虚拟资本。** [回测领取](../backtest/TASK.md#claim)或[模拟创建](../shadow/CYCLE.md#create)按原授予调用 [initializeVirtualCapital](SIMULATION.md#initialize)。独立期初、名额、双成本、权益及本金限制仅以本运行事实为据。禁止分配公共资产、建立真实账户映射或进入实盘遗留。
 
 <a id="http"></a>
 
@@ -71,7 +70,7 @@
 | 共同字段 | 适用时给 `scope,symbol,readAtUs,revision,coverage,missing[],reasons[]`。`coverage` 取 `COMPLETE / PARTIAL / UNKNOWN`，按字段或分量列缺项和真实截至时点，涉及历史清理另列 `historyAvailable,removedRanges[]`。缺失、实际零和不适用分别表示 |
 | 数值 | `?` 表示按条件可省略。ID、枚举、游标、整数、UTC 微秒、金额和修订传字符串。数量附币种，报价用 USDT/基础币，精确比值传 `{num,den}`，百分数指人类百分数。展示舍入不得参与计算 |
 | 分页 | 列表接受 `cursor?,limit?`，默认及最多 100 项，最少 1 项。`Page<T>` 的游标绑定对象、用途、筛选、修订和最后完整排序键。实际字节上限可减少页长，失配 409 后重读。查询区间用 `[fromUs,toUs)`，同刻以稳定身份排序。分页小计只代表当前页 |
-| 刷新 | 打开、恢复可见、操作后和本人刷新读取本地。每资源至多一读在途。可见实盘及实时模拟复用[窗口通知](../../02-SYSTEM.md#events)的 `positionChanged`，按准确运行重读资本、逻辑买入、份额和风险。断线重核受影响状态。公共资产和历史页无独立推送或定时轮询 |
+| 刷新 | 打开、恢复可见、操作后和本人刷新读取本地。每资源至多一读在途。可见实盘及实时模拟复用[窗口通知](../../02-SYSTEM.md#events)的 `positionChanged`，按准确运行重读资本及其本金限制、逻辑买入和份额。断线重核受影响状态。公共资产和历史页无独立推送或定时轮询 |
 
 <a id="real"></a>
 
@@ -106,7 +105,7 @@
 | `additionalBurden?,authorizableUsdt?,upperBoundOnly,blockedActions[],reasons[]` | 只对 USDT 给可授权本金上限。K 以外仍要扣的独立量为 U，按 max(0,A−K−U) 再受[实际可用及独立限制](#eligibility)约束。未分配中可能有不能使用的锁定 |
 | `parts?,missing[]` | `ProtectionPart={kind,holderRef,componentRef,asset,amount?,overlapRef?,evidenceRef?,state,reasons[]}`，分活动、遗留、占用、订单、费用及待核。无法归并的冲突不能显示为可自由动用 |
 
-K 按原责任合并待启动、运行、暂停、结束中的本周期现金或原币，含留存盈利、待分类款、独立遗留、必要公共保护及未清责任。同一笔只算一次。已花本金、持仓成本或当前估值不能再作为 USDT 现金保护。外部操作只在实际余额和占用中反映，不按余额差认领订单、回填成本或改写净值。页面「刷新实际资产」仅调用 [Account 明确刷新](../account/SOURCE.md#balance)。
+K 按原责任合并待启动、运行、暂停、结束中的本周期现金或原币，含留存盈利、待分类款、独立遗留、必要公共保护及未清责任。同一笔只算一次。已花本金、持仓成本或当前估值不能再作为 USDT 现金保护。外部操作只在实际余额和占用中反映，不按余额差认领订单、回填成本或改写周期收益。页面「刷新实际资产」仅调用 [Account 明确刷新](../account/SOURCE.md#balance)。
 
 <a id="verify-public"></a>
 
@@ -131,7 +130,7 @@ K 按原责任合并待启动、运行、暂停、结束中的本周期现金或
 | 时点不齐、来源缺页、归属未明 | 能确定的实际影响范围，无法界定时扩大到可能波及对象 | 继续核原事实或独立可证的作用域 |
 | 费用资产不足 | 无法覆盖可达支付路径的动作 | 按已证收费路径另核，不因显示提示一律禁用 |
 
-补足或证据恢复只更新当前可用判断，不解除另有原因的人工、回撤及故障保护。已发生的交易即使超出预期也要如实接收。不得撤销真实事实来使账面相等。
+补足或证据恢复只更新当前可用判断，不解除另有原因的人工及故障保护。已发生的交易即使超出预期也要如实接收。不得撤销真实事实来使账面相等。
 
 <a id="verify-eligibility"></a>
 
@@ -149,7 +148,7 @@ K 按原责任合并待启动、运行、暂停、结束中的本周期现金或
 | `price?,priceAtUs?,currentValue?,lowBalanceHint` | `BNB_RESERVE` 可信当前成交价乘实有数量。价格最坏年龄严格不足 5 秒。缺价价值未知。只作展示的待验提示为已证零时 `EMPTY`，正量低于 0.01 BNB 为 `LOW`，其余可信为 `NONE`，未知为 `UNKNOWN` |
 | `activeUsage` | 指定时只取本周期，未指定时按交易对和周期 ID 升序给有权范围的分页。每个准确活动周期分列 `scope,symbol,actualBnb,knownFeeValueUsdt,missing[],coverage`。原币消耗和历史等值独立核证，有缺项只给已知小计。清理、换钥、结束不得抹掉尚未解决的真实费用 |
 
-公共 BNB 不作初始本金、运行资产或净值。普通余额变化不进周期收益。无逐单硬分配、自动补币或划转。预计卖费看 `BNB_PROJECTED_SELL`，实扣由 Trading 按 `BNB_ACTUAL_FEE` 核原秒证据，[按原分量应用](ECONOMICS.md#cost)。低余额提示不参与支付判定。模拟调用不得使用本入口计算本运行费用。
+公共 BNB 不作初始本金、运行资产或权益。普通余额变化不进周期收益。无逐单硬分配、自动补币或划转。预计卖费看 `BNB_PROJECTED_SELL`，实扣由 Trading 按 `BNB_ACTUAL_FEE` 核原秒证据，[按原分量应用](ECONOMICS.md#cost)。低余额提示不参与支付判定。模拟调用不得使用本入口计算本运行费用。
 
 <a id="verify-bnb"></a>
 
@@ -159,4 +158,4 @@ K 按原责任合并待启动、运行、暂停、结束中的本周期现金或
 
 ## 开发与验证
 
-前端先用近似样例展示冻结、缺口、缺证、旧值、部分可用和未知结果，不实现第二套资金计算。后端按[资本](CAPITAL.md#initial)、[来源分量](ECONOMICS.md#apply)、[份额](POSITION.md#shares)、[决策输入](DECISION-INPUT.md#round)及[风险](RISK.md#nav)联调。公共字段和表变更统一协调，接纳与预占、真实事实与影响登记等同成同败的动作整体验证。见[数据验收](../../database/PORTFOLIO.md#verify)和[实盘启用条件](../../04-DEVELOPMENT.md#real-gate)。
+前端先用近似样例展示冻结、缺口、缺证、旧值、部分可用和未知结果，不实现第二套资金计算。后端按[资本](CAPITAL.md#initial)、[来源分量](ECONOMICS.md#apply)、[份额](POSITION.md#shares)、[决策输入](DECISION-INPUT.md#round)及[权益和本金保护](RISK.md#nav)联调。公共字段和表变更统一协调，接纳与预占、真实事实与影响登记等同成同败的动作整体验证。见[数据验收](../../database/PORTFOLIO.md#verify)和[实盘启用条件](../../04-DEVELOPMENT.md#real-gate)。

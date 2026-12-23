@@ -15,7 +15,7 @@ Backtest 与 Shadow 共用同一套成交规则。Strategy 按固定间隔判断
 | 输入 | 必要条件和固定范围 |
 | --- | --- |
 | `initialUsdt,buyBudget,capacity` | 正 USDT 本金 X 和预算 B，B ≤ X，正整数容量。每个启用的金额止损严格小于 B。无需 X 覆盖全部容量 |
-| `drawdownPct,buyFeePct,sellFeePct` | 人类百分数分别必填，回撤 (0,100]，两费率分别 [0,5]，零要明填。仅一次除以 100 转计算比例。原设置和值域均保留 |
+| `principalLossPct,buyFeePct,sellFeePct` | 人类百分数分别必填，本金亏损阈值 T (0,100]，两费率分别 [0,5]，零要明填。T 直接按百分数比较，两费率仅一次除以 100 转计算比例。原设置和值域均保留 |
 | `intervalUs` | 仅省略时用 15,000,000，显式值为可无损表示的正整数微秒。非法精度、空白、溢出拒绝 |
 | `ModelBasis` | 公开市场、USDT 现货、基础币、交易状态、量价上下限、网格原点、步长、最小最大名义额、适用过滤及动态参考需要、两币费用单位和实际精度来源 |
 | 固定依据 | 原规则值、响应依据、来源与核准时点、修订、适配、费用比例、量化、排序、算法和程序版本。在本场模型中固定[判断参考选择规则](../market/PRICE.md#sim-reference)及版本，整批任务或周期各存一份可独立核实的条件 |
@@ -37,9 +37,9 @@ X=B=500、容量 3 可通过本金检查。某策略止损 500 整批拒绝。�
 `checkSimulation(scope,source,frame,model,expected)` 读取[原候选](../strategy/ROUND.md#candidates)和本轮输入。Shadow [本人确认](EXECUTION.md#manual)独立定位。回 `sourceKey,action,shareId?,reference?,price?,quantity?,fee?,eligible,reasons,dependencies`，内部试算不能单独执行。
 
 1. 自动来源键为本运行、交易对、原轮、原候选、动作及对应原份额（买入用固定买入标记）。人工来源为同范围、原操作和所选份额。每一原来源最多一次成交，同轮同份不能换动作重复退出。重入先读原效果。
-2. 自动动作在本用途许可、原应用、方向关断史、窗口和版本下核 `readCandidate / recheckStrategyBasis`，买入再核 `recheckOpportunities`。锁后核完整前序、价格证据、风险和[资金与全量](../portfolio/SIMULATION.md#eligibility)。回测在独占子运行的当前计算状态核，分段提交时校验归属和前序。
+2. 自动动作在本用途许可、原应用、方向关断史、窗口和版本下核 `readCandidate / recheckStrategyBasis`，买入再核 `recheckOpportunities` 及[本次本金亏损](../portfolio/RISK.md#principal-loss)。锁后核完整前序、价格证据、经济版本和[资金与全量](../portfolio/SIMULATION.md#eligibility)。回测在独占子运行的当前计算状态核，分段提交时校验归属和前序。
 3. 自动只用原判断截点 F，人工只用 [TR-03](EXECUTION.md#manual) 复核通过后首次固定的确认截点 t。两者各按当时可知的[紧邻完整成交秒](../market/PRICE.md#sim-reference)定价。截点与发布边界只固定一次，本次执行中的试算和成交共用同一依据。记录截点、所取秒、原值、质量与版本或实际缺项。缺价、无成交、缺动态依据、量价不合法或动作已失效即本次不成交。不得更新参考、延长窗口或追补。估值独立核。
-4. 本轮先按稳定顺序处理轮初旧份，再核一次买入。卖出可令风险限制收紧，买入只用轮初与当前均可用的本金和名额。同轮新仓下轮才参与卖出。
+4. 本轮先按稳定顺序处理轮初旧份，再核一次买入。卖出及实际费用先计入本次权益，达到本金亏损阈值或必要失证只放弃本次买入，买入只用轮初与当前均可用的本金和名额。同轮新仓下轮才参与卖出。
 
 <a id="verify-eligibility"></a>
 
@@ -60,7 +60,7 @@ B=500，轮初可用 490，同轮回款 100 仍不能买。容量已满，同轮
 | 固定止损 | 原固定止损价 S₀ | 按策略优先级核 `R≤S₀<W`，W 为原毛成交加权均价。按 S₀ 核允许亏损和交易条件，直接全量卖出 |
 | Shadow 人工卖出 | 确认截点 t 的 R | 核本人权限、原份状态和全量，不受自动获利条件约束。Backtest 无此动作 |
 
-卖出只取选中一份的全部合法数量。精确核 p、q 的上下限、网格、名义额和适用过滤，不另改价，不截小数量。保存触发价、成交价及各自用途。固定止损可能低估跳跌损失与回撤，结果必须明示。全部为本地虚拟效果。
+卖出只取选中一份的全部合法数量。精确核 p、q 的上下限、网格、名义额和适用过滤，不另改价，不截小数量。保存触发价、成交价及各自用途。固定止损可能低估跳跌损失及历史回测的最大回撤，结果必须明示。全部为本地虚拟效果。
 
 <a id="verify-direct"></a>
 
@@ -80,7 +80,7 @@ B=500，轮初可用 490，同轮回款 100 仍不能买。容量已满，同轮
 | 卖出全成 | 毛回款 q×p。费用 `ceilUnit(q×p×rs,uu)` 扣 USDT，净额按[实际退出](../portfolio/SIMULATION.md#settle)处理 |
 | 未成交 | 无成交、无费用、资金与持仓不变 |
 
-1. 以原来源唯一写[成交事实](../../database/TRADING.md#fill)，保存业务截点、原量价、未舍入费用依据及量化实值。以同一来源给 `SIM_FILL` 经济根。虚拟处理在本地直接调用 `applyEconomicFacts` 并以原成交来源为 `deliveryRef` 核 `readEconomicReceipt`，复用经济分量与前序核验。成交、费用、资金、持仓、风险和结果计数一起成立。
+1. 以原来源唯一写[成交事实](../../database/TRADING.md#fill)，保存业务截点、原量价、未舍入费用依据及量化实值。以同一来源给 `SIM_FILL` 经济根。虚拟处理在本地直接调用 `applyEconomicFacts` 并以原成交来源为 `deliveryRef` 核 `readEconomicReceipt`，复用经济分量与前序核验。成交、费用、资金、持仓、经济修订和结果计数一起成立。
 2. Shadow 在原保护内同连接提交，回测按子运行有界分段一次写齐段内必要事实和对应状态。任一不符整次或整段不生效。新份额按[买入时依据](FACTS.md#binding)登记绑定，待绑定仍列资产和限制。
 3. 原因、截点和原效果供查询。回执丢失先查原来源、成交、费用、经济签收及段界或周期版本，已成立只返原结果。人工缺价不成交也按原操作保留该结果及截点，不生成成交或费用。未知时保护依赖，只核原效果，不用新价格或余额重建。
 
@@ -94,7 +94,7 @@ B=500，轮初可用 490，同轮回款 100 仍不能买。容量已满，同轮
 
 ## TR-56　核实模拟原效果与截止
 
-`verifySimulationEnd(scope,cutoff,mode,expected)` 核本运行判断与人工动作已停止进入、在途写已收束、终止边界及成交、费用、经济签收、绑定和风险的实际范围。返回 `closed,through,receipts,missing,limitations`。核实本身不触发交易。
+`verifySimulationEnd(scope,cutoff,mode,expected)` 核本运行判断与人工动作已停止进入、在途写已收束、终止边界及成交、费用、经济签收、绑定和权益依据的实际范围。返回 `closed,through,receipts,missing,limitations`。核实本身不触发交易。
 
 - [回测](../backtest/EXECUTION.md#finish)只接收截止内的可信计算段。[实时模拟](../shadow/ENDING.md#normal)核截止前已生效动作。终态必须挡住迟到写入，保留余仓和未明事项。
 - 正常结束核齐必要事实。失败或异常只报可证范围及缺项。确认未生效的动作不补做。截止不平仓，不另取未来价格。

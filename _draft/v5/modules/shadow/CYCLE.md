@@ -30,15 +30,15 @@ GET `C/current`。`readCurrent(symbol)` 以窗口交易对取稳定活动头及�
 
 ## SH-02　确认创建模拟周期
 
-POST `C/preview`，选择同币一份已保存源 `strategyId,sourceRevision`，带 `qualificationRevision,settings,ruleRef,ruleRevision`。[固定模型](../trading/SIMULATION.md#model)由 `validateModel` 核全部资金、容量、止损、回撤、间隔、买卖费率、规则和精度。只需公开实时行情。规则不足本人可明确[准备规则](../market/SOURCE.md#rules)，成功且原表单未变才自动开只读确认单。
+POST `C/preview`，选择同币一份已保存源 `strategyId,sourceRevision`，带 `qualificationRevision,settings,ruleRef,ruleRevision`。[固定模型](../trading/SIMULATION.md#model)由 `validateModel` 核全部资金、容量、止损、本金亏损阈值、间隔、买卖费率、规则和精度。只需公开实时行情。规则不足本人可明确[准备规则](../market/SOURCE.md#rules)，成功且原表单未变才自动开只读确认单。
 
-展示源参数和算法版本、模型与规则来源、核实时点、量价网格和限制、费用单位、本轮直接成交和固定止损按止损价结算的假设及跳跌偏差、默认双开，以及取得本币模拟资格后还须首次启动。任一不适用列字段原值和原因，不能替本人改预算或策略。
+展示 X、T、预算、容量、费率、源参数和算法版本、模型与规则来源、核实时点、量价网格和限制、费用单位、本轮直接成交和固定止损按止损价结算的假设及跳跌偏差、默认双开，以及取得本币模拟资格后还须首次启动。任一不适用列字段原值和原因，不能替本人改预算或策略。
 
 POST `C`，`CREATE_CYCLE` 提交完整选择、空闲预期修订和原确认。`createCycle` 按[创建事务](../../database/SHADOW.md#cycle)核原操作、稳定活动头、原版本和全部条件，同一提交完成以下效果。
 
 1. 固定原周期及唯一初始化键，取得资格，锁定模型、设置、间隔和创建时间。
 2. Strategy 按[固定源](../strategy/APPLICATION.md#fix)创建独立初始快照、控制和默认双开，保待启动，无计划起点。
-3. Portfolio [初始化](../portfolio/SIMULATION.md#initialize)本周期 USDT=X、币为零、空仓且名额全可用、初始权益 X、净值和高点 1、回撤 0。
+3. Portfolio [初始化](../portfolio/SIMULATION.md#initialize)本周期 USDT=X、币为零、空仓且名额全可用、初始权益 X 及本金亏损阈值 T。
 4. 同记原引用、各方效果与创建回执，返回 `runId,qualificationRevision,cycleRevision,applicationRef,capitalRef,createdAtUs`。资格、应用或资本任一失败全回滚。未知查原效果全集。随后按实际需要准备公开行情，规则更新不能暗换模型。
 
 <a id="verify-create"></a>
@@ -72,8 +72,8 @@ POST `C/{runId}/start/preview` 核原周期和当前修订，列实际应用、�
 | 本人操作 | 生效范围 |
 | --- | --- |
 | 方向 | 一次提交两个目标布尔值。只开卖仍可自动退出，只开买仍核全部保护。双关运行仍判断并跟踪合格峰值。关卖阻止未生效的自动卖出 |
-| 暂停 | 停新轮和新行情峰值，作废旧候选，保可信峰值和仍适用固定止损价。经济、风险和人工权限分别核 |
-| [恢复](../strategy/CONTROL.md#resume) | 本人逐周期预览和确认。先证无未决轮、控制和必要输入及资金责任可用。只取原计划未来合法点，不补判断、不解锁、不解回撤、按新一轮价格判断 |
+| 暂停 | 停新轮和新行情峰值，作废旧候选，保可信峰值和仍适用固定止损价。经济、资金和人工权限分别核 |
+| [恢复](../strategy/CONTROL.md#resume) | 本人逐周期预览和确认。先证无未决轮、控制和必要输入及资金责任可用。只取原计划未来合法点，不补判断、不解锁，按新一轮价格判断 |
 | 换策 | 待启动可换，已启先由本人暂停并核清原轮。选定自动展示对照，按原预算重核。双关不能代替暂停，取消确认保原应用与实际暂停 |
 
 同一来源、完整配置、格式和算法版本等同才复用当前快照与应用时刻。预览后即便仅改源名也重看。不同来源、变更配置或甲换乙再回甲，新建独立快照。只影响随后新买入，旧仓沿原依据。调方向和换策都不启动或恢复。

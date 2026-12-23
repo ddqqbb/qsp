@@ -8,22 +8,22 @@
 
 ## PF-04　核定授权本金与初始权益
 
-`evaluateInitialCapital(scopeProposal,symbol,settings,resourceBasis,expected)` 为创建预览及实际提交给出 `initialUsdt,buyBudget,capacity,drawdownPct,eligible,availableBefore?,availableAfter?,initialEquity?,dependencies[],reasons[]`。预览只读已有事实，不分配运行号、不挪资金、不占名额。来源未齐由获准的准备动作另取，确认时必须重核。不得接受浏览器计算的余额或授权上限。
+`evaluateInitialCapital(scopeProposal,symbol,settings,resourceBasis,expected)` 为创建预览及实际提交给出 `initialUsdt,buyBudget,capacity,principalLossPct,eligible,availableBefore?,availableAfter?,initialEquity?,dependencies[],reasons[]`。预览只读已有事实，不分配运行号、不挪资金、不占名额。来源未齐由获准的准备动作另取，确认时必须重核。不得接受浏览器计算的余额或授权上限。
 
 | 条件 | 创建时核实 |
 | --- | --- |
 | 初始本金 X，USDT | 正数、准确可表示，实盘须在同一真实账户可授权上限内，币种缺口和相关未清责任已核清至足以授权 |
 | 单笔预算 B，USDT | 0 < B ≤ X。启用金额止损时止损金额严格小于 B，沿[选用规则](../strategy/APPLICATION.md#fix)逐策略核 |
 | 目标容量 N | 正整数，最小 1。没有要求一次备齐 B × N。超出可表示范围明确拒绝 |
-| 回撤限制 | 本人明确给出大于 0 且不超过 100 的百分数。与[初始权益](RISK.md#nav)一起固定。判断间隔及策略应用按实际运行配置 |
+| 本金亏损阈值 T | 本人明确给出大于 0 且不超过 100 的百分数，必填且无默认。与[初始权益](RISK.md#nav)一起固定，按[买入规则](RISK.md#principal-loss)核相对 X 的亏损。判断间隔及策略应用按实际运行配置 |
 | 初始权益 E0 | 必须有据且为正，普通空仓无额外负担时 E0 = X。不能取整个账户净资产或把原持有的基础币作为初始持仓 |
 
 ### 同一次创建的资金分量
 
 1. 实盘同一账户域同交易对至多一个未结束周期。待启动、暂停、受限和结束中均占资格。Trading 的 `confirmCreate` 组织[实际创建事务](../../03-DATABASE.md#atomic)。先按 `lockRealCycleScope` 核稳定资格、预期修订及新身份，再核 Strategy 控制范围、Account 实际绑定及来源、Trading 未清责任和外单。`lockRealCycleCapital` 保护同账户公共币种、资本和归属，再核末端依据。按[共同顺序](../../03-DATABASE.md#locks)等待后重验，不锁旧读截面作当前证据。
 2. 取[公共资产和可用量](README.md#eligibility)，余额与锁定从请求开始严格不足 5 秒，确需的静态规则及费率严格不足 5 分钟。创建不提前索取未来订单的全部执行报价。涉及所有共用 USDT 的交易对及已有独立遗留。金额、成员或确认影响已变则重新展示。
-3. `commitRealCreate` 作为该外层动作的参与方法，和资格、策略、原操作回执一起提交。将 X 从公共未分配归本周期，账户实有总数不变。设置现金本金 X、留存与待分类为零，基础币、持仓、成交和已用名额从空开始。建立唯一 `INITIAL_BASELINE`、初始净值和高点 1、回撤 0。以本周期的本金转属和实际负担核 E₀，保留所需的授权与核验依据。
-4. 此时待启动。首次启动只核原配置和当前条件，不再分配本金、重设 E0 或提前补做判断。运行中没有直接修改本金、预算、容量、回撤阈值、追加本金、提取盈利或手工释放名额的入口。换策略、换钥和恢复不改变原配置。提交未知核[原结果](../../03-DATABASE.md#unknown)，不得第二次划归。
+3. `commitRealCreate` 作为该外层动作的参与方法，和资格、策略、原操作回执一起提交。将 X 从公共未分配归本周期，账户实有总数不变。设置现金本金 X、留存与待分类为零，基础币、持仓、成交和已用名额从空开始。建立唯一 `INITIAL_BASELINE`。以本周期的本金转属和实际负担核 E₀，保留所需的授权与核验依据。
+4. 此时待启动。首次启动只核原配置和当前条件，不再分配本金、重设 E0 或提前补做判断。运行中没有直接修改本金、预算、容量、本金亏损阈值、追加本金、提取盈利或手工释放名额的入口。换策略、换钥和恢复不改变原配置。提交未知核[原结果](../../03-DATABASE.md#unknown)，不得第二次划归。
 5. 实时模拟在创建时固定虚拟本金和初始权益，历史回测逐个子运行固定各自虚拟本金。二者均独立建初始根，不写公共资本和真实归属，不取私有证据或实盘写门。无权跨用途共用资本。
 
 <a id="verify-initial"></a>
@@ -34,23 +34,24 @@
 
 ## PF-05　查看运行资本与买入资格
 
-`GET R/capital` 按[运行协议](README.md#http)读取 `CapitalView`。可选 `includeStatistics=true` 同时取[当前统计](ECONOMICS.md#results)，默认不取。`readCapital(scope,symbol,asOfUs)` 取得[运行资本](../../database/PORTFOLIO.md#capital)及同边界占用，不隐式调用私有网络。不同观察时点分别显示。本人查看资本不会解除资金限制。
+`GET R/capital` 按[运行协议](README.md#http)读取 `CapitalView`。可选 `includeStatistics=true` 同时取[当前统计](ECONOMICS.md#results)，默认不取。`readCapital(scope,symbol,asOfUs)` 取得[运行资本](../../database/PORTFOLIO.md#capital)及同边界占用，按原读取权限只用已有事实，不隐式联网。不同观察时点分别显示。本金参数、可证权益和限制原因不依赖统计选项。读取不改变交易资格。
 
 | 字段 | 含义 |
 | --- | --- |
-| `initialUsdt,buyBudget,capacity,initialEquity` | 原创建参数与初始权益。已清明细只返回确有依据的部分 |
+| `initialUsdt,buyBudget,capacity,principalLossPct,initialEquity` | 原创建参数与初始权益。已清明细只返回确有依据的部分 |
 | `principalCash,retainedProfit,unclassifiedCash,cashTotal` | 当前本金现金、已可靠分类的留存盈利、待分类款及现金总量。正常已证三项相加等于所属现金，异常差额有独立原因与保护，不能强制配平 |
 | `reservedPrincipal,additionalLiabilities,revolvingPrincipal,deficit` | 只看本金尚未反映的占用并集及独立负担。可周转数展示下限为 0，负差额另列。对本次已有预占的复核另按[本笔例外](#reserve) |
 | `usedCapacity,freeCapacity,overCapacity,openBuys[],missing[]` | 按[整笔买入](#capacity)的占用状态统计已用、剩余及超出名额。大集合用[买入分页](POSITION.md#buys)取明细。完整计数须有覆盖依据 |
-| `localBuyEligible,resourceStatus,riskStatus,blockedActions[],reasons[]` | 本地预算和名额、现实可用、风险分别给结论。实盘证据过期时不得显示现在可交出。模拟不给真实账户状态 |
+| `equity?,returnRatio?,asOfUs?,knownThroughUs?,basisRef?,principalLossStatus` | [当前权益及收益率](RISK.md#nav)、原时点、可知边界与依据。按已有事实标明本项未达阈值、达到阈值、缺证或不适用。失效值不得冒充当前值，缺项说明原因 |
+| `localBuyEligible,resourceStatus,blockedActions[],reasons[]` | 预算、名额、本金限制、实际资源及其他限制分列，给出各自影响范围。实盘证据过期时不得显示现在可交出。模拟不给真实账户状态 |
 
 令 Mₚ 为可信现金本金，D 为尚未反映在 Mₚ 中、对其有效的全部使用限制量的并集。`revolvingPrincipal=max(0,Mₚ−D)`，`deficit=max(0,D−Mₚ)`。预占已消费的部分若已从本金扣下，就不能留在 D。待分类、拟卖款、他方资本、留存盈利和未证费用返还不能补本金。已分类的现金盈利包括在权益中，不能自动复投。
 
-`evaluateBuyEligibility` 在[固定轮初](DECISION-INPUT.md#round)核可周转数至少为 B、至少一个名额、风险及所需完整依据。接纳前用实际最新条件再核，轮初不够不能靠本轮拟卖出、释放或将来到账凑够。交出再核原请求资格。实际占款、名额与六项机会限制独立，任何一层不成立都不能新买。不能因缺钱缩单。已过本地条件不授予发单权。
+`evaluateBuyEligibility` 在[固定轮初](DECISION-INPUT.md#round)核可周转数至少为 B、至少一个名额、开关及所需完整依据。买入接纳或模拟成交前用实际最新条件再核[本金亏损](RISK.md#principal-loss)和各项资格，轮初不够不能靠本轮拟卖出、释放或将来到账凑够。交出再核原请求资格。实际占款、名额与六项机会限制独立，任何一层不成立都不能新买。不能因缺钱缩单。已过本地条件不授予发单权。
 
 <a id="verify-available"></a>
 
-**验收**　现金本金 490、留存 60、B = 500，虽然现金合计 550，不能买 490 或借 10。B 足额但无名额同样不买。两者均不会阻止独立合法退出。更正将已回收本金转为待分类时，立即重新核未交出的买单及资金缺口。
+**验收**　现金本金 490、留存 60、B = 500，虽然现金合计 550，不能买 490 或借 10。B 足额但无名额同样不买。两者均不会阻止独立合法退出。关闭统计选项后仍可按原权限看到 X、T、可信权益和本次限制原因。缺价明确标缺证，不沿用旧结论。更正将已回收本金转为待分类时，立即重新核未交出的买单及资金缺口。
 
 <a id="reserve"></a>
 
@@ -63,9 +64,9 @@
 | 真实时点 | 买入 | 卖出 |
 | --- | --- | --- |
 | 建议或本人预览 | 固定观察依据，无资金效果 | 计算可卖全量，无冻结效果 |
-| 准入复核 | 核原策略、轮初与当前资格、足 B、容量、共享可用及所有可达费情景 | 核目标份额、处置权、净量和占用、锁及实际授权、费用可支付和原保护 |
+| 准入复核 | 核原策略、轮初与当前资格、原 X 和本次权益、足 B、容量、共享可用及所有可达费情景 | 核目标份额、处置权、净量和占用、锁及实际授权、费用可支付和原保护 |
 | 可靠接纳 | 原请求唯一建[预占及分量](../../database/PORTFOLIO.md#reservation)，占完整 B，按请求给定的买入键建一笔逻辑买入并置 `occupied=true` | 保护已确定的可卖量和适用额外负担，联动相应 Strategy 管理冻结。同一份仅允许一项相容退出责任 |
-| 交出前 | 排除已证重合的本笔预算，核本笔已占名额，重核固定量价、控制、时限、风险及真实资源 | 精确排除本笔已证自身重复保护，再核可交数量、最新证据、原条款及其他占用。不得改价或缩量 |
+| 交出前 | 排除已证重合的本笔预算，核本笔已占名额，重核固定量价、控制、时限、本次本金亏损及真实资源 | 精确排除本笔已证自身重复保护，再核可交数量、最新证据、原条款及其他占用。不得改价或缩量 |
 
 **本笔例外。** 只有同一原请求、同一真实资产和原分量、已证先后且尚未消费的重合部分可在复核中抵消。不能豁免同次运行的其他请求、外部锁定、无法定位的扣费或本笔已产生的真实消耗。比较时保留原保护，无解锁再上锁的空档。名额另核原请求与同一运行的整笔买入相互对应、该笔仍占用且只计一次。已用总数含本笔，不得超过 N。N = 1 且只有本笔时不要求另有空位，原笔缺失或归属不明不放行。
 
@@ -73,7 +74,7 @@ Trading 的 `acceptOriginalRequest` 核实际业务源、原操作及唯一请�
 
 <a id="verify-reserve"></a>
 
-**验收**　预算 1,000，最终合法委托 100.03 × 9.997 = 999.99991，接纳时仍占 1,000。只够 999.99991 时拒绝。接纳中任何必要方失败均不得留下半套结果。两窗争最后一个名额只容一个新接纳。成交、关买或回撤先于交出改变条件时不能沿旧结论发送。
+**验收**　预算 1,000，最终合法委托 100.03 × 9.997 = 999.99991，接纳时仍占 1,000。只够 999.99991 时拒绝。接纳中任何必要方失败均不得留下半套结果。两窗争最后一个名额只容一个新接纳。成交、关买或权益变化先于交出改变条件时不能沿旧结论发送。
 
 <a id="settle"></a>
 

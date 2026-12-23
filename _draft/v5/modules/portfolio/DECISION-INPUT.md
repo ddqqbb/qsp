@@ -20,7 +20,7 @@ Strategy 判断和 Trading 的独立复核共用 `PortfolioDecisionInput`。以�
 
 | 输出 | 一次固定的真实范围 |
 | --- | --- |
-| `capital,capacity,reservations,risk` | [本周期本金](CAPITAL.md#available)、留存和未分类、已占名额、所有相关未清责任、当前风险及缺证。真实账户动作另取[共享资源](README.md#eligibility) |
+| `capital,capacity,reservations,principalLossBasis` | [本周期本金](CAPITAL.md#available)、留存和未分类、已占名额、所有相关未清责任、买入所需 X、T、[权益依据](RISK.md#nav)、版本和缺证。独立卖出只取自身所需。真实账户动作另取[共享资源](README.md#eligibility) |
 | `buyFacts` | [每笔原买入](POSITION.md#buys)的占用、最早首成交时间、是否仍受管、毛量均价、所有有效在途报价及尚未首成的可能性。含已不在持仓页但仍在统计范围的买入 |
 | `shares,memberProof` | 原轮所有应管理的独立份额及必要保护。给稳定顺序、实际成员依据、每份的原策略引用、锁、经济和已知管理经过。缺策略状态不能省略真实成员 |
 | `impacts,eligibility,revisions` | 资产、原应用及交付前序、影响、来源、实际分配、管理阶段及责任修订。范围含曾为空、无在途或没有命中的集合 |
@@ -130,7 +130,7 @@ Strategy 负责峰值及判断。浮动实际下单保护取 F，不取启动额
 | 必核范围 | 处理 |
 | --- | --- |
 | 身份及集合 | 逐项核准确运行、交易对、买入和份额、管理与来源版本、空集合及增删。独立遗留仅按指定单份或原订单、实际接手及原来源核资源，不造活动份额或借原运行许可 |
-| 经济与资源 | 资本、容量、占用、分配、根前序、待交影响、实际应用和风险同范围复核。只排除准确[本次预占](CAPITAL.md#reserve)，不能放过他笔或新事实 |
+| 经济与资源 | 资本、容量、占用、分配、根前序、待交影响、实际应用和本次适用的权益依据同范围复核。只排除准确[本次预占](CAPITAL.md#reserve)，不能放过他笔或新事实 |
 | 当前性 | 按原用途核 [Market 头](../market/PRICE.md#recheck)、实际时钟与必要的 [Account 来源](../account/SOURCE.md#execution)，虚拟域只查合法虚拟依赖。需要当前价格的实盘动作在价格自然到期时也会失效，即使修订号没变 |
 | 组合 | 上层按[锁序](../../03-DATABASE.md#locks)先取全部真实前序保护，等待后用新读取核全成员及实际版本。Strategy 自核控制、候选和有效触发，Trading 自核固定正文、发撤和真实订单条件。缺早序保护就退出重新准备 |
 

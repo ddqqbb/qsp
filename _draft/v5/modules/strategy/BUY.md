@@ -11,8 +11,8 @@
 按本次正式轮的当前应用判断。旧仓的卖出绑定不能拿来产生买入。没有逐根隐含限次，没有等到下一根才能再判断的规则。所有启用的机会条件同时成立才可建议买入。
 
 1. 固定 `RoundKey,applicationRef,signalGroup,requiredInputs,calculationVersions`。核活动成员、形成方式、字段、历史可知边界及各自连续前态。按[信号](INDICATORS.md#signals)与[组合](INDICATORS.md#combine)逐层得真、假、未知。缺成员与成员结果为未知分开。即使总值已确定，也不能丢下必要连续计算或伪造未知项取值。
-2. 只在总值为真且有买入资格时判断新机会。返回 `signal,memberResults,opportunities,capitalCheck,capacityCheck,riskReasons,decision`，未执行的步骤给原因，不能记作通过。方向关断可以继续有依据的观察，主暂停不启动正式轮。
-3. 核轮初[本金与预算](../portfolio/CAPITAL.md#available)、[完整容量](../portfolio/CAPITAL.md#capacity)、独立风险及原运行资格。可转不足整个预算不降额。已授权、当前可转、实际可支付分别判断。不得从账户实有、预计卖出或旧预占将退推算可用。当前信号成立不覆盖资金缺口。
+2. 只在总值为真且有买入资格时判断新机会。返回 `signal,memberResults,opportunities,capitalCheck,capacityCheck,principalLossCheck,restrictionReasons,decision`，未执行的步骤给原因，不能记作通过。方向关断可以继续有依据的观察，主暂停不启动正式轮。
+3. 核轮初[本金与预算](../portfolio/CAPITAL.md#available)、[完整容量](../portfolio/CAPITAL.md#capacity)及原运行资格。[本次本金亏损](../portfolio/RISK.md#principal-loss)取判断时已生效的资产和负担。可转不足整个预算不降额。已授权、当前可转、实际可支付分别判断。不得从账户实有、预计卖出或旧预占将退推算可用。当前信号成立不覆盖资金缺口。阈值按原 X 和未舍入权益核，触线只放弃本次。下一合法机会重新核，不消除独立限制。实盘接纳与交出、模拟成交各核实际前序。
 4. 按 ST-26、27 核当前机会，生成单一 `BUY` 位置，绑定原应用、预算、规则、各自证据时点及成员修订。只交[建议](ROUND.md#candidates)。实盘该位置后续映射到准确原请求与一笔逻辑买入，多笔成交和多份到账都沿用这一个身份。
 
 **集合口径**　按本运行、本交易对和真实业务时间。Portfolio 提供首成交、持仓和在途的完整投影，所属运行方保证先行事实已纳入。模拟按原动作直接形成一笔逻辑买入，成交前仅核本轮资格。实盘有效在途要核实际接纳、存续及释放，不用订单列表第一页代替。已证从无首成交与缺失首成交时点不同。存在未明影响且不能证明无关时，依赖的机会不可通过。

@@ -39,7 +39,7 @@
 | [Market](database/MARKET.md#ownership) | 完成根、准备控制与质量问题 | [清行情](database/MARKET.md#clear)不清独立集和受保护输入 | [验收](database/MARKET.md#verify) |
 | [Strategy](database/STRATEGY.md#ownership) | 源配置、快照、控制、轮与历史 | [原应用](database/STRATEGY.md#snapshot)被引用时不能随源删除 | [验收](database/STRATEGY.md#verify) |
 | [Account](database/ACCOUNT.md#ownership) | 固定身份、实际观察与来源限制 | [清理](database/ACCOUNT.md#cleanup)先核旧读、待交与实际保护 | [验收](database/ACCOUNT.md#verify) |
-| [Portfolio](database/PORTFOLIO.md#ownership) | 资产、预占、份额、经济分量、风险与实盘资格 | [清理](database/PORTFOLIO.md#cleanup)分用途，并核现归属和最后依赖 | [验收](database/PORTFOLIO.md#verify) |
+| [Portfolio](database/PORTFOLIO.md#ownership) | 资产、预占、份额、经济分量、本金限制与实盘资格 | [清理](database/PORTFOLIO.md#cleanup)分用途，并核现归属和最后依赖 | [验收](database/PORTFOLIO.md#verify) |
 | [Trading](database/TRADING.md#ownership) | 实盘请求与订单、各用途成交、费用和交付 | [清理](database/TRADING.md#cleanup)区分未清真实责任和已封闭的虚拟成交 | [验收](database/TRADING.md#verify) |
 | [Backtest](database/BACKTEST.md#ownership) | 独立数据集、引用、任务、子运行与历史槽 | [实际引用](database/BACKTEST.md#reference)决定正文能否退出，按任务核全体子项 | [验收](database/BACKTEST.md#verify) |
 | [Shadow](database/SHADOW.md#ownership) | 模拟资格、周期和操作 | [原周期](database/SHADOW.md#cycle)结束与删除分别核实 | [验收](database/SHADOW.md#verify) |
@@ -132,7 +132,7 @@
 | --- | --- | --- |
 | 数量、价格、计价金额、分币资产及费用 | Java `BigDecimal`，PostgreSQL `NUMERIC`，保留币种、单位、必要原串和原精度 | 无损十进制字符串。拒绝非有限值、隐式截断和数据库静默舍入。百分数标单位，只在规定边界转换一次 |
 | 修订、时刻、整数及外部标识 | 受检整数或外部原串，换算前核精度及溢出 | 无损字符串。ID 与游标不透明，不能用前端浮点值或字符串字典序推断数值顺序 |
-| 分摊、现金分类、双成本及净值比值 | `ExactRatio(num,den)` 用任意精度整数，数据库用两列整数值 NUMERIC，正分母、约分，零为 `0/1` | `{num,den}` 两项为整数字符串。按同单位精确运算，异分母交叉比较，不以容差判等 |
+| 分摊、现金分类、双成本、权益、收益率及回测回撤 | `ExactRatio(num,den)` 用任意精度整数，数据库用两列整数值 NUMERIC，正分母、约分，零为 `0/1` | `{num,den}` 两项为整数字符串。按同单位精确运算，异分母交叉比较，不以容差判等 |
 | 指标与正式判断 | Strategy 仅在规定边界按 `decimal-r01` 作一次 34 位有效数字、HALF_EVEN 投影。保留原精确数、版本与依据 | 展示可舍入并标 `displayOnly`，不回流判断、风险、资金许可和委托 |
 | 委托档位 | `step > 0` 且 `value − origin` 为步长整数倍，另核区间、限额、方向与费用 | 1.03 不符合从零起的 0.05 档位。固定请求不能在最后复核时偷偷改价、缩量 |
 
@@ -142,7 +142,7 @@
 
 - **成本分摊。** 当 `0 < 本次实际退出量 ≤ 剩余量`，结转额为剩余成本乘退出量再除剩余量，最后一次取精确余值。数量 3、经济成本 1，三次各实际成交 1，各结转 1/3，最终成本与数量为零。两种成本按各自规则算。分笔成交不改变实盘和遗留卖出只取选中一份合法全量的约定。
 - **费用更正。** 同一费项已扣 0.03，可靠目标修到 0.05，只追加 0.02。再次接收目标 0.05，增量为零。只补实扣 BNB 的历史等值不再次扣 BNB 或虚扣 USDT。
-- **可用净额。** 毛额 1,100，费用未知时不能把 1,100 当作可分配净现金。证实同币费用 10 后首次分类净额 1,090，后修为 5 时按前序仅增加 5，并重核受影响的分配、份额、成本和风险。不得重放整笔成交。
+- **可用净额。** 毛额 1,100，费用未知时不能把 1,100 当作可分配净现金。证实同币费用 10 后首次分类净额 1,090，后修为 5 时按前序仅增加 5，并重核受影响的分配、份额、成本和权益依据。不得重放整笔成交。
 
 <a id="time"></a>
 
@@ -179,10 +179,10 @@
 | Trading `claimOriginal` | 原动作唯一发送占用、原调用、实际固定内容及必要影响 | 只有[原调用](02-SYSTEM.md#handoff)可能继续到 H。任何恢复路径新增发送为零 |
 | Account `recordObservation` | 真实观察、来源修订、覆盖与缺口、适用的待交部分及保护 | 余额快照本身不生成成交。保留未交部分到接收有证 |
 | Trading `mergeExecutionFacts` | 归并原订单、逐笔成交、费用、冲突和接收子范围。调用 Portfolio `registerPendingImpact` 同次登记原根或未明影响 | 登记失败则本次归并不成立。直接响应共用此规则，不虚造 Account 页 |
-| Portfolio `applyEconomicFacts` | 核原根和前序，应用精确分量差额、资产与占用、现金分类、份额、成本、净值与风险，保存剩余责任及回执 | 只解除已处理的限制。初始管理绑定仍须核实。未知先查 `readEconomicReceipt` |
+| Portfolio `applyEconomicFacts` | 核原根和前序，应用精确分量差额、资产与占用、现金分类、份额、成本、影响修订，保存剩余责任及回执 | 只解除已处理的限制。初始管理绑定仍须核实。未知先查 `readEconomicReceipt` |
 | Trading `enterEnding` | 一次确认的原进入操作、周期结束中状态、旧策略执行与交易动作封闭及回执 | 保持活动资格，不自动撤单、不提前冻结或交还资产 |
 | Trading `finishEnding` | 沿原进入键自动核清、同一截止、交还前成绩与缺项冻结、原策略终止、逐份逐单独立交接、剩余影响、资格释放和回执 | 最后一笔映射失败整体不成。结果未知查整套截止，不分项重交 |
-| 模拟直接成交 | Trading 核同一原动作、价格、成交和费用，Portfolio 按成交同步更新资金、整笔买入的占用状态、份额、风险及签收 | Shadow 按原操作或本轮核效果。Backtest 在内存推进，段末同次写必要事实、进度和汇总。未决查原效果 |
+| 模拟直接成交 | 买入先核本次本金亏损。Trading 核同一原动作、价格、成交和费用，Portfolio 按成交同步更新资金、整笔买入的占用状态、份额、影响修订及签收 | Shadow 按原操作或本轮核效果。Backtest 在内存推进，段末同次写必要事实、进度和汇总。未决查原效果 |
 | Backtest 任务登记与终结 | 登记时任务、全部子项、固定输入及数据引用、顺序与回执同成。终结时按原任务中的单个子运行封闭执行、固定结局及覆盖、释放对应槽与已解除的引用 | 未可靠终结不移交槽，不影响别项或独立读者 |
 | Shadow 周期变更 | 按原周期及控制修订核活动资格、虚拟责任和实际结果。可靠结束与旧写入封闭后才释放资格 | 原成交、人工操作及自动判断分别核。结束未知不能让新周期接手旧责任 |
 

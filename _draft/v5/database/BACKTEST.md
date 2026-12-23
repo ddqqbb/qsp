@@ -66,7 +66,7 @@
 | --- | --- |
 | `symbol,created_at,dataset_id,content_identity,input_basis` | 准确原集、实际清单依据、版本、质量及可知假设。内容独立保全后不依赖文件存在 |
 | `from_us,to_us,interval_us,schedule_anchor,schedule_revision` | 测试区间、正微秒间隔、起点 A、计划修订。按[历史钟](../modules/backtest/EXECUTION.md#clock)核范围和点数 |
-| `initial_usdt,budget,target_capacity,drawdown_limit,buy_fee_rate,sell_fee_rate` | 前两项正 USDT amount，容量正 n，后三项为计算比例 amount，另保原百分数和转换依据 |
+| `initial_usdt,budget,target_capacity,principal_loss_pct,buy_fee_rate,sell_fee_rate` | 前两项正 USDT amount，容量正 n。本金亏损阈值为 (0,100] 人类百分数 amount，必填。两项费率为计算比例 amount，保原百分数及转换依据 |
 | `model_identity,model_basis` | 原键与[固定规则](../modules/trading/SIMULATION.md#model)的全部输入、版本、能力、精度来源和假设。无真实账户 |
 | `member_revision,member_count,cancel_basis?,end_basis?,deletion_state` | 原成员版本及正数、实际取消范围与效果、全体可靠终结依据、清理状态。任务阶段从全体派生 |
 
@@ -85,7 +85,7 @@
 | `completed_through?,execution_basis` | us 可靠段末边界及原执行、版本与待核键。普通位置、阶段和轮间计算留内存。中断只认可靠提交范围，无跨进程续算 |
 | `buy_true,buy_false,buy_unknown,buy_not_evaluated,counted_round_key?,count_coverage` | 四个 n，有证空计数起步。原轮键仅已计才有。覆盖 basis 明示未初始化及不完整。与[段内计数](../modules/backtest/RESULT.md#buys)和段末进度同次推进。首成交和卖出从实际原据核 |
 | `cancel_basis?,cutoff_at?,terminal_at?,terminal_kind?,terminal_reason?,closure_evidence?,result_coverage?,unresolved_effects?` | 意图与实际停止分开。截止和终结为 us。可靠终结才有完成、取消、失败之一及封闭证明，按实存未决范围。未启动不造截止行情 |
-| `final_result_id?,result_basis?,comparison_return?,comparison_max_drawdown?` | 可靠结果身份有值唯一，固定各方成员、版本、原用途成交及经济引用。只投影两个有据 ratio 和修订，缺证为空。按[准确排序](../modules/backtest/RESULT.md#compare)同修订有界取全任务比较 |
+| `final_result_id?,result_basis?,comparison_return?,comparison_max_drawdown?` | 可靠结果身份有值唯一，固定各方成员、版本、原用途成交及经济引用。只投影收益率及[回测最大回撤](../modules/portfolio/RISK.md#history)两个有据 ratio 和修订，后者含适用截止及完整性依据，缺证为空。按[准确排序](../modules/backtest/RESULT.md#compare)同修订有界取全任务比较 |
 
 原结果从[同一终结提交](../modules/backtest/EXECUTION.md#finish)取得。不可重写、单删或经独立文件删除而失效。整任务删除才清专属内容。
 
