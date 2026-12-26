@@ -1,6 +1,8 @@
 # QSP V5｜共同工作入口
 
-**2026-12-25 · 数据库精简专题｜Account 设计讨论已收口，候选尚未改写**　[当前授权](#01-当前工作状态及授权) · [停点与下一步](#04-当前未完成事项及下一步) · [65 张表与方案三](#s6-db) · [公用表](#s6-db-shared) · [单账户及逐周期恢复](#s6-db-account) · [操作及来源](#s6-db-fields) · [余额、观察及独立限制](#s6-db-tables) · [内存读取](#s6-db-reads) · [十二组承接](#s6-db-owners)
+**2026-12-26 · 数据库精简专题｜Account、系统身份及 Trading 设计讨论已收口，候选尚未改写**　[当前授权](#01-当前工作状态及授权) · [停点与下一步](#04-当前未完成事项及下一步) · [65 张表与方案三](#s6-db) · [公用表](#s6-db-shared) · [单账户及逐周期恢复](#s6-db-account) · [操作及来源](#s6-db-fields) · [余额、观察及独立限制](#s6-db-tables) · [内存读取](#s6-db-reads) · [十二组承接](#s6-db-owners)
+
+**最新登记**　[系统身份及初始化十二项、六项取舍](#db-init-final) · [Trading 设计](#db-tr-final) · [严重故障保护](#db-tr-disaster) · [十五表字段及逐组规则](#db-tr-tables) · [八项衔接](#db-tr-joins) · [五次提交](#db-tr-five) · [整体小结及工程待验](#db-tr-summary)
 
 [专属规则与费率](#s6-db-economics) · [共享限流与断电](#s6-db-limits) · [原单及费用补证](#s6-db-evidence) · [长期挂单与私有事件](#s6-db-stream)
 
@@ -24,9 +26,9 @@
 
 ## 01 当前工作状态及授权
 
-**2026-12-25 · 窗口 A（dq）独立负责，窗口 B 已交接并停写。** [八份定点修正](#s6-final-acceptance)及后续 [Portfolio 与 Trading 三批整改、联合静态核查及整体小结](#s6-pt-joint-acceptance)均已验收。本人在 [b79fbb9 全项目复核后选择 C](#s6-pt-review)的暂缓决定继续有效。第六阶段及 V5 整体设计最终复核尚未重启，最终 `HUMAN_PASS` 未登记。此后转入[数据库精简专题](#s6-db)。
+**2026-12-26 · 窗口 A（dq）独立负责，窗口 B 已交接并停写。** [八份定点修正](#s6-final-acceptance)及后续 [Portfolio 与 Trading 三批整改、联合静态核查及整体小结](#s6-pt-joint-acceptance)均已验收。本人在 [b79fbb9 全项目复核后选择 C](#s6-pt-review)的暂缓决定继续有效。第六阶段及 V5 整体设计最终复核尚未重启，最终 `HUMAN_PASS` 未登记。此后转入[数据库精简专题](#s6-db)。
 
-**本次授权**　本人选 A，仅授权以 [work/checkpoint 6a05755](https://github.com/ddqqbb/qsp/commit/6a05755fe6ed99ee9700c22b7981f6a04c061a9e) 为唯一父提交，更新 `.qsp-work/ROLLING-CHECKPOINT.md` 一份，完整登记 [Account 30 项决议及整体小结](#s6-ac-summary)。静态自检、实际同步、全文回读后停止，届时授权用尽，不自动延续。不启动候选整改、实施验收、其他专题研究或第六阶段最终复核。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
+**本次授权**　本人选 A，仅授权以 [work/checkpoint dd81772](https://github.com/ddqqbb/qsp/commit/dd8177200cd7ffe629c7527c4e8f23426a67afca) 为唯一父提交，更新 `.qsp-work/ROLLING-CHECKPOINT.md` 一份，完整登记 [系统身份及初始化](#db-init-final)、[Trading 全部最新决议、具体设计](#db-tr-final)和[整体小结](#db-tr-summary)。静态自检、实际同步、全文回读后停止，届时授权用尽，不自动延续。不启动候选整改、实施验收、其他专题研究或第六阶段最终复核。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
 
 **基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。保护 `docs/v5` 全部内容、`main`、`work/checkpoint-b`、其他分支及所有非目标文件，包括七份模块、七组流程、七组技术记录。原验收正文不改。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
 
@@ -39,7 +41,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account 设计讨论已收口](#s6-ac-summary)，候选未改，最终验收暂缓 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)及 [Trading](#db-tr-summary) 设计讨论已收口，候选未改，最终验收暂缓 |
 
 ## 03 第三阶段七组流程导航
 
@@ -68,9 +70,9 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[数据库精简专题](#s6-db)中，继[长期挂单方案二及八项细则](#s6-db-stream)之后，本人已认可 [Account 30 项决议及整体小结](#s6-ac-summary)，Account 精简设计讨论收口。固定候选 [9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) 仍为 75 份、65 张业务表、134 项 HTTP/SSE、207 项功能及对应验收入口，Account 仍为 8 张独立表、103 字段、6 个 HTTP 接口。**Account 5 张独立表、54 字段、5 个接口及全项目 58 张表、133 项 HTTP/SSE 均为设计预期。** 数据库精简尚未制定或授权具体整改批次及修改白名单，候选未实施、未作实施验收。
+**当前停点**　[数据库精简专题](#s6-db)已依次完成 [Account 30 项及小结](#s6-ac-summary)、[系统身份与初始化十二项及六项取舍](#db-init-final)、[Trading 严重故障保护](#db-tr-disaster)、[全部十五张原表](#db-tr-tables)、[八项联合衔接](#db-tr-joins)和[整体小结](#db-tr-summary)的设计讨论及本人认可。固定候选 [9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) 仍为 75 份、65 张业务表、134 项 HTTP/SSE、207 项功能及对应验收入口。**预计 57 张表、133 项 HTTP/SSE，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口。** 尚未制定或授权数据库精简整改批次及修改白名单，候选未实施、未作实施验收。
 
-**下一步尚未选择。** 本人要求本次仅登记并在同步回读后停止。数据库精简专题其余模块和后续安排等本人另行指示，不自动启动。已确认事项不重议，保留[上轮第 09 项](#s6-pt-decisions)的观察和五次提交。后续如有新事实、冲突或风险，先分析实际影响和取舍再由本人决定。
+**下一步尚未选择。** 本人要求本次仅登记并在同步回读后停止。dq 建议后续可研究 Portfolio 的数据库精简空间，尚未获选。Portfolio、Strategy、Market、Backtest、Shadow 的后续研究均等本人另行指示，不自动启动。已确认事项不重议，保留[上轮第 09 项](#s6-pt-decisions)的观察和五次提交。后续如有新事实、冲突或风险，先分析实际影响和取舍再由本人决定。
 
 **上一专题已收口**　[前轮十项精简](#s6-simplify)三批均已验收。[本轮十二项](#s6-pt-decisions)中，[第 01 批「基础数据及交易请求精简」](#s6-pt01-acceptance)已获本人验收。[第 02 批「实盘结束及遗留管理重构」](#s6-pt02-acceptance)已获本人验收。[第 03 批「本金保护及净值机制精简」](#s6-pt03-acceptance)已获本人验收，当前固定候选为 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5)。实施 3/3，验收 3/3。[三批联合静态核查及整体小结](#s6-pt-joint)结论 `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance)已登记 `HUMAN_PASS`。本轮已收口。第六阶段及 V5 整体设计最终验收仍暂缓。暂不启动最终复核、正式替换或集成。
 
@@ -80,11 +82,13 @@
 
 ### 数据库精简专题｜表的取舍与单账户运行
 
-**2026-12-25 · 数据库专题设计讨论及 Account 收口。** 第 04 节含折叠正文，恢复时全部读取。本人认可的范围依下列决议，尚未写入候选。沿用个人本地、单后端、单 PostgreSQL、七模块。先判断业务能否取消、改由本人低频办理或沿用原对象，再判断是否值得合表。表里行数少只是筛选依据。独立身份、真实责任、并发条件、删除寿命不同的对象分别管理。
+**2026-12-26 · 数据库专题设计讨论，Account、系统身份与 Trading 已收口。** 第 04 节含折叠正文，恢复时全部读取。本人认可的范围依下列决议，尚未写入候选。沿用个人本地、单后端、单 PostgreSQL、七模块。先判断业务能否取消、改由本人低频办理或沿用原对象，再判断是否值得合表。表里行数少只是筛选依据。独立身份、真实责任、并发条件、删除寿命不同的对象分别管理。
 
 **核实依据**　[5398973](https://github.com/ddqqbb/qsp/blob/5398973ab97698bc412b1e5d7599ef2faf739e3f/.qsp-work/ROLLING-CHECKPOINT.md#s6-pt-joint-acceptance) 唯一父提交为 `c1187607c948321cc3ca0daa5d953d133e016fcf`，Root Tree `56dddaa5854ff3e575f7b63b7833f8f7583d044b`，入口 Blob `597d4b902a6a0ed7d4db4dd9c2da5f5a8a7edd18`。该次仅改入口，其他 73 份文件不变。[入口登记 cd3cf5a](https://github.com/ddqqbb/qsp/blob/cd3cf5a2f66e842fd2de594977053b7a9cf5e772/.qsp-work/ROLLING-CHECKPOINT.md#s6-db) 为其直接后继，唯一父提交 `5398973ab97698bc412b1e5d7599ef2faf739e3f`，Root Tree `5f9bf1c4d47be6c740a081282a47bbd549ac9af2`，入口 Blob `d5ef7c9145b5558302989e25c8ac0c8cc392abfe`。该次仅改本入口，保护其余 73 份，982 处相对引用无失效，2,574 行回读一致，`SYNC_PASS`。
 
-**本次唯一父提交**　[6a05755fe6ed99ee9700c22b7981f6a04c061a9e](https://github.com/ddqqbb/qsp/blob/6a05755fe6ed99ee9700c22b7981f6a04c061a9e/.qsp-work/ROLLING-CHECKPOINT.md#s6-db) 仅以 `cd3cf5a2f66e842fd2de594977053b7a9cf5e772` 为父，Root Tree `7a54ccb49c9117cd60263071fc5e8f0b0635eba5`，入口 Blob `24034a4fbebd45e89cbdb9c0a75856e9d6721de9`。仅改本入口，保护其他 73 份文件，1,001 处相对引用无失效，2,762 行全文回读一致，`SYNC_PASS`。本次继续保护分组记录 Tree `db432ab6f90def465692170eb582a9689117610c` 和全部非目标内容。本次提交号、实际差异及回读结果随同步回执提供，不另作提交补号。
+**上轮登记依据**　[6a05755fe6ed99ee9700c22b7981f6a04c061a9e](https://github.com/ddqqbb/qsp/blob/6a05755fe6ed99ee9700c22b7981f6a04c061a9e/.qsp-work/ROLLING-CHECKPOINT.md#s6-db) 仅以 `cd3cf5a2f66e842fd2de594977053b7a9cf5e772` 为父，Root Tree `7a54ccb49c9117cd60263071fc5e8f0b0635eba5`，入口 Blob `24034a4fbebd45e89cbdb9c0a75856e9d6721de9`。仅改本入口，保护其他 73 份文件，1,001 处相对引用无失效，2,762 行全文回读一致，`SYNC_PASS`。
+
+**本次唯一父提交**　[dd8177200cd7ffe629c7527c4e8f23426a67afca](https://github.com/ddqqbb/qsp/blob/dd8177200cd7ffe629c7527c4e8f23426a67afca/.qsp-work/ROLLING-CHECKPOINT.md#s6-ac-summary) 仅以 `6a05755fe6ed99ee9700c22b7981f6a04c061a9e` 为父，Root Tree `d70725e93dd9917d8fc4b8a118f0bcb55df8521d`，入口 Blob `37abb942b2e6a33faccab4a241873f4638d3870f`。本次按固定父提交重读全部 2,873 行，核 1,033 处相对引用无失效。保护分组记录 Tree `db432ab6f90def465692170eb582a9689117610c` 和其他 73 份文件。本次提交号、实际差异、同步及回读结果随本次回执提供，不另作提交补号。
 
 - [固定候选](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) `9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5`，Root Tree `4b5ffc122a944a8a5e028b3785185ac80f6e4836`，`_draft/v5` Tree `287ff6dbb7a87241931e8724965f8d0cac4c2d8e`。本专题已跨 75 份候选检索关联，按下列七份分卷核表，相关来源见[账户读取](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/account/SOURCE.md#jobs)、[账户模块记录](v5/ACCOUNT.md)、[技术第 04 组](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#assets)。旧版中已替代的规则仅供追溯。
 - [正式基线](#08-正式基线及保留责任)仍为 `main 3bcec0c4c8760149f607e9c4f32d6f7835e87071` 的 V4 `docs/` 共 50 份。`work/checkpoint-b 615a6516d6bb146ad300ad24da39a44756ee419e` 保持交接停写。正式替换、旧路径退役、根 README 更新和合并均另待授权。
@@ -104,9 +108,9 @@
 | [Backtest](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md) | 7 | `dataset`、`dataset_block`、`dataset_reference`、`operation`、`task`、`run`、`history_slot` |
 | [Shadow](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/SHADOW.md) | 3 | `active_head`、`cycle`、`operation` |
 
-- **方案三**　保留前面筛出的单一执行位置、活动资格等公用表方向，纳入行情限流和公共资产保护，结合后续单账户决议，以[下表](#s6-db-shared)的六种类型为准。七张原表合为一张，65 − 7 + 1 = 59。再取消 `account_read_job`，预计 58。Account 独立表 8 → 5。其余模块预计独立表分别为 Market 2、Strategy 9、Portfolio 18、Trading 15、Backtest 6、Shadow 2，全项目另计一张 `system_data`。不把工作记录、库外安装配置或迁移记录计入。按[最新接口决议](#s6-ac-api)，两条回执查询合一，HTTP/SSE 预计 134 → 133，功能仍预计 207 项，待实施后按实际内容重计。
-- **先精简操作**　六张模块操作回执表为 `strategy_operation`、`account_operation`、`portfolio_operation`、`trading_operation`、`backtest_operation`、`shadow_operation`。本人暂不考虑全部合为 `system_operation`。各自按原操作域、确认、业务效果、重放及清理责任处理。`trading_cancel_operation` 另管原撤单责任，不能按通用回执删去。原对象能直接承担的普通操作优先复用，纯查看及无持久效果的本地处理不因本专题新增流水。本轮细化到 Account，未授权对其他五表批量删改。
-- **保留边界**　行情正文与质量、策略配置及固定应用、各类运行与历史、回测集与任务、实际发撤和订单、成交及费用、交付和经济应用、资产归属及预占、持仓份额、报告与独立遗留继续按原责任承接。未决定合并 `portfolio_real_cycle` 与 `portfolio_end_snapshot`。其余表未获新的合并或取消授权。取消 `account_id` 等联动另见下文。
+- **方案三**　保留前面筛出的单一执行位置、活动资格等公用表方向，纳入行情限流和公共资产保护，结合后续单账户决议，以[下表](#s6-db-shared)的六种类型为准。七张原表合为一张，65 − 7 + 1 = 59。再取消 `account_read_job`，成为 58 张，再取消 `trading_order_alias` 后预计 57 张。Account 独立表 8 → 5。其余模块预计独立表分别为 Market 2、Strategy 9、Portfolio 18、Trading 14、Backtest 6、Shadow 2，全项目另计一张 `system_data`。不把工作记录、已取消的可选系统身份存储位置或迁移记录计入。按[最新接口决议](#s6-ac-api)，两条回执查询合一，HTTP/SSE 预计 134 → 133，功能仍预计 207 项，待实施后按实际内容重计。
+- **先精简操作**　六张模块操作回执表为 `strategy_operation`、`account_operation`、`portfolio_operation`、`trading_operation`、`backtest_operation`、`shadow_operation`。本人暂不考虑全部合为 `system_operation`。各自按原操作域、确认、业务效果、重放及清理责任处理。`trading_cancel_operation` 另管原撤单责任，不能按通用回执删去。原对象能直接承担的普通操作优先复用，纯查看及无持久效果的本地处理不因本专题新增流水。Account 与 Trading 已分别细化，未授权批量删改。
+- **保留边界**　行情正文与质量、策略配置及固定应用、各类运行与历史、回测集与任务、实际发撤和订单、成交及费用、交付和经济应用、资产归属及预占、持仓份额、报告与独立遗留继续按原责任承接。未决定合并 `portfolio_real_cycle` 与 `portfolio_end_snapshot`。另按 [Trading 逐表决议](#db-tr-tables)取消订单别名表，保留归并父子表。取消 `account_id` 等联动另见下文。
 
 </details>
 
@@ -126,13 +130,13 @@
 | `MARKET_LIMIT` | 真实限制作用域 | Market · `market_source_control` | 仍有效的来源限制、适用范围、等待及解除依据，按实际共享维度归并 |
 
 - 只有历史执行位置、实盘和模拟活动资格在有持有人时使用 `owner_run_id`，其余为空。类型与键、持有人及实际业务的唯一性和对应关系继续核实。对暂停、待启动、重启待恢复、结束中或释放未明，原资格不提前空闲。清旧历史不改变新持有人或复活旧修订。
-- 各模块封装各自键和内容，沿用原公开调用方向、共同锁序和同库事务。只锁本动作涉及的行，首次占用由非空唯一键裁决，不锁全表，不建通用业务服务。不用任意 JSON 存任务、订单、成交或无限列表。相同资源无第二份可用额度。`system_data` 归业务清空范围，清空范围外的安装及当前数据身份按[原规则](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/03-DATABASE.md#identity)独立管理。
+- 各模块封装各自键和内容，沿用原公开调用方向、共同锁序和同库事务。只锁本动作涉及的行，首次占用由非空唯一键裁决，不锁全表，不建通用业务服务。不用任意 JSON 存任务、订单、成交或无限列表。相同资源无第二份可用额度。`system_data` 归业务清空范围，按[最新初始化规则](#db-init-final)在清库及受管文件清理后最后建立未绑定记录。
 
 <a id="s6-db-account"></a>
 
 #### 彻底单账户化及激活、停用、换钥
 
-**本人已认可。** 一套数据只使用一个实际账户。不设独立 `account` 表，取消多账户目录、账户选择与切换、解绑及原地改绑。`ACCOUNT_BINDING / GLOBAL` 以 `UNBOUND` 或 `BOUND` 表达真实状态。已使用环境的缺行、冲突、丢失及回退不能解释为首次使用。绑定保留交易所、环境、UID 命名域、稳定 UID、首次绑定时间及首次确认操作 UUID，按原数据身份核实。未绑定不虚构 UID。身份不符直接报错并阻断相关使用，由本人检查。确需换账户，先由本人另行决定[完整主动初始化](#系统初始化与数据清理)，旧外部责任由本人处理。不得自动清空、重建、修补或迁移旧账。
+**本人已认可。** 一套数据只使用一个实际账户。不设独立 `account` 表，取消多账户目录、账户选择与切换、解绑及原地改绑。`ACCOUNT_BINDING / GLOBAL` 以 `UNBOUND` 或 `BOUND` 表达真实状态。已使用环境的缺行、冲突、丢失及回退不能解释为首次使用。绑定保留交易所、环境、UID 命名域、稳定 UID、首次绑定时间及首次确认操作 UUID，按实际来源和绑定依据核实。未绑定不虚构 UID。身份不符直接报错并阻断相关使用，由本人检查。确需换账户，先由本人另行决定[完整主动初始化](#系统初始化与数据清理)，旧外部责任由本人处理。不得自动清空、重建、修补或迁移旧账。
 
 **取消内部 `account_id` 的具体范围**　按候选分卷的显式字段定位共 14 张。同步去除以该内部编号区分账户的参数、筛选、外键、唯一键、查询、索引、锁键和前端选择。已合并或取消的表不再另改一份。
 
@@ -141,7 +145,7 @@
 | Account 7 张 | `identity`、`binding`、`operation`、`source_head`、`asset_balance`、`read_job`、`observation` | 前两张合并，读取任务取消。普通刷新全套至多一项未结，余额按资产，观察按真实来源键和来源修订区分。独立保护仍按原因及影响范围定位 |
 | Portfolio 7 张 | `public_capital`、`capital`、`application`、`real_active_head`、`real_cycle`、`end_snapshot`、`legacy_asset` | 公共资产按币种，活动资格按交易对，周期按原运行，冻结按原周期与截止，遗留按原周期、整笔买入及份额。保留实盘、模拟和初始权益根的独立约束 |
 
-**仍须核实的身份**　保留安装、`data_id`、`boot_id`、真实执行与激活代次、用途、运行、交易对、原订单、成交和费用身份。Trading 的 `account` 复合语义及跨模块 `accountDomain` 等按实际用途核对，去掉内部代理编号和可选账户语义，不机械删除交易所、环境、稳定 UID 与原事实归属。单一绑定内订单按 symbol 与 orderId、成交按 symbol 与 tradeId 区分，跨原始来源仍核真实域。同一成交指向不同订单保冲突，不追加 orderId 拆根。换钥不能重建经济根。模拟和回测不取得真实账户能力。
+**仍须核实的身份**　保留 `boot_id`、真实执行与激活代次、用途、运行、交易对、原订单、成交和费用身份。Trading 的 `account` 复合语义及跨模块 `accountDomain` 等按实际用途核对，去掉内部代理编号和可选账户语义，不机械删除交易所、环境、稳定 UID 与原事实归属。单一绑定内订单按 symbol 与 orderId、成交按 symbol 与 tradeId 区分，跨原始来源仍核真实域。同一成交指向不同订单保冲突，不追加 orderId 拆根。换钥不能重建经济根。模拟和回测不取得真实账户能力。
 
 **本人已认可的八项流程边界，含本轮逐周期恢复细化**
 
@@ -160,11 +164,11 @@
 
 #### Account 两表最终字段与写入边界
 
-**`account_operation` · 15 字段。** 原 20 字段先减至 16，再随任务表取消 `job_id`。取消 `account_id`，由 `status` 推导原 `result_known`，将 `expected_basis`、`phase_basis` 纳入 `request_basis`，保留可核实的原输入、预期修订和各阶段不可改写的非秘密依据。沿用[原数据类型与结果约束](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/ACCOUNT.md#operation)，问号表示按规定条件可空。
+**`account_operation` · 14 字段。** 原 20 字段先减至 16，随任务表取消 `job_id` 后为 15，按[系统身份最新决定](#db-init-final)再取消 `data_id`。取消 `account_id`，由 `status` 推导原 `result_known`，将 `expected_basis`、`phase_basis` 纳入 `request_basis`，保留可核实的原输入、预期修订和各阶段不可改写的非秘密依据。沿用[原数据类型与结果约束](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/ACCOUNT.md#operation)，问号表示按规定条件可空。
 
 | 用途 | 最终字段 |
 | --- | --- |
-| 身份及动作 | `operation_id, data_id, target_key, action` |
+| 身份及动作 | `operation_id, target_key, action` |
 | 阶段及原依据 | `phase, request_basis` |
 | 实际执行 | `execution_id, boot_id, activation_id?, cancel_sequence?` |
 | 时间、结果及版本 | `registered_at_us, finished_at_us?, status, parts, revision` |
@@ -198,12 +202,12 @@
 
 | 独立表 | 候选字段 | 认可字段 | 寿命与职责 |
 | --- | ---: | ---: | --- |
-| `account_operation` | 20 | 15 | 三类原操作及最少必要回执，按原依赖保留 |
+| `account_operation` | 20 | 14 | 三类原操作及最少必要回执，按原依赖保留 |
 | `account_source_head` | 15 | 13 | 每种稳定范围的当前可信依据、失效、覆盖及必要等待 |
 | `account_asset_balance` | 8 | 4 | 一套完整截面，每个保留币种一行 |
 | `account_observation` | 15 | 12 | 有独立证明价值的页、事件和更正，可能长期累积 |
 | `account_restriction` | 11 | 10 | 仅有独立账户安全原因才产生，正常可以没有活动记录 |
-| **独立表合计（原八表含合并及取消项）** | **103** | **54** | 减少 49 个独立列，身份与证明仍按各自责任承接 |
+| **独立表合计（原八表含合并及取消项）** | **103** | **53** | 减少 50 个独立列，身份与证明仍按各自责任承接 |
 
 字段沿用原精确类型。`?` 表示受条件约束可空。键为有界、确定性精确比较的 TEXT，外部标识保原串。修订为受检正 BIGINT，时间为 UTC Unix 微秒 BIGINT，原精度及误差另核。证明为有版本、有界且严格校验的 JSONB，精确值以无损十进制字符串表达。只取必要事实或可还原的不可变引用。禁止写入秘密、可恢复材料、签名及完整私有响应。
 
@@ -361,7 +365,7 @@
 1. 限流管理只持久化实际取得、仍需承接的真实限制。没有真实限制时，普通访问不因限流管理产生额外数据库写入，原业务必要写入继续。
 2. 不为证明断电前网络状态增加请求前后标记、每轮登记、连接心跳、正常关机或意外退出标志、恢复文件、库外备份或公用表第七类型。
 3. **本人接受未保存限制可能丢失。** 包括来源已触发但本地未收到、已收到尚未可靠提交、已存短期限制而后续延长或收紧未保存。若意外断电后无痕，内存无法重建通知。进程意外崩溃等同样无痕的情形沿用此规则。可能提前访问、再次限流甚至延长封禁，行情、查单、发撤可能受阻，原挂单仍可能成交。
-4. 启动核原进程、传输、事务、数据身份、连续性、时钟和全部适用限制。其他依据完好且无实际限制或明确异常时，正常保守冷启动。仅异常退出不触发 `WAIT_UNCERTAIN` 或人工解锁。没记录不证明外部无限制，也不赋予额度。若已存至 10:10、延至 11:00 的通知无痕丢失，至少守住 10:10，再核其余条件，不能保证发现 11:00。
+4. 启动核原进程、传输、事务、实际来源、可证业务连续性、时钟和全部适用限制。其他依据完好且无实际限制或明确异常时，正常保守冷启动。仅异常退出不触发 `WAIT_UNCERTAIN` 或人工解锁。没记录不证明外部无限制，也不赋予额度。若已存至 10:10、延至 11:00 的通知无痕丢失，至少守住 10:10，再核其余条件，不能保证发现 11:00。
 5. 运行中已知保存失败继续阻断，按原证据补做本地保存。提交不明先核原提交，不能联网试探。已有限制但时钟、范围、期限、存储或解除依据失证，已有证据指向未保存限制、损坏或回退时仍关闭受影响访问。禁止通过退出、删行或重启主动绕开。
 6. 风险接受仅及上述无痕丢失。真实发撤、订单、费用、资金、一次性许可、五次提交与独立安全责任全部保留。不能由 429、超时或重启单独推出未发送、未受理、已撤或可解占。限制只及实际范围，查询与准确单撤按各自资格另核。已取得事实可继续本地处理，解除限流不自动恢复周期或发单。
 
@@ -417,7 +421,7 @@
 <details>
 <summary>从本人刷新、创建、首启到连续交易及实际交出</summary>
 
-1. **统一查询。** Account 统一取得、解析、校验和发布单一实际账户的完整余额。按同一数据身份、实际来源、激活代次、用途权限、范围、时效和影响判断能否复用已有结果或相容在途查询。需要时再取，尽量在其他条件已具备后核余额和锁量。单进程最多一个私有读取请求在途，无定时刷新。
+1. **统一查询。** Account 统一取得、解析、校验和发布单一实际账户的完整余额。按当前有效执行范围、实际来源、激活代次、用途权限、范围、时效和影响判断能否复用已有结果或相容在途查询。需要时再取，尽量在其他条件已具备后核余额和锁量。单进程最多一个私有读取请求在途，无定时刷新。
 2. **本人刷新。** 本人点击只请求一次完整读取。必须能证明实际查询在本次点击后发起，可与相容交易共用。点击前已发出的请求和仍新鲜的旧余额都不能充当本次刷新。按原号查在办或未明项，不排第二笔。同一结果只发布一次，核本次回执，交易独自取得的新余额不改写本人刷新历史。
 3. **创建周期。** 打开表单、查看及预览只读本地。已有可信有效余额可直接复用。确认时若其他条件均成立、唯独余额过期，仅在本次原意图、有效确认及已授权范围内允许补取一次。只更新时效和证据版本且真实内容、成员、授权与影响未变才可继续。可用量、锁定量、可授权本金或其他实质影响改变须重新展示确认。失败、未明或再次过期不循环补读，不借其他许可。
 4. **首次启动。** 可复用创建或其他相容读取取得的有效余额。按原周期、当前激活及本次实际条件独立复核，缺项才按本次权限准备。创建、首启分别确认，首启不重新分配本金。首笔交易也可复用仍合格的余额，不能继承创建、首启的业务授权。
@@ -465,11 +469,11 @@
 <details>
 <summary>统一查询、减少重复请求、未知结果及页面显示</summary>
 
-1. **一个回执查询入口。** 合并 `GET /security/operations/{operationId}` 与 `GET /assets/refresh/operations/{operationId}`。统一使用规范小写 UUID，`action` 取 `ACTIVATE / DISABLE / REFRESH_ASSETS`。后端核原数据、域、环境、目标、动作及本人读取权限。首次未绑定的位置在绑定后仍按原键核对。错域、错类型、无权或查无均不改投其他操作。仅限 Account，不合并其他模块回执表。
+1. **一个回执查询入口。** 合并 `GET /security/operations/{operationId}` 与 `GET /assets/refresh/operations/{operationId}`。统一使用规范小写 UUID，`action` 取 `ACTIVATE / DISABLE / REFRESH_ASSETS`。后端核实际来源、原业务域、环境、目标、动作及本人读取权限。首次未绑定的位置在绑定后仍按原键核对。错域、错类型、无权或查无均不改投其他操作。仅限 Account，不合并其他模块回执表。
 2. **当前状态与历史结果分开。** `GET /security` 回答当前能做什么。原结果沿用 `OperationView`，激活分列固定关系、安装和当前开放，停用分列实际封闭、登记及未清责任，刷新给发布与否、余额版本、原时点及失败原因。已清旧号只答不可查。GET 只读本地，不联网、不解密、不执行、不补账、不清理。回执不含秘密，只有原合法会话能取得尚有效的候选确认资料。
 3. **状态只读必要内容。** 取消账户选择参数、内部 `account_id` 和旧任务 `jobRef`，写入及原结果保留必要目标和修订约束。显示真实身份、绑定、激活、权限、受限原因、恢复提示、余额版本及时点、可用的 `refreshRevision`、`currentRefresh` 和 `lastRefresh` 摘要。候选和停用依据按目标与权限返回。不带完整历史回执、执行队列或激活专用全量影响扫描。
 4. **已知结果直接使用。** `APPLIED / NO_CHANGE / REJECTED` 有确证就地显示，不再查同一回执。影响范围已知且当前资料充分时免重复加载。等待本人确认时暂停自动查询。`PENDING / RESULT_UNKNOWN`、断线或丢响应只核原操作。看业务状态和已证分量，单凭 HTTP 状态、超时、查无或旧详情已清不能判定未生效、换号或重发。
-5. **有限自动查询采用方案二。** 沿用系统原结果观察，按原数据、用途、对象及操作键至多一查在途，遵守等待、失败数、总次数、单次及总时长限制。隐藏时停止无用查询，耗尽后本人可在原处按限制选择「查看结果」。刷新、重挂、换窗、重配及重启均不重给旧预算，无从证明余量不自动重开。具体初值待工程联调。普通页面无固定轮询，停止观察不停止后台必要责任。
+5. **有限自动查询采用方案二。** 沿用系统原结果观察，按实际来源、用途、对象及操作键至多一查在途，遵守等待、失败数、总次数、单次及总时长限制。隐藏时停止无用查询，耗尽后本人可在原处按限制选择「查看结果」。刷新、重挂、换窗、重配及重启均不重给旧预算，无从证明余量不自动重开。具体初值待工程联调。普通页面无固定轮询，停止观察不停止后台必要责任。
 6. **激活和停用分开。** `INPUT / CONFIRM / CANCEL` 共用激活原号，秘密只随本次输入。首次、权限扩大或原同意无法证明时按规定确认，同户且权限在确认范围内验证通过可直接激活。候选总期限 120 秒，查询不续期。延迟登记及无安全或持久效果的纯本地失败免登记照旧。停用先封后记。换钥只复用停用、同户激活两个原操作，旧准入或停用未清不收新钥，后续失败仍停用。
 7. **资产只重读受影响部分。** 成功已给可靠结果及余额版本时，资产展示需要更新才读本地 `GET /api/portfolio/public/assets`。当前状态及新刷新资格已足则免再读账户，缺失时按需补读。明确失败且无其他影响时保留原余额和原时点，另列失败。两窗竞争只登记一笔，另一窗看原进度，不冒认成功。普通刷新仍仅保一项未结或待核及最近一项已结束结果，安全回执按自身依赖保留。
 8. **就地显示。** 程序管理编号，原入口显示结果和待核原因。重开页面时由账户状态按权限提供必要未清安全操作引用，可靠定位后查原号。不能定位则明示，不能用最近一笔替代。无需本人记号，不建操作历史中心、列表搜索、删除回执或清理页面，不加 Account 专用 SSE 或回执后台定时服务。
@@ -480,14 +484,14 @@
 
 #### Account 整体梳理后的六项衔接｜本人选 A 全部认可
 
-以下六项在前三组 24 项之外，沿用原表、字段和接口。与[先前五处联动](#s6-db-checks)同时承接，均尚未写入候选。
+以下六项在前三组 24 项之外，沿用原表、字段和接口。与[先前五处联动](#s6-db-checks)同时承接，均尚未写入候选。 第 1、3、6 项已承接后续[系统身份取消](#db-init-final)及[Trading 联合衔接](#db-tr-joins)，原认可版本可查本次父提交。
 
-1. **可信首次使用。** 可信首装或主动初始化完整成功后，按新 `data_id` 核 `FRESH`、实际空业务范围及受管文件。在同一数据库事务中首次将状态转为 `IN_USE` 并在 `system_data` 建立 `ACCOUNT_BINDING / GLOBAL = UNBOUND`。提交结果未知时先核原事务。首次绑定成功改 `BOUND`。停用、换钥、重启、日常清理不改回未绑定。已在用环境缺行、冲突、丢失或回退均不得补造空位或直接改绑。
+1. **首次使用与绑定。** 可信首装建立 `ACCOUNT_BINDING / GLOBAL = UNBOUND`。主动初始化则清库及受管文件后最后建立。首次可靠绑定改为 `BOUND`。停用、换钥、重启、日常清理不改回未绑定。普通启动缺行或冲突不得补造空位或直接改绑。
 2. **首启也留当次激活依据。** 创建只固定待启动周期。首启可靠生效时随首刻、计划及原结果在既有 `strategy_runtime.recovery_basis` 记录本周期本人确认的当前 `activation_id`。以后恢复沿同一位置，分别辨明首启与恢复，执行和控制代次另核。已运行者缺证或代次不符待恢复，Trading 组织原责任及资格核实，Strategy 只更新本人选择的周期。A001 换为 A002 后只恢复 BTC，ETH 不随动。暂停保持、方向不重开、待启动走首启、结束中续交接、已结束不重启。无批改、额外字段或恢复清单。
-3. **刷新排他。** 去 `account_id` 后，在 `account_operation` 对 `action = 'REFRESH_ASSETS' AND finished_at_us IS NULL` 的记录按 `data_id` 条件唯一。处理中和结果未知均占位。仍先查原操作、核实际账户、激活及来源头，登记同次消费旧 `refreshRevision`。核清终态后方可用新资格再办，不能以清旧详情、竞争换号或旧响应重获资格。
+3. **刷新排他。** 取消 `account_id` 及 `data_id` 后，`account_operation` 在当前库对 `action` 作条件唯一，范围为 `action = 'REFRESH_ASSETS' AND finished_at_us IS NULL`。处理中和结果未知均占位。仍先查原操作、核实际账户、激活及来源头，登记同次消费旧 `refreshRevision`。核清终态后方可用新资格再办，不能以清旧详情、竞争换号或旧响应重获资格。
 4. **局部失效覆盖共同依赖。** 例如 BTC 买入扣 USDT 及 BNB，核 BTC、USDT、BNB 的实际变化。ETH 数量虽可未变，另一次 ETH 买入也须重核共享 USDT 和适用的 BNB 支付路径。查询中同币又变，即使原已显示失效也须保留新的影响和先后边界。用来源修订、必要依据及内存代次拦住旧回包，只有确无新增证明、影响或边界变化才按重复跳过。仍整套发布，不加逐币版本表。
 5. **账户页不统计全部周期。** Account 只给当前激活、权限、已证恢复要求和必要未清提示。首页实盘列表及具体周期按本周期依据显示待恢复、控制、方向和限制。原回执只说明当次效果。换钥后提示原运行周期须分别确认，不能凭激活断言全部恢复。无全周期扫描、额外统计字段或后台任务。
-6. **操作回执与现状分判。** 只有同一数据身份、当前有效会话、目标吻合、相应安全或余额及业务修订仍适用、无已知较新变化且资料完整时才用响应更新现状。其他情形只按需补读受影响的本地状态。甲窗激活成功回包晚于乙窗停用，原成功可查，当前仍停用或待核。刷新缺下一次 `refreshRevision` 时补读账户状态，不沿用已消费版本。
+6. **操作回执与现状分判。** 只有当前有效会话、实际来源相符、目标吻合、相应安全或余额及业务修订仍适用、无已知较新变化且资料完整时才用响应更新现状。其他情形只按需补读受影响的本地状态。甲窗激活成功回包晚于乙窗停用，原成功可查，当前仍停用或待核。刷新缺下一次 `refreshRevision` 时补读账户状态，不沿用已消费版本。
 
 <a id="s6-ac-summary"></a>
 
@@ -495,9 +499,11 @@
 
 **2026-12-25 · 窗口 A（dq）设计层静态核查 `PASS_WITH_NOTES`，本人选择 A 认可整体小结及上述六项衔接。** 本轮[余额复用](#s6-ac-balance)、[来源头写入](#s6-ac-source)、[接口及回执](#s6-ac-api)各八项亦分别获本人选择 A 认可，合计 8 + 8 + 8 + 6 = 30 项。未发现须推翻已认可设计的冲突。除本人提出或出现新事实、冲突及风险，不重复研究已定事项。数据库精简专题其余安排另定。
 
-| 核对口径 | 9b41b11 候选实际 | 按现有决议预计 |
+以下为 Account 收口时的历史设计口径。后续取消 `account_operation.data_id` 后 [Account 最新字段](#s6-db-tables)为 14 / 13 / 4 / 12 / 10，共 53 个。取消订单别名表后[最新全项目预计](#db-tr-summary)为 57 张表。
+
+| 核对口径 | 9b41b11 候选实际 | Account 收口当时预计（dd81772） |
 | --- | --- | --- |
-| Account 独立表及字段 | 8 张、103 字段 | [5 张、54 字段](#s6-db-tables)，操作 15、来源 13、余额 4、观察 12、独立限制 10 |
+| Account 独立表及字段 | 8 张、103 字段 | [5 张、54 字段](https://github.com/ddqqbb/qsp/blob/dd8177200cd7ffe629c7527c4e8f23426a67afca/.qsp-work/ROLLING-CHECKPOINT.md#s6-db-tables)，操作 15、来源 13、余额 4、观察 12、独立限制 10 |
 | Account HTTP | 3 GET、3 POST | 2 GET、3 POST。合并两条回执查询，保留三类原操作 |
 | 全项目业务表及 HTTP/SSE | 65 张、134 项（70 GET 含唯一 SSE、64 POST） | 58 张含一张公用表、133 项（69 GET 含唯一 SSE、64 POST） |
 | 功能及验收入口 | Account 12 项，全项目 207 项，各有验收入口 | 均保留，数据导航及验收语义随实际设计更新，实施后重新清点 |
@@ -520,12 +526,413 @@
 
 - **Account**　[AC-07](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/account/SECURITY.md#use) 继续核实际交出。[AC-08～12](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/account/SOURCE.md#balance) 保留原用途，刷新按 `operationId` 查，取消 `jobRef`。`requestRead` 只给本进程临时需求引用及可用范围、缺项、等待。`runSlice` 不再按持久任务领取，`handoffRead` 核原资格与内存控制，`recordObservation` 去任务进度写入，保真实覆盖和交付。`verifyAccountEvidence` 分开核现有证据与实际在途。
 - **Trading 与下游**　创建、首启准备及遗留补证的 `workRefs / workRef` 去 Account 任务依赖，保留必要 Market 工作引用。原结果查询按操作、占用的一次性许可、证据及实际接收应用结果核查，不恢复普通任务已耗。`inspectSourceUse / eraseSourceParts / checkLastUse` 核真实依赖。Portfolio 仍只按授权读取实际资产，不接管交易来源。Market 获取及 Backtest 数据集的 `acquisitionId` 等原机制不连带删除。
-- **共同设计与工程**　后续获准实施时一并核对模块数据分卷、调用与字段、页面和接口、功能索引、事务锁序、启动 `inspectOutstanding`、停用、恢复、资源、清理、初始化及验收。原先第 09 项的五次提交及观察保留不动。保留原业务操作回执和必要历史。退役多账户路径、独立身份及绑定表、七字段五类型草案、原操作 16 字段过渡稿、持久读取工作和普通已耗恢复要求。不得把已废方案抄回新正文。
+- **共同设计与工程**　后续获准实施时一并核对模块数据分卷、调用与字段、页面和接口、功能索引、事务锁序、启动 `inspectOutstanding`、停用、恢复、资源、清理、初始化及验收。原先第 09 项的五次提交及观察保留不动。保留原业务操作回执和必要历史。退役多账户路径、独立身份及绑定表、七字段五类型草案、原操作 16 及 15 字段过渡稿、持久读取工作和普通已耗恢复要求。不得把已废方案抄回新正文。
 - **原有五处联动，本轮已复核，候选尚未修改**　① [Account 余额读取](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/account/SOURCE.md#balance)显式传余额版本，与 [Portfolio 展示](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/README.md#public)一致。② [Account 观察交付](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/account/SOURCE.md#handover)与 [Trading 确认](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/trading/FACTS.md#merge)统一用观察编号，检查原接收关联、子项及清理引用。③ 去 Account 任务引用，保留其他来源工作。④ AC-03 普通停用按实际封闭、激活代次及回执验收，不强制另建独立原因。⑤ [AC-10](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/account/SOURCE.md#execution)与 Portfolio、Strategy、Trading 分开核盈利初筛、经济净利、可信峰值及实际委托。以上为后续落实已选方案时的核查点，不构成新增实施授权。
 - **工程待验**　覆盖同一物理库进程排他、双窗竞争、旧号重放、无隐藏重送、停用换钥与旧提交乱序、逐周期恢复、数据库提交未知、余额全零与缺币、5 秒及 300 秒等号、费用上限等号和价格跳变、经济峰值与委托限制分离、同刻满页、部分成交及撤中成交、订阅中断和静默漏末笔、重接乱序、旧 GTC 与外单、观察部分接收、五次提交逐点断电、交接清理竞争及单项许可最多一次。
 - **限流验收边界**　核跨模块实耗只计一次，已存真实限制零绕过，已知保存失败、提交不明及时间异常先封闭。另测未保存新增或延长通知即断电且重启无痕，验证保守冷启动、再次受限立即封闭及原交易责任完整，不承诺重建无痕通知或绝不提前访问。不因缺少异常退出标记要求永久关闭。
-- **联调补充**　核首次转在用和未绑定建立同成同败、已用库缺行不补造、首启及恢复代次、去内部账户编号后的条件唯一、跨币占用与查询在途失效、同额新发布、操作结果与当前版本迟到交错、统一查询的错动作及跨域拒绝、旧号清理和自动查询耗尽。验证普通查看及回执查询新增私有调用为零。保留[工程验证范围](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/verification/ENGINEERING.md#L46-L58)。
-- **状态**　本专题已确认的业务设计、整体梳理发现与工程待验分别记录。本次只登记本人已认可的 Account 设计及小结，候选未改，工程未测，未新增实施或最终验收。现有 [9b41b11 联合验收](#s6-pt-joint-acceptance)仅覆盖上一专题。[全部历史责任](#08-正式基线及保留责任)、工程与前端六项、并行协作八项、独立审核和实盘启用条件继续保留。下一步及停止边界见[第 04 节](#04-当前未完成事项及下一步)。
+- **联调补充**　核首装建立未绑定、主动初始化最后建行、普通启动缺行不补造、首启及恢复代次、去内部账户编号后的条件唯一、跨币占用与查询在途失效、同额新发布、操作结果与当前版本迟到交错、统一查询的错动作及跨域拒绝、旧号清理和自动查询耗尽。验证普通查看及回执查询新增私有调用为零。保留[工程验证范围](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/verification/ENGINEERING.md#L46-L58)。
+- **状态**　本专题已确认的业务设计、整体梳理发现与工程待验分别记录。本次仅登记本人已认可的系统身份及 Trading 设计、衔接与小结，候选未改，工程未测，未新增实施或最终验收。现有 [9b41b11 联合验收](#s6-pt-joint-acceptance)仅覆盖上一专题。[全部历史责任](#08-正式基线及保留责任)、工程与前端六项、并行协作八项、独立审核和实盘启用条件继续保留。下一步及停止边界见[第 04 节](#04-当前未完成事项及下一步)。
+
+<a id="db-init-final"></a>
+
+#### 系统身份及初始化｜十二项决议、六项取舍已认可
+
+**2026-12-25 · 本人选择 A，取消两个编号、独立身份表及标记文件。** 以下按使用顺序归纳。此前保留两个编号的十项方案、仅将 `system_data_identity` 更名为 `system_identity` 的中间决定，以及按 `FRESH / IN_USE` 维护数据身份的旧设计均已被取代。旧候选及既有验收仅供追溯。保留[初始化原业务范围](#系统初始化与数据清理)中仍适用的部分。
+
+<details>
+<summary>十二项决定｜首装、启动、本人初始化、失败及业务衔接</summary>
+
+1. 取消 `installation_id`。不创建、比对或追踪安装 UUID，不按安装号配对数据库和目录。实际连接与目录由本人管理。
+2. 取消全局 `data_id` 及其生成、轮换、传递、校验和索引依赖。普通重启、手工初始化后都不生成整套数据编号。
+3. 取消独立身份表、配置中的等价身份项、初始化前后标记文件、专用状态、历史和完成凭证。不得换名放进目录、迁移记录、另一张表或公用表扩展字段。
+4. 复用[公用表](#s6-db-shared)唯一的 `ACCOUNT_BINDING / GLOBAL` 行。`UNBOUND` 表示尚未绑定，`BOUND` 表示实际账户已固定。仍为六字段六类型，绑定行不承载初始化流水、步骤或进度。
+5. 可信首次安装在完成必要建库、建表及初始准备时直接建立 `UNBOUND`。普通启动只核该行及适用条件，不能凭空库、空目录、刚启动或缺行推断首装。首次绑定可靠生效后为 `BOUND`，停用、换钥、重启、日常清理均不退回未绑定。
+6. 普通启动发现必要绑定行缺失、内容破损或矛盾，限制正常业务，明确提示本人检查。保留必要受限入口及重新确认初始化的途径。不自动补行、改绑或清空，不把绑定行存在当成本人上一次初始化成功回执。
+7. 本人主动初始化沿用一次明确的不可逆确认。需要保留的源策略先自行导出。不加备份、业务结清或联网检查，原外部订单、费用、成交、资产及未清责任由本人处理，QSP 不代撤、不卖出、不转账。
+8. **第一步，停止。** 当前后端停止接收新业务，封闭旧会话、任务、迟到写入及真实发撤，确认原执行和相关事务已收束。不能证明安全停止就不得开始破坏性清理。
+9. **第二步，清库。** 按专属业务 Schema 的实际范围一次事务清空业务表并重置相应序列，含 `system_data` 及原绑定。保留程序、结构、迁移及必要初始配置。清库时不提前补回绑定行，不保留旧限流或旧发撤权限。
+10. **第三步，清文件。** 清除受管行情、回测集、业务文件及缓存，保留本人另存的策略等外部文件。库与文件不承诺跨介质回滚。任何必要步骤失败或未明都不能报告成功。
+11. **第四步，最后建立未绑定记录。** 数据库及受管文件均清理完成后才重建 `ACCOUNT_BINDING / GLOBAL = UNBOUND`。可靠完成后向原页面返回成功并弹窗提示，当前后端随后退出。再次启动按首次使用办理，实盘另行激活、创建和授权。失败或结果未知如实提示，不自动补做或重试。
+12. 移除 `account_operation.data_id` 与 `trading_protection.data_identity` 及其衍生依赖。刷新在当前库按未结动作排他，保护按实际原因和范围识别。保留当前进程 `boot_id`、有效会话、原操作及确认、稳定账户来源、`activation_id`、执行代次、各业务对象和证据版本。旧请求、旧回包及清空前的授权均不得因此复活。
+
+**本人明确接受的六项取舍**
+
+| 项 | 接受范围 |
+|---|---|
+| 01 | 不靠安装编号发现误连、错配数据库或目录，环境选择及检查由本人负责。 |
+| 02 | 不保证发现所有人为混用、复制、旧库替换或无痕回退。已有真实异常证据仍按相应保护处理。 |
+| 03 | 可能已成功而页面没收到弹窗。未看到成功不能证明失败，也不保证下次启动能追溯当次结果。 |
+| 04 | 失败或结果不明，先确认原执行及事务已结束。本人仍决定放弃现有数据时，可重新明确确认一次完整初始化，可能再次清空全部本地数据。 |
+| 05 | 必要绑定记录丢失或损坏可能使正常业务无法启动，由本人检查处理。 |
+| 06 | 不建立专用初始化恢复程序，不自动修复、补做或保留初始化历史。 |
+
+**验收边界**　分别验证可信首装、普通重启、缺行及损坏、清库前中断、清库后文件失败、最终写入未知、成功回包丢失及本人再次确认。清库前的失败可能仍保有原行，最终提交未知也可能已有新行。不得以行的有无单独判定上次结果。本人接受的环境及追溯局限不扩大至已知事故放行、错误归属、忽略真实资金缺口、自动再清或重复发撤。
+
+</details>
+
+<a id="db-tr-final"></a>
+
+#### Trading 数据库精简｜十五张原表全部定案
+
+**2026-12-25 至 26 · 本人逐组选择 A 认可。** 先确认严重故障保护及取消 `data_identity`，再完成 15 张原表的设计讨论，其中归并父子两表按本人选择 B 保留后联合精简。下文按职责归纳每组八项有效规则，含其适用的原有业务约束，另列[八项联合衔接](#db-tr-joins)和[整体小结](#db-tr-summary)。本专题不同于[已验收的三批整改](#s6-pt-joint-acceptance)。
+
+**取舍原则**　先比较业务处理、写入、查询、恢复及清理的总复杂度。业务逻辑简单、低耦合、易维护优先于减表减字段。不能靠宽表、重复的结构化副本、后台修补或更多条件分支换取表数下降。职责、并发及寿命不同的对象保持分离。
+
+<a id="db-tr-disaster"></a>
+
+<details>
+<summary>严重故障保护及取消 data_identity｜八项决定</summary>
+
+1. 保留严重故障下独立禁止真实发单和撤单的能力。已发现重大数据损坏或回退、旧执行失控、真实出口不唯一等无法安全继续的情形触发，不能确定局部范围时覆盖可能受影响的全部范围。
+2. 普通断网、限流、余额过期、密钥停用、单笔订单未明、一般缺证及原自动订单保护失效各归原流程。没有独立严重原因就不重复建灾后保护。
+3. 发现严重故障先在实际出口阻断，存储不可写或登记结果未知也不能放行。恢复时核原进程、通道、迟到写入和真实业务连续性，重启本身不能解除。
+4. 取消 `data_identity`，不另设安装号、数据号、等价指纹或兜底表。不保证识别无痕环境替换。已经发现的缺口、断裂和真实归属冲突仍须保护。
+5. 依实际保护项、原原因、影响范围及适用版本核查。核账户身份和权限、发撤及外单、成交与费用、持仓与两种成本、实际锁量、占用、已应用与待交、原授权、管理及本金条件。空挂单、余额相等或同一密钥均不足以证明可解除。
+6. 保留 TR-25 查看和 TR-26 单项预览、本人确认及原操作查询。预览只读，确认重核实际对象、版本、成员及条件。移除旧数据身份 `identityRef` 和单独 `impactRevision` 依赖，复用 `previewRef`、原保护修订及各方实际依据。解除业务载荷只需 `refreshBalanceOnce`，原命令及确认约束仍在。
+7. 仅在其他条件全满足、只差余额和锁量时效、当前允许安全取证且本人明确勾选时，按原项原修订在 `trading_operation.balance_refresh_once` 可靠占用一次机会。未选或无需补读时零次。占用不明不发，失败、超时、过期、重启或并发均不再领。只更换时间证据且含义未变、原确认有效才可续。实质变化重新展示，普通刷新不代替该许可。
+8. 解除结果未知维持限制，只查原效果。条件充分且实际生效才解除指定原因，其他限制独立保留。不得自动启用账户、恢复周期、发送订单或解除本金检查。已有挂单可准确识别且有可靠保护时不强制撤销，重大缺证可以长期禁止。
+
+</details>
+
+<a id="db-tr-tables"></a>
+
+##### 逐表字段清单及业务规则
+
+以 [9b41b11 Trading 数据分卷](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/TRADING.md#ownership) 的显式字段逐表核计。下表为已认可设计。按逻辑字段计，复合键、用途及运行范围等实际展开列数待实施时核对。第 01 表从 14 起计，取消 `data_identity` 只扣一次。
+
+| 编号 | 原表及详细规则 | 职责 | 候选 | 设计 | 减少 |
+|---|---|---|---:|---:|---:|
+| 01 | [`trading_protection`](#db-tr-01) | 严重故障保护 | 14 | 10 | 4 |
+| 02 | [`trading_impact_head`](#db-tr-02) | 资源影响 | 10 | 6 | 4 |
+| 03 | [`trading_operation`](#db-tr-03) | 原操作及必要回执 | 23 | 18 | 5 |
+| 04 | [`trading_cancel_operation`](#db-tr-04) | 单张撤单责任 | 13 | 10 | 3 |
+| 05 | [`trading_dispatch_claim`](#db-tr-05) | 唯一发撤认领 | 13 | 7 | 6 |
+| 06 | [`trading_fact_revision`](#db-tr-06) | 事实版本与更正 | 11 | 9 | 2 |
+| 07 | [`trading_fill`](#db-tr-07) | 逐笔成交 | 14 | 11 | 3 |
+| 08 | [`trading_fee_item`](#db-tr-08) | 实盘费项 | 12 | 9 | 3 |
+| 09 | [`trading_exchange_order`](#db-tr-09) | 真实订单 | 15 | 11 | 4 |
+| 10 | [`trading_order_alias`](#db-tr-10) | 订单别名 | 9 | 取消 | 9 |
+| 11 | [`trading_request`](#db-tr-11) | 实盘请求及授权 | 29 | 21 | 8 |
+| 12 | [`trading_merge_receipt`](#db-tr-12) | 原输入接收 | 11 | 8 | 3 |
+| 13 | [`trading_merge_part`](#db-tr-12) | 接收明细 | 8 | 8 | 0 |
+| 14 | [`trading_economic_delivery`](#db-tr-14) | 经济交付及初绑 | 16 | 16 | 0 |
+| 15 | [`trading_legacy_pending_order`](#db-tr-15) | 遗留订单当次责任 | 20 | 13 | 7 |
+| 合计 | 15 → 14 张 | 保留 14 张，取消 1 张 | 218 | 157 | 61 |
+
+下列清单按字段名列示。未调整部分沿用原分卷的类型、条件可空、锁序、约束和使用寿命。内部标识沿用 UUID，外部号保持原始精度和表示，修订为正 BIGINT，时间用 UTC 微秒并保必要原精度，金额及数量采用无损数值。分类、状态限合法取值，业务键保留完整有序语义，结构化依据按版本、成员和容量约束。唯一、排他及反查所需的原键可直接定位，跨寿命引用须能独立核实。不得将已删除列整包搬进 JSONB，不存秘密、签名、临时许可或无关原包。
+
+<a id="db-tr-01"></a>
+
+<details>
+<summary>01｜严重故障保护 14 → 10</summary>
+
+**`trading_protection`**　`protection_id, cause, origin_key, range_key, detected_at_us, scope_basis, effect_state, release_ref, effect_basis, revision`。
+
+1. 独立存储需要持续生效的严重故障。`protection_id` 主键，当前库同一 `cause, origin_key, range_key` 对应一项，独立原因不互相覆盖。日期、交易对和显示名不单独定责。
+2. 先去 `data_identity` 得 13 个字段，再去 `checks, blocked_actions, impact_revision` 得 10 字段。`detected_at_us` 保首次真实发现时点。
+3. `scope_basis` 记录必要影响范围、成员、旧执行、实际证据及缺口。即时检查项从原业务读取，不随每次查看保存检查快照。
+4. 禁止动作由实际原因、状态、范围及现行规则得出。原实际处置、核准依据与剩余影响存 `effect_basis`，本人解除用 `release_ref` 核原操作。
+5. `effect_state` 仅 `BLOCKED`、`CHECKING`、`RELEASED`。前两者继续禁止受影响发撤，最后一种只解除本项。
+6. 预览固定原依据，确认重核相应 Trading、Account、Portfolio、Strategy 版本。自身 `revision` 防并发，不能用它代替其他来源变化。
+7. 首次可靠发现登记。重复检查免写，实际范围、必要证据或生效状态变化才推进。未明按原项恢复，不能另造一次解除。
+8. 仍生效或待核时不随周期删除。已解除且恢复、引用、防重、核查等用途全部消失再清理，完整主动初始化按全库范围处理。
+
+</details>
+
+<a id="db-tr-02"></a>
+
+<details>
+<summary>02｜资源影响 10 → 6</summary>
+
+**`trading_impact_head`**　`resource_domain, resource_kind, resource_key, revision, coverage, unresolved`。
+
+1. 三列 `resource_domain, resource_kind, resource_key` 联合主键。按真实稳定资源区别账户域、交易对、资产及必要业务范围。虚拟按用途及运行隔离。
+2. 只在多个执行方须共同保护稳定范围时建行。原对象已能独立承担就不逐请求、逐单、逐成交、逐费用或逐遗留另建头。
+3. 每个资源只用一个 `revision`，取消 `member_revision, fact_revision, protection_revision`，不设全项目总版本。各业务事实自身修订仍保留。
+4. `coverage` 说明已知范围与缺口，`unresolved` 说明未清影响及承接依据。去 `holder_basis`，真实持有人沿原对象核实。
+5. 空集合、首次占用和最后一项消失仍有稳定保护。新增、删除、同额替换、归属转移、订单终结、费用更正或未清变化均须使相关旧依据失效。
+6. 业务变更与影响头同事务，同一资源合并更新一次。跨资源同时保护两端，按共同锁序取得保护后用新语句重读实际成员。范围扩大时退出重备。
+7. 查看、预览、普通行情变化、自然过期、重连、重复资料等无实变不写。不可凭总额、件数、最大编号或一次空查询裁决。
+8. 随稳定资源和依赖保留，专属范围最后用途结束后清除。不能删后同键重建使旧版本再次有效。
+
+</details>
+
+<a id="db-tr-03"></a>
+
+<details>
+<summary>03｜原操作及必要回执 23 → 18</summary>
+
+**`trading_operation`**　`operation_domain, operation_id, source_key, action, target, original_content, confirmation_ref, status, effect_basis, request_id, cancel_operation_id, balance_refresh_once, observed_at_us, revision, origin_cycle_id, responsibility_key, established_revision, end_receipt`。
+
+1. 本人有实际业务效果的命令保留回执。`operation_domain, operation_id` 联合主键，原动作、目标、规范内容及来源均须吻合。同号异域独立核，同域同号冲突拒绝。
+2. 查看、预览、编辑、纯本地计算、未正式提交、无效果的参数或权限拒绝、普通策略判断及重复通知不留操作流水。已形成可靠责任或必要拒绝不能丢。
+3. 自动成功接纳优先以 `trading_request.acceptance_basis` 作为原回执。同一来源无请求承接的正式拒绝或未决才留最小记录。保护撤单、止损接管复用撤单记录。本人确认及原操作仍可查。
+4. `status` 表达结果是否明确，去 `result_known`。原请求、撤单、已有分量、残余和真实效果沿准确引用核实。未明不能按失败重办。
+5. `expected_revision` 并入 `original_content`，接口仍核 `expectedRevision`。`cleanup_mode, selection_basis, retained_uses` 按原输入、确认和实际效果分入 `original_content / effect_basis`，不削弱范围约束。
+6. `balance_refresh_once` 只给指定灾后原操作。进入结束的原效果与 `end_receipt` 分开，成功交接时一次写入唯一截止、报告、转属和释放证据。空值不足以判定失败。
+7. 保留原周期、责任键及成立修订。跨生命周期按完整原操作域、号及目标查询，不能按当前持有人或时间最近一行猜测。未明仅核原效果。
+8. 同一确认不得换号重复消费，只有实际进度或可靠效果变化才更新。清理后无原据明确不可核，不留永久删除回执，不以 404 证明未执行。
+
+</details>
+
+<a id="db-tr-04"></a>
+
+<details>
+<summary>04｜单张撤单责任 13 → 10</summary>
+
+**`trading_cancel_operation`**　`cancel_operation_id, order_ref, origin, origin_key, authorization, registered_remaining, registered_at_us, open_responsibility, outcome, revision`。
+
+1. 撤单具有独立责任。`cancel_operation_id` 与本人 `operation_id` 不互替。取消 `target_domain`，原 `target_key` 改为 `order_ref`，仅指一张已核实的真实订单。
+2. `MANUAL / PROTECTION / TAKEOVER` 共用登记、认领、交出及核实流程。原操作、确证保护失效或止损接管授权分别按 `origin, origin_key` 追溯。
+3. `confirmed_remaining, target_revision` 归入 `authorization`。保留本人预览余量和条件、登记时正余量 `registered_remaining` 及实际撤成量的各自来源。
+4. 本人同意实际撤成时的全部未成余量。仅同单可靠新增逐笔使余量下降、其余许可不变且未过期才可沿用。全成不发，数量增大、换单或新不确定性须重新核实。
+5. 同一 `order_ref` 最多一项未结撤单，由 `open_responsibility` 排他。原单转遗留不能多领一次，竞争方只查原次。
+6. 保护撤单须有确证失效依据。止损接管先核同份自动止盈单及假设释放后仍可按止损价替换，交出前再核触发和原控制。撤成不授予新卖单资格，核清后由后续有效判断决定。
+7. 撤中成交照收，只处理真实未成部分。`outcome` 与原发撤、成交、费用、经济结果联查，未知不重发、不先释放。确定未发的请求仅走本地封闭，不调用交易所撤单。
+8. 无正式撤单责任不写。实变才更新 `revision`，原单在途、迟到事实、遗留及占用核实仍需时保留。
+
+</details>
+
+<a id="db-tr-05"></a>
+
+<details>
+<summary>05｜唯一发撤认领 13 → 7</summary>
+
+**`trading_dispatch_claim`**　`action, original_id, call_id, execution_epoch, body_basis, admission_basis, claimed_at_us`。
+
+1. 独立保留，联合主键 `action, original_id`。`NEW` 指 `request_id`，`CANCEL` 指 `cancel_operation_id`。换钥、重启、换调用或移交均不改变唯一性。
+2. 取消 `account, symbol, subject` 的重复列，从原请求或真实单与撤单定位。`body_basis, admission_basis` 保必要非秘密正文依据、资格和版本，不存可执行许可。
+3. 接纳与认领仍分两次提交。接纳、预占和适用冻结可靠成立后，只有该次正常调用可继续认领，不能由扫描器消费旧请求发单。
+4. 认领一次插入后不再更新，去 `handoff_evidence, outcome_ref, revision`。认领只证明机会已占用。
+5. 仅亲自首次插入且明确知道提交成功的同一调用获得一次内存 `Permit`。禁止落库、转交、查库重建或恢复重领。
+6. 离开数据库写锁后继续保持实际出口排他至交出点 H 或确定退出。交出前复核代次、账户许可、时间、订单和受影响资源。真实发撤均不得隐藏重送。
+7. 交出证据、实际受理、拒绝和未明结果按原动作、原键在发撤事实版本中承接。缺响应、查无单、超时和进程失联都不能证明未发送。
+8. 提交未知查原事务，可能已交出查真实结果。只有可靠证明未交出且封死迟到路径才能按原流程处理未用量。未清责任和防重用途消失前保留认领。
+
+</details>
+
+<a id="db-tr-06"></a>
+
+<details>
+<summary>06｜事实版本与更正 11 → 9</summary>
+
+**`trading_fact_revision`**　`fact_kind, fact_key, fact_revision, source_ref, source_revision, predecessor, classification, evidence, recorded_at_us`。
+
+1. 保留单独的必要事实版本。`fact_kind, fact_key, fact_revision` 联合主键，按原用途及实际来源域区分，版本记录不可覆盖。
+2. 分别承接发撤结果、真实订单、成交、实际手续费、费用估值。发撤按动作和原键，订单按确切原单，成交按真实成交根，费用及估值按原费项和相应事实核。
+3. `source_ref, source_revision` 指准确原调用或来源版本，`predecessor` 指实际前序。`classification` 区分首次、补齐、更正及冲突。未知前序不猜，不能用记录到达顺序决定有效性。
+4. `content, proof, impact_scope` 合为有界 `evidence`，保必要原值、时间及精度、关联与证明、覆盖、差异和受影响范围。`recorded_at_us` 仅表示登记时间。
+5. 相同事实且覆盖无变化免建版本。同次相容变化合并登记，不为一次普通查询、重连、重复通知或无关显示值变化建版。
+6. 可靠补齐或更正追加必要版本。冲突有证保留、限制影响，不把冲突版自动当现行版。适用根指向真正生效版本，查询不按最大版本盲取。
+7. 只对实际改变的经济目标登记交付，前序和已用量不明先保护。迟到事实沿真实接手方办理，不凭更正重开判断轮或发送路径。
+8. 普通模拟成交及费用首版免写。实际核查、经济前序、分配、清理、防重或遗留仍需的版本与证据保留至最后用途解除。
+
+</details>
+
+<a id="db-tr-07"></a>
+
+<details>
+<summary>07｜逐笔成交 14 → 11</summary>
+
+**`trading_fill`**　`fill_ref, fact_domain, trade_key, order_ref, business_at_us, side, gross_qty, price, quote_amount, sim_basis, current_fact_revision`。
+
+1. 保留成交根表，`fill_ref` 稳定，`fact_domain, trade_key` 在原域内唯一。实盘、Shadow、Backtest 按用途和运行隔离。
+2. 同一交易所、环境、稳定账户域内，以 `symbol + tradeId` 认成交，另核订单对应。订单号不加入成交根。相同成交号指向不同订单先保冲突。
+3. `order_ref` 允许暂缺。未证关联不造真实单，不按累计与逐笔差额补造成交。迟到补齐核原始时间、方向、毛量、价格及实际计价额。
+4. 实盘 `quote_amount` 保存真实来源数额，未知不借量价乘积或均价填造。模拟由 `gross_qty × price` 精确计算。
+5. 去独立 `role, coverage, current_fact_ref`，实盘原关联、角色、来源精度和覆盖由必要事实及原观察承接。`current_fact_revision` 指有效修订，不再维护另一套根版本。模拟依据归 `sim_basis`。
+6. 三途径报告同一真实成交只认一次。可靠更正沿原根更新，早到晚到不改变真实先后。累计、逐笔、费用、终态和资金应用分别核。
+7. 模拟以原动作为身份，普通首版一次写入，逻辑 `current_fact_revision = 1`，不强制存在 FILL 版本行。保存模型、判断截点、触发和成交价格及费用依据。未成交不写成交或费项。
+8. 查询按原用途、运行及成交取值。实盘保留必要逐笔和前序至费用、资金、后继和实际依赖结束，模拟随原周期或对应回测范围清理。
+
+</details>
+
+<a id="db-tr-08"></a>
+
+<details>
+<summary>08｜实盘费项 12 → 9</summary>
+
+**`trading_fee_item`**　`fill_ref, fee_item_key, payer, asset, signed_amount, business_at_us, fee_revision, valuation_revision, revision`。
+
+1. 独立费项仅用于实盘。`fill_ref, fee_item_key` 联合主键，在原成交内用可靠费项号或可证稳定语义键，不以金额、数组下标、到达顺序或币种单独定项。
+2. 保留实际承担方、原币、带符号的数量与真实费用时点。扣费为正，有证退款或负费核原项。同币多项只加已证不重叠的部分，汇总与明细不能叠扣。
+3. `fee_revision` 指实际费用事实，`valuation_revision` 按适用性可空，指对应估值事实。`revision` 用于本项实际变化。原 `fee_basis, valuation_ref` 的必要证明沿准确版本取。
+4. 去 `valuation_state, price, value_usdt`。由原事实、适用性与估值证据判定状态，按原币数量与当时有效历史价格无损折算，不能拿现价重算历史。
+5. BNB 取费用所在秒之前最近可信、完整且有成交的 BNBUSDT 秒线收盘，最坏时距不超过 60 秒。可越已证零成交秒，不能跨未知缺口。与模拟余仓估值规则分开。
+6. 缺失、未核、已证无费、明确零费分开。超额或模型外收费照实承担并限制相关支付，不能以预估费率替代实扣。纯补价不重复扣币。
+7. 重复资料免写，可靠更正按原项及实际已用差额交付。只有对应原币、计价、经济前序及相关证明均无用途后才可清理。
+8. 模拟费用记在 `trading_fill.sim_basis.feeAmount`，零费也明确保存。买入按数量乘费率，以基础币费用单位向上量化，卖出按数量乘实际成交价乘费率，以 USDT 费用单位向上量化。未舍入乘积只量化一次，固定止损用止损成交价。不写独立费项和普通 FEE 首版。
+
+</details>
+
+<a id="db-tr-09"></a>
+
+<details>
+<summary>09｜真实订单 15 → 11</summary>
+
+**`trading_exchange_order`**　`order_ref, symbol, order_id, relation, original_request_ref, holder_ref, side, business_at_us, order_state, current_fact_revision, revision`。
+
+1. `order_ref` 为稳定本地引用，固定实际来源域内 `symbol, order_id` 联合唯一。`order_id` 保真实交易所订单号，不能用本地号替代。
+2. 有确切外部订单身份且确需管理、归并、保护或核查时按需首次登记。仅已接纳、认领、可能交出而无真实单号时，由原请求和实际影响承担，不能预造挂单。
+3. `relation` 分 `OWN, EXTERNAL, UNRESOLVED`。正常自有单有原请求和有效持有者。无本地原请求仅限独立受管证明、确切真实单及有效承接关系均成立的遗留例外。不能补造授权、请求或预占。
+4. 外部订单仅留影响锁量、冲突、支付及安全所必需的事实。归属未明先隔离，不默认外单或领入当前周期。换钥不改订单身份。
+5. 去重复 `account, association, order_terms, cumulative, terminal_known`，由 `order_state` 统一状态和终态判断。原条款、累计、真实先后、关联冲突和覆盖沿订单事实及原请求核，必要条款能脱离已删周期核实。
+6. `current_fact_revision` 定位准确有效版本，`revision` 控制订单行实变。重复通知免写，过时活动记录不能推翻已证终态，终态仍核逐笔及费用。
+7. 原响应、私有事件及按需补查共用同一单。重连、异常和真实业务触发核查，不另加持续定时查单。缺页、空列表不能当成撤成或成交。
+8. 直接移交原单及持有关系，未决发撤、分配及必要事实沿原键继续。移交后仍能按原单追踪，最后依赖解除才清。
+
+</details>
+
+<a id="db-tr-10"></a>
+
+<details>
+<summary>10｜订单别名 9 → 取消</summary>
+
+**`trading_order_alias`**　整表退役，不保留字段。
+
+1. 整表及九字段全部取消，不另建别名数组、JSONB、索引表、后继链或永久号码登记。
+2. 原客户订单号只在 `trading_request.client_order_id` 固定。同一实际订单后来的客户号变化有证明用途时随必要订单事实保留。
+3. 交易所订单号保持而客户号 A → B → C 时按原真实订单归并。成交继续按成交号归并，客户号改变不重建订单或成交。
+4. 客户号只作候选线索。实际来源域、交易对、原动作、量价及可靠原响应或其他独立证据共同核实。相同客户号及相同量价不能单独证明对应。
+5. 撤单统一使用准确已核实的交易所 `orderId`，不为撤单生成独立客户号。无准确目标先补证，不能猜单。
+6. 原请求后得真实单号时，在原来源和空位保护下唯一关联。已被占用或归属冲突就保护待核，不允许后到覆盖或产生第二份处置权。
+7. 交接、迟到、原结果查询和清理直接核真实单、原请求、成交、来源和当次成立证据。清除最后用途后不追踪历史号码。
+8. **本人接受的取舍**　取消跨历史客户别名的独立反向查找。异常时只剩旧客户号可能延长待核，不接受误认领、误撤、重发、重复入账或无证释放资金。
+
+</details>
+
+<a id="db-tr-11"></a>
+
+<details>
+<summary>11｜实盘请求及授权 29 → 21</summary>
+
+**`trading_request`**　`request_id, source_domain, source_key, source_kind, symbol, scope, logical_buy_id, share_id, origin_cycle_id, origin_ended_at_us, legacy_asset_ref, asset_revision, client_order_id, price, quantity, budget, authorization, execution_basis, accepted_at_us, reservation_id, acceptance_basis`。
+
+1. 仅正式接纳时建立一次实盘请求，原参数与接纳依据固定，后续状态从认领、真实订单及事实读取。预览、普通判断、模拟不建行。
+2. `request_id` 主键，原 `source_domain, source_key` 唯一识别来源。取消 `intent_id` 及独立编号、传递、唯一约束和查询字段。原业务意图、实际确认、防重和授权范围继续核实。
+3. 去 `origin_kind`，统一 `source_kind` 为 `BUY, FIXED_PROFIT, TRAILING_PROFIT, STOP, MANUAL_EXIT, LEGACY_EXIT`。止损接管撤单没有新卖单资格。
+4. 三种目标互斥。实盘买入固定运行、整笔买入及完整预算，活动卖出固定原运行、整笔和单份，独立卖出固定原周期、截止、单份遗留资产及修订。不得借同币换目标或依赖旧周期存活。
+5. 去重复 `account, side, order_type, time_in_force, stp_mode`。按已固定来源规则生成买入 `BUY LIMIT IOC`、卖出 `SELL LIMIT GTC`，仍核支持并显式使用 `EXPIRE_TAKER`。必要规则版本和实际正文依据可还原，不能用未来默认值解释旧单。
+6. 去单列 `protection_basis`。原授权、计划、控制、保护价、费用、支付和真实准入依据由 `authorization, execution_basis` 按职责保留。`acceptance_basis` 承担原接纳效果。必要证据不能只存会失效的链接。
+7. [24 位客户号](#client-order-id)只对请求表内原客户号唯一，不预查、不跨表防重、不另建号码池。同表撞号原子拒绝，按来源保必要拒绝，不换号、不重试、不发。
+8. 接纳时同事务建立预占、适用冻结及实际回执，买入占完整预算和一个整笔名额，分份不多占。任一必要项失败全退，提交未知先核原结果。只有原调用可继续认领，旧请求不补发。
+
+</details>
+
+<a id="db-tr-12"></a>
+
+<details>
+<summary>12、13｜原输入接收 11 → 8、接收明细 8 → 8</summary>
+
+**`trading_merge_receipt`**　`receipt_id, input_domain, delivery_key, input_revision, input_basis, required_parts, received_at_us, revision`。
+
+**`trading_merge_part`**　`receipt_id, part_key, relation_key, part_range, fact_ref, fact_revision, resolution, impact_ref`。
+
+1. **保留父子两表。** 父表一份原输入，子表逐实际范围关联事实。多单同页、部分接收、重复来源及共享清理均按原层次处理。不采用合表、复制父内容或嵌套全部明细的方案。
+2. `receipt_id` 主键，`input_domain, delivery_key, input_revision` 联合唯一。Account 用 `observation_id` 和准确 `source_revision`，直达发撤响应用原动作、调用及内容，不虚造 Account 观察。
+3. `input_basis, required_parts` 固定原目标、内容、证据及应收全集，不能按最后到达者改写，也不能凭键相同认定内容相同。新来源修订与旧修订分别接收。
+4. 子表 `receipt_id, part_key, relation_key` 联合主键。核真实子范围、对应事实和版本、处理结果及影响引用。未明保稳定原身份、缺口和承担方，无经济影响须有证。
+5. 去父表 `accepted_parts, unresolved, confirmation_basis`。已收沿子项核，未清按应收范围、原接收内容、责任及保护推导。Account 管理本方确认，Trading 不镜像确认状态。
+6. 完整首次正常一次登记。相同输入、接收及事实都未变则免写。部分只补缺项，同一事务父修订至多推进一次。不同来源同一成交可有多份接收关系，实际事实和经济目标只生效一次。
+7. 同事务登记父子项、必要事实、待交、影响及 Portfolio 待处理影响。任一失败一起回滚。释放归并锁才按原观察和交付修订确认，不能按子项数或已收到通知确认整页。
+8. 两项只收其一不确认整页。未明分量须有可靠承接，旧确认不得清新版。共享子项清理须能区分已合法清理与从未收到，缺证明时保必要原据，按[联合第七项](#db-tr-joins)处理。
+
+</details>
+
+<a id="db-tr-14"></a>
+
+<details>
+<summary>14｜经济交付及初绑 16 → 16</summary>
+
+**`trading_economic_delivery`**　`delivery_ref, origin_key, dependency_key, consumer_key, dependency_basis, predecessor, components, impact_ref, holder, progress, receipt_ref, receipt_basis, revision, binding_work, next_check_us, first_pending_us`。
+
+1. 16 字段全部保留。仅真实经济责任产生或变化时登记。相同 `origin_key, dependency_key, consumer_key` 只一份，`delivery_ref` 稳定，持有人改变不换根。
+2. `dependency_basis, predecessor, components, impact_ref` 固定真实依赖、前序、完整目标及影响，更正另按准确版本办理。实际变化前不建空交付，重复事实不另起一次。
+3. `progress` 只取 `PENDING` 或 `CONFIRMED`。未处理、部分接收、提交未知或依据不一致均待确认。全部必要内容已接收且后续未解已有可靠保护，才确认本次传递。确认不替代资金入账或初绑证明。
+4. `holder` 指实际承担者，`receipt_ref, receipt_basis` 保准确回执及核实依据。按分量核已收、已用、未解和剩余承担方，不把全部进度压成一个布尔值。
+5. 普通完整交付目标为一次插入、一次确认更新。重复投递、通知、相同回执、没有变化的检查不刷新行。实际依赖、承担、证据或绑定进度有变才按原修订更新。
+6. 保留[真实成交五次提交](#db-tr-five)。应用已成而确认未成时只取原回执补确认，不能再次扣款。前序未明先核，不按零起算，不用旧确认消除新版本。
+7. `binding_work` 独立保存新份额分配、原应用、应绑前序和结果，初绑不作交付确认前提。已确认仍可发现未绑份额，已入账仅补绑定。
+8. 复用原有有界扫描，按最早未结时点 `first_pending_us` 及稳定交付键推进，确有再查依据才用 `next_check_us`。资金、初绑、未清、迟到更正或后继仍需要时不得清除。
+
+</details>
+
+<a id="db-tr-15"></a>
+
+<details>
+<summary>15｜遗留订单当次责任 20 → 13</summary>
+
+**`trading_legacy_pending_order`**　`legacy_id, symbol, origin_cycle_id, origin_ended_at_us, responsibility_key, origin_kind, responsibility_revision, established_basis, request_id, order_ref, side, outstanding_basis, association_basis`。
+
+1. 独立表只保存当前未清订单责任，沿用 `legacy_id` 主键。单账户范围内 `symbol, responsibility_key` 联合唯一，原请求及已证真实单各自防重复占用。首次成立、后补单号及并发完成共用真实原单与空位保护。
+2. 去 `account, original_terms`，`order_id` 改为 `order_ref`。`request_id, order_ref` 至少有一项，有原请求必须引用。保原周期、截止、交接或独立新卖来源、方向和必要条款依据。无请求例外按第 09 表，不能借未证身份撤单。
+3. 去 `dispatch_knowledge`，按原请求、唯一认领、交出及实际结果核。仅确定从未交出且能永久封闭迟到发送才可本地取消。可能已发仍查原单。
+4. 去 `cancel_basis`，由 `order_ref` 反查真实取消记录、所有撤单及撤中成交。不能以最后撤成标志替代核清。
+5. 去 `reservation_ref`，按原请求引用和 Portfolio 实际占用核。`association_basis` 保整笔、原份、独立资产与分配依据。买单可尚未到账或对应多份，卖单只指一份，不能按币种合并。
+6. 去 `current_operation_ref, updated_at_us`。原操作按域、责任、成立修订和目标反查。`established_basis` 保当次成立依据，`outstanding_basis` 仅保必要未清范围与依赖。实质变化才更新，不因查看或普通核查反复写。
+7. 归并、撤单、确定未发取消、费用及经济确认、补证或恢复后自动核清。原终态或无远端责任、发撤路径、逐笔、实际费用、资金应用、释放与承接均可证，才同事务核 Portfolio 用量、释放相应负担并移除本次待办。失败全退，未知查原效果。不设本人再次完成、已处理副本、调额或定时逐单查询。
+8. 新事实先核真实承担者。仅新增资产差额就只处理差额。确有新订单余责且原身份与可靠前序仍在，才沿原 `legacy_id` 以更高 `responsibility_revision` 重新成立，不能从 1 匹配旧确认。缺证限制实际影响范围，不补造旧历史或永久保留空待办。
+
+</details>
+
+<a id="db-tr-joins"></a>
+
+##### Trading 与其他六模块、系统及前端的八项衔接｜本人全部认可
+
+**2026-12-26 · 本人选择 A，认可以下八项及整体小结，完成 Trading 精简设计讨论。** 与[Account 原五处联动及待验](#s6-db-checks)、[六项衔接](#s6-ac-joins)共同适用。涉及两个系统编号及身份表的旧处理以[最新十二项](#db-init-final)为准。
+
+1. **System、Account、Trading、Strategy。** 首装与主动初始化按绑定行承接。当前库一项未结束刷新，结果未知继续占位。创建只产生待启动周期，首次启动及逐周期恢复在 `strategy_runtime.recovery_basis` 留当次 `activation_id`。换钥不批量恢复，旧回执不代表当前页面状态。按当前会话、原目标及业务版本丢弃迟到响应。灾后保护查实际原因、范围与有效依据。
+2. **自动接纳、拒绝及原结果。** 仅靠两张表各自唯一会有同一来源一边成功、一边拒绝的风险。复用同一原来源的早序保护，等待后用新语句同时核 `trading_request` 和 `trading_operation`。已有可靠成功或拒绝按原结果返回，未明仅查原事务及实际效果，矛盾先保护，确属首次才办理。本人操作沿原键。退役 `intent_id / intentId` 及独立唯一约束，保留来源、目标和确认，不新增服务。
+3. **交易条件与资金。** Account 明传 `balance_revision`。余额及锁量从真实请求发起计入误差，最坏年龄严格不足 5 秒。费率与 `myFilters` 各严格不足 300 秒，已知变化可提前失效。Market 给有效价格与规则，Portfolio 核经济与支付，Strategy 核正式判断，Trading 核接纳和真实交出。只复用相容证据，不共享支付资格。BTC 占用 USDT 或公共 BNB 后 ETH 也须重核共同负担。买入两次核本金阈值和当时权益，缺证或触线放弃本次。可靠盈利上限严格低于适用目标才可免查费率，等号不免。已激活浮盈按可信经济净利核峰值，单纯账户委托限制不冻结峰值。普通撤单只查自身依据，接管另核可替换性。
+4. **发撤与真实单。** 客户号仅作线索。按单一绑定的真实来源域、交易对和相应订单号或成交号核实。原认领、真实交出和外部结果分别可查，断电和超时不能重发。正常自有单须有关联原请求。独立原单无请求的严格例外在真实订单、撤单、交接和遗留详情采用同一证明条件。必要量价、期限、条款沿原请求、订单事实及成立依据保留，删除原周期后仍可核。
+5. **成交、费用与归并。** Account 交付以观察编号定位，原观察版本、Account 交付修订、Trading 接收修订各司其职。直达响应按原调用接收。按原子范围检查实际责任，不按件数确认。下单响应、事件和补查中的同一成交只应用一次。费项已实扣 0.03 BNB，后有可靠完整目标 0.05 BNB 且原已用可证，只处理 0.02 BNB。单纯补历史估值只更新相应等值，未知费额不能记零。
+6. **经济应用与初始绑定。** 恢复扫描必须覆盖 `progress = PENDING` **或** `binding_work` 仍有未完成项。`CONFIRMED` 后仍可能欠初绑，不能以资金确认排除该行。已入账只补缺失的确认或绑定。按原买入策略、真实分配、现有整笔锁和当前阶段重核，绑定可靠后才开放依赖它的自动管理。不能重复入账、增建一份或恢复已结束周期。无第三交付状态和独立绑定任务表。
+7. **结束、独立遗留与彻底清理。** 一次确认进入结束，旧执行封闭并能可靠承接所有影响后，本地自动报告及交接，不增加专用联网。按真实买入和分份分别核订单与资产。核清订单不自动卖出或归还普通余仓。缺实际费用、未证应用或仍可能交出继续保护。若仅缺历史估值或无经济余责的传输确认且能独立承接，不单独阻止核清。迟到事实归实际接手方，不改冻结成绩、不归同币新周期。周期和遗留任一先清均可独立续办。共享页中 BTC 已清、ETH 仍用时，不能将已清 BTC 误作未收。尚需确认、重交或反查时能可靠拆分才删，否则保必要证明至最后使用。全部用途结束后不留专属副本、标记或永久回执。
+8. **模拟、回测、接口与前端。** Shadow、Backtest 合法动作直接成交，固定止损按固定止损价成交，余仓沿[已验收估值规则](#s6-final-rules)取紧邻完整且有成交的合法秒，不跨缺口回找、不补旧轮。模拟按成交自身取费用，不能强制关联实盘费项或普通首版事实行。沿原来源在本地核 Portfolio 经济签收，不走实际账户、Claim、归并父子及异步经济交付。删除原请求视图 `RequestItem.intentId` 及 Account 的 `workRef / workRefs` 任务依赖，保留 Market 等仍适用工作。页面分别呈现原请求、认领、真实结果、撤单、费用与经济应用，GET 不推进业务。Trading 保留 37 个 HTTP 入口。
+
+<a id="db-tr-five"></a>
+
+<details>
+<summary>真实成交五次提交、异常恢复及原结果定位</summary>
+
+[原观察及五次提交](#s6-pt-decisions)继续保留。下表针对 Account 观察来源。原调用直达响应沿真实调用进入归并，不凭空制造观察或上游确认。接纳、认领、绑定各自的责任及事务边界仍在。
+
+| 次序 | 负责方 | 可靠结果与异常处理 |
+|---|---|---|
+| 1 | Account | 保存有必要证明价值的原观察、来源版本和交付依据。未交前仍有可靠来源。 |
+| 2 | Trading、Portfolio | 同库同事务归并父子、订单、成交、费用、事实版本、接收、待交和影响头，调用 `registerPendingImpact`。失败全退，不能留下已收但无人保护的资金影响。 |
+| 3 | Account | 归并锁释放后，以原观察、来源修订及 `expectedDeliveryRevision` 核 `confirmObservation`。缺必要项不确认整页，原提交不明查原版本。 |
+| 4 | Portfolio | 在独立应用事务按原经济根、分量、真实承担方、前序和已用量调用 `applyEconomicFacts`，实际资金、占用、分配、成本、风险、适用日值、剩余责任及回执同成同败。已用不重记。 |
+| 5 | Trading | 应用锁释放后查 `readEconomicReceipt`，在自己的短事务核准确依赖、已收、已用、未解保护及承接证明，确认相应传递。未明仍待核，初绑按第六项单独推进。 |
+
+原命令路径按原域和原目标分开。创建尚无周期或原周期已清沿原生命周期键，运行命令核原运行，灾后核本项，遗留核原订单及当次成立修订或原独立资产，撤单核原操作和 `order_ref`。有权且有证才报原结果。旧对象删除、历史清尽或响应丢失不能推导成功或失败，不能借同币新运行重新执行。
+
+</details>
+
+<a id="db-tr-summary"></a>
+
+##### Trading 精简专题整体小结｜设计讨论已收口
+
+**作者设计核查 `PASS_WITH_NOTES`，本人已认可。** 对照固定候选及本窗口决议，全部 15 张原表研究结束，保留 14 张，字段减少 61 个，约 27.98%。主要收益为免重复登记、减少反复状态更新并沿真实原对象恢复。不继续为减少表数重议归并、撤单、认领、事实版本、经济交付、独立遗留或严重故障保护。
+
+| 核实项目 | `docs/v5 9b41b11` 实际 | 最新已认可设计预计 |
+|---|---|---|
+| Trading | 15 表、218 字段，37 HTTP | 14 表、157 字段，37 HTTP（16 GET、21 POST） |
+| Account | 8 表、103 字段，6 HTTP | 5 表、53 字段，5 HTTP。原小结 54 字段已扣去 `account_operation.data_id` |
+| 全项目 | 75 份候选、65 业务表、134 HTTP/SSE | 57 业务表含公用表，133 HTTP/SSE。可选身份位置本未计入 65，不再减一次 |
+| 功能及验收入口 | 全项目 207 项，Trading 55 项 | 数量预计不变。删除退役字段和错误依赖，保留适用的功能、责任和验收语义，实施后重计 |
+
+<details>
+<summary>核查覆盖、设计推演、落实位置及工程待验</summary>
+
+- **功能核对。** [Trading 目录及验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/01-INDEX.md#trading)共 55 项均能定位正文和验收。TR-01～05 委托及接纳，06～09 编号、认领及交出，10～13 撤单，14～19 归并、经济与初绑，20～22 查询，23～26 未明及保护，27～30 建立与首启，31～36 结束交接，37～41、43～44 遗留，45～46 迟到，47～51 清理及原操作，52～56 模拟。TR-42 调额已取消，不补号。
+- **设计推演。** 同一来源的接纳及拒绝分表各自判重会产生竞争，应共用原保护。归并件数相同仍可能缺必要分量。以三种同一成交来源和一次有前序的费用更正，按 24 种顺序、4 个输入位置、3 个中断阶段（归并后、应用后、确认后）组合 288 例。简化内存模型中只扫待确认项，重放后仍有 6 例遗漏初绑，兼扫未完成初绑后为 0。此为局部设计推演，不能外推发生概率或代替真实系统验收。
+- **后续获准实施才处理。** 联动 `03-DATABASE`、系统启动和初始化、模块数据分卷、交易执行与发撤、归并交付、恢复、交接、遗留、查询、模拟、清理、接口与前端、索引及验收。核退役的身份、别名、`intentId`、读取任务及旧费用关联。不得误删真实来源、原操作、其他模块的工作引用或正常路径别名。保留[账户联动](#s6-db-checks)及各自实际限流责任。
+- **工程待验。** 验证原来源并发、确认换号、同客户号碰撞、首次空位、同额换成员、共用 USDT 与 BNB、5 秒及 300 秒边界、换钥及旧调用迟到、真实通道零隐藏重送、认领或交出前后中断、撤中成交、旧客户号缺证、部分归并、费用更正及估值、五次提交逐点失败、确认与初绑先后、遗留后继、两端不同顺序清理、模拟无实盘依赖及最终无专属残留。保留系统初始化失败边界、既有风险取舍、历史责任、独立审核及实盘启用条件。
+
+</details>
+
+**停止位置**　仅工作记录登记。Account、系统身份及 Trading 本轮设计讨论已收口。其他模块的数据库精简讨论另待本人选择。此前 Portfolio 与 Trading 十二项三批及联合验收不重复。数据库精简候选未改、未定或授权批次、未作实施验收。未经另行授权不启动下一项研究、整体最终复核、正式集成、工程或真实业务。
 
 <a id="s6-pt-joint"></a>
 
@@ -2448,7 +2855,9 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 06 最新有效全局决议
 
-**最新适用顺序**　[数据库专题已确认的设计](#s6-db)优先于同一事项的旧方案、模块和流程技术记录及尚未改写的候选。恢复[单账户和逐周期确认](#s6-db-account)、[操作及来源](#s6-db-fields)、[三表最终设计](#s6-db-tables)、[内存读取](#s6-db-reads)、[十二组承接](#s6-db-owners)、[经济观察与委托](#s6-db-economics)、[共享限流](#s6-db-limits)、[订单补证](#s6-db-evidence)和[长期挂单](#s6-db-stream)。在此基础上按[余额复用](#s6-ac-balance)、[来源头写入](#s6-ac-source)、[接口及回执](#s6-ac-api)、[六项衔接](#s6-ac-joins)和[整体小结](#s6-ac-summary)恢复 Account 最新设计。本人已认可三组各八项及六项衔接，设计讨论已收口，候选尚未整改。原第 09 项的真实观察及五次提交不变。此前验收、候选实际内容与正式手册状态分别按原提交追溯。下文及历史小结不授予新执行权限。
+**最新适用顺序**　[数据库专题已确认的设计](#s6-db)优先于同一事项的旧方案、模块和流程技术记录及尚未改写的候选。恢复[单账户和逐周期确认](#s6-db-account)、[操作及来源](#s6-db-fields)、[三表最终设计](#s6-db-tables)、[内存读取](#s6-db-reads)、[十二组承接](#s6-db-owners)、[经济观察与委托](#s6-db-economics)、[共享限流](#s6-db-limits)、[订单补证](#s6-db-evidence)和[长期挂单](#s6-db-stream)。在此基础上按[余额复用](#s6-ac-balance)、[来源头写入](#s6-ac-source)、[接口及回执](#s6-ac-api)、[六项衔接](#s6-ac-joins)和[整体小结](#s6-ac-summary)恢复 Account 讨论依据。本人已认可三组各八项及六项衔接，设计讨论已收口，候选尚未整改。原第 09 项的真实观察及五次提交不变。此前验收、候选实际内容与正式手册状态分别按原提交追溯。下文及历史小结不授予新执行权限。
+
+**同一事项以后续本人认可为准。** [取消系统身份管理十二项及六项取舍](#db-init-final)取代保留两个编号、仅改表名和文件标记等方案。Account 的 54 字段为历史阶段值，现为 53。按[严重故障保护八项](#db-tr-disaster)、[Trading 逐表字段与处置](#db-tr-tables)、[联合八项](#db-tr-joins)、[五次提交](#db-tr-five)及[整体小结](#db-tr-summary)承接。降复杂度优先，保留归并两表、独立认领、真实经济交付和独立遗留管理。取消别名表的[旧客户号查找取舍](#db-tr-10)只及反查便利性。历史记录中的身份位置、运行前改数据状态、别名链、专用读取任务、独立意图号及旧统计等相抵内容均不恢复。
 
 **三项本人已接受的取舍**　费率按需补取可能错过价格突变当轮，不追补。意外断电可能丢失尚未保存的新增或收紧限流，已保存限制继续执行。取消独立定时挂单查询，静默漏报可能到重连核查才发现或更久。三者都不解除真实订单、成交、费用、资金占用、身份和安全责任。术语及详细适用条件依第 04 节。
 
@@ -2456,11 +2865,11 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 | 功能 | 已确认的边界 |
 | --- | --- |
-| [系统初始化及重新使用](#系统初始化与数据清理) | 本人页面确认一次，当前后端先停业务、清空本地业务数据、返回结果，最后退出。成功后按首次使用办理，原账户未清事项由本人处理。 |
+| [系统初始化及重新使用](#系统初始化与数据清理) | 本人页面确认一次，当前后端先停业务、按[最新顺序](#db-init-final)清库、清受管文件，最后建立未绑定记录，可靠成功后弹窗并退出。成功后按首次使用办理，原账户未清事项由本人处理。 |
 | [初始化后的限流](#系统初始化后的限流等待) | 主动初始化完成后不继承、不另存旧限流。普通重启、换钥、停用、日常清理及故障恢复保留已存有效限制，未保存限制按[第八项](#s6-db-limits)。 |
 | [取消整套备份与还原](#backup-decision) | 取消整套备份与还原功能及其专属验收。保留必要故障恢复、真实责任和独立策略 JSON。 |
 | [策略 JSON 导出与导入](v5/STRATEGY.md#导出和导入策略) | 手动导出全部已保存源策略。[整份校验通过才导入](v5/flows/02-PREPARATION.md#同一文件只有部分策略合格)，有问题一次列明，整份不新增。成功时整份生效，各策略独立新建，不覆盖原策略，不继承运行或授权。 |
-| [实盘客户订单号](#client-order-id) | 年月日时分 12 位加随机数字 12 位。只保证各自订单表内唯一，不做跨表防重，删除后不追踪旧号。 |
+| [实盘客户订单号](#client-order-id) | 年月日时分 12 位加随机数字 12 位。仅在 `trading_request` 表内唯一，不做跨表防重，删除后不追踪旧号。 |
 | [四项日常清理](#四项日常清理) | 回测与实时模拟、实盘订单及旧请求保护、账户安全、回测数据集分别处理，保留未清责任和必要证据。 |
 | [七项功能简化](#七项功能简化) | 复制回测设置、策略名称与说明、按用途读取、换策、[模拟规则与确认单](#模拟规则与确认单)、首页资产表、实时判断日志。 |
 
@@ -2471,7 +2880,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 **2026-12-18 · 本人选择 A，取消整套数据备份与还原，保留必要故障恢复。** 第 07 组采用[六项设计](v5/tech/07-SYSTEM-RECOVERY.md#index)。本决定替代正式基线及前序记录中与此不同的 V5 适用要求，已验收原稿保留。
 
 - **取消**　不编制备份任务、维护窗口、整套导出与还原、版本与介质管理、恢复包校验、还原演练等专属功能和验收。第 06 组[数据集](v5/tech/06-BACKTEST-SHADOW.md#dataset)及[待验](v5/tech/06-BACKTEST-SHADOW.md#checks)中涉及整套应用备份的要求随本项退出。普通停机和主动初始化均不要求先备份。
-- **保留**　[正常启停、程序中断与故障恢复](v5/tech/07-SYSTEM-RECOVERY.md#recovery)、数据身份和连续性、数据集自身清单及文件完整性、断电及部分失败、实际权限和限流、原请求、真实发撤隔离、成交费用、资金及遗留等适用责任。混合验收只移除备份专属部分。策略 JSON 导出、整份校验及独立新建继续保留。
+- **保留**　[正常启停、程序中断与故障恢复](v5/tech/07-SYSTEM-RECOVERY.md#recovery)、实际业务身份和可核实的连续性、数据集自身清单及文件完整性、断电及部分失败、实际权限和限流、原请求、真实发撤隔离、成交费用、资金及遗留等适用责任。混合验收只移除备份专属部分。策略 JSON 导出、整份校验及独立新建继续保留。
 - **影响**　数据可能永久丢失，原周期可能无法继续。旧库回退、证据缺损或旧路径未封闭时按影响禁发撤，不能自动重造原账、清空或恢复交易。本人可自行处理外部责任，另行决定是否[主动初始化](v5/tech/07-SYSTEM-RECOVERY.md#reset)。不自动重做清空，不在库外另存旧限流。
 
 <a id="client-order-id"></a>
@@ -2480,7 +2889,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 **2026-12-18 · 本人选择 A，确认第四阶段第 02 组的编号简化方案。** QSP 实盘新单的 `clientOrderId` 固定为 24 位纯数字字符串。前 12 位为生成时上海时间 `yyyyMMddHHmm`，后 12 位为随机数字，保留前导零。
 
-- **仅保证表内唯一**　各自保存 QSP 实盘新单的订单表对客户号设置 `UNIQUE`。同表仍保留的不同订单不得重号。不同表允许同号，不跨表查重，不为编号强制活动订单与独立遗留共用原请求表。成交、费用和回执等对同一订单可重复引用。发号不预查，同表撞号本次新单写入失败，不换号、不重试、不发送。
+- **仅保证表内唯一**　按[本轮请求及订单关联决议](#db-tr-11)，QSP 实盘新单在 `trading_request.client_order_id` 设置 `UNIQUE`。原单交接复用原号，独立新卖出有本次新请求。真实订单、撤单、成交、费用及回执不另建客户号唯一域。原规则仍不跨表防重，不预查，同表撞号本次新单写入失败，不换号、不重试、不发送。
 - **删除后不跟踪号码**　最后实际依赖解除并清除原订单后，允许新单碰巧同号。同分钟、回拨和重启不加发号机制。不留历史号码、永久逐笔档案或库外用号记录。
 - **仍须保护**　不改变原操作识别、旧执行封闭、唯一发撤、结果未知查原单、成交归属、费用和经济应用防重。不能凭同号认领旧单、撤单、入账或释放占用。实际号码格式支持、表内唯一及原请求关联仍待验证。
 - **覆盖范围**　[Trading 原规则](v5/TRADING.md#日常清理与实盘防重)、第三阶段[实盘交易](v5/flows/06-REAL-TRADING.md)和[结束与遗留](v5/flows/07-REAL-END.md#结果未知与删除后防重)、[技术第 01 组数据访问](v5/tech/01-ARCHITECTURE.md#data)、正式手册及原验收案例中的客户号终身不复用、同库删后防重要求，以及第 02 组初稿中的全库统一防重方案，均由[本次决定](v5/tech/02-FOUNDATION.md#number)替代。保留已验收原稿，后续正式编制按本决定同步更新正文和验收。
@@ -2494,6 +2903,8 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 **2026-12-18 · 本人确认[第 01 组执行顺序](v5/tech/01-ARCHITECTURE.md#process)。** 当前后端复用正常退出流程，进程在清空后退出。此决定更新[第三阶段系统流程](v5/flows/01-SYSTEM.md#系统初始化与重新使用)中进程退出的时点。原清空范围、旧执行隔离、失败处理及交易所责任继续有效。七份流程原稿保持验收版本，正式编制时统一采用本次决定。
 
+**2026-12-25 · [初始化最新十二项及六项取舍](#db-init-final)已获认可。** 取消安装编号、整套数据编号、独立表和标记文件。以下保留原清空范围及不可逆责任。业务表清空后先完成受管文件及缓存清理，最后可靠建立 `ACCOUNT_BINDING / GLOBAL = UNBOUND`，再向原页面报告成功并提示，最后退出。失败或未知不自动恢复，重新清空需要本人新确认。
+
 | 功能 | 已确认的处理 |
 | --- | --- |
 | [导出和导入策略](v5/STRATEGY.md#导出和导入策略) | 可手动导出、导入已保存的源策略。未导出的策略随库清空。 |
@@ -2503,9 +2914,9 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 | [初始化后的限流](#系统初始化后的限流等待) | 原有限流随库清空，不另存、不沿用。 |
 | [初始化后激活](v5/ACCOUNT.md#系统初始化后激活) | 原来的子账户或其他符合要求的专属子账户均可按首次使用激活。 |
 | 原账户未清事项 | 初始化不会撤单、卖出或转移 Binance 资产。原委托仍可能成交。QSP 放弃本地追踪，本人自行处理原订单、成交、费用、资产及遗留。即使再次使用原账户，也不自动接管旧责任。 |
-| [实盘客户订单号](#client-order-id) | 24 位格式不变。主动初始化不保留旧号码，重新使用仍只要求各自订单表内唯一。 |
+| [实盘客户订单号](#client-order-id) | 24 位格式不变。主动初始化不保留旧号码，重新使用仍只要求请求表内唯一。 |
 
-**适用边界**　[日常清理](#四项日常清理)、结束周期、停用、重启及已知故障仍按各模块规则处理。普通退出、断线或重启不触发清空。部分清空、空表或身份缺失不代表主动初始化完成。
+**适用边界**　[日常清理](#四项日常清理)、结束周期、停用、重启及已知故障仍按各模块规则处理。普通退出、断线或重启不触发清空。部分清空、空表或绑定行缺失不代表主动初始化完成。
 
 **待验**　正式编制时按本次范围调整系统、数据、模块与验收说明。工程须验证开始清空前旧业务已停止、无旧写入或发撤、清空不误删外部策略文件、断电或部分失败不误报成功、旧会话和迟到请求不能在新库生效。保留原专项结论、适用审核说明、故障保护及[实盘启用门槛](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md#real-gate)。
 
@@ -2811,9 +3222,11 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 > dq，承接 QSP V5 主窗口 A。实际连接 GitHub `ddqqbb/qsp`，先完整读取 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`（含折叠正文），按本节完整阶段恢复方式只读核实四个远端 HEAD、提交关系、有效记录、正式基线及授权。重点核第 01、04、06 节。核清 b79fbb9 八份验收及复核后的选择 C，df7dc17、4295938、9b41b11 三批各 16、34、42 份及各次验收，c118760 联合核查交付和 5398973 联合验收登记。保留 V01～V20、回归及适用历史责任、第五阶段八批、前轮十项、最新模拟成交和估值、工程前端六项及协作八项。
 >
-> 承接 cd3cf5a、6a05755 及本次登记。恢复六字段六类型公用表、单账户、五表 15 / 13 / 4 / 12 / 10 字段、逐周期恢复、内存读取及十二组承接、专属规则与费率、可信经济净利润峰值、共享限流断电方案二、订单成交费用补证前七项、长期挂单方案二八项及三项已接受风险。完整读取第 04 节折叠正文，核余额查询复用、来源头写入、接口及回执各八项，六项衔接和 Account 整体小结。30 项及小结均获本人认可，Account 设计讨论已收口，不重做。保留原有五处联动、Account 观察及五次提交、工程待验及实盘启用条件。
+> 承接 cd3cf5a、6a05755、dd81772 及本次登记。恢复六字段六类型公用表、单账户、五表最新 14 / 13 / 4 / 12 / 10 字段、逐周期恢复、内存读取及十二组承接、专属规则与费率、可信经济净利润峰值、共享限流断电方案二、订单成交费用补证前七项、长期挂单方案二八项及三项已接受风险。完整读取第 04 节折叠正文，核余额查询复用、来源头写入、接口及回执各八项，六项衔接和 Account 整体小结。30 项及小结均获本人认可，Account 设计讨论已收口，不重做。保留原有五处联动、Account 观察及五次提交、工程待验及实盘启用条件。
 >
-> 区分 9b41b11 实际 75 份候选、65 张表、134 项 HTTP/SSE、207 项功能及验收入口和 Account 8 表 103 字段 6 接口，与预计全项目 58 张表、133 项 HTTP/SSE 和 Account 5 表 54 字段 5 接口。数据库专题尚未制定或授权具体整改批次，未实施、未作实施验收。A 独立负责，B 停写。沿用中文及可点击 A/B/C、dq 推荐项和自由输入。下一步尚未选择，只读恢复简报后等本人指示。历史写入授权不延续，不改文件，不启动新研究、整改、最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
+> 接续系统身份及初始化十二项与六项取舍。取消 installation_id、data_id、身份表、标记文件，按账户绑定行衔接，普通启动不补建。恢复严重故障保护八项、Trading 全部十五张原表逐组决议、旧客户号取舍、五次提交与初绑分别恢复、八项衔接、整体小结和工程待验。本人已认可，设计讨论收口，未改候选。不重做已完成的研究，不按旧稿恢复被替代内容。
+>
+> 区分 9b41b11 实际 75 份候选、65 张表、134 项 HTTP/SSE、207 项功能及验收入口，Account 8 表 103 字段 6 接口、Trading 15 表 218 字段 37 接口。按最新决议预计全项目 57 张表、133 项 HTTP/SSE，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口、55 项功能。数据库专题尚未制定或授权具体整改批次，未实施、未作实施验收。A 独立负责，B 停写。沿用中文及可点击 A/B/C、dq 推荐项和自由输入。下一步尚未选择，只读恢复简报后等本人指示。历史写入授权不延续，不改文件，不启动新研究、整改、最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
