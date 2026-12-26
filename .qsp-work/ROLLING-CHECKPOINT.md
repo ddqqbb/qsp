@@ -1,8 +1,10 @@
 # QSP V5｜共同工作入口
 
-**2026-12-26 · 数据库精简专题｜Account、系统身份及 Trading 设计讨论已收口，候选尚未改写**　[当前授权](#01-当前工作状态及授权) · [停点与下一步](#04-当前未完成事项及下一步) · [65 张表与方案三](#s6-db) · [公用表](#s6-db-shared) · [单账户及逐周期恢复](#s6-db-account) · [操作及来源](#s6-db-fields) · [余额、观察及独立限制](#s6-db-tables) · [内存读取](#s6-db-reads) · [十二组承接](#s6-db-owners)
+**2026-12-26 · 数据库精简专题｜Account、系统身份、Trading 及 Portfolio 设计讨论已收口，候选尚未改写**　[当前授权](#01-当前工作状态及授权) · [停点与下一步](#04-当前未完成事项及下一步) · [65 张表与方案三](#s6-db) · [公用表](#s6-db-shared) · [单账户及逐周期恢复](#s6-db-account) · [操作及来源](#s6-db-fields) · [余额、观察及独立限制](#s6-db-tables) · [内存读取](#s6-db-reads) · [十二组承接](#s6-db-owners)
 
-**最新登记**　[系统身份及初始化十二项、六项取舍](#db-init-final) · [Trading 设计](#db-tr-final) · [严重故障保护](#db-tr-disaster) · [十五表字段及逐组规则](#db-tr-tables) · [八项衔接](#db-tr-joins) · [五次提交](#db-tr-five) · [整体小结及工程待验](#db-tr-summary)
+**最新登记 · Portfolio**　[20 张原表](#db-pf-final) · [逐表字段及取舍](#db-pf-tables) · [八项衔接](#db-pf-joins) · [整体小结](#db-pf-summary) · [核查与工程待验](#db-pf-checks)
+
+**系统身份与 Trading**　[系统身份及初始化十二项、六项取舍](#db-init-final) · [Trading 设计](#db-tr-final) · [严重故障保护](#db-tr-disaster) · [十五表字段及逐组规则](#db-tr-tables) · [八项衔接](#db-tr-joins) · [五次提交](#db-tr-five) · [整体小结及工程待验](#db-tr-summary)
 
 [专属规则与费率](#s6-db-economics) · [共享限流与断电](#s6-db-limits) · [原单及费用补证](#s6-db-evidence) · [长期挂单与私有事件](#s6-db-stream)
 
@@ -28,7 +30,7 @@
 
 **2026-12-26 · 窗口 A（dq）独立负责，窗口 B 已交接并停写。** [八份定点修正](#s6-final-acceptance)及后续 [Portfolio 与 Trading 三批整改、联合静态核查及整体小结](#s6-pt-joint-acceptance)均已验收。本人在 [b79fbb9 全项目复核后选择 C](#s6-pt-review)的暂缓决定继续有效。第六阶段及 V5 整体设计最终复核尚未重启，最终 `HUMAN_PASS` 未登记。此后转入[数据库精简专题](#s6-db)。
 
-**本次授权**　本人选 A，仅授权以 [work/checkpoint dd81772](https://github.com/ddqqbb/qsp/commit/dd8177200cd7ffe629c7527c4e8f23426a67afca) 为唯一父提交，更新 `.qsp-work/ROLLING-CHECKPOINT.md` 一份，完整登记 [系统身份及初始化](#db-init-final)、[Trading 全部最新决议、具体设计](#db-tr-final)和[整体小结](#db-tr-summary)。静态自检、实际同步、全文回读后停止，届时授权用尽，不自动延续。不启动候选整改、实施验收、其他专题研究或第六阶段最终复核。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
+**本次授权**　本人选 A，仅授权以 [work/checkpoint 88299fc](https://github.com/ddqqbb/qsp/commit/88299fcc6e88bb2fddcbef50ec9769f060ddad0b) 为唯一父提交，更新 `.qsp-work/ROLLING-CHECKPOINT.md` 一份，完整登记 [Portfolio 全部最新决议](#db-pf-final)、[逐表具体设计及取舍](#db-pf-tables)、[八项衔接](#db-pf-joins)与[整体小结](#db-pf-summary)。静态自检、实际同步、全文回读后停止，届时授权用尽，不自动延续。不启动候选整改、实施验收、其他专题研究或第六阶段最终复核。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
 
 **基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。保护 `docs/v5` 全部内容、`main`、`work/checkpoint-b`、其他分支及所有非目标文件，包括七份模块、七组流程、七组技术记录。原验收正文不改。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
 
@@ -41,7 +43,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)及 [Trading](#db-tr-summary) 设计讨论已收口，候选未改，最终验收暂缓 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary) 及 [Portfolio](#db-pf-summary) 设计讨论已收口，候选未改，最终验收暂缓 |
 
 ## 03 第三阶段七组流程导航
 
@@ -70,9 +72,9 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[数据库精简专题](#s6-db)已依次完成 [Account 30 项及小结](#s6-ac-summary)、[系统身份与初始化十二项及六项取舍](#db-init-final)、[Trading 严重故障保护](#db-tr-disaster)、[全部十五张原表](#db-tr-tables)、[八项联合衔接](#db-tr-joins)和[整体小结](#db-tr-summary)的设计讨论及本人认可。固定候选 [9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) 仍为 75 份、65 张业务表、134 项 HTTP/SSE、207 项功能及对应验收入口。**预计 57 张表、133 项 HTTP/SSE，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口。** 尚未制定或授权数据库精简整改批次及修改白名单，候选未实施、未作实施验收。
+**当前停点**　[数据库精简专题](#s6-db)已依次完成 [Account 30 项及小结](#s6-ac-summary)、[系统身份与初始化十二项及六项取舍](#db-init-final)、[Trading 严重故障保护](#db-tr-disaster)、[全部十五张原表](#db-tr-tables)、[八项联合衔接](#db-tr-joins)、[Trading 整体小结](#db-tr-summary)、[Portfolio 全部二十张原表](#db-pf-tables)、[八项衔接](#db-pf-joins)及[整体小结](#db-pf-summary)的设计讨论及本人认可。固定候选 [9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) 仍为 75 份、65 张业务表、134 项 HTTP/SSE、207 项功能及对应验收入口。**预计 55 张表、133 项 HTTP/SSE、207 项功能及验收入口，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口，Portfolio 16 表 209 字段 16 接口 44 项功能。** 尚未制定或授权数据库精简整改批次及修改白名单，候选未实施、未作实施验收。
 
-**下一步尚未选择。** 本人要求本次仅登记并在同步回读后停止。dq 建议后续可研究 Portfolio 的数据库精简空间，尚未获选。Portfolio、Strategy、Market、Backtest、Shadow 的后续研究均等本人另行指示，不自动启动。已确认事项不重议，保留[上轮第 09 项](#s6-pt-decisions)的观察和五次提交。后续如有新事实、冲突或风险，先分析实际影响和取舍再由本人决定。
+**下一步尚未选择。** 本人要求本次仅登记并在同步回读后停止。Strategy、Market、Backtest、Shadow 的后续研究均等本人另行指示，不自动启动。已确认事项不重议，保留[上轮第 09 项](#s6-pt-decisions)的观察和五次提交。后续如有新事实、冲突或风险，先分析实际影响和取舍再由本人决定。
 
 **上一专题已收口**　[前轮十项精简](#s6-simplify)三批均已验收。[本轮十二项](#s6-pt-decisions)中，[第 01 批「基础数据及交易请求精简」](#s6-pt01-acceptance)已获本人验收。[第 02 批「实盘结束及遗留管理重构」](#s6-pt02-acceptance)已获本人验收。[第 03 批「本金保护及净值机制精简」](#s6-pt03-acceptance)已获本人验收，当前固定候选为 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5)。实施 3/3，验收 3/3。[三批联合静态核查及整体小结](#s6-pt-joint)结论 `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance)已登记 `HUMAN_PASS`。本轮已收口。第六阶段及 V5 整体设计最终验收仍暂缓。暂不启动最终复核、正式替换或集成。
 
@@ -82,13 +84,15 @@
 
 ### 数据库精简专题｜表的取舍与单账户运行
 
-**2026-12-26 · 数据库专题设计讨论，Account、系统身份与 Trading 已收口。** 第 04 节含折叠正文，恢复时全部读取。本人认可的范围依下列决议，尚未写入候选。沿用个人本地、单后端、单 PostgreSQL、七模块。先判断业务能否取消、改由本人低频办理或沿用原对象，再判断是否值得合表。表里行数少只是筛选依据。独立身份、真实责任、并发条件、删除寿命不同的对象分别管理。
+**2026-12-26 · 数据库专题设计讨论，Account、系统身份、Trading 与 Portfolio 已收口。** 第 04 节含折叠正文，恢复时全部读取。本人认可的范围依下列决议，尚未写入候选。沿用个人本地、单后端、单 PostgreSQL、七模块。先判断业务能否取消、改由本人低频办理或沿用原对象，再判断是否值得合表。本人明确业务逻辑简单、低耦合和易维护优先于减少表数、字段数，表里行数少只是筛选依据。独立身份、真实责任、并发条件、删除寿命不同的对象分别管理。
 
 **核实依据**　[5398973](https://github.com/ddqqbb/qsp/blob/5398973ab97698bc412b1e5d7599ef2faf739e3f/.qsp-work/ROLLING-CHECKPOINT.md#s6-pt-joint-acceptance) 唯一父提交为 `c1187607c948321cc3ca0daa5d953d133e016fcf`，Root Tree `56dddaa5854ff3e575f7b63b7833f8f7583d044b`，入口 Blob `597d4b902a6a0ed7d4db4dd9c2da5f5a8a7edd18`。该次仅改入口，其他 73 份文件不变。[入口登记 cd3cf5a](https://github.com/ddqqbb/qsp/blob/cd3cf5a2f66e842fd2de594977053b7a9cf5e772/.qsp-work/ROLLING-CHECKPOINT.md#s6-db) 为其直接后继，唯一父提交 `5398973ab97698bc412b1e5d7599ef2faf739e3f`，Root Tree `5f9bf1c4d47be6c740a081282a47bbd549ac9af2`，入口 Blob `d5ef7c9145b5558302989e25c8ac0c8cc392abfe`。该次仅改本入口，保护其余 73 份，982 处相对引用无失效，2,574 行回读一致，`SYNC_PASS`。
 
 **上轮登记依据**　[6a05755fe6ed99ee9700c22b7981f6a04c061a9e](https://github.com/ddqqbb/qsp/blob/6a05755fe6ed99ee9700c22b7981f6a04c061a9e/.qsp-work/ROLLING-CHECKPOINT.md#s6-db) 仅以 `cd3cf5a2f66e842fd2de594977053b7a9cf5e772` 为父，Root Tree `7a54ccb49c9117cd60263071fc5e8f0b0635eba5`，入口 Blob `24034a4fbebd45e89cbdb9c0a75856e9d6721de9`。仅改本入口，保护其他 73 份文件，1,001 处相对引用无失效，2,762 行全文回读一致，`SYNC_PASS`。
 
-**本次唯一父提交**　[dd8177200cd7ffe629c7527c4e8f23426a67afca](https://github.com/ddqqbb/qsp/blob/dd8177200cd7ffe629c7527c4e8f23426a67afca/.qsp-work/ROLLING-CHECKPOINT.md#s6-ac-summary) 仅以 `6a05755fe6ed99ee9700c22b7981f6a04c061a9e` 为父，Root Tree `d70725e93dd9917d8fc4b8a118f0bcb55df8521d`，入口 Blob `37abb942b2e6a33faccab4a241873f4638d3870f`。本次按固定父提交重读全部 2,873 行，核 1,033 处相对引用无失效。保护分组记录 Tree `db432ab6f90def465692170eb582a9689117610c` 和其他 73 份文件。本次提交号、实际差异、同步及回读结果随本次回执提供，不另作提交补号。
+**Account 收口登记**　[dd8177200cd7ffe629c7527c4e8f23426a67afca](https://github.com/ddqqbb/qsp/blob/dd8177200cd7ffe629c7527c4e8f23426a67afca/.qsp-work/ROLLING-CHECKPOINT.md#s6-ac-summary) 仅以 `6a05755fe6ed99ee9700c22b7981f6a04c061a9e` 为父，Root Tree `d70725e93dd9917d8fc4b8a118f0bcb55df8521d`，入口 Blob `37abb942b2e6a33faccab4a241873f4638d3870f`。上轮按该提交重读全部 2,873 行，核 1,033 处相对引用无失效。
+
+**本次唯一父提交**　[88299fcc6e88bb2fddcbef50ec9769f060ddad0b](https://github.com/ddqqbb/qsp/blob/88299fcc6e88bb2fddcbef50ec9769f060ddad0b/.qsp-work/ROLLING-CHECKPOINT.md#db-tr-summary) 仅以 `dd8177200cd7ffe629c7527c4e8f23426a67afca` 为父，Root Tree `e7b5663d0569a6b725a9c38789a931e532790d53`，入口 Blob `a231b29e90f9920bba10ec2086799ebf1b5e626c`。上轮系统身份及 Trading 登记只改共同入口，其他 73 份文件受保护，1,093 处相对引用无失效，82 组折叠完整，全文 3,286 行回读 `SYNC_PASS`。本次以该入口为底，保护分组记录 Tree `db432ab6f90def465692170eb582a9689117610c` 和其余 73 份文件。本次提交号、实际差异、同步及回读结果随回执提供，不另作提交补号。
 
 - [固定候选](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) `9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5`，Root Tree `4b5ffc122a944a8a5e028b3785185ac80f6e4836`，`_draft/v5` Tree `287ff6dbb7a87241931e8724965f8d0cac4c2d8e`。本专题已跨 75 份候选检索关联，按下列七份分卷核表，相关来源见[账户读取](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/account/SOURCE.md#jobs)、[账户模块记录](v5/ACCOUNT.md)、[技术第 04 组](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#assets)。旧版中已替代的规则仅供追溯。
 - [正式基线](#08-正式基线及保留责任)仍为 `main 3bcec0c4c8760149f607e9c4f32d6f7835e87071` 的 V4 `docs/` 共 50 份。`work/checkpoint-b 615a6516d6bb146ad300ad24da39a44756ee419e` 保持交接停写。正式替换、旧路径退役、根 README 更新和合并均另待授权。
@@ -108,9 +112,9 @@
 | [Backtest](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md) | 7 | `dataset`、`dataset_block`、`dataset_reference`、`operation`、`task`、`run`、`history_slot` |
 | [Shadow](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/SHADOW.md) | 3 | `active_head`、`cycle`、`operation` |
 
-- **方案三**　保留前面筛出的单一执行位置、活动资格等公用表方向，纳入行情限流和公共资产保护，结合后续单账户决议，以[下表](#s6-db-shared)的六种类型为准。七张原表合为一张，65 − 7 + 1 = 59。再取消 `account_read_job`，成为 58 张，再取消 `trading_order_alias` 后预计 57 张。Account 独立表 8 → 5。其余模块预计独立表分别为 Market 2、Strategy 9、Portfolio 18、Trading 14、Backtest 6、Shadow 2，全项目另计一张 `system_data`。不把工作记录、已取消的可选系统身份存储位置或迁移记录计入。按[最新接口决议](#s6-ac-api)，两条回执查询合一，HTTP/SSE 预计 134 → 133，功能仍预计 207 项，待实施后按实际内容重计。
+- **方案三**　保留前面筛出的单一执行位置、活动资格等公用表方向，纳入行情限流和公共资产保护，结合后续单账户决议，以[下表](#s6-db-shared)的六种类型为准。七张原表合为一张，65 − 7 + 1 = 59。再取消 `account_read_job`，成为 58 张，再取消 `trading_order_alias` 后为 57 张。按 [Portfolio 决议](#db-pf-tables)将 `portfolio_reservation_component` 并入主预占，再取消 `portfolio_asset_ownership`，预计 55 张。已转公用的两表不重复扣减。Account 独立表 8 → 5。其余模块预计独立表分别为 Market 2、Strategy 9、Portfolio 16、Trading 14、Backtest 6、Shadow 2，全项目另计一张 `system_data`。不把工作记录、已取消的可选系统身份存储位置或迁移记录计入。按[最新接口决议](#s6-ac-api)，两条回执查询合一，HTTP/SSE 预计 134 → 133，功能仍预计 207 项，待实施后按实际内容重计。
 - **先精简操作**　六张模块操作回执表为 `strategy_operation`、`account_operation`、`portfolio_operation`、`trading_operation`、`backtest_operation`、`shadow_operation`。本人暂不考虑全部合为 `system_operation`。各自按原操作域、确认、业务效果、重放及清理责任处理。`trading_cancel_operation` 另管原撤单责任，不能按通用回执删去。原对象能直接承担的普通操作优先复用，纯查看及无持久效果的本地处理不因本专题新增流水。Account 与 Trading 已分别细化，未授权批量删改。
-- **保留边界**　行情正文与质量、策略配置及固定应用、各类运行与历史、回测集与任务、实际发撤和订单、成交及费用、交付和经济应用、资产归属及预占、持仓份额、报告与独立遗留继续按原责任承接。未决定合并 `portfolio_real_cycle` 与 `portfolio_end_snapshot`。另按 [Trading 逐表决议](#db-tr-tables)取消订单别名表，保留归并父子表。取消 `account_id` 等联动另见下文。
+- **保留边界**　行情正文与质量、策略配置及固定应用、各类运行与历史、回测集与任务、实际发撤和订单、成交及费用、交付和经济应用、资产归属及预占、持仓份额、报告与独立遗留继续按原责任承接。[本人已认可独立保留](#db-pf-18) `portfolio_real_cycle` 与 `portfolio_end_snapshot`。另按 [Trading 逐表决议](#db-tr-tables)取消订单别名表，保留归并父子表。取消 `account_id` 等联动另见下文。
 
 </details>
 
@@ -499,7 +503,7 @@
 
 **2026-12-25 · 窗口 A（dq）设计层静态核查 `PASS_WITH_NOTES`，本人选择 A 认可整体小结及上述六项衔接。** 本轮[余额复用](#s6-ac-balance)、[来源头写入](#s6-ac-source)、[接口及回执](#s6-ac-api)各八项亦分别获本人选择 A 认可，合计 8 + 8 + 8 + 6 = 30 项。未发现须推翻已认可设计的冲突。除本人提出或出现新事实、冲突及风险，不重复研究已定事项。数据库精简专题其余安排另定。
 
-以下为 Account 收口时的历史设计口径。后续取消 `account_operation.data_id` 后 [Account 最新字段](#s6-db-tables)为 14 / 13 / 4 / 12 / 10，共 53 个。取消订单别名表后[最新全项目预计](#db-tr-summary)为 57 张表。
+以下为 Account 收口时的历史设计口径。后续取消 `account_operation.data_id` 后 [Account 最新字段](#s6-db-tables)为 14 / 13 / 4 / 12 / 10，共 53 个。取消订单别名表后，[Trading 收口时](#db-tr-summary)预计 57 张表，[Portfolio 收口后](#db-pf-summary)最新预计 55 张。
 
 | 核对口径 | 9b41b11 候选实际 | Account 收口当时预计（dd81772） |
 | --- | --- | --- |
@@ -531,7 +535,7 @@
 - **工程待验**　覆盖同一物理库进程排他、双窗竞争、旧号重放、无隐藏重送、停用换钥与旧提交乱序、逐周期恢复、数据库提交未知、余额全零与缺币、5 秒及 300 秒等号、费用上限等号和价格跳变、经济峰值与委托限制分离、同刻满页、部分成交及撤中成交、订阅中断和静默漏末笔、重接乱序、旧 GTC 与外单、观察部分接收、五次提交逐点断电、交接清理竞争及单项许可最多一次。
 - **限流验收边界**　核跨模块实耗只计一次，已存真实限制零绕过，已知保存失败、提交不明及时间异常先封闭。另测未保存新增或延长通知即断电且重启无痕，验证保守冷启动、再次受限立即封闭及原交易责任完整，不承诺重建无痕通知或绝不提前访问。不因缺少异常退出标记要求永久关闭。
 - **联调补充**　核首装建立未绑定、主动初始化最后建行、普通启动缺行不补造、首启及恢复代次、去内部账户编号后的条件唯一、跨币占用与查询在途失效、同额新发布、操作结果与当前版本迟到交错、统一查询的错动作及跨域拒绝、旧号清理和自动查询耗尽。验证普通查看及回执查询新增私有调用为零。保留[工程验证范围](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/verification/ENGINEERING.md#L46-L58)。
-- **状态**　本专题已确认的业务设计、整体梳理发现与工程待验分别记录。本次仅登记本人已认可的系统身份及 Trading 设计、衔接与小结，候选未改，工程未测，未新增实施或最终验收。现有 [9b41b11 联合验收](#s6-pt-joint-acceptance)仅覆盖上一专题。[全部历史责任](#08-正式基线及保留责任)、工程与前端六项、并行协作八项、独立审核和实盘启用条件继续保留。下一步及停止边界见[第 04 节](#04-当前未完成事项及下一步)。
+- **状态**　本专题已确认的业务设计、整体梳理发现与工程待验分别记录。88299fc 仅登记本人已认可的系统身份及 Trading 设计、衔接与小结，候选未改，工程未测，未新增实施或最终验收。现有 [9b41b11 联合验收](#s6-pt-joint-acceptance)仅覆盖上一专题。[全部历史责任](#08-正式基线及保留责任)、工程与前端六项、并行协作八项、独立审核和实盘启用条件继续保留。下一步及停止边界见[第 04 节](#04-当前未完成事项及下一步)。
 
 <a id="db-init-final"></a>
 
@@ -915,11 +919,11 @@
 
 **作者设计核查 `PASS_WITH_NOTES`，本人已认可。** 对照固定候选及本窗口决议，全部 15 张原表研究结束，保留 14 张，字段减少 61 个，约 27.98%。主要收益为免重复登记、减少反复状态更新并沿真实原对象恢复。不继续为减少表数重议归并、撤单、认领、事实版本、经济交付、独立遗留或严重故障保护。
 
-| 核实项目 | `docs/v5 9b41b11` 实际 | 最新已认可设计预计 |
+| 核实项目 | `docs/v5 9b41b11` 实际 | Trading 收口时预计（88299fc） |
 |---|---|---|
 | Trading | 15 表、218 字段，37 HTTP | 14 表、157 字段，37 HTTP（16 GET、21 POST） |
 | Account | 8 表、103 字段，6 HTTP | 5 表、53 字段，5 HTTP。原小结 54 字段已扣去 `account_operation.data_id` |
-| 全项目 | 75 份候选、65 业务表、134 HTTP/SSE | 57 业务表含公用表，133 HTTP/SSE。可选身份位置本未计入 65，不再减一次 |
+| 全项目 | 75 份候选、65 业务表、134 HTTP/SSE | 57 业务表含公用表，133 HTTP/SSE。可选身份位置本未计入 65，不再减一次。后续[最新预计 55 张](#db-pf-summary) |
 | 功能及验收入口 | 全项目 207 项，Trading 55 项 | 数量预计不变。删除退役字段和错误依赖，保留适用的功能、责任和验收语义，实施后重计 |
 
 <details>
@@ -932,7 +936,359 @@
 
 </details>
 
-**停止位置**　仅工作记录登记。Account、系统身份及 Trading 本轮设计讨论已收口。其他模块的数据库精简讨论另待本人选择。此前 Portfolio 与 Trading 十二项三批及联合验收不重复。数据库精简候选未改、未定或授权批次、未作实施验收。未经另行授权不启动下一项研究、整体最终复核、正式集成、工程或真实业务。
+<a id="db-pf-final"></a>
+
+##### Portfolio 精简专题｜全部 20 张原表与各组小结已认可
+
+**2026-12-26 · 本人选择 A。** 已依次认可整体研究方向、经济四表及更正、持仓三表与经济四表联合小结、实盘预占、实际负担与未解影响、运行本金与取消原币归属、本人操作、每日结果、周期与冻结摘要及三表衔接、独立遗留资产的逐组方案和取舍，最后认可[全模块八项衔接](#db-pf-joins)与[整体小结](#db-pf-summary)。设计讨论收口。作者设计核查 `PASS_WITH_NOTES`。本次只登记工作依据。[前轮十二项及三批验收](#s6-pt-joint-acceptance)仍按原范围有效，两次专题分开。下列内容尚未实施到 `docs/v5`，无本轮实施验收。
+
+**本人统一判断原则。** 个人本地使用，优先业务逻辑简单、低耦合、容易维护。综合判断业务流程、字段必要性、实际写入、重复读取、数据量、恢复及清理成本。低频操作可由本人办理，合并后更复杂就保留独立表。已确认设计直接承接，无新事实、冲突或风险不重复寻求删表。业务、重要技术、资金、安全、删除及恢复的实质变化先说明影响和取舍，等本人决定。等价优化在授权内由 dq 办理。
+
+[经济四表](#db-pf-08) · [最小保存范围](#db-pf-min) · [买入与持仓](#db-pf-12) · [预占](#db-pf-04) · [负担与影响](#db-pf-06) · [本金与资产](#db-pf-02) · [本人操作](#db-pf-15) · [日值](#db-pf-16) · [周期](#db-pf-18) · [冻结报告](#db-pf-19) · [三表衔接](#db-pf-history) · [独立遗留](#db-pf-20) · [联查与待验](#db-pf-checks)
+
+<a id="db-pf-tables"></a>
+
+**逐表索引。** 左列为本次有效决议，表名链接到固定候选原文。编号按原数据分卷表序。最后一列为独立表的逻辑字段数或承接位置。以下折叠内逐表列全字段，保留字段的类型、精度、必要约束与验收按固定候选及本次调整共同核对。已撤去的列不以同内容的 JSON、兼容层或另一份台账复建。
+
+| 本次决议 | 9b41b11 原表 | 原字段 | 最新设计 |
+| --- | --- | ---: | --- |
+| [01 公共资产保护](#db-pf-01) | [`portfolio_public_capital`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#public) | 7 | 转 PUBLIC_CAPITAL |
+| [02 运行本金及现金分类](#db-pf-02) | [`portfolio_capital`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#capital) | 26 | 18 |
+| [03 原币归属](#db-pf-03) | [`portfolio_asset_ownership`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#asset) | 10 | 整表取消 |
+| [04 实盘预占](#db-pf-04) | [`portfolio_reservation`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#reservation) | 12 | 15 |
+| [05 预占分量与费用](#db-pf-05) | [`portfolio_reservation_component`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#component) | 12 | 并入 04 |
+| [06 实际负担](#db-pf-06) | [`portfolio_liability`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#liability) | 11 | 8 |
+| [07 未解影响](#db-pf-07) | [`portfolio_pending_impact`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#pending) | 10 | 10 |
+| [08 唯一经济根](#db-pf-08) | [`portfolio_application`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#application) | 11 | 8 |
+| [09 经济分量](#db-pf-09) | [`portfolio_application_component`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#value) | 11 | 9 |
+| [10 经济回执](#db-pf-10) | [`portfolio_economic_receipt`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#receipt) | 9 | 8 |
+| [11 实际效果](#db-pf-11) | [`portfolio_application_effect`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#effect) | 13 | 13 |
+| [12 整笔买入](#db-pf-12) | [`portfolio_logical_buy`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#buy) | 17 | 15 |
+| [13 持仓份额](#db-pf-13) | [`portfolio_share`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#share) | 13 | 12 |
+| [14 持仓分配](#db-pf-14) | [`portfolio_share_allocation`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#allocation) | 16 | 16 |
+| [15 本人操作](#db-pf-15) | [`portfolio_operation`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#operation) | 14 | 10 |
+| [16 每日已实现结果](#db-pf-16) | [`portfolio_daily_result`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#daily) | 8 | 6 |
+| [17 实盘活动资格](#db-pf-17) | [`portfolio_real_active_head`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#real-head) | 7 | 转 REAL_ACTIVE |
+| [18 实盘周期](#db-pf-18) | [`portfolio_real_cycle`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#real-cycle) | 20 | 16 |
+| [19 结束冻结摘要](#db-pf-19) | [`portfolio_end_snapshot`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#snapshot) | 41 | 30 |
+| [20 独立遗留资产](#db-pf-20) | [`portfolio_legacy_asset`](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md#legacy-asset) | 17 | 15 |
+| **合计** | **20 张 → 16 张独立表** | **285** | **209** |
+
+<a id="db-pf-08"></a>
+<a id="db-pf-09"></a>
+<a id="db-pf-10"></a>
+<a id="db-pf-11"></a>
+
+<details>
+<summary>08～11｜经济记账及更正四表　44 → 38，独立保留</summary>
+
+**portfolio_application**　`application_id, kind, symbol, origin_basis, applied_basis, revision, scope, trade_key`。
+
+**portfolio_application_component**　`component_id, application_id, meaning, unit, allocation_key, bearer_key, applied, source_basis, revision`。
+
+**portfolio_economic_receipt**　`receipt_id, delivery_key, consumer_key, dependency_key, application_id, input_basis, resolution, revision`。
+
+**portfolio_application_effect**　`effect_id, receipt_id, effect_key, component_id, before_revision, after_revision, delta, holder, business_at_us, recorded_at_us, predecessor_id, effect_basis, exit_key`。
+
+候选依据　[PF-13～18 经济应用](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/ECONOMICS.md#apply) · [TR-18～19 交付及初绑](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/trading/FACTS.md#delivery)
+
+1. **身份不随交接变化。** 保留 `application_id` 主键。去 `account_id`，`trade_id` 并入 `trade_key`，去根上的 `current_holder`。`REAL_FILL` 在实际绑定的交易所、环境与稳定 UID 域内按 `symbol + trade_key` 唯一，键为真实成交号，核原订单及请求对应。冲突先隔离，不加订单号拆根。`SIM_FILL` 按 `scope + symbol + trade_key` 唯一，键为原虚拟动作。`INITIAL_BASELINE` 按 `scope` 唯一。用途及运行隔离，固定交易对。各类型只填适用列，分域唯一不能让空值绕过。
+2. **按真实分量承担。** 根只在可靠定位后建立，保原来源、适用范围、已有结果与修订。一个根可有不同分量和后继，现承担者沿原分配、效果、实际责任与接手依据核实。迁属不改根、不清零已用值。无根先登记实际影响。余额变化、预占、释放、归还及尾量退出不造新成交根。
+3. **分量只保最后可靠应用值。** 保 `component_id` 主键，原根、含义、单位、原分配与稳定承担身份共同防重。去独立 `target` 和 `predecessor`。完整目标来自原事实和本次准确交付，未完成部分由原交付、回执和未解影响接续。`source_basis` 保必要原值、修订、分配、覆盖及可核前序，不复制完整报文和效果历史。
+4. **只应用差额。** 先核来源、同根、已用值、前序及全部受影响后继。按相同分量、单位和可靠完整目标求 `delta = target − applied`。首次且证实从未应用才从零算。未知不填零，证实归零才冲回。同内容重复不再生成资金效果，旧版不覆盖新结果。同键异内容或先后不明先保护。已用 0.03 BNB 后目标为 0.05，只补 0.02，重送为零，再可靠改至 0.04 只冲回 0.01。
+5. **保留独立回执。** 去 `received_at_us`，接受无法仅凭这张表查到独立接收时点。保原交付、实际消费范围、准确依赖的联合唯一关系，按根或原子子范围识别跨根交付。`input_basis / resolution` 区分已收、已用、未解、原效果及接手方。业务时点、实际登记时点按原事实和作用记录核。不复制整份余额、成本、收益、持仓或报文。已应用丢确认时只查原回执，不能再次扣款。模拟也留轻量回执。
+6. **保留实际效果。** 回执和效果子键联合唯一，分量与实际新版本另防重复。保前后修订、真实差额、承担者、业务与登记时点、必要前驱、退出键及证据。首次无旧版，未证时点不猜日期。实盘首次效果照写。必要更正、非成交尾量、异常、未决、后继和跨期承接保真实效果，不以当前余额代替。重复未产生效果免写。
+7. **仅有条件免写普通虚拟首版效果。** Shadow、Backtest 普通首次完整成交，成交及费用、分量、轻量回执、分配和当前结果同次完整生效、整体可回滚，原值不被覆盖且后续能准确独立还原，才可省首次效果行。首次更正仍须能核可靠原值及实际前序。后继需依赖而无法证明时保效果，不能以缺行推断未应用。保留模拟经济签收，勿将 Trading 首版事实免写与本处混为同一条件。
+8. **恢复与清理。** 原交付、分量、真实应用、效果及回执按准确依赖互核。已收未用、部分可用、未明与已交出的责任分别处理。已解只缩小本版本实际解决的范围，仍需更正、查证、防重或独立承接的前序不得提前删。普通查询不补记账，不建永久流水，最后真实用途结束再清。
+
+</details>
+
+<a id="db-pf-min"></a>
+
+<details>
+<summary>经济分量最小保存范围八项及四表衔接</summary>
+
+1. 仅需独立应用、核差或承担实际责任的量设分量。主体、币种、单位、分配、责任和经济含义不同不能简单合计。原整根级项目有稳定身份。
+2. 普通买入和卖出均保留真实毛量、成交金额及必要来源。买入实际基础币为毛量减实扣基础币费，现金支出为计价额加实扣 USDT 费。卖出消耗为毛量加实扣基础币费，净款为计价额减实扣 USDT 费。汇总及逐笔必须能证明无重复。
+3. 实费按原费项、实际原币、分配及承担者分别认定。公共 BNB 实扣与交易发生时的经济等值独立，缺历史估值不否定已知实扣，补价不再扣币。其他币种和超额支出照实保留，缺额不能用默认费率补零。
+4. 净到账、份额消耗、双成本变化及结转优先由[真实分配](#db-pf-14)承接。能准确恢复原值、前序及更正的普通结果不重复建分量。现金成本含真实 USDT 支出，经济成本再计适用 BNB 历史等值。已从量中扣的原币费不重复折入成本。
+5. 卖出按逐笔原分配保留回收本金、留存盈利及已实现净收益。可靠净款可重建时不另存重复分量。正常回收本金取净款与结转现金成本较小者，超出部分进留存。经济净收益为净款减结转经济成本及实际 BNB 卖费等值。负净款或异常成本保事实与限制。
+6. 当前余额、持仓净余、普通预占、名额、浮盈、统计及冻结结果分别由现有业务对象承担。不要每次查询或每轮判断重写经济账。
+7. 补证或更正按原全部成员、权重及稳定先后重算完整目标，再逐分量取差。原量 3、权重 1/3/3 分为 1/1/1，改为 4 后分为 0/2/2，差为 −1/+1/+1。未知与真零区分。必要追溯从最早受影响取得或退出延伸到已售、持有及后续用款，不重放交易。
+8. 保留[真实成交五次提交](#db-tr-five)、接收与应用的独立证明。绑定、交接、尾量、迟到及最后使用依赖须能脱离旧周期查证。必要前序不可还原时保护待核，不另设公用经济表、恢复任务或永久副本。
+
+</details>
+
+<a id="db-pf-12"></a>
+<a id="db-pf-13"></a>
+<a id="db-pf-14"></a>
+
+<details>
+<summary>12～14｜整笔、份额、分配　46 → 43，联查经济四表共 81 字段</summary>
+
+**portfolio_logical_buy**　`buy_id, scope, request_id, sim_trade_key, accepted_at_us, strategy_basis, first_fill_at_us, fill_basis, occupied, capacity_basis, manual_lock, lock_revision, member_revision, revision, lock_boundary`。
+
+**portfolio_share**　`share_id, buy_id, creation_key, created_at_us, remaining_qty, cash_cost, economic_cost, acquisition_basis, managed, management_basis, binding_basis, revision`。
+
+**portfolio_share_allocation**　`allocation_id, application_id, allocation_key, share_id, kind, gross_qty, gross_quote, net_delta, cash_delta, economic_delta, weight, original_order, predecessor_id, fee_basis, source_basis, revision`。
+
+候选依据　[PF-09～12](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/POSITION.md#allocation) · [PF-28](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/POSITION.md#lock) · [双成本及更正](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/ECONOMICS.md#correction)
+
+1. **整笔身份与名额。** `buy_id` 为主键，实盘接纳时与原请求的整笔买入编号一致，按运行和请求唯一。模拟按运行与成交动作唯一。去 `budget`，取运行固定预算，独立遗留所需授权由实际承接证据保留。去整笔重复 `management_basis`，由份额管理及分配承接。整笔只占一个名额，首成取最早有证成交，成交均价按实际买入计价额之和除以正的毛买量之和，不按净到账或剩余成本倒推。
+2. **名额与人工锁。** `occupied` 统一表达该笔占用。新增、待成交、部分成交、余仓、费用、待交及实际接手按原责任核清才释放。卖出、撤单、分份不新增名额。整笔保 `member_revision / lock_revision / revision`，人工锁定和解锁覆盖现有及后来到账，锁定不自动撤单，解锁不复活旧触发。回测无本人操作。整笔的版本不被份额版本替代。
+3. **独立份额。** 以 `share_id` 定位，创建键含准确经济根和创建分配范围，按原买入防重。去份额 `member_revision`，数量、成本、分配、管理、绑定实变统一推进 `revision`。接受相关变化可能使旧预览或判断提前失效，金额回到原值也要重核。保完整毛量及取得、真实管理经历、绑定结果三类最小依据，勿以无追踪行证明从未追踪。
+4. **先识别再分份。** 同根先查原分配。首次可信正净到账才建仓。同笔追加仅在可证从未进入追踪、从未接纳卖出且管理层次与顺序相容时并入准确一份。曾建追踪即使未激活，或曾接纳卖出即使零成交撤清，后到都另成份。纯建议不算接纳。已有独立份额不互并。原事实更正沿原分配，证据不足保待核。
+5. **初绑与处置。** 新份继承原买入策略及整笔当前锁，经济应用后单独核初绑。绑定未证仍保真实仓，依赖它的自动管理不开。换策略不重绑旧份，初绑中断不重复建仓。人工卖出一次选中一份的合法全量，实际部分成交照实处理，零头留原份，不因可用不足、上限或显示取整缩量。
+6. **分配 16 字段保留。** 原经济根及稳定分配子键唯一，按 `ACQUIRE / SELL / TAIL`、份额及实际前后继定位。普通单份直接分配可空 `weight / original_order`，只有单一直接承担、原费项与版本仍可准确查回且不损失后继依据时可省重复 `fee_basis`。多份实际分摊保原权重、顺序、精度及适用法则。离散单位按精确余数和原序分余量，真实顺序未知不能以排序补证。
+7. **双成本及尾量。** 按退出前真实净量与本次真实消耗比例分别结转，末次取精确余值。余量 3、成本 1，三次各退出 1，各结转 1/3。只有整份正余量严格低于原点、步长、精度及最低量共同决定的最小合法正量，且到账、订单、锁、费用、分配、归属及旧执行都可证，才沿稳定退出键一次退出。名义额不足、临时缺口或价格低不构成尾量，不拼份或先剥尾。
+8. **七表联动。** 成交、分量、份额、分配、双成本、现金分类、预占消费、适用日值、真实效果、回执及影响在相应应用事务同成同败。活动尾量余现金成本列未回收，余经济成本负记非成交退出，无回款。实盘转公共，虚拟仅移出本运行。归还与更正按现行承担人只办差额。原应用和必要后继在最后使用解除前保留。
+
+</details>
+
+<a id="db-pf-04"></a>
+<a id="db-pf-05"></a>
+
+<details>
+<summary>04～05｜实盘预占两表　24 → 15，取消独立费用预占</summary>
+
+**portfolio_reservation**　`reservation_id, request_id, symbol, side, original_holder, current_holder, authority, object_key, unit, original, consumed, released, evidence, closure, revision`。
+
+**portfolio_reservation_component**　并入 04，不另留独立表。
+
+候选依据　[PF-06～08](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/CAPITAL.md#reserve) · [Trading 接纳](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/trading/EXECUTION.md#accept)
+
+1. **一个正式请求一份主预占。** 保 `reservation_id`，按原正式 `request_id` 唯一，核请求真实来源、交易对、方向、原授权、原承担者、当前承担者、对象及单位。买入占完整单笔 B，活动或遗留卖出占选中份额合法整份委托量。本人预览、候选、单撤、普通模拟与回测均不新建实盘预占。
+2. **合表边界。** 去单独预占分量表，普通买卖只保护一个主对象。不另存 `request_domain / kind / part_key / opened_at_us` 和分量独立版本，沿原请求与授权查证。不开 `FEE` 分量，不把预计费用换名写进实际负担，不为公共 BNB 逐单硬分配。保必要支付、原分配与覆盖依据。
+3. **建立时点。** 接纳时由 Trading 组织，原请求、足额预占、整笔占用或卖出排他、必要策略冻结及原回执统一提交。碰撞、失败全退。单笔 B 为 1,000，实际委托额 999.99991，只有后者不足以接纳。交出前只抵本次未消费且有证重合的自身保护，本笔已有名额不再要求第二个，不能使真实锁定量可花。
+4. **数量和关闭。** 保留 `original / consumed / released`。按同币、同一承担范围求剩余保护量 `original − consumed − released`。预占 1,000 已用 200，未核清继续保 800，证实不会再用才释放。释放不产生收入。原量不改写平账，超额和反向更正沿真实前序单列影响。剩余为零也须有可靠 `closure`，到期、撤回包、锁量消失或查空均不能单独证明可释放。
+5. **两项取舍。** 不单存 `state` 和 `remaining`，按三量、未清及关闭依据判断，不能从零余量猜结清。取消预占表 `effect_key`，沿原请求、经济根与原分配反查完整作用，保 `evidence` 及必要核实关系。消费、释放、实质承接或证据变化推进修订，重入、查看和无变化核查免写。
+6. **本人接受的原第 06 项取舍。** 本版不支持必须额外独立预占手续费资产的新交易方式。普通买费来自收到的基础币，卖费来自回款等有证路径，另核公共 BNB、附加费用及可能混合分笔。若 BNB 不足，只有可靠回退且最不利可达费用仍满足全部条件才可继续，无法证明则限制相关新动作。不扩大单笔预算或改写原预占来容纳额外费用。既有成交、扣费和异常超额必须照实承接。
+7. **支付及共享。** 接纳、真实交出前分别核支付能力和相应版本。多个交易对不能各用同一有限余额或 BNB。不得依赖尚未发生的回款、预计最优折扣或另一份本金额度。实际费用按原事实应用，已反映不重扣，未核清保未解，需独立保护的实际差额保负担。历史价格仅用于经济价值。
+8. **异常与交接。** 保持已用、已释放、仍受保护的同一原分量及证据，部分成交只转真实消费。交接仅换当前承担者，不复制预占或重算授权。已用未知查原效果，可能已发只核原单，认领不能再领。迟到费、更正及已有消费重核后继，确认丢失不二次释放。原使用方及独立责任都不再需要时按最后用途清除。
+
+</details>
+
+<a id="db-pf-06"></a>
+<a id="db-pf-07"></a>
+
+<details>
+<summary>06～07｜实际负担与未解影响　21 → 18，两表独立</summary>
+
+**portfolio_liability**　`domain, origin_key, component_key, asset, holder, quantity, basis, revision`。
+
+**portfolio_pending_impact**　`impact_id, source_key, source_revision, affected_key, application_id, holder, state, evidence, accepted_by, revision`。
+
+候选依据　[PF-13](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/ECONOMICS.md#pending) · [PF-02](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/README.md#eligibility)
+
+1. **两类责任。** 实际负担承接已真实发生、尚未完整反映且需独立保护的部分。未解影响承接未完整接收、核实、分配或应用的范围。分别可有可无。普通完整费用不额外建负担，已收成交待入账可只有未解。既有资产变化尚未反映、责任未核清时两类可同时存在，只计同一真实影响一次。
+2. **实际负担三项取舍。** 取消 `liability_id`，按 `domain + origin_key + component_key + asset` 稳定业务键定位，迁属不换键。保实际原币量、承担者、依据及修订，取消独立 `reflected / overlap`，依本次用途和对应截面重核。保留必要证据而不留每次可重算的完整保护历史。未知不按零，证据缺失限制相应结论。
+3. **合并保护范围再扣。** 只按同币、原责任、承担者、数量交集、时点、来源及可比修订抵重。对多重保护先求有证并集，不能按数值相同或逐对互减。总额 1,000，锁定 300，其他保护 400 中已锁 200，另无限制时上限 500，用 free 700 再扣 200 也得 500。交易所实际余额、可用、本金及权益按各自反映范围分别核实。
+4. **未解影响保 10 字段。** 保 `impact_id` 和 `accepted_by`，以来源、来源修订及受影响键防重。原根与现承担者可暂缺，先护有证上层范围。`OPEN / PARTIAL / RESOLVED` 分清已接、已用及未清。可靠承接须能核实际接收方及原依据。同修订冲突不按到达时间覆盖，旧确认不消除后继。
+5. **首次登记时机。** 实盘新增影响随归并同事务先登记 `OPEN`，失败则原归并回滚，覆盖五次提交中第 2 至第 4 次的空隙。普通完整路径一般一插一更。相同事实或回执无变化不重复写。虚拟成交、费用、资产、成本、持仓及回执同事务完整成立、可整体回滚才可免建独立影响。未解不得先放行。
+6. **范围可分别解除。** 仅缺已扣 BNB 历史等值时，保原币事实，不冻结独立可证现金。真实费币、金额、实际消耗或承担者未证仍保可能范围。影响明确限制依赖动作，无法界定时扩大至可能范围。精确单撤、接收旧单事实等独立动作按自身条件核。新证据或待核变化使对应旧资格失效。
+7. **接手和恢复。** 归并、应用、更正、交还、跨期迁属均核原前序和当前承担者，重放只办可靠差额。传递已确认仍可有后续待证，已入账可尚未确认。实际负担的反映与未解影响的解决分开判断。新承担方可独立恢复才解除原责任，不靠订单终态、当前余额或停用清除。
+8. **保留与清理取舍。** 接受保留 `impact_id` 独立定位影响。继续用 `accepted_by` 核实际接手方，保留必要的已解决记录。解决时不等于立刻实删，有回执、防重、更正、恢复、遗留或共享用途时保留，末项用途解除后分别清理，两表不要求同寿命。不另设扫描任务、通用未解中心或永久风险档案。
+
+</details>
+
+<a id="db-pf-01"></a>
+<a id="db-pf-02"></a>
+<a id="db-pf-03"></a>
+
+<details>
+<summary>01～03｜公共资产保护、运行本金 26 → 18、原币归属整表取消</summary>
+
+**portfolio_public_capital**　转 PUBLIC_CAPITAL，不另留独立表。
+
+**portfolio_capital**　`scope, symbol, initial_usdt, buy_budget, capacity, principal_loss_pct, principal_cash, retained_profit, unclassified_cash, classification_basis, initial_equity, revision, virtual_init_key, model_ref, grant_basis, virtual_result_id, virtual_result, virtual_closure`。
+
+**portfolio_asset_ownership**　整表取消，不另留独立表。
+
+候选依据　[资本与资格](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/CAPITAL.md#initial) · [虚拟资本](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/SIMULATION.md#initialize)
+
+1. **单账户按币保护。** 复用 [`system_data` 六字段六类型](#s6-db-shared)中的 `PUBLIC_CAPITAL / 规范资产`。Portfolio 写公共保护及必要成员、影响、可用修订，不复制余额账。Account 的 `account_asset_balance` 配 `account_source_head` 提供实际余额、锁定、覆盖及 `balance_revision`。无余额行、缺页、过期、来源错位均不表示无资产或空闲。
+2. **取消原币归属表。** 运行现金取本金表三类及其可靠分类依据。活动基础币取当前受管份额，独立遗留取 `portfolio_legacy_asset.applied_quantity`。实际请求占用取单表预占，已发生的额外责任及待核取前述两表。原始分配和更正取经济关系。交接时现行归属只算一次，不并用已冻结的历史数量。不建替代归属表、余额副本、同步任务或专用接口。
+3. **本人取舍。** 接受公共未分配量及可授权上限按需从可信实有和在管保护计算，读取要核各业务来源及交集。取消独立归属流水后只能按存续业务证据追溯，不能在合法清理后还原完整逐币变动史。保留责任未消失前的分配、交接、前序和安全证据。缺口如实显示，不按比例减仓、用余额差认单或将未证实到账当公共可用。
+4. **创建和用途。** `scope` 区分用途和准确运行，实盘按原创建、回测按领取的子运行、实时模拟按确认创建初始化。只建一个 `INITIAL_BASELINE`。固定 X、B、N、T 和 E₀，X ≥ B > 0、N 正整数、0 < T ≤ 100，T 用本人明确的人类百分数。无需 X ≥ B × N。初始权益有据且正，正常虚拟 E₀=X。首启、换钥、恢复、换策不重设或再次分配。
+5. **现金分类。** 本金现金、已证留存盈利、待分类款分别保存。可靠净款先回收对应现金成本，超出部分留存。待分类转已分类不再增加现金。两笔分别结转 500，净收 550 和 450，回收本金 950、留存 50、合计净收益 0，不能把现金 1,000 全部复投。运行中不追加本金、不修改预算容量和亏损阈值。未清及实际缺口另核。
+6. **本金表三项取舍。** 取消 `account_id`。① `member_revision / impact_revision` 归入本运行 `revision`，相关变化可使更多旧依据失效。② 去 `initial_application_id / last_effect_id`，沿期初唯一根和实际效果、分量、分配、回执核前序，接受必要反查。③ 去独立 `virtual_cutoff_us / virtual_close_kind / virtual_coverage`，在原用途固定结果及封闭依据中核截止、结局、完整性和缺项。保唯一结果、原授予及模型，不能丢失可靠业务值。
+7. **修订和恢复。** 本运行成员新增、删除、迁属、空集合变化、影响变化及同额换成员均须使旧资格失效。统一版本不替代 Account 余额、公共保护、Trading 影响、预占、整笔及份额等各自版本。等待后新读，影响变化重核。确认、外查及长计算不占数据库写锁。断电先核原应用与当前承担者，不能从余额倒建账。
+8. **交接和清理。** 原运行内已含的 200 USDT 预占不重扣，释放运行现金时仍未清的 200 转独立责任继续保护，不释放两次。实盘仅交还确证可释放量，未清逐项接手。虚拟按本运行一次终结固定结果，任务或周期清理须证停止及无最后依赖。各类清理均不删除现行保护，不把账户真实余额当作本运行结果。
+
+</details>
+
+<a id="db-pf-15"></a>
+
+<details>
+<summary>15｜本人操作　14 → 10，保留独立原结果</summary>
+
+**portfolio_operation**　`operation_domain, operation_id, part_key, action, target_key, request_basis, status, result_basis, recorded_at_us, revision`。
+
+候选依据　[操作与原结果](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/README.md#receipt) · [整笔锁](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/POSITION.md#lock)
+
+1. **定位。** 取消 `participation_id`，以 `operation_domain + operation_id + part_key` 联合主键定位。本人整笔锁只用本域唯一主项。跨模块参与在原操作下按实际作用、对象和阶段区分。原操作身份不因换会话、换钥、同币另开周期或重启改变。
+2. **先认原命令。** 先核权限、原身份与规范内容。固定 `action / target_key / request_basis` 的原动作、目标、明确输入、预期修订、有效预览和确认。相同命令只读原结果，同号换目标、锁值、范围或内容拒绝冲突。仅新执行消费确认并重核当前资格。
+3. **整笔人工锁定和解锁。** `SET_MANUAL_LOCK` 明确设置目标布尔值，不做反转。预览不写。执行核整笔、全部关联份额与成员、交易保护和策略状态。原锁值、实际新值、版本、受影响份额、继续执行的订单及必要限制可核，整笔效果、相关参与结果和回执同事务。后来到账也遵守当前锁，解锁不补发。
+4. **普通参与免写。** 已由原周期、交易原操作及实际业务记录完整、唯一、可靠证明且可按原键查回的普通参与不再另插一行。只有独立核实、待办、恢复或清理确有需要才留参与结果。创建、首启核原操作，进入和实际交接同一原号分阶段核，不以一次参与成功推断 Trading 的总结果。
+5. **五态及已知性。** `APPLIED / NO_CHANGE / REJECTED` 的 `resultKnown` 为真，`PENDING / RESULT_UNKNOWN` 为假。去独立 `result_known`，保原结果语义，未落库的格式错误、预览不能虚构业务回执。待核保已用、未清、限制与后续，不用当前是否已锁反推旧操作是否成功。
+6. **修订与写入。** 去 `before_revision / after_revision` 独立列。必要前序及期望在请求依据、实际前后版本和各分量效果在结果依据按需保留。新建无旧值，未生效无新值。保实际登记时间与本行修订，普通一次完成，必要后续仅结果实变才更新，不为重复查询、重复提交另写日志。
+7. **恢复和清理。** 提交不明先查原域、原目标和实际效果。404、超时、不可读或无旧行不能换号重做。归还、尾量和清理核各自原作用。独立订单核清不造本人命令。必要回执随原查证及责任保留，最后用途解除后清除，不建全局永久操作档案。
+8. **本人接受三项取舍。** 联合键取代单编号，定位须带完整原域及分量。前后版本按需从原依据读取，不提供全量独立列筛选。省写重复参与后可能须联查原业务回执，已合法清理且无依据则明确不可核。接口仍给原状态、已知性和可用范围，继续不采用六表统一 `system_operation`。
+
+</details>
+
+<a id="db-pf-16"></a>
+
+<details>
+<summary>16｜每日已实现结果　8 → 6，独立稀疏保存</summary>
+
+**portfolio_daily_result**　`cycle_id, business_day, trading_net, non_trade_exit, coverage, revision`。
+
+候选依据　[每日结果](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/RESULTS.md#daily) · [同币对比](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/RESULTS.md#comparison)
+
+1. **统计身份。** `cycle_id` 对应实盘 `business_run_id`，与 `business_day` 联合主键。按真实业务时点归入 `Asia/Shanghai`，成交核原业务日，非成交退出核实际退出生效日。未启动、模拟、回测不在此建成绩。迟到不按接收日归属。
+2. **日值。** 分列含实费的成交净收益与非成交退出损益，按 USDT 精确保存，各有覆盖和缺证依据。分量完整才能合计。留存现金盈利、浮盈、划转、解锁、预占释放、交还和遗留处置均不混入。已发生但精确合计为零仍留行。
+3. **写入。** 首次需要时写入，应用和更正仅按可靠差额触及实际受影响日。真实成交随第 4 次提交，尾量随实际退出，同次核总额与覆盖。跨日更正同时核原日与新日。同键并发不得丢增量或重计。无变化重送不更新。核周期状态、未冻结及日修订，实变递增。
+4. **稀疏及缺证。** 不设午夜任务、不补齐空行。只有结合周期或冻结覆盖证实无发生才按零显示。明知有事但金额未全、归日不明、丢行或覆盖冲突须保缺项或待核范围，未知不填零，已知分量仍可看。
+5. **一次封闭。** 去 `boundary_key / frozen_at_us`，统一取原周期的唯一交接截止与摘要 `day_coverage`。结束中仍按实际截至时点，最终封闭防并发穿越，不逐日扫描盖章，不回填截止列。冻结后迟到不改历史。清明细保留，整删连同本周期日值实删。
+6. **图 A。** 按日升序、日期半开区间读取，获取自周期起的可信前缀后按需算累计。缺日断线，之后有证日仍显示单柱。三日 +20、−5、+10，截止前补第二日实费 1 及第三日退出 −0.5，日值变 +20、−6、+9.5，单查第三日累计仍为 +23.5。
+7. **图 B。** 仅同交易对已结束周期，按截止与周期键稳定排序，用各自冻结的 `realized_total`。完整时逐日之和、累计终点与该柱相等。日拆分有缺而总额可独立证明时只保可信总额。冲突先待核，未运行不画零柱。无跨币汇总和图表副本。
+8. **本人接受两项取舍。** 判断日值是否冻结、缺行是否为零均需核周期和覆盖。跨页和长区间累计需读可信前缀，接受相应按需读取成本，避免逐日维护累计及历史更正连写。
+
+</details>
+
+<a id="db-pf-17"></a>
+<a id="db-pf-18"></a>
+
+<details>
+<summary>17～18｜实盘资格转公用表，周期 20 → 16，周期与报告分开</summary>
+
+**portfolio_real_active_head**　转 REAL_ACTIVE，不另留独立表。
+
+**portfolio_real_cycle**　`business_run_id, symbol, base_asset, lifecycle, lifecycle_revision, admission_at_create, create_operation_ref, created_at_us, start_operation_ref, first_started_at_us, entry_operation_ref, entered_at_us, closure_basis, ended_at_us, handover_basis, detail_coverage`。
+
+候选依据　[资格](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/LIFECYCLE.md#admission) · [周期及生效次序](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/LIFECYCLE.md#lifecycle)
+
+1. **分别保存。** 周期从创建即有，承担唯一活动、状态、实际生效次序和恢复。冻结摘要只在最终交接成功时生成一份，内容长期只读。本人接受两项取舍，读取已结束详情要按主键关联，交接时须在同一事务核两表。这样避免活动行携带大量空成绩、频繁更新触及冻结数据。不得分次提交或存在两个截止。
+2. **资格。** 由 Portfolio 独占写 `system_data(REAL_ACTIVE, 规范交易对)`。`owner_run_id` 有值唯一对应未结束实盘周期，核实际账户、双方一致、同币未结束条件唯一。首次有证空位才可原子争用，应有而缺失保待核。创建占用，暂停、停用、首启、换钥、待恢复、结束中均不释放。仅最终交接释放，保空闲修订和必要依据。8 → 9 → 10 后删历史不能复用 8。与模拟资格分开。
+3. **身份与创建。** 去 `account_id`，沿可靠绑定核实际来源。周期主键、交易对、基础币固定。原创建操作按域唯一，`admission_at_create` 固定取得的资格修订。资格、本金转属、初始权益、唯一初始根及应用、周期和原结果同成同败，持仓与占用从空开始。
+4. **首启。** `CREATED → STARTED` 只一次。原首启操作及时点同有同无，与 Strategy 原计划锚点同刻成立。暂停、恢复、方向与换策沿控制及实际应用，不重复首启或重置本金。首启前也允许直接进入结束。
+5. **进入和最终。** `CREATED / STARTED → ENDING → ENDED`。唯一原进入键、进入时点和 `closure_basis` 核原执行封闭、控制前态和未清。最终才有 `ended_at_us / handover_basis`，核同一原进入、截止、冻结、去向、交接及资格释放。各阶段操作非空时按原域唯一。
+6. **修订与时序。** 创建 ≤ 适用首启 ≤ 进入 ≤ 结束，同微秒另核真实次序。按原键与生命周期修订互斥。正常一插三次状态更新，未首启少一次。普通成交、判断、查看、暂停不反复改周期。`detail_coverage` 仅在可查范围真实变化时维护，不能借清理改变经营结果。
+7. **两项取舍。** 去 `plan_ref`，在有需且存续时由原周期和原首启查策略计划。去 `initial_root_ref / initial_application_ref`，由运行和唯一期初根查对应初始应用。接受必要时反查，创建及首启仍须实际成立。明细合法删除后保必要固定原值，无悬空强依赖。
+8. **查询与恢复。** 按结束中及原进入键定位未完成交接。按 `symbol + ended_at_us + business_run_id` 核同币历史，全部历史按截止与稳定键分页。提交不明查原阶段、作用及资格现状，不能生成第二周期。整删仅移除原周期范围，严禁级联现行独立责任。
+
+</details>
+
+<a id="db-pf-19"></a>
+
+<details>
+<summary>19｜结束冻结摘要　41 → 33 → 30，方案一保留完整核心经营结果</summary>
+
+**portfolio_end_snapshot**　`business_run_id, initial_principal, buy_budget, capacity, principal_loss_pct, initial_equity, owned_usdt, cash_principal, retained_profit, unclassified, remaining_buy_count, remaining_quantity, remaining_cash_cost, remaining_economic_cost, valuation_price, uncovered_liability, equity, realized_trade_net, non_trade_exit, realized_total, bnb_quantity, bnb_historical_value, open_buy_count, open_sell_count, unnumbered_count, performance_state, completeness, valuation_basis, outstanding_basis, day_coverage`。
+
+候选依据　[冻结](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/RESULTS.md#freeze) · [历史](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/RESULTS.md#history) · [权益](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/RISK.md#nav)
+
+1. **保存范围。** `business_run_id` 为主键，与同寿命实盘周期一对一。第一步去 `entry_operation_ref / account_id / symbol / created_at_us / first_started_at_us / entered_at_us / ended_at_us / duration_us` 八列。核原周期同一进入及截止，适用时长为结束减首启，含暂停、停机和结束中。不依赖已清明细。第二步去三个可精确推导值。
+2. **起点与现金。** 保 X、B、N、T、E₀，缺省不得回取新配置。保交还前实际所属 USDT 总量 M，包含其中锁定，并列本金现金、留存盈利、待分类。可交回量和仍受保护量分列。未首启也保授权、占用及实际交还，时长和运行成绩不适用，不制造零收益报告。
+3. **持仓和价格。** 保有正余量的整笔去重数、受管净余 Q、余现金成本、余经济成本 Ce。含锁定和未退出尾量，排除尚未到账及已可靠退出量。截止用当时可知的最新合格 `CURRENT_TRADE` 价格 p，不取未来，最坏年龄严格小于 3 秒。已证 Q=0 则市值为零，其他需价负担仍单核。
+4. **保留截止权益。** `E = M + Q × p − L`，L 仅含尚未反映的真实负担，异币另证折价。公共 BNB 不并入。预占、锁定、成本及已反映的费用不重扣。负权益照实列。各值分别核可用性，不用已实现收益代替权益。原 E₀ 必须可靠且为正。
+5. **去三列，两项取舍。** 去 `market_value / unrealized / return_ratio`，按冻结原值算市值 Q×p、浮盈市值减 Ce、收益率 E/E₀−1，不扣预计卖费。接受后端读取时按原口径精确推导，展示前不舍入、不用新价重新判龄。接受清明细后仅按冻结保留的共同覆盖给可证小计，无法还原的拆分留缺。Q=3、p=160，仅其中 1 个单位的成本 150 可证，市值 480，可比部分浮盈 10，不能报整体 330。
+6. **经营成果与未清。** 保已实现成交净收益、非成交退出损益、已实现合计，各自独立核覆盖。保实扣 BNB 原币和历史折算。未清有号买单、有号卖单、可能已发无号请求分列去重，同单多次撤不多计，无号不假定已成，不按请求数推订单数。
+7. **完整性。** `performance_state` 区分完整、部分、未知、未运行，与 `ENDED` 独立。`completeness` 保分量可用性、可靠小计、同范围依据、精度和缺项。`valuation_basis` 保原来源、时点及合格性。`outstanding_basis` 保未清、保护、缺口及接手依据。`day_coverage` 保上海业务日范围、已证空日和缺日。四项有界，不塞全量明细。
+8. **写入和寿命。** 保 11 个必需、19 个按条件适用的逻辑字段。按固定候选每个精确比值对应分子与分母，12 个比值时为 42 个物理列，统计仍用 30。交接同事务一次插入，失败全退，结果不明查原键。冻结后不更新。清明细仍能独立读报告、去向与两图，整删才随原周期移除。
+
+</details>
+
+<a id="db-pf-history"></a>
+
+<details>
+<summary>周期、冻结摘要及每日结果｜八项衔接与整体小结　69 → 52</summary>
+
+候选依据　[交接](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/LIFECYCLE.md#transfer) · [结果](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/RESULTS.md#freeze)
+
+1. **分工。** 周期 16 字段维护身份和阶段，摘要 30 字段保唯一报告，日值 6 字段供两图。三表独立。运行时不预建空摘要，历史不依赖已删策略、实时行情或现在的资金。
+2. **一次确认。** 本人确认进入结束后不可撤回，阻断新执行。沿原进入自动续办，不新增专用联网核对、下单、撤单、第二次确认或另一次授权。未解须有真实保护和可接手对象。最后一项责任无法交接，保留结束中与活动资格。
+3. **先核退出。** 按原订单、旧锁和授权实况核尾量，不先清锁再算。仅满足数量网格及全部业务条件的整份正尾量可办。余现金成本 0.4、经济成本 0.5，未回收 0.4，非成交退出 −0.5 仅一次计入该业务日。不凭名义额不足视为尾量。
+4. **截面。** 先计适用退出，再取交还前同一截止的资本、持仓、实际负担、估值和日值。以真实应用与交接的生效次序裁决并发，不能只看成交时点。先应用则纳入，交接先成立则迟到按新承担者承接，不重开旧成绩。缺价保能证的原量，报告缺项和责任交不出去分开处理。
+5. **同一事务。** 核旧执行封闭及最终责任清单，封闭日值和摘要，逐币核已退出、可转公共和独立接手互不重叠。订单、份额、预占、负担、影响、必要前序、各方原结果、结束状态及资格释放同成同败。不把交还列作亏损，不将转属列作新交易。
+6. **异常。** 进入已成、最终失败则仍在结束中。回滚不留半份报告或已释放资格。提交不明沿原进入及 [TR-51](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/trading/QUERY.md#original) 查原结果、截止、真实去向和资格。已成只读，不能重冻、重复交还、另发订单或因同币新周期占位改动新资格。
+7. **历史。** 按固定截止读日值、原报告及两图。区分仍可读、本人已清、原本未留、缺证、读取失败。明细清理 `DETAILS` 保周期外壳、报告、日值及必要原结果。整删 `ENTIRE` 同时清本周期三表和适用历史。不因清理改变仍在承担的独立业务。
+8. **交叉清理。** 无论先清原周期还是先核清独立遗留，均核真实最后用途、共享保护和原接手证据。整删不得留旧档案或悬空依赖，不级联新周期及未清责任。旧操作返回 404 不证明已成或未成，不重发删除。原周期删后也不重建成绩。
+
+</details>
+
+<a id="db-pf-20"></a>
+
+<details>
+<summary>20｜独立遗留资产　17 → 15，逐份承担</summary>
+
+**portfolio_legacy_asset**　`legacy_asset_id, origin_cycle_id, asset, origin_buy_id, origin_share_id, buy_request_id, buy_order_id, symbol, original_end_key, ended_at_us, applied_quantity, quantity_knowledge, initial_asset_basis, responsibility_revision, current_basis`。
+
+候选依据　[遗留资产](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/LEGACY.md#assets) · [保护](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/LEGACY.md#protection) · [归还](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/LEGACY.md#return) · [迟到](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/LEGACY.md#late)
+
+1. **身份。** `legacy_asset_id` 为独立处置主键。`origin_cycle_id + origin_buy_id + origin_share_id` 非空联合唯一。保基础币、交易对、原交接键和实际截止等来源值。去 `account_id`，实际绑定、来源域和授权仍核。无原周期、旧份、策略或摘要须存活的外键。`symbol + buy_order_id` 可反查多份，列表按稳定键分页。补单号不换份、不增行。
+2. **建立。** 最终交接按实有受管份额分别接手。无挂单正余量仍保，未到账买单不预造资产。旧单之后首次真实净到账沿原分配和空位防重。原请求存在必保原 `buy_request_id`，原行已清或暂时查不到不能作例外。有原请求而未获单号可留缺，后续用可靠证据补齐。
+3. **无原请求例外。** 仅可靠证明本来就没有本地请求，已有可信独立管理责任、准确真实原买单、合法接收方、原买入与分份身份、分配证据及实际正净量，才可缺 `buy_request_id`。不得两号都无，不凭旧客户号、同币、数额相等、余额变化或外部订单直接认领。不能确认先保影响，不虚构请求或资产。
+4. **现有量与依据。** `applied_quantity` 为已实际应用净余量，独立 `quantity_knowledge` 表达完整性。缺证、缺口、负向异常与真实零量不同。`initial_asset_basis` 固定初次交接或新到依据，`current_basis` 保必要原根、分配、后继、实扣、当前责任与退出依据。单一 `responsibility_revision` 随数量、成员、归属、占用、证据和影响实变推进，同额恢复也须重核。无变化不写。
+5. **卖出。** 一次选择一份全部合法量，扣真实成交消耗及实际费用。零原点、步长 0.00001，0.010009 委托 0.01000，余 0.000009。可用只有 0.00999 不缩量。0.05 中有 0.02 在单且锁定，仍管 0.05，不可另卖 0.03 或归还。撤单核原单。核清后净款归公共，未清继续保，原策略不自动续卖。
+6. **归还与退出。** 核全份正净余、真实足额、其他归属、发撤、可能到账、费用、未应用、缺口及共享保护。本人确认整份归公共，不自定数量，不对交易所转账，不增加旧周期损益。尾量沿原网格和全部条件核。归还、卖出、更正及退出互斥，提交不明查原效果，旧确认不覆盖新量。
+7. **迟到。** 同根更正沿原分配和现承担者只办差额。已归还 0.03，后证原扣币另有 0.001，公共承担 −0.001，不复活旧仓。真正新到 0.01 另核新成立及分份依据，只有可证符合原并入条件才并入原对应目标，否则按可靠分配建新份，未证保护。不得合并既有独立份额或以旧授权处置新量。
+8. **两项取舍与清理。** 接受严格无原请求例外所需反查及限制。去 `updated_at_us`，不再单凭本行给最近更新时间，原业务生效时间、查询截至及修订分开。Trading 订单核清自动完成，资产单独判断。零量仍有责任保必要对应。独立责任、恢复和最后共享用途都解除才清理，不依赖旧周期存续，不误删其他份。
+
+</details>
+
+<a id="db-pf-joins"></a>
+
+##### Portfolio 全模块八项衔接｜本人全部认可
+
+1. **真实资产来源与公共保护。** 系统按[最新初始化及真实绑定](#db-init-final)隔离实际账户、环境、会话、激活代次、用途和运行。Account 给真实来源、余额及覆盖，Portfolio 维护归属与保护，Market 给相应用途行情。`PUBLIC_CAPITAL` 负责跨交易对同币保护，`REAL_ACTIVE` 负责同币实盘资格。一个实有来源、一个分量当前只归一处，已冻结数量不再占现行资产。查不到归属先保可能范围。旧编号、原币副账、多账户和自动补建身份不恢复。
+2. **运行本金、预占、名额及费用。** 核轮初与实际动作所需的可靠可用本金、整笔名额、余额与支付路径，不借同轮卖出回款凑足买入。`100 × (X − E) ≥ X × T` 即放弃本次买入，等号拦截，后续合法机会重算，不永久锁定。必要依据缺失另列。完整 B、一笔一个名额、卖出整份保护。交易接纳同事务，交出前核自身重合和现行保护。取消独立费用预占不免支付核验。新方式要求另占费用资产时不支持，不推定 BNB 永远充足。
+3. **经济四表、五次提交与恢复。** 沿 [Account 承接](#s6-ac-joins)及 [Trading 原五次提交](#db-tr-five)，真实观察 → 归并与未解保护 → 确认原观察 → 按原根及分量应用差额并出回执 → 核对应依赖后确认经济交付。直接调用的响应按原来源处理。锁释放后分别确认，任何未知先查原结果。交付只有 `PENDING / CONFIRMED`，恢复同时覆盖待确认和初绑未完的 `binding_work`。已用未确认只补确认，已确认未绑只补初绑。一次发撤认领不更新、不重领、不重复发送。
+4. **实际负担与未解影响。** Trading 的事实、交付与影响修订和 Portfolio 的实际接收、应用、尚欠及现承担者逐项相合。已传递不等于所有金额已用。真实负担、未解、预占和交易所锁定按可证范围去重，同一实扣不重复保护或重复减权益。对转属、同额换成员、原空位加入和新证据重核修订。旧证据不得解除新限制。已核部分可独立开放，不能缩小未证实的风险范围。
+5. **持仓分配、双成本与 Strategy 判断。** 原整笔策略和管理经历、毛成交、净到账、双成本和实际费用可核。统一份额版本失效时重核。固定止盈或浮动未激活时，只有可信上限 `U = Q × p − C` 严格低于对应门槛才可免查费率。正式按合法整量 q、含尾量的完整余经济成本 C 和可达费用保守求净利润，已激活按可信经济净利润维护峰值。实盘主价严格不足 3 秒，余额与 BNB 储备展示价分别严格不足 5 秒，`myFilters` 及费率按各自需要严格不足 300 秒。纯利润观察不取专属委托规则。实扣 BNB 取费用秒之前最近可信完整成交秒，最坏时距 ≤ 60 秒，只跨已证空秒。沿用[初筛及价格突变取舍](#s6-db-economics)，不补旧轮。
+6. **周期结束、冻结、日值、遗留与清理。** 一次确认进入，原操作自动续办。[三表同一截止](#db-pf-history)与资产、订单转属统一生效。Trading 独立订单按实际条件自动核清，Portfolio 的独立资产按份存续。无本地请求例外限已明确证明的原责任。迟到事实只找现承担者，不复活原周期、资格、仓位或授权。彻底删除按实际最后用途核两种先后，既不留无用历史也不丢未清责任。
+7. **Shadow 与 Backtest。** 用途、模拟周期或回测子运行、原动作、时钟、授权和虚拟资本隔离。合法动作直接成交，固定止损按固定止损价成交。余仓仍按[紧邻完整成交秒](#s6-final-rules)估值，截点前已知、完整、有成交才用，不跨缺口补价。模拟手续费随成交，普通首版满足各自条件才免写事实版本、实际效果或未解行，经济根、必要分量、分配和轻量回执仍可核。无真实账户、预占、发撤认领或异步实盘交付。仅历史回测保最大回撤统计及排名，不恢复净值流水。
+8. **本人操作、接口、前端与工程依赖。** 保本人原键、五态、有效确认和按权查询。操作结果、当前可用、接纳、发出、成交、应用、已接手分别展示。前端保缺项、可信小计、原时点、已清范围及限制，金额与版本无损传输。沿原 16 条跨模块直接依赖，Portfolio 直接依赖 Account、Market。Strategy、Trading、Backtest、Shadow 按原公开方法组织，不反向查调用方私表、不新增循环依赖，不为免写增加对账任务。系统统一事务和锁序，等待、外查、本人确认不占写锁。
+
+<a id="db-pf-summary"></a>
+
+##### Portfolio 精简专题整体小结｜本人已认可，设计讨论收口
+
+**作者结论 `PASS_WITH_NOTES`。** 20 张原表研究完毕。2 张转入公用表，1 张预占分量表并入主表，1 张原币归属表取消，独立表减少 4 张（20%），逻辑字段减少 76 个（26.67%）。去掉前期已转公用的两表 14 字段后，本次增量为 18 → 16 张、271 → 209 字段，减少 62 个（22.88%）。字段统计不等同于物理列、写入量或磁盘减少比例。重点收益在减少重复归属、预占分行、普通参与、日值封闭及可重算结果写入，真实证据和必要恢复能力按上述取舍保留。
+
+| 范围 | 固定候选 9b41b11 实际 | 最新已认可设计预计 |
+| --- | --- | --- |
+| Portfolio | 20 表、285 字段、16 HTTP | 16 表、209 字段、16 HTTP、44 项功能及验收 |
+| Account | 8 表、103 字段、6 HTTP | 5 表、53 字段、5 HTTP |
+| Trading | 15 表、218 字段、37 HTTP | 14 表、157 字段、37 HTTP |
+| 三模块独立表合计 | 43 表、606 字段、59 HTTP | 35 表、419 字段、58 HTTP，少 187 个字段（30.86%） |
+| 全项目 | 75 份候选、65 张业务表、134 HTTP/SSE、207 项功能及验收入口 | 55 张业务表（含 1 张 `system_data`）、133 HTTP/SSE、207 项功能及验收入口。待获准实施后重计 |
+
+<a id="db-pf-checks"></a>
+
+<details>
+<summary>功能与接口、模型推演、候选联动和工程待验</summary>
+
+**核对范围。** 固定候选[功能目录及验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/README.md#functions) 44 项。PF-01～03 公共资产，04～08 本金及占用，09～12 买入及份额，13～18 经济及更正，19～23 判断输入，24～26 风险，28 整笔人工锁，29～32 周期，33～36 报告和日值，37～41 独立遗留，42～45 虚拟资本及结果。PF-27 已退役不补号。固定候选全项目 207 项功能与验收入口，70 GET（含 1 SSE）和 64 POST，16 条直接依赖无环。保留适用语义及各自定位，后续按新设计等价改写受影响部分。
+
+**[Portfolio 接口](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/README.md#http)仍为 14 GET、2 POST，无 SSE。** `P` 为 `/api/portfolio`，`R` 为 `P/runs/{purpose}/{businessRunId}`，`PR` 为实盘运行子域。运行核规范交易对与原对象。接口保留不代表保留已取消字段。
+
+| 方法与范围 | 保留路径（接在范围之后） |
+| --- | --- |
+| GET P | `/public/assets`、`/public/bnb`、`/real/cycles`、`/real/history`、`/real/history/comparison`、`/legacy/assets`、`/legacy/assets/{legacyAssetId}` |
+| GET R | `/capital`、`/logical-buys`、`/shares`、`/shares/{shareId}`、`/operations/{operationId}` |
+| GET PR | `/end-snapshot`、`/daily-results` |
+| POST R | `/logical-buys/{logicalBuyId}/manual-lock/preview`、`/logical-buys/{logicalBuyId}/manual-lock` |
+
+- **本轮设计推演。** 已认可的整体小结中，4,096 组资产、锁定及保护重合，360 组五次提交、中断恢复、迟到更正和交接，144 组实盘、实时模拟及回测身份隔离，共 4,600 组，简化模型未见差异。此前分组另有 343 组三日结果组合、3,366 次范围及总额读取对照、168 组结束交接、1,080 组冻结摘要推演和 1,216 组遗留资产处置、迟到及清理推演。各组保留原适用范围，不与全模块组合数重复累计。Trading 原 288 组另计。以上均未产生数据库、真实交易或工程测试通过结论。
+- **适用回归。** X=10,000、T=10，E=9,000 触线，9,000.01 仅通过本条件。期初 1,000 买 2 枚共 200，公共实扣 0.01 BNB，卖 1 枚得 120、费 1。历史 BNB 价从 300 更正至 500，余经济成本 101.5 → 102.5，已实现 17.5 → 16.5，现金 919 与余仓市值 120 不变，权益 1,039。模拟现金 800，卖 1 枚按止损价 98、费 0.10，另一枚按合格余仓价 94，权益 991.90。日值 +23.5、跨日更正、缺日断线、独立接手与清理见各组。
+- **获准实施后须联动。** 固定候选[数据分卷](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/PORTFOLIO.md)四处退役或合并章节有 15 处直接引用，`public` 2、`asset` 4、`component` 5、`real-head` 4。联查 PF-01、02、07、29、30、39 等正文、索引、方法输入输出、前端及验收。还要逐义核对经济根与分量的实际承担者和目标、成员修订、费用支付、原币归属、无本地请求订单、实际影响、日值冻结和独立清理。不能按同名全局删除，例如根去 `current_holder` 而预占仍保。数量仅用于定位，未划定批次或修改白名单。
+- **工程待验。** 单账户实际身份、安全与停用换钥、原授权、PostgreSQL 条件唯一及空位争用、同连接原子提交、共同锁序及等待后重读、同额换成员与多币共用、数值精度及分摊后继、费用证据与时效边界、断电及未知结果、经济确认与初绑分别恢复、最后依赖删除、同币重开、虚拟隔离、大批量回测写入与长历史读取、前后端联调均需实际证据。保留[全部适用历史责任](#08-正式基线及保留责任)、005、008、025、026、工程及前端六项、并行协作八项、回测集中增量审核、独立审核和实盘启用条件。本人已接受的 Account 三项、系统身份六项、Trading 及本节各项取舍不扩大。
+
+</details>
+
+**停止位置**　本次只登记共同入口。Account、系统身份、Trading 及 Portfolio 的设计讨论已收口。此前 Portfolio 与 Trading 十二项三批及联合验收不重复。数据库专题未制定或授权具体改稿批次，未实施、未作实施验收。同步及全文回读后停止。其余模块研究、第六阶段与 V5 整体最终复核及最终 `HUMAN_PASS`、正式替换、集成、合并、独立审核、工程及真实业务均未启动。
 
 <a id="s6-pt-joint"></a>
 
@@ -2859,6 +3215,8 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 **同一事项以后续本人认可为准。** [取消系统身份管理十二项及六项取舍](#db-init-final)取代保留两个编号、仅改表名和文件标记等方案。Account 的 54 字段为历史阶段值，现为 53。按[严重故障保护八项](#db-tr-disaster)、[Trading 逐表字段与处置](#db-tr-tables)、[联合八项](#db-tr-joins)、[五次提交](#db-tr-five)及[整体小结](#db-tr-summary)承接。降复杂度优先，保留归并两表、独立认领、真实经济交付和独立遗留管理。取消别名表的[旧客户号查找取舍](#db-tr-10)只及反查便利性。历史记录中的身份位置、运行前改数据状态、别名链、专用读取任务、独立意图号及旧统计等相抵内容均不恢复。
 
+**Portfolio 最新有效依据。** 按第 04 节[本人已认可的 20 张原表与各组取舍](#db-pf-final)、[八项衔接](#db-pf-joins)、[整体小结](#db-pf-summary)及[工程待验](#db-pf-checks)承接。与旧分组记录、B 交付或尚未修改的候选有冲突时，按最新已认可决定。公共保护和活动资格各用公用表相应类型，原币归属表取消，实盘单一主预占，取消独立费用预占。双成本、真实责任及接手证据、五次提交、独立冻结报告和独立遗留继续保留。已收口，未改候选，不重议或重复验收。
+
 **三项本人已接受的取舍**　费率按需补取可能错过价格突变当轮，不追补。意外断电可能丢失尚未保存的新增或收紧限流，已保存限制继续执行。取消独立定时挂单查询，静默漏报可能到重连核查才发现或更久。三者都不解除真实订单、成交、费用、资金占用、身份和安全责任。术语及详细适用条件依第 04 节。
 
 [六项工程及前端调整](#v5-repos)与[并行开发及八项协作安排](#v5-parallel)已获本人正式认可，按[八批安排](#v5-plan)承接。[第六阶段前轮十项精简决议及保护范围](#s6-simplify)已获本人认可，[第 01 批](#s6-reduce01-acceptance)、[第 02 批](#s6-reduce02-acceptance)及[第 03 批](#s6-reduce03-acceptance)均已验收。模拟余仓估值、回测信号统计及止损算例按[八份修正确认规则](#s6-final-rules)执行。本人已认可[本轮十二项决议](#s6-pt-decisions)、[执行边界](#s6-pt-limits)及[三批方案](#s6-pt-plan)。[本轮第 01 批](#s6-pt01-acceptance)已获本人验收。[本轮第 02 批](#s6-pt02-acceptance)已获本人验收，[本轮第 03 批](#s6-pt03-acceptance)已获本人验收。[三批联合核查及整体小结](#s6-pt-joint-acceptance)已获本人验收。旧记录及以下前期边界与其冲突之处，按最新决议处理。未涉及的设计和适用责任继续保留。跨模块结论和六组边界场景见[联合核查](#第二阶段末联合核查)。
@@ -3222,11 +3580,13 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 > dq，承接 QSP V5 主窗口 A。实际连接 GitHub `ddqqbb/qsp`，先完整读取 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`（含折叠正文），按本节完整阶段恢复方式只读核实四个远端 HEAD、提交关系、有效记录、正式基线及授权。重点核第 01、04、06 节。核清 b79fbb9 八份验收及复核后的选择 C，df7dc17、4295938、9b41b11 三批各 16、34、42 份及各次验收，c118760 联合核查交付和 5398973 联合验收登记。保留 V01～V20、回归及适用历史责任、第五阶段八批、前轮十项、最新模拟成交和估值、工程前端六项及协作八项。
 >
-> 承接 cd3cf5a、6a05755、dd81772 及本次登记。恢复六字段六类型公用表、单账户、五表最新 14 / 13 / 4 / 12 / 10 字段、逐周期恢复、内存读取及十二组承接、专属规则与费率、可信经济净利润峰值、共享限流断电方案二、订单成交费用补证前七项、长期挂单方案二八项及三项已接受风险。完整读取第 04 节折叠正文，核余额查询复用、来源头写入、接口及回执各八项，六项衔接和 Account 整体小结。30 项及小结均获本人认可，Account 设计讨论已收口，不重做。保留原有五处联动、Account 观察及五次提交、工程待验及实盘启用条件。
+> 承接 cd3cf5a、6a05755、dd81772、88299fc 及本次登记。恢复六字段六类型公用表、单账户、五表最新 14 / 13 / 4 / 12 / 10 字段、逐周期恢复、内存读取及十二组承接、专属规则与费率、可信经济净利润峰值、共享限流断电方案二、订单成交费用补证前七项、长期挂单方案二八项及三项已接受风险。完整读取第 04 节折叠正文，核余额查询复用、来源头写入、接口及回执各八项，六项衔接和 Account 整体小结。30 项及小结均获本人认可，Account 设计讨论已收口，不重做。保留原有五处联动、Account 观察及五次提交、工程待验及实盘启用条件。
 >
 > 接续系统身份及初始化十二项与六项取舍。取消 installation_id、data_id、身份表、标记文件，按账户绑定行衔接，普通启动不补建。恢复严重故障保护八项、Trading 全部十五张原表逐组决议、旧客户号取舍、五次提交与初绑分别恢复、八项衔接、整体小结和工程待验。本人已认可，设计讨论收口，未改候选。不重做已完成的研究，不按旧稿恢复被替代内容。
 >
-> 区分 9b41b11 实际 75 份候选、65 张表、134 项 HTTP/SSE、207 项功能及验收入口，Account 8 表 103 字段 6 接口、Trading 15 表 218 字段 37 接口。按最新决议预计全项目 57 张表、133 项 HTTP/SSE，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口、55 项功能。数据库专题尚未制定或授权具体整改批次，未实施、未作实施验收。A 独立负责，B 停写。沿用中文及可点击 A/B/C、dq 推荐项和自由输入。下一步尚未选择，只读恢复简报后等本人指示。历史写入授权不延续，不改文件，不启动新研究、整改、最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
+> 完整读取 Portfolio 二十张原表决议及全部折叠，恢复经济四表与持仓三表、预占合表、实际负担和未解影响、运行本金与取消原币归属、本人操作、日值、实盘资格和周期、一次冻结、独立遗留资产，逐表核字段、取舍、写入、前序、重复、异常、接手及清理。八项衔接及整体小结已认可，模型推演不替代工程验证。业务简单、低耦合、易维护优先。勿与前轮已验收的 Portfolio 与 Trading 十二项整改混同。
+>
+> 区分 9b41b11 实际 75 份候选、65 张表、134 项 HTTP/SSE、207 项功能及验收入口，Account 8 表 103 字段 6 接口、Trading 15 表 218 字段 37 接口、Portfolio 20 表 285 字段 16 接口。按最新决议预计全项目 55 张表、133 项 HTTP/SSE、207 项功能及验收入口，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口、55 项功能，Portfolio 16 表 209 字段 16 接口、44 项功能。数据库专题尚未制定或授权具体整改批次，未实施、未作实施验收。A 独立负责，B 停写。沿用中文及可点击 A/B/C、dq 推荐项和自由输入。Strategy、Market、Backtest、Shadow 仍待研究，下一步尚未选择，只读恢复简报后等本人指示。历史写入授权不延续，不改文件，不启动新研究、整改、最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
