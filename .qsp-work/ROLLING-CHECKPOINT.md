@@ -1,8 +1,10 @@
 # QSP V5｜共同工作入口
 
-**2026-12-27 · 数据库精简专题｜Account、系统身份、Trading、Portfolio、Strategy 及 Market 设计讨论已收口，候选尚未改写**　[当前授权](#01-当前工作状态及授权) · [停点与下一步](#04-当前未完成事项及下一步) · [65 张表与方案三](#s6-db) · [公用表](#s6-db-shared) · [单账户及逐周期恢复](#s6-db-account) · [操作及来源](#s6-db-fields) · [余额、观察及独立限制](#s6-db-tables) · [内存读取](#s6-db-reads) · [十二组承接](#s6-db-owners)
+**2026-12-27 · 数据库精简专题｜Account、系统身份、Trading、Portfolio、Strategy、Market 及 Backtest 设计讨论已收口，候选尚未改写**　[当前授权](#01-当前工作状态及授权) · [停点与下一步](#04-当前未完成事项及下一步) · [65 张表与方案三](#s6-db) · [公用表](#s6-db-shared) · [单账户及逐周期恢复](#s6-db-account) · [操作及来源](#s6-db-fields) · [余额、观察及独立限制](#s6-db-tables) · [内存读取](#s6-db-reads) · [十二组承接](#s6-db-owners)
 
-**最新登记 · Market**　[三组决议及八项取舍](#db-mk-final) · [三张原表](#db-mk-tables) · [K 线 28 字段](#db-mk-kline) · [质量问题 16 字段](#db-mk-issue) · [MARKET_LIMIT](#db-mk-limit) · [八项衔接](#db-mk-joins) · [整体小结](#db-mk-summary) · [功能与接口](#db-mk-http) · [核查及工程待验](#db-mk-checks)
+**最新登记 · Backtest**　[四组决议](#db-bt-final) · [七张原表及字段](#db-bt-tables) · [数据集三表](#db-bt-dataset) · [任务和子运行](#db-bt-task) · [本人操作与历史位置](#db-bt-operation) · [跨模块写入](#db-bt-writes) · [十二项取舍](#db-bt-decisions) · [八项衔接](#db-bt-joins) · [整体小结](#db-bt-summary) · [功能及接口](#db-bt-http) · [核查及工程待验](#db-bt-checks)
+
+**Market**　[三组决议及八项取舍](#db-mk-final) · [三张原表](#db-mk-tables) · [K 线 28 字段](#db-mk-kline) · [质量问题 16 字段](#db-mk-issue) · [MARKET_LIMIT](#db-mk-limit) · [八项衔接](#db-mk-joins) · [整体小结](#db-mk-summary) · [功能与接口](#db-mk-http) · [核查及工程待验](#db-mk-checks)
 
 **Strategy**　[三组决议及八项取舍](#db-st-final) · [九表字段](#db-st-tables) · [正式轮与候选](#db-st-rounds) · [运行、计算与份额](#db-st-states) · [源、快照与操作](#db-st-library) · [八项衔接](#db-st-joins) · [整体小结](#db-st-summary) · [功能与接口](#db-st-http) · [核查及工程待验](#db-st-checks)
 
@@ -34,7 +36,7 @@
 
 **2026-12-27 · 窗口 A（dq）独立负责，窗口 B 已交接并停写。** [八份定点修正](#s6-final-acceptance)及后续 [Portfolio 与 Trading 三批整改、联合静态核查及整体小结](#s6-pt-joint-acceptance)均已验收。本人在 [b79fbb9 全项目复核后选择 C](#s6-pt-review)的暂缓决定继续有效。第六阶段及 V5 整体设计最终复核尚未重启，最终 `HUMAN_PASS` 未登记。此后转入[数据库精简专题](#s6-db)。
 
-**本次授权**　本人选 A，仅授权以 [work/checkpoint 8be0864](https://github.com/ddqqbb/qsp/commit/8be086466e6dfe57a2eb031a8719e270e0382b0a) 为唯一父提交，更新 `.qsp-work/ROLLING-CHECKPOINT.md` 一份，完整登记 [Market 全部最新决议](#db-mk-final)、[三张原表具体设计及取舍](#db-mk-tables)、[八项衔接](#db-mk-joins)与[整体小结](#db-mk-summary)。静态自检、实际同步、全文回读后停止，届时授权用尽，不自动延续。不启动候选整改、实施验收、其他专题研究或第六阶段最终复核。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
+**本次授权**　本人选 A，仅授权以 [work/checkpoint 7d0d437](https://github.com/ddqqbb/qsp/commit/7d0d437f2219ed9b7cebdcfdedb7973f356c55f9) 为唯一父提交，更新 `.qsp-work/ROLLING-CHECKPOINT.md` 一份，完整登记 [Backtest 全部最新决议](#db-bt-final)、[具体设计](#db-bt-tables)、[四组取舍](#db-bt-decisions)、[八项跨模块衔接](#db-bt-joins)及[整体小结](#db-bt-summary)。静态自检、实际同步及全文回读后停止，届时本次授权用尽，不自动延续。不启动 Shadow 研究、候选整改、实施验收或第六阶段最终复核。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
 
 **基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。保护 `docs/v5` 全部内容、`main`、`work/checkpoint-b`、其他分支及所有非目标文件，包括七份模块、七组流程、七组技术记录。原验收正文不改。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
 
@@ -47,7 +49,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary) 及 [Market](#db-mk-summary) 设计讨论已收口，候选未改，最终验收暂缓 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary) 及 [Backtest](#db-bt-summary) 设计讨论已收口，候选未改，最终验收暂缓 |
 
 ## 03 第三阶段七组流程导航
 
@@ -76,9 +78,9 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[数据库精简专题](#s6-db)已依次完成 [Account 30 项及小结](#s6-ac-summary)、[系统身份与初始化十二项及六项取舍](#db-init-final)、[Trading 严重故障保护](#db-tr-disaster)、[全部十五张原表](#db-tr-tables)、[八项联合衔接](#db-tr-joins)、[Trading 整体小结](#db-tr-summary)、[Portfolio 全部二十张原表](#db-pf-tables)、[八项衔接](#db-pf-joins)、[Portfolio 整体小结](#db-pf-summary)、[Strategy 三组 24 项及 8 项取舍](#db-st-final)、[九张独立表](#db-st-tables)、[八项跨模块衔接](#db-st-joins)及[整体小结](#db-st-summary)、[Market 三组 24 项及 8 项取舍](#db-mk-final)、[全部三张原表](#db-mk-tables)、[八项跨模块衔接](#db-mk-joins)及[整体小结](#db-mk-summary)的设计讨论及本人认可。固定候选 [9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) 仍为 75 份、65 张业务表、134 项 HTTP/SSE、207 项功能及对应验收入口。**预计 55 张表、133 项 HTTP/SSE、207 项功能及验收入口，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口，Portfolio 16 表 209 字段 16 接口 44 项功能，Strategy 9 表 130 字段 28 接口 34 项功能，Market 2 表 44 字段 9 接口 15 项功能。五个模块共 46 张独立表、593 个字段、95 个 HTTP 接口。** 尚未制定或授权数据库精简整改批次及修改白名单，候选未实施、未作实施验收。
+**当前停点**　[数据库精简专题](#s6-db)已依次完成 [Account 30 项及小结](#s6-ac-summary)、[系统身份与初始化十二项及六项取舍](#db-init-final)、[Trading 严重故障保护](#db-tr-disaster)、[全部十五张原表](#db-tr-tables)、[八项联合衔接](#db-tr-joins)、[Trading 整体小结](#db-tr-summary)、[Portfolio 全部二十张原表](#db-pf-tables)、[八项衔接](#db-pf-joins)、[Portfolio 整体小结](#db-pf-summary)、[Strategy 三组 24 项及 8 项取舍](#db-st-final)、[九张独立表](#db-st-tables)、[八项跨模块衔接](#db-st-joins)及[整体小结](#db-st-summary)、[Market 三组 24 项及 8 项取舍](#db-mk-final)、[全部三张原表](#db-mk-tables)、[八项跨模块衔接](#db-mk-joins)及[整体小结](#db-mk-summary)、[Backtest 四组 32 项及 12 项取舍](#db-bt-final)、[七张原表](#db-bt-tables)、[八项跨模块衔接](#db-bt-joins)及[整体小结](#db-bt-summary)的设计讨论及本人认可。固定候选 [9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) 仍为 75 份、65 张业务表、134 项 HTTP/SSE、207 项功能及对应验收入口。**预计 55 张表、133 项 HTTP/SSE、207 项功能及验收入口，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口，Portfolio 16 表 209 字段 16 接口 44 项功能，Strategy 9 表 130 字段 28 接口 34 项功能，Market 2 表 44 字段 9 接口 15 项功能，Backtest 6 表 107 字段 18 接口 21 项功能。六个模块共 52 张独立表、700 个字段、113 个 HTTP 接口。** 尚未制定或授权数据库精简整改批次及修改白名单，候选未实施、未作实施验收。
 
-**下一步尚未选择。** 本人要求本次仅登记并在同步回读后停止。七个模块中五个已收口。尚待深入研究 Backtest、Shadow。原建议剩余顺序为 Backtest → Shadow，须等本人另行指示，不自动启动。已确认事项不重议，保留[上轮第 09 项](#s6-pt-decisions)的观察和五次提交。后续如有新事实、冲突或风险，先分析实际影响和取舍再由本人决定。
+**下一步尚未选择。** 本人要求本次仅登记并在同步回读后停止。七个模块中六个已收口。只剩 Shadow 尚待深入研究，未正式启动，须等本人另行指示。已确认事项不重议，保留[上轮第 09 项](#s6-pt-decisions)的观察和五次提交。后续如有新事实、冲突或风险，先分析实际影响和取舍再由本人决定。
 
 **上一专题已收口**　[前轮十项精简](#s6-simplify)三批均已验收。[本轮十二项](#s6-pt-decisions)中，[第 01 批「基础数据及交易请求精简」](#s6-pt01-acceptance)已获本人验收。[第 02 批「实盘结束及遗留管理重构」](#s6-pt02-acceptance)已获本人验收。[第 03 批「本金保护及净值机制精简」](#s6-pt03-acceptance)已获本人验收，当前固定候选为 [docs/v5 9b41b11](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5)。实施 3/3，验收 3/3。[三批联合静态核查及整体小结](#s6-pt-joint)结论 `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance)已登记 `HUMAN_PASS`。本轮已收口。第六阶段及 V5 整体设计最终验收仍暂缓。暂不启动最终复核、正式替换或集成。
 
@@ -88,7 +90,7 @@
 
 ### 数据库精简专题｜表的取舍与单账户运行
 
-**2026-12-27 · 数据库专题设计讨论，Account、系统身份、Trading、Portfolio、Strategy 与 Market 已收口。** 第 04 节含折叠正文，恢复时全部读取。本人认可的范围依下列决议，尚未写入候选。沿用个人本地、单后端、单 PostgreSQL、七模块。先判断业务能否取消、改由本人低频办理或沿用原对象，再判断是否值得合表。本人明确业务逻辑简单、低耦合和易维护优先于减少表数、字段数，表里行数少只是筛选依据。独立身份、真实责任、并发条件、删除寿命不同的对象分别管理。
+**2026-12-27 · 数据库专题设计讨论，Account、系统身份、Trading、Portfolio、Strategy、Market 与 Backtest 已收口。** 第 04 节含折叠正文，恢复时全部读取。本人认可的范围依下列决议，尚未写入候选。沿用个人本地、单后端、单 PostgreSQL、七模块。先判断业务能否取消、改由本人低频办理或沿用原对象，再判断是否值得合表。本人明确业务逻辑简单、低耦合和易维护优先于减少表数、字段数，表里行数少只是筛选依据。独立身份、真实责任、并发条件、删除寿命不同的对象分别管理。
 
 **核实依据**　[5398973](https://github.com/ddqqbb/qsp/blob/5398973ab97698bc412b1e5d7599ef2faf739e3f/.qsp-work/ROLLING-CHECKPOINT.md#s6-pt-joint-acceptance) 唯一父提交为 `c1187607c948321cc3ca0daa5d953d133e016fcf`，Root Tree `56dddaa5854ff3e575f7b63b7833f8f7583d044b`，入口 Blob `597d4b902a6a0ed7d4db4dd9c2da5f5a8a7edd18`。该次仅改入口，其他 73 份文件不变。[入口登记 cd3cf5a](https://github.com/ddqqbb/qsp/blob/cd3cf5a2f66e842fd2de594977053b7a9cf5e772/.qsp-work/ROLLING-CHECKPOINT.md#s6-db) 为其直接后继，唯一父提交 `5398973ab97698bc412b1e5d7599ef2faf739e3f`，Root Tree `5f9bf1c4d47be6c740a081282a47bbd549ac9af2`，入口 Blob `d5ef7c9145b5558302989e25c8ac0c8cc392abfe`。该次仅改本入口，保护其余 73 份，982 处相对引用无失效，2,574 行回读一致，`SYNC_PASS`。
 
@@ -100,7 +102,9 @@
 
 **Portfolio 收口登记**　[82a497a0b9a69db83ca7343f998fc8ab717b5de3](https://github.com/ddqqbb/qsp/blob/82a497a0b9a69db83ca7343f998fc8ab717b5de3/.qsp-work/ROLLING-CHECKPOINT.md#db-pf-summary) 仅以 `88299fcc6e88bb2fddcbef50ec9769f060ddad0b` 为父，Root Tree `a82a4ade3c90fa242e8bdfd7b823b6ac09c18f51`，入口 Blob `5973d44df241eb3711d3c41c2c2cdecb76584cee`。该次登记只改共同入口，新增 377 行、删除 17 行，其他 73 份文件不变，1,157 处相对引用零失效，95 组折叠完整，3,646 行全文回读 `SYNC_PASS`。
 
-**本次唯一父提交**　[8be086466e6dfe57a2eb031a8719e270e0382b0a](https://github.com/ddqqbb/qsp/blob/8be086466e6dfe57a2eb031a8719e270e0382b0a/.qsp-work/ROLLING-CHECKPOINT.md#db-st-summary) 仅以 `82a497a0b9a69db83ca7343f998fc8ab717b5de3` 为父，Root Tree `dce0db212cf9c9c1415fd753494d1369f18943a9`，入口 Blob `037fb57fe2fed87a9401b4807aae80112a153894`。上轮 Strategy 登记只改共同入口，新增 336 行、删除 12 行，其他 73 份文件不变。本次按该固定父提交回读原文 3,970 行，核 1,216 处相对引用零失效、100 组折叠完整。保护分组记录 Tree `db432ab6f90def465692170eb582a9689117610c` 及其余 73 份文件。本次 Market 登记的提交号、实际差异、同步和回读结果随回执提供，不另作提交补号。
+**Strategy 收口登记**　[8be086466e6dfe57a2eb031a8719e270e0382b0a](https://github.com/ddqqbb/qsp/blob/8be086466e6dfe57a2eb031a8719e270e0382b0a/.qsp-work/ROLLING-CHECKPOINT.md#db-st-summary) 仅以 `82a497a0b9a69db83ca7343f998fc8ab717b5de3` 为父，Root Tree `dce0db212cf9c9c1415fd753494d1369f18943a9`，入口 Blob `037fb57fe2fed87a9401b4807aae80112a153894`。该次只改共同入口，新增 336 行、删除 12 行，其他 73 份文件不变。上轮按该固定提交回读原文 3,970 行，核 1,216 处相对引用零失效、100 组折叠完整。
+
+**本次唯一父提交**　[Market 收口登记 7d0d437f2219ed9b7cebdcfdedb7973f356c55f9](https://github.com/ddqqbb/qsp/blob/7d0d437f2219ed9b7cebdcfdedb7973f356c55f9/.qsp-work/ROLLING-CHECKPOINT.md#db-mk-summary) 仅以 `8be086466e6dfe57a2eb031a8719e270e0382b0a` 为父，Root Tree `fe8bc8669cdeb17251f9009bd4a296f5bfdc2eb5`，入口 Blob `6d19740db4933affcb4b3fc6e3337eb794d0b2fa`。只改共同入口，新增 313 行、删除 12 行，其他 73 份文件不变。本轮按固定父提交和入口 Blob 核原文 4,271 行、1,298 处相对引用零失效、107 组折叠完整。保护分组记录 Tree `db432ab6f90def465692170eb582a9689117610c` 及其余 73 份文件。Backtest 登记的实际提交、差异和同步回读结果随回执提供，不另行提交补号。
 
 - [固定候选](https://github.com/ddqqbb/qsp/tree/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5) `9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5`，Root Tree `4b5ffc122a944a8a5e028b3785185ac80f6e4836`，`_draft/v5` Tree `287ff6dbb7a87241931e8724965f8d0cac4c2d8e`。本专题已跨 75 份候选检索关联，按下列七份分卷核表，相关来源见[账户读取](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/account/SOURCE.md#jobs)、[账户模块记录](v5/ACCOUNT.md)、[技术第 04 组](v5/tech/04-TRADING-ACCOUNT-PORTFOLIO.md#assets)。旧版中已替代的规则仅供追溯。
 - [正式基线](#08-正式基线及保留责任)仍为 `main 3bcec0c4c8760149f607e9c4f32d6f7835e87071` 的 V4 `docs/` 共 50 份。`work/checkpoint-b 615a6516d6bb146ad300ad24da39a44756ee419e` 保持交接停写。正式替换、旧路径退役、根 README 更新和合并均另待授权。
@@ -120,7 +124,7 @@
 | [Backtest](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md) | 7 | `dataset`、`dataset_block`、`dataset_reference`、`operation`、`task`、`run`、`history_slot` |
 | [Shadow](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/SHADOW.md) | 3 | `active_head`、`cycle`、`operation` |
 
-- **方案三**　保留前面筛出的单一执行位置、活动资格等公用表方向，纳入行情限流和公共资产保护，结合后续单账户决议，以[下表](#s6-db-shared)的六种类型为准。七张原表合为一张，65 − 7 + 1 = 59。再取消 `account_read_job`，成为 58 张，再取消 `trading_order_alias` 后为 57 张。按 [Portfolio 决议](#db-pf-tables)将 `portfolio_reservation_component` 并入主预占，再取消 `portfolio_asset_ownership`，预计 55 张。已转公用的 Portfolio 两表及 [Market 来源限制](#db-mk-limit)均不重复扣减。Account 独立表 8 → 5。其余模块预计独立表分别为 Market 2、Strategy 9、Portfolio 16、Trading 14、Backtest 6、Shadow 2，全项目另计一张 `system_data`。不把工作记录、已取消的可选系统身份存储位置或迁移记录计入。按[最新接口决议](#s6-ac-api)，两条回执查询合一，HTTP/SSE 预计 134 → 133，功能仍预计 207 项，待实施后按实际内容重计。
+- **方案三**　保留前面筛出的单一执行位置、活动资格等公用表方向，纳入行情限流和公共资产保护，结合后续单账户决议，以[下表](#s6-db-shared)的六种类型为准。七张原表合为一张，65 − 7 + 1 = 59。再取消 `account_read_job`，成为 58 张，再取消 `trading_order_alias` 后为 57 张。按 [Portfolio 决议](#db-pf-tables)将 `portfolio_reservation_component` 并入主预占，再取消 `portfolio_asset_ownership`，预计 55 张。已转公用的 Portfolio 两表、[Market 来源限制](#db-mk-limit)及 [Backtest 历史位置](#db-bt-07)均不重复扣减。Account 独立表 8 → 5。其余模块预计独立表分别为 Market 2、Strategy 9、Portfolio 16、Trading 14、Backtest 6、Shadow 2，全项目另计一张 `system_data`。不把工作记录、已取消的可选系统身份存储位置或迁移记录计入。按[最新接口决议](#s6-ac-api)，两条回执查询合一，HTTP/SSE 预计 134 → 133，功能仍预计 207 项，待实施后按实际内容重计。
 - **先精简操作**　六张模块操作回执表为 `strategy_operation`、`account_operation`、`portfolio_operation`、`trading_operation`、`backtest_operation`、`shadow_operation`。本人暂不考虑全部合为 `system_operation`。各自按原操作域、确认、业务效果、重放及清理责任处理。`trading_cancel_operation` 另管原撤单责任，不能按通用回执删去。原对象能直接承担的普通操作优先复用，纯查看及无持久效果的本地处理不因本专题新增流水。Account 与 Trading 已分别细化，未授权批量删改。
 - **保留边界**　行情正文与质量、策略配置及固定应用、各类运行与历史、回测集与任务、实际发撤和订单、成交及费用、交付和经济应用、资产归属及预占、持仓份额、报告与独立遗留继续按原责任承接。[本人已认可独立保留](#db-pf-18) `portfolio_real_cycle` 与 `portfolio_end_snapshot`。另按 [Trading 逐表决议](#db-tr-tables)取消订单别名表，保留归并父子表。取消 `account_id` 等联动另见下文。
 
@@ -135,14 +139,14 @@
 | 类型 | data_key | 唯一写入方与原表 | 必须延续的含义 |
 | --- | --- | --- | --- |
 | `ACCOUNT_BINDING` | `GLOBAL` | Account · `account_identity`、`account_binding` | 单一未绑定或固定身份，首次确认依据和原操作可追溯 |
-| `BACKTEST_SLOT` | `GLOBAL` | Backtest · `backtest_history_slot` | 历史执行唯一位置，排队顺序、任务和子运行、授予、执行及释放依据，空闲不丢顺序 |
+| `BACKTEST_SLOT` | `GLOBAL` | Backtest · `backtest_history_slot` | 历史执行唯一位置，[登记、授予和执行版本分开](#db-bt-join-03)，核任务、子运行及释放，空闲不丢顺序 |
 | `REAL_ACTIVE` | 规范交易对 | Portfolio · `portfolio_real_active_head` | 同币唯一未结束实盘周期、占用或释放依据与准入修订 |
 | `SHADOW_ACTIVE` | 规范交易对 | Shadow · `shadow_active_head` | 同币唯一模拟周期、资格及原归属证明，与实盘分开 |
 | `PUBLIC_CAPITAL` | 规范资产 | Portfolio · `portfolio_public_capital` | 每币一份公共保护，USDT、BNB 等跨交易对共享。成员、影响、可用资格各自核版本，不复制余额、资产账或预占 |
 | `MARKET_LIMIT` | 真实限制作用域 | Market · `market_source_control` | 仍有效的来源限制、适用范围、等待及解除依据，按实际共享维度归并 |
 
 - 只有历史执行位置、实盘和模拟活动资格在有持有人时使用 `owner_run_id`，其余为空。类型与键、持有人及实际业务的唯一性和对应关系继续核实。对暂停、待启动、重启待恢复、结束中或释放未明，原资格不提前空闲。清旧历史不改变新持有人或复活旧修订。
-- 各模块封装各自键和内容，沿用原公开调用方向、共同锁序和同库事务。只锁本动作涉及的行，首次占用由非空唯一键裁决，不锁全表，不建通用业务服务。不用任意 JSON 存任务、订单、成交或无限列表。相同资源无第二份可用额度。`system_data` 归业务清空范围，按[最新初始化规则](#db-init-final)在清库及受管文件清理后最后建立未绑定记录。
+- 各模块封装各自键和内容，沿用原公开调用方向、共同锁序和同库事务。只锁本动作涉及的行，首次占用由非空唯一键裁决，不锁全表，不建通用业务服务。不用任意 JSON 存任务、订单、成交或无限列表。相同资源无第二份可用额度。`system_data` 归业务清空范围，按[最新初始化规则](#db-init-final)在清库及受管文件清理后于最后事务先建[空闲历史位置](#db-bt-07)，最后建立未绑定记录。
 
 <a id="s6-db-account"></a>
 
@@ -1828,7 +1832,7 @@
 | **五模块独立表合计** | **55 表、811 字段、96 HTTP** | **46 表、593 字段、95 HTTP，减少 9 表（16.36%）及 218 字段（26.88%）** |
 | **全项目** | **75 份候选、65 张业务表、134 项 HTTP/SSE、207 项功能及验收入口** | **55 张业务表、133 项 HTTP/SSE、207 项功能及验收入口** |
 
-五模块独立表单列，系统身份不另算模块。全项目按 46 加上方案三下 Backtest 暂计 6、Shadow 暂计 2、`system_data` 另计 1，共 55 张。公用表仍为六字段、六类型。已计入的 Portfolio 两表及 Market 一表不能重复扣减。未改候选，实施后须据实重计。Backtest 和 Shadow 尚待深入研究，当前估算不预定两模块的最终方案。
+五模块独立表单列，系统身份不另算模块。全项目按 46 加上方案三下 Backtest 暂计 6、Shadow 暂计 2、`system_data` 另计 1，共 55 张。公用表仍为六字段、六类型。已计入的 Portfolio 两表及 Market 一表不能重复扣减。未改候选，实施后须据实重计。此为 Market 收口时的统计口径。后续 [Backtest 已收口](#db-bt-summary)，Shadow 暂计数仍待研究。
 
 <a id="db-mk-http"></a>
 
@@ -1905,7 +1909,345 @@
 
 </details>
 
-**停止位置**　本次只登记共同入口。Account、系统身份、Trading、Portfolio、Strategy 及 Market 的设计讨论已收口。此前 Portfolio 与 Trading 十二项三批及联合验收不重复。数据库专题未制定或授权具体改稿批次，未实施、未作实施验收。同步及全文回读后停止。Backtest、Shadow 的数据库深入研究、第六阶段与 V5 整体最终复核及最终 `HUMAN_PASS`、正式替换、集成、合并、独立审核、工程及真实业务均未启动。
+<a id="db-bt-final"></a>
+
+##### Backtest 精简专题｜六张独立表、历史执行位置、跨模块写入及整体小结已认可
+
+**2026-12-27 · 本人依次选择 A。** 承接 [Market 收口](#db-mk-summary)，先认可整体研究方向，再依次认可[数据集三表](#db-bt-dataset)、[任务及子运行](#db-bt-task)、[本人操作及公用历史位置](#db-bt-operation)、[跨模块数据库写入](#db-bt-writes)。每组八项建议、三项取舍，四组合计 32 项及 12 项取舍。本人最后选择 A，认可全部[八项跨模块衔接](#db-bt-joins)和[整体小结](#db-bt-summary)，本模块数据库精简设计讨论收口。作者结论 `PASS_WITH_NOTES`，本次仅登记。未授权候选改稿、实施或实施验收。
+
+**保留六表的理由。** 一份原集可以支撑多次任务，同一任务内的策略共享测试条件，各有独立运行身份及成绩。文件块随真实文件清理，引用按实际使用释放，任务和原集能各自保留，重要命令有跨越正文寿命的回执。强并这些对象会增加定位、防重、并发及删除成本。保留原模块分工，减少重复身份、普通过程写入和同段反复更新。沿用[本人确定的原则](#s6-db)，优先让业务简单、低耦合、易维护。
+
+<a id="db-bt-tables"></a>
+
+**七张原表及最终归属。** 对照 [9b41b11 原数据分卷](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md#ownership)。下列为逻辑字段，复合键、精确比值和有格式的依据遵守[原类型及精度](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/03-DATABASE.md#values)，不能据此推断物理列数。未被新决定替代的约束、权限、寿命与验收责任继续有效。
+
+| 最新设计 | 候选原表 | 原字段 | 独立表保留 | 最终用途 |
+| --- | --- | ---: | ---: | --- |
+| [01 原集](#db-bt-01) | [backtest_dataset](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md#dataset) | 23 | 20 | 一次原获取、保存结局及文件现状 |
+| [02 文件块](#db-bt-02) | [backtest_dataset_block](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md#block) | 组合描述 | 10 | 每个正式块的定位和核验 |
+| [03 引用](#db-bt-03) | [backtest_dataset_reference](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md#reference) | 14 | 12 | 原内容的持久依赖及释放 |
+| [04 任务](#db-bt-04) | [backtest_task](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md#task) | 26 | 23 | 整批公共条件及成员 |
+| [05 子运行](#db-bt-05) | [backtest_run](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md#run) | 34 | 30 | 固定策略、执行、统计及结局 |
+| [06 本人操作](#db-bt-06) | [backtest_operation](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md#operation) | 16 | 12 | 五类命令、原结果及清理 |
+| [07 历史执行位置](#db-bt-07) | [backtest_history_slot](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/database/BACKTEST.md#slot) | 组合描述 | 0 | 转入 [system_data](#s6-db-shared) 的 `BACKTEST_SLOT / GLOBAL` |
+| **合计** | **7 → 6 张** | **五张可比 113** | **六张 107** | **可比五张保留 97，另有文件块 10。公用表不加字段或类型** |
+
+[原模块](v5/BACKTEST.md) · [原流程](v5/flows/03-BACKTEST.md) · [原技术组](v5/tech/06-BACKTEST-SHADOW.md) · [四组取舍](#db-bt-decisions) · [21 项功能和 18 个接口](#db-bt-http) · [设计核查](#db-bt-checks) · [工程待验](#db-bt-engineering)
+
+<a id="db-bt-dataset"></a>
+
+<details>
+<summary>第一组｜原集、文件块、引用三表，20 ＋ 10 ＋ 12 字段，八项建议及三项取舍</summary>
+
+<a id="db-bt-01"></a>
+
+**backtest_dataset · 20**　`dataset_id, save_operation_id, symbol, base_asset, name, description, from_us, to_us, created_at, save_state, body_state, metadata_revision, body_revision, reference_revision, execution_epoch, source_plan, quality, content_identity, manifest, closure`。
+
+<a id="db-bt-02"></a>
+
+**backtest_dataset_block · 10**　`dataset_id, block_no, from_us, to_us, file_id, byte_count, checksum, content_key, content_revision, quality`。
+
+<a id="db-bt-03"></a>
+
+**backtest_dataset_reference · 12**　`dataset_id, content_identity, consumer_kind, consumer_key, from_us, to_us, fields, dependency, execution_ref, acquired_at, release_at, release_basis`。
+
+**本人认可的八项。**
+
+1. **一集一次原获取。** 主键 `dataset_id`，DATASET 域的 `save_operation_id` 唯一。取消独立 `acquisition_id`，原集身份在本次获取用途下提供 Market 的 `acquisitionId`，仍核原保存操作、需求、内容与执行代次。新建同币、同名、同区间也各有独占文件域和原获取。相同操作先查原结果，不能另建或重复入队。
+2. **固定计价币。** 只接受规范 USDT 现货，去独立 `quote_asset`，保留 `symbol, base_asset` 并核真实规则和单位。原请求为已结束、整秒对齐的 UTC 微秒左闭右开区间，至少一秒，宽整数核范围与溢出。不设总天数上限，仍受资源限制。名称、说明只按 `metadata_revision` 整理，等值不更新，旧版冲突须重读。保存中、失败或受损可整理，删除中及已删不可改。改名不改内容、任务或原保存回执。
+3. **普通下载进度留内存。** 取消持久 `progress`。等候标志、游标、临时页及过程进度只供本次执行和显示。可靠登记、来源计划、实得质量及范围、文件现状、保存结果、封闭和未决依据继续保留。元数据、正文、引用修订及执行代次分别负责自身变化。只在有证时显示实际数量、字节和等待，不能伪造精确断点。登记及入队约束见[衔接 01](#db-bt-join-01)。
+4. **每个正式文件块一条索引。** 主键 `(dataset_id,block_no)`，文件身份唯一，按原集和开始秒定位。原集内序号、范围、接缝、实际字节、内容键及修订、校验和质量须与真实块相符。同序号异内容拒绝。整秒数可由范围推导，逐秒仍要核行数、位置、重复、量价、笔数、两币量额、主动买、完成和来源。真实无成交、缺行及冲突分开，不用零量填缺口。
+5. **分开保存清单和索引。** 正式清单文件保完整成员、顺序、来源、格式、校验及完成依据。主表 `manifest` 保核定该清单和整集发布所需的身份、版本与汇总，块表保定位及必要交叉核验。共同格式、校验算法、准确文件头、受管相对名及整集证明按实际来源取得，避免三处复制完整清单。任务只固定必要输入依据。文件损坏时索引仍能协助查明归属，索引、文件名或长度单独均不能证明可用或授权删除。
+6. **短读者与持久依赖分开。** 预览、检查及普通短读在本进程同一文件保护内核准、登记实际读者及句柄，关完才释放。临时读者不逐次入库。登记任务时每个子运行建立一份准确持久引用，涵盖排队、实际执行与仍依赖正文的原据。实读核授权、版本、范围、字段、偏移和块接缝。旧读写者、迟到路径或进程停止未证时，不能以重启后内存为空放行删除。
+7. **引用保留 12 字段。** `(dataset_id,content_identity,consumer_kind,consumer_key)` 联合主键，按准确消费方反查。去 `symbol` 和 `state`，经原集核币对，以可靠 `release_at, release_basis` 及真实依赖判断释放。缺失、冲突或未知不当作已释放。持久依赖取得和释放与原集引用修订同成，重复不重复记。临时读者实况在删除确认时重核。首项结束不能代替兄弟项释放。
+8. **一次发布及独立清理。** 暂存目录逐块写入和有界复读，完整核实、同步文件与必要目录并关闭写者后，在同一文件系统无覆盖移动，核原身份与代次，短事务同次登记整集、正式索引、内容身份及原成功回执。`SAVING / READY / FAILED` 与 `STAGING / AVAILABLE / PARTIAL / UNVERIFIED / DAMAGED / DELETING / DELETED` 分开表达。丢回包先核原提交，已发布保成功，后来失证限制读取。确未发布即失败，目录已移动也不自动补发。结果未明封住新发布与删除，无续传或自动重下。本人另建获取或按[正文删除](#db-bt-join-08)清理有证残留。
+
+**三项取舍。** ① 断电不恢复精确下载进度。② 为定位、交叉核验和独立清理保留每个正式文件块的数据库索引。③ 普通短期读取不留持久历史，删除影响变化时本人可能需要重新预览。均不放宽原始数据的完整性、读写互斥及文件归属证明。
+
+</details>
+
+<a id="db-bt-task"></a>
+
+<details>
+<summary>第二组｜回测任务及子运行，26 ＋ 34 → 23 ＋ 30 字段，八项建议及三项取舍</summary>
+
+<a id="db-bt-04"></a>
+
+**backtest_task · 23**　`task_id, creation_operation_id, queue_order, symbol, created_at, dataset_id, content_identity, input_basis, from_us, to_us, interval_us, schedule_revision, initial_usdt, budget, target_capacity, principal_loss_pct, buy_fee_rate, sell_fee_rate, model_basis, member_revision, member_count, cancel_basis, deletion_state`。
+
+<a id="db-bt-05"></a>
+
+**backtest_run · 30**　`business_run_id, task_id, ordinal, source_id, source_revision, source_name, config_basis, phase, init_receipts, execution_epoch, grant_revision, completed_through, execution_basis, buy_true, buy_false, buy_unknown, buy_not_evaluated, counted_round_key, count_coverage, cancel_basis, cutoff_at, terminal_at, terminal_kind, terminal_reason, closure_evidence, result_coverage, unresolved_effects, result_basis, comparison_return, comparison_max_drawdown`。
+
+**本人认可的八项。**
+
+1. **两表独立。** 任务主键 `task_id`，原 TASK 创建操作 `creation_operation_id`、全局 `queue_order` 各唯一。任务固定一次公共条件，子运行主键 `business_run_id`，`(task_id,ordinal)` 及 `(task_id,source_id)` 分别唯一。每项独立保留原名称、身份、版本、配置和本人顺序。完整选择、成员和引用同成同败，排队时不预建资金和运行头。
+2. **取消独立计划锚点。** `schedule_anchor` 取任务 `from_us`，即实际选择的 A。默认全数据集，折叠后仍保留实际调整。区间位于原集内，计划间隔为无损正整数微秒，省略才用 15,000,000。以 `schedule_revision` 核原计划，不能回到原集起点、预热起点或首个可交易时刻。
+3. **取消独立模型号。** `model_identity` 复用 `(BACKTEST,TASK_MODEL,task_id)`。`model_basis` 保本人确认的规则原值、来源及版本、程序与算法、精度、费用单位、量化及直接成交假设。原百分数和计算比例分别可核。固定后不借新规则补旧结果，也不声称固定假设就是当日实际市场规则。
+4. **取消独立整批结束依据。** 去 `end_basis`。按原 `member_revision, member_count`、真实身份、顺序、范围、取消、逐项唯一可靠结局及封闭证明派生。成员遗漏、重复、同数替换、未决或页不全均不得判整批结束。全部已终结可以含失败和取消，整批已结束不等于全部成功。
+5. **取消子项交易对和引用键。** `symbol` 由准确父任务取得，对照原集、固定策略及各参与方。`reference_key` 由父任务原集、内容身份及该子项消费身份定位实际引用，不能以同币、同名、同范围或任务号代替。只有本项在依赖消除后释放自身引用。
+6. **取消子项两个独立编号。** `init_key`、`final_result_id` 分别复用 `(BACKTEST,INIT,business_run_id)`、`(BACKTEST,FINAL,business_run_id)`。预先能构造原键不代表已初始化或已有成绩。仍核原授予、代次、`init_receipts`、实际参与效果、封闭及 `result_basis`。Portfolio 的原虚拟结果与原子运行保持准确对应。未初始化取消及技术失败不补造结果。
+7. **保留必要进度、统计和成绩。** `completed_through, execution_basis` 记录可靠段界、原执行、版本及待核范围。四类买入计数与已计原轮键、覆盖同段推进。取消、截止、终结真实时点、结局、原因、封闭、未解和覆盖分别保留。只投影可证的精确收益率和最大回撤及所据结果版本。成交、卖出和持仓按原事实读取，不增单独成绩表、逐轮统计或排行表。
+8. **四态及两级生命周期。** `QUEUED` 排队、`ACTIVE` 已初始化、`CLOSING` 正在终结、`TERMINAL` 可靠终态。分别记录完成、取消、失败，未领取消可直接终结。未明先保护，取消登记和实际停止分开。单项取消不改兄弟项，整删仅限完整原任务。原策略、任务与文件的寿命分别核实，不级联破坏已固定成果。
+
+**三项取舍。** ① 有准确用途和原对象时复用固定业务身份。② 接受部分内容从父任务及真实引用关联读取。③ 整批结束按原成员及可靠子项按需核算，保留核全体的成本。不能用当前页、总数或最大序号替代。
+
+</details>
+
+<a id="db-bt-operation"></a>
+
+<details>
+<summary>第三组｜本人操作 16 → 12 字段，历史执行位置转入公用表，八项建议及三项取舍</summary>
+
+<a id="db-bt-06"></a>
+
+**backtest_operation · 12**　`operation_domain, operation_id, action, symbol, target_key, command, status, parts, observed_at, revision, delete_plan, delete_phase`。
+
+<a id="db-bt-07"></a>
+
+**backtest_history_slot · 取消独立表。** Backtest 独写 [system_data 六字段](#s6-db-shared)的 `(BACKTEST_SLOT, GLOBAL)`。`owner_run_id` 为当前子运行，空闲为空。`revision` 为公用行修订，`updated_at_us` 只指实际修改时点。`data` 有界并按格式校验，保留 `formatVersion, lastQueueOrder, grantRevision, executionEpoch, currentGrant, lastRelease`。当前授予核任务、子运行、交易对、执行者和原代次。最近释放与各子项自有的永久封闭证明分别保留，公用行不累积历史清单。
+
+**本人认可的八项。**
+
+1. **独立保留本人重要操作。** `(operation_domain,operation_id)` 联合主键。DATASET 仅 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 仅 `CREATE_TASK / CANCEL_TASK / DELETE_TASK`。取消由 `targetKind=TASK` 或同批 `RUN + runId` 定目标。保原交易对、创建前目标或原对象。按域和权限查原结果，不并入通用操作表。
+2. **16 → 12。** `expected_revision, confirmation` 的适用内容并入规范 `command`。原 `delete_scope, preserve_basis` 合为 `delete_plan`，固定原成员、版本、顺序、删除及保留范围。留 `delete_phase`。`delete_progress` 的已成片、可靠前序、下一稳定位置和未决部分由 `parts` 承接。操作 `revision` 不能替代对象、影响及执行修订。
+3. **按真实效果写。** 先核读取权及原键，同键同目标同规范内容返回已证结果或未决，异内容拒绝。新意图才核当前准入和确认。创建登记与后台完成分别表示。查看、预览、复制、元数据普通保存、后台领取、每段、每轮、模拟成交和普通终结不另写本人操作。禁止换号重办未知结果。
+4. **精简删除和历史回执。** 详细效果沿原业务准确关联，操作保实际分量和未清责任。清理中按原计划、原键、可靠片和真实剩余核实，不能靠最近时间或查无继续。完成后只留原内容可核、防重、结局、释放、封闭和删除所需依据，不保已删成绩副本。数据库片与实际文件删除按各自条件确认。
+5. **公用表只占一行。** 跨币、跨任务全程序最多一个历史子运行。按 `queue_order, ordinal` 取最早合格项，旧授予和队头未明先核，不插队或按页面倒序领取。执行位置与数据库连接、线程、下载位置和文件互斥分别管理。
+6. **分开登记与执行版本。** 新任务只分配严格递增的登记序，核公用行原版更新，不改在用授予。固定原 `grantRevision`、`executionEpoch` 及持有人，分别与子项 `grant_revision, execution_epoch` 等核对。公用行版本变化本身不作执行失效依据。清旧任务不删除槽、不回退 `lastQueueOrder`，不从仍在库的最大登记号重新起算。
+7. **只按登记、授予和释放等真实变化写位置。** 正常每批登记一次，每个实际初始化的子运行领取和释放各一次。每段核原执行资格，不逐轮逐段刷新位置。无心跳、定时抢占、租约、续期或因让出资源转授。终结同事务只释放准确自有授予。未领取消不占槽，迟到回执不得影响后任。
+8. **统一首装、初始化和异常处理。** 可信首装及本人主动初始化的最后事务预建空闲位置，初始登记序为零，保合法修订。主动初始化须先停止旧业务、清库和清受管文件，最后事务先建空闲位置，再按[本人认可的初始化规则](#db-init-final)最后建 `ACCOUNT_BINDING / GLOBAL = UNBOUND`。可靠成功才提示并退出，失败或未知不自动重试。普通启动缺槽、冲突或资格未明不补建、不猜空闲、不接管。先核原领取、原事务、实际执行及终结。
+
+**三项取舍。** ① 操作详情可能需要按业务依据关联读取。② 接受一行全局位置登记、领取或释放时的短时竞争。③ 首装及主动初始化末事务预建空闲位置，普通启动异常缺失不自动修补。未扩大账户绑定、清空或执行授权。
+
+</details>
+
+<a id="db-bt-writes"></a>
+
+<details>
+<summary>第四组｜历史回测四模块有界分段、状态合并及事实批量写入，八项建议及三项取舍</summary>
+
+**原有依据。** [前轮回测整改](#s6-reduce01-acceptance)已验收分段计算、模拟直接成交及数据集发布。继续沿用 [BT-12](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#position) 和各模块最新设计。本组细化同段重复读写、事实保留和恢复，未再减表、减字段或增加运行模式。
+
+1. **以子运行组织内存计算。** Backtest 管位置、计划点及统计，Strategy 管指标、判断、追踪，Trading 管动作、价格、费用试算，Portfolio 管资本、成本、成员及经济变化。复用原固定条件及同一执行中有效前态，范围、版本或前序变化须重核。按所需窗口和覆盖取机会历史。避免逐秒、逐轮、逐份跨模块重查。各方用原公开方法读写自有数据，不建通用缓存服务、消息队列或专用回测库。
+2. **运行头及连续计算合并。** `strategy_runtime` 随有效段合并推进 `simulation_gate` 所需依据和可信进度，不逐轮造待办。SMA 全内存，EMA 保既定 18 字段的 `strategy_calc_state`。相同计算身份复用，种子或连续完成位置有真实变化才按身份保存必要前态。同段连续完成 20 根仍依次计算 20 次，满足条件只写一次段末状态。形成中试算不推进完成态，关键判断的原输入仍能取得。
+3. **份额管理和普通峰值合并。** `strategy_share_state` 按实际变化的份额合并。同一连续阶段可信经济净利润峰值从 10、12、15、18 到 21，逐次判断和更新内存，可仅写最后可信 21 及必要来源和前序。不能以最高市场价代替。初绑、追踪建立、激活、冻结及解除、触发、退出和阶段终止等关键变化各自有证。阶段终止等变化前保原阶段最后可信峰值与作用范围。
+4. **关键事实按原业务粒度。** [正式轮、候选、事件](#db-st-min)沿用 15 ＋ 9 ＋ 11 字段。任一正式候选才建 `strategy_key_round`，一轮公共输入、旧仓有序全集、轮初资源、完整买入位、关键判断及变化只存一份或同寿命可靠引用。`strategy_candidate` 逐项一次写入，已产生但未成交也保原建议、实际限制及可查去向。单有信号未形成候选时不造候选。`strategy_key_event` 可独立于整轮，普通无变化和单纯提高峰值不增事件。无候选轮仍按适用范围计数、推进状态。不得另抄一套 Backtest 历史。
+5. **成交事实逐笔批量写。** 每个实际模拟动作保一笔 [trading_fill](#db-tr-07)，`sim_basis` 核原模型、业务截点、原量价、触发、费用原值和量化结果，零费也有据。普通首版逻辑修订为 1，按原条件免独立首版事实行。无独立模拟费项、实盘请求、发撤认领、撤单、交易所订单、归并父子、异步经济交付或遗留单。仅需跨执行者保护稳定范围时保相应影响头，不逐笔增头。100 笔可批量写入，仍有 100 笔成交，成交与签收不得只存净额。
+6. **资本、整笔、份额合并，原经济事实独立。** `portfolio_capital, portfolio_logical_buy, portfolio_share` 在实际顺序下维护必要修订、成员及名额，有据时按同段同对象合并当前状态。中间版本被引用须能逐项核实，同额换成员仍使旧依据失效。即使同段内先买后卖至空仓，原成交、费用、首成、管理、成本、占用及分配都保留。[经济四表](#db-pf-08)和分配按[衔接 06](#db-bt-join-06)处理。不能同时合并状态和免写效果而损失原值。
+7. **子运行按段汇总。** 运行期间 `backtest_run` 按有效段一次合并可靠位置、执行前序、四类计数、已计轮键及覆盖。收益率和最大回撤的可靠比较值随终结固定。逐笔交易、逐份持仓、分类卖出沿原依据读取。不逐秒写行情副本、权益和高点，不给统计另设流水、净值表或后台排名。下载表、任务公共条件、本人操作及公用位置不随每段改写。
+8. **有界分段、统一提交和异常收束。** 同时控制位置、轮数、事实量、待写字节、内存和工作资源，近上限先在完整轮边界结束本段。单轮无法安全容纳按能力不足处理。文件分块、临时让出和数据库段界分别管理。小任务允许尾段随终结一次写齐，领取初始化仍独立。使用[共同锁序](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/03-DATABASE.md#locks)和同连接短事务，保留原分工、回滚及未知结果核实，详见[衔接 07](#db-bt-join-07)。事务次数、SQL 次数、实际行数分别统计，不设全内存结束才首次保存的另一条路径。
+
+**三项取舍。** ① 本人看到的执行进度可落后于内存计算，取消时尚未提交部分按实际先后舍弃。② 普通中间值、普通无动作判断及连续提高的峰值不提供逐次历史，关键证据继续保全。③ 高频策略可能积累较多候选、成交和经济历史，按整任务清理，不新增自动淘汰、独立归档、分库、简略记录模式或单项删除。
+
+</details>
+
+<a id="db-bt-decisions"></a>
+
+**认可范围。** 上述四组各自末尾的三项取舍共 12 项。本人不接受以此为由误删、重复成交或记账、串用账户或其他运行、借未来值、覆盖旧成绩、跳过必要确认或放开未决执行。下列八项是本人对全模块衔接的最终认可，未另行增加取舍。
+
+<a id="db-bt-joins"></a>
+
+##### Backtest 八项跨模块衔接｜本人已全部认可
+
+[01 数据取得](#db-bt-join-01) · [02 任务与策略](#db-bt-join-02) · [03 排队与取消](#db-bt-join-03) · [04 历史时钟与判断](#db-bt-join-04) · [05 直接成交](#db-bt-join-05) · [06 虚拟经济](#db-bt-join-06) · [07 分段、统计与比较](#db-bt-join-07) · [08 恢复、删除与前端](#db-bt-join-08)
+
+<details>
+<summary>01～04｜Market 交接、任务固定、唯一授予及 Strategy 判断</summary>
+
+<a id="db-bt-join-01"></a>
+
+**01　数据集、分块与 Market。** 按 [MK-11](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/market/INPUT.md#dataset) 和 [Market 最新决议](#db-mk-join-07)，Market 负责公开取得和规范化，Backtest 决定范围、独占文件和发布。普通 15 分钟完成根、实时秒输入、回测独立秒文件各自管理。原获取先核共享来源预算、[MARKET_LIMIT](#db-mk-limit)、队列和磁盘，不要求激活账户或占用历史执行位置。公开历史原本有资格的单页有限重试仍依 Market，不能据此重下已失败的整集。
+
+- 全程序一个下载登记入口，先保留有界队列位置，提交成功才按登记顺序交入一次，之后才办下一登记。未明先核原事务，已成但交入中断限同进程、确未入队且仍可执行才补交一次。登记串行到入队为止，事务内不等队列。一个下载位置与一个历史子运行可并行，关闭页面不停止。重启后含等候项均先核发布结局，不恢复下载。
+- `prepareAcquisition / readAcquiredPage` 核本次原需求、原获取和代次。Backtest 把获准固定页写入本集临时目录并验证实际内容后才 `releaseFixed`，结束只释放本次 `releaseAcquisition`。Market 的 `COMPLETE` 只说明获取结果。Backtest 核齐原文件、清单、登记与实际可用性后才开放。
+- [预览和确认](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#access)均有界实查 `READY + AVAILABLE`、内容、范围、字段和版本。执行按原引用逐块实核，交 Market 的只有获准固定页、位置、偏移和当时可知边界。Market 不反查文件或发布为实时头。出现同长替换、破损、缺秒或冲突时停用受影响范围，按实际风险处理，不能联网补入、换集续算或事后篡改已成结果。
+
+<a id="db-bt-join-02"></a>
+
+**02　任务登记、策略固定与多策略隔离。** [新任务](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#select)默认整集，调整区间入口折叠，确认始终显示上海时刻的准确两端、右端不含、实际秒数、计划点数及原策略顺序。更换数据集后重核，不静默裁剪。缺公开规则由本人点准备，原用途及表单不变才展示确认单，不自动确认。
+
+- 每批至少一份同币、不同源身份的有效策略。预览和确认都核原规则、能力、金额止损、输入需求和逐项覆盖。预览无持久排队、固定配置、资金或执行权。确认按稳定源键调用 [fixSavedConfig](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/strategy/APPLICATION.md#fix)，还原本人顺序。任一实变或不合格整批回滚，不跳项、不自动改参。任务、全部子项、引用、登记序及回执同次成立。确认后源改删不影响原固定配置，不创建 `strategy_snapshot`。
+- 每项以 `(BACKTEST,business_run_id)` 及准确交易对、模型、原业务键隔离。每个被领取的策略独立分配完整 X。兄弟项之间不转移盈亏、持仓、名额、计算前态或结果。Backtest 仅通过公开 Java 方法使用 Market、Strategy、Trading 模拟能力和 Portfolio 虚拟经济。与 Shadow 不互调。直接或间接使用 Account 私有读取、密钥、签名、实盘写门、发撤、公共资金或遗留均为零。
+- [复用设置](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#reuse)可按整批或同批一项复制。读完原配置、参数和准确选区后形成独立表单。缺原集须另选并重核，源同名重建不能代替原身份。版本及能力不合由本人另选或将参数带到普通新建后独立保存。新预览、新确认、新身份，不继承执行权或自动排队。
+
+<a id="db-bt-join-03"></a>
+
+**03　全局位置、领取、取消及释放。** [领取](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#claim)在短保护内复核原执行已停、数据及持久引用、队列顺序、代次和取消。暂缺资源等待，已证不能执行按失败处理。位置授予、Strategy 固定配置的运行头与计划、Portfolio 资本与原根、各方初始化回执、子项 ACTIVE 且首点未完成同次可靠生效。未证成功不推进首轮。后登记 B 改变公用行修订不能令正在执行的 A 失效。每次使用重核原持有人、授予、执行代次及真实前序。
+
+- [取消](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#cancel)按整批未完范围或同批单项预览确认。预览不停止。实际登记与领取、段提交、终结串行。确认影响实变重看。取消先于领取，旧尝试封闭后直接取消，无资本、行情截止或成绩。领取在先则按实际初始化状态收束。段提交先成保完整段，取消先成拒绝随后提交，丢弃未成段。已成结局不改，未受影响项照旧。
+- `CLOSING` 仍须保护未清部分。终结与原授予释放同成，仅解除实际消失的文件依赖。结果或旧执行未明不转授、不先腾位置。让出线程、连接或临时页不让出授予。任何旧回执不得改动新持有人。
+
+<a id="db-bt-join-04"></a>
+
+**04　历史时钟、指标和正式判断。** [BT-11](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#clock)按尚待处理阶段、完整秒右端、正式点与截止的历史先后推进，重合只准入一次。计划点 `A + n × I < E`，n 从 0 起，共 `1 + floor((E − A − 1) / I)` 点，单位微秒。非正式位置只推进必要输入。60 秒、15 秒间隔共 4 轮。1 秒、400,000 微秒间隔仅 0、0.4、0.8 秒三轮，都没有正式区间内已完成的参考秒。E 只作截止，墙钟、预读和入库速度不改计划。
+
+- 只看本集此刻已完成且可知的输入。无实收证据时明示 `HISTORICAL_AVAILABLE_AT_CLOSE`。同集 A 前前段只供相应指标及形成根，不产生判断参考、买卖、峰值、估值、收益、回撤或轮数。12:07 起测到 12:07:03 可用同集 12:00 起连续 423 个完成秒形成当时可知值，禁止读取 12:15 终值。
+- [EMA 与 SMA](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/strategy/INDICATORS.md#averages)按真实连续窗口和首次起点。EMA 首次目标 6N，确因固定集或上市短时满 N 才可用完成值。选择形成根时 N−1 个完成样本与可信当前值仅作临时值。缺口不跳格，分块、分段、让出线程不重选种子。三态组合按原阈值和已知上下界，未知不新增买入，独立可证退出照办。损坏或提交未决不得当普通未知。
+- [正式轮](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/strategy/ROUND.md#commit)以所属子运行、计划修订及计划时刻识别。按原买入计划点、分配和份额子序稳定处理轮初旧份。启用的冷却、K 线间隔、当前周期次数和滚动次数按逻辑买入首次成交及适用在途去重，已卖完仍参加适用时间窗。最小价差和附近数量核仍适用整笔毛额加权买价及有效未成报价，附近按整笔一次。模拟不虚构在途。保[原机会规则](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/strategy/BUY.md#time)、[峰值及必要绑定](#db-st-states)。
+
+</details>
+
+<details>
+<summary>05～08｜Trading 直接成交、Portfolio 虚拟经济、统计比较、恢复清理及前端</summary>
+
+<a id="db-bt-join-05"></a>
+
+**05　模拟直接成交及手续费。** [Trading 固定模型及直接成交](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/trading/SIMULATION.md#direct)按判断原截点 F 选 R。对本次实际时点 t，令 `U = 1,000,000` 微秒，`D = floor(t/U) × U`，只核 `[D−U,D)`。秒须在正式范围、完整结束、当时可知、有真实成交、收盘可信和版本用途准确。12:07:03.500 只核 12:07:02～03。已证空秒、缺证或迟到、已证错误分别报告。不回找上一有价秒，不借承接价、未来值、盘口、上轮成交或实际 BNB 费用回找。入账跨秒不变价。
+
+- 固定轮初全部成员、可周转本金和名额，先按稳定业务顺序逐份处理旧仓，每份至多一次退出，有效固定止损优先。再以实际生效的卖出和费用重核权益，最后至多一次新买入。新仓下一轮才参与卖出。不预借本轮释放的回款或名额。未执行的触发不跨轮续做。
+- 买入按 R，`q = floorQty(B/R)`，先证完整 B、名额和机会，再验网格、上下限、名义额、过滤及实际净到为正。固定和浮动止盈按 R，核净收益及完整成本，回吐线只判触发。有效止损用 `R ≤ S < W` 触发，W 为原毛成交加权均价，按原固定止损价 S 成交及计费。保留最低合法价格、允许亏损和整份可交易数量约束。不能抬价凑门槛、跨份拼卖或截小规避上限。未成交不扣费、不建仓、不占名额。
+- 本人明确两个费率，按 [TR-55](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/trading/SIMULATION.md#settle)从百分数只转换一次。买费按 `q × rb` 以基础币费用单位向上进位，卖费按 `q × p × rs` 以 USDT 费用单位向上进位，各用未舍入乘积一次量化。买扣所收币，卖扣所收款。无实际账户费率或 BNB 代付。以原用途、子项、交易对、原轮、候选、动作及原份额或买入标记防重，同轮同份不得换动作再退出。只沿原来源核成交、费用及经济签收。
+
+<a id="db-bt-join-06"></a>
+
+**06　虚拟资本、持仓及经济签收。** [初始化](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/SIMULATION.md#initialize)只建一个 `INITIAL_BASELINE`，初始权益和可周转本金为 X，基础币、留存、待分类及已用名额为零。`X ≥ B > 0`，N 为正整数，无须 X 覆盖 B × N。启用金额止损须小于 B。T 为本人明确的 (0,100] 人类百分数。每次直接买入前用当时有证权益 V 比较 `100 × (X − V) ≥ X × T`，含等号，仅本次放弃，失证另列。X=1,000、T=10 时 900 拒绝，900.01 通过本项。下次重新判断，不强平、不锁定。轮初与当前两边均须有完整预算和名额。
+
+- 每笔实际虚拟动作按 `scope + symbol + trade_key` 定唯一 `SIM_FILL` 经济根。保 `portfolio_application`、必要 `portfolio_application_component` 及轻量 `portfolio_economic_receipt`。分量按含义、原分配、单位与承担身份核完整目标减已用值。未知不从零算。重复只读原效果，冲突保护。费用、余额、分配、成本、名额、实际修订及签收同次成立。沿原动作调用 `applyEconomicFacts / readEconomicReceipt`，初始绑定另核原分配和原买入配置，未完成不伪装已绑。
+- 普通首版仅在原值保全、各方完整同步、整体可回滚、以后能独立还原及核前序时可免 `portfolio_application_effect`。更正、非成交尾量、异常、未决或后继需要保实际效果。独立 `portfolio_pending_impact` 仅在成交、费用、资产、成本、持仓及回执同事务全部可靠成立时可免。Trading 首版事实免写与这两项分别判断，缺行不能证明从未应用。不进入真实预占、负担、认领、五次提交或遗留机制。
+- 实买按逻辑买入首成计一次和统一占位，按实际净到账建份额。保原 `portfolio_share_allocation`、双成本、管理事实和必要前序。合法整份卖出按实际退出净量分摊两种成本，最后一次结清准确余数。回收本金为净收与对应现金成本的较小值，超额列留存，不复投。成交净损益按净收减经济成本。费用不得重复扣减。尾量只在原条件满足时按唯一非成交退出处理，无现金回款，不造卖出，原笔责任清结才释放名额。
+- [截止结果](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/SIMULATION.md#result)按实际余量、所属现金、独立核定的合法估价及未反映负担求值，不截断尾量、不预扣未来卖费。已证无依价项才可免价。只缺必要估值则列现金、原币、余成本、持仓及可证已实现损益，相关权益、收益率、浮盈亏和回撤缺项。终点不判断、不平仓、不转实盘遗留，不写实盘周期、冻结摘要或每日结果。
+
+<a id="db-bt-join-07"></a>
+
+**07　同段提交、成绩及比较。** 文件已读、内存已算、数据库已可靠完成分开。已读至 31 日、算至 28 日、提交至 25 日，取消在下一段之前成立就取 25 日实际可靠段界，不能取点击或回包时间。正常到期取 E。初始化后尚无第一可靠轮须如实记录，无虚构首轮。完整正常执行不因分块、线程或分段而改结果。主动取消只在相同可靠截止范围内对比，不同截止的成绩可以不同。
+
+- 同一连接、同一短事务按原操作或业务键 → 必要历史位置 → 任务及子运行 → 数据集及引用 → Strategy → Trading 模拟 → Portfolio 虚拟资本 → 末端取保护。文件、网络和长计算在锁外。等候后重新核实际授予、取消、版本、原进度、连续前序、成员及覆盖。一次写齐必要业务事实、资金变化、计数和进度。可靠后才发布并接纳本段内存增量。明确回滚丢弃未成部分，未明先封闭旧尝试，在原保护下以新语句查段界、原轮、成交、费用、分配、回执及各参与效果，不重加、不盲重交。未核清不移交位置或放开依赖。
+- [买入统计](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#buys)每个可靠正式轮键只计一次，按组合的真、假、未知或确未计算分四类。无候选也计，缺证、未决和覆盖缺口不归类。完整时四类之和等于范围内已可靠判断轮数。实买按正成交的逻辑买入首次去重单列。不能从实买倒推出信号。[卖出统计](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#sells)在单项展开，按原动作及成交身份去重，固定止盈、浮动止盈、固定止损分别给成交笔数和净损益，停用与有据零笔分开。尾量、浮盈亏及余仓另列。
+- [最大回撤](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/portfolio/RISK.md#history)仅历史回测按子运行在内存从高点 h=1、回撤 d=0 开始，按真实先后处理计划点当时资产、每次实际经济变化（含费用）及适用截止。以未舍入单位净值 v 更新 `h=max(h,v)`、`d=max(d,(h−v)/h)`，同一原子效果只计一次，不逐秒采样。段末余额不能代替中间必要点。失证影响哪个指标就限制哪个，不补零。仅缺中间必要估值仍可单列独立可信的期末收益率。
+- [终结](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#finish)核准截止、旧事实、签收、尾量、绑定和未清范围。由 Strategy `sealExecution`、Trading `verifySimulationEnd`、Portfolio `sealBacktestCapital` 与 Backtest `finishRun` 在同次终结中固定实际状态、唯一结局和引用，永久挡住旧推进、交付、入账及迟到发布。尾段可在此前或同次提交。已初始化的本次执行中取消仅给有据范围，未领取消和技术失败不造成绩。已成结果不重算或异步覆盖。
+- [任务比较](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#compare)限同任务同条件、正常完整可信完成、必要经济与目标指标有证且无已知结果错误的项。零交易和亏损均可比较。未完、失败、取消、缺证项给原因，排在可比项后并依原序。仅缺辅助信号不丢经济资格。收益率和最大回撤分别核资格，精确比值按正分母交叉比较，真同分按原序。0.010004 与 0.010003 虽同显 1.00% 仍分先后。全体同一可信修订先排后分页，成员未变但有子项新完结也须核结果修订。无跨任务排行、卖出排行、自动评分或自动应用。
+
+<a id="db-bt-join-08"></a>
+
+**08　恢复、清理、本人操作、前端及工程。** [临时让出与中断](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#failure)分开。只在同一进程、原授予、前态、输入和版本仍有效时继续。程序停机或断电先核原领取、取消、段提交、终态与旧执行停止。已可靠完成的保持，已初始化且未可靠终结即使首轮尚未完成也在封闭后失败，保已证范围、未知和原因。确未开始、原尝试已封且未取消的合格项按原序等待。重做由本人另建，不跨进程续算、不补成交、不要求人工异常终止。
+
+- **[整任务删除](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/CLEANUP.md#task)。** 预览并确认完整成员、终态、版本、删除与保留范围。全部子项须有可靠唯一结局、原授予释放及永久封闭证明，旧事务、迟到写、复制、读者和外部依赖须核清。不得替本人取消，不能单删一项。仅余仓或缺估值不单独阻删。可靠失败的专属虚拟账已安全分离且无继续写入能力时可不完整，不强补成绩。真正未决仍挡删除。
+- 小范围同事务，较大结果复用[原清理流程](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/03-DATABASE.md#lifetime)。`SEAL` 封全批，`ERASE` 按原操作、分组和稳定键分片，片内效果及进度同成，`FINAL_CHECK` 重核应清为零、保留完整及旧入口永久关闭。先清独占运行态、关键判断、候选、事件、分配、成交及费用、经济账、持仓、统计和成绩，再解无用引用、清上级专属内容。中断查原片，不展示半份历史。保最少原身份、终态、释放、封闭、防重和删除回执。源策略、独立集、历史位置、其他运行和共享保护不动。
+- **[原集正文删除](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/CLEANUP.md#body)。** 另行确认。保存可靠终结、旧写与发布已封，保护内重核原文件、读者、排队、执行及仍依赖正文的证据。先可靠登记 DELETING 和原计划，拒绝新读、引用及发布。每片只删确认范围真实受管对象，拒绝链接、路径替换和未核目录递归删除。库锁外办文件及目录同步，短事务记可靠进度。未知或部分失败维持封闭，核原路径和实际残留，查无不单独证明成功。确认清完才移除无用索引、记 DELETED 和原回执。保原身份、范围、来源、质量、内容及保存结局。已独立保全的成绩仍可查，标明失去精确复现条件。普通行情、真实限制及其他文件不动。
+- **页面与工程。** [页面协议](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/README.md#http)核合法会话、本人权限、窗口、交易对、用途、父任务及原对象。取消独立安装与数据身份后保留真实会话、执行代次、原授权与版本隔离。POST 预览也核来源、防伪和范围。GET、HEAD 和预览不隐式联网、下单、推进、修复或清理。打开、恢复可见、本人刷新及操作后按需读取，每资源最多一笔在途。保上次可信内容及时点，旧回包不覆盖新值。关闭页面不停止任务。不加定时轮询、专用 SSE、实时打印、运行中改参换策、人工交易或暂停续跑。
+- 各方只写自有表，经公开方法交付。前端不自行拼内部数据或补判业务。Backtest 与 Shadow 在共同模拟与虚拟资本能力稳定后可分线接入，规则和算法按原归属单一维护。按[工程及前端六项](#v5-repos)、[协作八项](#v5-parallel)、[集中增量审核](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/verification/SIMULATION.md#history)分别保留工程取证与审核责任。
+
+</details>
+
+<a id="db-bt-summary"></a>
+
+##### Backtest 精简专题整体小结｜本人已认可，设计讨论收口
+
+**作者结论 `PASS_WITH_NOTES`。** 七张原表均已研究。独立表 7 → 6，少 1 张（14.29%）。第一组 20 ＋ 10 ＋ 12 = 42，第二组 23 ＋ 30 = 53，第三组 12，合计 107 个逻辑字段。五张可直接比较的表由 113 减至 97，少 16 个（14.16%）。文件分块、历史位置的原组合描述不虚算旧列数，因此不报七表整体字段减幅。第四组针对段内重复读写和事实批量保存，不另算减表减列。未见需推翻既定方案的阻断性设计冲突。
+
+**最终边界。** 不再合并三张数据集表、任务和子运行，不取消持久引用、独立操作、未成交正式候选或必要经济签收。不增另一套模拟引擎、回测数据库、挂单观察、自动归档清理、运行模式、断点续算或成绩副本。默认 15 秒间隔每个完整日有 86,400 个秒位置、5,760 个计划点，365 日有 31,536,000 个秒位置、2,102,400 个计划点。十个策略分别运行共 21,024,000 个计划点。不能把这些位置数等同于写库行数，实际收益按工程测量。
+
+| 范围 | 固定候选 9b41b11 实际 | 已认可设计预计 |
+| --- | --- | --- |
+| [前五模块](#db-mk-summary) | 55 张独立表、811 字段、96 HTTP | 46 张独立表、593 字段、95 HTTP |
+| Backtest | 7 张独立表、18 HTTP、21 项功能及验收入口 | 6 张独立表、107 字段、18 HTTP、21 项功能及验收入口 |
+| **六模块独立表** | **62 表、114 HTTP** | **52 表、700 字段、113 HTTP，少 10 张独立表（16.13%）** |
+| **全项目** | **75 份候选、65 张业务表、134 项 HTTP/SSE、207 项功能及验收入口** | **55 张业务表含 1 张公用表、133 项 HTTP/SSE、207 项功能及验收入口** |
+
+六模块独立表按 Account 5 / 53 / 5、Trading 14 / 157 / 37、Portfolio 16 / 209 / 16、Strategy 9 / 130 / 28、Market 2 / 44 / 9、Backtest 6 / 107 / 18 计表、字段及 HTTP。全项目按 52 加 Shadow 暂计 2 加 `system_data` 1 计。历史位置、Market 来源限制及 Portfolio 两种公用数据均已计入方案三，不二次扣减。系统身份不另算模块。Shadow 仍待研究，不预设结论。候选未实施，获准整改后据实重计。
+
+<a id="db-bt-http"></a>
+
+<details>
+<summary>Backtest 功能、验收及接口｜21 项功能，8 GET、10 POST，无专用 SSE</summary>
+
+对照[总索引](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/01-INDEX.md#backtest)与[功能目录](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/README.md#functions)保留原编号。下列入口指向原候选，适用业务按本节最新决议承接。后续获准改稿时同步更新字段、条件、调用方、页面及验收。
+
+| 固定候选功能 | 最新设计定位 | 原验收 |
+| --- | --- | --- |
+| [BT-01 查看数据集](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#list) | [保存与现状分列](#db-bt-join-01) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#verify-list) |
+| [BT-02 创建独立历史数据集](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#create) | [独立原获取](#db-bt-join-01) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#verify-create) |
+| [BT-03 核验并发布完整数据集](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#publish) | [整集核验和发布](#db-bt-join-01) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#verify-publish) |
+| [BT-04 整理数据集名称和说明](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#metadata) | [元数据单独修订](#db-bt-join-01) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#verify-metadata) |
+| [BT-05 取得固定历史输入](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#access) | [持久依赖与临时读者](#db-bt-join-01) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/DATASET.md#verify-access) |
+| [BT-06 选择测试范围和策略](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#select) | [默认全段及真实调整](#db-bt-join-02) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#verify-select) |
+| [BT-07 确认并登记多策略任务](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#register) | [整批固定](#db-bt-join-02) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#verify-register) |
+| [BT-08 查看任务与子运行进度](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#progress) | [可信进度与未决](#db-bt-join-03) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#verify-progress) |
+| [BT-09 领取并初始化子运行](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#claim) | [原授予及唯一初始资本](#db-bt-join-03) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#verify-claim) |
+| [BT-10 取消单项或整批任务](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#cancel) | [意图和结果分开](#db-bt-join-03) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/TASK.md#verify-cancel) |
+| [BT-11 推进历史时间](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#clock) | [历史可知位置](#db-bt-join-04) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#verify-clock) |
+| [BT-12 完成历史位置与正式轮](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#position) | [先旧仓后新买](#db-bt-join-04) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#verify-position) |
+| [BT-13 处理资源让出与执行中断](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#failure) | [让出、断电和原结果](#db-bt-join-08) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#verify-failure) |
+| [BT-14 终结子运行](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#finish) | [唯一结局及实际截止](#db-bt-join-07) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/EXECUTION.md#verify-finish) |
+| [BT-15 查看单项成绩](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#detail) | [原币、估值、双成本及明细](#db-bt-join-06) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#verify-detail) |
+| [BT-16 统计买入信号与实际买入](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#buys) | [四类与实际首成](#db-bt-join-07) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#verify-buys) |
+| [BT-17 统计卖出表现和剩余持仓](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#sells) | [原动作及净损益](#db-bt-join-07) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#verify-sells) |
+| [BT-18 比较同一任务的策略](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#compare) | [精确比较和全体分页](#db-bt-join-07) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#verify-compare) |
+| [BT-19 复用原测试设置](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#reuse) | [独立预填](#db-bt-join-02) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/RESULT.md#verify-reuse) |
+| [BT-20 删除完整回测任务](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/CLEANUP.md#task) | [整批清理](#db-bt-join-08) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/CLEANUP.md#verify-task) |
+| [BT-21 删除数据集正文](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/CLEANUP.md#body) | [独立删正文](#db-bt-join-08) | [验收](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/CLEANUP.md#verify-body) |
+
+**保留全部 18 条 HTTP。** `D = /api/backtest/{symbol}/datasets`，`J = /api/backtest/{symbol}/tasks`。操作结果独立按原域和原号查。规则准备复用 Market，确认、实际结果及未决范围由后端沿原依据给出。
+
+| 用途 | GET | POST |
+| --- | --- | --- |
+| 数据集 | `D`、`D/{datasetId}` | `D`、`D/{datasetId}/metadata` |
+| 数据集正文删除 | — | `D/{datasetId}/delete/preview`、`D/{datasetId}/delete` |
+| 任务 | `J`、`J/{taskId}` | `J/preview`、`J` |
+| 单项或整批取消 | — | `J/{taskId}/cancel/preview`、`J/{taskId}/cancel` |
+| 整任务删除 | — | `J/{taskId}/delete/preview`、`J/{taskId}/delete` |
+| 结果、比较、预填 | `J/{taskId}/runs/{runId}/result`、`J/{taskId}/comparison`、`J/{taskId}/reuse-settings` | — |
+| 原操作 | `/api/backtest/{symbol}/operations/{domain}/{operationId}` | — |
+
+- [原结果](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/modules/backtest/README.md#receipt)仍区分 `APPLIED / NO_CHANGE / REJECTED`（已知）与 `PENDING / RESULT_UNKNOWN`（未定）。200 仍读实际状态，202 表示处理或待核，409 冲突，422 不合格，429/503 只报有证等待。断线、404、超时、5xx 不作失败证明。页面有界观察或重读不能重置期限、补执行或自修。修改名称说明只凭预期元数据修订普通保存，未知由本人重读比较。
+- 下载等待从当前内存取，原结局、正文可用性、读者及阻删原因按真实来源分别显示。子项币对、原引用、初始及最终身份、整批状态、操作参与结果及比较值由后端准确关联。必要读取使用同一可信截面或可核修订，按范围、排序、完整末键及修订分页，默认及上限 100。未完区分临时进度、封闭中与已可靠结束，缺页标缺。不能用今天的价格、配置或文件填旧结果。结果页明示固定止损按止损价成交可能低估跳跌损失及最大回撤。
+- **获准实施时联动。** 数据分卷与六份模块候选，连同系统数据、首装及初始化、资源与恢复、全局索引、Market 独立获取和历史值、Strategy 固定项及轮次、Trading 模拟、Portfolio 虚拟资本和经济、前端协议、集成及验证依据同步核对。撤去旧独立槽、冗余字段及查询依赖，不能只改表格。不得恢复已取消的内部账户、安装或数据身份、跨进程续算和模拟挂单。
+
+</details>
+
+<a id="db-bt-checks"></a>
+
+<details>
+<summary>设计核查、分组依据及五组联合推演｜本轮 29,798 组，另列十五项工程待验</summary>
+
+**静态核查。** 在固定候选 9b41b11 的 75 份中本轮识别 3,154 处相对引用，涉及 Backtest 数据分卷及六份模块手册的引用 304 处，相关文件 34 份。未见失效相对引用或重复显式锚点。全局索引、模块目录、正文和验收入口对应 21/21，HTTP 18/18。核查只覆盖现有候选结构与本轮设计承接，不能替代改稿后重新检查。
+
+**各组设计推演另计。** 前三组按原分组保留，数字不与整体推演累加，反例限所设的简化模型。
+
+- 数据集分块定位 28,160 组，读者、引用与删除 2,520 组，清单缺失和文件替换等 4,368 组，共 35,048 组。保护须核实际使用者及内容，不能只查计数。
+- 任务及子运行原分项为 420、2,048、2,304、131,072、1,458、230 组，合计 137,532 组。错误采用数据集起点有 96 组首判断偏移，仅依数量和终态有 229 组错放，按舍入值排名有 50 组差异。取消分类曾有 2 组需区分未初始化状态，按本节承接。
+- 操作及历史位置原核对 97,193 组，按认可设计未见剩余差异。原授予与公用行修订直接混用，715 组中有 700 组错误拒绝。按现存任务最大号重算，1,022 组中有 511 组重复。保留原授予和 `lastQueueOrder`。
+- 跨模块写入另以四种简化价格组合六个位置，4,096 条路径各 32 种段界，131,072 组、458,752 个段末对照，按前序保留事实并合并状态未见差异。模拟本金写入从逐成交 247,584 次到按变化段 195,260 次，少 52,324 次（21.13%），不能外推为实际性能。仅看段末权益有 75,244 组最大回撤差异。
+- **状态合并算例。** 初始本金 1,000，A、B 各买 200，A 净回 220，再买 C 支出 200，B 净回 180。假定全量退出且对应现金成本各 200，五次变化依序生效，最终本金现金 780、留存 20、C 仍持有。资本当前行可合并更新，交易、额度、原分配和每次买入当时的资格不能由最终余额倒推。
+- **原算例。** X=1,000，买 2 枚、价 100，买费 0.1% 扣 0.002 枚，净到 1.998。参考 94，止损价 98，在全量合法且各条件满足时，卖费 0.1% 以 0.01 USDT 向上进位为 0.20。卖前权益 987.812，成交后 995.604。最高为初始权益时最大回撤 1.2188%，仅看结余会得到 0.4396%。止损结算价不能代替估值参考，另一份余仓仍按其合法估价。
+
+**整体小结新增推演。** 只计以下五组。所设模型中与相应预期对照未见差异，未运行实际回测引擎、数据库、文件系统故障或真实适配器。
+
+| 方向 | 组合 | 对照范围 |
+| --- | ---: | --- |
+| 历史时钟与分块 | 2,520 | 多个区间、起点、微秒间隔、分块大小和无价位置，876,660 个判断及截止位置 |
+| 领取、排队、取消及中断 | 12,600 | 原授予、两段、新任务登记、单项及整批取消、临时让出、断电、响应丢失和旧释放 |
+| 正文删除保护 | 12,150 | 原保存、引用及读者、旧写者、文件身份、并发新引用和中断未明 |
+| 排序及分页 | 960 | 1、2、99、100、101、213 个成员，不同页长、精确比值、同分、负数、零及不可比，共 82,560 个成员结果 |
+| 任务与数据集各自清理 | 1,568 | 两子项不同状态、读者、复制、源改删、两种删除顺序及原结果独立保留 |
+| **合计** | **29,798** | **简化设计模型未见差异，工程待验** |
+
+<a id="db-bt-engineering"></a>
+
+**十五项工程待验。**
+
+1. 大型独立集的下载、写入、同步、目录发布、数据库登记及断电各位置。
+2. 文件分块、逐秒和接缝、质量、损坏、同名同长替换与路径安全。
+3. 持久依赖、短读者、旧句柄、保护内开读、发布和封删竞争。
+4. 首装及主动初始化建空闲位置，跨币并发登记、顺序及唯一领取。
+5. 公用行修订、原授予、代次、旧执行及迟到释放隔离。
+6. 整批固定输入、末项冲突、来源策略及文件版本变化。
+7. 微秒历史计划、可知边界、形成根、EMA 连续计算及跨分块一致性。
+8. 固定止损、进位费用、双成本、整份、名额、本金校验及尾量。
+9. PostgreSQL 约束、同连接四方事务、批量、状态合并、实际回滚及回执。
+10. 取消与领取、段提交和终结先后，断电、未知结果及旧路径封闭。
+11. 回撤覆盖、精确排序、同分、不同指标资格及大批次稳定分页。
+12. 大历史按片删除、受损和失败残留、两类删除互不连带及最后依赖。
+13. Backtest、Shadow、实盘、同币兄弟项的实际调用、存储和故障隔离。
+14. 18 个 HTTP 的前后端、权限、确认、无损数值、错误和旧响应联调。
+15. 实际内存、CPU、磁盘、连接、队列及耗时，下载和历史执行并行时保护实盘关键资源。
+
+[集中增量审核](https://github.com/ddqqbb/qsp/blob/9b41b11c14fcf00ae19db3a7a2d1fd7f95bc38b5/_draft/v5/verification/SIMULATION.md#history)须固定原始秒级输入、策略、顺序、程序、规则、费用、参数和算法，改变分块、跨根跨日、线程、队列、随机身份与读取批次，加入取消和故障，逐位置核时间、判断、价格、成交、经济分量、终态及统计，不能只对余额或摘要。继续执行 005、008、025、026 和[全部适用历史责任](#08-正式基线及保留责任)，保留独立审核、真实环境验证与实盘启用条件。此前各模块本人接受的取舍均限原范围。
+
+</details>
+
+**停止位置**　本次只登记共同入口。Account、系统身份、Trading、Portfolio、Strategy、Market 及 Backtest 的设计讨论已收口。此前 Portfolio 与 Trading 十二项三批及联合验收不重复。数据库专题尚未制定或授权具体改稿批次，未实施、未作实施验收。实际同步及全文回读后停止。Shadow 数据库深入研究、第六阶段与 V5 整体最终复核及最终 `HUMAN_PASS`、正式替换、集成、合并、独立审核、工程及真实业务均未启动。
 
 <a id="s6-pt-joint"></a>
 
@@ -3838,13 +4180,15 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 **Market 最新有效依据。** 按第 04 节[三组决议](#db-mk-final)及全部折叠正文恢复 [K 线 28 字段](#db-mk-kline)、[质量问题 16 字段](#db-mk-issue)、[共享来源限制](#db-mk-limit)、[八项衔接](#db-mk-joins)、[整体小结](#db-mk-summary)及[工程待验](#db-mk-checks)。本人已认可三组 24 项、8 项取舍及全部衔接和小结。15 分钟完成根和必要质量问题分别保留，普通过程及额度在内存管理，真实公共或共享限制只由 Market 写 `system_data / MARKET_LIMIT`。按使用责任保存正式依据。实扣 BNB 只跨已证空秒，模拟成交与余仓估值只核本次紧邻完整成交秒。不得恢复来源控制独立表、删去正式可知性证据或扩大断电取舍。与早期方案、模块记录或候选冲突时按最新决定。设计已收口，候选未改，未作实施验收。
 
+**Backtest 最新有效依据。** 按第 04 节[四组 32 项及 12 项取舍](#db-bt-final)、[数据集管理](#db-bt-dataset)、[任务及子运行](#db-bt-task)、[操作和历史位置](#db-bt-operation)、[跨模块写入](#db-bt-writes)、[八项衔接](#db-bt-joins)、[整体小结](#db-bt-summary)及[工程待验](#db-bt-engineering)恢复全部折叠正文。本人已认可并收口。独立表 6 张 107 字段，历史位置归 `BACKTEST_SLOT / GLOBAL`，首装、主动初始化末事务预建空闲位置，正常启动缺失不补。原集与任务独立，持久依赖与实际读者分别保护。每个子运行固定配置、独立本金，唯一授予，有界分段同事务合并状态、保留必要逐笔事实，断电不跨进程续算。最大回撤按完整时序，比较只纳入有据指标。原候选和记录有冲突以本节及第 04 节最新决定为准，不恢复旧字段、独立历史位置表或普通过程流水。候选未改，未作实施验收。
+
 **三项本人已接受的取舍**　费率按需补取可能错过价格突变当轮，不追补。意外断电可能丢失尚未保存的新增或收紧限流，已保存限制继续执行。取消独立定时挂单查询，静默漏报可能到重连核查才发现或更久。三者都不解除真实订单、成交、费用、资金占用、身份和安全责任。术语及详细适用条件依第 04 节。
 
 [六项工程及前端调整](#v5-repos)与[并行开发及八项协作安排](#v5-parallel)已获本人正式认可，按[八批安排](#v5-plan)承接。[第六阶段前轮十项精简决议及保护范围](#s6-simplify)已获本人认可，[第 01 批](#s6-reduce01-acceptance)、[第 02 批](#s6-reduce02-acceptance)及[第 03 批](#s6-reduce03-acceptance)均已验收。模拟余仓估值、回测信号统计及止损算例按[八份修正确认规则](#s6-final-rules)执行。本人已认可[本轮十二项决议](#s6-pt-decisions)、[执行边界](#s6-pt-limits)及[三批方案](#s6-pt-plan)。[本轮第 01 批](#s6-pt01-acceptance)已获本人验收。[本轮第 02 批](#s6-pt02-acceptance)已获本人验收，[本轮第 03 批](#s6-pt03-acceptance)已获本人验收。[三批联合核查及整体小结](#s6-pt-joint-acceptance)已获本人验收。旧记录及以下前期边界与其冲突之处，按最新决议处理。未涉及的设计和适用责任继续保留。跨模块结论和六组边界场景见[联合核查](#第二阶段末联合核查)。
 
 | 功能 | 已确认的边界 |
 | --- | --- |
-| [系统初始化及重新使用](#系统初始化与数据清理) | 本人页面确认一次，当前后端先停业务、按[最新顺序](#db-init-final)清库、清受管文件，最后建立未绑定记录，可靠成功后弹窗并退出。成功后按首次使用办理，原账户未清事项由本人处理。 |
+| [系统初始化及重新使用](#系统初始化与数据清理) | 本人页面确认一次，当前后端先停业务、按[最新顺序](#db-init-final)清库、清受管文件，最后事务先按 [Backtest 决议](#db-bt-07)建空闲历史位置，再建立未绑定记录，可靠成功后弹窗并退出。成功后按首次使用办理，原账户未清事项由本人处理。 |
 | [初始化后的限流](#系统初始化后的限流等待) | 主动初始化完成后不继承、不另存旧限流。普通重启、换钥、停用、日常清理及故障恢复保留已存有效限制，未保存限制按[第八项](#s6-db-limits)。 |
 | [取消整套备份与还原](#backup-decision) | 取消整套备份与还原功能及其专属验收。保留必要故障恢复、真实责任和独立策略 JSON。 |
 | [策略 JSON 导出与导入](v5/STRATEGY.md#导出和导入策略) | 手动导出全部已保存源策略。[整份校验通过才导入](v5/flows/02-PREPARATION.md#同一文件只有部分策略合格)，有问题一次列明，整份不新增。成功时整份生效，各策略独立新建，不覆盖原策略，不继承运行或授权。 |
@@ -4201,7 +4545,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 > dq，承接 QSP V5 主窗口 A。实际连接 GitHub `ddqqbb/qsp`，先完整读取 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`（含折叠正文），按本节完整阶段恢复方式只读核实四个远端 HEAD、提交关系、有效记录、正式基线及授权。重点核第 01、04、06 节。核清 b79fbb9 八份验收及复核后的选择 C，df7dc17、4295938、9b41b11 三批各 16、34、42 份及各次验收，c118760 联合核查交付和 5398973 联合验收登记。保留 V01～V20、回归及适用历史责任、第五阶段八批、前轮十项、最新模拟成交和估值、工程前端六项及协作八项。
 >
-> 承接 cd3cf5a、6a05755、dd81772、88299fc、82a497a、8be0864 及本次 Market 登记。恢复六字段六类型公用表、单账户、五表最新 14 / 13 / 4 / 12 / 10 字段、逐周期恢复、内存读取及十二组承接、专属规则与费率、可信经济净利润峰值、共享限流断电方案二、订单成交费用补证前七项、长期挂单方案二八项及三项已接受风险。完整读取第 04 节折叠正文，核余额查询复用、来源头写入、接口及回执各八项，六项衔接和 Account 整体小结。30 项及小结均获本人认可，Account 设计讨论已收口，不重做。保留原有五处联动、Account 观察及五次提交、工程待验及实盘启用条件。
+> 承接 cd3cf5a、6a05755、dd81772、88299fc、82a497a、8be0864、7d0d437 及本次 Backtest 登记。恢复六字段六类型公用表、单账户、五表最新 14 / 13 / 4 / 12 / 10 字段、逐周期恢复、内存读取及十二组承接、专属规则与费率、可信经济净利润峰值、共享限流断电方案二、订单成交费用补证前七项、长期挂单方案二八项及三项已接受风险。完整读取第 04 节折叠正文，核余额查询复用、来源头写入、接口及回执各八项，六项衔接和 Account 整体小结。30 项及小结均获本人认可，Account 设计讨论已收口，不重做。保留原有五处联动、Account 观察及五次提交、工程待验及实盘启用条件。
 >
 > 接续系统身份及初始化十二项与六项取舍。取消 installation_id、data_id、身份表、标记文件，按账户绑定行衔接，普通启动不补建。恢复严重故障保护八项、Trading 全部十五张原表逐组决议、旧客户号取舍、五次提交与初绑分别恢复、八项衔接、整体小结和工程待验。本人已认可，设计讨论收口，未改候选。不重做已完成的研究，不按旧稿恢复被替代内容。
 >
@@ -4210,8 +4554,10 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 > 完整读取 Strategy 九表决议及全部折叠，按实际三组恢复正式轮、候选、关键事件 15 / 9 / 11，运行、计算、份额 25 / 18 / 19，源策略、快照、本人操作 9 / 13 / 11。本人已认可三组各八项及 2 / 3 / 3 项取舍、八项跨模块衔接及整体小结。核分层保存与候选原期限、关断史与逐周期恢复、EMA 前态和 SMA 内存重建、管理经历分工、原买入绑定、独立应用、原键回执、真实冻结与接管、经济确认和初绑分别恢复、模拟成交与估值、清理及工程待验。4,018 组仅为设计推演，讨论已收口，不重复研究。
 >
 > 完整读取第 04 节 db-mk-final、db-mk-tables、db-mk-kline、db-mk-issue、db-mk-limit、db-mk-joins（含 01～08）、db-mk-summary、db-mk-http、db-mk-checks 及全部折叠。本人已认可 Market 三组各八项及 3 / 3 / 2 项取舍、八项跨模块衔接和整体小结。恢复 15 分钟完成根 35 → 28、质量问题 19 → 16、来源控制 5 字段转入公用表 MARKET_LIMIT。核共享需求与内存、版本及失效恢复、正式截取与交接、真实接纳和交出、BNB 三用途、共享限流及断电边界、模拟隔离和余仓估值、接口和单币整清，保留八类工程待验。29,046 组为联合设计推演。设计已收口，不重复研究。
-
-> 区分 9b41b11 实际 75 份候选、65 张表、134 项 HTTP/SSE、207 项功能及验收入口，Account 8 表 103 字段 6 接口、Trading 15 表 218 字段 37 接口、Portfolio 20 表 285 字段 16 接口、Strategy 9 表 146 字段 28 接口，Market 3 表 59 字段 9 接口。按最新决议预计全项目 55 张表、133 项 HTTP/SSE、207 项功能及验收入口，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口、55 项功能，Portfolio 16 表 209 字段 16 接口、44 项功能，Strategy 9 表 130 字段 28 接口、34 项功能，Market 2 表 44 字段 9 接口、15 项功能。五模块独立表 55 → 46、字段 811 → 593、HTTP 96 → 95，公用表另计。Market 来源限制和 Portfolio 两表已计入方案三，不重复扣减。数据库专题尚未制定或授权具体整改批次，未实施、未作实施验收。A 独立负责，B 停写。沿用中文及可点击 A/B/C、dq 推荐项和自由输入。Backtest、Shadow 仍待深入研究，下一步尚未选择，只读恢复简报后等本人指示。历史写入授权不延续，不改文件，不启动新研究、整改、最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
+>
+> 完整读取第 04 节 db-bt-final、db-bt-tables、db-bt-01～07、db-bt-dataset、db-bt-task、db-bt-operation、db-bt-writes、db-bt-decisions、db-bt-joins（含 db-bt-join-01～08）、db-bt-summary、db-bt-http、db-bt-checks、db-bt-engineering 及全部折叠。本人已认可 Backtest 四组各八项及各三项取舍、八项衔接和整体小结。恢复数据集 20＋10＋12、任务和子运行 23＋30、操作 12 字段、BACKTEST_SLOT / GLOBAL 的首装及初始化顺序、登记与执行分离、独立引用和文件保护、历史时钟、四方有界分段与状态合并、必要事实批量写入、实际取消截止、回撤与排名、恢复及两类清理。29,798 组联合推演与前四组另计，保留十五项工程待验。设计已收口，不重复研究。
+>
+> 区分 9b41b11 实际 75 份候选、65 张表、134 项 HTTP/SSE、207 项功能及验收入口，Account 8 表 103 字段 6 接口、Trading 15 表 218 字段 37 接口、Portfolio 20 表 285 字段 16 接口、Strategy 9 表 146 字段 28 接口，Market 3 表 59 字段 9 接口、Backtest 7 表 18 接口。按最新决议预计全项目 55 张表、133 项 HTTP/SSE、207 项功能及验收入口，Account 5 表 53 字段 5 接口，Trading 14 表 157 字段 37 接口、55 项功能，Portfolio 16 表 209 字段 16 接口、44 项功能，Strategy 9 表 130 字段 28 接口、34 项功能，Market 2 表 44 字段 9 接口、15 项功能，Backtest 6 表 107 字段 18 接口、21 项功能。六模块独立表 62 → 52、预计 700 字段、HTTP 114 → 113，公用表另计。Backtest 历史位置、Market 来源限制和 Portfolio 两表已计入方案三，不重复扣减。数据库专题尚未制定或授权具体整改批次，未实施、未作实施验收。A 独立负责，B 停写。沿用中文及可点击 A/B/C、dq 推荐项和自由输入。只剩 Shadow 待深入研究，尚未启动，下一步尚未选择，只读恢复简报后等本人指示。历史写入授权不延续，不改文件，不启动新研究、整改、最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
