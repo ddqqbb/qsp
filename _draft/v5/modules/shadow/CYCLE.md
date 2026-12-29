@@ -36,8 +36,8 @@ POST `C/preview`，选择同币一份已保存源 `strategyId,sourceRevision`，
 
 POST `C`，`CREATE_CYCLE` 提交完整选择、空闲预期修订和原确认。`createCycle` 按[创建事务](../../database/SHADOW.md#cycle)核原操作、本币 `SHADOW_ACTIVE` 行及同币未结束成员、原版本和全部条件，同一提交完成以下效果。
 
-1. 固定原周期及唯一初始化键，取得资格，锁定模型、设置、间隔和创建时间。
-2. Strategy 按[固定源](../strategy/APPLICATION.md#fix)创建独立初始快照、控制和默认双开，保待启动，无计划起点。
+1. 固定原周期及唯一初始化键，取得资格，锁定模型、设置、间隔和创建时间。`initKey` 取 `(SHADOW,INIT,businessRunId)`，`modelRef` 取 `(SHADOW,CYCLE_MODEL,businessRunId)`。`buy_budget`、`capacity`、`schedule_interval` 按原设置固定。首启、换策或重入都不重置本金和模型。
+2. Strategy 按[固定源](../strategy/APPLICATION.md#fix)创建独立初始快照、控制和默认双开，保待启动，无计划起点。初始快照按原周期、应用修订 1 和 `init_receipts` 定位，待启换策后仍可查。当前应用按运行头取，原买入各沿当时快照。
 3. Portfolio [初始化](../portfolio/SIMULATION.md#initialize)本周期 USDT=X、币为零、空仓且名额全可用、初始权益 X 及本金亏损阈值 T。
 4. 同记原引用、各方效果与创建回执，返回 `runId,qualificationRevision,cycleRevision,applicationRef,capitalRef,createdAtUs`。资格、应用或资本任一失败全回滚。未知查原效果全集。随后按实际需要准备公开行情，规则更新不能暗换模型。
 
@@ -53,7 +53,7 @@ X=B=500、容量 3 可行，启用金额止损 500 则不行。确认时源变�
 
 POST `C/{runId}/start/preview` 核原周期和当前修订，列实际应用、初始设置、方向、间隔、行情能力、时钟与未决。仅指标短样本可启动，显示影响。必要基础不可信限制启动。POST `C/{runId}/start`，`START_CYCLE` 带 `qualificationRevision,controlGeneration,applicationRevision`、预期周期修订和原接受依据。
 
-`startCycle` 核原活动资格、待启动、完整初始化、原执行已隔离、实际控制及可信时钟。锁后以服务端实际启动生效时刻 A 为唯一锚，Strategy 同写原计划和启动控制，Shadow 同写已启动及回执。返回 `firstStartAtUs,scheduleRevision,intervalUs,nextScheduledAtUs,control`。不重置方向、不代替判断。未知优先查原起点，不能重设计划。
+`startCycle` 核原活动资格、待启动、完整初始化、原执行已隔离、实际控制及可信时钟。锁后以服务端实际启动生效时刻 A 为唯一锚，Strategy 同写原计划和启动控制，Shadow 同写已启动及回执。返回 `firstStartAtUs,scheduleRevision,intervalUs,nextScheduledAtUs,control`。不重置方向、不代替判断。未知优先查原起点，不能重设计划。`firstStartAtUs` 取唯一的 `first_started_at`，`intervalUs` 取 `schedule_interval`，均为微秒。重启、切换和暂停不另设起点。
 
 首点 A，后续 `A+n×I`。暂停、恢复、换策、重连、跨日保持原表。启动前的输入可准备指标，不用于本周期直接成交定价。首点是否可判断按[实际输入](EXECUTION.md#inputs)核。
 

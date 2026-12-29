@@ -66,7 +66,7 @@
 | [TR-55 交付模拟成交与费用](SIMULATION.md#settle) | 量化、原根及回执 | [验收](SIMULATION.md#verify-settle) |
 | [TR-56 核实模拟原效果与截止](SIMULATION.md#close) | 成交签收、余仓及停止 | [验收](SIMULATION.md#verify-close) |
 
-**模拟调用。** [回测](../backtest/EXECUTION.md#position)和[实时模拟](../shadow/EXECUTION.md#dispatch)按本轮历史位置或实际截取组织。Trading 在 [SIMULATED](SIMULATION.md#model) 域校验模型、直接成交、计费和核实截止。只提供本用途成交及效果查询。SHADOW 另有人工卖出和原操作查询。
+**模拟调用。** [回测](../backtest/EXECUTION.md#position)和[实时模拟](../shadow/EXECUTION.md#dispatch)按本轮历史位置或实际截取组织。Trading 在 [SIMULATED](SIMULATION.md#model) 域校验模型、直接成交、计费和核实截止。只提供本用途成交及效果查询。SHADOW 另有人工卖出和原操作查询。由原任务或模拟周期组织[候选与原动作核实](SIMULATION.md#close)，保原限制及未决范围。自动拒绝与本人命令分域，不开放实盘请求、撤单或操作写入口。已成的实时动作逐笔可靠，回测随原段保逐笔依据。
 
 <a id="http"></a>
 

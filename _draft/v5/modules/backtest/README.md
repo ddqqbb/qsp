@@ -55,6 +55,8 @@ GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取
 2. 核读取权后先查原键、目标、规范内容与效果，同键同内容返回原结果或未决，异内容冲突。新意图才核当前准入，另核业务来源和修订。遵循[原结果](../../02-SYSTEM.md#operation)。`OperationView.data` 按功能列实际对象、`appliedParts[],pendingParts[],observedAt`。登记任务和执行完成分开，取消意图和实际停止分开。原结果与当前对象另读。
 3. `APPLIED / NO_CHANGE / REJECTED` 对应 `resultKnown=true`，`PENDING / RESULT_UNKNOWN` 为 false。200 仍看实际状态，202 处理中或待核，409 冲突，422 明确不合格，429/503 仅给有据等待。按原域有界观察，断线、超时、404 和 5xx 不证明未成。重挂不重置期限。[核原提交](../../03-DATABASE.md#unknown)由后端在旧路径封住后执行，页面查询不触发恢复。
 
+**原操作存放。** DATASET 域仅创建及删正文，TASK 域仅登记、取消及整删。`expectedRevision`、影响和必要确认并入 `command`，`target_key` 保准确创建前目标或原对象。按 `parts` 取已办、待核及清理分片，删除另核 `delete_plan` 和 `delete_phase`。`observed_at` 与操作修订仅随实际效果变化。普通整理、后台领取、段提交、成交及自然终结不新增本人命令，读原操作不得触发下载或修复。
+
 <a id="delivery"></a>
 
 ## 开发与验证

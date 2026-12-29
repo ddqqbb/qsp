@@ -136,7 +136,7 @@ Strategy 在[运行头](../../database/STRATEGY.md#runtime)保待核范围与可
 | `readAcquiredPage(demand, acquisitionId, cursor, limit)` | 只读已准备的原块及精确位置 → `CandlePage`、原块 `fixedId`、序号、内容身份、实际来源、原精度、覆盖与下一位置。未就绪给等待，原块不可证时明确失效 |
 | `releaseAcquisition(demand, acquisitionId)` | 结束原获取，不影响他人或正式引用。已交付单块由 `MarketInputApi.releaseFixed` 解除，释放该块不导致后续游标从头开始 |
 
-1. 逐块核每一秒、重复、成交分类、接缝与实际覆盖。相容在途响应需能证明属于本次新获取才可共用。普通图表缓存、其他数据集和历史任务不供替代。按[共同资源](../../02-SYSTEM.md#resources)计入解压、解码、对象和复制开销。
+1. 逐块核每一秒、重复、成交分类、接缝与实际覆盖。相容在途响应需能证明属于本次新获取才可共用。普通图表缓存、其他数据集和历史任务不供替代。按[共同资源](../../02-SYSTEM.md#resources)计入解压、解码、对象和复制开销。由 Backtest 以本集 `datasetId` 提供 `acquisitionId`，核本次保存操作、需求、代次和精确内容边界。同币同范围另建也各用自己的身份，不能凭已有文件或等长块放行。
 2. Backtest 将已核完整页分块写入本次临时目录，核对实际内容后释放该页临时引用。游标仅供本次执行。完整校验后整集一次发布。中断先核发布结果，确未发布则失败，由本人另建新获取。
 3. Market 的 `COMPLETE` 仅表示获取结果。只有 Backtest 核正文、登记与清单一致后才能给出保存就绪。执行时由 Backtest 按原引用把获准区间、准确版本和偏移的固定页交给 Market 计算。Market 不读文件路径、不反查 Backtest、不把结果发布为实时头。
 

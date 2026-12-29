@@ -73,6 +73,8 @@
 
 `FillItem` 给 `fillRef,orderRef?,businessAtUs,side,price,grossQuantity,quoteAmount,liquidity?,factRevision,feeStatus,applicationStatus`。详情给 `tradeId?,sourceRefs,rawTimePrecision,association,correctionRefs,feeItems,deliveryCoverage,receiptRefs,appliedParts,pendingParts,positionRefs`。真实 ID 按来源准确表达。模拟省略实盘专属字段，另给 `sourceKey,action,shareId?,candidateId?,operationId?,referenceAtUs,referencePrice,stopPrice?,modelRef`、原秒可知依据、费用与经济签收。固定止损分别展示判断价和成交价。不返回其他账户或共用来源页的无关内容。实盘的当前修订沿成交根和有效事实版读取。虚拟按原成交的 `sim_basis.feeAmount` 给出费用（含零），不要求存在真实费项、首版事实或实盘待交记录。
 
+**模拟候选的去向。** 成交列表只列实际成交。由子运行或周期详情按[原效果核查](SIMULATION.md#close)取已成、已证未成和未明，按原来源与策略建议对应，未成交不填虚假 `fillRef`。自动动作不经本人原操作、真实请求或订单入口反查，实时模拟人工卖出沿原操作另核。
+
 实盘每一 `FeeItem` 给原稳定费项、承担者、资产、带符号数量、真实时点、修订、估值状态、适用的原秒收盘和等值、关联调整与未解原因。按费项键稳定分页。可核实金额、估值缺口、已接收和实际已用分别说明。核[经济回执](FACTS.md#delivery)和[收益](../portfolio/ECONOMICS.md#results)，不把本页费用小计当作整单，不以预估收益改写已实现值。
 
 ### 刷新和缺口

@@ -8,7 +8,7 @@
 
 ## BT-15　查看单项成绩
 
-GET `J/{taskId}/runs/{runId}/result`。`readRunResult` 同时核窗口、原任务、子项、BACKTEST 用途和读取修订。未可靠结束列真实进度和待核，不先报终值。已删或清理中按[清理边界](CLEANUP.md#task)解释。分区读取共用同一原结果引用，缺页标范围。
+GET `J/{taskId}/runs/{runId}/result`。`readRunResult` 同时核窗口、原任务、子项、BACKTEST 用途和读取修订。未可靠结束列真实进度和待核，不先报终值。已删或清理中按[清理边界](CLEANUP.md#task)解释。分区读取共用同一原结果引用，缺页标范围。最终引用按 `(BACKTEST,FINAL,businessRunId)` 核本子项、`result_basis`、各方实际封闭和已成结果。任务号、可构造的原键或终态标记单独均不足。无成绩的结局只列已证范围及原因。
 
 | 展开顺序 | 已有依据 |
 | --- | --- |
@@ -36,6 +36,8 @@ X=1000，期末 900 USDT，币 1，估价 120，余经济成本 110，无其他�
 | 已求值真、假或未知 | `buyTrue,buyFalse,buyUnknown` 分别对应满足、不满足、未知。以 Strategy 的[组合结果](../strategy/INDICATORS.md#combine)为准。一真一未知时，`OR`（任一满足）为真，`AND`（全部满足）为未知。加权组合按权重上下界和阈值判定 |
 | 已可靠提交但确未求买入值 | `buyNotEvaluated` 未计算 |
 | 未决、缺统计、覆盖断开 | 保已证范围，缺口不进四类，不能从成交反推 |
+
+`buyTrue,buyFalse,buyUnknown,buyNotEvaluated` 依次取 `buy_true_count,buy_false_count,buy_unknown_count,buy_not_evaluated_count`。检查 `counted_round_key`、`count_coverage` 与 `completed_through` 同段前序。无候选仍按原组合计数，已提交重复通知不重计。
 | 实际买入 | `actualBuys` 从 Portfolio 已证正成交按原逻辑买入首次去重，单独并列 |
 
 完整时四项之和等于该范围可靠正式轮数。单个信号、秒、退出判断、候选和未成交不另计。满足后零实买可沿机会、风控、参考价和交易限制查证，缺证不给猜测原因。
@@ -70,7 +72,7 @@ X=1000，期末 900 USDT，币 1，估价 120，余经济成本 110，无其他�
 GET `J/{taskId}/comparison`，`sort=ORDINAL|RETURN|MAX_DRAWDOWN`，指标支持 `direction=ASC|DESC`。`compareRuns` 返回公共条件、原序、真实覆盖、各项已证成绩、四类轮数和实买笔数、可比性与原因、可比及不可比数量。默认原序。运行中注明截至本次读取的局部结果。
 
 1. 仅同任务同条件、正常完整可信完成、必要经济与所选指标覆盖充分、无已知结果错误者参加相应排序。期末收益率未知不参加收益率排名，计划、经济变化或截止的必要依据不完整不参加最大回撤排名。仅缺辅助信号统计保留经济资格。
-2. 在[同一修订](../../database/BACKTEST.md#run)按未舍入比值、正分母交叉相乘全体排序后分页。精确相等按原序。其余按原序列后，附未完、取消、失败、受损或缺证等原因，不补零。修订变化重读。
+2. 在[同一修订](../../database/BACKTEST.md#run)按未舍入比值、正分母交叉相乘全体排序后分页。精确相等按原序。其余按原序列后，附未完、取消、失败、受损或缺证等原因，不补零。修订变化重读。`comparison_return` 与 `comparison_max_drawdown` 各核固定结果修订和本指标覆盖。两项条件独立，亏损或零交易本身不影响资格。禁止按显示小数、当前页或另一指标过滤全体。
 3. 不加卖出排名列、评分、优胜者、跨任务排行或自动应用。复核确定性在工程验收完成。
 
 <a id="verify-compare"></a>

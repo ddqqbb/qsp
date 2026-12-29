@@ -34,7 +34,7 @@
 
 ## ST-34　追溯候选及清理判断依据
 
-GET `R/candidates/{candidateId}` 只读原运行内单项，按同域原轮还原公共输入、原交易对、实时排他截止或历史阶段。父轮不可核则说明限制，不用当前计划重算。返回 [CandidateView](ROUND.md#candidates) 的原文、`originalDecision,roundRef,relatedEvents,availability,checkedAtUs,coverage,reasons`。`availability` 为当前判断依据仍适用、已失效或不可核，说明实际时点。历史端不能触发新计算、续期或消费。后续由模拟按原轮及候选查[成交](../trading/QUERY.md#fills)，列参考、实际量价与费用。实盘页面以同一范围和 `candidateId` 查 [Trading 原请求](../trading/QUERY.md#requests)，有权才展开，Strategy 不反向取订单。
+GET `R/candidates/{candidateId}` 只读原运行内单项，按同域原轮还原公共输入、原交易对、实时排他截止或历史阶段。父轮不可核则说明限制，不用当前计划重算。返回 [CandidateView](ROUND.md#candidates) 的原文、`originalDecision,roundRef,relatedEvents,availability,checkedAtUs,coverage,reasons`。`availability` 为当前判断依据仍适用、已失效或不可核，说明实际时点。历史端不能触发新计算、续期或消费。后续由模拟按原轮及候选查[成交](../trading/QUERY.md#fills)，列参考、实际量价、费用及签收。未成交由子运行或周期详情按[原效果](../trading/SIMULATION.md#close)分别列已证限制、正式拒绝或仍待核，定位原控制、动作或必要原回执。不能从交易列表为空把未知标成拒绝。实盘页面以同一范围和 `candidateId` 查 [Trading 原请求](../trading/QUERY.md#requests)，有权才展开，Strategy 不反向取订单。
 
 ### 沿事实解释
 
@@ -49,7 +49,7 @@ GET `R/candidates/{candidateId}` 只读原运行内单项，按同域原轮还�
 
 - 有任一正式建议即保存[原轮完整覆盖、买入位、各份分层结论及全部建议](../../database/STRATEGY.md#round)，即使后续过期、拒绝或未成交。无建议只保必要进度、连续状态、关键变化和原结果核查依据。打印开关、断线和刷新不影响留存。
 - 按所属周期或任务的真实清理范围，先核未清原单、成交、费用、经济、管理和历史使用者。需承接的原文先具备独立有效的承接证据，不能依赖将删除的原快照或原轮。原建议与父轮的保留期衔接，先核最后使用者，再按依赖次序清专属内容。
-- 清明细不删仍应保留的冻结结果和图。清模拟正文不放开旧执行。无独立删单个事件、改候选、重新绑定旧份额或补买入口。
+- 清明细不删仍应保留的冻结结果和图。清模拟正文不放开旧执行。无独立删单个事件、改候选、重新绑定旧份额或补买入口。清理原轮前核未成交去向和仍在使用的依据，同寿命引用随整任务或周期清理，不留下指向已删依据的可执行建议。
 
 <a id="verify-detail"></a>
 

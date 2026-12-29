@@ -49,7 +49,7 @@ B=1,000，a=100.037，零原点，价格档 0.01、量步 0.001。得 p=100.03�
 
 **实时模拟。** 仅 SHADOW 在原 T 域按 [SH-07](../shadow/EXECUTION.md#manual) 选一份。POST `T/manual-exit/preview` 仅收 `symbol,scope,logicalBuyId,shareId,expectedRevision`。返回 `previewRef,expiresAtUs,shareRevision,impactRef,logicalBuyId,shareId,Q,q,tail,reference?,fees,lock,risks,reasons`，量只读，预览价只作说明。POST `T/manual-exit` 沿[确认命令](README.md#receipt)用 `MANUAL_EXIT,objectRef=shareId,payload={logicalBuyId,shareId,quantity}`，数量必须等于原 q。拒绝价格及提醒字段。BACKTEST 无人工入口。
 
-**人工确认截点。** 服务端先核访问权限和原操作。仅新动作按 [SHADOW 锁序](../../03-DATABASE.md#locks)取得周期、份额等必要保护，重核确认未过期、对象与版本、原锁、实际可卖全量及权限。全部通过后，第一次同时固定本地行情的可知边界与取价时刻，记该时刻为 t。只取一次[模拟参考价](../market/PRICE.md#sim-reference)。页面点击、服务端收件、预览和最终提交的时间均不用于选价。
+**人工确认截点。** 服务端先核访问权限和原操作。仅新动作按 [SHADOW 锁序](../../03-DATABASE.md#locks)取得周期、份额等必要保护，重核确认未过期、对象与版本、原锁、实际可卖全量及权限。全部通过后，第一次同时固定本地行情的可知边界与取价时刻，记该时刻为 t。只取一次[模拟参考价](../market/PRICE.md#sim-reference)。页面点击、服务端收件、预览和最终提交的时间均不用于选价。本次 `MANUAL_EXIT` 属本人 RUN_TRADE 域，按原周期、原操作和份额定位。合法时以该截点收盘结算本份全部合法数量并独立提交，不与自动动作或结束合并。原结果未明不重新定价，停止先于成交生效即禁止新卖出。
 
 本金亏损阈值不限制独立卖出。按该参考核实际费用和成交条件，成立即按原 q [直接成交](SIMULATION.md#direct)。缺价时记录本次不成交及原因，不等行情。`OperationView.data` 给 `outcome,fillRef?,price?,quantity?,fees?,reasons`。结果未明按原操作查，不能重取行情改写。
 

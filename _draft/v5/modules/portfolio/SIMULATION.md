@@ -12,6 +12,8 @@
 
 `initializeVirtualCapital(scope,symbol,initKey,settings,modelRef,grant)` 核准确运行及原授予来源、用途、交易对、固定模型、可信授予、激活阶段、原初始化键及[初始条件](../trading/SIMULATION.md#model)。给 `capitalRef,initialRoot,initialEquity,versions,limitations,effectRef`。调用方核准确交易对、执行代次和全部参与者。
 
+`initKey` 取 `(purpose,INIT,businessRunId)`。`modelRef` 在回测取 `(BACKTEST,TASK_MODEL,taskId)`，在实时模拟取 `(SHADOW,CYCLE_MODEL,businessRunId)`。核准任务归属，模型可在同任务复用，资本、分配和签收仍逐子项独立。
+
 | 用途 | 建立时点 | 限制 |
 | --- | --- | --- |
 | BACKTEST | [领取](../backtest/TASK.md#claim)与该子运行首次初始化同一提交 | 排队无本金，同任务不同子项各有完整 X。任务 ID 不可代替子项 |
@@ -50,6 +52,8 @@ B=500，实际金额 490，轮初 490 不能买。轮初可用 500，成交后�
 
 [原成交](../trading/SIMULATION.md#settle)按 `SIM_FILL` 接入[经济应用](ECONOMICS.md#apply)。以用途、运行、交易对及唯一动作来源定根。主体、原分配、币种和含义定分量。按准确依赖取完整目标减已可靠应用值。已用不明时保护依赖，不从零重算。新效果、资产、成本、名额、经济修订与签收随成交同步生效。
 
+**逐项判断能否省写。** 始终保经济根、必要分量、分配和轻量签收。Trading 是否能从原成交核实逻辑首版，由 Trading 单独判断。Portfolio 在本笔完整同步、可整体回滚且原值、前序及后继均能独立还原时才省普通首次效果。更正、非成交尾量、异常、未决及必要后继照留。只有成交、费用、资产、成本、持仓及回执同次可靠且无保护缺口，才可省独立未解行。缺行先核实际原据，不从缺行判未应用。
+
 | 原事实 | 应用及控制 |
 | --- | --- |
 | 可靠买成 | USDT 扣毛额一次，足额预算与实付的差额留在原本金。基础币只入净到账。按原买入建立份额、现金和经济成本，首成交按逻辑买入登记一次。绑定未成仍持仓，不用当前新策略接管 |
@@ -71,6 +75,8 @@ B=500，实际金额 490，轮初 490 不能买。轮初可用 500，成交后�
 ## PF-45　固定模拟经济结果
 
 `prepareVirtualResult(scope,cutoff,modelRef,positions,fillEvidence,coverage,backtestSummary?)` 用截止允许的原值及已证前序准备 `VirtualResult`。仅回测传入本子运行的累计值及完整性，按实际截止核一次最终统计，投影至回测结果。实时模拟不传此项。由 [BT 终结](../backtest/EXECUTION.md#finish)调用 `sealBacktestCapital`，由 [SH 终结](../shadow/ENDING.md#normal)调用 `sealShadowCapital`。按实际锁序取全体资本、名额、应用、分配及权益依据，复核原责任与依赖，只提交本运行的一次[固定截面](../../database/PORTFOLIO.md#capital)。组织方同次登记终态、范围、引用和封闭，不能异步重算覆盖。
+
+`FINAL` 的 UUID 复用本行 `business_run_id`。引用按用途、FINAL 和原运行查，不能按裸号跨用途读、改或清理。终结事务核原授予、结局、实际签收、分配、未清和各方永久封闭，核准的引用与固定经济正文、覆盖及缺项同次成立。可预先算出键不代表已经终结。未领取消、技术失败或结果未知不补造成绩，异常只固定可证内容和未知。
 
 | 截止字段 | 必须满足 |
 | --- | --- |

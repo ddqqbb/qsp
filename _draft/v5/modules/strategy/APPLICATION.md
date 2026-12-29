@@ -28,8 +28,8 @@
 | 本人确认的动作 | 外层负责方及 Strategy 的交付 | 后续使用 |
 | --- | --- | --- |
 | 创建实盘周期 | Trading `confirmCreate` 组织，Portfolio 核资格与资本。Strategy `initializeRealRuntime` 固定独立应用、方向和判断间隔 | 创建后待启动，有实际本金归属，未建立判断起点 |
-| 创建实时模拟 | Shadow `createCycle` 组织，Strategy 固定独立应用、方向和间隔，外层同时固定虚拟经济、规则及模型 | 待启动，不产生模拟成交或真实账户操作 |
-| 确认回测任务 | Backtest 按本人选择顺序固定同币不重复的源，逐项保留完整内容及顺序，同次登记任务、全部子运行、数据集和模型 | 每个子运行只引用自己的固定配置，独立推进。无实盘或模拟应用快照，无运行中换策 |
+| 创建实时模拟 | Shadow `createCycle` 组织，Strategy 按周期及应用修订 1 固定独立应用、方向和间隔，外层同时固定虚拟经济、规则及模型 | 待启动，不产生模拟成交或真实账户操作 |
+| 确认回测任务 | Backtest 按本人选择顺序固定同币不重复的源，逐项保留完整内容及顺序，同次登记任务、全部子运行、每个子项的持久引用及任务模型 | 每个子运行只引用自己的固定配置，独立推进。无实盘或模拟应用快照，无运行中换策 |
 
 回测与实时模拟共用[公开规则准备](../market/SOURCE.md#rules)。缺规则时由本人点「准备规则并查看确认单」，只有原表单与用途仍一致时才展示。回测逐项预告[指标需求与覆盖](INDICATORS.md#requirements)，不因准备不足移动正式起点。任何一项不适用，整批不登记。预览不排队。
 
@@ -37,7 +37,7 @@
 
 1. 锁外取本次选择 `{symbol,strategyId,expectedRevision}`、实际参数、版本、用途及适用性，完成有界解析和必要准备。本人确认绑定本次完整输入、适用规则、原目标及有效期。不能长期持锁等用户。
 2. 外层动作按[事务与锁顺序](../../03-DATABASE.md#locks)核原操作、资格、生命周期和相关范围。`StrategyConfigApi.fixSavedConfig(symbol,strategyId,expectedRevision)` 使用同一连接，在需要的末端资源上逐一重核准确源和修订、完整内容、校验依据及当前支持。多项按稳定键取得保护，结果按本人原顺序返回。变化、缺源或失证时本次不能固定。
-3. 返回不可变 `FixedConfig={symbol,sourceStrategyId,sourceRevision,name,description?,config,formatVersion,algorithmVersions}`，`formatVersion` 从原 `config.formatVersion` 读取，算法清单覆盖全部节点及嵌套指标，与正文一致。同一事务由对应持有方保存完整值。[独立应用](../../database/STRATEGY.md#snapshot)与运行、资本、资格、原结果必须按外层动作一起可靠生效。任何必要写入失败均不留半套。原操作结果由外层查询。
+3. 返回不可变 `FixedConfig={symbol,sourceStrategyId,sourceRevision,name,description?,config,formatVersion,algorithmVersions}`，`formatVersion` 从原 `config.formatVersion` 读取，算法清单覆盖全部节点及嵌套指标，与正文一致。同一事务由对应持有方保存完整值。[独立应用](../../database/STRATEGY.md#snapshot)与运行、资本、资格、原结果必须按外层动作一起可靠生效。任何必要写入失败均不留半套。原操作结果由外层查询。回测由子项 `config_basis` 保存原固定内容，`source_strategy_id` 指向原来源身份。实时模拟由初始回执及首份快照共同定位，当前应用和旧仓绑定分别核。两者均不依赖源策略一直存在。
 4. 可靠创建后可提前准备需求。实盘与模拟由本人另行确认首次启动，重新核当时应用、实际方向、间隔、能力及独立资格，按可靠生效时刻一次确定[计划锚点](../../02-SYSTEM.md#runtime)。只缺指标样本且其他条件已满足时允许启动，显示等待，受影响信号按实际缺证处理。身份、必要输入路径、原结果等未核清不能冒充单纯样本不足。启动本身不发单。
 
 <a id="verify-fix"></a>
