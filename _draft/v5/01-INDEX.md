@@ -22,7 +22,7 @@
 | 实盘如何创建、启动和结束 | [资格和创建](modules/trading/LIFECYCLE.md#admission) | [进入结束](modules/trading/ENDING.md#entry) · [最终交接](modules/trading/HANDOVER.md#confirm) · [成绩](modules/portfolio/RESULTS.md#freeze) |
 | 处理独立订单、原币与历史 | [遗留订单](modules/trading/LEGACY.md#orders) · [原币](modules/portfolio/LEGACY.md#assets) | [迟到事实](modules/trading/LATE-FACTS.md#route) · [两端清理](modules/trading/CLEANUP.md#inspect) · [查原结果](modules/trading/QUERY.md#original) |
 | 数据库改动、文件引用和历史清理如何处理 | [结构与迁移](03-DATABASE.md#schema) | [文件与清理](03-DATABASE.md#lifetime) · [提交未知](03-DATABASE.md#unknown) |
-| 正常退出、故障恢复和主动初始化有什么区别 | [中断与恢复](02-SYSTEM.md#recovery) | [安装和数据身份](03-DATABASE.md#identity) · [清空及部分失败](03-DATABASE.md#reset) |
+| 正常退出、故障恢复和主动初始化有什么区别 | [中断与恢复](02-SYSTEM.md#recovery) | [实际环境与执行代次](03-DATABASE.md#identity) · [清空及部分失败](03-DATABASE.md#reset) |
 
 <a id="owners"></a>
 
@@ -47,7 +47,7 @@
 
 | 功能与正文 | 共同依据 | 就地验收 |
 | --- | --- | --- |
-| [SYS-01　程序启动与环境识别](system/STARTUP.md#start) | [安装及数据身份](03-DATABASE.md#identity) | [验收](system/STARTUP.md#verify-start) |
+| [SYS-01　程序启动与环境识别](system/STARTUP.md#start) | [实际环境及必要公用行](03-DATABASE.md#identity) | [验收](system/STARTUP.md#verify-start) |
 | [SYS-02　本机配对及本人会话](system/WORKSPACE.md#session) | [会话与权限](02-SYSTEM.md#access) | [验收](system/WORKSPACE.md#verify-session) |
 | [SYS-03　公共首页与系统状态](system/WORKSPACE.md#home) | [业务归属](02-SYSTEM.md#modules) | [验收](system/WORKSPACE.md#verify-home) |
 | [SYS-04　固定交易对工作窗口](system/WORKSPACE.md#window) | [运行原键](03-DATABASE.md#keys) | [验收](system/WORKSPACE.md#verify-window) |
@@ -68,12 +68,12 @@
 
 | 功能与正文 | 数据依据 | 就地验收 |
 | --- | --- | --- |
-| [MK-01　进入交易对并查看状态](modules/market/README.md#status) | [来源限制](database/MARKET.md#control) | [验收](modules/market/README.md#verify-status) |
+| [MK-01　进入交易对并查看状态](modules/market/README.md#status) | [来源限制](database/MARKET.md#market-limit) | [验收](modules/market/README.md#verify-status) |
 | [MK-02　图表、历史拖动与实时更新](modules/market/README.md#chart) | [历史存储](database/MARKET.md#kline) | [验收](modules/market/README.md#verify-chart) |
 | [MK-03　按当前范围补缺与手动重试](modules/market/README.md#prepare) | [归并与发布](database/MARKET.md#merge) | [验收](modules/market/README.md#verify-prepare) |
 | [MK-04　本地历史管理](modules/market/README.md#history) | [整清事务](database/MARKET.md#clear) | [验收](modules/market/README.md#verify-history) |
 | [MK-05　按需求获取和补缺](modules/market/SOURCE.md#demand) | [需求寿命](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-demand) |
-| [MK-06　来源限制、断线与恢复](modules/market/SOURCE.md#limits) | [来源控制](database/MARKET.md#control) | [验收](modules/market/SOURCE.md#verify-limits) |
+| [MK-06　来源限制、断线与恢复](modules/market/SOURCE.md#limits) | [来源控制](database/MARKET.md#market-limit) | [验收](modules/market/SOURCE.md#verify-limits) |
 | [MK-07　公开现货规则与模拟准备](modules/market/SOURCE.md#rules) | [规则留存](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-rules) |
 | [MK-08　K 线校验、合并与更正](modules/market/INPUT.md#normalize) | [同根写入](database/MARKET.md#merge) | [验收](modules/market/INPUT.md#verify-normalize) |
 | [MK-09　形成根与指标历史](modules/market/INPUT.md#formation) | [完成根](database/MARKET.md#kline) | [验收](modules/market/INPUT.md#verify-formation) |
@@ -135,15 +135,15 @@
 
 | 功能与正文 | 数据依据 | 就地验收 |
 | --- | --- | --- |
-| [AC-01　查看账户与密钥状态](modules/account/README.md#state) | [固定绑定](database/ACCOUNT.md#binding) | [验收](modules/account/README.md#verify-state) |
-| [AC-02　首次激活与停用后换钥](modules/account/README.md#activate) | [固定绑定](database/ACCOUNT.md#binding) | [验收](modules/account/README.md#verify-activate) |
+| [AC-01　查看账户与密钥状态](modules/account/README.md#state) | [固定绑定](database/ACCOUNT.md#account-binding) | [验收](modules/account/README.md#verify-state) |
+| [AC-02　首次激活与停用后换钥](modules/account/README.md#activate) | [固定绑定](database/ACCOUNT.md#account-binding) | [验收](modules/account/README.md#verify-activate) |
 | [AC-03　停用当前和候选密钥](modules/account/README.md#disable) | [保护原因](database/ACCOUNT.md#restriction) | [验收](modules/account/README.md#verify-disable) |
 | [AC-04　核原操作与恢复使用](modules/account/README.md#receipt) | [安全回执](database/ACCOUNT.md#operation) | [验收](modules/account/README.md#verify-receipt) |
-| [AC-05　验证离线记录与保护秘密](modules/account/SECURITY.md#secret) | [非秘密身份](database/ACCOUNT.md#identity) | [验收](modules/account/SECURITY.md#verify-secret) |
-| [AC-06　核验专属身份与操作权限](modules/account/SECURITY.md#permission) | [身份证明](database/ACCOUNT.md#identity) | [验收](modules/account/SECURITY.md#verify-permission) |
+| [AC-05　验证离线记录与保护秘密](modules/account/SECURITY.md#secret) | [非秘密身份](database/ACCOUNT.md#account-binding) | [验收](modules/account/SECURITY.md#verify-secret) |
+| [AC-06　核验专属身份与操作权限](modules/account/SECURITY.md#permission) | [身份证明](database/ACCOUNT.md#account-binding) | [验收](modules/account/SECURITY.md#verify-permission) |
 | [AC-07　控制私有读取与签名交出](modules/account/SECURITY.md#use) | [来源与影响](database/ACCOUNT.md#head) | [验收](modules/account/SECURITY.md#verify-use) |
-| [AC-08　查看和刷新实际资产](modules/account/SOURCE.md#balance) | [余额截面](database/ACCOUNT.md#balance) · [刷新结果](database/ACCOUNT.md#operation) | [验收](modules/account/SOURCE.md#verify-balance) |
-| [AC-09　按需取得私有证据](modules/account/SOURCE.md#jobs) | [取证工作](database/ACCOUNT.md#jobs) | [验收](modules/account/SOURCE.md#verify-jobs) |
+| [AC-08　查看和刷新实际资产](modules/account/SOURCE.md#balance) | [account_balance 截面](database/ACCOUNT.md#balance) · [刷新结果](database/ACCOUNT.md#operation) | [验收](modules/account/SOURCE.md#verify-balance) |
+| [AC-09　按需取得私有证据](modules/account/SOURCE.md#jobs) | [来源覆盖与缺口](database/ACCOUNT.md#head) | [验收](modules/account/SOURCE.md#verify-jobs) |
 | [AC-10　准备并复核交易依据](modules/account/SOURCE.md#execution) | [实际时效](database/ACCOUNT.md#head) | [验收](modules/account/SOURCE.md#verify-execution) |
 | [AC-11　保存来源与核算覆盖](modules/account/SOURCE.md#observe) | [不可变观察](database/ACCOUNT.md#observation) | [验收](modules/account/SOURCE.md#verify-observe) |
 | [AC-12　交付并确认原观察](modules/account/SOURCE.md#handover) | [父交付](database/ACCOUNT.md#observation) | [验收](modules/account/SOURCE.md#verify-handover) |
@@ -156,7 +156,7 @@
 
 | 功能与正文 | 数据依据 | 就地验收 |
 | --- | --- | --- |
-| [PF-01　查看公共资产与可授权本金](modules/portfolio/README.md#public) | [公共资本](database/PORTFOLIO.md#public) | [验收](modules/portfolio/README.md#verify-public) |
+| [PF-01　查看公共资产与可授权本金](modules/portfolio/README.md#public) | [公共资本](database/PORTFOLIO.md#public-capital) | [验收](modules/portfolio/README.md#verify-public) |
 | [PF-02　核实可用量与资产缺口](modules/portfolio/README.md#eligibility) | [资产归属](database/PORTFOLIO.md#asset) | [验收](modules/portfolio/README.md#verify-eligibility) |
 | [PF-03　查看公共 BNB 与费用保障](modules/portfolio/README.md#bnb) | [实际负担](database/PORTFOLIO.md#liability) | [验收](modules/portfolio/README.md#verify-bnb) |
 | [PF-04　核定授权本金与初始权益](modules/portfolio/CAPITAL.md#initial) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/CAPITAL.md#verify-initial) |
@@ -183,8 +183,8 @@
 | [PF-25　统计历史回测最大回撤](modules/portfolio/RISK.md#history) | [子运行结果](database/BACKTEST.md#run) | [验收](modules/portfolio/RISK.md#verify-history) |
 | [PF-26　按初始本金校验本次买入](modules/portfolio/RISK.md#principal-loss) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/RISK.md#verify-principal-loss) |
 | [PF-28 锁定或解锁整笔买入](modules/portfolio/POSITION.md#lock) | [整笔控制](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-lock) |
-| [PF-29 查看当前实盘周期](modules/portfolio/LIFECYCLE.md#cycles) | [活动资格](database/PORTFOLIO.md#real-head) | [验收](modules/portfolio/LIFECYCLE.md#verify-cycles) |
-| [PF-30 占用与释放实盘资格](modules/portfolio/LIFECYCLE.md#admission) | [唯一头](database/PORTFOLIO.md#real-head) | [验收](modules/portfolio/LIFECYCLE.md#verify-admission) |
+| [PF-29 查看当前实盘周期](modules/portfolio/LIFECYCLE.md#cycles) | [活动资格](database/PORTFOLIO.md#real-active) | [验收](modules/portfolio/LIFECYCLE.md#verify-cycles) |
+| [PF-30 占用与释放实盘资格](modules/portfolio/LIFECYCLE.md#admission) | [唯一头](database/PORTFOLIO.md#real-active) | [验收](modules/portfolio/LIFECYCLE.md#verify-admission) |
 | [PF-31 维护周期状态与实际时点](modules/portfolio/LIFECYCLE.md#lifecycle) | [原周期](database/PORTFOLIO.md#real-cycle) | [验收](modules/portfolio/LIFECYCLE.md#verify-lifecycle) |
 | [PF-32 核定交接时的资产去向](modules/portfolio/LIFECYCLE.md#transfer) | [资产承接](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LIFECYCLE.md#verify-transfer) |
 | [PF-33 冻结交还前成绩](modules/portfolio/RESULTS.md#freeze) | [冻结摘要](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-freeze) |
@@ -281,11 +281,11 @@
 | [BT-06 选择测试范围和策略](modules/backtest/TASK.md#select) | [批次条件](database/BACKTEST.md#task) | [验收](modules/backtest/TASK.md#verify-select) |
 | [BT-07 确认并登记多策略任务](modules/backtest/TASK.md#register) | [登记](database/BACKTEST.md#task) | [验收](modules/backtest/TASK.md#verify-register) |
 | [BT-08 查看任务与子运行进度](modules/backtest/TASK.md#progress) | [子运行](database/BACKTEST.md#run) | [验收](modules/backtest/TASK.md#verify-progress) |
-| [BT-09 领取并初始化子运行](modules/backtest/TASK.md#claim) | [执行槽](database/BACKTEST.md#slot) | [验收](modules/backtest/TASK.md#verify-claim) |
+| [BT-09 领取并初始化子运行](modules/backtest/TASK.md#claim) | [执行槽](database/BACKTEST.md#backtest-slot) | [验收](modules/backtest/TASK.md#verify-claim) |
 | [BT-10 取消单项或整批任务](modules/backtest/TASK.md#cancel) | [原操作](database/BACKTEST.md#operation) | [验收](modules/backtest/TASK.md#verify-cancel) |
 | [BT-11 推进历史时间](modules/backtest/EXECUTION.md#clock) | [位置](database/BACKTEST.md#run) | [验收](modules/backtest/EXECUTION.md#verify-clock) |
 | [BT-12 完成历史位置与正式轮](modules/backtest/EXECUTION.md#position) | [进度](database/BACKTEST.md#run) | [验收](modules/backtest/EXECUTION.md#verify-position) |
-| [BT-13 处理资源让出与执行中断](modules/backtest/EXECUTION.md#failure) | [槽与代次](database/BACKTEST.md#slot) | [验收](modules/backtest/EXECUTION.md#verify-failure) |
+| [BT-13 处理资源让出与执行中断](modules/backtest/EXECUTION.md#failure) | [槽与代次](database/BACKTEST.md#backtest-slot) | [验收](modules/backtest/EXECUTION.md#verify-failure) |
 | [BT-14 终结子运行](modules/backtest/EXECUTION.md#finish) | [截止](database/BACKTEST.md#run) | [验收](modules/backtest/EXECUTION.md#verify-finish) |
 | [BT-15 查看单项成绩](modules/backtest/RESULT.md#detail) | [结果](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-detail) |
 | [BT-16 统计买入信号与实际买入](modules/backtest/RESULT.md#buys) | [统计](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-buys) |
@@ -303,7 +303,7 @@
 
 | 功能与正文 | 数据依据 | 就地验收 |
 | --- | --- | --- |
-| [SH-01 查看实时模拟资格](modules/shadow/CYCLE.md#current) | [活动头](database/SHADOW.md#head) | [验收](modules/shadow/CYCLE.md#verify-current) |
+| [SH-01 查看实时模拟资格](modules/shadow/CYCLE.md#current) | [活动头](database/SHADOW.md#shadow-active) | [验收](modules/shadow/CYCLE.md#verify-current) |
 | [SH-02 确认创建模拟周期](modules/shadow/CYCLE.md#create) | [创建](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-create) |
 | [SH-03 首次启动实时模拟](modules/shadow/CYCLE.md#start) | [启动](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-start) |
 | [SH-04 控制模拟运行与切换策略](modules/shadow/CYCLE.md#control) | [控制边界](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-control) |

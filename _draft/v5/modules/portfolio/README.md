@@ -37,7 +37,7 @@
 | [PF-25 统计历史回测最大回撤](RISK.md#history) | 按真实前序和截止估值计算，供排名使用 | [验收](RISK.md#verify-history) |
 | [PF-26 按初始本金校验本次买入](RISK.md#principal-loss) | 达到阈值放弃本次买入，下次重新判断 | [验收](RISK.md#verify-principal-loss) |
 | [PF-28 锁定或解锁整笔买入](POSITION.md#lock) | 覆盖本笔现有与后续份额，保留在途责任 | [验收](POSITION.md#verify-lock) |
-| [PF-29 查看当前实盘周期](LIFECYCLE.md#cycles) | 按账户及交易对显示实际资格 | [验收](LIFECYCLE.md#verify-cycles) |
+| [PF-29 查看当前实盘周期](LIFECYCLE.md#cycles) | 按交易对显示实际资格 | [验收](LIFECYCLE.md#verify-cycles) |
 | [PF-30 占用与释放实盘资格](LIFECYCLE.md#admission) | 核首次竞争、原活动者与空闲修订 | [验收](LIFECYCLE.md#verify-admission) |
 | [PF-31 维护周期状态与实际时点](LIFECYCLE.md#lifecycle) | 核创建、首启、进入及最终生效 | [验收](LIFECYCLE.md#verify-lifecycle) |
 | [PF-32 核定交接时的资产去向](LIFECYCLE.md#transfer) | 区分可交回现金、原币和待核分量 | [验收](LIFECYCLE.md#verify-transfer) |
@@ -94,9 +94,9 @@
 
 ## PF-01　查看公共资产与可授权本金
 
-`GET P/public/assets` 传原 `accountRef`，可选 `asset,cursor,limit`，按规范币种代码升序。`projectPublicAssets` 调用 Account [readAssetBasis](../account/SOURCE.md#balance)，合并[原币归属](../../database/PORTFOLIO.md#asset)、公共资本保护和实际待处理影响。本人可从同一行展开明细。无绑定或无可证身份时说明原因，不展示过期的其他账户资产。
+`GET P/public/assets` 服务端核唯一真实域，不收账户选择参数，可选 `asset,cursor,limit`，按规范币种代码升序。`projectPublicAssets` 调用 Account [readAssetBasis](../account/SOURCE.md#balance)，合并[原币归属](../../database/PORTFOLIO.md#asset)、[PUBLIC_CAPITAL](../../database/PORTFOLIO.md#public-capital) 保护和实际待处理影响。本人可从同一行展开明细。无绑定或无可证身份时说明原因，不展示过期的其他账户资产。
 
-**一行一个币种。** 从余额集合与管理责任集合取并集，含只有责任而无可信余额行的币种。先核完整成员和版本，再按币种分页。展开某币种时可传 `asset,detailCursor?,detailLimit?`，按归属类型、实际对象和分量键取得对应 `Page<ProtectionPart>`，游标与币种行修订绑定。订单状态和实际逐笔由 Trading 按引用另读，不能以其列表小计改写公共量。
+**一行一个币种。** 从余额集合与管理责任集合取并集，含只有责任而无可信余额行的币种。先核完整成员和版本，再按币种分页。展开某币种时可传 `asset,detailCursor?,detailLimit?`，按归属类型、实际对象和分量键取得对应 `Page<ProtectionPart>`，游标与币种行修订绑定。订单状态和实际逐笔由 Trading 按引用另读，不能以其列表小计改写公共量。 `balanceRevision` 直接取 Account 返回的整组余额版本，核同一来源头、成员和时点。完整省略语义有证才将缺行作零。与公共保护、归属及影响修订分别核验。
 
 | AssetRow | 口径 |
 | --- | --- |
@@ -140,7 +140,7 @@ K 按原责任合并待启动、运行、暂停、结束中的本周期现金或
 
 ## PF-03　查看公共 BNB 与费用保障
 
-`GET P/public/bnb` 取 `accountRef`，按需给同一账户 `symbol, businessRunId` 选定活动实盘，或按 `cursor,limit` 查看活动使用明细。`projectBnbReserve` 只读[原余额](../account/SOURCE.md#balance)、本模块真实负担、已应用费项和 Market [三个 BNB 用途](../market/PRICE.md#bnb)。不保存第二份储备余额。
+`GET P/public/bnb` 按唯一实际账户核准，按需给同一账户 `symbol, businessRunId` 选定活动实盘，或按 `cursor,limit` 查看活动使用明细。`projectBnbReserve` 只读[原余额](../account/SOURCE.md#balance)、本模块真实负担、已应用费项和 Market [三个 BNB 用途](../market/PRICE.md#bnb)。不保存第二份储备余额。
 
 | PublicBnbView | 含义 |
 | --- | --- |

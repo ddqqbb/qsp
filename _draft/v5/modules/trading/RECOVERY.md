@@ -42,7 +42,7 @@
 ### 运行变动时
 
 - 暂停或关方向只收紧适用路径，不能收回已经交出的动作。[换钥](../account/README.md#activate)复用停用和同账户激活。停用立即阻断原授权的新增私有读取和所有真实发撤，包括本人撤单和保护撤单。原事实继续处理。
-- 普通重启先核安装、数据连续及进程排他，内存密钥不可沿用，保适用额度、原认领、占用和未清。停用、换钥或重启后重新激活同一账户，先核原责任，本人[逐周期恢复](../strategy/CONTROL.md#resume)。恢复前自动判断、买卖与止损接管不继续。本人限价、单撤及独立保护按各自资格。待启动不自动启动，已证结束中只按原进入键自动续办本地交接，不恢复交易。
+- 普通重启先核实际环境、连续性及进程排他，内存密钥不可沿用，普通用量只在内存，保守冷启动，保留真实限制、原认领、占用和未清。停用、换钥或重启后重新激活同一账户，先核原责任，本人[逐周期恢复](../strategy/CONTROL.md#resume)。恢复前自动判断、买卖与止损接管不继续。本人限价、单撤及独立保护按各自资格。待启动不自动启动，已证结束中只按原进入键自动续办本地交接，不恢复交易。
 - 已可靠进入结束，原周期不新增判断或发撤，不把原挂单自动撤掉。交接核原授权对象、现存证据及当前处置权。原单、取消、交易事实、费用、预占、已收未用和待交影响的责任切换须同成同败，不能让两个持有者并行处置。仅有份额不造订单，已有订单核清后[自动完成](LEGACY.md#complete)。
 - 晚到买入净资产按原买入和分份依据交独立遗留，已释放的卖出净款归公共。更正沿原承担者和真实归还后继处理，不能把新到账套入旧归还。实际事实不改写已冻结成绩。两端按[实际使用](../../database/TRADING.md#cleanup)独立清理。
 - 本人主动初始化执行[共同清空规则](../../03-DATABASE.md#reset)，不以本篇核清清单作业务前置。普通故障或部分清空不能据此复活旧授权、重置旧限制或消除不明执行。
@@ -57,18 +57,18 @@
 
 ## TR-25　查看灾后交易保护
 
-从公共首页查看。安装或数据身份异常、实际回退或损坏、旧执行未封闭、真实出口不唯一、凭据保护失证、必要连续性无法证明时，立即禁止所涉真实发单和撤单，含本人、自动保护及遗留。共享范围无法划清时覆盖所有可能涉及的实盘。即使故障导致不能保存保护记录也先封出口，重启无法证明连续性继续限制。安全允许的取证与既有事实处理单独核准。日常短断或已证连续的正常重启不自动升级。
+从公共首页查看。实际环境或真实来源严重冲突、实际回退或损坏、旧执行未封闭、真实出口不唯一、凭据保护失证、必要连续性无法证明时，立即禁止所涉真实发单和撤单，含本人、自动保护及遗留。共享范围无法划清时覆盖所有可能涉及的实盘。即使故障导致不能保存保护记录也先封出口，重启无法证明连续性继续限制。安全允许的取证与既有事实处理单独核准。日常短断或已证连续的正常重启不自动升级。 普通限流、密钥停用、证据过期、单笔未明及自动订单保护失效各归原流程，无独立严重原因不重复登记。不保证识别全部无痕替换。 解除前分别复核 Account、Portfolio、Strategy 及 Trading 的实际证据与版本。保护修订只约束本项，其他来源变化不能依靠本项修订发现。
 
 | [D 入口](README.md#http) | 输入与结果 |
 | --- | --- |
 | GET `D` | `protectionId?,cursor?,limit?`。返回 `ProtectionList={protections:Page<ProtectionView>,blockedActions,coverage,reasons[],readAtUs}`，先当前限制、再按发生时点和身份倒序。首页同时展示实际是否禁发撤，不能用本页行数代替全局状态 |
 | GET `D/operations/{operationId}` | 当前授权范围内的原解除 `OperationView`，显示原效果、当前是否仍受限及其他独立原因 |
 
-`ProtectionView={protectionId,cause,range,identityRef,detectedAtUs,revision,impactRevision,blockedActions,checks,coverage,gaps,releaseState,lastOperationRef?,readAtUs,reasons}`。数据不可读时外层明确返回实际限制及不可核原因，不报无保护。展示脱敏身份，不给私钥、凭据和可重放的授权。
+`ProtectionView={protectionId,cause,range,detectedAtUs,revision,blockedActions,checks,coverage,gaps,releaseState,lastOperationRef?,readAtUs,reasons}`。数据不可读时外层明确返回实际限制及不可核原因，不报无保护。展示脱敏身份，不给私钥、凭据和可重放的授权。
 
 | 核验项 | 需要的事实 |
 | --- | --- |
-| 数据与旧执行 | 本次安装及数据对应、缺失区间、真实旧进程和所有迟到写入封闭、唯一出口及实际通道持续可靠 |
+| 数据与旧执行 | 实际物理环境、来源及业务连续性、缺失区间、真实旧进程和所有迟到写入封闭、唯一出口及实际通道持续可靠 |
 | 账户和交易 | 原环境、稳定账户、权限与凭据能力、原发撤、订单对应、成交费项及外单覆盖。号码相同不证明同一单 |
 | 资金与管理 | 原授权、公共和周期资产、独立遗留、份额、双成本、锁、占用、真实缺口、已用及待交前序 |
 | 判断及资金 | 原应用、计划、进度、原操作、原本金、亏损阈值、资产及负担前序和其他控制是否有可信延续。新买入用当时有效证据重核 |
@@ -87,13 +87,13 @@
 
 | 入口 | 约定 |
 | --- | --- |
-| POST `D/release-preview` | `protectionId,expectedRevision`。只读返回 `previewRef,expiresAtUs,cause,range,identityRef,revision,impactRevision,checks,remainingRestrictions,canRefreshOnce,reasons`。必须只定位一个原因 |
-| POST `D/release` | [原命令](README.md#receipt)，`action=RELEASE_PROTECTION,objectRef=protectionId,payload={identityRef,impactRevision,refreshBalanceOnce}`。本人确认本项和可选的一次补读，绑定准确数据身份、范围和依据。返回原效果、实际生效和剩余原因 |
+| POST `D/release-preview` | `protectionId,expectedRevision`。只读返回 `previewRef,expiresAtUs,cause,range,revision,checks,remainingRestrictions,canRefreshOnce,reasons`。预览引用固定实际成员、各方证据及各自版本，必须只定位一个原因 |
+| POST `D/release` | [原命令](README.md#receipt)，`action=RELEASE_PROTECTION,objectRef=protectionId,payload={refreshBalanceOnce}`。本人确认本项和可选的一次补读，以 `previewRef` 和原保护修订绑定实际对象、范围和依据。返回原效果、实际生效和剩余原因 |
 
 1. Trading 核原操作、保护及证据。已有足够依据时直接复核解除条件。只有其他条件全部满足、唯独余额及锁定量时效不足且允许安全取证时，预览才给 `canRefreshOnce=true`。本人勾选「补读一次余额并核实本项」并确认才传 `refreshBalanceOnce=true`。预览不出站，未选传 false，不补读。后端按当前证据重核资格，不能只凭页面传值补读。证据不足仍保持保护。
-2. 需要且获准补读时，按原保护及修订排他，重核范围、实际资格与确认，先在[原操作](../../database/TRADING.md#operation)可靠登记唯一机会。登记未明不交出请求。仅明确登记成功的本次调用在门外复用 [Account 余额核验](../account/SOURCE.md#balance-check)，绑定原操作、保护和账户，不创建普通刷新。并发、重提和重启均不能再领本次机会。失败、超时、结果不明或再次过期保持保护，未明只核原结果。
+2. 需要且获准补读时，按原保护及修订排他，重核范围、实际资格与确认，先在[原操作](../../database/TRADING.md#operation)通过 `balance_refresh_once` 可靠登记唯一机会。登记未明不交出请求。仅明确登记成功的本次调用在门外复用 [Account 余额核验](../account/SOURCE.md#balance-check)，绑定原操作、保护和账户，不创建普通刷新。并发、重提和重启均不能再领本次机会。失败、超时、结果不明或再次过期保持保护，未明只核原结果。
 3. 取证自实际请求发起至使用的最坏年龄须严格小于 5 秒。只有时间及对应证据版本更新、各币可用和锁定数量、成员与实际影响均未变、原确认仍有效才可继续。实际内容变化或确认过期须重新展示，由本人决定。普通刷新不解除保护。
-4. 在原数据和本项保护排他下，按完整锁序复核真实各项头、成员、证据、限制、授权和期限。只写本原因的解除依据、影响修订及原回执。可靠提交并证实本项解除才报成功。未明保持限制，查原键。解除不激活账户、不恢复运行、不解除其他原因，不改变本金校验、不发送订单。新故障另核。
+4. 在原操作和本项保护排他下，按完整锁序复核真实各项头、成员、证据、限制、授权和期限。只写本原因的解除依据、保护修订及原回执。可靠提交并证实本项解除才报成功。未明保持限制，查原键。解除不激活账户、不恢复运行、不解除其他原因，不改变本金校验、不发送订单。新故障另核。
 
 <a id="verify-release"></a>
 

@@ -10,9 +10,9 @@
 
 ## TR-27　查看实盘资格与当前动作
 
-GET `T0/real/{symbol}/admission` 走[实盘协议](README.md#real)。交易对取路径规范值，账户、环境和实际权限由后端确定。`readRealAdmission(accountDomain,symbol)` 在同一短只读截面取 Portfolio 活动头和原周期、Strategy 控制摘要、Trading 创建及结束的原操作、可能影响和缺项。读取不会抢占资格、激活密钥、取余额或创建周期。
+GET `T0/real/{symbol}/admission` 走[实盘协议](README.md#real)。交易对取路径规范值，账户、环境和实际权限由后端确定。`readRealAdmission(accountDomain,symbol)` 在同一短只读截面取 Portfolio 的 `REAL_ACTIVE` 资格和原周期、Strategy 控制摘要、Trading 创建及结束的原操作、可能影响和缺项。读取不会抢占资格、激活密钥、取余额或创建周期。
 
-`RealAdmission={symbol,accountRef?,admissionRevision?,state,cycleId?,lifecycleRevision?,control?,operationRefs,availableActions,restrictions,readAtUs,coverage,missing,reasons}`。外部只给脱敏账户标识。已绑定而当前未激活仍能按本地读取权查已有状态。没有真实身份或无法证明空闲不返回可执行的空闲资格。
+`RealAdmission={symbol,admissionRevision?,state,cycleId?,lifecycleRevision?,control?,operationRefs,availableActions,restrictions,readAtUs,coverage,missing,reasons}`。账户来源由服务端核准，不接收账户选择。已绑定而当前未激活仍能按本地读取权查已有状态。没有真实身份或无法证明空闲不返回可执行的空闲资格。
 
 | 状态 | 页面动作 | 约束 |
 | --- | --- | --- |
@@ -36,11 +36,11 @@ GET `T0/real/{symbol}/admission` 走[实盘协议](README.md#real)。交易对�
 
 POST `T0/real/{symbol}/prepare` 用于本人确要创建或首次启动、而已有证据不足的场景。按[操作协议](README.md#real)传 `action=PREPARE_REAL`、原操作及预期资格修订。`payload={purpose,requiredParts,cycleId?,proposal?}`。这里 `purpose=CREATE / START` 仅指准备目的，运行用途恒为 REAL。CREATE 绑定拟建输入和交易对，START 绑定当前 CREATED 周期及原创建，不接受两套目标。服务端核必要范围，禁止客户端指定原始私有端点、账户或读取预算。
 
-`prepareRealBasis` 先核现有本地资格及可排除条件，明确需要的账户、资产、权限、原订单影响与行情能力。只由 Trading 经 [Account 取证](../account/SOURCE.md#jobs)及 [Market 需求](../market/SOURCE.md#demand)补实际缺项。已有兼容工作复用原范围和已耗预算，超出部分另核许可。无缺项不为打开页面重复获取。
+`prepareRealBasis` 先核现有本地资格及可排除条件，明确需要的账户、资产、权限、原订单影响与行情能力。只由 Trading 经 [Account 取证](../account/SOURCE.md#jobs)及 [Market 需求](../market/SOURCE.md#demand)补实际缺项。市场工作按原授权继续，Account 复用相容有效证据或进程内在途。普通耗用不跨进程恢复，超出部分另核许可。无缺项不为打开页面重复获取。
 
-- 核已固定账户、当前有效激活和适用权限。实际余额和锁量从请求发起到使用的最坏年龄严格不足 5 秒。确需的费率和静态规则严格不足 5 分钟，真实来源先变即失效。不能为创建预取未来每单的执行报价。
-- 余额过期仅在本动作已有明确许可、范围和期限内有限准备。新证据真实影响变化须重看。不得借用灾后解除的单次许可，不重置等待或延长原确认。
-- 返回 `OperationView.data` 的 `purpose,workRefs,requestedParts,coveredParts,missing,asOfUs,restrictions` 及适用等待原因。已登记工作、资料已到齐和当前能否执行分别表达。按原键查进展，拒绝或失败不造资格、周期、预占或启动计划。
+- 核已固定账户、当前有效激活和适用权限。实际余额和锁量从请求发起到使用的最坏年龄严格不足 5 秒。确需的费率和静态规则严格不足 300 秒，真实来源先变即失效。不能为创建预取未来每单的执行报价。
+- 余额过期仅在本动作已有明确许可、范围和期限内至多核验一次，可复用同域、同激活且仍有效的创建或其他余额。新证据真实影响变化须重看。不得借用灾后解除的单次许可，不重置等待或延长原确认。
+- 返回 `OperationView.data` 的 `purpose,workRefs,requestedParts,coveredParts,missing,asOfUs,restrictions` 及适用等待原因。`workRefs` 只列适用 Market 工作，无则空。Account 临时需求不返回、不作跨进程恢复依据。以本次原操作查实际效果、在途和缺口。需求已受理、资料已到齐和当前能否执行分别表达。按原键查进展，拒绝或失败不造资格、周期、预占或启动计划。
 
 <a id="verify-prepare"></a>
 
@@ -88,7 +88,7 @@ X=1,000、B=400、N=5，其他条件具备时允许创建，实际再买仍逐�
 本人确认前查看原账户、交易对、策略版本、已授权本金、买卖开关、本金亏损阈值及当前限制。提示成功后无需等待浏览器响应即可开始后台判断。仅准确 CREATED、原创建全部成立、旧启动和进入结束均无未决、无旧计划或迟到执行时可办理。
 
 - 核当前固定应用、方向、账户、权限、资金归属、固定 X 与 T、原 E0、合法行情路径、时钟、真实出口和[实盘启用条件](../../04-DEVELOPMENT.md#real-gate)。不重新选最新源。路径可用但个别指标样本不足可标等待，依赖未齐不能据此买入。方向关闭、资本和容量限制独立生效。启动不预先授予买入许可，每次买入重核当时权益。
-- `confirmFirstStart` 按创建相同保护顺序重核当前对象和确认。Portfolio 的 `markFirstStarted` 与 Strategy 的 `startRealRuntime` 用同一受保护实际时刻 A。Trading 在同一事务保存结果，可靠提交和相应保护生效后才开放。不得重分 X、重设初始权益或擅自开回方向。双关不能规避启动条件。
+- `confirmFirstStart` 按创建相同保护顺序重核当前对象和确认。Portfolio 的 `markFirstStarted` 与 Strategy 的 `startRealRuntime` 用同一受保护实际时刻 A。Strategy 按当次本人首启保存 `recovery_basis` 中的 `activation_id`，控制与执行代次另核。Trading 在同一事务保存结果，可靠提交和相应保护生效后才开放。不得重分 X、重设初始权益或擅自开回方向。双关不能规避启动条件。
 - 首点 A，后续按[正式轮](../strategy/ROUND.md#schedule)推进。首段错过不补。关买、关卖或双关仍保允许的正式观察。暂停、换策和恢复用[原控制](../strategy/CONTROL.md#resume)，不新建第二个时间表。停用、[换钥](../account/README.md#activate)或重启后，重新激活原账户，核原责任，由本人逐周期恢复。仅关闭页面或同进程短断未停用且连续性可证时，不另增逐周期确认。旧响应只能证明原事实。
 - 方向关闭不会关闭主判断，重开不复活旧触发。暂停后先核原轮再换策，换入仍暂停。旧仓保原绑定、锁、可信追踪与适用止损。恢复只走原计划下一个合法点。原库回退、执行排他或身份失证按[灾后保护](RECOVERY.md#disaster)限制，不能借强制结束或删除消除。
 - 提交未知按原创建、首启操作、双方时点、计划、控制及实际发布核对。原进入结束先成则禁止再启动。首启先成则旧的未启动结束确认不能沿用。

@@ -43,7 +43,7 @@
 
 GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向、换策、人工锁和卖出查原负责方。创建前即有原操作号，响应丢失无需先知道新对象 ID。
 
-1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本币空闲资格，其余指向原周期并带 scope。`expectedRevision` 对应创建前空闲资格、首启或结束前周期、历史删除前历史修订，其他原版本与成员绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、数据身份、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
+1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本币空闲资格，其余指向原周期并带 scope。`expectedRevision` 对应创建前空闲资格、首启或结束前周期、历史删除前历史修订，其他原版本与成员绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、本进程与实际周期或空闲资格、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
 2. 核读取权后先查原键、目标、规范内容与效果，同键同内容返回原结果或未决，异内容冲突。新意图才核当前准入，另核业务来源和修订。遵循[原结果](../../02-SYSTEM.md#operation)。`OperationView.data` 按功能列实际对象、`appliedParts[],pendingParts[],observedAt`。创建、启动与资格释放分开，停止与可靠结束分开。原结果与当前对象另读。
 3. `APPLIED / NO_CHANGE / REJECTED` 对应 `resultKnown=true`，`PENDING / RESULT_UNKNOWN` 为 false。200 仍看实际状态，202 处理中或待核，409 冲突，422 明确不合格，429/503 仅给有据等待。按原域有界观察，断线、超时、404 和 5xx 不证明未成。重挂不重置期限。[核原提交](../../03-DATABASE.md#unknown)由后端在旧路径封住后执行，页面查询不触发恢复。
 
@@ -51,6 +51,6 @@ GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向
 
 ## 开发与验证
 
-前端可先用待启、双关、已暂停、重启待恢复、原成交待核、异常不完整等本地样例走实际路径。后端分活动头、输入固定、直接成交、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。
+前端可先用待启、双关、已暂停、重启待恢复、原成交待核、异常不完整等本地样例走实际路径。后端分活动头、输入固定、直接成交、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。 同币实盘、历史执行位置与 [SHADOW_ACTIVE](../../database/SHADOW.md#shadow-active) 互不排斥。新周期已创建后重放旧释放及清旧历史，不得影响新持有人或重置资格修订。
 
 按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时周期身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。

@@ -137,7 +137,7 @@
 
 页面复用已读的有效依据，确需更新时按 CONTENT 只读核实源身份和名称修订，显示本币、名称、准确 ID、修订和永久删除后果。**删除源不会停止自动交易。已有应用、原单、持仓和固定回测仍保留。** 本人确认一次，取消不写入。用原详情直接展示，删除时不重复统计引用。
 
-POST `S/configs/{strategyId}/delete` 用动作 `DELETE`，带目标 ID、`expectedRevision`、`payload.name` 和 `confirmation`。读取提供的 `deleteBasis` 只说明原对象，绑定本人会话、数据身份、交易对、源、名称、修订和期限。确认须明确同意永久删除。后台核真实依据与原结果，不能仅凭页面布尔值放行。应用引用数量变化本身不使确认失效。
+POST `S/configs/{strategyId}/delete` 用动作 `DELETE`，带目标 ID、`expectedRevision`、`payload.name` 和 `confirmation`。读取提供的 `deleteBasis` 只说明原对象，绑定本人会话、原进程及业务范围、交易对、源、名称、修订和期限。确认须明确同意永久删除。后台核真实依据与原结果，不能仅凭页面布尔值放行。应用引用数量变化本身不使确认失效。
 
 只删除指定的源策略行，返回 `data={strategyId,name,deletedRevision,deletedAtUs,detailAvailable:false}`。名称可再用，身份不可复用。与[选用](APPLICATION.md#fix)竞争时，已先固定的配置独立有效，先删除则后来固定失败。
 

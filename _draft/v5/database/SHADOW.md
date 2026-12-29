@@ -1,6 +1,6 @@
 # Shadow｜交易对资格、周期与原操作
 
-[功能目录](../modules/shadow/README.md#functions) · [字段](#ownership) · [活动头](#head) · [周期](#cycle) · [原操作](#operation) · [验证](#verify)
+[功能目录](../modules/shadow/README.md#functions) · [字段](#ownership) · [活动头](#shadow-active) · [周期](#cycle) · [原操作](#operation) · [验证](#verify)
 
 <a id="ownership"></a>
 
@@ -12,11 +12,11 @@
 - `key` 是完整有类型的非空原键，复合键展开成列。`basis` 用带格式版本及明确成员的 JSONB，核重复键、[精度](../03-DATABASE.md#values)、边界、证据与依赖寿命。身份、锁、筛选、分页及唯一字段独立成列。同寿命父子约束真实外键与币对，不跨用途或跨寿命级联清除。不能存凭证、原会话或可执行许可。
 - [共同锁序](../03-DATABASE.md#locks)取原操作、轮次或事实，必要活动头与周期，Portfolio 早序，Strategy 控制，Trading 模拟，Portfolio 虚拟资本及末端。直接写控制或资金也核同一封闭。旧代不可读新修订换绑，缺早序保护释放重取。大计算和等待在短事务外。
 
-<a id="head"></a>
+<a id="shadow-active"></a>
 
-## 2　shadow_active_head　同币持续资格
+## 2　SHADOW_ACTIVE　同币持续资格
 
-`symbol` 主键。`owner_run_id id?` 有值唯一，与同交易对原周期对应。`qualification_revision rev,ownership_state,ownership_basis basis,updated_at us` 保存真实归属、原授予或释放、封闭及最后实际变化。首写按业务键排他，不能把已存在过但受损的头补为空闲。
+Shadow 独写 [system_data](../03-DATABASE.md#system-data) 的 `(SHADOW_ACTIVE, 规范交易对)`。`owner_run_id` 有值时按类型唯一，与同交易对唯一未终结模拟周期双向一致，空闲为空。周期按交易对对未终结成员设条件唯一。`revision` 即资格修订，授予及释放核旧值推进，与周期执行代次分开。`data` 仅含 `formatVersion, ownershipState, ownershipBasis`，有界保存当前归属、实际授予或释放及必要封闭依据。空持有人不单独证明空闲。只在有证首次创建时按联合主键争用，等待后重读成员、版本与原操作，受损或应有而缺失先挡新建。与实盘、回测分域。
 
 | 时机 | 条件与同次效果 |
 | --- | --- |

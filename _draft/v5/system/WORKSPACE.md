@@ -21,7 +21,7 @@
 
 ### 防止旧页越权
 
-1. `authorizeTarget` 在读取、敏感交付和实际命令授权点重核数据身份、当前会话、窗口、用途、对象、动作及适用修订。后端按真正生效时间判超期。短预览同时绑定会话、原进程、目标和完整影响。仅本人有效交互可刷新闲置期限，不能延长绝对寿命。
+1. `authorizeTarget` 在读取、敏感交付和实际命令授权点重核当前进程及实际来源、当前会话、窗口、用途、对象、动作及适用修订。后端按真正生效时间判超期。短预览同时绑定会话、原进程、目标和完整影响。仅本人有效交互可刷新闲置期限，不能延长绝对寿命。
 2. 退出、置换或到期后，拒绝旧防伪值、预会话、确认及订阅。撤销依赖该会话的未发布候选，清临时输入、页面缓存和旧权限。已可靠登记的业务按原责任办理，已发布密钥按[账户状态](../modules/account/README.md#state)独立核。
 3. 多页收到置换或退出答复顺序相反时，不凭最后一包、共享 Cookie 或跨窗消息判断当前人。会话交换按实际代次串行核实，任何迟到响应都不能在服务端恢复旧代或撤销新代。客户端凭据与当前代次不能对应时限制使用，重新核实或配对。历史恢复、从后台唤醒和新窗口先遮蔽旧内容，验证新范围后重读，不能重提旧命令。
 4. 业务响应禁止公共缓存。配对码、防伪值、Cookie、离线密钥材料和密码均不得写入地址、业务表、持久表单、诊断或日志。按[临时秘密处理](../modules/account/SECURITY.md#secret)及时释放，实际平台残留须验证。
@@ -36,7 +36,7 @@
 
 ## SYS-03　公共首页与系统状态
 
-GET `U/status` 调 `readAvailability`。返回 `bootId,dataRef?,revision,readAtUs,capabilities[],reasons[]`，每项列 `objectRef,readable,existingWork,allowedActions,unavailableReasons,asOf,revision`。后台核实中明示未核部分。数据身份未明只给安全的安装范围。不给真实路径、敏感配置或交易所原响应。读取状态不触发访问外部服务或取得业务许可。
+GET `U/status` 调 `readAvailability`。返回 `bootId,revision,readAtUs,capabilities[],reasons[]`，每项列 `objectRef,readable,existingWork,allowedActions,unavailableReasons,asOf,revision`。后台核实中明示未核部分。必要全局行未证只给安全的受限范围。不给真实路径、敏感配置或交易所原响应。读取状态不触发访问外部服务或取得业务许可。
 
 首页按区块打开，独立显示原时点、读取时点、处理阶段、缺项和可办动作。统一跳往已有业务入口，禁止以一个汇总结果取代各区块的实际权限。
 
@@ -49,7 +49,9 @@ GET `U/status` 调 `readAvailability`。返回 `bootId,dataRef?,revision,readAtU
 | 独立遗留 | [订单](../modules/trading/LEGACY.md#orders)和[份额](../modules/portfolio/LEGACY.md#assets)分栏，按原买入订单号及份额定位，含无单余仓。本人整份限价卖出或整份归还，订单核清自动完成。历史已清也可办理有依据的责任，不合并同币对象 |
 | 设置与限制 | [行情管理](../modules/market/README.md#history)、[源策略文件](../modules/strategy/README.md#export)、[限制与解除](RECOVERY.md#fault)、独立的[初始化](RESET.md#reset)。故障提示不代选清空 |
 
-**资产读法。** 实际证据与应保护的业务归属同范围可比才合算。有责任无余额行也展示，不补零。公共未分配、可授权上限及 [BNB 储备](../modules/portfolio/README.md#bnb)按原规则，不按当前页相加。只保留最近一次已结束刷新结果，失败显示原可信余额及其时间，无值显示「未取得」。当前交易证据按实际用途另核。外部增减不自动改仓、收益或本金。
+首页实盘列表和周期详情按本周期的首启或恢复依据与当前激活代次显示待恢复。账户页只给当前资格、恢复要求和未清操作提示，不盘点全部周期。资产显示核 `balanceRevision` 及原时点，同额新证也按新版读取。
+
+**资产读法。** 实际证据与应保护的业务归属同范围可比才合算。有责任无余额行也展示，完整覆盖及省略即零未证时不得填零。公共未分配、可授权上限及 [BNB 储备](../modules/portfolio/README.md#bnb)按原规则，不按当前页相加。只保留最近一次已结束刷新结果，失败显示原可信余额及其时间，无值显示「未取得」。当前交易证据按实际用途另核。外部增减不自动改仓、收益或本金。
 
 <a id="verify-home"></a>
 
@@ -62,7 +64,7 @@ GET `U/status` 调 `readAvailability`。返回 `bootId,dataRef?,revision,readAtU
 ## SYS-04　固定交易对工作窗口
 
 1. `normalizeSymbol` 只在本人提交基础币后按[现货标识](../modules/market/README.md#status)核字符、长度和唯一规范形式。去首尾空白并规范大小写后，`btc` 对应 BTC/USDT。非法路径、歧义、其他计价、合约及杠杆拒绝。BNBUSDT 仅供适用公共用途。没有逐字请求、自动选币或全市场扫描。
-2. `openWorkspace` 按数据身份和交易对优先唤起同币窗口，否则打开新页。允许并排及重复同币窗口。物理窗口数不参与业务资格。每个真实页面独立 `windowId,windowGeneration`，复制标签页不复制命令权和订阅。跨窗口只传导航目标和失效提示，核精确来源与真实接收方。换币回首页另开。
+2. `openWorkspace` 按本进程、有效会话和交易对优先唤起同币窗口，否则打开新页。允许并排及重复同币窗口。物理窗口数不参与业务资格。每个真实页面独立 `windowId,windowGeneration`，复制标签页不复制命令权和订阅。跨窗口只传导航目标和失效提示，核精确来源与真实接收方。换币回首页另开。
 3. `resolveWorkspace` 先读 Market 状态，无依据显示待核。进入行情按[显式准备](../modules/market/README.md#prepare)办。停牌或下架仍可查有权历史与配置，已有图表不证明可交易。
 4. `selectRun` 分清源策略、实盘周期、实时模拟周期、回测任务及子运行。按[完整路由](../02-SYSTEM.md#http)核币、用途和原 ID，Trading 与 Portfolio 的通用运行路径另核 symbol。切换对象先作废旧范围读、确认、订阅和临时输入，再读新范围。不得跟随活动头替旧页改目标。
 5. 关页尽力释放本页临时需求。无关闭通知按会话、连接、窗口、代次和有界存活条件回收，先核其他使用者。切换显示不关原打印，断流不取消后台工作。

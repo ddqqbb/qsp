@@ -10,7 +10,7 @@
 
 ## PF-42　建立独立虚拟资本
 
-`initializeVirtualCapital(scope,symbol,initKey,settings,modelRef,grant)` 核数据身份、用途、交易对、固定模型、可信授予、激活阶段、原初始化键及[初始条件](../trading/SIMULATION.md#model)。给 `capitalRef,initialRoot,initialEquity,versions,limitations,effectRef`。调用方核准确交易对、执行代次和全部参与者。
+`initializeVirtualCapital(scope,symbol,initKey,settings,modelRef,grant)` 核准确运行及原授予来源、用途、交易对、固定模型、可信授予、激活阶段、原初始化键及[初始条件](../trading/SIMULATION.md#model)。给 `capitalRef,initialRoot,initialEquity,versions,limitations,effectRef`。调用方核准确交易对、执行代次和全部参与者。
 
 | 用途 | 建立时点 | 限制 |
 | --- | --- | --- |

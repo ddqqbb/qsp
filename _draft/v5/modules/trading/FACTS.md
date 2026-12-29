@@ -2,7 +2,7 @@
 
 [功能目录](README.md#functions) · [归属订单与合并状态](#orders) · [归并逐笔成交及更正](#fills) · [认列费用与补齐估值](#fees) · [接收原来源并确认分量](#merge) · [交付经济影响并核实应用](#delivery) · [接续新份额与原绑定](#binding)
 
-[数据身份](../../03-DATABASE.md#keys) · [Account 原观察](../account/SOURCE.md#handover) · [Portfolio 经济应用](../portfolio/ECONOMICS.md#apply) · [查询](QUERY.md#fills)
+[真实业务键](../../03-DATABASE.md#keys) · [Account 原观察](../account/SOURCE.md#handover) · [Portfolio 经济应用](../portfolio/ECONOMICS.md#apply) · [查询](QUERY.md#fills)
 
 Trading 保存有依据的交易所事实、原关联、修订与交付。Portfolio 保存实际资金归属和应用。停用、订单终态、暂停、换钥、周期结束或页面关闭都不能抹去已发生的真实影响。新增私有取证另核当前许可。
 
@@ -80,11 +80,11 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 可靠接收按来源修订和真实子范围进行。原观察、交易归并、上游确认是三个提交点。一个父页可含多单，一笔成交也可能在多个交付出现。不能把收到通知当完整接收。
 
-1. **Account 保存。** 原调用方先保存原页、真实覆盖及缺口、固定 Trading 目标和交付键、来源影响与工作进度。原文不变，交付修订单独推进。Trading 用 `readPendingObservations(accountDomain,cursor,limit)` 从最早未交清范围有界取得原观察。余额截面不走此交付。
+1. **Account 保存。** 原调用方先保存原页、真实覆盖及缺口、来源影响和适用父交付，以 `observationId` 定位，目标固定为 Trading。原文不变，交付修订单独推进。Trading 用 `readPendingObservations(accountDomain,cursor,limit)` 从最早未交清范围有界取得原观察。余额截面不走此交付。
 2. **Trading 归并。** `mergeExecutionFacts(delivery,expected,normalized)` 核原输入域、交付、修订、内容、已知前序和实际成员。按[锁序](../../03-DATABASE.md#locks)写[父接收和子项](../../database/TRADING.md#merge)、订单、逐笔、费项、版本和关联冲突，登记待交经济和真实影响头。同事务调用 [registerPendingImpact](../portfolio/ECONOMICS.md#pending)，含原根修订或尚不能识根的影响和实际资源。任一必要保护失败则该次归并不成立。
-3. **确认上游。** 释放归并锁后，按 `confirmObservation(deliveryId,sourceRevision,expectedDeliveryRevision,receipt)` 交还可靠原结果。核固定目标、原观察、全部必要子范围及实际已接手责任。缺项不确认整页，旧确认不清后续版本。提交不明按原版本查。尚未核清的真实影响始终有人承担。
+3. **确认上游。** 释放归并锁后，按 `confirmObservation(observationId,sourceRevision,expectedDeliveryRevision,receipt)` 交还可靠原结果。核固定目标、原观察、全部必要子范围及实际已接手责任。缺项不确认整页，旧确认不清后续版本。提交不明按原版本查。尚未核清的真实影响始终有人承担。
 
-`MergeReceipt` 返回 `receiptRef,inputKey,inputRevision,acceptedParts,unresolvedParts,conflicts,deliveryRefs,impactRefs,revision`。每项含原子范围、对应事实版本、接手方和结果。原发撤响应直接按本次调用和原内容归并，不虚造 Account 页。归并失败仍保原请求和未明影响。不同来源的同一事实可有多条接收关系，实际变化只生效一次。
+`MergeReceipt` 返回 `receiptRef,inputKey,inputRevision,acceptedParts,unresolvedParts,conflicts,deliveryRefs,impactRefs,revision`。每项含原子范围、对应事实版本、接手方和结果。原发撤响应直接按本次调用和原内容归并，不虚造 Account 页。归并失败仍保原请求和未明影响。不同来源的同一事实可有多条接收关系，实际变化只生效一次。 Account 输入按实际域、`observationId` 和 `sourceRevision` 认同一原内容，`deliveryRevision` 只核当次交付进度。`deliveryRefs` 为 Trading 自己的经济交付，不能换作观察号。
 
 <a id="verify-merge"></a>
 

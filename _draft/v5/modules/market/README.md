@@ -35,7 +35,7 @@ Market 只负责公开市场事实和可用性。没有对其他业务模块的�
 下文 `M` 代表 `/api/market/{symbol}`，例如 `/api/market/BTCUSDT`。`/api/market/history` 是首页固定路径。所有入口遵守[同源与会话](../../02-SYSTEM.md#access)、[请求范围](../../02-SYSTEM.md#http)和[统一返回](../../02-SYSTEM.md#operation)。禁止页面提交来源地址、任意文件名、账户、限额或授权范围。
 
 - **只读请求。** GET、HEAD、SSE 均不创建需求、不联网补缺、不产生判断或清理。会话失效清理旧范围。已有可信部分可返回 200 并列 `reasons[]`，无数据、未启用、受限和读取失败分别表达。
-- **写入。** POST 用 JSON、精确 Origin 和 CSRF。核路径、目标、本人会话、进程、数据身份和权限。窗口动作在 `payload` 内带 `windowId, windowGeneration`。图表仅维护[当前需求](#prepare)，传 `symbol, payload`，200 直接返回对应视图。其余命令另带 `operationId, target` 及适用的 `expectedRevision, confirmation`。命令返回 `OperationView`，业务结果放 `data`。`APPLIED` 只证明已完成所述动作，例如已登记规则需求，不保证全部依据已取得。
+- **写入。** POST 用 JSON、精确 Origin 和 CSRF。核路径、目标、本人会话、进程、实际来源和权限。窗口动作在 `payload` 内带 `windowId, windowGeneration`。图表仅维护[当前需求](#prepare)，传 `symbol, payload`，200 直接返回对应视图。其余命令另带 `operationId, target` 及适用的 `expectedRevision, confirmation`。命令返回 `OperationView`，业务结果放 `data`。`APPLIED` 只证明已完成所述动作，例如已登记规则需求，不保证全部依据已取得。
 - **表示。** 未标 `?` 的字段必有。`?` 仅在所述条件不适用或缺证时可缺，缺证给原因。ID、游标、修订及代次是不透明或无损字符串。带 `Us` 的时点为 UTC Unix 微秒，时长标明单位。范围 `[fromUs,toUs)`。数量、价格、笔数等按[无损表示](../../03-DATABASE.md#values)传输。开关为布尔，状态为枚举，列表可空。
 - **重复及未知。** 图表按窗口和当前需求代次核实，失败按[当前范围](#prepare)处理。带操作号的命令先核读取权限、原键及规范内容，同键不同内容返回 409。原结果可证则复用，不能判定时显示待核。临时操作按[身份与寿命](SOURCE.md#identity)处理。404、空列表、丢响应或重启均不足以证明原命令没有发生。
 
@@ -135,7 +135,7 @@ Market 只负责公开市场事实和可用性。没有对其他业务模块的�
 | 同一 GET 指定交易对 | 单币模式只传 `symbol` 及可选的 `operationId`，不带分页参数。返回 `HistoryItem`，字段同列表项，另附 `clearScope={versionCount,issueCount,retained[],rangeRevision,useGeneration}`，分别为可删版本数、可删质量记录数、须保留的类别、范围修订和使用代次。可清时给 `confirmation, expiresAtUs`，仅用于本人核对后的单次提交。GET 不加业务锁、不持久化确认、不登记使用。另带 `operationId` 可只读原清理 `outcome?` 与当前范围，不签发新确认。无可靠原结果明确标待核，清空后仍可按币对核查 |
 | POST `M/history/clear` | 带 `operationId, target, symbol, expectedRevision, confirmation` 和 `payload={clearScope,confirmed:true}`。`expectedRevision` 为单币视图的 `revision`，`clearScope` 原样提交。不接受自选日期、行列表或强制参数。`data` 给实际 `symbol, clearedRange?, deletedVersions?, deletedIssues?, retained[], revision?`，未证数值不填零 |
 
-确认上下文绑定当前进程、本人会话、数据身份、交易对、完整成员、使用代次、修订和有限期限。后端校验真实性，不接受页面自报数量作为证明。原操作有证结果优先复用。对新操作复核并原子消费本次确认。新使用、成员变化、迟到写入风险、在途获取、必要引用未清或共享依赖不明时拒绝并说明原因，不替本人停止运行。按[整清事务](../../database/MARKET.md#clear)处理全部目标。结果返回后重读原币对。中断或超时先查原操作及实际留存，不能自动再删。
+确认上下文绑定当前进程、本人会话、行情来源及清理范围、交易对、完整成员、使用代次、修订和有限期限。后端校验真实性，不接受页面自报数量作为证明。原操作有证结果优先复用。对新操作复核并原子消费本次确认。新使用、成员变化、迟到写入风险、在途获取、必要引用未清或共享依赖不明时拒绝并说明原因，不替本人停止运行。按[整清事务](../../database/MARKET.md#clear)处理全部目标。结果返回后重读原币对。中断或超时先查原操作及实际留存，不能自动再删。
 
 <a id="verify-history"></a>
 

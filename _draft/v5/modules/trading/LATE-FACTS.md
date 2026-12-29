@@ -10,7 +10,7 @@
 
 ## TR-45　归并跨截止事实
 
-**先找同一事实，再确定现在由谁承担。** `resolveResponsibility` 输入安装与来源身份、账户域、交易对、原调用和固定请求、可信响应或独立关联、订单及成交标识、取消和原修订。输出 `root,originalRef,aliases,revision,predecessors,componentKeys,owner,ownerRevision,knowledge,conflicts,affected`。
+**先找同一事实，再确定现在由谁承担。** `resolveResponsibility` 输入交易所、环境、UID 命名域和稳定 UID、交易对、原调用和固定请求、可信响应或独立关联、订单及成交标识、取消和原修订。输出 `root,originalRef,aliases,revision,predecessors,componentKeys,owner,ownerRevision,knowledge,conflicts,affected`。 私有观察按原观察号、来源及交付修订核实际子项。只缺订单状态或累计时优先定向查单，只缺逐笔或实扣时核原成交，已齐不查。旧激活的有证迟到事实仍归原责任，不能提高新代次权限。
 
 | 查证层 | 判据 |
 | --- | --- |

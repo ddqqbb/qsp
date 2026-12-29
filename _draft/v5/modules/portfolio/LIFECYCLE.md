@@ -10,7 +10,7 @@
 
 GET `P/real/cycles` 读本人有权查看的当前实盘，参数 `symbol?,cursor?,limit?`。首页可不筛，交易对窗口限定原交易对。按[页面协议](README.md#real)返回 `Page<RealCycleItem>`，按规范交易对、周期 ID 稳定升序。核整页真实覆盖、原活动者和生命周期修订。已结束转[历史](RESULTS.md#history)，未获周期号时走[原操作](../trading/QUERY.md#original)。
 
-`RealCycleItem` 给 `accountRef,symbol,scope,lifecycle,admissionRevision,lifecycleRevision,createdAtUs,firstStartedAtUs?,enteredAtUs?,initialUsdt,capitalRef,coverage,missing,reasons,readAtUs`。账户标识脱敏。按域和阶段决定可用字段。发现活动头与周期矛盾，保留可证项、受影响范围和限制，不把该币当空闲。实际状态不明时返回缺口，不伪造新 scope。页面按原身份分别取[控制摘要](../strategy/CONTROL.md#state)、[资金及可买资格](CAPITAL.md#available)和必要原操作。
+`RealCycleItem` 给 `symbol,scope,lifecycle,admissionRevision,lifecycleRevision,createdAtUs,firstStartedAtUs?,enteredAtUs?,initialUsdt,capitalRef,coverage,missing,reasons,readAtUs`。账户域只由服务端核实，首页按各周期本次激活依据和控制摘要显示恢复要求。按域和阶段决定可用字段。发现活动头与周期矛盾，保留可证项、受影响范围和限制，不把该币当空闲。实际状态不明时返回缺口，不伪造新 scope。页面按原身份分别取[控制摘要](../strategy/CONTROL.md#state)、[资金及可买资格](CAPITAL.md#available)和必要原操作。
 
 | 页面读到 | 含义 |
 | --- | --- |
@@ -31,7 +31,7 @@ GET `P/real/cycles` 读本人有权查看的当前实盘，参数 `symbol?,curso
 
 ## PF-30　占用与释放实盘资格
 
-[活动头](../../database/PORTFOLIO.md#real-head)用稳定账户及环境与 symbol 联合定位。`lockRealCycleScope(accountDomain,symbol,expectedAdmission,expectedHolder,action)` 只在已有外层事务的资格顺序调用。返回 `currentHolder?,admissionRevision,lifecycle?,lifecycleRevision?,ownerEvidence,eligible,reasons`。用于锁核本次目标，不单独提交。创建核空位，已有周期的动作核当前准确持有者。历史清理只核原来已释放的事实，不能要求今天空闲。
+[活动头](../../database/PORTFOLIO.md#real-active)按 `(REAL_ACTIVE, 规范交易对)` 定位，`accountDomain` 仅用于核真实环境及稳定 UID。`lockRealCycleScope(accountDomain,symbol,expectedAdmission,expectedHolder,action)` 只在已有外层事务的资格顺序调用。返回 `currentHolder?,admissionRevision,lifecycle?,lifecycleRevision?,ownerEvidence,eligible,reasons`。用于锁核本次目标，不单独提交。创建核空位，已有周期的动作核当前准确持有者。历史清理只核原来已释放的事实，不能要求今天空闲。
 
 1. 无头须先证明首次合法使用，按稳定父资源或完整唯一键竞争建头，禁止把缺行当作锁。首用尚无修订的预览给有初始依据的首用条件，不能由客户端自定修订。已有头后来失踪、旧写未封闭、实际占用不明时保护核实。
 2. 等待后用新语句读当前行、原操作和完整成员。持有位置与传入目标、原修订和实际状态均须吻合。不得用旧页面值、相同币种、同一把密钥或原周期已删除推断空闲。
@@ -53,7 +53,7 @@ GET `P/real/cycles` 读本人有权查看的当前实盘，参数 `symbol?,curso
 | 参与方法 | 原状态 → 目标 | 该次实际效果 |
 | --- | --- | --- |
 | `commitRealCreate` | 已证空闲 → CREATED | 依[初始资本](CAPITAL.md#initial)核 X、B、N、本金亏损阈值 T、初始根 E0 和应用依据。占资格，固定原创建时刻和实际本金转属。只建立一个 `INITIAL_BASELINE`。持仓、订单、已用名额及本周期基础币从空开始。无首启时间 |
-| `markFirstStarted` | CREATED → STARTED | 固定第一次启动操作与时间，和 Strategy 计划锚点完全相同。原现金、方向、本金及阈值不重置 |
+| `markFirstStarted` | CREATED → STARTED | 固定第一次启动操作与时间，和 Strategy 计划锚点完全相同，同事务核本次激活及本人首启依据。原现金、方向、本金及阈值不重置 |
 | `enterRealEnd` | CREATED 或 STARTED → ENDING | 固定进入操作及不可撤回时点，保留首启是否发生、实际控制前态、成员和未清。继续持有资格 |
 | `commitRealEnd` | ENDING → ENDED | 沿原进入键自动按[唯一截止](RESULTS.md#freeze)办理本次允许的尾量及冻结，依 PF-32 转属并释放活动资格。进入和交接沿同一原操作、不同参与键，交接与独立订单和各方回执统一提交 |
 

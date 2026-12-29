@@ -1,6 +1,6 @@
 # Portfolio｜资金、持仓、经济应用和本金保护数据
 
-[归属](#ownership) · [公共资本](#public) · [运行资本](#capital) · [原币归属](#asset) · [预占](#reservation) · [负担](#liability) · [影响](#pending) · [经济根](#application) · [回执](#receipt) · [买入](#buy) · [份额](#share) · [操作](#operation) · [日结果](#daily) · [活动资格](#real-head) · [周期](#real-cycle) · [冻结](#snapshot) · [遗留](#legacy-asset) · [锁序](#locks) · [清理](#cleanup) · [验收](#verify)
+[归属](#ownership) · [公共资本](#public-capital) · [运行资本](#capital) · [原币归属](#asset) · [预占](#reservation) · [负担](#liability) · [影响](#pending) · [经济根](#application) · [回执](#receipt) · [买入](#buy) · [份额](#share) · [操作](#operation) · [日结果](#daily) · [活动资格](#real-active) · [周期](#real-cycle) · [冻结](#snapshot) · [遗留](#legacy-asset) · [锁序](#locks) · [清理](#cleanup) · [验收](#verify)
 
 <a id="ownership"></a>
 
@@ -20,21 +20,17 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 - `id` 为 UUID。`key` 为有界规范 TEXT 或表中明确列出的非空复合键，外部编号原串无损。枚举为限定值 TEXT，`flag` 为 BOOLEAN。`rev` 为从 1 起的正 BIGINT，`count` 为非负 BIGINT。版本只在对应事实变化时受检推进，溢出不回绕。`us` 为 UTC Unix 微秒 BIGINT。业务先后另保时钟、原精度和不确定区间。
 - `amount` 为无损十进制 NUMERIC，保实际币种及原精度。`ratio` 为两列整数值 NUMERIC，按 `ExactRatio` 保存，正分母、互质、零为 0/1。未知时两列一同空。可分摊或可派生为分数的金额、数量和比例均用 `ratio`。币种或单位属分量身份。价格单位为 USDT/基础币。禁止用浮点、显示值或舍入余数驱动资格。
-- `scope` 展开为 `purpose, business_run_id`，分别限定 `REAL / SHADOW / BACKTEST` 和准确 id。`symbol` 与所属运行一致。实盘 `domain` 为交易所、环境、UID 命名域和稳定账户，按不可改账户引用还原。模拟域为本用途及原运行，不含真实账户。`holder` 展开为归属种类及其稳定身份，公共用原真实账户，运行用准确 scope，遗留用独立受管对象。原来源值与现处置者分开。
+- `scope` 展开为 `purpose, business_run_id`，分别限定 `REAL / SHADOW / BACKTEST` 和准确 id。`symbol` 与所属运行一致。实盘 `domain` 为交易所、环境、UID 命名域和稳定账户，在唯一绑定下核真实来源依据，不能选户、按密钥分户或另加内部编号。模拟域为本用途及原运行，不含真实账户。`holder` 展开为归属种类及其稳定身份，公共用原真实账户，运行用准确 scope，遗留用独立受管对象。原来源值与现处置者分开。
 - `basis` 为有版本且限定字段的有界 JSONB，含 `formatVersion`、所列实际成员或不可变引用、适用修订、时点、覆盖和缺项。先拒重复键，精确数值用字符串。不能仅指向会覆盖的最新值，不能把检索键、前序和关系塞入任意 JSON。大集合按本卷真实子项取，不复制整页快照。
 - 同模块同寿命用外键及必要复合约束。跨寿命核可靠来源值、原效果和存续证据，不用依赖已删对象的外键。每个条件唯一域均需约束必填、互斥及非空，首次写入以稳定父行或唯一键裁决。下列查找方向复用已覆盖的主键或唯一索引。
 
-<a id="public"></a>
+<a id="public-capital"></a>
 
-## 2　portfolio_public_capital　公共资源保护头
+## 2　PUBLIC_CAPITAL　公共资源保护头
 
-| 字段 | 类型 | 用途 |
-| --- | --- | --- |
-| `account_id, asset` | id、key | 联合主键。真实账户中每币一个稳定位置。所有交易对共用同一 USDT 和同一 BNB 保护范围 |
-| `member_revision, impact_revision, revision` | rev | 分别覆盖归属成员增删、未清影响改变和本币可用资格变化。不得只比较既有行的最大修订 |
-| `basis, updated_at_us` | basis、us | 保护范围、来源及最近实际改变依据。余额及锁定量的权威截面仍归 [Account](ACCOUNT.md#balance) |
+Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(PUBLIC_CAPITAL, 规范资产)`。`owner_run_id` 为空。每币一行，跨交易对共享同一 USDT 与 BNB。`data` 只含 `formatVersion, memberRevision, impactRevision, availableRevision, basis`。三项业务修订按正 BIGINT 无损表示，分别核归属增删、未清影响与可用条件。`basis` 有界，仅保当前保护范围、来源及必要变化证据，不复制成员清单、[实际余额](ACCOUNT.md#balance)或另算一份钱包。
 
-首次使用时在原写事务内按账户和币种有序建立。涉及共享资源的归属、负担、预占和未清影响同次推进相应头。只发生 Account 截面变化时另核来源修订。读空不能跳过首次竞争，普通历史删除不重置修订。不存第二份钱包或逐策略 BNB 配额。
+按[锁序](#locks)在原写事务按资产稳定顺序锁行，有证首次需要时以主键裁决，等待后重读全部相关成员、实际来源和修订。归属、负担、预占、未清影响的实际变化及同额换成员同次更新相关修订并推进公用行 `revision`，不能只比最大值。仅余额来源改变另核来源头及 `balance_revision`。读空不证明可用。缺失或回退先保守限制。普通历史删除不重置保护及修订。
 
 <a id="capital"></a>
 
@@ -42,7 +38,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `scope, symbol, account_id?` | scope、key、id? | scope 主键。仅实盘必有真实账户。按真实账户和交易对反查所有仍有责任的周期 |
+| `scope, symbol` | scope、key | scope 主键。实盘核唯一绑定及真实来源。按交易对反查仍有责任的实盘周期 |
 | `initial_usdt, buy_budget, capacity, principal_loss_pct` | amount、amount、count、amount | 仅在实盘[实际创建](../modules/portfolio/CAPITAL.md#initial)或[虚拟初始化](../modules/portfolio/SIMULATION.md#initialize)写入。X ≥ B > 0，容量正，阈值为 (0,100] 人类百分数。按固定本金核本次亏损，不随盈利改变阈值 |
 | `principal_cash, retained_profit, unclassified_cash, classification_basis` | ratio、ratio、ratio、basis | USDT。本金现金、已证留存和待分类独立，实际异常差额及尚未分配范围单列。不能将待分类当本金 |
 | `initial_equity, initial_application_id, last_effect_id?, member_revision, impact_revision, revision` | ratio、id、id?、rev、rev、rev | 有据且正的 E0、唯一期初根，适用时的最近真实效果及所属成员、影响、资本版本。效果引用不代替全部前序 |
@@ -51,7 +47,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 ### 虚拟运行专用字段
 
-只适用 BACKTEST 和 SHADOW，实盘以下字段全空。模拟 `account_id` 必空。原运行有且仅有一个 [INITIAL_BASELINE](#application)，不建立实际账户对应关系，不进入实盘日值、冻结与遗留表。
+只适用 BACKTEST 和 SHADOW，实盘以下字段全空。原运行有且仅有一个 [INITIAL_BASELINE](#application)，不建立实际账户对应关系，不进入实盘日值、冻结与遗留表。
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
@@ -126,7 +122,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | kind | 必填且在该类唯一 | 互斥与用途 |
 | --- | --- | --- |
-| `REAL_FILL` | `account_id id, symbol, trade_id key` | 不填模拟或初始根定位列。交易对与 tradeId 同根指向不同真实订单时隔离，换钥或迁出不重建 |
+| `REAL_FILL` | `symbol, trade_id key` | 核唯一真实来源域，不填模拟或初始根定位列。交易对与 tradeId 同根指向不同真实订单时隔离，换钥或迁出不重建 |
 | `SIM_FILL` | `scope, symbol, trade_key key` | 只用于虚拟运行，完整引用[同域成交](TRADING.md#fill)的原动作键，不能填真实账户或 tradeId，不能换价重算 |
 | `INITIAL_BASELINE` | `scope` | 三种运行均可。成交定位字段全空，期初授权、权益、配置和身份同次固定 |
 
@@ -235,17 +231,13 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 `cycle_id` 对应下列 `business_run_id`。唯一截止对该周期全部日值生效。用原周期与冻结摘要的截止和覆盖核冻结，不需要逐日填充可选边界字段或持门全扫。任何日值写入均核原周期未冻结及其实际版本。读[两图](../modules/portfolio/RESULTS.md#daily)须校验前缀证据与分量完整性。
 
-<a id="real-head"></a>
+<a id="real-active"></a>
 
-## 18　portfolio_real_active_head　同账户同交易对资格
+## 18　REAL_ACTIVE　同交易对实盘资格
 
-| 字段 | 类型 | 用途 |
-| --- | --- | --- |
-| `account_id, symbol` | id、TEXT | 联合主键。账户引用确定稳定 domain，核同一环境及规范交易对。只用于实盘 |
-| `active_cycle_id?, admission_revision` | id?、rev | 有值唯一，须为同账户同币唯一未结束周期。空值须有可靠空闲依据。每次占用及释放受检推进，不随暂停、停用、首启或进入结束改成空闲 |
-| `owner_evidence, changed_at_us, impact_ref?` | basis、us、key? | 当前资格及必要封闭依据、实际生效时点、适用影响。不能靠删除旧历史改写当前拥有者 |
+Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(REAL_ACTIVE, 规范交易对)`。`owner_run_id` 占用时唯一，须与本币唯一未结束实盘周期双向一致，空闲为空。`revision` 为准入修订，授予与最终交接释放均受检推进。`data` 仅含 `formatVersion, state, ownerEvidence, impactRef?`，核当前状态、真实来源、取得或释放及封闭依据和必要影响。只保本次资格所需证明，空值不单独证明空闲。待启动、停用、换钥、首次启动、暂停、待恢复、结束中及释放未明均不让位。占用随创建同事务成立，释放与冻结、转属和终结同事务，按持有人及原修订核准。
 
-[争用规则](../modules/portfolio/LIFECYCLE.md#admission)同时核本头和未结束成员。首次已证无历史位置才原子争空位。应有而丢失先保待核。按账户和交易对、非空活动键双向核。原释放后空闲头只留当前必要资格和修订，不携旧业务档案。两窗见 8，创建后 9，结束后 10，旧历史已删仍拒绝 8。
+[争用规则](../modules/portfolio/LIFECYCLE.md#admission)同时核本头和未结束成员。首次已证无历史位置才原子争空位。应有而丢失先保待核。等待后新读实际绑定，按交易对、非空活动键双向核。原释放后空闲头只留当前必要资格和修订，不携旧业务档案。两窗见 8，创建后 9，结束后 10，旧历史已删仍拒绝 8。
 
 <a id="real-cycle"></a>
 
@@ -253,7 +245,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `business_run_id, account_id, symbol, base_asset` | id、id、TEXT、TEXT | 主键为实盘运行 ID，账户、交易对、基础币固定。与活动资格核同域。账户与交易对下未结束成员条件唯一 |
+| `business_run_id, symbol, base_asset` | id、TEXT、TEXT | 主键为实盘运行 ID，实际绑定域、交易对、基础币固定。与活动资格核同域。按交易对未结束成员条件唯一 |
 | `lifecycle, lifecycle_revision, admission_at_create` | TEXT、rev、rev | 状态见下。记录创建取得的资格修订。暂停、方向与恢复不另建周期 |
 | `create_operation_ref, created_at_us` | key、us | 唯一原创建、真实创建时点。本金转属、初始权益、应用与原资格一并成立 |
 | `start_operation_ref?, first_started_at_us?, plan_ref?` | key?、us?、key? | 仅已首启有操作和时点。计划据同一时刻成立，清理后只留必要首启原值 |
@@ -263,7 +255,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 原操作引用包括准确操作域及身份。同阶段操作非空条件唯一，不借同一原键成立多次。`CREATED` 无首启、进入和最终。`STARTED` 有首启和计划，无进入及最终。`ENDING` 有进入无最终。`ENDED` 有进入、唯一交接及冻结。后两态允许从未首启，首启操作与时点同有同无。核创建 ≤ 进入 ≤ 截止及适用的创建 ≤ 首启 ≤ 进入，时点同值核真实次序。不能从提交未知的拟写入状态直接放行。
 
-按 `(account_id,symbol,ended_at_us,business_run_id)` 支持同币历史和对比，按账户、截止和键取全部历史。活动期参数取资本配置和实际应用依据。清明细后不强引已删控制及资本行。整删移除外壳，不级联任何现行独立责任。
+按 `(symbol,ended_at_us,business_run_id)` 支持同币历史和对比，按截止和键取全部历史。活动期参数取资本配置和实际应用依据。清明细后不强引已删控制及资本行。整删移除外壳，不级联任何现行独立责任。
 
 <a id="snapshot"></a>
 
@@ -273,7 +265,7 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `business_run_id, entry_operation_ref, account_id, symbol` | id、key、id、TEXT | 原周期、原进入操作、账户和交易对。按周期取详情，比较按周期索引连接，核同域同截止 |
+| `business_run_id, entry_operation_ref, symbol` | id、key、TEXT | 原周期、原进入操作和交易对。按周期取详情，比较按周期索引连接，核同域同截止 |
 | `created_at_us, first_started_at_us?, entered_at_us, ended_at_us, duration_us?` | us、us?、us、us、count? | 已启动时长等于截止减首启。未启动无时长、运行成绩 |
 | `initial_principal, buy_budget, capacity, principal_loss_pct, initial_equity` | amount、amount、count、amount、ratio | 原 X、B、N、T 和 E₀，按原初始依据，不能随清明细丢失 |
 | `owned_usdt?, cash_principal?, retained_profit?, unclassified?` | amount?、ratio?、ratio?、ratio? | 含锁定的实际所属现金及其分类。真实可交回与未清保护由交接依据分列 |
@@ -292,13 +284,13 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `legacy_asset_id, account_id, origin_cycle_id, asset` | id、id、id、TEXT | 首列为独立处置主键，稳定账户域、原实盘周期及对应基础币不可变 |
-| `origin_buy_id, origin_share_id, buy_request_id, buy_order_id?` | id、id、id、key? | 前两项与 `account_id, origin_cycle_id` 非空联合唯一。核原整笔、原份、原买入请求与真实分配。已证交易所原买入订单号按账户和交易对定位，未取得时留缺，补号不换份或增行 |
+| `legacy_asset_id, origin_cycle_id, asset` | id、id、TEXT | 首列为独立处置主键，稳定账户域、原实盘周期及对应基础币不可变 |
+| `origin_buy_id, origin_share_id, buy_request_id, buy_order_id?` | id、id、id、key? | 前两项与 `origin_cycle_id` 非空联合唯一。核原整笔、原份、原买入请求与真实分配。已证交易所原买入订单号按真实域内交易对定位，未取得时留缺，补号不换份或增行 |
 | `symbol, original_end_key, ended_at_us` | TEXT、key、us | 原交易对、原进入键所指的交接身份和真实截止为来源值，无原周期、快照、策略或旧份额存活外键 |
 | `applied_quantity?, quantity_knowledge, initial_asset_basis` | amount?、TEXT、basis | 实际已证净量、完整性与初始转属或首笔新到的依据。不含预计到账。缺口或带符号异常单列，不能按负量卖出或当作耗尽 |
 | `responsibility_revision, updated_at_us, current_basis` | rev、us、basis | 实际承担版本、变化时点、必要原根、原应用前序、观察及归还或退出依据。已退出的新到账另核新成立依据，不复用旧处置权 |
 
-按账户、交易对、原买入订单号和稳定键定位、分页。按 `(account_id,symbol,buy_order_id)` 反查原买入及各份，单号仅作查询依据，同笔多份及同币多笔并存。保存原分配、经济根和必要管理经历的实际值，不依赖原行。与[原币归属](#asset)同一分量只计一次。[订单](TRADING.md#legacy-order)通过原请求、分配和[实际预占](#component)核所占份额，无单余仓也独立存续。零量仍有余责保必要对应，无依赖时实删。迟到事实按[分份规则](../modules/portfolio/LEGACY.md#late)核原根和原分配，锁原买入的成员范围及目标空位，防止并发重复建份或套用已退出身份。
+按交易对、原买入订单号和稳定键定位、分页。按 `(symbol,buy_order_id)` 反查原买入及各份，单号仅作查询依据，同笔多份及同币多笔并存。保存原分配、经济根和必要管理经历的实际值，不依赖原行。与[原币归属](#asset)同一分量只计一次。[订单](TRADING.md#legacy-order)通过原请求、分配和[实际预占](#component)核所占份额，无单余仓也独立存续。零量仍有余责保必要对应，无依赖时实删。迟到事实按[分份规则](../modules/portfolio/LEGACY.md#late)核原根和原分配，锁原买入的成员范围及目标空位，防止并发重复建份或套用已退出身份。
 
 <a id="locks"></a>
 

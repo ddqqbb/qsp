@@ -51,7 +51,7 @@
 
 GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取 DATASET 或 TASK，两域各按原键定位。DATASET 只查创建及正文删除，TASK 查登记、取消及整批删除。创建前即有原操作号，响应丢失无需先知道新对象 ID。
 
-1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本窗口的新集或所选原集上的新任务，取消、删除按原对象。确认任务用原正文修订，取消和整删用任务成员及影响修订，删正文核正文及引用修订。`expectedRevision` 对应主对象，其他原版本与目标集合绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、数据身份、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
+1. 命令含 `operationId,symbol,target={action,objectRef},payload`。创建指向本窗口的新集或所选原集上的新任务，取消、删除按原对象。确认任务用原正文修订，取消和整删用任务成员及影响修订，删正文核正文及引用修订。`expectedRevision` 对应主对象，其他原版本与目标集合绑定 `impactRef`。预览返回 `previewRef,expiresAtUs,impactRef,canConfirm,reasons[]` 及依据与实际影响，绑定会话、窗口、实际数据集、任务或创建目标、执行代次、完整范围和参数。确认带原字段及 `previewRef,confirmation={accepted:true,basisRef:previewRef}` 和必要接受项。后端重核真实影响，过期或实变重看。
 2. 核读取权后先查原键、目标、规范内容与效果，同键同内容返回原结果或未决，异内容冲突。新意图才核当前准入，另核业务来源和修订。遵循[原结果](../../02-SYSTEM.md#operation)。`OperationView.data` 按功能列实际对象、`appliedParts[],pendingParts[],observedAt`。登记任务和执行完成分开，取消意图和实际停止分开。原结果与当前对象另读。
 3. `APPLIED / NO_CHANGE / REJECTED` 对应 `resultKnown=true`，`PENDING / RESULT_UNKNOWN` 为 false。200 仍看实际状态，202 处理中或待核，409 冲突，422 明确不合格，429/503 仅给有据等待。按原域有界观察，断线、超时、404 和 5xx 不证明未成。重挂不重置期限。[核原提交](../../03-DATABASE.md#unknown)由后端在旧路径封住后执行，页面查询不触发恢复。
 
@@ -59,6 +59,6 @@ GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取
 
 ## 开发与验证
 
-前端可先用同名数据集、部分损坏、混合终态与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、参考价、成交量价、经济分量和统计。不能只看余额或摘要。
+前端可先用同名数据集、部分损坏、混合终态与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、参考价、成交量价、经济分量和统计。不能只看余额或摘要。 [历史位置](../../database/BACKTEST.md#backtest-slot)由 Backtest 管理。只以持有人、原授予及执行代次核推进权，排队不占执行位置。
 
 按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时任务身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。

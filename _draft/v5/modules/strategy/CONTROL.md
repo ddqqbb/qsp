@@ -26,7 +26,7 @@
 | `progress` | `lastCompletedUs?, pendingRound?, roundClosure, closedThroughUs?, reasons[]`。`roundClosure=NO_PENDING_PROVEN / PENDING / UNKNOWN`，分别表示已证无未决、存在未决、不能确定。区分最后可靠计划点、未明原轮和已封闭范围。没有候选或日志不证明没有处理 |
 | `shares` | `Page<ShareState>`，按准确范围与稳定份额 ID。`scope, symbol, shareId, logicalBuyId, sellBasis, tracking, stopPlan, trigger, frozenReasons[], revision, readAtUs, reasons[]`。区分原卖出快照或固定引用、跟踪阶段、曾达峰值与当前可信峰值、计划受限与已触发、已挂与已成交 |
 
-`sellBasis` 给 `bindingRevision` 和唯一的 `sellSnapshotId` 或 `fixedConfigRef`。`tracking` 给适用的阶段、是否激活、当前可信峰值（USDT）、历史峰值、依据和观察时刻，固定止盈无峰值。`stopPlan` 给实际启用、计划 ID 与修订、有效亏损额（USDT）、止损价与相应价格依据（USDT/基础币）。`trigger` 按证据给原触发身份、当前有效性及限制。失效触发有历史记录也不得显示为可以执行。实盘订单阶段和各用途成交只取相应模块的实际证据，不由触发推断。
+`sellBasis` 给 `bindingRevision` 和唯一的 `sellSnapshotId` 或 `fixedConfigRef`。`tracking` 给适用的阶段、是否激活、当前可信经济净利润峰值（USDT）、历史峰值、依据和观察时刻，固定止盈无峰值。`stopPlan` 给实际启用、计划 ID 与修订、有效亏损额（USDT）、止损价与相应价格依据（USDT/基础币）。`trigger` 按证据给原触发身份、当前有效性及限制。失效触发有历史记录也不得显示为可以执行。实盘订单阶段和各用途成交只取相应模块的实际证据，不由触发推断。
 
 按原成员批读 Portfolio 的实际份额投影，关联 Strategy 对应依据。真实存在的份额缺策略分量仍须显示该缺口，不能漏行、新建绑定或套用当前策略。控制摘要不遍历持仓。回测不构造 `ControlView`。部分字段不能证实就缺值并列具体原因，不用 false、零或正常状态代答。页面按需重读，[原操作结果](README.md#receipt)与当前栏分别展示。
 
@@ -85,7 +85,9 @@
 | POST `R/control/resume-preview` | `symbol, scope, controlGeneration, applicationRevision` | `control, application, plan, recoveryReasons[], remainingReasons[], canConfirm, previewRef?, expiresAtUs?`。仅准备本次确认 |
 | POST `R/control/resume` | `RESUME`，目标为原运行，`expectedRevision` 为控制代次，`payload={applicationRevision}`，带 `previewRef, confirmation` | `OperationView`，返回本次 `control, effects[], remainingReasons[]`。只解除本次有权解除的主暂停或普通恢复要求 |
 
-本人查看实际应用、仍关闭的方向、原计划、恢复原因及仍有效的限制，明确确认该运行。预览不取私有余额、不下载、不释放保护。按[控制事务](#boundary)先复用原结果，后核确认对应的会话、进程、数据身份、目标、控制和应用修订、实际影响、期限及资格。变化须重新确认。复核真实适用的账户、资金、行情路径、风险、实盘未清订单及执行状态，模拟不得读真实账户。原提交、正式轮或必要旧执行未核清时不能恢复。确认通过才把主控改为 RUNNING 并解除本次普通恢复要求。只影响后续特定动作的局部等待必须保留并说明，不为恢复主控而清除。
+本人查看实际应用、仍关闭的方向、原计划、恢复原因及仍有效的限制，明确确认该运行。预览不取私有余额、不下载、不释放保护。按[控制事务](#boundary)先复用原结果，后核确认对应的会话、进程、实际来源、目标、控制和应用修订、实际影响、期限及资格。变化须重新确认。复核真实适用的账户、资金、行情路径、风险、实盘未清订单及执行状态，模拟不得读真实账户。原提交、正式轮或必要旧执行未核清时不能恢复。确认通过才把主控改为 RUNNING 并解除本次普通恢复要求。只影响后续特定动作的局部等待必须保留并说明，不为恢复主控而清除。
+
+实盘由 Trading 组织原责任和资格核实。Account 提供当前 `activation_id`。Strategy 按所选周期在首启随真实首刻及计划、恢复随实际控制结果，同事务写 `strategy_runtime.recovery_basis`，核原操作、本人确认及当次激活。已运行者缺证或不一致即待恢复。旧激活的确认、旧计算和未用许可不得换代使用。A001 换成 A002 后只确认 BTC，不更新 ETH，不重开原已关方向。恢复不重设本金、既定计划或独立保护。
 
 已正常运行且无恢复要求时，依据有效才可返回 `NO_CHANGE`。待启动走所属业务首次启动。结束中只继续原结束，已结束不能恢复。普通恢复不解人工锁或其他客观限制，不另行授权账户。本金、亏损阈值及原计划保持，后续买入独立复核，最早从恢复后合法计划点继续。停止期间的判断、错过的观察和失效触发均不补。
 
@@ -111,7 +113,7 @@
 | 实际动作 | 同次参与效果 |
 | --- | --- |
 | `initializeRealRuntime` | 取新 REAL 身份、创建操作、原源版本、应用输入和间隔。按 [`fixSavedConfig`](APPLICATION.md#fix) 固定同币已保存配置，初始买卖双开，控制为待启动。保应用、起始控制和本方结果，不建首刻、正式轮或执行权 |
-| `startRealRuntime` | 核原创建、实际生效应用、方向和限制。只首次可靠生效时以与 Portfolio 相同的 A 建[唯一计划](ROUND.md#schedule)。保持首启前已改的方向，双关也不自动打开。可靠提交和保护生效才可判断 |
+| `startRealRuntime` | 核原创建、实际生效应用、方向和限制。只首次可靠生效时以与 Portfolio 相同的 A 建[唯一计划](ROUND.md#schedule)。随首启在 `recovery_basis` 固定原操作和真实激活代次。保持首启前已改的方向，双关也不自动打开。可靠提交和保护生效才可判断 |
 | 进入结束 | `sealExecution` 同原进入键和真实时点永久禁止原代次提交、计划推进、方向、恢复、换策、追踪、接纳新候选。保适用原锁、原管理和未决依据。迟到回包可证明实际事实，不能触发新的旧仓管理 |
 | `finalizeRealRuntimeEnd` | 在原结束授权下自动复核原进入、最后可靠正式轮和旧代次封闭。以[同一截止](../trading/HANDOVER.md#confirm)终止计划、管理、追踪、止损和未完绑定。核旧份额与候选再无执行能力，保必要历史和结束效果。未启动没有首刻 |
 

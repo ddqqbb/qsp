@@ -35,7 +35,7 @@ X=B=500、容量 3 在其他条件合格时可登记。第三项启用金额止�
 
 POST `J`，`CREATE_TASK` 传完整选择、原预览与本人确认。`registerTask` 返回 `taskId,queueOrder,runs[{runId,ordinal}],operationId` 及[原回执](README.md#receipt)。
 
-1. 先核原操作，按原内容复用已成结果或保护未决。新执行在事务外核文件和版本，短事务依[顺序](../../database/BACKTEST.md#slot)取得稳定登记资源，分配严格递增登记序。正执行的子项不长期持库锁。
+1. 先核原操作，按原内容复用已成结果或保护未决。新执行在事务外核文件和版本，短事务依[顺序](../../database/BACKTEST.md#backtest-slot)取得稳定登记资源，分配严格递增登记序。正执行的子项不长期持库锁。 锁 [BACKTEST_SLOT / GLOBAL](../../database/BACKTEST.md#backtest-slot)，新语句核 `lastQueueOrder` 及公用行原修订，仅推进登记序和行修订，不变更在用授予。
 2. 核任务及全部子项、数据集头、原内容和各自实际引用。按稳定源键逐一调用 [fixSavedConfig](../strategy/APPLICATION.md#fix)，按本人顺序还原。核规则及能力，实变退回重看。只改数据集显示名不换内容。
 3. 公共条件固定一次。每项保独立完整配置、原名称、版本、节点和算法、序号、`businessRunId=runId` 与本项引用。全部 QUEUED、排队引用、登记序、成员修订和回执同成同败。此时尚无 Strategy 运行、应用快照、Portfolio 本金或执行权。
 
@@ -70,7 +70,7 @@ GET `J` 按交易对，可筛状态、创建时段、数据集，按创建时间
 
 ## BT-09　领取并初始化子运行
 
-`claimNext` 在[全程序唯一历史槽](../../database/BACKTEST.md#slot)内按 `queueOrder,ordinal` 取最早合格项。排除可靠终结和已封取消。槽、队头或授予未明先核原键，不能绕过。无抢占租约、插队或每项线程。
+`claimNext` 在[全程序唯一历史槽](../../database/BACKTEST.md#backtest-slot)内按 `queueOrder,ordinal` 取最早合格项。排除可靠终结和已封取消。槽、队头或授予未明先核原键，不能绕过。无抢占租约、插队或每项线程。 初始化及各段核当前子运行、`grantRevision` 和 `executionEpoch`，公用行修订因新登记变化不撤销原授予。无可靠位置或冲突时不能补建。
 
 - `initializeRun` 核原执行已停止、同一授予代次、队列资格、取消、版本、实际文件和持久引用。预先检查、锁后重核。暂缺资源等待，已证无法执行走[失败收口](EXECUTION.md#failure)。
 - 仅一次 `initKey`，同一事务固定槽授予、执行者和位置，Strategy 引用原固定配置建立运行与计划，Portfolio [初始化独立本金](../portfolio/SIMULATION.md#initialize)。USDT=X，基础币、持仓、已用名额为零，初始权益 X。按子运行在内存初始化回测统计，高点 1、最大回撤 0。各方原回执、ACTIVE 和首点未完成同时生效。

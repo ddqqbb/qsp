@@ -36,7 +36,7 @@
 | POST `O/preview`、POST `O/confirm` | `previewLegacyOrder / confirmLegacyOrder` 固定 `legacyId,responsibilityRevision,establishedBasis,requestRef?,orderRef?,action`。动作限 `CANCEL_ORDER / CANCEL_UNSENT` 之一。至少有可靠原请求或真实订单身份 |
 | POST `L/preview`、POST `L/confirm` | `previewLegacyAsset / confirmLegacyAsset` 固定 `legacyAssetId,origin,originBuyId,originShareId,asset,revision,action` 和实际影响。仅 `SELL / RETURN`，动作专属字段不能串用 |
 
-补证按原操作登记后经 [Account](../account/SOURCE.md#jobs) 复用兼容读取、预算和覆盖，必要公开资料走 Market。返回 `workRef?,registered,fetched,merged,applied,missing,inFlight,eligible,reasons`，分别说明是否已取得、接收、入账及能否继续。新事实立即登记影响。补证不消耗本人处置确认。取得的新事实可触发[自动核清](#complete)。留在本笔看结果或离开，普通刷新无私有读取。
+补证按原操作登记后经 [Account](../account/SOURCE.md#jobs) 复用兼容读取、预算和覆盖，必要公开资料走 Market。返回 `workRef?,registered,fetched,merged,applied,missing,inFlight,eligible,reasons`，其中 `workRef` 仅在有适用 Market 工作时返回。按原业务操作、当前实际在途和原证据分别说明是否已取得、接收、入账及能否继续。新事实立即登记影响。补证不消耗本人处置确认。取得的新事实可触发[自动核清](#complete)。留在本笔看结果或离开，普通刷新无私有读取。 私有临时需求不作为持久工作或恢复键。断电先核原操作、观察、接收、费用与应用，只补未得部分。无独立定时挂单轮询，重连及原单实需沿[接续机制](../account/SOURCE.md#observe)核实。
 
 **各动作共同执行。** 预览只读，列账户环境、来源、对象、当前成立依据、真实数量、消耗、保护和必要保留、交集、前后可用、风险及不能办理原因。本人不能指定卖量、归还量或释放量。确认带[原内容与本人接受项](README.md#http)。按原键先查可靠效果，再取[适用保护](../../03-DATABASE.md#locks)，核本人、时限、完整成员、当前责任及其成立事实修订、资产修订和竞争动作。共同门后依次取原操作、必要来源、交易键及空位、资本与末端。无须回锁旧运行、旧策略或同币新周期来证明身份。确实共用的资源、反向冲突和其他归属必须核。移除后重新成立不回到初始修订。
 

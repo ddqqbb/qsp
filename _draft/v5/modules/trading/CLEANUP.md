@@ -22,7 +22,7 @@
 | 由谁核 | 从哪里查起 | 保留判断 |
 | --- | --- | --- |
 | [Strategy](../strategy/HISTORY.md#history) `inspectRuntimeHistory` | 原应用、控制、绑定、追踪、计划、正式轮、结论、候选和原操作 | 保存的源策略及其他真实引用不能随本周期删除 |
-| [Account](../account/SOURCE.md#handover) `inspectSourceUse` | 原需求、工作、观察、页修订、交付子范围及接收方 | 可独立证明才拆真实子范围。仍靠整页证明覆盖则保必要整页及原因 |
+| [Account](../account/SOURCE.md#handover) `inspectSourceUse` | 原操作、实际在途、观察号、来源及交付修订、交付子范围及接收方 | 可独立证明才拆真实子范围。仍靠整页证明覆盖则保必要整页及原因 |
 | [Trading](../../database/TRADING.md#cleanup) `inspectOrderHistory` | 原操作、含授权目标的请求、Claim、取消、别名、订单、成交、实费、修订、合并、交付及保护 | 跨截止事实、对应真实发送和独立订单继续能查、能交付且不重复。保独立灾后限制 |
 | [Portfolio](../../database/PORTFOLIO.md#cleanup) `inspectCapitalHistory` | 原资本、归属、预占、消费释放、经济应用、前序、份额分配、风险、冻结和两图 | 逐分量核公共、独立份额、原买入请求及单号、原分配与后继、其他运行、费用与真实风险使用者。不得切断必要应用前序 |
 
@@ -33,7 +33,7 @@
 ### 两种模式共用的实际提交
 
 1. 门外备齐实际键和资源界限。按[全序](../../03-DATABASE.md#locks)保护原操作、Portfolio 原周期及所需资格、Strategy 封闭与控制、Account 原页与交付、Trading 责任和引用、Portfolio 资本及末端。全部会新增依赖的写路径共用相应保护，含空位。短只读、不产生后续依赖的旧截面可完成。跨事务引用及后续写纳入保护，不持门等读者或全库扫描。
-2. 锁后新语句重读确认单覆盖的全部成员、修订和正反引用。`checkRetainedUses` 核保留与后继的真实可用性。先落实允许且可独立核实的必要迁属或共享，再由各方 `eraseRuntimeHistory / eraseSourceParts / eraseOrderHistory / eraseCapitalHistory` 只删本方确认部分。按强引用先子后父，相关锁已取齐，不逆向补锁、不跨模块级联。
+2. 锁后新语句重读确认单覆盖的全部成员、修订和正反引用。`checkRetainedUses` 核保留与后继的真实可用性。先落实允许且可独立核实的必要迁属或共享，再由各方 `eraseRuntimeHistory / eraseSourceParts / eraseOrderHistory / eraseCapitalHistory` 只删本方确认部分。按强引用先子后父，相关锁已取齐，不逆向补锁、不跨模块级联。 Account 核真实在途与接手证据，不能凭临时需求消失认定清结。按原观察号及必要子范围保接收、防重和经济依赖。不得连带删除公用资格、有效来源限制或当前公共保护。
 3. `verifyCleanupEffect` 同次核每一应删项、每一应留项、实际交接、续办、防重、两图和必要原结果。全体统一提交。末步失败整体回滚，此前独立成立的结束、处置及成功清理不回退。未知转[原结果核实](QUERY.md#original)。
 4. 可靠成功后失效相关页面、缓存和旧游标。旧响应按原对象及修订丢弃，不能补回详情。原活动资格不因清理复活。报告当前仍需保留的范围与原因，不承诺已删除全部来源数据。
 

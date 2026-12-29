@@ -1,49 +1,38 @@
 # Account｜身份、操作和私有来源数据
 
-[归属](#ownership) · [身份](#identity) · [绑定](#binding) · [操作](#operation) · [来源头](#head) · [余额](#balance) · [读取](#jobs) · [观察交付](#observation) · [限制](#restriction) · [清理](#cleanup) · [数据验收](#verify)
+[归属](#ownership) · [唯一绑定](#account-binding) · [操作](#operation) · [来源头](#head) · [余额](#balance) · [观察交付](#observation) · [限制](#restriction) · [清理](#cleanup) · [数据验收](#verify)
 
 <a id="ownership"></a>
 
 ## 1　数据归属与字段通则
 
-Account 只写本卷八表。数据限于非秘密的身份与资格依据、实际资产证据、必要事实和交付进度。[密钥及候选](../modules/account/SECURITY.md#secret)只在当前进程的受控位置。任何表均不保存 Key、Secret、密码、加密输入、派生值、签名、可用令牌、秘密摘要或含这些内容的请求响应。原始事实按允许字段取无损内容，不能把私有传输整体当作证据包。
+Account 只写本卷五表及 [system_data](../03-DATABASE.md#system-data) 中的唯一账户绑定行。数据限于非秘密的身份与资格依据、实际资产证据、必要事实和交付进度。[密钥及候选](../modules/account/SECURITY.md#secret)只在当前进程的受控位置。任何表均不保存 Key、Secret、密码、加密输入、派生值、签名、可用令牌、秘密摘要或含这些内容的请求响应。原始事实按允许字段取无损内容，不能把私有传输整体当作证据包。
 
 | 需要回答的问题 | 权威位置 | 不可由它证明 |
 | --- | --- | --- |
-| 本套数据允许哪个账户 | `account_identity, account_binding` | 当前内存密钥可用 |
+| 本套数据允许哪个账户 | `ACCOUNT_BINDING / GLOBAL` | 当前内存密钥可用 |
 | 本次本人操作发生了什么 | `account_operation` | 另一代次已启用或交易已成交 |
-| 余额、版本和缺口 | `account_source_head, account_asset_balance` | 业务归属、预算、订单和费用 |
-| 剩余工作、来源事实和接收情况 | `account_read_job, account_observation` | 资金已应用、所有责任已清 |
+| 余额、版本和缺口 | `account_source_head, account_balance` | 业务归属、预算、订单和费用 |
+| 真实来源事实、缺口和接收情况 | `account_source_head, account_observation` | 资金已应用、所有责任已清 |
 | 哪一项能力受限 | `account_restriction` | 其他保护已经解除 |
 
 - [共同定义](../03-DATABASE.md#values)适用。未标 `?` 必填。`id` 为 UUID，`rev` 为正 BIGINT，自 1 开始，`seq` 为非负 BIGINT，计数自 0 开始，实变受检递增，禁止环回。`us` 为 UTC Unix 微秒 BIGINT。`amount` 为无损 NUMERIC，保原币种和精度。枚举用受约束 TEXT。`key` 为有边界、确定性精确比较的规范 TEXT 身份，实际外部标识保原串。复合键逐分量准确比较，不能靠可碰撞拼接或散列认定相等。
 - `evidence` 为按版本严格校验的有界 JSONB 对象，含 `formatVersion` 及列明的实际成员或可靠不可变引用。精确数值用字符串，保单位、来源时间精度、误差、可判次序及缺项。引用在全部使用期内可还原，不能只指向会替换的最新行。关键身份、修订、范围和检索字段单列。可选字段只在明确不适用或列明缺失时为空。
-- 默认限[本安装、本套数据](../03-DATABASE.md#identity)，每次入口重核。实际账户域含交易所、环境、外部命名范围和稳定 UID。相同寿命的内部子项用真实外键，跨模块不反查私表、不以级联破坏独立责任。唯一键已能覆盖的读取不重复建索引。全卷服从[真实写序](../03-DATABASE.md#locks)，其他模块通过公开方法参与同一实际连接和外层事务。
+- 默认限[实际环境与进程](../03-DATABASE.md#identity)，每次入口重核。实际账户域含交易所、环境、外部命名范围和稳定 UID。相同寿命的内部子项用真实外键，跨模块不反查私表、不以级联破坏独立责任。唯一键已能覆盖的读取不重复建索引。全卷服从[真实写序](../03-DATABASE.md#locks)，其他模块通过公开方法参与同一实际连接和外层事务。
 
-<a id="identity"></a>
+<a id="account-binding"></a>
 
-## 2　account_identity　稳定账户
+## 2　ACCOUNT_BINDING　唯一真实账户
 
-| 字段 | 类型 | 规则 |
-| --- | --- | --- |
-| `account_id` | id | 主键，首次确认建立。不能用候选、密钥或周期 ID 代替 |
-| `exchange, environment, uid_namespace, uid` | key | 四列唯一，均由[真实证明](../modules/account/SECURITY.md#permission)确定。准确环境和稳定 UID 原值不可改写 |
-| `relationship_basis, verified_at_us, revision` | evidence、us、rev | 专属关系、核验来源、对象、时点和资格范围。新依据不得抹掉已有授权对旧证明的实际依赖 |
+`system_data` 固定键 `(ACCOUNT_BINDING, GLOBAL)`，`owner_run_id` 始终为空。仅 Account 建立和更新。按[首装与初始化](../system/RESET.md)约束，在空闲历史位置之后同事务建 `UNBOUND`。日常启动只核，不补造。缺失、损坏、冲突、回退或实际来源不符均限制并提示本人检查，不以空表、重装、换钥或余额一致推断首次使用。
 
-验证前只在候选及非秘密操作中保存必要范围，未确认不得建立可用身份。换钥不新建账户。身份冲突或必要身份缺失时限制实际使用，不以空表证明首次启动。
+| `data` 内容 | 约束 |
+| --- | --- |
+| `formatVersion, state` | 固定版本和枚举。`UNBOUND` 不带虚构 UID、授权或首次操作。只能经首次可靠确认转为 `BOUND` |
+| `exchange, environment, uidNamespace, uid, firstOperation, boundAtUs` | 已绑定时必有。交易所、环境、UID 命名域及稳定原串固定。首次本人确认的原操作引用为规范 UUID，绑定时点为 UTC 微秒字符串，均不可换 |
+| `relationshipBasis, permissionBasis` | 已绑定时核专属关系和本人授权的范围、来源、原时点、相应操作及版本。引用可还原的非秘密证明，实变才推进公用行修订。当前凭据状态另核 |
 
-<a id="binding"></a>
-
-## 3　account_binding　唯一绑定位置
-
-| 字段 | 类型 | 规则 |
-| --- | --- | --- |
-| `slot, data_id` | SMALLINT、id | `slot=1` 为唯一主键，`data_id` 必须等于当前数据身份。整套数据仅一个位置 |
-| `account_id, first_operation, bound_at_us` | id、id、us | 引用稳定身份及首次确认操作，`first_operation` 对应本套数据的 `account_operation.operation_id`。首次绑定后均不可改。该账户可供多个交易对 |
-| `binding_revision, disable_sequence, security_revision` | rev、seq、rev | 关系依据、已登记停用次序与安全影响分别推进。候选尚未绑定时停用仍由内存和原操作负责 |
-| `proof, latest_operation` | evidence、id | 本次资格、本人确认、完整影响及对应关系操作。`latest_operation` 引用本套数据的 `account_operation.operation_id`。只保留不可复用的证明 |
-
-[确认绑定](../modules/account/README.md#activate)时锁实际唯一位置。尚无行则由稳定数据身份和唯一键裁决首次写，不能靠锁空查询。身份、关系、相关参与方必要效果及原操作关系分量同成同败。唯一冲突后重新核真实对象，不能把竞争失败变成换绑。数据存续期间不释放位置。
+按共同有界结构校验，超界拒绝，不存无限操作清单。锁已有全局行，重核旧修订、候选、真实环境、实际身份、权限、确认及原操作。绑定与原操作中的关系分量同成同败，首次确认和仍有效的授权操作必须存在且受删除保护。竞争等待后用新语句核同一行。不同 UID 直接拒绝。绑定后只能同户使用，无换绑或释放。
 
 <a id="publication"></a>
 
@@ -60,107 +49,124 @@ Account 只写本卷八表。数据限于非秘密的身份与资格依据、实
 
 <a id="operation"></a>
 
-## 4　account_operation　原操作和非秘密回执
+## 3　account_operation　原操作和非秘密回执
 
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
-| `operation_id, data_id, target_key, action` | id、id、key、TEXT | 主键 `operation_id` 在本套数据内唯一，复用先核原域和授权。`ACTIVATE / DISABLE / REFRESH_ASSETS` |
-| `account_id?, phase, expected_basis, request_basis` | id?、TEXT、evidence、evidence | 首绑尚无身份或未绑定即停用可空。其余核实际账户。固定原非秘密输入、成员和预期修订。激活只有一个原键，阶段另记实际输入、确认或取消依据 |
-| `execution_id, boot_id, activation_id?, cancel_sequence?, phase_basis?` | id、id、id?、seq?、evidence? | 真实执行、进程、需要时的唯一激活代次及取消顺序。激活代次有值时唯一。阶段保非秘密验证及实际确认，不存可用候选材料 |
-| `job_id?, registered_at_us, finished_at_us?` | id?、us、us? | 读取关联只在登记实际工作时有值。可靠结束才有结束时间 |
-| `status, result_known, parts, revision` | TEXT、BOOLEAN、evidence、rev | 对应[五种结果](../02-SYSTEM.md#operation)，前三种已证终态为真，待处理及未知为假。保存关系、发布、关闭、余额版本、影响及各自未清范围、原因和真实时点 |
+| `operation_id, target_key, action` | id、key、TEXT | 主键为操作 UUID。目标按真实环境、绑定位置及已核的实际域锁定。`ACTIVATE / DISABLE / REFRESH_ASSETS` |
+| `phase, request_basis` | TEXT、evidence | 原非秘密内容、预期修订、原权限、当次阶段及适用确认依据。首次未得 UID 只核唯一验证位置，得证后固定真实来源 |
+| `execution_id, boot_id, activation_id?, cancel_sequence?` | id、id、id?、seq? | 真实执行、进程、涉及的激活及取消次序。有新激活代次时按激活操作唯一，其他引用同一代次不取得激活权 |
+| `registered_at, finished_at?` | us、us? | 真实登记及可靠终结时间。处理中、结果未知保持未结 |
+| `status, parts, revision` | TEXT、evidence、rev | `APPLIED / NO_CHANGE / REJECTED` 已证终态才记结束。`PENDING / RESULT_UNKNOWN` 分列。保存关系、安装、实际开放或封闭、余额版本及各分量可靠依据、原时点、未清范围和原因 |
 
-`operation_id` 和[绑定](#binding)中的两处直接引用均存 UUID。接口统一传规范小写 UUID 字符串。`phase` 按动作限定，激活用 `INPUT / CONFIRM / CANCEL`，停用用 `DISABLE`，刷新按[刷新阶段](../modules/account/SOURCE.md#balance)取值。结果在 `parts` 保存，已关闭但回执未知不标可靠成功。
+[绑定](#account-binding)中的 `firstOperation` 必须引用首次确认的 `operation_id`。JSON 及接口均传规范小写 UUID 字符串。`phase` 按动作限定，激活用 `INPUT / CONFIRM / CANCEL`，停用用 `DISABLE`，刷新按[刷新阶段](../modules/account/SOURCE.md#balance)取值。结果在 `parts` 保存，已关闭但回执未知不标可靠成功。
 
-**普通刷新。** 按本套数据及实际账户查。仅对 `action = 'REFRESH_ASSETS' AND finished_at_us IS NULL` 的行按 `account_id` 设条件唯一索引。进行中和结果未知都占这一位置。只对已绑定账户登记，账户不能为空。
+**延迟登记**　纯查看、本地格式与解密失败、未出站且无持久或安全效果的候选退出等只按本地规则处理，不写操作行，不承诺跨重启查其结果。仍核会话、候选、版本、时限和防重。激活至首次真正需要私有验证前才登记，后续确认或取消沿原键。已登记、已出站、已固定关系或已产生安全效果的操作须核原结果。真实停用先封后记。登记未知不得借重提另取许可。
+
+**最少历史**　保首次绑定证明、最近仍生效的本人授权、必要的最近激活与停用结果、未清或仍被引用的安全及操作依据。旧详情无依赖且防重已成立才清。普通刷新仅保一项未结（含结果未知）及最近一项已结束结果，成功和失败均计。最近可信余额及其原时点另存。旧号已清只答不可查，不据此重办。
+
+**普通刷新。** 对 `action` 建唯一索引，谓词为 `action = 'REFRESH_ASSETS' AND finished_at IS NULL`。仅已绑定且激活资格有效才可登记。进行中及结果未知合计最多一项。
 
 1. 核本人权限及原操作键。新请求在同一事务锁该账户的余额来源头，重查在途、激活代次及 `expectedRevision`。`refreshRevision` 是服务端对本套数据、账户、当前激活及来源头 `revision` 的版本引用。无可信头时不发资格。首次激活在受保护的写入中建立或核实余额头，未读时不填余额及其时点。
-2. 空闲且版本相符才登记操作和读取需求，同时推进来源头修订。此处不改 `balance_revision` 或 `impact_revision`。提交不明先核原事务。原键同内容返回原状态，其他请求遇未结项不入队。旧请求沿用原版本，禁止换配新版本。即使旧详情已清，原版本也不能再登记。登记不会推进余额时点。
-3. 在同一账户保护下核原操作、实际工作和发布结果。可靠结束时同次写终态与结束时间，用本次替换上一份已结束结果。成功才[整体发布余额](#balance)，失败保留可信余额及其时点。未明保留本项和前一份结果，不启动下一次普通刷新。未获登记的冲突或受限请求不替换最近结果。重启后先核原执行和发布，不续发未完成的刷新。无须按回包时间排序。
+2. 空闲且版本相符才登记操作并消费刷新资格，同时推进来源头修订。此处不改 `balance_revision` 或 `impact_revision`。可靠提交后才发出内存需求。提交不明先核原事务。原键同内容返回原状态，其他请求遇未结项不入队。旧请求沿用原版本，禁止换配新版本。即使旧详情已清，原版本也不能再登记。登记不会推进余额时点。
+3. 在唯一账户保护下核原操作、实际在途和发布结果。可靠结束时同次写终态与结束时间，用本次替换上一份已结束结果。成功才[整体发布余额](#balance)，失败保留可信余额及其时点。未明保留本项和前一份结果，不启动下一次普通刷新。未获登记的冲突或受限请求不替换最近结果。重启后先核原执行和发布，不续发未完成的刷新。无须按回包时间排序。
+
+结果未明时封闭旧执行，等原事务结束，按原键重新取得排他，以新语句核余额、来源头和原回执。能证未发布才记失败。不能以换号、清详情或过期响应再消费旧资格。
 
 <a id="head"></a>
 
-## 5　account_source_head　覆盖、当前性和预算
+## 4　account_source_head　稳定范围与当前证明
 
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
 | `head_id, domain_key, source_kind, range_key` | id、key、TEXT、key | 主键 `head_id`，后三列唯一。按真实来源、账户、能力及过滤区分。共享限额按实际 IP、UID、端点及时间窗归并，不复制权威余额 |
-| `account_id?, execution_id?, revision, impact_revision` | id?、id?、rev、rev | 实际账户已知时必须匹配。候选验证或非账户共享维度可无账户外键。工作执行时有代次。实际影响变化推进影响修订 |
-| `basis?, coverage, limits` | evidence?、evidence、evidence | 资格、费率、静态规则、时效、已证 C 与缺口 G、续点、适用限制及来源计量引用。无证据须显式缺项。共用限制只有一个实际计量位置 |
-| `balance_revision?, request_start_us?, observed_at_us?, balance_basis?` | rev?、us?、us?、evidence? | 仅账户余额头已有可信截面时同有。保来源时间、接收时间、完整成员依据、发布代次及失效原因。空资产集也能区分未读 |
+| `revision, impact_revision` | rev、rev | 记录实变或消费刷新资格推进前者。可用性、限制或影响实变才推进后者。每次发布均核实际执行与激活代次 |
+| `basis?, coverage, limits` | evidence?、evidence、evidence | 当前资格、费率、规则、时效及失效依据。已证范围、缺口及稳定续点。私有独有限制或共享权威引用，空集合不代表有额度 |
+| `balance_revision?, request_started_at?, observed_at?, balance_basis?` | rev?、us?、us?、evidence? | 仅账户余额头已有可信截面时同有。保来源时间、接收时间、完整成员依据、发布代次及失效原因。空资产集也能区分未读 |
 
-来源类型限身份及权限、账户余额、账户规则、费率、订单、成交与费用、私有事件及真实读取控制。适用的真实来源维度和 Market、Trading 共享[全程序预算](../02-SYSTEM.md#resources)，按原权威限制引用，不在不同表维护可分别花用的余额。实际未决项按稳定域、影响修订和原范围索引，不能对每一时间点新建一套头。
+来源类型限身份及权限、账户余额、账户规则、费率、订单、成交与费用、私有事件及真实限制。适用的真实来源维度和 Market、Trading 共享[全程序预算](../02-SYSTEM.md#resources)，按原权威限制引用，不在不同表维护可分别花用的余额。实际未决项按稳定域、影响修订和原范围索引，不能对每一时间点新建一套头。
+
+**稳定范围。** 按 `(domain_key, source_kind, range_key)` 复用。余额全账户一条头，费率及 `myFilters` 按实际使用的规范交易对各自取证。相容范围不按请求、页、重试、时间窗口、进程、激活次数、策略、周期或持仓增行。保留真实环境、未得 UID 前的来源差异和不可合并的独立范围。
+
+**四个 JSONB 字段有界。** `basis` 只放资格、适用规则和费率分量、原时效、缺证及失效依据。`coverage` 只放可靠覆盖、必要缺口及原因、可证续点和不可重建的必要范围。`limits` 只留私有域独有的实际限制或共享限制权威引用。`balance_basis` 保完整成员及省略语义、精度、接收时间、发布代次等必要证明。各自校验版本和容量，不重复金额、可推导总量、完整私有响应、历史列表或任务过程。真实观察的必要事实另按原责保存。
+
+**普通过程不写来源头。** 普通需求、合并、排队、额度消耗、等待、发起、复用、解析、释放、自然到期及无新增影响的失败或超时均免写。本人操作登记、权限撤销、真实限制、必要缺口及安全影响照常处理。无额度记录不能推定有可用额度。
+
+**余额只发布一次。** 同一次查询的重放或多个消费者免重复发布。新的完整可信取证即使金额相同也须整体发布新版本，余额成员全部对应同一 `balance_revision`，来源头、完整余额及适用回执同成同败。仅头部改时间不能替代。失败、过时响应或不完整结果保留旧值和原时点。已证全零、从未取得和缺币待核分开。
+
+**费率和专属规则分别发布。** 按需取得的新有效证明各发布一次，数值相同仍保留本次真实取证时间和版本。有效资料相容时复用，不逐份写、不记使用次数、不按到期定时更新。仍由来源头保存证明，不改为纯内存或另设一套验证时钟。两者均自真实发起最坏年龄严格不足 300 秒，已知变化提前失效。
+
+**只写新增事实及必要范围变化。** 心跳、普通连接状态、订阅编号、重连等待、临时页序及无证明增量的重复消息免写。断流、真实新事实、影响、缺口和有证补齐按原责任保存。仅同范围同语义且证明连续时合并覆盖。例如已证 10:00～10:10 和 10:20～10:30，中间十分钟仍是缺口。不同来源可能补足证明，不能按金额相同丢弃。保留真实成交五次提交，无须每一步都改来源头。
+
+**三个版本独立。** `revision` 随记录实变或消费刷新资格推进，`impact_revision` 只随实际可用性、限制或影响变化推进，`balance_revision` 只随完整可信余额发布推进。按此顺序，原 10/5/8 → 本人刷新登记 11/5/8 → 等待不变 → 新完整余额且影响未变 12/5/9 → 可信变化使资格失效 13/6/9。登记后单纯失败不刷新余额时点，失败结果由原操作承接。
+
+**同一事务内合并写入。** 同一行同一提交边界内一次处理必要证明、覆盖、缺口、影响和修订，核原版本、执行代次及实际先后。无变化才跳过，版本冲突不能当作等值成功。风险先阻断，提交未知先核原事务。保留独立提交边界，不延迟必要事实，不加写入队列、最后访问更新、定时过期或清理任务。
 
 <a id="balance"></a>
 
-## 6　account_asset_balance　当前完整余额集合
+## 5　account_balance　当前完整余额集合
 
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
-| `account_id, asset` | id、key | 联合主键，非空真实账户及原币种。每个币种一行 |
-| `free, locked, source_precision` | amount、amount、evidence | 正常截面均非负，保原单位和精度。异常或冲突不能截平发布 |
-| `head_id, balance_revision, observed_at_us` | id、rev、us | 必须属于同一账户同一余额头、同一截面和时点。不得混用头的普通修订 |
+| `asset` | key | 规范资产主键，每个保留币种一行 |
+| `free, locked` | amount、amount | 两项均非负，原单位和精度见余额头。异常或冲突拒绝发布 |
+| `balance_revision` | rev | 必须对应唯一余额来源头的同一集合版本，头和成员同一事务校验，不与普通修订互换 |
 
-同一次外层事务锁原工作和来源头、复核代次和实际先后，替换全部行、头、覆盖、进度和适用回执。任何一项失败回滚全部。读者以同一短一致截面读头和成员。未知或较新失败保留旧集合及原时点。原业务已使用的不可变证据由使用方保存或持有可靠引用，不能随当前集合替换失去。无余额历史流水表。
+同一次外层事务按需锁原操作和来源头、复核代次和实际先后，替换全部行、头、覆盖和适用回执。任何一项失败回滚全部。读者以同一短一致截面读头和成员。未知或较新失败保留旧集合及原时点。原业务已使用的不可变证据由使用方保存或持有可靠引用，不能随当前集合替换失去。无余额历史流水表。
 
-<a id="jobs"></a>
-
-## 7　account_read_job　有限取证工作
-
-| 字段 | 类型 | 规则 |
-| --- | --- | --- |
-| `job_id, exclusion_key, work_key, account_id?` | id、key、key、id? | 主键及稳定工作唯一键。同一实际排他域只准一个未封闭的活动工作。初次验证用本安装实际槽排他，不能按不同候选绕开 |
-| `demand_basis, required_ranges, progress, budget` | evidence | 原责任、兼容需求及截止、规范页、R/C/G、稳定续点、剩余、尝试及实际计量，受[轮预算](../modules/account/SOURCE.md#jobs)限制 |
-| `state, execution_id, acquisition_id?, in_flight?, not_before_us?` | TEXT、id、id?、evidence?、us? | `READY / READING / WAITING / UNCERTAIN / CLOSED`。可能在途时必须有尝试 ID 和原页、开始时点、代次及交接状态。已知等待才给截止 |
-| `opened_at_us, closed_at_us?, revision` | us、us?、rev | 只有旧调用和迟到执行可封闭时才关闭资格，保存未解决范围及实际承接方 |
-
-工作按真实域、状态、最早未结位置及稳定 ID 查。活动资格受同一来源头及活动唯一范围保护，不能因换钥或改过滤转移。`work_key` 唯一，`exclusion_key` 对占有执行资格的工作唯一。当前 `acquisition_id` 有值时唯一，已结束尝试按原工作有界保存其事实和已耗，旧键不能再获取交出权。不同消费者保留各自原操作和使用范围，一次尝试只计一次实际成本。超限保存原进度，禁止把无限历史装入单行。
+优先采用 `/api/v3/account` 的 `omitZeroBalances` 非零集合。可用为零但有锁定的币种仍保留。仅在可信完整覆盖及省略语义均已证时缺行可按零处理。已证全零、从未取得、缺币待核要分开。展示仍涵盖受管或有责任的币种。
 
 <a id="observation"></a>
 
-## 8　account_observation　原观察与父交付
+## 6　account_observation　原观察与父交付
 
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
-| `observation_id, account_id, source_key, source_revision` | id、id、key、rev | 主键及后三列唯一。来源键含来源种类、实际范围及原页或原事件身份。同来源修订不可覆盖 |
-| `origin, observed_at_us?, received_at_us, coverage, impact` | evidence、us?、us、evidence、evidence | 原请求或事件、授权代次、实际内容及子项键、源时间精度、关联范围、缺口及影响。原时点不明显式待核 |
-| `delivery_id?, target?, delivery_revision?, delivery_state` | id?、TEXT?、rev?、TEXT | `NOT_REQUIRED` 无交付三字段。`PENDING / PARTIAL / CONFIRMED` 三字段齐全，目标仅 `TRADING`，父键非空唯一 |
-| `receipt_basis?, confirmed_at_us?` | evidence?、us? | 部分接收可保存有证子范围。完整确认须带匹配的原目标、全部必要子范围及可靠回执和确认时点。未确认无该时点 |
+| `observation_id, source_key, source_revision` | id、key、rev | 首列主键，后二列联合唯一。键含真实来源域、种类、范围及原页或原事件身份。原修订不可覆盖 |
+| `origin, observed_at?, received_at, coverage, impact` | evidence、us?、us、evidence、evidence | 原请求或事件、授权代次、实际内容及子项键、源时间精度、关联范围、缺口及影响。原时点不明显式待核 |
+| `delivery_revision?, delivery_state` | rev?、TEXT | 以观察号作唯一父交付身份，固定交给 Trading。`NOT_REQUIRED` 无交付修订、回执及确认时点。`PENDING / PARTIAL / CONFIRMED` 必有独立交付修订 |
+| `receipt_basis?, confirmed_at?` | evidence?、us? | 部分接收可保存有证子范围。完整确认须带匹配的原目标、全部必要子范围及可靠回执和确认时点。未确认无该时点 |
 
-按账户、未交状态、接收时点及稳定主键扫描。保存[来源原页](../modules/account/SOURCE.md#observe)与来源头、缺口、进度及必要保护同次提交。父交付原目标和内容不可变，推进只改接收证明与交付修订。无交付只用于确无交易接收责任的必要来源证据，余额不按币种造观察。新来源更正另存有据修订，不以收到更晚判定更正。释放归并锁后再按[实际接收](../modules/account/SOURCE.md#handover)确认。旧父键不能结清新修订。
+按未交状态、接收时点及稳定主键扫描。保存[来源原页](../modules/account/SOURCE.md#observe)与来源头、缺口及必要保护同次提交。父交付原内容不可变，推进只改接收证明与交付修订。无交付只用于确无交易接收责任的必要来源证据，余额不按币种造观察。新来源更正另存有据修订，不以收到更晚判定更正。释放归并锁后再按[实际接收](../modules/account/SOURCE.md#handover)确认。旧父键不能结清新修订。按原观察号、原来源修订、预期交付修订及回执核确切子范围。部分仅留有证接收，接手完整并对未解项有保护才记完整确认。
 
 <a id="restriction"></a>
 
-## 9　account_restriction　独立保护
+## 7　account_restriction　独立保护
 
 | 字段 | 类型 | 规则 |
 | --- | --- | --- |
-| `restriction_id, domain_key, cause_key, affected_key` | id、key、key、key | 主键。其余三项联合唯一，含原原因发生身份与受影响的真实能力及范围 |
-| `trigger_basis, started_at_us, state, revision` | evidence、us、TEXT、rev | `BLOCKED / CHECKING / RELEASED`。待核仍限制。时效或新证据使旧资格失效时同次更新相应影响头 |
-| `release_basis?, released_at_us?, operation_id?` | evidence?、us?、key? | 可靠解除才记前两项。本人操作按真实组织方保完整原操作引用，沿用 `key`，不限定为本模块操作号。核原原因和修订，禁止清除后来新触发 |
+| `domain_key, cause_key, affected_key` | key、key、key | 联合主键，按真实域、原原因发生身份和能力范围去重。新原因或独立范围分别保留 |
+| `trigger_basis, started_at, state, revision` | evidence、us、TEXT、rev | `BLOCKED / CHECKING / RELEASED`。待核仍限制。时效或新证据使旧资格失效时同次更新相应影响头 |
+| `release_basis?, released_at?, operation_id?` | evidence?、us?、key? | 可靠解除才记前两项。本人操作按真实组织方保完整原操作引用，沿用 `key`，不限定为本模块操作号。核原原因和修订，禁止清除后来新触发 |
 
-按真实域、当前生效、受影响范围索引。来源暂时失败按原限额头管理。涉及能力停用、身份、权限和无法可靠使用的独立原因分别保持。跨模块严重故障由 Trading 汇合实际证据，Account 只处理所属分量。库不可写时先在出口禁用，重启不从空缺推定安全。
+按真实域、当前生效、受影响范围索引。普通失败只在内存退避，真实限流归来源。正常停用、换钥和候选验证失败核原操作。只有独立身份、权限、凭据安全或能力异常才建限制项，按原原因分别保持。跨模块严重故障由 Trading 汇合实际证据，Account 只处理所属分量。库不可写时先在出口禁用，重启不从空缺推定安全。
+
+Account 负责余额来源和覆盖证明。资金覆盖、缺口和本金由 Portfolio 处理，策略控制归 Strategy，订单未明及交易灾后保护由 Trading 组织，Account 只核所属分量。
+
+先封受影响出口，存储故障不能放开。按原原因、范围及修订逐项核实解除，其他保护独立。重启、换钥、重新激活、恢复周期或单次查询成功不直接解禁。
+
+解除后按引用、防重及审查责任沿原寿命保留。无专用管理页、通用解除按钮、专项清理或后台扫描。主动初始化走原独立授权。
 
 <a id="cleanup"></a>
 
-## 10　保留与恢复
+## 8　保留与恢复
 
-- 身份、绑定和必要安全回执随本套数据保留，日常清理不开放改绑。普通刷新仅保留当前未结项和最近一份已结束结果。替换时清理失效的旧刷新详情，仍有依赖的来源、计量和交付证据按各自原责任保存。已清原号只答不可查。查询不触发清理。
+- 身份、绑定和必要安全回执随本套数据保留，日常清理不开放改绑。普通刷新仅保留当前未结项和最近一份已结束结果。替换时清理失效的旧刷新详情，仍有依赖的来源、限制和交付证据按各自原责任保存。已清原号只答不可查。查询不触发清理。
 - 工作结束不消除仍有效的等待、来源影响或交付责任。观察有多个使用方时，先核真实原单、费用、未决影响、授权隔离、原操作、周期与独立接手方。可证明拆分的只清无用专属内容，不能更改仍保留的原证据。不可安全拆分时保留必要整体并说明依赖。最后依赖消失才清无用专属项。
 - 提交未知按[原排他及新读取](../03-DATABASE.md#unknown)逐项核实际效果。不凭删除、旧回执或余额推定许可。全卷纳入[主动初始化](../03-DATABASE.md#reset)，成功后不另存旧 UID 或旧限制。普通重启、换钥及故障恢复不清原保护。
 
 <a id="verify"></a>
 
-## 11　数据验收
+## 9　数据验收
 
 | 注入点 | 应见结果 |
 | --- | --- |
-| 首次激活、停用后同账户激活、刷新与旧号重放 | 主键及绑定的两处直接引用均为 UUID。首次引用不变，最近引用只随关系操作更新。普通刷新不改变绑定。旧刷新详情已清，重放不再登记。独立保护按原组织方定位 |
+| 首次激活、停用后同账户激活、刷新与旧号重放 | 主键及首次确认引用均为 UUID。首次引用不变，仍生效的授权可核。普通刷新不改变绑定。旧刷新详情已清，重放不再登记。独立保护按原组织方定位 |
 | 两会话首次确认不同 UID，或关系提交后断电 | 至多一份可靠关系。下次不从绑定行恢复密钥。旧候选不可发布 |
 | 停用已关闭实际槽，记录提交未知 | 当前新交出为零，原回执仍待核。迟到成功不开放 |
 | 两窗刷新，同一账户首次结果未明，随后失败 | 新增普通刷新只有一笔，待核不排队。核清失败后可再申请，失败结果与上次可信余额分列。旧请求迟到不重启刷新 |
 | 完整余额替换中断、同一币种重复、旧代次更晚到达 | 无混合截面，无错误删行或假零。重新读取不扩大原资格 |
-| 同一页计量已登记，交出或保存结果不明 | 旧工作未封闭不得重领，预算不返还。已交旧事实按原版本核，不移植当前资格 |
+| 已交出一页、保存未明或断电 | 进程内不退还消耗，不重交。重启不恢复队列或普通消耗，核原责任和已存限制，保守冷启动 |
 | 多项观察仅部分接收、新版本与旧确认竞争 | 保未清责任，旧确认不消新影响。接收完成也不能据此推断已入账 |
 | 删除原周期时仍有独立订单使用同页证据 | 保留真实依赖，旧周期权限不得重启。最后使用者解除后按实际范围清理 |
 

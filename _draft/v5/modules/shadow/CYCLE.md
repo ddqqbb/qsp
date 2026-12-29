@@ -2,13 +2,13 @@
 
 [功能目录](README.md#functions) · [查看实时模拟资格](#current) · [确认创建模拟周期](#create) · [首次启动实时模拟](#start) · [控制模拟运行与切换策略](#control)
 
-[窗口入口](README.md#http) · [活动头](../../database/SHADOW.md#head) · [运行](EXECUTION.md#inputs) · [结束](ENDING.md#normal)
+[窗口入口](README.md#http) · [活动头](../../database/SHADOW.md#shadow-active) · [运行](EXECUTION.md#inputs) · [结束](ENDING.md#normal)
 
 <a id="current"></a>
 
 ## SH-01　查看实时模拟资格
 
-GET `C/current`。`readCurrent(symbol)` 以窗口交易对取稳定活动头及同一修订的原周期、控制与限制。返回 `qualificationRevision,ownerRunId?,ownershipKnown,lifecycle?,control?,availableActions[],pendingParts[],readAtUs,reasons[]`。仅能证明空闲时提供新建。取得或释放结果未知保待核。核原创建操作可以早于取得周期 ID。
+GET `C/current`。`readCurrent(symbol)` 以窗口交易对取稳定活动头及同一修订的原周期、控制与限制。返回 `qualificationRevision,ownerRunId?,ownershipKnown,lifecycle?,control?,availableActions[],pendingParts[],readAtUs,reasons[]`。仅能证明空闲时提供新建。取得或释放结果未知保待核。核原创建操作可以早于取得周期 ID。 `qualificationRevision` 来自 `SHADOW_ACTIVE` 行修订，空值须有空闲证明，不读取实盘资格。
 
 | 实际状态 | 页面动作 |
 | --- | --- |
@@ -34,7 +34,7 @@ POST `C/preview`，选择同币一份已保存源 `strategyId,sourceRevision`，
 
 展示 X、T、预算、容量、费率、源参数和算法版本、模型与规则来源、核实时点、量价网格和限制、费用单位、本轮直接成交和固定止损按止损价结算的假设及跳跌偏差、默认双开，以及取得本币模拟资格后还须首次启动。任一不适用列字段原值和原因，不能替本人改预算或策略。
 
-POST `C`，`CREATE_CYCLE` 提交完整选择、空闲预期修订和原确认。`createCycle` 按[创建事务](../../database/SHADOW.md#cycle)核原操作、稳定活动头、原版本和全部条件，同一提交完成以下效果。
+POST `C`，`CREATE_CYCLE` 提交完整选择、空闲预期修订和原确认。`createCycle` 按[创建事务](../../database/SHADOW.md#cycle)核原操作、本币 `SHADOW_ACTIVE` 行及同币未结束成员、原版本和全部条件，同一提交完成以下效果。
 
 1. 固定原周期及唯一初始化键，取得资格，锁定模型、设置、间隔和创建时间。
 2. Strategy 按[固定源](../strategy/APPLICATION.md#fix)创建独立初始快照、控制和默认双开，保待启动，无计划起点。
