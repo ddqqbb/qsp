@@ -85,7 +85,7 @@ R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒
 
 | 检查 | 输入、判定和返回依据 |
 | --- | --- |
-| 原许可 | `recheckStrategyBasis` 核控制史、方向、执行、原对象和自动候选期限。`recheckOpportunities` 用本次有效卖一、实际时点和集合重查买入六项，按[原规则](../strategy/BUY.md#price)排除准确自身。人工按原确认风险及当前资格 |
+| 原许可 | `recheckStrategyBasis` 核控制史、方向、执行、原对象和自动候选期限。`recheckOpportunities` 用本次有效卖一、实际时点和集合重查买入六项，按[原规则](../strategy/BUY.md#price)排除准确自身。自动来源按[原轮与候选](../strategy/ROUND.md#candidates)取交易对、计划及当时依据，原信号不重算。人工按原确认风险及当前资格 |
 | 量价与真实资格 | `recheckFixedBuy / recheckFixedExit` 核固定方向、时效类型、网格、名义额上下限、数量、必要动态参考、执行报价、当前可交易、原保护及真实订单限制。缺规则或未知时效不放行 |
 | 账户和时间 | 核稳定账户域、当前激活、权限、短期凭据、余额、锁和限制头。余额从请求发起算最坏年龄严格小于 5 秒，费率及规则按各自政策，盘口年龄须独立证明。静态规则和费率从请求发起算最坏年龄各自严格小于 300 秒。头提前失效立即受限。仅执行余额过期时，在原意图期限内由 Account 做一次有界核验，不改变原判断或增加发送机会 |
 | 真实反向单 | 同账户同交易对核全部反向活动及可能已发请求，含外部单、其他来源和独立遗留。买价 ≥ 对手卖价或卖价 ≤ 对手买价有相遇风险，先挡冲突。覆盖缺失不能当无冲突 |
@@ -114,7 +114,7 @@ R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒
 
 本节只处理实盘。BACKTEST 和 SHADOW 由原运行方调用 [executeSimulation](SIMULATION.md#direct)，按本域来源核原成交及经济效果。
 
-`acceptOriginalRequest(source,authorization,plan,dependencies) → AcceptanceOutcome`。稳定来源为原运行候选或本人确认的原意图，核目标和业务域，不以随机操作号代替。`OrderPlan` 给 `scope?,symbol,sourceRef,subject,side,type,timeInForce,price,quantity,resourcePlan,protection?,ruleRefs,feeCoverage,validity`，固定账户身份、适用防自成交模式。运行请求必填 REAL 的 scope。[独立新卖出](LEGACY.md#sell)只用原来源、截止和指定独立资产及其修订。签名、会话或临时票据正文不落业务记录。
+`acceptOriginalRequest(source,authorization,plan,dependencies) → AcceptanceOutcome`。稳定来源为原运行候选或本人确认的原意图，核目标和业务域，不以随机操作号代替。`OrderPlan` 给 `scope?,symbol,sourceRef,subject,side,type,timeInForce,price,quantity,resourcePlan,protection?,ruleRefs,feeCoverage,validity`，固定账户身份、适用防自成交模式。运行请求必填 REAL 的 scope。[独立新卖出](LEGACY.md#sell)只用原来源、截止和指定独立资产及其修订。签名、会话或临时票据正文不落业务记录。原建议不改写。请求持有独立可核的授权、原应用或买入绑定及生效边界，不能只留临时行情引用。核清原结果优先于判定新动作是否过期。
 
 1. 准备后按[锁序](../../03-DATABASE.md#locks)先争原键，再取所需早序资格、控制、来源、冲突、资本和实际对象。等待后用新读取核成员、时间、版本及原结果。已成返回原结果，未明先查，不能重新生成请求。范围扩大或缺早序保护退出重备，不逆序补锁。自动接纳、必要拒绝和未决共用同一规范来源保护，空位也要保护。等待后用新语句同时查 `trading_request` 和 `trading_operation`。核域、原内容、目标和有效前序，命中原结果不再消费。矛盾先隔离，仅两边均无原效果且已排除旧事务才可首次办理。
 2. 确为新请求且适用的策略、资金、账户和交易条件均可靠时才固定 [TR-06 实盘号码](DISPATCH.md#number)。服务端在原事务内确定请求和预占 ID。买入为该次原意图分配整笔买入 ID，活动卖出核原买入及选中份额，遗留新卖出核本人确认的单一独立目标。`subject` 须与原意图和资金参数逐项相符。买入只在此处补入新买入 ID，已有卖出对象不得替换。按 `(source_domain,source_key)` 唯一接纳，原意图由来源及授权目标共同证明，冲突按命中约束办理。

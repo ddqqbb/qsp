@@ -17,16 +17,16 @@
 | GET `R/state` · `readRuntime(scope,symbol,view,page)` | 默认 `view=FULL`，可带份额翻页参数。`CONTROL_SUMMARY` 仅实盘与模拟，不带分页或份额键 | 完整 `StrategyStateView` 或轻量 `ControlView` |
 | GET `R/shares/{shareId}/state` · `readShareState(scope,symbol,shareId)` | 准确原运行与份额 | 该份额的策略状态、依据和实际限制，不能用同币其他份额补齐 |
 
-按[原运行身份](../../03-DATABASE.md#keys)读取。完整结果含 `symbol, scope, readAtUs, lifecycle, application, plan, progress, control?, shares, restrictions[], streamCursor?, reasons[]`。生命周期由所属业务提供，`application={availability,currentSnapshotId?,fixedConfigRef?,applicationRevision}`。`availability=PRESENT / ABSENT / UNKNOWN`，实盘和模拟给原应用 ID，回测给固定子项引用，两者互斥。见[固定依据](APPLICATION.md#snapshots)。游标仅在相应通知确有可证位置时给出。外层可组合有权读取的结果，标明各自时点，不越过[模块方向](../../02-SYSTEM.md#modules)取私表。仅当缺证原因明确时允许部分结果，无法核实目标归属则不交付该对象。
+按[原运行身份](../../03-DATABASE.md#keys)读取。完整结果含 `symbol, scope, readAtUs, lifecycle, application, plan, progress, control?, shares, restrictions[], streamCursor?, reasons[]`。生命周期由所属业务提供，`application={availability,currentSnapshotId?,fixedConfigRef?,applicationRevision}`。`availability=PRESENT / ABSENT / UNKNOWN`，实盘和实时模拟的 `currentSnapshotId` 按同域运行头的 `application_revision` 关联唯一快照给出，缺行或冲突不猜配，回测给固定子项引用，两者互斥。见[固定依据](APPLICATION.md#snapshots)。游标仅在相应通知确有可证位置时给出。外层可组合有权读取的结果，标明各自时点，不越过[模块方向](../../02-SYSTEM.md#modules)取私表。仅当缺证原因明确时允许部分结果，无法核实目标归属则不交付该对象。
 
 | 视图 | 必要含义 |
 | --- | --- |
 | `ControlView` | `symbol, scope, lifecycle, mainControl, buyEnabled, sellEnabled, controlGeneration, applicationRevision, executionEpoch, recoveryRequired, revision, readAtUs, restrictions[]`。主控 `RUNNING / PAUSED` 表示设置，未启动、待恢复或受限均可使运行不能执行 |
-| `plan` | `intervalUs, scheduleRevision, anchorUs?, nextScheduledUs?`。待启动无锚点，实际启动才固定，未证下一点不猜。回测使用原测试范围与计划 |
+| `plan` | `intervalUs, scheduleRevision, anchorUs?, nextScheduledUs?`。`intervalUs` 对应 `schedule_interval`，`anchorUs` 取 `schedule_anchor_at`，均保留微秒。待启动无锚点，实际启动才固定，未证下一点不猜。回测使用原测试范围与计划 |
 | `progress` | `lastCompletedUs?, pendingRound?, roundClosure, closedThroughUs?, reasons[]`。`roundClosure=NO_PENDING_PROVEN / PENDING / UNKNOWN`，分别表示已证无未决、存在未决、不能确定。区分最后可靠计划点、未明原轮和已封闭范围。没有候选或日志不证明没有处理 |
 | `shares` | `Page<ShareState>`，按准确范围与稳定份额 ID。`scope, symbol, shareId, logicalBuyId, sellBasis, tracking, stopPlan, trigger, frozenReasons[], revision, readAtUs, reasons[]`。区分原卖出快照或固定引用、跟踪阶段、曾达峰值与当前可信峰值、计划受限与已触发、已挂与已成交 |
 
-`sellBasis` 给 `bindingRevision` 和唯一的 `sellSnapshotId` 或 `fixedConfigRef`。`tracking` 给适用的阶段、是否激活、当前可信经济净利润峰值（USDT）、历史峰值、依据和观察时刻，固定止盈无峰值。`stopPlan` 给实际启用、计划 ID 与修订、有效亏损额（USDT）、止损价与相应价格依据（USDT/基础币）。`trigger` 按证据给原触发身份、当前有效性及限制。失效触发有历史记录也不得显示为可以执行。实盘订单阶段和各用途成交只取相应模块的实际证据，不由触发推断。
+`sellBasis` 给 `bindingRevision` 和唯一的 `sellSnapshotId` 或 `fixedConfigRef`。前者沿原买入快照，后者沿本回测运行头。初绑时刻按对应 `BINDING` 事件读取。`tracking` 给适用的阶段、是否激活、当前可信经济净利润峰值（USDT）、关键事件中可证的旧阶段末峰、依据和观察时刻。不能承诺逐次峰值轨迹，固定止盈无峰值。`stopPlan` 给实际启用、计划 ID 与修订、有效亏损额（USDT）、止损价与相应价格依据（USDT/基础币）。`trigger` 按证据给原触发身份、当前有效性及限制。失效触发有历史记录也不得显示为可以执行。实盘订单阶段和各用途成交只取相应模块的实际证据，不由触发推断。
 
 按原成员批读 Portfolio 的实际份额投影，关联 Strategy 对应依据。真实存在的份额缺策略分量仍须显示该缺口，不能漏行、新建绑定或套用当前策略。控制摘要不遍历持仓。回测不构造 `ControlView`。部分字段不能证实就缺值并列具体原因，不用 false、零或正常状态代答。页面按需重读，[原操作结果](README.md#receipt)与当前栏分别展示。
 
@@ -65,8 +65,8 @@
 ### 谁先完成就保留谁的实际效果
 
 1. 实盘跨模块动作由 Trading 组织，模拟由 Shadow 组织。按[共同锁序](../../03-DATABASE.md#locks)取得原操作、生命周期及控制的必要保护。Strategy 的 `applyControl(scope,symbol,command,expected,verifiedImpact)` 在外层同一事务核准自己的实际影响，不反向调用 Trading、Shadow 或 Account。只需本模块的读写按同一身份及顺序办理。
-2. 先查原命令。新命令核预期控制代次、当前资格、原运行、相关未决和适用依据。两值相同时不重复推进。实变时按[原子变更](../../database/STRATEGY.md#transitions)一起写控制、实际代次、被收紧的方向边界、必要失效、关键变化与原回执。可靠提交后才报告成功。结果未定先挡住受影响的新动作。
-3. 原轮先提交则保留当时事实。控制先变则旧计算不得提交进度、峰值或依据。旧代次未生效的建议不得再执行。仍在结束的旧计算须核清，不允许重读一次控制值就换成新执行。暂停已生效与原轮已全部收尾分别显示。
+2. 先查原命令。新命令核预期控制代次、当前资格、原运行、相关未决和适用依据。两值相同时不重复推进。实变时按[原子变更](../../database/STRATEGY.md#transitions)一起写控制、实际代次、被收紧的方向边界、必要失效、关键变化与原回执。可靠提交后才报告成功。结果未定先挡住受影响的新动作。买、卖分别以 `buy_close_generation`、`sell_close_generation` 留最近收紧代次，重开不清。暂停两向同记，其他独立失效另核。
+3. 原轮先提交则保留当时事实。控制先变则旧计算不得越过控制校验提交进度、峰值或依据。原建议须核原执行代次、控制依据、对应方向最近收紧代次及其他适用条件。原执行已失效或对应方向已关断的建议不得执行，重开也不复活。仅另一方向关断不废止仍合法的管理。仍在结束的旧计算须核清，不允许重读一次控制值就换成新执行。暂停已生效与原轮已全部收尾分别显示。
 4. 实盘已接纳而未交出的原请求须按原方向、真实关断历史、当前许可和实际影响复核。关后再开不能绕过中间的失效。真实交出 H 与控制收紧按[同一保护](../../02-SYSTEM.md#handoff)定先后。先交出的原单继续查原结果。模拟已生效成交保留，未生效按原控制和窗口核准，禁止跨轮沿用。
 5. 仅当收紧与阻挡旧执行均已可靠生效才能显示「暂停生效」。若原轮仍待核，单独列明并禁止换策与恢复。主暂停不等于已撤、已成交、已清责任或已释放占用。必要事实归集、费用与资金应用、风险保护、本人操作及有独立依据的安全撤核分别核准。不能以保护性动作为由绕过真实禁写或已进入结束的封闭。
 
@@ -117,7 +117,7 @@
 | 进入结束 | `sealExecution` 同原进入键和真实时点永久禁止原代次提交、计划推进、方向、恢复、换策、追踪、接纳新候选。保适用原锁、原管理和未决依据。迟到回包可证明实际事实，不能触发新的旧仓管理 |
 | `finalizeRealRuntimeEnd` | 在原结束授权下自动复核原进入、最后可靠正式轮和旧代次封闭。以[同一截止](../trading/HANDOVER.md#confirm)终止计划、管理、追踪、止损和未完绑定。从进入结束起不再因迟到确认重开绑定。核原分配、已绑与未绑资产的保护和接手，核旧份额与候选再无执行能力，保必要历史和结束效果。未启动没有首刻 |
 
-各次回传原操作及本方成立依据、修订、效果和限制。回滚全退，未知核原结果及迟到发布。激活、换钥或重启不能解除原暂停、待恢复和永久封闭。结束后的净到账和更正由实际接手方处理，不创建策略绑定。运行历史按[保留用途](HISTORY.md#real-history)独立核实。
+各次回传原操作及本方成立依据、修订、效果和限制。回滚全退，未知核原结果及迟到发布。激活、换钥或重启不能解除原暂停、待恢复和永久封闭。结束后的净到账和更正由实际接手方处理，不创建策略绑定。运行历史按[保留用途](HISTORY.md#real-history)独立核实。原业务回执只有满足[参与结果的完整承接条件](../../database/STRATEGY.md#operation)才免写重复分量，独立控制及恢复命令始终查原域原键。
 
 **联查**　删源与创建竞争，不能生成半份应用。待启动两天后双关首启只建一个 A。首启与进入先后改变要重看。原轮计算未提交即封闭，迟到不能推进峰值。最终末项失败不单独终止到已结束，仍按结束中禁新执行。确认回滚后按原进入键自动续办，重启不放行交易。
 

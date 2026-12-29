@@ -76,7 +76,9 @@
 
 按原域与原键查 `OperationView`。按需核原目标，不能用当前同名源、同币新周期或另一个域补查。对象已变化时只展示原回执，`data.detailAvailable` 表示原详情是否仍可准确取得，当前状态另读。首次创建丢失响应时无须先知道新 ID。外层创建、启动、结束和任务登记查各自负责模块的原操作。
 
-先核读取权，再区分原内容和新意图。同键异内容拒绝，同内容优先返回可靠原结果。`APPLIED / NO_CHANGE / REJECTED` 只说明原动作。`PENDING / RESULT_UNKNOWN` 分别显示处理中与结果待核，按原键有限观察。超时、断线、查无结果或空列表不证明未执行。依[操作保留与恢复](../../database/STRATEGY.md#operation)处理，禁止换键重做来探测。
+`target` 从动作、原域、作用范围和 `content_identity` 的准确对象还原。对原规范请求中适用的源、控制、应用及资格修订逐项校验。`resultKnown` 由原五态给出，已知结果须有原回执。普通参与仅在[外层完整承接](../../database/STRATEGY.md#operation)时免写重复行，不能免去表内八类正式命令。
+
+先核读取权，再区分原内容和新意图。同键异内容拒绝，同内容优先返回可靠原结果。`APPLIED / NO_CHANGE / REJECTED` 为已知，只说明原动作。`PENDING / RESULT_UNKNOWN` 均未确定，分别显示处理中与结果待核，按原键有限观察。超时、断线、查无结果或空列表不证明未执行。依[操作保留与恢复](../../database/STRATEGY.md#operation)处理，禁止换键重做来探测。
 
 <a id="library"></a>
 
@@ -91,7 +93,7 @@
 
 | 字段组 | 含义 |
 | --- | --- |
-| 共用 | `strategyId, symbol, revision, readAtUs, name, description?, formatVersion, compatible?, reasons[]`。说明未填可缺。原算法无法支持为 false，不能判断支持状态时缺值并说明 |
+| 共用 | `strategyId, symbol, revision, readAtUs, name, description?, formatVersion, compatible?, reasons[]`。说明未填可缺。`formatVersion` 直接取 `config.formatVersion`，与文件封装及组件算法分别核。原算法无法支持为 false，不能判断支持状态时缺值并说明 |
 | 内容 | `config` 为[完整已保存配置](CONFIG.md#validate)，保留原版本、节点顺序与精度。无法无损读取时限制相关操作，不拼一份默认配置 |
 | 摘要 | `actualUse={known,refs[],reasons[]}, snapshotCount?`。与共用字段合并为一个对象，计数不可得的原因放共用 `reasons[]`。计数只含该源现存实盘和模拟应用快照，含历史，不计回测固定配置 |
 
@@ -163,7 +165,7 @@ POST `S/configs/{strategyId}/delete` 用动作 `DELETE`，带目标 ID、`expect
 
 首页选择本人文件，确认导入。POST `L/import` 用 `IMPORT`，`payload.fileText` 为完整 UTF-8 解码后的 JSON 文本。保留原始文本至后端严格解析，避免浏览器预解析吞掉重复键或改动精度。不得提交服务器路径。文件不继承当前窗口的币种。
 
-1. **先检查整份。** 核文件格式、成员类型、准确交易对、[名称与全部参数](CONFIG.md#validate)和版本。只用已核身份。同币只核一次，优先复用[已证现货身份](../market/SOURCE.md#rules)。初始化后也可直接选择文件，无须先开每个交易对窗口。仅缺必要身份依据时按 Market 的 `resolveSymbol` 规则在写事务外核实，不要求当前可交易，不取私有数据或下载指标历史。无法核准时列明待核范围，不能靠导入授予交易资格。按 `symbol, nameKey` 检查文件内部及现存源。同名跨币允许。一次列出能识别的问题，路径如 `strategies[2].config.stopLoss.loss`，附可识别的币种、名称和原因。语法损坏或资源不足时说明未核范围。
+1. **先检查整份。** 分别核 `strategy-library-r01` 封装、每项 `config.formatVersion`、成员类型、准确交易对、[名称与全部参数](CONFIG.md#validate)和版本。只用已核身份。同币只核一次，优先复用[已证现货身份](../market/SOURCE.md#rules)。初始化后也可直接选择文件，无须先开每个交易对窗口。仅缺必要身份依据时按 Market 的 `resolveSymbol` 规则在写事务外核实，不要求当前可交易，不取私有数据或下载指标历史。无法核准时列明待核范围，不能靠导入授予交易资格。按 `symbol, nameKey` 检查文件内部及现存源。同名跨币允许。一次列出能识别的问题，路径如 `strategies[2].config.stopLoss.loss`，附可识别的币种、名称和原因。语法损坏或资源不足时说明未核范围。
 2. **再一次提交。** 按[导入事务](../../database/STRATEGY.md#import)在原操作和名称保护下复核。任何一项失败本次新增为零。不能覆盖、跳项、改名、静默升级或拆开提交。合法空集合返回 `NO_CHANGE`、数量 0 和空列表。成功返回 `data={createdCount,created[]}`，每项 `index, symbol, strategyId, name, revision` 对应原文件从零起的下标。资源须能承载整个操作及结果。
 3. **按原结果办理。** 文件里每项独立新建，不应用、不启动、不恢复授权。取消提交不写。提交后失联只查 L 下原键。不能用当前同名数量倒推结果。错误改正后由本人明确发起新的导入。
 

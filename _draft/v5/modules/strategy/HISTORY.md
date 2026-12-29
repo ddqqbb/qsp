@@ -16,25 +16,25 @@
 | GET `R/history/rounds/{roundId}` | 原轮 ID，长成员可续读 `cursor?,limit?` | `RoundDetail`，固定头、唯一买入位置、`Page<ShareDecision>`、总成员覆盖及各自建议引用 |
 | GET `R/history/events/{eventId}` | 原事件 ID | `EventDetail`，该关键变化的原对象、真实原因与前后依据 |
 
-`HistoryItem={kind,id,category,businessAtUs,scope,symbol,objectRef,summary,readAtUs,coverage,reasons[]}`。`kind=ROUND / EVENT` 决定详情路径。按份额筛选，整轮只要包含该份就返回一次，详情仍可查全部。事件按本份或准确包含本份的作用范围命中。禁止先限前 100 条再过滤。跨页核同一稳定范围及修订，内容已合法清理要标明，不能改查同号别域。
+`HistoryItem={kind,id,category,businessAtUs,scope,symbol,objectRef,summary,readAtUs,coverage,reasons[]}`。`kind=ROUND / EVENT` 决定详情路径。按份额先筛原轮真实成员和事件作用范围，再按稳定顺序分页。没有该份候选也可命中，整轮只返回一次，详情仍可查全部。事件按本份或准确包含本份的作用范围命中。禁止先限前 100 条再过滤。跨页核同一稳定范围及修订，内容已合法清理要标明，不能改查同号别域。
 
 - `RoundDetail` 给 `roundId,key,evaluatedAtUs,knownThrough,inputRefs,applicationRef,executionEpoch,control,initialResources,previousProgress,signal,opportunities,buyDecision,shares,coverage,readAtUs,reasons`。显示信号成员、未知、权重、首成与价差证据，方向、预算、容量、[本次本金校验](../portfolio/RISK.md#principal-loss)和不成立原因分别展示。核对原 X、T、可证 E、价格与经济前序引用或缺证范围，只保留实际使用过的输入，不用当前权益替换原证据。
-- `ShareDecision` 含 `logicalBuyId,shareId,bindingRef,stageRef,basis,observation?,profit?,tracking,stop,decision,candidateId?,reasons`。给实际前态、冻结、更新、保护值和依赖证据，分别表示没有启用、缺依据、未达标、被限制和已有建议。
-- `EventDetail` 给 `eventId,category,objectRef,businessAtUs,origin,prior,current,revision,relatedRefs,reasons,readAtUs`。由控制、绑定、激活、冻结及解除、阶段中止、计划、触发及失效等关键变化产生。无整轮详情时仍可有准确的原轮键或原操作。普通峰值维护保必要来源及前序，不逐报价建事件。
+- `ShareDecision` 保留 `logicalBuyId,shareId,bindingRef,decision,reasons` 及原成员、份额修订。普通未命中且无关键实变、异常或额外恢复及防重责任的份额，按原轮共用依据和该份实际保留范围展示。`stageRef,basis,observation,profit,tracking,stop,candidateId` 按原契约给出可证部分，缺少中间值的必填结构说明覆盖及原因，不以假值补齐。候选、关键变化和待核对象须保所用前态、冻结、价格与费用情景、精确量和成本、阶段、门槛、计划、触发及必要后继。应有证据缺失不能解释为普通未留。
+- `EventDetail` 给 `eventId,category,objectRef,businessAtUs,origin,prior,current,revision,relatedRefs,reasons,readAtUs`。由控制、绑定、激活、冻结及解除、阶段中止、计划、触发及失效等关键变化产生。无整轮详情时仍可有准确的原轮键或原操作。建立追踪、阶段结束或整笔锁的影响可逐份核，旧峰从事件前值取。普通峰值维护保必要来源及前序，不逐报价建事件。
 
-列表只读本地已保留内容。详情缺页不报完整。一次提交有多个候选也只列一个整轮。无权限、原对象不在此域、游标已失效、所需内容不可取按原协议分别处理。缺证据不等于没有执行过。
+列表只读本地已保留内容。详情缺页不报完整。一次提交有多个候选也只列一个整轮。无权限、原对象不在此域、游标已失效、所需内容不可取按原协议分别处理。缺证据不等于没有执行过。 `coverage` 与 `reasons` 区分按规则未留完整中间值、实际未命中、当前失效、已清理、应有依据缺失。展示不从现价补算旧利润。
 
 <a id="verify-history"></a>
 
 **验收**
 
-同一轮两份退出、一笔买入未达标，列表一行整轮，展开可解释三项。一次无候选激活仍查得事件，普通无变化轮不增加整轮正文。只选某份时不串入同币另一周期。第 101 条能续读，读失败不覆盖上次有效时点。
+同一轮两份退出、一笔买入未达标，列表一行整轮，展开可解释三项。一次无候选激活仍查得事件，普通无变化轮不增加整轮正文。只选某份时不串入同币另一周期。第 101 条能续读，读失败不覆盖上次有效时点。第 101 条仅包含该份的普通未命中结论，按份筛选仍命中一次，不能虚构逐项手续费。
 
 <a id="detail"></a>
 
 ## ST-34　追溯候选及清理判断依据
 
-GET `R/candidates/{candidateId}` 只读原运行内单项。返回 [CandidateView](ROUND.md#candidates) 的原文、`originalDecision,roundRef,relatedEvents,availability,checkedAtUs,coverage,reasons`。`availability` 为当前判断依据仍适用、已失效或不可核，说明实际时点。历史端不能触发新计算、续期或消费。后续由模拟按原轮及候选查[成交](../trading/QUERY.md#fills)，列参考、实际量价与费用。实盘页面以同一范围和 `candidateId` 查 [Trading 原请求](../trading/QUERY.md#requests)，有权才展开，Strategy 不反向取订单。
+GET `R/candidates/{candidateId}` 只读原运行内单项，按同域原轮还原公共输入、原交易对、实时排他截止或历史阶段。父轮不可核则说明限制，不用当前计划重算。返回 [CandidateView](ROUND.md#candidates) 的原文、`originalDecision,roundRef,relatedEvents,availability,checkedAtUs,coverage,reasons`。`availability` 为当前判断依据仍适用、已失效或不可核，说明实际时点。历史端不能触发新计算、续期或消费。后续由模拟按原轮及候选查[成交](../trading/QUERY.md#fills)，列参考、实际量价与费用。实盘页面以同一范围和 `candidateId` 查 [Trading 原请求](../trading/QUERY.md#requests)，有权才展开，Strategy 不反向取订单。
 
 ### 沿事实解释
 
@@ -47,8 +47,8 @@ GET `R/candidates/{candidateId}` 只读原运行内单项。返回 [CandidateVie
 
 ### 保存与清理
 
-- 有任一正式建议即保存[完整判断](../../database/STRATEGY.md#round)，即使后续过期、拒绝或未成交。无建议只保必要进度、连续状态、关键变化和原结果核查依据。打印开关、断线和刷新不影响留存。
-- 按所属周期或任务的真实清理范围，先核未清原单、成交、费用、经济、管理和历史使用者。需承接的原文先具备独立有效的承接证据，不能依赖将删除的原快照或原轮。最后依赖消失同清专属内容。
+- 有任一正式建议即保存[原轮完整覆盖、买入位、各份分层结论及全部建议](../../database/STRATEGY.md#round)，即使后续过期、拒绝或未成交。无建议只保必要进度、连续状态、关键变化和原结果核查依据。打印开关、断线和刷新不影响留存。
+- 按所属周期或任务的真实清理范围，先核未清原单、成交、费用、经济、管理和历史使用者。需承接的原文先具备独立有效的承接证据，不能依赖将删除的原快照或原轮。原建议与父轮的保留期衔接，先核最后使用者，再按依赖次序清专属内容。
 - 清明细不删仍应保留的冻结结果和图。清模拟正文不放开旧执行。无独立删单个事件、改候选、重新绑定旧份额或补买入口。
 
 <a id="verify-detail"></a>

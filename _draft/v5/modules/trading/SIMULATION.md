@@ -36,8 +36,8 @@ X=B=500、容量 3 可通过本金检查。某策略止损 500 整批拒绝。�
 
 `checkSimulation(scope,source,frame,model,expected)` 读取[原候选](../strategy/ROUND.md#candidates)和本轮输入。Shadow [本人确认](EXECUTION.md#manual)独立定位。回 `sourceKey,action,shareId?,reference?,price?,quantity?,fee?,eligible,reasons,dependencies`，内部试算不能单独执行。
 
-1. 自动来源键为本运行、交易对、原轮、原候选、动作及对应原份额（买入用固定买入标记）。人工来源为同范围、原操作和所选份额。每一原来源最多一次成交，同轮同份不能换动作重复退出。重入先读原效果。
-2. 自动动作在本用途许可、原应用、方向关断史、窗口和版本下核 `readCandidate / recheckStrategyBasis`，买入再核 `recheckOpportunities` 及[本次本金亏损](../portfolio/RISK.md#principal-loss)。锁后核完整前序、价格证据、经济版本和[资金与全量](../portfolio/SIMULATION.md#eligibility)。回测在独占子运行的当前计算状态核，分段提交时校验归属和前序。
+1. 自动来源键为本运行、交易对、原轮、原候选、动作及对应原份额（买入用固定买入标记）。人工来源为同范围、原操作和所选份额。每一原来源最多一次成交，同轮同份不能换动作重复退出。重入先读原效果。自动建议只读，同域核父轮、执行代次、原顺序、买入应用或退出绑定。普通未命中不造候选或拒绝。已有建议时，原判断和是否成交分别核，结果未明不得用空成交列表推定拒绝。
+2. 自动动作在本用途许可、原应用、方向关断史、窗口和版本下核 `readCandidate / recheckStrategyBasis`，买入再核 `recheckOpportunities` 及[本次本金亏损](../portfolio/RISK.md#principal-loss)。锁后核完整前序、价格证据、经济版本和[资金与全量](../portfolio/SIMULATION.md#eligibility)。实时限原计划点至下一点前。回测只认原授予、段界、历史位置和阶段，在独占子运行的当前计算状态核，分段提交时校验归属和前序。
 3. 自动只用原判断截点 F，人工只用 [TR-03](EXECUTION.md#manual) 复核通过后首次固定的确认截点 t。两者各按当时可知的[紧邻完整成交秒](../market/PRICE.md#sim-reference)定价。截点与发布边界只固定一次，本次执行中的试算和成交共用同一依据。记录截点、所取秒、原值、质量与版本或实际缺项。缺价、无成交、缺动态依据、量价不合法或动作已失效即本次不成交。不得更新参考、延长窗口或追补。估值独立核。
 4. 本轮先按稳定顺序处理轮初旧份，再核一次买入。卖出及实际费用先计入本次权益，达到本金亏损阈值或必要失证只放弃本次买入，买入只用轮初与当前均可用的本金和名额。同轮新仓下轮才参与卖出。
 

@@ -20,12 +20,12 @@
 
 `RequestItem` 含 `requestId,sourceKind,sourceRef,acceptedAtUs,side,type,timeInForce,quantity,price,logicalBuyId?,shareId?,dispatch,externalState,orderRef?,pendingParts`。`side=BUY / SELL`，`pendingOnly` 为布尔，按真实未清范围筛。按原候选查询须先核该候选在本域，不能用裸 ID 穿透另一运行。原自动来源有已证拒绝但无原请求时，在 `sourceOutcome` 给原受理依据和原因，不造请求行。
 
-详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。`subject` 由[原请求](../../database/TRADING.md#request)直接给出。运行买入返回整笔 `logicalBuyId`，活动卖出同时返回该笔的 `shareId`，交接只改变处置权，不改变这次授权目标。按本人权限展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。由原请求 `buy_id, qty, accepted_at` 映射 `logicalBuyId, quantity, acceptedAtUs`。方向、类型、时效及防自成交模式依已固定来源规则还原，不套新版本。原业务意图用来源、授权与目标展示，不另编号。
+详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。`subject` 由[原请求](../../database/TRADING.md#request)直接给出。运行买入返回整笔 `logicalBuyId`，活动卖出同时返回该笔的 `shareId`，交接只改变处置权，不改变这次授权目标。按本人权限展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。历史交易对、有效窗、当时依据按同域原轮取得，原请求实际接纳、交出和受理再按各自证据展示。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。由原请求 `buy_id, qty, accepted_at` 映射 `logicalBuyId, quantity, acceptedAtUs`。方向、类型、时效及防自成交模式依已固定来源规则还原，不套新版本。原业务意图用来源、授权与目标展示，不另编号。
 
 ### 为什么没成交
 
 - 无原候选时先看计划、控制、当时信号和资金。未保留的普通轮原因不可还原。
-- 有建议但查不到请求时，分开说明已证未接纳、来源拒绝、结果未知、已清历史和无覆盖。与原操作结合，空页不能证明未发。
+- 有建议但查不到请求时，分开说明已证未接纳、来源拒绝、结果未知、已清历史和无覆盖。与原操作结合，空页不能证明未发。未留普通中间值与合法清理分别说明。历史候选已失效不抹掉当时的可靠原结果。
 - 已接纳后分别看本地预占、唯一认领、[交出分类](DISPATCH.md#outcome)、订单映射、真实成交和应用。即使订单为空仍展示原请求和当前未核内容。
 - 本人原操作与当前业务状态分开。查原键不可用或已失权不提供「换号再试」。灾后保护按[独立域](RECOVERY.md#disaster)查。
 

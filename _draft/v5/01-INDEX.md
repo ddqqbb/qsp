@@ -75,9 +75,9 @@
 | [MK-05　按需求获取和补缺](modules/market/SOURCE.md#demand) | [需求寿命](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-demand) |
 | [MK-06　来源限制、断线与恢复](modules/market/SOURCE.md#limits) | [来源控制](database/MARKET.md#market-limit) | [验收](modules/market/SOURCE.md#verify-limits) |
 | [MK-07　公开现货规则与模拟准备](modules/market/SOURCE.md#rules) | [规则留存](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-rules) |
-| [MK-08　K 线校验、合并与更正](modules/market/INPUT.md#normalize) | [同根写入](database/MARKET.md#merge) | [验收](modules/market/INPUT.md#verify-normalize) |
+| [MK-08　K 线校验、合并与更正](modules/market/INPUT.md#normalize) | [同根写入](database/MARKET.md#merge) · [问题范围](database/MARKET.md#issue) | [验收](modules/market/INPUT.md#verify-normalize) |
 | [MK-09　形成根与指标历史](modules/market/INPUT.md#formation) | [完成根](database/MARKET.md#kline) | [验收](modules/market/INPUT.md#verify-formation) |
-| [MK-10　固定每轮输入](modules/market/INPUT.md#freeze) | [正式引用](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-freeze) |
+| [MK-10　固定每轮输入](modules/market/INPUT.md#freeze) | [发布与正式引用](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-freeze) |
 | [MK-11　独立回测数据取得与交接](modules/market/INPUT.md#dataset) | [交接责任](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-dataset) |
 | [MK-12　真实成交与模拟判断参考](modules/market/PRICE.md#trade) | [临时价格](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-trade) |
 | [MK-13　执行买卖报价](modules/market/PRICE.md#book) | [报价保留](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-book) |
@@ -102,20 +102,20 @@
 | [ST-08 编辑信号树与权重](modules/strategy/CONFIG.md#structure) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/CONFIG.md#verify-structure) |
 | [ST-09 设置买入限制与退出条件](modules/strategy/CONFIG.md#conditions) | [源配置](database/STRATEGY.md#source) | [验收](modules/strategy/CONFIG.md#verify-conditions) |
 | [ST-10 声明需求与准备历史](modules/strategy/INDICATORS.md#requirements) | [连续计算](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-requirements) |
-| [ST-11 计算 EMA 与 SMA](modules/strategy/INDICATORS.md#averages) | [连续计算](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-averages) |
+| [ST-11 计算 EMA 与 SMA](modules/strategy/INDICATORS.md#averages) | [EMA 前态与 SMA 窗口](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-averages) |
 | [ST-12 判断三类信号](modules/strategy/INDICATORS.md#signals) | [连续计算](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-signals) |
 | [ST-13 组合信号与处理未知](modules/strategy/INDICATORS.md#combine) | [连续计算](database/STRATEGY.md#calc) | [验收](modules/strategy/INDICATORS.md#verify-combine) |
 | [ST-14 选用并固定策略](modules/strategy/APPLICATION.md#fix) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-fix) |
 | [ST-15 查看当前应用与历史快照](modules/strategy/APPLICATION.md#snapshots) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-snapshots) |
 | [ST-16 切换运行策略](modules/strategy/APPLICATION.md#switch) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-switch) |
-| [ST-17 查看运行与份额状态](modules/strategy/CONTROL.md#state) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-state) |
+| [ST-17 查看运行与份额状态](modules/strategy/CONTROL.md#state) | [运行控制](database/STRATEGY.md#runtime) · [原买入绑定](database/STRATEGY.md#share) | [验收](modules/strategy/CONTROL.md#verify-state) |
 | [ST-18 暂停与调整买卖方向](modules/strategy/CONTROL.md#control) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-control) |
 | [ST-19 确认恢复与封闭旧执行](modules/strategy/CONTROL.md#resume) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-resume) |
 | [ST-20 观察实时判断日志](modules/strategy/CONTROL.md#print) | [观察与保留](database/STRATEGY.md#observation) | [验收](modules/strategy/CONTROL.md#verify-print) |
 | [ST-21 按原计划进入正式轮](modules/strategy/ROUND.md#schedule) | [原计划](database/STRATEGY.md#runtime) | [验收](modules/strategy/ROUND.md#verify-schedule) |
 | [ST-22 固定整轮输入并逐项判断](modules/strategy/ROUND.md#freeze) | [整轮依据](database/STRATEGY.md#round) | [验收](modules/strategy/ROUND.md#verify-freeze) |
-| [ST-23 提交整轮与核清未知结果](modules/strategy/ROUND.md#commit) | [连续进度](database/STRATEGY.md#runtime) | [验收](modules/strategy/ROUND.md#verify-commit) |
-| [ST-24 交付及复核有效候选](modules/strategy/ROUND.md#candidates) | [建议](database/STRATEGY.md#candidate) | [验收](modules/strategy/ROUND.md#verify-candidates) |
+| [ST-23 提交整轮与核清未知结果](modules/strategy/ROUND.md#commit) | [连续进度](database/STRATEGY.md#runtime) · [分层留证](database/STRATEGY.md#round) | [验收](modules/strategy/ROUND.md#verify-commit) |
+| [ST-24 交付及复核有效候选](modules/strategy/ROUND.md#candidates) | [原建议及期限](database/STRATEGY.md#candidate) | [验收](modules/strategy/ROUND.md#verify-candidates) |
 | [ST-25 判断本轮买入信号](modules/strategy/BUY.md#signal) | [判断依据](database/STRATEGY.md#round) | [验收](modules/strategy/BUY.md#verify-signal) |
 | [ST-26 限制买入间隔与次数](modules/strategy/BUY.md#time) | [机会依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/BUY.md#verify-time) |
 | [ST-27 核买入价差与附近数量](modules/strategy/BUY.md#price) | [机会依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/BUY.md#verify-price) |
@@ -124,7 +124,7 @@
 | [ST-30 判断浮动止盈](modules/strategy/EXIT.md#trailing) | [追踪状态](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-trailing) |
 | [ST-31 建立限价止损计划与触发](modules/strategy/EXIT.md#stop) | [计划与触发](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-stop) |
 | [ST-32 判断止损能否接管](modules/strategy/EXIT.md#takeover) | [接管依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/EXIT.md#verify-takeover) |
-| [ST-33 查看正式轮与关键事件](modules/strategy/HISTORY.md#history) | [事件](database/STRATEGY.md#event) | [验收](modules/strategy/HISTORY.md#verify-history) |
+| [ST-33 查看正式轮与关键事件](modules/strategy/HISTORY.md#history) | [成员覆盖](database/STRATEGY.md#round) · [事件](database/STRATEGY.md#event) | [验收](modules/strategy/HISTORY.md#verify-history) |
 | [ST-34 追溯候选及清理判断依据](modules/strategy/HISTORY.md#detail) | [保留范围](database/STRATEGY.md#round) | [验收](modules/strategy/HISTORY.md#verify-detail) |
 
 <a id="account"></a>
