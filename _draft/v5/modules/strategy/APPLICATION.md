@@ -56,7 +56,7 @@
 
 `SnapshotSummary` 给 `symbol, scope, snapshotId, sourceStrategyId, sourceRevision, name, appliedAtUs, formatVersion, algorithmVersions, readAtUs, sourceState, actualUse, reasons[]`。`sourceState=PRESENT / ABSENT / UNKNOWN` 说明源策略是否仍存在，使用情况按[引用范围](README.md#library)核当前、旧份额、未清和历史。详情再给原说明（若有）、完整 `config`、原应用依据、支持情况及限制。源已删除不影响读取有权保留的原件。点击[复制为新策略](README.md#copy)只预填可准确读取的完整内容。
 
-`ApplicationView` 给 `symbol, scope, applicationRevision, snapshotState, snapshot?, control, readAtUs, reasons[]`。`snapshotState=PRESENT / ABSENT / UNKNOWN`，已证存在时给当前快照详情，缺失与未核分别报告。`control` 沿用[运行控制摘要](CONTROL.md#state)。外层创建返回的 `applicationId` 对应该份应用的 `snapshotId`。回测由 Backtest 自己的子运行详情提供固定内容和时点，页面按核准身份组合。Strategy 只持固定引用，不反调 Backtest。缺证要说明缺哪一部分，不能按名称或现存源补回。
+`ApplicationView` 给 `symbol, scope, applicationRevision, snapshotState, snapshot?, control, readAtUs, reasons[]`。`snapshotState=PRESENT / ABSENT / UNKNOWN`，已证存在时给当前快照详情，缺失与未核分别报告。`control` 沿用[运行控制摘要](CONTROL.md#state)。外层创建返回的 `applicationId` 对应该份应用的 `snapshotId`。回测由 Backtest 自己的子运行详情提供固定内容和时点，页面按核准身份组合。Strategy 只持固定引用，不反调 Backtest。缺证要说明缺哪一部分，不能按名称或现存源补回。此处应用身份定位策略快照，不能用经济根号替代。新到账即使晚于换策也沿原买入快照及准确分配初绑，已绑定者不重新选择当前快照。
 
 **原买入依据。** 按实盘原请求或模拟原动作、准确成交与买入应用确定卖出依据。Trading 在经济入账确定真实新份额后，按同次动作的适用责任调用 `initializeShareBinding(scope,symbol,shareId,buyBasis)`。相同初绑内容复用，已有不同绑定时保留限制并核原事实。旧仓和原买单晚到份额不随当前应用变化。份额数量及是否另分由 Portfolio 的真实事实决定。状态从[份额读取](CONTROL.md#state)查看，不在源编辑或切换中重算。
 

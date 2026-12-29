@@ -157,11 +157,11 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 
 ## 7　strategy_share_state　份额管理与卖出阶段
 
-主键 `(scope,share_id)`。按 `(scope,logical_buy_id,share_id)` 查同笔全体，按原应用查使用者。管理前核 [Portfolio 份额](PORTFOLIO.md#share) 的实际归属和完整成员，不能以这里已有的行数决定全部份额。按[初绑与阶段](../modules/strategy/EXIT.md#binding)维护。
+主键 `(scope,share_id)`。按 `(scope,buy_id,share_id)` 查同笔全体，按原应用查使用者。管理前核 [Portfolio 份额](PORTFOLIO.md#share) 的实际归属和完整成员，不能以这里已有的行数决定全部份额。按[初绑与阶段](../modules/strategy/EXIT.md#binding)维护。
 
 | 字段 | 类型 | 内容与限制 |
 | --- | --- | --- |
-| `scope,symbol,logical_buy_id,share_id` | 运行键、TEXT、id、id | 非空且固定。不能借用同名交易对其他用途的买入 |
+| `scope,symbol,buy_id,share_id` | 运行键、TEXT、id、id | 非空且固定，`buy_id` 对应原整笔和接口 `logicalBuyId`。不能借用同名交易对其他用途的买入 |
 | `snapshot_id,fixed_config_ref` | id?、evidence? | 实盘和模拟用原买入快照，回测用原固定子项。二选一，不跟随当前指向 |
 | `binding_ref,bound_at_us,management_history` | evidence、us、evidence | 实盘原请求或模拟买入成交、原应用版本、真实分配与经济回执、初绑修订、后续阶段和整笔锁影响的可查顺序。初绑内容不可覆盖 |
 | `stage_id,tracking_state,tracking_basis` | id、TEXT、evidence | INACTIVE、ACTIVE、ENDED。原数量、成本及归属版本、冻结前后依据、控制代次与实际前序。阶段重开另取 ID |
@@ -171,7 +171,7 @@ Strategy 独占下列数据的读写实现。其他模块经[允许的 Java 调�
 | `trigger_id,trigger_basis` | id?、evidence? | 成对。含原计划、原轮键、观察与时点、控制、阶段、有效性、原处置及失效依据。有效触发必须有适用计划。模拟只记录当轮触发依据，不延续触发资格 |
 | `last_change,revision` | evidence、rev | 原效果及前后修订，按期望值更新。重放不覆盖后续状态 |
 
-正式轮改峰、计划或触发先核实际阶段和完整前态。仅实盘接纳卖出同次登记冻结，实际原单终结按[真实后果](../modules/trading/RECOVERY.md#closure)核解除，冻结中不丢原止损接管所需依据。整笔锁与到账竞争先取共同原买入保护，再取本表实际成员。未具备可靠绑定时保护原分配，不能当作无管理范围。
+正式轮改峰、计划或触发先核实际阶段和完整前态。仅实盘接纳卖出同次登记冻结，实际原单终结按[真实后果](../modules/trading/RECOVERY.md#closure)核解除，冻结中不丢原止损接管所需依据。整笔锁与到账竞争先取共同原买入保护，再取本表实际成员。未具备可靠绑定时保护原分配，不能当作无管理范围。 [份额](PORTFOLIO.md#share)保最小取得、管理经历和绑定依据，本表保实际追踪、止损和控制阶段。已建追踪即使未激活也要可证。原买入与准确分配相同的初绑重放只核原结果，不回退现状。进入结束后不再补建管理。
 
 <a id="round"></a>
 

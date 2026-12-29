@@ -89,7 +89,7 @@
 | `recheckStrategyBasis(candidateRef,stage,currentBasis)` | 模拟成交前、实盘接纳及真实交出前分别核原控制历史、执行、应用、绑定、阶段、触发、用途与期限。返回 `valid,dependencyRevisions,reasons`，不写算态 |
 | `recheckOpportunities(buyRef,asOf,currentBasis,ownRequestRef?)` | 买入另按[当前机会](BUY.md#price)复核时价和有效集合，仅排除准确自身冲突 |
 
-`CandidateView` 含 `scope,symbol,roundId,candidateId,kind,objectRef,scheduledAtUs,evaluatedAtUs,validity,applicationRef,controlGeneration,executionEpoch,basis,dependencies`。种类 `BUY / FIXED_PROFIT / TRAILING_PROFIT / STOP / TAKEOVER`。买入给本轮位置、预算及机会依据，退出给原份额、阶段、保护目标或 S，实盘接管加原自动止盈身份及替换检查。详细历史走 [ST-34](HISTORY.md#detail)。
+`CandidateView` 含 `scope,symbol,roundId,candidateId,kind,objectRef,scheduledAtUs,evaluatedAtUs,validity,applicationRef,controlGeneration,executionEpoch,basis,dependencies`。种类 `BUY / FIXED_PROFIT / TRAILING_PROFIT / STOP / TAKEOVER`。买入给本轮位置、预算及机会依据，退出给原份额、阶段、保护目标或 S，实盘接管加原自动止盈身份及替换检查。详细历史走 [ST-34](HISTORY.md#detail)。自动来源以原域、运行、候选和准确目标核意图，不因重复通知另发编号。实盘由 Trading 在同一来源保护下判定已接纳、已拒绝或仍未明。查到原候选不能使其续期，TAKEOVER 只进入原单撤单流程。
 
 只用当前有效原建议。实时截止不含下一点，回测限本子项本历史位置。核原方向关断史、授权连续性、实际资源及当前条件，信号不重算。模拟只按[同轮参考](../trading/SIMULATION.md#direct)执行原动作一次。实盘同源至多[接纳一次](../trading/EXECUTION.md#accept)，自动新单在 H 仍须处于原窗口，核自身合法预占和冻结。[接管撤单](../trading/CANCEL.md#takeover)依自身授权，策略有效标记不代表支付、撤单或发送许可。
 

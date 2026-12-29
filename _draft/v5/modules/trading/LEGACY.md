@@ -15,7 +15,7 @@
 | GET `T0/legacy/orders` | `readLegacyOrders` 按实际账户、可选 `symbol,side` 和稳定责任键分页。筛选 BUY 或 SELL 时另示方向未知的覆盖缺口，不将其归到任一方向 |
 | GET `O` | 按准确 `legacyId` 及当前成立依据取本笔详情、实际限制及可办理动作。晚到响应与当前修订不同则重取 |
 
-`LegacyOrderView={legacyId,responsibilityRevision,establishedBasis,origin,endedAtUs,symbol,side,requestRef?,orderRef?,dispatchKnowledge,price?,quantity?,executed?,remaining?,cancelRefs,fillCoverage,feeParts,applicationState,shareRefs,occupancy,missing,actions}`。按原买入订单号、原买入与各份标识定位，按原根展示原意图、发送知识、在途取消、成交和费用、已应用及待处理。未知单号、方向或实际余量注明原因。详情中多笔事实按原子范围稳定翻页，不能按本页成交合计推余量。
+`LegacyOrderView={legacyId,responsibilityRevision,establishedBasis,origin,endedAtUs,symbol,side,requestRef?,orderRef?,dispatchKnowledge,price?,quantity?,executed?,remaining?,cancelRefs,fillCoverage,feeParts,applicationState,shareRefs,occupancy,missing,actions}`。按原买入订单号、原买入与各份标识定位，按原根展示原意图、发送知识、在途取消、成交和费用、已应用及待处理。未知单号、方向或实际余量注明原因。详情中多笔事实按原子范围稳定翻页，不能按本页成交合计推余量。交出知识沿请求、唯一认领及发撤事实取得，撤单按原单查全，预占按请求查，操作按原域、责任和成立修订查。仅当原本没有请求且独立管理、实单、合法接收与原条款均有证时可只引真实单。原请求引用与实单引用不得同时为空。
 
 对本页非空去重责任连同版本一次调用 [`readLegacyProtectionBatch`](../portfolio/LEGACY.md#protection)，同一截面核实际保护及归属，空页不调。缺资产或保护不影响读取原单，仍限制相关操作。关联的每份按 `legacyAssetId` 跳转，卖单只指一份，买单可有多份。不从旧周期活动列表补一份订单。
 
@@ -56,7 +56,7 @@
 2. 取 [`prepareLegacySale`](../portfolio/LEGACY.md#quantity) 的整份网格量和两层可用依据。预览列原买入及份额、净余、只读委托量、尾量、实际占用、费用和名义额。已有卖单或未清冲突不受理。确认绑定实际量价和修订，确认前量变先重看。接纳后的版本变化只容许本单预占引起的推进，须核已存前后修订，证明归属和影响无其他变化，交出时不得用本单占用抵消他单影响。条件不足不拆单、不自行缩量。
 3. **仅生成确认单时判断一次低价。** 本人非负百分数 θ，无偏好建议 5，空或非法先修正。取当时已有可信最新成交价 R，最坏年龄严格小于 3 秒。限价 p 满足 `p < R` 且 `100 × (R − p) ≥ θ × R` 则提示并要求 `acceptLowPrice`。列 R 和时点。仅提醒价缺证须单独 `acceptUnknownReference`。原有效单内行情变化或提醒价自然到期不重算。换对象、量价、阈值、实质影响或重新开单重判。接受提醒不豁免其他价格条件。
 4. 确认接纳与真实交出前分别按[实际条件](EXECUTION.md#check)核权限、交易状态、量价网格、动态及名义额限制、真实余额、费用、时钟和预算。核同账户其他运行、遗留、外单及可能已发的反向冲突，适用 `EXPIRE_TAKER` 必须显式可用。逐笔舍入、可达混合及附加费、公共 BNB、正常回退均须可支付。必要 BNB 当前成交价年龄严格小于 5 秒。不得用历史折算或预计回款垫付。仅执行余额过期按原授权有界重核。
-5. `acceptOriginalRequest` 以本次独立份额、有效确认身份和动作约束来源。新 `intentId,requestId`、[固定请求](../../database/TRADING.md#request)、当次独立订单、唯一预占、实际占用及份额排他和结果一并成立，不先扣归属。遵守[新单编号](DISPATCH.md#number)，上海时间 `yyyyMMddHHmm` 加 12 位随机数字，保前导零。只在请求表内唯一，同表碰撞可靠记录本次拒绝，全部业务效果不成立，不换号、不发。原单交接不发新号。
+5. `acceptOriginalRequest` 以本次独立份额、有效确认身份和动作约束来源。新 `requestId`、[固定请求](../../database/TRADING.md#request)、当次独立订单、唯一预占、实际占用及份额排他和结果一并成立，不先扣归属。遵守[新单编号](DISPATCH.md#number)，上海时间 `yyyyMMddHHmm` 加 12 位随机数字，保前导零。只在请求表内唯一，同表碰撞可靠记录本次拒绝，全部业务效果不成立，不换号、不发。原单交接不发新号。
 6. `executeOriginalOnce` 仅凭接纳已成、实际唯一 Claim 插入可靠提交及本进程一次 Permit，经 [`handoffOnce`](DISPATCH.md#handoff) 在 H 重核原确认、责任、该份净余、整份量及全部适用条件。只抵本次预占可证交集。不能从换钥、日志或重启恢复 Permit。可能已发只核原单。成交按[实际分量](LATE-FACTS.md#route)扣量和收净款。交易所部分成交后余量仍在原份，撤清不补卖，全部责任核清后[自动完成订单](#complete)。
 
 <a id="verify-sell"></a>
@@ -69,7 +69,7 @@ R 为 100、θ 为 5，95 提醒、96 不提醒，θ 为 0 时只有低于才提
 
 ## TR-40　撤销已发遗留订单
 
-`CANCEL_ORDER` 针对交接来的受管买卖单或独立新卖单。核真实订单、原请求、方向、量价、已成、可撤余量、占用和取消全史。本人确认撤销**该单届时所有未成余量**。无准确单号、可能已发待证、全成、终态或有相竞取消未决不发。不得撤外单、批撤、部分撤或改价。
+`CANCEL_ORDER` 针对交接来的受管买卖单或独立新卖单。核真实订单、适用原请求、方向、量价、已成、可撤余量、占用和取消全史。没有请求时须先满足[独立受管例外](../../database/TRADING.md#order)。仅用已核实的交易所订单号撤单。本人确认撤销**该单届时所有未成余量**。无准确单号、可能已发待证、全成、终态或有相竞取消未决不发。不得撤外单、批撤、部分撤或改价。
 
 `registerLegacyCancel` 按[原取消](CANCEL.md#register)同次保目标、原因、预览及实际余量、责任和操作，不增加卖出预占。登记和 H 前分别核当前本人确认、原单和唯一撤权、激活及交易权限、灾后限制、时钟额度。不要求无关报价、余额和新卖费率。仅同一单可靠新增逐笔完整解释余量单向减少且其他条件未变，原确认才继续。回升、新未知或成员变动重看，全成不发。
 
@@ -99,7 +99,7 @@ R 为 100、θ 为 5，95 提醒、96 不提醒，θ 为 0 时只有低于才提
 
 Trading 在事实归并、撤单或未发取消落定、费用及经济交付确认、补证或恢复后，按受影响的 `legacyId,responsibilityRevision,establishedBasis` 调用 `verifyLegacyClosure`。重启从当前待办中有界发现漏办项。逐项核真实终态或可靠无远端责任、原发撤路径、所有取消、逐笔与实际费用、原消费和释放、经济应用及确认、公共影响和接收依据。撤单回包、余额相等或列表为空均不足以判清。
 
-1. 缺实际费币、仍可交出、成交未齐、应用未证或新未清责任，保留待办、占用和具体原因。仅缺历史估值、无经济余责的传输确认或无关份额可单独保留。
+1. 缺实际费币、仍可交出、成交未齐、应用未证或有新未清责任时，保留待办、占用和具体原因。若仅缺历史估值或无经济余责的传输确认，且已有独立可靠承接，这些缺项不妨碍核清本单。无关份额分别保留。
 2. 全清后由 `completeLegacyOrder` 按[共同顺序](../../03-DATABASE.md#locks)在本地事务中重读原单、当次责任与事实版本，调用 [applyLegacyUsage](../portfolio/LEGACY.md#protection)核实已用及可释放部分，更新作用范围并保留原效果，移除当次订单待办。不改变真实成交的五次提交，不生成本人命令或已处理订单副本。失败全退，未知查原责任修订、占用和处置效果，不凭缺行重复释放。
 3. 不自动卖出、归还普通余量或删除历史。仅对受影响份额另核[尾量条件](../portfolio/LEGACY.md#return)，独立核[最后依赖](CLEANUP.md#release)。[新事实](LATE-FACTS.md#successor)按当前真实责任另核，旧处理结果不覆盖后继。
 

@@ -67,7 +67,7 @@ POST `T0/real/{symbol}/prepare` 用于本人确要创建或首次启动、而已
 
 1. `confirmCreate` 先查[原操作](QUERY.md#original)。只对新意图核会话、预览及来源唯一性，门外准备完整成员和证据。[同一连接](../../03-DATABASE.md#atomic)内按[锁序](../../03-DATABASE.md#locks)取实盘共同门、原键、`lockRealCycleScope`、拟建策略控制，再经 [`verifyAccountEvidence`](../account/SOURCE.md#real-evidence) 核绑定、权限及所有必要来源。
 2. Trading 核实际请求、未明发撤、挂单、外单、独立遗留和待交影响。Portfolio 以 `lockRealCycleCapital` 保护公共、运行及独立资产，按[实际可授权量](../portfolio/README.md#eligibility)复核资本。末端核真实源、应用和期初根。等待后新读实际成员与修订。原确认的资本或应用影响改变，退出重看。
-3. Strategy [initializeRealRuntime](../strategy/CONTROL.md#real-lifecycle) 固定新应用、默认双开、间隔与未启动前态。Portfolio [commitRealCreate](../portfolio/LIFECYCLE.md#lifecycle) 同时写原资格、待启动、X 的转属和唯一初始根。Trading 写本人原意图、双方效果、实际创建时间及回执。任一必要部分失败整次不成立。
+3. Strategy [initializeRealRuntime](../strategy/CONTROL.md#real-lifecycle) 固定新应用、默认双开、间隔与未启动前态。Portfolio [commitRealCreate](../portfolio/LIFECYCLE.md#lifecycle) 同时写原资格、待启动、X 的转属和唯一初始根。Trading 写本人原意图、双方效果、实际创建时间及回执。任一必要部分失败整次不成立。仅在该次创建固定 `initial_admission_revision`。期初应用沿运行唯一根查，首启计划沿周期和原首启查。双方原据足以独立核实时不强制另写 Portfolio 参与记录。
 4. 可靠提交后按实际应用登记行情需求。后续准备失败显示限制，不逆转已成授权。关闭页面、不启动或重启均不退还本金。待启动可在允许范围换策及调方向，不产生正式轮、交易候选、人工发撤、预占或止盈峰值。不能追加、提取、改预算、改容量、改本金亏损阈值或重设间隔。无需继续时走结束。
 
 <a id="verify-create"></a>

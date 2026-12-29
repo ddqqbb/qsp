@@ -8,7 +8,7 @@
 
 ## ST-28　绑定份额和维护追踪阶段
 
-**初次管理。** 按[原买入应用](APPLICATION.md#snapshots)接收 `initializeShareBinding(scope,symbol,shareId,buyBasis)`。核 `logicalBuyId,requestRef?,simTradeKey?,allocationRef,buyApplicationRef,ownerRevision,lockHistory,economicReceiptRef` 与原实际份额相符。实盘请求与模拟成交键按用途二选一。实盘、实时模拟取该买入快照，回测取固定子项。返回 `bindingRef,stageRef,revision,created,reasons`。同一初绑重复交付只回查，不能重置后来发生的阶段、锁或峰值。冲突、漏绑、待核期间禁止依赖它的自动退出。
+**初次管理。** 按[原买入应用](APPLICATION.md#snapshots)接收 `initializeShareBinding(scope,symbol,shareId,buyBasis)`。核 `logicalBuyId,requestRef?,simTradeKey?,allocationRef,buyApplicationRef,ownerRevision,lockHistory,economicReceiptRef` 与原实际份额相符。实盘请求与模拟成交键按用途二选一。实盘、实时模拟取该买入快照，回测取固定子项。返回 `bindingRef,stageRef,revision,created,reasons`。同一初绑重复交付只回查，不能重置后来发生的阶段、锁或峰值。冲突、漏绑、待核期间禁止依赖它的自动退出。以原买入、原分配和可靠的实际前序核整笔锁与本份修订。实际追踪和止损状态由 Strategy 保留，Portfolio 核取得与管理经历。经济传递已确认不代表初绑成功。处于结束中或已结束只核原效果，禁止重开管理。
 
 **共同输入。** 通过 `readApplicationBasis` 从[份额依据](../portfolio/DECISION-INPUT.md#basis)取得单笔原预算 B、该份完整经济余本 C、受管净余 Q、对齐后的全量 q、该份毛量加权买价 W、支付和规则版本。C 含未对齐尾量的经济成本。W 用本份毛成交额/毛成交量，不能拿整笔均价、现金成本或 C/q 替换。只强求本次确实依赖的项。原币未知、分配未清或 q 不合法应给影响原因。
 

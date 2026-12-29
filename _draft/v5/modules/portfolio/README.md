@@ -94,18 +94,18 @@
 
 ## PF-01　查看公共资产与可授权本金
 
-`GET P/public/assets` 服务端核唯一真实域，不收账户选择参数，可选 `asset,cursor,limit`，按规范币种代码升序。`projectPublicAssets` 调用 Account [readAssetBasis](../account/SOURCE.md#balance)，合并[原币归属](../../database/PORTFOLIO.md#asset)、[PUBLIC_CAPITAL](../../database/PORTFOLIO.md#public-capital) 保护和实际待处理影响。本人可从同一行展开明细。无绑定或无可证身份时说明原因，不展示过期的其他账户资产。
+`GET P/public/assets` 服务端核唯一真实域，不收账户选择参数，可选 `asset,cursor,limit`，按规范币种代码升序。`projectPublicAssets` 调用 Account [readAssetBasis](../account/SOURCE.md#balance)，合并[各业务对象的实际归属](../../database/PORTFOLIO.md#attribution)、[PUBLIC_CAPITAL](../../database/PORTFOLIO.md#public-capital) 保护和实际待处理影响。本人可从同一行展开明细。无绑定或无可证身份时说明原因，不展示过期的其他账户资产。
 
 **一行一个币种。** 从余额集合与管理责任集合取并集，含只有责任而无可信余额行的币种。先核完整成员和版本，再按币种分页。展开某币种时可传 `asset,detailCursor?,detailLimit?`，按归属类型、实际对象和分量键取得对应 `Page<ProtectionPart>`，游标与币种行修订绑定。订单状态和实际逐笔由 Trading 按引用另读，不能以其列表小计改写公共量。 `balanceRevision` 直接取 Account 返回的整组余额版本，核同一来源头、成员和时点。完整省略语义有证才将缺行作零。与公共保护、归属及影响修订分别核验。
 
 | AssetRow | 口径 |
 | --- | --- |
 | `asset,free?,locked?,actualTotal?,observedAtUs?,balanceRevision?,basisStatus` | 同一账户、环境及可比时点。实有 A = free + locked。状态 `CURRENT / STALE / UNKNOWN / CONFLICT`，旧值保原时间只供查看 |
-| `protected?,publicUnassigned?,shortfall?,ownershipRevision,impactRevision` | K 为仍须保护的实际数量。公共未分配 = max(0,A−K)，缺口 = max(0,K−A)。两项在依据充分时才出确值 |
+| `protected?,publicUnassigned?,shortfall?,ownershipRevision,impactRevision` | 修订取该币公共头的成员与影响版本，并核原对象版本。K 为仍须保护的实际数量。公共未分配 = max(0,A−K)，缺口 = max(0,K−A)。两项在依据充分时才出确值 |
 | `additionalBurden?,authorizableUsdt?,upperBoundOnly,blockedActions[],reasons[]` | 只对 USDT 给可授权本金上限。K 以外仍要扣的独立量为 U，按 max(0,A−K−U) 再受[实际可用及独立限制](#eligibility)约束。未分配中可能有不能使用的锁定 |
 | `parts?,missing[]` | `ProtectionPart={kind,holderRef,componentRef,asset,amount?,overlapRef?,evidenceRef?,state,reasons[]}`，分活动、遗留、占用、订单、费用及待核。无法归并的冲突不能显示为可自由动用 |
 
-K 按原责任合并待启动、运行、暂停、结束中的本周期现金或原币，含留存盈利、待分类款、独立遗留、必要公共保护及未清责任。同一笔只算一次。已花本金、持仓成本或当前估值不能再作为 USDT 现金保护。外部操作只在实际余额和占用中反映，不按余额差认领订单、回填成本或改写周期收益。页面「刷新实际资产」仅调用 [Account 明确刷新](../account/SOURCE.md#balance)。
+K 按原责任合并待启动、运行、暂停、结束中的本周期现金或原币，含留存盈利、待分类款、独立遗留、必要公共保护及未清责任。同一笔只算一次。已花本金、持仓成本或当前估值不能再作为 USDT 现金保护。外部操作只在实际余额和占用中反映，不按余额差认领订单、回填成本或改写周期收益。页面「刷新实际资产」仅调用 [Account 明确刷新](../account/SOURCE.md#balance)。取得量看实际分配和效果，活动量只取当下受管份额，独立量只取遗留已应用净量。冻结数字不参与现行归属，合法清理后不承诺完整逐币变动史。
 
 <a id="verify-public"></a>
 

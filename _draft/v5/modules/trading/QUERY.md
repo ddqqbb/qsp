@@ -18,9 +18,9 @@
 
 查询本人原结果时，`operationId` 取路径原号，`action,objectRef` 分别取原 `target` 的两项。路径的用途和运行号共同确定 `scope`。例如同一周期、同一操作号，人工卖出带 `RUN_TRADE`、`MANUAL_EXIT` 和原份额，进入结束带 `REAL_LIFECYCLE`、`ENTER_END` 和原周期。
 
-`RequestItem` 含 `requestId,sourceKind,sourceRef,intentId,acceptedAtUs,side,type,timeInForce,quantity,price,logicalBuyId?,shareId?,dispatch,externalState,orderRef?,pendingParts`。`side=BUY / SELL`，`pendingOnly` 为布尔，按真实未清范围筛。按原候选查询须先核该候选在本域，不能用裸 ID 穿透另一运行。原自动来源有已证拒绝但无原请求时，在 `sourceOutcome` 给原受理依据和原因，不造请求行。
+`RequestItem` 含 `requestId,sourceKind,sourceRef,acceptedAtUs,side,type,timeInForce,quantity,price,logicalBuyId?,shareId?,dispatch,externalState,orderRef?,pendingParts`。`side=BUY / SELL`，`pendingOnly` 为布尔，按真实未清范围筛。按原候选查询须先核该候选在本域，不能用裸 ID 穿透另一运行。原自动来源有已证拒绝但无原请求时，在 `sourceOutcome` 给原受理依据和原因，不造请求行。
 
-详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。`subject` 由[原请求](../../database/TRADING.md#request)直接给出。运行买入返回整笔 `logicalBuyId`，活动卖出同时返回该笔的 `shareId`，交接只改变处置权，不改变这次授权目标。按本人权限展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。
+详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。`subject` 由[原请求](../../database/TRADING.md#request)直接给出。运行买入返回整笔 `logicalBuyId`，活动卖出同时返回该笔的 `shareId`，交接只改变处置权，不改变这次授权目标。按本人权限展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。由原请求 `buy_id, qty, accepted_at` 映射 `logicalBuyId, quantity, acceptedAtUs`。方向、类型、时效及防自成交模式依已固定来源规则还原，不套新版本。原业务意图用来源、授权与目标展示，不另编号。
 
 ### 为什么没成交
 
@@ -50,7 +50,7 @@
 
 `OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。外单不作本运行的单展示，可在受影响项目显示冲突及可见范围。查询结果不能直接用作执行冲突的全部成员。
 
-详情另有 `externalOrderId?,associationEvidence,aliases,originalTerms,actualStatus,fillCoverage,feeCoverage,preventedQty?,actualCanceled?,reservations,subjectRefs,cancels,continuingResponsibilities`。`subjectRefs` 只投影已证原请求的买入及适用份额引用，不由当前持仓拼回授权。订单时间未知且筛选所需覆盖不能证明时标缺口。余量区分名义未成、当前可撤和实际已撤。占用及[份额](../portfolio/POSITION.md#shares)按原引用查看，禁止由订单列表合计推算余额。
+详情另有 `externalOrderId?,associationEvidence,originalTerms,actualStatus,fillCoverage,feeCoverage,preventedQty?,actualCanceled?,reservations,subjectRefs,cancels,continuingResponsibilities`。`subjectRefs` 只投影已证原请求的买入及适用份额引用，不由当前持仓拼回授权。客户号变更仅随必要原事实说明，不能承诺从旧号反查。订单时间未知且筛选所需覆盖不能证明时标缺口。余量区分名义未成、当前可撤和实际已撤。占用及[份额](../portfolio/POSITION.md#shares)按原引用查看，禁止由订单列表合计推算余额。
 
 `CancelItem` 展示原取消依据、登记时余量、当前进度、实际交出、撤单结果、仍待目标核清的部分。按钮按最新资格提示[本人单撤](CANCEL.md#manual)，提交重新验权。撤单被拒不等于原单终结，撤成也不表示占用已释放或允许立即重挂。
 
@@ -71,9 +71,9 @@
 | GET `T/fills` | `candidateId?,shareId?,action?,fromUs?,toUs?,cursor?,limit?` | 仅 SHADOW、BACKTEST。`Page<FillItem>`，按原成交业务时点及 fillRef 稳定升序 |
 | GET `T/fills/{fillRef}` | 费项续读 `cursor?,limit?` | 仅 SHADOW、BACKTEST。`FillDetail`，核原运行、来源和访问资格 |
 
-`FillItem` 给 `fillRef,orderRef?,businessAtUs,side,price,grossQuantity,quoteAmount,liquidity?,factRevision,feeStatus,applicationStatus`。详情给 `tradeId?,sourceRefs,rawTimePrecision,association,correctionRefs,feeItems,deliveryCoverage,receiptRefs,appliedParts,pendingParts,positionRefs`。真实 ID 按来源准确表达。模拟省略实盘专属字段，另给 `sourceKey,action,shareId?,candidateId?,operationId?,referenceAtUs,referencePrice,stopPrice?,modelRef`、原秒可知依据、费用与经济签收。固定止损分别展示判断价和成交价。不返回其他账户或共用来源页的无关内容。
+`FillItem` 给 `fillRef,orderRef?,businessAtUs,side,price,grossQuantity,quoteAmount,liquidity?,factRevision,feeStatus,applicationStatus`。详情给 `tradeId?,sourceRefs,rawTimePrecision,association,correctionRefs,feeItems,deliveryCoverage,receiptRefs,appliedParts,pendingParts,positionRefs`。真实 ID 按来源准确表达。模拟省略实盘专属字段，另给 `sourceKey,action,shareId?,candidateId?,operationId?,referenceAtUs,referencePrice,stopPrice?,modelRef`、原秒可知依据、费用与经济签收。固定止损分别展示判断价和成交价。不返回其他账户或共用来源页的无关内容。实盘的当前修订沿成交根和有效事实版读取。虚拟按原成交的 `sim_basis.feeAmount` 给出费用（含零），不要求存在真实费项、首版事实或实盘待交记录。
 
-每一 `FeeItem` 给原稳定费项、承担者、资产、带符号数量、真实时点、修订、估值状态、适用的原秒收盘和等值、关联调整与未解原因。按费项键稳定分页。可核实金额、估值缺口、已接收和实际已用分别说明。核[经济回执](FACTS.md#delivery)和[收益](../portfolio/ECONOMICS.md#results)，不把本页费用小计当作整单，不以预估收益改写已实现值。
+实盘每一 `FeeItem` 给原稳定费项、承担者、资产、带符号数量、真实时点、修订、估值状态、适用的原秒收盘和等值、关联调整与未解原因。按费项键稳定分页。可核实金额、估值缺口、已接收和实际已用分别说明。核[经济回执](FACTS.md#delivery)和[收益](../portfolio/ECONOMICS.md#results)，不把本页费用小计当作整单，不以预估收益改写已实现值。
 
 ### 刷新和缺口
 

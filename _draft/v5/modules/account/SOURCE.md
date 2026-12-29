@@ -205,14 +205,14 @@ IOC 买入零成、部分成交或全成均按已证终态及实际后果核未�
 
 Trading 主动调用 `readPendingObservations(accountDomain,cursor,limit)` 取得固定的 `observationId,sourceRevision,deliveryRevision,coverage,items[],impactRef`，从最早未交清责任有界接续。每一观察修订最多一个父交付，目标仅 Trading。多项事实可共页，同一事实可有多来源。旧页、补页和更正保各自身份。
 
-1. Trading 的 `mergeExecutionFacts` 逐项核真实订单、成交、费用、原请求、版本与冲突，保存接收子范围和准确回执。在同一事务调用 Portfolio [登记待处理影响](../portfolio/ECONOMICS.md#pending)。未定位的事实也须有明确保护。影响登记失败则这次归并不成立。
+1. Trading 的 `mergeExecutionFacts` 逐项核真实订单、成交、费用、原请求、版本与冲突，保存接收子范围和准确回执。在同一事务调用 Portfolio [登记待处理影响](../portfolio/ECONOMICS.md#pending)。未定位的事实也须有明确保护。影响登记失败则这次归并不成立。父接收固定原内容和应收全集，子项按原子范围与准确关联区分。已收和仍缺由子项核，接收修订、观察来源修订和本方交付修订不互替。
 2. 归并释放写锁后，Trading 调用 `confirmObservation(observationId,sourceRevision,expectedDeliveryRevision,receipt)`。Account 核原观察、固定目标、每一必要子项及可靠接收凭据。部分接收时保留余项，不能整页确认。原数据不可改，交付修订单独推进。提交不明按原父键和子范围核实，重复确认不消除新修订的影响。
 3. 全部必要范围已可靠接收且未解部分均有下游保护，才结束本次传递。后续[资金应用](../portfolio/ECONOMICS.md#apply)及责任结清独立确认。接收已证、确认消息在途时按实际保护判断，不能一直冻结无关动作。任何时点不得让上下游同时撤掉未清影响。
 4. 通知只用于唤醒。丢通知、故障恢复或中途中断，从已有未交项按原范围继续。未交、共享、识别迟到事实及防重所需证据保留到[最后依赖解除](../../database/ACCOUNT.md#cleanup)。
 
 <a id="verify-handover"></a>
 
-**验收**　一页两个成交只接收一个，父交付不能完成。补交后第一项增量为零。直接响应、私有事件和 REST 同报一笔，只能按同一真实根应用。确认丢失只补原确认。旧交付确认与费用新修订交错，不得覆盖新影响。周期已结束时按原单和真实接手方处理，不要求原周期仍在，也不归给同币新周期。
+**验收**　一页两个成交只接收一个，父交付不能完成。补交后第一项增量为零。直接响应、私有事件和 REST 同报一笔，只能按同一真实根应用。确认丢失只补原确认。旧交付确认与费用新修订交错，不得覆盖新影响。周期已结束时按原单和真实接手方处理，不要求原周期仍在，也不归给同币新周期。再测同页 BTC 已合法清理而 ETH 仍需补交。须能核已清与未收的差别，不能可靠拆分时先保共同证明，不按子项计数确认整页。
 
 <a id="real-evidence"></a>
 

@@ -12,11 +12,11 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 `normalizeExecutionFacts(source,range,rawEvidence,clockBasis)` 在写锁外解析实际响应、已保存观察、原单补查和逐笔。给 `sourceRef,version,identityDomain,coverage,orders,fills,fees,conflicts,timeBounds,dependencies`。保存必要的业务原内容、时间单位和可靠证据引用，移除密钥、签名、会话及无关私密信息。不在解析时认领资产或直接记账。
 
-**真实订单键** 为 `(venue,environment,accountDomain,symbol,orderId)`。账号域稳定，不能用密钥代次、生命周期或策略代替。核实际账户、交易对、原动作、订单方向、量价与原始依据。原调用可靠响应或其他独立证据证明对应才关联原请求。无订单号时保留原请求、可能影响和待核关系，不造交易所订单。
+**真实订单键** 为 `(venue,environment,accountDomain,symbol,orderId)`。账号域稳定，不能用密钥代次、生命周期或策略代替。核实际账户、交易对、原动作、订单方向、量价与原始依据。原调用可靠响应或其他独立证据证明对应才关联原请求。无订单号时保留原请求、可能影响和待核关系，不造交易所订单。在原来源和目标空位排他下补单号，先核是否已占。自有单须有原请求与现持有者，仅原本无本地请求且独立管理、准确实单、必要条款和合法承接均有证时例外。
 
 | 输入 | 处理 |
 | --- | --- |
-| 同号客户订单、别名或新旧标识 | 只据[别名范围](../../database/TRADING.md#alias)找候选，再核真正归属。跨表或删后同号同量同价仍不能直接认单、撤单或放款 |
+| 同一订单的客户号先后变化 | 只按[真实订单](../../database/TRADING.md#order)归并。原客户号留在请求，新值有证明用途时随原事实保留。只剩旧号可延长待核，跨表或删后同号同量同价也不直接认单、撤单或放款 |
 | 未匹配的真实订单 | 已有可靠外部身份时保原单事实和影响。归属未明先隔离，不能默认外单。确为外单只参与实际资源、锁量及冲突，不领入本周期 |
 | 状态、累计和逐笔 | 各存原来源、截至和先后。分列原委托量、累计成交、逐笔已核、名义未成、实际已撤及未决。已终态不代表逐笔、费用或占用完整 |
 | 重复、乱序及终态冲突 | 核已证业务先后及覆盖。旧活动观察不重开已证终态，晚到成交仍归并。矛盾未解保留各版和限制，不用最后到达者胜出 |
@@ -27,7 +27,7 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 **验收**
 
-客户号相同的两个责任域各有候选关联，仅一条有实单证据，只给后者关联。换钥后旧单仍属原稳定域。先到撤成、后到撤前成交，成交必须归并，旧活动页不能把已撤订单恢复成挂单。暂停后外单新增锁量仍影响支付。
+客户号相同的两个责任域各有候选关联，仅一条有实单证据，只给后者关联。换钥后旧单仍属原稳定域。先到撤成、后到撤前成交，成交必须归并，旧活动页不能把已撤订单恢复成挂单。暂停后外单新增锁量仍影响支付。同一单号客户号 A→B→C 仍为一单。两请求争一实单只容确证对应，冲突不覆盖。
 
 <a id="fills"></a>
 
@@ -35,7 +35,7 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 真实成交根 `(venue,environment,accountDomain,symbol,tradeId)`，另核 `orderId`。订单号不加入成交根。原业务时间、成交方向、毛量、实际计价额、成交价、适用 maker/taker、交易双方语义、费项覆盖和版本各自可追。原始精度不足以判先后或 ID 作用域未经证实，先限制相关处理。模拟只按用途、原运行、交易对及[动作来源](SIMULATION.md#eligibility)判重，不伪造真实成交号。
 
-`classifyFactRevision(root,prior,incoming,coverage)` 按真实身份逐项比较。能证明相等的十进制不同显示形式不产生更正，仍保必要原精度。按原内容、证明和前序裁定，每个分量的覆盖独立。
+`classifyFactRevision(root,prior,incoming,coverage)` 按真实身份逐项比较。能证明相等的十进制不同显示形式不产生更正，仍保必要原精度。按原内容、证明和前序裁定，每个分量的覆盖独立。对应根的 `current_fact_revision` 只指有效版本。按业务原值、精度、覆盖及影响组织有界 `evidence`，冲突版独立留证，不推为现行。
 
 | 关系 | 新版本及经济影响 |
 | --- | --- |
@@ -59,7 +59,7 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 `normalizeFees(fillRoot,sourceRevision,items,coverage)` 按原成交根和 `feeItemKey` 定位。优先真实分项 ID，缺 ID 必须能证明稳定语义键，不能用可变金额、数组下标或到达顺序。同费币也可能有多项，只有已证不重叠才相加。汇总和同一明细不叠加，缺、未核、已证无费和零额分别表达。
 
-记录实际费用承担方、资产、带符号原币数量、原业务时点、来源精度、证明和版本。扣费按正费用，退款或负费有证关联原费项才修正原目标，保来源方向及换算。实际超额、模型外收费或未知币种照实保留，限制受影响支付和成果，不用预计费、优惠或零替换。
+记录实际费用承担方、资产、带符号原币数量、原业务时点、来源精度、证明和版本。扣费按正费用，退款或负费有证关联原费项才修正原目标，保来源方向及换算。实际超额、模型外收费或未知币种照实保留，限制受影响支付和成果，不用预计费、优惠或零替换。实扣与估值分别取 `fee_revision` 和适用的 `valuation_revision`。估值状态、价格和等值沿原版投影。虚拟费用只读成交自身 `sim_basis.feeAmount`。
 
 ### 实扣 BNB 怎么计价
 
@@ -81,10 +81,10 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 可靠接收按来源修订和真实子范围进行。原观察、交易归并、上游确认是三个提交点。一个父页可含多单，一笔成交也可能在多个交付出现。不能把收到通知当完整接收。
 
 1. **Account 保存。** 原调用方先保存原页、真实覆盖及缺口、来源影响和适用父交付，以 `observationId` 定位，目标固定为 Trading。原文不变，交付修订单独推进。Trading 用 `readPendingObservations(accountDomain,cursor,limit)` 从最早未交清范围有界取得原观察。余额截面不走此交付。
-2. **Trading 归并。** `mergeExecutionFacts(delivery,expected,normalized)` 核原输入域、交付、修订、内容、已知前序和实际成员。按[锁序](../../03-DATABASE.md#locks)写[父接收和子项](../../database/TRADING.md#merge)、订单、逐笔、费项、版本和关联冲突，登记待交经济和真实影响头。同事务调用 [registerPendingImpact](../portfolio/ECONOMICS.md#pending)，含原根修订或尚不能识根的影响和实际资源。任一必要保护失败则该次归并不成立。
+2. **Trading 归并。** `mergeExecutionFacts(delivery,expected,normalized)` 核原输入域、交付、修订、内容、已知前序和实际成员。按[锁序](../../03-DATABASE.md#locks)写[父接收和子项](../../database/TRADING.md#merge)、订单、逐笔、费项、版本和关联冲突，登记待交经济和真实影响头。同事务调用 [registerPendingImpact](../portfolio/ECONOMICS.md#pending)，含原根修订或尚不能识根的影响和实际资源。任一必要保护失败则该次归并不成立。首次固定应收全集，子项按原接收、分项和关联键唯一。相同输入只补缺项，父修订同事务最多推进一次，无实变免写。
 3. **确认上游。** 释放归并锁后，按 `confirmObservation(observationId,sourceRevision,expectedDeliveryRevision,receipt)` 交还可靠原结果。核固定目标、原观察、全部必要子范围及实际已接手责任。缺项不确认整页，旧确认不清后续版本。提交不明按原版本查。尚未核清的真实影响始终有人承担。
 
-`MergeReceipt` 返回 `receiptRef,inputKey,inputRevision,acceptedParts,unresolvedParts,conflicts,deliveryRefs,impactRefs,revision`。每项含原子范围、对应事实版本、接手方和结果。原发撤响应直接按本次调用和原内容归并，不虚造 Account 页。归并失败仍保原请求和未明影响。不同来源的同一事实可有多条接收关系，实际变化只生效一次。 Account 输入按实际域、`observationId` 和 `sourceRevision` 认同一原内容，`deliveryRevision` 只核当次交付进度。`deliveryRefs` 为 Trading 自己的经济交付，不能换作观察号。
+`MergeReceipt` 返回 `receiptRef,inputKey,inputRevision,acceptedParts,unresolvedParts,conflicts,deliveryRefs,impactRefs,revision`。每项含原子范围、对应事实版本、接手方和结果。原发撤响应直接按本次调用和原内容归并，不虚造 Account 页。归并失败仍保原请求和未明影响。不同来源的同一事实可有多条接收关系，实际变化只生效一次。 Account 输入按实际域、`observationId` 和 `sourceRevision` 认同一原内容，`deliveryRevision` 只核当次交付进度。`deliveryRefs` 为 Trading 自己的经济交付，不能换作观察号。由应收集合与子项实际覆盖推导已收及剩余，不能镜像 Account 确认。共享输入先清一端须保另一端及已合法清理范围的可核依据。
 
 <a id="verify-merge"></a>
 
@@ -96,11 +96,11 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 ## TR-18　交付经济影响并核实应用
 
-`deliverEconomicFacts / recoverEconomicDelivery` 从[持久未清项](../../database/TRADING.md#delivery)按原前序有界推进。原交付固定真实根、事实版本集合、影响范围、消费者、目标和必要前序。不得因换会话、缺回执或旧订单换持有人改用新根。通知只唤醒，不设另一套消息系统。
+`deliverEconomicFacts / recoverEconomicDelivery` 从[持久未清项](../../database/TRADING.md#delivery)按原前序有界推进。原交付固定真实根、事实版本集合、影响范围、消费者、目标和必要前序。不得因换会话、缺回执或旧订单换持有人改用新根。通知只唤醒，不设另一套消息系统。 `progress` 仅为 `PENDING / CONFIRMED`。一般一次插入、一次确认更新。回执、承担、依赖或绑定没有实际变化不刷新。
 
 **第四个提交点，资金应用。** 归并事务退出后，以 `applyEconomicFacts(deliveryRef,root,targetRevision,components,expected,dependencies)` 调用 Portfolio。传原业务时间、分量键、完整目标、已知性、真实承担者、覆盖与前序。按[原目标与已用差额](../portfolio/ECONOMICS.md#apply)同事务写真实资产、占用、现金分类、分配、两种成本、风险、适用日值、效果、未解责任和回执。未明部分有保护且能独立证明时可先处理其余。不得靠交易状态直接释放。
 
-**第五个提交点，Trading 确认。** 应用锁释放后核 `readEconomicReceipt(deliveryRef,consumerKey,dependencyRevision)` 返回的接收、已用、未解、真实效果、前序及剩余承担者。在自己的短事务确认准确版本。全部必要范围已接收且后续未解项已有可靠保护才可结束该次传递。部分接收、前序不合、提交未知仍待交。新修订另按依赖处理。
+**第五个提交点，Trading 确认。** 应用锁释放后核 `readEconomicReceipt(deliveryRef,consumerKey,dependencyRevision)` 返回的接收、已用、未解、真实效果、前序及剩余承担者。在自己的短事务确认准确版本。全部必要范围已接收且后续未解项已有可靠保护才可结束该次传递。部分接收、前序不合、提交未知仍待交。新修订另按依赖处理。如本次应用产生新份额，在确认时必须能由原应用和 `binding_work` 找回每个尚欠的绑定。确认前中断则由原待交和回执接续，不能在两个发现范围之间留下空档。
 
 - 实际已完整生效可证明时，确认消息延迟不单独冻结无关动作。交付已完成仍可有待估费用。任何时刻禁止双方同时放开该责任。
 - 更正沿[原分量及后继](../portfolio/ECONOMICS.md#correction)调整差额，触及原自动卖单时核[原保护](CANCEL.md#invalid)。冻结前按业务日更正，已冻结成绩不得被晚到事实静默改写。
@@ -116,7 +116,7 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 ## TR-19　接续新份额与原绑定
 
-经济应用已可靠确定新份额后，Trading 从准确回执查原买入、真实分配、管理经历、锁及仍需绑定的份额。沿原交付保存待办和各项结果。按 [initializeShareBinding](../strategy/EXIT.md#binding) 给原快照或固定子项、真实新份额及分配依据。只在初绑可靠后开放依赖它的自动管理。不能把交易通知当成到账。
+经济应用已可靠确定新份额后，Trading 从准确回执查原买入、真实分配、管理经历、锁及仍需绑定的份额。沿原交付保存待办和各项结果。按 [initializeShareBinding](../strategy/EXIT.md#binding) 给原快照或固定子项、真实新份额及分配依据。只在初绑可靠后开放依赖它的自动管理。不能把交易通知当成到账。单独按未完 `binding_work` 有界取项，不按传递状态过滤。已确认仍要查，已入账绝不重扣。进入结束后只查已成、未绑、现承担与封闭证据，不再初绑或重开管理。
 
 - 分份按[真实先后](../portfolio/POSITION.md#allocation)。同笔、从未建追踪阶段、未开始卖出、管理依据相容才可能合并。曾有阶段即使未激活或已结束，曾接纳卖出即使零成交撤清，后到均另成份。只有未接纳建议不算开始卖出。更正沿原分配，不伪造新取得。
 - 新份继承原买入策略和整笔当前锁，容量仍按整笔。入账后初绑前中断，真实资产、原经济效果与待办保留。核原份额、原绑定、当前锁和真实阶段后只续缺项。相同内容重复交付不重建，已有冲突先保护。
@@ -126,4 +126,4 @@ Trading 保存有依据的交易所事实、原关联、修订与交付。Portfo
 
 **验收**
 
-买入 2 枚各 100，开始追踪后又到 1 枚 110，整笔均价 310/3，两份 W 为 100、110。换策略后晚到仍按原买入，容量为一。经济已写、绑定前中断，恢复仅补同一份绑定。锁与初绑并发不得丢锁，真实更正不得多建一份。
+买入 2 枚各 100，开始追踪后又到 1 枚 110，整笔均价 310/3，两份 W 为 100、110。换策略后晚到仍按原买入，容量为一。经济已写、绑定前中断，恢复仅补同一份绑定。锁与初绑并发不得丢锁，真实更正不得多建一份。再测已确认未绑定、已绑定未确认和已进入结束三条路径，分别只补初绑、只补确认、只核封闭与承接。

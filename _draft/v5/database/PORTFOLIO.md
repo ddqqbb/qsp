@@ -1,6 +1,6 @@
 # Portfolio｜资金、持仓、经济应用和本金保护数据
 
-[归属](#ownership) · [公共资本](#public-capital) · [运行资本](#capital) · [原币归属](#asset) · [预占](#reservation) · [负担](#liability) · [影响](#pending) · [经济根](#application) · [回执](#receipt) · [买入](#buy) · [份额](#share) · [操作](#operation) · [日结果](#daily) · [活动资格](#real-active) · [周期](#real-cycle) · [冻结](#snapshot) · [遗留](#legacy-asset) · [锁序](#locks) · [清理](#cleanup) · [验收](#verify)
+[归属](#ownership) · [公共资本](#public-capital) · [运行资本](#capital) · [归属取证](#attribution) · [预占](#reservation) · [负担](#liability) · [影响](#pending) · [经济根](#application) · [回执](#receipt) · [买入](#buy) · [份额](#share) · [操作](#operation) · [日结果](#daily) · [活动资格](#real-active) · [周期](#real-cycle) · [冻结](#snapshot) · [遗留](#legacy-asset) · [锁序](#locks) · [清理](#cleanup) · [验收](#verify)
 
 <a id="ownership"></a>
 
@@ -11,8 +11,8 @@ Portfolio 独写本卷各表。Account 证明真实账户和实际余额，Tradi
 | 从哪里开始查 | 真实关系 |
 | --- | --- |
 | [账户与币种](../modules/portfolio/README.md#public) | 公共资本保护头 → 实际归属及承担者 → 仍在保护的预占、负担和未决影响。同一实际资源可有多个观察，只计一份 |
-| [运行与请求](../modules/portfolio/CAPITAL.md#reserve) | 原运行资本 → [整笔买入的名额](#buy)及其份额。实盘原请求 → 唯一预占 → 资源分量。独立交接变更承担者，不重建请求 |
-| [事实及修订](../modules/portfolio/ECONOMICS.md#apply) | 原来源 → 待处理影响 → 经济根及分量。每次交付有消费回执和实际效果。多条来源可指向一根 |
+| [运行与请求](../modules/portfolio/CAPITAL.md#reserve) | 原运行资本 → [整笔买入的名额](#buy)及其份额。实盘原请求 → 唯一主预占 → 实际消耗与释放。独立交接变更承担者，不重建请求 |
+| [事实及修订](../modules/portfolio/ECONOMICS.md#apply) | 原来源 → 待处理影响 → 经济根及分量。按消费范围查回执和适用的实际效果。多条来源可指向一根 |
 | [取得与消耗](../modules/portfolio/POSITION.md#allocation) | 原成交及分量 ↔ 原分配 ↔ 实际份额。原币量、现金成本和经济成本各自守恒，按真实前序核后继 |
 | [权益与收益](../modules/portfolio/RISK.md#nav) | 用资本、持仓、价格及实际负担计算权益。买入校验随原动作保必要依据，实盘保存已实现日值和截止成绩。回测最大回撤仅随[子运行结果](BACKTEST.md#run)保存 |
 
@@ -41,7 +41,7 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(PUBLIC_CAPIT
 | `scope, symbol` | scope、key | scope 主键。实盘核唯一绑定及真实来源。按交易对反查仍有责任的实盘周期 |
 | `initial_usdt, buy_budget, capacity, principal_loss_pct` | amount、amount、count、amount | 仅在实盘[实际创建](../modules/portfolio/CAPITAL.md#initial)或[虚拟初始化](../modules/portfolio/SIMULATION.md#initialize)写入。X ≥ B > 0，容量正，阈值为 (0,100] 人类百分数。按固定本金核本次亏损，不随盈利改变阈值 |
 | `principal_cash, retained_profit, unclassified_cash, classification_basis` | ratio、ratio、ratio、basis | USDT。本金现金、已证留存和待分类独立，实际异常差额及尚未分配范围单列。不能将待分类当本金 |
-| `initial_equity, initial_application_id, last_effect_id?, member_revision, impact_revision, revision` | ratio、id、id?、rev、rev、rev | 有据且正的 E0、唯一期初根，适用时的最近真实效果及所属成员、影响、资本版本。效果引用不代替全部前序 |
+| `initial_equity, revision` | ratio、rev | 有据且正的 E₀。期初按运行唯一根反查，沿分量、效果、回执与分配核前序。成员增删、空位变化、同额替换、迁属及实际影响都推进运行修订，不能替代公共头、余额或各方原版本 |
 
 已用名额只统计该运行[逻辑买入](#buy)中 `occupied=true` 的行，可周转数按[资本规则](../modules/portfolio/CAPITAL.md#available)派生。已划归资产仍须与同一边界的实际归属对齐。运行设置不可原地变更。历史清理前核无当前义务和未迁出的依据。
 
@@ -51,127 +51,117 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(PUBLIC_CAPIT
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `virtual_init_key,model_ref,grant_basis` | key、key、basis | 本用途及运行内原初始化唯一。回测绑定槽授予和子项，实时模拟绑定创建与本币资格。保持原模型版本和初始回执。本金亏损阈值按原百分数核对，费率按原百分数精确换算 |
-| `virtual_result_id?,virtual_cutoff_us?,virtual_close_kind?` | id?、us?、TEXT? | 原运行一次可靠封闭才有结果标识及类型。截止按已证时刻，失败或异常缺失须保范围和原因。未初始化不建本行 |
-| `virtual_result?,virtual_coverage?,virtual_closure?` | basis?、basis?、basis? | 与结果标识同有。固定[经济结果](../modules/portfolio/SIMULATION.md#result)、有据原成员和修订、缺口、估值依赖、未决及旧写永久停止依据。精确分量用规范分数，大集合引用本运行不再变化的实际子项 |
+| `virtual_init_key?, model_ref?, grant_basis?` | key?、key?、basis? | 虚拟初始化三项必有。本用途及运行内原初始化唯一。回测绑定槽授予和子项，实时模拟绑定创建与本币资格。保持原模型版本和初始回执。本金亏损阈值按原百分数核对，费率按原百分数精确换算 |
+| `virtual_result_id?, virtual_result?, virtual_closure?` | id?、basis?、basis? | 仅可靠封闭后三者同有。原用途及运行的固定结果引用，固定经济值、成员、覆盖、估值依据和缺项。封闭依据含准确截止或缺因、结局、未决和旧写停止证据，分量用规范分数 |
 
 `sealBacktestCapital` 或 `sealShadowCapital` 只在所属运行方的唯一终结事务内填一次，结果身份有值唯一。核[模拟成交根](#application)、原动作、逻辑笔、份额、双成本、尾量、权益及使用者。不能把未证费用或回执补零。大集合按原范围稳定反查，保固定时点的数据，不依赖可覆盖的当前头。
 
-<a id="asset"></a>
+<a id="attribution"></a>
 
-## 4　portfolio_asset_ownership　原币归属
+### 按原业务对象核实实际归属
 
-| 字段 | 类型 | 用途 |
-| --- | --- | --- |
-| `ownership_id, domain, asset, holder, component_key` | id、domain、key、holder、key | 主键 `ownership_id`，后四组联合唯一。分量键指原授权、取得、结算或独立责任。按承担者和实际币种反查 |
-| `quantity?, unit_basis, source_key, predecessor?, revision` | ratio?、basis、key、rev?、rev | 受管原币量、精度及覆盖、准确应用或归属原键、已证旧版本。缺量需影响保护，首次无前序 |
-
-与资本分类、受管份额及独立遗留数量对同一分量只归一次。公共未分配为[实际与受管量之差](../modules/portfolio/README.md#public)，不得存成另一份可同时花用的资产。公共承担的专属保护必须有真实来源。交接同次更新持有人及保护头，原归还效果保留至最后依赖。不得按同币新运行重新认领。
+现金取[本金的三类现金](#capital)，活动基础币取当下受管份额，独立持有取[遗留份额](#legacy-asset)的 `applied_qty`。按原根、分配、接手依据及当前责任认定，冻结量不参与现行归属。同一分量仅归一方。公共未分配量和可授权上限按需用可信实有、归属与保护并集推得，不能形成另一份可支出余额。未清及缺口按实列示，不用余额差认单或按比例削仓。交接同次更新实际承担与公共保护。合法清理后只追溯仍有业务依据的部分。
 
 <a id="reservation"></a>
 
-## 5　portfolio_reservation　实盘原请求预占
+## 4　portfolio_reservation　实盘原请求预占
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `reservation_id, request_domain, request_id` | id、key、id | 主键 `reservation_id`，原请求域及稳定请求 ID 唯一。核原授权和用途，不以客户号唯一 |
-| `symbol, side, original_holder, current_holder, authority` | key、TEXT、holder、holder、basis | `BUY / SELL`。以[请求](TRADING.md#request)的唯一目标核整笔预算、选中份额或指定遗留资产。保当时的资金依据、适用策略与现处置范围，不另授交易权 |
-| `state, opened_at_us, closure?, revision` | TEXT、us、basis?、rev | `OPEN / PARTIAL / CLOSED`。只有未用和已用均有证、无本预占剩余义务才可关闭，保存关闭依据 |
+| `reservation_id, request_id, symbol` | id、id、key | 主键 `reservation_id`，实盘原 `request_id` 唯一。核交易对、实际来源和原请求，不按客户号认领 |
+| `side, original_holder, current_holder, authority` | TEXT、holder、holder、basis | BUY / SELL，原承担者与当前承担者分开。按原授权保必要资金、策略和占用依据。移交只换现责任，不重新授权 |
+| `object_key, unit` | key、key | 买入只保一个完整预算 B（USDT），卖出保指定活动或遗留份额的合法整份委托量（基础币）。不分设费用预占 |
+| `original, consumed, released` | ratio、ratio、ratio | 原量正，已用与已释放非负且合计不超原量。剩余按原量减后两者。超额或反向更正按真实前序保差额，不扩大原量 |
+| `evidence, closure?, revision` | basis、basis?、rev | 证据定位原分配、消耗、重合及释放。仅当本预占责任已清才有关闭依据。余量为零不证明关闭。实质变化推进修订 |
 
-按现承担对象、状态及请求定位。外层[接纳](../modules/portfolio/CAPITAL.md#reserve)内建一次，取消和交接均不重建。修订导致重开须有真实原责任，先保护后重算。预占关闭不表示相关订单、容量或全部费用均已核清。
+按原请求、现承担者、对象与单位查未清。实际作用沿经济根与分配反查。与接纳同写，预览、单撤、模拟不建。B 为 1,000 时即使订单额 999.99991 也占足 1,000。已用 200、未释放时仍护 800，只释放确证不再使用的部分。交出前只抵本次有证重合的未消费保护。释放不生收入。查空、撤回包或锁量消失都不单独证明可释放。
 
-<a id="component"></a>
-
-## 6　portfolio_reservation_component　占用、消耗与保护
-
-| 字段 | 类型 | 用途 |
-| --- | --- | --- |
-| `reservation_id, kind, object_key, unit, part_key` | id、TEXT、key、key、key | 联合主键，引用原预占。种类限 `BUDGET / SELL_QUANTITY / FEE`，分别对应预算、卖出数量、费用。核实际资产、对象和分量。不为公共 BNB 建逐单硬预占。无适用项不建行 |
-| `original, consumed, released, remaining` | ratio | 正常原量为正，其余非负，[四量守恒](../modules/portfolio/CAPITAL.md#settle)，按各自资产与单位核实 |
-| `evidence, effect_key?, revision` | basis、key?、rev | 对应原归属、实际重合、消费、确定释放及未解依据。只在对应效果存在时指向原效果 |
-
-按实际对象、单位及未清分量查。可证未用的预算独立释放。名额只由[整笔买入](#buy)按实际余责决定。已证超额仍保实际消耗，超出原量部分单列负担和缺口，不把原量扩大。实际持仓、锁定和预占按可证重合只保护一次。
+按最不利可达路径另核实际支付，共享 BNB 不逐单硬分配。不支持必须另占手续费资产的新方式。费用、异常超额及混合分笔按真实承担核实，预计费用不写实际负担。预占关闭不证明订单、名额和费用均已清。
 
 <a id="liability"></a>
 
-## 7　portfolio_liability　实际负担
+## 5　portfolio_liability　实际负担
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `liability_id, domain, origin_key, component_key, asset` | id、domain、key、key、key | 主键 `liability_id`，后四组联合唯一。原费项或真实负担来源、稳定分量及实际币种。转交不换键 |
-| `holder, quantity?, reflected?, overlap?, basis, revision` | holder、ratio?、ratio?、ratio?、basis、rev | 当前承担者、原币负担、已反映量、剩余中已由其他保护覆盖的量。证据分别列实际截面、对应分量、数量范围、修订及未证原因 |
+| `domain, origin_key, component_key, asset` | domain、key、key、key | 联合主键，按实际来源域、原费项或原责任、稳定分量及币种定位。转属不换键 |
+| `holder, qty?, basis, revision` | holder、ratio?、basis、rev | 仅真实发生、尚未完整反映且需独立保护的原币负担。保承担者、真实量和可证范围，量未明须限制。实际反映与重合按本次用途、时点和修订重核 |
 
-按承担者、币种和未清来源查。普通正负担中两类扣除相互不重叠且合计不超原量。带符号修订按原事实处理。余额、归属和权益的反映范围分别核实，不能拿一处已反映推断全部已反映。预计费额和实际负担分开。清理须不再影响任何现行资源及后继核算。
+按承担者、币种和原分量独立查尚未反映范围。与未解影响可以并存，也可各自单独成立。锁定、预占、实际负担和未清按原责任、同币、承担者、数量交集、时间和可比修订求有证并集，不按同额或逐对互减。总额 1,000 已锁 300，另护 400 中有 200 已锁，则上限 500。余额、支付、本金和权益分别核反映范围，普通已反映费不另记。
 
 <a id="pending"></a>
 
-## 8　portfolio_pending_impact　未解影响
+## 6　portfolio_pending_impact　未解影响
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `impact_id, source_key, source_revision, affected_key` | id、key、key、key | 主键 `impact_id`，后三列联合唯一。原事实及修订、实际或可能影响范围。未定位按可证明的上层范围占位 |
-| `application_id?, holder?, state, evidence, accepted_by?, revision` | id?、holder?、TEXT、basis、key?、rev | 根或承担者未明可以缺。`OPEN / PARTIAL / RESOLVED`。原依据、冲突、已接和仍未清范围。已承接必有实际接收方和可靠依据 |
+| `economic_root_id?, holder?, state, evidence, accepted_by?, revision` | id?、holder?、TEXT、basis、key?、rev | 根或承担者未明可以缺。`OPEN / PARTIAL / RESOLVED`。原依据、冲突、已接和仍未清范围。已承接必有实际接收方和可靠依据 |
 
-按受影响资源与未清状态、原来源和已定位根查。[影响登记](../modules/portfolio/ECONOMICS.md#pending)与相应版本同外层提交。范围缩小时先保证剩余责任仍在。发送方确认、显示已结束和本项已解各自判断。未解不随原周期删除。
+按受影响资源与未清状态、原来源和已定位根查。[影响登记](../modules/portfolio/ECONOMICS.md#pending)与相应版本同外层提交。范围缩小时先保证剩余责任仍在。发送方确认、显示已结束和本项已解各自判断。未解不随原周期删除。实盘新增影响随归并登记 OPEN，覆盖应用前空隙。按 OPEN / PARTIAL 和原键独立有界发现，核实际接收方，已解决但有恢复、更正、防重或共享用途时保留。旧确认不清新修订。虚拟完整同事务且可整体回滚才可省独立影响。
 
 <a id="application"></a>
 
-## 9　portfolio_application　唯一经济根
-
-`application_id id` 主键。`kind TEXT` 仅限下列组合。`symbol key` 必填。每行仅填写对应域的定位列。真实成交的原订单、请求、原运行用 `origin_basis basis` 另核，不能加入真实唯一键。`current_holder holder`、`applied_basis basis`、`revision rev` 记录实际承担、已证前序与适用版本。根未能定位或承担归属仍不明时先保[未解影响](#pending)。
-
-| kind | 必填且在该类唯一 | 互斥与用途 |
-| --- | --- | --- |
-| `REAL_FILL` | `symbol, trade_id key` | 核唯一真实来源域，不填模拟或初始根定位列。交易对与 tradeId 同根指向不同真实订单时隔离，换钥或迁出不重建 |
-| `SIM_FILL` | `scope, symbol, trade_key key` | 只用于虚拟运行，完整引用[同域成交](TRADING.md#fill)的原动作键，不能填真实账户或 tradeId，不能换价重算 |
-| `INITIAL_BASELINE` | `scope` | 三种运行均可。成交定位字段全空，期初授权、权益、配置和身份同次固定 |
-
-按现承担者和原来源查。保留足以判定前序和已用目标的实际根。预占、归还、确认、尾量及更正均不新增根。原作用域消失不改变真实成交唯一域。
-
-<a id="value"></a>
-
-## 10　portfolio_application_component　目标与实际已用值
+## 7　portfolio_economic_root　唯一经济根
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `component_id, application_id, meaning, unit, allocation_key, bearer_key` | id、id、key、key、key、key | 主键 `component_id`，其余联合唯一。引用原根，按原币量、现金、负担、两种成本、回收、收益等真实含义区分。未分配的整根项明确用原根级键，不能空值绕开唯一 |
-| `target?, applied?, predecessor?, source_basis, revision` | ratio?、ratio?、rev?、basis、rev | 目标可待证。已用未知与已证从未使用区分。保最后可信值、目标来源、原分配、估价、覆盖、原应用前序和缺项。正常首次无前序 |
+| `economic_root_id, kind, symbol` | id、TEXT、key | 主键为经济根号。类型与交易对固定，分域条件唯一见下 |
+| `origin_basis, applied_basis, revision` | basis、basis、rev | 原来源和分配、已证结果、前序及实变版本。真实请求和订单只核对应，不入唯一键。现承担沿分配、效果及交接核实 |
+| `scope?, trade_key?` | scope?、key? | 仅下表适用组合可填，适用列均非空。未可靠定位先保护未解范围 |
+
+| kind | 必填且在该类唯一 | 互斥与用途 |
+| --- | --- | --- |
+| `REAL_FILL` | `symbol, trade_key` | 键为真实成交号，核唯一真实来源域，不填模拟或初始根定位列。交易对与 tradeId 同根指向不同真实订单时隔离，换钥或迁出不重建 |
+| `SIM_FILL` | `scope, symbol, trade_key` | 只用于虚拟运行，完整引用[同域成交](TRADING.md#fill)的原动作键，不能填真实账户或 tradeId，不能换价重算 |
+| `INITIAL_BASELINE` | `scope` | 三种运行均可。成交定位字段全空，期初授权、权益、配置和身份同次固定 |
+
+按原来源和分配关系反查现承担者。保留足以判定前序和已用目标的实际根。预占、归还、确认、尾量及更正均不新增根。原作用域消失不改变真实成交唯一域。
+
+<a id="value"></a>
+
+## 8　portfolio_economic_component　经济分量与实际已用值
+
+| 字段 | 类型 | 用途 |
+| --- | --- | --- |
+| `component_id, economic_root_id, meaning, unit, allocation_key, bearer_key` | id、id、key、key、key、key | 主键 `component_id`，其余联合唯一。引用原根，按原币量、现金、负担、两种成本、回收、收益等真实含义区分。未分配的整根项明确用原根级键，不能空值绕开唯一 |
+| `applied?, source_basis, revision` | ratio?、basis、rev | 只保最后可靠已用值。未知与已证从未使用分开。原值、修订、覆盖、分配及前序可核。完整目标取本次准确事实和交付，未完沿交付、回执及未解继续 |
 
 按承担身份、原分配和单位反查。稳定承担身份与当前处置者分开。按[原目标差额](../modules/portfolio/ECONOMICS.md#apply)更新，不能以新交付覆盖旧有已用量。相同金额的两笔费项仍按各自原键区分。修订更换单位或承担范围时分别核原项调整和新项依据。
 
 <a id="receipt"></a>
 
-## 11　portfolio_economic_receipt　交付接收与消费
+## 9　portfolio_economic_receipt　交付接收与消费
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `receipt_id, delivery_key, consumer_key, dependency_key` | id、key、key、key | 主键 `receipt_id`，后三列唯一。按原交付域及原键、真实消费对象和准确依赖组合查回。多根交付按根或明确子范围分别辨识。模拟 delivery_key 直接取本域成交来源键 |
-| `application_id, input_basis, resolution, received_at_us, revision` | id、basis、basis、us、rev | 对应经济根。完整输入及前序、已接收、已用、仍待核范围、接手对象和原效果依据。期初用原初始化身份。无根待办仅登记影响 |
+| `economic_root_id, input_basis, resolution, revision` | id、basis、basis、rev | 对应经济根。完整输入及前序、已接收、已用、仍待核范围、接手对象和原效果依据。期初用原初始化身份。无根待办仅登记影响 |
 
-按根及尚待处理范围反查。相同交付重读原结果，确认丢失可单独接续确认。新的依赖组合仍核原根已用值。无差额也可有可靠回执。不能合并相似输入或因上游已见回执就删除承担防重及后继处理的证据。
+按根及尚待处理范围反查。相同交付重读原结果，确认丢失可单独接续确认。新的依赖组合仍核原根已用值。无差额也可有可靠回执。不能合并相似输入或因上游已见回执就删除承担防重及后继处理的证据。不单存接收时点，沿原事实及实际效果核业务和登记时间。
 
 <a id="effect"></a>
 
-## 12　portfolio_application_effect　实际效果及后继
+## 10　portfolio_economic_effect　实际效果及后继
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `effect_id, receipt_id, effect_key, component_id` | id、id、key、id | 主键 `effect_id`。回执及效果子键联合唯一。查同一经济根的准确分量。分量与实际新版本另限唯一，不能由另一次交付重复落同一效果 |
-| `before_revision?, after_revision, delta, holder, business_at_us?, recorded_at_us` | rev?、rev、ratio、holder、us?、us | 首次无旧修订。保实际差额、承担者、原业务时点及可靠登记时间。原时点未证时不归入猜测日期 |
+| `before_revision?, after_revision, delta, holder, business_at?, recorded_at` | rev?、rev、ratio、holder、us?、us | 首次无旧修订。保实际差额、承担者、原业务时点及可靠登记时间。原时点未证时不归入猜测日期 |
 | `predecessor_id?, effect_basis, exit_key?` | id?、basis、key? | 真实前驱、目标、原单位、费用及必要后继依据。仅非成交退出带稳定退出键，按原取得或分配、承担对象及原退出责任限定 |
 
-按分量及前序、原退出键、承担者及业务时间加稳定 ID 查。非成交退出同一原分量只允许一次首效果，更正沿同一效果链记差。多个分量共用同一退出依据。当前周期历史删除不使仍有责任的退出、归还或后继失去判别依据。
+按分量及前序、原退出键、承担者及业务时间加稳定 ID 查。非成交退出同一原分量只允许一次首效果，更正沿同一效果链记差。多个分量共用同一退出依据。当前周期历史删除不使仍有责任的退出、归还或后继失去判别依据。实盘首次效果照写。仅在普通虚拟首次完整成交、费、分量、分配、轻量签收和现结果同次生效且能整体回滚、原值不被覆盖、后继能独立准确复原时，才可省首次效果。更正、退出及跨期后继须保可核效果。缺行不证明未应用。
 
 <a id="buy"></a>
 
-## 13　portfolio_logical_buy　整笔买入
+## 11　portfolio_logical_buy　整笔买入
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `buy_id, scope, request_id?, sim_trade_key?, accepted_at_us` | id、scope、id?、key?、us | 主键 `buy_id`。实盘按运行及请求唯一，接纳时 `buy_id` 必须与原请求的 `logical_buy_id` 相同，核同一运行、交易对、账户及预占。模拟按运行及买入动作唯一，成交时建，取原成交业务时点。两键按域二选一并分别条件唯一 |
-| `budget, strategy_basis, first_fill_at_us?, fill_basis` | amount、basis、us?、basis | 冻结预算 B、原应用或回测输入、最早有证成交及毛量价依据。无首成与先后未明分别标识 |
+| `buy_id, scope, request_id?, sim_trade_key?, accepted_at` | id、scope、id?、key?、us | 主键 `buy_id`。实盘按运行及请求唯一，接纳时 `buy_id` 必须与原请求的 `buy_id` 相同，核同一运行、交易对、账户及预占。模拟按运行及买入动作唯一，成交时建，取原成交业务时点。两键按域二选一并分别条件唯一 |
+| `strategy_basis, first_fill_at?, fill_basis` | basis、us?、basis | 原买入策略应用或回测输入。预算沿运行固定参数核。保最早有证成交及毛量、计价额。无首成与先后待核分开 |
 | `occupied, capacity_basis, manual_lock?, lock_revision?, member_revision, revision` | flag、basis、flag?、rev?、rev、rev | `occupied` 是本笔是否占用名额的唯一标志。`capacity_basis` 保所据修订、未清原因及释放或恢复依据。实盘和实时模拟有整笔锁与修订，回测两者都空。成员变化推进整笔版本 |
-| `lock_boundary?, management_basis` | basis?、basis | 有整笔控制的用途记录最近实际锁定代次、原操作、完整作用范围、成员与影响修订，以及最新解锁边界。未锁过或回测无锁边界。管理依据记录真实到账、历史追踪及卖出经历的原引用，不能用当前未激活替代 |
+| `lock_boundary?` | basis? | 有实际人工锁历史时保最近锁定代次、原操作、完整作用范围与解锁边界。回测无值。追踪及卖出经历按份额和原分配核 |
 
 按运行和接纳时间、首成交时间加稳定 ID 查历史。按 `scope` 查仍占用的买入，核[容量](../modules/portfolio/CAPITAL.md#capacity)时在同一运行资本保护下重读完整集合。实盘接纳、模拟直接买入成交时置真。新增到账、分份及单份退出只更新原笔责任，整笔核清才置假。更正或迟到事实仍归本运行时按原键重核，必要时恢复占用。占用变化与所据事实、整笔和资本修订一并提交。回测按段内前序推进，随段提交。
 
@@ -181,59 +171,58 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(PUBLIC_CAPIT
 
 <a id="share"></a>
 
-## 14　portfolio_share　受管份额
+## 12　portfolio_share　受管份额
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `share_id, buy_id, creation_key, created_at_us` | id、id、key、us | 主键 `share_id`。买入及创建分配键唯一。首次可信正到账才建。可先确定两端身份后同事务核实际创建分配 |
+| `share_id, buy_id, creation_key, created_at` | id、id、key、us | 主键 `share_id`。买入及创建分配键唯一。首次可信正到账才建。可先确定两端身份后同事务核实际创建分配 |
 | `remaining_qty?, cash_cost?, economic_cost?, acquisition_basis` | ratio?、ratio?、ratio?、basis | 基础币、USDT、USDT。保原取得、毛量加权输入及完整性。异常超耗保差额，不伪造可卖净量。未知经济成本不覆盖已证现金成本 |
-| `managed, management_basis, binding_basis?, member_revision, revision` | flag、basis、basis?、rev、rev | 当前归属、曾否追踪或接纳卖出和相应先后、首次绑定是否有证。未初绑保缺项。真实追踪和止损状态归 Strategy |
+| `managed, management_basis, binding_basis?, revision` | flag、basis、basis?、rev | 当前归属、曾否追踪或接纳卖出和相应先后、首次绑定是否有证。未初绑保缺项。数量、成本、分配、管理或绑定实变统一推进本份修订。实际追踪和止损阶段归 Strategy |
 
 按整笔和当前受管状态、创建时点及 ID 查。[追加或新份](../modules/portfolio/POSITION.md#allocation)按原经历裁决，禁止从当前跟踪状态反推从未管理。整笔人工锁关联新到账，无逐份重复锁。原仓清零不立即删除核后继所需依据。
 
 <a id="allocation"></a>
 
-## 15　portfolio_share_allocation　取得与退出分配
+## 13　portfolio_share_allocation　取得与退出分配
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `allocation_id, application_id, allocation_key, share_id, kind` | id、id、key、id、TEXT | 主键 `allocation_id`，原根及稳定分配子键唯一。子键含真实成员及角色。`ACQUIRE / SELL / TAIL`，尾量用原取得依据。更正沿原分配 |
+| `allocation_id, economic_root_id, allocation_key, share_id, kind` | id、id、key、id、TEXT | 主键 `allocation_id`，原根及稳定分配子键唯一。子键含真实成员及角色。`ACQUIRE / SELL / TAIL`，尾量用原取得依据。更正沿原分配 |
 | `gross_qty?, gross_quote?, net_delta?, cash_delta?, economic_delta?` | ratio? | 实际毛量、计价额、受管净变动和两种成本变动。非成交退出无成交毛量及计价额。正负方向按原事实，未知逐项标明 |
-| `weight?, original_order, predecessor_id?, fee_basis, source_basis, revision` | ratio?、count、id?、basis、basis、rev | 分摊时必有原非负权重和原序。前序首项可空。含逐费原分量、最小单位、实际承担量、真实先后、适用法则、价格修订及缺项 |
+| `weight?, allocation_seq?, predecessor_id?, fee_basis?, source_basis, revision` | ratio?、count?、id?、basis?、basis、rev | 分摊必有原非负权重和先后。首项无前序。保逐费分量、单位、承担量、适用法则、真实先后、价格修订及缺项。仅单份直接承担且能准确还原费项、版本和后继时可省重复费用依据 |
 
-按份额及前序、原根和原分配双向查。原序只裁决[同余分配](../modules/portfolio/ECONOMICS.md#correction)等合法顺序，不替代未知成交先后。费项的目标和已用值由[经济分量](#value)持有。改变原分配须能循前序还原每笔后继，不能只留当前余仓平均成本。
+按份额及前序、原根和原分配双向查。原序只裁决[同余分配](../modules/portfolio/ECONOMICS.md#correction)等合法顺序，不替代未知成交先后。费项目标沿对应原事实核，已用值由[经济分量](#value)持有。改变原分配须能循前序还原每笔后继，不能只留当前余仓平均成本。
 
 <a id="operation"></a>
 
-## 16　portfolio_operation　本人操作与实际参与结果
+## 14　portfolio_operation　本人操作与实际参与结果
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `participation_id, operation_domain, operation_id, part_key` | id、key、id、key | 主键 `participation_id`，原操作域、原操作号、实际参与键联合唯一。本人整笔锁在本模块原域用唯一主项，外层动作按实际对象和作用区分 |
-| `action, target_key, request_basis, before_revision?, after_revision?` | key、key、basis、rev?、rev? | 真实动作、原目标、规范输入和适用确认、必要前序与影响。新建无旧版本，未生效无新版本。同一原键的目标和规范命令不可更换 |
-| `status, result_known, result_basis, recorded_at_us, revision` | TEXT、flag、basis、us、rev | [共同五态](../02-SYSTEM.md#operation)及对应已知性。本次实际分量、前后状态、待核范围、原回执及修订。无业务效果的预览不建行 |
+| `operation_domain, operation_id, part_key` | key、id、key | 联合主键。本人整笔锁在原域只有唯一主项，外层参与按实际对象、作用及阶段区分 |
+| `action, target_key, request_basis` | TEXT、key、basis | 原动作、目标、输入、预期修订、适用预览和确认。仅新执行重核当前资格并消费确认 |
+| `status, result_basis, recorded_at, revision` | TEXT、basis、us、rev | APPLIED / NO_CHANGE / REJECTED 已知，PENDING / RESULT_UNKNOWN 未知。按需保前后修订、效果、未清和限制。实变才更新 |
 
 按原域、原操作及实际目标反查。参与结果与总结果分开。整笔锁在本人原操作域只设一个总结果，固定原目标、明确锁值、版本、预览范围和确认。核策略、实际交易保护与全部成员效果同成同败，重复读取不重置阶段。原结果未知先查实际前序和效果，不能换号重做。可靠结果跟随原责任和查证需要，非永久档案。
 
-创建、首启按原域和周期定位。进入与交接在同一原操作下以不同阶段标识参与键。独立订单自动核清按责任、成立修订及实际分量定位，不造本人命令。归还或尾量核原币来源、对应修订、前后归属及唯一效果。清理按模式和实际范围保必要结果。由 [Trading 原操作](TRADING.md#operation) 组织时只保本方具有核实用途的分量，回执不能替代实际余额、原消费或转属。
+创建、首启按原域和周期定位。进入与交接在同一原操作下以不同阶段标识参与键。独立订单自动核清按责任、成立修订及实际分量定位，不造本人命令。归还或尾量核原币来源、对应修订、前后归属及唯一效果。清理按模式和实际范围保必要结果。由 [Trading 原操作](TRADING.md#operation) 组织时只保本方具有核实用途的分量，回执不能替代实际余额、原消费或转属。普通参与已有原操作与实际业务记录可唯一证明且按原键查回时免写。仅独立核实、续办、恢复或清理需要时另记。不能以当前锁值推断历史。 `APPLIED / NO_CHANGE / REJECTED` 返回 `resultKnown=true`，`PENDING / RESULT_UNKNOWN` 返回假。
 
 <a id="daily"></a>
 
-## 17　portfolio_daily_result　实盘已实现日值
+## 15　portfolio_daily_result　实盘已实现日值
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `cycle_id, business_day` | id、DATE | 实盘原周期和上海业务日联合主键。按同一周期日期范围查。不得为未启动周期、模拟或回测在此造每日成绩 |
 | `trading_net?, non_trade_exit?, coverage, revision` | ratio?、ratio?、basis、rev | USDT。两项分别记录已证金额、缺项及截至范围。确为零须有依据。发生过而缺值不得与无发生日混同 |
-| `boundary_key?, frozen_at_us?` | key?、us? | 仅在适用可靠冻结时同有，必须与该周期摘要同一截止，不因后来的资产交接更新 |
 
 按[业务日和两图](../modules/portfolio/ECONOMICS.md#results)只修实际受影响日期。稀疏存储必须能由存续的周期或冻结覆盖证据区分已证空日和缺日。完整时两项合计之和等于同次冻结的已实现总额。累计线与对比柱按需取得。明细清理不删日值，彻底删除才连同本周期成绩清除。
 
-`cycle_id` 对应下列 `business_run_id`。唯一截止对该周期全部日值生效。用原周期与冻结摘要的截止和覆盖核冻结，不需要逐日填充可选边界字段或持门全扫。任何日值写入均核原周期未冻结及其实际版本。读[两图](../modules/portfolio/RESULTS.md#daily)须校验前缀证据与分量完整性。
+`cycle_id` 对应下列 `business_run_id`。唯一截止对该周期全部日值生效。用原周期与冻结摘要的截止和覆盖核冻结，不逐日改写或持门全扫。任何日值写入均核原周期未冻结及其实际版本。读[两图](../modules/portfolio/RESULTS.md#daily)须校验前缀证据与分量完整性。
 
 <a id="real-active"></a>
 
-## 18　REAL_ACTIVE　同交易对实盘资格
+## 16　REAL_ACTIVE　同交易对实盘资格
 
 Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(REAL_ACTIVE, 规范交易对)`。`owner_run_id` 占用时唯一，须与本币唯一未结束实盘周期双向一致，空闲为空。`revision` 为准入修订，授予与最终交接释放均受检推进。`data` 仅含 `formatVersion, state, ownerEvidence, impactRef?`，核当前状态、真实来源、取得或释放及封闭依据和必要影响。只保本次资格所需证明，空值不单独证明空闲。待启动、停用、换钥、首次启动、暂停、待恢复、结束中及释放未明均不让位。占用随创建同事务成立，释放与冻结、转属和终结同事务，按持有人及原修订核准。
 
@@ -241,60 +230,58 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(REAL_ACTIVE,
 
 <a id="real-cycle"></a>
 
-## 19　portfolio_real_cycle　周期身份与生效次序
+## 17　portfolio_real_cycle　周期身份与生效次序
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `business_run_id, symbol, base_asset` | id、TEXT、TEXT | 主键为实盘运行 ID，实际绑定域、交易对、基础币固定。与活动资格核同域。按交易对未结束成员条件唯一 |
-| `lifecycle, lifecycle_revision, admission_at_create` | TEXT、rev、rev | 状态见下。记录创建取得的资格修订。暂停、方向与恢复不另建周期 |
-| `create_operation_ref, created_at_us` | key、us | 唯一原创建、真实创建时点。本金转属、初始权益、应用与原资格一并成立 |
-| `start_operation_ref?, first_started_at_us?, plan_ref?` | key?、us?、key? | 仅已首启有操作和时点。计划据同一时刻成立，清理后只留必要首启原值 |
-| `entry_operation_ref?, entered_at_us?, closure_basis?` | key?、us?、basis? | 已进入必有唯一进入、实际时点和原执行封闭依据。按结束中状态与原进入键查续办，直到实际交接 |
-| `ended_at_us?, handover_basis?` | us?、basis? | 仅已结束同有。沿原进入操作核同一截止、报告、资格释放、订单和逐份去向，不跟踪现行处置来改写历史 |
-| `initial_root_ref?, initial_application_ref?, detail_coverage` | key?、key?、basis | 创建时原初始经济根与应用必有。按存续用途查实际前序、可查类别、已清范围和缺证。解除详情依赖前先证结果独立可查 |
+| `lifecycle, lifecycle_revision, initial_admission_revision` | TEXT、rev、rev | 状态见下。记录创建取得的资格修订。暂停、方向与恢复不另建周期 |
+| `create_operation_ref, created_at` | key、us | 唯一原创建、真实创建时点。本金转属、初始权益、应用与原资格一并成立 |
+| `start_operation_ref?, first_started_at?` | key?、us? | 仅已首启同有。沿原周期及原首启查同刻成立的计划，清理后只留必要原值 |
+| `entry_operation_ref?, entered_at?, closure_basis?` | key?、us?、basis? | 已进入必有唯一进入、实际时点和原执行封闭依据。按结束中状态与原进入键查续办，直到实际交接 |
+| `ended_at?, handover_basis?` | us?、basis? | 仅已结束同有。沿原进入操作核同一截止、报告、资格释放、订单和逐份去向，不跟踪现行处置来改写历史 |
+| `detail_coverage` | basis | 实际可查类别、已清范围与缺证。沿运行及唯一期初根查初始应用，解除详情依赖前先证结果独立可查 |
 
 原操作引用包括准确操作域及身份。同阶段操作非空条件唯一，不借同一原键成立多次。`CREATED` 无首启、进入和最终。`STARTED` 有首启和计划，无进入及最终。`ENDING` 有进入无最终。`ENDED` 有进入、唯一交接及冻结。后两态允许从未首启，首启操作与时点同有同无。核创建 ≤ 进入 ≤ 截止及适用的创建 ≤ 首启 ≤ 进入，时点同值核真实次序。不能从提交未知的拟写入状态直接放行。
 
-按 `(symbol,ended_at_us,business_run_id)` 支持同币历史和对比，按截止和键取全部历史。活动期参数取资本配置和实际应用依据。清明细后不强引已删控制及资本行。整删移除外壳，不级联任何现行独立责任。
+按 `(symbol,ended_at,business_run_id)` 支持同币历史和对比，按截止和键取全部历史。活动期参数取资本配置和实际应用依据。清明细后不强引已删控制及资本行。整删移除外壳，不级联任何现行独立责任。
 
 <a id="snapshot"></a>
 
-## 20　portfolio_end_snapshot　交还前冻结成绩
+## 18　portfolio_end_snapshot　交还前冻结成绩
 
-[截止核算](../modules/portfolio/RESULTS.md#freeze)只写一份。按实盘周期主键关联同寿命原周期，核原进入键与周期一致，截止参与效果唯一。金额按 USDT，原币按列示单位，时长为非负微秒。
+[截止核算](../modules/portfolio/RESULTS.md#freeze)只写一份。按实盘周期主键关联同寿命原周期，核原进入键与周期一致，截止参与效果唯一。金额按 USDT，原币按列示单位，从原周期取交易对、进入及截止，启动后时长按结束减首启（含暂停、停机与结束中）求非负微秒，未运行无时长及运行成绩。
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
-| `business_run_id, entry_operation_ref, symbol` | id、key、TEXT | 原周期、原进入操作和交易对。按周期取详情，比较按周期索引连接，核同域同截止 |
-| `created_at_us, first_started_at_us?, entered_at_us, ended_at_us, duration_us?` | us、us?、us、us、count? | 已启动时长等于截止减首启。未启动无时长、运行成绩 |
-| `initial_principal, buy_budget, capacity, principal_loss_pct, initial_equity` | amount、amount、count、amount、ratio | 原 X、B、N、T 和 E₀，按原初始依据，不能随清明细丢失 |
-| `owned_usdt?, cash_principal?, retained_profit?, unclassified?` | amount?、ratio?、ratio?、ratio? | 含锁定的实际所属现金及其分类。真实可交回与未清保护由交接依据分列 |
-| `remaining_buy_count?, remaining_quantity?, remaining_cash_cost?, remaining_economic_cost?` | count?、amount?、ratio?、ratio? | 有余量的逻辑买入去重，全部净余与两种余成本。尾量已退出部分不得再计 |
-| `valuation_price?, market_value?, unrealized?, uncovered_liability?, equity?` | amount?、ratio?、ratio?、ratio?、ratio? | 截止合格价、市值、浮动、未反映负担和权益。缺证只限制相关列，负权益照实 |
-| `return_ratio?` | ratio? | 已启动且有据时按截止权益除以初始权益再减一。精确保存，缺证留空并列原因 |
-| `realized_trade_net?, non_trade_exit?, realized_total?, bnb_quantity?, bnb_historical_value?` | ratio?、ratio?、ratio?、amount?、ratio? | 成交净额、非成交退出、合计、实际 BNB 和历史等值。覆盖分别证明，不能据已知小计伪造完整金额 |
+| `business_run_id` | id | 主键，关联同寿命周期，核同域同截止 |
+| `initial_usdt, buy_budget, capacity, principal_loss_pct, initial_equity` | amount、amount、count、amount、ratio | 原 X、B、N、T 和 E₀，按原初始依据，不能随清明细丢失 |
+| `owned_usdt?, principal_cash?, retained_profit?, unclassified_cash?` | amount?、ratio?、ratio?、ratio? | 含锁定的实际所属现金及其分类。真实可交回与未清保护由交接依据分列 |
+| `remaining_buy_count?, remaining_qty?, remaining_cash_cost?, remaining_economic_cost?` | count?、amount?、ratio?、ratio? | 有余量的逻辑买入去重，全部净余与两种余成本。尾量已退出部分不得再计 |
+| `valuation_price?, uncovered_liability?, equity?` | amount?、ratio?、ratio? | 截止合格价、尚未反映的真实负担和有证权益，负值照实。缺证只限制相关列 |
+| `realized_trade_net?, non_trade_exit?, realized_total?, bnb_qty?, bnb_historical_value?` | ratio?、ratio?、ratio?、amount?、ratio? | 成交净额、非成交退出、合计、实际 BNB 和历史等值。覆盖分别证明，不能据已知小计伪造完整金额 |
 | `open_buy_count?, open_sell_count?, unnumbered_count?` | count? | 未清真实买卖单与可能已发无号请求分开，按真实身份去重 |
 | `performance_state, completeness, valuation_basis, outstanding_basis, day_coverage` | TEXT、basis、basis、basis、basis | 区分适用、部分、未知及未运行。分量的原值或可靠小计、覆盖、时点、精度、估值需要、缺口、未清订单及各币保护、日范围与缺项 |
 
-完整值严格核市值、双成本、权益、收益率及已实现等式。总值与逐日完整性独立。摘要不保存可回写的现状，也不靠已清明细或当前余额计算。仅清明细保留，整删同移除。
+完整值严格核市值、双成本、权益、收益率及已实现等式。总值与逐日完整性独立。摘要不保存可回写的现状，也不靠已清明细或当前余额计算。仅清明细保留，整删同移除。 11 项必填，19 项按条件核。按 12 个精确比值展开为 42 个物理列。以后端冻结原值算市值 Q×p、浮盈 Q×p−Ce、收益率 E/E₀−1，计算前不舍入，不重新判价龄。Q=3、p=160，仅 1 单位经济成本 150 可证，市值 480，可比浮盈 10，不能报整体 330。覆盖不足保缺项。
 
 <a id="legacy-asset"></a>
 
-## 21　portfolio_legacy_asset　独立遗留份额
+## 19　portfolio_legacy_asset　独立遗留份额
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `legacy_asset_id, origin_cycle_id, asset` | id、id、TEXT | 首列为独立处置主键，稳定账户域、原实盘周期及对应基础币不可变 |
-| `origin_buy_id, origin_share_id, buy_request_id, buy_order_id?` | id、id、id、key? | 前两项与 `origin_cycle_id` 非空联合唯一。核原整笔、原份、原买入请求与真实分配。已证交易所原买入订单号按真实域内交易对定位，未取得时留缺，补号不换份或增行 |
-| `symbol, original_end_key, ended_at_us` | TEXT、key、us | 原交易对、原进入键所指的交接身份和真实截止为来源值，无原周期、快照、策略或旧份额存活外键 |
-| `applied_quantity?, quantity_knowledge, initial_asset_basis` | amount?、TEXT、basis | 实际已证净量、完整性与初始转属或首笔新到的依据。不含预计到账。缺口或带符号异常单列，不能按负量卖出或当作耗尽 |
-| `responsibility_revision, updated_at_us, current_basis` | rev、us、basis | 实际承担版本、变化时点、必要原根、原应用前序、观察及归还或退出依据。已退出的新到账另核新成立依据，不复用旧处置权 |
+| `origin_buy_id, origin_share_id, buy_request_id?, buy_order_id?` | id、id、id?、key? | 前两项与原周期非空联合唯一。原请求存在必保其号，单号可待补，补号不换份。仅可证本来就无请求且有独立受管证明、真实买单、合法接收、原买入与分份分配及真实正净量才可缺请求号。两号不得同空，原行已清不算例外 |
+| `symbol, original_end_key, ended_at` | TEXT、key、us | 原交易对、原进入键所指的交接身份和真实截止为来源值，无原周期、快照、策略或旧份额存活外键 |
+| `applied_qty?, quantity_knowledge, initial_asset_basis` | amount?、TEXT、basis | 实际已证净量、完整性与初始转属或首笔新到的依据。不含预计到账。缺口或带符号异常单列，不能按负量卖出或当作耗尽 |
+| `responsibility_revision, current_basis` | rev、basis | 数量、归属、成员、占用、证据或影响实变推进，保原根、分配、实扣、后继、归还或退出依据。无单独更新时间，原生效、查询截至与修订分判 |
 
-按交易对、原买入订单号和稳定键定位、分页。按 `(symbol,buy_order_id)` 反查原买入及各份，单号仅作查询依据，同笔多份及同币多笔并存。保存原分配、经济根和必要管理经历的实际值，不依赖原行。与[原币归属](#asset)同一分量只计一次。[订单](TRADING.md#legacy-order)通过原请求、分配和[实际预占](#component)核所占份额，无单余仓也独立存续。零量仍有余责保必要对应，无依赖时实删。迟到事实按[分份规则](../modules/portfolio/LEGACY.md#late)核原根和原分配，锁原买入的成员范围及目标空位，防止并发重复建份或套用已退出身份。
+按交易对、原买入订单号和稳定键定位、分页。按 `(symbol,buy_order_id)` 反查原买入及各份，单号仅作查询依据，同笔多份及同币多笔并存。保存原分配、经济根和必要管理经历的实际值，不依赖原行。按[实际承担](#attribution)核现行量，同一分量只计一次。[订单](TRADING.md#legacy-order)通过原请求、分配和[实际预占](#reservation)核所占份额，无单余仓也独立存续。零量仍有余责保必要对应，无依赖时实删。迟到事实按[分份规则](../modules/portfolio/LEGACY.md#late)核原根和原分配，锁原买入的成员范围及目标空位，防止并发重复建份或套用已退出身份。
 
 <a id="locks"></a>
 
-## 22　同一事务、成员和等待
+## 20　同一事务、成员和等待
 
 遵守[实际作用域全序](../03-DATABASE.md#locks)。先在锁外求全成员、所需依据、受影响后继及计算目标。仅取本次必要保护。每层按稳定完整键排序。同一运行的入口和直接写入共同使用相应资本头。公共币种在运行资本之前，独立遗留核当前真实对象，不锁已结束周期的活动位置。模拟不用实盘写门或公共资本。
 
@@ -308,7 +295,7 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(REAL_ACTIVE,
 
 <a id="cleanup"></a>
 
-## 23　保留目的与清除边界
+## 21　保留目的与清除边界
 
 - **仍有使用者。** 通过原请求、根及分量、实际承担者、分配前序、效果与交付引用双向核对。各持有方在原作用失效且无在途依赖后释放自己所持引用。新增使用、改变接手方和清理都须核同一范围修订。身份、授权、已用量、必要后继及旧执行无法核清时不删相关依据。
 - **实盘结束。** 先固定截止前成绩，后续由真实接手者承担。资本分类、容量、买入、份额、两种成本、本金校验依据随原历史处理。公共资源、独立资产、原预占、真实负担和待解影响随现行责任走。需要跨期延续的原应用、分量、效果、回执和必要对应保一份，核可独立还原后才解除原明细依赖。不得复制整套历史到遗留。
@@ -319,7 +306,7 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(REAL_ACTIVE,
 
 <a id="verify"></a>
 
-## 24　数据验收
+## 22　数据验收
 
 | 输入或故障点 | 必须验证的实际结果 |
 | --- | --- |
@@ -339,3 +326,5 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(REAL_ACTIVE,
 - 空闲重现核修订前进。创建、首启、进入、自动交接逐次核状态与原操作约束，未启动直接结束无日值。任一最终写入失败不能孤立释放资格。
 - 交还前核真实权益，日值完整时与唯一摘要相等。清明细后两图和冻结成绩可独立读，查询不依赖当前账户余额。整删不影响其他周期及独立资产。
 - 同笔两份和另笔同币份额独立，重复插入同一原份必须失败。一份已有卖单不能再次处置。整份归还与迟到更正、新到账竞争，核唯一原效果与后继，旧确认不转走新增量。
+- 归并先登记 OPEN，交付已确认而实扣 BNB 尚缺历史价，另测仅余未反映负担。两路都须发现，不重复扣原币。更正沿原根，迁属不改变已用值。
+- 同额换成员、先清明细再整删、两端先后清理、只缺单号、确证无请求与原请求暂不可读分别核实。不得凭过时预览处置新成员，也不能从空行推断已完成。

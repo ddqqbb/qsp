@@ -14,7 +14,7 @@
 | [TR-02 生成自动退出委托](EXECUTION.md#exit) | 逐份核利润底价或固定止损价 | [验收](EXECUTION.md#verify-exit) |
 | [TR-03 预览及确认人工全量卖出](EXECUTION.md#manual) | 指定一份，实盘低价提醒或模拟确认价 | [验收](EXECUTION.md#verify-manual) |
 | [TR-04 核实交易条件与冲突](EXECUTION.md#check) | 核真实来源、支付、反向单及规则 | [验收](EXECUTION.md#verify-check) |
-| [TR-05 接纳并预占原请求](EXECUTION.md#accept) | 同一事务取得唯一意图和实际资源 | [验收](EXECUTION.md#verify-accept) |
+| [TR-05 接纳并预占原请求](EXECUTION.md#accept) | 同一事务按原来源接纳请求并保护实际资源 | [验收](EXECUTION.md#verify-accept) |
 | [TR-06 确定实盘客户订单号](DISPATCH.md#number) | 本表一次生成，撞号原次失败 | [验收](DISPATCH.md#verify-number) |
 | [TR-07 认领一次发单或撤单](DISPATCH.md#claim) | 单独提交，原调用取得一次许可 | [验收](DISPATCH.md#verify-claim) |
 | [TR-08 复核并向传输层唯一交出](DISPATCH.md#handoff) | 在不可撤回点执行最后一道检查 | [验收](DISPATCH.md#verify-handoff) |
@@ -23,7 +23,7 @@
 | [TR-11 登记和执行唯一取消](CANCEL.md#register) | 三种来源共用同一目标排他 | [验收](CANCEL.md#verify-register) |
 | [TR-12 保护已失效的自动委托](CANCEL.md#invalid) | 核更正影响及原授权 | [验收](CANCEL.md#verify-invalid) |
 | [TR-13 执行止损接管撤单](CANCEL.md#takeover) | 先核替换，再撤原单和等待重判 | [验收](CANCEL.md#verify-takeover) |
-| [TR-14 归属订单与合并状态](FACTS.md#orders) | 核实际身份、别名、累计和终态 | [验收](FACTS.md#verify-orders) |
+| [TR-14 归属订单与合并状态](FACTS.md#orders) | 核实际身份、订单关联、累计和终态 | [验收](FACTS.md#verify-orders) |
 | [TR-15 归并逐笔成交及更正](FACTS.md#fills) | 按成交根判同、补齐或保留冲突 | [验收](FACTS.md#verify-fills) |
 | [TR-16 认列费用与补齐估值](FACTS.md#fees) | 按原费项和历史秒估值 | [验收](FACTS.md#verify-fees) |
 | [TR-17 接收原来源并确认分量](FACTS.md#merge) | 按真实交付和原范围回查 | [验收](FACTS.md#verify-merge) |
@@ -129,7 +129,7 @@
 
 ### 命令效果与当前进展
 
-按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,protectionId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。`ENTER_END` 的 `APPLIED` 表示已可靠进入。另列原操作下的进度与 `receipt?`，仅交接已证才展示已结束。解除保护需核实际解除效果。
+按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,protectionId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。`ENTER_END` 的 `APPLIED` 表示已可靠进入。另列原操作下的进度与 `receipt?`，仅交接已证才展示已结束。解除保护需核实际解除效果。已知性从原五态得出，期望版本随规范内容核。自动成功查请求的接纳依据，无请求的正式拒绝或未决才查来源操作。页面分别显示原效果、现资格、认领、交出、受理、成交与应用。
 
 1. 先认证及核访问域、格式和原身份，查同域原操作、原业务来源和规范内容。同键同内容返回原效果并标当前变化，无需再消耗确认。内容含原目标、适用的已核定数量与本人限价、确认依据、接受项及预期修订。模拟人工成交价属于原效果，不能作为重放请求的新参数。同键不同内容冲突。不同键也不得重复利用同一确认或候选。
 2. 仅新动作检查当前业务资格、确认及原资源。在保护中复核后以[原操作](../../database/TRADING.md#operation)记录实际效果。失败时展示哪一项未办和对旧责任的影响。过期重新预览不得把结果未明的原单当作已封闭。

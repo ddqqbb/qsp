@@ -48,7 +48,7 @@ GET `P/real/cycles` 读本人有权查看的当前实盘，参数 `symbol?,curso
 
 ## PF-31　维护周期状态与实际时点
 
-`lockRealCycleCapital(scope,accountDomain,affected,expected)` 在 Trading 取得全部必要早序保护后核公共与运行资本、独立资产、归属、预占、应用和成员头。末端按[共同顺序](../../03-DATABASE.md#locks)锁实际买入、份额、原分配、应用及所需来源。返回稳定的 `protectedKeys,versions,memberProof,unresolved`。若影响新增或缺早序保护，退出重新准备，不反查交易私表。
+`lockRealCycleCapital(scope,accountDomain,affected,expected)` 在 Trading 取得全部必要早序保护后核公共与运行资本、独立资产、归属来源、主预占、经济根和实际成员。本运行成员、占用与影响实变推进同一资本修订，不能替代公共头及整笔、份额和来源的各自版本。末端按[共同顺序](../../03-DATABASE.md#locks)锁实际买入、份额、原分配、应用及所需来源。返回稳定的 `protectedKeys,versions,memberProof,unresolved`。若影响新增或缺早序保护，退出重新准备，不反查交易私表。
 
 | 参与方法 | 原状态 → 目标 | 该次实际效果 |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ GET `P/real/cycles` 读本人有权查看的当前实盘，参数 `symbol?,curso
 
 ## PF-32　核定交接时的资产去向
 
-`prepareRealEndHandover(scope,entryKey,orderEvidence,applicationHeads,expected)` 只准备当前分量、可信前序、截止估值需求和去向。原单及交出证据由 Trading 给出，原锁和管理经历由 Strategy 参加核实。返回 `cashParts,shareParts,orderReservations,tailCandidates,applied,unresolved,dependencies,blockingReasons`。每项给原根、分量、版本、币种、数量或缺失状态、已用与未用、保护交集、接收方及成立依据。
+`prepareRealEndHandover(scope,entryKey,orderEvidence,applicationHeads,expected)` 只准备当前分量、可信前序、截止估值需求和去向。原单及交出证据由 Trading 给出，整笔锁和份额经历取本方实际记录，追踪、控制及原绑定由组织方取得 Strategy 依据后交核。返回 `cashParts,shareParts,orderReservations,tailCandidates,applied,unresolved,dependencies,blockingReasons`。每项给原根、分量、版本、币种、数量或缺失状态、已用与未用、保护交集、接收方及成立依据。
 
 | 原对象 | 最终同次处理 |
 | --- | --- |
@@ -81,7 +81,7 @@ GET `P/real/cycles` 读本人有权查看的当前实盘，参数 `symbol?,curso
 | 未清卖出 | 仍在原币中的数量保留一次，对应卖单的保护落到对应份额。已真实出售的量不能归还。可靠净款按实际可释放范围转公共 |
 | 其他分量 | 实际占用、消费、锁定、费用、待交和更正沿原键及后继移交。未清事实不能靠当前余额相等消除，外单只保实际影响 |
 
-**逐币核实。** 对同一截止与同一计量单位，转出前实际受管量逐项对到本次已证退出、公共转属和独立接手，三者互不重叠。尚不能确定的影响另列覆盖、依据和实际保护，不用差额硬配平。账户缺口不靠削减本地归属抹平。已交接的预占、承担者与已用目标沿用原分量，不能复制新预占或产生第二次消费。
+**逐币核实。** 对同一截止与同一计量单位，转出前实际受管量逐项对到本次已证退出、公共转属和独立接手，三者互不重叠。尚不能确定的影响另列覆盖、依据和实际保护，不用差额硬配平。账户缺口不靠削减本地归属抹平。已交接的预占、承担者与已用目标沿用原分量，不能复制新预占或产生第二次消费。同次按原动作封闭相关日值并写唯一摘要，更新原周期截止、实际接手、资格释放与进入操作最终回执。最后一项未证能接手就保持结束中。原业务记录已能完整核实的普通参与免写重复回执，独立待办或另需核实的按原操作域、号及参与键保存。
 
 `commitRealEnd` 仅使用本次保护内核准的成员、[Trading 预定的订单责任](../trading/HANDOVER.md#orders)、真实截止和冻结结果。给每一分量明确新承担者和去向修订。双向检查订单关联及资产独立可读，原授权、当前处置权和实际存储归属分别列示。旧周期删除后仍需的原值须可独立取得。全部成立才允许[最终提交](../trading/HANDOVER.md#confirm)。
 

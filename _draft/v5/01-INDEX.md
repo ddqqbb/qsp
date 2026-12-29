@@ -157,12 +157,12 @@
 | 功能与正文 | 数据依据 | 就地验收 |
 | --- | --- | --- |
 | [PF-01　查看公共资产与可授权本金](modules/portfolio/README.md#public) | [公共资本](database/PORTFOLIO.md#public-capital) | [验收](modules/portfolio/README.md#verify-public) |
-| [PF-02　核实可用量与资产缺口](modules/portfolio/README.md#eligibility) | [资产归属](database/PORTFOLIO.md#asset) | [验收](modules/portfolio/README.md#verify-eligibility) |
+| [PF-02　核实可用量与资产缺口](modules/portfolio/README.md#eligibility) | [资产归属](database/PORTFOLIO.md#attribution) | [验收](modules/portfolio/README.md#verify-eligibility) |
 | [PF-03　查看公共 BNB 与费用保障](modules/portfolio/README.md#bnb) | [实际负担](database/PORTFOLIO.md#liability) | [验收](modules/portfolio/README.md#verify-bnb) |
 | [PF-04　核定授权本金与初始权益](modules/portfolio/CAPITAL.md#initial) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/CAPITAL.md#verify-initial) |
 | [PF-05　查看运行资本与买入资格](modules/portfolio/CAPITAL.md#available) | [现金分类](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/CAPITAL.md#verify-available) |
 | [PF-06　接纳时预占资源](modules/portfolio/CAPITAL.md#reserve) | [原预占](database/PORTFOLIO.md#reservation) | [验收](modules/portfolio/CAPITAL.md#verify-reserve) |
-| [PF-07　消费和释放占用](modules/portfolio/CAPITAL.md#settle) | [资源分量](database/PORTFOLIO.md#component) | [验收](modules/portfolio/CAPITAL.md#verify-settle) |
+| [PF-07　消费和释放占用](modules/portfolio/CAPITAL.md#settle) | [主预占及用量](database/PORTFOLIO.md#reservation) | [验收](modules/portfolio/CAPITAL.md#verify-settle) |
 | [PF-08　核定和释放持仓容量](modules/portfolio/CAPITAL.md#capacity) | [逻辑买入](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/CAPITAL.md#verify-capacity) |
 | [PF-09　查看逻辑买入与成交依据](modules/portfolio/POSITION.md#buys) | [买入身份](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-buys) |
 | [PF-10　查看持仓份额与可卖量](modules/portfolio/POSITION.md#shares) | [持仓份额](database/PORTFOLIO.md#share) | [验收](modules/portfolio/POSITION.md#verify-shares) |
@@ -193,7 +193,7 @@
 | [PF-36 比较同一交易对的已结束周期](modules/portfolio/RESULTS.md#comparison) | [冻结结果](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-comparison) |
 | [PF-37 查看独立遗留资产](modules/portfolio/LEGACY.md#assets) | [独立份额](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-assets) |
 | [PF-38 核定遗留份额的整份卖量](modules/portfolio/LEGACY.md#quantity) | [原币范围](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-quantity) |
-| [PF-39 核算遗留实际占用及负担](modules/portfolio/LEGACY.md#protection) | [预占分量](database/PORTFOLIO.md#component) | [验收](modules/portfolio/LEGACY.md#verify-protection) |
+| [PF-39 核算遗留实际占用及负担](modules/portfolio/LEGACY.md#protection) | [主预占](database/PORTFOLIO.md#reservation) | [验收](modules/portfolio/LEGACY.md#verify-protection) |
 | [PF-40 核实整份转属、耗尽及尾量](modules/portfolio/LEGACY.md#return) | [转属依据](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-return) |
 | [PF-41 应用交接后的真实差额](modules/portfolio/LEGACY.md#late) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/LEGACY.md#verify-late) |
 | [PF-42 建立独立虚拟资本](modules/portfolio/SIMULATION.md#initialize) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-initialize) |
@@ -213,7 +213,7 @@
 | [TR-02 生成自动退出委托](modules/trading/EXECUTION.md#exit) | [请求授权](database/TRADING.md#request) | [验收](modules/trading/EXECUTION.md#verify-exit) |
 | [TR-03 预览及确认人工全量卖出](modules/trading/EXECUTION.md#manual) | [本人操作](database/TRADING.md#operation) | [验收](modules/trading/EXECUTION.md#verify-manual) |
 | [TR-04 核实交易条件与冲突](modules/trading/EXECUTION.md#check) | [影响范围](database/TRADING.md#impact) | [验收](modules/trading/EXECUTION.md#verify-check) |
-| [TR-05 接纳并预占原请求](modules/trading/EXECUTION.md#accept) | [原意图](database/TRADING.md#request) | [验收](modules/trading/EXECUTION.md#verify-accept) |
+| [TR-05 接纳并预占原请求](modules/trading/EXECUTION.md#accept) | [原请求与来源](database/TRADING.md#request) | [验收](modules/trading/EXECUTION.md#verify-accept) |
 | [TR-06 确定实盘客户订单号](modules/trading/DISPATCH.md#number) | [客户号](database/TRADING.md#request) | [验收](modules/trading/DISPATCH.md#verify-number) |
 | [TR-07 认领一次发单或撤单](modules/trading/DISPATCH.md#claim) | [唯一认领](database/TRADING.md#claim) | [验收](modules/trading/DISPATCH.md#verify-claim) |
 | [TR-08 复核并向传输层唯一交出](modules/trading/DISPATCH.md#handoff) | [实际交出](database/TRADING.md#claim) | [验收](modules/trading/DISPATCH.md#verify-handoff) |

@@ -13,9 +13,9 @@
 | GET `P/legacy/assets` | `readLegacyAssets` 由服务端核唯一真实域，按可选 `symbol,buyOrderId` 与稳定独立键分页。按原买入订单号查时须给交易对，分别列出每份，另示匹配范围内未获单号的缺口。无挂单余仓也列出 |
 | GET `P/legacy/assets/{legacyAssetId}` | 按当前独立键取本份来源、交接量、实际应用与退出、已证余量、保留原因、保护和关联订单引用。原周期已删仍可使用 |
 
-`LegacyAssetView={legacyAssetId,originCycleId,endedAtUs,symbol,asset,originBuyId,buyRequestId,buyOrderId?,originShareId,appliedQuantity,quantityKnowledge,wholeQuantity?,tail?,ownedBound?,actualBound?,protectionParts,orderRefs,shortfall,revision,asOfUs,coverage,missing,reasons}`。按原周期及真实来源核归属，同户换钥不改变原分配。展示原买入订单号、原份标识及处置键。单号未获时列原请求与缺项，不以客户号猜单。负差、无余额行或零量待核均不等于结清。订单走[订单详情](../trading/LEGACY.md#orders)，本模块不反向调用 Trading。
+`LegacyAssetView={legacyAssetId,originCycleId,endedAtUs,symbol,asset,originBuyId,buyRequestId?,buyOrderId?,originShareId,appliedQuantity,quantityKnowledge,wholeQuantity?,tail?,ownedBound?,actualBound?,protectionParts,orderRefs,shortfall,revision,asOfUs,coverage,missing,reasons}`。按原周期及真实来源核归属，同户换钥不改变原分配。展示原买入订单号、原份标识及处置键。`appliedQuantity` 映射 `applied_qty`，查询截至与原生效时点分开。原请求存在必须保其号。只有明确本来无请求且有独立受管证明、真实买单、合法接收、原买入与分份分配及实际正净量时才允许缺请求号。两号不得同空，查不到或已删不算例外。单号未获时列原请求与缺项，不以客户号猜单。负差、无余额行或零量待核均不等于结清。订单走[订单详情](../trading/LEGACY.md#orders)，本模块不反向调用 Trading。
 
-从归属、原应用和保护关系读同一截面。`revision` 对应本份 `responsibility_revision`，以 `legacyAssetId` 与该修订绑定处置。卖单或分配等影响改变时同次推进。现行量与 `portfolio_asset_ownership` 的对应分量只算一次。无量无余责不造占位。零量尚待处理时给缺项及关联责任，不能发卖或归还。按键不再存在时清原视图，不能用同币或同一买入的另一份替代。
+从归属、原应用和保护关系读同一截面。`revision` 对应本份 `responsibility_revision`，以 `legacyAssetId` 与该修订绑定处置。卖单或分配等影响改变时同次推进。当前独立数量以本份已应用量为据，转属分量不再计入活动持仓或按冻结量重复保护。无量无余责不造占位。零量尚待处理时给缺项及关联责任，不能发卖或归还。按键不再存在时清原视图，不能用同币或同一买入的另一份替代。
 
 <a id="verify-assets"></a>
 
@@ -46,7 +46,7 @@
 
 `readLegacyProtectionBatch(account,distinctResponsibilities,versions)` 一批取当前实际依据，逐项回 `owner,establishedBasis,revision,reservationRef,asset,original,consumed,released,remaining,owned,exchangeLocked,overlap,extra,actualImpact,knowledge`。同一账户、对象、币种、数量范围、承担者和可比时点证实后才能抵重。缺行、版本不同、交集未知均明示，不能回零。
 
-**逐币核实同一实际分量。** [原预占](../../database/PORTFOLIO.md#component)核原量、已消费、已解除与剩余。归属中的卖单占用仍在本份内。原币、订单预占和交易所锁定取有证并集，另保未覆盖的真实费用、待交和未反映负担。已在可信余额扣除的消费不再扣。不能把同一锁定和两项重合量反复相减。
+**逐币核实同一实际分量。** [原预占](../../database/PORTFOLIO.md#reservation)核原量、已消费、已解除与剩余。归属中的卖单占用仍在本份内。原币、订单预占和交易所锁定取有证并集，另保未覆盖的真实费用、待交和未反映负担。已在可信余额扣除的消费不再扣。不能把同一锁定和两项重合量反复相减。
 
 `applyLegacyUsage(responsibility,revision,components,evidence)` 在真实应用、已证释放或[自动核清](../trading/LEGACY.md#complete)的本地事务内，按原分量和前序重核已用、剩余及确定未用，联动归属、可用影响、修订与效果依据。仅释放已证可释放的部分。撤单回包、锁定减少或某次查空不单独解占。新负担立即保护，未决范围照留，重入只应用实际差额。
 
@@ -91,7 +91,7 @@
 
 `resolveEconomicRoot` 按[跨截止事实](../trading/LATE-FACTS.md#route)核原根、含义、原币、原分配或承担者、真实已用已释、后继、当前归属和退出对应。`applyEconomicFacts` 只沿[完整可靠目标差额](ECONOMICS.md#correction)应用。真实资产、公共与独立承担、未清、保护、风险和精确回执同成同败。
 
-- 旧买单净到账按[原分配规则](POSITION.md#allocation)核原买入、真实成交根、原份和管理经历。已分配部分沿原份，真正新到只在有证可并时并入准确目标。须新分份时按原分配键一次确定新份标识，争[独立份额](../../database/PORTFOLIO.md#legacy-asset)空位。所需前序取交接时独立保留的依据，无须原活动份额行。不得合并既有独立份额。无可靠前序保待核。同步核真实现金消费和费用。旧卖单和独立卖单按实扣对应份额，可靠净款归公共，未清款费仍保。
+- 旧买单净到账按[原分配规则](POSITION.md#allocation)核原买入、真实成交根、原份和管理经历。已分配部分沿原份，真正新到只在有证可并时并入准确目标。须新分份时按原分配键一次确定新份标识，争[独立份额](../../database/PORTFOLIO.md#legacy-asset)空位。所需前序取交接时独立保留的依据，无须原活动份额行。不得合并既有独立份额。无可靠前序保待核。同步核真实现金消费和费用。旧卖单和独立卖单按实扣对应份额，可靠净款归公共，未清款费仍保。已归还 0.03 后核出同根仍有 0.001 实扣，由公共承担差额，不复活旧份。真正新到 0.01 按新分配核，不沿用旧授权。
 - 原量已归还或已退出，对应分量的可靠更正只找当前实际承担方。若影响公共，按真实差额和缺口限制公共。真正新增的原买单净量按原来源接手，旧归还授权不覆盖。无法区分先保可能范围。
 - 任何仍在用的依赖按真实前序核实，必要时重算受影响的现行结果。已冻结部分仅作差额基数。不重算旧成绩、成本、份额、名额或策略，不向同币新周期挪钱。
 
