@@ -31,18 +31,20 @@ Shadow 独写 [system_data](../03-DATABASE.md#system-data) 的 `(SHADOW_ACTIVE, 
 
 以 `business_run_id` 为主键，`creation_operation_id` 唯一。对未终结周期按 `symbol` 设条件唯一，配合活动头裁决，不靠可空终态排他。按交易对、终态类别、可靠结束时间及周期身份分页，未决与执行按实际阶段定位。
 
+下表的 `?` 表示有条件可空。保有正文时仍须满足各项业务约束，包括[清理时逐列规则](#cycle-stub)中的正文必填项。已封闭但未清到本行时也按正文检查。
+
 | 字段 | 类型 | 约束及用途 |
 | --- | --- | --- |
 | `business_run_id, creation_operation_id` | id、id | 原周期、创建操作。按 `(SHADOW,INIT,business_run_id)` 核本次唯一初始化 |
-| `symbol, base_asset, created_at, init_receipts` | TEXT、TEXT、us、basis | 规范 USDT 现货、核准的基础币、创建时点及各方回执。核原授予、本金根、应用修订 1 和独立快照 |
-| `initial_usdt, buy_budget, capacity` | amount、amount、BIGINT | 初始 USDT ≥ 单笔预算 > 0，容量正整数。不要求覆盖全部名额。启用的金额止损小于预算 |
-| `principal_loss_pct, buy_fee_rate, sell_fee_rate` | amount、amount、amount | 本人明填本金亏损阈值 (0,100] 人类百分数、买卖费率各 0～5%，零也明填，费率按计算比例保存 |
-| `model_basis, schedule_interval` | basis、BIGINT | [本场模型](../modules/trading/SIMULATION.md#model)取 `(SHADOW,CYCLE_MODEL,business_run_id)`，固定规则、来源、时点、价格和数量网格、过滤、费用单位及原百分数、转换、程序与算法版本、成交假设。正整微秒间隔仅省略时默认 15,000,000 |
+| `symbol, base_asset?, created_at?, init_receipts?` | TEXT、TEXT?、us?、basis? | 规范 USDT 现货、核准的基础币、创建时点及各方回执。核原授予、本金根、应用修订 1 和独立快照 |
+| `initial_usdt?, buy_budget?, capacity?` | amount?、amount?、BIGINT? | 初始 USDT ≥ 单笔预算 > 0，容量正整数。不要求覆盖全部名额。启用的金额止损小于预算 |
+| `principal_loss_pct?, buy_fee_rate?, sell_fee_rate?` | amount?、amount?、amount? | 本人明填本金亏损阈值 (0,100] 人类百分数、买卖费率各 0～5%，零也明填，费率按计算比例保存 |
+| `model_basis?, schedule_interval?` | basis?、BIGINT? | [本场模型](../modules/trading/SIMULATION.md#model)取 `(SHADOW,CYCLE_MODEL,business_run_id)`，固定规则、来源、时点、价格和数量网格、过滤、费用单位及原百分数、转换、程序与算法版本、成交假设。正整微秒间隔仅省略时默认 15,000,000 |
 | `qualification_revision, execution_epoch, cycle_revision` | rev、rev、rev | 原取得资格修订、当前执行代次及周期修订各自核实。保原执行责任，不因换代或释放覆盖原授予 |
 | `lifecycle, first_started_at?, schedule_revision?, start_basis?` | TEXT、us?、rev?、basis? | 待启、已启、ENDING、终态。实际首启时刻即唯一计划锚点，须不早于创建。首启成功才同有时点、计划修订及启动控制与回执 |
 | `end_operation_id?, end_mode?, cutoff_at?, control_boundary?` | id?、TEXT?、us?、basis? | 有结束意图才有原操作和模式。按真实停止留截止及控制与输入边界，异常缺证列明范围 |
 | `terminal_kind?, terminal_at?, closure_basis?` | TEXT?、us?、basis? | 可靠终结才有正常或异常结局、各方永久封闭及原释放证明，终结时点缺证不补写 |
-| `result_basis?, coverage, unresolved` | basis?、basis、basis | 仅实际固定的原结果留取证依据。各方覆盖、已知和未决范围、版本及原因分别记录 |
+| `result_basis?, coverage?, unresolved?` | basis?、basis?、basis? | 仅实际固定的原结果留取证依据。各方覆盖、已知和未决范围、版本及原因分别记录 |
 | `history_revision, deletion_state` | rev、TEXT | 历史修订独立。正文从 RETAINED 经 DELETING 至 DELETED |
 
 按 `(SHADOW,FINAL,business_run_id)` 核原结果。只有可靠终结才承认已形成的引用，按原用途、周期、经济截面、签收、覆盖及封闭证明查实。无首启无运行成绩，异常不补齐未知值。首份应用、当前应用、旧仓原应用分别读取。模型和资金设置不随换策、重启或行情更新。普通判断、成交、展示和日志无周期实变不写周期。
@@ -53,6 +55,21 @@ Shadow 独写 [system_data](../03-DATABASE.md#system-data) 的 `(SHADOW_ACTIVE, 
 2. [实际固定](../modules/shadow/EXECUTION.md#inputs)沿 Strategy 运行头保待固定、输入边界、执行进度与必要前序，Trading 保[成交来源及效果](TRADING.md#fill)。原输入截取未明挡相关动作。重启核旧代、原资格与未决，不能续旧轮。
 3. [正常及异常](../modules/shadow/ENDING.md#abnormal)均须以原资格和实际封闭证明终结。锁后复核全体原成员，各方封执行、留事实及[经济截面](PORTFOLIO.md#capital)，本周期终态、实际覆盖、原回执与活动头释放同事务。异常保真实缺口，不能伪造正常交付。
 4. [整周期清理](../modules/shadow/RESULT.md#delete)仅移除专属内容。最小存根保原身份、准确终态及必要封闭、释放与删除依据。不得从存根还原执行或整套历史。
+
+<a id="cycle-stub"></a>
+
+### 周期正文的删留范围
+
+| 本行清除正文后 | 逻辑字段 |
+| --- | --- |
+| 存根必留（13） | `business_run_id`、`creation_operation_id`、`symbol`、`qualification_revision`、`execution_epoch`、`cycle_revision`、`lifecycle`、`end_operation_id`、`end_mode`、`terminal_kind`、`closure_basis`、`history_revision`、`deletion_state` |
+| 存根按条件保留（2） | `cutoff_at`、`terminal_at` |
+| 正文必填，存根清空（13） | `base_asset`、`created_at`、`init_receipts`、`initial_usdt`、`buy_budget`、`capacity`、`principal_loss_pct`、`buy_fee_rate`、`sell_fee_rate`、`model_basis`、`schedule_interval`、`coverage`、`unresolved` |
+| 正文按条件填写，存根清空（5） | `first_started_at`、`schedule_revision`、`start_basis`、`control_boundary`、`result_basis` |
+
+按[共同清理条件](../03-DATABASE.md#virtual-erasure)以原周期、历史修订和[原操作](#cycle-operation-stub)核准清理片。`lifecycle` 必为可靠终态，保实际结束操作、结束模式、终态类别及原资格、执行代次和修订。`closure_basis` 保本周期停止、永久封闭及原资格释放的必要证明。截止和终结时点分别有据才留。不得以同币当前持有人或当前修订代替原证明。
+
+创建时的必要初始化效果由原创建回执承接。未首启不造启动或成绩。正常受限不改写为完整。异常保实际结局、本人接受不完整的依据、必要缺口说明及适用的原正常意图关联。经确认清除专属排查明细后不能从操作或封闭证明还原历史。旧周期及迟到操作均不得改动后任。
 
 <a id="operation"></a>
 
@@ -74,6 +91,17 @@ Shadow 独写 [system_data](../03-DATABASE.md#system-data) 的 `(SHADOW_ACTIVE, 
 - [原结果](../modules/shadow/README.md#receipt)与当前状态分开。原键先查本人权限和内容。旧提交不明按[原动作](../03-DATABASE.md#unknown)封住迟到路径，等原事务结束后在原保护和新语句下查真实参与效果。不能用新周期、空页或最大序号推定结果。
 - 结束模式只取 NORMAL、ABNORMAL。已确认正常意图确实无法完成才由独立异常操作关联 `prior_end_operation_id`，保原进度、不能完成原因、实际接受和未清证据。不覆盖正常原回执。
 - 按 `delete_plan` 和 `delete_phase` 核[共同清理](../03-DATABASE.md#lifetime)。`parts` 保稳定分组、已证片段、下一位置和未知。片内清理与进度同成，最后核专属清零及应留完整。已删只留核原键、结局、释放和防重所需依据。
+
+<a id="cycle-operation-stub"></a>
+
+### 周期原操作的删留范围
+
+| 整删后核原操作 | 逻辑字段 |
+| --- | --- |
+| 必留（8） | `operation_id`、`action`、`symbol`、`command`、`status`、`parts`、`observed_at`、`revision` |
+| 按条件保留（4） | `business_run_id`、`prior_end_operation_id`、`delete_plan`、`delete_phase` |
+
+按[共同规则](../03-DATABASE.md#virtual-erasure)保创建时的原目标和必要初始化效果、首启实际结果、结束及整删各自的原确认与效果。只有尚未成功的创建操作可以没有周期号。创建成功后及其余三类命令必须保留原周期号。仅异常操作承接同周期原正常意图时必留关联，两份回执分别保留，原未清原因与本人实际接受范围可核。删除计划及阶段只用于 `DELETE_CYCLE`，待核中保完整计划与实际进度，最终回执不含专属排查明细。
 
 <a id="verify"></a>
 

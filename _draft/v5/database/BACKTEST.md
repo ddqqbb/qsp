@@ -81,35 +81,62 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 
 `parts` 承接已证片段、可靠前序、下一稳定键、待核及旧路径。依[共同事务](../03-DATABASE.md#lifetime)及[文件清理](../modules/backtest/CLEANUP.md#body)分别查实际剩余，不按最新时点或查无重办。完成后仅保同键核验、原结局、释放、封闭及防重所需依据，不复制已删成绩。
 
+<a id="task-operation-stub"></a>
+
+### 任务原操作的删留范围
+
+| 整删后核原操作 | 逻辑字段 |
+| --- | --- |
+| 必留（10） | `operation_domain`、`operation_id`、`action`、`symbol`、`target_key`、`command`、`status`、`parts`、`observed_at`、`revision` |
+| 按条件保留（2） | `delete_plan`、`delete_phase` |
+
+整任务删除后按[共同规则](../03-DATABASE.md#virtual-erasure)保各原操作的准确目标、命令及最小效果。`CREATE_TASK` 能核登记与原成员，`CANCEL_TASK` 能区分整批与指定项及实际取消结果。不得将后台结局当作当次本人命令效果。`DELETE_TASK` 依原删除计划与实际阶段核清，末验前不能缩减成员或进度。非删除操作不填两项删除字段。`DELETE_DATASET_BODY` 仍保原计划、文件删除和目录同步证明。
+
 <a id="task"></a>
 
 ## 6　backtest_task　整批公共条件
 
+下表的 `?` 表示有条件可空。保有正文时仍须满足各项业务约束，包括[清理时逐列规则](#task-stub)中的正文必填项。已封闭但未清到本行时也按正文检查。
+
 | 字段 | 类型 | 约束及用途 |
 | --- | --- | --- |
 | `task_id, creation_operation_id, queue_order` | id、id、n | 任务主键，TASK 创建操作和全局正登记序分别唯一 |
-| `symbol, created_at` | TEXT、us | 原交易对和创建时间 |
-| `dataset_id, content_identity, input_basis` | id、key、basis | 原集、准确内容及本次输入的清单、字段、版本、质量和可知性依据 |
-| `start_at, end_at, schedule_interval, schedule_revision` | us、us、BIGINT、rev | 原集内的实际选区、正整微秒间隔与计划修订。[历史钟](../modules/backtest/EXECUTION.md#clock)以选区左端为 A，省略间隔才用 15,000,000 |
-| `initial_usdt, buy_budget, capacity` | amount、amount、n | 初始 USDT ≥ 单笔预算 > 0，容量为正整数。启用金额止损须小于预算 |
-| `principal_loss_pct, buy_fee_rate, sell_fee_rate` | amount、amount、amount | 本金亏损阈值为 (0,100] 人类百分数。买卖费率由各自明填的 0～5% 精确除以 100 一次 |
-| `model_basis` | basis | [固定规则](../modules/trading/SIMULATION.md#model)、来源、程序及算法版本、量价精度、原费率与单位、量化及直接成交假设 |
+| `symbol, created_at?` | TEXT、us? | 原交易对和创建时间 |
+| `dataset_id, content_identity, input_basis?` | id、key、basis? | 原集、准确内容及本次输入的清单、字段、版本、质量和可知性依据 |
+| `start_at?, end_at?, schedule_interval?, schedule_revision?` | us?、us?、BIGINT?、rev? | 原集内的实际选区、正整微秒间隔与计划修订。[历史钟](../modules/backtest/EXECUTION.md#clock)以选区左端为 A，省略间隔才用 15,000,000 |
+| `initial_usdt?, buy_budget?, capacity?` | amount?、amount?、n? | 初始 USDT ≥ 单笔预算 > 0，容量为正整数。启用金额止损须小于预算 |
+| `principal_loss_pct?, buy_fee_rate?, sell_fee_rate?` | amount?、amount?、amount? | 本金亏损阈值为 (0,100] 人类百分数。买卖费率由各自明填的 0～5% 精确除以 100 一次 |
+| `model_basis?` | basis? | [固定规则](../modules/trading/SIMULATION.md#model)、来源、程序及算法版本、量价精度、原费率与单位、量化及直接成交假设 |
 | `member_revision, member_count, cancel_basis?, deletion_state` | rev、n、basis?、TEXT | 原成员修订、正数、实际取消时的范围和效果、整任务正文状态 |
 
 模型按 `(BACKTEST,TASK_MODEL,task_id)` 定位，原条件全批一份。按交易对、数据集、创建时点及任务身份查。与[全部子项及引用](../modules/backtest/TASK.md#register)同次登记。按原修订逐一核完整成员、顺序、取消、唯一结局和封闭证明派生整批结束。失败及取消也可可靠终结。缺页、未决或同数换成员不成立。单项取消不改兄弟项，整删不删原集或槽。
+
+<a id="task-stub"></a>
+
+### 任务公共正文的删留范围
+
+| 本行清除正文后 | 逻辑字段 |
+| --- | --- |
+| 存根必留（9） | `task_id`、`creation_operation_id`、`queue_order`、`symbol`、`dataset_id`、`content_identity`、`member_revision`、`member_count`、`deletion_state` |
+| 正文必填，存根清空（13） | `created_at`、`input_basis`、`start_at`、`end_at`、`schedule_interval`、`schedule_revision`、`initial_usdt`、`buy_budget`、`capacity`、`principal_loss_pct`、`buy_fee_rate`、`sell_fee_rate`、`model_basis` |
+| 正文按条件填写，存根清空（1） | `cancel_basis` |
+
+只有整任务可由 `RETAINED` 经 `DELETING` 到 `DELETED`。按[共同清理条件](../03-DATABASE.md#virtual-erasure)先核全体原序、身份、成员修订和逐项封闭。各项应清依赖解除后才能清任务公共正文。原登记序仍唯一，不能凭它再次排队。原集和内容身份仅供查证，不占文件或充当持久引用。取消范围和效果由原操作及各子项实际结局承接。
 
 <a id="run"></a>
 
 ## 7　backtest_run　子项、统计与结果
 
+下表的 `?` 表示有条件可空。保有正文时仍须满足各项业务约束，包括[清理时逐列规则](#run-stub)中的正文必填项。已封闭但未清到本行时也按正文检查。
+
 | 字段 | 类型 | 约束及用途 |
 | --- | --- | --- |
 | `business_run_id, task_id, ordinal` | id、id、n | 子项主键，父任务外键及本人原顺序，序号为正 |
-| `source_strategy_id, source_revision, source_name, config_basis` | id、rev、TEXT、basis | 原策略、修订、名称和独立固定配置，含节点、参数、格式与算法版本。无源级联或应用快照 |
+| `source_strategy_id, source_revision, source_name?, config_basis?` | id、rev、TEXT?、basis? | 原策略、修订、名称和独立固定配置，含节点、参数、格式与算法版本。无源级联或应用快照 |
 | `phase, init_receipts?, execution_epoch?, grant_revision?` | TEXT、basis?、rev?、rev? | QUEUED、ACTIVE、CLOSING、TERMINAL。仅实际初始化才同有参与回执、原执行代次和授予修订，核原执行者和 Strategy 执行身份 |
-| `completed_through?, execution_basis` | us?、basis | 已证段界才有可靠位置。另存阶段、连续前序、版本与待核范围，不作跨进程续算点 |
-| `buy_true_count, buy_false_count, buy_unknown_count, buy_not_evaluated_count` | n、n、n、n | 已证真、假、未知及确未计算各自累计，缺证和未决不混计 |
-| `counted_round_key?, count_coverage` | key?、basis | 仅已计才有末次可靠轮键。覆盖含未初始化、不完整及原因，与[段内计数](../modules/backtest/RESULT.md#buys)和进度同次推进 |
+| `completed_through?, execution_basis?` | us?、basis? | 已证段界才有可靠位置。另存阶段、连续前序、版本与待核范围，不作跨进程续算点 |
+| `buy_true_count?, buy_false_count?, buy_unknown_count?, buy_not_evaluated_count?` | n?、n?、n?、n? | 已证真、假、未知及确未计算各自累计，缺证和未决不混计 |
+| `counted_round_key?, count_coverage?` | key?、basis? | 仅已计才有末次可靠轮键。覆盖含未初始化、不完整及原因，与[段内计数](../modules/backtest/RESULT.md#buys)和进度同次推进 |
 | `cancel_basis?, cutoff_at?, terminal_at?` | basis?、us?、us? | 有取消才记范围及原意图。按实际分别核历史截止和终结时点，未领取不造行情截止 |
 | `terminal_kind?, terminal_reason?, closure_evidence?` | TEXT?、TEXT?、basis? | 可靠终态才有完成、取消或失败及永久封闭证明，按实际给原因，核原授予释放或从未授予 |
 | `result_coverage?, unresolved_effects?, result_basis?` | basis?、basis?、basis? | 按实际结果列覆盖、未清影响及可定位的原结果依据，终结区分已证、未知与不适用 |
@@ -118,6 +145,23 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 `(task_id,ordinal)`、`(task_id,source_strategy_id)` 分别唯一。按原任务顺序、阶段、执行和终态查。交易对取准确父任务并核原集和固定配置。引用由父任务的原集、内容和本项消费身份定位。按原修订取全体[准确排序](../modules/backtest/RESULT.md#compare)后分页。
 
 初始化与最终引用分别用 `(BACKTEST,INIT,business_run_id)`、`(BACKTEST,FINAL,business_run_id)`。先核原授予、代次、回执和实际效果。仅[可靠终结](../modules/backtest/EXECUTION.md#finish)同次核准原成员、各方封闭、经济签收及固定结果，单凭键不可认定已成。未领取消和技术失败不补造成绩。保原结局和实际范围，不随文件删除失效，不允许单删。
+
+<a id="run-stub"></a>
+
+### 子运行正文的删留范围
+
+| 本行清除正文后 | 逻辑字段 |
+| --- | --- |
+| 存根必留（8） | `business_run_id`、`task_id`、`ordinal`、`source_strategy_id`、`source_revision`、`phase`、`terminal_kind`、`closure_evidence` |
+| 存根按条件保留（6） | `init_receipts`、`execution_epoch`、`grant_revision`、`cutoff_at`、`terminal_at`、`terminal_reason` |
+| 正文必填，存根清空（8） | `source_name`、`config_basis`、`execution_basis`、`buy_true_count`、`buy_false_count`、`buy_unknown_count`、`buy_not_evaluated_count`、`count_coverage` |
+| 正文按条件填写，存根清空（8） | `completed_through`、`counted_round_key`、`cancel_basis`、`result_coverage`、`unresolved_effects`、`result_basis`、`comparison_return`、`comparison_max_drawdown` |
+
+逐项沿父任务的 `deletion_state` 和[原删除操作](#task-operation-stub)核本项是否已清。锁后按原成员修订比较全体身份、顺序和原策略版本，禁止换项、漏项、重复或以同数代替相同成员。不设子项删除标志。各项可分片清除，未清项仍符合正文约束。
+
+- 存根的 `phase` 必为 `TERMINAL`，`terminal_kind` 保留实际结局（完成、取消或失败）。`closure_evidence` 只留本项结局、永久封闭和原授予已释放或从未授予的证明。不得从当前槽或最近一次释放推定旧结局。
+- 仅实际初始化才同时保必要初始化回执、执行代次和原授予修订，否则三列全空。截止、终结时点及必要原因按原事实分别保留。未领取消不造初始化、授予、行情截止或成绩。
+- 计数即便为零也清空。两项比较值各自连分子、分母一起清空。原策略身份不提供配置，原序号不提供排名，不能靠原键重建结果。
 
 <a id="backtest-slot"></a>
 
