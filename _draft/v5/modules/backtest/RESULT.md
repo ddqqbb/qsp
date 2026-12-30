@@ -38,7 +38,8 @@ X=1000，期末 900 USDT，币 1，估价 120，余经济成本 110，无其他�
 | 未决、缺统计、覆盖断开 | 保已证范围，缺口不进四类，不能从成交反推 |
 
 `buyTrue,buyFalse,buyUnknown,buyNotEvaluated` 依次取 `buy_true_count,buy_false_count,buy_unknown_count,buy_not_evaluated_count`。检查 `counted_round_key`、`count_coverage` 与 `completed_through` 同段前序。无候选仍按原组合计数，已提交重复通知不重计。
-| 实际买入 | `actualBuys` 从 Portfolio 已证正成交按原逻辑买入首次去重，单独并列 |
+
+**实际买入**　`actualBuys` 按 Portfolio 已证的正成交统计。同一逻辑买入只在首次正成交时计一笔，重复回执不重计。该值单独列示，不计入上述四类正式轮数。
 
 完整时四项之和等于该范围可靠正式轮数。单个信号、秒、退出判断、候选和未成交不另计。满足后零实买可沿机会、风控、参考价和交易限制查证，缺证不给猜测原因。
 
