@@ -63,7 +63,7 @@
 
 `prepareTakeover(scope,logicalBuyId,originalRequestRef,planRef,triggerRef,basis)` 为[替换可行性](../strategy/EXIT.md#takeover)提供有证输入。组织方按实际意图准备必要账户与交易事实，核原自动止盈、同一持仓、当前 S、触发、控制及原执行。登记时还须有本轮有效 TAKEOVER 建议。已有建议不能替代最新可替换证据。由同域父轮核原计划窗口和买入绑定，取对应持仓的原计划、触发、控制及证据版本。查到历史建议不代表当前仍可登记。
 
-**只读试算**　假定无新增成交及其他变化，仅解除确属这一单且确可解除的占用。以当前完整净余重新求 q，按 S 核支付、全部费用情景、账户实际锁量与可用、公共和运行两层保护、反向单及静动态限制。原预占与实际锁若重叠只释放同一分量一次。保留所有其他负担。返回 `canReplace,originalRef,releaseParts,q,S,feeCoverage,checks,dependencies,reasons`。可行性不明或失败均不得先撤。
+**只读试算**　假定无新增成交及其他变化，仅解除确属这一单且确可解除的占用。以当前完整净余重新求 q，按原 S 核当次普通综合费率、实际支付与回退、账户实际锁量与可用、公共和运行两层保护、反向单及静动态限制。原预占与实际锁若重叠只释放同一分量一次。保留所有其他负担。返回 `canReplace,originalRef,releaseParts,q,S,feeBasis,paymentBasis,checks,dependencies,reasons`。费率变化不改 S，也不单独产生接管资格。只能沿原触发核替换依据，登记和交出时复核实际依赖。可行性不明或失败均不得先撤。
 
 | 原止盈位置 | 动作 |
 | --- | --- |

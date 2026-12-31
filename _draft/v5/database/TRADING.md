@@ -38,7 +38,7 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 | `symbol, scope?, buy_id?` | TEXT、scope?、id? | 活动请求两项均必有，核原运行、交易对和唯一整笔。独立遗留新卖出两项为空，交接不改原请求目标 |
 | `origin_cycle_id?, origin_ended_at?, legacy_asset_ref?, asset_revision?` | id?、us?、id?、rev? | 仅独立新卖出四项必填，核原截止、单笔遗留资产及本次修订，来源键含资产、确认身份和 SELL |
 | `client_order_id, price, qty, buy_budget?` | TEXT、amount、amount、amount? | 价格和合法数量均正。仅买入填完整正预算 B。客户号见下 |
-| `authorization, execution_basis` | basis、basis | 自动保原候选、计划、绑定、控制、适用保护价与触发。人工保主体、原确认及风险接受。核成员、授权范围、网格、费用覆盖、最坏支付、准入、时效、规则版本与前序 |
+| `authorization, execution_basis` | basis、basis | 自动保原候选、计划、绑定、控制、适用保护价与触发。人工保主体、原确认及风险接受。核成员、授权范围、网格、费率适用角色及分量、普通综合比例、实际支付与回退依据、准入、时效、规则版本与前序。保建价与接纳所用各自依据，相关费率实变不能按原据交出，不改原请求 |
 | `accepted_at, reservation_id, acceptance_basis` | us、id、basis | 同次预占唯一引用，保原接纳效果。按固定来源生成 BUY LIMIT IOC 或 SELL LIMIT GTC，均显式用 EXPIRE_TAKER。能按原版还原正文，不套新默认 |
 
 `client_order_id` 必填且仅 24 位 ASCII 数字，字段单列唯一，不按账户、交易对或日期分组。仅[本表撞号](../modules/trading/DISPATCH.md#number)按该约束固定拒绝，不换号重试。按 `(scope,accepted_at,request_id)`、原来源及预占引用查。原正文不随交出、订单状态、换钥和恢复变动。原单交接保留原行、原号与全部必要关联，只转当前处置权。接手记录区分原单与独立新卖出，不另登记客户号。
@@ -96,7 +96,7 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 
 真实域按实际交易所、环境、稳定 UID 和 symbol 区分，trade_key 为原 tradeId，**不加入 orderId**。冲突关联保原版，不另建成交。按所属订单、业务时间加 fill_ref 排序，按原根查所有版本、分量和前序。同刻先后另核来源。
 
-**模拟成交。** fact_domain 为用途、准确子运行或周期及交易对，trade_key 用[原来源键](../modules/trading/SIMULATION.md#eligibility)。自动保存原轮、候选、动作和原买入键或买入标记，人工仅 SHADOW，保存原操作与买入键。按来源唯一，另核同轮同笔排他。sim_basis 保留[固定模型](../modules/trading/SIMULATION.md#model)、原截点、紧邻秒、可知性与修订、判断参考、适用止损价、精度及控制版本。按运行、业务时点和稳定来源查。`sim_basis.feeAmount` 必有，含明确零费。买按毛量乘费率向上量化至基础币费用单位，卖按毛量乘实际成交价乘费率向上量化至 USDT 费用单位，固定止损用止损成交价。中间不舍入。成交与原币费用、[经济根](PORTFOLIO.md#application)、持仓及必要签收同次生效。
+**模拟成交。** fact_domain 为用途、准确子运行或周期及交易对，trade_key 用[原来源键](../modules/trading/SIMULATION.md#eligibility)。自动保存原轮、候选、动作和原买入键或买入标记，人工仅 SHADOW，保存原操作与买入键。按来源唯一，另核同轮同笔排他。sim_basis 保留[固定模型](../modules/trading/SIMULATION.md#model)、原截点、紧邻秒、可知性与修订、判断参考、适用止损价与原计划计算依据、精度及控制版本。按运行、业务时点和稳定来源查。`sim_basis.feeAmount` 必有，含明确零费。买按毛量乘费率向上量化至基础币费用单位，卖按毛量乘实际成交价乘费率向上量化至 USDT 费用单位，固定止损用止损成交价。以原币记账单位一次进位，恰整不加，中间不舍入。保护价试算不作费用事实。成交与原币费用、[经济根](PORTFOLIO.md#application)、持仓及必要签收同次生效。
 
 <a id="fee"></a>
 
@@ -240,7 +240,7 @@ Trading 独占本卷数据的写入及私有查询。实际观察由 [Account](A
 
 ## 15　写入和恢复边界
 
-按[实际锁序](../03-DATABASE.md#locks)先核原操作和资格，再取来源、交易对象、资本和末端。相同层按完整稳定键。首次无行用稳定父对象或唯一键裁决，不能靠两次普通查空。等待后复读成员和依赖。需更早保护时退出锁区。本人处置或删除的实际影响变化直接拒绝，不排队或自动改投。真实事实保待交与影响，按原键重新取证。写锁内不做联网、文件工作、完整求解、长等待。
+按[实际锁序](../03-DATABASE.md#locks)先核原操作和资格，再取来源、交易对象、资本和末端。相同层按完整稳定键。首次无行用稳定父对象或唯一键裁决，不能靠两次普通查空。等待后复读成员和依赖。需更早保护时退出锁区。本人处置或删除的实际影响变化直接拒绝，不排队或自动改投。真实事实保待交与影响，按原键重新取证。写锁内不做联网、文件工作、整批报价计算、长等待。
 
 | 动作 | 同成同败的实际范围 | 未知时核什么 |
 | --- | --- | --- |

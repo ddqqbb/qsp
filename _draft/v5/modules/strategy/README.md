@@ -42,7 +42,7 @@
 | [ST-28 绑定持仓和维护追踪阶段](EXIT.md#binding) | 区分原策略、整笔锁、占用及实变 | [验收](EXIT.md#verify-binding) |
 | [ST-29 判断固定止盈](EXIT.md#fixed) | 按剩余成本核有效目标 | [验收](EXIT.md#verify-fixed) |
 | [ST-30 判断浮动止盈](EXIT.md#trailing) | 同阶段维护净峰和回吐区间 | [验收](EXIT.md#verify-trailing) |
-| [ST-31 建立限价止损计划与触发](EXIT.md#stop) | 证明最低档，区分计划、触发、实盘限价和模拟成交 | [验收](EXIT.md#verify-stop) |
+| [ST-31 建立限价止损计划与触发](EXIT.md#stop) | 核实盘公式及模拟两候选，区分计划、触发、实盘限价和模拟成交 | [验收](EXIT.md#verify-stop) |
 | [ST-32 判断止损能否接管](EXIT.md#takeover) | 仅实盘检查原自动止盈的替换条件 | [验收](EXIT.md#verify-takeover) |
 | [ST-33 查看正式轮与关键事件](HISTORY.md#history) | 从原运行查决策和关键变化 | [验收](HISTORY.md#verify-history) |
 | [ST-34 追溯候选及清理判断依据](HISTORY.md#detail) | 按原版本解释建议与实际后续 | [验收](HISTORY.md#verify-detail) |

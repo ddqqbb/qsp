@@ -56,7 +56,7 @@
 
 | 消息 | 连续性中断后的权威去向 |
 | --- | --- |
-| `chart` | 同一形成根可取最新。完成位置、质量、覆盖或更正存疑，按[图表区间及状态](../modules/market/README.md#chart)重读，不能直接接下一根 |
+| `chart` | 同一形成根可取最新。按真实内容身份核完成位置，首次完成、相容补缺、质量或覆盖变化时按[图表区间及状态](../modules/market/README.md#chart)重读，不能直接接下一根 |
 | `print` | 只收原运行之后的新内容。标断点，短断保留本页已有条目。按[打印需求](../modules/strategy/CONTROL.md#print)单独开关、释放和回收，后端不缓存补发 |
 | `positionChanged` | 按原权限重读该运行[资本及本金限制](../modules/portfolio/CAPITAL.md#available)、[统一持仓列表](../modules/portfolio/POSITION.md#buys)，保持当前筛选，相关修订改变时作废旧游标，从首页重读并按原买入键刷新打开的详情。不因通知重排买入时间，不隐式联网。不得用差量伪造成交 |
 | `tradeChanged` | 实盘从[请求和订单](../modules/trading/QUERY.md#requests)重读，实时模拟从[原成交](../modules/trading/QUERY.md#fills)重读，按用途核费用和原操作。资金是否应用另核 |

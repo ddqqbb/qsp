@@ -19,7 +19,7 @@
 `HistoryItem={kind,id,category,businessAtUs,scope,symbol,objectRef,summary,readAtUs,coverage,reasons[]}`。`kind=ROUND / EVENT` 决定详情路径。按持仓先筛原轮真实成员和事件作用范围，再按稳定顺序分页。没有该笔候选也可命中，整轮只返回一次，详情仍可查全部。事件按本笔或准确包含本笔的作用范围命中。禁止先限前 100 条再过滤。跨页核同一稳定范围及修订，内容已合法清理要标明，不能改查同号别域。
 
 - `RoundDetail` 给 `roundId,key,evaluatedAtUs,knownThrough,inputRefs,applicationRef,executionEpoch,control,initialResources,previousProgress,signal,opportunities,buyDecision,positions,coverage,readAtUs,reasons`。显示信号成员、未知、权重、首成与价差证据，方向、预算、容量、[本次本金校验](../portfolio/RISK.md#principal-loss)和不成立原因分别展示。核对原 X、T、可证 E、价格与经济前序引用或缺证范围，只保留实际使用过的输入，不用当前权益替换原证据。
-- `PositionDecision` 保留 `logicalBuyId,bindingRef?,decision,reasons` 及原成员、整笔修订。待核和未绑可查原因，不伪造绑定。普通未命中且无关键实变、异常或额外恢复及防重责任的持仓，按原轮共用依据和该笔实际保留范围展示。`stageRef,basis,observation,profit,tracking,stop,candidateId` 按原契约给出可证部分，缺少中间值的必填结构说明覆盖及原因，不以假值补齐。候选、关键变化和待核对象须保所用前态、冻结、价格与费用情景、精确量和成本、阶段、门槛、计划、触发及必要后继。应有证据缺失不能解释为普通未留。
+- `PositionDecision` 保留 `logicalBuyId,bindingRef?,decision,reasons` 及原成员、整笔修订。待核和未绑可查原因，不伪造绑定。普通未命中且无关键实变、异常或额外恢复及防重责任的持仓，按原轮共用依据和该笔实际保留范围展示。`stageRef,basis,observation,profit,tracking,stop,candidateId` 按原契约给出可证部分，缺少中间值的必填结构说明覆盖及原因，不以假值补齐。候选、关键变化和待核对象须保所用前态、冻结、价格、建价及观察各自费率、预计净额和适用的模拟进位依据、精确量和成本、阶段、门槛、计划、触发及必要后继。应有证据缺失不能解释为普通未留。
 - `EventDetail` 给 `eventId,category,objectRef,businessAtUs,origin,prior,current,revision,relatedRefs,reasons,readAtUs`。由控制、绑定、激活、冻结及解除、阶段中止、计划、触发及失效等关键变化产生。无整轮详情时仍可有准确的原轮键或原操作。建立追踪、阶段结束或整笔锁的影响可逐笔核，旧峰从事件前值取。普通峰值维护保必要来源及前序，不逐报价建事件。
 
 列表只读本地已保留内容。详情缺页不报完整。一次提交有多个候选也只列一个整轮。无权限、原对象不在此域、游标已失效、所需内容不可取按原协议分别处理。缺证据不等于没有执行过。 `coverage` 与 `reasons` 区分按规则未留完整中间值、实际未命中、当前失效、已清理、应有依据缺失。展示不从现价补算旧利润。
@@ -42,7 +42,7 @@ GET `R/candidates/{candidateId}` 只读原运行内单项，按同域原轮还�
 | --- | --- |
 | 为什么没有判断 | 看计划、运行控制、实际前序、等待和进度。缺少保留依据时只陈述能证明的部分 |
 | 实盘判断后为什么没发 | 看原候选、实际限制、接纳回执及是否已取得交出证据。没有订单行不能证明没发 |
-| 为什么当时能卖、现在不能 | 比较当时阶段、q、尾量、利润与费用情景和当前占用、锁、缺口。不可用当前估值改写原轮 |
+| 为什么当时能卖、现在不能 | 比较当时阶段、q、尾量、利润、原费率、保护价、实扣与估算偏差和当前占用、锁、缺口。不可用当前估值改写原轮 |
 | 迟到事实、原缺项或冲突 | 原轮可知依据、实际补齐及当前限制分别展示。真实分配由 [Portfolio](../portfolio/ECONOMICS.md#allocation) 提供。冲突不改已证值，不重演旧判断，不能用当时预计利润入账 |
 
 ### 保存与清理

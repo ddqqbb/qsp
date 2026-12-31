@@ -75,14 +75,14 @@
 | [MK-05　按需求获取和补缺](modules/market/SOURCE.md#demand) | [需求寿命](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-demand) |
 | [MK-06　来源限制、断线与恢复](modules/market/SOURCE.md#limits) | [来源控制](database/MARKET.md#market-limit) | [验收](modules/market/SOURCE.md#verify-limits) |
 | [MK-07　公开现货规则与模拟准备](modules/market/SOURCE.md#rules) | [规则留存](database/MARKET.md#ownership) | [验收](modules/market/SOURCE.md#verify-rules) |
-| [MK-08　K 线校验、合并与更正](modules/market/INPUT.md#normalize) | [同根写入](database/MARKET.md#merge) · [问题范围](database/MARKET.md#issue) | [验收](modules/market/INPUT.md#verify-normalize) |
+| [MK-08　K 线校验与完成根固定](modules/market/INPUT.md#normalize) | [同根写入](database/MARKET.md#merge) · [问题范围](database/MARKET.md#issue) | [验收](modules/market/INPUT.md#verify-normalize) |
 | [MK-09　形成根与指标历史](modules/market/INPUT.md#formation) | [完成根](database/MARKET.md#kline) | [验收](modules/market/INPUT.md#verify-formation) |
 | [MK-10　固定每轮输入](modules/market/INPUT.md#freeze) | [发布与正式引用](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-freeze) |
 | [MK-11　独立回测数据取得与交接](modules/market/INPUT.md#dataset) | [交接责任](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-dataset) |
 | [MK-12　真实成交与模拟判断参考](modules/market/PRICE.md#trade) | [临时价格](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-trade) |
 | [MK-13　执行买卖报价](modules/market/PRICE.md#book) | [报价保留](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-book) |
-| [MK-14　公共 BNB、预计卖费与实扣费用](modules/market/PRICE.md#bnb) | [实扣与首次估值](database/TRADING.md#fee) | [验收](modules/market/PRICE.md#verify-bnb) |
-| [MK-15　复核价格、失效与更正](modules/market/PRICE.md#recheck) | [保护顺序](database/MARKET.md#merge) | [验收](modules/market/PRICE.md#verify-recheck) |
+| [MK-14　公共 BNB 估值与实扣费用折算](modules/market/PRICE.md#bnb) | [实扣与首次估值](database/TRADING.md#fee) | [验收](modules/market/PRICE.md#verify-bnb) |
+| [MK-15　复核价格、失效与恢复](modules/market/PRICE.md#recheck) | [保护顺序](database/MARKET.md#merge) | [验收](modules/market/PRICE.md#verify-recheck) |
 
 <a id="strategy"></a>
 
@@ -176,8 +176,8 @@
 | [PF-18　统计运行收益与买入表现](modules/portfolio/ECONOMICS.md#results) | [每日收益](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/ECONOMICS.md#verify-results) |
 | [PF-19　固定判断所需经济输入](modules/portfolio/DECISION-INPUT.md#round) | [运行前序](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/DECISION-INPUT.md#verify-round) |
 | [PF-20　固定整笔退出依据](modules/portfolio/DECISION-INPUT.md#basis) | [持仓依据](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/DECISION-INPUT.md#verify-basis) |
-| [PF-21　计算指定价格的保守净收益](modules/portfolio/DECISION-INPUT.md#quote) | [费项与精度](database/PORTFOLIO.md#value) | [验收](modules/portfolio/DECISION-INPUT.md#verify-quote) |
-| [PF-22　求最低合法保护价格](modules/portfolio/DECISION-INPUT.md#solve) | [原量与成本](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/DECISION-INPUT.md#verify-solve) |
+| [PF-21　计算指定价格的预计净收益](modules/portfolio/DECISION-INPUT.md#quote) | [费项与精度](database/PORTFOLIO.md#value) | [验收](modules/portfolio/DECISION-INPUT.md#verify-quote) |
+| [PF-22　计算并复核保护价格](modules/portfolio/DECISION-INPUT.md#solve) | [原量与成本](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/DECISION-INPUT.md#verify-solve) |
 | [PF-23　复核经济依据当前性](modules/portfolio/DECISION-INPUT.md#recheck) | [成员与锁序](database/PORTFOLIO.md#locks) | [验收](modules/portfolio/DECISION-INPUT.md#verify-recheck) |
 | [PF-24　计算当前权益与收益率](modules/portfolio/RISK.md#nav) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/RISK.md#verify-nav) |
 | [PF-25　统计历史回测最大回撤](modules/portfolio/RISK.md#history) | [子运行结果](database/BACKTEST.md#run) | [验收](modules/portfolio/RISK.md#verify-history) |

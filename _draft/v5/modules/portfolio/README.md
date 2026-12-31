@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [PF-01 查看公共资产与可授权本金](#public) | 合并实有和归属，显示可授权上限 | [验收](#verify-public) |
 | [PF-02 核实可用量与资产缺口](#eligibility) | 按真实责任去重，限制实际受影响动作 | [验收](#verify-eligibility) |
-| [PF-03 查看公共 BNB 与费用保障](#bnb) | 分开储备、预计费用和已扣费用 | [验收](#verify-bnb) |
+| [PF-03 查看公共 BNB 与费用保障](#bnb) | 分开公共储备、原币支付和实扣等值 | [验收](#verify-bnb) |
 | [PF-04 核定授权本金与初始权益](CAPITAL.md#initial) | 固定原运行配置、实际身份和唯一初始基线 | [验收](CAPITAL.md#verify-initial) |
 | [PF-05 查看运行资本与买入资格](CAPITAL.md#available) | 区分可周转本金、留存盈利和待分类款 | [验收](CAPITAL.md#verify-available) |
 | [PF-06 接纳时预占资源](CAPITAL.md#reserve) | 买入占足预算，由整笔买入占一个名额。卖出保护指定持仓 | [验收](CAPITAL.md#verify-reserve) |
@@ -30,8 +30,8 @@
 | [PF-18 统计运行收益与买入表现](ECONOMICS.md#results) | 随资本视图读取当前统计，按原业务日汇总并列明缺项 | [验收](ECONOMICS.md#verify-results) |
 | [PF-19 固定判断所需经济输入](DECISION-INPUT.md#round) | 取得完整买入、持仓、资金和本金校验依据 | [验收](DECISION-INPUT.md#verify-round) |
 | [PF-20 固定整笔退出依据](DECISION-INPUT.md#basis) | 核原买入、可卖量、费用及实际锁定 | [验收](DECISION-INPUT.md#verify-basis) |
-| [PF-21 计算指定价格的保守净收益](DECISION-INPUT.md#quote) | 比较全部可达收费情景及支付条件 | [验收](DECISION-INPUT.md#verify-quote) |
-| [PF-22 求最低合法保护价格](DECISION-INPUT.md#solve) | 核价格网格、最低性和最终档位 | [验收](DECISION-INPUT.md#verify-solve) |
+| [PF-21 计算指定价格的预计净收益](DECISION-INPUT.md#quote) | 实盘核普通综合费率，模拟按原币一次进位 | [验收](DECISION-INPUT.md#verify-quote) |
+| [PF-22 计算并复核保护价格](DECISION-INPUT.md#solve) | 实盘按公式对齐，模拟固定止损至多核两价 | [验收](DECISION-INPUT.md#verify-solve) |
 | [PF-23 复核经济依据当前性](DECISION-INPUT.md#recheck) | 等待后核实际成员和修订，拒绝过时资格 | [验收](DECISION-INPUT.md#verify-recheck) |
 | [PF-24 计算当前权益与收益率](RISK.md#nav) | 按本运行资产、负担和价格核算 | [验收](RISK.md#verify-nav) |
 | [PF-25 统计历史回测最大回撤](RISK.md#history) | 按真实前序和截止估值计算，供排名使用 | [验收](RISK.md#verify-history) |
@@ -128,7 +128,7 @@ K 按原责任合并待启动、运行、暂停、结束中的本周期现金或
 | 基础币不足 | 增加该币持仓及无法保护其他人的处置 | 确能覆盖本次合法数量和费用的独立动作 |
 | 数量足但已占用 | 使用同一实际资源的冲突动作 | 不依赖该占用的其他操作 |
 | 时点不齐、来源缺页、归属未明 | 能确定的实际影响范围，无法界定时扩大到可能波及对象 | 继续核原事实或独立可证的作用域 |
-| 费用资产不足 | 无法覆盖可达支付路径的动作 | 按已证收费路径另核，不因显示提示一律禁用 |
+| 费用资产不足 | 无可靠支付或普通回退依据的动作 | 按实际原币、占用和回退另核，不因显示提示一律禁用 |
 
 补足或证据恢复只更新当前可用判断，不解除另有原因的人工及故障保护。已发生的交易即使超出预期也要如实接收。不得撤销真实事实来使账面相等。
 
@@ -140,7 +140,7 @@ K 按原责任合并待启动、运行、暂停、结束中的本周期现金或
 
 ## PF-03　查看公共 BNB 与费用保障
 
-`GET P/public/bnb` 按唯一实际账户核准，按需给同一账户 `symbol, businessRunId` 选定活动实盘，或按 `cursor,limit` 查看活动使用明细。`projectBnbReserve` 只读[原余额](../account/SOURCE.md#balance)、本模块真实负担、已应用费项和 Market [三个 BNB 用途](../market/PRICE.md#bnb)。不保存第二份储备余额。
+`GET P/public/bnb` 按唯一实际账户核准，按需给同一账户 `symbol, businessRunId` 选定活动实盘，或按 `cursor,limit` 查看活动使用明细。`projectBnbReserve` 只读[原余额](../account/SOURCE.md#balance)、本模块真实负担、已应用费项和 Market [公共储备当前价](../market/PRICE.md#bnb)。不保存第二份储备余额。
 
 | PublicBnbView | 含义 |
 | --- | --- |
@@ -148,11 +148,11 @@ K 按原责任合并待启动、运行、暂停、结束中的本周期现金或
 | `price?,priceAtUs?,currentValue?,lowBalanceHint` | `BNB_RESERVE` 可信当前成交价乘实有数量。价格最坏年龄严格不足 5 秒。缺价价值未知。只作展示的待验提示为已证零时 `EMPTY`，正量低于 0.01 BNB 为 `LOW`，其余可信为 `NONE`，未知为 `UNKNOWN` |
 | `activeUsage` | 指定时只取本周期，未指定时按交易对和周期 ID 升序给有权范围的分页。每个准确活动周期分列 `scope,symbol,actualBnb,knownFeeValueUsdt,missing[],coverage`。原币消耗和历史等值独立核证，有缺项只给已知小计。清理、换钥、结束不得抹掉尚未解决的真实费用 |
 
-公共 BNB 不作初始本金、运行资产或权益。普通余额变化不进周期收益。无逐单硬分配、自动补币或划转。预计卖费看 `BNB_PROJECTED_SELL`，实扣由 Trading 按 `BNB_ACTUAL_FEE` 核原秒证据，[按原分量应用](ECONOMICS.md#cost)。低余额提示不参与支付判定。模拟调用不得使用本入口计算本运行费用。
+公共 BNB 不作初始本金、运行资产或权益。普通余额变化不进周期收益。无逐单硬分配、自动补币或划转。[预计卖费](DECISION-INPUT.md#quote)按普通综合费率算，不使用当前或历史 BNB 价格，实扣由 Trading 按 `BNB_ACTUAL_FEE` 核原秒证据，[按原分量应用](ECONOMICS.md#cost)。低余额提示不参与支付判定。模拟调用不得使用本入口计算本运行费用。
 
 <a id="verify-bnb"></a>
 
-**验收**　0、0.009、0.010 BNB 依次提示无储备、偏低、无低余额提示。余额未知单列。0.01 已全部锁定也不能按 0.01 认定可支付。当前价变化不更新已发生费用。余额已反映实扣而历史价暂缺，原币不重复扣，实际覆盖不足的经济结果保持待核。
+**验收**　0、0.009、0.010 BNB 依次提示无储备、偏低、无低余额提示。余额未知单列。0.01 已全部锁定也不能按 0.01 认定可支付。当前价变化不更新已发生费用或按普通综合比例计算的预计费。只有估费需求时不读取 BNB 价格。余额已反映实扣而历史价暂缺，原币不重复扣，实际覆盖不足的经济结果保持待核。
 
 <a id="delivery"></a>
 
