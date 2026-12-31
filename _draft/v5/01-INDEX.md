@@ -259,7 +259,7 @@
 | [TR-52 固定本场模拟规则](modules/trading/SIMULATION.md#model) | [模型依据](database/TRADING.md#fill) | [验收](modules/trading/SIMULATION.md#verify-model) |
 | [TR-53 核定模拟成交条件](modules/trading/SIMULATION.md#eligibility) | [原来源](database/TRADING.md#fill) | [验收](modules/trading/SIMULATION.md#verify-eligibility) |
 | [TR-54 按本轮价格直接成交](modules/trading/SIMULATION.md#direct) | [成交](database/TRADING.md#fill) | [验收](modules/trading/SIMULATION.md#verify-direct) |
-| [TR-55 交付模拟成交与费用](modules/trading/SIMULATION.md#settle) | [费用](database/TRADING.md#fee) | [验收](modules/trading/SIMULATION.md#verify-settle) |
+| [TR-55 交付模拟成交与费用](modules/trading/SIMULATION.md#settle) | [模拟成交及费用](database/TRADING.md#fill) | [验收](modules/trading/SIMULATION.md#verify-settle) |
 | [TR-56 核实模拟原效果与截止](modules/trading/SIMULATION.md#close) | [截止截面](database/PORTFOLIO.md#capital) | [验收](modules/trading/SIMULATION.md#verify-close) |
 
 <a id="backtest"></a>

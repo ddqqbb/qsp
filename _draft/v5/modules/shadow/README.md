@@ -49,6 +49,20 @@ GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向
 
 四类本人操作按 `operation_id` 查。原空闲资格、创建前目标、预期修订、影响与确认按动作在 `command` 核实。`runId` 对应 `business_run_id`，创建丢响应时仍可凭原操作查询。`parts` 分列实际效果和未清范围，`observed_at` 只随有证变化记录。原正常意图和另行确认的[放弃成绩](ENDING.md#abnormal)分别查，自动模拟动作不计为本人操作。`END_CYCLE` 的 `data` 分列 `mode,priorEndOperationId?,terminalKind?,stopKnown,releaseKnown,coverage,unresolved` 及适用接受范围，首启取实际操作效果。
 
+**先正常停止，后另行放弃成绩。** 仅当原正常操作 N 已可靠停止、正常结算确实无法完成，且本人另行确认的操作 A 已可靠终结时，按原操作号分别返回下表。N、A 代指两个不同的操作号。
+
+| 原号查询 | N | A |
+| --- | --- | --- |
+| `mode` | `NORMAL` | `ABNORMAL` |
+| `status / resultKnown` | `APPLIED / true` | `APPLIED / true` |
+| `stopKnown` | true，原停止已生效 | true，承接同一次停止 |
+| `releaseKnown` | false | true |
+| `terminalKind` | 省略 | 放弃成绩终态 |
+| `priorEndOperationId` | 省略 | N 的原操作号 |
+| 页面显示 | 模拟已停止，正常结算未完成，已另行确认放弃成绩。 | 已放弃本场成绩，模拟周期已结束，模拟资格已释放。 |
+
+N 的 `APPLIED` 只确认原停止。从原 `parts` 取已证停止效果列入 `appliedParts`，在 `reasons` 说明正常结算未完成及另行放弃的原因，`coverage` 和 `unresolved` 如实列明范围。不得将缺项展示为仍在生成成绩。`releaseKnown` 只说明本操作是否有已证释放效果，N 返回 false 不代表当前资格仍被占用。仅 A 承担终结和释放。不得单凭 HTTP 200、`APPLIED` 或当前活动头判断成绩和释放。直接放弃无前次意图，省略 `priorEndOperationId`。
+
 `DELETE_CYCLE` 只向已结束的原周期开放。用[原操作查询与继续删除](../../02-SYSTEM.md#continue-deletion)区分删除阶段、五态及已证效果。清理完成仍可按原操作号核创建资格与必要初始化、实际首启、结束意图与接受、原释放及实际删留，不依赖已删周期行。
 
 <a id="delivery"></a>
@@ -56,5 +70,7 @@ GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向
 ## 开发与验证
 
 前端可先用待启、双关、已暂停、重启待恢复、原成交待核、账损坏待本人决定、已放弃成绩、清理中断及末验丢回包等本地样例走实际路径。后端分活动头、输入固定、直接成交、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。同币实盘、历史执行位置与 [SHADOW_ACTIVE](../../database/SHADOW.md#shadow-active) 互不排斥。新周期已创建后重放旧释放及清旧历史，不得影响新持有人或重置资格修订。
+
+**结束回执 Mock。** 先演示 N 已停止、仍在收尾，再以已证账损坏且无法结算为前提，分别模拟取消放弃预览、A 回滚、A 提交未明和 A 已成丢回包。仅在核实 A 已成后按[两份原结果](#receipt)逐字段展示。换窗、重启和整删后交换查询次序，原号仍返回各自效果。验证旧响应不会把 N 显示为正常结算成功，或覆盖同币后任的当前资格。
 
 按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时周期身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。
