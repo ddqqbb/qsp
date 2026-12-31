@@ -114,7 +114,7 @@
 | [ST-20 观察实时判断日志](modules/strategy/CONTROL.md#print) | [观察与保留](database/STRATEGY.md#observation) | [验收](modules/strategy/CONTROL.md#verify-print) |
 | [ST-21 按原计划进入正式轮](modules/strategy/ROUND.md#schedule) | [原计划](database/STRATEGY.md#runtime) | [验收](modules/strategy/ROUND.md#verify-schedule) |
 | [ST-22 固定整轮输入并逐项判断](modules/strategy/ROUND.md#freeze) | [整轮依据](database/STRATEGY.md#round) | [验收](modules/strategy/ROUND.md#verify-freeze) |
-| [ST-23 提交整轮与核清未知结果](modules/strategy/ROUND.md#commit) | [连续进度](database/STRATEGY.md#runtime) · [分层留证](database/STRATEGY.md#round) | [验收](modules/strategy/ROUND.md#verify-commit) |
+| [ST-23 提交整轮与核清未知结果](modules/strategy/ROUND.md#commit) | [可靠进度与普通免写](database/STRATEGY.md#runtime) · [分层留证](database/STRATEGY.md#round) | [验收](modules/strategy/ROUND.md#verify-commit) |
 | [ST-24 交付及复核有效候选](modules/strategy/ROUND.md#candidates) | [原建议及期限](database/STRATEGY.md#candidate) | [验收](modules/strategy/ROUND.md#verify-candidates) |
 | [ST-25 判断本轮买入信号](modules/strategy/BUY.md#signal) | [判断依据](database/STRATEGY.md#round) | [验收](modules/strategy/BUY.md#verify-signal) |
 | [ST-26 限制买入间隔与次数](modules/strategy/BUY.md#time) | [机会依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/BUY.md#verify-time) |
@@ -304,11 +304,11 @@
 | [SH-02 确认创建模拟周期](modules/shadow/CYCLE.md#create) | [创建](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-create) |
 | [SH-03 首次启动实时模拟](modules/shadow/CYCLE.md#start) | [启动](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-start) |
 | [SH-04 控制模拟运行与切换策略](modules/shadow/CYCLE.md#control) | [控制边界](database/SHADOW.md#cycle) | [验收](modules/shadow/CYCLE.md#verify-control) |
-| [SH-05 取得本轮实时输入](modules/shadow/EXECUTION.md#inputs) | [执行资格](database/SHADOW.md#cycle) · [待截取与首次 F](database/STRATEGY.md#runtime) | [验收](modules/shadow/EXECUTION.md#verify-inputs) |
+| [SH-05 取得本轮实时输入](modules/shadow/EXECUTION.md#inputs) | [执行资格](database/SHADOW.md#cycle) · [首次 F 与可靠依据](database/STRATEGY.md#runtime) | [验收](modules/shadow/EXECUTION.md#verify-inputs) |
 | [SH-06 推进模拟交易和持仓](modules/shadow/EXECUTION.md#dispatch) | [执行依据](database/SHADOW.md#cycle) · [原候选](database/STRATEGY.md#candidate) · [逐笔成交](database/TRADING.md#fill) · [去向](database/TRADING.md#operation) | [验收](modules/shadow/EXECUTION.md#verify-dispatch) |
 | [SH-07 办理人工操作](modules/shadow/EXECUTION.md#manual) | [操作域](database/SHADOW.md#operation) | [验收](modules/shadow/EXECUTION.md#verify-manual) |
-| [SH-08 观察当前周期与判断日志](modules/shadow/EXECUTION.md#monitor) | [当前状态](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-monitor) |
-| [SH-09 断线与重启后接续](modules/shadow/EXECUTION.md#restart) | [代次](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-restart) |
+| [SH-08 观察当前周期与判断日志](modules/shadow/EXECUTION.md#monitor) | [当前状态](database/SHADOW.md#cycle) · [进程与可靠进度](modules/strategy/CONTROL.md#state) | [验收](modules/shadow/EXECUTION.md#verify-monitor) |
+| [SH-09 断线与重启后接续](modules/shadow/EXECUTION.md#restart) | [原资格与执行代次](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-restart) |
 | [SH-10 正常结束模拟周期](modules/shadow/ENDING.md#normal) | [结束意图](database/SHADOW.md#operation) | [验收](modules/shadow/ENDING.md#verify-normal) |
 | [SH-11 放弃成绩并结束](modules/shadow/ENDING.md#abnormal) | [结束意图与接受范围](database/SHADOW.md#operation) | [验收](modules/shadow/ENDING.md#verify-abnormal) |
 | [SH-12 查找已结束周期](modules/shadow/RESULT.md#history) | [终态](database/SHADOW.md#cycle) | [验收](modules/shadow/RESULT.md#verify-history) |

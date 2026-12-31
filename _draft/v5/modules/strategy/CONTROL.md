@@ -23,16 +23,30 @@
 | --- | --- |
 | `ControlView` | `symbol, scope, lifecycle, mainControl, buyEnabled, sellEnabled, controlGeneration, applicationRevision, executionEpoch, recoveryRequired, revision, readAtUs, restrictions[]`。主控 `RUNNING / PAUSED` 表示设置，未启动、待恢复或受限均可使运行不能执行 |
 | `plan` | `intervalUs, scheduleRevision, anchorUs?, nextScheduledUs?`。`intervalUs` 对应 `schedule_interval`，`anchorUs` 取 `schedule_anchor_at`，均保留微秒。待启动无锚点，实际启动才固定，未证下一点不猜。回测使用原测试范围与计划 |
-| `progress` | `lastCompletedUs?, pendingRound?, roundClosure, closedThroughUs?, reasons[]`。`roundClosure=NO_PENDING_PROVEN / PENDING / UNKNOWN`，分别表示已证无未决、存在未决、不能确定。区分最后可靠计划点、未明原轮和已封闭范围。没有候选或日志不证明没有处理 |
+| `progress` | `lastCompletedUs?, lastProcessCompletedUs?, inFlightScheduledAtUs?, pendingRound?, roundClosure, closedThroughUs?, reasons[]`。`roundClosure=NO_PENDING_PROVEN / PENDING / UNKNOWN`，分别表示已证无未决、存在未决、不能确定。区分最后可靠计划点、未明原轮和已封闭范围。没有候选或日志不证明没有处理 |
 | `positions` | `Page<PositionState>`，按准确范围与稳定买入键。`scope, symbol, logicalBuyId, bindingStatus, sellBasis?, tracking?, stopPlan?, trigger?, frozenReasons[], revision, readAtUs, reasons[]`。区分原卖出快照或固定引用、跟踪阶段、曾达峰值与当前可信峰值、计划受限与已触发、已挂与已成交 |
 
 `sellBasis` 给 `bindingRevision` 和唯一的 `sellSnapshotId` 或 `fixedConfigRef`。前者沿原买入快照，后者沿本回测运行头。初绑时刻按对应 `BINDING` 事件读取。`tracking` 给适用的阶段、是否激活、当前可信经济净利润峰值（USDT）、关键事件中可证的旧阶段末峰、依据和观察时刻。不能承诺逐次峰值轨迹，固定止盈无峰值。`stopPlan` 给实际启用、计划 ID 与修订、有效亏损额（USDT）、止损价与相应价格依据（USDT/基础币）。`trigger` 按证据给原触发身份、当前有效性及限制。失效触发有历史记录也不得显示为可以执行。实盘订单阶段和各用途成交只取相应模块的实际证据，不由触发推断。
 
 按原成员批读 Portfolio 的实际持仓投影，关联 Strategy 对应依据。数量待核、待初绑、已绑但控制关闭或冻结分别显示。真实持仓缺策略分量仍须显示该缺口，不能漏行、新建绑定或套用当前策略。控制摘要不遍历持仓。回测不构造 `ControlView`。部分字段不能证实就缺值并列具体原因，不用 false、零或正常状态代答。页面按需重读，[原操作结果](README.md#receipt)与当前栏分别展示。
 
+**实时模拟进度。** 仅 `SHADOW` 的 `FULL` 与 [周期详情](../shadow/EXECUTION.md#monitor) 在 `progress` 内共享两项可选的进程时间，均为原计划点的 UTC 微秒。沿原访问、运行与执行范围读取。`CONTROL_SUMMARY` 不带这两项，实盘、回测沿各自原义。
+
+| 字段 | 取值与显示 |
+| --- | --- |
+| `lastCompletedUs?` | [运行头](../../database/STRATEGY.md#runtime)最后有可靠业务依据的判断计划点，可靠点间未必连续。普通观察不能更新它 |
+| `lastProcessCompletedUs?` | 同一进程本运行最近正常完成点，包括免写。新进程无本次完成时不填，不从可靠时间、日志、成交或墙上时钟推算 |
+| `inFlightScheduledAtUs?` | 同一进程本运行正在计算的点。无在算轮不填。不表示已完成、已提交或有可靠待办 |
+| `pendingRound?`、`roundClosure` | 仅实际未决给原依据。核原执行、事务、实际效果和封闭范围才能判定。没有待办行不自动给 `NO_PENDING_PROVEN` |
+| `closedThroughUs?`、`reasons[]` | 只给有证封闭范围，缺项、不能确定和限制分别说明。`plan.nextScheduledUs?` 只给可确定的下一合法点，待恢复时不填 |
+
+可靠修订相同也可能观察不同。按[读取范围和先后](../../system/UPDATES.md#read)丢弃迟回，清除失效的进程值。`COMPLETED_IN_MEMORY` 只反映正常完成，`NOT_RETAINED` 只解释已核清后无留存明细。两者均不提供交易资格，不新增请求或轮询。
+
 <a id="verify-state"></a>
 
 **验收**　实盘与模拟使用相同裸号也按原作用域隔离。源已删除仍显示该持仓的原卖出依据。持仓在翻页期间变化时失效旧游标。暂停后收到先前运行中的迟到响应，不覆盖当前控制。摘要读不到持仓明细，普通 GET 不启动正式轮。
+
+模拟最近正常点 10:30:45、可靠点 10:27:00、下一点 10:31:00。10:30:50 断电后只恢复有证的可靠点，缺失时间不填零。注入在算、实际未决、闭合不明和已证无未决，分别核两个页面及空值。
 
 <a id="control"></a>
 
@@ -66,7 +80,7 @@
 
 1. 实盘跨模块动作由 Trading 组织，模拟由 Shadow 组织。按[共同锁序](../../03-DATABASE.md#locks)取得原操作、生命周期及控制的必要保护。Strategy 的 `applyControl(scope,symbol,command,expected,verifiedImpact)` 在外层同一事务核准自己的实际影响，不反向调用 Trading、Shadow 或 Account。只需本模块的读写按同一身份及顺序办理。
 2. 先查原命令。新命令核预期控制代次、当前资格、原运行、相关未决和适用依据。两值相同时不重复推进。实变时按[原子变更](../../database/STRATEGY.md#transitions)一起写控制、实际代次、被收紧的方向边界、必要失效、关键变化与原回执。可靠提交后才报告成功。结果未定先挡住受影响的新动作。买、卖分别以 `buy_close_generation`、`sell_close_generation` 留最近收紧代次，重开不清。暂停两向同记，其他独立失效另核。
-3. 原轮先提交则保留当时事实。控制先变则旧计算不得越过控制校验提交进度、峰值或依据。原建议须核原执行代次、控制依据、对应方向最近收紧代次及其他适用条件。原执行已失效或对应方向已关断的建议不得执行，重开也不复活。仅另一方向关断不废止仍合法的管理。仍在结束的旧计算须核清，不允许重读一次控制值就换成新执行。暂停已生效与原轮已全部收尾分别显示。
+3. 原轮先提交则保留当时事实。控制先变则旧计算不得越过控制校验提交进度、峰值或依据。原建议须核原执行代次、控制依据、对应方向最近收紧代次及其他适用条件。原执行已失效或对应方向已关断的建议不得执行，重开也不复活。仅另一方向关断不废止仍合法的管理。仍在结束的旧计算须核清，不允许重读一次控制值就换成新执行。暂停已生效与原轮已全部收尾分别显示。实时模拟即使拟免写也核同一控制边界。人工锁定按实际生效顺序终止旧激活、峰值及执行资格，解锁不补旧价格。
 4. 实盘已接纳而未交出的原请求须按原方向、真实关断历史、当前许可和实际影响复核。关后再开不能绕过中间的失效。真实交出 H 与控制收紧按[同一保护](../../02-SYSTEM.md#handoff)定先后。先交出的原单继续查原结果。模拟已生效成交保留，未生效按原控制和窗口核准，禁止跨轮沿用。
 5. 仅当收紧与阻挡旧执行均已可靠生效才能显示「暂停生效」。若原轮仍待核，单独列明并禁止换策与恢复。主暂停不等于已撤、已成交、已清责任或已释放占用。事实归集、费用与资金应用和本人操作分别核准。主暂停不阻止有权的本人单撤，止损接管须满足原控制及触发条件。遇[严重故障](../../system/RECOVERY.md#fault)立即禁止全部实盘发撤。任何撤单都不能绕过真实禁写或已进入结束的封闭。
 
@@ -91,7 +105,7 @@
 
 已正常运行且无恢复要求时，依据有效才可返回 `NO_CHANGE`。待启动走所属业务首次启动。结束中只继续原结束，已结束不能恢复。普通恢复不解人工锁或其他客观限制，不另行授权账户。本金、亏损阈值及原计划保持，后续买入独立复核，最早从恢复后合法计划点继续。停止期间的判断、错过的观察和失效触发均不补。
 
-实时模拟恢复在原周期核 `SHADOW_ACTIVE` 持有人及原授予修订、当前执行代次、唯一首启起点和实际控制。依次查待截取、首次 F、正式结果与原待办核销，另核各动作、经济签收及未绑影响。已取不重选，旧轮不补做。原暂停保留，已进结束只核封闭。控制和恢复回执仍由 Strategy 负责，不新建 Shadow 操作。
+实时模拟恢复在原周期核 `SHADOW_ACTIVE` 持有人及原授予修订、当前执行代次、唯一首启起点和实际控制。先封旧写并核外层代次与原执行身份。排除原提交可能性后放弃未提交轮，可能已成则等原事务结束，按原键在保护下新读进度、状态、事件和建议，未明不放行，另核各动作、经济签收及未绑影响。已取不重选，旧轮不补做。原暂停保留，已进结束只核封闭。控制和恢复回执仍由 Strategy 负责，不新建 Shadow 操作。
 
 | 发生什么 | 自动判断 | 其他责任 |
 | --- | --- | --- |
@@ -143,7 +157,7 @@
 ### 打印内容与断线
 
 - 共用[窗口 SSE](../../02-SYSTEM.md#events)的 `print` 事件及标准外层字段。`payload={blockId,businessAtUs,observedAtUs,scheduledAtUs?,category,stageLabel,lines[],summary,omittedReason?,evidenceRef?}`。业务时间与观察时间分开，追加顺序不证明因果。一条完整块可多行，标明当时信号、控制、动作或受限原因。只有实际仍可查询的依据才附引用。按订阅、代次、发布序、块身份及修订核重复和冲突，拒绝旧周期包。
-- `category` 用 NEUTRAL（中性判断）、BUY（绿）、SELL（红）、RISK（橙黄）、CONTROL（蓝）。`stageLabel` 明确候选、请求、交出、受理、实际成交、控制变化或待核等真实阶段。颜色不表示成功或盈亏。只渲染脱敏纯文本。正式轮可靠提交后才可展示已成效果，结果未知只报待核。其他模块按允许方向交付可信事实，不能为打印反查私表、补算或重放。
+- `category` 用 NEUTRAL（中性判断）、BUY（绿）、SELL（红）、RISK（橙黄）、CONTROL（蓝）。`stageLabel` 明确候选、请求、交出、受理、实际成交、控制变化或待核等真实阶段。颜色不表示成功或盈亏。只渲染脱敏纯文本。正式轮可靠提交后才可展示已成效果，结果未知只报待核。实时模拟普通免写至多显示进程内判断，打印不能证明提交或恢复历史。其他模块按允许方向交付可信事实，不能为打印反查私表、补算或重放。
 - 同一运行可一次生成文本，按各自权限和起收位置发送。先核授权再投递。使用[有界发送队列](../../02-SYSTEM.md#resources)，超限给有标记的摘要、缺口或断开，不能把截断内容当完整。生成、序列化和慢端写入都在业务提交外，失败不得影响正式判断、订单或经济事实。
 - 每页每运行仅浏览器内存最多 120 条完整块，按接收先后整条淘汰，另核单块和总字节。短断保留本页已有内容并标缺口，重连不补日志。刷新或重新打开不提供旧内容。重连按准确对象另读正式状态、实盘订单、对应成交和持仓。正式通知按各自规则接续。
 - 不建后端最近日志缓存、回看接口、文件或数据库归档。[正式依据和保留](../../database/STRATEGY.md#observation)独立处理。页面打印既不能证明正式轮已提交，也不能证明原单已成交。

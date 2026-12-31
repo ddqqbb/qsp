@@ -34,7 +34,7 @@
 | [ST-20 观察实时判断日志](CONTROL.md#print) | 分别观察实盘和模拟，只接收新内容 | [验收](CONTROL.md#verify-print) |
 | [ST-21 按原计划进入正式轮](ROUND.md#schedule) | 核时钟、先行事实与旧执行 | [验收](ROUND.md#verify-schedule) |
 | [ST-22 固定整轮输入并逐项判断](ROUND.md#freeze) | 完整成员只截取一次，旧仓在先 | [验收](ROUND.md#verify-freeze) |
-| [ST-23 提交整轮与核清未知结果](ROUND.md#commit) | 同时推进算态、持仓、进度和结果 | [验收](ROUND.md#verify-commit) |
+| [ST-23 提交整轮与核清未知结果](ROUND.md#commit) | 核普通免写、必要实变原子提交及未知结果 | [验收](ROUND.md#verify-commit) |
 | [ST-24 交付及复核有效候选](ROUND.md#candidates) | 核原建议、失效点和当前控制 | [验收](ROUND.md#verify-candidates) |
 | [ST-25 判断本轮买入信号](BUY.md#signal) | 在唯一买入位置核固定信号和资源 | [验收](BUY.md#verify-signal) |
 | [ST-26 限制买入间隔与次数](BUY.md#time) | 按首成交及有效在途去重 | [验收](BUY.md#verify-time) |
@@ -179,4 +179,6 @@ POST `S/configs/{strategyId}/delete` 用动作 `DELETE`，带目标 ID、`expect
 
 [正式轮](ROUND.md#schedule)只在原运行中推进。按[买入](BUY.md#signal)、[逐笔退出](EXIT.md#binding)、[正式历史](HISTORY.md#history)分别实现纯判断、原子提交和只读追溯。由 [Trading](../trading/README.md#functions) 复核并按用途处理。页面分开显示策略判断、模拟成交或实盘发撤事实。
 
-前端可以先用本地样例走通空库、比较、整份错误、换策确认和受限提示。后端共用一次配置定义，库管理和文件操作复用校验，指标只接收固定值。用实际接口核精度、身份、并发、原结果和显示时点。参见[界面独立验收](../../04-DEVELOPMENT.md#frontend)与[工程验证](../../04-DEVELOPMENT.md#checks)。
+实时模拟只在原计划点固定一次输入。普通无实变记进程完成，必要变化与全部建议同次提交。按 [RoundOutcome](ROUND.md#schedule) 解释 `COMPLETED_IN_MEMORY` 与 `NOT_RETAINED`，都不能交付动作。只有已提交且仍有效的原候选可供自动成交。历史回测沿段内计算及段末提交，实盘保持原可靠判断。
+
+前端可以先用本地样例走通空库、比较、整份错误、换策确认和受限提示。后端共用一次配置定义，库管理和文件操作复用校验，指标只接收固定值。用 Mock 对照[完整状态](CONTROL.md#state)与模拟周期在同一可靠修订下的不同进程时间、重启缺值、未决和迟回。用实际接口核精度、身份、并发、原结果和显示时点。参见[界面独立验收](../../04-DEVELOPMENT.md#frontend)与[工程验证](../../04-DEVELOPMENT.md#checks)。

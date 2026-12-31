@@ -16,11 +16,11 @@
 | [SH-02 确认创建模拟周期](CYCLE.md#create) | 固定模型、独立应用和本金 | [验收](CYCLE.md#verify-create) |
 | [SH-03 首次启动实时模拟](CYCLE.md#start) | 首启核实际方向和计划起点 | [验收](CYCLE.md#verify-start) |
 | [SH-04 控制模拟运行与切换策略](CYCLE.md#control) | 核原轮、旧仓与自动权限 | [验收](CYCLE.md#verify-control) |
-| [SH-05 取得本轮实时输入](EXECUTION.md#inputs) | 前序及第一次实际固定 | [验收](EXECUTION.md#verify-inputs) |
-| [SH-06 推进模拟交易和持仓](EXECUTION.md#dispatch) | 先卖后买，核初绑和买入条件 | [验收](EXECUTION.md#verify-dispatch) |
+| [SH-05 取得本轮实时输入](EXECUTION.md#inputs) | 进程内排他、前序及首次 F | [验收](EXECUTION.md#verify-inputs) |
+| [SH-06 推进模拟交易和持仓](EXECUTION.md#dispatch) | 判断免写或一次提交，逐笔先卖后买，核初绑和买入条件 | [验收](EXECUTION.md#verify-dispatch) |
 | [SH-07 办理人工操作](EXECUTION.md#manual) | 锁整笔、按确认价卖一笔合法全量 | [验收](EXECUTION.md#verify-manual) |
-| [SH-08 观察当前周期与判断日志](EXECUTION.md#monitor) | 读取当前业务、通知和临时打印 | [验收](EXECUTION.md#verify-monitor) |
-| [SH-09 断线与重启后接续](EXECUTION.md#restart) | 原成交核实、自动与人工分别核权 | [验收](EXECUTION.md#verify-restart) |
+| [SH-08 观察当前周期与判断日志](EXECUTION.md#monitor) | 区分进程进度、可靠进度、在算和未决，核通知与临时打印 | [验收](EXECUTION.md#verify-monitor) |
+| [SH-09 断线与重启后接续](EXECUTION.md#restart) | 封旧写、核原判断及逐笔成交、自动与人工分别核权 | [验收](EXECUTION.md#verify-restart) |
 | [SH-10 正常结束模拟周期](ENDING.md#normal) | 核已成事实、保留余仓并封闭执行 | [验收](ENDING.md#verify-normal) |
 | [SH-11 放弃成绩并结束](ENDING.md#abnormal) | 复用结束预览及确认，仅已证本场账损坏且无法可靠给出成绩时由本人选择 | [验收](ENDING.md#verify-abnormal) |
 | [SH-12 查找已结束周期](RESULT.md#history) | 按真实终态和结束时点读 | [验收](RESULT.md#verify-history) |
@@ -70,6 +70,12 @@ N 的 `APPLIED` 只确认原停止。从原 `parts` 取已证停止效果列入 
 ## 开发与验证
 
 前端可先用待启、双关、已暂停、重启待恢复、原成交待核、账损坏待本人决定、已放弃成绩、清理中断及末验丢回包等本地样例走实际路径。后端分活动头、输入固定、直接成交、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。同币实盘、历史执行位置与 [SHADOW_ACTIVE](../../database/SHADOW.md#shadow-active) 互不排斥。新周期已创建后重放旧释放及清旧历史，不得影响新持有人或重置资格修订。
+
+**周期详情 Mock。** 让 [SH-08](EXECUTION.md#monitor) 与 [ST-17](../strategy/CONTROL.md#state) 读取同一模拟周期。用 `progress.lastCompletedUs` 表示 10:27:00，`lastProcessCompletedUs` 表示 10:30:45。下一点 10:31:00 开算时才给 `inFlightScheduledAtUs`，结束后撤下。分别模拟以下返回，时间按同一时区展示，传输仍用 UTC 微秒。
+
+- `COMPLETED_IN_MEMORY` 仅更新本进程观察，不显示已提交、轮号或成交。`COMMITTED` 无候选仍可能有可信升峰，有候选也要另查每笔成交。
+- 另在 10:30:50 断电。重启后普通时间未保留，可靠点仍为 10:27:00。已证无未决且无留存明细才解释为 `NOT_RETAINED`，不能显示为失败、未执行或可重试。`PENDING` 和 `UNKNOWN` 另列原据及限制，待本人恢复时不猜下一点。
+- 页面按原状态与历史解释两种无候选的进程结果，不把 Java 阶段另加为 HTTP 字段。切页、重连、旧执行同修订迟回不得回填临时值，关闭打印不影响业务。
 
 **结束回执 Mock。** 先演示 N 已停止、仍在收尾，再以已证账损坏且无法结算为前提，分别模拟取消放弃预览、A 回滚、A 提交未明和 A 已成丢回包。仅在核实 A 已成后按[两份原结果](#receipt)逐字段展示。换窗、重启和整删后交换查询次序，原号仍返回各自效果。验证旧响应不会把 N 显示为正常结算成功，或覆盖同币后任的当前资格。
 
