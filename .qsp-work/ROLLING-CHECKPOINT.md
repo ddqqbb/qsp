@@ -1,6 +1,6 @@
 # QSP V5｜共同工作入口
 
-**2026-12-31 · [低概率异常精简五批联合核查后两项定点整理 91db189](#lp-five-delivery)已实施，七份候选待本人验收**　[提交及回读](#lp-five-delivery-evidence) · [自检与待验](#lp-five-delivery-checks) · [本次授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
+**2026-12-31 · [低概率异常精简五批联合核查后两项定点整理 91db189](#lp-five-delivery)七份成果已获[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`**　[提交及回读](#lp-five-delivery-evidence) · [自检与待验](#lp-five-delivery-checks) · [本次授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
 
 **2026-12-31 · [低概率异常精简五批联合静态核查及整体小结](#lp-five-review)已获[本人认可](#lp-five-acceptance) · [两项定点整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，登记于 `b221930`**　[核查结果](#lp-five-results) · [模型及反例](#lp-five-checks) · [模拟结束回执](#lp-five-note-01) · [费用导航](#lp-five-note-02) · [本次授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
 
@@ -64,7 +64,7 @@
 
 ## 01 当前工作状态及授权
 
-**2026-12-31 · 窗口 A（dq）独立负责，窗口 B 已交接并停写。** [八份定点修正](#s6-final-acceptance)及后续 [Portfolio 与 Trading 三批整改、联合静态核查及整体小结](#s6-pt-joint-acceptance)均已验收。本人曾在 [b79fbb9 全项目复核后选择 C](#s6-pt-review)暂缓最终验收。[数据库精简专题](#s6-db)完成[全项目联合梳理](#db-joint)，本人已认可四项衔接及整体小结，设计讨论收口。本人随后已分别认可[四批整改方案及路径上限](#db-plan)和[命名补充决议](#db-names)。[四批候选联合静态核查及整体小结](#db-four-review)已完成，本人选择 A [认可报告及两项修正方向](#db-four-acceptance)，随后选择 A [认可具体方案](#db-four-fix)。 [590df5f](#db-four-delivery) 两项定点修正已实施、同步回读并获[本人验收](#db-four-fix-acceptance)，保留全部待验。 本人另行授权以 `490d958`、`590df5f` 完成[第六阶段及 V5 整体设计最终只读复核](#s6-review-590)，选 B 认可报告并暂缓最终验收。已认可两项 NOTE 方案并单独授权实施。[bd511dd 两份整理](#s6-notes-delivery)已获[本人验收](#s6-notes-acceptance)，两份成果的 `HUMAN_PASS` 已登记于 `a4186cd`。随后以 `a4186cd`、`bd511dd` 重新完整开展最终只读复核，报告已提交，本人选 C 暂缓第六阶段及 V5 整体设计最终验收。此后[低概率异常业务精简十五项](#s6-low-probability)、[十个方向联合梳理](#lp-review)、[六项衔接](#lp-joins)及[整体小结](#lp-summary)均已获本人认可，已登记于 `86660b7`。随后本人分别认可[查询合并](#lp-11-query)、[经济数据精简](#lp-03-economy)及[完整五批方案与修改上限](#lp-plan)。方案登记 `c42ebc9` 已完成。后续单独授权的[第一批 33 份](#lp-batch-01)交付 `d805a82`，本人选择 A [正式验收](#lp-batch-01-acceptance)，保留全部待验。第一批验收登记于 `a18897c`。随后单独授权的[第二批 39 份](#lp-batch-02)已交付 `a828e61`，本人选择 A [正式验收](#lp-batch-02-acceptance)，保留全部待验。第二批验收登记于 `d0f2d30`。其后本人单独授权的[第三批 57 份](#lp-batch-03)已交付 `5f38579`，本人选择 A [正式验收](#lp-batch-03-acceptance)，保留全部待验。第三批验收登记于 `3e60032`。随后本人另行授权的[第四批 36 份](#lp-batch-04)已交付 `811c609`，本人选择 A [正式验收](#lp-batch-04-acceptance)，保留全部待验。第四批验收登记于 `a1f76e7`。本人随后单独授权的[第五批 30 份](#lp-batch-05)已交付 `e7c29fb`，本人选择 A [正式验收](#lp-batch-05-acceptance)，保留全部待验。第五批验收已登记于 [91ed3d9](https://github.com/ddqqbb/qsp/commit/91ed3d9ed867e9373760d80277b330d2696e8307)。其后本人另行授权以 `91ed3d9 / e7c29fb` 只读完成[五批联合静态核查及整体小结](#lp-five-review)，选择 A [认可报告、小结及两项方向](#lp-five-acceptance)。又选择 A 制定完整方案，再选择 A 认可[两项方案、原操作 APPLIED 实际效果取舍](#lp-five-notes)及[七份候选白名单](#lp-five-files)，保留全部适用责任及待验。五批核查及整理方案已登记于 [b221930](https://github.com/ddqqbb/qsp/commit/b221930aa0aaf8656e91f86a4ed365a159510316)。随后本人另行授权实施，已交付[91db189 七份候选](#lp-five-delivery)，待本人验收。
+**2026-12-31 · 窗口 A（dq）独立负责，窗口 B 已交接并停写。** [八份定点修正](#s6-final-acceptance)及后续 [Portfolio 与 Trading 三批整改、联合静态核查及整体小结](#s6-pt-joint-acceptance)均已验收。本人曾在 [b79fbb9 全项目复核后选择 C](#s6-pt-review)暂缓最终验收。[数据库精简专题](#s6-db)完成[全项目联合梳理](#db-joint)，本人已认可四项衔接及整体小结，设计讨论收口。本人随后已分别认可[四批整改方案及路径上限](#db-plan)和[命名补充决议](#db-names)。[四批候选联合静态核查及整体小结](#db-four-review)已完成，本人选择 A [认可报告及两项修正方向](#db-four-acceptance)，随后选择 A [认可具体方案](#db-four-fix)。 [590df5f](#db-four-delivery) 两项定点修正已实施、同步回读并获[本人验收](#db-four-fix-acceptance)，保留全部待验。 本人另行授权以 `490d958`、`590df5f` 完成[第六阶段及 V5 整体设计最终只读复核](#s6-review-590)，选 B 认可报告并暂缓最终验收。已认可两项 NOTE 方案并单独授权实施。[bd511dd 两份整理](#s6-notes-delivery)已获[本人验收](#s6-notes-acceptance)，两份成果的 `HUMAN_PASS` 已登记于 `a4186cd`。随后以 `a4186cd`、`bd511dd` 重新完整开展最终只读复核，报告已提交，本人选 C 暂缓第六阶段及 V5 整体设计最终验收。此后[低概率异常业务精简十五项](#s6-low-probability)、[十个方向联合梳理](#lp-review)、[六项衔接](#lp-joins)及[整体小结](#lp-summary)均已获本人认可，已登记于 `86660b7`。随后本人分别认可[查询合并](#lp-11-query)、[经济数据精简](#lp-03-economy)及[完整五批方案与修改上限](#lp-plan)。方案登记 `c42ebc9` 已完成。后续单独授权的[第一批 33 份](#lp-batch-01)交付 `d805a82`，本人选择 A [正式验收](#lp-batch-01-acceptance)，保留全部待验。第一批验收登记于 `a18897c`。随后单独授权的[第二批 39 份](#lp-batch-02)已交付 `a828e61`，本人选择 A [正式验收](#lp-batch-02-acceptance)，保留全部待验。第二批验收登记于 `d0f2d30`。其后本人单独授权的[第三批 57 份](#lp-batch-03)已交付 `5f38579`，本人选择 A [正式验收](#lp-batch-03-acceptance)，保留全部待验。第三批验收登记于 `3e60032`。随后本人另行授权的[第四批 36 份](#lp-batch-04)已交付 `811c609`，本人选择 A [正式验收](#lp-batch-04-acceptance)，保留全部待验。第四批验收登记于 `a1f76e7`。本人随后单独授权的[第五批 30 份](#lp-batch-05)已交付 `e7c29fb`，本人选择 A [正式验收](#lp-batch-05-acceptance)，保留全部待验。第五批验收已登记于 [91ed3d9](https://github.com/ddqqbb/qsp/commit/91ed3d9ed867e9373760d80277b330d2696e8307)。其后本人另行授权以 `91ed3d9 / e7c29fb` 只读完成[五批联合静态核查及整体小结](#lp-five-review)，选择 A [认可报告、小结及两项方向](#lp-five-acceptance)。又选择 A 制定完整方案，再选择 A 认可[两项方案、原操作 APPLIED 实际效果取舍](#lp-five-notes)及[七份候选白名单](#lp-five-files)，保留全部适用责任及待验。五批核查及整理方案已登记于 [b221930](https://github.com/ddqqbb/qsp/commit/b221930aa0aaf8656e91f86a4ed365a159510316)。随后本人另行授权实施，已交付[91db189 七份候选](#lp-five-delivery)，本人选择 A 正式认可七份成果及自检、同步回读，保留全部适用责任及待验。本轮[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`。
 
 **原四批授权均已执行完毕。** 每批分别授权按[分工和白名单](#db-plan-files)及[最新命名](#db-names)实施、自检、同步、全文回读、维护入口，提交本人验收后停止。本人分别选择 A 正式认可各批成果、自检及同步回读，保留全部待验，另授权仅以该批交付工作提交为父登记 `HUMAN_PASS`，同步回读后停止。下列各链均为唯一父子关系。
 
@@ -75,9 +75,9 @@
 | [第三批](#db-plan-03) | 20dcf33 → [74cf905](#db-batch-03) | 35 | cc2d807 → 276df08 → [5b1d812](#db-batch-03-acceptance) |
 | [第四批](#db-plan-04) | 74cf905 → [daf015a](#db-batch-04) | 42 | 5b1d812 → 58733c2 → [05f761a](#db-batch-04-acceptance) |
 
-**本次授权**　本人授权以 [b221930](https://github.com/ddqqbb/qsp/commit/b221930aa0aaf8656e91f86a4ed365a159510316) 为工作基线、[e7c29fb](https://github.com/ddqqbb/qsp/commit/e7c29fb7e2c092f030997a1ec85498cf8ae3f7e0) 为候选基线，按[已认可的两项定点整理方案](#lp-five-notes)及[七份候选修改白名单](#lp-five-files)，完整实施本轮定点整理，自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
+**本次授权**　本人选择 A，正式认可 [91db189 七份成果](#lp-five-delivery-evidence)及[静态自检](#lp-five-delivery-checks)、实际同步和全文回读，保留全部适用责任及待验。仅授权以 [2dc4735](https://github.com/ddqqbb/qsp/commit/2dc4735480d311c8733478ecdbcf25632510c79c) 为唯一父提交，更新 `work/checkpoint` 共同入口登记本轮 [本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`。实际同步并全文回读后停止，候选不动，不启动最终复核。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
 
-**基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。本次候选只改 `docs/v5` 的[七份指定内容](#lp-five-delivery-evidence)，工作分支只改 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`。保护工作分支另 73 份、候选分支另 120 份、`main`、`work/checkpoint-b`、其他分支及所有非目标文件，包括七份模块、七组流程、七组技术记录。原验收正文不改。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
+**基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。本次仅改 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`。保护工作分支另 73 份、`docs/v5` 全部 127 份（含 75 份候选）、`main`、`work/checkpoint-b`、其他分支及所有非目标文件，包括七份模块、七组流程、七组技术记录。原验收正文不改。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
 
 ## 02 六阶段整体进度
 
@@ -88,7 +88,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary)、[Backtest](#db-bt-summary) 及 [Shadow](#db-sh-summary) 设计讨论已收口，[全项目联合梳理](#db-joint) 10/10，作者 `PASS_WITH_NOTES`，本人已认可四项衔接及整体小结、[四批整改方案](#db-plan)、[白名单上限](#db-plan-files)及[命名优化](#db-names)，[第一批 0166307](#db-batch-01-acceptance) `HUMAN_PASS`，[第二批 20dcf33](#db-batch-02-acceptance) `HUMAN_PASS`，[第三批 74cf905](#db-batch-03-acceptance) `HUMAN_PASS`，[第四批 daf015a](#db-batch-04-acceptance) `HUMAN_PASS`，实施 4/4、验收 4/4，[四批联合核查](#db-four-review) `PASS_WITH_NOTES`，[本轮本人认可](#db-four-acceptance) `HUMAN_PASS`，[两项定点修正](#db-four-fix)方案已认可，[590df5f](#db-four-delivery) 实施 2/2、[本人验收](#db-four-fix-acceptance) `HUMAN_PASS` · [590df5f 最终复核](#s6-review-590) `PASS_WITH_NOTES`，本人选 B 认可报告、暂缓最终验收 · [两项 NOTE 整理 bd511dd](#s6-notes-delivery)实施 2/2，候选 `SYNC_PASS`，[本人验收](#s6-notes-acceptance) `HUMAN_PASS` · `bd511dd` 最终只读复核已提交，本人选 C 暂缓最终验收 · [十五项设计讨论](#s6-low-probability) 15/15、[十个方向](#lp-review) 10/10，作者 `PASS_WITH_NOTES`，[六项衔接](#lp-joins)及[小结](#lp-summary)已认可 · [两项补充](#lp-plan) 2/2 及[五批方案](#lp-plan-order)、[白名单](#lp-plan-files)和[验收边界](#lp-plan-verify)已认可，[第一批 d805a82](#lp-batch-01) 33 份[本人验收](#lp-batch-01-acceptance) `HUMAN_PASS`，[第二批 a828e61](#lp-batch-02) 39 份[本人验收](#lp-batch-02-acceptance) `HUMAN_PASS`，[第三批 5f38579](#lp-batch-03) 57 份[本人验收](#lp-batch-03-acceptance) `HUMAN_PASS`，[第四批 811c609](#lp-batch-04) 36 份[本人验收](#lp-batch-04-acceptance) `HUMAN_PASS`，[第五批 e7c29fb](#lp-batch-05) 30 份[本人验收](#lp-batch-05-acceptance) `HUMAN_PASS`，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5，[五批联合核查](#lp-five-review) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#lp-five-acceptance) `HUMAN_PASS`，[两项整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，[七份定点整理](#lp-five-delivery)实施 2/2，候选 `91db189` 已同步回读，待本人验收，最终验收继续暂缓 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary)、[Backtest](#db-bt-summary) 及 [Shadow](#db-sh-summary) 设计讨论已收口，[全项目联合梳理](#db-joint) 10/10，作者 `PASS_WITH_NOTES`，本人已认可四项衔接及整体小结、[四批整改方案](#db-plan)、[白名单上限](#db-plan-files)及[命名优化](#db-names)，[第一批 0166307](#db-batch-01-acceptance) `HUMAN_PASS`，[第二批 20dcf33](#db-batch-02-acceptance) `HUMAN_PASS`，[第三批 74cf905](#db-batch-03-acceptance) `HUMAN_PASS`，[第四批 daf015a](#db-batch-04-acceptance) `HUMAN_PASS`，实施 4/4、验收 4/4，[四批联合核查](#db-four-review) `PASS_WITH_NOTES`，[本轮本人认可](#db-four-acceptance) `HUMAN_PASS`，[两项定点修正](#db-four-fix)方案已认可，[590df5f](#db-four-delivery) 实施 2/2、[本人验收](#db-four-fix-acceptance) `HUMAN_PASS` · [590df5f 最终复核](#s6-review-590) `PASS_WITH_NOTES`，本人选 B 认可报告、暂缓最终验收 · [两项 NOTE 整理 bd511dd](#s6-notes-delivery)实施 2/2，候选 `SYNC_PASS`，[本人验收](#s6-notes-acceptance) `HUMAN_PASS` · `bd511dd` 最终只读复核已提交，本人选 C 暂缓最终验收 · [十五项设计讨论](#s6-low-probability) 15/15、[十个方向](#lp-review) 10/10，作者 `PASS_WITH_NOTES`，[六项衔接](#lp-joins)及[小结](#lp-summary)已认可 · [两项补充](#lp-plan) 2/2 及[五批方案](#lp-plan-order)、[白名单](#lp-plan-files)和[验收边界](#lp-plan-verify)已认可，[第一批 d805a82](#lp-batch-01) 33 份[本人验收](#lp-batch-01-acceptance) `HUMAN_PASS`，[第二批 a828e61](#lp-batch-02) 39 份[本人验收](#lp-batch-02-acceptance) `HUMAN_PASS`，[第三批 5f38579](#lp-batch-03) 57 份[本人验收](#lp-batch-03-acceptance) `HUMAN_PASS`，[第四批 811c609](#lp-batch-04) 36 份[本人验收](#lp-batch-04-acceptance) `HUMAN_PASS`，[第五批 e7c29fb](#lp-batch-05) 30 份[本人验收](#lp-batch-05-acceptance) `HUMAN_PASS`，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5，[五批联合核查](#lp-five-review) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#lp-five-acceptance) `HUMAN_PASS`，[两项整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，[七份定点整理](#lp-five-delivery)实施 2/2，候选 `91db189` 已同步回读，[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，最终验收继续暂缓 |
 
 ## 03 第三阶段七组流程导航
 
@@ -117,7 +117,7 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[固定候选 91db189](https://github.com/ddqqbb/qsp/tree/91db189a3f7d23a4d7fd90af7e64eec13bdc4520/_draft/v5)，唯一父 `e7c29fb`。本人已认可[五批联合核查报告与整体小结](#lp-five-acceptance)及[两项方案和七份白名单](#lp-five-notes)。另获授权的[七份定点整理](#lp-five-delivery)已完成 2/2，作者静态自检 `PASS_WITH_NOTES`，实际同步及全文回读 `SYNC_PASS`，**待本人验收**。本次维护入口后停止，未登记本轮成果 `HUMAN_PASS`。保留全部适用责任及待验。
+**当前停点**　[固定候选 91db189](https://github.com/ddqqbb/qsp/tree/91db189a3f7d23a4d7fd90af7e64eec13bdc4520/_draft/v5)，唯一父 `e7c29fb`。本人已认可[五批联合核查报告与整体小结](#lp-five-acceptance)及[两项方案和七份白名单](#lp-five-notes)。另获授权的[七份定点整理](#lp-five-delivery)已完成 2/2，作者静态自检 `PASS_WITH_NOTES`，实际同步及全文回读 `SYNC_PASS`，已获[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，保留全部适用责任及待验。本次仅登记本轮验收，实际同步并全文回读后停止，不启动最终复核。
 
 [第一批](#lp-batch-01-acceptance)、[第二批](#lp-batch-02-acceptance)、[第三批](#lp-batch-03-acceptance)、[第四批](#lp-batch-04-acceptance)和[第五批](#lp-batch-05-acceptance)各自验收仍有效。原十五项实施 15/15、补充 2/2，五批实施及验收 5/5。75 份、53 表、728 字段、128 项 HTTP/SSE、204 项功能及 204 个验收入口均不变。第 16 项暂不处理。本人此前选择 C，继续暂缓第六阶段及 V5 整体设计最终验收。不启动其他研究、再复核、正式替换、旧路径退役、根 README 更新、集成、合并、独立审核、工程或真实业务。下文历史停点和授权仅反映当次范围。
 
@@ -125,9 +125,9 @@
 
 ### 第六阶段｜低概率异常精简五批联合核查后两项定点整理交付
 
-**2026-12-31 · 窗口 A（dq） · 已实施 2/2，七份候选已同步回读，待本人验收。** 本人另行授权以 `b221930` 为工作基线、`e7c29fb` 为候选基线，按[两项已认可方案](#lp-five-notes)及[七份白名单](#lp-five-files)完整实施、自检、实际同步、全文回读，维护本入口，提交本人验收后停止。作者静态自检 `PASS_WITH_NOTES`，候选 `SYNC_PASS`。原五批验收与[联合核查报告及整体小结认可](#lp-five-acceptance)均不代替本轮成果验收。
+**2026-12-31 · 窗口 A（dq） · 已实施 2/2，七份候选已同步回读，已获[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`。** 本人另行授权以 `b221930` 为工作基线、`e7c29fb` 为候选基线，按[两项已认可方案](#lp-five-notes)及[七份白名单](#lp-five-files)完整实施、自检、实际同步、全文回读，维护本入口，提交本人验收后停止。作者静态自检 `PASS_WITH_NOTES`，候选 `SYNC_PASS`。原五批验收与[联合核查报告及整体小结认可](#lp-five-acceptance)均不代替本轮成果验收。
 
-[实际提交及七份回读](#lp-five-delivery-evidence) · [自检、反例及待验](#lp-five-delivery-checks) · [已认可的回执取舍](#lp-five-note-01) · [费用导航范围](#lp-five-note-02)
+[实际提交及七份回读](#lp-five-delivery-evidence) · [自检、反例及待验](#lp-five-delivery-checks) · [已认可的回执取舍](#lp-five-note-01) · [费用导航范围](#lp-five-note-02) · [本人验收](#lp-five-delivery-acceptance)
 
 <a id="lp-five-delivery-evidence"></a>
 
@@ -169,7 +169,20 @@
 - 表格列数一致、锚点无重复、相对引用无失效。总索引、模块目录、功能正文和验收入口逐项一致。依赖无环，GET 66 项含一条 SSE、POST 62 项，路径与方法不变。逐列核对字段、类型、条件可空标记及顺序不变。Shadow 周期 33 字段、操作 12 字段，沿用原五态、权限、预览与原结果入口，无新接口、操作或统计。
 - [十二组场景](#lp-five-verify)静态对照及简化模型通过。核正常、仅缺估值、直接放弃无前序、承接、原提交未明、原正常已成、回滚、成功丢回包、两窗竞争、正反序重放、删后查询和后任。10:00 原停止、10:03 终结，仅后一时点决定历史筛选。核对[回执矩阵](https://github.com/ddqqbb/qsp/blob/91db189a3f7d23a4d7fd90af7e64eec13bdc4520/_draft/v5/modules/shadow/README.md#receipt)与本人认可的两条页面提示，N 不报正常成绩，也不永久显示处理中。
 - 直接和承接两条路径各核五个事务内中断位置，共 10 组回滚。两窗异号正反序及同号重放，各按两次尝试的提交或回滚位置组合，共 108 组串行次序，终态与释放均至多一次。已终结、同币后任已授予、整删后三个时点分别正反查 N、A，共六组。原授予 9、释放 10、后任 11，旧读写不作用于后任。核受损材料与原缺项、仅本人另行确认整删、原号查询不依赖已删周期行。
-- **保留事项。** 本次为候选手册定点自检和内存设计模型。真实 DDL、锁与并发、断电重启、前后端及 Mock 联调、历史分片和删后查询仍待工程验证。保留[联合核查的全部适用责任及待验](#lp-five-acceptance)、[E01～E10](#lp-engineering)、[Shadow 十项](#db-sh-engineering)、[Backtest 十五项及集中增量审核](#db-bt-engineering)、[独立审核与实盘启用条件](#08-正式基线及保留责任)。两项整理已实施，待本人验收，未登记本轮 `HUMAN_PASS`。不启动最终复核或其他工作。
+- **保留事项。** 本次为候选手册定点自检和内存设计模型。真实 DDL、锁与并发、断电重启、前后端及 Mock 联调、历史分片和删后查询仍待工程验证。保留[联合核查的全部适用责任及待验](#lp-five-acceptance)、[E01～E10](#lp-engineering)、[Shadow 十项](#db-sh-engineering)、[Backtest 十五项及集中增量审核](#db-bt-engineering)、[独立审核与实盘启用条件](#08-正式基线及保留责任)。两项整理已实施并获[本人验收](#lp-five-delivery-acceptance)，全部待验继续保留。不启动最终复核或其他工作。
+
+</details>
+
+<a id="lp-five-delivery-acceptance"></a>
+
+<details>
+<summary>两项定点整理成果本人验收 HUMAN_PASS｜91db189 七份候选，保留全部适用责任及待验</summary>
+
+**2026-12-31 · 本人选择 A 正式认可。** 验收固定候选 [docs/v5 91db189a3f7d23a4d7fd90af7e64eec13bdc4520](https://github.com/ddqqbb/qsp/commit/91db189a3f7d23a4d7fd90af7e64eec13bdc4520) 的[七份实际成果](#lp-five-delivery-evidence)，包括 [NOTE-01 模拟结束两次操作的实际效果、终态归属与整删后查询](#lp-five-note-01)和 [NOTE-02 TR-55 两处模拟费用引用](#lp-five-note-02)。本人同时认可[作者静态自检](#lp-five-delivery-checks) `PASS_WITH_NOTES`、实际同步及全文回读 `SYNC_PASS`。七份候选按分支、固定提交和 Blob 三路全文回读共 21 次一致。两项定点整理实施 2/2、验收 2/2，本轮登记 `HUMAN_PASS`。
+
+**交付依据。** [工作提交 2dc4735480d311c8733478ecdbcf25632510c79c](https://github.com/ddqqbb/qsp/commit/2dc4735480d311c8733478ecdbcf25632510c79c) 唯一父 `b221930`，Root Tree `c812b1f0cb1e75ee90eb94953803da5c794ca714`，入口 Blob `d7974a63869159586a1ad62f461c6dd4800586d1`，7,690 行全文回读一致。登记前复核候选唯一父 `e7c29fb`，实际差异与[七份白名单](#lp-five-files)一致，另 120 份文件的 Blob 与 mode 未变。
+
+**保留范围与停点。** 保留[全部适用责任及待验](#lp-five-acceptance)，含[本次工程待验](#lp-five-delivery-checks)、[专题 E01～E10](#lp-engineering)、[回测十五项及集中增量审核](#db-bt-engineering)、[模拟十项](#db-sh-engineering)及[独立审核和实盘启用条件](#08-正式基线及保留责任)。本人仅授权以 `2dc4735` 为唯一父提交登记本入口，保护工作分支另 73 份及候选全部文件。登记提交对象和同步回读结果以远端及交付回执核实，不另作自记提交。实际同步并全文回读后停止，不启动最终复核。第六阶段及 V5 整体设计最终验收继续暂缓。
 
 </details>
 
@@ -177,7 +190,7 @@
 
 ### 第六阶段｜低概率异常业务精简五批联合静态核查及整体小结
 
-**2026-12-31 · 窗口 A（dq） · 作者 `PASS_WITH_NOTES` · [本人已认可](#lp-five-acceptance)。** 按[原十个方向](#lp-plan-stop)只读核查实际候选，10/10 完成。十五项决议、两项补充及六项衔接均已落地。无须恢复退役机制或重做任一批。阻断性设计问题 0 项，留下[两项定点整理](#lp-five-notes)，方案已认可，[实施 2/2](#lp-five-delivery)，待本人验收。与[整改前的设计梳理](#lp-review)、[数据库精简四批](#db-four-review)及[早前两份整理](#s6-notes-acceptance)分开记录。
+**2026-12-31 · 窗口 A（dq） · 作者 `PASS_WITH_NOTES` · [本人已认可](#lp-five-acceptance)。** 按[原十个方向](#lp-plan-stop)只读核查实际候选，10/10 完成。十五项决议、两项补充及六项衔接均已落地。无须恢复退役机制或重做任一批。阻断性设计问题 0 项，留下[两项定点整理](#lp-five-notes)，方案已认可，[实施 2/2](#lp-five-delivery)，已获[本人验收](#lp-five-delivery-acceptance)。与[整改前的设计梳理](#lp-review)、[数据库精简四批](#db-four-review)及[早前两份整理](#s6-notes-acceptance)分开记录。
 
 [五批及规模](#lp-five-scope) · [十个方向与衔接](#lp-five-results) · [模型及反例](#lp-five-checks) · [整体小结与本人认可](#lp-five-acceptance) · [原操作与放弃成绩](#lp-five-note-01) · [模拟费用引用](#lp-five-note-02) · [七份白名单](#lp-five-files) · [后续验收范围](#lp-five-verify)
 
@@ -262,7 +275,7 @@
 
 <a id="lp-five-acceptance"></a>
 
-**整体小结与本人认可 · 联合核查报告及整体小结 `HUMAN_PASS`。** 本人选择 A 认可固定 `91ed3d9 / e7c29fb` 的五批联合静态核查报告、整体小结和两项定点整理方向，保留全部适用责任及待验。前五批 5/5 的验收分别有效。此处认可范围仅限报告、小结和方向，后续[七份整理成果](#lp-five-delivery)独立提交本人验收。
+**整体小结与本人认可 · 联合核查报告及整体小结 `HUMAN_PASS`。** 本人选择 A 认可固定 `91ed3d9 / e7c29fb` 的五批联合静态核查报告、整体小结和两项定点整理方向，保留全部适用责任及待验。前五批 5/5 的验收分别有效。此处认可范围仅限报告、小结和方向，后续[七份整理成果](#lp-five-delivery)另获[本人验收](#lp-five-delivery-acceptance)。
 
 **收益与取舍。** 保持个人本地轻量脚本定位，实盘故障统一停发撤，真实事实按证据补齐，整笔持仓统一身份，行情减少历史修订传播，费用预测及固定价计算简化，独立遗留按实际责任承接，虚拟业务可整删。本人继续接受极端分页可能留缺口、已证事实冲突需人工核对、预测费率可能偏离实扣、故障时原挂单仍可能成交、严重损坏可永久放弃模拟成绩、历史清理后不能逐项复原、原证不足时部分问题须本人处理。必要原回执继续保留。
 
@@ -270,7 +283,7 @@
 
 <a id="lp-five-notes"></a>
 
-### 五批联合核查后两项定点整理｜方案及七份白名单已认可，交付待验收
+### 五批联合核查后两项定点整理｜方案及七份白名单已认可，七份成果已验收
 
 **2026-12-31 · 本人另选 A 要求完整制定方案，随后选择 A 认可两项完整方案、原操作 `APPLIED` 的实际效果取舍及[七份修改白名单](#lp-five-files)。** 两项合为一次定点整理。沿用原结构和本人操作步骤。原报告审核及方案审核时均暂不改文件，首次写入授权仅登记本入口。之后另行获准[实施并交付](#lp-five-delivery)。以下为本人认可的具体方案，`e7c29fb` 仍为整理前候选。
 
@@ -343,7 +356,7 @@
 <a id="lp-five-verify"></a>
 
 <details>
-<summary>两项整理验收场景及实施边界｜静态自检已完成，待本人验收</summary>
+<summary>两项整理验收场景及实施边界｜静态自检已完成，成果已获本人验收</summary>
 
 | NOTE-01 | 场景 | 预期 |
 | ---: | --- | --- |
@@ -1038,7 +1051,7 @@
 
 **保留责任**　[第 08 节全部适用历史责任](#08-正式基线及保留责任)、P0（含 B-01～04）、B-05、D、SEC、H-A、N1～N3、E05、NOTE、V/X、V01～V20、[原十二类工程待验](#db-joint-engineering)、[本专题 E01～E10](#lp-engineering)、[Backtest 十五项及集中增量审核](#db-bt-engineering)、[Shadow 十项](#db-sh-engineering)、独立审核、工程验证及实盘启用条件均保留。已取代业务按新边界改验，原安全目的继续核。实际只读账户、试单、试撤、资金、启用分别授权，未证继续关闭。
 
-**当前停点**　十五项设计 15/15，联合梳理 10/10，衔接 6/6，补充决议 2/2 及五批方案已获认可。[第一批](#lp-batch-01)已同步回读并获[本人验收](#lp-batch-01-acceptance)，[第二批](#lp-batch-02)已同步回读并获[本人验收](#lp-batch-02-acceptance)。[第三批](#lp-batch-03)已同步回读并获[本人验收](#lp-batch-03-acceptance)。[第四批](#lp-batch-04)已同步回读并获[本人验收](#lp-batch-04-acceptance)。[第五批](#lp-batch-05)已同步回读并获[本人验收](#lp-batch-05-acceptance)，保留全部待验。候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5。第 16 项维持[已有设计](#client-order-id)，本人暂不处理。第六阶段及 V5 整体设计最终验收继续暂缓。正式手册仍为 `main/docs/` 的 V4 共 50 份。[联合核查及整体小结](#lp-five-review)已完成并获本人认可。[两项定点整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可。[七份整理](#lp-five-delivery)已实施并同步回读，待本人验收。
+**当前停点**　十五项设计 15/15，联合梳理 10/10，衔接 6/6，补充决议 2/2 及五批方案已获认可。[第一批](#lp-batch-01)已同步回读并获[本人验收](#lp-batch-01-acceptance)，[第二批](#lp-batch-02)已同步回读并获[本人验收](#lp-batch-02-acceptance)。[第三批](#lp-batch-03)已同步回读并获[本人验收](#lp-batch-03-acceptance)。[第四批](#lp-batch-04)已同步回读并获[本人验收](#lp-batch-04-acceptance)。[第五批](#lp-batch-05)已同步回读并获[本人验收](#lp-batch-05-acceptance)，保留全部待验。候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5。第 16 项维持[已有设计](#client-order-id)，本人暂不处理。第六阶段及 V5 整体设计最终验收继续暂缓。正式手册仍为 `main/docs/` 的 V4 共 50 份。[联合核查及整体小结](#lp-five-review)已完成并获本人认可。[两项定点整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可。[七份整理](#lp-five-delivery)已实施并同步回读，已获[本人验收](#lp-five-delivery-acceptance)。
 
 </details>
 
@@ -7185,7 +7198,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 **2026-12-31 · 最新设计优先顺序。** 第 04 节[第 11 项查询补充](#lp-11-query)及[第 03 项经济补充](#lp-03-economy)优先解释对应事项。其余按[低概率异常业务第 01～15 项](#s6-low-probability)和[J01～J06](#lp-joins)办理。下列原数据库专题、分组记录、旧验收和 `bd511dd` 按当次成果追溯。被取代规则不作目标恢复。未冲突的要求、验收语义、原安全责任与待验继续有效。[第一批候选](#lp-batch-01)落实第 01、06、07、10 项，[第二批候选](#lp-batch-02)落实第 02、03 及补充、04、05、09、14 项，[第三批候选](#lp-batch-03)落实第 11 项及查询补充，已获[本人验收](#lp-batch-03-acceptance)。[第四批候选](#lp-batch-04)落实第 08、13 项，已获[本人验收](#lp-batch-04-acceptance)。[第五批候选](#lp-batch-05)落实第 12、15 项，已获[本人验收](#lp-batch-05-acceptance)。各专题验收不互相代替。
 
-**五批核查后的两项补充说明。** 本人已认可[五批实际核查结果及整体小结](#lp-five-acceptance)。[NOTE-01](#lp-five-note-01)明确 Shadow 原正常意图 N 与另行确认放弃成绩 A 的实际效果，A 成功后 N 的 `APPLIED` 只证原停止，唯一终态及释放归 A，保原截止。[NOTE-02](#lp-five-note-02)仅纠正 TR-55 两处模拟费用引用。以上为对应事项最新已认可方案，限[七份候选](#lp-five-files)，已在[91db189](#lp-five-delivery)落实，待本人验收。其余按五批已验收设计。
+**五批核查后的两项补充说明。** 本人已认可[五批实际核查结果及整体小结](#lp-five-acceptance)。[NOTE-01](#lp-five-note-01)明确 Shadow 原正常意图 N 与另行确认放弃成绩 A 的实际效果，A 成功后 N 的 `APPLIED` 只证原停止，唯一终态及释放归 A，保原截止。[NOTE-02](#lp-five-note-02)仅纠正 TR-55 两处模拟费用引用。以上为对应事项最新已认可方案，限[七份候选](#lp-five-files)，已在[91db189](#lp-five-delivery)落实，已获[本人验收](#lp-five-delivery-acceptance)。其余按五批已验收设计。
 
 - **查询**　统一 `logical-buys` 列表和独立详情，撤掉另列份额查询。四种视图先筛选后分页，默认 `CURRENT`，按原买入时间排序。策略独立查询改目标，人工锁保留。Portfolio 只少一个 GET。
 - **经济**　保留经济四表及真实分量、回执、效果和前序。仅去 `portfolio_economic_root.applied_basis` 与 `trading_fee_item.revision`。核实际已用、双版本及原承担。首次补价只按可靠原数量及消耗分配。
@@ -7628,9 +7641,9 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 > 其后另行授权以 91ed3d9、e7c29fb 只读完成五批联合静态核查及整体小结。完整读取第 04 节 lp-five-review、lp-five-scope、lp-five-results、lp-five-checks、lp-five-acceptance、lp-five-notes、lp-five-note-01、lp-five-note-02、lp-five-files、lp-five-verify 及全部折叠。核十方向 10/10、六项衔接、195 份次和去重 72 份、作者 PASS_WITH_NOTES 及本人对报告和小结的认可。本人已选 A 认可两项具体方案、原操作 APPLIED 实际效果取舍和七份白名单。A 成功后 N 只证停止，周期终态和原资格释放归 A，两次回执分别保留。TR-55 两处链接转向成交表。核方案登记 b221930aa0aaf8656e91f86a4ed365a159510316 唯一父 91ed3d9、仅本入口变更、入口 Blob 70864cfc779547a99cd3a72693ef2e4c2a07f6b0，7,632 行回读一致。当次候选为 e7c29fb，勿与早前 bd511dd 两份整理混同。
 >
-> 本人另行授权以 b221930、e7c29fb 实施两项定点整理，维护入口，自检、实际同步及全文回读后提交本人验收。完整读 lp-five-delivery、lp-five-delivery-evidence、lp-five-delivery-checks 及折叠。核候选 docs/v5 91db189a3f7d23a4d7fd90af7e64eec13bdc4520，唯一父 e7c29fb7e2c092f030997a1ec85498cf8ae3f7e0，Root Tree 01b57016afccbddc3c389910136e2c2087848966，_draft/v5 Tree d4403b99f234618f683f830090974ce54424a9cb。核七份白名单实际差异、另 120 份保护、N 与 A 两份原效果、一次停止与资格释放、删后查询、TR-55 两处引用、十二组静态场景及全部待验。作者 PASS_WITH_NOTES，候选三路全文回读 SYNC_PASS。核交付工作提交唯一父 b221930、仅共同入口变更及全文回读。
+> 本人另行授权以 b221930、e7c29fb 实施两项定点整理，维护入口，自检、实际同步及全文回读后提交本人验收。完整读 lp-five-delivery、lp-five-delivery-evidence、lp-five-delivery-checks 及折叠。核候选 docs/v5 91db189a3f7d23a4d7fd90af7e64eec13bdc4520，唯一父 e7c29fb7e2c092f030997a1ec85498cf8ae3f7e0，Root Tree 01b57016afccbddc3c389910136e2c2087848966，_draft/v5 Tree d4403b99f234618f683f830090974ce54424a9cb。核七份白名单实际差异、另 120 份保护、N 与 A 两份原效果、一次停止与资格释放、删后查询、TR-55 两处引用、十二组静态场景及全部待验。作者 PASS_WITH_NOTES，候选三路全文回读 SYNC_PASS。核交付工作提交 2dc4735480d311c8733478ecdbcf25632510c79c 唯一父 b221930，入口 Blob d7974a63869159586a1ad62f461c6dd4800586d1，7,690 行回读一致。完整读 lp-five-delivery-acceptance。本人选择 A 正式认可 91db189 七份成果及自检、实际同步与全文回读，保留全部适用责任及待验。核本轮 HUMAN_PASS 登记唯一父 2dc4735，仅本入口变更，另 73 份及候选分支全部保护，按远端和交付回执核登记同步及全文回读。
 >
-> 设计讨论 15/15，补充认可 2/2，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5。第一至第五批 HUMAN_PASS 均已分别登记，保留全部待验，不重复验收。五批联合核查及整体小结已获本人认可，两项定点整理已实施 2/2，91db189 七份候选待本人验收，未登记本轮成果 HUMAN_PASS。第 16 项暂不处理。第六阶段及 V5 整体设计最终验收继续暂缓，最终 HUMAN_PASS 未登记。旧记录不推翻已认可设计。恢复简报后等本人指示，历史写入授权不延续，不重复专题，不主动启动其他研究、改文件、下一批、联合核查、再复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
+> 设计讨论 15/15，补充认可 2/2，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5。第一至第五批 HUMAN_PASS 均已分别登记，保留全部待验，不重复验收。五批联合核查及整体小结已获本人认可，两项定点整理实施 2/2、验收 2/2，91db189 七份成果已登记本轮 HUMAN_PASS，全部适用责任及待验继续保留。登记同步及回读后停止，不启动最终复核。第 16 项暂不处理。第六阶段及 V5 整体设计最终验收继续暂缓，最终 HUMAN_PASS 未登记。旧记录不推翻已认可设计。恢复简报后等本人指示，历史写入授权不延续，不重复专题，不主动启动其他研究、改文件、下一批、联合核查、再复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
