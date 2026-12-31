@@ -51,7 +51,7 @@ Shadow 独写 [system_data](../03-DATABASE.md#system-data) 的 `(SHADOW_ACTIVE, 
 
 ### 与各方如何同成
 
-1. [首次启动](../modules/shadow/CYCLE.md#start)与 Strategy 原计划、控制和原回执同成。当前方向、暂停、恢复要求和当前应用只取 Strategy，不能由创建值或最近一次原操作推测。快照、原份额及换策不复制到周期表。
+1. [首次启动](../modules/shadow/CYCLE.md#start)与 Strategy 原计划、控制和原回执同成。当前方向、暂停、恢复要求和当前应用只取 Strategy，不能由创建值或最近一次原操作推测。快照、原持仓及换策不复制到周期表。
 2. [实际固定](../modules/shadow/EXECUTION.md#inputs)沿 Strategy 运行头保待固定、输入边界、执行进度与必要前序，Trading 保[成交来源及效果](TRADING.md#fill)。原输入截取未明挡相关动作。重启核旧代、原资格与未决，不能续旧轮。
 3. [正常及异常](../modules/shadow/ENDING.md#abnormal)均须以原资格和实际封闭证明终结。锁后复核全体原成员，各方封执行、留事实及[经济截面](PORTFOLIO.md#capital)，本周期终态、实际覆盖、原回执与活动头释放同事务。异常保真实缺口，不能伪造正常交付。
 4. [整周期清理](../modules/shadow/RESULT.md#delete)仅移除专属内容。最小存根保原身份、准确终态及必要封闭、释放与删除依据。不得从存根还原执行或整套历史。

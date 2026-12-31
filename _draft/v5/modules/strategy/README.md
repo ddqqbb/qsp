@@ -28,18 +28,18 @@
 | [ST-14 选用并固定策略](APPLICATION.md#fix) | 新建时校验预算，区分三种用途 | [验收](APPLICATION.md#verify-fix) |
 | [ST-15 查看当前应用与历史快照](APPLICATION.md#snapshots) | 查实际版本和独立的原买入依据 | [验收](APPLICATION.md#verify-snapshots) |
 | [ST-16 切换运行策略](APPLICATION.md#switch) | 核对确认单、当前复用和生效范围 | [验收](APPLICATION.md#verify-switch) |
-| [ST-17 查看运行与份额状态](CONTROL.md#state) | 识别实际限制、原计划和待核状态 | [验收](CONTROL.md#verify-state) |
+| [ST-17 查看运行与持仓状态](CONTROL.md#state) | 识别实际限制、原计划和待核状态 | [验收](CONTROL.md#verify-state) |
 | [ST-18 暂停与调整买卖方向](CONTROL.md#control) | 分别控制观察和执行资格 | [验收](CONTROL.md#verify-control) |
 | [ST-19 确认恢复与封闭旧执行](CONTROL.md#resume) | 逐个恢复原运行，保留独立限制 | [验收](CONTROL.md#verify-resume) |
 | [ST-20 观察实时判断日志](CONTROL.md#print) | 分别观察实盘和模拟，只接收新内容 | [验收](CONTROL.md#verify-print) |
 | [ST-21 按原计划进入正式轮](ROUND.md#schedule) | 核时钟、先行事实与旧执行 | [验收](ROUND.md#verify-schedule) |
 | [ST-22 固定整轮输入并逐项判断](ROUND.md#freeze) | 完整成员只截取一次，旧仓在先 | [验收](ROUND.md#verify-freeze) |
-| [ST-23 提交整轮与核清未知结果](ROUND.md#commit) | 同时推进算态、份额、进度和结果 | [验收](ROUND.md#verify-commit) |
+| [ST-23 提交整轮与核清未知结果](ROUND.md#commit) | 同时推进算态、持仓、进度和结果 | [验收](ROUND.md#verify-commit) |
 | [ST-24 交付及复核有效候选](ROUND.md#candidates) | 核原建议、失效点和当前控制 | [验收](ROUND.md#verify-candidates) |
 | [ST-25 判断本轮买入信号](BUY.md#signal) | 在唯一买入位置核固定信号和资源 | [验收](BUY.md#verify-signal) |
 | [ST-26 限制买入间隔与次数](BUY.md#time) | 按首成交及有效在途去重 | [验收](BUY.md#verify-time) |
 | [ST-27 核买入价差与附近数量](BUY.md#price) | 核参考价和机会，实盘接纳及交出再查 | [验收](BUY.md#verify-price) |
-| [ST-28 绑定份额和维护追踪阶段](EXIT.md#binding) | 区分原策略、整笔锁、占用及实变 | [验收](EXIT.md#verify-binding) |
+| [ST-28 绑定持仓和维护追踪阶段](EXIT.md#binding) | 区分原策略、整笔锁、占用及实变 | [验收](EXIT.md#verify-binding) |
 | [ST-29 判断固定止盈](EXIT.md#fixed) | 按剩余成本核有效目标 | [验收](EXIT.md#verify-fixed) |
 | [ST-30 判断浮动止盈](EXIT.md#trailing) | 同阶段维护净峰和回吐区间 | [验收](EXIT.md#verify-trailing) |
 | [ST-31 建立限价止损计划与触发](EXIT.md#stop) | 证明最低档，区分计划、触发、实盘限价和模拟成交 | [验收](EXIT.md#verify-stop) |
@@ -97,7 +97,7 @@
 | 内容 | `config` 为[完整已保存配置](CONFIG.md#validate)，保留原版本、节点顺序与精度。无法无损读取时限制相关操作，不拼一份默认配置 |
 | 摘要 | `actualUse={known,refs[],reasons[]}, snapshotCount?`。与共用字段合并为一个对象，计数不可得的原因放共用 `reasons[]`。计数只含该源现存实盘和模拟应用快照，含历史，不计回测固定配置 |
 
-每条引用有 `kind, scope?, objectId?, count?, readAtUs`，`kind` 分别为 `CURRENT_APPLICATION / OLD_SHARE / OPEN_RESPONSIBILITY / FIXED_TASK / HISTORY`，表示当前应用、旧仓、未清责任、固定任务或历史。分项给可证的对象或数量。以源身份有界批查自有应用和运行，经允许的公开读取或页面组合补足其他用途，分别标读取时点。没有可靠全量时 `known=false`，已知部分照实列出。快照数能独立确定就显示，点击进入[对应来源的快照列表](APPLICATION.md#snapshots)。使用提示不能用作写权限。
+每条引用有 `kind, scope?, objectId?, count?, readAtUs`，`kind` 分别为 `CURRENT_APPLICATION / OLD_POSITION / OPEN_RESPONSIBILITY / FIXED_TASK / HISTORY`，表示当前应用、旧仓、未清责任、固定任务或历史。分项给可证的对象或数量。以源身份有界批查自有应用和运行，经允许的公开读取或页面组合补足其他用途，分别标读取时点。没有可靠全量时 `known=false`，已知部分照实列出。快照数能独立确定就显示，点击进入[对应来源的快照列表](APPLICATION.md#snapshots)。使用提示不能用作写权限。
 
 <a id="verify-library"></a>
 
@@ -177,6 +177,6 @@ POST `S/configs/{strategyId}/delete` 用动作 `DELETE`，带目标 ID、`expect
 
 ## 开发与验证
 
-[正式轮](ROUND.md#schedule)只在原运行中推进。按[买入](BUY.md#signal)、[逐份退出](EXIT.md#binding)、[正式历史](HISTORY.md#history)分别实现纯判断、原子提交和只读追溯。由 [Trading](../trading/README.md#functions) 复核并按用途处理。页面分开显示策略判断、模拟成交或实盘发撤事实。
+[正式轮](ROUND.md#schedule)只在原运行中推进。按[买入](BUY.md#signal)、[逐笔退出](EXIT.md#binding)、[正式历史](HISTORY.md#history)分别实现纯判断、原子提交和只读追溯。由 [Trading](../trading/README.md#functions) 复核并按用途处理。页面分开显示策略判断、模拟成交或实盘发撤事实。
 
 前端可以先用本地样例走通空库、比较、整份错误、换策确认和受限提示。后端共用一次配置定义，库管理和文件操作复用校验，指标只接收固定值。用实际接口核精度、身份、并发、原结果和显示时点。参见[界面独立验收](../../04-DEVELOPMENT.md#frontend)与[工程验证](../../04-DEVELOPMENT.md#checks)。

@@ -138,7 +138,7 @@ GET `S/components` 以 `kind?=INDICATOR / SIGNAL` 和翻页参数取 `Page<Compo
 | `takeProfit.mode=TRAILING` | `unit, activation, floor, drawdown` | 同一单位，0 < 最低盈利 floor < 激活盈利 activation。回吐 `{kind,value}` 二选一。AMOUNT 为正 USDT，RATE 为大于 0 小于 100 的百分数 |
 | `stopLoss` | `enabled, unit?, loss?` | 默认关闭。开启给正的亏损额或大于 0 小于 100 的百分数。关闭可不带参数，保留时两项齐全且合法，关闭期间不生成止损计划 |
 
-配置保留原值，浮动回吐的金额单位不随激活单位改变。使用时另核[金额止损与预算](APPLICATION.md#fix)，实际份额再按当时适用的成本、费用和规则换算。源中不保存运行峰值、实际止损限价或成交保证。
+配置保留原值，浮动回吐的金额单位不随激活单位改变。使用时另核[金额止损与预算](APPLICATION.md#fix)，实际持仓再按当时适用的成本、费用和规则换算。源中不保存运行峰值、实际止损限价或成交保证。
 
 <a id="verify-conditions"></a>
 

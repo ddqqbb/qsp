@@ -18,7 +18,7 @@
 | [SH-04 控制模拟运行与切换策略](CYCLE.md#control) | 核原轮、旧仓与自动权限 | [验收](CYCLE.md#verify-control) |
 | [SH-05 取得本轮实时输入](EXECUTION.md#inputs) | 前序及第一次实际固定 | [验收](EXECUTION.md#verify-inputs) |
 | [SH-06 推进模拟交易和持仓](EXECUTION.md#dispatch) | 先卖后买，核初绑和买入条件 | [验收](EXECUTION.md#verify-dispatch) |
-| [SH-07 办理人工操作](EXECUTION.md#manual) | 锁整笔、按确认价卖单份 | [验收](EXECUTION.md#verify-manual) |
+| [SH-07 办理人工操作](EXECUTION.md#manual) | 锁整笔、按确认价卖一笔合法全量 | [验收](EXECUTION.md#verify-manual) |
 | [SH-08 观察当前周期与判断日志](EXECUTION.md#monitor) | 读取当前业务、通知和临时打印 | [验收](EXECUTION.md#verify-monitor) |
 | [SH-09 断线与重启后接续](EXECUTION.md#restart) | 原成交核实、自动与人工分别核权 | [验收](EXECUTION.md#verify-restart) |
 | [SH-10 正常结束模拟周期](ENDING.md#normal) | 核已成事实、保留余仓并封闭执行 | [验收](ENDING.md#verify-normal) |

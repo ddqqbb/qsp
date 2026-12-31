@@ -27,15 +27,15 @@ B=1,000，a=100.037，零原点，价格档 0.01、量步 0.001。得 p=100.03�
 
 ## TR-02　生成自动退出委托
 
-`prepareAutoExit(scope,symbol,candidateId,shareBasis,asOf) → OrderPlan`。核原份额实际经济依赖、卖出绑定、锁史、阶段、触发、完整净余 Q 和[整份量 q](../portfolio/DECISION-INPUT.md#basis)。单份只允许一项相容退出责任。原单未核清转相应[接管](CANCEL.md#takeover)或原责任核查，不能把 TAKEOVER 当卖单。
+`prepareAutoExit(scope,symbol,candidateId,positionBasis,asOf) → OrderPlan`。核本笔[数量已清](../portfolio/POSITION.md#allocation)、实际经济依赖、卖出绑定、锁史、阶段、触发、完整净余 Q 和[整笔委托量 q](../portfolio/DECISION-INPUT.md#basis)。单笔只允许一项相容退出责任。原单未核清转相应[接管](CANCEL.md#takeover)或原责任核查，不能把 TAKEOVER 当卖单。
 
 | 原建议 | 价格推导 | 最终保护 |
 | --- | --- | --- |
 | FIXED_PROFIT | [最低价求解](../portfolio/DECISION-INPUT.md#solve)用有效目标 T。与当前有效买一取高后向上对齐价格档 | `P(p) ≥ T` |
-| TRAILING_PROFIT | 同一求解用本份有效最低盈利 F，与有效买一取高后向上对齐 | `P(p) ≥ F`。不用峰值、回吐线或观察利润 |
+| TRAILING_PROFIT | 同一求解用本笔有效最低盈利 F，与有效买一取高后向上对齐 | `P(p) ≥ F`。不用峰值、回吐线或观察利润 |
 | STOP | 只取[已证固定 S](../strategy/EXIT.md#stop)，核原计划、有效触发和当前全量。无需为抬价取买一 | 不因普通 BNB 估值变化重定 S。核实变、现行规则和全部实际支付 |
 
-固定 `SELL,LIMIT,GTC,p,q,logicalBuyId,shareId,protectionRef`。止盈用 `PROFIT_FLOOR`。求解未知、无解、最终档不符合分别报告。按最终量价重做全覆盖费用、支付及静动态过滤。卖出资格不靠任意截取可用子集。卖完 q 仍有尾量时按[真实尾量](../portfolio/POSITION.md#tail)处理。实质改变先核适用性，不能挪用其他份额的成本。已接纳后只核原委托，不按新买一改价。GTC 不按时间自动结案。
+固定 `SELL,LIMIT,GTC,p,q,logicalBuyId,protectionRef`。止盈用 `PROFIT_FLOOR`。求解未知、无解、最终档不符合分别报告。按最终量价重做全覆盖费用、支付及静动态过滤。卖出资格不靠任意截取可用子集。卖完 q 仍有尾量时按[真实尾量](../portfolio/POSITION.md#tail)处理。实质改变先核适用性，不能挪用其他持仓的成本。已接纳后只核原委托，不按新买一改价。GTC 不按时间自动结案。
 
 <a id="verify-exit"></a>
 
@@ -47,35 +47,35 @@ B=1,000，a=100.037，零原点，价格档 0.01、量步 0.001。得 p=100.03�
 
 ## TR-03　预览及确认人工全量卖出
 
-**实时模拟。** 仅 SHADOW 在原 T 域按 [SH-07](../shadow/EXECUTION.md#manual) 选一份。POST `T/manual-exit/preview` 仅收 `symbol,scope,logicalBuyId,shareId,expectedRevision`。返回 `previewRef,expiresAtUs,shareRevision,impactRef,logicalBuyId,shareId,Q,q,tail,reference?,fees,lock,risks,reasons`，量只读，预览价只作说明。POST `T/manual-exit` 沿[确认命令](README.md#receipt)用 `MANUAL_EXIT,objectRef=shareId,payload={logicalBuyId,shareId,quantity}`，数量必须等于原 q。拒绝价格及提醒字段。BACKTEST 无人工入口。
+**实时模拟。** 仅 SHADOW 在原 T 域按 [SH-07](../shadow/EXECUTION.md#manual) 选一笔。POST `T/manual-exit/preview` 仅收 `symbol,scope,logicalBuyId,expectedRevision`。返回 `previewRef,expiresAtUs,buyRevision,impactRef,logicalBuyId,Q,q,tail,reference?,fees,lock,risks,reasons`，量只读，预览价只作说明。POST `T/manual-exit` 沿[确认命令](README.md#receipt)用 `MANUAL_EXIT,objectRef=logicalBuyId,payload={logicalBuyId,quantity}`，数量必须等于原 q。拒绝价格及提醒字段。BACKTEST 无人工入口。
 
-**人工确认截点。** 服务端先核访问权限和原操作。仅新动作按 [SHADOW 锁序](../../03-DATABASE.md#locks)取得周期、份额等必要保护，重核确认未过期、对象与版本、原锁、实际可卖全量及权限。全部通过后，第一次同时固定本地行情的可知边界与取价时刻，记该时刻为 t。只取一次[模拟参考价](../market/PRICE.md#sim-reference)。页面点击、服务端收件、预览和最终提交的时间均不用于选价。本次 `MANUAL_EXIT` 属本人 RUN_TRADE 域，按原周期、原操作和份额定位。合法时以该截点收盘结算本份全部合法数量并独立提交，不与自动动作或结束合并。原结果未明不重新定价，停止先于成交生效即禁止新卖出。
+**人工确认截点。** 服务端先核访问权限和原操作。仅新动作按 [SHADOW 锁序](../../03-DATABASE.md#locks)取得周期、持仓等必要保护，重核确认未过期、对象与版本、原锁、实际可卖全量及权限。全部通过后，第一次同时固定本地行情的可知边界与取价时刻，记该时刻为 t。只取一次[模拟参考价](../market/PRICE.md#sim-reference)。页面点击、服务端收件、预览和最终提交的时间均不用于选价。本次 `MANUAL_EXIT` 属本人 RUN_TRADE 域，按原周期、原操作和持仓定位。合法时以该截点收盘结算本笔全部合法数量并独立提交，不与自动动作或结束合并。原结果未明不重新定价，停止先于成交生效即禁止新卖出。
 
 本金亏损阈值不限制独立卖出。按该参考核实际费用和成交条件，成立即按原 q [直接成交](SIMULATION.md#direct)。缺价时记录本次不成交及原因，不等行情。`OperationView.data` 给 `outcome,fillRef?,price?,quantity?,fees?,reasons`。结果未明按原操作查，不能重取行情改写。
 
-**实盘。** 从[持仓](../portfolio/POSITION.md#shares)选准一份活动仓，输入合法正限价 p 和低价提醒阈值 θ。θ 为非负人类百分数，无偏好时建议 5。原量、全量 q 和尾量只读。允许本人确认亏损，不依赖自动信号、自动止盈或解锁。仍可能漏基础币成交或原基础币费用数量未定，不能按暂见量卖出。全部原币量已证、只欠 BNB 历史折价且不依赖所缺收益计算时，可按本人实际授权预览及确认。仍须核实有、占用、全部相关订单、费用支付及净回款非负，真实异常扣费已经发生时照实接收。不能跨份合并、指定部分、含未来到账或借用此入口处理独立遗留。
+**实盘。** 从[持仓](../portfolio/POSITION.md#position)选准一笔活动持仓，输入合法正限价 p 和低价提醒阈值 θ。θ 为非负人类百分数，无偏好时建议 5。原量、全量 q 和尾量只读。允许本人确认亏损，不依赖自动信号、自动止盈或解锁。须按[整笔核量](../portfolio/POSITION.md#allocation)证实最终净到账。仍可能漏基础币成交或原基础币费用数量未定，不能按暂见量卖出。全部原币量已证、只欠 BNB 历史折价且不依赖所缺收益计算时，可按本人实际授权预览及确认。仍须核实有、占用、全部相关订单、费用支付及净回款非负，真实异常扣费已经发生时照实接收。不能跨笔合并、指定部分、含未来到账或借用此入口处理独立遗留。
 
 | [T 入口](README.md#http) | 输入 | 返回 |
 | --- | --- | --- |
-| POST `T/manual-exit/preview` | `symbol,scope,logicalBuyId,shareId,expectedRevision,price,warningPercent`，修订取该份 | `previewRef,expiresAtUs,shareRevision,impactRef,logicalBuyId,shareId,Q,q,tail,price,notional,warningPercent,warning,reference?,lock,application,existingOrders,fees,risks,reasons` |
-| POST `T/manual-exit` | `action=MANUAL_EXIT,objectRef=shareId`。[确认命令](README.md#receipt)，`payload={logicalBuyId,shareId,price,quantity,warningPercent,warningAccepted?}`。quantity 只能原样回传 q | `OperationView`，接纳时给原请求与实际占用，未交出和外部状态另查 |
+| POST `T/manual-exit/preview` | `symbol,scope,logicalBuyId,expectedRevision,price,warningPercent`，修订取该笔 | `previewRef,expiresAtUs,buyRevision,impactRef,logicalBuyId,Q,q,tail,price,notional,warningPercent,warning,reference?,lock,application,existingOrders,fees,risks,reasons` |
+| POST `T/manual-exit` | `action=MANUAL_EXIT,objectRef=logicalBuyId`。[确认命令](README.md#receipt)，`payload={logicalBuyId,price,quantity,warningPercent,warningAccepted?}`。quantity 只能原样回传 q | `OperationView`，接纳时给原请求与实际占用，未交出和外部状态另查 |
 
 **只提醒一次。** 生成确认单时只读一次已有的[最新可信成交](../market/PRICE.md#trade) R 和时点。`p<R` 且 `100×(R−p) ≥ θ×R` 时 `LOW`，必须明确接受低价。仅提醒价无效时 `UNVERIFIED`，单列「本次无法核实偏离」，须明确接受这一项。两种情况 `warningAccepted` 取对应枚举，与依据绑定。其他为 `NONE`，不要求额外接受。不能用买一、成本或旧图代 R。
 
-同一有效确认单不跟踪提醒价。其自然变动、过期不重评，限价、阈值、数量、目标或其他必要影响改变、确认过期则重新预览。取消即不执行。本次确认不含撤单、改策略或解锁。确认后按具体意图再核实际资产、费用、整份量和全部必要交易条件。合法时按原 p、q 生成 SELL LIMIT GTC。提醒豁免不能替代必要取证。
+同一有效确认单不跟踪提醒价。其自然变动、过期不重评，限价、阈值、数量、目标或其他必要影响改变、确认过期则重新预览。取消即不执行。本次确认不含撤单、改策略或解锁。确认后按具体意图再核实际资产、费用、整笔委托量和全部必要交易条件。合法时按原 p、q 生成 SELL LIMIT GTC。提醒豁免不能替代必要取证。
 
 | 与旧自动管理相遇 | 处理 |
 | --- | --- |
 | 仅有建议 | 预览不抢占。实际办理能可靠封闭冲突路径才人工优先，人工预占成立后旧冲突建议不能再占 |
 | 已接纳且确证未交出 | 先封闭旧发送路径，核清原影响及释放，按新状态重新预览确认。无对外撤单 |
 | 可能已发、未核清或已有真实单 | 查原结果。真实挂单另办[单撤](CANCEL.md#manual)。已有人工卖单也不叠卖 |
-| 独立其他份额、外单、原买单 | 不擅自撤改。另核实际资源和冲突，后来到账不追加到本次 |
+| 独立其他持仓、外单、原买单 | 不擅自撤改。另核实际资源和冲突，未证净量不提交，已核清后出现矛盾新证据转异常 |
 
 <a id="verify-manual"></a>
 
 **验收**
 
-R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒，θ=0 且 p=R 不提醒。无法核偏离时普通接受低价不能代替专项确认。浏览器篡改 q、未清旧单、同份重复确认均不得新占用。锁中卖出后其他份额仍锁定。SHADOW 取价前确认已过期或原份已售，不能成交。确认价 102 则按 102 成交，缺价不卖。两种结果重放均不再取价。
+R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒，θ=0 且 p=R 不提醒。无法核偏离时普通接受低价不能代替专项确认。浏览器篡改 q、未清旧单、同笔重复确认均不得新占用。锁中卖出不解除本笔锁或改变另一笔的锁。SHADOW 取价前确认已过期或原笔已售，不能成交。确认价 102 则按 102 成交，缺价不卖。两种结果重放均不再取价。
 
 <a id="check"></a>
 
@@ -100,7 +100,7 @@ R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒
 
 - 正常买费来源为收到的基础币或公共 BNB，卖费为收到的 USDT 或公共 BNB。逐笔可能混合。按可达成交拆分与支付路径核每种原币和净额，同一笔互斥费用不叠扣，不能把每条路径各自的最优值拼在一起。
 - 有逐笔向上量化误差时，须证明最多收费笔数及各项误差上界或等价的总上界。若每笔误差小于 u 且最多 n 笔，可用 n×u 作保守余量，仍须覆盖真实档位和其他费用。缺有限界不放行。
-- 公共 BNB 不硬性逐单锁份额，不能只用当前优惠路径。证实普通回退及全部可达路径都可支付时，BNB 不足本身不否决。无回退证明不能臆断零费。保护价复用[同一情景](../portfolio/DECISION-INPUT.md#quote)。
+- 公共 BNB 不硬性逐单锁定用量，不能只用当前优惠路径。证实普通回退及全部可达路径都可支付时，BNB 不足本身不否决。无回退证明不能臆断零费。保护价复用[同一情景](../portfolio/DECISION-INPUT.md#quote)。
 
 <a id="verify-check"></a>
 
@@ -117,12 +117,12 @@ R=100、θ=5，p=96 不提醒，随后 R=102 同单不再弹窗。p=95 恰提醒
 `acceptOriginalRequest(source,authorization,plan,dependencies) → AcceptanceOutcome`。稳定来源为原运行候选或本人确认的原意图，核目标和业务域，不以随机操作号代替。`OrderPlan` 给 `scope?,symbol,sourceRef,subject,side,type,timeInForce,price,quantity,resourcePlan,protection?,ruleRefs,feeCoverage,validity`，固定账户身份、适用防自成交模式。运行请求必填 REAL 的 scope。[独立新卖出](LEGACY.md#sell)只用原来源、截止和指定独立资产及其修订。签名、会话或临时票据正文不落业务记录。原建议不改写。请求持有独立可核的授权、原应用或买入绑定及生效边界，不能只留临时行情引用。核清原结果优先于判定新动作是否过期。
 
 1. 准备后按[锁序](../../03-DATABASE.md#locks)先争原键，再取所需早序资格、控制、来源、冲突、资本和实际对象。等待后用新读取核成员、时间、版本及原结果。已成返回原结果，未明先查，不能重新生成请求。范围扩大或缺早序保护退出重备，不逆序补锁。自动接纳、必要拒绝和未决共用同一规范来源保护，空位也要保护。等待后用新语句同时查 `trading_request` 和 `trading_operation`。核域、原内容、目标和有效前序，命中原结果不再消费。矛盾先隔离，仅两边均无原效果且已排除旧事务才可首次办理。
-2. 确为新请求且适用的策略、资金、账户和交易条件均可靠时才固定 [TR-06 实盘号码](DISPATCH.md#number)。服务端在原事务内确定请求和预占 ID。买入为该次原意图分配整笔买入 ID，活动卖出核原买入及选中份额，遗留新卖出核本人确认的单一独立目标。`subject` 须与原意图和资金参数逐项相符。买入只在此处补入新买入 ID，已有卖出对象不得替换。按 `(source_domain,source_key)` 唯一接纳，原意图由来源及授权目标共同证明，冲突按命中约束办理。
-3. 插入[含唯一授权目标的请求](../../database/TRADING.md#request)，在同一事务调用 [reserveForAcceptance](../portfolio/CAPITAL.md#reserve)。买入按同一买入 ID 建立整笔并占一个名额，另占完整预算。活动卖出保护原份合法全量，登记管理经历及 [Strategy 冻结](../strategy/EXIT.md#binding)。遗留新卖出按独立确认办理，不取得原周期的交易资格。核回传标识、保护和影响修订，写 `acceptance_basis` 作为自动成功回执。本人命令仍保本人原回执。未获接纳且确需留据的拒绝或未决只记最小原操作，不能据此认领真实订单，普通判断不记交易流水。任一必要效果未成，全组撤销。
+2. 确为新请求且适用的策略、资金、账户和交易条件均可靠时才固定 [TR-06 实盘号码](DISPATCH.md#number)。服务端在原事务内确定请求和预占 ID。买入为该次原意图分配整笔买入 ID，活动卖出核原买入、数量核清及指定目标的唯一退出责任，遗留新卖出核本人确认的单一独立目标。`subject` 须与原意图和资金参数逐项相符。买入只在此处补入新买入 ID，已有卖出对象不得替换。按 `(source_domain,source_key)` 唯一接纳，原意图由来源及授权目标共同证明，冲突按命中约束办理。
+3. 插入[含唯一授权目标的请求](../../database/TRADING.md#request)，在同一事务调用 [reserveForAcceptance](../portfolio/CAPITAL.md#reserve)。买入按同一买入 ID 建立整笔并占一个名额，另占完整预算。活动卖出保护原笔合法全量，登记管理经历及 [Strategy 冻结](../strategy/EXIT.md#binding)。遗留新卖出按独立确认办理，不取得原周期的交易资格。核回传标识、保护和影响修订，写 `acceptance_basis` 作为自动成功回执。本人命令仍保本人原回执。未获接纳且确需留据的拒绝或未决只记最小原操作，不能据此认领真实订单，普通判断不记交易流水。任一必要效果未成，全组撤销。
 4. `readAcceptanceOutcome(domain,sourceRef)` 按原键给 `accepted,known,requestId?,reservationRef?,appliedParts,pendingParts,reasons`，未知时不得解释为否。可靠接纳只允许[原正常调用](DISPATCH.md#claim)继续。提交不明先按[原事务](RECOVERY.md#unknown)核清，不能凭新读到请求补发。已证拒绝无请求也能查。传输进度分别按认领、交出事实、实际受理和成交取证。
 
 <a id="verify-accept"></a>
 
 **验收**
 
-并发重复通知、本人双击、不同操作号重用确认，各只能有一次原请求、预占和管理效果。原目标缺失、跨笔换份或独立资产修订失配均拒绝。首单占用后第二笔不能透支。写冻结失败时无卖出请求和孤立占用。可靠接纳后尚无真实订单号时可查原请求，不得伪造挂单或再次买入。缺准确原请求时，即使外部有相同客户号、量价和时间，也不能补造授权、预占、受管单或持仓。并发一方接纳另一方拒绝，两种先后和等待方初次读空均要验证。不得一边已有请求另一边又落拒绝，也不得将提交未知伪装为拒绝。
+并发重复通知、本人双击、不同操作号重用确认，各只能有一次原请求、预占和管理效果。原目标缺失、改投另一笔或独立资产修订失配均拒绝。首单占用后第二笔不能透支。写冻结失败时无卖出请求和孤立占用。可靠接纳后尚无真实订单号时可查原请求，不得伪造挂单或再次买入。缺准确原请求时，即使外部有相同客户号、量价和时间，也不能补造授权、预占、受管单或持仓。并发一方接纳另一方拒绝，两种先后和等待方初次读空均要验证。不得一边已有请求另一边又落拒绝，也不得将提交未知伪装为拒绝。

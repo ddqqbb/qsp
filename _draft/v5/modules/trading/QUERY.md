@@ -10,17 +10,17 @@
 
 | 入口 | 查询参数（另带 T 的 `symbol`） | 返回 |
 | --- | --- | --- |
-| GET `T/requests` | `candidateId?,operationId?,logicalBuyId?,shareId?,side?,pendingOnly?,fromUs?,toUs?,cursor?,limit?` | `RequestList={requests:Page<RequestItem>,sourceOutcome?,coverage,reasons[]}`，按本地接纳时点、请求 ID 倒序。多份关联只列一次 |
+| GET `T/requests` | `candidateId?,operationId?,logicalBuyId?,side?,pendingOnly?,fromUs?,toUs?,cursor?,limit?` | `RequestList={requests:Page<RequestItem>,sourceOutcome?,coverage,reasons[]}`，按本地接纳时点、请求 ID 倒序。多项关联只列一次 |
 | GET `T/requests/{requestId}` | 无 | `RequestDetail`。只查同一用途、运行和交易对的原请求 |
 | GET `T/operations/{operationId}` | 必填 `operationDomain,action,objectRef`，按[本人操作域](README.md#domains)取原值 | [OperationView](README.md#receipt)。核原运行、目标及[实际关联](#original)，给分量效果、未决和相关引用 |
 
 `T/requests` 的 `operationId` 仅在本运行的 `RUN_TRADE` 内筛选直接关联的请求，不能用该筛选取回生命周期操作或替代原结果查询。
 
-查询本人原结果时，`operationId` 取路径原号，`action,objectRef` 分别取原 `target` 的两项。路径的用途和运行号共同确定 `scope`。例如同一周期、同一操作号，人工卖出带 `RUN_TRADE`、`MANUAL_EXIT` 和原份额，进入结束带 `REAL_LIFECYCLE`、`ENTER_END` 和原周期。
+查询本人原结果时，`operationId` 取路径原号，`action,objectRef` 分别取原 `target` 的两项。路径的用途和运行号共同确定 `scope`。例如同一周期、同一操作号，人工卖出带 `RUN_TRADE`、`MANUAL_EXIT` 和原 `logicalBuyId`，进入结束带 `REAL_LIFECYCLE`、`ENTER_END` 和原周期。
 
-`RequestItem` 含 `requestId,sourceKind,sourceRef,acceptedAtUs,side,type,timeInForce,quantity,price,logicalBuyId?,shareId?,dispatch,externalState,orderRef?,pendingParts`。`side=BUY / SELL`，`pendingOnly` 为布尔，按真实未清范围筛。按原候选查询须先核该候选在本域，不能用裸 ID 穿透另一运行。原自动来源有已证拒绝但无原请求时，在 `sourceOutcome` 给原受理依据和原因，不造请求行。
+`RequestItem` 含 `requestId,sourceKind,sourceRef,acceptedAtUs,side,type,timeInForce,quantity,price,logicalBuyId?,dispatch,externalState,orderRef?,pendingParts`。`side=BUY / SELL`，`pendingOnly` 为布尔，按真实未清范围筛。按原候选查询须先核该候选在本域，不能用裸 ID 穿透另一运行。原自动来源有已证拒绝但无原请求时，在 `sourceOutcome` 给原受理依据和原因，不造请求行。
 
-详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。`subject` 由[原请求](../../database/TRADING.md#request)直接给出。运行买入返回整笔 `logicalBuyId`，活动卖出同时返回该笔的 `shareId`，交接只改变处置权，不改变这次授权目标。按本人权限展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。历史交易对、有效窗、当时依据按同域原轮取得，原请求实际接纳、交出和受理再按各自证据展示。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。由原请求 `buy_id, qty, accepted_at` 映射 `logicalBuyId, quantity, acceptedAtUs`。方向、类型、时效及防自成交模式依已固定来源规则还原，不套新版本。原业务意图用来源、授权与目标展示，不另编号。
+详情加 `authorizationSummary,subject,ruleRefs,protection?,reservationRef?,newClientOrderId?,claimEvidence?,transmission?,orderLink?,cancelRefs,impact,originalOutcome,currentAvailability`。`subject` 由[原请求](../../database/TRADING.md#request)直接给出。运行买入和活动卖出都返回原 `logicalBuyId`，独立遗留新卖出核 `legacyAssetId` 及当次修订，交接只改变处置权，不改变这次授权目标。按本人权限展示客户号及外部关联。来源候选按[原判断](../strategy/HISTORY.md#detail)查看。历史交易对、有效窗、当时依据按同域原轮取得，原请求实际接纳、交出和受理再按各自证据展示。不能把历史原授权当作当前授权。只提供业务依据，禁止泄露凭据、真实签名和可执行请求。由原请求 `buy_id, qty, accepted_at` 映射 `logicalBuyId, quantity, acceptedAtUs`。方向、类型、时效及防自成交模式依已固定来源规则还原，不套新版本。原业务意图用来源、授权与目标展示，不另编号。
 
 ### 为什么没成交
 
@@ -33,7 +33,7 @@
 
 **验收**
 
-同一交易对两个运行的同名筛选不得串单。客户号冲突原操作显示已拒，不能多一张请求。已接纳、认领提交不明且没有外部订单号时仍可定位，占用可见。以同一买入下两份分别查原卖出，只命中各自请求。实际发撤后页面断线重开不新增传输。
+同一交易对两个运行的同名筛选不得串单。客户号冲突原操作显示已拒，不能多一张请求。已接纳、认领提交不明且没有外部订单号时仍可定位，占用可见。以同币两笔买入键分别查原卖出，只命中各自请求。实际发撤后页面断线重开不新增传输。
 
 同一 REAL 周期上述两次操作分别返回各自效果。去掉域、改用同名遗留撤单或错用另一周期均不能取回原结果。只换目标再提交同域同号命令不得新增效果。
 
@@ -43,14 +43,14 @@
 
 | 入口 | 可选筛选 | 返回 |
 | --- | --- | --- |
-| GET `T/orders` | `requestId?,logicalBuyId?,shareId?,side?,activeOnly?,fromUs?,toUs?,cursor?,limit?` | `Page<OrderItem>`。按订单原业务时点和本地 orderRef 稳定倒序，缺时点另标未核，不编造原时间 |
+| GET `T/orders` | `requestId?,logicalBuyId?,side?,activeOnly?,fromUs?,toUs?,cursor?,limit?` | `Page<OrderItem>`。按订单原业务时点和本地 orderRef 稳定倒序，缺时点另标未核，不编造原时间 |
 | GET `T/orders/{orderRef}` | 取消记录续读 `cursor?,limit?` | `OrderDetail`，含同单 `Page<CancelItem>`，按登记时点及取消键倒序 |
 
 `T/requests`、`T/orders` 及其子路径只限 REAL。SHADOW 人工卖出查本人原操作。两种模拟都从[成交与费用](#fills)按本运行的实际来源查看。
 
 `OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。受管订单必须能核准确原请求及现持有者。外单或尚未确权的单不作本运行的受管单展示，按实际关联显示未明、冲突、锁量和限制。缺实单号从原请求查在途，不编造订单。查询结果不能直接用作执行冲突的全部成员。
 
-详情另有 `externalOrderId?,associationEvidence,originalTerms,actualStatus,fillCoverage,feeCoverage,preventedQty?,actualCanceled?,reservations,subjectRefs,cancels,continuingResponsibilities`。`subjectRefs` 只投影已证原请求的买入及适用份额引用，不由当前持仓拼回授权。客户号变更仅随必要原事实说明，不能承诺从旧号反查。订单时间未知且筛选所需覆盖不能证明时标缺口。余量区分名义未成、当前可撤和实际已撤。占用及[份额](../portfolio/POSITION.md#shares)按原引用查看，禁止由订单列表合计推算余额。
+详情另有 `externalOrderId?,associationEvidence,originalTerms,actualStatus,fillCoverage,feeCoverage,preventedQty?,actualCanceled?,reservations,subjectRefs,cancels,continuingResponsibilities`。`subjectRefs` 只投影已证原请求的原买入或独立资产引用，不由当前持仓拼回授权。客户号变更仅随必要原事实说明，不能承诺从旧号反查。订单时间未知且筛选所需覆盖不能证明时标缺口。余量区分名义未成、当前可撤和实际已撤。占用及[持仓](../portfolio/POSITION.md#position)按原引用查看，禁止由订单列表合计推算余额。
 
 `CancelItem` 按 `MANUAL / TAKEOVER` 展示本人或止损接管的原取消依据、登记时余量、当前进度、实际交出、撤单结果、仍待目标核清的部分。按钮按最新资格提示[本人单撤](CANCEL.md#manual)，提交重新验权。撤单被拒不等于原单终结，撤成也不表示占用已释放或允许立即重挂。
 
@@ -68,10 +68,10 @@
 | --- | --- | --- |
 | GET `T/orders/{orderRef}/fills` | `fromUs?,toUs?,cursor?,limit?` | `Page<FillItem>`，按真实成交时点和 fillRef 稳定升序，同刻不按收到顺序判断业务前后 |
 | GET `T/orders/{orderRef}/fills/{fillRef}` | 费项续读 `cursor?,limit?` | `FillDetail`，与上行均仅 REAL。核两层身份和真实关联。冲突未核不越单借用 |
-| GET `T/fills` | `candidateId?,shareId?,action?,fromUs?,toUs?,cursor?,limit?` | 仅 SHADOW、BACKTEST。`Page<FillItem>`，按原成交业务时点及 fillRef 稳定升序 |
+| GET `T/fills` | `candidateId?,logicalBuyId?,action?,fromUs?,toUs?,cursor?,limit?` | 仅 SHADOW、BACKTEST。`Page<FillItem>`，按原成交业务时点及 fillRef 稳定升序 |
 | GET `T/fills/{fillRef}` | 费项续读 `cursor?,limit?` | 仅 SHADOW、BACKTEST。`FillDetail`，核原运行、来源和访问资格 |
 
-`FillItem` 给 `fillRef,orderRef?,businessAtUs,side,price,grossQuantity,quoteAmount,liquidity?,factRevision,feeStatus,applicationStatus`。详情给 `tradeId?,sourceRefs,rawTimePrecision,association,conflictRefs,feeItems,deliveryCoverage,receiptRefs,appliedParts,pendingParts,positionRefs`。真实 ID 按来源准确表达。模拟省略实盘专属字段，另给 `sourceKey,action,shareId?,candidateId?,operationId?,referenceAtUs,referencePrice,stopPrice?,modelRef`、原秒可知依据、费用与经济签收。固定止损分别展示判断价和成交价。不返回其他账户或共用来源页的无关内容。实盘按成交根和有效事实版读已证值，`conflictRefs` 只列有权查看的争议依据。新成交、原缺项、重复与已确认值矛盾分别说明。虚拟按原成交的 `sim_basis.feeAmount` 给出费用（含零），不要求存在真实费项、首版事实或实盘待交记录。
+`FillItem` 给 `fillRef,orderRef?,businessAtUs,side,price,grossQuantity,quoteAmount,liquidity?,factRevision,feeStatus,applicationStatus`。详情给 `tradeId?,sourceRefs,rawTimePrecision,association,conflictRefs,feeItems,deliveryCoverage,receiptRefs,appliedParts,pendingParts,positionRefs`。真实 ID 按来源准确表达。模拟省略实盘专属字段，另给 `sourceKey,action,logicalBuyId?,candidateId?,operationId?,referenceAtUs,referencePrice,stopPrice?,modelRef`、原秒可知依据、费用与经济签收。固定止损分别展示判断价和成交价。不返回其他账户或共用来源页的无关内容。实盘按成交根和有效事实版读已证值，`conflictRefs` 只列有权查看的争议依据。新成交、原缺项、重复与已确认值矛盾分别说明。虚拟按原成交的 `sim_basis.feeAmount` 给出费用（含零），不要求存在真实费项、首版事实或实盘待交记录。
 
 **模拟候选的去向。** 成交列表只列实际成交。由子运行或周期详情按[原效果核查](SIMULATION.md#close)取已成、已证未成和未明，按原来源与策略建议对应，未成交不填虚假 `fillRef`。自动动作不经本人原操作、真实请求或订单入口反查，实时模拟人工卖出沿原操作另核。
 
@@ -96,7 +96,7 @@
 GET `T0/operations/{operationId}` 查实盘生命周期或独立遗留的本人原结果。与 [T](#requests) 同样必传查询参数 `operationDomain,action,objectRef`，原域涉及交易对时另传 `symbol`。用[入口与动作对照](README.md#domains)核准组合。T0 不要求运行路径，只接收表中已列的原生命周期及遗留操作，活动交易须沿原运行定位。
 
 - **创建尚无号。** 用 T0、原拟建交易对和原操作查。取得周期号后，T 的 REAL 路径必须核创建实际产生的周期，`objectRef` 仍为原交易对。准备首启核原内容中的周期，准备创建不能凭同币关联到后来建立的周期。
-- **已有周期或已清理。** 生命周期操作在 T、T0 均可查时，同一原键只读同一份回执。原周期已删时按 T0 核存续依据，不能用当前活动周期代答。独立遗留核原责任成立依据与目标份额或订单，不要求旧周期仍在。
+- **已有周期或已清理。** 生命周期操作在 T、T0 均可查时，同一原键只读同一份回执。原周期已删时按 T0 核存续依据，不能用当前活动周期代答。独立遗留核原责任成立依据与目标持仓或订单，不要求旧周期仍在。
 - **定位失败。** 缺必填项、重复歧义参数或非法组合按格式错误处理。会话或权限不足先拒绝。按域与操作号唯一定位后再核动作、目标、适用的账户、交易对及运行。无权对象不得泄露。有权范围内已证内容冲突返回 409，当前无可查原据返回 404。404 不证明原操作未生效。禁止按最新时间、同名动作、其他域或当前持有者另找结果。
 
 `readOperation` 先核本机有效会话、当前进程、实际来源、本人访问资格和完整原键。实盘核稳定账户，SHADOW 只核原虚拟范围，不取真实账户。只返回本地 [OperationView](README.md#receipt) 或明确错误。分列原动作实际效果、已核范围、仍待核、原时点和当前处置进展。未有可返回的原操作时只给有权范围内不可查的原因，不拼造操作结果。GET 不加锁推进恢复、不外查、不再次清理。
@@ -107,9 +107,9 @@ GET `T0/operations/{operationId}` 查实盘生命周期或独立遗留的本人�
 | --- | --- |
 | 准备、补证 | 按原操作及适用 Market 工作查已得证据、实际在途、缺口、接收与应用。私有临时进度不跨启动，不恢复普通用量。原一次许可独立核实，不得重领 |
 | 创建、首启 | 空闲修订、实际周期和资格、本金转属、初始权益及初始根、应用与参与结果。首启另核原创建、真实首刻、同刻计划、方向和发布 |
-| `ENTER_END` | 查原进入、原代次封闭与活动资格，分列[当前进度](ENDING.md#review)。沿原键核唯一结束回执、截止、永久停止、尾量、报告及日值、公共与各份遗留、订单、消费前序、占用、实际接手和资格释放。已进入不推定交接已成 |
+| `ENTER_END` | 查原进入、原代次封闭与活动资格，分列[当前进度](ENDING.md#review)。沿原键核唯一结束回执、截止、永久停止、尾量、报告及日值、公共与各笔遗留、订单、消费前序、占用、实际接手和资格释放。已进入不推定交接已成 |
 | 周期内发单、撤单 | 发单核原域、来源、意图、请求行内的唯一目标、资源预占、整笔占用或卖出保护。撤单核原取消操作和同一原单。认领、交出和成交分别取证 |
-| 遗留发撤和本地处置 | 独立新卖出的原目标及修订、原责任成立版本、H、真实订单及取消和对应资金。未发取消核永久禁发，自动核清按原责任查实际应用、负担及待办变化，归还核单份全部余量、两端和唯一效果 |
+| 遗留发撤和本地处置 | 独立新卖出的原目标及修订、原责任成立版本、H、真实订单及取消和对应资金。未发取消核永久禁发，自动核清按原责任查实际应用、负担及待办变化，归还核单笔全部余量、两端和唯一效果 |
 | 历史清理 | 原模式、确认成员、各方实际移除及保留、交接可续办、共享依赖、旧写封闭、日值、摘要、外壳及两图。新周期和后继变动另核次序 |
 
 原提交和原保护不明时保恢复所需最小依据并限制相关动作。可靠成立只回原效果，可靠回滚保原前态。仅确证原未成、迟到路径全封且原授权和内容仍有效，才可按原功能继续。恢复程序不自行补发、重删、换键或重取截止。效果不齐保持待核。经[最后使用](CLEANUP.md#release)合法清尽后，能证当前状态却不能证当次提交时明确「原结果不可核」。无永久删除回执。旧对象消失后旧确认不再可执行。

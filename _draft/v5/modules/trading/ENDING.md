@@ -12,10 +12,10 @@
 
 | 请求 | 输入与返回 |
 | --- | --- |
-| POST `TR/end/entry/preview` | `previewEndEntry` 按原 REAL、交易对和当前修订读实际前态。返回 `entryBasis={cycle,started,control,positions,shares,requests,openOrders,possibleDispatch,cancellations,fees,asOfUs,coverage,unknown,expectedDestinations,consequences}` 及预览依据 |
+| POST `TR/end/entry/preview` | `previewEndEntry` 按原 REAL、交易对和当前修订读实际前态。返回 `entryBasis={cycle,started,control,positions,requests,openOrders,possibleDispatch,cancellations,fees,asOfUs,coverage,unknown,expectedDestinations,consequences}` 及预览依据 |
 | POST `TR/end/entry` | `enterEnding` 按 `ENTER_END`、原周期、原预览和本人确认办理。返回 `entryOperationId,enteredAtUs,closureRevision,pendingParts`。进入已成只证明封闭生效，交接结果见[进度](#review) |
 
-页面显著列出不可撤回、不会自动撤单或清仓、在途可能新增成交。分列原订单、各份净余、尾量及费用，说明按实际截止核账、生成报告、交回可释放资产、逐份和逐单移交未清责任并释放资格。预览是当前估计，确认覆盖沿这些规则自动处理后到变化。初看允许明确缺项，不能把未取齐的订单写成无单。本人取消预览保持原状态。待启动、运行、暂停、停买、等恢复都可进入。即使停用、余额待核或无价，只要有本人权限、原身份与前态可靠且能封住新执行，仍允许收紧。创建或首启的本地效果不清，先[查原操作](QUERY.md#original)。
+页面显著列出不可撤回、不会自动撤单或清仓、在途可能新增成交。分列原订单、各笔原买入键、已证净余和待核量、尾量及费用，说明按实际截止核账、生成报告、交回可释放资产、逐笔和逐单移交未清责任并释放资格。预览是当前估计，确认覆盖沿这些规则自动处理后到变化。初看允许明确缺项，不能把未取齐的订单写成无单。本人取消预览保持原状态。待启动、运行、暂停、停买、等恢复都可进入。即使停用、余额待核或无价，只要有本人权限、原身份与前态可靠且能封住新执行，仍允许收紧。创建或首启的本地效果不清，先[查原操作](QUERY.md#original)。
 
 1. 在[共同保护](../../03-DATABASE.md#locks)下核原操作。已可靠进入的重复点击只返回原进入或进度。新键不能改绑原进入、产生另一份授权。锁原活动资格、[策略控制](../strategy/CONTROL.md#real-lifecycle)、必要来源、所有实际动作与资产影响。等待后用新语句核实际状态。首启刚生效、责任或归属实质改变须重看。
 2. `enterRealEnd` 将真实进入时点、原进入键和 `ENDING` 一起固定，[活动资格](../portfolio/LIFECYCLE.md#admission)仍归原周期。`sealExecution` 使判断、绑定推进、追踪、换策、方向、计划与恢复失去执行资格。保留适用旧锁、旧管理及已成立结果供结算。
@@ -58,7 +58,7 @@
 GET `TR/end` 的 `readEndProgress` 只读 `entryOperationId,enteredAtUs,closureRevision,state,pathEvidence,covered,missing,inFlight,affected,blockers,nextActions,receipt?`。按稳定键分页展示已进入、核清中、受阻或已交接。已结束返回原截止、报告和移交结果。页面不驱动续办，缺证不能显示为全清。
 
 1. `resumeEnding(scope,entryOperationId)` 从已提交的 [ENDING](../../database/PORTFOLIO.md#real-cycle) 定位工作。进入成功、相关事实或限制改变、资源恢复和启动核实后，合并同周期唤醒。以原操作和活动资格排他，已结束只读回执，提交不明先[查原效果](QUERY.md#original)。确证未进入不得推定本人同意。
-2. `inspectEndSafety` 有界读取本地原控制、[发撤路径](#paths)、Account 已存观察、真实订单与逐笔、费用、应用、在途和未清影响。含早期缺页、可能已发无单号、共享锁定和可新增成员的范围。列出可证范围、缺项、接收者及版本。结束流程只用本地可知数据，不发起联网请求、不申请网络额度。既有订单和成交按自身权限继续取证与接收。逐费项核准确实扣版和适用估值版。已证冲突仍需明确影响和处理人，不为交接覆盖原值。对已确认交付也要核未完初绑。已成未绑份额连同成本、名额、原应用和锁的实际影响纳入清单，从进入起不再开放原策略管理。对已应用但尚欠确认、历史估值或未反映负担分别确定保护与真实接手者。已用未确认只留确认责任，早发生却尚未应用的分量不得提前计入经营成绩。
+2. `inspectEndSafety` 有界读取本地原控制、[发撤路径](#paths)、Account 已存观察、真实订单与逐笔、费用、应用、在途和未清影响。含早期缺页、可能已发无单号、共享锁定和可新增成员的范围。列出可证范围、缺项、接收者及版本。结束流程只用本地可知数据，不发起联网请求、不申请网络额度。既有订单和成交按自身权限继续取证与接收。逐费项核准确实扣版和适用估值版。已证冲突仍需明确影响和处理人，不为交接覆盖原值。对已确认交付也要核未完初绑。数量待核和已成未绑的持仓连同成本、名额、原应用和锁的实际影响纳入清单，从进入起不再开放原策略管理。对已应用但尚欠确认、历史估值或未反映负担分别确定保护与真实接手者。已用未确认只留确认责任，早发生却尚未应用的分量不得提前计入经营成绩。
 3. 原执行仍可交出、本地效果不明、归属相争或没有可靠接手方，停在原状态。列实际对象、应补依据及限制。无变化时不忙等，重启按持久状态重新发现。条件具备即自动[核清单](HANDOVER.md#preview)并[交接](HANDOVER.md#confirm)，不重开实盘或代发任何交易指令。
 
 <a id="verify-review"></a>

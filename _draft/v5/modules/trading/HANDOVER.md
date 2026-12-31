@@ -10,7 +10,7 @@
 
 `prepareEndHandover(scope,entryOperationId,closureRevision)` 由 [Trading 续办](ENDING.md#review)调用。按已生效的原授权和一致截面核[旧执行](ENDING.md#paths)、策略封闭、仍须保留的旧锁、管理与历史，向 Portfolio 取 `prepareRealEndHandover`。准备阶段不取外部资料、不占责任号或写截止。
 
-**清单覆盖整个周期。** `FinalBasis={entryOperationId,closureRevision,asOfUs,resultEstimate,released,orders,shares,components,pending,unknown,blockers,versions,coverage}`。逐项给原根、原请求、真实单号及原关联依据、买入和单份身份、数量单位、已用、未用、真实锁定、费用、交集、未知影响、去向及成立依据。订单和份额分别计数。分批准备须验证集合覆盖和版本，不能只看首屏、总数或合计。
+**清单覆盖整个周期。** `FinalBasis={entryOperationId,closureRevision,asOfUs,resultEstimate,released,orders,positions,components,pending,unknown,blockers,versions,coverage}`。逐项给原根、原请求、真实单号及原关联依据、原买入和独立资产身份、数量单位、已用、未用、真实锁定、费用、交集、未知影响、去向及成立依据。订单和持仓分别计数。分批准备须验证集合覆盖和版本，不能只看首屏、总数或合计。
 
 | 当前依据 | 自动处理条件 |
 | --- | --- |
@@ -30,12 +30,12 @@
 
 ## TR-35　确定独立订单与真实接手方
 
-`planLegacyOrders(scope,originalPaths,orderFacts,appliedParts,exposures)` 依原请求、可证真实单和分量逐一归并，给出 `requestRef,orderKey?,associationEvidence,attempts,cancelRefs,fillRoots,feeParts,deliveries,applicationRefs,reservationRef?,shareRefs,receiver,requiredEvidence`。每项受管原单必引同域实际请求。交易所单号可待补，补号不换身份。原请求或合法接手失证时保留原责任与阻断，不转成独立订单，不补造请求或预占。涉及资产另核真实净量与分配。核正反关联和每个落点，保留原操作目标。另列不需订单的未清经济分量。用[独立订单责任](../../database/TRADING.md#legacy-order)定位当前处理方，原周期仅为不可变来源值。
+`planLegacyOrders(scope,originalPaths,orderFacts,appliedParts,exposures)` 依原请求、可证真实单和分量逐一归并，给出 `requestRef,orderKey?,associationEvidence,attempts,cancelRefs,fillRoots,feeParts,deliveries,applicationRefs,reservationRef?,logicalBuyId,legacyAssetId?,receiver,requiredEvidence`。每项受管原单必引同域实际请求。交易所单号可待补，补号不换身份。原请求或合法接手失证时保留原责任与阻断，不转成独立订单，不补造请求或预占。涉及资产另核真实净量与分配。核正反关联和每个落点，保留原操作目标。另列不需订单的未清经济分量。用[独立订单责任](../../database/TRADING.md#legacy-order)定位当前处理方，原周期仅为不可变来源值。
 
 | 截止对象 | 去向与验算 |
 | --- | --- |
 | 已接纳的原单可能交出、在挂、部分成交或有在途取消 | 每原单至多一项现行责任。保留原请求、原客户号、原授权对象、实际认领、交出证据和全部取消。尚有执行者能新交出时不得交接。补得外部号只扩同一身份，不复制请求、发号或发撤资格 |
-| 无挂单仍有原币 | 按[原买入和份额](../portfolio/LEGACY.md#assets)逐份交接，不额外建单。卖单占用仍在对应份内，费用按各自原币跟踪 |
+| 有实际正余量，含无挂单或尚待核清 | 每个[原周期和原买入](../portfolio/LEGACY.md#assets)只交一笔，分次入账逐项留证。保未清数量、原卖单占用及实际费用，不增委托。未核清不开放处置 |
 | 未清买单还无到账 | 订单接手，沿原未清 USDT、已用和后续到账去向保护。预计数量不当资产，无量无资产责任不建空资产 |
 | 终态仍有实费、消费、归属或待交缺口 | 订单仍需办理才保订单。实际未清分量必须有接收人，单纯缺估值不虚增订单。外单只留必要影响 |
 | 未接纳候选、确证未交且全清、全无余责 | 不制造待办，原历史按本人保留范围读取 |
@@ -48,7 +48,7 @@
 
 **验收**
 
-同一买入两份 0.03、0.02，各自卖单仍占 0.01。交两份、两单，受管合计 0.05。一个原单两次取消不重复计单。仅旧买单待到账，在原历史已删后仍能沿同一原请求定位，补得交易所号不增一单。
+甲一笔两次净入 0.03、0.02，交接一笔 0.05。乙同币另一笔独立接手。部分到账同时接原买单，仅有待到账则只接单。原历史清理后沿保留的原请求及分配核新到，不复活旧管理。两次取消不重复计单，补得交易所号不增单。
 
 <a id="confirm"></a>
 
@@ -60,12 +60,12 @@
 | --- | --- |
 | 1 | 共同门和原操作先核已有效果、原授权、实际来源、`REAL_ACTIVE` 持有者及修订及进入键，已有结束回执只读返回，未明不重做。`lockRealCycleScope` 核活动头仍为原结束中，`lockRealLifecycleControl` 核控制、计划和原轮已封闭 |
 | 2 | Account 核证据、覆盖、在途和新影响。Trading 锁原请求、Claim、每次取消、真实订单关联、事实、待交及影响，核原出口永久封闭和在途接收方。按上节预定独立键，不先发布 |
-| 3 | `lockRealCycleCapital` 保护公共、原周期和独立资产、资金、保护、应用及未清。按全局末端顺序取实际份额、分配、应用和流等，等待后以新语句复核全部成员、承担者、双版本、实有、未清和限额，同数同额也核实际对象。缺早序键退回重取 |
+| 3 | `lockRealCycleCapital` 保护公共、原周期和独立资产、资金、保护、应用及未清。按全局末端顺序取实际持仓、分配、应用和流等，等待后以新语句复核全部成员、承担者、双版本、实有、未清和限额，同数同额也核实际对象。缺早序键退回重取 |
 | 4 | 在保护连续时取唯一可靠 UTC `endedAtUs`，核实际分量、原锁、尾量及截止估值。`finalizeRealRuntimeEnd` 同时终止旧判断、管理、追踪、止损与未完绑定，保存必要历史 |
 | 5 | `commitRealEnd` 按已核前态先处理合格尾量，再冻结成绩并生成最终报告，再转属，保存实际交还、资产及应用承担、未清范围、`ENDED`、资格释放及 Portfolio 参与效果 |
 | 6 | `persistLegacyHandover` 仅用已锁键和真实转属结果写订单、接手版本及交付关系。双向复核清单、各分量唯一承担和接收能力，在原操作下保存各方效果及唯一结束回执，统一提交并可靠发布保护 |
 
-结束回执含 `endedAtUs,snapshotRef,released[],orderRefs,shareRefs,unresolved[],admissionRevision,appliedParts,pendingParts`。交接已成立与遗留已清分别说明。释放无用行情、日志和运行需求，保留其他消费者。不自动清历史。同币新建重新授权和首次启动，旧挂单按实际共享资金、反向冲突及风险参与各次核验，不一律封死新建。
+结束回执含 `endedAtUs,snapshotRef,released[],orderRefs,legacyAssetRefs,unresolved[],admissionRevision,appliedParts,pendingParts`。交接已成立与遗留已清分别说明。释放无用行情、日志和运行需求，保留其他消费者。不自动清历史。同币新建重新授权和首次启动，旧挂单按实际共享资金、反向冲突及风险参与各次核验，不一律封死新建。
 
 <a id="verify-confirm"></a>
 

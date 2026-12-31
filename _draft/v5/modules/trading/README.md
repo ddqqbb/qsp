@@ -11,8 +11,8 @@
 | 功能 | 要解决的问题 | 核对 |
 | --- | --- | --- |
 | [TR-01 生成自动买入委托](EXECUTION.md#buy) | 预算内固定限价和数量 | [验收](EXECUTION.md#verify-buy) |
-| [TR-02 生成自动退出委托](EXECUTION.md#exit) | 逐份核利润底价或固定止损价 | [验收](EXECUTION.md#verify-exit) |
-| [TR-03 预览及确认人工全量卖出](EXECUTION.md#manual) | 指定一份，实盘低价提醒或模拟确认价 | [验收](EXECUTION.md#verify-manual) |
+| [TR-02 生成自动退出委托](EXECUTION.md#exit) | 逐笔核利润底价或固定止损价 | [验收](EXECUTION.md#verify-exit) |
+| [TR-03 预览及确认人工全量卖出](EXECUTION.md#manual) | 指定一笔，实盘低价提醒或模拟确认价 | [验收](EXECUTION.md#verify-manual) |
 | [TR-04 核实交易条件与冲突](EXECUTION.md#check) | 核真实来源、支付、反向单及规则 | [验收](EXECUTION.md#verify-check) |
 | [TR-05 接纳并预占原请求](EXECUTION.md#accept) | 同一事务按原来源接纳请求并保护实际资源 | [验收](EXECUTION.md#verify-accept) |
 | [TR-06 确定实盘客户订单号](DISPATCH.md#number) | 本表一次生成，撞号原次失败 | [验收](DISPATCH.md#verify-number) |
@@ -27,7 +27,7 @@
 | [TR-16 认列费用与补齐估值](FACTS.md#fees) | 按原费项和历史秒估值 | [验收](FACTS.md#verify-fees) |
 | [TR-17 接收原来源并确认分量](FACTS.md#merge) | 按真实交付和原范围回查 | [验收](FACTS.md#verify-merge) |
 | [TR-18 交付经济影响并核实应用](FACTS.md#delivery) | 先保护再按版本核各项实际效果 | [验收](FACTS.md#verify-delivery) |
-| [TR-19 接续新份额与原绑定](FACTS.md#binding) | 按实际到账份额核初始管理 | [验收](FACTS.md#verify-binding) |
+| [TR-19 核清整笔数量与原策略初绑](FACTS.md#binding) | 按整笔已核净量及原应用核唯一初绑 | [验收](FACTS.md#verify-binding) |
 | [TR-20 查原请求和本人操作](QUERY.md#requests) | 分开核本地接纳、发送和外部结果 | [验收](QUERY.md#verify-requests) |
 | [TR-21 查看订单与取消进度](QUERY.md#orders) | 按原单展示累计、在途及限制 | [验收](QUERY.md#verify-orders) |
 | [TR-22 查看成交、费用与应用](QUERY.md#fills) | 从逐笔追溯原费项、首次估值和争议 | [验收](QUERY.md#verify-fills) |
@@ -45,11 +45,11 @@
 | [TR-36 自动完成结束交接](HANDOVER.md#confirm) | 同一截止冻结报告、迁属、释放资格并留回执 | [验收](HANDOVER.md#verify-confirm) |
 | [TR-37 查看独立遗留订单](LEGACY.md#orders) | 首页独立查订单，批读实际占用 | [验收](LEGACY.md#verify-orders) |
 | [TR-38 为遗留处置补齐证据](LEGACY.md#prepare) | 按本笔订单或选定资产意图取证 | [验收](LEGACY.md#verify-prepare) |
-| [TR-39 整份限价卖出遗留资产](LEGACY.md#sell) | 单份全量只读，限价与低价提醒 | [验收](LEGACY.md#verify-sell) |
+| [TR-39 整笔限价卖出遗留资产](LEGACY.md#sell) | 单笔全量只读，限价与低价提醒 | [验收](LEGACY.md#verify-sell) |
 | [TR-40 撤销已发遗留订单](LEGACY.md#cancel) | 按已证原单撤届时未成余量 | [验收](LEGACY.md#verify-cancel) |
 | [TR-41 取消确定未发的遗留请求](LEGACY.md#unsent) | 先封闭全部旧发送路径再本地取消 | [验收](LEGACY.md#verify-unsent) |
-| [TR-43 核清后自动完成订单](LEGACY.md#complete) | 只解已证占用，保留未处置份额 | [验收](LEGACY.md#verify-complete) |
-| [TR-44 确认整份归还原币](LEGACY.md#return) | 将选中一份的全部可靠余量归公共 | [验收](LEGACY.md#verify-return) |
+| [TR-43 核清后自动完成订单](LEGACY.md#complete) | 只解已证占用，保留未处置持仓 | [验收](LEGACY.md#verify-complete) |
+| [TR-44 确认整笔归还原币](LEGACY.md#return) | 将选中一笔的全部可靠余量归公共 | [验收](LEGACY.md#verify-return) |
 | [TR-45 归并跨截止事实](LATE-FACTS.md#route) | 沿真实身份定位原贡献及当前接手方 | [验收](LATE-FACTS.md#verify-route) |
 | [TR-46 接续迟到成交与未清责任](LATE-FACTS.md#successor) | 保原根及消费先后，旧授权不复活 | [验收](LATE-FACTS.md#verify-successor) |
 | [TR-47 核定周期清理范围](CLEANUP.md#inspect) | 按真实引用检查完整成员和独立保留 | [验收](CLEANUP.md#verify-inspect) |
@@ -92,7 +92,7 @@
 | `T0` | `/api/trading`。`real/{symbol}` 按单段规范交易对取资格及拟建目标。唯一账户、真实来源和环境由服务端核定。路径和命令有同一字段须完全一致 |
 | `TR` | `/api/trading/runs/REAL/{businessRunId}`，只匹配 T 中 REAL 的相应子路径。GET 用查询参数 `symbol`，POST 带 `symbol,scope`，`cycleId` 即该原运行 ID |
 | `O` | `T0/legacy/orders/{legacyId}`，独立订单。按原身份、当前当次责任和修订核。不能以订单号、请求或资产键改投 |
-| `L` | `T0/legacy/assets/{legacyAssetId}`，单份遗留动作。资产详情从 [Portfolio](../portfolio/LEGACY.md#assets) 读。按原买入、单份及实际修订核 |
+| `L` | `T0/legacy/assets/{legacyAssetId}`，单笔遗留动作。资产详情从 [Portfolio](../portfolio/LEGACY.md#assets) 读。按原周期、原买入、独立资产键及实际修订核 |
 
 固定的 `real / start / end / entry / history / cleanup / legacy / orders / assets / prepare / preview / confirm / operations` 等先核完整方法、段数及本域，再解析标识。O、L 和无周期的创建不构造运行 `scope`。原来源只用于校验，不从前端取得账户权限。虚拟用途不能命中。入口只有正文列出的 GET、POST，页面打开、恢复可见、手动刷新及操作后读本地。每资源最多一个在途，读取失败或页面断开后由本人[重载或重连](../../system/UPDATES.md#read)。原命令按原键有限观察，遵守已证等待。过时响应不盖新结果。沿用可见运行的既有通知，不增加订阅、周期轮询或日志补读。
 
@@ -114,7 +114,7 @@
 
 | 操作域 | 动作 | 原目标 | [原结果入口](QUERY.md#original) |
 | --- | --- | --- | --- |
-| `RUN_TRADE` | `MANUAL_EXIT`、`CANCEL_ORDER` | 分别为 `shareId`、`orderRef` | T，人工卖出限 REAL 或 SHADOW，撤单限 REAL |
+| `RUN_TRADE` | `MANUAL_EXIT`、`CANCEL_ORDER` | 分别为 `logicalBuyId`、`orderRef` | T，人工卖出限 REAL 或 SHADOW，撤单限 REAL |
 | `REAL_LIFECYCLE` | `PREPARE_REAL`、`CREATE_REAL` | 原 `symbol`。准备首启还在原内容中绑定 `cycleId` | T0。已证关联原周期时也可用 T 的 REAL 路径 |
 | `REAL_LIFECYCLE` | `FIRST_START`、`ENTER_END`、`CLEAN_HISTORY` | 原 `cycleId` | T 的 REAL 路径或 T0 |
 | `LEGACY_ORDER` | `PREPARE_ORDER`、`CANCEL_ORDER`、`CANCEL_UNSENT` | `legacyId` | T0 |
@@ -136,7 +136,7 @@
 
 | Trading 做什么 | 调用与约束 |
 | --- | --- |
-| 核交易对象 | 向 [Strategy](../strategy/ROUND.md#candidates) 取原建议、方向及控制历史，向 [Portfolio](../portfolio/DECISION-INPUT.md#recheck) 取资源、份额和保护。Trading 不解释信号树、不写成本表 |
+| 核交易对象 | 向 [Strategy](../strategy/ROUND.md#candidates) 取原建议、方向及控制历史，向 [Portfolio](../portfolio/DECISION-INPUT.md#recheck) 取资源、持仓和保护。Trading 不解释信号树、不写成本表 |
 | 核实盘资格 | 通过 [Market](../market/PRICE.md#api) 取规则与价格，通过 [Account](../account/SOURCE.md#execution) 核当前实际来源、激活与证据。[激活](../account/README.md#activate)只核本次账户和权限。激活后 Trading 先核原发撤、订单、费用及未清责任，再按用途组织逐周期恢复或具体动作。Account 不接纳订单、不核资金归属 |
 | 组织原子动作 | 实盘按[顺序](../../03-DATABASE.md#locks)先核全部早序保护，同库各方只写自己的对象。实盘[整笔锁](../portfolio/POSITION.md#lock)按其入口组织，自动请求接纳、交易归并和经济交付分别按实际责任组织 |
 | 虚拟运行 | 只暴露受限模拟方法。Shadow、Backtest 在自己的合法时钟和原序调用。虚拟成交和费用用固定模型，不碰 Account、实盘门、真实编号、实盘签名、实有资金和真实遗留。无账户也应能完成模拟 |

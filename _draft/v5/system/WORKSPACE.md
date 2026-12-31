@@ -46,7 +46,7 @@ GET `U/status` 调 `readAvailability`。返回 `bootId,revision,readAtUs,capabil
 | 公共资产 | [实际证据及归属](../modules/portfolio/README.md#public)。按币展开总量、锁定、保护、可用、未分配、缺口和未清责任。本人点击[刷新实际资产](../modules/account/SOURCE.md#balance)才发起普通刷新。进行中或待核只看原进度，不再排队。翻页和重载只读本地 |
 | 活动实盘 | [原周期](../modules/portfolio/LIFECYCLE.md#cycles)与[资格](../modules/trading/LIFECYCLE.md#admission)。列待启、运行、暂停、结束中、待恢复、方向和时点。结束前预览影响并确认一次，之后查[自动交接进度](../modules/trading/ENDING.md#review)、阻断或报告。创建号未知查原操作。没有全局启停或批量恢复 |
 | 实盘历史 | [冻结成绩](../modules/portfolio/RESULTS.md#history)及[比较](../modules/portfolio/RESULTS.md#comparison)。明细和摘要按原资格清理。不能借历史操作同币新周期 |
-| 独立遗留 | [订单](../modules/trading/LEGACY.md#orders)和[份额](../modules/portfolio/LEGACY.md#assets)分栏，按原买入订单号及份额定位，含无单余仓。本人整份限价卖出或整份归还，订单核清自动完成。历史已清也可办理有依据的责任，不合并同币对象 |
+| 独立遗留 | [订单](../modules/trading/LEGACY.md#orders)和[独立资产](../modules/portfolio/LEGACY.md#assets)分栏，按原买入查证，按独立资产键处置，含无单余仓。本人整笔限价卖出或整笔归还，订单核清自动完成。历史已清也可办理有依据的责任，不合并同币对象 |
 | 设置与限制 | [行情管理](../modules/market/README.md#history)、[源策略文件](../modules/strategy/README.md#export)、[停机原因及重启要求](RECOVERY.md#fault)、独立的[初始化](RESET.md#reset)。故障提示不代选清空 |
 
 **严重故障时**，首页在所有交易对上方明确提示「全部实盘发单和撤单已停止，自动止损暂停，交易所挂单仍可能成交」。列明原因、已知影响及未清范围，未知明确标出。提示本人检查账户、挂单、余额及环境，处理后重启后端。无解除按钮，普通余额刷新不恢复交易。各发撤入口按当前能力禁用，实际出口独立复核。
@@ -69,7 +69,8 @@ GET `U/status` 调 `readAvailability`。返回 `bootId,revision,readAtUs,capabil
 2. `openWorkspace` 按本进程、有效会话和交易对优先唤起同币窗口，否则打开新页。允许并排及重复同币窗口。物理窗口数不参与业务资格。每个真实页面独立 `windowId,windowGeneration`，复制标签页不复制命令权和订阅。跨窗口只传导航目标和失效提示，核精确来源与真实接收方。换币回首页另开。
 3. `resolveWorkspace` 先读 Market 状态，无依据显示待核。进入行情按[显式准备](../modules/market/README.md#prepare)办。停牌或下架仍可查有权历史与配置，已有图表不证明可交易。
 4. `selectRun` 分清源策略、实盘周期、实时模拟周期、回测任务及子运行。按[完整路由](../02-SYSTEM.md#http)核币、用途和原 ID，Trading 与 Portfolio 的通用运行路径另核 symbol。切换对象先作废旧范围读、确认、订阅和临时输入，再读新范围。不得跟随活动头替旧页改目标。
-5. 关页尽力释放本页临时需求。无关闭通知按会话、连接、窗口、代次和有界存活条件回收，先核其他使用者。切换显示不关原打印，断流不取消后台工作。
+5. 持仓页按[统一列表](../modules/portfolio/POSITION.md#buys)默认显示「当前」，可切换「持仓」「待核」「全部」。同笔多次成交只更新原行，分列已证到账、剩余在途及待核原因，补齐不改变原排序。点入[整笔详情](../modules/portfolio/POSITION.md#position)独立翻阅分配。按同用途、运行、交易对和 `logicalBuyId` 跳转策略状态，按真实原单查交易。未证数量显示「数量待核，暂不可卖」，仅缺历史折算时说明受限计算。锁及卖出分别核权，回测不显示人工动作。
+6. 关页尽力释放本页临时需求。无关闭通知按会话、连接、窗口、代次和有界存活条件回收，先核其他使用者。切换显示不关原打印，断流不取消后台工作。
 
 <a id="verify-window"></a>
 

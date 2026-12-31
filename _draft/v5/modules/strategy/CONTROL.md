@@ -2,37 +2,37 @@
 
 [策略目录](README.md#functions) · [页面协议](README.md#http) · [数据分卷](../../database/STRATEGY.md#ownership) · [全局索引](../../01-INDEX.md#strategy)
 
-[ST-17 查看运行与份额状态](#state) · [ST-18 暂停与调整买卖方向](#control) · [ST-19 确认恢复与封闭旧执行](#resume) · [ST-20 观察实时判断日志](#print)
+[ST-17 查看运行与持仓状态](#state) · [ST-18 暂停与调整买卖方向](#control) · [ST-19 确认恢复与封闭旧执行](#resume) · [ST-20 观察实时判断日志](#print)
 
 在原实盘或实时模拟周期内控制自动判断。**只想停止新买入时关买即可。需要停止正式观察或换策略时由本人暂停。** 实盘已有订单、既成事实、人工操作及独立保护各按自身条件处理。回测按任务与历史时钟执行，没有手动方向、暂停恢复或实时打印。
 
 <a id="state"></a>
 
-## ST-17　查看运行与份额状态
+## ST-17　查看运行与持仓状态
 
-### 当前状态与份额
+### 当前状态与持仓
 
 | 入口与 Java 读取 | 输入 | 返回 |
 | --- | --- | --- |
-| GET `R/state` · `readRuntime(scope,symbol,view,page)` | 默认 `view=FULL`，可带份额翻页参数。`CONTROL_SUMMARY` 仅实盘与模拟，不带分页或份额键 | 完整 `StrategyStateView` 或轻量 `ControlView` |
-| GET `R/shares/{shareId}/state` · `readShareState(scope,symbol,shareId)` | 准确原运行与份额 | 该份额的策略状态、依据和实际限制，不能用同币其他份额补齐 |
+| GET `R/state` · `readRuntime(scope,symbol,view,page)` | 默认 `view=FULL`，可带持仓翻页参数。`CONTROL_SUMMARY` 仅实盘与模拟，不带分页或买入键 | 完整 `StrategyStateView` 或轻量 `ControlView` |
+| GET `R/logical-buys/{logicalBuyId}/state` · `readPositionState(scope,symbol,logicalBuyId)` | 核本用途、运行、交易对、原买入及访问权 | 独立返回 `PositionState` 或对应缺项。与[持仓详情](../portfolio/POSITION.md#position)按原买入跳转，不凭同币其他买入补齐 |
 
-按[原运行身份](../../03-DATABASE.md#keys)读取。完整结果含 `symbol, scope, readAtUs, lifecycle, application, plan, progress, control?, shares, restrictions[], streamCursor?, reasons[]`。生命周期由所属业务提供，`application={availability,currentSnapshotId?,fixedConfigRef?,applicationRevision}`。`availability=PRESENT / ABSENT / UNKNOWN`，实盘和实时模拟的 `currentSnapshotId` 按同域运行头的 `application_revision` 关联唯一快照给出，缺行或冲突不猜配，回测给固定子项引用，两者互斥。见[固定依据](APPLICATION.md#snapshots)。游标仅在相应通知确有可证位置时给出。外层可组合有权读取的结果，标明各自时点，不越过[模块方向](../../02-SYSTEM.md#modules)取私表。仅当缺证原因明确时允许部分结果，无法核实目标归属则不交付该对象。
+按[原运行身份](../../03-DATABASE.md#keys)读取。完整结果含 `symbol, scope, readAtUs, lifecycle, application, plan, progress, control?, positions, restrictions[], streamCursor?, reasons[]`。生命周期由所属业务提供，`application={availability,currentSnapshotId?,fixedConfigRef?,applicationRevision}`。`availability=PRESENT / ABSENT / UNKNOWN`，实盘和实时模拟的 `currentSnapshotId` 按同域运行头的 `application_revision` 关联唯一快照给出，缺行或冲突不猜配，回测给固定子项引用，两者互斥。见[固定依据](APPLICATION.md#snapshots)。游标仅在相应通知确有可证位置时给出。外层可组合有权读取的结果，标明各自时点，不越过[模块方向](../../02-SYSTEM.md#modules)取私表。仅当缺证原因明确时允许部分结果，无法核实目标归属则不交付该对象。
 
 | 视图 | 必要含义 |
 | --- | --- |
 | `ControlView` | `symbol, scope, lifecycle, mainControl, buyEnabled, sellEnabled, controlGeneration, applicationRevision, executionEpoch, recoveryRequired, revision, readAtUs, restrictions[]`。主控 `RUNNING / PAUSED` 表示设置，未启动、待恢复或受限均可使运行不能执行 |
 | `plan` | `intervalUs, scheduleRevision, anchorUs?, nextScheduledUs?`。`intervalUs` 对应 `schedule_interval`，`anchorUs` 取 `schedule_anchor_at`，均保留微秒。待启动无锚点，实际启动才固定，未证下一点不猜。回测使用原测试范围与计划 |
 | `progress` | `lastCompletedUs?, pendingRound?, roundClosure, closedThroughUs?, reasons[]`。`roundClosure=NO_PENDING_PROVEN / PENDING / UNKNOWN`，分别表示已证无未决、存在未决、不能确定。区分最后可靠计划点、未明原轮和已封闭范围。没有候选或日志不证明没有处理 |
-| `shares` | `Page<ShareState>`，按准确范围与稳定份额 ID。`scope, symbol, shareId, logicalBuyId, sellBasis, tracking, stopPlan, trigger, frozenReasons[], revision, readAtUs, reasons[]`。区分原卖出快照或固定引用、跟踪阶段、曾达峰值与当前可信峰值、计划受限与已触发、已挂与已成交 |
+| `positions` | `Page<PositionState>`，按准确范围与稳定买入键。`scope, symbol, logicalBuyId, bindingStatus, sellBasis?, tracking?, stopPlan?, trigger?, frozenReasons[], revision, readAtUs, reasons[]`。区分原卖出快照或固定引用、跟踪阶段、曾达峰值与当前可信峰值、计划受限与已触发、已挂与已成交 |
 
 `sellBasis` 给 `bindingRevision` 和唯一的 `sellSnapshotId` 或 `fixedConfigRef`。前者沿原买入快照，后者沿本回测运行头。初绑时刻按对应 `BINDING` 事件读取。`tracking` 给适用的阶段、是否激活、当前可信经济净利润峰值（USDT）、关键事件中可证的旧阶段末峰、依据和观察时刻。不能承诺逐次峰值轨迹，固定止盈无峰值。`stopPlan` 给实际启用、计划 ID 与修订、有效亏损额（USDT）、止损价与相应价格依据（USDT/基础币）。`trigger` 按证据给原触发身份、当前有效性及限制。失效触发有历史记录也不得显示为可以执行。实盘订单阶段和各用途成交只取相应模块的实际证据，不由触发推断。
 
-按原成员批读 Portfolio 的实际份额投影，关联 Strategy 对应依据。真实存在的份额缺策略分量仍须显示该缺口，不能漏行、新建绑定或套用当前策略。控制摘要不遍历持仓。回测不构造 `ControlView`。部分字段不能证实就缺值并列具体原因，不用 false、零或正常状态代答。页面按需重读，[原操作结果](README.md#receipt)与当前栏分别展示。
+按原成员批读 Portfolio 的实际持仓投影，关联 Strategy 对应依据。数量待核、待初绑、已绑但控制关闭或冻结分别显示。真实持仓缺策略分量仍须显示该缺口，不能漏行、新建绑定或套用当前策略。控制摘要不遍历持仓。回测不构造 `ControlView`。部分字段不能证实就缺值并列具体原因，不用 false、零或正常状态代答。页面按需重读，[原操作结果](README.md#receipt)与当前栏分别展示。
 
 <a id="verify-state"></a>
 
-**验收**　实盘与模拟使用相同裸号也按原作用域隔离。源已删除仍显示该份额的原卖出依据。份额在翻页期间变化时失效旧游标。暂停后收到先前运行中的迟到响应，不覆盖当前控制。摘要读不到份额明细，普通 GET 不启动正式轮。
+**验收**　实盘与模拟使用相同裸号也按原作用域隔离。源已删除仍显示该持仓的原卖出依据。持仓在翻页期间变化时失效旧游标。暂停后收到先前运行中的迟到响应，不覆盖当前控制。摘要读不到持仓明细，普通 GET 不启动正式轮。
 
 <a id="control"></a>
 
@@ -58,7 +58,7 @@
 | 本人暂停 | 停新正式轮和新价格观察。保留可信峰值、原跟踪阶段及仍适用的固定止损价 | 停止相关新自动动作，未完自动止损触发失效。保留开关、实盘旧单与必要责任 |
 | 重新打开方向 | 不补缺口，暂停下仍暂停，待启动仍待启动 | 只对新合法判断开放。不能复活已失效候选、未完成触发或原已关闭方向失去资格的请求 |
 
-**其他独立影响。** 人工锁定由 Portfolio 核整笔逻辑买入及后续到账。Strategy 按实际锁定范围同次废止旧激活、峰值及候选的执行效力，保留管理历史及仍适用的止损价。解锁不下单、不补锁中价格，下一合法轮按原卖出依据重判。实盘实际卖出占用对相应份额的冻结独立存在，建议本身不冻结。普通暂停及重启不能当作人工锁处理。
+**其他独立影响。** 人工锁定由 Portfolio 核整笔逻辑买入及后续到账。待核也可按原权限锁定、解锁、暂停及换策，不凭这些动作取得退出或管理资格。Strategy 按实际锁定范围同次废止旧激活、峰值及候选的执行效力，保留管理历史及仍适用的止损价。解锁不下单、不补锁中价格，下一合法轮按原卖出依据重判。实盘实际卖出占用对相应持仓的冻结独立存在，建议本身不冻结。普通暂停及重启不能当作人工锁处理。
 
 <a id="boundary"></a>
 
@@ -117,7 +117,7 @@
 | `initializeRealRuntime` | 取新 REAL 身份、创建操作、原源版本、应用输入和间隔。按 [`fixSavedConfig`](APPLICATION.md#fix) 固定同币已保存配置，初始买卖双开，控制为待启动。保应用、起始控制和本方结果，不建首刻、正式轮或执行权 |
 | `startRealRuntime` | 核原创建、实际生效应用、方向和限制。只首次可靠生效时以与 Portfolio 相同的 A 建[唯一计划](ROUND.md#schedule)。随首启在 `recovery_basis` 固定原操作和真实激活代次。保持首启前已改的方向，双关也不自动打开。可靠提交和保护生效才可判断 |
 | 进入结束 | `sealExecution` 同原进入键和真实时点永久禁止原代次提交、计划推进、方向、恢复、换策、追踪、接纳新候选。保适用原锁、原管理和未决依据。迟到回包可证明实际事实，不能触发新的旧仓管理 |
-| `finalizeRealRuntimeEnd` | 在原结束授权下自动复核原进入、最后可靠正式轮和旧代次封闭。以[同一截止](../trading/HANDOVER.md#confirm)终止计划、管理、追踪、止损和未完绑定。从进入结束起不再因迟到确认重开绑定。核原分配、已绑与未绑资产的保护和接手，核旧份额与候选再无执行能力，保必要历史和结束效果。未启动没有首刻 |
+| `finalizeRealRuntimeEnd` | 在原结束授权下自动复核原进入、最后可靠正式轮和旧代次封闭。以[同一截止](../trading/HANDOVER.md#confirm)终止计划、管理、追踪、止损和未完绑定。从进入结束起不再因迟到确认重开绑定。核原分配、已绑与未绑资产的保护和接手，核旧持仓与候选再无执行能力，保必要历史和结束效果。未启动没有首刻 |
 
 各次回传原操作及本方成立依据、修订、效果和限制。回滚全退，未知核原结果及迟到发布。激活、换钥或重启不能解除原暂停、待恢复和永久封闭。结束后的净到账和原缺项由实际接手方处理。已用不再应用，已清不重建，不创建策略绑定。运行历史按[保留用途](HISTORY.md#real-history)独立核实。原业务回执只有满足[参与结果的完整承接条件](../../database/STRATEGY.md#operation)才免写重复分量，独立控制及恢复命令始终查原域原键。
 

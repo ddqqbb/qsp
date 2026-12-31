@@ -108,7 +108,7 @@
 | [ST-14 选用并固定策略](modules/strategy/APPLICATION.md#fix) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-fix) |
 | [ST-15 查看当前应用与历史快照](modules/strategy/APPLICATION.md#snapshots) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-snapshots) |
 | [ST-16 切换运行策略](modules/strategy/APPLICATION.md#switch) | [应用与固定](database/STRATEGY.md#snapshot) | [验收](modules/strategy/APPLICATION.md#verify-switch) |
-| [ST-17 查看运行与份额状态](modules/strategy/CONTROL.md#state) | [运行控制](database/STRATEGY.md#runtime) · [原买入绑定](database/STRATEGY.md#share) | [验收](modules/strategy/CONTROL.md#verify-state) |
+| [ST-17 查看运行与持仓状态](modules/strategy/CONTROL.md#state) | [运行控制](database/STRATEGY.md#runtime) · [原买入绑定](database/STRATEGY.md#position) | [验收](modules/strategy/CONTROL.md#verify-state) |
 | [ST-18 暂停与调整买卖方向](modules/strategy/CONTROL.md#control) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-control) |
 | [ST-19 确认恢复与封闭旧执行](modules/strategy/CONTROL.md#resume) | [运行控制](database/STRATEGY.md#runtime) | [验收](modules/strategy/CONTROL.md#verify-resume) |
 | [ST-20 观察实时判断日志](modules/strategy/CONTROL.md#print) | [观察与保留](database/STRATEGY.md#observation) | [验收](modules/strategy/CONTROL.md#verify-print) |
@@ -119,10 +119,10 @@
 | [ST-25 判断本轮买入信号](modules/strategy/BUY.md#signal) | [判断依据](database/STRATEGY.md#round) | [验收](modules/strategy/BUY.md#verify-signal) |
 | [ST-26 限制买入间隔与次数](modules/strategy/BUY.md#time) | [机会依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/BUY.md#verify-time) |
 | [ST-27 核买入价差与附近数量](modules/strategy/BUY.md#price) | [机会依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/BUY.md#verify-price) |
-| [ST-28 绑定份额和维护追踪阶段](modules/strategy/EXIT.md#binding) | [份额状态](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-binding) |
-| [ST-29 判断固定止盈](modules/strategy/EXIT.md#fixed) | [原绑定](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-fixed) |
-| [ST-30 判断浮动止盈](modules/strategy/EXIT.md#trailing) | [追踪状态](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-trailing) |
-| [ST-31 建立限价止损计划与触发](modules/strategy/EXIT.md#stop) | [计划与触发](database/STRATEGY.md#share) | [验收](modules/strategy/EXIT.md#verify-stop) |
+| [ST-28 绑定持仓和维护追踪阶段](modules/strategy/EXIT.md#binding) | [持仓状态](database/STRATEGY.md#position) | [验收](modules/strategy/EXIT.md#verify-binding) |
+| [ST-29 判断固定止盈](modules/strategy/EXIT.md#fixed) | [原绑定](database/STRATEGY.md#position) | [验收](modules/strategy/EXIT.md#verify-fixed) |
+| [ST-30 判断浮动止盈](modules/strategy/EXIT.md#trailing) | [追踪状态](database/STRATEGY.md#position) | [验收](modules/strategy/EXIT.md#verify-trailing) |
+| [ST-31 建立限价止损计划与触发](modules/strategy/EXIT.md#stop) | [计划与触发](database/STRATEGY.md#position) | [验收](modules/strategy/EXIT.md#verify-stop) |
 | [ST-32 判断止损能否接管](modules/strategy/EXIT.md#takeover) | [接管依据](database/STRATEGY.md#candidate) | [验收](modules/strategy/EXIT.md#verify-takeover) |
 | [ST-33 查看正式轮与关键事件](modules/strategy/HISTORY.md#history) | [成员覆盖](database/STRATEGY.md#round) · [事件](database/STRATEGY.md#event) | [验收](modules/strategy/HISTORY.md#verify-history) |
 | [ST-34 追溯候选及清理判断依据](modules/strategy/HISTORY.md#detail) | [保留范围](database/STRATEGY.md#round) | [验收](modules/strategy/HISTORY.md#verify-detail) |
@@ -165,8 +165,8 @@
 | [PF-07　消费和释放占用](modules/portfolio/CAPITAL.md#settle) | [主预占及用量](database/PORTFOLIO.md#reservation) | [验收](modules/portfolio/CAPITAL.md#verify-settle) |
 | [PF-08　核定和释放持仓容量](modules/portfolio/CAPITAL.md#capacity) | [逻辑买入](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/CAPITAL.md#verify-capacity) |
 | [PF-09　查看逻辑买入与成交依据](modules/portfolio/POSITION.md#buys) | [买入身份](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-buys) |
-| [PF-10　查看持仓份额与可卖量](modules/portfolio/POSITION.md#shares) | [持仓份额](database/PORTFOLIO.md#share) | [验收](modules/portfolio/POSITION.md#verify-shares) |
-| [PF-11　按净到账分份和补齐](modules/portfolio/POSITION.md#allocation) | [分配前序](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/POSITION.md#verify-allocation) |
+| [PF-10　查看整笔持仓与可卖量](modules/portfolio/POSITION.md#position) | [整笔持仓](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-position) |
+| [PF-11　逐笔入账与整笔核量](modules/portfolio/POSITION.md#allocation) | [分配前序](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/POSITION.md#verify-allocation) |
 | [PF-12　办理不可交易尾量](modules/portfolio/POSITION.md#tail) | [退出效果](database/PORTFOLIO.md#effect) | [验收](modules/portfolio/POSITION.md#verify-tail) |
 | [PF-13　接收经济影响与保护资源](modules/portfolio/ECONOMICS.md#pending) | [未清影响](database/PORTFOLIO.md#pending) | [验收](modules/portfolio/ECONOMICS.md#verify-pending) |
 | [PF-14　应用经济事实与查回执](modules/portfolio/ECONOMICS.md#apply) | [经济原根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/ECONOMICS.md#verify-apply) |
@@ -175,7 +175,7 @@
 | [PF-17　分配实际费项与补齐经济价值](modules/portfolio/ECONOMICS.md#allocation) | [经济效果](database/PORTFOLIO.md#effect) | [验收](modules/portfolio/ECONOMICS.md#verify-allocation) |
 | [PF-18　统计运行收益与买入表现](modules/portfolio/ECONOMICS.md#results) | [每日收益](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/ECONOMICS.md#verify-results) |
 | [PF-19　固定判断所需经济输入](modules/portfolio/DECISION-INPUT.md#round) | [运行前序](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/DECISION-INPUT.md#verify-round) |
-| [PF-20　固定单份退出依据](modules/portfolio/DECISION-INPUT.md#basis) | [份额依据](database/PORTFOLIO.md#share) | [验收](modules/portfolio/DECISION-INPUT.md#verify-basis) |
+| [PF-20　固定整笔退出依据](modules/portfolio/DECISION-INPUT.md#basis) | [持仓依据](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/DECISION-INPUT.md#verify-basis) |
 | [PF-21　计算指定价格的保守净收益](modules/portfolio/DECISION-INPUT.md#quote) | [费项与精度](database/PORTFOLIO.md#value) | [验收](modules/portfolio/DECISION-INPUT.md#verify-quote) |
 | [PF-22　求最低合法保护价格](modules/portfolio/DECISION-INPUT.md#solve) | [原量与成本](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/DECISION-INPUT.md#verify-solve) |
 | [PF-23　复核经济依据当前性](modules/portfolio/DECISION-INPUT.md#recheck) | [成员与锁序](database/PORTFOLIO.md#locks) | [验收](modules/portfolio/DECISION-INPUT.md#verify-recheck) |
@@ -191,10 +191,10 @@
 | [PF-34 查看已结束周期和冻结详情](modules/portfolio/RESULTS.md#history) | [冻结成绩](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-history) |
 | [PF-35 查看每日已实现收益及累计](modules/portfolio/RESULTS.md#daily) | [实盘日值](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/RESULTS.md#verify-daily) |
 | [PF-36 比较同一交易对的已结束周期](modules/portfolio/RESULTS.md#comparison) | [冻结结果](database/PORTFOLIO.md#snapshot) | [验收](modules/portfolio/RESULTS.md#verify-comparison) |
-| [PF-37 查看独立遗留资产](modules/portfolio/LEGACY.md#assets) | [独立份额](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-assets) |
-| [PF-38 核定遗留份额的整份卖量](modules/portfolio/LEGACY.md#quantity) | [原币范围](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-quantity) |
+| [PF-37 查看独立遗留资产](modules/portfolio/LEGACY.md#assets) | [独立持仓](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-assets) |
+| [PF-38 核定遗留资产的全量卖出数量](modules/portfolio/LEGACY.md#quantity) | [原币范围](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-quantity) |
 | [PF-39 核算遗留实际占用及负担](modules/portfolio/LEGACY.md#protection) | [主预占](database/PORTFOLIO.md#reservation) | [验收](modules/portfolio/LEGACY.md#verify-protection) |
-| [PF-40 核实整份转属、耗尽及尾量](modules/portfolio/LEGACY.md#return) | [转属依据](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-return) |
+| [PF-40 核实整笔转属、耗尽及尾量](modules/portfolio/LEGACY.md#return) | [转属依据](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-return) |
 | [PF-41 接续交接后的未清分量](modules/portfolio/LEGACY.md#late) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/LEGACY.md#verify-late) |
 | [PF-42 建立独立虚拟资本](modules/portfolio/SIMULATION.md#initialize) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-initialize) |
 | [PF-43 核定模拟资金与卖出全量](modules/portfolio/SIMULATION.md#eligibility) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-eligibility) |
@@ -226,7 +226,7 @@
 | [TR-16 认列费用与补齐估值](modules/trading/FACTS.md#fees) | [费用](database/TRADING.md#fee) | [验收](modules/trading/FACTS.md#verify-fees) |
 | [TR-17 接收原来源并确认分量](modules/trading/FACTS.md#merge) | [接收](database/TRADING.md#merge) | [验收](modules/trading/FACTS.md#verify-merge) |
 | [TR-18 交付经济影响并核实应用](modules/trading/FACTS.md#delivery) | [经济交付](database/TRADING.md#delivery) | [验收](modules/trading/FACTS.md#verify-delivery) |
-| [TR-19 接续新份额与原绑定](modules/trading/FACTS.md#binding) | [后续效果](database/TRADING.md#delivery) | [验收](modules/trading/FACTS.md#verify-binding) |
+| [TR-19 核清整笔数量与原策略初绑](modules/trading/FACTS.md#binding) | [后续效果](database/TRADING.md#delivery) | [验收](modules/trading/FACTS.md#verify-binding) |
 | [TR-20 查原请求和本人操作](modules/trading/QUERY.md#requests) | [原回执](database/TRADING.md#operation) | [验收](modules/trading/QUERY.md#verify-requests) |
 | [TR-21 查看订单与取消进度](modules/trading/QUERY.md#orders) | [订单](database/TRADING.md#order) | [验收](modules/trading/QUERY.md#verify-orders) |
 | [TR-22 查看成交、费用与应用](modules/trading/QUERY.md#fills) | [逐笔费用](database/TRADING.md#fee) | [验收](modules/trading/QUERY.md#verify-fills) |
@@ -244,11 +244,11 @@
 | [TR-36 自动完成结束交接](modules/trading/HANDOVER.md#confirm) | [最终回执](database/TRADING.md#operation) | [验收](modules/trading/HANDOVER.md#verify-confirm) |
 | [TR-37 查看独立遗留订单](modules/trading/LEGACY.md#orders) | [订单责任](database/TRADING.md#legacy-order) | [验收](modules/trading/LEGACY.md#verify-orders) |
 | [TR-38 为遗留处置补齐证据](modules/trading/LEGACY.md#prepare) | [补证结果](database/TRADING.md#operation) | [验收](modules/trading/LEGACY.md#verify-prepare) |
-| [TR-39 整份限价卖出遗留资产](modules/trading/LEGACY.md#sell) | [唯一请求](database/TRADING.md#request) | [验收](modules/trading/LEGACY.md#verify-sell) |
+| [TR-39 整笔限价卖出遗留资产](modules/trading/LEGACY.md#sell) | [唯一请求](database/TRADING.md#request) | [验收](modules/trading/LEGACY.md#verify-sell) |
 | [TR-40 撤销已发遗留订单](modules/trading/LEGACY.md#cancel) | [原取消](database/TRADING.md#cancel) | [验收](modules/trading/LEGACY.md#verify-cancel) |
 | [TR-41 取消确定未发的遗留请求](modules/trading/LEGACY.md#unsent) | [封闭证据](database/TRADING.md#claim) | [验收](modules/trading/LEGACY.md#verify-unsent) |
 | [TR-43 核清后自动完成订单](modules/trading/LEGACY.md#complete) | [责任修订](database/TRADING.md#legacy-order) | [验收](modules/trading/LEGACY.md#verify-complete) |
-| [TR-44 确认整份归还原币](modules/trading/LEGACY.md#return) | [归还回执](database/TRADING.md#operation) | [验收](modules/trading/LEGACY.md#verify-return) |
+| [TR-44 确认整笔归还原币](modules/trading/LEGACY.md#return) | [归还回执](database/TRADING.md#operation) | [验收](modules/trading/LEGACY.md#verify-return) |
 | [TR-45 归并跨截止事实](modules/trading/LATE-FACTS.md#route) | [原子范围](database/TRADING.md#part) | [验收](modules/trading/LATE-FACTS.md#verify-route) |
 | [TR-46 接续迟到成交与未清责任](modules/trading/LATE-FACTS.md#successor) | [交付与后继](database/TRADING.md#delivery) | [验收](modules/trading/LATE-FACTS.md#verify-successor) |
 | [TR-47 核定周期清理范围](modules/trading/CLEANUP.md#inspect) | [依赖与影响](database/TRADING.md#impact) | [验收](modules/trading/CLEANUP.md#verify-inspect) |

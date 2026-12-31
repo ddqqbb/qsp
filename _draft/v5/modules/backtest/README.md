@@ -28,7 +28,7 @@
 | [BT-14 终结子运行](EXECUTION.md#finish) | 截止、剩余持仓和唯一结局 | [验收](EXECUTION.md#verify-finish) |
 | [BT-15 查看单项成绩](RESULT.md#detail) | 判断结果可信范围与期末资产 | [验收](RESULT.md#verify-detail) |
 | [BT-16 统计买入信号与实际买入](RESULT.md#buys) | 一轮一类、首成交去重 | [验收](RESULT.md#verify-buys) |
-| [BT-17 统计卖出表现和剩余持仓](RESULT.md#sells) | 按原用途核净损益与剩余份额 | [验收](RESULT.md#verify-sells) |
+| [BT-17 统计卖出表现和剩余持仓](RESULT.md#sells) | 按原用途核净损益与剩余持仓 | [验收](RESULT.md#verify-sells) |
 | [BT-18 比较同一任务的策略](RESULT.md#compare) | 按完整精确值稳定排序 | [验收](RESULT.md#verify-compare) |
 | [BT-19 复用原测试设置](RESULT.md#reuse) | 独立预填并重新校验 | [验收](RESULT.md#verify-reuse) |
 | [BT-20 删除完整回测任务](CLEANUP.md#task) | 连同全部子项，保独立数据集 | [验收](CLEANUP.md#verify-task) |

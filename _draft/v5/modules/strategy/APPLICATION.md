@@ -4,7 +4,7 @@
 
 [ST-14 选用并固定策略](#fix) · [ST-15 查看当前应用与历史快照](#snapshots) · [ST-16 切换运行策略](#switch)
 
-策略库显示今天的源。当前应用说明今后新买入使用哪一份。已有份额和实盘原买单要回到各自买入时的依据。回测始终使用该子运行确认时的固定配置。
+策略库显示今天的源。当前应用说明今后新买入使用哪一份。已有持仓和实盘原买单要回到各自买入时的依据。回测始终使用该子运行确认时的固定配置。
 
 <a id="fix"></a>
 
@@ -54,11 +54,11 @@
 | GET `S/snapshots` | 可选 `sourceStrategyId`、`sourceName`、`purpose` 和翻页参数。按快照当时名称用[同一名称口径](CONFIG.md#name)检索。按运行筛选须同时有用途与 `businessRunId` | `Page<SnapshotSummary>`。仅实盘及实时模拟，按实际应用时点和快照 ID 稳定倒序 |
 | GET `R/snapshots/{snapshotId}` | 准确运行、交易对和快照 ID | `SnapshotDetail`。核本作用域归属，不可用其他运行 ID 查同名源的快照 |
 
-`SnapshotSummary` 给 `symbol, scope, snapshotId, sourceStrategyId, sourceRevision, name, appliedAtUs, formatVersion, algorithmVersions, readAtUs, sourceState, actualUse, reasons[]`。`sourceState=PRESENT / ABSENT / UNKNOWN` 说明源策略是否仍存在，使用情况按[引用范围](README.md#library)核当前、旧份额、未清和历史。详情再给原说明（若有）、完整 `config`、原应用依据、支持情况及限制。源已删除不影响读取有权保留的原件。点击[复制为新策略](README.md#copy)只预填可准确读取的完整内容。
+`SnapshotSummary` 给 `symbol, scope, snapshotId, sourceStrategyId, sourceRevision, name, appliedAtUs, formatVersion, algorithmVersions, readAtUs, sourceState, actualUse, reasons[]`。`sourceState=PRESENT / ABSENT / UNKNOWN` 说明源策略是否仍存在，使用情况按[引用范围](README.md#library)核当前、旧持仓、未清和历史。详情再给原说明（若有）、完整 `config`、原应用依据、支持情况及限制。源已删除不影响读取有权保留的原件。点击[复制为新策略](README.md#copy)只预填可准确读取的完整内容。
 
-`ApplicationView` 给 `symbol, scope, applicationRevision, snapshotState, snapshot?, control, readAtUs, reasons[]`。`snapshotState=PRESENT / ABSENT / UNKNOWN`，在同一读取边界按 `(scope,applicationRevision)` 唯一关联[快照](../../database/STRATEGY.md#snapshot)，核交易对、快照身份及固定内容，已证存在时给当前快照详情，缺失与未核分别报告，不能取最大编号或最近时刻补位。`control` 沿用[运行控制摘要](CONTROL.md#state)。外层创建返回的 `applicationId` 对应该份应用的 `snapshotId`。回测由 Backtest 自己的子运行详情提供固定内容和时点，页面按核准身份组合。Strategy 只持固定引用，不反调 Backtest。缺证要说明缺哪一部分，不能按名称或现存源补回。此处应用身份定位策略快照，不能用经济根号替代。新到账即使晚于换策也沿原买入快照及准确分配初绑，已绑定者不重新选择当前快照。
+`ApplicationView` 给 `symbol, scope, applicationRevision, snapshotState, snapshot?, control, readAtUs, reasons[]`。`snapshotState=PRESENT / ABSENT / UNKNOWN`，在同一读取边界按 `(scope,applicationRevision)` 唯一关联[快照](../../database/STRATEGY.md#snapshot)，核交易对、快照身份及固定内容，已证存在时给当前快照详情，缺失与未核分别报告，不能取最大编号或最近时刻补位。`control` 沿用[运行控制摘要](CONTROL.md#state)。外层创建返回的 `applicationId` 对应该份应用的 `snapshotId`。回测由 Backtest 自己的子运行详情提供固定内容和时点，页面按核准身份组合。Strategy 只持固定引用，不反调 Backtest。缺证要说明缺哪一部分，不能按名称或现存源补回。此处应用身份定位策略快照，不能用经济根号替代。新到账即使晚于换策也须核清整笔数量后沿原买入快照及准确分配初绑，已绑定者不重新选择当前快照。
 
-**原买入依据。** 按实盘原请求或模拟原动作、准确成交与买入应用确定卖出依据。Trading 在经济入账确定真实新份额后，按原经济回执和实际分配调用 `initializeShareBinding(scope,symbol,shareId,buyBasis)`。相同初绑内容复用，已有不同绑定时保留限制并核原事实。旧仓和原买单晚到份额不随当前应用变化。份额数量及是否另分由 Portfolio 的真实事实决定。状态从[份额读取](CONTROL.md#state)查看，不在源编辑或切换中重算。
+**原买入依据。** Trading 以实盘原请求或模拟成交定位本笔，核经济回执、实际分配、原应用及数量核清。仍有正余且允许管理才调用 `initializePositionBinding(scope,symbol,logicalBuyId,buyBasis)`。同一初绑复用，冲突保限制并核原事实。已入账未绑只补缺项，旧仓及原单晚到均不跟随当前应用。按[持仓状态](CONTROL.md#state)查原结果，源编辑和切换不改已有状态。
 
 <a id="verify-snapshots"></a>
 
@@ -90,8 +90,8 @@
 
 1. 后端在原进程、会话、实际来源和原运行内绑定确认单与完整对照、资格、预算、预期修订和期限。禁止仅凭页面返回的 `effect` 判断可以复用。核原结果优先于新执行检查。按[并发保护](../../database/STRATEGY.md#transitions)由实盘的 Trading 或模拟的 Shadow 按原运行组织，Strategy 在同一事务核真实状态和未决轮，重做适用性与版本检查。
 2. 真实变化在一次事务写新快照、将运行头应用修订推进至新快照的序号、废止旧自动资格并更新相应代次、处理受影响的计算依据、必要事件与原回执。关联核验失败则整组撤销。无变化不改时钟、代次或算态。共同输入及可信前态确能兼容才可接续，新需求按[指标规则](INDICATORS.md#requirements)准备。
-3. 可靠结果后重读应用和控制。新应用只供生效后发起的新买入。既有持仓、已交出及未核清的实盘原买单仍追原订单和原快照。不得更换旧份额的卖出依据。不会自动撤单、首次启动、恢复、改变方向、重设间隔或移动计划点。释放旧需求前先查仍需它的使用者。
+3. 可靠结果后重读应用和控制。新应用只供生效后发起的新买入。既有持仓、已交出及未核清的实盘原买单仍追原订单和原快照。不得更换旧持仓的卖出依据。不会自动撤单、首次启动、恢复、改变方向、重设间隔或移动计划点。释放旧需求前先查仍需它的使用者。
 
 <a id="verify-switch"></a>
 
-**验收**　甲的买单在切换为乙后才到账，原份额仍按当初甲的快照处理。本人再切回甲得到新快照，原晚到份额不能改指新甲。源策略只改说明，确认刷新后可复用当前同源快照。两窗同时换策只有符合预期的一次变更生效。回包丢失不再生成快照，取消换策仍暂停。两次甲的配置完全相同仍按不同应用识别。原甲的迟到到账、当前甲的新买入和已删同名源逐项核 ID 与版本。
+**验收**　甲的买单在切换为乙后才到账，整笔核清后仍按当初甲的快照处理。本人再切回甲得到新快照，原晚到持仓不能改指新甲。源策略只改说明，确认刷新后可复用当前同源快照。两窗同时换策只有符合预期的一次变更生效。回包丢失不再生成快照，取消换策仍暂停。两次甲的配置完全相同仍按不同应用识别。原甲的迟到到账、当前甲的新买入和已删同名源逐项核 ID 与版本。
