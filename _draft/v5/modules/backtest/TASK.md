@@ -37,7 +37,7 @@ POST `J`，`CREATE_TASK` 传完整选择、原预览与本人确认。`registerT
 
 1. 先核原操作，按原内容复用已成结果或保护未决。新执行在事务外核文件和版本，短事务依[顺序](../../database/BACKTEST.md#backtest-slot)取得稳定登记资源，分配严格递增登记序。正执行的子项不长期持库锁。锁 [BACKTEST_SLOT / GLOBAL](../../database/BACKTEST.md#backtest-slot)，新语句核 `lastQueueOrder` 及公用行原修订，仅推进登记序和行修订，不变更在用授予。
 2. 核任务及全部子项、数据集头、原内容和各自实际引用。按稳定源键逐一调用 [fixSavedConfig](../strategy/APPLICATION.md#fix)，按本人顺序还原。核规则及能力，实变退回重看。只改数据集显示名不换内容。
-3. 公共条件固定一次。每项保独立完整配置、原名称、版本、节点和算法、序号、`businessRunId=runId` 与本项引用。全部 QUEUED、排队引用、登记序、成员修订和回执同成同败。此时尚无 Strategy 运行、应用快照、Portfolio 本金或执行权。每项取得一份从排队开始的持久引用，连同原集引用修订一并提交。子项从准确父任务取交易对、集及内容身份，按本项消费身份定位引用。按 `(BACKTEST,TASK_MODEL,taskId)` 复用原模型，不能把任务号当运行号。
+3. 公共条件固定一次。每项保独立完整配置、原名称、版本、节点和算法、序号、`businessRunId=runId` 与本项引用。全部 QUEUED、排队引用、登记序、成员修订和回执同成同败。此时尚无 Strategy 运行、应用快照、Portfolio 本金或执行权。每项取得一份从排队开始的持久引用，连同原集引用修订一并提交。子项从准确父任务取交易对、集及内容身份，按本项消费身份定位引用。按 `(BACKTEST,TASK_MODEL,taskId)` 复用原模型，不能把任务号当运行号。登记回执按[创建原据](../../database/BACKTEST.md#task-receipts)固定准确参数、原策略版本和有序成员。整删后重送同一创建只查原登记，内部身份与原登记序不再分配。
 
 <a id="verify-register"></a>
 
@@ -49,7 +49,7 @@ POST `J`，`CREATE_TASK` 传完整选择、原预览与本人确认。`registerT
 
 ## BT-08　查看任务与子运行进度
 
-GET `J` 按交易对，可筛状态、创建时段、数据集，按创建时间与身份倒序。GET `J/{taskId}` 按原序列出子项，成员多时同一修订分页。`readTask` 返回原条件、登记时间、整批取消范围、各阶段数量、终结覆盖、清理状态和各项原操作入口。不泄露别的窗口队列。
+GET `J` 按交易对，可筛状态、创建时段、数据集，按创建时间与身份倒序。GET `J/{taskId}` 按原序列出子项，成员多时同一修订分页。`readTask` 返回原条件、登记时间、整批取消范围、各阶段数量、终结覆盖、清理状态和各项原操作入口。读取前先核原范围。`DELETING` 仅示原身份、删除 `operationId` 及清理进度，不据剩余行派生结局或展示结果。已删整批不列，按原操作号另核效果。封闭使旧游标和响应失效。不泄露别的窗口队列。
 
 | 子项阶段 | 本人可见 |
 | --- | --- |
@@ -70,7 +70,7 @@ GET `J` 按交易对，可筛状态、创建时段、数据集，按创建时间
 
 ## BT-09　领取并初始化子运行
 
-`claimNext` 在[全程序唯一历史槽](../../database/BACKTEST.md#backtest-slot)内按 `queueOrder,ordinal` 取最早合格项。排除可靠终结和已封取消。槽、队头或授予未明先核原键，不能绕过。无抢占租约、插队或每项线程。初始化及各段核当前子运行、`grantRevision` 和 `executionEpoch`，公用行修订因新登记变化不撤销原授予。无可靠位置或冲突时不能补建。
+`claimNext` 在[全程序唯一历史槽](../../database/BACKTEST.md#backtest-slot)内按 `queueOrder,ordinal` 取最早合格项。只认仍可执行且原父子均在、父任务为 `RETAINED` 的成员。排除可靠终结、已封删和已封取消。槽、队头或授予未明先核原键，不能绕过。无抢占租约、插队或每项线程。初始化及各段核当前子运行、`grantRevision` 和 `executionEpoch`，公用行修订因新登记变化不撤销原授予。无可靠位置或冲突时不能补建。
 
 - `initializeRun` 核原执行已停止、同一授予代次、队列资格、取消、版本、实际文件和持久引用。预先检查、锁后重核。暂缺资源等待，已证无法执行走[失败收口](EXECUTION.md#failure)。
 - `initKey` 取 `(BACKTEST,INIT,businessRunId)`，仅核本子项一次，同一事务固定槽授予、执行者和位置，Strategy 引用原固定配置建立运行与计划，Portfolio [初始化独立本金](../portfolio/SIMULATION.md#initialize)。USDT=X，基础币、持仓、已用名额为零，初始权益 X。按子运行在内存初始化回测统计，高点 1、最大回撤 0。各方原回执、ACTIVE 和首点未完成同时生效。
@@ -90,7 +90,7 @@ POST `J/{taskId}/cancel/preview` 和 POST `J/{taskId}/cancel`，`CANCEL_TASK` �
 
 `cancelOriginal` 与领取、段提交和终结串行。整批封住未完范围，单项只封本项。已成结局保持。未初始化且原尝试已封，直接按取消终结，只放本项无依赖引用。已领取则通知停止，按实际可靠段界截断，不能按点击或回复时间推算。
 
-段提交在先保留整段。取消先成立时拒绝后续段写入，丢弃未提交计算，停止推进。结果未知先核原效果。由 [finishRun](EXECUTION.md#finish)逐项固定结果，登记成功不代表全部已停。
+段提交在先保留整段。取消先成立时拒绝后续段写入，丢弃未提交计算，停止推进。结果未知先核原效果。由 [finishRun](EXECUTION.md#finish)逐项固定结果，登记成功不代表全部已停。原取消回执保整批或指定项及实际作用，不记无关的自然结局。已封删或原行消失后不能再取消、重领或补写结果。
 
 <a id="verify-cancel"></a>
 

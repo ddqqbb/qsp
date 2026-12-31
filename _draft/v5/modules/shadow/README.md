@@ -22,10 +22,10 @@
 | [SH-08 观察当前周期与判断日志](EXECUTION.md#monitor) | 读取当前业务、通知和临时打印 | [验收](EXECUTION.md#verify-monitor) |
 | [SH-09 断线与重启后接续](EXECUTION.md#restart) | 原成交核实、自动与人工分别核权 | [验收](EXECUTION.md#verify-restart) |
 | [SH-10 正常结束模拟周期](ENDING.md#normal) | 核已成事实、保留余仓并封闭执行 | [验收](ENDING.md#verify-normal) |
-| [SH-11 确认异常结束](ENDING.md#abnormal) | 仅受损周期在四项条件齐备时办理 | [验收](ENDING.md#verify-abnormal) |
+| [SH-11 放弃成绩并结束](ENDING.md#abnormal) | 复用结束预览及确认，仅已证本场账损坏且无法可靠给出成绩时由本人选择 | [验收](ENDING.md#verify-abnormal) |
 | [SH-12 查找已结束周期](RESULT.md#history) | 按真实终态和结束时点读 | [验收](RESULT.md#verify-history) |
-| [SH-13 查看固定成绩与干预记录](RESULT.md#detail) | 区分有据结果、受限和未知 | [验收](RESULT.md#verify-detail) |
-| [SH-14 删除完整模拟周期](RESULT.md#delete) | 单独确认，保新周期及必要证据 | [验收](RESULT.md#verify-delete) |
+| [SH-13 查看固定成绩与干预记录](RESULT.md#detail) | 分清正常受限与整场放弃，后者只查原材料 | [验收](RESULT.md#verify-detail) |
+| [SH-14 删除完整模拟周期](RESULT.md#delete) | 另行确认，整行清除并保原操作，隔离后任 | [验收](RESULT.md#verify-delete) |
 
 <a id="http"></a>
 
@@ -47,12 +47,14 @@ GET `/api/shadow/{symbol}/operations/{operationId}`，只查 Shadow 域。方向
 2. 核读取权后先查原键、目标、规范内容与效果，同键同内容返回原结果或未决，异内容冲突。新意图才核当前准入，另核业务来源和修订。遵循[原结果](../../02-SYSTEM.md#operation)。`OperationView.data` 按功能列实际对象、`appliedParts[],pendingParts[],observedAt`。创建、启动与资格释放分开，停止与可靠结束分开。原结果与当前对象另读。
 3. `APPLIED / NO_CHANGE / REJECTED` 对应 `resultKnown=true`，`PENDING / RESULT_UNKNOWN` 为 false。200 仍看实际状态，202 处理中或待核，409 冲突，422 明确不合格，429/503 仅给有据等待。按原域有界观察，断线、超时、404 和 5xx 不证明未成。重挂不重置期限。[核原提交](../../03-DATABASE.md#unknown)由后端在旧路径封住后执行，页面查询不触发恢复。
 
-四类本人操作按 `operation_id` 查。原空闲资格、创建前目标、预期修订、影响与确认按动作在 `command` 核实。`runId` 对应 `business_run_id`，创建丢响应时仍可凭原操作查询。`parts` 分列实际效果和未清范围，`observed_at` 只随有证变化记录。原正常结束和另行确认的异常结束分别查，自动模拟动作不计为本人操作。
+四类本人操作按 `operation_id` 查。原空闲资格、创建前目标、预期修订、影响与确认按动作在 `command` 核实。`runId` 对应 `business_run_id`，创建丢响应时仍可凭原操作查询。`parts` 分列实际效果和未清范围，`observed_at` 只随有证变化记录。原正常意图和另行确认的[放弃成绩](ENDING.md#abnormal)分别查，自动模拟动作不计为本人操作。`END_CYCLE` 的 `data` 分列 `mode,priorEndOperationId?,terminalKind?,stopKnown,releaseKnown,coverage,unresolved` 及适用接受范围，首启取实际操作效果。
+
+`DELETE_CYCLE` 只向已结束的原周期开放。用[原操作查询与继续删除](../../02-SYSTEM.md#continue-deletion)区分删除阶段、五态及已证效果。清理完成仍可按原操作号核创建资格与必要初始化、实际首启、结束意图与接受、原释放及实际删留，不依赖已删周期行。
 
 <a id="delivery"></a>
 
 ## 开发与验证
 
-前端可先用待启、双关、已暂停、重启待恢复、原成交待核、异常不完整等本地样例走实际路径。后端分活动头、输入固定、直接成交、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。同币实盘、历史执行位置与 [SHADOW_ACTIVE](../../database/SHADOW.md#shadow-active) 互不排斥。新周期已创建后重放旧释放及清旧历史，不得影响新持有人或重置资格修订。
+前端可先用待启、双关、已暂停、重启待恢复、原成交待核、账损坏待本人决定、已放弃成绩、清理中断及末验丢回包等本地样例走实际路径。后端分活动头、输入固定、直接成交、原经济和封闭逐项验证。用可控制的接收、发布及提交次序核先后，验证重启隔离、同币并发、保护性收紧和新旧周期清理竞争。同币实盘、历史执行位置与 [SHADOW_ACTIVE](../../database/SHADOW.md#shadow-active) 互不排斥。新周期已创建后重放旧释放及清旧历史，不得影响新持有人或重置资格修订。
 
 按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时周期身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。

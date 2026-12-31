@@ -31,7 +31,7 @@
 | [BT-17 统计卖出表现和剩余持仓](RESULT.md#sells) | 按原用途核净损益与剩余持仓 | [验收](RESULT.md#verify-sells) |
 | [BT-18 比较同一任务的策略](RESULT.md#compare) | 按完整精确值稳定排序 | [验收](RESULT.md#verify-compare) |
 | [BT-19 复用原测试设置](RESULT.md#reuse) | 独立预填并重新校验 | [验收](RESULT.md#verify-reuse) |
-| [BT-20 删除完整回测任务](CLEANUP.md#task) | 连同全部子项，保独立数据集 | [验收](CLEANUP.md#verify-task) |
+| [BT-20 删除完整回测任务](CLEANUP.md#task) | 全体核准后父子整行清除，保独立数据集及必要原回执 | [验收](CLEANUP.md#verify-task) |
 | [BT-21 删除数据集正文](CLEANUP.md#body) | 保护实际读者及已独立保存的结果 | [验收](CLEANUP.md#verify-body) |
 
 <a id="http"></a>
@@ -57,10 +57,12 @@ GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取
 
 **原操作存放。** DATASET 域仅创建及删正文，TASK 域仅登记、取消及整删。`expectedRevision`、影响和必要确认并入 `command`，`target_key` 保准确创建前目标或原对象。按 `parts` 取已办、待核及清理分片，删除另核 `delete_plan` 和 `delete_phase`。`observed_at` 与操作修订仅随实际效果变化。普通整理、后台领取、段提交、成交及自然终结不新增本人命令，读原操作不得触发下载或修复。
 
+TASK 域删除沿[继续删除协议](../../02-SYSTEM.md#continue-deletion)返回阶段、原操作修订、可否继续、已证及待核范围。GET 不要求任务行仍在。重启先核原结果，有资格时在原任务清理位置显示「继续删除」，由本人点击沿原操作继续。重放原创建只给登记效果和原成员，取消只给本次实际作用，删除只给本人确认与整批核准和删留结果。已删不提供逐项结局、成绩及配置。DATASET 域文件清理仍用原计划与目录同步证明。
+
 <a id="delivery"></a>
 
 ## 开发与验证
 
-前端可先用同名数据集、部分损坏、混合终态与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、参考价、成交量价、经济分量和统计。不能只看余额或摘要。 [历史位置](../../database/BACKTEST.md#backtest-slot)由 Backtest 管理。只以持有人、原授予及执行代次核推进权，排队不占执行位置。
+前端可先用同名数据集、部分损坏、混合终态、整删中断、末验回包丢失与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、参考价、成交量价、经济分量和统计。不能只看余额或摘要。 [历史位置](../../database/BACKTEST.md#backtest-slot)由 Backtest 管理。只以持有人、原授予及执行代次核推进权，排队不占执行位置。
 
 按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时任务身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。

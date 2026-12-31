@@ -289,7 +289,7 @@
 | [BT-17 统计卖出表现和剩余持仓](modules/backtest/RESULT.md#sells) | [结果依据](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-sells) |
 | [BT-18 比较同一任务的策略](modules/backtest/RESULT.md#compare) | [比较](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-compare) |
 | [BT-19 复用原测试设置](modules/backtest/RESULT.md#reuse) | [固定条件](database/BACKTEST.md#task) | [验收](modules/backtest/RESULT.md#verify-reuse) |
-| [BT-20 删除完整回测任务](modules/backtest/CLEANUP.md#task) | [删除进度](database/BACKTEST.md#operation) | [验收](modules/backtest/CLEANUP.md#verify-task) |
+| [BT-20 删除完整回测任务](modules/backtest/CLEANUP.md#task) | [整批核准与回执](database/BACKTEST.md#task-receipts) | [验收](modules/backtest/CLEANUP.md#verify-task) |
 | [BT-21 删除数据集正文](modules/backtest/CLEANUP.md#body) | [文件清理](database/BACKTEST.md#block) | [验收](modules/backtest/CLEANUP.md#verify-body) |
 
 <a id="shadow"></a>
@@ -310,10 +310,10 @@
 | [SH-08 观察当前周期与判断日志](modules/shadow/EXECUTION.md#monitor) | [当前状态](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-monitor) |
 | [SH-09 断线与重启后接续](modules/shadow/EXECUTION.md#restart) | [代次](database/SHADOW.md#cycle) | [验收](modules/shadow/EXECUTION.md#verify-restart) |
 | [SH-10 正常结束模拟周期](modules/shadow/ENDING.md#normal) | [结束意图](database/SHADOW.md#operation) | [验收](modules/shadow/ENDING.md#verify-normal) |
-| [SH-11 确认异常结束](modules/shadow/ENDING.md#abnormal) | [异常关联](database/SHADOW.md#operation) | [验收](modules/shadow/ENDING.md#verify-abnormal) |
+| [SH-11 放弃成绩并结束](modules/shadow/ENDING.md#abnormal) | [结束意图与接受范围](database/SHADOW.md#operation) | [验收](modules/shadow/ENDING.md#verify-abnormal) |
 | [SH-12 查找已结束周期](modules/shadow/RESULT.md#history) | [终态](database/SHADOW.md#cycle) | [验收](modules/shadow/RESULT.md#verify-history) |
 | [SH-13 查看固定成绩与干预记录](modules/shadow/RESULT.md#detail) | [截止依据](database/SHADOW.md#cycle) · [原经济截面](database/PORTFOLIO.md#capital) | [验收](modules/shadow/RESULT.md#verify-detail) |
-| [SH-14 删除完整模拟周期](modules/shadow/RESULT.md#delete) | [删除进度](database/SHADOW.md#operation) | [验收](modules/shadow/RESULT.md#verify-delete) |
+| [SH-14 删除完整模拟周期](modules/shadow/RESULT.md#delete) | [原资格与整删回执](database/SHADOW.md#cycle-receipts) | [验收](modules/shadow/RESULT.md#verify-delete) |
 
 <a id="ids"></a>
 
