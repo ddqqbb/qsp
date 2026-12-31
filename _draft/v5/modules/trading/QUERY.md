@@ -27,7 +27,7 @@
 - 无原候选时先看计划、控制、当时信号和资金。未保留的普通轮原因不可还原。
 - 有建议但查不到请求时，分开说明已证未接纳、来源拒绝、结果未知、已清历史和无覆盖。与原操作结合，空页不能证明未发。未留普通中间值与合法清理分别说明。历史候选已失效不抹掉当时的可靠原结果。
 - 已接纳后分别看本地预占、唯一认领、[交出分类](DISPATCH.md#outcome)、订单映射、真实成交和应用。即使订单为空仍展示原请求和当前未核内容。
-- 本人原操作与当前业务状态分开。查原键不可用或已失权不提供「换号再试」。灾后保护按[独立域](RECOVERY.md#disaster)查。
+- 本人原操作与当前业务状态分开。查原键不可用或已失权不提供「换号再试」。[严重故障](../../system/RECOVERY.md#fault)按首页现有状态查看全实盘停止原因及未清范围。
 
 <a id="verify-requests"></a>
 
@@ -48,17 +48,17 @@
 
 `T/requests`、`T/orders` 及其子路径只限 REAL。SHADOW 人工卖出查本人原操作。两种模拟都从[成交与费用](#fills)按本运行的实际来源查看。
 
-`OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。外单不作本运行的单展示，可在受影响项目显示冲突及可见范围。查询结果不能直接用作执行冲突的全部成员。
+`OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。受管订单必须能核准确原请求及现持有者。外单或尚未确权的单不作本运行的受管单展示，按实际关联显示未明、冲突、锁量和限制。缺实单号从原请求查在途，不编造订单。查询结果不能直接用作执行冲突的全部成员。
 
 详情另有 `externalOrderId?,associationEvidence,originalTerms,actualStatus,fillCoverage,feeCoverage,preventedQty?,actualCanceled?,reservations,subjectRefs,cancels,continuingResponsibilities`。`subjectRefs` 只投影已证原请求的买入及适用份额引用，不由当前持仓拼回授权。客户号变更仅随必要原事实说明，不能承诺从旧号反查。订单时间未知且筛选所需覆盖不能证明时标缺口。余量区分名义未成、当前可撤和实际已撤。占用及[份额](../portfolio/POSITION.md#shares)按原引用查看，禁止由订单列表合计推算余额。
 
-`CancelItem` 展示原取消依据、登记时余量、当前进度、实际交出、撤单结果、仍待目标核清的部分。按钮按最新资格提示[本人单撤](CANCEL.md#manual)，提交重新验权。撤单被拒不等于原单终结，撤成也不表示占用已释放或允许立即重挂。
+`CancelItem` 按 `MANUAL / TAKEOVER` 展示本人或止损接管的原取消依据、登记时余量、当前进度、实际交出、撤单结果、仍待目标核清的部分。按钮按最新资格提示[本人单撤](CANCEL.md#manual)，提交重新验权。撤单被拒不等于原单终结，撤成也不表示占用已释放或允许立即重挂。
 
 <a id="verify-orders"></a>
 
 **验收**
 
-原量 10，实际成 6 撤 4，未成交显示 4、可撤 0、撤成 4，不能把 4 记作成交。已撤未清费保留相应占用原因。待核的原单不能因当前活动列表查无而从责任视图消失。旧操作详情不得显示同币新周期的单。
+原量 10，实际成 6 撤 4，未成交显示 4、可撤 0、撤成 4，不能把 4 记作成交。已撤未清费保留相应占用原因。待核的原单不能因当前活动列表查无而从责任视图消失。旧操作详情不得显示同币新周期的单。仅有客户号或外部单号而原请求无法核实，不显示可执行的受管撤单。
 
 <a id="fills"></a>
 
@@ -93,7 +93,7 @@
 
 ## TR-51　跨生命周期查原操作
 
-GET `T0/operations/{operationId}` 查实盘生命周期或独立遗留的本人原结果。与 [T](#requests) 同样必传查询参数 `operationDomain,action,objectRef`，原域涉及交易对时另传 `symbol`。用[入口与动作对照](README.md#domains)核准组合。T0 不要求运行路径，不接受活动交易或灾后操作。[D](RECOVERY.md#disaster) 由路径确定唯一域和动作，按原操作号读取并核原保护对象及权限，不另传域。
+GET `T0/operations/{operationId}` 查实盘生命周期或独立遗留的本人原结果。与 [T](#requests) 同样必传查询参数 `operationDomain,action,objectRef`，原域涉及交易对时另传 `symbol`。用[入口与动作对照](README.md#domains)核准组合。T0 不要求运行路径，只接收表中已列的原生命周期及遗留操作，活动交易须沿原运行定位。
 
 - **创建尚无号。** 用 T0、原拟建交易对和原操作查。取得周期号后，T 的 REAL 路径必须核创建实际产生的周期，`objectRef` 仍为原交易对。准备首启核原内容中的周期，准备创建不能凭同币关联到后来建立的周期。
 - **已有周期或已清理。** 生命周期操作在 T、T0 均可查时，同一原键只读同一份回执。原周期已删时按 T0 核存续依据，不能用当前活动周期代答。独立遗留核原责任成立依据与目标份额或订单，不要求旧周期仍在。
@@ -119,5 +119,5 @@ GET `T0/operations/{operationId}` 查实盘生命周期或独立遗留的本人�
 **验收**
 
 - 首次创建断线未得周期号，原键查到已分配及应用，不重建。最终提交丢回包后已有后续成交，按同一原截止和接手证据核结果，不取现余额代替。
-- 先用 T0 查创建，再以实际周期经 T 查同一操作。两次原效果及创建依据一致，换当前同币新周期不命中。跨域同号、同域异目标、错币及 D 与 T 互投均不得返回无关回执或增加一次执行。
-- 整删回包丢失且可靠依据已合法清尽，404、空表和待办消失都不足以断定原命令成功或允许重做。新周期同币、订单同号、旧库回退均不续用旧执行权。已发现实际来源或连续性严重失证转[灾后保护](RECOVERY.md#disaster)。
+- 先用 T0 查创建，再以实际周期经 T 查同一操作。两次原效果及创建依据一致，换当前同币新周期不命中。跨域同号、同域异目标、错币及活动交易误投 T0 均不得返回无关回执或增加一次执行。
+- 整删回包丢失且可靠依据已合法清尽，404、空表和待办消失都不足以断定原命令成功或允许重做。新周期同币、订单同号、旧库回退均不续用旧执行权。已发现实际来源或连续性严重失证转[全实盘停发撤与重启核查](../../system/RECOVERY.md#fault)。

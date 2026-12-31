@@ -30,11 +30,11 @@
 
 ## TR-35　确定独立订单与真实接手方
 
-`planLegacyOrders(scope,originalPaths,orderFacts,appliedParts,exposures)` 依原请求、可证真实单和分量逐一归并，给出 `requestRef?,orderKey?,associationEvidence,attempts,cancelRefs,fillRoots,feeParts,deliveries,applicationRefs,reservationRef?,shareRefs,receiver,requiredEvidence`。原请求存在必引，单号待补不换身份。仅能证明本来无请求、确有受管实单、合法接手与独立原条款时可缺请求，须有准确真实单，不能补造请求或预占。涉及资产另核真实净量与分配。核正反关联和每个落点，保留原操作目标。另列不需订单的未清经济分量。用[独立订单责任](../../database/TRADING.md#legacy-order)定位当前处理方，原周期仅为不可变来源值。
+`planLegacyOrders(scope,originalPaths,orderFacts,appliedParts,exposures)` 依原请求、可证真实单和分量逐一归并，给出 `requestRef,orderKey?,associationEvidence,attempts,cancelRefs,fillRoots,feeParts,deliveries,applicationRefs,reservationRef?,shareRefs,receiver,requiredEvidence`。每项受管原单必引同域实际请求。交易所单号可待补，补号不换身份。原请求或合法接手失证时保留原责任与阻断，不转成独立订单，不补造请求或预占。涉及资产另核真实净量与分配。核正反关联和每个落点，保留原操作目标。另列不需订单的未清经济分量。用[独立订单责任](../../database/TRADING.md#legacy-order)定位当前处理方，原周期仅为不可变来源值。
 
 | 截止对象 | 去向与验算 |
 | --- | --- |
-| 已接纳的原单可能交出、在挂、部分成交或有在途取消 | 每原单至多一项现行责任。原客户号、交出证据和全部取消沿原请求保留。补得外部号只扩同一身份，不复制请求、发号或发撤资格 |
+| 已接纳的原单可能交出、在挂、部分成交或有在途取消 | 每原单至多一项现行责任。保留原请求、原客户号、原授权对象、实际认领、交出证据和全部取消。尚有执行者能新交出时不得交接。补得外部号只扩同一身份，不复制请求、发号或发撤资格 |
 | 无挂单仍有原币 | 按[原买入和份额](../portfolio/LEGACY.md#assets)逐份交接，不额外建单。卖单占用仍在对应份内，费用按各自原币跟踪 |
 | 未清买单还无到账 | 订单接手，沿原未清 USDT、已用和后续到账去向保护。预计数量不当资产，无量无资产责任不建空资产 |
 | 终态仍有实费、消费、归属或待交缺口 | 订单仍需办理才保订单。实际未清分量必须有接收人，单纯缺估值不虚增订单。外单只留必要影响 |

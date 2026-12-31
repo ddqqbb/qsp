@@ -20,8 +20,7 @@
 | [TR-08 复核并向传输层唯一交出](DISPATCH.md#handoff) | 在不可撤回点执行最后一道检查 | [验收](DISPATCH.md#verify-handoff) |
 | [TR-09 区分交出与外部结果](DISPATCH.md#outcome) | 按证据推进原责任 | [验收](DISPATCH.md#verify-outcome) |
 | [TR-10 预览并确认单张撤单](CANCEL.md#manual) | 核同单剩余和本人确认边界 | [验收](CANCEL.md#verify-manual) |
-| [TR-11 登记和执行唯一取消](CANCEL.md#register) | 三种来源共用同一目标排他 | [验收](CANCEL.md#verify-register) |
-| [TR-12 保护已失效的自动委托](CANCEL.md#invalid) | 核更正影响及原授权 | [验收](CANCEL.md#verify-invalid) |
+| [TR-11 登记和执行唯一取消](CANCEL.md#register) | 本人及止损接管两种来源共用同一目标排他 | [验收](CANCEL.md#verify-register) |
 | [TR-13 执行止损接管撤单](CANCEL.md#takeover) | 先核替换，再撤原单和等待重判 | [验收](CANCEL.md#verify-takeover) |
 | [TR-14 归属订单与合并状态](FACTS.md#orders) | 核实际身份、订单关联、累计和终态 | [验收](FACTS.md#verify-orders) |
 | [TR-15 归并逐笔成交及更正](FACTS.md#fills) | 按成交根判同、补齐或保留冲突 | [验收](FACTS.md#verify-fills) |
@@ -33,9 +32,7 @@
 | [TR-21 查看订单与取消进度](QUERY.md#orders) | 按原单展示累计、在途及限制 | [验收](QUERY.md#verify-orders) |
 | [TR-22 查看成交、费用与应用](QUERY.md#fills) | 从逐笔追溯原费项和更正 | [验收](QUERY.md#verify-fills) |
 | [TR-23 核查未明发撤与订单](RECOVERY.md#unknown) | 以原身份求证，禁止未知重发 | [验收](RECOVERY.md#verify-unknown) |
-| [TR-24 接续旧责任与封闭执行](RECOVERY.md#closure) | 逐项判断保护、释放和移交 | [验收](RECOVERY.md#verify-closure) |
-| [TR-25 查看灾后交易保护](RECOVERY.md#disaster) | 定位原原因及影响范围 | [验收](RECOVERY.md#verify-disaster) |
-| [TR-26 确认解除指定灾后保护](RECOVERY.md#release) | 只解除已核清的一项，必要时复用[账户核验](../account/SOURCE.md#balance-check) | [验收](RECOVERY.md#verify-release) |
+| [TR-24 接续旧责任与封闭执行](RECOVERY.md#closure) | 逐项判断保护、释放和移交，严重故障按 [SYS-11](../../system/RECOVERY.md#fault) 全停实盘发撤 | [验收](RECOVERY.md#verify-closure) |
 | [TR-27 查看实盘资格与当前动作](LIFECYCLE.md#admission) | 按交易对区分空闲、已有周期和待核 | [验收](LIFECYCLE.md#verify-admission) |
 | [TR-28 为创建或首次启动准备依据](LIFECYCLE.md#prepare) | 只补本次实际缺项，沿原操作及实际覆盖核进度 | [验收](LIFECYCLE.md#verify-prepare) |
 | [TR-29 确认创建实盘周期](LIFECYCLE.md#create) | 本金、应用、资格及回执一起成立 | [验收](LIFECYCLE.md#verify-create) |
@@ -77,9 +74,8 @@
 | 简写 | 前缀和定位 |
 | --- | --- |
 | `T` | `/api/trading/runs/{purpose}/{businessRunId}`。REAL 与 SHADOW 各用原周期，BACKTEST 用子运行。GET 另带查询参数 `symbol`，POST 体必带 `symbol,scope={purpose,businessRunId}`。核原运行固定交易对及本人资格 |
-| `D` | `/api/trading/disaster-protection`。按独立保护和原操作定位，不接受客户端自选账户或活动周期来缩小影响。只适用实盘安全责任 |
 
-`runs / disaster-protection / orders / requests / operations / manual-exit / cancel / fills / preview / release-preview / release` 等固定段先匹配，再解析类型。内部路径 ID 为单段规范 UUID，`orderRef,fillRef` 为本地不透明引用。禁止直接传客户号、外部订单号或裸成交号代替。非法编码、重复段、越域、不明对象不投其他入口。运行清理后不能转到新周期。
+`runs / orders / requests / operations / manual-exit / cancel / fills / preview` 等固定段先匹配，再解析类型。内部路径 ID 为单段规范 UUID，`orderRef,fillRef` 为本地不透明引用。禁止直接传客户号、外部订单号或裸成交号代替。非法编码、重复段、越域、不明对象不投其他入口。运行清理后不能转到新周期。
 
 - **读。** GET、HEAD、订阅和预览只用已有本地证据。跨模块组合用同一短只读 REPEATABLE READ，内存另核版本和时点。多次读取不假定同一截面。列表 `Page<T>` 可传 `cursor?,limit?`，1 至 100，默认 100。区间 `[fromUs,toUs)`。稳定游标绑定域、筛选、排序、末键和实际读取修订，变化致失效返回 409 后重读。
 - **字段。** `?` 表示按条件可省，未允许不传空。ID、引用、枚举、UTC Unix 微秒、整数、修订、原币数量和价格用字符串，开关布尔，精确值遵守[无损表示](../../03-DATABASE.md#values)。视图给 `readAtUs,revision,coverage,missing[],reasons[]`，运行视图给 `symbol,scope`。覆盖 COMPLETE、PARTIAL 或 UNKNOWN。缺证、实际零与不适用分列。
@@ -123,17 +119,16 @@
 | `REAL_LIFECYCLE` | `FIRST_START`、`ENTER_END`、`CLEAN_HISTORY` | 原 `cycleId` | T 的 REAL 路径或 T0 |
 | `LEGACY_ORDER` | `PREPARE_ORDER`、`CANCEL_ORDER`、`CANCEL_UNSENT` | `legacyId` | T0 |
 | `LEGACY_ASSET` | `PREPARE_ASSET`、`SELL`、`RETURN` | `legacyAssetId` | T0 |
-| `DISASTER` | `RELEASE_PROTECTION` | `protectionId` | D，固定域 |
 
 活动单撤与遗留单撤虽同名，前者核运行内原单，后者核独立订单责任。原操作随原域查询，交接不改域。自动候选及其受理、发撤认领和经济应用按各自业务身份核查，不能借本人命令入口取得执行权。
 
 ### 命令效果与当前进展
 
-按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,protectionId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。`ENTER_END` 的 `APPLIED` 表示已可靠进入。另列原操作下的进度与 `receipt?`，仅交接已证才展示已结束。解除保护需核实际解除效果。已知性从原五态得出，期望版本随规范内容核。自动成功查请求的接纳依据，无请求的正式拒绝或未决才查来源操作。页面分别显示原效果、现资格、认领、交出、受理、成交与应用。
+按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。`ENTER_END` 的 `APPLIED` 表示已可靠进入。另列原操作下的进度与 `receipt?`，仅交接已证才展示已结束。已知性从原五态得出，期望版本随规范内容核。自动成功查请求的接纳依据，无请求的正式拒绝或未决才查来源操作。页面分别显示原效果、现资格、认领、交出、受理、成交与应用。
 
 1. 先认证及核访问域、格式和原身份，查同域原操作、原业务来源和规范内容。同键同内容返回原效果并标当前变化，无需再消耗确认。内容含原目标、适用的已核定数量与本人限价、确认依据、接受项及预期修订。模拟人工成交价属于原效果，不能作为重放请求的新参数。同键不同内容冲突。不同键也不得重复利用同一确认或候选。
 2. 仅新动作检查当前业务资格、确认及原资源。在保护中复核后以[原操作](../../database/TRADING.md#operation)记录实际效果。失败时展示哪一项未办和对旧责任的影响。过期重新预览不得把结果未明的原单当作已封闭。
-3. 丢响应按 [T 原操作](QUERY.md#requests)、[D 原操作](RECOVERY.md#disaster) 或 [T0 原操作](QUERY.md#original) 查询。权限丢失先恢复合法访问，不能凭 404、超时或页面当前值换身份重做。旧历史已清且无可核原据时明示不可核。
+3. 丢响应按 [T 原操作](QUERY.md#requests) 或 [T0 原操作](QUERY.md#original) 查询。权限丢失先恢复合法访问，不能凭 404、超时或页面当前值换身份重做。旧历史已清且无可核原据时明示不可核。
 
 <a id="calls"></a>
 

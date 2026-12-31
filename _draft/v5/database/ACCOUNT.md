@@ -24,7 +24,7 @@ Account 只写本卷五表及 [system_data](../03-DATABASE.md#system-data) 中�
 
 ## 2　ACCOUNT_BINDING　唯一真实账户
 
-`system_data` 固定键 `(ACCOUNT_BINDING, GLOBAL)`，`owner_run_id` 始终为空。仅 Account 建立和更新。按[首装与初始化](../system/RESET.md)约束，在空闲历史位置之后同事务建 `UNBOUND`。日常启动只核，不补造。缺失、损坏、冲突、回退或实际来源不符均限制并提示本人检查，不以空表、重装、换钥或余额一致推断首次使用。
+`system_data` 固定键 `(ACCOUNT_BINDING, GLOBAL)`，`owner_run_id` 始终为空。仅 Account 建立和更新。按[首装与初始化](../system/RESET.md)约束，由 Backtest 建空闲历史位置、Trading 建[全实盘固定影响行](TRADING.md#impact)之后，Account 在同一事务最后建 `UNBOUND`。日常启动只核，不补造。缺失、损坏、冲突、回退或实际来源不符均限制并提示本人检查，不以空表、重装、换钥或余额一致推断首次使用。
 
 | `data` 内容 | 约束 |
 | --- | --- |
@@ -139,11 +139,11 @@ Account 只写本卷五表及 [system_data](../03-DATABASE.md#system-data) 中�
 | `trigger_basis, started_at, state, revision` | evidence、us、TEXT、rev | `BLOCKED / CHECKING / RELEASED`。待核仍限制。时效或新证据使旧资格失效时同次更新相应影响头 |
 | `release_basis?, released_at?, operation_id?` | evidence?、us?、key? | 可靠解除才记前两项。本人操作按真实组织方保完整原操作引用，沿用 `key`，不限定为本模块操作号。核原原因和修订，禁止清除后来新触发 |
 
-按真实域、当前生效、受影响范围索引。普通失败只在内存退避，真实限流归来源。正常停用、换钥和候选验证失败核原操作。只有独立身份、权限、凭据安全或能力异常才建限制项，按原原因分别保持。跨模块严重故障由 Trading 汇合实际证据，Account 只处理所属分量。库不可写时先在出口禁用，重启不从空缺推定安全。
+按真实域、当前生效、受影响范围索引。普通失败只在内存退避，真实限流归来源。正常停用、换钥和候选验证失败核原操作。只有独立身份、权限、凭据安全或能力异常才建限制项，按原原因分别保持。[严重故障](../system/RECOVERY.md#fault)由 Trading 在真实出口立即禁止全部实盘发撤，Account 只处理所属分量。库不可写也先禁止，重启不从空缺推定安全。
 
-Account 负责余额来源和覆盖证明。资金覆盖、缺口和本金由 Portfolio 处理，策略控制归 Strategy，订单未明及交易灾后保护由 Trading 组织，Account 只核所属分量。
+Account 负责余额来源和覆盖证明。资金覆盖、缺口和本金由 Portfolio 处理，策略控制归 Strategy，订单未明及实盘出口核查由 Trading 组织，Account 只核所属分量。
 
-先封受影响出口，存储故障不能放开。按原原因、范围及修订逐项核实解除，其他保护独立。重启、换钥、重新激活、恢复周期或单次查询成功不直接解禁。
+账户独立限制先封受影响出口，存储故障不能放开。按原原因、范围及修订逐项核实解除，其他保护独立。重启、换钥、重新激活、恢复周期或单次查询成功不直接解禁。
 
 解除后按引用、防重及审查责任沿原寿命保留。无专用管理页、通用解除按钮、专项清理或后台扫描。主动初始化走原独立授权。
 

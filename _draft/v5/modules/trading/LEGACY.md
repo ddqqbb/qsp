@@ -15,7 +15,7 @@
 | GET `T0/legacy/orders` | `readLegacyOrders` 按实际账户、可选 `symbol,side` 和稳定责任键分页。筛选 BUY 或 SELL 时另示方向未知的覆盖缺口，不将其归到任一方向 |
 | GET `O` | 按准确 `legacyId` 及当前成立依据取本笔详情、实际限制及可办理动作。晚到响应与当前修订不同则重取 |
 
-`LegacyOrderView={legacyId,responsibilityRevision,establishedBasis,origin,endedAtUs,symbol,side,requestRef?,orderRef?,dispatchKnowledge,price?,quantity?,executed?,remaining?,cancelRefs,fillCoverage,feeParts,applicationState,shareRefs,occupancy,missing,actions}`。按原买入订单号、原买入与各份标识定位，按原根展示原意图、发送知识、在途取消、成交和费用、已应用及待处理。未知单号、方向或实际余量注明原因。详情中多笔事实按原子范围稳定翻页，不能按本页成交合计推余量。交出知识沿请求、唯一认领及发撤事实取得，撤单按原单查全，预占按请求查，操作按原域、责任和成立修订查。仅当原本没有请求且独立管理、实单、合法接收与原条款均有证时可只引真实单。原请求引用与实单引用不得同时为空。
+`LegacyOrderView={legacyId,responsibilityRevision,establishedBasis,origin,endedAtUs,symbol,side,requestRef,orderRef?,dispatchKnowledge,price?,quantity?,executed?,remaining?,cancelRefs,fillCoverage,feeParts,applicationState,shareRefs,occupancy,missing,actions}`。按原买入订单号、原买入与各份标识定位，按原根展示原意图、发送知识、在途取消、成交和费用、已应用及待处理。未知单号、方向或实际余量注明原因。详情中多笔事实按原子范围稳定翻页，不能按本页成交合计推余量。交出知识沿请求、唯一认领及发撤事实取得，撤单按原单查全，预占按请求查，操作按原域、责任和成立修订查。原请求引用必有。已交出或未明而暂缺实单号时保原责任，按同一请求核查补号。真实单独立出现而无可信原请求，不得据此建立可操作的遗留订单。
 
 对本页非空去重责任连同版本一次调用 [`readLegacyProtectionBatch`](../portfolio/LEGACY.md#protection)，同一截面核实际保护及归属，空页不调。缺资产或保护不影响读取原单，仍限制相关操作。关联的每份按 `legacyAssetId` 跳转，卖单只指一份，买单可有多份。不从旧周期活动列表补一份订单。
 
@@ -33,14 +33,14 @@
 | --- | --- |
 | POST `O/prepare` | `prepareLegacyOrder` 限原责任、实际目标和缺项，核原请求、发撤、真实订单、逐笔、费用及必要占用。可以只核事实，不要求先选撤单 |
 | POST `L/prepare` | `prepareLegacyAssetAction` 限本份 `SELL / RETURN` 明确意图及对应参数，按该动作核订单、归属、实际余额、规则或支付缺口。无全账户扫描 |
-| POST `O/preview`、POST `O/confirm` | `previewLegacyOrder / confirmLegacyOrder` 固定 `legacyId,responsibilityRevision,establishedBasis,requestRef?,orderRef?,action`。动作限 `CANCEL_ORDER / CANCEL_UNSENT` 之一。至少有可靠原请求或真实订单身份 |
+| POST `O/preview`、POST `O/confirm` | `previewLegacyOrder / confirmLegacyOrder` 固定 `legacyId,responsibilityRevision,establishedBasis,requestRef,orderRef?,action`。动作限 `CANCEL_ORDER / CANCEL_UNSENT` 之一。必核原请求，外撤还须核准确交易所订单号 |
 | POST `L/preview`、POST `L/confirm` | `previewLegacyAsset / confirmLegacyAsset` 固定 `legacyAssetId,origin,originBuyId,originShareId,asset,revision,action` 和实际影响。仅 `SELL / RETURN`，动作专属字段不能串用 |
 
 补证按原操作登记后经 [Account](../account/SOURCE.md#jobs) 复用兼容读取、预算和覆盖，必要公开资料走 Market。返回 `workRef?,registered,fetched,merged,applied,missing,inFlight,eligible,reasons`，其中 `workRef` 仅在有适用 Market 工作时返回。按原业务操作、当前实际在途和原证据分别说明是否已取得、接收、入账及能否继续。新事实立即登记影响。补证不消耗本人处置确认。取得的新事实可触发[自动核清](#complete)。留在本笔看结果或离开，普通刷新无私有读取。 私有临时需求不作为持久工作或恢复键。断电先核原操作、观察、接收、费用与应用，只补未得部分。无独立定时挂单轮询，重连及原单实需沿[接续机制](../account/SOURCE.md#observe)核实。
 
 **各动作共同执行。** 预览只读，列账户环境、来源、对象、当前成立依据、真实数量、消耗、保护和必要保留、交集、前后可用、风险及不能办理原因。本人不能指定卖量、归还量或释放量。确认带[原内容与本人接受项](README.md#http)。按原键先查可靠效果，再取[适用保护](../../03-DATABASE.md#locks)，核本人、时限、完整成员、当前责任及其成立事实修订、资产修订和竞争动作。共同门后依次取原操作、必要来源、交易键及空位、资本与末端。无须回锁旧运行、旧策略或同币新周期来证明身份。确实共用的资源、反向冲突和其他归属必须核。移除后重新成立不回到初始修订。
 
-同一连接保存本次动作、各方效果与结果，回滚全不成立。返回原操作、实际效果、剩余原因和后续原单或转属依据。未知先查原键。停用时不新增私有读取或任何真实发撤，换钥与重启后须核新代次。只需本地处置且已有充分依据时不捆绑无关交易许可。灾后及原授权收紧按影响另核。
+同一连接保存本次动作、各方效果与结果，回滚全不成立。返回原操作、实际效果、剩余原因和后续原单或转属依据。未知先查原键。停用时不新增私有读取或任何真实发撤，换钥与重启后须核新代次。只需本地处置且已有充分依据时不捆绑无关交易许可。[严重故障](../../system/RECOVERY.md#fault)禁止全部实盘发撤，包括独立卖出和单撤。原授权收紧另核。
 
 <a id="verify-prepare"></a>
 
@@ -69,9 +69,9 @@ R 为 100、θ 为 5，95 提醒、96 不提醒，θ 为 0 时只有低于才提
 
 ## TR-40　撤销已发遗留订单
 
-`CANCEL_ORDER` 针对交接来的受管买卖单或独立新卖单。核真实订单、适用原请求、方向、量价、已成、可撤余量、占用和取消全史。没有请求时须先满足[独立受管例外](../../database/TRADING.md#order)。仅用已核实的交易所订单号撤单。本人确认撤销**该单届时所有未成余量**。无准确单号、可能已发待证、全成、终态或有相竞取消未决不发。不得撤外单、批撤、部分撤或改价。
+`CANCEL_ORDER` 针对交接来的受管买卖单或独立新卖单。核[受管真实订单](../../database/TRADING.md#order)、准确原请求、当前处置权、方向、量价、已成、可撤余量、占用和取消全史。仅用已核实的交易所订单号撤单。本人确认撤销**该单届时所有未成余量**。无准确单号、可能已发待证、全成、终态或有相竞取消未决不发。不得撤外单、批撤、部分撤或改价。
 
-`registerLegacyCancel` 按[原取消](CANCEL.md#register)同次保目标、原因、预览及实际余量、责任和操作，不增加卖出预占。登记和 H 前分别核当前本人确认、原单和唯一撤权、激活及交易权限、灾后限制、时钟额度。不要求无关报价、余额和新卖费率。仅同一单可靠新增逐笔完整解释余量单向减少且其他条件未变，原确认才继续。回升、新未知或成员变动重看，全成不发。
+`registerLegacyCancel` 按[原取消](CANCEL.md#register)同次保目标、原因、预览及实际余量、责任和操作，不增加卖出预占。登记和 H 前分别核当前本人确认、原单和唯一撤权、激活及交易权限、全实盘发撤禁令、时钟额度。不要求无关报价、余额和新卖费率。仅同一单可靠新增逐笔完整解释余量单向减少且其他条件未变，原确认才继续。回升、新未知或成员变动重看，全成不发。
 
 分开显示登记、交出、撤回包、目标终态、实际逐笔应用。已交出无响应只查原取消和目标。失败仍看原单，原取消和影响已核清且仍可撤才可另办。
 
@@ -85,7 +85,7 @@ R 为 100、θ 为 5，95 提醒、96 不提醒，θ 为 0 时只有低于才提
 
 ## TR-41　取消确定未发的遗留请求
 
-`CANCEL_UNSENT` 只在有原请求的详情提供。`closeUnsentLegacyRequest` 核原请求、客户号、Claim、发送资格、进程及替代通道，和[真实 H](ENDING.md#paths)共用连续排他。确证从未交出且能永久禁止竞争和迟到发送，才按本人确认本地关闭本次请求、阻断后发并核实际未用分量。无交易所调用。只解除本次确证未用部分，未明影响仍保。
+`CANCEL_UNSENT` 仅限可证从未交出的本地原请求。`closeUnsentLegacyRequest` 核原请求、客户号、Claim、发送资格、进程及替代通道，和[真实 H](ENDING.md#paths)共用连续排他。确证从未交出且能永久禁止竞争和迟到发送，才按本人确认本地关闭本次请求、阻断后发并核实际未用分量。无交易所调用。只解除本次确证未用部分，未明影响仍保。
 
 <a id="verify-unsent"></a>
 

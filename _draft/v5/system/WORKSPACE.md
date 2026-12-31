@@ -36,7 +36,7 @@
 
 ## SYS-03　公共首页与系统状态
 
-GET `U/status` 调 `readAvailability`。返回 `bootId,revision,readAtUs,capabilities[],reasons[]`，每项列 `objectRef,readable,existingWork,allowedActions,unavailableReasons,asOf,revision`。后台核实中明示未核部分。必要全局行未证只给安全的受限范围。不给真实路径、敏感配置或交易所原响应。读取状态不触发访问外部服务或取得业务许可。
+GET `U/status` 调 `readAvailability`。返回 `bootId,revision,readAtUs,capabilities[],reasons[]`，每项列 `objectRef,readable,existingWork,allowedActions,unavailableReasons,asOf,revision`。后台核实中明示未核部分。必要全局行未证只给安全的受限范围。严重故障通过现有实盘能力、原因及未清对象显示全部发撤已停。不给真实路径、敏感配置或交易所原响应。读取状态不触发访问外部服务或取得业务许可。
 
 首页按区块打开，独立显示原时点、读取时点、处理阶段、缺项和可办动作。统一跳往已有业务入口，禁止以一个汇总结果取代各区块的实际权限。
 
@@ -47,7 +47,9 @@ GET `U/status` 调 `readAvailability`。返回 `bootId,revision,readAtUs,capabil
 | 活动实盘 | [原周期](../modules/portfolio/LIFECYCLE.md#cycles)与[资格](../modules/trading/LIFECYCLE.md#admission)。列待启、运行、暂停、结束中、待恢复、方向和时点。结束前预览影响并确认一次，之后查[自动交接进度](../modules/trading/ENDING.md#review)、阻断或报告。创建号未知查原操作。没有全局启停或批量恢复 |
 | 实盘历史 | [冻结成绩](../modules/portfolio/RESULTS.md#history)及[比较](../modules/portfolio/RESULTS.md#comparison)。明细和摘要按原资格清理。不能借历史操作同币新周期 |
 | 独立遗留 | [订单](../modules/trading/LEGACY.md#orders)和[份额](../modules/portfolio/LEGACY.md#assets)分栏，按原买入订单号及份额定位，含无单余仓。本人整份限价卖出或整份归还，订单核清自动完成。历史已清也可办理有依据的责任，不合并同币对象 |
-| 设置与限制 | [行情管理](../modules/market/README.md#history)、[源策略文件](../modules/strategy/README.md#export)、[限制与解除](RECOVERY.md#fault)、独立的[初始化](RESET.md#reset)。故障提示不代选清空 |
+| 设置与限制 | [行情管理](../modules/market/README.md#history)、[源策略文件](../modules/strategy/README.md#export)、[停机原因及重启要求](RECOVERY.md#fault)、独立的[初始化](RESET.md#reset)。故障提示不代选清空 |
+
+**严重故障时**，首页在所有交易对上方明确提示「全部实盘发单和撤单已停止，自动止损暂停，交易所挂单仍可能成交」。列明原因、已知影响及未清范围，未知明确标出。提示本人检查账户、挂单、余额及环境，处理后重启后端。无解除按钮，普通余额刷新不恢复交易。各发撤入口按当前能力禁用，实际出口独立复核。
 
 首页实盘列表和周期详情按本周期的首启或恢复依据与当前激活代次显示待恢复。账户页只给当前资格、恢复要求和未清操作提示，不盘点全部周期。资产显示核 `balanceRevision` 及原时点，同额新证也按新版读取。
 
@@ -57,7 +59,7 @@ GET `U/status` 调 `readAvailability`。返回 `bootId,revision,readAtUs,capabil
 
 **验收**
 
-总量 10,000、保护 6,000、锁定 500，锁定全重合或完全独立且无其他负担时上限分别为 4,000、3,500。未证重合不能选较高者。可信 BNB 恰 0.01 不报偏低。10:30 刷新失败仍显示 10:00 的可信余额并列失败。重读首页、展开详情的新增私有读取均为零。
+总量 10,000、保护 6,000、锁定 500，锁定全重合或完全独立且无其他负担时上限分别为 4,000、3,500。未证重合不能选较高者。可信 BNB 恰 0.01 不报偏低。10:30 刷新失败仍显示 10:00 的可信余额并列失败。严重故障下检查两个交易对和独立遗留均提示停止，即使挂单仍可成交也不提供撤单或解停。重读首页、展开详情的新增私有读取均为零。
 
 <a id="window"></a>
 

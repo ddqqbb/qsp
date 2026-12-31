@@ -13,7 +13,7 @@
 | GET `P/legacy/assets` | `readLegacyAssets` 由服务端核唯一真实域，按可选 `symbol,buyOrderId` 与稳定独立键分页。按原买入订单号查时须给交易对，分别列出每份，另示匹配范围内未获单号的缺口。无挂单余仓也列出 |
 | GET `P/legacy/assets/{legacyAssetId}` | 按当前独立键取本份来源、交接量、实际应用与退出、已证余量、保留原因、保护和关联订单引用。原周期已删仍可使用 |
 
-`LegacyAssetView={legacyAssetId,originCycleId,endedAtUs,symbol,asset,originBuyId,buyRequestId?,buyOrderId?,originShareId,appliedQuantity,quantityKnowledge,wholeQuantity?,tail?,ownedBound?,actualBound?,protectionParts,orderRefs,shortfall,revision,asOfUs,coverage,missing,reasons}`。按原周期及真实来源核归属，同户换钥不改变原分配。展示原买入订单号、原份标识及处置键。`appliedQuantity` 映射 `applied_qty`，查询截至与原生效时点分开。原请求存在必须保其号。只有明确本来无请求且有独立受管证明、真实买单、合法接收、原买入与分份分配及实际正净量时才允许缺请求号。两号不得同空，查不到或已删不算例外。单号未获时列原请求与缺项，不以客户号猜单。负差、无余额行或零量待核均不等于结清。订单走[订单详情](../trading/LEGACY.md#orders)，本模块不反向调用 Trading。
+`LegacyAssetView={legacyAssetId,originCycleId,endedAtUs,symbol,asset,originBuyId,buyRequestId,buyOrderId?,originShareId,appliedQuantity,quantityKnowledge,wholeQuantity?,tail?,ownedBound?,actualBound?,protectionParts,orderRefs,shortfall,revision,asOfUs,coverage,missing,reasons}`。按原周期及真实来源核归属，同户换钥不改变原分配。展示原买入订单号、原份标识及处置键。`appliedQuantity` 映射 `applied_qty`，查询截至与原生效时点分开。每项必须保留真实买入请求号，核原买入、原分配、实际净到账及接手依据。原历史合法清理后仍须能独立查证所需来源。不能用交易所单号代替原请求。单号未获时列原请求与缺项，不以客户号猜单。负差、无余额行或零量待核均不等于结清。订单走[订单详情](../trading/LEGACY.md#orders)，本模块不反向调用 Trading。
 
 从归属、原应用和保护关系读同一截面。`revision` 对应本份 `responsibility_revision`，以 `legacyAssetId` 与该修订绑定处置。卖单或分配等影响改变时同次推进。当前独立数量以本份已应用量为据，转属分量不再计入活动持仓或按冻结量重复保护。无量无余责不造占位。零量尚待处理时给缺项及关联责任，不能发卖或归还。按键不再存在时清原视图，不能用同币或同一买入的另一份替代。
 

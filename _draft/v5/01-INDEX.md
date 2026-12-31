@@ -57,7 +57,7 @@
 | [SYS-08　固定资源上限与来源限制](system/RESOURCES.md#capacity) | [并发及来源上限](02-SYSTEM.md#resources) | [验收](system/RESOURCES.md#verify-capacity) |
 | [SYS-09　正常退出与执行封闭](system/RECOVERY.md#stop) | [交出时点](02-SYSTEM.md#handoff) | [验收](system/RECOVERY.md#verify-stop) |
 | [SYS-10　重启与业务责任接续](system/RECOVERY.md#restart) | [原提交](03-DATABASE.md#unknown) | [验收](system/RECOVERY.md#verify-restart) |
-| [SYS-11　严重故障限制及解除](system/RECOVERY.md#fault) | [故障边界](02-SYSTEM.md#recovery) | [验收](system/RECOVERY.md#verify-fault) |
+| [SYS-11　严重故障停发撤与重启核查](system/RECOVERY.md#fault) | [故障边界](02-SYSTEM.md#recovery) · [全局行](database/TRADING.md#impact) | [验收](system/RECOVERY.md#verify-fault) |
 | [SYS-12　系统初始化与重新使用](system/RESET.md#reset) | [清空事务](03-DATABASE.md#reset) | [验收](system/RESET.md#verify-reset) |
 
 <a id="market"></a>
@@ -220,7 +220,6 @@
 | [TR-09 区分交出与外部结果](modules/trading/DISPATCH.md#outcome) | [事实版本](database/TRADING.md#revision) | [验收](modules/trading/DISPATCH.md#verify-outcome) |
 | [TR-10 预览并确认单张撤单](modules/trading/CANCEL.md#manual) | [撤单](database/TRADING.md#cancel) | [验收](modules/trading/CANCEL.md#verify-manual) |
 | [TR-11 登记和执行唯一取消](modules/trading/CANCEL.md#register) | [取消资格](database/TRADING.md#cancel) | [验收](modules/trading/CANCEL.md#verify-register) |
-| [TR-12 保护已失效的自动委托](modules/trading/CANCEL.md#invalid) | [保护](database/TRADING.md#protection) | [验收](modules/trading/CANCEL.md#verify-invalid) |
 | [TR-13 执行止损接管撤单](modules/trading/CANCEL.md#takeover) | [接管登记](database/TRADING.md#cancel) | [验收](modules/trading/CANCEL.md#verify-takeover) |
 | [TR-14 归属订单与合并状态](modules/trading/FACTS.md#orders) | [真实订单](database/TRADING.md#order) | [验收](modules/trading/FACTS.md#verify-orders) |
 | [TR-15 归并逐笔成交及更正](modules/trading/FACTS.md#fills) | [成交](database/TRADING.md#fill) | [验收](modules/trading/FACTS.md#verify-fills) |
@@ -233,8 +232,6 @@
 | [TR-22 查看成交、费用与应用](modules/trading/QUERY.md#fills) | [逐笔费用](database/TRADING.md#fee) | [验收](modules/trading/QUERY.md#verify-fills) |
 | [TR-23 核查未明发撤与订单](modules/trading/RECOVERY.md#unknown) | [认领证据](database/TRADING.md#claim) | [验收](modules/trading/RECOVERY.md#verify-unknown) |
 | [TR-24 接续旧责任与封闭执行](modules/trading/RECOVERY.md#closure) | [实际成员](database/TRADING.md#impact) | [验收](modules/trading/RECOVERY.md#verify-closure) |
-| [TR-25 查看灾后交易保护](modules/trading/RECOVERY.md#disaster) | [独立保护](database/TRADING.md#protection) | [验收](modules/trading/RECOVERY.md#verify-disaster) |
-| [TR-26 确认解除指定灾后保护](modules/trading/RECOVERY.md#release) | [解除依据](database/TRADING.md#protection) · [账户核验](modules/account/SOURCE.md#balance-check) | [验收](modules/trading/RECOVERY.md#verify-release) |
 | [TR-27 查看实盘资格与当前动作](modules/trading/LIFECYCLE.md#admission) | [原操作](database/TRADING.md#operation) | [验收](modules/trading/LIFECYCLE.md#verify-admission) |
 | [TR-28 为创建或首次启动准备依据](modules/trading/LIFECYCLE.md#prepare) | [影响范围](database/TRADING.md#impact) | [验收](modules/trading/LIFECYCLE.md#verify-prepare) |
 | [TR-29 确认创建实盘周期](modules/trading/LIFECYCLE.md#create) | [创建回执](database/TRADING.md#operation) | [验收](modules/trading/LIFECYCLE.md#verify-create) |
