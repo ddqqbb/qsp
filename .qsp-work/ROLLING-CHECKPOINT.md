@@ -1,10 +1,10 @@
 # QSP V5｜共同工作入口
 
-**2026-12-31 · [高频数据库读写精简两项定点整理 10e0db6](#hf-two-delivery)已交付，待本人验收**　[两份实际成果及三路回读](#hf-two-delivery-files) · [自检、回归及待验](#hf-two-delivery-checks) · [方案登记 50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d) · [本次授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
+**2026-12-31 · [高频数据库读写精简两项定点整理 10e0db6](#hf-two-delivery)已获[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`**　[两份实际成果及三路回读](#hf-two-delivery-files) · [自检、回归及待验](#hf-two-delivery-checks) · [方案登记 50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d) · [本次授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
 
 **2026-12-31 · [高频数据库读写精简两批联合核查及整体小结](#hf-two-review)已获[本人认可](#hf-two-acceptance)**　[基线及差异](#hf-two-scope) · [十个方向](#hf-two-results) · [模型及反例](#hf-two-checks) · [第二批验收登记 361ab21](https://github.com/ddqqbb/qsp/commit/361ab215b9a7f7f7de4e8f64b019d164137b4263) · [本次授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
 
-**[两项定点整理方案](#hf-two-notes)及[两份白名单](#hf-two-files)已获本人认可，[实施 2/2](#hf-two-delivery)**　[N01 买入机会比较证据](#hf-two-note-01) · [N02 中断放弃前提](#hf-two-note-02) · [实施与验收边界](#hf-two-verify) · [新会话启动词](#09-协作标准及新会话启动词)
+**[两项定点整理方案](#hf-two-notes)及[两份白名单](#hf-two-files)已获本人认可，[实施 2/2](#hf-two-delivery)、[验收 2/2](#hf-two-delivery-acceptance)**　[N01 买入机会比较证据](#hf-two-note-01) · [N02 中断放弃前提](#hf-two-note-02) · [实施与验收边界](#hf-two-verify) · [新会话启动词](#09-协作标准及新会话启动词)
 
 **2026-12-31 · [高频数据库读写精简第二批 340f606](#hf-batch-02)已获[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`**　[25 份实际差异与回读](#hf-batch-02-files) · [07～08、J04～J06 和条件项](#hf-batch-02-scope) · [自检、推演及待验](#hf-batch-02-checks) · [本次授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步) · 实施 2/2、验收 2/2
 
@@ -105,9 +105,11 @@
 
 **联合核查及方案登记授权**　本人选择 A，仅授权以 `361ab215b9a7f7f7de4e8f64b019d164137b4263` 为唯一父提交，更新本共同入口完整登记联合核查及本人认可、两项整理方案、具体正文、两份白名单和验收边界，完整自检、实际同步及全文回读后停止，候选 `340f606` 不动。该次已完成，见 [50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d)。
 
-**本次授权**　本人另行授权以 `50a6e4825531482e2f27ac18ea8ade041e29ec7d` 为工作基线、`340f606c253c771ea5d1b6e4c19bf40b30787332` 为候选基线，按[本人认可的两项定点整理方案](#hf-two-notes)、[N01 正文](#hf-two-note-01)、[N02 正文](#hf-two-note-02)、[两份候选修改白名单](#hf-two-files)及[验收边界](#hf-two-verify)完整实施本轮定点整理，自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。[候选 10e0db6](#hf-two-delivery)已交付，尚待本人验收。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
+**两项定点整理实施授权**　本人另行授权以 `50a6e4825531482e2f27ac18ea8ade041e29ec7d` 为工作基线、`340f606c253c771ea5d1b6e4c19bf40b30787332` 为候选基线，按[本人认可的两项定点整理方案](#hf-two-notes)、[N01 正文](#hf-two-note-01)、[N02 正文](#hf-two-note-02)、[两份候选修改白名单](#hf-two-files)及[验收边界](#hf-two-verify)完整实施本轮定点整理，自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。[候选 10e0db6](#hf-two-delivery)已交付，工作记录见 [7cd255a](https://github.com/ddqqbb/qsp/commit/7cd255ae0f8100e895b447258757a78ee71877a4)。
 
-**基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。本次仅改 `docs/v5` 的[两份指定正文](#hf-two-files)及 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`。保护工作分支另 73 份、候选分支其余 125 份（含 73 份候选）、`main`、`work/checkpoint-b`、其他分支及所有非目标文件，包括七份模块、七组流程、七组技术记录。原验收正文不改。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
+**本次授权**　本人选择 A，正式认可 `10e0db6` 两份成果及自检、同步回读，保留全部适用责任及待验。仅授权以 `7cd255ae0f8100e895b447258757a78ee71877a4` 为唯一父提交，更新共同入口登记本轮[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`，实际同步及全文回读后停止，暂不启动最终复核。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入。
+
+**基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。本次仅改 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`。保护工作分支另 73 份、`docs/v5` 全部 127 份（含[两份已验收正文](#hf-two-delivery-files)）、`main`、`work/checkpoint-b`、其他分支及所有非目标文件，包括七份模块、七组流程、七组技术记录。原验收正文不改。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
 
 ## 02 六阶段整体进度
 
@@ -118,7 +120,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary)、[Backtest](#db-bt-summary) 及 [Shadow](#db-sh-summary) 设计讨论已收口，[全项目联合梳理](#db-joint) 10/10，作者 `PASS_WITH_NOTES`，本人已认可四项衔接及整体小结、[四批整改方案](#db-plan)、[白名单上限](#db-plan-files)及[命名优化](#db-names)，[第一批 0166307](#db-batch-01-acceptance) `HUMAN_PASS`，[第二批 20dcf33](#db-batch-02-acceptance) `HUMAN_PASS`，[第三批 74cf905](#db-batch-03-acceptance) `HUMAN_PASS`，[第四批 daf015a](#db-batch-04-acceptance) `HUMAN_PASS`，实施 4/4、验收 4/4，[四批联合核查](#db-four-review) `PASS_WITH_NOTES`，[本轮本人认可](#db-four-acceptance) `HUMAN_PASS`，[两项定点修正](#db-four-fix)方案已认可，[590df5f](#db-four-delivery) 实施 2/2、[本人验收](#db-four-fix-acceptance) `HUMAN_PASS` · [590df5f 最终复核](#s6-review-590) `PASS_WITH_NOTES`，本人选 B 认可报告、暂缓最终验收 · [两项 NOTE 整理 bd511dd](#s6-notes-delivery)实施 2/2，候选 `SYNC_PASS`，[本人验收](#s6-notes-acceptance) `HUMAN_PASS` · `bd511dd` 最终只读复核已提交，本人选 C 暂缓最终验收 · [十五项设计讨论](#s6-low-probability) 15/15、[十个方向](#lp-review) 10/10，作者 `PASS_WITH_NOTES`，[六项衔接](#lp-joins)及[小结](#lp-summary)已认可 · [两项补充](#lp-plan) 2/2 及[五批方案](#lp-plan-order)、[白名单](#lp-plan-files)和[验收边界](#lp-plan-verify)已认可，[第一批 d805a82](#lp-batch-01) 33 份[本人验收](#lp-batch-01-acceptance) `HUMAN_PASS`，[第二批 a828e61](#lp-batch-02) 39 份[本人验收](#lp-batch-02-acceptance) `HUMAN_PASS`，[第三批 5f38579](#lp-batch-03) 57 份[本人验收](#lp-batch-03-acceptance) `HUMAN_PASS`，[第四批 811c609](#lp-batch-04) 36 份[本人验收](#lp-batch-04-acceptance) `HUMAN_PASS`，[第五批 e7c29fb](#lp-batch-05) 30 份[本人验收](#lp-batch-05-acceptance) `HUMAN_PASS`，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5，[五批联合核查](#lp-five-review) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#lp-five-acceptance) `HUMAN_PASS`，[两项整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，[七份定点整理](#lp-five-delivery)实施 2/2，候选 `91db189` 已同步回读，[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，[高频读写精简](#hf-review)八项及[六项衔接与小结](#hf-summary)获认可，设计讨论收口，[两批整改方案](#hf-plan)、[白名单](#hf-plan-files)、[字段及查询](#hf-plan-fields)和[验收边界](#hf-plan-verify)获认可，[第一批 443c819](#hf-batch-01)交付 17 份并同步回读，[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，[第二批 340f606](#hf-batch-02)交付 25 份并同步回读，[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2，[两批联合核查](#hf-two-results) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#hf-two-acceptance) `HUMAN_PASS`，[两项定点整理方案](#hf-two-notes)及[两份白名单](#hf-two-files)已认可，[两项定点整理 10e0db6](#hf-two-delivery)实施 2/2，已同步回读，待本人验收，最终验收继续暂缓 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary)、[Backtest](#db-bt-summary) 及 [Shadow](#db-sh-summary) 设计讨论已收口，[全项目联合梳理](#db-joint) 10/10，作者 `PASS_WITH_NOTES`，本人已认可四项衔接及整体小结、[四批整改方案](#db-plan)、[白名单上限](#db-plan-files)及[命名优化](#db-names)，[第一批 0166307](#db-batch-01-acceptance) `HUMAN_PASS`，[第二批 20dcf33](#db-batch-02-acceptance) `HUMAN_PASS`，[第三批 74cf905](#db-batch-03-acceptance) `HUMAN_PASS`，[第四批 daf015a](#db-batch-04-acceptance) `HUMAN_PASS`，实施 4/4、验收 4/4，[四批联合核查](#db-four-review) `PASS_WITH_NOTES`，[本轮本人认可](#db-four-acceptance) `HUMAN_PASS`，[两项定点修正](#db-four-fix)方案已认可，[590df5f](#db-four-delivery) 实施 2/2、[本人验收](#db-four-fix-acceptance) `HUMAN_PASS` · [590df5f 最终复核](#s6-review-590) `PASS_WITH_NOTES`，本人选 B 认可报告、暂缓最终验收 · [两项 NOTE 整理 bd511dd](#s6-notes-delivery)实施 2/2，候选 `SYNC_PASS`，[本人验收](#s6-notes-acceptance) `HUMAN_PASS` · `bd511dd` 最终只读复核已提交，本人选 C 暂缓最终验收 · [十五项设计讨论](#s6-low-probability) 15/15、[十个方向](#lp-review) 10/10，作者 `PASS_WITH_NOTES`，[六项衔接](#lp-joins)及[小结](#lp-summary)已认可 · [两项补充](#lp-plan) 2/2 及[五批方案](#lp-plan-order)、[白名单](#lp-plan-files)和[验收边界](#lp-plan-verify)已认可，[第一批 d805a82](#lp-batch-01) 33 份[本人验收](#lp-batch-01-acceptance) `HUMAN_PASS`，[第二批 a828e61](#lp-batch-02) 39 份[本人验收](#lp-batch-02-acceptance) `HUMAN_PASS`，[第三批 5f38579](#lp-batch-03) 57 份[本人验收](#lp-batch-03-acceptance) `HUMAN_PASS`，[第四批 811c609](#lp-batch-04) 36 份[本人验收](#lp-batch-04-acceptance) `HUMAN_PASS`，[第五批 e7c29fb](#lp-batch-05) 30 份[本人验收](#lp-batch-05-acceptance) `HUMAN_PASS`，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5，[五批联合核查](#lp-five-review) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#lp-five-acceptance) `HUMAN_PASS`，[两项整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，[七份定点整理](#lp-five-delivery)实施 2/2，候选 `91db189` 已同步回读，[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，[高频读写精简](#hf-review)八项及[六项衔接与小结](#hf-summary)获认可，设计讨论收口，[两批整改方案](#hf-plan)、[白名单](#hf-plan-files)、[字段及查询](#hf-plan-fields)和[验收边界](#hf-plan-verify)获认可，[第一批 443c819](#hf-batch-01)交付 17 份并同步回读，[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，[第二批 340f606](#hf-batch-02)交付 25 份并同步回读，[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2，[两批联合核查](#hf-two-results) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#hf-two-acceptance) `HUMAN_PASS`，[两项定点整理方案](#hf-two-notes)及[两份白名单](#hf-two-files)已认可，[两项定点整理 10e0db6](#hf-two-delivery)实施 2/2，已同步回读，[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`，验收 2/2，最终验收继续暂缓 |
 
 ## 03 第三阶段七组流程导航
 
@@ -147,11 +149,11 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[固定候选 10e0db6](https://github.com/ddqqbb/qsp/tree/10e0db6b484834709bd1754803424392dc07c490/_draft/v5)，唯一父 `340f606`。本人已认可的[两项方案](#hf-two-notes)、[具体正文及两份白名单](#hf-two-files)和[验收边界](#hf-two-verify)已登记于 [50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d)。另获授权的[定点整理](#hf-two-delivery)实施 2/2，仅改两份各一行，作者静态自检 `PASS_WITH_NOTES`，候选实际同步及三路全文回读 `SYNC_PASS`。维护共同入口、完成同步及全文回读后，提交本人验收并停止。本轮两份成果待本人验收，未登记本轮 `HUMAN_PASS`，全部适用责任及待验保留。
+**当前停点**　[固定候选 10e0db6](https://github.com/ddqqbb/qsp/tree/10e0db6b484834709bd1754803424392dc07c490/_draft/v5)，唯一父 `340f606`。本人已认可的[两项方案](#hf-two-notes)、[具体正文及两份白名单](#hf-two-files)和[验收边界](#hf-two-verify)已登记于 [50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d)。另获授权的[定点整理](#hf-two-delivery)实施 2/2，仅改两份各一行，作者静态自检 `PASS_WITH_NOTES`，候选实际同步及三路全文回读 `SYNC_PASS`。交付工作记录见 [7cd255a](https://github.com/ddqqbb/qsp/commit/7cd255ae0f8100e895b447258757a78ee71877a4)。本轮两份成果已获[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`，验收 2/2，全部适用责任及待验保留。
 
 **此前两批**　[联合核查候选 340f606](https://github.com/ddqqbb/qsp/tree/340f606c253c771ea5d1b6e4c19bf40b30787332/_draft/v5)，唯一父 `443c819`。[第一批](#hf-batch-01)完成 01～06、J01～J03，17 份已获[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，登记于 `14b093b`。另获授权的[第二批](#hf-batch-02)完成 07～08、J04～J06，实际修改 25 份。作者静态自检 `PASS_WITH_NOTES`，候选实际同步和三路全文回读 `SYNC_PASS`。第二批已获[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，保留全部适用责任及待验。实施 2/2、验收 2/2。第二批验收已登记于 [361ab21](https://github.com/ddqqbb/qsp/commit/361ab215b9a7f7f7de4e8f64b019d164137b4263)。本人其后另行授权的[两批联合核查](#hf-two-review)已完成 10/10，作者 `PASS_WITH_NOTES`，本人已认可[报告、整体小结及两项方向](#hf-two-acceptance)。
 
-**下一步**　等待本人审核[两份定点整理成果](#hf-two-delivery-files)及[自检、回归与待验](#hf-two-delivery-checks)。仅在本人明确验收并另行授权后登记本轮验收，不延续本次写入授权。
+**下一步**　仅登记本轮[两项定点整理验收](#hf-two-delivery-acceptance)，实际同步及全文回读后停止，等待本人另行指示。候选保持 `10e0db6`，不延续写入授权，暂不启动最终复核。
 
 **此前验收与方案**　[原候选 91db189](https://github.com/ddqqbb/qsp/tree/91db189a3f7d23a4d7fd90af7e64eec13bdc4520/_draft/v5)，唯一父 `e7c29fb`。本人已认可[五批联合核查报告与整体小结](#lp-five-acceptance)及[两项方案和七份白名单](#lp-five-notes)。另获授权的[七份定点整理](#lp-five-delivery)已完成 2/2，作者静态自检 `PASS_WITH_NOTES`，实际同步及全文回读 `SYNC_PASS`，已获[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，保留全部适用责任及待验。该验收已登记于 `98e1e96`。其后[高频数据库读写精简](#hf-review)设计讨论收口，8/8 项及本专题 J01～J06 已获本人认可，含实时模拟实变一次提交和普通无变化轮免写。设计已登记于 `8431e97`。本人决定[维持 Java 进程内缓存](#hf-plan-cache)，已认可[完整两批方案](#hf-plan)、[逐文件白名单](#hf-plan-files)、[字段](#hf-plan-fields)及[查询承接](#hf-plan-query)和[验收边界](#hf-plan-verify)。方案及本人认可已登记于 `9eacb82`。
 
@@ -161,7 +163,7 @@
 
 ### 第六阶段｜高频数据库读写精简联合核查后两项定点整理交付
 
-**2026-12-31 · 窗口 A（dq） · 实施 2/2，待本人验收。** 本人另行授权以 [50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d) 为工作基线、[340f606](https://github.com/ddqqbb/qsp/commit/340f606c253c771ea5d1b6e4c19bf40b30787332) 为候选基线，按[已认可方案及具体正文](#hf-two-notes)、[两份白名单](#hf-two-files)和[验收边界](#hf-two-verify)实施本轮定点整理、自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。作者静态自检 `PASS_WITH_NOTES`，候选同步回读 `SYNC_PASS`。原两批验收和[联合核查及小结认可](#hf-two-acceptance)均有效，本轮成果尚未验收。
+**2026-12-31 · 窗口 A（dq） · 实施 2/2、验收 2/2。** 本人另行授权以 [50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d) 为工作基线、[340f606](https://github.com/ddqqbb/qsp/commit/340f606c253c771ea5d1b6e4c19bf40b30787332) 为候选基线，按[已认可方案及具体正文](#hf-two-notes)、[两份白名单](#hf-two-files)和[验收边界](#hf-two-verify)实施本轮定点整理、自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。作者静态自检 `PASS_WITH_NOTES`，候选同步回读 `SYNC_PASS`。原两批验收和[联合核查及小结认可](#hf-two-acceptance)均有效，本轮成果另获[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`。
 
 [固定候选 10e0db6](https://github.com/ddqqbb/qsp/tree/10e0db6b484834709bd1754803424392dc07c490/_draft/v5) · [实际差异](https://github.com/ddqqbb/qsp/compare/340f606c253c771ea5d1b6e4c19bf40b30787332...10e0db6b484834709bd1754803424392dc07c490) · [提交、保护及三路回读](#hf-two-delivery-files) · [两项自检、回归及待验](#hf-two-delivery-checks)
 
@@ -202,13 +204,21 @@
 
 </details>
 
-**交付停点。** 本次只交付上述两份定点整理，维护共同入口后提交本人验收。本人尚未验收本轮成果，未登记本轮 `HUMAN_PASS`。不延续本次授权，不启动最终复核、第六阶段或 V5 整体设计最终验收、正式替换、合并、独立审核、工程或真实操作。
+<a id="hf-two-delivery-acceptance"></a>
+
+**2026-12-31 · 高频数据库读写精简两项定点整理本人验收 · `HUMAN_PASS`**
+
+本人选择 A，正式认可 [10e0db6](https://github.com/ddqqbb/qsp/commit/10e0db6b484834709bd1754803424392dc07c490) 的[两份候选成果](#hf-two-delivery-files)及[作者静态自检](#hf-two-delivery-checks) `PASS_WITH_NOTES`、实际同步及三路全文回读 `SYNC_PASS`。本轮实施 2/2、验收 2/2，范围限 [N01](#hf-two-note-01) `modules/strategy/BUY.md` 第 78 行末句的比较证据保存边界和 [N02](#hf-two-note-02) `system/RECOVERY.md` 第 56 行证据列的中断放弃前提。
+
+保留[原验收边界](#hf-two-verify)、[本专题 E01～E14](#hf-engineering)、[联合核查保留事项](#hf-two-acceptance)及[此前全部适用责任和待验](#08-正式基线及保留责任)。原模拟风险取舍不变，工程验证、独立审核及实盘启用条件继续保留。暂不启动最终复核，第六阶段及 V5 整体设计最终验收继续暂缓。
+
+[本轮交付工作提交](https://github.com/ddqqbb/qsp/commit/7cd255ae0f8100e895b447258757a78ee71877a4) `7cd255ae0f8100e895b447258757a78ee71877a4`，唯一父 `50a6e4825531482e2f27ac18ea8ade041e29ec7d`，Root Tree `c0f493e780f7149d3a8823ed80c531dffe4c4165`，`.qsp-work` Tree `7fa2412ff656200abbd456b275ff6a11b02f1ed1`，入口 Blob `8fdcf9d495ac9e4293be1081a8dda2186ba0e4d1`，8,703 行、1,459,499 个 UTF-8 字节、263 组折叠，三路全文回读一致。本人仅授权以该工作提交为唯一父提交，更新共同入口登记本轮 `HUMAN_PASS`。候选保持 `10e0db6b484834709bd1754803424392dc07c490`。本次登记的提交对象、实际同步及全文回读按远端及交付回执核验，完成后停止，不延续本次授权。
 
 <a id="hf-two-review"></a>
 
 ### 第六阶段｜高频数据库读写精简两批联合静态核查及整体小结
 
-**2026-12-31 · 窗口 A（dq） · 十个方向 10/10，作者 `PASS_WITH_NOTES`。** 本人另行授权以 [361ab21](https://github.com/ddqqbb/qsp/commit/361ab215b9a7f7f7de4e8f64b019d164137b4263) 和 [340f606](https://github.com/ddqqbb/qsp/tree/340f606c253c771ea5d1b6e4c19bf40b30787332/_draft/v5) 只读核查两批整改，提交审核后停止。当次未改文件。阻断 0 项，非阻断措辞 2 项，无须重新决定产品取舍。[报告、整体小结及两项方向已获本人认可](#hf-two-acceptance)。[具体方案与两份白名单](#hf-two-notes)随后单独获认可。另获授权的[两份定点整理成果](#hf-two-delivery)已交付，待本人验收。
+**2026-12-31 · 窗口 A（dq） · 十个方向 10/10，作者 `PASS_WITH_NOTES`。** 本人另行授权以 [361ab21](https://github.com/ddqqbb/qsp/commit/361ab215b9a7f7f7de4e8f64b019d164137b4263) 和 [340f606](https://github.com/ddqqbb/qsp/tree/340f606c253c771ea5d1b6e4c19bf40b30787332/_draft/v5) 只读核查两批整改，提交审核后停止。当次未改文件。阻断 0 项，非阻断措辞 2 项，无须重新决定产品取舍。[报告、整体小结及两项方向已获本人认可](#hf-two-acceptance)。[具体方案与两份白名单](#hf-two-notes)随后单独获认可。另获授权的[两份定点整理成果](#hf-two-delivery)已交付并获[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`。
 
 [基线及差异](#hf-two-scope) · [十个方向](#hf-two-results) · [算例、反例及量级](#hf-two-checks) · [整体小结及本人认可](#hf-two-acceptance) · [N01 比较证据](#hf-two-note-01) · [N02 放弃条件](#hf-two-note-02) · [逐文件白名单](#hf-two-files) · [验收及停点](#hf-two-verify)
 
@@ -294,7 +304,7 @@ Market 的 `INPUT.md` 第一批未改，第二批已承接首次 F。两批都�
 
 <a id="hf-two-notes"></a>
 
-### 高频数据库读写精简两批联合核查后两项定点整理｜方案及两份白名单已认可，已实施，待本人验收
+### 高频数据库读写精简两批联合核查后两项定点整理｜方案及两份白名单已认可，已实施并获本人验收
 
 **2026-12-31 · 本人选择 A，认可两项完整整理方案、具体修改正文、两份候选白名单及验收边界，保留全部适用责任及待验，审核时暂不改文件。** 两项合为一批，以 [340f606](https://github.com/ddqqbb/qsp/tree/340f606c253c771ea5d1b6e4c19bf40b30787332/_draft/v5) 为整理前候选。以下为已认可的替换范围与预期结果。两项另获授权后已按原文实施，见[实际交付及保护](#hf-two-delivery-files)。
 
@@ -382,7 +392,7 @@ Market 的 `INPUT.md` 第一批未改，第二批已承接首次 F。两批都�
 <a id="hf-two-verify"></a>
 
 <details>
-<summary>本人认可的实施及验收边界｜一批两处，另获授权实施，成果待本人验收</summary>
+<summary>本人认可的实施及验收边界｜一批两处，另获授权实施，成果已获本人验收</summary>
 
 1. 本人另行明确工作基线、候选基线、维护路径及停点后，才可按 005、008、025、026 办理。重核四个 HEAD、唯一父、Root Tree、相关子树、两份原 Blob、原文及其依赖。若有变动先核实际差异，不覆盖未知内容。
 2. 按上列两段认可正文精确替换，各核一处。核全文、逐行差异、反向还原及保护。不得夹带其他整理或在候选加入核查过程。两项各按上列正常、否定及恢复场景做关联回归。
@@ -8170,7 +8180,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 06 最新有效全局决议
 
-**2026-12-31 · 最新设计优先顺序。** [高频数据库读写精简 01～08](#hf-review)及[本专题 J01～J06](#hf-joins)优先解释相应读取、计算、持仓实变和实时模拟判断的提交、查询与恢复。按[替代范围](#hf-scope)区分本人认可的目标与实际候选。[第一批 443c819](#hf-batch-01)已落实 01～06、J01～J03，已获[本人验收](#hf-batch-01-acceptance)。[第二批 340f606](#hf-batch-02)已落实 07～08、J04～J06 的模拟判断、进度及恢复切换，已获[本人验收](#hf-batch-02-acceptance)。实盘可靠性、回测原分段计数、三种独立截点、逐笔成交、真实未决及其余未冲突责任维持。历史三阶段写入与每轮可靠进度不再作为 SHADOW 目标恢复。 本人已认可[两批整改方案](#hf-plan)。按[缓存决定](#hf-plan-cache)继续使用 Java 进程内缓存，暂不考虑 Redis，不额外确定引入 Caffeine。按[字段](#hf-plan-fields)、[查询](#hf-plan-query)及[恢复](#hf-plan-recovery)承接 J05、J06，按[逐文件上限](#hf-plan-files)完成两批整改。[两批联合核查及小结](#hf-two-acceptance)已获本人认可。[N01](#hf-two-note-01)明确实际检查与持久化范围，[N02](#hf-two-note-02)明确中断后须先证实未提交或已回滚，并确认旧路径封闭，才能放弃该轮。两项均为已有规则的澄清，具体文字已按本人认可的范围写入[候选 10e0db6](#hf-two-delivery)，本轮成果待本人验收。
+**2026-12-31 · 最新设计优先顺序。** [高频数据库读写精简 01～08](#hf-review)及[本专题 J01～J06](#hf-joins)优先解释相应读取、计算、持仓实变和实时模拟判断的提交、查询与恢复。按[替代范围](#hf-scope)区分本人认可的目标与实际候选。[第一批 443c819](#hf-batch-01)已落实 01～06、J01～J03，已获[本人验收](#hf-batch-01-acceptance)。[第二批 340f606](#hf-batch-02)已落实 07～08、J04～J06 的模拟判断、进度及恢复切换，已获[本人验收](#hf-batch-02-acceptance)。实盘可靠性、回测原分段计数、三种独立截点、逐笔成交、真实未决及其余未冲突责任维持。历史三阶段写入与每轮可靠进度不再作为 SHADOW 目标恢复。 本人已认可[两批整改方案](#hf-plan)。按[缓存决定](#hf-plan-cache)继续使用 Java 进程内缓存，暂不考虑 Redis，不额外确定引入 Caffeine。按[字段](#hf-plan-fields)、[查询](#hf-plan-query)及[恢复](#hf-plan-recovery)承接 J05、J06，按[逐文件上限](#hf-plan-files)完成两批整改。[两批联合核查及小结](#hf-two-acceptance)已获本人认可。[N01](#hf-two-note-01)明确实际检查与持久化范围，[N02](#hf-two-note-02)明确中断后须先证实未提交或已回滚，并确认旧路径封闭，才能放弃该轮。两项均为已有规则的澄清，具体文字已按本人认可的范围写入[候选 10e0db6](#hf-two-delivery)，本轮两份成果已获[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`。
 
 **低概率异常精简适用顺序。** 第 04 节[第 11 项查询补充](#lp-11-query)及[第 03 项经济补充](#lp-03-economy)优先解释对应事项。其余按[低概率异常业务第 01～15 项](#s6-low-probability)和[J01～J06](#lp-joins)办理。下列原数据库专题、分组记录、旧验收和 `bd511dd` 按当次成果追溯。被取代规则不作目标恢复。未冲突的要求、验收语义、原安全责任与待验继续有效。[第一批候选](#lp-batch-01)落实第 01、06、07、10 项，[第二批候选](#lp-batch-02)落实第 02、03 及补充、04、05、09、14 项，[第三批候选](#lp-batch-03)落实第 11 项及查询补充，已获[本人验收](#lp-batch-03-acceptance)。[第四批候选](#lp-batch-04)落实第 08、13 项，已获[本人验收](#lp-batch-04-acceptance)。[第五批候选](#lp-batch-05)落实第 12、15 项，已获[本人验收](#lp-batch-05-acceptance)。各专题验收不互相代替。
 
@@ -8641,9 +8651,9 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 >
 > 上述联合核查和两项方案已另获授权以 361ab21 为唯一父提交登记于 50a6e4825531482e2f27ac18ea8ade041e29ec7d，Root Tree f180dbe6737760fe50076fda5785721ce40ff042，入口 Blob 9fd7d68a65e83764127234d4aa9e5501eca13525，8,646 行、261 组折叠。该次仅共同入口变化，候选 340f606 未动，已完成实际同步及三路全文回读。
 >
-> 本人随后另行授权以 50a6e48、340f606 为工作及候选基线实施两项定点整理，维护共同入口，提交本人验收后停止。完整读第 04 节 hf-two-delivery、hf-two-delivery-files、hf-two-delivery-checks 及所有折叠。核候选 10e0db6b484834709bd1754803424392dc07c490，唯一父 340f606，Root Tree 81dfcac7c114022730d3d0fcbdfcc278e271d323，_draft/v5 Tree dd3bfabf34213694a29e10d527adeedff235a21e。两项已实施 2/2，仅 ST-27 末句和 SYS-10 证据列，另 125 份受保护。核本人认可正文、原证据和处置边界、作者自检 PASS_WITH_NOTES、候选三路全文回读 SYNC_PASS 及保留待验。以 50a6e48 为唯一父提交的交付工作记录只维护本入口，保护工作分支另 73 份，按实际远端及交付回执核提交、同步及三路全文回读。
+> 本人随后另行授权以 50a6e48、340f606 为工作及候选基线实施两项定点整理，维护共同入口，提交本人验收后停止。完整读第 04 节 hf-two-delivery、hf-two-delivery-files、hf-two-delivery-checks 及所有折叠。核候选 10e0db6b484834709bd1754803424392dc07c490，唯一父 340f606，Root Tree 81dfcac7c114022730d3d0fcbdfcc278e271d323，_draft/v5 Tree dd3bfabf34213694a29e10d527adeedff235a21e。两项已实施 2/2，仅 ST-27 末句和 SYS-10 证据列，另 125 份受保护。核本人认可正文、原证据和处置边界、作者自检 PASS_WITH_NOTES、候选三路全文回读 SYNC_PASS 及保留待验。核交付工作提交 7cd255ae0f8100e895b447258757a78ee71877a4，唯一父 50a6e48，入口 Blob 8fdcf9d495ac9e4293be1081a8dda2186ba0e4d1，8,703 行、263 组折叠。该次仅维护本入口，工作分支另 73 份未动，已实际同步及三路全文回读。
 >
-> 本轮两份成果待本人验收，未登记本轮 HUMAN_PASS。不得把原两批验收、联合核查认可或方案认可当成本轮成果验收。第 16 项暂不处理。第六阶段及 V5 整体设计最终验收继续暂缓，最终 HUMAN_PASS 未登记。恢复简报后等本人指示，历史写入授权不延续，不重复已完成的核查或整理，不主动改文件、启动最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
+> 完整读 hf-two-delivery-acceptance。本人选择 A 正式认可 10e0db6 两份成果及自检、同步回读，保留本专题 E01～E14 和全部适用责任及待验。两项实施 2/2、验收 2/2。核本轮 HUMAN_PASS 登记以 7cd255a 为唯一父提交，仅更新共同入口，候选 10e0db6 未动，按远端和交付回执核登记提交、实际同步及三路全文回读。第 16 项暂不处理。第六阶段及 V5 整体设计最终验收继续暂缓，最终 HUMAN_PASS 未登记。恢复简报后等本人指示，历史写入授权不延续，不重复已完成的核查或整理，不主动改文件、启动最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
