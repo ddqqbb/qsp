@@ -23,14 +23,14 @@
 | [TR-11 登记和执行唯一取消](CANCEL.md#register) | 本人及止损接管两种来源共用同一目标排他 | [验收](CANCEL.md#verify-register) |
 | [TR-13 执行止损接管撤单](CANCEL.md#takeover) | 先核替换，再撤原单和等待重判 | [验收](CANCEL.md#verify-takeover) |
 | [TR-14 归属订单与合并状态](FACTS.md#orders) | 核实际身份、订单关联、累计和终态 | [验收](FACTS.md#verify-orders) |
-| [TR-15 归并逐笔成交及更正](FACTS.md#fills) | 按成交根判同、补齐或保留冲突 | [验收](FACTS.md#verify-fills) |
+| [TR-15 归并逐笔成交及缺项](FACTS.md#fills) | 按成交根判同、补齐或保留冲突 | [验收](FACTS.md#verify-fills) |
 | [TR-16 认列费用与补齐估值](FACTS.md#fees) | 按原费项和历史秒估值 | [验收](FACTS.md#verify-fees) |
 | [TR-17 接收原来源并确认分量](FACTS.md#merge) | 按真实交付和原范围回查 | [验收](FACTS.md#verify-merge) |
 | [TR-18 交付经济影响并核实应用](FACTS.md#delivery) | 先保护再按版本核各项实际效果 | [验收](FACTS.md#verify-delivery) |
 | [TR-19 接续新份额与原绑定](FACTS.md#binding) | 按实际到账份额核初始管理 | [验收](FACTS.md#verify-binding) |
 | [TR-20 查原请求和本人操作](QUERY.md#requests) | 分开核本地接纳、发送和外部结果 | [验收](QUERY.md#verify-requests) |
 | [TR-21 查看订单与取消进度](QUERY.md#orders) | 按原单展示累计、在途及限制 | [验收](QUERY.md#verify-orders) |
-| [TR-22 查看成交、费用与应用](QUERY.md#fills) | 从逐笔追溯原费项和更正 | [验收](QUERY.md#verify-fills) |
+| [TR-22 查看成交、费用与应用](QUERY.md#fills) | 从逐笔追溯原费项、首次估值和争议 | [验收](QUERY.md#verify-fills) |
 | [TR-23 核查未明发撤与订单](RECOVERY.md#unknown) | 以原身份求证，禁止未知重发 | [验收](RECOVERY.md#verify-unknown) |
 | [TR-24 接续旧责任与封闭执行](RECOVERY.md#closure) | 逐项判断保护、释放和移交，严重故障按 [SYS-11](../../system/RECOVERY.md#fault) 全停实盘发撤 | [验收](RECOVERY.md#verify-closure) |
 | [TR-27 查看实盘资格与当前动作](LIFECYCLE.md#admission) | 按交易对区分空闲、已有周期和待核 | [验收](LIFECYCLE.md#verify-admission) |
@@ -51,7 +51,7 @@
 | [TR-43 核清后自动完成订单](LEGACY.md#complete) | 只解已证占用，保留未处置份额 | [验收](LEGACY.md#verify-complete) |
 | [TR-44 确认整份归还原币](LEGACY.md#return) | 将选中一份的全部可靠余量归公共 | [验收](LEGACY.md#verify-return) |
 | [TR-45 归并跨截止事实](LATE-FACTS.md#route) | 沿真实身份定位原贡献及当前接手方 | [验收](LATE-FACTS.md#verify-route) |
-| [TR-46 接续迟到成交与新责任](LATE-FACTS.md#successor) | 保原根及消费先后，旧授权不复活 | [验收](LATE-FACTS.md#verify-successor) |
+| [TR-46 接续迟到成交与未清责任](LATE-FACTS.md#successor) | 保原根及消费先后，旧授权不复活 | [验收](LATE-FACTS.md#verify-successor) |
 | [TR-47 核定周期清理范围](CLEANUP.md#inspect) | 按真实引用检查完整成员和独立保留 | [验收](CLEANUP.md#verify-inspect) |
 | [TR-48 清理交易明细](CLEANUP.md#details) | 仅删本人确认的安全范围，保留两图 | [验收](CLEANUP.md#verify-details) |
 | [TR-49 彻底删除已结束周期](CLEANUP.md#entire) | 整次成功或全不删，另一端仍可用 | [验收](CLEANUP.md#verify-entire) |
@@ -146,6 +146,6 @@
 
 ## 开发与验证
 
-按[完整功能](../../04-DEVELOPMENT.md#split)开发。前端可先用本地样例覆盖无订单号、部分成交待费、旧响应、撤中再成和待核。后端先固定原身份、只读合同和纯计算，接纳与交出分开验证，事实归并和经济影响按同一组来源联调。不可只测正常响应或以页面样例代替实际约束。
+按[完整功能](../../04-DEVELOPMENT.md#split)开发。前端可先用本地样例覆盖无订单号、部分成交待费、旧响应、撤中再成和待核。另测实扣已入但等值未定、首次补价后同秒改报、旧确认和两个同额独立费项，成交详情与遗留页按同一原键标出已用、缺项和争议。后端先固定原身份、只读合同和纯计算，接纳与交出分开验证，事实归并和经济影响按同一组来源联调。不可只测正常响应或以页面样例代替实际约束。
 
 核[联合场景](../../04-DEVELOPMENT.md#cases)、断电、跨进程排他、额度争用、时钟误差和真实传输行为。采用无真实发送能力的验证替身时明确覆盖边界。[实盘启用](../../04-DEVELOPMENT.md#real-gate)另需完整证据和本人授权。

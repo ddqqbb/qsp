@@ -81,7 +81,7 @@
 | [MK-11　独立回测数据取得与交接](modules/market/INPUT.md#dataset) | [交接责任](database/MARKET.md#ownership) | [验收](modules/market/INPUT.md#verify-dataset) |
 | [MK-12　真实成交与模拟判断参考](modules/market/PRICE.md#trade) | [临时价格](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-trade) |
 | [MK-13　执行买卖报价](modules/market/PRICE.md#book) | [报价保留](database/MARKET.md#ownership) | [验收](modules/market/PRICE.md#verify-book) |
-| [MK-14　公共 BNB、预计卖费与实扣费用](modules/market/PRICE.md#bnb) | [更正证据](database/MARKET.md#issue) | [验收](modules/market/PRICE.md#verify-bnb) |
+| [MK-14　公共 BNB、预计卖费与实扣费用](modules/market/PRICE.md#bnb) | [实扣与首次估值](database/TRADING.md#fee) | [验收](modules/market/PRICE.md#verify-bnb) |
 | [MK-15　复核价格、失效与更正](modules/market/PRICE.md#recheck) | [保护顺序](database/MARKET.md#merge) | [验收](modules/market/PRICE.md#verify-recheck) |
 
 <a id="strategy"></a>
@@ -166,13 +166,13 @@
 | [PF-08　核定和释放持仓容量](modules/portfolio/CAPITAL.md#capacity) | [逻辑买入](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/CAPITAL.md#verify-capacity) |
 | [PF-09　查看逻辑买入与成交依据](modules/portfolio/POSITION.md#buys) | [买入身份](database/PORTFOLIO.md#buy) | [验收](modules/portfolio/POSITION.md#verify-buys) |
 | [PF-10　查看持仓份额与可卖量](modules/portfolio/POSITION.md#shares) | [持仓份额](database/PORTFOLIO.md#share) | [验收](modules/portfolio/POSITION.md#verify-shares) |
-| [PF-11　按净到账分份和更正](modules/portfolio/POSITION.md#allocation) | [分配前序](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/POSITION.md#verify-allocation) |
+| [PF-11　按净到账分份和补齐](modules/portfolio/POSITION.md#allocation) | [分配前序](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/POSITION.md#verify-allocation) |
 | [PF-12　办理不可交易尾量](modules/portfolio/POSITION.md#tail) | [退出效果](database/PORTFOLIO.md#effect) | [验收](modules/portfolio/POSITION.md#verify-tail) |
 | [PF-13　接收经济影响与保护资源](modules/portfolio/ECONOMICS.md#pending) | [未清影响](database/PORTFOLIO.md#pending) | [验收](modules/portfolio/ECONOMICS.md#verify-pending) |
 | [PF-14　应用经济事实与查回执](modules/portfolio/ECONOMICS.md#apply) | [经济原根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/ECONOMICS.md#verify-apply) |
 | [PF-15　核算资产变动与买入双成本](modules/portfolio/ECONOMICS.md#cost) | [应用分量](database/PORTFOLIO.md#value) | [验收](modules/portfolio/ECONOMICS.md#verify-cost) |
 | [PF-16　结转卖出成本与回收本金](modules/portfolio/ECONOMICS.md#exit) | [成本结转](database/PORTFOLIO.md#allocation) | [验收](modules/portfolio/ECONOMICS.md#verify-exit) |
-| [PF-17　分配费项与更正经济结果](modules/portfolio/ECONOMICS.md#correction) | [经济效果](database/PORTFOLIO.md#effect) | [验收](modules/portfolio/ECONOMICS.md#verify-correction) |
+| [PF-17　分配实际费项与补齐经济价值](modules/portfolio/ECONOMICS.md#allocation) | [经济效果](database/PORTFOLIO.md#effect) | [验收](modules/portfolio/ECONOMICS.md#verify-allocation) |
 | [PF-18　统计运行收益与买入表现](modules/portfolio/ECONOMICS.md#results) | [每日收益](database/PORTFOLIO.md#daily) | [验收](modules/portfolio/ECONOMICS.md#verify-results) |
 | [PF-19　固定判断所需经济输入](modules/portfolio/DECISION-INPUT.md#round) | [运行前序](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/DECISION-INPUT.md#verify-round) |
 | [PF-20　固定单份退出依据](modules/portfolio/DECISION-INPUT.md#basis) | [份额依据](database/PORTFOLIO.md#share) | [验收](modules/portfolio/DECISION-INPUT.md#verify-basis) |
@@ -195,7 +195,7 @@
 | [PF-38 核定遗留份额的整份卖量](modules/portfolio/LEGACY.md#quantity) | [原币范围](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-quantity) |
 | [PF-39 核算遗留实际占用及负担](modules/portfolio/LEGACY.md#protection) | [主预占](database/PORTFOLIO.md#reservation) | [验收](modules/portfolio/LEGACY.md#verify-protection) |
 | [PF-40 核实整份转属、耗尽及尾量](modules/portfolio/LEGACY.md#return) | [转属依据](database/PORTFOLIO.md#legacy-asset) | [验收](modules/portfolio/LEGACY.md#verify-return) |
-| [PF-41 应用交接后的真实差额](modules/portfolio/LEGACY.md#late) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/LEGACY.md#verify-late) |
+| [PF-41 接续交接后的未清分量](modules/portfolio/LEGACY.md#late) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/LEGACY.md#verify-late) |
 | [PF-42 建立独立虚拟资本](modules/portfolio/SIMULATION.md#initialize) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-initialize) |
 | [PF-43 核定模拟资金与卖出全量](modules/portfolio/SIMULATION.md#eligibility) | [运行资本](database/PORTFOLIO.md#capital) | [验收](modules/portfolio/SIMULATION.md#verify-eligibility) |
 | [PF-44 结算虚拟成交与尾量](modules/portfolio/SIMULATION.md#settle) | [经济根](database/PORTFOLIO.md#application) | [验收](modules/portfolio/SIMULATION.md#verify-settle) |
@@ -222,7 +222,7 @@
 | [TR-11 登记和执行唯一取消](modules/trading/CANCEL.md#register) | [取消资格](database/TRADING.md#cancel) | [验收](modules/trading/CANCEL.md#verify-register) |
 | [TR-13 执行止损接管撤单](modules/trading/CANCEL.md#takeover) | [接管登记](database/TRADING.md#cancel) | [验收](modules/trading/CANCEL.md#verify-takeover) |
 | [TR-14 归属订单与合并状态](modules/trading/FACTS.md#orders) | [真实订单](database/TRADING.md#order) | [验收](modules/trading/FACTS.md#verify-orders) |
-| [TR-15 归并逐笔成交及更正](modules/trading/FACTS.md#fills) | [成交](database/TRADING.md#fill) | [验收](modules/trading/FACTS.md#verify-fills) |
+| [TR-15 归并逐笔成交及缺项](modules/trading/FACTS.md#fills) | [成交](database/TRADING.md#fill) | [验收](modules/trading/FACTS.md#verify-fills) |
 | [TR-16 认列费用与补齐估值](modules/trading/FACTS.md#fees) | [费用](database/TRADING.md#fee) | [验收](modules/trading/FACTS.md#verify-fees) |
 | [TR-17 接收原来源并确认分量](modules/trading/FACTS.md#merge) | [接收](database/TRADING.md#merge) | [验收](modules/trading/FACTS.md#verify-merge) |
 | [TR-18 交付经济影响并核实应用](modules/trading/FACTS.md#delivery) | [经济交付](database/TRADING.md#delivery) | [验收](modules/trading/FACTS.md#verify-delivery) |
@@ -250,7 +250,7 @@
 | [TR-43 核清后自动完成订单](modules/trading/LEGACY.md#complete) | [责任修订](database/TRADING.md#legacy-order) | [验收](modules/trading/LEGACY.md#verify-complete) |
 | [TR-44 确认整份归还原币](modules/trading/LEGACY.md#return) | [归还回执](database/TRADING.md#operation) | [验收](modules/trading/LEGACY.md#verify-return) |
 | [TR-45 归并跨截止事实](modules/trading/LATE-FACTS.md#route) | [原子范围](database/TRADING.md#part) | [验收](modules/trading/LATE-FACTS.md#verify-route) |
-| [TR-46 接续迟到成交与新责任](modules/trading/LATE-FACTS.md#successor) | [交付与后继](database/TRADING.md#delivery) | [验收](modules/trading/LATE-FACTS.md#verify-successor) |
+| [TR-46 接续迟到成交与未清责任](modules/trading/LATE-FACTS.md#successor) | [交付与后继](database/TRADING.md#delivery) | [验收](modules/trading/LATE-FACTS.md#verify-successor) |
 | [TR-47 核定周期清理范围](modules/trading/CLEANUP.md#inspect) | [依赖与影响](database/TRADING.md#impact) | [验收](modules/trading/CLEANUP.md#verify-inspect) |
 | [TR-48 清理交易明细](modules/trading/CLEANUP.md#details) | [明细回执](database/TRADING.md#operation) | [验收](modules/trading/CLEANUP.md#verify-details) |
 | [TR-49 彻底删除已结束周期](modules/trading/CLEANUP.md#entire) | [整删结果](database/TRADING.md#operation) | [验收](modules/trading/CLEANUP.md#verify-entire) |

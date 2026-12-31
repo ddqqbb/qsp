@@ -13,7 +13,7 @@
 | 工作 | 合并与分开 | 中断后去哪找 |
 | --- | --- | --- |
 | 行情补齐及持续观察 | 仅在环境、市场、交易对、粒度、字段、质量、修订和可知条件相容时合并缺段，按各自区间和用途交付。图表、正式输入和模拟接收时序分别校验。每个新数据集独立获取 | [原需求及进度](../modules/market/SOURCE.md#work)，每方独立核截止和代次。释放需求不释放正式证据，最后必要持有人完成交接后才回收 |
-| 真实观察、订单和应用 | 按账户、权限、需求和前序安排有限私有读。原成交、费用更正和经济效果各有身份。无定时查余额或全账户自动对账 | [来源交付](../modules/account/SOURCE.md#handover)、[交易交付](../modules/trading/FACTS.md#delivery)、[初绑](../modules/trading/FACTS.md#binding)、[未解影响](../modules/portfolio/ECONOMICS.md#pending)及实际未反映负担分别取项 |
+| 真实观察、订单和应用 | 按账户、权限、需求和前序安排有限私有读。原成交、实际费项、首次历史估值和经济效果分别核身份与依据。只推进有据的未清部分，已证冲突保原值及保护，不重演后继交易。无定时查余额或全账户自动对账 | [来源交付](../modules/account/SOURCE.md#handover)、[交易交付](../modules/trading/FACTS.md#delivery)、[初绑](../modules/trading/FACTS.md#binding)、[未解影响](../modules/portfolio/ECONOMICS.md#pending)及实际未反映负担分别取项 |
 | 实盘及模拟正式轮 | 同运行不重叠，分别核原计划、必要输入、实盘原单和未清影响。真实外发只在原调用，模拟取本轮已核验发布的参考并直接成交 | [正式轮](../modules/strategy/ROUND.md#schedule)、[模拟推进](../modules/shadow/EXECUTION.md#dispatch) |
 | 历史回测 | `dispatchHistory` 按 `queueOrder, ordinal` 核唯一历史槽。按位置、轮数、事实量、待写字节及内存限制计算，在完整轮边界分段提交，在完整历史位置让出线程，仍由该子运行持槽 | 固定子项及计算前态不跨运行混用。核[原领取](../modules/backtest/TASK.md#claim)与[历史位置](../modules/backtest/EXECUTION.md#position) |
 | 数据集下载 | [同一入口](../modules/backtest/DATASET.md#create)串行核容量、登记和入队。登记占用的队列位置计入上限。全程序一个下载执行位置，按登记顺序处理，可与回测并行，不占历史槽 | 登记提交未明时只挡后续下载登记，不持数据库写锁等待，不阻塞无关工作。[发布与中断](../modules/backtest/DATASET.md#publish)按原结局核实，不从临时块续下。短读者、句柄与进程内等候各按真实占用回收，不能代替子项持久引用 |
