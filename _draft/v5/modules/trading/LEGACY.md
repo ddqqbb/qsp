@@ -36,7 +36,7 @@
 | POST `O/preview`、POST `O/confirm` | `previewLegacyOrder / confirmLegacyOrder` 固定 `legacyId,responsibilityRevision,establishedBasis,requestRef,orderRef?,action`。动作限 `CANCEL_ORDER / CANCEL_UNSENT` 之一。必核原请求，外撤还须核准确交易所订单号 |
 | POST `L/preview`、POST `L/confirm` | `previewLegacyAsset / confirmLegacyAsset` 固定 `legacyAssetId,origin,originBuyId,asset,revision,action` 和实际影响。仅 `SELL / RETURN`，动作专属字段不能串用 |
 
-补证按原操作登记后经 [Account](../account/SOURCE.md#jobs) 复用兼容读取、预算和覆盖，必要公开资料走 Market。返回 `workRef?,registered,fetched,merged,applied,missing,inFlight,eligible,reasons`，其中 `workRef` 仅在有适用 Market 工作时返回。按原业务操作、当前实际在途和原证据分别说明是否已取得、接收、入账及能否继续。新事实立即登记影响。补证不消耗本人处置确认。取得的新事实可触发[自动核清](#complete)。留在本笔看结果或离开，普通刷新无私有读取。 私有临时需求不作为持久工作或恢复键。断电先核原操作、观察、接收、费用与应用，只补未得部分。无独立定时挂单轮询，重连及原单实需沿[接续机制](../account/SOURCE.md#observe)核实。
+补证按原操作登记后经 [Account](../account/SOURCE.md#jobs) 复用兼容读取、预算和覆盖，必要公开资料走 Market。返回 `workRef?,registered,fetched,merged,applied,missing,inFlight,eligible,reasons`，其中 `workRef` 仅在有适用 Market 工作时返回。按原业务操作、当前实际在途和原证据分别说明是否已取得、接收、入账及能否继续。新事实立即登记影响。补证不消耗本人处置确认。取得的新事实可触发[自动核清](#complete)。留在本笔看结果或离开，普通刷新无私有读取。 私有临时需求不作为持久工作或恢复键。断电先核原操作、观察、接收、费用与应用，只补未得部分。无独立定时挂单轮询，重连及原单实需沿[接续机制](../account/SOURCE.md#observe)核实。补实扣不等于补历史价。先核本项实际用途和在途证据，纯遗留不申请折价。
 
 **各动作共同执行。** 预览只读，列账户环境、来源、对象、当前成立依据、真实数量、消耗、保护和必要保留、交集、前后可用、风险及不能办理原因。本人不能指定卖量、归还量或释放量。确认带[原内容与本人接受项](README.md#http)。先核权、原键、同一目标及内容，已成只返原效果，异内容拒绝，结果未知先查原操作。换操作号不能复用确认。新操作按原确认取[适用保护](../../03-DATABASE.md#locks)，核本人、时限、完整成员、当前责任及其成立事实修订、资产修订和竞争动作。共同门后依次取原操作、必要来源、交易键及空位、资本与末端。无须回锁旧运行、旧策略或同币新周期来证明身份。确实共用的资源、反向冲突和其他归属必须核。等待后用新语句重读成员、修订、资金、占用、未清及实际依赖。相竞的本人操作先成立者生效，后者直接拒绝，不排队、不自动重试、不换目标。原单核清移除后不再建旧待办。
 
@@ -57,7 +57,7 @@
 3. **仅生成确认单时判断一次低价。** 本人非负百分数 θ，无偏好建议 5，空或非法先修正。取当时已有可信最新成交价 R，最坏年龄严格小于 3 秒。限价 p 满足 `p < R` 且 `100 × (R − p) ≥ θ × R` 则提示并要求 `acceptLowPrice`。列 R 和时点。仅提醒价缺证须单独 `acceptUnknownReference`。原有效单内行情变化或提醒价自然到期不重算。换对象、量价、阈值、实质影响或重新开单重判。接受提醒不豁免其他价格条件。
 4. 确认接纳与真实交出前分别按[实际条件](EXECUTION.md#check)核权限、交易状态、量价网格、动态及名义额限制、真实余额、费用、时钟和预算。核同账户其他运行、遗留、外单及可能已发的反向冲突，适用 `EXPIRE_TAKER` 必须显式可用。按卖出方向的普通综合费率估费，分开核真实原币、占用、支付与普通回退，不需预计卖费 BNB 价格。仅缺已实扣 BNB 历史折价时仍按原独立权限核，不假造净收益。依赖费率实变不得凭旧确认交出，已挂单不自动改撤补。不得用历史折算或预计回款垫付。仅执行余额过期按原授权有界重核。
 5. `acceptOriginalRequest` 以本次独立持仓、有效确认身份和动作约束来源。新 `requestId`、[固定请求](../../database/TRADING.md#request)、直接指向该 `legacyAssetId` 的独立订单、以同一请求键成立的唯一预占、实际占用及持仓排他和结果一并成立，不先扣归属。遵守[新单编号](DISPATCH.md#number)，上海时间 `yyyyMMddHHmm` 加 12 位随机数字，保前导零。只在请求表内唯一，同表碰撞可靠记录本次拒绝，全部业务效果不成立，不换号、不发。原单交接不发新号。先护该资产的卖出占用空位再锁资产，按原请求和真实影响复核。另一请求不能并占，前次核清后本人可重新确认。
-6. `executeOriginalOnce` 仅凭接纳已成、实际唯一 Claim 插入可靠提交及本进程一次 Permit，经 [`handoffOnce`](DISPATCH.md#handoff) 在 H 重核原确认、责任、该笔净余、整笔委托量及全部适用条件。只抵本次预占可证交集。不能从换钥、日志或重启恢复 Permit。可能已发只核原单。成交按[实际分量](LATE-FACTS.md#route)扣量和收净款。交易所部分成交后余量仍在原笔，撤清不补卖，全部责任核清后[自动完成订单](#complete)。
+6. `executeOriginalOnce` 仅凭接纳已成、实际唯一 Claim 插入可靠提交及本进程一次 Permit，经 [`handoffOnce`](DISPATCH.md#handoff) 在 H 重核原确认、责任、该笔净余、整笔委托量及全部适用条件。只抵本次预占可证交集。不能从换钥、日志或重启恢复 Permit。可能已发只核原单。交易所部分成交后余量仍在原笔，撤清不补卖，全部责任核清后[自动完成订单](#complete)。各次成交沿原资产和请求核实毛量、真实扣量、分币实费、净款与精确经济签收，按[当前承担](LATE-FACTS.md#route)入账。不结转经营成本，不计旧收益。
 
 <a id="verify-sell"></a>
 
@@ -99,8 +99,8 @@ R 为 100、θ 为 5，95 提醒、96 不提醒，θ 为 0 时只有低于才提
 
 Trading 在事实归并、撤单或未发取消落定、费用及经济交付确认、补证或恢复后，按受影响的 `legacyId,responsibilityRevision,establishedBasis` 调用 `verifyLegacyClosure`。重启从当前待办中有界发现漏办项。逐项核真实终态或可靠无远端责任、原发撤路径、所有取消、逐笔与实际费用、原消费和释放、经济应用及确认、公共影响和接收依据。撤单回包、余额相等或列表为空均不足以判清。
 
-1. 缺实际费币、仍可交出、成交未齐、应用未证或有新未清责任时，保留待办、占用和具体原因。若仅缺历史估值或无经济余责的传输确认，且已有独立可靠承接，这些缺项不妨碍核清本单。无关持仓分别保留。
-2. 全清后由 `completeLegacyOrder` 按[共同顺序](../../03-DATABASE.md#locks)在本地事务中重读原单、当次责任与事实版本，调用 [applyLegacyUsage](../portfolio/LEGACY.md#protection)核实已用及可释放部分，更新作用范围并保留原效果，移除当次订单待办。不改变真实成交的五次提交，不生成本人命令或已处理订单副本。失败全退，未知查原责任修订、占用和处置效果，不凭缺行重复释放。
+1. 实际费用未明、仍可交出、成交未齐、应用未证或有新未清责任时，保留待办、占用和具体原因。若仅缺历史估值或无经济余责的传输确认，且已有独立可靠承接，这些缺项不妨碍核清本单。无关持仓分别保留。
+2. 全清后由 `completeLegacyOrder` 按[共同顺序](../../03-DATABASE.md#locks)在本地事务中重读原单、当次责任与事实版本，调用 [applyLegacyUsage](../portfolio/LEGACY.md#protection)核实已用及可释放部分，更新作用范围并保留原效果，移除当次订单待办。不改变真实成交的五次提交，不生成本人命令或已处理订单副本。失败全退，未知查原责任修订、占用和处置效果，不凭缺行重复释放。只将本次已解除的原键交 `checkLastUse`，仍有使用者保必要依据。
 3. 不自动卖出、归还普通余量或删除历史。仅对受影响持仓另核[尾量条件](../portfolio/LEGACY.md#return)，独立核[最后依赖](CLEANUP.md#release)。[新事实](LATE-FACTS.md#successor)按当前真实责任另核，旧处理结果不覆盖仍需补齐的分量，不恢复已完成订单。
 
 <a id="verify-complete"></a>
@@ -113,7 +113,7 @@ Trading 在事实归并、撤单或未发取消落定、费用及经济交付确
 
 ## TR-44　确认整笔归还原币
 
-`RETURN` 不接收数量、价格、阈值。`previewLegacyAsset` 取[整笔转属依据](../portfolio/LEGACY.md#return)，列来源、实有、原币净余、关联订单、全部影响及转属前后。`confirmLegacyAsset` 按独立资产键与成立及当前修订，在同一占用和空位保护下重核实有足额和相关责任全清。`commitLegacyReturn` 仅将本笔全部净余原币转普通公共，更新承担和结果，返回实际数量、币种、原去向及当前限制。无卖单、外部划转、已实现收益或新授权。
+`RETURN` 不接收数量、价格、阈值。`previewLegacyAsset` 取[整笔转属依据](../portfolio/LEGACY.md#return)，列来源、实有、原币净余、关联订单、全部影响及转属前后。`confirmLegacyAsset` 按独立资产键与成立及当前修订，在同一占用和空位保护下重核实有足额和相关责任全清。`commitLegacyReturn` 仅将本笔全部净余原币转普通公共，更新承担和结果，返回实际数量、币种、原去向及当前限制。无卖单、外部划转、已实现收益或新授权。归还不写成交、分配或经济四表。实量耗尽待责任全清才退出，不作零归还。独立尾量按 PF-40 核整笔及唯一事实，不立本人命令。归还、耗尽和尾量均按实际释放的范围查最后用途，不用订单移出代替。
 
 <a id="verify-return"></a>
 

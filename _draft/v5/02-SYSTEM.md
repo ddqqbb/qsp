@@ -90,7 +90,9 @@
 
 **读取交接。** Trading 的[原操作](modules/trading/QUERY.md#original)和[结束进度](modules/trading/ENDING.md#review)在同一短只读 `REPEATABLE READ` 截面调用 Portfolio 的 [readRealEndBasis](modules/portfolio/LIFECYCLE.md#transfer)，核原进入、实际截止与原去向，已进入、交接完成和现行处置分开。当前资产按笔读，关联订单由页面带独立资产键查 Trading。Portfolio 不反查交易私表，不为展示另存订单清单或更新原操作。
 
-**真实成交恢复。** 在[同一业务提交边界](03-DATABASE.md#atomic)内各方只写本方数据。交易方分别发现待确认的传递与尚欠的初绑，资金方分别核未解范围和实际未反映负担。通过既有公开调用核原分配及真实持有者，禁止跨模块读取私表。已应用只续原确认或缺失的绑定。核清买入净量、有正余且仍可管理时按原买入唯一初绑。仅缺历史折价和数量未证分别处理，进入结束后只核封闭及实际接手。
+**真实成交恢复。** 在[同一业务提交边界](03-DATABASE.md#atomic)内各方只写本方数据。交易方分别发现待确认的传递与尚欠的初绑，资金方分别核未解范围和实际未反映负担。通过既有公开调用核必要分配或直接承担及真实持有者，禁止跨模块读取私表。已应用只续原确认或缺失的绑定。核清买入净量、有正余且仍可管理时按原买入唯一初绑。仅缺历史折价和数量未证分别处理，进入结束后只核封闭及实际接手。
+
+**截止与金额。** 以真实应用划分经营范围。已用待确认不重算，部分应用只交未用部分。独立卖出按[实际款费和承担](modules/portfolio/ECONOMICS.md#apply)核净量、占用、公共影响、真实效果和签收。单笔直接扣量不写卖出分配，不计算双成本、回收、盈利或经营日值。实扣与[历史折算用途](modules/trading/FACTS.md#fees)分判。活动实盘、回测及模拟按各自完整经营规则。
 
 **虚拟运行。** Backtest 和 Shadow 各自组织原运行。按原建议取 Trading 的成交或未成交依据，按原成交查 Portfolio 签收、实际分配及 Strategy 初绑。不得由 Strategy 反查 Trading。沿任一直接或间接依赖都不能把虚拟用途变成 Account 读取、签名、发撤、真实占用和遗留处置。共享来源预算仍按真实作用域生效。原建议、实际成交、初绑和结果封闭依次分别核证。
 
@@ -219,9 +221,11 @@ Market 在内存维护实际发布顺序。各使用方在释放原引用前独�
 
 <a id="continue-deletion"></a>
 
-**本人继续删除。** 只适用于已封闭、可核准剩余范围的[整任务](modules/backtest/CLEANUP.md#task)和[整周期](modules/shadow/RESULT.md#delete)。沿原操作 GET 的 `data` 返回 `deletePhase?,operationRevision,canContinue` 及实际范围、已证进度和待核原因。`operationRevision` 取原操作修订。未封闭不造阶段。已封闭且进度已证、在办或暂停为 `PENDING`，效果未明为 `RESULT_UNKNOWN`，整删与末验均已证才为 `APPLIED`。只有原操作已停止推进、核实无未决提交且仍有已授权工作时才可继续。重启后先核原结果。普通查询、预览、重复原命令、页面重连及恢复扫描均不推进删除。
+**虚拟历史的本人继续删除。** 只适用于已封闭、可核准剩余范围的[回测整任务](modules/backtest/CLEANUP.md#task)和[实时模拟整周期](modules/shadow/RESULT.md#delete)。沿原操作 GET 的 `data` 返回 `deletePhase?,operationRevision,canContinue` 及实际范围、已证进度和待核原因。`operationRevision` 取原操作修订。未封闭不造阶段。已封闭且进度已证、在办或暂停为 `PENDING`，效果未明为 `RESULT_UNKNOWN`，整删与末验均已证才为 `APPLIED`。只有原操作已停止推进、核实无未决提交且仍有已授权工作时才可继续。重启后先核原结果。普通查询、预览、重复原命令、页面重连及恢复扫描均不推进删除。
 
 本人点击「继续删除」才复用对应删除 POST，明确携带 `?intent=CONTINUE`。按[原访问要求](#access)核本次会话、窗口、防伪和写权限。带原 `operationId,symbol,target`、适用的 `scope` 和 `payload={operationRevision}`。这是对原进度的控制，不改原 `command`，不再消费或重签原确认，不接受新成员、改范围或换号。未带 `intent` 只走原确认或重放语义。选择值非法或混入新的业务内容、确认均拒绝。后端串行核原域、对象、原确认及修订，按[原计划](03-DATABASE.md#virtual-erasure)只推进剩余部分。核无其他推进者，在原操作上同次受检递增修订并取得本次推进权。重启后不继承推进权，核清旧事务后重新给出可继续的修订，旧请求不能用于下一次暂停。同一进度只接受一次继续，重送、已在办或已完成只返原效果，修订冲突重读。无法证明时继续封闭，绝不退回新建删除。
+
+**实盘清理。** [已结束周期](modules/trading/CLEANUP.md#inspect)每次明确选择 `DETAILS` 或 `ENTIRE` 之一。预览真实成员、保留项和阻断，一次确认，同一连接、同一事务提交全部核准项。超限不执行，失败全退，未明只核原操作。拒绝 `intent=CONTINUE`，不返回删除阶段、进度或继续资格。订单核清、资产退出及最后依赖各按真实用途办理。
 
 <a id="events"></a>
 

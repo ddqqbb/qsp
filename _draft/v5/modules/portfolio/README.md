@@ -25,7 +25,7 @@
 | [PF-13 接收经济影响与保护资源](ECONOMICS.md#pending) | 先保未清分量，再按可靠证据开放 | [验收](ECONOMICS.md#verify-pending) |
 | [PF-14 应用经济事实与查回执](ECONOMICS.md#apply) | 按原根核未用部分，重读已应用结果 | [验收](ECONOMICS.md#verify-apply) |
 | [PF-15 核算资产变动与买入双成本](ECONOMICS.md#cost) | 分币记实扣，区分净到账、现金和经济价值 | [验收](ECONOMICS.md#verify-cost) |
-| [PF-16 结转卖出成本与回收本金](ECONOMICS.md#exit) | 按真实消耗分摊，分别核现金和净损益 | [验收](ECONOMICS.md#verify-exit) |
+| [PF-16 结转卖出成本与回收本金](ECONOMICS.md#exit) | 运行按真实消耗分摊，分别核现金和净损益 | [验收](ECONOMICS.md#verify-exit) |
 | [PF-17 分配实际费项与补齐经济价值](ECONOMICS.md#allocation) | 按原成员、已用及实际消耗补齐首次可靠等值 | [验收](ECONOMICS.md#verify-allocation) |
 | [PF-18 统计运行收益与买入表现](ECONOMICS.md#results) | 随资本视图读取当前统计，按原业务日汇总并列明缺项 | [验收](ECONOMICS.md#verify-results) |
 | [PF-19 固定判断所需经济输入](DECISION-INPUT.md#round) | 取得完整买入、持仓、资金和本金校验依据 | [验收](DECISION-INPUT.md#verify-round) |
@@ -106,6 +106,8 @@
 | `parts?,missing[]` | `ProtectionPart={kind,holderRef,componentRef,asset,amount?,overlapRef?,evidenceRef?,state,reasons[]}`，分活动、遗留、占用、订单、费用及待核。无法归并的冲突不能显示为可自由动用 |
 
 K 按原责任合并待启动、运行、暂停、结束中的本周期现金或原币，含留存盈利、待分类款、独立遗留、必要公共保护及未清责任。同一笔只算一次。已花本金、持仓成本或当前估值不能再作为 USDT 现金保护。外部操作只在实际余额和占用中反映，不按余额差认领订单、回填成本或改写周期收益。页面「刷新实际资产」仅调用 [Account 明确刷新](../account/SOURCE.md#balance)。取得量看实际分配和效果，活动量取已入账净余，含数量待核及未绑的已证量，独立量只取遗留已应用净量。冻结数字不参与现行归属，合法清理后不承诺完整逐币变动史。
+
+**独立卖出。** 实量减去真实消耗，公共只接可释放的净款。公共 BNB 的实扣按费项和余额反映范围核一次，另保支付、普通回退及缺口。当前储备按当前依据估值，预计卖费不用 BNB 行情，历史折算只供尚需的经济用途。不计算遗留收益，也不以预计回款增加可用。
 
 <a id="verify-public"></a>
 
