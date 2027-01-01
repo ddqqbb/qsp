@@ -1,12 +1,14 @@
 # QSP V5｜共同工作入口
 
+**2027-01-01 · [实盘结束、遗留管理及彻底删除精简第二批](#legacy-batch-02)已交付，待本人验收**　[d451329](https://github.com/ddqqbb/qsp/commit/d4513292c06c0a2b9886e3dcbd92efc2843df04d) · [32 份及 6 项条件](#legacy-batch-02-files) · [经济、费用及清理](#legacy-batch-02-scope) · [B01～B14 自检](#legacy-batch-02-checks) · [三路回读及停点](#legacy-batch-02-sync)
+
 **2027-01-01 · [实盘结束、遗留管理及彻底删除精简第一批](#legacy-batch-01)已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`**　[07dca1b](https://github.com/ddqqbb/qsp/commit/07dca1b26fdba19519fb05f5e966f28f43229487) · [27 份成果](#legacy-batch-01-files) · [六表与原操作反查](#legacy-batch-01-fields) · [A01～A12 自检](#legacy-batch-01-checks) · [三路回读](#legacy-batch-01-sync) · [交付工作提交 96e49ca](https://github.com/ddqqbb/qsp/commit/96e49ca8e47d28364b004082f68459fc4bd99912)
 
 **2027-01-01 · [实盘结束、遗留管理及彻底删除精简两批整改方案](#legacy-plan)已获本人认可**　[两批安排](#legacy-plan-order) · [逐文件白名单](#legacy-plan-files) · [条件及保护](#legacy-plan-protect) · [字段](#legacy-plan-fields) · [查询](#legacy-plan-query) · [第一批验收边界](#legacy-plan-accept-01) · [第二批验收边界](#legacy-plan-accept-02) · [方案登记时的停点](#legacy-plan-stop)
 
 **2027-01-01 · [实盘结束、遗留管理及彻底删除精简专题](#legacy-review)设计讨论已收口**　[认可范围](#legacy-scope) · [六表字段](#legacy-fields) · [Trading 13 表](#legacy-trading) · [Portfolio 15 表](#legacy-portfolio) · [J01～J08](#legacy-joins) · [风险](#legacy-risks) · [算例与待验](#legacy-checks) · [整体小结及本人认可](#legacy-summary)
 
-[第一批验收登记授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步) · [最新决议优先顺序](#06-最新有效全局决议) · [正式基线及保留责任](#08-正式基线及保留责任) · [新会话启动词](#09-协作标准及新会话启动词) · [专题设计登记 0e4c054](https://github.com/ddqqbb/qsp/commit/0e4c0545ff839c545a056f4e51df6d59e91208d5) · [高频两项验收登记 8e61b68](https://github.com/ddqqbb/qsp/commit/8e61b68079049c2de1adc68d4acfb8831ed5ec60) · [两批方案登记 27ea15c](https://github.com/ddqqbb/qsp/commit/27ea15cac2b0458d67dd6624045a501dee4dfeb2) · 候选 [07dca1b](https://github.com/ddqqbb/qsp/commit/07dca1b26fdba19519fb05f5e966f28f43229487)
+[第二批实施授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步) · [最新决议优先顺序](#06-最新有效全局决议) · [正式基线及保留责任](#08-正式基线及保留责任) · [新会话启动词](#09-协作标准及新会话启动词) · [专题设计登记 0e4c054](https://github.com/ddqqbb/qsp/commit/0e4c0545ff839c545a056f4e51df6d59e91208d5) · [高频两项验收登记 8e61b68](https://github.com/ddqqbb/qsp/commit/8e61b68079049c2de1adc68d4acfb8831ed5ec60) · [两批方案登记 27ea15c](https://github.com/ddqqbb/qsp/commit/27ea15cac2b0458d67dd6624045a501dee4dfeb2) · [第一批验收登记 0fc5d18](https://github.com/ddqqbb/qsp/commit/0fc5d181dd23035741f54e20a28cece69ccab5da) · 候选 [d451329](https://github.com/ddqqbb/qsp/commit/d4513292c06c0a2b9886e3dcbd92efc2843df04d)
 
 **2026-12-31 · [高频数据库读写精简两项定点整理 10e0db6](#hf-two-delivery)已获[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`**　[两份实际成果及三路回读](#hf-two-delivery-files) · [自检、回归及待验](#hf-two-delivery-checks) · [方案登记 50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d) · [本次授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
 
@@ -86,7 +88,7 @@
 
 ## 01 当前工作状态及授权
 
-**2027-01-01 · 当前状态。** 窗口 A（dq）负责七模块和主窗口协调，B 已交接并停写。本人已认可[实盘结束、遗留管理及彻底删除精简专题](#legacy-review)的[最新决议与取舍](#legacy-scope)、[八项补充衔接](#legacy-joins)及[整体小结](#legacy-summary)，完成设计讨论。本人随后选择 A 认可[候选整改方案](#legacy-plan)、[两批安排](#legacy-plan-order)、[逐文件白名单](#legacy-plan-files)、[字段和责任键条件](#legacy-plan-fields)、[查询调整](#legacy-plan-query)及[验收边界](#legacy-plan-verify)。本人另行授权的[第一批](#legacy-batch-01)已交付，候选 [07dca1b](https://github.com/ddqqbb/qsp/commit/07dca1b26fdba19519fb05f5e966f28f43229487)，实际 27 份已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`。本专题实施 1/2、本人验收 1/2。第二批未启动。保留原验收及全部待验。
+**2027-01-01 · 当前状态。** 窗口 A（dq）负责七模块和主窗口协调，B 已交接并停写。本人已认可[实盘结束、遗留管理及彻底删除精简专题](#legacy-review)的[最新决议与取舍](#legacy-scope)、[八项补充衔接](#legacy-joins)及[整体小结](#legacy-summary)，完成设计讨论。本人随后选择 A 认可[候选整改方案](#legacy-plan)、[两批安排](#legacy-plan-order)、[逐文件白名单](#legacy-plan-files)、[字段和责任键条件](#legacy-plan-fields)、[查询调整](#legacy-plan-query)及[验收边界](#legacy-plan-verify)。本人另行授权的[第一批](#legacy-batch-01)已交付，候选 [07dca1b](https://github.com/ddqqbb/qsp/commit/07dca1b26fdba19519fb05f5e966f28f43229487)，实际 27 份已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`。本人另行授权的[第二批 d451329](#legacy-batch-02) 实际 32 份已交付，待本人验收。本专题实施 2/2、本人验收 1/2。两批联合核查未启动。保留原验收及全部待验。
 
 **2026-12-31 · 窗口 A（dq）独立负责，窗口 B 已交接并停写。** [八份定点修正](#s6-final-acceptance)及后续 [Portfolio 与 Trading 三批整改、联合静态核查及整体小结](#s6-pt-joint-acceptance)均已验收。本人曾在 [b79fbb9 全项目复核后选择 C](#s6-pt-review)暂缓最终验收。[数据库精简专题](#s6-db)完成[全项目联合梳理](#db-joint)，本人已认可四项衔接及整体小结，设计讨论收口。本人随后已分别认可[四批整改方案及路径上限](#db-plan)和[命名补充决议](#db-names)。[四批候选联合静态核查及整体小结](#db-four-review)已完成，本人选择 A [认可报告及两项修正方向](#db-four-acceptance)，随后选择 A [认可具体方案](#db-four-fix)。 [590df5f](#db-four-delivery) 两项定点修正已实施、同步回读并获[本人验收](#db-four-fix-acceptance)，保留全部待验。 本人另行授权以 `490d958`、`590df5f` 完成[第六阶段及 V5 整体设计最终只读复核](#s6-review-590)，选 B 认可报告并暂缓最终验收。已认可两项 NOTE 方案并单独授权实施。[bd511dd 两份整理](#s6-notes-delivery)已获[本人验收](#s6-notes-acceptance)，两份成果的 `HUMAN_PASS` 已登记于 `a4186cd`。随后以 `a4186cd`、`bd511dd` 重新完整开展最终只读复核，报告已提交，本人选 C 暂缓第六阶段及 V5 整体设计最终验收。此后[低概率异常业务精简十五项](#s6-low-probability)、[十个方向联合梳理](#lp-review)、[六项衔接](#lp-joins)及[整体小结](#lp-summary)均已获本人认可，已登记于 `86660b7`。随后本人分别认可[查询合并](#lp-11-query)、[经济数据精简](#lp-03-economy)及[完整五批方案与修改上限](#lp-plan)。方案登记 `c42ebc9` 已完成。后续单独授权的[第一批 33 份](#lp-batch-01)交付 `d805a82`，本人选择 A [正式验收](#lp-batch-01-acceptance)，保留全部待验。第一批验收登记于 `a18897c`。随后单独授权的[第二批 39 份](#lp-batch-02)已交付 `a828e61`，本人选择 A [正式验收](#lp-batch-02-acceptance)，保留全部待验。第二批验收登记于 `d0f2d30`。其后本人单独授权的[第三批 57 份](#lp-batch-03)已交付 `5f38579`，本人选择 A [正式验收](#lp-batch-03-acceptance)，保留全部待验。第三批验收登记于 `3e60032`。随后本人另行授权的[第四批 36 份](#lp-batch-04)已交付 `811c609`，本人选择 A [正式验收](#lp-batch-04-acceptance)，保留全部待验。第四批验收登记于 `a1f76e7`。本人随后单独授权的[第五批 30 份](#lp-batch-05)已交付 `e7c29fb`，本人选择 A [正式验收](#lp-batch-05-acceptance)，保留全部待验。第五批验收已登记于 [91ed3d9](https://github.com/ddqqbb/qsp/commit/91ed3d9ed867e9373760d80277b330d2696e8307)。其后本人另行授权以 `91ed3d9 / e7c29fb` 只读完成[五批联合静态核查及整体小结](#lp-five-review)，选择 A [认可报告、小结及两项方向](#lp-five-acceptance)。又选择 A 制定完整方案，再选择 A 认可[两项方案、原操作 APPLIED 实际效果取舍](#lp-five-notes)及[七份候选白名单](#lp-five-files)，保留全部适用责任及待验。五批核查及整理方案已登记于 [b221930](https://github.com/ddqqbb/qsp/commit/b221930aa0aaf8656e91f86a4ed365a159510316)。随后本人另行授权实施，已交付[91db189 七份候选](#lp-five-delivery)，本人选择 A 正式认可七份成果及自检、同步回读，保留全部适用责任及待验。本轮[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`。
 
@@ -125,9 +127,11 @@
 
 **实盘结束专题第一批实施授权（已执行）**　本人授权以 `27ea15cac2b0458d67dd6624045a501dee4dfeb2` 为工作基线、`10e0db6b484834709bd1754803424392dc07c490` 为候选基线，按本专题已认可的完整整改方案、第一批逐文件修改白名单、字段及查询承接方案和验收边界，完整实施第一批整改，自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。见[交付工作提交 96e49ca](https://github.com/ddqqbb/qsp/commit/96e49ca8e47d28364b004082f68459fc4bd99912)。
 
-**本次授权**　本人选择 A，正式认可 `07dca1b` 第一批 27 份成果及自检、实际同步和全文回读，保留全部适用责任及待验。授权以 `96e49ca8e47d28364b004082f68459fc4bd99912` 为唯一父提交，仅更新共同入口登记[本批 HUMAN_PASS](#legacy-batch-01-acceptance)，实际同步及全文回读后停止，暂不启动第二批。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入，支持合并确认及单项保留。
+**实盘结束专题第一批验收登记授权（已执行）**　本人选择 A，正式认可 `07dca1b` 第一批 27 份成果及自检、实际同步和全文回读，保留全部适用责任及待验。授权以 `96e49ca8e47d28364b004082f68459fc4bd99912` 为唯一父提交，仅更新共同入口登记[本批 HUMAN_PASS](#legacy-batch-01-acceptance)，实际同步及全文回读后停止，暂不启动第二批。该次见[第一批验收登记 0fc5d18](https://github.com/ddqqbb/qsp/commit/0fc5d181dd23035741f54e20a28cece69ccab5da)。
 
-**基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。第一批交付时实际修改 `docs/v5` 下[27 份候选](#legacy-batch-01-files)，另 100 份保持原样。本次验收登记仅更新 `.qsp-work/ROLLING-CHECKPOINT.md`。保护工作分支另 73 份（含七份模块、七组流程及七组技术记录）、候选分支全部 127 份、`main`、`work/checkpoint-b`、其他分支及非目标内容。此前验收按其固定版本和适用范围保留。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
+**本次授权**　本人授权以 `0fc5d181dd23035741f54e20a28cece69ccab5da` 为工作基线、`07dca1b26fdba19519fb05f5e966f28f43229487` 为候选基线，按本专题已认可的完整整改方案、第二批逐文件修改白名单、字段及查询承接方案和验收边界，完整实施第二批整改，自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。中文交互，助手名 dq。本人取舍用可点击的 A/B/C 选项，标出 dq 推荐项，保留自由输入，支持合并确认及单项保留。
+
+**基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。第一批交付时实际修改 `docs/v5` 下[27 份候选](#legacy-batch-01-files)，另 100 份保持原样。本次修改[第二批 32 份候选](#legacy-batch-02-files)，工作分支仅更新 `.qsp-work/ROLLING-CHECKPOINT.md`。保护工作分支另 73 份（含七份模块、七组流程及七组技术记录）、候选分支另 95 份、`main`、`work/checkpoint-b`、其他分支及非目标内容。此前验收按其固定版本和适用范围保留。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
 
 ## 02 六阶段整体进度
 
@@ -138,7 +142,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary)、[Backtest](#db-bt-summary) 及 [Shadow](#db-sh-summary) 设计讨论已收口，[全项目联合梳理](#db-joint) 10/10，作者 `PASS_WITH_NOTES`，本人已认可四项衔接及整体小结、[四批整改方案](#db-plan)、[白名单上限](#db-plan-files)及[命名优化](#db-names)，[第一批 0166307](#db-batch-01-acceptance) `HUMAN_PASS`，[第二批 20dcf33](#db-batch-02-acceptance) `HUMAN_PASS`，[第三批 74cf905](#db-batch-03-acceptance) `HUMAN_PASS`，[第四批 daf015a](#db-batch-04-acceptance) `HUMAN_PASS`，实施 4/4、验收 4/4，[四批联合核查](#db-four-review) `PASS_WITH_NOTES`，[本轮本人认可](#db-four-acceptance) `HUMAN_PASS`，[两项定点修正](#db-four-fix)方案已认可，[590df5f](#db-four-delivery) 实施 2/2、[本人验收](#db-four-fix-acceptance) `HUMAN_PASS` · [590df5f 最终复核](#s6-review-590) `PASS_WITH_NOTES`，本人选 B 认可报告、暂缓最终验收 · [两项 NOTE 整理 bd511dd](#s6-notes-delivery)实施 2/2，候选 `SYNC_PASS`，[本人验收](#s6-notes-acceptance) `HUMAN_PASS` · `bd511dd` 最终只读复核已提交，本人选 C 暂缓最终验收 · [十五项设计讨论](#s6-low-probability) 15/15、[十个方向](#lp-review) 10/10，作者 `PASS_WITH_NOTES`，[六项衔接](#lp-joins)及[小结](#lp-summary)已认可 · [两项补充](#lp-plan) 2/2 及[五批方案](#lp-plan-order)、[白名单](#lp-plan-files)和[验收边界](#lp-plan-verify)已认可，[第一批 d805a82](#lp-batch-01) 33 份[本人验收](#lp-batch-01-acceptance) `HUMAN_PASS`，[第二批 a828e61](#lp-batch-02) 39 份[本人验收](#lp-batch-02-acceptance) `HUMAN_PASS`，[第三批 5f38579](#lp-batch-03) 57 份[本人验收](#lp-batch-03-acceptance) `HUMAN_PASS`，[第四批 811c609](#lp-batch-04) 36 份[本人验收](#lp-batch-04-acceptance) `HUMAN_PASS`，[第五批 e7c29fb](#lp-batch-05) 30 份[本人验收](#lp-batch-05-acceptance) `HUMAN_PASS`，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5，[五批联合核查](#lp-five-review) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#lp-five-acceptance) `HUMAN_PASS`，[两项整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，[七份定点整理](#lp-five-delivery)实施 2/2，候选 `91db189` 已同步回读，[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，[高频读写精简](#hf-review)八项及[六项衔接与小结](#hf-summary)获认可，设计讨论收口，[两批整改方案](#hf-plan)、[白名单](#hf-plan-files)、[字段及查询](#hf-plan-fields)和[验收边界](#hf-plan-verify)获认可，[第一批 443c819](#hf-batch-01)交付 17 份并同步回读，[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，[第二批 340f606](#hf-batch-02)交付 25 份并同步回读，[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2，[两批联合核查](#hf-two-results) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#hf-two-acceptance) `HUMAN_PASS`，[两项定点整理方案](#hf-two-notes)及[两份白名单](#hf-two-files)已认可，[两项定点整理 10e0db6](#hf-two-delivery)实施 2/2，已同步回读，[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`，验收 2/2 · [实盘结束、遗留及彻底删除](#legacy-review)设计讨论收口，[八项衔接及整体小结](#legacy-summary)已认可，[两批方案](#legacy-plan)及[白名单](#legacy-plan-files)已认可，[第一批 07dca1b](#legacy-batch-01)实际 27 份已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，实施 1/2、验收 1/2，最终验收继续暂缓 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary)、[Backtest](#db-bt-summary) 及 [Shadow](#db-sh-summary) 设计讨论已收口，[全项目联合梳理](#db-joint) 10/10，作者 `PASS_WITH_NOTES`，本人已认可四项衔接及整体小结、[四批整改方案](#db-plan)、[白名单上限](#db-plan-files)及[命名优化](#db-names)，[第一批 0166307](#db-batch-01-acceptance) `HUMAN_PASS`，[第二批 20dcf33](#db-batch-02-acceptance) `HUMAN_PASS`，[第三批 74cf905](#db-batch-03-acceptance) `HUMAN_PASS`，[第四批 daf015a](#db-batch-04-acceptance) `HUMAN_PASS`，实施 4/4、验收 4/4，[四批联合核查](#db-four-review) `PASS_WITH_NOTES`，[本轮本人认可](#db-four-acceptance) `HUMAN_PASS`，[两项定点修正](#db-four-fix)方案已认可，[590df5f](#db-four-delivery) 实施 2/2、[本人验收](#db-four-fix-acceptance) `HUMAN_PASS` · [590df5f 最终复核](#s6-review-590) `PASS_WITH_NOTES`，本人选 B 认可报告、暂缓最终验收 · [两项 NOTE 整理 bd511dd](#s6-notes-delivery)实施 2/2，候选 `SYNC_PASS`，[本人验收](#s6-notes-acceptance) `HUMAN_PASS` · `bd511dd` 最终只读复核已提交，本人选 C 暂缓最终验收 · [十五项设计讨论](#s6-low-probability) 15/15、[十个方向](#lp-review) 10/10，作者 `PASS_WITH_NOTES`，[六项衔接](#lp-joins)及[小结](#lp-summary)已认可 · [两项补充](#lp-plan) 2/2 及[五批方案](#lp-plan-order)、[白名单](#lp-plan-files)和[验收边界](#lp-plan-verify)已认可，[第一批 d805a82](#lp-batch-01) 33 份[本人验收](#lp-batch-01-acceptance) `HUMAN_PASS`，[第二批 a828e61](#lp-batch-02) 39 份[本人验收](#lp-batch-02-acceptance) `HUMAN_PASS`，[第三批 5f38579](#lp-batch-03) 57 份[本人验收](#lp-batch-03-acceptance) `HUMAN_PASS`，[第四批 811c609](#lp-batch-04) 36 份[本人验收](#lp-batch-04-acceptance) `HUMAN_PASS`，[第五批 e7c29fb](#lp-batch-05) 30 份[本人验收](#lp-batch-05-acceptance) `HUMAN_PASS`，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5，[五批联合核查](#lp-five-review) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#lp-five-acceptance) `HUMAN_PASS`，[两项整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，[七份定点整理](#lp-five-delivery)实施 2/2，候选 `91db189` 已同步回读，[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，[高频读写精简](#hf-review)八项及[六项衔接与小结](#hf-summary)获认可，设计讨论收口，[两批整改方案](#hf-plan)、[白名单](#hf-plan-files)、[字段及查询](#hf-plan-fields)和[验收边界](#hf-plan-verify)获认可，[第一批 443c819](#hf-batch-01)交付 17 份并同步回读，[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，[第二批 340f606](#hf-batch-02)交付 25 份并同步回读，[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2，[两批联合核查](#hf-two-results) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#hf-two-acceptance) `HUMAN_PASS`，[两项定点整理方案](#hf-two-notes)及[两份白名单](#hf-two-files)已认可，[两项定点整理 10e0db6](#hf-two-delivery)实施 2/2，已同步回读，[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`，验收 2/2 · [实盘结束、遗留及彻底删除](#legacy-review)设计讨论收口，[八项衔接及整体小结](#legacy-summary)已认可，[两批方案](#legacy-plan)及[白名单](#legacy-plan-files)已认可，[第一批 07dca1b](#legacy-batch-01)实际 27 份已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，[第二批 d451329](#legacy-batch-02) 实际 32 份已交付待验收，实施 2/2、验收 1/2，最终验收继续暂缓 |
 
 ## 03 第三阶段七组流程导航
 
@@ -167,17 +171,165 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[实盘结束、遗留管理及彻底删除精简专题](#legacy-review)完成八方向联合梳理，本人认可 [J01～J08](#legacy-joins) 及[整体小结](#legacy-summary)。[两批整改方案](#legacy-plan)已登记于 `27ea15c`。[第一批](#legacy-batch-01)实际修改 27 份，3 项条件均未触发。当前候选 [07dca1b](https://github.com/ddqqbb/qsp/commit/07dca1b26fdba19519fb05f5e966f28f43229487)，75 份、53 表、721 逻辑字段、128 项 HTTP/SSE、204 项功能及 204 个验收入口。按[七项反查](#legacy-batch-01-fields)去操作表重复责任键，独立订单保 `order_ref`。作者静态自检 `PASS_WITH_NOTES`，候选同步及三路全文回读 `SYNC_PASS`。已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，实施 1/2、验收 1/2。第二批未启动。本人选择 C 暂缓第六阶段及 V5 整体设计最终验收继续有效。
+**当前停点**　[实盘结束、遗留管理及彻底删除精简专题](#legacy-review)完成八方向联合梳理，本人认可 [J01～J08](#legacy-joins) 及[整体小结](#legacy-summary)。[两批整改方案](#legacy-plan)已登记于 `27ea15c`。[第一批](#legacy-batch-01)实际修改 27 份，3 项条件均未触发。第一批已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，登记见 [第一批验收登记 0fc5d18](https://github.com/ddqqbb/qsp/commit/0fc5d181dd23035741f54e20a28cece69ccab5da)。[第二批 d451329](#legacy-batch-02) 授权后实际修改 32 份，含 2 份条件项，其余 4 份不触发。当前候选 [d451329](https://github.com/ddqqbb/qsp/commit/d4513292c06c0a2b9886e3dcbd92efc2843df04d)，75 份、53 表、721 逻辑字段、128 项 HTTP/SSE、204 项功能及 204 个验收入口。保留第一批[七项反查及六表](#legacy-batch-01-fields)。第二批[作者静态自检](#legacy-batch-02-checks) `PASS_WITH_NOTES`，候选[实际同步及三路全文回读](#legacy-batch-02-sync) `SYNC_PASS`。实施 2/2、验收 1/2，第二批待本人验收。本人选择 C 暂缓第六阶段及 V5 整体设计最终验收继续有效。
 
 **高频专题既有验收**　[固定候选 10e0db6](https://github.com/ddqqbb/qsp/tree/10e0db6b484834709bd1754803424392dc07c490/_draft/v5)，唯一父 `340f606`。本人已认可的[两项方案](#hf-two-notes)、[具体正文及两份白名单](#hf-two-files)和[验收边界](#hf-two-verify)已登记于 [50a6e48](https://github.com/ddqqbb/qsp/commit/50a6e4825531482e2f27ac18ea8ade041e29ec7d)。另获授权的[定点整理](#hf-two-delivery)实施 2/2，仅改两份各一行，作者静态自检 `PASS_WITH_NOTES`，候选实际同步及三路全文回读 `SYNC_PASS`。交付工作记录见 [7cd255a](https://github.com/ddqqbb/qsp/commit/7cd255ae0f8100e895b447258757a78ee71877a4)。本轮两份成果已获[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`，验收 2/2，全部适用责任及待验保留。
 
 **此前两批**　[联合核查候选 340f606](https://github.com/ddqqbb/qsp/tree/340f606c253c771ea5d1b6e4c19bf40b30787332/_draft/v5)，唯一父 `443c819`。[第一批](#hf-batch-01)完成 01～06、J01～J03，17 份已获[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，登记于 `14b093b`。另获授权的[第二批](#hf-batch-02)完成 07～08、J04～J06，实际修改 25 份。作者静态自检 `PASS_WITH_NOTES`，候选实际同步和三路全文回读 `SYNC_PASS`。第二批已获[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，保留全部适用责任及待验。实施 2/2、验收 2/2。第二批验收已登记于 [361ab21](https://github.com/ddqqbb/qsp/commit/361ab215b9a7f7f7de4e8f64b019d164137b4263)。本人其后另行授权的[两批联合核查](#hf-two-review)已完成 10/10，作者 `PASS_WITH_NOTES`，本人已认可[报告、整体小结及两项方向](#hf-two-acceptance)。
 
-**下一步**　完成[第一批验收登记](#legacy-batch-01-acceptance)、实际同步和全文回读后停止，等待本人指示。不延续历史写入授权。未启动第二批、两批联合核查或最终复核。
+**下一步**　将[第二批候选与证据](#legacy-batch-02)提交本人验收后停止。第二批未登记 `HUMAN_PASS`。不延续历史写入授权，未启动两批联合核查或最终复核。
 
 **此前验收与方案**　[原候选 91db189](https://github.com/ddqqbb/qsp/tree/91db189a3f7d23a4d7fd90af7e64eec13bdc4520/_draft/v5)，唯一父 `e7c29fb`。本人已认可[五批联合核查报告与整体小结](#lp-five-acceptance)及[两项方案和七份白名单](#lp-five-notes)。另获授权的[七份定点整理](#lp-five-delivery)已完成 2/2，作者静态自检 `PASS_WITH_NOTES`，实际同步及全文回读 `SYNC_PASS`，已获[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，保留全部适用责任及待验。该验收已登记于 `98e1e96`。其后[高频数据库读写精简](#hf-review)设计讨论收口，8/8 项及本专题 J01～J06 已获本人认可，含实时模拟实变一次提交和普通无变化轮免写。设计已登记于 `8431e97`。本人决定[维持 Java 进程内缓存](#hf-plan-cache)，已认可[完整两批方案](#hf-plan)、[逐文件白名单](#hf-plan-files)、[字段](#hf-plan-fields)及[查询承接](#hf-plan-query)和[验收边界](#hf-plan-verify)。方案及本人认可已登记于 `9eacb82`。
 
 [第一批](#lp-batch-01-acceptance)、[第二批](#lp-batch-02-acceptance)、[第三批](#lp-batch-03-acceptance)、[第四批](#lp-batch-04-acceptance)和[第五批](#lp-batch-05-acceptance)各自验收仍有效。原十五项实施 15/15、补充 2/2，五批实施及验收 5/5。当时的 75 份、53 表、728 字段、128 项 HTTP/SSE、204 项功能及 204 个验收入口均未变。当前规模见[第一批自检](#legacy-batch-01-checks)。第 16 项暂不处理。本人此前选择 C，继续暂缓第六阶段及 V5 整体设计最终验收。不启动其他研究、再复核、正式替换、旧路径退役、根 README 更新、集成、合并、独立审核、工程或真实业务。下文历史停点和授权仅反映当次范围。
+
+<a id="legacy-batch-02"></a>
+
+### 第六阶段｜实盘结束、遗留管理及彻底删除精简第二批交付
+
+**2027-01-01 · 窗口 A（dq） · 已交付，待本人验收。** 本人另行授权以 `0fc5d18` 为工作基线、`07dca1b` 为候选基线，按[已认可的完整方案](#legacy-plan)、[第二批逐文件白名单](#legacy-plan-files)、[字段](#legacy-plan-fields)、[方法及查询](#legacy-plan-query)、[独立经济](#legacy-plan-02)、[退出与清理](#legacy-plan-erase)及[验收边界](#legacy-plan-accept-02)完整实施第二批，自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。
+
+[固定候选 d451329](https://github.com/ddqqbb/qsp/tree/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5) · [实际差异](https://github.com/ddqqbb/qsp/commit/d4513292c06c0a2b9886e3dcbd92efc2843df04d) · [32 份及条件判断](#legacy-batch-02-files) · [业务和查询承接](#legacy-batch-02-scope) · [B01～B14 与回归](#legacy-batch-02-checks) · [三路回读及停点](#legacy-batch-02-sync)
+
+| 对象 | 核定版本 |
+| --- | --- |
+| 工作起点 | [第一批验收登记](https://github.com/ddqqbb/qsp/commit/0fc5d181dd23035741f54e20a28cece69ccab5da) `0fc5d181dd23035741f54e20a28cece69ccab5da`，唯一父 `96e49ca8e47d28364b004082f68459fc4bd99912`，Root Tree `a0e6ee0f0d51784e33793c148cca90f7196063f8`，工作子树 `f5409161fcca2505d644ffc80fb7d6ece89a7355` |
+| 原共同入口 | Blob `c3f6a5f6cca0d44fec9f536e7df230ad41eb39f3`，9,786 行、1,615,134 个 UTF-8 字节、305 组折叠。登记已三路全文回读，本次固定提交全文及对象重新核对 |
+| 候选起点 | [第一批已验收](#legacy-batch-01-acceptance) `07dca1b26fdba19519fb05f5e966f28f43229487`，唯一父 `10e0db6b484834709bd1754803424392dc07c490`，Root Tree `dde7b4a0bf96bf467ef99de23169c440e9356cf9`，候选子树 `b54587db932a65e0f8461e892c7b1df62d01f3d4` |
+| 第二批候选 | `d4513292c06c0a2b9886e3dcbd92efc2843df04d`，唯一父为上述候选起点。Root Tree `5054200016caa9f80915e37bf642a0f88c618071`，`_draft/v5` Tree `9d72f83e3eba17e3cb05d5e872a9bd1484ed5c47` |
+| 结果 | 作者静态自检 `PASS_WITH_NOTES`，候选正常快进及三路全文回读 `SYNC_PASS`。本专题实施 2/2、本人验收 1/2。本批尚无 `HUMAN_PASS` |
+
+<a id="legacy-batch-02-files"></a>
+
+<details>
+<summary>实际修改 32 份｜30 份明确项、2 份条件项及未改 4 份条件项</summary>
+
+逐份按[第二批主题及条件](#legacy-plan-protect)核。下表以交付后全文计行数和字节，增删为 GitHub 对唯一父提交的实际差异。△ 为本批条件触发。均为原路径原模式的修改。
+
+| 候选相对路径 | 实际承接 | 增 / 删行 | 行 / UTF-8 字节 | 交付 Blob |
+| --- | --- | ---: | ---: | --- |
+| [02-SYSTEM.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/02-SYSTEM.md) | 经营应用范围与实盘、虚拟删除协议隔离 | +6 / −2 | 318 / 43,592 | `c9d87eebd94b8f69c4425e598c09e8cc8ee03bcc` |
+| [03-DATABASE.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/03-DATABASE.md) | 成本与估值适用性、实盘经济提交和两种删留 | +9 / −9 | 340 / 54,949 | `07ba438b5c543e9e1084b66071f5449890aa8f28` |
+| [04-DEVELOPMENT.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/04-DEVELOPMENT.md) | 分工、四种费用样例、真实提交与删除联调 | +3 / −1 | 176 / 26,567 | `9ecfcdbeca0d774b84511703d6303c52f35b774e` |
+| [database/PORTFOLIO.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/database/PORTFOLIO.md) | 原分量直接承担、实盘首次效果与签收，15 表按最后用途释放 | +27 / −13 | 347 / 51,183 | `3f1b8e31d6ee7781a2b480fff5526569daabd7bf` |
+| [database/TRADING.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/database/TRADING.md) | 费用版本、父子接收和精确交付，13 表按真实用途收束 | +16 / −4 | 305 / 46,045 | `d7fd4631d41d3393bdef1ad3d1a36973b07c0239` |
+| [modules/account/SOURCE.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/account/SOURCE.md) | 原币、未清责任与共享来源按实交付 | +1 / −1 | 235 / 39,636 | `f461ff31a5172a7dcf10c109d8c4dd705e9bb304` |
+| [modules/market/PRICE.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/market/PRICE.md) | MK-14 仅服务仍需补价者，核共享、在途和定值 | +6 / −3 | 154 / 19,564 | `8728d009b53f9e21d1b4ee34699dac86ce8edcdc` |
+| [modules/market/README.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/market/README.md) | MK-14 储备、预计费、实扣三种用途 | +1 / −1 | 151 / 21,734 | `b68b2a892e5882f0dcc1aca12f3e66d3bb9ac8fb` |
+| [modules/portfolio/CAPITAL.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/portfolio/CAPITAL.md) | 六类请求迁属后的消费、解除与公共影响 | +3 / −1 | 119 / 17,707 | `878c575a965e32fe9465561fbfc2ae888c2515a2` |
+| [modules/portfolio/DECISION-INPUT.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/portfolio/DECISION-INPUT.md) | 分开运行判断输入与遗留可售条件 | +3 / −3 | 168 / 26,101 | `c64490facc5cbcdcdd92af91e3baa5252f39a1b8` |
+| [modules/portfolio/ECONOMICS.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/portfolio/ECONOMICS.md) | 按已用和现承担分流，直接卖出核真实款费、应用及签收，跳过经营计算 | +17 / −13 | 166 / 24,886 | `685f12a0b27113ecd1e77e90384187f522194a16` |
+| [modules/portfolio/LEGACY.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/portfolio/LEGACY.md) | 整笔归还、确零、独立尾量分判，接续未用分量及一行持有 | +8 / −4 | 108 / 14,173 | `2296a7e316f98d64e4dac964b0cb930c90255e4c` |
+| [modules/portfolio/LIFECYCLE.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/portfolio/LIFECYCLE.md) | △ PF-32 补部分已用、仅待确认以及分币费用与估值接手 | +3 / −1 | 96 / 13,376 | `635ddb6412fd68e6c8f32530e4d37c159f204038` |
+| [modules/portfolio/POSITION.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/portfolio/POSITION.md) | 原取得与必要分配、独立直接扣量、截止两侧尾量 | +6 / −4 | 129 / 20,885 | `ea3ea563bbd3159b3fef90982bde6556ced276e9` |
+| [modules/portfolio/README.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/portfolio/README.md) | 以公共实有和保护核款费，分开三种 BNB 用途 | +3 / −1 | 163 / 23,539 | `07c43bb7bfd2a6211fae740a950205a02cc88949` |
+| [modules/portfolio/RESULTS.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/portfolio/RESULTS.md) | 截止时刻、估值覆盖与冻结日值及两图 | +4 / −2 | 89 / 10,762 | `f7d8c1720fdf3c738977838ac6e031c1ace42294` |
+| [modules/trading/CLEANUP.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/CLEANUP.md) | 单次清理、长挂存续、一行持有、双端最后用途 | +13 / −7 | 100 / 13,960 | `f5ae1de94974a7c5b3c6c51266396f1198e8feab` |
+| [modules/trading/ENDING.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/ENDING.md) | 区分欠价、实扣未知和不能接手 | +1 / −1 | 68 / 9,436 | `a8d0eb0d4dbe234b868188038014379a48178008` |
+| [modules/trading/EXECUTION.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/EXECUTION.md) | 实际支付、普通回退与经营计算分开 | +1 / −1 | 128 / 20,018 | `9e13dc3990d431daa8357cf9a36471600209adc5` |
+| [modules/trading/FACTS.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/FACTS.md) | 四类折价证据、单项停取、交付及实盘应用范围 | +17 / −6 | 142 / 20,241 | `6acb50a3379c2acdd9c4d414f098f40c89958b05` |
+| [modules/trading/HANDOVER.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/HANDOVER.md) | 逐分量对照使用、估值需求及在途责任 | +3 / −1 | 76 / 10,745 | `5f5aa1a2fd7a41b1a0e5133305c65dbebc4339cf` |
+| [modules/trading/LATE-FACTS.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/LATE-FACTS.md) | 跨截止按直接承担或原分配核实费与可释净款 | +5 / −5 | 65 / 9,484 | `d2337f60009bfe7b31535dca8f8b8ce680178a46` |
+| [modules/trading/LEGACY.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/LEGACY.md) | 补证、直接成交、自动核清及三种退出 | +5 / −5 | 122 / 17,420 | `b9edf2f9cfa4573acb7814fbe4663668e278ee5c` |
+| [modules/trading/QUERY.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/QUERY.md) | FeeItem 四种估值解释、应用与合法清理后的读取 | +3 / −3 | 125 / 19,074 | `00a2f893bea82e5a3d5b482874f81c841683c9f9` |
+| [modules/trading/README.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/README.md) | 交易详情、遗留页及费用联调范围 | +2 / −0 | 153 / 22,237 | `1e82cb67fb94d6b0605e2bb39c0221668e47bafa` |
+| [modules/trading/RECOVERY.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/modules/trading/RECOVERY.md) | 按实际未用恢复，单项停止取价不替代签收 | +2 / −2 | 63 / 9,590 | `3bea1bf5fda3a3396ac9b53ac3c5af8549da9d85` |
+| [system/RECOVERY.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/system/RECOVERY.md) | 恢复逐分量办理，实盘清理没有继续入口 | +3 / −2 | 90 / 15,880 | `95eaaa0d46bf7359426822a2a2ff2f09ad1e8b70` |
+| [system/RESOURCES.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/system/RESOURCES.md) | △ 实盘交接和清理单次容量、共享取价与虚拟分片边界 | +3 / −1 | 81 / 12,959 | `4a3f8abf7db49bf149da639b18e2e0978b005eca` |
+| [verification/ECONOMICS.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/verification/ECONOMICS.md) | 跨截止、原币与两类实费、整笔退出及一行算例 | +14 / −2 | 141 / 23,499 | `dbb49563714c571cf9c3cfe3dd151838d7f0d1a7` |
+| [verification/ENGINEERING.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/verification/ENGINEERING.md) | 压力、单次事务超限、28 表实删及跨事务读者取证 | +4 / −0 | 117 / 22,110 | `b5b6745e24efcad100f004abb087fb61cec206e8` |
+| [verification/INTEGRATION.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/verification/INTEGRATION.md) | 原单后续与页面、两种清理及两端并发 | +3 / −0 | 113 / 24,985 | `80e1919095d6b650b5132260b8a142e22bdd315c` |
+| [verification/SAFETY.md](https://github.com/ddqqbb/qsp/blob/d4513292c06c0a2b9886e3dcbd92efc2843df04d/_draft/v5/verification/SAFETY.md) | 两条交付路径、迟到与退出竞态、清理故障隔离 | +3 / −1 | 81 / 15,545 | `d4de903a40c3143d72cef9bf35d4c14ffe6e40bb` |
+
+**触发两项。** `modules/portfolio/LIFECYCLE.md` 的 PF-32 原先只概述已用和未用。部分已用、只待确认、实扣与价格用途各自的在途交付及保护需要逐分量点交，故补齐款费和估值在截止两侧的处理。`system/RESOURCES.md` 原有虚拟分片和通用资源上限，缺实盘最终交接、两种历史清理的整次容量及超限后分别停在哪里，已补单次预算、最后真实需求退出和继续入口隔离。以上均限[批准条件](#legacy-plan-protect)。
+
+| 未触发文件 | 实际依据 | 原 Blob 与交付相同 |
+| --- | --- | --- |
+| `database/ACCOUNT.md` | Account 第 8 节按使用者、接收和待核保护共享原页，不能拆时保必要整体，最后依赖消失才清，已有跨单验收。 | `0c19c4f3cb26df65fff9c3d34118b5d39418e4fd` |
+| `database/STRATEGY.md` | Strategy 清理先由实际承接方取得独立事实及授权依据，快照按使用解除，不要求原策略或整份历史常驻。 | `fb5ca50f691e0c929d4ec7fbcdd38368ccb9056f` |
+| `modules/market/SOURCE.md` | Market 的 release 按原消费者和工作代次解除。末位使用者离开才停后续访问，已发、迟到回调、实际占用及独立固定引用另核。 | `09418d89c57d07ffecce6e4efb0911722ea4f910` |
+| `modules/strategy/HISTORY.md` | ST-34 的 inspectRuntimeHistory、eraseRuntimeHistory 及清理验收已覆盖原授权独立读取、同次删留和最后引用，不回查被删快照。 | `d0058c7e3b17e62e87f4b040bd69116695daa7bb` |
+
+**保护。** 另 43 份候选及目录外 52 份共 95 份路径、Blob、类型及 mode 不变。第一批 27 份与本批重合 25 份，去重 34 份。第一批 `01-INDEX.md` 和 `system/WORKSPACE.md` 本批未改。原 Strategy 买入比较证据和 `system/RECOVERY.md` 中[模拟判断放弃前提](#hf-two-note-02)保持原文。
+
+</details>
+
+<a id="legacy-batch-02-scope"></a>
+
+<details>
+<summary>独立经济、实扣与估值、清理及查询｜原方法与调用者如何接续</summary>
+
+**[J05](#legacy-j05) · 以可靠应用为界。** 截止前已用部分按原经营和原日冻结，已用仅缺确认时核原回执。只接收未用及跨截止部分沿原请求、根、分量、前序及现承担者处理，部分已用不重放。原卖单续成、撤中和本人新挂的普通直接卖出扣一笔独立资产。按成交及各项实费、已证净余、预占消费释放、公共款费与真实负担、经济应用及精确签收、订单核清、最后用途依次核。保真实首次效果。活动实盘、回测、实时模拟的原双成本、精确分配、经营及统计仍按适用范围执行。
+
+| 原方法和存储 | 第二批处理 |
+| --- | --- |
+| `prepareRealEndHandover / commitRealEnd` | 核实际截止、已用待确认、部分未用、实扣、估值、在途和当前接手。先冻结再转属，后续不改九项结果。仍用 Portfolio 唯一交接 |
+| `applyReservationTarget / applyLegacyUsage` | 按原 `requestId` 区分原量、已用、已释、仍护。按毛量核未成，卖出实耗 `g+b`，可释净款 `G−u` 归公共，BNB 另扣 `z`。买入净到账 `g−b`、支出 `G+u`。余额已反映不再扣加。其他实费及返还按原单位、方向和承担，超耗、冲突及待反映另保 |
+| `resolveEconomicRoot / applyEconomicFacts / readEconomicReceipt` | 真实根保稳定真实域、交易对、tradeId 及 orderId 校验。沿原分配或稳定直接承担键与原承担身份，按 `target − applied` 应用，已证从未用才从零起算。真实效果、修订、归属、负担、剩余保护及精确签收同成。更换持有人不改已用键 |
+| `prepareBuyAllocation / deriveExitCostTarget / deriveRealizedSettlement` | 未清买单沿原 USDT 保护与必要 `ACQUIRE` 核量。原分配、真实分摊、后继和防重仍在用则保。独立单笔直接承担不新增 `SELL`，跳过双成本、本金回收、留存、经营净收益、日值及策略表现，不先算后弃或写零值 |
+| `valueActualBnbFee / FeeItem` | [J06](#legacy-j06) 沿原扣费、承担、版本、回执、适用范围解释 `valuationStatus`。原本无需、仍需补价、已可靠固定、原用途已可靠结束各有证据。实扣缺证另核。仅仍需的取费用秒之前最近可信完整成交秒，跨越只允许已证零成交秒，含误差最坏时距不超过 60 秒 |
+| 费项恢复与页面 | 纯遗留不取历史价。已固定保原版，只补必要价值。冻结后仅欠价格、无其他经济用途才逐费项核已用、待用、在途、共享和现承担，提交前重核，停本项不代签、不改原缺项。保实扣、争议、公共储备估值、实际支付及普通回退，预计卖费不取 BNB 价。原单、费用、独立详情、Mock 分列实扣、折算及交付状态 |
+| `verifyLegacyClosure / completeLegacyOrder / commitLegacyReturn / resolveTailEligibility` | 逐单核真实终态或确无远端责任、各发撤路径、逐笔、款费、已用与释放、接手及保护。按当次修订同次解占和移出订单。资产分别核正余整笔归还、确零耗尽、独立尾量。退出本身不建交易、分配、经济四表和损益，导致耗尽的实际成交及费用照办 |
+| `previewHistoryCleanup / deleteHistory / checkLastUse` | [J08](#legacy-j08) 限已结束实盘，每次一种、一次本人确认、同连接同事务。实盘没有 `intent=CONTINUE`、进度、任务或后台续删。仅回测整任务和模拟整周期保原分片与本人继续。按[实盘清理](#legacy-plan-erase)及[交易 13 表](#legacy-trading)、[资金 15 表](#legacy-portfolio)逐项查仍有用途的原责任和后继 |
+
+**方法和字段。** 保留原方法及参数位置，细化输入适用性、实际取值、缺项、消费和退出。没有新增接口、表、逻辑字段、折价专列、分配中间表、独立补价任务或反向模块调用。沿现有 `feeRevision, valuationRevision?, valuationStatus` 给出证据，空值不判已结。保原有资产筛单、毛均价、成交、操作及交接查询。历史清理不代为转属、撤单、卖出、归还、清账或办尾量。
+
+</details>
+
+<a id="legacy-batch-02-checks"></a>
+
+<details>
+<summary>作者静态自检 PASS_WITH_NOTES｜B01～B14、第一批回查、算例及工程待验</summary>
+
+按[本批验收边界](#legacy-plan-accept-02)对照实际候选及[正反算例](#legacy-plan-cases)。以下均为手册及有限规则静态证据，实际项目行为仍待验证。
+
+| 项 | 候选落点及自检结论 |
+| --- | --- |
+| B01 | PF-32、经济应用、截止与后到事实核先后。先成、只欠确认、部分已用、已收未用各走原分量。控制封闭，原运行初绑不重开，已冻结日值及两图不重画 |
+| B02 · J05 | Portfolio 分配和交易后到事实明确旧卖单续成、本人新挂与撤中直接扣量无新增卖出分配。原运行退出与真实分摊照常 |
+| B03 | 原未清买单经原请求、原保护、取得分配与原根核净量，保有用的 `ACQUIRE / SELL / TAIL` 和真实前后继。整删后首笔正到账仍同次建资产、补订单关联并签收 |
+| B04 | 运行成本与独立卖量分开。独立直接卖出只用实际数量、款费、占用、保护和签收，不计算或保存经营成本、回收与盈利，不借原策略或当前新周期 |
+| B05 | 交易归并与资金未解同成。核四表 7 / 9 / 8 / 13 字段及同根差额、两项同额费、冲突与旧确认。实盘首次效果必写，独立受管数量及公共影响不重复 |
+| B06 · J06 | MK-14、Account 来源、Trading 费项、Portfolio 与查询核四种用途，固定后不重扣。实扣未证继续查，共享或在途未能独立关闭保留，删除历史不替代用途核准 |
+| B07 | ① 保存观察及覆盖，② 父子归并和未解保护，③ 放锁后按原修订及必要子范围确认，④ 实际应用与签收，⑤ 放锁核准确回执和接手再确认。直达发撤响应只走②④⑤。部分不清整页，已确认仍核未完核量、初绑、未解及未反映负担 |
+| B08 | PF-41、TR-50 与两卷数据库核普通正余。仅在历史已整删、原买入核清、无单和在途、实费和交付已清、无后继或其他用途且未触发尾量时可只余一行。原号是来源值。典型长挂六类关系之外，按实保撤单、授权、前序及共享证据 |
+| B09 | PF-12、PF-40 与遗留办理核足额、全清、在途和唯一实际效果。正量归还不增实有，负差不判耗尽，整笔尾量严格小于首个合法正量。名义额、锁定、暂停、显示取整、缺币和待费不单独触发。截止前仍按旧锁、双成本、原分配和原日值处理 |
+| B10 | `DETAILS` 预览排除不可拆、待核和共享部分，保外壳、原进入与交接、冻结、日值、缺口及两图。明确已清与未发生，不能确认后再缩范围 |
+| B11 | `ENTIRE` 可直接办或继明细清理后办。删无用专属历史及两图入口，不留报告和回执副本。核旧资格已释放即可，不要求同币空闲。真实独立单和资产仍可核实与处置 |
+| B12 | 先删历史、先办遗留和并发解除各查最后使用者。只核当次键，保共享整页和跨事务读者。不能互相永久依赖。旧路径封闭、双端及用途清尽后在线库无专属墓碑或永久凭据，固定影响行及其他安全限制不跟删 |
+| B13 · J08 | 门外预算、锁后重读空位及真实成员，同额换成员拒绝。各自删本方、先子后父、同次验留与两图。超限不办，末项失败全退，未明只核原操作。实盘与虚拟协议、资源及重启分开 |
+| B14 | 两窗争同笔、撤中又成、迟到实费及旧写未封保实际保护。H 未明不重领。停用换钥、只读、严重故障不借查证恢复发撤权。断电按原键查，不重取截止、重删或补发 |
+
+**第一批回查。** 对照 [A01～A12](#legacy-batch-01-checks)，核 6 表合计 88 字段、四域 13 种命令及原效果反查、发撤认领与 H、六种真实请求及预占同键、独立单的 `order_ref` 与双向真实映射、直接关联、原资产及相竞空位。J01 与 J07 仍由 Trading 组合读原进入和 Portfolio 唯一九项交接。J02 原单号、精确毛均价及净余继续分判。J03 订单直连一笔、资产按页筛单。J04 原请求单一预占。无单接手、未到账不造资产、首笔补关联及同币重开规则保留。回查只验证本批衔接，第一批验收继续有效。
+
+**静态算例。** 原周期整删一年，原笔 0.070009 BTC、原卖 0.07000，成交 0.02000 且未扣基础币，余 0.050009，未成 0.05000。毛款 1,200、实费 1.2，净款 1,198.8 USDT。改为只扣 0.002 BNB，USDT 仍为 1,200。撤中不解占，撤清只解 0.05000，可另经本人授权挂 0.05000 或足额整笔归还 0.050009。另核无单 0.05 BTC 的一行持有，网格 0.01、最低 0.015 时 0.019、0.020、0.025 和待费 0.009 的边界，及两笔各 0.04、实有 0.07 的缺口。
+
+**本批有限模型。** 内存按候选规则检查五次及三次路径的截止、提交前中断和已成失联、四类费量组合 336 组。分量、同额独立费项、重复和冲突与截止次序 720 组。六项用途解除及重复通知 720 种顺序。整数网格、最低量及严格尾量阈值 67,000 组。估值证据和释放约束 160 组，清理模式、已有挂单、回滚、超限、换成员及未知组合 36 组。复核第一批原操作 13 项、改目标等拒绝 58 项、异域同号 39 项、后继与合法清尽各 13 项，来源形态 384 组、预占守恒 396 组、均价 10 组、迟到首建等 20 组。未发现上述简化规则内部冲突。未运行项目代码、真实数据库、前后端、网络或交易所测试。
+
+**全量核对。** 75 份候选 9,634 → 9,732 行，1,352,855 → 1,383,019 个 UTF-8 字节。625 个显式锚点，3,485 → 3,505 处相对引用零失效，339 → 343 个表格列数一致。七模块 16 条允许依赖保持无环。全部 53 表列名及顺序对照相同，721 个逻辑字段。公用 1/6、Account 5/53、Backtest 6/107、Market 2/42、Portfolio 15/201、Shadow 2/45、Strategy 9/129、Trading 13/138。HTTP/SSE 按方法和展开路径核同集 128 项，GET 66 含唯一 SSE、POST 62。204 项功能、正文及验收入口按原编号与定位逐项一致。
+
+**保留说明。** [七类工程待验与十方向](#legacy-plan-joint)、[原风险](#legacy-risks)、[专题待验](#legacy-engineering)、[第 08 节全部适用责任](#08-正式基线及保留责任)继续有效。尤其须实测 PostgreSQL 类型、精度、锁与空位、接续、批量索引、发撤至 H、实际应用与扣费、共享覆盖、超限耗时、最后使用、防重与真实无残留、恢复及界面。保留高频 E01～E14、前期 P0、D、NOTE、SEC、回测集中增量审核、独立审核与实盘启用条件。低概率异常第 16 项暂不处理。
+
+</details>
+
+<a id="legacy-batch-02-sync"></a>
+
+<details>
+<summary>第二批候选 GitHub 实际同步及 96 次全文回读｜SYNC_PASS</summary>
+
+逐份重算 UTF-8 Blob，按固定候选的完整 Tree 仅替换 32 份，复核路径、类型、模式、对象及目录范围。核唯一父 `07dca1b` 与 GitHub 实际差异，仅修改 32 份，新增 198 行、删除 100 行。核四分支 HEAD 仍处指定起点，按原 HEAD 校验正常非强制快进至 `d451329`。同步后复核实际 HEAD、父、Tree、差异及另 95 份保护。交付文件合计由 4,631 行、691,718 字节变为 4,729 行、721,882 字节。
+
+| 实际回读路径 | 份数 | 行 | UTF-8 字节 | 核对 |
+| --- | ---: | ---: | ---: | --- |
+| `docs/v5` 分支路径 | 32 | 4,729 | 721,882 | 逐份全文、字节、Blob 相同 |
+| 固定提交 `d451329` 路径 | 32 | 4,729 | 721,882 | 逐份全文、字节、Blob 相同 |
+| 交付 Tree 对应 Blob | 32 | 4,729 | 721,882 | 逐份全文及重算对象相同 |
+
+正式 `main` 和停写的 `work/checkpoint-b` 未变。工作分支只维护本入口，另 73 份保护。工作提交本身的唯一父、Tree、入口 Blob、实际同步和三路全文回读以远端及本次交付回执核实，不为记录自身另建提交。
+
+</details>
+
+**第二批验收停点。** 仅将 [d451329](https://github.com/ddqqbb/qsp/commit/d4513292c06c0a2b9886e3dcbd92efc2843df04d) 与本批证据提交本人验收。未登记本批 `HUMAN_PASS`。验收、写入登记、启动两批联合静态核查及整体小结各按本人明确指示办理。未启动联合核查、第六阶段及 V5 整体最终复核或验收、正式替换、合并、独立审核、工程或真实操作。
 
 <a id="legacy-batch-01"></a>
 
@@ -193,7 +345,7 @@
 | 原共同入口 | Blob `73647e3f6cc892218796022795d693333785aed8`，9,619 行、1,586,985 个 UTF-8 字节、301 组折叠。原方案登记已实际同步并三路回读。本次读取固定入口全文核对 |
 | 候选起点 | `10e0db6b484834709bd1754803424392dc07c490`，唯一父 `340f606c253c771ea5d1b6e4c19bf40b30787332`，Root Tree `81dfcac7c114022730d3d0fcbdfcc278e271d323`，候选子树 `dd3bfabf34213694a29e10d527adeedff235a21e` |
 | 本批候选 | `07dca1b26fdba19519fb05f5e966f28f43229487`，唯一父为上述候选起点，Root Tree `dde7b4a0bf96bf467ef99de23169c440e9356cf9`，`_draft/v5` Tree `b54587db932a65e0f8461e892c7b1df62d01f3d4` |
-| 作者结果 | 静态自检 `PASS_WITH_NOTES`。候选实际同步及全文回读 `SYNC_PASS`。本专题实施 1/2、本人验收 1/2。本人随后已正式认可，见[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS` |
+| 作者结果 | 静态自检 `PASS_WITH_NOTES`。候选实际同步及全文回读 `SYNC_PASS`。第一批验收时实施 1/2、本人验收 1/2。本人随后已正式认可，见[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS` |
 
 <a id="legacy-batch-01-files"></a>
 
@@ -326,19 +478,19 @@
 
 **2027-01-01 · 实盘结束、遗留管理及彻底删除精简第一批本人验收 · `HUMAN_PASS`**
 
-本人选择 A，正式认可 [07dca1b](https://github.com/ddqqbb/qsp/commit/07dca1b26fdba19519fb05f5e966f28f43229487) 第一批 [27 份候选成果](#legacy-batch-01-files)及[作者静态自检](#legacy-batch-01-checks) `PASS_WITH_NOTES`、[实际同步和三路全文回读](#legacy-batch-01-sync) `SYNC_PASS`。本专题实施 1/2、本人验收 1/2。第一批不重复实施或验收。
+本人选择 A，正式认可 [07dca1b](https://github.com/ddqqbb/qsp/commit/07dca1b26fdba19519fb05f5e966f28f43229487) 第一批 [27 份候选成果](#legacy-batch-01-files)及[作者静态自检](#legacy-batch-01-checks) `PASS_WITH_NOTES`、[实际同步和三路全文回读](#legacy-batch-01-sync) `SYNC_PASS`。第一批验收时实施 1/2、本人验收 1/2。第一批不重复实施或验收。
 
 验收按[第一批 A01～A12](#legacy-plan-accept-01)及 J01～J04、J07 的本批范围，含全部 27 份明确项、3 份条件未触发的依据、[六表 88 个逻辑字段、十三种命令和七项反查、方法及查询](#legacy-batch-01-fields)。操作表删除重复责任键，独立订单保留 `order_ref`，实盘请求与预占同键，Portfolio 唯一保存最终交接。保留[全部适用责任及待验](#08-正式基线及保留责任)、[风险取舍](#legacy-risks)、[原工程待验与后续联合核查范围](#legacy-plan-joint)、高频 E01～E14、独立审核和实盘启用条件。验收限本批候选手册，未覆盖第二批的独立经济、费用与 BNB、退出及彻底删除全流程，也未验证工程运行。
 
 [交付工作提交 96e49ca](https://github.com/ddqqbb/qsp/commit/96e49ca8e47d28364b004082f68459fc4bd99912) `96e49ca8e47d28364b004082f68459fc4bd99912`，唯一父 `27ea15cac2b0458d67dd6624045a501dee4dfeb2`，Root Tree `98b0c45baddd3157c9135152ed2ed22ce7d6bc29`，工作子树 `11fcecde1512c3fa445d48c342ad8ee0bc9e46c1`，入口 Blob `00ac61a8eaf938f41dc0fd10c9e952259db290e8`。9,772 行、1,611,383 个 UTF-8 字节、305 组折叠。该次仅改本入口，工作分支另 73 份受保护，已实际同步，分支路径、固定提交路径和 Blob 三路全文回读一致。
 
-**验收登记停点。** 本人仅授权以上述工作提交为唯一父提交更新本入口，登记本批 `HUMAN_PASS`。候选固定 `07dca1b26fdba19519fb05f5e966f28f43229487`。本次登记对象及回读结果按远端及交付回执核验，实际同步及全文回读后停止。第二批须另获授权。未启动第二批、两批联合核查、第六阶段及 V5 整体最终复核或验收、正式替换、合并、独立审核、工程或真实操作。
+**第一批验收登记时的停点。** 本人仅授权以上述工作提交为唯一父提交更新本入口，登记本批 `HUMAN_PASS`。当时候选固定 `07dca1b26fdba19519fb05f5e966f28f43229487`。本次登记对象及回读结果按远端及交付回执核验，实际同步及全文回读后停止。第二批须另获授权。当时未启动第二批、两批联合核查、第六阶段及 V5 整体最终复核或验收、正式替换、合并、独立审核、工程或真实操作。见 [第一批验收登记 0fc5d18](https://github.com/ddqqbb/qsp/commit/0fc5d181dd23035741f54e20a28cece69ccab5da)。其后获单独授权的[第二批 d451329](#legacy-batch-02) 已交付，按[当前停点](#04-当前未完成事项及下一步)办理。
 
 <a id="legacy-plan"></a>
 
 ### 第六阶段｜实盘结束、遗留管理及彻底删除精简专题候选整改方案
 
-**2027-01-01 · 窗口 A（dq） · 本人已选 A 认可完整方案。** 两批须分别获授权、分别实施和验收，之后另获授权才进行联合静态核查。方案登记后另获[第一批实施授权](#legacy-batch-01)，现实施 **1/2**、[本人验收](#legacy-batch-01-acceptance) **1/2**。保留操作责任键的删除条件及全部待验。承接[八个方向及其替代关系](#legacy-scope)、[本专题 J01～J08](#legacy-joins)、[七模块分工](#legacy-modules)、[风险取舍](#legacy-risks)与[本人认可的整体小结](#legacy-summary)。
+**2027-01-01 · 窗口 A（dq） · 本人已选 A 认可完整方案。** 两批须分别获授权、分别实施和验收，之后另获授权才进行联合静态核查。方案登记后另获[第一批实施授权](#legacy-batch-01)，其后另获[第二批实施授权](#legacy-batch-02)，现实施 **2/2**、[本人验收](#legacy-batch-01-acceptance) **1/2**。保留操作责任键的删除条件及全部待验。承接[八个方向及其替代关系](#legacy-scope)、[本专题 J01～J08](#legacy-joins)、[七模块分工](#legacy-modules)、[风险取舍](#legacy-risks)与[本人认可的整体小结](#legacy-summary)。
 
 [依据与范围](#legacy-plan-scope) · [两批顺序和八项衔接](#legacy-plan-order) · [逐文件白名单](#legacy-plan-files) · [条件及保护](#legacy-plan-protect) · [六表字段与责任键](#legacy-plan-fields) · [第一批](#legacy-plan-01) · [方法及查询](#legacy-plan-query) · [第二批](#legacy-plan-02) · [退出与清理](#legacy-plan-erase) · [第一批验收](#legacy-plan-accept-01) · [第二批验收](#legacy-plan-accept-02) · [业务算例](#legacy-plan-cases) · [交付与验收边界](#legacy-plan-verify) · [联合核查及待验](#legacy-plan-joint) · [授权与停点](#legacy-plan-stop)
 
@@ -782,7 +934,7 @@
 
 **本人认可与方案登记授权。** 本人选择 A，认可完整方案、两批安排、逐文件白名单、查询调整及验收边界，保留责任键条件和全部待验。随后仅授权以 `0e4c0545ff839c545a056f4e51df6d59e91208d5` 为唯一父提交，更新 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，完整登记已认可方案、两批安排、逐文件修改白名单、字段及查询承接方案和验收边界。完整自检、实际同步及全文回读后停止。登记提交自身的对象及回读结果以实际 Git 记录和交付回执核验，不为记录自身再提交。
 
-**方案登记时的停点。** 方案登记于 `27ea15c`，当时仅更新共同入口，候选 `10e0db6` 未改。此后另行授权的[第一批](#legacy-batch-01)已交付并获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`。按[当前停点](#04-当前未完成事项及下一步)办理。
+**方案登记时的停点。** 方案登记于 `27ea15c`，当时仅更新共同入口，候选 `10e0db6` 未改。此后另行授权的[第一批](#legacy-batch-01)已交付并获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`。[第二批 d451329](#legacy-batch-02) 已另行获准实施并交付待验收。按[当前停点](#04-当前未完成事项及下一步)办理。
 
 <a id="legacy-review"></a>
 
@@ -9233,7 +9385,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 06 最新有效全局决议
 
-**2027-01-01 · 最新设计优先顺序。** [实盘结束、遗留管理及彻底删除](#legacy-review)与[本专题 J01～J08](#legacy-joins)优先解释对应事项。[原请求与发撤](#legacy-04)保真实证据，六类实盘请求按请求键统一预占。一次确认、两阶段可靠生效，Portfolio 唯一保存最终交接，Trading 组合读取。旧历史、独立订单和资产分别清理。已核清的普通无单正余在无其他依赖时可仅留一行。原均价只供定价参考，保留本人限价卖出、重新挂卖、撤已发单、取消确证未发请求及整笔归还。独立单维持 10 字段含 `order_ref`，资产 14 字段含均价。独立卖出免双成本和经营结果，纯遗留免 BNB 历史折算，仍保真实费用、经济签收、必要前序和防重。独立尾量及普通归还不新建经济账。实盘历史不分片续删。旧记录相抵处按[替代边界](#legacy-scope)及[本人认可](#legacy-summary)，不得将[设计预计](#legacy-fields)当作候选已经实施。其余仍按下列已验收专题及原适用规则执行。 本专题的候选整改按本人已认可的[两批次序](#legacy-plan-order)、[逐文件白名单及条件](#legacy-plan-files)、[字段](#legacy-plan-fields)、[查询](#legacy-plan-query)及[验收边界](#legacy-plan-verify)承接。方案认可与实施授权分开。[第一批 07dca1b](#legacy-batch-01)已另行获准实施并获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，六表 88 字段，候选总计 721 逻辑字段。第二批尚未实施，不把后续目标当作已交付成果。
+**2027-01-01 · 最新设计优先顺序。** [实盘结束、遗留管理及彻底删除](#legacy-review)与[本专题 J01～J08](#legacy-joins)优先解释对应事项。[原请求与发撤](#legacy-04)保真实证据，六类实盘请求按请求键统一预占。一次确认、两阶段可靠生效，Portfolio 唯一保存最终交接，Trading 组合读取。旧历史、独立订单和资产分别清理。已核清的普通无单正余在无其他依赖时可仅留一行。原均价只供定价参考，保留本人限价卖出、重新挂卖、撤已发单、取消确证未发请求及整笔归还。独立单维持 10 字段含 `order_ref`，资产 14 字段含均价。独立卖出免双成本和经营结果，纯遗留免 BNB 历史折算，仍保真实费用、经济签收、必要前序和防重。独立尾量及普通归还不新建经济账。实盘历史不分片续删。旧记录相抵处按[替代边界](#legacy-scope)及[本人认可](#legacy-summary)，不得将[设计预计](#legacy-fields)当作候选已经实施。其余仍按下列已验收专题及原适用规则执行。 本专题的候选整改按本人已认可的[两批次序](#legacy-plan-order)、[逐文件白名单及条件](#legacy-plan-files)、[字段](#legacy-plan-fields)、[查询](#legacy-plan-query)及[验收边界](#legacy-plan-verify)承接。方案认可与实施授权分开。[第一批 07dca1b](#legacy-batch-01)已另行获准实施并获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，六表 88 字段，候选总计 721 逻辑字段。[第二批 d451329](#legacy-batch-02) 已另行获准实施，[独立经济、BNB、退出、实盘清理及恢复](#legacy-batch-02-scope)已落实至候选，字段总数不变，待本人验收。两批联合核查尚未启动。
 
 **2026-12-31 · 高频数据库读写专题适用顺序。** [高频数据库读写精简 01～08](#hf-review)及[本专题 J01～J06](#hf-joins)优先解释相应读取、计算、持仓实变和实时模拟判断的提交、查询与恢复。按[替代范围](#hf-scope)区分本人认可的目标与实际候选。[第一批 443c819](#hf-batch-01)已落实 01～06、J01～J03，已获[本人验收](#hf-batch-01-acceptance)。[第二批 340f606](#hf-batch-02)已落实 07～08、J04～J06 的模拟判断、进度及恢复切换，已获[本人验收](#hf-batch-02-acceptance)。实盘可靠性、回测原分段计数、三种独立截点、逐笔成交、真实未决及其余未冲突责任维持。历史三阶段写入与每轮可靠进度不再作为 SHADOW 目标恢复。 本人已认可[两批整改方案](#hf-plan)。按[缓存决定](#hf-plan-cache)继续使用 Java 进程内缓存，暂不考虑 Redis，不额外确定引入 Caffeine。按[字段](#hf-plan-fields)、[查询](#hf-plan-query)及[恢复](#hf-plan-recovery)承接 J05、J06，按[逐文件上限](#hf-plan-files)完成两批整改。[两批联合核查及小结](#hf-two-acceptance)已获本人认可。[N01](#hf-two-note-01)明确实际检查与持久化范围，[N02](#hf-two-note-02)明确中断后须先证实未提交或已回滚，并确认旧路径封闭，才能放弃该轮。两项均为已有规则的澄清，具体文字已按本人认可的范围写入[候选 10e0db6](#hf-two-delivery)，本轮两份成果已获[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`。
 
@@ -9600,7 +9752,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 08 正式基线及保留责任
 
-**第一批验收的边界**　[实盘结束、遗留管理及彻底删除专题](#legacy-summary)及其[两批候选整改方案](#legacy-plan)已获本人认可，[第一批](#legacy-batch-01)已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，第二批未启动，不改变下述正式基线。保留[风险取舍](#legacy-risks)、[工程待验](#legacy-engineering)、高频 E01～E14 及前期全部适用责任。
+**第一批验收与第二批交付的边界**　[实盘结束、遗留管理及彻底删除专题](#legacy-summary)及其[两批候选整改方案](#legacy-plan)已获本人认可，[第一批](#legacy-batch-01)已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，[第二批 d451329](#legacy-batch-02) 已交付待本人验收，不改变下述正式基线。保留[风险取舍](#legacy-risks)、[工程待验](#legacy-engineering)、高频 E01～E14 及前期全部适用责任。
 
 唯一正式设计基线为 [main/docs/](https://github.com/ddqqbb/qsp/tree/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs)。[README](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/00-README.md) · [INDEX](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/01-INDEX.md) · [DEVELOPMENT](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/04-DEVELOPMENT.md) · [WORKFLOW](https://github.com/ddqqbb/qsp/blob/3bcec0c4c8760149f607e9c4f32d6f7835e87071/docs/06-WORKFLOW.md)。手册尚未更新的 V5 进度以本入口最新验收记录及本人最新指示为准。
 
@@ -9724,9 +9876,13 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 >
 > 本人另行授权以 27ea15c 为工作基线、10e0db6 为候选基线完整实施第一批，自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。完整读第 04 节 legacy-batch-01、legacy-batch-01-files、legacy-batch-01-fields、legacy-batch-01-checks、legacy-batch-01-sync 的正文、表格和全部折叠。核候选 07dca1b26fdba19519fb05f5e966f28f43229487，唯一父 10e0db6b484834709bd1754803424392dc07c490，Root Tree dde7b4a0bf96bf467ef99de23169c440e9356cf9，候选子树 b54587db932a65e0f8461e892c7b1df62d01f3d4。实际修改 27 份，条件 3 份未触发，另 100 份受保护。作者静态自检 PASS_WITH_NOTES，候选实际同步及三路全文回读 SYNC_PASS，27 份各路 3,930 行、584,099 个 UTF-8 字节。另核交付工作提交 96e49ca8e47d28364b004082f68459fc4bd99912，唯一父 27ea15c，Root Tree 98b0c45baddd3157c9135152ed2ed22ce7d6bc29，入口 Blob 00ac61a8eaf938f41dc0fd10c9e952259db290e8，9,772 行、1,611,383 个 UTF-8 字节、305 组折叠。仅一条路径差异，工作另 73 份受保护，已实际同步及三路全文回读。
 >
-> 当前候选 75 份、53 表、721 个逻辑字段、128 项 HTTP/SSE、204 项功能和 204 个验收入口。核六表实际 19、14、15、10、16、14 字段，保 order_ref，操作表责任键经十三命令和七项静态替代判断已去，工程仍待验。核唯一交接、原九项组合查询、六类请求与预占同键、均价、首笔正到账同次补关联、筛单和独立办理。
+> 第一批候选 75 份、53 表、721 个逻辑字段、128 项 HTTP/SSE、204 项功能和 204 个验收入口。核六表实际 19、14、15、10、16、14 字段，保 order_ref，操作表责任键经十三命令和七项静态替代判断已去，工程仍待验。核唯一交接、原九项组合查询、六类请求与预占同键、均价、首笔正到账同次补关联、筛单和独立办理。
 >
-> 完整读 legacy-batch-01-acceptance。本人选择 A，正式认可 07dca1b 第一批 27 份成果及自检、实际同步和全文回读，保留全部适用责任及待验。第一批 HUMAN_PASS 已登记，本专题实施 1/2、本人验收 1/2，不重复实施或验收。核验收登记提交唯一父 96e49ca、Tree、入口 Blob、仅本入口变更、工作分支另 73 份及候选分支全部 127 份保护、实际同步和三路全文回读。第二批及两批联合核查未启动，后续完整经济、退出及删除目标不提前认作已落实。低概率异常第 16 项暂不处理。第六阶段及 V5 整体设计最终验收继续暂缓，最终 HUMAN_PASS 未登记。恢复简报后等本人指示，历史写入授权不延续，不重复已完成的核查或整理，不主动改文件、启动最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
+> 完整读 legacy-batch-01-acceptance。本人选择 A，正式认可 07dca1b 第一批 27 份成果及自检、实际同步和全文回读，保留全部适用责任及待验。第一批 HUMAN_PASS 已登记于 0fc5d181dd23035741f54e20a28cece69ccab5da，唯一父 96e49ca8e47d28364b004082f68459fc4bd99912，Root Tree a0e6ee0f0d51784e33793c148cca90f7196063f8，入口 Blob c3f6a5f6cca0d44fec9f536e7df230ad41eb39f3，9,786 行、1,615,134 个 UTF-8 字节、305 组折叠。该次只改共同入口，工作另 73 份及候选全部 127 份保护，已实际同步并三路全文回读。不重复第一批实施或验收。
+>
+> 本人随后另行授权以 0fc5d18 为工作基线、07dca1b 为候选基线完整实施第二批、自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。完整读第 04 节 legacy-batch-02、legacy-batch-02-files、legacy-batch-02-scope、legacy-batch-02-checks、legacy-batch-02-sync 的正文、表格及全部折叠。核第二批候选 d4513292c06c0a2b9886e3dcbd92efc2843df04d，唯一父 07dca1b26fdba19519fb05f5e966f28f43229487，Root Tree 5054200016caa9f80915e37bf642a0f88c618071，候选子树 9d72f83e3eba17e3cb05d5e872a9bd1484ed5c47。30 份明确、2 份条件触发共 32 份，其余 4 份条件未触发。另 95 份受保护。作者静态自检 PASS_WITH_NOTES，候选已实际同步及三路全文回读 SYNC_PASS，各路 32 份、4,729 行、721,882 个 UTF-8 字节。另核本次工作提交唯一父 0fc5d18、Tree、入口 Blob、仅本入口变更、工作另 73 份保护及三路全文回读。
+>
+> 当前候选 75 份、53 表、721 个逻辑字段、128 项 HTTP/SSE、204 个功能及验收入口一一对应。核 B01～B14、J05、J06、J08 与第一批衔接，逐分量应用、必要分配与独立直接承担、实盘首次效果、BNB 四种适用情况、退出及一行持有、最后用途和实盘一次删除均按实际候选恢复，保全部工程待验。本专题实施 2/2、本人验收 1/2。第二批待本人验收，未登记本批 HUMAN_PASS，不自动启动两批联合核查或整体小结。低概率异常第 16 项暂不处理。第六阶段及 V5 整体设计最终验收继续暂缓，最终 HUMAN_PASS 未登记。恢复简报后等本人指示，历史写入授权不延续，不重复已完成的核查或整理，不主动改文件、启动最终复核、验收、正式替换、集成、合并、独立审核、工程或真实操作。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
