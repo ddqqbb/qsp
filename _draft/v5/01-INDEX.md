@@ -238,10 +238,10 @@
 | [TR-30 首次启动实盘判断](modules/trading/LIFECYCLE.md#start) | [首启回执](database/TRADING.md#operation) | [验收](modules/trading/LIFECYCLE.md#verify-start) |
 | [TR-31 确认进入结束](modules/trading/ENDING.md#entry) | [进入依据](database/TRADING.md#operation) | [验收](modules/trading/ENDING.md#verify-entry) |
 | [TR-32 核清旧执行与发撤先后](modules/trading/ENDING.md#paths) | [原交出](database/TRADING.md#claim) | [验收](modules/trading/ENDING.md#verify-paths) |
-| [TR-33 本地核清结束条件](modules/trading/ENDING.md#review) | [原操作与回执](database/TRADING.md#operation) | [验收](modules/trading/ENDING.md#verify-review) |
+| [TR-33 本地核清结束条件](modules/trading/ENDING.md#review) | [原进入操作与效果](database/TRADING.md#operation) | [验收](modules/trading/ENDING.md#verify-review) |
 | [TR-34 自动核实交接清单](modules/trading/HANDOVER.md#preview) | [交接成员](database/TRADING.md#impact) | [验收](modules/trading/HANDOVER.md#verify-preview) |
 | [TR-35 确定独立订单与真实接手方](modules/trading/HANDOVER.md#orders) | [独立订单](database/TRADING.md#legacy-order) | [验收](modules/trading/HANDOVER.md#verify-orders) |
-| [TR-36 自动完成结束交接](modules/trading/HANDOVER.md#confirm) | [最终回执](database/TRADING.md#operation) | [验收](modules/trading/HANDOVER.md#verify-confirm) |
+| [TR-36 自动完成结束交接](modules/trading/HANDOVER.md#confirm) | [唯一交接结果](database/PORTFOLIO.md#real-cycle) | [验收](modules/trading/HANDOVER.md#verify-confirm) |
 | [TR-37 查看独立遗留订单](modules/trading/LEGACY.md#orders) | [订单责任](database/TRADING.md#legacy-order) | [验收](modules/trading/LEGACY.md#verify-orders) |
 | [TR-38 为遗留处置补齐证据](modules/trading/LEGACY.md#prepare) | [补证结果](database/TRADING.md#operation) | [验收](modules/trading/LEGACY.md#verify-prepare) |
 | [TR-39 整笔限价卖出遗留资产](modules/trading/LEGACY.md#sell) | [唯一请求](database/TRADING.md#request) | [验收](modules/trading/LEGACY.md#verify-sell) |

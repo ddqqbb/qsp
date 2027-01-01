@@ -42,7 +42,7 @@
 | [TR-33 本地核清结束条件](ENDING.md#review) | 只读进度和阻断，条件恢复自动续办 | [验收](ENDING.md#verify-review) |
 | [TR-34 自动核实交接清单](HANDOVER.md#preview) | 按完整去向决定哪些未清项可以带走 | [验收](HANDOVER.md#verify-preview) |
 | [TR-35 确定独立订单与真实接手方](HANDOVER.md#orders) | 原单、取消、交付和余责逐一对应 | [验收](HANDOVER.md#verify-orders) |
-| [TR-36 自动完成结束交接](HANDOVER.md#confirm) | 同一截止冻结报告、迁属、释放资格并留回执 | [验收](HANDOVER.md#verify-confirm) |
+| [TR-36 自动完成结束交接](HANDOVER.md#confirm) | 同一截止冻结报告、迁属、释放资格并固定唯一去向 | [验收](HANDOVER.md#verify-confirm) |
 | [TR-37 查看独立遗留订单](LEGACY.md#orders) | 首页独立查订单，批读实际占用 | [验收](LEGACY.md#verify-orders) |
 | [TR-38 为遗留处置补齐证据](LEGACY.md#prepare) | 按本笔订单或选定资产意图取证 | [验收](LEGACY.md#verify-prepare) |
 | [TR-39 整笔限价卖出遗留资产](LEGACY.md#sell) | 单笔全量只读，限价与低价提醒 | [验收](LEGACY.md#verify-sell) |
@@ -120,11 +120,11 @@
 | `LEGACY_ORDER` | `PREPARE_ORDER`、`CANCEL_ORDER`、`CANCEL_UNSENT` | `legacyId` | T0 |
 | `LEGACY_ASSET` | `PREPARE_ASSET`、`SELL`、`RETURN` | `legacyAssetId` | T0 |
 
-活动单撤与遗留单撤虽同名，前者核运行内原单，后者核独立订单责任。原操作随原域查询，交接不改域。自动候选及其受理、发撤认领和经济应用按各自业务身份核查，不能借本人命令入口取得执行权。
+活动单撤与遗留单撤虽同名，前者核运行内原单，后者核独立订单责任。原操作随原域查询，交接不改域。自动候选及其受理、发撤认领和经济应用按各自业务身份核查，不能借本人命令入口取得执行权。[订单三种命令](LEGACY.md#prepare)按原独立单核成立修订及当次实际修订，撤已发关联实际取消号，取消未发只封本地请求。资产三种命令绑定原笔，准备只补证，卖出看所建请求，归还看原整笔转属。对象退出后按[原效果](QUERY.md#original)查，不能改投同一资产的后续卖单。
 
 ### 命令效果与当前进展
 
-按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。`ENTER_END` 的 `APPLIED` 表示已可靠进入。另列原操作下的进度与 `receipt?`，仅交接已证才展示已结束。已知性从原五态得出，期望版本随规范内容核。自动成功查请求的接纳依据，无请求的正式拒绝或未决才查来源操作。页面分别显示原效果、现资格、认领、交出、受理、成交与应用。
+按[共同五态](../../02-SYSTEM.md#operation)返回 `OperationView`。`APPLIED / NO_CHANGE / REJECTED` 已知，`PENDING / RESULT_UNKNOWN` 未有最终结论。`data={action,appliedParts[],pendingParts[],observedAt,originalRevision?,requestId?,cancelOperationId?,currentRestrictions[]}` 与各动作专有项分列。`status` 仅描述本人原命令约定的效果。人工单本地已接纳、撤单责任已登记都要显示随后实际进展，不能用一项已成推论对外已成。`ENTER_END` 的 `APPLIED` 表示已可靠进入。另列原操作下的进度与 `receipt?`，从 Portfolio [唯一交接结果](../portfolio/LIFECYCLE.md#transfer)组合读取，仅交接已证才展示已结束。已知性从原五态得出，期望版本随规范内容核。自动成功查请求的接纳依据，无请求的正式拒绝或未决才查来源操作。页面分别显示原效果、现资格、认领、交出、受理、成交与应用。
 
 1. 先认证及核访问域、格式和原身份，查同域原操作、原业务来源和规范内容。同键同内容返回原效果并标当前变化，无需再消耗确认。内容含原目标、适用的已核定数量与本人限价、确认依据、接受项及预期修订。模拟人工成交价属于原效果，不能作为重放请求的新参数。同键不同内容冲突。不同键也不得重复利用同一确认或候选。
 2. 仅新动作检查当前业务资格、确认及原资源。在保护中复核后以[原操作](../../database/TRADING.md#operation)记录实际效果。失败时展示哪一项未办和对旧责任的影响。过期重新预览不得把结果未明的原单当作已封闭。
@@ -140,12 +140,12 @@
 | 核实盘资格 | 通过 [Market](../market/PRICE.md#api) 取规则与价格，通过 [Account](../account/SOURCE.md#execution) 核当前实际来源、激活与证据。[激活](../account/README.md#activate)只核本次账户和权限。激活后 Trading 先核原发撤、订单、费用及未清责任，再按用途组织逐周期恢复或具体动作。Account 不接纳订单、不核资金归属 |
 | 组织原子动作 | 实盘按[顺序](../../03-DATABASE.md#locks)先核全部早序保护，同库各方只写自己的对象。实盘[整笔锁](../portfolio/POSITION.md#lock)按其入口组织，自动请求接纳、交易归并和经济交付分别按实际责任组织 |
 | 虚拟运行 | 只暴露受限模拟方法。Shadow、Backtest 在自己的合法时钟和原序调用。虚拟成交和费用用固定模型，不碰 Account、实盘门、真实编号、实盘签名、实有资金和真实遗留。无账户也应能完成模拟 |
-| 生命周期 | 接收准确运行资格、执行代次与截止。封闭和交接核[原责任](RECOVERY.md#closure)。独立遗留不借用活动运行的接口、控制、授权或资金 |
+| 生命周期 | 接收准确运行资格、执行代次与截止。封闭和交接核[原责任](RECOVERY.md#closure)。按原请求批读 Portfolio 保护，按资产键从本方筛关联单。独立遗留不借用活动运行的接口、控制、授权或资金 |
 
 <a id="development"></a>
 
 ## 开发与验证
 
-按[完整功能](../../04-DEVELOPMENT.md#split)开发。前端可先用本地样例覆盖无订单号、部分成交待费、旧响应、撤中再成和待核。在人工预览和详情分列预计费用、实扣原币和已证等值，显示可能偏差、价格依据及受限原因。Mock 覆盖费率变化后原单未交出、已挂不调单及跌穿固定价未成交。另测实扣已入但等值未定、首次补价后同秒改报、旧确认和两个同额独立费项，成交详情与遗留页按同一原键标出已用、缺项和争议。后端先固定原身份、只读合同和纯计算，接纳与交出分开验证，事实归并和经济影响按同一组来源联调。不可只测正常响应或以页面样例代替实际约束。
+按[完整功能](../../04-DEVELOPMENT.md#split)开发。前端可先用本地样例覆盖无订单号、部分成交待费、旧响应、撤中再成和待核。在人工预览和详情分列预计费用、实扣原币和已证等值，显示可能偏差、价格依据及受限原因。Mock 覆盖费率变化后原单未交出、已挂不调单及跌穿固定价未成交。另测实扣已入但等值未定、首次补价后同秒改报、旧确认和两个同额独立费项，成交详情与遗留页按同一原键标出已用、缺项和争议。后端先固定原身份、只读合同和纯计算，接纳与交出分开验证，事实归并和经济影响按同一组来源联调。不可只测正常响应或以页面样例代替实际约束。补充原进入已成而交接受阻、清明细后原去向仍在、整删后仍有单、资产筛单为空或版本过期的本地样例。
 
 核[联合场景](../../04-DEVELOPMENT.md#cases)、断电、跨进程排他、额度争用、时钟误差和真实传输行为。采用无真实发送能力的验证替身时明确覆盖边界。[实盘启用](../../04-DEVELOPMENT.md#real-gate)另需完整证据和本人授权。

@@ -85,8 +85,10 @@
 | 实盘判断与接纳 | Strategy 先处理原持仓，按实变提交正式进度及必要状态，有建议时同存原轮和全部候选。Trading 读候选并复核控制与资金，调用 Portfolio 预占 | Strategy 不反调发单。候选不占资，预占不代表已发送 |
 | 模拟判断与成交 | Backtest 或 Shadow 根据 Strategy 当轮结果调用 Trading，按原参考与固定止损规则直接成交，Portfolio 同步结算。回测按完整轮分段，实时模拟自动动作只取已提交的有效原建议，每个独立成交各自原子提交 | 行情到达不加轮。只有符合原策略及执行条件的动作才生效 |
 | 资产与成交 | Account 给出实际观察及覆盖。Trading 读取待交观察，与直接响应一起按原事实归并。Portfolio 登记影响并按分量应用 | Account 不推算本金，余额差不生成成交，收到父交付不等于完成经济应用 |
-| 周期交接 | Trading 按一次确认自动续办。Portfolio 管资格、资本、冻结和逐笔遗留资产，Strategy 终止原执行，Trading 移交订单处置权 | 交接一次冻结日值及摘要并转属、释放资格，未能接手则一并回滚。原历史不承担独立遗留的继续执行 |
+| 周期交接 | Trading 组织一次确认，原操作只记录可靠进入。Strategy 封闭原执行，Portfolio 负责资格、冻结和逐笔转属，Trading 接手原单 | 最终交接另一次统一提交，Portfolio [唯一固定结果](database/PORTFOLIO.md#real-cycle)，末项失败全部回滚。独立资产和订单不依赖旧活动记录 |
 | 查询与通知 | 页面读各所属模块。模块核准本次可见对象后交统一窗口连接发送 | 通知不会触发额外正式轮、取余额或授予操作权 |
+
+**读取交接。** Trading 的[原操作](modules/trading/QUERY.md#original)和[结束进度](modules/trading/ENDING.md#review)在同一短只读 `REPEATABLE READ` 截面调用 Portfolio 的 [readRealEndBasis](modules/portfolio/LIFECYCLE.md#transfer)，核原进入、实际截止与原去向，已进入、交接完成和现行处置分开。当前资产按笔读，关联订单由页面带独立资产键查 Trading。Portfolio 不反查交易私表，不为展示另存订单清单或更新原操作。
 
 **真实成交恢复。** 在[同一业务提交边界](03-DATABASE.md#atomic)内各方只写本方数据。交易方分别发现待确认的传递与尚欠的初绑，资金方分别核未解范围和实际未反映负担。通过既有公开调用核原分配及真实持有者，禁止跨模块读取私表。已应用只续原确认或缺失的绑定。核清买入净量、有正余且仍可管理时按原买入唯一初绑。仅缺历史折价和数量未证分别处理，进入结束后只核封闭及实际接手。
 

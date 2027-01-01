@@ -45,7 +45,7 @@
 | [PF-34 查看已结束周期和冻结详情](RESULTS.md#history) | 区分交还前冻结成绩、原去向和当前责任 | [验收](RESULTS.md#verify-history) |
 | [PF-35 查看每日已实现收益及累计](RESULTS.md#daily) | 按上海业务日展示单周期两条序列 | [验收](RESULTS.md#verify-daily) |
 | [PF-36 比较同一交易对的已结束周期](RESULTS.md#comparison) | 只取原冻结已实现净收益 | [验收](RESULTS.md#verify-comparison) |
-| [PF-37 查看独立遗留资产](LEGACY.md#assets) | 按原周期和原买入分别列示，含无单余仓 | [验收](LEGACY.md#verify-assets) |
+| [PF-37 查看独立遗留资产](LEGACY.md#assets) | 按原买入逐笔列单号、毛均价和净余，含无单余仓 | [验收](LEGACY.md#verify-assets) |
 | [PF-38 核定遗留资产的全量卖出数量](LEGACY.md#quantity) | 先按整笔对齐，再核两层上限 | [验收](LEGACY.md#verify-quantity) |
 | [PF-39 核算遗留实际占用及负担](LEGACY.md#protection) | 核持仓、预占与实际锁定的交集 | [验收](LEGACY.md#verify-protection) |
 | [PF-40 核实整笔转属、耗尽及尾量](LEGACY.md#return) | 已清余量一次归公共，责任另核 | [验收](LEGACY.md#verify-return) |
@@ -78,9 +78,9 @@
 
 `PR` 为 `/api/portfolio/runs/REAL/{businessRunId}`，限 R 的真实周期子域，沿用运行读取协议。`P/real/cycles`、`P/real/history` 与 `P/legacy/assets` 由本人账户域定位，不要求活动周期。`P/real/history/comparison` 要求单个规范交易对。`real / cycles / history / comparison / legacy / assets / end-snapshot / daily-results` 按完整方法及固定段匹配，最后才解析规范 UUID。单笔原币按 `legacyAssetId` 取，不能以交易对、币名、原周期或订单号替换。
 
-[活动资格](LIFECYCLE.md#admission)、[冻结和日值](RESULTS.md#freeze)、[遗留资产及占用](LEGACY.md#assets)由 Portfolio 给出实际依据。跨模块动作由 [Trading](../trading/README.md#real) 组织。`lockRealCycleScope` 与 `lockRealCycleCapital` 分阶段取得实际保护，中间不得先写资本再反查交易。原操作与本方参与结果同成同败。只对真实共用资源核同一保护，不把交易请求、策略执行或来源获取迁入本模块。
+[活动资格](LIFECYCLE.md#admission)、[冻结和日值](RESULTS.md#freeze)、[遗留资产及占用](LEGACY.md#assets)由 Portfolio 给出实际依据。跨模块动作由 [Trading](../trading/README.md#real) 组织。`lockRealCycleScope` 与 `lockRealCycleCapital` 分阶段取得实际保护，中间不得先写资本再反查交易。原操作与本方参与结果同成同败。只对真实共用资源核同一保护，不把交易请求、策略执行或来源获取迁入本模块。进入操作由 Trading 保存。最终交接由本方[按原键一次固定](LIFECYCLE.md#transfer)，对外提供原截止和去向。查看资产只读本方证据，页面按资产键查[独立订单](../trading/LEGACY.md#orders)，实际占用由原请求预占及当前承担证明，不能以查到的订单数代替。
 
-**联查**　同币新周期、原冻结及独立遗留同时存在，三个入口分别定位。错误用途、把订单键给原币路径或以历史摘要要求发单均拒绝。普通重读不触发取证和处置。
+**联查**　同币新周期、原冻结及独立遗留同时存在，三个入口分别定位。错误用途、把订单键给原币路径或以历史摘要要求发单均拒绝。普通重读不触发取证和处置。清明细保原去向，整删后不从当前独立资产复原旧报告。
 
 <a id="receipt"></a>
 

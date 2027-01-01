@@ -57,9 +57,9 @@
 
 ## PF-06　接纳时预占资源
 
-`reserveForAcceptance(scope,symbol,requestRef,sourceRef,side,resourcePlan,dependencies)` 只由[实盘接纳](../trading/EXECUTION.md#accept)的外层事务调用。`resourcePlan` 带本次预占标识、[请求行的目标](../../database/TRADING.md#request)、原授权、固定量价、预算或卖量、普通费率、原币支付与回退依据及必要修订。运行请求传准确 scope，独立新卖出时 scope 为空，核稳定账户、原来源和指定独立资产及全量委托量。核对本次请求与上述依据逐项一致，不能先单独预占。
+`reserveForAcceptance(scope,symbol,requestId,sourceRef,side,resourcePlan,dependencies)` 只由[实盘接纳](../trading/EXECUTION.md#accept)的外层事务调用。`requestId` 是本次原请求的主键。`resourcePlan` 带[请求行的目标](../../database/TRADING.md#request)、原授权、固定量价、预算或卖量、普通费率、原币支付与回退依据及必要修订。运行请求传准确 scope，独立新卖出时 scope 为空，核稳定账户、原来源和指定独立资产及全量委托量。核对本次请求与上述依据逐项一致，不能先单独预占。
 
-返回 `reservationId,objectKey,unit,original,logicalBuyId?,legacyAssetId?,protected,remainingCapacity?,revision` 或具体拒绝。一个请求只建一份[主预占](../../database/PORTFOLIO.md#reservation)，对应完整预算或指定一笔的合法全量。只核费用支付依据，不建立费用占用。必须另占费用资产的新交易方式不支持。运行买入与活动卖出均以 `logicalBuyId` 标识整笔，后者核数量已清。遗留新卖出按[独立处置](../trading/LEGACY.md#sell)核实和保护，只给独立 `legacyAssetId`，不返回活动买入键或容量，不参与运行策略冻结。下表适用于活动周期。
+返回 `requestId,objectKey,unit,original,logicalBuyId?,legacyAssetId?,protected,remainingCapacity?,revision` 或具体拒绝。核实返回的请求键与入参一致。六种实盘来源每个请求只建一份[主预占](../../database/PORTFOLIO.md#reservation)，对应完整预算或指定一笔的合法全量。只核费用支付依据，不建立费用占用。必须另占费用资产的新交易方式不支持。运行买入与活动卖出均以 `logicalBuyId` 标识整笔，后者核数量已清。遗留新卖出按[独立处置](../trading/LEGACY.md#sell)核实和保护，只给独立 `legacyAssetId`，不返回活动买入键或容量，不参与运行策略冻结。下表适用于活动周期。
 
 | 真实时点 | 买入 | 卖出 |
 | --- | --- | --- |
@@ -80,13 +80,13 @@ Trading 的 `acceptOriginalRequest` 核实际业务源、原操作及唯一请�
 
 ## PF-07　消费和释放占用
 
-`applyReservationTarget(reservationId,objectKey,sourceRevision,target,predecessor)` 与对应[经济应用](ECONOMICS.md#apply)或可靠未用证明同次提交。核同一原请求、原授权对象及单位。按实际证据计算，不按操作次数累计。
+`applyReservationTarget(requestId,objectKey,sourceRevision,target,predecessor)` 与对应[经济应用](ECONOMICS.md#apply)或可靠未用证明同次提交。按原请求主键直查，核原授权目标、现承担者、单位、修订和分量前序。未命中不能推断未接纳或已释放，缺证时保护并查原效果。按实际证据计算，不按操作次数累计。
 
 **原量 = 累计已用 + 确定未用已释放 + 继续保护的余量。**
 
 - 有可靠实际消耗，按原应用前序将相应预占转已用并更新所属资产。预占减少与现金或持仓变化要协调提交。不能既扣本金又按原全额继续扣可用。实付超预期、迟到费用或错属须另列真实差额及保护，不修改原预算平账。
 - 只有可证不会再消耗的量才释放。核原发撤与旧执行、未明在途、订单、成交覆盖、收费和待交影响。单纯拒绝提示、IOC 期限到、撤单回执、一次查无或显示已结束都不足以释放全部。卖出按真实未售部分解除保护，不能把撤量算作收入或新增持仓。
-- 已用和已释放分量各有原目标及证据。新成交及费用缺项按原根和确证前序处理一次，重复不增，新增负担即时保护，不能用原释放回执再次释放。迟到事实使已用额度超过可用时，保真实结果及缺口并重核受影响的新动作。既有成交不反撤。余量现场推导，余额为零仍须核未结和关闭依据。按原请求、经济根及分配反查实际效果。交接仅变更承担者，消费、释放、接手或证据实变才更新本行。
+- 已用和已释放分量各有原目标及证据。新成交及费用缺项按原根和确证前序处理一次，重复不增，新增负担即时保护，不能用原释放回执再次释放。迟到事实使已用额度超过可用时，保真实结果及缺口并重核受影响的新动作。既有成交不反撤。余量现场推导，余额为零仍须核未结和关闭依据。按原请求、经济根及分配反查实际效果。交接仅变更承担者，消费、释放、接手或证据实变才更新本行。按请求复核迁属前后的原量和已用、已释、剩余。预占关闭、订单核清及资产退出分别判断。
 - 独立交接只换原预占的实际承担者。按[当前归属及真实订单占用](LEGACY.md#protection)核同一分量，交易所锁定减少、刷新或暂时查不到订单均不能证明余量可释放。已证消费或解除只记一次，未清费用仍保。
 
 <a id="verify-settle"></a>
