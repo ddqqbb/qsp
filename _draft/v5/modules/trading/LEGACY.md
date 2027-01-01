@@ -15,7 +15,7 @@
 | GET `T0/legacy/orders` | `readLegacyOrders` 固定实际账户，`symbol?,side?,legacyAssetId?,cursor?,limit?`。给资产键时核规范 UUID 与本人对象权限，按当前直接关联精确筛选，其他条件取交集。按 `legacyId` 稳定升序。筛方向另示未知方向的覆盖缺口，不将其归到任一方向 |
 | GET `O` | 按准确 `legacyId` 及当前成立依据取本笔详情、实际限制及可办理动作。晚到响应与当前修订不同则重取 |
 
-`LegacyOrderView={legacyId,responsibilityRevision,establishedBasis,origin,endedAtUs,symbol,side,requestRef,orderRef?,dispatchKnowledge,price?,quantity?,executed?,remaining?,cancelRefs,fillCoverage,feeParts,applicationState,originBuyId,legacyAssetId?,occupancy,missing,actions}`。`requestRef` 指同一个原 `requestId`。按 `legacyId` 定位当次独立单，沿原请求、原买入及现有关联核来源。原周期按请求表的 `scope.business_run_id` 或独立新卖的 `origin_cycle_id` 取值，`endedAtUs` 取该单保留的原截止。`origin` 由真实交接或独立新卖接纳与来源类别共同确定，按原根展示原意图、发送知识、在途取消、成交和费用（逐项沿[费用详情](QUERY.md#fills)标明实扣版、适用估值版及争议）、已应用及待处理。未知单号、方向或实际余量注明原因。详情中多笔事实按原子范围稳定翻页，不能按本页成交合计推余量。交出知识沿请求、唯一认领及发撤事实取得，撤单按原单查全，预占按请求查，操作按原域、原目标和成立修订查。原请求引用必有。已交出或未明而暂缺实单号时保原责任，按同一请求核查补号。真实单独立出现而无可信原请求，不得据此建立可操作的遗留订单。
+`LegacyOrderView={legacyId,responsibilityRevision,establishedBasis,origin,endedAtUs,symbol,side?,requestRef,orderRef?,dispatchKnowledge,price?,quantity?,executed?,remaining?,cancelRefs,fillCoverage,feeParts,applicationState,originBuyId,legacyAssetId?,occupancy,missing,actions}`。`requestRef` 指同一个原 `requestId`。按 `legacyId` 定位当次独立单，沿原请求、原买入及现有关联核来源。原周期按请求表的 `scope.business_run_id` 或独立新卖的 `origin_cycle_id` 取值，`endedAtUs` 取该单保留的原截止。`origin` 由真实交接或独立新卖接纳与来源类别共同确定，按原根展示原意图、发送知识、在途取消、成交和费用（逐项沿[费用详情](QUERY.md#fills)标明实扣版、适用估值版及争议）、已应用及待处理。列表与详情仅在方向已证时返回 `side`，取 `BUY` 或 `SELL`。未知时省略该字段，`missing` 列 `side`，`reasons` 说明原因，`coverage` 标明缺口。不筛方向时保留符合其他条件的方向未知订单。筛方向时只列已证匹配项，按其余条件的完整范围另示方向未知造成的覆盖缺口，空页亦同。单号或实际余量未知仍注明原因。详情中多笔事实按原子范围稳定翻页，不能按本页成交合计推余量。交出知识沿请求、唯一认领及发撤事实取得，撤单按原单查全，预占按请求查，操作按原域、原目标和成立修订查。原请求引用必有。已交出或未明而暂缺实单号时保原责任，按同一请求核查补号。真实单独立出现而无可信原请求，不得据此建立可操作的遗留订单。
 
 游标绑定实际域、全部筛选、排序、末键与读取修订，条件或版本失效按原协议重读。未到账且无关联的买单在不限定资产时可查。对本页按独立单、原请求及修订去重，一次调用 [`readLegacyProtectionBatch`](../portfolio/LEGACY.md#protection)，同一截面核实际保护及归属，空页不调。缺资产或保护不影响读取原单，仍限制相关操作。关联资产按 `legacyAssetId` 跳转，每个原买入至多一笔。未到账可仅有订单，数量待核时只核查和处理有权的原单，不卖出、不归还、不移尾量。不从旧周期活动列表补一份订单。
 
@@ -100,7 +100,7 @@ R 为 100、θ 为 5，95 提醒、96 不提醒，θ 为 0 时只有低于才提
 Trading 在事实归并、撤单或未发取消落定、费用及经济交付确认、补证或恢复后，按受影响的 `legacyId,responsibilityRevision,establishedBasis` 调用 `verifyLegacyClosure`。重启从当前待办中有界发现漏办项。逐项核真实终态或可靠无远端责任、原发撤路径、所有取消、逐笔与实际费用、原消费和释放、经济应用及确认、公共影响和接收依据。撤单回包、余额相等或列表为空均不足以判清。
 
 1. 实际费用未明、仍可交出、成交未齐、应用未证或有新未清责任时，保留待办、占用和具体原因。若仅缺历史估值或无经济余责的传输确认，且已有独立可靠承接，这些缺项不妨碍核清本单。无关持仓分别保留。
-2. 全清后由 `completeLegacyOrder` 按[共同顺序](../../03-DATABASE.md#locks)在本地事务中重读原单、当次责任与事实版本，调用 [applyLegacyUsage](../portfolio/LEGACY.md#protection)核实已用及可释放部分，更新作用范围并保留原效果，移除当次订单待办。不改变真实成交的五次提交，不生成本人命令或已处理订单副本。失败全退，未知查原责任修订、占用和处置效果，不凭缺行重复释放。只将本次已解除的原键交 `checkLastUse`，仍有使用者保必要依据。
+2. 全清后由 `completeLegacyOrder` 按[共同顺序](../../03-DATABASE.md#locks)在本地事务中重读原单、当次责任与事实版本，调用 [applyLegacyUsage](../portfolio/LEGACY.md#protection)核实已用及可释放部分，更新作用范围并保留原效果。已获号须复核原请求、`order_ref` 与当次持有者双向一致，失配不完成。同次移除待办，仍须保留映射时切为仅存证，可同次清除的映射不另写存证，无真实单不造映射。不改变真实成交的五次提交，不生成本人命令或已处理订单副本。失败全退，未知查原责任修订、占用和处置效果，不凭缺行重复释放。只将本次已解除的原键交 `checkLastUse`，仍有使用者保必要依据。
 3. 不自动卖出、归还普通余量或删除历史。仅对受影响持仓另核[尾量条件](../portfolio/LEGACY.md#return)，独立核[最后依赖](CLEANUP.md#release)。[新事实](LATE-FACTS.md#successor)按当前真实责任另核，旧处理结果不覆盖仍需补齐的分量，不恢复已完成订单。
 
 <a id="verify-complete"></a>

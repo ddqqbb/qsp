@@ -71,7 +71,7 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(PUBLIC_CAPIT
 | `request_id, symbol` | id、key | 主键为实盘原请求 `request_id`。核交易对、真实来源与原授权目标。按此键与 Trading 对应，不按客户号认领 |
 | `side, original_holder, current_holder, authority` | TEXT、holder、holder、basis | BUY / SELL，原承担者与当前承担者分开。按原授权保必要资金、策略和占用依据。移交只换现责任，不重新授权 |
 | `object_key, unit` | key、key | 买入只保一个完整预算 B（USDT），卖出保指定活动或遗留资产的合法全量委托量（基础币）。不分设费用预占 |
-| `original, consumed, released` | ratio、ratio、ratio | 原量正，已用与已释放非负且合计不超原量。剩余按原量减后两者。超额保实际负担，已证量冲突时保原值与限制，不扩大原量 |
+| `original, consumed, released` | ratio、ratio、ratio | 原量正，已用与已释放非负且合计不超原量。剩余按原量减后两者。实盘卖出按已可靠应用的去重毛成交量记已用，本笔基础币实费另计入实际扣量。超额保实际负担，已证量冲突时保原值与限制，不扩大原量 |
 | `evidence, closure?, revision` | basis、basis?、rev | 证据定位原分配或直接承担、消耗、重合及释放。仅当本预占责任已清才有关闭依据。余量为零不证明关闭。实质变化推进修订 |
 
 按请求主键直查，按现承担者、对象与单位查未清。六种实盘来源的原授权、原量和预占键固定，交接只改当前承担及必要证据和修订。实际作用沿经济根与分配反查。与接纳同写，预览、单撤、交接、回测和实时模拟不建。B 为 1,000 时即使订单额 999.99991 也占足 1,000。已用 200、未释放时仍护 800，只释放确证不再使用的部分。交出前只抵本次有证重合的未消费保护。释放不生收入。查空、撤回包或锁量消失都不单独证明可释放。

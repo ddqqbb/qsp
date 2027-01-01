@@ -48,7 +48,7 @@
 
 `readLegacyProtectionBatch(account,distinctResponsibilities,versions)` 按独立单、原 `requestId` 及适用修订去重，按请求主键一批取当前实际依据，逐项回 `owner,establishedBasis,revision,requestId,asset,original,consumed,released,remaining,owned,exchangeLocked,overlap,extra,actualImpact,knowledge`。同一账户、对象、币种、数量范围、承担者和可比时点证实后才能抵重。所查原请求即使未找到可核预占也逐项给键和缺口，用 `knowledge` 区分实际已证、缺行、版本不同或交集未知，不能以零代缺。
 
-**逐币核实同一实际分量。** [原预占](../../database/PORTFOLIO.md#reservation)核原量、已消费、已解除与剩余。归属中的卖单占用仍在本笔内。原币、订单预占和交易所锁定取有证并集，另保未覆盖的真实费用、待交和未反映负担。已在可信余额扣除的消费不再扣。不能把同一锁定和两项重合量反复相减。
+**逐币核实同一实际分量。** [原预占](../../database/PORTFOLIO.md#reservation)核原量、已消费、已解除与剩余。卖出按 PF-07 核毛量消费。批取的 `remaining` 表示预占剩余，委托未成和持仓净余分别核。归属中的卖单占用仍在本笔内。原币、订单预占和交易所锁定取有证并集，另保未覆盖的真实费用、待交和未反映负担。已在可信余额扣除的消费不再扣。不能把同一锁定和两项重合量反复相减。
 
 `applyLegacyUsage(responsibility,revision,components,evidence)` 在真实应用、已证释放或[自动核清](../trading/LEGACY.md#complete)的本地事务内，从 `responsibility` 取原请求键和当次持有者，按原分量和前序重核已用、剩余及确定未用，联动归属、可用影响、修订与效果依据。仅释放已证可释放的部分。撤单回包、锁定减少或某次查空不单独解占。新负担立即保护，未决范围照留，重入仅应用可证未用分量。
 

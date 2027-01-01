@@ -48,7 +48,7 @@
 
 `T/requests`、`T/orders` 及其子路径只限 REAL。SHADOW 人工卖出查本人原操作。两种模拟都从[成交与费用](#fills)按本运行的实际来源查看。
 
-`OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。受管订单必须能核准确原请求及现持有者。外单或尚未确权的单不作本运行的受管单展示，按实际关联显示未明、冲突、锁量和限制。缺实单号从原请求查在途，不编造订单。查询结果不能直接用作执行冲突的全部成员。
+`OrderItem={orderRef,requestId,orderKind,orderTimeUs?,side,timeInForce,price,quantity,executed,reportedTotal?,remaining?,state,terminalKnown,cancelPending,unresolved}`。按[原单事实](FACTS.md#orders)列已证和累计，来源状态与本地解释分列。`activeOnly=true` 不得把未证终态的相关责任当已结束漏掉。受管订单须核准确原请求。在办核现持有者，核清后仅存证的映射只按原查询范围查证，不列为活动单或当前遗留待办。外单或尚未确权的单不作本运行的受管单展示，按实际关联显示未明、冲突、锁量和限制。缺实单号从原请求查在途，不编造订单。查询结果不能直接用作执行冲突的全部成员。
 
 详情另有 `externalOrderId?,associationEvidence,originalTerms,actualStatus,fillCoverage,feeCoverage,preventedQty?,actualCanceled?,reservations,subjectRefs,cancels,continuingResponsibilities`。`subjectRefs` 只投影已证原请求的原买入或独立资产引用，不由当前持仓拼回授权。客户号变更仅随必要原事实说明，不能承诺从旧号反查。订单时间未知且筛选所需覆盖不能证明时标缺口。余量区分名义未成、当前可撤和实际已撤。占用及[持仓](../portfolio/POSITION.md#position)按原引用查看，禁止由订单列表合计推算余额。
 
