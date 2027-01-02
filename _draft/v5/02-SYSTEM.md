@@ -221,9 +221,9 @@ Market 在内存维护实际发布顺序。各使用方在释放原引用前独�
 
 <a id="continue-deletion"></a>
 
-**虚拟历史的本人继续删除。** 只适用于已封闭、可核准剩余范围的[回测整任务](modules/backtest/CLEANUP.md#task)和[实时模拟整周期](modules/shadow/RESULT.md#delete)。沿原操作 GET 的 `data` 返回 `deletePhase?,operationRevision,canContinue` 及实际范围、已证进度和待核原因。`operationRevision` 取原操作修订。未封闭不造阶段。已封闭且进度已证、在办或暂停为 `PENDING`，效果未明为 `RESULT_UNKNOWN`，整删与末验均已证才为 `APPLIED`。只有原操作已停止推进、核实无未决提交且仍有已授权工作时才可继续。重启后先核原结果。普通查询、预览、重复原命令、页面重连及恢复扫描均不推进删除。
+**本人继续删除。** 只适用于已封闭且剩余范围可核准的[回测整任务](modules/backtest/CLEANUP.md#task)、[回测数据集正文](modules/backtest/CLEANUP.md#body)及[实时模拟整周期](modules/shadow/RESULT.md#delete)。沿原操作 GET 的 `data` 返回 `deletePhase?,operationRevision,canContinue` 及实际范围、已证进度和待核原因。`operationRevision` 取原操作修订。未封闭不造阶段。已封闭且进度已证、在办或暂停为 `PENDING`，效果未明为 `RESULT_UNKNOWN`，全部应清和应留均已核实且末验成功才为 `APPLIED`。仅在旧推进者已退出、未决提交已清、原授权内的剩余工作可证且非空时给 `canContinue=true`。重启后先核原结果。普通查询、预览、重复原命令、页面重连及恢复扫描均不推进删除。
 
-本人点击「继续删除」才复用对应删除 POST，明确携带 `?intent=CONTINUE`。按[原访问要求](#access)核本次会话、窗口、防伪和写权限。带原 `operationId,symbol,target`、适用的 `scope` 和 `payload={operationRevision}`。这是对原进度的控制，不改原 `command`，不再消费或重签原确认，不接受新成员、改范围或换号。未带 `intent` 只走原确认或重放语义。选择值非法或混入新的业务内容、确认均拒绝。后端串行核原域、对象、原确认及修订，按[原计划](03-DATABASE.md#virtual-erasure)只推进剩余部分。核无其他推进者，在原操作上同次受检递增修订并取得本次推进权。重启后不继承推进权，核清旧事务后重新给出可继续的修订，旧请求不能用于下一次暂停。同一进度只接受一次继续，重送、已在办或已完成只返原效果，修订冲突重读。无法证明时继续封闭，绝不退回新建删除。
+本人点击「继续删除」才复用对应删除 POST，明确携带 `?intent=CONTINUE`。按[原访问要求](#access)核本次会话、窗口、防伪和写权限。带原 `operationId,symbol,target`、适用的 `scope` 和 `payload={operationRevision}`。这是对原进度的控制，不改原 `command`，不再消费或重签原确认，不接受新成员、改范围或换号。未带 `intent` 只走原确认或重放语义。选择值非法或混入新的业务内容、确认均拒绝。后端串行核原域、对象、原确认及修订，只推进原计划中已核准的剩余部分。整任务及整周期核[数据库实际成员与连续进度](03-DATABASE.md#virtual-erasure)，数据集另核[原文件身份、实际删除、目录同步及记账](modules/backtest/CLEANUP.md#body)。核无其他推进者，在原操作上同次受检递增修订并取得本次推进权。重启后不继承推进权，核清旧执行、原事务和实际剩余后重新给出可继续的修订，旧请求不能用于下一次暂停。同一进度只接受一次继续，重送、已在办或已完成只返原效果，修订冲突重读。无法证明时继续封闭，绝不退回新建删除。
 
 **实盘清理。** [已结束周期](modules/trading/CLEANUP.md#inspect)每次明确选择 `DETAILS` 或 `ENTIRE` 之一。预览真实成员、保留项和阻断，一次确认，同一连接、同一事务提交全部核准项。超限不执行，失败全退，未明只核原操作。拒绝 `intent=CONTINUE`，不返回删除阶段、进度或继续资格。订单核清、资产退出及最后依赖各按真实用途办理。
 

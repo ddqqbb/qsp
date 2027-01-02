@@ -14,16 +14,16 @@ GET `D` 按窗口交易对列本地登记。可选 `saveState,bodyState,includeD
 | ---|---|
 | `datasetId,symbol,name,description?,metadataRevision` | 以身份选取，同名分别显示创建时间、范围和短标识 |
 | `fromUs,toUs,coveredRanges,missingRanges,source,quality` | 原请求对应 `start_at,end_at`，仍按 UTC 微秒传输。列实际连续位置、未齐或冲突范围、来源及承接价 / 无价情况 |
-| `saveState,bodyState,bodyRevision,contentIdentity?,lastCheckedAt` | 原保存结局、现有可读性和核实时间分别展示 |
+| `saveState,bodyState,bodyRevision,contentIdentity?,lastCheckedAt` | 详情分别列原保存结局、现有可读性和核实时间 |
 | `rowCount,byteCount,waitingForDownload?,referenceRevision,restrictions,operationId` | 仅给已证行数和字节，等候标记只在保存中且本进程可核时给出、当前引用或读者的阻删原因、原创建操作。未证的剩余字节标未知 |
 
-`SAVING` 对应暂存 `STAGING`，成功 `READY` 才有可用 `AVAILABLE`，失败 `FAILED` 在 `PARTIAL` 下列实际可核的残留和范围，可能为空。现状另分待核 `UNVERIFIED`、受损 `DAMAGED`、删除中 `DELETING`、正文已删 `DELETED`。只读本地状态，不遍历全盘。可选提示仍须[实际检查](#access)。下载进度、游标及临时页只在内存。重启核原保存和文件现状，不能把页游标或落盘字节推算成可信断点。
+`SAVING` 对应暂存 `STAGING`，成功 `READY` 才有可用 `AVAILABLE`，失败 `FAILED` 在 `PARTIAL` 下列实际可核的残留和范围，可能为空。现状另分待核 `UNVERIFIED`、受损 `DAMAGED`、删除中 `DELETING`、正文已删 `DELETED`。列表只给一个主状态。待核、受损、删除中或已删优先显示当前正文限制，其余显示等待下载、保存中、保存失败或已就绪，展开看两项原值和原因。等待仅在本进程可核实排队时显示。只读本地状态，不遍历全盘。可选提示仍须[实际检查](#access)。下载进度、游标及临时页只在内存。重启核原保存和文件现状，不能把页游标或落盘字节推算成可信断点。
 
 <a id="verify-list"></a>
 
 **验收**
 
-甲乙同名同段。甲已保存后文件失踪，乙仍在获取。核实后甲显示 READY 与 DAMAGED，保原成功时间，乙显示自己的覆盖，两者均不能登记测试。清甲正文后默认列表隐藏甲，按原身份仍能解释清理结局。
+甲乙同名同段。甲已保存后文件失踪，乙仍在获取。甲主状态为受损，详情保留 READY 与 DAMAGED 及原成功时间，乙显示自己的覆盖，两者均不能登记测试。清甲正文后默认列表隐藏甲，按原身份仍能解释清理结局。
 
 <a id="create"></a>
 
@@ -33,12 +33,12 @@ POST `D`，`target.action=CREATE_DATASET`，目标为本窗口的新集，`paylo
 
 1. `registerDataset` 在全程序同一下载登记入口串行办理。先按[原操作](README.md#receipt)核已有登记，已登记只查原进度。新建时核[队列和磁盘上限](../../system/RESOURCES.md#capacity)。队列满或空间不足返回 503 并说明原因，未接纳不占文件域。通过后留出本次队列位置，一次登记数据集、独占文件域、保存操作、执行代次、来源计划及质量范围。`acquisitionId` 复用本次 `datasetId`，仍核本次需求和原操作。确认提交成功后，按原身份交入进程内队列一次，再办理下一份新登记。返回原键、集身份和已登记部分。换窗口、关闭页面不停止。
 
-   提交未明时保留位置，先核原事务，核清前暂停后续新下载登记。确证登记失败才释放预留位置。已提交而入队中断时，本进程先核原身份是否已入队或开始执行，仅对确未交入且仍可执行的原登记补入一次。进程已停止则按[发布与中断](#publish)处理，重启不续传。
+   从预留、确认入队到实际执行复用同一个 Java 进程内队列位置，不另存队列表、队列序或断点。提交未明时保留位置，先核原事务，核清前暂停后续新下载登记。确证登记失败才释放预留位置。已提交而入队中断时，本进程先核原身份是否已入队或开始执行，仅对确未交入且仍可执行的原登记补入一次。进程已停止则按[发布与中断](#publish)处理，重启不续传。
 
    登记入口的串行范围到入队为止。事务内不等队列。网络请求、下载及文件写入均在该入口外执行。
 
-2. 在登记入口外，全程序按登记顺序串行下载，等候项在 `SAVING` 进度中注明等待。一次只执行一份，从首取到发布或中断收束，不占回测历史槽，可与一个历史子运行并行。`saveOriginal` 在事务外按[独立获取](../market/INPUT.md#dataset)调用 `prepareAcquisition`，带原范围、来源政策、字段及预算。仅本次执行使用 `readAcquiredPage` 的游标，受限显示确知等待与原因。
-3. 逐页核对并写到本次独占临时目录，可按段报告实得范围。已写且核对的页释放 `releaseFixed`。不能用其他集或普通缓存补空。完整后[一次发布](#publish)，结束按原键 `releaseAcquisition`，不释放他人引用。
+2. 在登记入口外，全程序按登记顺序串行下载，等候项在 `SAVING` 进度中注明等待。一次只执行一份，从首取到发布或中断收束，不占回测历史槽，资源允许时可与一个历史子运行并行。`saveOriginal` 在事务外按[独立获取](../market/INPUT.md#dataset)调用 `prepareAcquisition`，带原范围、来源政策、字段及预算。仅本次执行使用 `readAcquiredPage` 的游标，受限显示确知等待与原因。
+3. 逐页核对并写到本次独占临时目录，可按段报告实得范围。已写且核对的页释放 `releaseFixed`。不同集不合并区间、不共享文件，不用其他集或普通缓存补空。已发布内容固定，不自动归档、覆盖或清理。完整后[一次发布](#publish)，结束按原键 `releaseAcquisition`，不释放他人引用。
 
 <a id="verify-create"></a>
 
@@ -81,14 +81,15 @@ POST `D/{datasetId}/metadata` 使用[普通保存](../../02-SYSTEM.md#edit)。�
 
 ## BT-05　取得固定历史输入
 
-`checkInput(datasetId,contentIdentity,range,fields,version)` 返回可用性、实际覆盖、质量、限制及依据修订。核 READY 且 AVAILABLE、原格式和身份、清单、可读授权及所需块。预览与确认均有界实查，预览不留队列引用。检查后实质变化须重核。确认时按[整批登记](TASK.md#register)建立每个子项的 `acquireReference`。
+`checkInput(datasetId,contentIdentity,range,fields,version)` 返回可用性、实际覆盖、质量、限制及依据修订。核 READY 且 AVAILABLE、原格式和身份、清单、可读授权及所需块。预览与确认均有界实查，预览只保护实际读取，不取得排队引用。检查后实质变化须重核。确认时随[整批登记](TASK.md#register)调用一次 `acquireReference`。以原集、准确内容和任务身份保护各项实际需求的合法并集，含正式区间、字段、偏移、指标准备前段及形成根，不扩大正式区间，不从集外补取。
 
 - 短读、预览和检查仅在本进程登记[准确读者](../../database/BACKTEST.md#reference)，在同一文件保护内核原头、授权、文件身份、准确区间及偏移后开读，登记实际句柄，不为短读写持久引用。锁外逐块核字节、修订和接缝。发现异常立即停用，由合法处理路径登记影响范围。预览只能返回检查结果，不能自修文件。
-- `readHistory(reference,position,knownThrough,cursor,limit)` 只交获准的有界固定页给 Market，绑定内容版本、块号、偏移、用途与可知边界。无实际接收证据时明确 `HISTORICAL_AVAILABLE_AT_CLOSE`。不交路径，不得让整页未来值进入[历史位置](EXECUTION.md#clock)。
-- 句柄关闭后释放本读者。子项可靠结束、正式原值已独立保全且确无依赖，才 `releaseReference`。未决、独立读者、存续的原据依赖和未证停止的旧句柄分别阻删。原释放未知查原键。持久引用按原集、内容、消费类别和原子项查。可靠释放同时记 `released_at`、依据及推进原集引用修订，重复释放不再写。只有时间、没有依据或引用失踪均不能当已释放。
+- `readHistory(reference,position,knownThrough,cursor,limit)` 在原执行内用[任务引用](../../database/BACKTEST.md#reference)核固定输入。另核本项 `runId`、配置、执行代次及资格、需求、偏移、内容和版本。每页只向 Market 交付本项获准且有据的范围，游标绑定子项、块号、偏移、内容版本、用途与可知边界。仅兄弟项需要的字段和前段不能借用。无实际接收证据时明确 `HISTORICAL_AVAILABLE_AT_CLOSE`。不交路径，不得让整页未来值进入[历史位置](EXECUTION.md#clock)。
+- 实际关闭句柄只解除本读者。单项完成、取消或失败不释放任务引用。按原登记和顺序核全体子项已可靠终结、旧执行不能再写，最后正式用途已解除或所需原据已独立保全，才按原集、内容、`TASK` 和任务号调用一次 `releaseReference`。无需先删成绩。`released_at`、释放依据及原集引用修订同次提交，未知查原效果，重复不再写。
+- 清正文前另核所有任务、独立用途、未决、短读、旧句柄、旧写和发布。缺少应有引用、只有释放时间而无依据、范围冲突或原执行未明均阻删。不得从当前槽空闲、计数或内存为空推定已释放。
 
 <a id="verify-access"></a>
 
 **验收**
 
-两个子项共用一集，首项结束只放本项。次项排队、预览尚在读或唯一判断依据仍在文件时不能清。确认后替换同长文件，实读须拦截，不能继续用上次“可用”提示或用新下载补足。
+甲任务测 30 款，乙测 10 款，同集从排队起只增两份持久引用。甲前 29 款结束仍有两份活动引用。甲全部终结且依赖解除后只剩乙的活动引用。删甲不动乙。乙也释放后，有未退预览读者仍不能清。另测仅甲某项需要的前段和字段，其他项越界读取须拒绝。确认后替换同长文件，实读须拦截，不能用上次提示或新下载补足。

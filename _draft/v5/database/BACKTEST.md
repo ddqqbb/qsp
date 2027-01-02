@@ -56,12 +56,16 @@
 | 字段 | 类型 | 约束及用途 |
 | --- | --- | --- |
 | `dataset_id, content_identity` | id、key | 对应原集及确切已发布内容，二者与消费方两列组成主键 |
-| `consumer_kind, consumer_key` | TEXT、key | 受约束的消费类别和准确持久消费身份。子运行按原任务和原子项核准，按消费方反查 |
-| `start_at, end_at, fields` | us、us、basis | 原集范围内的半开区间、授权字段和必要偏移。交易对取原集 |
-| `dependency, execution_ref, acquired_at` | basis、key、us | 依赖范围、原因及仍需的原据，准确执行引用和取得时间。排队即以原子项定位，不预授执行权 |
+| `consumer_kind, consumer_key` | TEXT、key | 固定为 `TASK` 和原 `task_id`，按消费方反查。一个任务只对应原集的一份引用，同集不同任务分别持有 |
+| `start_at, end_at, fields` | us、us、basis | 覆盖原集内各项合法需求的半开范围及字段。实际区间、字段与偏移以获准并集为限。交易对取原集 |
+| `dependency, execution_ref, acquired_at` | basis、key、us | 并集内的实际需求、指标准备前段、形成根及原据用途。执行关系沿用原登记键 `(TASK,creation_operation_id)`，与固定成员核对。取得时间从登记算起，不预授子项执行权 |
 | `released_at?, release_basis?` | us?、basis? | 仅依赖确已消除且可靠释放时同有，核原对象、内容、范围和实际解除依据 |
 
-[任务登记](../modules/backtest/TASK.md#register)为每个子项固定一份持久引用，覆盖排队、执行及仍需原正文的证据。取得和释放与原集引用修订同成，重放不重复推进。按原集、内容及未释放条件查，再核真实依赖。引用缺失、冲突或释放未明时阻止删除，不能以首项结束代替全体释放。整删任务前逐项核实真实释放。仍独立承担数据集证明的已释放引用保原集、内容、消费身份、范围与释放依据，可脱离原子项查证，不以必须存在的子项外键续存。已无用途的专属引用随任务清除，引用集合实变同次更新原集引用修订。未释放或不可分离先阻删。
+[整批登记](../modules/backtest/TASK.md#register)时取得一份引用，覆盖排队、执行及仍需原文件的正式依据。不复制子项名单，不随逐项领槽改写。每次读取按本项配置、原执行及历史位置另核需求，不能因整批覆盖而扩大单项读权。
+
+按原集、内容和未释放条件查活动引用，再与原任务和真实依赖交叉核对。全体原成员可靠终结，最后一项文件用途已解除或所需原据已独立保全，才按任务一次释放。取得、释放或清除引用记录时，同次受检推进原集 `reference_revision`，原操作重放不重复推进。应有引用缺失、范围冲突或释放未证先阻删。
+
+整删前核任务引用的实际释放。已释放仍有独立证明用途的记录保原集、内容、消费身份、原登记、范围及释放依据，脱离任务与子项仍可查，不依赖已删行的外键。已无用途的专属引用随整任务清除，按原删除进度或末验回执区分已证清除和无据缺失。原文件另行清理前仍须重核其他任务和读者。
 
 [开读](../modules/backtest/DATASET.md#access)与封删互斥。预览、检查和普通短读仅在本进程保护内登记实际读者和句柄，逐块核身份、授权、版本与接缝，实际关闭才释放。重启后仍须证明旧进程、写者与迟到路径停止，内存为空不足以解除保护。
 
@@ -79,7 +83,7 @@
 
 DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK / CANCEL_TASK / DELETE_TASK`。按交易对、目标和未完状态查。核权后先查原键，同目标同内容返原效果或待核，异内容拒绝。创建登记与后台完成分别表示。预览、普通整理、领取、判断、段提交、成交及后台终结不另建本人操作。
 
-`parts` 按[共同事务](../03-DATABASE.md#lifetime)或[文件清理](../modules/backtest/CLEANUP.md#body)核实际进度。任务删除每批仅保稳定分组、连续已证前序、下一位置及未决，效果与进度同成。查询和重复提交不推进。重启核原事务和实际剩余后，需继续时仅由本人在原操作上明确触发。
+`parts` 按[整任务事务](../03-DATABASE.md#virtual-erasure)或[文件清理](../modules/backtest/CLEANUP.md#body)记录真实进度。任务按稳定分组保连续已证范围、下一原键及未决，片效果与进度同成。文件分列实际删除、必要目录同步、数据库记账，三者逐项核实。两类删除均按原域、动作和目标限制在办唯一，待核仍占位。`operationRevision` 取本操作 `revision`，沿[本人继续](../02-SYSTEM.md#continue-deletion)核原计划和实际剩余，查询或重放不推进。
 
 <a id="task-receipts"></a>
 
@@ -94,7 +98,8 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 
 - `CREATE_TASK` 保准确原创建内容及登记效果 `taskId,queueOrder,runs[{runId,ordinal}],operationId`，删后仍核原名单和登记顺序，不据此恢复策略配置、执行权或名次。
 - `CANCEL_TASK` 保整批或同批指定项、实际取消效果及必要原因。后台自然终结不改作本人取消。非删除操作两项删除列均空。
-- `DELETE_TASK` 保原确认范围、整批终态和封闭核准结论、实际删除及应留结果。封闭起 `delete_plan` 与 `delete_phase` 同有，末验前保全计划，成功时同次精简为必要范围与结论，阶段留 `FINAL_CHECK`。未封闭即拒绝不造删除进度。成功后不保逐项结局、时点、技术证明、失败档案、成绩及片史。`DELETE_DATASET_BODY` 另保原计划、文件删除与目录同步证明。
+- `DELETE_TASK` 保原确认范围、整批终态和封闭核准结论、实际删除及应留结果。封闭起 `delete_plan` 与 `delete_phase` 同有，末验前保全计划，成功时同次精简为必要范围与结论，阶段留 `FINAL_CHECK`。未封闭即拒绝不造删除进度。成功后不保逐项结局、时点、技术证明、失败档案、成绩及片史。
+- `DELETE_DATASET_BODY` 封闭时固定原文件计划，`delete_phase` 按文件清理的实际阶段登记。成功后仍保原计划、实际文件删除、目录同步及记账证明，不套用整任务的计划精简规则。
 
 <a id="task"></a>
 
@@ -113,13 +118,13 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 | `model_basis` | basis | [固定规则](../modules/trading/SIMULATION.md#model)、来源、程序及算法版本、量价精度、原费率与单位、量化及直接成交假设 |
 | `member_revision, member_count, cancel_basis?, deletion_state` | rev、n、basis?、TEXT | 原成员修订、正数、实际取消时的范围和效果、整任务正文状态 |
 
-模型按 `(BACKTEST,TASK_MODEL,task_id)` 定位，原条件全批一份。按交易对、数据集、创建时点及任务身份查。与[全部子项及引用](../modules/backtest/TASK.md#register)同次登记。按原修订逐一核完整成员、顺序、取消、唯一结局和封闭证明派生整批结束。失败及取消也可可靠终结。缺页、未决或同数换成员不成立。单项取消不改兄弟项，整删不删原集或槽。
+模型按 `(BACKTEST,TASK_MODEL,task_id)` 定位，原条件全批一份。按交易对、数据集、创建时点及任务身份查。与[全部子项及一份任务引用](../modules/backtest/TASK.md#register)同次登记。按原修订逐一核完整成员、顺序、取消、唯一结局和封闭证明派生整批结束。失败及取消也可可靠终结。缺页、未决或同数换成员不成立。单项取消不改兄弟项，整删不删原集或槽。
 
 <a id="task-erasure"></a>
 
 ### 整批封闭与父任务删除
 
-`deletion_state` 只取 `RETAINED / DELETING`。按[共同条件](../03-DATABASE.md#virtual-erasure)串行核父任务、成员修订、登记序、每个原序号、子项身份、源版本、引用和实际结局。先证全体可靠终结，再一次封闭，禁止重领、取消、复制、新读写和引用。未清完前 `member_count` 与 `member_revision` 仍对应核准全集，不能改为剩余数或按残余行重新派生结局。
+`deletion_state` 只取 `RETAINED / DELETING`。按[共同条件](../03-DATABASE.md#virtual-erasure)串行核父任务、成员修订、登记序、每个原序号、子项身份、源版本与实际结局，按任务另核持久引用及其释放。先证全体可靠终结，再一次封闭，禁止重领、取消、复制、新读写和引用。未清完前 `member_count` 与 `member_revision` 仍对应核准全集，不能改为剩余数或按残余行重新派生结局。
 
 由同一任务唯一在办的 [DELETE_TASK](#task-receipts) 核完整计划及剩余。按原域、动作和规范任务键约束在办唯一，含待核占用。最后子项清除、父行整删、专属清零与保留项末验、进度精简及成功回执同事务。任一步失败整体回滚本次事务。删除后核原创建及删除效果，不复用内部身份，不回退槽的登记序。原独立数据集与文件另办。
 
@@ -127,13 +132,13 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 
 ## 7　backtest_run　子项、统计与结果
 
-存续行 30 列，带 `?` 的仅按原业务条件可空。无论是否已初始化，均须有原名称与配置、执行依据、四类计数及覆盖。未计时各计数为零并注明未计范围，不能以零证明覆盖完整。
+存续行 29 列，14 列始终必填，带 `?` 的 15 列仅按原业务条件可空。无论是否已初始化，均须有原名称与配置、执行依据、四类计数及覆盖。未计时各计数为零并注明未计范围，不能以零证明覆盖完整。
 
 | 字段 | 类型 | 约束及用途 |
 | --- | --- | --- |
 | `business_run_id, task_id, ordinal` | id、id、n | 子项主键，父任务外键及本人原顺序，序号为正 |
 | `source_strategy_id, source_revision, source_name, config_basis` | id、rev、TEXT、basis | 原策略、修订、名称和独立固定配置，含节点、参数、格式与算法版本。无源级联或应用快照 |
-| `phase, init_receipts?, execution_epoch?, grant_revision?` | TEXT、basis?、rev?、rev? | QUEUED、ACTIVE、CLOSING、TERMINAL。仅实际初始化才同有参与回执、原执行代次和授予修订，核原执行者和 Strategy 执行身份 |
+| `phase, init_receipts?, execution_epoch?` | TEXT、basis?、rev? | QUEUED、ACTIVE、CLOSING、TERMINAL。实际初始化才同时具有参与回执和原执行代次，核原执行者、持有人及对应的 Strategy 执行身份 |
 | `completed_through?, execution_basis` | us?、basis | 已证段界才有可靠位置。另存阶段、连续前序、版本与待核范围，不作跨进程续算点 |
 | `buy_true_count, buy_false_count, buy_unknown_count, buy_not_evaluated_count` | n、n、n、n | 已证真、假、未知及确未计算各自累计，缺证和未决不混计 |
 | `counted_round_key?, count_coverage` | key?、basis | 仅已计才有末次可靠轮键。覆盖含未初始化、不完整及原因，与[段内计数](../modules/backtest/RESULT.md#buys)和进度同次推进 |
@@ -142,7 +147,7 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 | `result_coverage?, unresolved_effects?, result_basis?` | basis?、basis?、basis? | 按实际结果列覆盖、未清影响及可定位的原结果依据，终结区分已证、未知与不适用 |
 | `comparison_return?, comparison_max_drawdown?` | ratio?、ratio? | 仅分别投影有据收益率与[回测最大回撤](../modules/portfolio/RISK.md#history)，随原结果核版本。缺项不填零 |
 
-`(task_id,ordinal)`、`(task_id,source_strategy_id)` 分别唯一。按原任务顺序、阶段、执行和终态查。交易对取准确父任务并核原集和固定配置。引用由父任务的原集、内容和本项消费身份定位。按原修订取全体[准确排序](../modules/backtest/RESULT.md#compare)后分页。
+`(task_id,ordinal)`、`(task_id,source_strategy_id)` 分别唯一。按原任务顺序、阶段、执行和终态查。交易对取准确父任务并核原集和固定配置。按父任务的原集、内容及 `TASK`、`task_id` 定位持久引用，按本项 `business_run_id`、配置及执行资格核读权。按原修订取全体[准确排序](../modules/backtest/RESULT.md#compare)后分页。
 
 初始化与最终引用分别用 `(BACKTEST,INIT,business_run_id)`、`(BACKTEST,FINAL,business_run_id)`。先核原授予、代次、回执和实际效果。仅[可靠终结](../modules/backtest/EXECUTION.md#finish)同次核准原成员、各方封闭、经济签收及固定结果，单凭键不可认定已成。未领取消和技术失败不补造成绩。保原结局和实际范围，不随文件删除失效，不允许单删。
 
@@ -150,7 +155,7 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 
 ### 逐项核准与整行清除
 
-按父任务的 [删除状态](#task-erasure) 和[原操作](#task-receipts)核本项，无单独删除状态。封闭前逐项验证 `TERMINAL`、真实结局、`closure_evidence`、旧执行及事务停止、读者退出、持久引用释放和迟到路径。已初始化的项按原回执、执行代次和授予修订核对应释放。未领取消须证从未授予，不造初始化或行情截止。初始化后失败不能冒充未领取消。当前槽、最近一次释放或总数均不能证明各项。
+按父任务的 [删除状态](#task-erasure) 和[原操作](#task-receipts)核本项，无单独删除状态。封闭前逐项验证 `TERMINAL`、真实结局、`closure_evidence`、旧执行及事务停止、读者退出及迟到路径。已初始化的项按原持有人、执行代次、参与回执及永久封闭证明核实际放槽。未领取消须证从未授予，不造初始化或行情截止。初始化后失败不能冒充未领取消。当前槽、最近一次释放或总数均不能证明各项。
 
 先按真实依赖清各方专属明细与无用引用。每个子项自身的固定配置、统计、分数及证明随本行一次删除。按原 `ordinal` 和运行身份稳定推进，已证连续前序与存续行恰好覆盖核准全集且互斥。片内检查预期行、受影响键和实际结果，核同数换项、换序及无据缺行。未删行所有业务约束不变，不清空字段，不分批改写结局。可靠失败的项只有专属账不完整可适用[清理例外](../03-DATABASE.md#lifetime)。
 
@@ -160,11 +165,11 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 
 Backtest 独写 [system_data](../03-DATABASE.md#system-data) 的 `(BACKTEST_SLOT, GLOBAL)`。固定一行，初始空闲，`lastQueueOrder` 为零，`revision` 为公用行修订。`owner_run_id` 占用时唯一对应原子运行，空闲为空。
 
-`data` 仅含 `formatVersion, lastQueueOrder, grantRevision, executionEpoch, currentGrant, lastRelease`。登记序为非负 BIGINT，授予修订与执行代次为正 BIGINT，精确字符串、受检递增。占用时唯一 `currentGrant` 固定原任务、子运行、交易对、执行者、原授予及代次，须与持有人和子项一致。空闲时无当前授予。`lastRelease` 未释放过为空，仅留最近一次释放与封闭依据，各子项在整删前分别核永久封闭证明。整删后依原操作查整批核准，不从本槽还原逐项结局。无历史列表。
+`data` 仅含 `formatVersion, lastQueueOrder, executionEpoch, currentGrant, lastRelease`。登记序为非负 BIGINT，执行代次为正 BIGINT，精确字符串、受检递增。每次实际领取推进一次 `executionEpoch`，同次写入本项 `execution_epoch`。占用时唯一 `currentGrant` 固定原任务、子运行、交易对、执行者及本次授予依据，须与持有人和当前代次一致。空闲时无当前授予，保留代次。`lastRelease` 未释放过为空，只记最近的释放与封闭依据。整删前各子项分别核自己的永久封闭证明，删后按原操作查整批核准。不从槽还原逐项结局，不存历史列表。
 
 **历史执行位置只占一行。** 跨币、跨任务全程序最多一个历史子运行。按 `queue_order, ordinal` 取最早合格项，旧授予和队头未明先核，不插队或按页面倒序领取。执行位置与数据库连接、线程、下载位置和文件互斥分别管理。
 
-**分开登记与执行版本。** 新任务只分配严格递增的登记序，核公用行原版更新，不改在用授予。固定原 `grantRevision`、`executionEpoch` 及持有人，分别与子项 `grant_revision, execution_epoch` 等核对。公用行版本变化本身不作执行失效依据。清旧任务不删除槽、不回退 `lastQueueOrder`，不从仍在库的最大登记号重新起算。
+**登记和执行分别核验。** 登记按公用行原修订分配严格递增的顺序，不改在用授予和代次。对已授予的执行，推进、取消及释放须核 `owner_run_id`、`currentGrant`、`executionEpoch` 与本项原执行及参与回执的对应关系。仅有代次数值不能放行，公用行修订变化也不使现任失效。Strategy 自身执行 UUID、数据集获取代次及各方原效果键独立。清旧任务不删除槽，不回退 `lastQueueOrder`，不从存续任务重新起算。
 
 **只按登记、授予和释放等真实变化写位置。** 正常每批登记一次，每个实际初始化的子运行领取和释放各一次。每段核原执行资格，不逐轮逐段刷新位置。无心跳、定时抢占、租约、续期或因让出资源转授。终结同事务只释放准确自有授予。未领取消不占槽，迟到回执不得影响后任。
 
@@ -178,7 +183,7 @@ Backtest 独写 [system_data](../03-DATABASE.md#system-data) 的 `(BACKTEST_SLOT
 
 ## 数据验收
 
-- 并发登记和领取跨币任务，核严格登记序、单授予、单初始根、取消优先及原提交未知。切断文件同步、目录移动、整集登记和引用释放，逐一核实际内容及保护。甲持有时登记乙，甲仍可按原授予提交，乙不能抢占。甲释放且乙领取后甲旧释放无效。删除队尾任务再登记不能复用旧号。
+- 并发登记和领取跨币任务，核严格登记序、单授予、单初始根、取消优先及原提交未知。切断文件同步、目录移动、整集登记和引用释放，逐一核实际内容及保护。甲持 105 代时登记乙，甲仍可按原资格提交。甲释放且乙取得 106 代后，甲迟到的提交、取消、释放及清理均不能改变乙。删除队尾任务再登记不能复用旧号。
 - 在整段计数、经济回执、终结、分片清理前后中断，核无重复、无错放，任务与原集可分别清理。验证超大集合按全体比较和稳定分页，空值、零值、同分及已删项分开。
-- 同一集两项排队再开短读。只增两份持久引用，首项释放及最后短读关闭都不能替另一项释放。实测重复块、等长缺秒、移动后未提交、提交丢响应和受管文件被替换。
+- 同一集甲任务两项、乙任务一项，排队即两份持久引用。另开短读。甲首项终结只放自己的槽，关短读也不解除任务引用。甲全体终结且正式依赖解除才放甲引用，重放不再写，删甲不动乙。实测重复块、等长缺秒、移动后未提交、提交丢响应和受管文件被替换。
 - 一段内同笔从建仓到清仓，核每笔实际成交、费用、分配、经济签收和精确余数均可逐项还原。核同数换成员、异用途同号及未知释放不会串用成绩。另测删除中任一必填列改空须失败。已删项无行且有已证前序，查不到原行又无可靠进度则待核。末验后原父子行均为零，核原回执仍能对照成员及顺序，不能复查每项结局。

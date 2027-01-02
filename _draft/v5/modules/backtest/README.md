@@ -16,9 +16,9 @@
 | [BT-02 创建独立历史数据集](DATASET.md#create) | 按明确秒区间登记一次原获取 | [验收](DATASET.md#verify-create) |
 | [BT-03 核验并发布完整数据集](DATASET.md#publish) | 分块落盘、完整清单及断电处理 | [验收](DATASET.md#verify-publish) |
 | [BT-04 整理数据集名称和说明](DATASET.md#metadata) | 只变显示信息 | [验收](DATASET.md#verify-metadata) |
-| [BT-05 取得固定历史输入](DATASET.md#access) | 排队引用、实际读者与逐块检查 | [验收](DATASET.md#verify-access) |
+| [BT-05 取得固定历史输入](DATASET.md#access) | 一份任务引用、逐项读权与逐块检查 | [验收](DATASET.md#verify-access) |
 | [BT-06 选择测试范围和策略](TASK.md#select) | 默认整段、固定顺序与共同设置 | [验收](TASK.md#verify-select) |
-| [BT-07 确认并登记多策略任务](TASK.md#register) | 全批验证、持久引用与一次回执 | [验收](TASK.md#verify-register) |
+| [BT-07 确认并登记多策略任务](TASK.md#register) | 全批验证、任务引用与一次登记回执 | [验收](TASK.md#verify-register) |
 | [BT-08 查看任务与子运行进度](TASK.md#progress) | 按原顺序定位各项及未决 | [验收](TASK.md#verify-progress) |
 | [BT-09 领取并初始化子运行](TASK.md#claim) | 全程序一个历史槽、每项独立本金 | [验收](TASK.md#verify-claim) |
 | [BT-10 取消单项或整批任务](TASK.md#cancel) | 登记意图与实际停止分开 | [验收](TASK.md#verify-cancel) |
@@ -57,12 +57,14 @@ GET `/api/backtest/{symbol}/operations/{domain}/{operationId}`，`domain` 只取
 
 **原操作存放。** DATASET 域仅创建及删正文，TASK 域仅登记、取消及整删。`expectedRevision`、影响和必要确认并入 `command`，`target_key` 保准确创建前目标或原对象。按 `parts` 取已办、待核及清理分片，删除另核 `delete_plan` 和 `delete_phase`。`observed_at` 与操作修订仅随实际效果变化。普通整理、后台领取、段提交、成交及自然终结不新增本人命令，读原操作不得触发下载或修复。
 
-TASK 域删除沿[继续删除协议](../../02-SYSTEM.md#continue-deletion)返回阶段、原操作修订、可否继续、已证及待核范围。GET 不要求任务行仍在。重启先核原结果，有资格时在原任务清理位置显示「继续删除」，由本人点击沿原操作继续。重放原创建只给登记效果和原成员，取消只给本次实际作用，删除只给本人确认与整批核准和删留结果。已删不提供逐项结局、成绩及配置。DATASET 域文件清理仍用原计划与目录同步证明。
+TASK 整删与 DATASET 正文删除均按[本人继续删除](../../02-SYSTEM.md#continue-deletion)返回 `deletePhase?,operationRevision,canContinue`、已证及待核范围。原操作查询不要求任务行仍在。重启只核原结果，允许继续才在原清理位置显示按钮。本人点击后沿该域原删除 POST 携 `?intent=CONTINUE`、原操作号、原交易对、原目标及 `payload={operationRevision}`。无执行子项作用域，不换目标或重办原确认。任务核原成员及连续进度，文件独立核原计划、文件实际删除、目录同步及记账。
+
+任务已删后，重放原创建只给登记效果及原成员，取消只给本次实际作用，删除只给本人确认与整批核准和删留结果，不提供逐项结局、成绩及配置。
 
 <a id="delivery"></a>
 
 ## 开发与验证
 
-前端可先用同名数据集、部分损坏、混合终态、整删中断、末验回包丢失与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、参考价、成交量价、经济分量和统计。不能只看余额或摘要。 [历史位置](../../database/BACKTEST.md#backtest-slot)由 Backtest 管理。只以持有人、原授予及执行代次核推进权，排队不占执行位置。
+前端可先用同名数据集、部分损坏、混合终态、整删中断、文件删除后目录同步未证、末验回包丢失与精确同分样例走选区、整批确认、比较、复制和两种清理。后端沿文件发布与读者、槽与领取、原位置、比较、封闭顺序分别验收。按[回测集中增量审核](../../04-DEVELOPMENT.md#cases)复跑同一完整输入、程序、算法、规则、费用和计划，更换分块、队列、随机身份和速度，逐项对原序、时点、参考价、成交量价、经济分量和统计。不能只看余额或摘要。 [历史位置](../../database/BACKTEST.md#backtest-slot)由 Backtest 管理。按持有人、原授予及统一执行代次核推进权，排队持有任务引用但不占执行位置。
 
 按[工程验收](../../04-DEVELOPMENT.md#checks)验证实际接口、精度、权限、并发、资源与故障。验证共存时任务身份隔离、共用资源受限和独立故障处理。模拟结果不放行[实盘启用](../../04-DEVELOPMENT.md#real-gate)。
