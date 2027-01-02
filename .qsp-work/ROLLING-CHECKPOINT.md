@@ -1,6 +1,8 @@
 # QSP V5｜共同工作入口
 
-**2027-01-02 · [历史回测精简两批联合核查](#bt-life-two-review) 10/10 · [场景](#bt-life-two-checks) 12/12 · [报告及小结](#bt-life-two-acceptance)已认可**　[范围](#bt-life-two-scope) · [结论](#bt-life-two-results) · [推演限制](#bt-life-two-models) · [三项方案已认可](#bt-life-two-notes) · [N01 峰值](#bt-life-two-note-01) · [N02 历史输入](#bt-life-two-note-02) · [N03 双均线](#bt-life-two-note-03) · [四份白名单](#bt-life-two-files) · [验收边界](#bt-life-two-verify) · [授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
+**2027-01-02 · [历史回测精简三项定点澄清 6e9c84f](#bt-life-two-delivery) · 实施 3/3 · [待本人验收](#bt-life-two-delivery-boundary)**　[四份实际文件](#bt-life-two-delivery-files) · [C01～C10](#bt-life-two-delivery-checks) · [32 项对照](#bt-life-two-delivery-cases) · [推演及回归](#bt-life-two-delivery-regression) · [同步回读](#bt-life-two-delivery-sync) · [授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步)
+
+**2027-01-02 · [历史回测精简两批联合核查](#bt-life-two-review) 10/10 · [场景](#bt-life-two-checks) 12/12 · [报告及小结](#bt-life-two-acceptance)已认可**　[范围](#bt-life-two-scope) · [结论](#bt-life-two-results) · [推演限制](#bt-life-two-models) · [三项方案已认可](#bt-life-two-notes) · [N01 峰值](#bt-life-two-note-01) · [N02 历史输入](#bt-life-two-note-02) · [N03 双均线](#bt-life-two-note-03) · [四份白名单](#bt-life-two-files) · [验收边界](#bt-life-two-verify) · [授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步) · [方案登记 6207782](https://github.com/ddqqbb/qsp/commit/6207782abe01689b575b3c5e0fb28c4d716987c4)
 
 **2027-01-02 · [历史回测精简第二批 9f2cd42](#bt-life-batch-02) · [本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`**　[本批范围](#bt-life-batch-02-scope) · [24 份文件](#bt-life-batch-02-files) · [B01～B10 自检](#bt-life-batch-02-checks) · [第一批回归](#bt-life-batch-02-regression) · [场景与限制](#bt-life-batch-02-cases) · [同步回读](#bt-life-batch-02-sync) · [验收边界](#bt-life-batch-02-boundary) · [授权](#01-当前工作状态及授权) · [当前停点](#04-当前未完成事项及下一步) · [第二批验收登记 a3f7f10](https://github.com/ddqqbb/qsp/commit/a3f7f1017629b4ad5da1d4fcc2c8f53646b60b16)
 
@@ -104,7 +106,7 @@
 
 ## 01 当前工作状态及授权
 
-**2027-01-02 · 当前状态。** 窗口 A（dq）统一负责七模块及协调，B 已交接并停写。本人逐项选择 A 认可[历史回测精简 01～08](#bt-life-decisions)，再选择 A 认可[八项联合梳理、J01～J08](#bt-life-joins)及[整体小结](#bt-life-summary)，保留全部适用责任及待验。设计讨论已完成并登记于 `b3c1798`。本人又选择 A 认可[完整两批方案](#bt-life-plan)、[33 份逐文件白名单](#bt-life-plan-files)和[全部验收边界](#bt-life-plan-verify)，保留全部适用责任和待验。方案已登记于 `12bf927`。本人另行授权实施的[第一批 6e198b9](#bt-life-batch-01)已交付 18 份，作者静态自检 `PASS_WITH_NOTES`，候选实际同步和全文回读 `SYNC_PASS`。本人选择 A 正式认可全部 18 份成果、自检、实际同步及全文回读，保留全部适用责任和待验。[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`，登记于 [b0858fd](https://github.com/ddqqbb/qsp/commit/b0858fd4d8cdd23f490e3990b16185e8ea304c3d)。另获授权的[第二批 9f2cd42](#bt-life-batch-02)已交付 24 份，作者静态自检 `PASS_WITH_NOTES`，候选实际同步及三路全文回读 `SYNC_PASS`。本人选择 A，正式认可全部 24 份成果、自检、[第一批回归](#bt-life-batch-02-regression)、实际同步及全文回读，保留全部适用责任和待验。第二批已获[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`。两批实施 2/2、验收 2/2。第二批登记于 `a3f7f10`。另行授权的[两批联合静态核查](#bt-life-two-review) 10/10、[场景](#bt-life-two-checks) 12/12，作者 `PASS_WITH_NOTES`，阻断 0 项。本人先认可[报告、整体小结及三项方向](#bt-life-two-acceptance)，再认可[三项完整方案](#bt-life-two-notes)、[五处正文及四份白名单](#bt-life-two-files)与[验收边界](#bt-life-two-verify)。方案认可 3/3，候选实施 0/3、成果验收 0/3。第六阶段及 V5 整体设计最终验收继续暂缓。
+**2027-01-02 · 当前状态。** 窗口 A（dq）统一负责七模块及协调，B 已交接并停写。本人逐项选择 A 认可[历史回测精简 01～08](#bt-life-decisions)，再选择 A 认可[八项联合梳理、J01～J08](#bt-life-joins)及[整体小结](#bt-life-summary)，保留全部适用责任及待验。设计讨论已完成并登记于 `b3c1798`。本人又选择 A 认可[完整两批方案](#bt-life-plan)、[33 份逐文件白名单](#bt-life-plan-files)和[全部验收边界](#bt-life-plan-verify)，保留全部适用责任和待验。方案已登记于 `12bf927`。本人另行授权实施的[第一批 6e198b9](#bt-life-batch-01)已交付 18 份，作者静态自检 `PASS_WITH_NOTES`，候选实际同步和全文回读 `SYNC_PASS`。本人选择 A 正式认可全部 18 份成果、自检、实际同步及全文回读，保留全部适用责任和待验。[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`，登记于 [b0858fd](https://github.com/ddqqbb/qsp/commit/b0858fd4d8cdd23f490e3990b16185e8ea304c3d)。另获授权的[第二批 9f2cd42](#bt-life-batch-02)已交付 24 份，作者静态自检 `PASS_WITH_NOTES`，候选实际同步及三路全文回读 `SYNC_PASS`。本人选择 A，正式认可全部 24 份成果、自检、[第一批回归](#bt-life-batch-02-regression)、实际同步及全文回读，保留全部适用责任和待验。第二批已获[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`。两批实施 2/2、验收 2/2。第二批登记于 `a3f7f10`。另行授权的[两批联合静态核查](#bt-life-two-review) 10/10、[场景](#bt-life-two-checks) 12/12，作者 `PASS_WITH_NOTES`，阻断 0 项。本人先认可[报告、整体小结及三项方向](#bt-life-two-acceptance)，再认可[三项完整方案](#bt-life-two-notes)、[五处正文及四份白名单](#bt-life-two-files)与[验收边界](#bt-life-two-verify)。方案已登记于 `6207782`。另获授权的[三项定点澄清 6e9c84f](#bt-life-two-delivery)已交付，4 份 5 处，实施 3/3，作者[静态自检](#bt-life-two-delivery-checks) `PASS_WITH_NOTES`，[实际同步及三路全文回读](#bt-life-two-delivery-sync) `SYNC_PASS`，[待本人验收](#bt-life-two-delivery-boundary) 0/3。第六阶段及 V5 整体设计最终验收继续暂缓。
 
 **2027-01-01 · 上一专题验收。** 窗口 A（dq）负责七模块和主窗口协调，B 已交接并停写。本人已认可[实盘结束、遗留管理及彻底删除精简专题](#legacy-review)的[最新决议与取舍](#legacy-scope)、[八项补充衔接](#legacy-joins)及[整体小结](#legacy-summary)，完成设计讨论。本人随后选择 A 认可[候选整改方案](#legacy-plan)、[两批安排](#legacy-plan-order)、[逐文件白名单](#legacy-plan-files)、[字段和责任键条件](#legacy-plan-fields)、[查询调整](#legacy-plan-query)及[验收边界](#legacy-plan-verify)。本人另行授权的[第一批](#legacy-batch-01)已交付，候选 [07dca1b](https://github.com/ddqqbb/qsp/commit/07dca1b26fdba19519fb05f5e966f28f43229487)，实际 27 份已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`。本人另行授权的[第二批 d451329](#legacy-batch-02) 实际 32 份已获[本人验收](#legacy-batch-02-acceptance) `HUMAN_PASS`。本专题实施 2/2、本人验收 2/2。[两批联合静态核查](#legacy-two-review) 10/10，作者 `PASS_WITH_NOTES`，本人已认可[报告、整体小结及三项方向](#legacy-two-acceptance)。[三项定点整理方案](#legacy-two-notes)、[具体正文与 13 份白名单](#legacy-two-files)及[验收边界](#legacy-two-verify)已获本人认可。[三项定点整理 9bdd088](#legacy-two-delivery)实施 3/3，作者[静态自检](#legacy-two-delivery-checks) `PASS_WITH_NOTES`，候选[实际同步和三路回读](#legacy-two-delivery-sync) `SYNC_PASS`，[本人验收](#legacy-two-delivery-acceptance) `HUMAN_PASS`，验收 3/3。保留原验收及全部待验。
 
@@ -181,9 +183,11 @@
 
 **历史回测精简联合核查及两次认可。** 本人另行指定 `a3f7f10 / 9f2cd42`，只读执行[十个方向](#bt-life-two-results)及[十二个场景](#bt-life-two-checks)并提交报告与整体小结。本人选择 A 认可[报告、小结及三项澄清方向](#bt-life-two-acceptance)。本人再指定同一基线只读制定完整方案，随后选择 A 认可 [N01～N03 三项完整方案](#bt-life-two-notes)、五处候选正文、[四份白名单](#bt-life-two-files)及[全部验收边界](#bt-life-two-verify)。两次认可均保留全部适用责任和待验，均未授权改文件。
 
-**本次授权｜历史回测精简核查报告与定点澄清方案登记。** 本人另行明确授权以 `a3f7f1017629b4ad5da1d4fcc2c8f53646b60b16` 为唯一父提交，仅更新 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，完整登记[两批联合静态核查报告](#bt-life-two-review)、[整体小结及本人认可](#bt-life-two-acceptance)、[N01](#bt-life-two-note-01)～[N03](#bt-life-two-note-03) 三项完整方案、五处具体修改正文、四份候选修改白名单及验收边界，同步澄清 [J05 关联示例](#bt-life-j05)。完整自检、实际同步及全文回读后停止。候选保持 `9f2cd42bbacccc50d3d7952ece7cfe659f032a81`，未授权实施三项澄清。
+**历史回测精简核查报告与定点澄清方案登记授权（已执行）。** 本人另行明确授权以 `a3f7f1017629b4ad5da1d4fcc2c8f53646b60b16` 为唯一父提交，仅更新 `work/checkpoint` 的 `.qsp-work/ROLLING-CHECKPOINT.md`，完整登记[两批联合静态核查报告](#bt-life-two-review)、[整体小结及本人认可](#bt-life-two-acceptance)、[N01](#bt-life-two-note-01)～[N03](#bt-life-two-note-03) 三项完整方案、五处具体修改正文、四份候选修改白名单及验收边界，同步澄清 [J05 关联示例](#bt-life-j05)。完整自检、实际同步及全文回读后停止。候选保持 `9f2cd42bbacccc50d3d7952ece7cfe659f032a81`，该次未授权实施三项澄清。见[方案登记 6207782](https://github.com/ddqqbb/qsp/commit/6207782abe01689b575b3c5e0fb28c4d716987c4)。
 
-**基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。第一批交付时实际修改 `docs/v5` 下[27 份候选](#legacy-batch-01-files)，另 100 份保持原样。[第二批交付](#legacy-batch-02-files)修改 32 份，另 95 份保持原样。三项定点整理交付时仅改[白名单内 13 份](#legacy-two-delivery-files)，另 114 份保持原样。回测第一批交付时仅改[白名单中 18 份](#bt-life-batch-01-files)，另 109 份未改。该批验收登记保持候选分支全部 127 份不变。回测第二批交付时仅改[24 份候选](#bt-life-batch-02-files)，分支另 103 份 Blob 和 mode 不变。第二批验收登记及本次报告和方案登记均保持候选分支全部 127 份 Blob 和 mode 不变，工作分支仅更新 `.qsp-work/ROLLING-CHECKPOINT.md`。保护工作分支另 73 份（含七份模块、七组流程及七组技术记录）、`main`、`work/checkpoint-b`、其他分支及非目标内容。此前验收按其固定版本和适用范围保留。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
+**本次授权｜历史回测精简 N01～N03 定点澄清实施。** 本人另行明确授权以 `6207782abe01689b575b3c5e0fb28c4d716987c4` 为工作基线、`9f2cd42bbacccc50d3d7952ece7cfe659f032a81` 为候选基线，按已认可的[三项完整方案](#bt-life-two-notes)、[五处具体正文](#bt-life-two-note-01)、[四份候选修改白名单](#bt-life-two-files)及[验收边界](#bt-life-two-verify)完整实施，进行自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。[实际候选 6e9c84f](https://github.com/ddqqbb/qsp/commit/6e9c84f7a331d09635773d83aa8943cbfb54dd4e)。此次不包含本人验收登记或后续工作。
+
+**基线与保护**　保留[第五阶段八批及整体](#stage5-acceptance)、[第六阶段首轮修正](#s6-fix-acceptance)、[前轮十项精简三批](#s6-batches)、[联合核查后修正](#s6-repair-acceptance)及[验收前三项修正](#s6-final-acceptance)的原验收范围和[全部适用责任及待验](#08-正式基线及保留责任)。第一批交付时实际修改 `docs/v5` 下[27 份候选](#legacy-batch-01-files)，另 100 份保持原样。[第二批交付](#legacy-batch-02-files)修改 32 份，另 95 份保持原样。三项定点整理交付时仅改[白名单内 13 份](#legacy-two-delivery-files)，另 114 份保持原样。回测第一批交付时仅改[白名单中 18 份](#bt-life-batch-01-files)，另 109 份未改。该批验收登记保持候选分支全部 127 份不变。回测第二批交付时仅改[24 份候选](#bt-life-batch-02-files)，分支另 103 份 Blob 和 mode 不变。第二批验收登记及随后的报告和方案登记当时均保持候选分支全部 127 份 Blob 和 mode 不变。本次定点澄清仅改[四份候选五处](#bt-life-two-delivery-files)，另 123 份 Blob 和 mode 不变。工作分支仅更新 `.qsp-work/ROLLING-CHECKPOINT.md`。保护工作分支另 73 份（含七份模块、七组流程及七组技术记录）、`main`、`work/checkpoint-b`、其他分支及非目标内容。此前验收按其固定版本和适用范围保留。不建仓建支、合并、集成、独立审核、开发、执行 DDL 或实验，不接入行情或真实账户，不进行交易、资金、初始化、清空或停机操作。
 
 ## 02 六阶段整体进度
 
@@ -194,7 +198,7 @@
 | 三 | 完整业务流程 | [7/7 组已认可](#03-第三阶段七组流程导航) · [6/6 个方向已核查](#第三阶段跨组联合核查) · [整体验收](#第三阶段整体验收) `HUMAN_PASS` · 登记及回读 `SYNC_PASS` |
 | 四 | 技术架构与数据设计 | [第 01 组](#stage4-group01)、[第 02 组](#stage4-group02)、[第 03 组](#stage4-group03)、[第 04 组](#stage4-group04)、[第 05 组](#stage4-group05)、[第 06 组](#stage4-group06)、[第 07 组](#stage4-group07) `HUMAN_PASS` · [8/8 个方向联合核查](#stage4-joint) `PASS_WITH_NOTES` · [整体验收](#stage4-acceptance) `HUMAN_PASS` |
 | 五 | V5 正式开发手册编制 | [八批安排](#v5-plan)已定 · [01 总体基础及共同规范](#v5-batch01) `HUMAN_PASS` · [02 Market](#v5-batch02) `HUMAN_PASS` · [03 Strategy 基础](#v5-batch03) `HUMAN_PASS` · [04 Account 与 Portfolio](#v5-batch04) `HUMAN_PASS` · [05 正式判断及交易执行](#v5-batch05) `HUMAN_PASS` · [06 实盘生命周期与独立遗留](#v5-batch06) `HUMAN_PASS` · [07 Backtest 与 Shadow](#v5-batch07) `HUMAN_PASS` · [08 系统运行及手册收口](#v5-batch08) `HUMAN_PASS`（交付 8/8，逐批验收 8/8） · [整体验收](#stage5-acceptance) `HUMAN_PASS` |
-| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary)、[Backtest](#db-bt-summary) 及 [Shadow](#db-sh-summary) 设计讨论已收口，[全项目联合梳理](#db-joint) 10/10，作者 `PASS_WITH_NOTES`，本人已认可四项衔接及整体小结、[四批整改方案](#db-plan)、[白名单上限](#db-plan-files)及[命名优化](#db-names)，[第一批 0166307](#db-batch-01-acceptance) `HUMAN_PASS`，[第二批 20dcf33](#db-batch-02-acceptance) `HUMAN_PASS`，[第三批 74cf905](#db-batch-03-acceptance) `HUMAN_PASS`，[第四批 daf015a](#db-batch-04-acceptance) `HUMAN_PASS`，实施 4/4、验收 4/4，[四批联合核查](#db-four-review) `PASS_WITH_NOTES`，[本轮本人认可](#db-four-acceptance) `HUMAN_PASS`，[两项定点修正](#db-four-fix)方案已认可，[590df5f](#db-four-delivery) 实施 2/2、[本人验收](#db-four-fix-acceptance) `HUMAN_PASS` · [590df5f 最终复核](#s6-review-590) `PASS_WITH_NOTES`，本人选 B 认可报告、暂缓最终验收 · [两项 NOTE 整理 bd511dd](#s6-notes-delivery)实施 2/2，候选 `SYNC_PASS`，[本人验收](#s6-notes-acceptance) `HUMAN_PASS` · `bd511dd` 最终只读复核已提交，本人选 C 暂缓最终验收 · [十五项设计讨论](#s6-low-probability) 15/15、[十个方向](#lp-review) 10/10，作者 `PASS_WITH_NOTES`，[六项衔接](#lp-joins)及[小结](#lp-summary)已认可 · [两项补充](#lp-plan) 2/2 及[五批方案](#lp-plan-order)、[白名单](#lp-plan-files)和[验收边界](#lp-plan-verify)已认可，[第一批 d805a82](#lp-batch-01) 33 份[本人验收](#lp-batch-01-acceptance) `HUMAN_PASS`，[第二批 a828e61](#lp-batch-02) 39 份[本人验收](#lp-batch-02-acceptance) `HUMAN_PASS`，[第三批 5f38579](#lp-batch-03) 57 份[本人验收](#lp-batch-03-acceptance) `HUMAN_PASS`，[第四批 811c609](#lp-batch-04) 36 份[本人验收](#lp-batch-04-acceptance) `HUMAN_PASS`，[第五批 e7c29fb](#lp-batch-05) 30 份[本人验收](#lp-batch-05-acceptance) `HUMAN_PASS`，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5，[五批联合核查](#lp-five-review) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#lp-five-acceptance) `HUMAN_PASS`，[两项整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，[七份定点整理](#lp-five-delivery)实施 2/2，候选 `91db189` 已同步回读，[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，[高频读写精简](#hf-review)八项及[六项衔接与小结](#hf-summary)获认可，设计讨论收口，[两批整改方案](#hf-plan)、[白名单](#hf-plan-files)、[字段及查询](#hf-plan-fields)和[验收边界](#hf-plan-verify)获认可，[第一批 443c819](#hf-batch-01)交付 17 份并同步回读，[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，[第二批 340f606](#hf-batch-02)交付 25 份并同步回读，[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2，[两批联合核查](#hf-two-results) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#hf-two-acceptance) `HUMAN_PASS`，[两项定点整理方案](#hf-two-notes)及[两份白名单](#hf-two-files)已认可，[两项定点整理 10e0db6](#hf-two-delivery)实施 2/2，已同步回读，[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`，验收 2/2 · [实盘结束、遗留及彻底删除](#legacy-review)设计讨论收口，[八项衔接及整体小结](#legacy-summary)已认可，[两批方案](#legacy-plan)及[白名单](#legacy-plan-files)已认可，[第一批 07dca1b](#legacy-batch-01)实际 27 份已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，[第二批 d451329](#legacy-batch-02) 实际 32 份已获[本人验收](#legacy-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2，[两批联合核查](#legacy-two-review) 10/10 `PASS_WITH_NOTES`，[报告、小结及三项方向](#legacy-two-acceptance)和[具体方案](#legacy-two-notes)已认可，[定点整理 9bdd088](#legacy-two-delivery)实施 3/3，[本人验收](#legacy-two-delivery-acceptance) `HUMAN_PASS`，验收 3/3 · [历史回测精简](#bt-life-review)设计 8/8、[衔接 8/8](#bt-life-joins)及[整体小结](#bt-life-summary)已认可，设计登记 `b3c1798`，[两批方案](#bt-life-plan)、[白名单](#bt-life-plan-files)及[验收边界](#bt-life-plan-verify)已认可，方案登记 `12bf927`，[第一批 6e198b9](#bt-life-batch-01) 18 份已交付，作者 `PASS_WITH_NOTES`，候选 `SYNC_PASS`，[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`，登记于 `b0858fd`，[第二批 9f2cd42](#bt-life-batch-02) 24 份已交付，作者 `PASS_WITH_NOTES`，候选 `SYNC_PASS`，[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`，登记于 `a3f7f10`。两批实施 2/2、验收 2/2，[联合核查](#bt-life-two-review) 10/10 `PASS_WITH_NOTES`，[场景](#bt-life-two-checks) 12/12，[报告、小结及三项方向](#bt-life-two-acceptance)已认可，[三项方案](#bt-life-two-notes)、[白名单](#bt-life-two-files)与[验收边界](#bt-life-two-verify)已认可，三项实施 0/3、验收 0/3，最终验收继续暂缓 |
+| 六 | 联合核查及最终验收 | [第 01 步核查报告](#stage6-step01)已认可 · [三项定点修正](#s6-fix-acceptance) `HUMAN_PASS` · [前轮十项精简](#s6-simplify)已认可，[第 01 批](#s6-reduce01-acceptance) `HUMAN_PASS`，[第 02 批](#s6-reduce02-acceptance) `HUMAN_PASS`，[第 03 批](#s6-reduce03-acceptance) `HUMAN_PASS` · [阶段末联合核查](#s6-joint)报告及定位已认可 · [联合核查后三项修正](#s6-repair-acceptance) `HUMAN_PASS` · [57e391d 复核](#s6-final-review)报告及定位已认可 · [验收前三项修正](#s6-final-acceptance) `HUMAN_PASS` · [b79fbb9 复核](#s6-pt-review) `PASS_WITH_NOTES`，本人选 C 暂缓最终验收 · [本轮十二项及三批计划](#s6-pt-plan)已认可，[本轮第 01 批](#s6-pt01-acceptance) `HUMAN_PASS`，[本轮第 02 批](#s6-pt02-acceptance) `HUMAN_PASS`，[本轮第 03 批](#s6-pt03-acceptance) `HUMAN_PASS`，实施 3/3，验收 3/3，[三批联合静态核查及整体小结](#s6-pt-joint) `PASS_WITH_NOTES`，[本轮联合验收](#s6-pt-joint-acceptance) `HUMAN_PASS` · [数据库精简专题](#s6-db)中 [Account](#s6-ac-summary)、[系统身份](#db-init-final)、[Trading](#db-tr-summary)、[Portfolio](#db-pf-summary)、[Strategy](#db-st-summary)、[Market](#db-mk-summary)、[Backtest](#db-bt-summary) 及 [Shadow](#db-sh-summary) 设计讨论已收口，[全项目联合梳理](#db-joint) 10/10，作者 `PASS_WITH_NOTES`，本人已认可四项衔接及整体小结、[四批整改方案](#db-plan)、[白名单上限](#db-plan-files)及[命名优化](#db-names)，[第一批 0166307](#db-batch-01-acceptance) `HUMAN_PASS`，[第二批 20dcf33](#db-batch-02-acceptance) `HUMAN_PASS`，[第三批 74cf905](#db-batch-03-acceptance) `HUMAN_PASS`，[第四批 daf015a](#db-batch-04-acceptance) `HUMAN_PASS`，实施 4/4、验收 4/4，[四批联合核查](#db-four-review) `PASS_WITH_NOTES`，[本轮本人认可](#db-four-acceptance) `HUMAN_PASS`，[两项定点修正](#db-four-fix)方案已认可，[590df5f](#db-four-delivery) 实施 2/2、[本人验收](#db-four-fix-acceptance) `HUMAN_PASS` · [590df5f 最终复核](#s6-review-590) `PASS_WITH_NOTES`，本人选 B 认可报告、暂缓最终验收 · [两项 NOTE 整理 bd511dd](#s6-notes-delivery)实施 2/2，候选 `SYNC_PASS`，[本人验收](#s6-notes-acceptance) `HUMAN_PASS` · `bd511dd` 最终只读复核已提交，本人选 C 暂缓最终验收 · [十五项设计讨论](#s6-low-probability) 15/15、[十个方向](#lp-review) 10/10，作者 `PASS_WITH_NOTES`，[六项衔接](#lp-joins)及[小结](#lp-summary)已认可 · [两项补充](#lp-plan) 2/2 及[五批方案](#lp-plan-order)、[白名单](#lp-plan-files)和[验收边界](#lp-plan-verify)已认可，[第一批 d805a82](#lp-batch-01) 33 份[本人验收](#lp-batch-01-acceptance) `HUMAN_PASS`，[第二批 a828e61](#lp-batch-02) 39 份[本人验收](#lp-batch-02-acceptance) `HUMAN_PASS`，[第三批 5f38579](#lp-batch-03) 57 份[本人验收](#lp-batch-03-acceptance) `HUMAN_PASS`，[第四批 811c609](#lp-batch-04) 36 份[本人验收](#lp-batch-04-acceptance) `HUMAN_PASS`，[第五批 e7c29fb](#lp-batch-05) 30 份[本人验收](#lp-batch-05-acceptance) `HUMAN_PASS`，候选实施 15/15，补充实施 2/2，五批实施 5/5、验收 5/5，[五批联合核查](#lp-five-review) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#lp-five-acceptance) `HUMAN_PASS`，[两项整理方案](#lp-five-notes)及[七份白名单](#lp-five-files)已认可，[七份定点整理](#lp-five-delivery)实施 2/2，候选 `91db189` 已同步回读，[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，[高频读写精简](#hf-review)八项及[六项衔接与小结](#hf-summary)获认可，设计讨论收口，[两批整改方案](#hf-plan)、[白名单](#hf-plan-files)、[字段及查询](#hf-plan-fields)和[验收边界](#hf-plan-verify)获认可，[第一批 443c819](#hf-batch-01)交付 17 份并同步回读，[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，[第二批 340f606](#hf-batch-02)交付 25 份并同步回读，[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2，[两批联合核查](#hf-two-results) 10/10，作者 `PASS_WITH_NOTES`，[报告及整体小结](#hf-two-acceptance) `HUMAN_PASS`，[两项定点整理方案](#hf-two-notes)及[两份白名单](#hf-two-files)已认可，[两项定点整理 10e0db6](#hf-two-delivery)实施 2/2，已同步回读，[本人验收](#hf-two-delivery-acceptance) `HUMAN_PASS`，验收 2/2 · [实盘结束、遗留及彻底删除](#legacy-review)设计讨论收口，[八项衔接及整体小结](#legacy-summary)已认可，[两批方案](#legacy-plan)及[白名单](#legacy-plan-files)已认可，[第一批 07dca1b](#legacy-batch-01)实际 27 份已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，[第二批 d451329](#legacy-batch-02) 实际 32 份已获[本人验收](#legacy-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2，[两批联合核查](#legacy-two-review) 10/10 `PASS_WITH_NOTES`，[报告、小结及三项方向](#legacy-two-acceptance)和[具体方案](#legacy-two-notes)已认可，[定点整理 9bdd088](#legacy-two-delivery)实施 3/3，[本人验收](#legacy-two-delivery-acceptance) `HUMAN_PASS`，验收 3/3 · [历史回测精简](#bt-life-review)设计 8/8、[衔接 8/8](#bt-life-joins)及[整体小结](#bt-life-summary)已认可，设计登记 `b3c1798`，[两批方案](#bt-life-plan)、[白名单](#bt-life-plan-files)及[验收边界](#bt-life-plan-verify)已认可，方案登记 `12bf927`，[第一批 6e198b9](#bt-life-batch-01) 18 份已交付，作者 `PASS_WITH_NOTES`，候选 `SYNC_PASS`，[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`，登记于 `b0858fd`，[第二批 9f2cd42](#bt-life-batch-02) 24 份已交付，作者 `PASS_WITH_NOTES`，候选 `SYNC_PASS`，[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`，登记于 `a3f7f10`。两批实施 2/2、验收 2/2，[联合核查](#bt-life-two-review) 10/10 `PASS_WITH_NOTES`，[场景](#bt-life-two-checks) 12/12，[报告、小结及三项方向](#bt-life-two-acceptance)已认可，[三项方案](#bt-life-two-notes)、[白名单](#bt-life-two-files)与[验收边界](#bt-life-two-verify)已认可，方案登记 `6207782`，[三项定点澄清 6e9c84f](#bt-life-two-delivery)实施 3/3，作者 `PASS_WITH_NOTES`，候选 `SYNC_PASS`，[待本人验收](#bt-life-two-delivery-boundary) 0/3，最终验收继续暂缓 |
 
 ## 03 第三阶段七组流程导航
 
@@ -223,7 +227,7 @@
 
 ## 04 当前未完成事项及下一步
 
-**当前停点**　[历史回测精简](#bt-life-review)完成八项设计讨论及联合梳理，64 条建议、24 项取舍、[八项跨模块衔接](#bt-life-joins)和[整体小结](#bt-life-summary)已获本人认可。已确定[设计基线及替代关系](#bt-life-changes)。设计已登记于 `b3c1798`。本人已认可[两批整改方案](#bt-life-plan)、[第一批](#bt-life-plan-01) 18 份以内、[第二批](#bt-life-plan-02) 24 份以内、[交叠 9 份及去重 33 份白名单](#bt-life-plan-files)、[每批十项验收](#bt-life-plan-verify)及[后续联合核查安排](#bt-life-plan-joint)。方案登记 `12bf927`。[第一批 6e198b9](#bt-life-batch-01)实际修改 18 份，01、02、03、08 及 J01～J03、J08 已实施。第一批已获[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`，登记于 `b0858fd`。[第二批 9f2cd42](#bt-life-batch-02)实际修改 24 份，04～07 和 J04～J07 已实施，交叠 9 份，两批去重 33 份。当前 75 份、53 表、720 逻辑字段、127 项 HTTP/SSE，回测 6 表、106 字段、17 项接口，204 项功能与验收入口一一对应。第二批 24 份成果、自检、第一批回归、实际同步及全文回读已获[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`。两批实施 2/2、本人验收 2/2。第二批验收登记 `a3f7f10`。其后[联合静态核查](#bt-life-two-review) 10/10，[指定场景](#bt-life-two-checks) 12/12，作者 `PASS_WITH_NOTES`，阻断 0 项。本人已认可[报告、整体小结及三项方向](#bt-life-two-acceptance)，另行认可[三项完整方案与五处正文](#bt-life-two-notes)、[四份白名单](#bt-life-two-files)及[验收边界](#bt-life-two-verify)。仅 [J05](#bt-life-j05) 示例随工作记录澄清，候选 `9f2cd42` 未改。方案认可 3/3，候选实施 0/3、成果验收 0/3。
+**当前停点**　[历史回测精简](#bt-life-review)完成八项设计讨论及联合梳理，64 条建议、24 项取舍、[八项跨模块衔接](#bt-life-joins)和[整体小结](#bt-life-summary)已获本人认可。已确定[设计基线及替代关系](#bt-life-changes)。设计已登记于 `b3c1798`。本人已认可[两批整改方案](#bt-life-plan)、[第一批](#bt-life-plan-01) 18 份以内、[第二批](#bt-life-plan-02) 24 份以内、[交叠 9 份及去重 33 份白名单](#bt-life-plan-files)、[每批十项验收](#bt-life-plan-verify)及[后续联合核查安排](#bt-life-plan-joint)。方案登记 `12bf927`。[第一批 6e198b9](#bt-life-batch-01)实际修改 18 份，01、02、03、08 及 J01～J03、J08 已实施。第一批已获[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`，登记于 `b0858fd`。[第二批 9f2cd42](#bt-life-batch-02)实际修改 24 份，04～07 和 J04～J07 已实施，交叠 9 份，两批去重 33 份。当前 75 份、53 表、720 逻辑字段、127 项 HTTP/SSE，回测 6 表、106 字段、17 项接口，204 项功能与验收入口一一对应。第二批 24 份成果、自检、第一批回归、实际同步及全文回读已获[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`。两批实施 2/2、本人验收 2/2。第二批验收登记 `a3f7f10`。其后[联合静态核查](#bt-life-two-review) 10/10，[指定场景](#bt-life-two-checks) 12/12，作者 `PASS_WITH_NOTES`，阻断 0 项。本人已认可[报告、整体小结及三项方向](#bt-life-two-acceptance)，另行认可[三项完整方案与五处正文](#bt-life-two-notes)、[四份白名单](#bt-life-two-files)及[验收边界](#bt-life-two-verify)。[J05](#bt-life-j05) 示例随方案登记 `6207782` 澄清，当时未改候选。另获授权的[三项定点澄清 6e9c84f](#bt-life-two-delivery)已交付，4 份 5 处，实施 3/3，作者[静态自检](#bt-life-two-delivery-checks) `PASS_WITH_NOTES`，[实际同步及三路全文回读](#bt-life-two-delivery-sync) `SYNC_PASS`，[待本人验收](#bt-life-two-delivery-boundary) 0/3。
 
 **实盘结束专题既有验收**　[实盘结束、遗留管理及彻底删除精简专题](#legacy-review)完成八方向联合梳理，本人认可 [J01～J08](#legacy-joins) 及[整体小结](#legacy-summary)。[两批整改方案](#legacy-plan)已登记于 `27ea15c`。[第一批](#legacy-batch-01)实际修改 27 份，3 项条件均未触发。第一批已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，登记见 [第一批验收登记 0fc5d18](https://github.com/ddqqbb/qsp/commit/0fc5d181dd23035741f54e20a28cece69ccab5da)。[第二批 d451329](#legacy-batch-02) 授权后实际修改 32 份，含 2 份条件项，其余 4 份不触发。第二批候选 [d451329](https://github.com/ddqqbb/qsp/commit/d4513292c06c0a2b9886e3dcbd92efc2843df04d)，75 份、53 表、721 逻辑字段、128 项 HTTP/SSE、204 项功能及 204 个验收入口。保留第一批[七项反查及六表](#legacy-batch-01-fields)。第二批[作者静态自检](#legacy-batch-02-checks) `PASS_WITH_NOTES`，候选[实际同步及三路全文回读](#legacy-batch-02-sync) `SYNC_PASS`。第二批已获[本人验收](#legacy-batch-02-acceptance) `HUMAN_PASS`，实施 2/2、验收 2/2。第二批登记见[第二批验收登记 3d288ed](https://github.com/ddqqbb/qsp/commit/3d288edef5b8901770779bb922bba44b0ecd13a4)。[两批联合静态核查](#legacy-two-review) 10/10，作者 `PASS_WITH_NOTES`，本人已认可[报告、整体小结及三项方向](#legacy-two-acceptance)。[三项定点整理方案](#legacy-two-notes)、[具体正文与 13 份白名单](#legacy-two-files)及[验收边界](#legacy-two-verify)已获本人认可。[三项定点整理 9bdd088](#legacy-two-delivery)实施 3/3，作者[静态自检](#legacy-two-delivery-checks) `PASS_WITH_NOTES`，候选[实际同步和三路回读](#legacy-two-delivery-sync) `SYNC_PASS`，[本人验收](#legacy-two-delivery-acceptance) `HUMAN_PASS`，验收 3/3。本人选择 C 暂缓第六阶段及 V5 整体设计最终验收继续有效。
 
@@ -231,17 +235,154 @@
 
 **此前两批**　[联合核查候选 340f606](https://github.com/ddqqbb/qsp/tree/340f606c253c771ea5d1b6e4c19bf40b30787332/_draft/v5)，唯一父 `443c819`。[第一批](#hf-batch-01)完成 01～06、J01～J03，17 份已获[本人验收](#hf-batch-01-acceptance) `HUMAN_PASS`，登记于 `14b093b`。另获授权的[第二批](#hf-batch-02)完成 07～08、J04～J06，实际修改 25 份。作者静态自检 `PASS_WITH_NOTES`，候选实际同步和三路全文回读 `SYNC_PASS`。第二批已获[本人验收](#hf-batch-02-acceptance) `HUMAN_PASS`，保留全部适用责任及待验。实施 2/2、验收 2/2。第二批验收已登记于 [361ab21](https://github.com/ddqqbb/qsp/commit/361ab215b9a7f7f7de4e8f64b019d164137b4263)。本人其后另行授权的[两批联合核查](#hf-two-review)已完成 10/10，作者 `PASS_WITH_NOTES`，本人已认可[报告、整体小结及两项方向](#hf-two-acceptance)。
 
-**当前授权及停点**　仅以 `a3f7f10` 为唯一父提交，在共同入口登记[联合核查及认可](#bt-life-two-acceptance)和[定点澄清方案](#bt-life-two-notes)，同步澄清 [J05](#bt-life-j05)。核全文、差异与非目标保护，正常非强制快进，完成分支路径、固定提交路径及 Blob 三路全文回读后停止，等本人指示。候选保持 `9f2cd42`。历史授权不延续。后续实施须另获授权。不启动候选修改、最终复核或最终验收，不启动正式替换、合并、独立审核、工程或真实操作。
+**当前授权及停点**　以 `6207782 / 9f2cd42` 为基线获准实施的[三项定点澄清](#bt-life-two-delivery)已交付。候选 `6e9c84f`，仅 4 份、5 处，已自检、实际同步并三路全文回读。工作分支仅维护本入口，核差异和非目标保护，正常非强制快进并三路全文回读，提交本人验收后停止。本人未验收本轮候选，历史授权不延续。不启动下一专题、最终复核或最终验收、正式替换、合并、独立审核、工程或真实操作。
 
 **此前验收与方案**　[原候选 91db189](https://github.com/ddqqbb/qsp/tree/91db189a3f7d23a4d7fd90af7e64eec13bdc4520/_draft/v5)，唯一父 `e7c29fb`。本人已认可[五批联合核查报告与整体小结](#lp-five-acceptance)及[两项方案和七份白名单](#lp-five-notes)。另获授权的[七份定点整理](#lp-five-delivery)已完成 2/2，作者静态自检 `PASS_WITH_NOTES`，实际同步及全文回读 `SYNC_PASS`，已获[本人验收](#lp-five-delivery-acceptance) `HUMAN_PASS`，保留全部适用责任及待验。该验收已登记于 `98e1e96`。其后[高频数据库读写精简](#hf-review)设计讨论收口，8/8 项及本专题 J01～J06 已获本人认可，含实时模拟实变一次提交和普通无变化轮免写。设计已登记于 `8431e97`。本人决定[维持 Java 进程内缓存](#hf-plan-cache)，已认可[完整两批方案](#hf-plan)、[逐文件白名单](#hf-plan-files)、[字段](#hf-plan-fields)及[查询承接](#hf-plan-query)和[验收边界](#hf-plan-verify)。方案及本人认可已登记于 `9eacb82`。
 
-[第一批](#lp-batch-01-acceptance)、[第二批](#lp-batch-02-acceptance)、[第三批](#lp-batch-03-acceptance)、[第四批](#lp-batch-04-acceptance)和[第五批](#lp-batch-05-acceptance)各自验收仍有效。原十五项实施 15/15、补充 2/2，五批实施及验收 5/5。当时的 75 份、53 表、728 字段、128 项 HTTP/SSE、204 项功能及 204 个验收入口均未变。当前规模见[回测第二批自检](#bt-life-batch-02-checks)。第 16 项暂不处理。本人此前选择 C，继续暂缓第六阶段及 V5 整体设计最终验收。不启动其他研究、再复核、正式替换、旧路径退役、根 README 更新、集成、合并、独立审核、工程或真实业务。下文历史停点和授权仅反映当次范围。
+[第一批](#lp-batch-01-acceptance)、[第二批](#lp-batch-02-acceptance)、[第三批](#lp-batch-03-acceptance)、[第四批](#lp-batch-04-acceptance)和[第五批](#lp-batch-05-acceptance)各自验收仍有效。原十五项实施 15/15、补充 2/2，五批实施及验收 5/5。当时的 75 份、53 表、728 字段、128 项 HTTP/SSE、204 项功能及 204 个验收入口均未变。当前规模见[回测定点澄清自检](#bt-life-two-delivery-checks)。第 16 项暂不处理。本人此前选择 C，继续暂缓第六阶段及 V5 整体设计最终验收。不启动其他研究、再复核、正式替换、旧路径退役、根 README 更新、集成、合并、独立审核、工程或真实业务。下文历史停点和授权仅反映当次范围。
+
+<a id="bt-life-two-delivery"></a>
+
+### 第六阶段｜历史回测精简 N01～N03 定点澄清候选交付
+
+**2027-01-02 · 窗口 A（dq） · 实施 3/3，待本人验收。** 本人另行授权以[工作 6207782](https://github.com/ddqqbb/qsp/commit/6207782abe01689b575b3c5e0fb28c4d716987c4)、[候选 9f2cd42](https://github.com/ddqqbb/qsp/commit/9f2cd42bbacccc50d3d7952ece7cfe659f032a81) 为基线，按[三项完整方案](#bt-life-two-notes)、[四份白名单](#bt-life-two-files)和[验收边界](#bt-life-two-verify)一次实施。实际[候选 6e9c84f](https://github.com/ddqqbb/qsp/commit/6e9c84f7a331d09635773d83aa8943cbfb54dd4e)，4 份、5 处。作者静态自检 `PASS_WITH_NOTES`，阻断 0 项，保留工程待验。候选实际同步及三路全文回读 `SYNC_PASS`。原两批已验收，本次交付尚未取得本人 `HUMAN_PASS`。
+
+[实际文件](#bt-life-two-delivery-files) · [C01～C10 自检](#bt-life-two-delivery-checks) · [32 项逐条依据](#bt-life-two-delivery-cases) · [推演与回归](#bt-life-two-delivery-regression) · [同步回读](#bt-life-two-delivery-sync) · [提交本人验收](#bt-life-two-delivery-boundary)
+
+<a id="bt-life-two-delivery-files"></a>
+
+<details>
+<summary>四份实际文件及 Blob｜按已认可五处原文逐字替换，无其他候选改动</summary>
+
+[GitHub 实际差异](https://github.com/ddqqbb/qsp/compare/9f2cd42bbacccc50d3d7952ece7cfe659f032a81...6e9c84f7a331d09635773d83aa8943cbfb54dd4e)为新增 5 行、删除 5 行。以下相对 `_draft/v5/`，mode 均为 `100644`。从已登记方案提取原片段与目标正文，对照原始 Blob，逐处核唯一匹配、原行及替换后的整行，保留其余全部字节。
+
+| 序号 | 固定候选文件 | 已实施 | 行号 | 文件行数 | UTF-8 字节 | 交付 Blob |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | [`modules/strategy/EXIT.md`](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L71) | N01-1、N01-2 | 71、75 | 128 | 15,398 | `8888384807df717ffd88d489cc718e7d2d961745` |
+| 02 | [`verification/ENGINEERING.md`](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/ENGINEERING.md#L98) | N01-3 | 98 | 117 | 23,870 | `5286d925d9b60fea12e2401938aefa8261867025` |
+| 03 | [`modules/market/INPUT.md`](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) | N02-1 | 127 | 147 | 21,429 | `dc523b09288bcdae43772e9e845b7924f81dea98` |
+| 04 | [`verification/SIMULATION.md`](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) | N03-1 | 54 | 94 | 21,983 | `a44a093e651c73a78bc331b5540d34eb20d05be5` |
+
+- [N01](#bt-life-two-note-01) 修改 ST-30 两处与持仓批写验收一处。实盘及实时模拟仅升峰仍随当轮可靠保存。回测逐轮计算和判断退出，仅同一子运行同段同笔同阶段可合写当前末值。保留前阶段末峰、对应修订及关键事件，按实际提交处理回滚、未明与段外发布。
+- [N02](#bt-life-two-note-02) 修改 MK-10 一处。保留真实截取、实际发布及实时模拟 F。回测核原授予、执行代次、历史阶段、固定数据集版本、段界与可知依据，不构造实时发布代次或序号。原轮链接、正式引用和清理保护未改。
+- [N03](#bt-life-two-note-03) 修改集中增量审核第 8 项一处。`MA_ABOVE` 在同一截面同一位置核严格高于，无需刚交叉。区分真、假、未知和未计算。按建议轮与关键变化实际留证，不恢复普通指标轨迹。保留原 20 根递推、阶段、100 笔成交和回撤算例。[J05](#bt-life-j05) 已在方案登记时澄清，本次不重复改动。
+
+四份共 486 行，81,298 → 82,680 字节，实际增加 1,382 字节，与预演一致。`EXIT.md` 按本轮明确新增的白名单实施。另 71 份候选及目录外 52 份共 123 份非目标 Blob 与 mode 不变。无新增、删除、改名或模式变化。
+
+</details>
+
+<a id="bt-life-two-delivery-checks"></a>
+
+<details>
+<summary>作者静态自检｜C01～C10 已核，阻断 0 项</summary>
+
+| 项目 | 对照结果 |
+| --- | --- |
+| C01 固定基线 | 共同入口、四份原 Blob 与五处唯一原文匹配，原文与目标均按固定版本核。四份五行外字节不变 |
+| C02 峰值计算 | 每轮先核可信前态和实际净利，按当时更新后的峰值判断回吐。第 4 轮触发算例成立 |
+| C03 持久化 | 实盘和实时模拟必须当轮保存升峰，普通无变化轮继续按原用途处理。回测整轮有界分段，不恢复逐轮提交或 EMA 连续前态落库 |
+| C04 阶段及事务 | 被引用中间修订和关键事件保留，切阶段前保旧末峰及依据。回滚弃整段拟值，未知核四方原效果，可靠提交才对段外可见 |
+| C05 输入证据 | 实盘真实截取及发布、实时模拟首次 F、回测历史可知证据各自成立。无模拟实时发布或额外写入 |
+| C06 历史可知性 | 子项、原授予、统一外层代次与 Strategy 执行 UUID 分开核。预读不提前可见。无真实接收证据时按原集声明核实完整秒。最后用途未解除仍阻删 |
+| C07 双均线 | 严格大于、连续满足、相等、低于、缺证及混合配置逐项核。无需前一位置发生交叉，条件成立不直接产生买入 |
+| C08 判断留证 | 只有卖出建议仍保唯一买入位全部可得依据，缺证和未执行各列原因。无建议按实际责任保存事件及状态，不建空轮 |
+| C09 两批回归 | 对照[八项决议](#bt-life-decisions)、[J01～J08](#bt-life-joins)、[原十二场景](#bt-life-two-checks)和交叠文件。原两批有效责任保持，见[推演与回归](#bt-life-two-delivery-regression) |
+| C10 全局结构及净化 | 逐份核 Blob、编码、结构、功能与验收链接、字段、公开路径和依赖。无重复锚点、失效相对引用、表格列错位或模式变化。原三项歧义在候选已消除。止损无需从上穿越的独立语义保留 |
+
+**候选实际规模。** 75 份、9,784 行、1,416,420 个 UTF-8 字节。625 个显式锚点、3,545 处相对引用、345 个表格。53 表、720 个逻辑字段。65 GET（含唯一 SSE）与 62 POST 共 127 项，204 项功能与 204 个对应验收入口。七模块允许依赖 16 条，无环。回测 6 表 106 字段，集、块、引用、任务、子运行、操作分别 20 / 10 / 12 / 23 / 29 / 12。子运行 14 项必填、15 项条件可空。回测 7 GET、10 POST 共 17 项，21 项功能及对应验收。与 `9f2cd42` 的字段、方法及完整路径、功能与验收映射、锚点和依赖对照未变。
+
+</details>
+
+<a id="bt-life-two-delivery-cases"></a>
+
+<details>
+<summary>32 项验收条件的逐条静态对照｜N01 12 项、N02 10 项、N03 10 项</summary>
+
+下表按[原验收边界](#bt-life-two-verify)核对本轮正文与适用依赖，共 65 处条文对照（含复用）。编号回到已认可条件，右列指向 `6e9c84f` 实际行。各项均符合静态预期，运行行为尚待工程验证。
+
+| 编号 | 场景 | 静态核对结论 | 固定候选依据 |
+| --- | --- | --- | --- |
+| [N01-A01](#bt-life-two-note-01) | 实盘只有升峰 | 当轮可靠保存 | [EXIT.md · 71](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L71) · [ROUND.md · 82](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/ROUND.md#L82) |
+| [N01-A02](#bt-life-two-note-01) | 实时模拟只有升峰 | 当轮一次正式判断提交 | [ENGINEERING.md · 98](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/ENGINEERING.md#L98) · [SIMULATION.md · 91](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L91) |
+| [N01-A03](#bt-life-two-note-01) | 实时模拟普通无变化 | 保持免写 | [SIMULATION.md · 90](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L90) · [INDICATORS.md · 80](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L80) |
+| [N01-A04](#bt-life-two-note-01) | 回测同段连续升峰 | 允许合写末值 | [EXIT.md · 71](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L71) · [EXECUTION.md · 45](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/EXECUTION.md#L45) |
+| [N01-A05](#bt-life-two-note-01) | 段内发生回吐 | 当轮使用正确累计峰值 | [EXIT.md · 69](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L69) · [EXIT.md · 70](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L70) · [ENGINEERING.md · 98](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/ENGINEERING.md#L98) |
+| [N01-A06](#bt-life-two-note-01) | 同段切换管理阶段 | 旧阶段末峰及依据可核 | [EXIT.md · 71](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L71) · [STRATEGY.md · 173](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/database/STRATEGY.md#L173) |
+| [N01-A07](#bt-life-two-note-01) | 中间修订已被引用 | 不得因合写丢失 | [EXIT.md · 71](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L71) · [ROUND.md · 73](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/ROUND.md#L73) |
+| [N01-A08](#bt-life-two-note-01) | 激活、冻结、解除、触发、初绑及退出 | 原关键事件完整 | [EXECUTION.md · 45](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/EXECUTION.md#L45) · [STRATEGY.md · 234](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/database/STRATEGY.md#L234) |
+| [N01-A09](#bt-life-two-note-01) | 全段回滚 | 拟值不对段外生效 | [EXIT.md · 75](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L75) · [EXECUTION.md · 41](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/EXECUTION.md#L41) |
+| [N01-A10](#bt-life-two-note-01) | 提交结果未知 | 核原段实际效果，不重复推进 | [EXIT.md · 75](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L75) · [EXECUTION.md · 41](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/EXECUTION.md#L41) |
+| [N01-A11](#bt-life-two-note-01) | 不同持仓或不同子运行 | 禁止跨对象合并 | [EXIT.md · 71](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/EXIT.md#L71) · [ROUND.md · 73](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/ROUND.md#L73) |
+| [N01-A12](#bt-life-two-note-01) | 分段位置改变 | 最终业务结果及必要证据一致 | [SIMULATION.md · 45](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L45) · [EXECUTION.md · 41](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/EXECUTION.md#L41) |
+| [N02-A01](#bt-life-two-note-02) | 实盘原轮 | 实际实时发布证据完整 | [INPUT.md · 127](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) · [INPUT.md · 110](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L110) |
+| [N02-A02](#bt-life-two-note-02) | 实时模拟原轮 | 保留首次合法截取 F 及发布依据 | [INPUT.md · 127](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) · [INPUT.md · 111](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L111) |
+| [N02-A03](#bt-life-two-note-02) | 历史回测原轮 | 不构造实时发布代次及序号 | [INPUT.md · 127](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) · [STRATEGY.md · 125](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/database/STRATEGY.md#L125) |
+| [N02-A04](#bt-life-two-note-02) | 无真实历史接收证据 | 按已声明历史可知规则处理 | [INPUT.md · 127](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) · [EXECUTION.md · 15](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/EXECUTION.md#L15) |
+| [N02-A05](#bt-life-two-note-02) | 文件预读超前 | 不得使用未来数据 | [EXECUTION.md · 13](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/EXECUTION.md#L13) · [INPUT.md · 112](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L112) |
+| [N02-A06](#bt-life-two-note-02) | 不同回测子运行 | 原身份、授予及执行代次独立 | [STRATEGY.md · 120](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/database/STRATEGY.md#L120) · [DATASET.md · 87](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/DATASET.md#L87) |
+| [N02-A07](#bt-life-two-note-02) | 跨段执行 | 历史位置、阶段及段界可核 | [INPUT.md · 127](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) · [STRATEGY.md · 198](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/database/STRATEGY.md#L198) |
+| [N02-A08](#bt-life-two-note-02) | 原数据集清除 | 独立必要证据继续可读 | [RESULT.md · 20](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/RESULT.md#L20) · [INPUT.md · 127](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) |
+| [N02-A09](#bt-life-two-note-02) | 必要引用尚未独立承接 | 继续阻止相关清理 | [INPUT.md · 127](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) · [DATASET.md · 88](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/DATASET.md#L88) |
+| [N02-A10](#bt-life-two-note-02) | 无建议普通回测轮 | 不新增空轮或实时发布记录 | [INPUT.md · 127](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/market/INPUT.md#L127) · [EXECUTION.md · 46](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/EXECUTION.md#L46) |
+| [N03-A01](#bt-life-two-note-03) | 短线严格高于长线 | 真 | [SIMULATION.md · 54](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) · [INDICATORS.md · 100](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L100) |
+| [N03-A02](#bt-life-two-note-03) | 连续两次严格高于 | 两次均为真 | [SIMULATION.md · 54](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) · [INDICATORS.md · 108](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L108) |
+| [N03-A03](#bt-life-two-note-03) | 短线等于长线 | 假 | [SIMULATION.md · 54](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) · [INDICATORS.md · 100](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L100) |
+| [N03-A04](#bt-life-two-note-03) | 短线低于长线 | 假 | [INDICATORS.md · 100](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L100) · [CONFIG.md · 21](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/CONFIG.md#L21) |
+| [N03-A05](#bt-life-two-note-03) | 任一计算值不可用 | 未知 | [SIMULATION.md · 54](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) · [INDICATORS.md · 100](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L100) |
+| [N03-A06](#bt-life-two-note-03) | 上一位置已高于 | 不影响本次严格比较 | [SIMULATION.md · 54](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) · [INDICATORS.md · 100](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L100) |
+| [N03-A07](#bt-life-two-note-03) | 信号成立但本金不足 | 保留原买入限制 | [BUY.md · 15](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/BUY.md#L15) · [SIMULATION.md · 51](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L51) |
+| [N03-A08](#bt-life-two-note-03) | 只有卖出建议 | 买入位可得依据完整 | [BUY.md · 14](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/BUY.md#L14) · [STRATEGY.md · 199](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/database/STRATEGY.md#L199) |
+| [N03-A09](#bt-life-two-note-03) | 无建议普通轮 | 不新增空轮及普通指标轨迹 | [SIMULATION.md · 54](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) · [INDICATORS.md · 78](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L78) |
+| [N03-A10](#bt-life-two-note-03) | EMA 及 SMA 混合使用 | 继续遵循原配置和比较规则 | [CONFIG.md · 104](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/CONFIG.md#L104) · [INDICATORS.md · 100](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/strategy/INDICATORS.md#L100) |
+
+</details>
+
+<a id="bt-life-two-delivery-regression"></a>
+
+<details>
+<summary>三项有限推演及原两批回归｜静态规则对照，工程另验</summary>
+
+| 项目 | 输入与结果 |
+| --- | --- |
+| N01 | 在已激活的判断算例中，F=5、D=4，净利 10、15、21、16 得峰值 10、15、21、21，回吐线 6、11、17、17，第四轮符合。另以 5、10、15、16、21 为取值构造四次观察，625 条序列 × 4 种阶段分界（含不切换）× 8 种分段，共 20,000 组。按段推进与按本阶段前缀直接取最大值对照，逐轮峰值、回吐判断及适用旧末峰差异 0。只核判断，不把触发当成交后仍继续持有 |
+| N02 | 以 12:00 起的相对秒核 12:07:03，完整秒右端分别取 422、423、424，读取位置 423、450、900，叠加持有人、授予、代次、版本、阶段、覆盖与历史可知依据七项布尔条件，共 1,152 组简化推演。仅七项均满足且右端不晚于 423 的六组可用，预读到 12:15 仍不能看到下一秒。无真实接收证据时仍需固定集声明 |
+| N03 | 前次及本次两线各取 99、100、101 或缺证，配四种 EMA、SMA 配对，共 1,024 组比较条件，真 192、假 384、未知 448。只核给定比较值与上一位置无关，未作指标引擎或实际成交测试。另按原条件核只有卖出建议、未计算、无建议及无额外保存责任的普通轮 |
+
+**两批回归。** 核任务级持久引用及逐项读权、下载排队、单槽授予及代次、取消和失败无成绩、回测 EMA 全内存、统一成本与独立经济签收、任务详情承接比较、两类独立删除及本人继续。J01～J08 仍按原责任分工。旧的逐项持久引用、重复授予号、回测 EMA 连续落库、取消出分、独立比较接口均未恢复。原交叠 9 份中仅两份验收手册各改一行，其余 7 份不动。另两份为第一批的 Market 输入及本轮新增白名单的 Strategy 退出。
+
+[原十二场景](#bt-life-two-checks)逐项回查同集任务、旧代迟到、取消可靠边界、连续递推、轮初不足、固定止损、净回与成本、回撤、排序、清原集、分片中断及同名替换，预期不变。对应候选依据依次为 [01](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L55) · [02](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L49) · [03](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L59) · [04](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) · [05](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L51) · [06](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L33) · [07](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L36) · [08](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L54) · [09](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/verification/SIMULATION.md#L61) · [10](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/RESULT.md#L20) · [11](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/CLEANUP.md#L39) · [12](https://github.com/ddqqbb/qsp/blob/6e9c84f7a331d09635773d83aa8943cbfb54dd4e/_draft/v5/modules/backtest/CLEANUP.md#L50)。复用已核未变的原据，保留[原推演限制](#bt-life-two-models)，本次新增推演只覆盖表中规则。
+
+</details>
+
+<a id="bt-life-two-delivery-sync"></a>
+
+<details>
+<summary>固定 Git 对象、实际差异及三路全文回读｜候选 SYNC_PASS</summary>
+
+| 对象 | 核实结果 |
+| --- | --- |
+| [工作基线及方案登记](https://github.com/ddqqbb/qsp/commit/6207782abe01689b575b3c5e0fb28c4d716987c4) | `6207782abe01689b575b3c5e0fb28c4d716987c4`，唯一父 `a3f7f1017629b4ad5da1d4fcc2c8f53646b60b16`。Root Tree `9ffb82ef020eba880c3a8e965b5ac18216b8960c`，工作子树 `d11d936144b218430f6ce5d10d816fcd85fa1947`，入口 Blob `cfd50740df82d181c5abaf55cbebd355782db5ed` |
+| 该版工作入口 | 11,718 行、1,921,813 个 UTF-8 字节、373 组折叠、575 个显式锚点、3,264 处页内引用、334 个表格。原登记仅本入口变化，另 73 份受保护，三路回读一致 |
+| [候选提交](https://github.com/ddqqbb/qsp/commit/6e9c84f7a331d09635773d83aa8943cbfb54dd4e) | `docs/v5` · `6e9c84f7a331d09635773d83aa8943cbfb54dd4e`，唯一父 `9f2cd42bbacccc50d3d7952ece7cfe659f032a81` |
+| Root Tree | `e384a90522dd841ce3fe3322d1b3e0b45bcb32c4` |
+| 候选子树 | `9572dd1fb42b52ecba41a8e0b4bf167b122c6a06` |
+| 差异及非目标 | GitHub 比较领先 1、落后 0，仅上述 4 份。所有非目标 Blob、mode 不变，原路径全部保留 |
+| 实际同步 | 同步前比对完整树、原文件与目标 Blob，回读目标及固定提交。按预期 HEAD 正常非强制快进。同步后重新核分支、唯一父、两级 Tree 及完整差异 |
+| 三路全文回读 | 分支路径 4 份、固定提交路径 4 份、独立 Blob 4 份，每路 486 行、82,680 个 UTF-8 字节，合计 12 次、248,040 字节，逐份全文及 Git Blob SHA 一致 |
+
+</details>
+
+<a id="bt-life-two-delivery-boundary"></a>
+
+**提交本人验收。** 请按[三项定点澄清](#bt-life-two-notes)、[五处正文及四份实际文件](#bt-life-two-delivery-files)核实本次候选、自检、原两批回归、实际同步及全文回读。原两批本人验收 2/2 继续有效。本轮实施 3/3、本人验收 0/3。本人未验收前不登记本轮 `HUMAN_PASS`。本次工作仅按授权维护共同入口，完成实际同步及三路全文回读后停止。
+
+**保留责任。** 原[十一项风险](#bt-life-risks)、[十五项回测工程待验及集中增量审核](#bt-life-engineering)、[七类工程待验](#legacy-plan-joint)、[高频 E01～E14](#hf-engineering)、前期 P0、D、NOTE、SEC、[全部适用责任](#08-正式基线及保留责任)、独立审核及实盘启用条件不变。本次无工程运行、PostgreSQL 并发与故障注入、实际重放、独立审核或真实业务。第六阶段及 V5 整体设计最终验收继续暂缓。
 
 <a id="bt-life-two-review"></a>
 
 ### 第六阶段｜历史回测精简两批联合静态核查报告及整体小结
 
-**2027-01-02 · 窗口 A（dq） · 作者 `PASS_WITH_NOTES`，阻断 0 项。** 按[已认可安排](#bt-life-plan-joint)及[指定场景](#bt-life-plan-cases)只读核查。十个方向 10/10，重点 04～08 全部覆盖，十二个场景 12/12 符合静态预期。本人已认可[报告、整体小结及三项方向](#bt-life-two-acceptance)，又独立认可[三项完整方案](#bt-life-two-notes)。两批原验收继续有效。候选 `9f2cd42` 保持原样，三项澄清尚未实施。
+**2027-01-02 · 窗口 A（dq） · 作者 `PASS_WITH_NOTES`，阻断 0 项。** 按[已认可安排](#bt-life-plan-joint)及[指定场景](#bt-life-plan-cases)只读核查。十个方向 10/10，重点 04～08 全部覆盖，十二个场景 12/12 符合静态预期。本人已认可[报告、整体小结及三项方向](#bt-life-two-acceptance)，又独立认可[三项完整方案](#bt-life-two-notes)。两批原验收继续有效。当时未改 `9f2cd42`。后续另获授权的[三项定点澄清 6e9c84f](#bt-life-two-delivery)已提交本人验收。
 
 [核查依据与范围](#bt-life-two-scope) · [十个方向](#bt-life-two-results) · [十二个场景](#bt-life-two-checks) · [推演与限制](#bt-life-two-models) · [小结及认可](#bt-life-two-acceptance) · [五处正文](#bt-life-two-notes) · [四份白名单](#bt-life-two-files) · [验收及停点](#bt-life-two-verify)
 
@@ -359,7 +500,7 @@
 
 ### 第六阶段｜历史回测精简 N01～N03 三项定点澄清方案及本人认可
 
-**2027-01-02 · 具体方案已认可 3/3，候选实施 0/3，成果验收 0/3。** 本人另行指定同一工作 `a3f7f10`、候选 `9f2cd42`，要求只读制定完整方案。第二次选择 A，认可三项完整方案、五处候选正文、四份白名单及全部验收边界，保留全部适用责任和待验，认可时暂不改文件。计划一次定点整理。下列行号以固定候选为准，每处只替换列明的唯一片段，保留同一行其他字节。N02 单元格用代码格式展示原 Markdown 链接。表格和展示用的外层标记不进入候选。此处登记不授予实施权。
+**2027-01-02 · 具体方案已认可 3/3，后续已交付，待本人验收。** 本人另行指定同一工作 `a3f7f10`、候选 `9f2cd42`，要求只读制定完整方案。第二次选择 A，认可三项完整方案、五处候选正文、四份白名单及全部验收边界，保留全部适用责任和待验，认可时暂不改文件。以下为本人认可的原方案。下列行号以固定候选 `9f2cd42` 为准，每处只替换列明的唯一片段，保留同一行其他字节。N02 单元格用代码格式展示原 Markdown 链接。表格和展示用的外层标记不进入候选。方案认可不授予实施权。另行授权后的实际结果见[四份交付](#bt-life-two-delivery-files)。
 
 [N01 峰值](#bt-life-two-note-01) · [N02 可知证据](#bt-life-two-note-02) · [N03 双均线](#bt-life-two-note-03) · [白名单及只读预演](#bt-life-two-files) · [十项自检及授权边界](#bt-life-two-verify)
 
@@ -457,7 +598,7 @@
 
 保留第 54 行原 20 个新完成值及跨段递推、种子、形成试算、回滚和换线程、持仓连续升峰与换阶段、100 笔成交各自签收和分配及 100 → 120 → 80 回撤 1/3。双均线示例另备足有效历史输入，20 个完成值的递推用例不能充作 EMA30 的完整初始化条件。
 
-**关联工作记录。** 本人另授权在本次登记中同步澄清 [J05](#bt-life-j05) 的双均线示例，仅改该处示例开头，其余原建议、事件留证、回滚及适用责任不变。此处工作记录澄清不计为第四项，不占候选五处正文，也不代表候选的示例已改。
+**关联工作记录。** 本人曾另授权在 `6207782` 登记中同步澄清 [J05](#bt-life-j05) 的双均线示例，仅改该处示例开头，其余原建议、事件留证、回滚及适用责任不变。此处工作记录澄清不计为第四项，不占候选五处正文，候选示例随后在[本轮交付](#bt-life-two-delivery-files)中另行修改。
 
 | 编号 | 验收场景 | 必须满足 |
 | --- | --- | --- |
@@ -477,9 +618,9 @@
 <a id="bt-life-two-files"></a>
 
 <details>
-<summary>四份候选逐文件白名单与只读预演｜五处唯一匹配，待另行授权实施</summary>
+<summary>四份候选逐文件白名单与只读预演｜原方案五处唯一匹配，实际交付另列</summary>
 
-本次授权只写共同入口。下表限定将来另获授权时的候选范围，以 `docs/v5` 的 `9f2cd42` 版本及 `_draft/v5/` 为准。原文件均为 `100644`，保留原路径、mode、换行及目标片段外全文。
+原方案登记授权只写共同入口。下表限定该方案的候选范围，以 `docs/v5` 的 `9f2cd42` 版本及 `_draft/v5/` 为准。原文件均为 `100644`，保留原路径、mode、换行及目标片段外全文。
 
 | 序号 | 固定文件 | 基线行 | 允许的替换 | 原 Blob | UTF-8 字节原值 → 预计 |
 | --- | --- | --- | --- | --- | --- |
@@ -489,17 +630,17 @@
 | 04 | [`verification/SIMULATION.md`](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/verification/SIMULATION.md) | 54 | N03-1 | `c0222f444b3f0e8c1ad74fbb4617ecd2ff2a1977` | 21,642 → 21,983 |
 
 - `EXIT.md` 在原两批 33 份之外，只在本轮定点白名单内增加这一份。其余三份均在原两批范围内。合计 4 份 5 处，基线 81,298 字节，预演 82,680 字节，增加 1,382 字节。不扩大为原两批普遍改文。
-- [回测执行](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/backtest/EXECUTION.md)、[整轮提交](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/strategy/ROUND.md)、[指标](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/strategy/INDICATORS.md)、[配置](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/strategy/CONFIG.md)、[买入](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/strategy/BUY.md)、[Strategy 数据库](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/database/STRATEGY.md)、[Backtest 数据库](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/database/BACKTEST.md)、[恢复](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/system/RECOVERY.md)的既有适用规则正确，只作对照。将来实施须保护另外 71 份候选及目录外 52 份，共 123 份非目标 Blob 和 mode。
-- 五处在各自固定原文均唯一匹配。仅在内存套用后预计 75 份、9,784 行，UTF-8 字节 1,415,038 → 1,416,420。原标题、625 个显式锚点、3,545 处相对引用、345 个表格及编号不变。53 表、720 字段、127 HTTP/SSE、204 功能及 204 对应验收入口、七模块 16 条无环依赖不变。回测 6 表、106 字段、17 项接口、21 项功能及验收不变。以上为文字预演，实施时重算实际差异和全量规模。
+- [回测执行](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/backtest/EXECUTION.md)、[整轮提交](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/strategy/ROUND.md)、[指标](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/strategy/INDICATORS.md)、[配置](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/strategy/CONFIG.md)、[买入](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/modules/strategy/BUY.md)、[Strategy 数据库](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/database/STRATEGY.md)、[Backtest 数据库](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/database/BACKTEST.md)、[恢复](https://github.com/ddqqbb/qsp/blob/9f2cd42bbacccc50d3d7952ece7cfe659f032a81/_draft/v5/system/RECOVERY.md)的既有适用规则正确，只作对照。原方案要求保护另外 71 份候选及目录外 52 份，共 123 份非目标 Blob 和 mode。
+- 五处在各自固定原文均唯一匹配。仅在内存套用后预计 75 份、9,784 行，UTF-8 字节 1,415,038 → 1,416,420。原标题、625 个显式锚点、3,545 处相对引用、345 个表格及编号不变。53 表、720 字段、127 HTTP/SSE、204 功能及 204 对应验收入口、七模块 16 条无环依赖不变。回测 6 表、106 字段、17 项接口、21 项功能及验收不变。以上为原方案文字预演，实际差异及规模见[本轮自检](#bt-life-two-delivery-checks)。
 
 </details>
 
 <a id="bt-life-two-verify"></a>
 
 <details>
-<summary>验收边界与后续核查｜32 项具体条件、C01～C10，未实施、未验收</summary>
+<summary>已认可验收边界｜32 项具体条件、C01～C10，已实施、待本人验收</summary>
 
-按 [N01 的 12 项](#bt-life-two-note-01)、[N02 的 10 项](#bt-life-two-note-02)、[N03 的 10 项](#bt-life-two-note-03)逐项验收。三项拟一次实施、一次完整作者静态自检、一次候选同步，一并提交本人验收。以下是后续实施时的核查要求。
+按 [N01 的 12 项](#bt-life-two-note-01)、[N02 的 10 项](#bt-life-two-note-02)、[N03 的 10 项](#bt-life-two-note-03)逐项验收。三项一次实施、一次完整作者静态自检、一次候选同步，一并提交本人验收。以下保留原核查要求，实际结果见[本轮自检](#bt-life-two-delivery-checks)。
 
 | 编号 | 核查方向 | 通过条件 |
 | --- | --- | --- |
@@ -518,11 +659,11 @@
 
 **待验。** 保留[十一项风险](#bt-life-risks)、[十五项回测工程待验及集中增量审核](#bt-life-engineering)、[七类工程待验](#legacy-plan-joint)、[高频 E01～E14](#hf-engineering)、前期 P0、D、NOTE、SEC、[其余适用责任](#08-正式基线及保留责任)、独立审核及实盘启用条件。PostgreSQL 事务、批写、锁序与并发、EMA 精度和资源、故障注入、回滚、断电及提交未知均待工程实测。静态自检及本人验收不替代工程验证。
 
-**仅在另获实施授权后。** 按 005、008、025、026 核授权指定的实际工作及候选 HEAD，锁定四份原 Blob 和五处唯一原文。只改上述片段，按 32 项条件及 C01～C10 核完整差异、结果和 123 份非目标保护。以获准候选基线为唯一父提交，正常非强制快进。复核实际 HEAD、唯一父、两级 Tree 和改动，四份分别按分支、固定提交及 Blob 三路全文回读。仅在获准工作基线上维护入口、同步并全文回读，提交本人验收后停止。方案认可、写入授权、作者自检、实际同步、本人验收、独立审核和工程验证分别登记。
+**原实施前提及交付要求。** 按 005、008、025、026 核授权指定的实际工作及候选 HEAD，锁定四份原 Blob 和五处唯一原文。只改上述片段，按 32 项条件及 C01～C10 核完整差异、结果和 123 份非目标保护。以获准候选基线为唯一父提交，正常非强制快进。复核实际 HEAD、唯一父、两级 Tree 和改动，四份分别按分支、固定提交及 Blob 三路全文回读。仅在获准工作基线上维护入口、同步并全文回读，提交本人验收后停止。方案认可、写入授权、作者自检、实际同步、本人验收、独立审核和工程验证分别登记。
 
 </details>
 
-**本次登记及停止边界。** 本人仅授权以 `a3f7f10` 为唯一父提交登记[核查与认可](#bt-life-two-acceptance)、[三项方案](#bt-life-two-notes)、[白名单](#bt-life-two-files)及验收边界，同步澄清 [J05](#bt-life-j05)。完整自检、实际同步及全文回读后停止。候选仍为 `9f2cd42`。三项认可 3/3、候选实施 0/3、成果验收 0/3，尚无本轮候选自检或同步结论。第六阶段及 V5 整体设计最终验收继续暂缓。
+**原方案登记及当时的停止边界。** 本人仅授权以 `a3f7f10` 为唯一父提交登记[核查与认可](#bt-life-two-acceptance)、[三项方案](#bt-life-two-notes)、[白名单](#bt-life-two-files)及验收边界，同步澄清 [J05](#bt-life-j05)。完整自检、实际同步及全文回读后停止。当时仅登记方案，候选保持 `9f2cd42`。见[登记提交 6207782](https://github.com/ddqqbb/qsp/commit/6207782abe01689b575b3c5e0fb28c4d716987c4)。本人随后另行授权，[三项定点澄清 6e9c84f](#bt-life-two-delivery)已交付，待本人验收。第六阶段及 V5 整体设计最终验收继续暂缓。
 
 <a id="bt-life-batch-02"></a>
 
@@ -1586,7 +1727,7 @@ Strategy 给原轮、候选及退出依据，Trading 核合法价格、网格、
 1. 本人已认可本方案，随后独立授权的方案登记已完成，见 `12bf927`。以 `b3c1798` 为唯一父提交，工作分支只改本文件，核实并同步回读后停止。该次未改候选 `9bdd088`。
 2. 第一批已另获实施授权并[交付](#bt-life-batch-01)，以候选 `9bdd088fa4f20517f1435913b402982bf3498e96` 为唯一父提交，按实际获准工作基线和 18 份上限办理。完整自检、同步、回读，按授权维护共同入口，提交本人验收后停止。本人随后正式认可本批成果并另授权仅在共同入口登记[本批 HUMAN_PASS](#bt-life-batch-01-acceptance)。
 3. 第一批本人验收后，第二批已另获授权并[交付](#bt-life-batch-02)。以 `b0858fd` 为工作基线、候选 `6e198b97c81ea725924670596b4ef9773ae859c8` 为唯一父提交。实际 24 份，保护交叠文件中的第一批责任，完整自检、同步、回读、按授权维护入口并提交本人验收后停止。本人已正式认可并另授权登记[本批 HUMAN_PASS](#bt-life-batch-02-acceptance)，该次未启动联合核查。
-4. 两批分别验收后另获授权，已按[联合安排](#bt-life-plan-joint)完成[联合静态核查及整体小结](#bt-life-two-review)。仅就实际发现的三处歧义制定了[定点澄清方案](#bt-life-two-notes)，本人已认可，尚未实施。方案认可、实施授权、作者自检、实际同步、本人验收、独立审核与工程验证分别处理。
+4. 两批分别验收后另获授权，已按[联合安排](#bt-life-plan-joint)完成[联合静态核查及整体小结](#bt-life-two-review)。仅就实际发现的三处歧义制定了[定点澄清方案](#bt-life-two-notes)，本人已认可。另获授权后已[实施交付](#bt-life-two-delivery)，待本人验收。方案认可、实施授权、作者自检、实际同步、本人验收、独立审核与工程验证分别处理。
 
 **每批自检。** 按 005 完整工作标准、008 效率优化、025 轻量 GitHub 维护、026 彻底净化执行，至少逐项核以下十类内容。
 
@@ -11115,7 +11256,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 06 最新有效全局决议
 
-**2027-01-02 · 历史回测最新设计优先顺序。** 本人已认可[八项决议及全部取舍](#bt-life-decisions)、[本专题 J01～J08](#bt-life-joins)和[整体小结](#bt-life-summary)。限历史回测，按[替代关系](#bt-life-changes)优先解释下文同一事项。任务级引用、轻量下载队列、单一外层执行代次、取消无成绩、回测 EMA 全内存、统一成本 C、详情与比较合并、清文件也由本人明确继续。保留逐项核验、原经济四表与签收、完整轮分段、原统计和大任务分片。不得把历史候选旧条文当成最新目标，亦不得把设计认可当作候选实施。此前实盘和实时模拟决议、其余不冲突的验收和待验保持。 本人已认可[两批整改顺序](#bt-life-plan-order)、[逐文件白名单与分工](#bt-life-plan-files)和[验收边界](#bt-life-plan-verify)。先办 01、02、03、08，再办 04～07。[第一批 6e198b9](#bt-life-batch-01)已交付并获[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`。[第二批 9f2cd42](#bt-life-batch-02)已交付并获[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`。以[第二批实际范围](#bt-life-batch-02-scope)及[第一批回归](#bt-life-batch-02-regression)核最新候选。 [两批联合核查与整体小结](#bt-life-two-acceptance)及[三项澄清方案](#bt-life-two-notes)已获本人认可。可信净峰逐轮计算，实盘与实时模拟实变随轮保存，回测同段同笔同阶段可合写末值，保前阶段末峰、关键事件及被引用修订。回测按固定集与原授权核历史可知性，不构造实时发布代次及序号。`MA_ABOVE` 只比较同一目标位置短线是否严格高于长线，无需刚交叉。上述口径解释既有决议，候选五处待另行授权。
+**2027-01-02 · 历史回测最新设计优先顺序。** 本人已认可[八项决议及全部取舍](#bt-life-decisions)、[本专题 J01～J08](#bt-life-joins)和[整体小结](#bt-life-summary)。限历史回测，按[替代关系](#bt-life-changes)优先解释下文同一事项。任务级引用、轻量下载队列、单一外层执行代次、取消无成绩、回测 EMA 全内存、统一成本 C、详情与比较合并、清文件也由本人明确继续。保留逐项核验、原经济四表与签收、完整轮分段、原统计和大任务分片。不得把历史候选旧条文当成最新目标，亦不得把设计认可当作候选实施。此前实盘和实时模拟决议、其余不冲突的验收和待验保持。 本人已认可[两批整改顺序](#bt-life-plan-order)、[逐文件白名单与分工](#bt-life-plan-files)和[验收边界](#bt-life-plan-verify)。先办 01、02、03、08，再办 04～07。[第一批 6e198b9](#bt-life-batch-01)已交付并获[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`。[第二批 9f2cd42](#bt-life-batch-02)已交付并获[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`。以[第二批实际范围](#bt-life-batch-02-scope)及[第一批回归](#bt-life-batch-02-regression)核最新候选。 [两批联合核查与整体小结](#bt-life-two-acceptance)及[三项澄清方案](#bt-life-two-notes)已获本人认可。可信净峰逐轮计算，实盘与实时模拟实变随轮保存，回测同段同笔同阶段可合写末值，保前阶段末峰、关键事件及被引用修订。回测按固定集与原授权核历史可知性，不构造实时发布代次及序号。`MA_ABOVE` 只比较同一目标位置短线是否严格高于长线，无需刚交叉。上述口径解释既有决议。[本轮 6e9c84f](#bt-life-two-delivery)已按另行授权实施，四份五处待本人验收。
 
 **2027-01-01 · 实盘结束专题适用顺序。** [实盘结束、遗留管理及彻底删除](#legacy-review)与[本专题 J01～J08](#legacy-joins)优先解释对应事项。[原请求与发撤](#legacy-04)保真实证据，六类实盘请求按请求键统一预占。一次确认、两阶段可靠生效，Portfolio 唯一保存最终交接，Trading 组合读取。旧历史、独立订单和资产分别清理。已核清的普通无单正余在无其他依赖时可仅留一行。原均价只供定价参考，保留本人限价卖出、重新挂卖、撤已发单、取消确证未发请求及整笔归还。独立单维持 10 字段含 `order_ref`，资产 14 字段含均价。独立卖出免双成本和经营结果，纯遗留免 BNB 历史折算，仍保真实费用、经济签收、必要前序和防重。独立尾量及普通归还不新建经济账。实盘历史不分片续删。旧记录相抵处按[替代边界](#legacy-scope)及[本人认可](#legacy-summary)，不得将[设计预计](#legacy-fields)当作候选已经实施。其余仍按下列已验收专题及原适用规则执行。 本专题的候选整改按本人已认可的[两批次序](#legacy-plan-order)、[逐文件白名单及条件](#legacy-plan-files)、[字段](#legacy-plan-fields)、[查询](#legacy-plan-query)及[验收边界](#legacy-plan-verify)承接。方案认可与实施授权分开。[第一批 07dca1b](#legacy-batch-01)已另行获准实施并获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，六表 88 字段，候选总计 721 逻辑字段。[第二批 d451329](#legacy-batch-02) 已另行获准实施，[独立经济、BNB、退出、实盘清理及恢复](#legacy-batch-02-scope)已落实至候选，字段总数不变，已获[本人验收](#legacy-batch-02-acceptance) `HUMAN_PASS`。[联合核查及小结](#legacy-two-acceptance)已获认可。三项按认可正文实施，见[候选 9bdd088](#legacy-two-delivery)。[N01](#legacy-two-note-01) 受管在办核现持有者，遗留核清后仍有查证用途才在原键留证，无处置权，最后用途解除实清。[N02](#legacy-two-note-02) 实盘卖出主预占按已可靠应用毛量消费，原笔实扣另计基础币实费。[N03](#legacy-two-note-03) 仅独立遗留订单视图方向可省，缺证说明覆盖与原因。`d451329` 为整理前版本。三项候选已同步回读并获[本人验收](#legacy-two-delivery-acceptance) `HUMAN_PASS`。验收限本轮候选成果，保留原适用责任及全部待验。
 
@@ -11484,7 +11625,7 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 
 ## 08 正式基线及保留责任
 
-**历史回测设计及方案认可的边界**　[设计收口](#bt-life-summary)及[两批候选方案认可](#bt-life-plan)均不替换正式手册，不改变此前已验收候选的实际内容。[第一批](#bt-life-batch-01)已交付并获[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`，[第二批 9f2cd42](#bt-life-batch-02)已交付并获[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`，另行授权的[联合核查](#bt-life-two-review)已完成。本人已认可[报告、小结及三项方向](#bt-life-two-acceptance)，并另行认可[具体方案](#bt-life-two-notes)、[白名单](#bt-life-two-files)与[验收边界](#bt-life-two-verify)。只登记共同入口并澄清 J05 示例，未授权实施或验收候选的三项澄清。继续保留[十一项主要风险](#bt-life-risks)、[十五项工程待验与集中增量审核](#bt-life-engineering)及本节下列全部适用责任。候选实施、作者静态自检、同步回读、本人验收、独立审核与工程验证分别记录。
+**历史回测设计及方案认可的边界**　[设计收口](#bt-life-summary)及[两批候选方案认可](#bt-life-plan)均不替换正式手册，不改变此前已验收候选的实际内容。[第一批](#bt-life-batch-01)已交付并获[本人验收](#bt-life-batch-01-acceptance) `HUMAN_PASS`，[第二批 9f2cd42](#bt-life-batch-02)已交付并获[本人验收](#bt-life-batch-02-acceptance) `HUMAN_PASS`，另行授权的[联合核查](#bt-life-two-review)已完成。本人已认可[报告、小结及三项方向](#bt-life-two-acceptance)，并另行认可[具体方案](#bt-life-two-notes)、[白名单](#bt-life-two-files)与[验收边界](#bt-life-two-verify)。方案登记 `6207782` 当时只维护共同入口并澄清 J05 示例。[三项定点澄清](#bt-life-two-delivery)随后另获实施授权，候选 `6e9c84f` 已自检及同步回读，尚待[本人验收](#bt-life-two-delivery-boundary)。继续保留[十一项主要风险](#bt-life-risks)、[十五项工程待验与集中增量审核](#bt-life-engineering)及本节下列全部适用责任。候选实施、作者静态自检、同步回读、本人验收、独立审核与工程验证分别记录。
 
 **两批候选验收的边界**　[实盘结束、遗留管理及彻底删除专题](#legacy-summary)及其[两批候选整改方案](#legacy-plan)已获本人认可，[第一批](#legacy-batch-01)已获[本人验收](#legacy-batch-01-acceptance) `HUMAN_PASS`，[第二批 d451329](#legacy-batch-02) 已获[本人验收](#legacy-batch-02-acceptance) `HUMAN_PASS`，[两批联合核查及小结](#legacy-two-acceptance)与[三项定点整理方案](#legacy-two-notes)已获认可。[三项定点整理 9bdd088](#legacy-two-delivery)已获[本人验收](#legacy-two-delivery-acceptance) `HUMAN_PASS`，不改变下述正式基线。保留[风险取舍](#legacy-risks)、[工程待验](#legacy-engineering)、高频 E01～E14 及前期全部适用责任。
 
@@ -11656,9 +11797,15 @@ A 为 `work/checkpoint`，B 为 `work/checkpoint-b`。点击模块名查看 A �
 >
 > 本人随后另行授权以 a3f7f10 / 9f2cd42 只读完成历史回测精简两批联合静态核查及整体小结。完整读第 04 节 bt-life-two-review、bt-life-two-scope、bt-life-two-results、bt-life-two-checks、bt-life-two-models、bt-life-two-acceptance 全部正文、表格及折叠。核两批 18 与 24 份、交叠 9 份、去重 33 份，十个方向 10/10、重点 04～08、十二个场景 12/12。作者 PASS_WITH_NOTES，阻断 0 项。本人选 A 认可报告、整体小结与三项澄清方向。有限推演不代替工程验证。
 >
-> 本人再指定相同基线制定完整方案并另选 A 认可。完整读 bt-life-two-notes、bt-life-two-note-01、bt-life-two-note-02、bt-life-two-note-03、bt-life-two-files、bt-life-two-verify 全部正文、原文及目标片段、各表和折叠。核 N01 实时升峰随轮保存与回测逐轮算、按段提交，N02 回测历史可知证据与实时发布隔离，N03 MA_ABOVE 同位置严格高于，无需刚交叉，保原轮与事件的留证边界。四份五处、32 项验收条件及 C01～C10 已认可。EXIT.md 为原 33 份以外的新增定点白名单。J05 仅在本入口同步澄清。
+> 本人再指定相同基线制定完整方案并另选 A 认可。完整读 bt-life-two-notes、bt-life-two-note-01、bt-life-two-note-02、bt-life-two-note-03、bt-life-two-files、bt-life-two-verify 全部正文、原文及目标片段、各表和折叠。核 N01 实时升峰随轮保存与回测逐轮算、按段提交，N02 回测历史可知证据与实时发布隔离，N03 MA_ABOVE 同位置严格高于，无需刚交叉，保原轮与事件的留证边界。四份五处、32 项验收条件及 C01～C10 已认可。EXIT.md 为原 33 份以外的新增定点白名单。原方案登记时同步澄清本入口 J05，候选另按下文实施。
 >
-> 最新停点为联合核查报告和三项定点澄清方案登记。本人另行授权仅以 a3f7f10 为唯一父提交更新共同入口，完整自检、实际同步及全文回读后停止。核实际远端登记提交、唯一父、Root Tree、工作子树、入口 Blob、单文件差异、另 73 份工作文件保护、正常非强制快进及三路全文回读。候选仍为 9f2cd42bbacccc50d3d7952ece7cfe659f032a81，全部 127 份不动。三项方案认可 3/3、候选实施 0/3、成果验收 0/3，不将方案预演数当作实际结果。保留 11 项风险、15 项回测工程待验及集中增量审核、七类工程待验、高频 E01～E14、P0、D、NOTE、SEC、独立审核和实盘启用条件。第六阶段及 V5 整体设计最终 HUMAN_PASS 继续暂缓。恢复简报后等本人指示，历史授权不延续，不重复实施，不自行写入、验收、启动最终复核、正式替换、集成、合并、独立审核、工程或真实操作。
+> 本人随后另行授权仅以 a3f7f10 为唯一父提交，在共同入口登记联合静态核查、整体小结、本人认可及三项方案，澄清 J05。当时未改候选。核工作登记提交 6207782abe01689b575b3c5e0fb28c4d716987c4、Root Tree 9ffb82ef020eba880c3a8e965b5ac18216b8960c、工作子树 d11d936144b218430f6ce5d10d816fcd85fa1947、入口 Blob cfd50740df82d181c5abaf55cbebd355782db5ed，11,718 行、1,921,813 个 UTF-8 字节，另 73 份不动，三路全文回读一致。
+>
+> 最新停点为历史回测精简三项定点澄清候选交付，待本人验收。本人另行授权以 6207782 / 9f2cd42 按三项方案、五处具体正文、四份候选白名单及验收边界完整实施，自检、实际同步及全文回读，维护共同入口，提交本人验收后停止。完整读第 04 节 bt-life-two-delivery、bt-life-two-delivery-files、bt-life-two-delivery-checks、bt-life-two-delivery-cases、bt-life-two-delivery-regression、bt-life-two-delivery-sync、bt-life-two-delivery-boundary 全部正文、表格、折叠及关联依据。
+>
+> 候选 6e9c84f7a331d09635773d83aa8943cbfb54dd4e，唯一父 9f2cd42bbacccc50d3d7952ece7cfe659f032a81，Root Tree e384a90522dd841ce3fe3322d1b3e0b45bcb32c4，候选子树 9572dd1fb42b52ecba41a8e0b4bf167b122c6a06。核 EXIT.md 两处、ENGINEERING.md、INPUT.md、SIMULATION.md 各一处，四份共 486 行及 82,680 个 UTF-8 字节，新增 5 行、删除 5 行，保护另 123 份 Blob 和 mode。四份三路共 12 次回读一致，候选 SYNC_PASS。现有 75 份、9,784 行、1,416,420 个 UTF-8 字节、53 表、720 逻辑字段、127 项 HTTP/SSE、204 项功能和对应验收入口、七模块 16 条无环依赖，回测 6 表 106 字段 17 项接口。
+>
+> 核本轮交付的实际工作提交及唯一父 6207782、Root Tree、工作子树、入口 Blob、单文件差异、另 73 份工作文件保护、正常快进及三路全文回读。两批既有验收 2/2。三项方案已认可，实施 3/3，C01～C10 与 32 项条件静态对照已完成，原 12 场景已回归。作者 PASS_WITH_NOTES，阻断 0 项，三项候选成果本人验收 0/3，未登记本轮 HUMAN_PASS。保留 11 项风险、15 项回测工程待验及集中增量审核、七类工程待验、高频 E01～E14、P0、D、NOTE、SEC、独立审核和实盘启用条件。第六阶段及 V5 整体设计最终 HUMAN_PASS 继续暂缓。恢复简报后等本人指示，历史授权不延续，不重复实施，不自行写入、验收、启动最终复核、正式替换、集成、合并、独立审核、工程或真实操作。
 
 <details>
 <summary>恢复范围及上下文衔接</summary>
