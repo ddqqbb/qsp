@@ -34,7 +34,7 @@
 | [PF-22 计算并复核保护价格](DECISION-INPUT.md#solve) | 实盘按公式对齐，模拟固定止损至多核两价 | [验收](DECISION-INPUT.md#verify-solve) |
 | [PF-23 复核经济依据当前性](DECISION-INPUT.md#recheck) | 等待后核实际成员和修订，拒绝过时资格 | [验收](DECISION-INPUT.md#verify-recheck) |
 | [PF-24 计算当前权益与收益率](RISK.md#nav) | 按本运行资产、负担和价格核算 | [验收](RISK.md#verify-nav) |
-| [PF-25 统计历史回测最大回撤](RISK.md#history) | 按真实前序和截止估值计算，供排名使用 | [验收](RISK.md#verify-history) |
+| [PF-25 统计历史回测最大回撤](RISK.md#history) | 按计划和经济变化逐点累计，正常到期核截止及可比性 | [验收](RISK.md#verify-history) |
 | [PF-26 按初始本金校验本次买入](RISK.md#principal-loss) | 达到阈值放弃本次买入，下次重新判断 | [验收](RISK.md#verify-principal-loss) |
 | [PF-28 锁定或解锁整笔买入](POSITION.md#lock) | 覆盖本笔已知量与后续到账，保留在途责任 | [验收](POSITION.md#verify-lock) |
 | [PF-29 查看当前实盘周期](LIFECYCLE.md#cycles) | 按交易对显示实际资格 | [验收](LIFECYCLE.md#verify-cycles) |
@@ -52,10 +52,10 @@
 | [PF-41 接续交接后的未清分量](LEGACY.md#late) | 分清原缺项、独立返还与未清原单新增到账 | [验收](LEGACY.md#verify-late) |
 | [PF-42 建立独立虚拟资本](SIMULATION.md#initialize) | 每次合法初始化只有一个期初根 | [验收](SIMULATION.md#verify-initialize) |
 | [PF-43 核定模拟资金与卖出全量](SIMULATION.md#eligibility) | 本金、名额、全量和保护 | [验收](SIMULATION.md#verify-eligibility) |
-| [PF-44 结算虚拟成交与尾量](SIMULATION.md#settle) | 费用、双成本、回款与原回执 | [验收](SIMULATION.md#verify-settle) |
-| [PF-45 固定模拟经济结果](SIMULATION.md#result) | 权益、收益率、回测最大回撤、期末仓与未知范围 | [验收](SIMULATION.md#verify-result) |
+| [PF-44 结算虚拟成交与尾量](SIMULATION.md#settle) | 回测统一成本、按用途核费用、回款与独立签收 | [验收](SIMULATION.md#verify-settle) |
+| [PF-45 固定模拟经济结果](SIMULATION.md#result) | 适用成绩与无成绩封闭，按实际范围核期末仓与缺项 | [验收](SIMULATION.md#verify-result) |
 
-**虚拟资本。** [回测领取](../backtest/TASK.md#claim)或[模拟创建](../shadow/CYCLE.md#create)按原授予调用 [initializeVirtualCapital](SIMULATION.md#initialize)。独立期初、名额、双成本、权益及本金限制仅以本运行事实为据。禁止分配公共资产、建立真实账户映射或进入实盘遗留。
+**虚拟资本。** [回测领取](../backtest/TASK.md#claim)或[模拟创建](../shadow/CYCLE.md#create)按原授予调用 [initializeVirtualCapital](SIMULATION.md#initialize)。独立期初、名额、成本、权益及本金限制仅以本运行事实为据。固定费用回测的成本 C 同值映射到两个共用字段。仅正常到期按指标固定成绩，取消与失败不出分，已初始化仍须封闭资本。实时模拟按原周期结算。禁止分配公共资产、建立真实账户映射或进入实盘遗留。
 
 <a id="http"></a>
 

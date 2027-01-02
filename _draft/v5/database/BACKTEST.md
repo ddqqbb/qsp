@@ -142,20 +142,20 @@ DATASET 只办 `CREATE_DATASET / DELETE_DATASET_BODY`，TASK 只办 `CREATE_TASK
 | `completed_through?, execution_basis` | us?、basis | 已证段界才有可靠位置。另存阶段、连续前序、版本与待核范围，不作跨进程续算点 |
 | `buy_true_count, buy_false_count, buy_unknown_count, buy_not_evaluated_count` | n、n、n、n | 已证真、假、未知及确未计算各自累计，缺证和未决不混计 |
 | `counted_round_key?, count_coverage` | key?、basis | 仅已计才有末次可靠轮键。覆盖含未初始化、不完整及原因，与[段内计数](../modules/backtest/RESULT.md#buys)和进度同次推进 |
-| `cancel_basis?, cutoff_at?, terminal_at?` | basis?、us?、us? | 有取消才记范围及原意图。按实际分别核历史截止和终结时点，未领取不造行情截止 |
-| `terminal_kind?, terminal_reason?, closure_evidence?` | TEXT?、TEXT?、basis? | 可靠终态才有完成、取消或失败及永久封闭证明，按实际给原因，核原授予释放或从未授予 |
-| `result_coverage?, unresolved_effects?, result_basis?` | basis?、basis?、basis? | 按实际结果列覆盖、未清影响及可定位的原结果依据，终结区分已证、未知与不适用 |
-| `comparison_return?, comparison_max_drawdown?` | ratio?、ratio? | 仅分别投影有据收益率与[回测最大回撤](../modules/portfolio/RISK.md#history)，随原结果核版本。缺项不填零 |
+| `cancel_basis?, cutoff_at?, terminal_at?` | basis?、us?、us? | 登记取消才有原范围与意图，不代替实际停止。仅正常到期以 E 作成绩截止。可靠终结记真实终结时刻，取消或失败按 `completed_through` 和执行依据列实际范围，不造估价截止 |
+| `terminal_kind?, terminal_reason?, closure_evidence?` | TEXT?、TEXT?、basis? | 可靠终态才有完成、取消或失败及永久封闭证明，按实际给原因，核原执行停止、参与回执、原授予释放或从未授予。已初始化无成绩也须证明封闭 |
+| `result_coverage?, unresolved_effects?, result_basis?` | basis?、basis?、basis? | 按实际列已证范围、缺口和未清影响。仅正常完成且有固定经济结果才有成绩依据，含本项原终结、版本、覆盖和准确引用。取消与失败无 `result_basis`，无成绩仍保事实 |
+| `comparison_return?, comparison_max_drawdown?` | ratio?、ratio? | 仅正常完成时分别投影有据收益率与[回测最大回撤](../modules/portfolio/RISK.md#history)，随原结果核版本。各自缺证则该列空，取消或失败两列同空，真实零值仍可比 |
 
-`(task_id,ordinal)`、`(task_id,source_strategy_id)` 分别唯一。按原任务顺序、阶段、执行和终态查。交易对取准确父任务并核原集和固定配置。按父任务的原集、内容及 `TASK`、`task_id` 定位持久引用，按本项 `business_run_id`、配置及执行资格核读权。按原修订取全体[准确排序](../modules/backtest/RESULT.md#compare)后分页。
+`(task_id,ordinal)`、`(task_id,source_strategy_id)` 分别唯一。按原任务顺序、阶段、执行和终态查。交易对取准确父任务并核原集和固定配置。按父任务的原集、内容及 `TASK`、`task_id` 定位持久引用，按本项 `business_run_id`、配置及执行资格核读权。[任务详情](../modules/backtest/TASK.md#progress)按同一读取修订核完整成员、原结局、覆盖、固定经济依据及各项投影。先全体[准确排序](../modules/backtest/RESULT.md#compare)再分页，不存永久名次。
 
-初始化与最终引用分别用 `(BACKTEST,INIT,business_run_id)`、`(BACKTEST,FINAL,business_run_id)`。先核原授予、代次、回执和实际效果。仅[可靠终结](../modules/backtest/EXECUTION.md#finish)同次核准原成员、各方封闭、经济签收及固定结果，单凭键不可认定已成。未领取消和技术失败不补造成绩。保原结局和实际范围，不随文件删除失效，不允许单删。
+初始化与最终引用分别用 `(BACKTEST,INIT,business_run_id)`、`(BACKTEST,FINAL,business_run_id)`。先核原授予、代次、回执和实际效果。[可靠终结](../modules/backtest/EXECUTION.md#finish)同次核准原成员、各方封闭、实际经济签收及适用结果。仅正常到期按[固定经济结果](PORTFOLIO.md#capital)核 FINAL。取消和技术失败不生成成绩，能构造键也不得推定已成。已初始化项仅登记取消后中断，按原事务核终态，确证未成且封住旧写后记中断失败。保原结局和实际范围，不随文件删除失效，不允许单删。
 
 <a id="run-erasure"></a>
 
 ### 逐项核准与整行清除
 
-按父任务的 [删除状态](#task-erasure) 和[原操作](#task-receipts)核本项，无单独删除状态。封闭前逐项验证 `TERMINAL`、真实结局、`closure_evidence`、旧执行及事务停止、读者退出及迟到路径。已初始化的项按原持有人、执行代次、参与回执及永久封闭证明核实际放槽。未领取消须证从未授予，不造初始化或行情截止。初始化后失败不能冒充未领取消。当前槽、最近一次释放或总数均不能证明各项。
+按父任务的 [删除状态](#task-erasure) 和[原操作](#task-receipts)核本项，无单独删除状态。封闭前逐项验证 `TERMINAL`、真实结局、`closure_evidence`、旧执行及事务停止、读者退出及迟到路径。已初始化的项按原持有人、执行代次、参与回执及永久封闭证明核实际放槽。未领取消须证从未授予，不造初始化或行情截止。已初始化取消必须核实际账和签收，不能套用失败例外。初始化后失败不能冒充未领取消。当前槽、最近一次释放或总数均不能证明各项。
 
 先按真实依赖清各方专属明细与无用引用。每个子项自身的固定配置、统计、分数及证明随本行一次删除。按原 `ordinal` 和运行身份稳定推进，已证连续前序与存续行恰好覆盖核准全集且互斥。片内检查预期行、受影响键和实际结果，核同数换项、换序及无据缺行。未删行所有业务约束不变，不清空字段，不分批改写结局。可靠失败的项只有专属账不完整可适用[清理例外](../03-DATABASE.md#lifetime)。
 

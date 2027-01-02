@@ -277,17 +277,17 @@
 | [BT-05 取得固定历史输入](modules/backtest/DATASET.md#access) | [持久引用与短读者](database/BACKTEST.md#reference) | [验收](modules/backtest/DATASET.md#verify-access) |
 | [BT-06 选择测试范围和策略](modules/backtest/TASK.md#select) | [批次条件](database/BACKTEST.md#task) | [验收](modules/backtest/TASK.md#verify-select) |
 | [BT-07 确认并登记多策略任务](modules/backtest/TASK.md#register) | [登记](database/BACKTEST.md#task) | [验收](modules/backtest/TASK.md#verify-register) |
-| [BT-08 查看任务与子运行进度](modules/backtest/TASK.md#progress) | [子运行](database/BACKTEST.md#run) | [验收](modules/backtest/TASK.md#verify-progress) |
+| [BT-08 查看任务与子运行进度](modules/backtest/TASK.md#progress) | [任务详情与子项进度](database/BACKTEST.md#run) | [验收](modules/backtest/TASK.md#verify-progress) |
 | [BT-09 领取并初始化子运行](modules/backtest/TASK.md#claim) | [执行槽](database/BACKTEST.md#backtest-slot) | [验收](modules/backtest/TASK.md#verify-claim) |
-| [BT-10 取消单项或整批任务](modules/backtest/TASK.md#cancel) | [原操作](database/BACKTEST.md#operation) | [验收](modules/backtest/TASK.md#verify-cancel) |
+| [BT-10 取消单项或整批任务](modules/backtest/TASK.md#cancel) | [取消登记与原效果](database/BACKTEST.md#operation) | [验收](modules/backtest/TASK.md#verify-cancel) |
 | [BT-11 推进历史时间](modules/backtest/EXECUTION.md#clock) | [位置](database/BACKTEST.md#run) | [验收](modules/backtest/EXECUTION.md#verify-clock) |
 | [BT-12 完成历史位置与正式轮](modules/backtest/EXECUTION.md#position) | [段界与计数](database/BACKTEST.md#run) · [原动作](database/TRADING.md#fill) · [未成交去向](database/TRADING.md#operation) | [验收](modules/backtest/EXECUTION.md#verify-position) |
 | [BT-13 处理资源让出与执行中断](modules/backtest/EXECUTION.md#failure) | [槽与代次](database/BACKTEST.md#backtest-slot) | [验收](modules/backtest/EXECUTION.md#verify-failure) |
-| [BT-14 终结子运行](modules/backtest/EXECUTION.md#finish) | [可靠截止](database/BACKTEST.md#run) · [固定经济结果](database/PORTFOLIO.md#capital) | [验收](modules/backtest/EXECUTION.md#verify-finish) |
-| [BT-15 查看单项成绩](modules/backtest/RESULT.md#detail) | [结果](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-detail) |
+| [BT-14 终结子运行](modules/backtest/EXECUTION.md#finish) | [可靠终态与覆盖](database/BACKTEST.md#run) · [正常到期的固定经济结果](database/PORTFOLIO.md#capital) | [验收](modules/backtest/EXECUTION.md#verify-finish) |
+| [BT-15 查看单项成绩](modules/backtest/RESULT.md#detail) | [成绩、已证事实与缺项](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-detail) |
 | [BT-16 统计买入信号与实际买入](modules/backtest/RESULT.md#buys) | [统计](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-buys) |
 | [BT-17 统计卖出表现和剩余持仓](modules/backtest/RESULT.md#sells) | [结果依据](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-sells) |
-| [BT-18 比较同一任务的策略](modules/backtest/RESULT.md#compare) | [比较](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-compare) |
+| [BT-18 比较同一任务的策略](modules/backtest/RESULT.md#compare) | [任务详情内分指标比较](database/BACKTEST.md#run) | [验收](modules/backtest/RESULT.md#verify-compare) |
 | [BT-19 复用原测试设置](modules/backtest/RESULT.md#reuse) | [固定条件](database/BACKTEST.md#task) | [验收](modules/backtest/RESULT.md#verify-reuse) |
 | [BT-20 删除完整回测任务](modules/backtest/CLEANUP.md#task) | [整批核准与回执](database/BACKTEST.md#task-receipts) | [验收](modules/backtest/CLEANUP.md#verify-task) |
 | [BT-21 删除数据集正文](modules/backtest/CLEANUP.md#body) | [文件清理](database/BACKTEST.md#block) | [验收](modules/backtest/CLEANUP.md#verify-body) |

@@ -52,9 +52,9 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(PUBLIC_CAPIT
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `virtual_init_key?, model_ref?, grant_basis?` | key?、key?、basis? | 虚拟初始化三项必有。`virtual_init_key` 按 `(purpose,INIT,business_run_id)` 唯一，核实际根和回执。回测绑定槽授予和子项，实时模拟绑定创建与本币资格。保持原模型版本和初始回执。本金亏损阈值按原百分数核对，费率按原百分数精确换算 |
-| `virtual_result_id?, virtual_result?, virtual_closure?` | id?、basis?、basis? | 三者同有或同空，仅可靠封闭时按实际固定结果登记。放弃成绩时三者均空，停止与释放由原周期和结束操作证明。`virtual_result_id` 有值须等于本行 `business_run_id`，按 `(purpose,FINAL,business_run_id)` 引用。固定经济值、成员、覆盖、估值依据和缺项。封闭依据含准确截止或缺因、结局、未决和旧写停止证据，分量用规范分数 |
+| `virtual_result_id?, virtual_result?, virtual_closure?` | id?、basis?、basis? | 三者同有或同空，仅可靠封闭且实际固定经济结果时同有。已初始化回测取消或失败时同空，按[子项](BACKTEST.md#run)的 `closure_evidence`、原事实及参与回执核执行与经济封闭。实时模拟放弃成绩时同空，停止与释放由原周期和结束操作证明。`virtual_result_id` 有值须等于本行 `business_run_id`，按 `(purpose,FINAL,business_run_id)` 引用。固定经济值、成员、覆盖、估值依据和缺项。封闭依据含准确截止或缺因、结局、未决和旧写停止证据，分量用规范分数 |
 
-`sealBacktestCapital` 或 `sealShadowCapital` 仅在所属运行方唯一终结事务中有适用固定经济结果时填一次，在各自用途内按原运行唯一，不对裸 UUID 建跨用途唯一约束，也不另发号。未初始化取消不建资本，技术失败或未知不补造成绩，永久封闭时仍保原结局、可证范围和未清依据。仅缺估值不丢独立可证分量。整场放弃时只封闭写入，按原用途、原笔保实有材料和缺口，禁止生成统计及经济成绩。核[模拟成交根](#application)、原动作、整笔买入与实际分配、双成本、尾量、权益及使用者。不能把未证费用或回执补零。大集合按原范围稳定反查，保固定时点的数据，不依赖可覆盖的当前头。
+`sealBacktestCapital` 或 `sealShadowCapital` 仅在所属运行方唯一终结事务中有适用固定经济结果时填一次，在各自用途内按原运行唯一，不对裸 UUID 建跨用途唯一约束，也不另发号。回测未初始化不建资本。已初始化后取消或失败仍核实际经济前序和签收，由 `sealBacktestCapital` 同次封住旧写并返回封闭依据，不出分。原结局、可证范围及未清影响由 Backtest 据实记录。提交未知先核原事务，不推定封闭或成绩已成。仅缺估值不丢独立可证分量。实时模拟整场放弃时只封闭写入，按原用途、原笔保实有材料和缺口，禁止生成统计及经济成绩。核[模拟成交根](#application)、原动作、整笔买入与实际分配、双成本、尾量、权益及使用者。不能把未证费用或回执补零。大集合按原范围稳定反查，保固定时点的数据，不依赖可覆盖的当前头。
 
 <a id="attribution"></a>
 
@@ -161,7 +161,7 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(PUBLIC_CAPIT
 | `buy_id, scope, request_id?, sim_trade_key?, accepted_at, strategy_basis` | id、scope、id?、key?、us、basis | 主键 `buy_id` 对应 `logicalBuyId`。REAL 按原请求接纳，同域 `(scope,request_id)` 唯一，与请求的买入键、账户、交易对和预占一致。虚拟按实际正成交建立，`(scope,sim_trade_key)` 唯一。来源按用途二选一，时间取原接纳或模拟成交业务时点，固定原买入应用或回测配置 |
 | `first_fill_at?, fill_basis, occupied, capacity_basis` | us?、basis、flag、basis | 首次已证正成交、实际毛量与计价额、逐笔覆盖及缺口。未首成和先后未明分开。预算取原运行。名额只计 `occupied`，留未清、释放及所据修订 |
 | `manual_lock?, lock_revision?, revision, lock_boundary?` | flag?、rev?、rev、basis? | 实盘及实时模拟从建立起有整笔锁和锁修订，默认未锁，锁有历史保最近代次、原操作、影响及解锁边界。回测三项空。整笔 `revision` 一律必填 |
-| `first_credit_at?, final_net_qty?, remaining_qty?, cash_cost?, economic_cost?, acquisition_basis` | us?、ratio?、ratio?、ratio?、ratio?、basis | 首次正净入账时点、核清的原买入净量、当前基础币净余及两种剩余 USDT 成本。保原取得、实际应用、数量核清证据及缺项。未到账、未知和已证零区分，异常超耗保差额 |
+| `first_credit_at?, final_net_qty?, remaining_qty?, cash_cost?, economic_cost?, acquisition_basis` | us?、ratio?、ratio?、ratio?、ratio?、basis | 首次正净入账时点、核清的原买入净量、当前基础币净余及两种剩余 USDT 成本。固定费用回测取[同一个剩余成本 C](../modules/portfolio/SIMULATION.md#settle)，两列同源同值，不相加。保原取得、实际应用、数量核清证据及缺项。未到账、未知和已证零区分，异常超耗保差额 |
 | `managed, binding_basis?` | flag、basis? | 当前是否纳入本运行整笔管理及已证初绑依据。未绑为空，已绑保原应用、分配及初绑回执引用。实际阶段、追踪、计划和触发归 Strategy。未核清不开放管理，不以本列单独放行交易 |
 
 每笔最多一笔持仓。锁原买入并核实际分配，按[取得与核清](../modules/portfolio/POSITION.md#allocation)及时入账。首次成交、首次入账、数量核清、初绑分别取证。`final_net_qty` 在原买入数量未证时为空，已证无成交为零。核清后卖出和尾量只沿原消耗结转余量及成本，不改原净量。仅缺经济折价保已证原币、现金及实际负担。后见矛盾保护并核查，不自动增仓。清零保留仍需的历史和依赖。
@@ -177,7 +177,7 @@ Portfolio 独写 [system_data](../03-DATABASE.md#system-data) 的 `(PUBLIC_CAPIT
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `allocation_id, economic_root_id, allocation_key, buy_id, kind` | id、id、key、id、TEXT | 主键 `allocation_id`，原根及稳定分配子键唯一。子键含实际买入及角色。同寿命核对应原买入，独立交接后保可验证来源值。`ACQUIRE / SELL / TAIL`，尾量用原取得依据。补齐沿原分配 |
-| `gross_qty?, gross_quote?, net_delta?, cash_delta?, economic_delta?` | ratio? | 实际毛量、计价额、受管净变动和适用的两种成本变动。非成交退出无成交毛量及计价额。正负方向按原事实，不适用的成本留空，未知另据覆盖标明 |
+| `gross_qty?, gross_quote?, net_delta?, cash_delta?, economic_delta?` | ratio? | 实际毛量、计价额、受管净变动和适用的两种成本变动。固定费用回测按原笔取得或实际退出一次算出带符号成本变化，同值映射到两列。非成交退出无成交毛量及计价额。正负方向按原事实，不适用的成本留空，未知另据覆盖标明 |
 | `weight?, allocation_seq?, predecessor_id?, fee_basis?, source_basis, revision` | ratio?、count?、id?、basis?、basis、rev | 分摊必有原非负权重和先后。首项无前序。保逐费分量、单位、承担量、适用法则、真实先后、价格修订及缺项。仅单笔直接承担且能准确还原费项、版本和后继时可省重复费用依据 |
 
 按 `(buy_id,allocation_seq,allocation_id)` 查明细，按买入及前序、原根和原分配双向查。未分摊且无序号的单项用原分配依据及稳定键定位。原序只裁决[同余分配](../modules/portfolio/ECONOMICS.md#allocation)等合法顺序，不替代未知成交先后。费项目标沿对应原事实核，已用值由[经济分量](#value)持有。补齐须证原分配、实际消耗及剩余，不能按当前余仓平均成本反推，不能为新输入重排已用分配。
